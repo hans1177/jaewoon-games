@@ -2332,7 +2332,7 @@ def reconstruct_verified_source():
     architecture=recipe.get('architecture')
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2359,6 +2359,11 @@ def reconstruct_verified_source():
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SHAPE_INVALID')
         if rebuild_roof and (not shape_keys or architecture['targetRoof'] not in ('GABLE','HIP','FLAT','DOME','HIP_GABLE') or wall_scale!=1.):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_INVALID')
+        storeys=architecture.get('storeys',1)
+        if (type(storeys) is not int or storeys not in (1,2)
+                or (storeys==2 and (architecture.get('scope')!='COMPONENTS' or rebuild_roof or shape_keys
+                                   or wall_scale!=1. or architecture['riseScale']!=1.))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2371,7 +2376,7 @@ def reconstruct_verified_source():
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if any(not 0<=float(morph[key])<=1 for key in ('muscle','monster') if key in morph):
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
-    if architecture is not None and architecture.get('rebuildRoof') and any(value!=1. for value in morph.values()):
+    if architecture is not None and (architecture.get('rebuildRoof') or architecture.get('storeys',1)>1) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_REQUIRES_FIXED_WALLS')
     detail=recipe.get('detail','KEEP')
     if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
@@ -2413,6 +2418,7 @@ def reconstruct_verified_source():
     foundation_top=0.
     roof_shape=None
     roof_rebuild=None
+    storey_plan=None
     if body_plan=='WORLD' and ARGS.profile=='building':
         eave=(architecture['eaveRatio'] if architecture is not None else .72)*size.z
         label_patterns={
@@ -2537,6 +2543,71 @@ def reconstruct_verified_source():
             'otherVerticesAboveEave':high_unresolved,
             'logicalSegmentationOnly':True,'sourceTopologyPreserved':True,
             'runtimeVerified':False}
+    if architecture is not None and architecture.get('storeys',1)==2:
+        # 기존 1층 외벽·창호·기초를 보존한다. 혼합 메시와 내부 장애물은 자동 확장하지 않는다.
+        allowed={'ROOF','GABLE','WALL','WINDOW','DOOR','FOUNDATION','FLOOR'}
+        if any(not roles or len(set(roles))!=1 or set(roles)-allowed or obj.data.shape_keys
+               for obj,roles in structural_roles.items()):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_AMBIGUOUS_PARTS')
+        walls=[obj for obj,roles in structural_roles.items() if roles[0]=='WALL']
+        foundations=[obj for obj,roles in structural_roles.items() if roles[0]=='FOUNDATION']
+        if not walls or not foundations:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_SUPPORT_REQUIRED')
+        wall_points=[obj.matrix_world @ v.co for obj in walls for v in obj.data.vertices]
+        ground=lo.z+foundation_top
+        top=max(p.z for p in wall_points)
+        level_h=top-ground
+        xmin,xmax=min(p.x for p in wall_points),max(p.x for p in wall_points)
+        ymin,ymax=min(p.y for p in wall_points),max(p.y for p in wall_points)
+        w,d=xmax-xmin,ymax-ymin
+        if not (2.8<=level_h<=4.5 and 5.4<=w<=12. and 5.<=d<=16.
+                and abs(top-lo.z-eave)<=.025*size.z):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_DIMENSIONS_UNSUPPORTED')
+        tol=.015
+        top_points=[p for p in wall_points if abs(p.z-top)<=tol]
+        corners=[(xmin,ymin),(xmax,ymin),(xmax,ymax),(xmin,ymax)]
+        if any(not any(abs(p.x-x)<=tol and abs(p.y-y)<=tol for p in top_points) for x,y in corners):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_RECTANGULAR_SUPPORT_REQUIRED')
+        # 실제 벽 상단의 내부 모서리로 벽 두께를 추정한다.
+        candidates=sorted({round(p.x-xmin,3) for p in top_points if .15<=p.x-xmin<=.65})
+        thickness=next((t for t in candidates if all(
+            any(abs(p.x-x)<=tol and abs(p.y-y)<=tol for p in top_points)
+            for x,y in ((xmin+t,ymin+t),(xmax-t,ymin+t),(xmax-t,ymax-t),(xmin+t,ymax-t)))),None)
+        if thickness is None:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_WALL_THICKNESS_AMBIGUOUS')
+        wall_mats={slot.material for obj in walls for slot in obj.material_slots if slot.material}
+        floor_mats={slot.material for obj in foundations for slot in obj.material_slots if slot.material}
+        if len(wall_mats)!=1 or len(floor_mats)!=1:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_MATERIAL_AMBIGUOUS')
+        ix0,ix1=xmin+thickness,xmax-thickness
+        iy0,iy1=ymin+thickness,ymax-thickness
+        steps=math.ceil(level_h/.18)
+        run=steps*.26
+        sx1=ix1-.20; sx0=sx1-1.10
+        sy0=(iy0+iy1-run)*.5; sy1=sy0+run
+        if sx0-ix0<1.10 or sy0-iy0<1.10 or iy1-sy1<1.10:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_STAIRS_SPACE_INSUFFICIENT')
+        # 계단과 양쪽 착지 영역에 원본 벽/창호/천장 등이 침범하는지 보수적으로 확인한다.
+        for obj,roles in structural_roles.items():
+            if roles[0] in ('ROOF','GABLE'):
+                continue
+            coords=[obj.matrix_world @ v.co for v in obj.data.vertices]
+            for poly in obj.data.polygons:
+                pts=[coords[i] for i in poly.vertices]
+                if (max(p.x for p in pts)>sx0 and min(p.x for p in pts)<sx1
+                        and max(p.y for p in pts)>sy0-1.10 and min(p.y for p in pts)<sy1+1.10
+                        and max(p.z for p in pts)>ground+.025 and min(p.z for p in pts)<top+.025):
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_INTERIOR_OBSTRUCTION')
+        storey_plan={'bounds':(xmin,xmax,ymin,ymax,ground,top),'wallThickness':thickness,
+                     'inner':(ix0,ix1,iy0,iy1),'shaft':(sx0,sx1,sy0,sy1),
+                     'steps':steps,'height':level_h,'wallMat':next(iter(wall_mats)),
+                     'floorMat':next(iter(floor_mats))}
+        structural_evidence['storeyExpansion']={'sourceStoreys':1,'targetStoreys':2,
+            'sourceStoreysAssumption':'SINGLE_LEVEL_APPROVED_RECTANGULAR_SOURCE',
+            'levelHeightSourceUnits':level_h,'wallThicknessSourceUnits':thickness,
+            'stairSteps':steps,'stairWidthSourceUnits':1.10,'stairRunSourceUnits':run,
+            'stairRiseSourceUnits':level_h/steps,'landingMinimumSourceUnits':1.10,
+            'originalGroundFloorPreserved':True,'runtimeVerified':False}
     # 지붕 원형의 좌표별 높이 함수. 기존 지붕 재질/두께를 보존하며 같은 지지 경계의
     # 형태끼리 변환한다. 박공 끝벽을 무너뜨리는 교차 계열 변환은 재구축 단계에서 처리한다.
     def roof_profile(kind,u,v):
@@ -2649,6 +2720,8 @@ def reconstruct_verified_source():
             depth=1+(float(morph.get('depth',1))-1)*intensity
             height=1+(float(morph.get('height',1))-1)*intensity
             z=pos.z-lo.z
+            if storey_plan is not None and role in ('ROOF','GABLE'):
+                return Vector((pos.x,pos.y,pos.z+storey_plan['height']))
             if architecture is not None and roof_rebuild is None and (architecture.get('scope','HEIGHT')=='HEIGHT' or role in ('ROOF','GABLE')):
                 # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
                 eave=architecture['eaveRatio']*size.z
@@ -2712,7 +2785,7 @@ def reconstruct_verified_source():
     max_face_count=450000
     selected_factor=None
     trials=[]
-    for factor in ((1.,) if roof_shape is not None or roof_rebuild is not None else (1.,.8,.6)):
+    for factor in ((1.,) if roof_shape is not None or roof_rebuild is not None or storey_plan is not None else (1.,.8,.6)):
         for obj,positions,shape_coords in original_coords:
             inv=obj.matrix_world.inverted_safe()
             for vert,point in zip(obj.data.vertices,positions):
@@ -2780,6 +2853,8 @@ def reconstruct_verified_source():
             bpy.data.objects.remove(obj,do_unlink=True)
             removed.append({'kind':kind,'sourceMesh':source_name})
     derived=[]
+    parts=[]
+    swap=False
     if roof_rebuild is not None:
         xmin,xmax,ymin,ymax,top=roof_rebuild['bounds']
         rise,thick=roof_rebuild['rise'],roof_rebuild['thickness']
@@ -2935,6 +3010,92 @@ def reconstruct_verified_source():
                 (x0,y1,z0),(x1,y1,z0),(cx,y1,top+rise)]
             gf=[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)]
             parts.append(('RebuiltGable_'+label,gv,gf,roof_rebuild['wallMat']))
+    if storey_plan is not None:
+        xmin,xmax,ymin,ymax,ground,top=storey_plan['bounds']
+        ix0,ix1,iy0,iy1=storey_plan['inner']
+        sx0,sx1,sy0,sy1=storey_plan['shaft']
+        h=storey_plan['height']
+        mat=storey_plan['wallMat']
+        floor_mat=storey_plan['floorMat']
+        # 상층은 네 면에 창문 개구부를 둔 연속 벽체 셀로 생성한다.
+        cx,cy=(xmin+xmax)*.5,(ymin+ymax)*.5
+        wx=min(.65,(ix1-ix0)*.15)
+        wy=min(.65,(iy1-iy0)*.15)
+        xs=sorted({xmin,ix0,cx-wx,cx+wx,ix1,xmax})
+        ys=sorted({ymin,iy0,cy-wy,cy+wy,iy1,ymax})
+        zs=[top,top+.85,top+min(2.15,h-.35),top+h]
+        solid=set()
+        for i in range(len(xs)-1):
+            for j in range(len(ys)-1):
+                for k in range(len(zs)-1):
+                    x=(xs[i]+xs[i+1])*.5
+                    y=(ys[j]+ys[j+1])*.5
+                    xwall=x<ix0 or x>ix1
+                    ywall=y<iy0 or y>iy1
+                    if not (xwall or ywall):
+                        continue
+                    if k==1 and ((ywall and abs(x-cx)<wx) or (xwall and abs(y-cy)<wy)):
+                        continue
+                    solid.add((i,j,k))
+        verts=[];faces=[];index={}
+        directions=(((-1,0,0),((0,0,0),(0,0,1),(0,1,1),(0,1,0))),
+                    ((1,0,0),((1,0,0),(1,1,0),(1,1,1),(1,0,1))),
+                    ((0,-1,0),((0,0,0),(1,0,0),(1,0,1),(0,0,1))),
+                    ((0,1,0),((0,1,0),(0,1,1),(1,1,1),(1,1,0))),
+                    ((0,0,-1),((0,0,0),(0,1,0),(1,1,0),(1,0,0))),
+                    ((0,0,1),((0,0,1),(1,0,1),(1,1,1),(0,1,1))))
+        for i,j,k in sorted(solid):
+            for (di,dj,dk),corners in directions:
+                if (i+di,j+dj,k+dk) in solid:
+                    continue
+                face=[]
+                for a,b,e in corners:
+                    key=(i+a,j+b,k+e)
+                    if key not in index:
+                        index[key]=len(verts)
+                        verts.append((xs[key[0]],ys[key[1]],zs[key[2]]))
+                    face.append(index[key])
+                faces.append(tuple(face))
+        parts.append(('ExpandedStoreyWall',verts,faces,mat))
+        # 실제 계단 구멍이 있는 층간 슬래브. 바닥을 메운 채 계단을 덧붙이지 않는다.
+        outer=[(ix0,iy0),(ix1,iy0),(ix1,iy1),(ix0,iy1)]
+        hole=[(sx0,sy0),(sx1,sy0),(sx1,sy1),(sx0,sy1)]
+        verts=[(x,y,z) for z in (top-.18,top) for x,y in outer+hole]
+        faces=[]
+        for i in range(4):
+            j=(i+1)%4
+            faces.extend(((i,i+4,j+4,j),(i+8,j+8,j+12,i+12),
+                          (i,j,j+8,i+8),(i+4,i+12,j+12,j+4)))
+        parts.append(('ExpandedStoreyFloor',verts,faces,floor_mat))
+        # 연속 톱니 단면 계단과 경사진 하부. 끝 디딤판은 위층 바닥과 같은 높이.
+        profile=[(sy0,ground-.08)]
+        for i in range(storey_plan['steps']):
+            y=sy0+i*.26
+            z=ground+(i+1)*h/storey_plan['steps']
+            profile.extend(((y,z),(y+.26,z)))
+        profile[-1]=(sy1,top)
+        profile.append((sy1,top-.28))
+        n=len(profile)
+        verts=[(x,y,z) for x in (sx0,sx1) for y,z in profile]
+        faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
+        faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
+        parts.append(('ExpandedStoreyStairFlight',verts,faces,floor_mat))
+        # 개구부 긴 두 변의 난간. 계단 시작/도착 통로는 막지 않는다.
+        for side,x in (('Left',sx0-.045),('Right',sx1+.045)):
+            for i in range(5):
+                y=sy0+.10+(sy1-sy0-.20)*i/4
+                box=[(x-.035,y-.035),(x+.035,y-.035),(x+.035,y+.035),(x-.035,y+.035)]
+                verts=[(a,b,z) for z in (top,top+.95) for a,b in box]
+                faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+                parts.append(('ExpandedLandingPost_'+side+'_'+str(i),verts,faces,floor_mat))
+            box=[(x-.04,sy0),(x+.04,sy0),(x+.04,sy1),(x-.04,sy1)]
+            verts=[(a,b,z) for z in (top+.90,top+.98) for a,b in box]
+            parts.append(('ExpandedLandingRail_'+side,verts,faces,floor_mat))
+        structural_evidence['storeyExpansion']['generatedPartCount']=len(parts)
+        structural_evidence['storeyExpansion']['upperWindowOpenings']=4
+        structural_evidence['storeyExpansion']['stairHandrailRuntimeReviewed']=False
+        structural_evidence['sourceTopologyPreserved']=False
+    if parts:
         for label,verts,faces,mat in parts:
             if swap:
                 verts=[(y,x,z) for x,y,z in verts]
@@ -2964,8 +3125,9 @@ def reconstruct_verified_source():
             obj=bpy.data.objects.new(label,mesh)
             bpy.context.collection.objects.link(obj)
             ASSET_OBJECTS.append(obj)
-            derived.append({'kind':label,'mode':'VERIFIED_BUILDING_SUPPORT_REBUILD',
+            derived.append({'kind':label,'mode':'VERIFIED_BUILDING_STOREY_EXPANSION' if storey_plan is not None else 'VERIFIED_BUILDING_SUPPORT_REBUILD',
                             'sourceAssetId':ARGS.library_parent_id,'runtimeVerified':False})
+    if roof_rebuild is not None:
         for obj in roof_rebuild['objects']:
             removed.append({'kind':'REPLACED_ROOF_OR_GABLE','sourceMesh':obj.name})
             ASSET_OBJECTS.remove(obj)
