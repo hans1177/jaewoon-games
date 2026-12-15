@@ -106,6 +106,23 @@ for _, b in Bosses do
 	ById[b.id] = b
 end
 
+-- Only these canonical direct northern passages can roll an at-sea Kraken sighting.
+-- Unlike the journal circuit's ports, both endpoints must be on the same route.
+local KrakenRoutes: { [string]: boolean } = {
+	["bergen>copenhagen"] = true,
+	["bergen>edinburgh"] = true,
+	["bergen>gothenburg"] = true,
+	["copenhagen>edinburgh"] = true,
+	["copenhagen>gothenburg"] = true,
+	["edinburgh>gothenburg"] = true,
+}
+table.freeze(KrakenRoutes)
+
+local function isKrakenEncounterRoute(fromId: string, toId: string): boolean
+	local key = if fromId < toId then fromId .. ">" .. toId else toId .. ">" .. fromId
+	return KrakenRoutes[key] == true
+end
+
 -- 수기는 입항 해역과 실제 항적을 확인한다. 이야기에 별도 보상은 없다.
 local Stories: { [string]: { title: string, region: string, clue: string, lead: string, ending: string, atSeaOnly: boolean? } } = {
 	kraken = {
@@ -169,4 +186,4 @@ local function phase(hullFraction: number): number
 	return 1
 end
 
-return { Bosses = Bosses, ById = ById, Stories = Stories, Patterns = Patterns, phase = phase }
+return { Bosses = Bosses, ById = ById, Stories = Stories, Patterns = Patterns, phase = phase, isKrakenEncounterRoute = isKrakenEncounterRoute }
