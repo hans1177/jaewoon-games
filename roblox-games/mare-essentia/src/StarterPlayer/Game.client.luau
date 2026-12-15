@@ -3732,8 +3732,12 @@ do
 			end
 		end
 		local kitchen = view.tavernKitchen
-		if kitchen and kitchen.portId == view.player.portId and kitchen.phase ~= "running" then
-			local card = goal("주점 · 요리와 운영권", if kitchen.phase == "recipe" then "잠김 · 현지 주점의 레시피 의뢰부터 확인하세요." else "직접 요리하고 첫 손님을 대접하면 운영권 의뢰를 마칠 수 있어요.", nil, COLORS.gold)
+		if kitchen and kitchen.portId == view.player.portId and kitchen.phase ~= "running" and kitchen.phase ~= "regional_done" then
+			local title = if kitchen.regional then "주점 · 현지 조리법" else "주점 · 요리와 운영권"
+			local hint = if kitchen.phase == "recipe" then "잠김 · 현지 주점의 레시피 의뢰부터 확인하세요."
+				elseif kitchen.regional then "보유 화물로 이 항구의 요리를 만들어 첫 손님에게 무료로 내어 보세요."
+				else "직접 요리하고 첫 손님을 대접하면 운영권 의뢰를 마칠 수 있어요."
+			local card = goal(title, hint, nil, COLORS.gold)
 			mkButton(card, "주점 활동 열기", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
 				close()
 				H.goAdvice("board", { tavernKitchen = true, page = "visit" })
@@ -25465,7 +25469,35 @@ function RENDERERS.board()
 	add(function() return mkHeader(content, "주점에서") end)
 	do
 		local kitchen = view.tavernKitchen
-		if kitchen and kitchen.portId == view.player.portId then
+		if kitchen and kitchen.portId == view.player.portId and kitchen.regional then
+			add(function()
+				local labels, actions = {}, {}
+				local sample = PortData.Goods[kitchen.lessonGoodId]
+				for _, row in ipairs(kitchen.ingredients or {}) do
+					local good = PortData.Goods[row.id]
+					if good then table.insert(labels, string.format("%s %d/%d",good.name,row.have,row.need)) end
+				end
+				local phase, hint = kitchen.phase, ""
+				local function button(label, action, payload, enabled)
+					table.insert(actions, {text=label,color=COLORS.gold,enabled=enabled,onClick=function() call(action,payload) end})
+				end
+				if phase == "recipe" then
+					hint = "현지 조리법 잠김 · 주점에 "..(sample and sample.name or "재료").." 한 개를 건네요."
+					button(if kitchen.lessonReady then "조리법 배우기" else "재료 건네기", if kitchen.lessonReady then "Claim" else "TurnIn",
+						{questId=kitchen.recipeQuestId}, kitchen.lessonReady or (kitchen.ingredients[1] and kitchen.ingredients[1].have>=1))
+				elseif phase == "guest_cook" then
+					hint = "보유 화물로 첫 한 그릇을 조리해요."
+					button("한 그릇 조리","TavernCook",{revision=kitchen.revision},kitchen.enough==true)
+				elseif phase == "guest_serve" then
+					hint = "완성 한 그릇 · 첫 손님에게 무료로 내어 주세요."
+					button("첫 손님에게 대접","TavernServeGuest",{revision=kitchen.revision},true)
+				else
+					hint = "첫 시식 완료 · 이 주점의 유료 주문과 운영 확장은 아직 열리지 않았어요."
+				end
+				local body=hint.."\n"..table.concat(labels," · ").." · 요리 경험치 "..tostring(kitchen.xp)
+				return mkRow(content,kitchen.dishName,body,actions,126)
+			end)
+		elseif kitchen and kitchen.portId == view.player.portId then
 			add(function()
 				local phase, title, body, button, action, payload = kitchen.phase, "암스테르담 주방"
 				if phase == "recipe" then

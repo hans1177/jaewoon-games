@@ -1221,13 +1221,18 @@ local function processTavernKitchen(player, session, state, action, payload)
 		before=S.State.serialize(state)
 		local status
 		draft,status=service.prepare(before,{action=action,revision=payload.revision,id=HttpService:GenerateGUID(false)},{
-			validQuest=function(id,port,kind)
+			validQuest=function(id,port,kind,goodId)
 				local q=D.Quests.ById[id]
-				return q~=nil and q.portId==port and q.kind==kind
+				return q~=nil and q.portId==port and q.kind==kind and (not goodId or (q.goodId==goodId and q.amount==1))
 			end,
 			canVisit=function(_,port)
 				return state.portId==port and D.PortEras.isOpen(port,S.State.year(state)) and not state.pendingBattle
 					and not state._voyageSchool and state.voyageChoice==nil
+					and (port=="amsterdam" or D.Facilities.has("tavern",port,S.Harbor.level(state)))
+			end,
+			validGood=function(id)
+				local good=D.Ports.Goods[id]
+				return good~=nil and good.id==id
 			end,
 			quote=function(_,port,id)
 				local good=D.Ports.Goods[id]
@@ -1239,7 +1244,9 @@ local function processTavernKitchen(player, session, state, action, payload)
 		})
 		if not draft or status~="READY" then
 			local reasons={RECIPE_QUEST_REQUIRED="주점 레시피 의뢰를 먼저 완료해 주세요.",PERMIT_QUEST_REQUIRED="첫 손님 의뢰를 완료해야 운영권이 열려요.",
-				MISSING_INGREDIENTS_OR_QUOTE="치즈와 우유 또는 현재 현지 시세를 확인해 주세요.",CAPACITY_OR_MARKET="주방에 완성된 요리를 먼저 확인해 주세요."}
+				MISSING_INGREDIENTS_OR_QUOTE="치즈와 우유 또는 현재 현지 시세를 확인해 주세요.",CAPACITY_OR_MARKET="주방에 완성된 요리를 먼저 확인해 주세요.",
+				MISSING_REGIONAL_INGREDIENTS="현지 조리법에 필요한 화물을 먼저 준비해 주세요.",
+				REGIONAL_LESSON_ONLY="이 주점은 조리법과 첫 무료 시식만 열려 있어요.",REGIONAL_SAMPLE_LIMIT="이 조리법의 첫 시식을 이미 준비했어요."}
 			return {ok=false,message=reasons[status] or "주방 기록이나 현재 조건을 다시 확인해 주세요.",view=S.View.build(state,ctx)}
 		end
 		pending={action=action,revision=payload.revision,before=before,snapshot=draft}
@@ -1261,6 +1268,14 @@ local function processTavernKitchen(player, session, state, action, payload)
 	session.pendingTavernKitchen=nil
 	state.tavernKitchen=confirmed
 	if action=="TavernCook" then state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats end
+	local recipe=service.recipeForPort(state.portId)
+	if recipe then
+		local beforeKitchen=pending.before.tavernKitchen
+		local gained=confirmed.xp-(beforeKitchen and beforeKitchen.xp or 0)
+		local regionalNote=if action=="TavernCook" then recipe.dishName.." 한 그릇 완성"..(if gained>0 then " · 요리 경험치 +"..tostring(gained) else "")
+			else "첫 손님에게 무료로 대접했어요. 운영권이나 매출은 추가되지 않아요."
+		return {ok=true,message=regionalNote,view=S.View.build(state,ctx)}
+	end
 	if action=="TavernServeGuest" then
 		-- Loading/Claim may reconstruct this one progress marker from the same persisted receipt.
 		if S.Quest.recordTavernGuest(state) then session.dirty=true end
