@@ -6,6 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {runPython} from '../../tools/vibe-python.mjs';
+import {loadVerifiedMotionHistory,validateMotionEvolutionEvidence} from '../../tools/vibe2-motion-evolution.mjs';
 
 export const SHARED_CREATURE_SPECIES=Object.freeze({
   wolf:{bodyPlan:'QUADRUPED_CANINE',pairs:2,height:.90,signature:'WOLF_PACK_HOWL',palette:[.34,.34,.33]},
@@ -42,13 +43,35 @@ const quaternion=(x,y,z)=>{
  const a=Math.cos(x/2),b=Math.sin(x/2),c=Math.cos(y/2),d=Math.sin(y/2),e=Math.cos(z/2),f=Math.sin(z/2);
  return [b*c*e-a*d*f,a*d*e+b*c*f,a*c*f-b*d*e,a*c*e+b*d*f];
 };
-export function buildSharedCreature(species='wolf',{extended=false,textured=false,textureSize,detail='near'}={}){
+export function buildSharedCreature(species='wolf',{extended=false,textured=false,textureSize,detail='near',learningGameId=''}={}){
  if(!['near','mid','far'].includes(detail))throw Error('CREATURE_DETAIL_UNSUPPORTED');
  const detailScale=detail==='near'?1:detail==='mid'?.78:.60;
  textureSize=textureSize??(detail==='near'?512:256);
  const radial=n=>detail==='near'?n:Math.min(n,Math.max(6,Math.round(n*detailScale/2)*2));
  const id=String(species).toLowerCase(),cfg=SHARED_CREATURE_SPECIES[id];
  if(!cfg)throw Error('UNKNOWN_SHARED_CREATURE:'+id);
+ // 기존 검증 장부에서 동일 게임·종·체형·제작 책임의 실제 모션 증거만 회수한다.
+ // 범용 CREATURE 점수나 다른 종의 관절 수치는 이 제작기에 적용하지 않는다.
+ const historyBodyPlan=({wolf:'QUADRUPED',tortoise:'QUADRUPED',crocodile:'QUADRUPED',
+   spider:'CRAWLER',beetle:'CRAWLER',eagle:'FLYER',serpent:'SERPENT'})[id];
+ const learnedMotion={},learningEvidence=[];
+ if(learningGameId==='mare-essentia'&&historyBodyPlan){
+   const history=loadVerifiedMotionHistory(fileURLToPath(new URL('../../',import.meta.url)));
+   const rows=history.filter(row=>validateMotionEvolutionEvidence(row).pass
+     &&row.gameId===learningGameId&&row.platform==='ROBLOX'&&row.actorClass==='CREATURE'
+     &&row.bodyPlan===historyBodyPlan&&row.creatureSpecies===id
+     &&row.sourceOwnerFile==='assets/native-authoring/build-shared-creature.mjs');
+   for(const [knob,feature] of [['limbArc','BODY_PLAN_LOCOMOTION'],['headLead','BODY_PLAN_LOCOMOTION'],['tailFollow','CREATURE_SPECIES_ACTING']]){
+     const best=rows.filter(row=>row.featureId===feature&&typeof row.profile?.[knob]==='number')
+       .sort((a,b)=>b.afterScore-a.afterScore||a.evidenceId.localeCompare(b.evidenceId))[0];
+     if(!best)continue;
+     // 적용 한도는 기존 검증 범위보다 좁게 유지하고 본래 관절 제한/IK를 거친다.
+     const applied=Math.max(.9,Math.min(1.1,best.profile[knob]));
+     if(applied===1)continue;
+     learnedMotion[knob]=applied;
+     learningEvidence.push({knob,applied,evidenceId:best.evidenceId,sourceRevision:best.candidateRevision});
+   }
+ }
  const joints=[],world=[],addJoint=(name,parent,position)=>{
    const k=joints.length;joints.push({name,parent,position});
    world.push(parent<0?position:add(world[parent],position));return k;
@@ -936,7 +959,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const groundIK=restIK||((id==='wolf'||reptile||arthropod)&&['WALK','RUN','Walk','Run'].includes(clip));
    const fast=clip.toLowerCase()==='run',duty=arthropod?(fast?.58:.72):(fast?.55:.66);
    const stride=arthropod?(id==='spider'?(fast?.25:.16):(fast?.19:.12)):id==='wolf'?(fast?.36:.24):tortoise?(fast?.15:.10):(fast?.23:.15);
-   const lift=arthropod?(id==='spider'?(fast?.09:.065):(fast?.065:.045)):id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055);
+   const lift=(arthropod?(id==='spider'?(fast?.09:.065):(fast?.065:.045)):id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055))*(learnedMotion.limbArc??1);
    const drop=arthropod?(id==='spider'?.055:.045):id==='wolf'?.105:tortoise?.055:.060;
    const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
    const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
@@ -955,6 +978,11 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
         angles[hips]=[wolf?.12*restWeight*restScale:0,0,0];
         angles[head]=[.04*restWeight+(restIndex===1?.018*Math.sin(Math.PI*t)**2:0),0,0];
         if(wolf)angles[tail]=[.12*restWeight,0,0];
+      }
+      // 비전투 일반 자세의 머리·꼬리만 검증 수치를 재사용한다. 접지·공격·피격은 기존 책임 유지.
+      if(!groundIK&&/^(?:idle(?:_breath|_look)?|walk|run|fly_flap|fly_glide)$/i.test(clip)){
+        if(angles[head]&&learnedMotion.headLead!==undefined)angles[head]=mul(angles[head],learnedMotion.headLead);
+        if(angles[tail]&&learnedMotion.tailFollow!==undefined)angles[tail]=mul(angles[tail],learnedMotion.tailFollow);
       }
       const bounded=joints.map((_,b)=>(angles[b]||[0,0,0]).map((v,k)=>Math.max(-limits[b][k],Math.min(limits[b][k],v))));
       const rot=bounded.map(a=>quaternion(...a));
@@ -1028,6 +1056,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
    doc.animations.push(animation);
  }
+ if(learningEvidence.length)doc.extras={...(doc.extras||{}),verifiedMotionRecipeReuse:{gameId:learningGameId,species:id,evidence:learningEvidence,candidateRuntimeVerified:false}};
  const binary=new Uint8Array(length);let offset=0;for(const part of pieces){binary.set(part,offset);offset+=part.length}
  doc.buffers=[{byteLength:length}];
  const json=JSON.stringify(doc),encoded=Uint8Array.from(json,x=>x.charCodeAt(0));
@@ -1044,7 +1073,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  return {bytes:output,bodyPlan:cfg.bodyPlan,vertices:groups.reduce((n,g)=>n+g.p.length/3,0),
    triangles:groups.reduce((n,g)=>n+g.indices.length/3,0),jointCount:joints.length,clipNames:clips,
    detail,textureCount:doc.images?.length||0,textureSize:textured?textureSize:0,
-   sourceVerified:false,nativeRuntimeVerified:false,productionVerified:false,gameplayAuthority:false};
+   ...(learningEvidence.length?{learningEvidence}:{}),sourceVerified:false,nativeRuntimeVerified:false,productionVerified:false,gameplayAuthority:false};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const arg=process.argv.find(x=>x.startsWith('--species='));
@@ -1055,12 +1084,13 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   const extended=process.argv.includes('--extended-actions'),textured=process.argv.includes('--textured');
   const sizeArg=process.argv.find(x=>x.startsWith('--texture-size=')),textureSize=sizeArg?Number(sizeArg.split('=')[1]):undefined;
   const detailArg=process.argv.find(x=>x.startsWith('--detail=')),detail=detailArg?detailArg.split('=')[1]:'near';
+  const gameArg=process.argv.find(x=>x.startsWith('--game-id=')),learningGameId=gameArg?gameArg.slice('--game-id='.length):'';
   if(!wanted.length)throw Error('NO_CREATURE_SPECIES_REQUESTED');
   fs.mkdirSync(targetDir,{recursive:true});
   for(const id of new Set(wanted)){
-    const actor=buildSharedCreature(id,{extended,textured,textureSize,detail}),file=path.join(targetDir,'creature-'+id+(detail==='near'?'':'-'+detail)+(extended?'-actions':'')+(textured?'-pbr':'')+'.glb');
+    const actor=buildSharedCreature(id,{extended,textured,textureSize,detail,learningGameId}),file=path.join(targetDir,'creature-'+id+(detail==='near'?'':'-'+detail)+(extended?'-actions':'')+(textured?'-pbr':'')+'.glb');
     fs.writeFileSync(file,actor.bytes);
-    console.log(JSON.stringify({file,bodyPlan:actor.bodyPlan,detail:actor.detail,triangles:actor.triangles,skinnedJoints:actor.jointCount,clips:actor.clipNames,textureCount:actor.textureCount,textureSize:actor.textureSize,nativeRuntimeVerified:false}));
+    console.log(JSON.stringify({file,bodyPlan:actor.bodyPlan,detail:actor.detail,triangles:actor.triangles,skinnedJoints:actor.jointCount,clips:actor.clipNames,textureCount:actor.textureCount,textureSize:actor.textureSize,...(actor.learningEvidence?{learningEvidence:actor.learningEvidence}:{}),nativeRuntimeVerified:false}));
   }
   } finally { fs.rmSync(targetDir,{recursive:true,force:true}); }
 }
