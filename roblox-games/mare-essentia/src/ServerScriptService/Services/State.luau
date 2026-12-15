@@ -1239,6 +1239,15 @@ return function(D)
 			stats.tavernTierBox.ids = table.clone(paid.ids)
 			if paid.payment then stats.tavernTierBox.payment = table.clone(paid.payment) end
 		end
+		-- A disconnect before opting in settles the normal crew catch in the
+		-- snapshot, not in the running attempt. Active nets are never saved;
+		-- already recalled units are already ordinary ship supplies.
+		local ship = state.ship
+		local school = state._voyageSchool
+		if school and school.stage == "offer" and school.destination == state.portId then
+			ship = table.clone(ship)
+			ship.supplies = math.min(MAX_SUPPLIES, ship.supplies + school.amount)
+		end
 		local cardbook = state.cardbook and table.clone(state.cardbook)
 		if cardbook then
 			if cardbook.owned then cardbook.owned = table.clone(cardbook.owned) end
@@ -1255,7 +1264,7 @@ return function(D)
 			day = state.day,
 			startYear = state.startYear,
 			portId = state.portId,
-			ship = state.ship,
+			ship = ship,
 			cargo = state.cargo,
 			basis = state.basis,
 			discovered = state.discovered,

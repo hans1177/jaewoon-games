@@ -94,6 +94,7 @@ local ctx = {
 	now = function() return workspace:GetServerTimeNow() end,
 	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
 	practiceMatchId = function() return HttpService:GenerateGUID(false) end,
+	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
 	rng = function()
 		return random:NextNumber()
 	end,
@@ -1260,6 +1261,13 @@ local function onInvoke(player, action, payload)
 	if not ok then
 		warn("[Core] handler error:", action, success)
 		return reply(state, false, "오류가 발생했어요")
+	end
+	if action == "VoyageFishSchool" then
+		-- Small scene input receipt only: do not rerender the harbor or run world
+		-- ticks every time a player clears a lead, cast or recall stage.
+		if success then session.dirty = true end
+		local school = state.voyageEvent and state.voyageEvent.school
+		return { ok = success, message = message or "", school = if school and school.id == payload.id then school else nil }
 	end
 	if action == "HaggleBoardInput" then
 		return { ok = success, message = message or "", board = fieldRunId }
