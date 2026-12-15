@@ -4590,6 +4590,25 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				H.openCardAcquisition(storyRegion,selectedNode,nil,id,nil,nil,true)
 			end
 		end,
+		onPortugalFishery=function(action,id,value)
+			local episode=quests.PortugalFishery
+			local q=episode.contains(id) and quests.ById[id]
+			if busy or inField or H.sceneBusy or not q or not view.player or q.portId~=view.player.portId then return end
+			local status, live=rules.questStatus(view,id,q)
+			if action=="StoryChoose" then
+				if q.kind~="choice" or status~="available" and status~="active" then return end
+				local option=false
+				for _, row in q.choices do if row.value==value then option=true; break end end
+				if not option then return end
+			elseif action~="Claim" or status~="active" or not live or (tonumber(live.progress) or 0)<q.amount then
+				return
+			end
+			local result=H.call(action,{questId=id,value=value})
+			if result and result.ok then
+				close()
+				H.openCardAcquisition("europe",nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,{key=episode.Key})
+			end
+		end,
 		onCampaign=function(action,q,value)
 			if busy or not rules.mainChapterOf(q) or rules.questStatus(view,q.id,q)~="active" then return end
 			if q.portId and q.portId~=view.player.portId then return end
@@ -4816,7 +4835,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			trackStory(storyQuestId,false)
 			close(); closeDeck()
 			H.selectedMapPort = portId
-			H.cardAcquisitionMap = { port = portId, region = regionId, node = selectedNode, id = storyQuestId }
+			H.cardAcquisitionMap = { port = portId, region = regionId, node = selectedNode, id = storyQuestId,
+				journalKey=if storyQuestId==quests.PortugalFishery.Voyage then quests.PortugalFishery.Key else nil }
 			openTab("map", nil, nil, nil, true)
 		end,
 		onRouteAction = function(action, route, selectedNode)
@@ -26789,8 +26809,11 @@ function RENDERERS.map()
 	if H.cardAcquisitionMap then
 		local marker = H.cardAcquisitionMap
 		add(function()
-			return mkButton(content,"카드 획득 항로로 돌아가기",COLORS.gold,UDim2.new(1,-6,0,40),function()
-				H.openCardAcquisition(marker.region,marker.node,nil,marker.id)
+			return mkButton(content,if marker.journalKey then "이야기로 돌아가기" else "카드 획득 항로로 돌아가기",
+				COLORS.gold,UDim2.new(1,-6,0,40),function()
+				if marker.journalKey then
+					H.openCardAcquisition(marker.region,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,{key=marker.journalKey})
+				else H.openCardAcquisition(marker.region,marker.node,nil,marker.id) end
 			end)
 		end)
 	end
