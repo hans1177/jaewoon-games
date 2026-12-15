@@ -3378,3 +3378,9 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | relic_astrolabe.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_astrolabe.png |
 | `cardart/` | geo_bosphorus.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_bosphorus.png |
 | `cardart/` | me_ibn_sina_canon.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_ibn_sina_canon.png |
+| `cardart/` | site_ayutthaya.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_ayutthaya.png |
+| `cardart/` | bot_orchid.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_orchid.png |
+| `cardart/` | sa_angkor_water_network.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/sa_angkor_water_network.png |
+| `cardart/` | site_goree.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_goree.png |
+| `cardart/` | af_timbuktu_important_stars.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_timbuktu_important_stars.png |
+| `cardart/` | af_sahel_justice_manuscript.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_sahel_justice_manuscript.png |
