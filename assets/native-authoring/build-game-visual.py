@@ -174,91 +174,125 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
     if (source.resolve()!=source or not source.is_dir() or source==repo or repo in source.parents
             or source==dst or source in dst.parents or dst in source.parents):
         raise RuntimeError('BUILDING_LEARNING_PRIVATE_SOURCE_REQUIRED')
-    receipt_path=source/'evidence.json'
-    model_path=source/'asset.glb'
-    for file,limit in ((receipt_path,1024*1024),(model_path,40*1024*1024)):
-        if (file.resolve()!=file or not file.is_file() or file.is_symlink()
-                or not 0<file.stat().st_size<=limit):
-            raise RuntimeError('BUILDING_LEARNING_SOURCE_FILE_INVALID')
-    receipt_bytes=receipt_path.read_bytes()
-    model_bytes=model_path.read_bytes()
-    receipt_sha=hashlib.sha256(receipt_bytes).hexdigest()
-    asset_sha=hashlib.sha256(model_bytes).hexdigest()
-    receipt=json.loads(receipt_bytes)
-    previous=receipt.get('openSourceModule') or {}
-    prior_spec=previous.get('buildingSpec')
-    if (len(model_bytes)<20 or model_bytes[:4]!=b'glTF'
-            or receipt.get('artifactHash')!=asset_sha
-            or receipt.get('assetId')!=ARGS.asset_id or receipt.get('profile')!='building'
-            or receipt.get('targetPlatforms')!=['ROBLOX']
-            or receipt.get('license')!='project-original' or receipt.get('styleExpression')!=STYLE
-            or receipt.get('pbrMeshQa',{}).get('pass') is not True
-            or previous.get('kind')!='design' or previous.get('sourceRights')!='PROJECT_ORIGINAL_ART'
-            or previous.get('generatedGeometry') is not True or previous.get('externalInputs')!=[]
-            or not isinstance(prior_spec,dict)):
-        raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
-    # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
-    defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-              'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR'}
-    for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose'):
-        if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
-            raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
-    prior_lod=prior_spec.get('detailLevel','NEAR')
-    prior_texture=previous.get('surfaceTextureSize')
-    if (prior_lod not in ('NEAR','MID','FAR')
-            or ('detailLevel' in BUILDING_SPEC and BUILDING_SPEC['detailLevel']!=prior_lod)
-            or type(prior_texture) is not int
-            or prior_texture not in {'NEAR':(256,512),'MID':(256,),'FAR':(128,)}[prior_lod]):
-        raise RuntimeError('BUILDING_LEARNING_DETAIL_MISMATCH')
+    # 단일 증빙 폴더 또는 같은 설계의 검증 후보 폴더 묶음(최대 12개).
+    # 실제 검증된 동일 설계 후보끼리만 비교하며 명시 상세도와 문화권·치수는 바꾸지 않는다.
+    if (source/'evidence.json').exists() or (source/'asset.glb').exists():
+        candidate_dirs=[source]
+    else:
+        candidate_dirs=sorted(source.iterdir())
+        if not 1<=len(candidate_dirs)<=12 or any(
+                item.resolve()!=item or not item.is_dir() or item.is_symlink()
+                or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,80}',item.name) for item in candidate_dirs):
+            raise RuntimeError('BUILDING_LEARNING_CANDIDATE_DIRECTORY_INVALID')
     revision=subprocess.check_output(['git','rev-parse','refs/heads/main'],cwd=repo,text=True,timeout=15).strip()
     if not re.fullmatch(r'[0-9a-f]{40}',revision):
         raise RuntimeError('BUILDING_LEARNING_MAIN_REVISION_INVALID')
     memory=json.loads(subprocess.check_output(['git','show',revision+':.vibe2/experience.json'],cwd=repo,timeout=20))
-    matches=[];rejected=set()
-    for record in memory.get('records',[]):
-        if (not isinstance(record,dict) or record.get('verified') is not True
-                or record.get('reusable') is not True or record.get('retrievalEligible') is False
-                or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox'
-                or record.get('quarantineReason') or record.get('infrastructureFailure') is True):
+    source_hashes={}
+    eligible=[];rejected_ids=set();evaluated=0
+    for source in candidate_dirs:
+        receipt_path=source/'evidence.json'
+        model_path=source/'asset.glb'
+        for file,limit in ((receipt_path,1024*1024),(model_path,40*1024*1024)):
+            if (file.resolve()!=file or not file.is_file() or file.is_symlink()
+                    or not 0<file.stat().st_size<=limit):
+                raise RuntimeError('BUILDING_LEARNING_SOURCE_FILE_INVALID')
+        receipt_bytes=receipt_path.read_bytes()
+        model_bytes=model_path.read_bytes()
+        receipt_sha=hashlib.sha256(receipt_bytes).hexdigest()
+        asset_sha=hashlib.sha256(model_bytes).hexdigest()
+        receipt=json.loads(receipt_bytes)
+        previous=receipt.get('openSourceModule') or {}
+        prior_spec=previous.get('buildingSpec')
+        if (len(model_bytes)<20 or model_bytes[:4]!=b'glTF'
+                or receipt.get('artifactHash')!=asset_sha
+                or receipt.get('assetId')!=ARGS.asset_id or receipt.get('profile')!='building'
+                or receipt.get('targetPlatforms')!=['ROBLOX']
+                or receipt.get('license')!='project-original' or receipt.get('styleExpression')!=STYLE
+                or receipt.get('pbrMeshQa',{}).get('pass') is not True
+                or previous.get('kind')!='design' or previous.get('sourceRights')!='PROJECT_ORIGINAL_ART'
+                or previous.get('generatedGeometry') is not True or previous.get('externalInputs')!=[]
+                or not isinstance(prior_spec,dict)):
+            raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
+        # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
+        defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR'}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose'):
+            if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
+                raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
+        prior_lod=prior_spec.get('detailLevel','NEAR')
+        prior_texture=previous.get('surfaceTextureSize')
+        if (prior_lod not in ('NEAR','MID','FAR')
+                or type(prior_texture) is not int
+                or prior_texture not in {'NEAR':(256,512),'MID':(256,),'FAR':(128,)}[prior_lod]):
+            raise RuntimeError('BUILDING_LEARNING_DETAIL_MISMATCH')
+        if 'detailLevel' in BUILDING_SPEC and BUILDING_SPEC['detailLevel']!=prior_lod:
+            if len(candidate_dirs)==1:raise RuntimeError('BUILDING_LEARNING_DETAIL_MISMATCH')
             continue
-        ident=record.get('id')
-        if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
-        proof={v for v in record.get('evidence',[]) if isinstance(v,str)}
-        if ('asset-sha256:'+asset_sha not in proof
-                or any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in proof)):
+        triangles=receipt.get('triangleCount')
+        if type(triangles) is not int or not 4<=triangles<=450000:
+            raise RuntimeError('BUILDING_LEARNING_TRIANGLE_COUNT_INVALID')
+        evaluated+=1
+        matches=[];rejected=set()
+        for record in memory.get('records',[]):
+            if (not isinstance(record,dict) or record.get('verified') is not True
+                    or record.get('reusable') is not True or record.get('retrievalEligible') is False
+                    or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox'
+                    or record.get('quarantineReason') or record.get('infrastructureFailure') is True):
+                continue
+            ident=record.get('id')
+            if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
+            proof={v for v in record.get('evidence',[]) if isinstance(v,str)}
+            if ('asset-sha256:'+asset_sha not in proof
+                    or any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in proof)):
+                continue
+            outcome=str(record.get('outcome','')).upper()
+            if outcome=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):
+                rejected.add(ident);continue
+            if (outcome!='PASS' or 'asset-authoring-evidence-sha256:'+receipt_sha not in proof
+                    or not {'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS',
+                            'roblox-open-cloud-exact-candidate:PASS','provider:ROBLOX_OFFICIAL_CLOUD_API_ONLY',
+                            'roblox-independent-qa:PASS','roblox-regression:PASS'}<=proof
+                    or proof&{'VERIFIED_BUILDING_GRAMMAR_FAILURE','verified-marker:VERIFIED_BUILDING_GRAMMAR_FAILURE'}
+                    or not any(re.fullmatch(r'(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*',v) for v in proof)
+                    or not any(re.fullmatch(r'(?:runtime-evidence-ref|qa-evidence-ref):\S+',v) for v in proof)):
+                continue
+            revisions=[v.split(':',1)[1] for v in proof if re.fullmatch(r'source-revision:[0-9a-f]{40}',v)]
+            if len(revisions)!=1:continue
+            old_revision=revisions[0]
+            if subprocess.run(['git','merge-base','--is-ancestor',old_revision,revision],cwd=repo,
+                              stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15).returncode!=0:continue
+            if old_revision not in source_hashes:
+                old_source=subprocess.check_output(['git','show',old_revision+':assets/native-authoring/build-game-visual.py'],cwd=repo,timeout=15)
+                source_hashes[old_revision]=hashlib.sha256(old_source).hexdigest()
+            if source_hashes[old_revision]!=receipt.get('sourceHash'):continue
+            matches.append((ident,old_revision))
+        if rejected:
+            rejected_ids.update(rejected)
             continue
-        outcome=str(record.get('outcome','')).upper()
-        if outcome=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):
-            rejected.add(ident);continue
-        if (outcome!='PASS' or 'asset-authoring-evidence-sha256:'+receipt_sha not in proof
-                or 'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS' not in proof
-                or 'roblox-open-cloud-runtime:PASS' not in proof
-                or not any(re.fullmatch(r'(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*',v) for v in proof)
-                or not any(re.fullmatch(r'(?:runtime-evidence-ref|qa-evidence-ref):\S+',v) for v in proof)):
-            continue
-        revisions=[v.split(':',1)[1] for v in proof if re.fullmatch(r'source-revision:[0-9a-f]{40}',v)]
-        if len(revisions)!=1:continue
-        old_revision=revisions[0]
-        if subprocess.run(['git','merge-base','--is-ancestor',old_revision,revision],cwd=repo,
-                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15).returncode!=0:continue
-        old_source=subprocess.check_output(['git','show',old_revision+':assets/native-authoring/build-game-visual.py'],cwd=repo,timeout=15)
-        if hashlib.sha256(old_source).hexdigest()!=receipt.get('sourceHash'):continue
-        matches.append((ident,old_revision))
-    if rejected:
+        if matches:
+            ident,old_revision=sorted(matches)[0]
+            eligible.append({'id':ident,'revision':old_revision,'lod':prior_lod,'texture':prior_texture,
+                'assetSha':asset_sha,'receiptSha':receipt_sha,'bytes':len(model_bytes),'triangles':triangles})
+    if not eligible and rejected_ids:
         raise RuntimeError('BUILDING_LEARNING_VERIFIED_FAILURE_REUSE_BLOCKED')
-    if matches:
-        ident,old_revision=sorted(matches)[0]
+    if eligible:
+        # 상세도가 명시되지 않으면 검증된 가장 높은 상세도를 유지하고 같은 상세도에서만 비용을 줄인다.
+        selected=min(eligible,key=lambda row:({'NEAR':0,'MID':1,'FAR':2}[row['lod']],row['bytes'],row['triangles'],row['assetSha'],row['id']))
         applied=[]
         if 'detailLevel' not in BUILDING_SPEC:
-            BUILDING_SPEC['detailLevel']=prior_lod
+            BUILDING_SPEC['detailLevel']=selected['lod']
             applied.append('detailLevel')
-        BUILDING_LEARNING={'status':'VERIFIED_RECIPE_REUSED','experienceId':ident,
-            'memoryRevision':revision,'sourceRevision':old_revision,'sourceAssetSha256':asset_sha,
-            'sourceReceiptSha256':receipt_sha,'sourceTextureSize':prior_texture,'appliedKeys':applied,
+        BUILDING_LEARNING={'status':'VERIFIED_RECIPE_REUSED','experienceId':selected['id'],
+            'memoryRevision':revision,'sourceRevision':selected['revision'],'sourceAssetSha256':selected['assetSha'],
+            'sourceReceiptSha256':selected['receiptSha'],'sourceTextureSize':selected['texture'],'appliedKeys':applied,
+            'evaluatedCandidateCount':evaluated,'verifiedCandidateCount':len(eligible),'rejectedExperienceIds':sorted(rejected_ids),
+            'selectionRule':'HIGHEST_VERIFIED_DETAIL_THEN_SMALLEST_ACTUAL_BYTES_THEN_TRIANGLES',
+            'selectedPriorBytes':selected['bytes'],'selectedPriorTriangles':selected['triangles'],
             'newExperienceAwarded':False,'runtimeVerified':False,'automaticPromotionAllowed':False}
     else:
-        BUILDING_LEARNING={'status':'NO_VERIFIED_MATCH','memoryRevision':revision,
-            'newExperienceAwarded':False,'runtimeVerified':False,'automaticPromotionAllowed':False}
+        BUILDING_LEARNING={'status':'NO_VERIFIED_MATCH','memoryRevision':revision,'evaluatedCandidateCount':evaluated,
+            'verifiedCandidateCount':0,'newExperienceAwarded':False,'runtimeVerified':False,'automaticPromotionAllowed':False}
 AXES = STYLE.get('axes', {})
 FAMILY = str(STYLE.get('sourceStyleFamily', 'STYLIZED_FANTASY')).upper()
 SOFT = AXES.get('SHAPE_TEMPER') == 'ROUND' or any(v in FAMILY for v in ('COZY','CARTOON','CHIBI'))
