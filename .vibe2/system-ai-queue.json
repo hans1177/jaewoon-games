@@ -351198,6 +351198,78 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/company-high-end-visual-contract.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-69bdd6083f0d7edc8156908d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b78d6b342c66a18de27d3303f503ee35bb66d495",
+        "qa-auto-source-head:eb914cc821c1a3077dab493dd569f89f7f4aca6d",
+        "qa-auto-source-blob:87fd5bda8ba5fc458dbe9ac3023083d14e36870d:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-6b5287b0bbcd9cf77cb7c678",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/assets_wanted.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e7b6cea41cc7b107fc67bb078222be9b732e7653",
+        "qa-auto-source-head:b78d6b342c66a18de27d3303f503ee35bb66d495",
+        "qa-auto-source-blob:b3df846cacdbf6a03c9cf592ae8238a097aab4af:tools/devloop/assets_wanted.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-roblox-dedicated-experience.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -354100,6 +354172,16 @@
       "runId": "49432375364",
       "head": "335791794bd5c54b87766d29b60dd711b4701abb",
       "createdAt": "2026-12-15T00:47:50.000Z"
+    },
+    {
+      "runId": "49432998685",
+      "head": "b78d6b342c66a18de27d3303f503ee35bb66d495",
+      "createdAt": "2026-12-15T00:51:47.000Z"
+    },
+    {
+      "runId": "49433035082",
+      "head": "eb914cc821c1a3077dab493dd569f89f7f4aca6d",
+      "createdAt": "2026-12-15T00:52:01.000Z"
     }
   ],
   "updatedAt": "2026-12-14T10:28:50.008Z"
