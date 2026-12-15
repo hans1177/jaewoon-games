@@ -81,6 +81,114 @@ return function(D, S)
 		return nil
 	end
 
+	-- One server-issued opportunity replaces only the primary, manually played
+	-- school. The other voyage events and the original maximum stay unchanged.
+	local function schoolSupplies(state, amount)
+		local n = math.max(0, math.min(amount, S.State.maxSupplies() - state.ship.supplies))
+		state.ship.supplies += n
+		return n
+	end
+
+	local function schoolClock(ctx)
+		if not ctx or type(ctx.now) ~= "function" then return nil end
+		local now = ctx.now()
+		return if type(now) == "number" and now >= 0 and now < math.huge then now else nil
+	end
+
+	local function schoolView(state, run)
+		if not state.voyageEvent or state.voyageEvent.kind ~= "school" then return end
+		state.voyageEvent.school = {
+			id = run.id, stage = run.stage, largeSide = run.largeSide, saved = run.saved,
+			spout = run.spout, dive = run.dive, recover = run.recover, untilTime = run.untilTime,
+			target = run.target, readyAt = run.readyAt, primaryUsed = run.primaryUsed, net = run.net and run.net.kind,
+			netReady = run.net and run.net.ready, tookLarge = run.tookLarge, survivorUsed = run.survivorUsed,
+		}
+	end
+
+	local function closeSchool(state, run)
+		if run.stage == "offer" then
+			run.saved = schoolSupplies(state, run.amount)
+		end
+		run.stage, run.net = "done", nil
+		state._voyageSchool = nil
+		schoolView(state, run)
+		return run.saved
+	end
+
+	function handlers.VoyageFishSchool(state, p, ctx)
+		local run, now = state._voyageSchool, schoolClock(ctx)
+		local last = state.voyageEvent and state.voyageEvent.school
+		if type(p) == "table" and p.action == "leave" and last and last.id == p.id and last.stage == "done" then
+			return true, "" -- scene teardown may acknowledge the already settled catch
+		end
+		if type(p) ~= "table" or not run or not now or p.id ~= run.id or state.portId ~= run.destination then
+			return false, "진행 중인 어군이 없어요"
+		end
+		if p.action == "leave" or now > run.expiry then
+			local n = closeSchool(state, run)
+			return true, string.format("어군 조업 종료 · 확보 보급품 %d", n)
+		end
+		if state.pendingBattle or state.seaBoss then
+			closeSchool(state, run)
+			return false, "다른 해상 사건을 먼저 마쳐야 해요"
+		end
+		if run.stage == "offer" then
+			if p.action ~= "begin" then return false, "먼저 직접 조업을 시작해 주세요" end
+			run.stage = "active"
+			run.spout, run.dive, run.recover, run.untilTime = now + 4.5, now + 9, now + 10.2, now + 17
+			schoolView(state, run)
+			return true, "어군이 갈라집니다. 지나갈 길목을 먼저 잡으세요"
+		end
+		if now >= run.untilTime then
+			local n = closeSchool(state, run)
+			return true, string.format("어군이 흩어졌어요 · 확보 보급품 %d", n)
+		end
+		local afterWhale = now >= run.recover
+		if now >= run.dive and run.net and run.net.kind == "large" then run.net = nil end
+		local msg
+		if p.action == "lead" then
+			if afterWhale or now >= run.dive or run.target or (p.side ~= -1 and p.side ~= 1) then
+				return false, "이미 몰이 중이거나 물고기떼가 지나갔어요"
+			end
+			local large = p.side == run.largeSide
+			if (large and p.pace ~= "fast") or (not large and p.pace ~= "steady") then
+				return false, "큰 떼는 가속, 작은 떼는 서행으로 접근하세요"
+			end
+			run.target, run.readyAt = p.side, now + (if large then 0.75 else 1.35)
+			msg = if large then "가속 중 · 큰 떼의 앞을 막아요" else "서행 중 · 작은 떼가 달아나지 않게 앞을 막아요"
+		elseif p.action == "cast" then
+			if run.net or (p.side ~= -1 and p.side ~= 1) then return false, "먼저 그물을 회수하세요" end
+			if afterWhale then
+				if run.survivorUsed or p.side ~= -run.largeSide then return false, "살아남은 작은 떼가 있는 쪽으로 조타하세요" end
+				if run.saved >= run.amount then return false, "이번 어군을 이미 모두 확보했어요" end
+				run.survivorUsed = true
+				run.net = { kind = "survivor", ready = now + 0.55, amount = run.small }
+				msg = "살아남은 떼에 그물을 던졌어요. 회수하면 확보돼요"
+			else
+				if now >= run.dive or run.primaryUsed or p.side ~= run.target or not run.readyAt or now < run.readyAt then
+					return false, "앞 길목에서 어군이 가까워진 뒤 그물을 던지세요"
+				end
+				local large = run.target == run.largeSide
+				run.primaryUsed = true
+				run.net = { kind = if large then "large" else "small", ready = now + (if large then 1.20 else 0.55),
+					amount = if large then run.amount - run.small else run.small }
+				msg = "그물이 찼어요. 배로 회수해야 확보돼요"
+			end
+		elseif p.action == "recall" then
+			if not run.net or now < run.net.ready then return false, "아직 회수할 그물이 없어요" end
+			local net = run.net
+			run.net = nil
+			local gained = schoolSupplies(state, math.min(net.amount, run.amount - run.saved))
+			run.saved += gained
+			if net.kind == "large" then run.tookLarge = true end
+			msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
+		else
+			return false, "지금 할 수 없는 조업이에요"
+		end
+		schoolView(state, run)
+		return true, msg
+	end
+
 	function handlers.Sail(state, p, ctx)
 		local toId = p.portId
 		local to = type(toId) == "string" and D.Ports.Ports[toId]
@@ -100,6 +208,7 @@ return function(D, S)
 			return false, "선체가 너무 손상됐어요. 수리가 필요해요"
 		end
 		-- 거절된 출항은 이전 항해의 미처리 기록을 변경하지 않는다.
+		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
 		state.voyageChoice = nil
 		state.voyageBonusDays = nil
 		state.seaBoss = nil
@@ -176,7 +285,27 @@ return function(D, S)
 				table.insert(events, extra)
 			end
 		end
-		for _, ev in events do
+		-- Potentially conflicting secondary encounters (including ship damage,
+		-- supply theft and battles) keep their exact old event ordering.
+		local manualSchool = p.fishSchool == true and event.kind == "school"
+		for i = 2, #events do
+			if events[i].kind ~= "school" then manualSchool = false end
+		end
+		local schoolRun
+		if manualSchool and type(ctx.fishSchoolId) == "function" then
+			local now = schoolClock(ctx)
+			local issued, id = pcall(ctx.fishSchoolId)
+			if now and issued and type(id) == "string" and #id == 36 and string.match(tostring(id), "^[%x%-]+$")
+				and event.amount >= 10 and event.amount <= 25 then
+				local amount = math.max(0, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies))
+				if amount >= 2 then
+					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0,
+						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
+						largeSide = if (state.day + event.amount) % 2 == 0 then -1 else 1 }
+				end
+			end
+		end
+		for i, ev in events do
 			local event = ev
 		-- 사건
 			if event.kind == "calm" then
@@ -198,10 +327,14 @@ return function(D, S)
 					table.insert(msgs, string.format("열병으로 선원 %d명을 잃었다", loss))
 				end
 			elseif event.kind == "school" then
-				local room = S.State.maxSupplies() - state.ship.supplies
-				local n = math.min(event.amount, room)
-				state.ship.supplies += n
-				table.insert(msgs, string.format("물고기떼를 만나 그물을 던졌다! 보급품 +%d", n))
+				if i == 1 and schoolRun then
+					table.insert(msgs, "물고기떼 발견 · 직접 조업하거나 선원들에게 맡길 수 있어요")
+				else
+					-- Preserve primary reservation priority when both rolls are schools.
+					local reserved = if schoolRun then schoolRun.amount else 0
+					local n = schoolSupplies(state, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies - reserved))
+					table.insert(msgs, string.format("물고기떼를 만나 그물을 던졌다! 보급품 +%d", n))
+				end
 				moraleAdd(6)
 			elseif event.kind == "merchant" then
 				-- 상선 조우: 도착 후 어떻게 대할지 고른다 (VoyageChoice)
@@ -381,6 +514,10 @@ return function(D, S)
 
 		-- 연출용 기록(저장 안 함): 3D 항해 장면이 사건을 그린다
 		state.voyageEvent = { kind = event.kind, all = (function() local k = {} for _, e in events do table.insert(k, e.kind) end return k end)(), won = event.kind == "pirates" and not avoidedPirates and state.lastBattle ~= nil and state.lastBattle.winner == "a" or nil }
+		if schoolRun then
+			state._voyageSchool = schoolRun
+			schoolView(state, schoolRun)
+		end
 		-- 실제 발생한 사건의 참고 기록만 안내한다. 동일 카드 안내는 항해당 한 번.
 		local mentioned = {}
 		for _, occurred in events do

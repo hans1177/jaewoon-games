@@ -90,6 +90,7 @@ end
 -- 항해 사건 소품과 수생 관절의 프레임 갱신. 긴 play 함수의 레지스터를 분리한다.
 local function updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, active, near, eventCenter)
 	for _, pr in props do
+		if pr.schoolWhale then continue end -- driven by the actual school clock below
 		if pr.always then
 			-- [해역 배경] 항해 내내 앞에서 다가와 옆으로 지나가고, 지나가면 다시 앞에서 나타난다.
 			local front = ((pr.loop - k * total * 0.35) % 1700) - 520
@@ -124,6 +125,141 @@ local function updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, ac
 			pr.m:PivotTo(CFrame.new(p.X, -500, p.Z))
 		end
 	end
+end
+
+-- Manual school: actual existing steering selects a lead lane. The server
+-- owns the clock, the net and the supplies; this controller only displays them.
+local function schoolControls(gui, offer, send)
+	local panel = Instance.new("Frame")
+	panel.Name = "VoyageSchoolControls"
+	panel.AnchorPoint = Vector2.new(0.5, 0)
+	panel.Position = UDim2.fromScale(0.5, 0.32)
+	panel.Size = UDim2.new(0.88, 0, 0, 79)
+	panel.BackgroundTransparency = 1
+	panel.Visible = false
+	panel.Parent = gui
+	local bound = Instance.new("UISizeConstraint", panel)
+	bound.MaxSize = Vector2.new(450, 79)
+	local cap = Instance.new("TextLabel")
+	cap.Name = "SchoolSignal"
+	cap.BackgroundTransparency = 1
+	cap.Size = UDim2.new(1, 0, 0, 34)
+	cap.TextWrapped = true
+	cap.TextColor3 = Color3.fromRGB(255, 237, 194)
+	cap.TextStrokeTransparency = 0.1
+	cap.Font = Enum.Font.GothamBold
+	cap.TextSize = 14
+	cap.ZIndex = 12
+	cap.Parent = panel
+	local function button(name, x, w)
+		local b = Instance.new("TextButton")
+		b.Name, b.Position, b.Size = name, UDim2.new(x, 0, 0, 35), UDim2.new(w, -4, 0, 44)
+		b.BackgroundColor3 = Color3.fromRGB(29, 47, 55)
+		b.TextColor3 = Color3.fromRGB(255, 237, 194)
+		b.BorderSizePixel, b.TextSize = 0, 13
+		b.TextWrapped, b.Font, b.ZIndex = true, Enum.Font.GothamBold, 12
+		b.Parent = panel
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+		return b
+	end
+	local action, leave = button("SchoolAction", 0, 0.66), button("SchoolLeave", 0.67, 0.33)
+	local control = { status = offer, busy = false, stopped = false }
+	local lane, intent, side, pace
+	local function request(verb, chosen, speed)
+		if control.busy or control.stopped or not gui.Parent then return end
+		control.busy = true
+		control.sent = (control.sent or 0) + 1
+		local sent = control.sent
+		task.delay(3, function()
+			if not gui.Parent or sent ~= control.sent or not control.busy then return end
+			control.busy = false
+			control.note, control.noteUntil = "응답이 늦어요. 기존 그물을 다시 확인할 수 있어요.", os.clock() + 2
+			if verb == "leave" then control.stopped = true end
+		end)
+		task.spawn(function()
+			local ok, result = pcall(send, offer.id, verb, chosen, speed)
+			if not gui.Parent or sent ~= control.sent then return end
+			control.busy = false
+			if ok and result then
+				local fresh = result.school
+				if fresh and fresh.id == offer.id then control.status = fresh end
+				control.note = result.message
+				control.noteUntil = os.clock() + 1.7
+				if control.status.stage == "done" or verb == "leave" then control.stopped = true end
+			elseif verb == "leave" then
+				control.stopped = true -- normal sail exit retries the same bound offer
+			else
+				control.note, control.noteUntil = "응답이 늦어요. 다시 시도하거나 조업을 끝낼 수 있어요.", os.clock() + 2
+			end
+		end)
+	end
+	action.Activated:Connect(function()
+		if intent then request(intent, side, pace) end
+	end)
+	leave.Activated:Connect(function() request("leave") end)
+	function control:step(active, automatic, steer)
+		if self.stopped then panel.Visible = false; return false end
+		if automatic then
+			panel.Visible = false
+			request("leave")
+			return false
+		end
+		if active and not self.seenAt then self.seenAt = os.clock() end
+		local r = self.status
+		local now = workspace:GetServerTimeNow()
+		if not self.seenAt then return false end
+		if r.stage == "done" or (r.stage == "active" and now >= r.untilTime)
+			or (r.stage == "offer" and os.clock() - self.seenAt > 8) then
+			panel.Visible = false
+			request("leave")
+			return false
+		end
+		lane = if steer < -0.42 then -1 elseif steer > 0.42 then 1 else nil
+		intent, side, pace = nil, nil, nil
+		leave.Text = if r.stage == "offer" then "선원에게 맡기기" else "조업 끝내기"
+		local signal
+		if r.stage == "offer" then
+			signal = "어군 발견 · 앞질러 두 갈래로 몰아 보세요"
+			intent, action.Text = "begin", "직접 조업"
+		elseif now >= r.dive and now < r.recover then
+			signal = if r.tookLarge then "고래가 물속으로 잠겼어요. 회수한 그물은 안전해요." else "고래가 회수하지 못한 큰 떼를 삼켰어요!"
+			action.Text = "잠수 경고"
+		elseif r.net and not (r.net == "large" and now >= r.dive) then
+			signal = if now >= r.spout and now < r.dive then "고래가 물을 뿜어요! 잠수 전에 그물을 회수하세요" else "그물을 배로 끌어올려야 보급품으로 확보돼요"
+			intent, action.Text = if now >= r.netReady then "recall" else nil, "그물 회수"
+		elseif now >= r.recover then
+			local target = -r.largeSide
+			signal = (if target < 0 then "왼쪽" else "오른쪽") .. " · 살아남은 떼에 그물을 한 번 더 던질 수 있어요"
+			if r.survivorUsed then
+				signal = string.format("조업 완료 · 확보 보급품 %d", r.saved)
+				action.Text = "길을 계속 갑니다"
+			else
+				intent, side, action.Text = if lane == target then "cast" else nil, target, "남은 떼에 그물"
+			end
+		elseif r.primaryUsed then
+			signal = string.format("회수 완료 · 확보 %d. 고래가 지나가면 남은 떼를 볼 수 있어요", r.saved)
+			action.Text = "남은 떼 기다리기"
+		elseif r.target then
+			signal = if now >= r.spout then "고래가 물을 뿜어요! 잠수 전에 회수하세요" else "어군의 진행 방향 앞 길목에서 기다리세요"
+			local reached = lane == r.target and now >= r.readyAt
+			intent, side, action.Text = if reached then "cast" else nil, r.target, "그물 던지기"
+		else
+			local big = if r.largeSide < 0 then "왼쪽" else "오른쪽"
+			local small = if r.largeSide > 0 then "왼쪽" else "오른쪽"
+			signal = big .. " 큰 떼: 가속 · " .. small .. " 작은 떼: 서행. 먼저 원하는 쪽으로 조타하세요."
+			local large = lane == r.largeSide
+			if lane then intent, side, pace = "lead", lane, if large then "fast" else "steady" end
+			action.Text = if lane then (if large then "가속해 큰 떼 앞막기" else "서행해 작은 떼 앞막기") else "양쪽 중 한 곳으로 조타"
+			if now >= r.spout then signal = "고래 물기둥! " .. signal end
+		end
+		cap.Text = if self.note and not intent and os.clock() < (self.noteUntil or 0) then self.note else signal
+		action.Interactable = not self.busy and intent ~= nil
+		action.TextTransparency = if action.Interactable then 0 else 0.38
+		leave.Interactable = not self.busy
+		panel.Visible = true
+		return true
+	end
+	return control
 end
 
 -- 해역별 날씨 표현. 확률은 연출용이며 항해 예보·사건 판정은 서버에서 정한다.
@@ -1575,21 +1711,7 @@ function VoyageScene.play(info)
 		end
 		folder:SetAttribute("VoyageAutoSlotCount", placed)
 	end
-	if ev.kind == "drift" or ev.kind == "wreck" then
-		-- 등록된 실제 통과 난파선만 수면에 부분 잠김으로 배치한다.
-		local isWreck = ev.kind == "wreck"
-		local rec = addProp("Naval", if isWreck then "ship-wreck" else "barrel",
-			if isWreck then 18 else 3, if isWreck then 36 else 14, 0.5, math.pi / 2, 0)
-		if rec then
-			local _, size = rec.m:GetBoundingBox()
-			rec.y -= size.Y * (if isWreck then 0.55 else 0.40)
-		end
-	elseif ev.kind == "dolphins" then
-		addSpray(18, 0.46, 16, 40, 3)
-		addSpray(-22, 0.5, 18, 40, 3)
-		addSpray(30, 0.54, 15, 40, 3)
-		addSpray(-34, 0.58, 17, 40, 3)
-	elseif ev.kind == "whale" then
+	local function addVoyageWhale()
 		local whale = addProp("Animals", "discovery_whale", 24, 40, 0.5, math.pi / 2, 0)
 		if whale then
 			local _, size = whale.m:GetBoundingBox()
@@ -1638,6 +1760,25 @@ function VoyageScene.play(info)
 		local plume = addSpray(40, 0.5, 34, 60, 7)
 		local mist = addSpray(43, 0.5, 26, 30, 5)
 		plume.whaleSpray, mist.whaleSpray = true, true
+		return whale, plume, mist
+	end
+	local school
+	if ev.kind == "drift" or ev.kind == "wreck" then
+		-- 등록된 실제 통과 난파선만 수면에 부분 잠김으로 배치한다.
+		local isWreck = ev.kind == "wreck"
+		local rec = addProp("Naval", if isWreck then "ship-wreck" else "barrel",
+			if isWreck then 18 else 3, if isWreck then 36 else 14, 0.5, math.pi / 2, 0)
+		if rec then
+			local _, size = rec.m:GetBoundingBox()
+			rec.y -= size.Y * (if isWreck then 0.55 else 0.40)
+		end
+	elseif ev.kind == "dolphins" then
+		addSpray(18, 0.46, 16, 40, 3)
+		addSpray(-22, 0.5, 18, 40, 3)
+		addSpray(30, 0.54, 15, 40, 3)
+		addSpray(-34, 0.58, 17, 40, 3)
+	elseif ev.kind == "whale" then
+		addVoyageWhale()
 	elseif ev.kind == "merchant" then
 		addProp("Naval", "ship-medium", 16, -70, 0.55, math.pi)
 		addProp("Naval", "boat-sail-a", 9, -110, 0.4, math.pi)
@@ -1672,8 +1813,21 @@ function VoyageScene.play(info)
 		for i = 1, 8 do
 			local m = info.place(folder, "Cargo", "fish-large", ORIGIN, 4)
 			if m then
-				table.insert(fish, { m = m, side = 18 + (i % 4) * 9, phase = i * 0.8, along = (i - 4) * 14 })
+				table.insert(fish, { m = m, side = 18 + (i % 4) * 9, phase = i * 0.8, along = (i - 4) * 14, large = i <= 5 })
 			end
+		end
+	end
+
+	if manual and ev.kind == "school" and ev.school and ev.school.stage == "offer" and info.fishSchoolAction and #fish == 8 then
+		local whale, plume, mist = addVoyageWhale()
+		if whale then
+			whale.schoolWhale, plume.schoolWhale, mist.schoolWhale = true, true, true
+			school = schoolControls(gui, ev.school, info.fishSchoolAction)
+			school.whale, school.plume, school.mist = whale, plume, mist
+		else
+			-- Unavailable model never produces an interactive or fake whale.
+			plume.m:Destroy(); mist.m:Destroy()
+			table.remove(props); table.remove(props)
 		end
 	end
 
@@ -1907,8 +2061,9 @@ function VoyageScene.play(info)
 	local yaw = yawOf(select(2, positionAt(pts, cum, 0)))
 	local dist = 0
 	local fading = false
-	while not skipped and dist < total and gui.Parent do
-		local dt = RunService.Heartbeat:Wait()
+	-- Frame temporaries must not consume the scene setup's local-register
+	-- budget. The same calling thread still waits on Heartbeat before each step.
+	local function applyVoyageFrame(dt)
 		local quality, visualScale = Pose.visualTier(), Pose.visualScale()
 		t += dt
 		beaconTick += dt
@@ -1934,6 +2089,7 @@ function VoyageScene.play(info)
 			end
 		end
 		local pos, dir
+		local schoolHold = school and school:step(dist / total >= EVENT_AT, autoRing, lat)
 		if helm then
 			-- 수동 항해: 키·스틱으로 방향과 돛을 정하고, 바람에 따라 속도가 정해진다
 			-- 스틱은 끝까지 안 밀어도 크게 돈다(곡선), 폰은 돛을 자동으로 맞춰 준다(스틱 아래로 당기면 감속)
@@ -2005,7 +2161,7 @@ function VoyageScene.play(info)
 			mapShip.Rotation = -math.deg(helmYaw)
 			windArrow.Rotation = -math.deg(windFrom + math.pi)
 		else
-			dist = math.min(total, dist + speedNow * dt * (0.25 + 0.75 * math.min(t / 2, 1)) * (if manual and not autoRing then Rings.speedMult(tally.combo) * (if tally.stun > 0 then 0.6 else 1) * (if tally.boost > 0 then 1.35 else 1) * (Rings.currentAt(currentList, dist / total, lat)) else 1))
+			dist = math.min(total, dist + (if schoolHold then 0 else speedNow) * dt * (0.25 + 0.75 * math.min(t / 2, 1)) * (if manual and not autoRing then Rings.speedMult(tally.combo) * (if tally.stun > 0 then 0.6 else 1) * (if tally.boost > 0 then 1.35 else 1) * (Rings.currentAt(currentList, dist / total, lat)) else 1))
 			pos, dir = positionAt(pts, cum, dist)
 		end
 		if manual then
@@ -2494,10 +2650,39 @@ function VoyageScene.play(info)
 			local fwd = Vector3.new(math.cos(yaw), 0, -math.sin(yaw))
 			local near = ek > -0.25 and ek < 1.25
 			updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, active, near, EVENT_AT + EVENT_LEN / 2)
+			if school then
+				local r = school.status
+				local now = workspace:GetServerTimeNow()
+				local shown = schoolHold and r.stage == "active" and now >= r.spout and now < r.recover
+				local diving = shown and now >= r.dive
+				local target = pos + fwd * (if diving then 51 else 91) + right * (r.largeSide * LATSCALE - lat * LATSCALE)
+				local depth = if diving then school.whale.swimDepth * math.clamp((now - r.dive) / 0.55, 0, 1) else 0
+				local h = if shown then school.whale.y - depth else -500
+				school.whale.m:PivotTo(CFrame.new(target.X, h, target.Z) * CFrame.Angles(0, yaw + school.whale.yaw, 0))
+				for _, joint in school.whale.swimJoints do
+					joint.bone.Transform = joint.rest * CFrame.fromAxisAngle(joint.axis, math.sin(t * 2.6 - joint.phase) * joint.amplitude)
+				end
+				for _, spray in { school.plume, school.mist } do
+					spray.m:PivotTo(CFrame.new(target.X, waterline + 1, target.Z))
+					spray.spray.Enabled = shown and (now - r.spout < 1.2 or diving and now - r.dive < 0.6)
+				end
+			end
 			for _, f in fish do
 				local u = (t * 0.9 + f.phase) % 3 -- 3초 주기로 한 번 뛴다
 				local jump = if u < 1 and active then math.sin(u * math.pi) else -1
 				local p = pos + fwd * (f.along + (EVENT_AT + EVENT_LEN / 2 - k) * total * 0.3) + right * f.side
+				if school and schoolHold then
+					local r = school.status
+					local now = workspace:GetServerTimeNow()
+					local lane = if f.large then r.largeSide else -r.largeSide
+					local pastDive = r.dive ~= nil and now >= r.dive
+					local netReady = r.readyAt and math.clamp(1 - (r.readyAt - now) / 1.35, 0, 1) or 0
+					local front = 98 - (if r.target == lane then 51 * netReady else 0)
+					-- Anchor the split pockets to the route, not to the player's lateral steering.
+					p = pos + fwd * (front + f.along * 0.34) + right * (lane * LATSCALE + (f.phase - 3) * 1.3 - lat * LATSCALE)
+					local hidden = f.large and (pastDive or r.tookLarge) or not f.large and r.survivorUsed and r.net == nil and pastDive
+					jump = if hidden then -1 else math.max(0.1, math.sin(u * math.pi)) * 0.35
+				end
 				f.m:PivotTo(CFrame.new(p.X, if jump >= 0 then jump * 7 + 0.5 else -500, p.Z) * CFrame.Angles(0, yaw + math.pi / 2, -(1 - jump) * 0.8))
 			end
 
@@ -2602,6 +2787,10 @@ function VoyageScene.play(info)
 				end
 			end)
 		end
+	end
+
+	while not skipped and dist < total and gui.Parent do
+		applyVoyageFrame(RunService.Heartbeat:Wait())
 	end
 
 	-- 결과 패널을 잠깐 읽게 둔다

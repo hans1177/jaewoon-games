@@ -6495,7 +6495,8 @@ local function sail(portId)
 	departureEventPhase = true -- Sail 응답이 만든 지역 이벤트는 바다 장면 전에 보여 준다.
 	local storyMarker=H.cardAcquisitionMap
 	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
-	local departure={portId=portId,storyQuestId=storyId}
+	local manualVoyage = player:GetAttribute("ManualHelm") ~= false or firstVisit
+	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage}
 	local result=call("Sail",departure)
 	-- 서버 속도 제한("너무 빨라요")에 걸리면 출항이 조용히 사라지던 문제: 잠깐 뒤 몇 번 다시 시도한다
 	for _ = 1, 5 do
@@ -6524,6 +6525,11 @@ local function sail(portId)
 		task.delay(0.2, Sfx.play, "sfx_rope_pull", 0.8)
 		Sfx.play("sfx_sail")
 		Sfx.play("sfx_sail_fabric", 0.25)
+		local fishOffer = view and view.voyageEvent and view.voyageEvent.school
+		local function fishSchoolAction(id, action, side, pace)
+			local response = remote:InvokeServer("VoyageFishSchool", { id = id, action = action, side = side, pace = pace })
+			return if type(response) == "table" then response else nil
+		end
 		local vk = view and view.voyageEvent and view.voyageEvent.kind
 		if vk == "dolphins" or vk == "whale" then
 			task.delay(4, function()
@@ -6613,7 +6619,8 @@ local function sail(portId)
 			escorts = math.min(3, (view.fleet and view.fleet.escorts or 0) + (view.fleet and view.fleet.ships and #view.fleet.ships or 0)),
 			weatherId = view.weather and view.weather.id,
 			event = view.voyageEvent,
-			rings = player:GetAttribute("ManualHelm") ~= false or firstVisit, -- 기본은 직접 항해(바람 고리). 처음 가는 항구는 반드시 직접 항해
+			fishSchoolAction = if fishOffer then fishSchoolAction else nil,
+			rings = manualVoyage, -- 기본은 직접 항해(바람 고리). 처음 가는 항구는 반드시 직접 항해
 			firstVisit = firstVisit,
 			crew = view.crew,
 			tutorial = view.sailTutorial,
@@ -6662,6 +6669,15 @@ local function sail(portId)
 				if g.Name == "Overlay" then
 					g:Destroy()
 				end
+			end
+		end
+		-- Missing 3D assets, skipping, or automatic sailing all settle only this
+		-- route's remaining offer. A completed manual catch is never touched.
+		if fishOffer then
+			local closed = call("VoyageFishSchool", { id = fishOffer.id, action = "leave" })
+			if closed and not closed.ok and closed.message == "너무 빨라요" then
+				task.wait(0.25)
+				call("VoyageFishSchool", { id = fishOffer.id, action = "leave" })
 			end
 		end
 		-- 바람 고리 점수 보상 (직접 항해를 한 경우만 점수가 온다)
