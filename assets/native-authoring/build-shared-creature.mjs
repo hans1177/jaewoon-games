@@ -101,23 +101,79 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
      const a=rings[j][k],b=rings[j+1][k];g.indices.push(a,b,a+1,a+1,b,b+1);
    }
  }
- ball(0,torso,world[torso],id==='golem'?[.55,.64,.37]:id==='serpent'?[.31,.25,.54]:[.35,.28,.54],18,10);
- ball(1,head,world[head],id==='golem'?[.33,.33,.30]:[.26,.22,.29]);
- ball(id==='golem'?4:2,jaw,world[jaw],[.13,.08,.15],10,7);
- if(id==='spider'||id==='beetle')ball(1,tail,world[tail],[.37,.32,.42],17,10);
- if(id==='wolf')pipe(1,tail,world[tail],add(world[tail],[0,.18,.40]),.14,.05);
- if(id==='golem')ball(4,jaw,add(world[torso],[0,.10,-.33]),[.15,.18,.07]);
- for(const leg of legs){
-   pipe(0,leg.hip,world[leg.hip],world[leg.knee],id==='golem'?.24:.115,.07);
-   pipe(1,leg.knee,world[leg.knee],world[leg.foot],id==='golem'?.18:.08,.035);
-   ball(2,leg.foot,world[leg.foot],id==='golem'?[.23,.10,.27]:[.075,.04,.11],10,6);
- }
- for(let i=0;i<extras.length;i++){
-   const k=extras[i],center=world[k],parent=joints[k].parent;
-   if(id==='golem'){
-     if(joints[k].name.startsWith('Arm'))pipe(0,k,world[parent],center,.20,.14);
-     else ball(1,k,center,[.23,.25,.24]);
-   }else pipe(i%2?1:0,k,center,add(center,[0,0,.31]),Math.max(.04,.29-i*.017),Math.max(.03,.27-i*.018),12);
+ if(id==='serpent'){
+  function serpentSurface(world,head,jaw,torso,tail,extras,groups,vertex){
+    // 해부학 단면: 주둥이, 두개골, 목, 몸통, 꼬리의 폭·높이·중심을 독립 조절한다.
+    const profile=[
+      [-.86,0,0,.45],[-.82,.075,.055,.45],[-.73,.145,.10,.45],
+      [-.61,.21,.145,.45],[-.49,.245,.17,.45],[-.34,.20,.155,.44],
+      [-.14,.285,.225,.42],[.18,.31,.245,.42],[.53,.30,.235,.43],
+      [1.03,.27,.22,.44],[1.53,.225,.18,.44],[2.03,.17,.14,.44],
+      [2.53,.12,.10,.44],[3.03,.065,.06,.44],[3.53,.024,.022,.44],
+      [3.66,0,0,.44]
+    ];
+    const anchors=[head,torso,tail,...extras].map(b=>({b,z:world[b][2]}));
+    const smooth=t=>t*t*(3-2*t);
+    const sections=[];
+    for(let i=0;i<profile.length-1;i++)for(let j=0;j<3;j++){
+      const t=j/3,a=profile[i],b=profile[i+1],q=smooth(t);
+      sections.push([a[0]+(b[0]-a[0])*t,...a.slice(1).map((v,k)=>v+(b[k+1]-v)*q)]);
+    }
+    sections.push(profile.at(-1));
+    const g=groups[0],rows=[],sides=20;
+    for(let i=0;i<sections.length;i++){
+      const [z,rx,ry,cy]=sections[i],a=sections[Math.max(0,i-1)],b=sections[Math.min(sections.length-1,i+1)];
+      const dz=b[0]-a[0],dx=(b[1]-a[1])/dz,dy=(b[2]-a[2])/dz,dc=(b[3]-a[3])/dz;
+      let hi=anchors.findIndex(k=>k.z>=z);
+      if(hi<0)hi=anchors.length-1;
+      const lo=Math.max(0,hi-1),left=anchors[lo],right=anchors[hi];
+      const blend=hi===lo?0:smooth(Math.max(0,Math.min(1,(z-left.z)/(right.z-left.z))));
+      const v=(z-profile[0][0])/(profile.at(-1)[0]-profile[0][0]);
+      const pole=i===0||i===sections.length-1,row=[];
+      for(let k=0;k<=(pole?0:sides);k++){
+        const angle=2*Math.PI*(k%sides)/sides,c=Math.cos(angle),s=Math.sin(angle);
+        const normal=pole?[0,0,i===0?-1:1]:[ry*c,rx*s,-ry*c*dx*c-rx*s*(dc+dy*s)];
+        const lowerJaw=pole?0:.58*Math.max(0,-s)*Math.exp(-(((z+.66)/.17)**2));
+        const weights=[[left.b,(1-blend)*(1-lowerJaw)],[right.b,blend*(1-lowerJaw)],[jaw,lowerJaw]];
+        const unique=new Map();
+        for(const [bone,w] of weights)if(w>0)unique.set(bone,(unique.get(bone)||0)+w);
+        const pairs=[...unique],total=pairs.reduce((n,p)=>n+p[1],0);
+        const index=vertex(0,left.b,[rx*c,cy+ry*s,z],normal,k/sides,v);
+        for(let j=0;j<4;j++){
+          g.bones[index*4+j]=pairs[j]?.[0]||0;
+          g.weights[index*4+j]=(pairs[j]?.[1]||0)/total;
+        }
+        row.push(index);
+      }
+      rows.push(row);
+    }
+    for(let i=0;i<rows.length-1;i++)for(let k=0;k<sides;k++){
+      const a=rows[i],b=rows[i+1];
+      if(a.length===1)g.indices.push(a[0],b[k+1],b[k]);
+      else if(b.length===1)g.indices.push(a[k],a[k+1],b[0]);
+      else g.indices.push(a[k],a[k+1],b[k],a[k+1],b[k+1],b[k]);
+    }
+  }
+  serpentSurface(world,head,jaw,torso,tail,extras,groups,vertex);
+ }else{
+  ball(0,torso,world[torso],id==='golem'?[.55,.64,.37]:id==='serpent'?[.31,.25,.54]:[.35,.28,.54],18,10);
+  ball(1,head,world[head],id==='golem'?[.33,.33,.30]:[.26,.22,.29]);
+  ball(id==='golem'?4:2,jaw,world[jaw],[.13,.08,.15],10,7);
+  if(id==='spider'||id==='beetle')ball(1,tail,world[tail],[.37,.32,.42],17,10);
+  if(id==='wolf')pipe(1,tail,world[tail],add(world[tail],[0,.18,.40]),.14,.05);
+  if(id==='golem')ball(4,jaw,add(world[torso],[0,.10,-.33]),[.15,.18,.07]);
+  for(const leg of legs){
+    pipe(0,leg.hip,world[leg.hip],world[leg.knee],id==='golem'?.24:.115,.07);
+    pipe(1,leg.knee,world[leg.knee],world[leg.foot],id==='golem'?.18:.08,.035);
+    ball(2,leg.foot,world[leg.foot],id==='golem'?[.23,.10,.27]:[.075,.04,.11],10,6);
+  }
+  for(let i=0;i<extras.length;i++){
+    const k=extras[i],center=world[k],parent=joints[k].parent;
+    if(id==='golem'){
+      if(joints[k].name.startsWith('Arm'))pipe(0,k,world[parent],center,.20,.14);
+      else ball(1,k,center,[.23,.25,.24]);
+    }else pipe(i%2?1:0,k,center,add(center,[0,0,.31]),Math.max(.04,.29-i*.017),Math.max(.03,.27-i*.018),12);
+  }
  }
  const extraClips=extended?SHARED_CREATURE_ACTION_LIBRARY[id]:[];
  const clips=['IDLE_BREATH','WALK','RUN','TURN','ATTACK_A','ATTACK_B','SKILL_PREPARE','SKILL_RELEASE','HIT_FRONT','DEATH',cfg.signature,...extraClips];
