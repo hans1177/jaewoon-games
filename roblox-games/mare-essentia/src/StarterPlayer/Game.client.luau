@@ -6502,7 +6502,7 @@ local function sail(portId)
 	local storyMarker=H.cardAcquisitionMap
 	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
 	local manualVoyage = player:GetAttribute("ManualHelm") ~= false or firstVisit
-	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage}
+	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage}
 	local result=call("Sail",departure)
 	-- 서버 속도 제한("너무 빨라요")에 걸리면 출항이 조용히 사라지던 문제: 잠깐 뒤 몇 번 다시 시도한다
 	for _ = 1, 5 do
@@ -6626,6 +6626,9 @@ local function sail(portId)
 			weatherId = view.weather and view.weather.id,
 			event = view.voyageEvent,
 			fishSchoolAction = if fishOffer then fishSchoolAction else nil,
+			rareSeaSubmit = if view.voyageEvent and view.voyageEvent.rareObservation then function(id, action, stage)
+				return remote:InvokeServer("VoyageRareObservation", { id = id, action = action, stage = stage })
+			end else nil,
 			seaLifeCapture = if manualVoyage and not fishOffer and result and result.ok == true and result.view
 				then result.view.seaLifeCapture else nil,
 			seaLifeCaptureAction = function(action, payload)

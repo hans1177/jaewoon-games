@@ -538,11 +538,13 @@ test('공용 건축의 실제 보류 원본도 기존 장면 후보 장부의 �
   const end=wanted.indexOf('        groups = {}',begin);
   assert.ok(begin>=0 && end>begin);
   const code=[
-    'import os,re',
+    'import os,re,csv',
     'root="roblox-games/mare-essentia"',
     'ports=os.path.join(root,"docs","ports")',
     wanted.slice(begin,end).split('\n').map(line=>line.slice(8)).join('\n'),
     'assert len(culture_names)==176',
+    'assert "sea_north_sea_far" in naval_names and "sea_north_sea_mid" in naval_names and "sea_north_sea_near" in naval_names',
+    'assert "sea_unknown_mid" not in naval_names and "field_london" not in naval_names',
     'assert len([name for name in culture_names if name.startswith("iberia_")])==8',
     'assert "iberia_landmark_full" not in culture_names and "unknown_house_1" not in culture_names',
   ].join('\n');
@@ -579,7 +581,9 @@ test('공용 건축 등록 범위는 기존 두 정본과 승인 증빙만 따�
 test('직접 제작 항구 모델은 기존 장면 검수의 정확한 승인 증빙으로만 승격한다',()=>{
   const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
-  assert.ok(wanted.includes('check_model_proof("Town", fn, data, raw, transfer_only=True)'));
+  assert.ok(wanted.includes('for kind in ("Town", "Naval")'));
+  assert.ok(wanted.includes('check_model_proof(kind, fn, data, raw, transfer_only=True)'));
+  assert.ok(wanted.includes('if not checked or reason or checked.get("derived") is not True:'));
   assert.ok(wanted.includes('sourceProofSha256'));
   assert.ok(wanted.includes('portBriefSha256'));
   assert.ok(uploader.includes('if(derivedPort&&!useLocal)'));

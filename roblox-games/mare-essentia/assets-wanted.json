@@ -3584,12 +3584,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:31143",
+    "staticReference": "src/StarterPlayer/Game.client.luau:31152",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:30936",
+    "staticReference": "src/StarterPlayer/Game.client.luau:30945",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -3604,7 +3604,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:30804",
+    "staticReference": "src/StarterPlayer/Game.client.luau:30813",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -3779,7 +3779,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:27198",
+    "staticReference": "src/StarterPlayer/Game.client.luau:27207",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -3939,7 +3939,7 @@
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:7821",
+    "staticReference": "src/StarterPlayer/Game.client.luau:7830",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -3959,12 +3959,12 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:31123",
+    "staticReference": "src/StarterPlayer/Game.client.luau:31132",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/VoyageScene.luau:2275",
+    "staticReference": "src/ReplicatedStorage/Shared/VoyageScene.luau:2321",
     "explicitDemand": false
    },
    "sfx_ui_confirm": {
@@ -5106,22 +5106,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "eee422952265b072b031e702386ab8ce44f6c37b3923f4b1f78b638ef061c4f9",
+       "sha256": "2fcaf23d8b086de6e76dc41fca3e8dc7ced08a206d7bc74b4c65a4665ac32e9f",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "20bfeee432fab06301fff0380ed6c3183303ec69ffe3ca9ca626a2d0c3a268bb",
+       "sha256": "da12e3cd094900b253c0547b142173eb31956dd12cda94c81e00213c425118b5",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "134bec824605f44a6e8dde28e5c2fd9d0f7a1cb951538b8b322f0a0708aa5b0d",
+       "sha256": "4abb6563739b98792480e1ccbff5b4d3d25b1f2a6fba55563c67eccceb08e66a",
        "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "49475643520",
+     "runId": "49485756160",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5140,7 +5140,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "170e02da4c85c936da4c8b9d19bee5ebc3104ddb",
+     "sourceRevision": "8f2f7cac5e6f80a918849570a5cfef905652a001",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5412,22 +5412,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "c05b5446c3951eb35479bb7f5bbe9956237c01259b1a2ebc8f77e3525be04b96",
+       "sha256": "b14bc920536db3ad7f951fc25d1eb0a989649eba29122b3f71571f6452a3e9d2",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "bbc655a8c91378d33701e2ae57a35d399d829786d50ca75574b61a949ea349a3",
+       "sha256": "d97000501cccb647f6859c16bdf6fa477527d4c6c1147604897b9fa97ac7ed16",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "4b597c41d6e59690fa3c31fe1eaa4cf2f1b51b69db9d4d91a60361edad659f27",
+       "sha256": "030cd36f97023a4f5b8134d179582e3e614d88d1216a2d21af4e57597d1f9bf0",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "49478816498",
+     "runId": "49485756160",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5443,22 +5443,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "56e0294499fcdc4904a01ce85b7c3357e9146a41356a03c0a6b104cd34181bfd",
+       "sha256": "450e0d8060a6bb97ddce3b3b2621060ab89069f3c0acad9730d611acd0b7e735",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "fd58af66ac6b99bc14fe6ba52fda5d200559b333e9e7cc81a541b33f7ce493fe",
+       "sha256": "31600901d844a8f34be110f95113b2d09cf27f3ed0a6e4949a8cd37b91fa6489",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "05ace9160be38dd9f0325b68f45e70376937ee7e74b3a5c5bd0ccf81b76faa75",
+       "sha256": "e926ad4c1265a841f9c97bac891ca7dfc4332da015ffd78905ed06bb8cb6fbbf",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "49478816498",
+     "runId": "49485756160",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5486,7 +5486,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "9dc91b9dfb9ead428beeee72c62c0ce16cbc0503",
+     "sourceRevision": "8f2f7cac5e6f80a918849570a5cfef905652a001",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
@@ -5506,17 +5506,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b0030059a30924dca8f8da1b0f48e60cefcd0320bbb454ddb0971f692ccd82c9",
+       "sha256": "3f922a858cb4b5da7f8d502c91b0e427defa5f99abcc07ad4085de225876ce88",
        "bytes": 245569
       },
       {
        "name": "rear.png",
-       "sha256": "3f86627277c949d36f0963229e0c96403ff4bda9d28fa25c6cc1998b5a9a8ac9",
+       "sha256": "c9eeb9f3c0b1feaa91659d5dc693f1298980c0446a56b5c14e1405373fc28d77",
        "bytes": 239321
       },
       {
        "name": "side.png",
-       "sha256": "e988f1ba0899b168f9efecf48e2a39f576814896a922e0f4a55d42076c90fab0",
+       "sha256": "c7db873e1ab481dbab015e326e2708af181099dca5cae3e86ea3eaca5a181559",
        "bytes": 239464
       }
      ],
@@ -5544,23 +5544,23 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5c11dafd8bc8aa03e3f8c5f8436ecd6142a0987e4c539add16faa9c0207c2b33",
+       "sha256": "2ea400f2c57904b1896e7bdf8b6ddd6d23a04832a7816ce879cfd260cfffeb78",
        "bytes": 259582
       },
       {
        "name": "rear.png",
-       "sha256": "5bb5c65e1f3f7785aeee287e2d818ca1462c0042bd5b8577f6a32e7a82cd3a50",
+       "sha256": "0e73b850cf34bf1cdc549e41804e31d9368c4790be3842159489a8f4dab767f6",
        "bytes": 250733
       },
       {
        "name": "side.png",
-       "sha256": "14290dd25654a90ee05d22c5e278ffe0b2f0822a1a6dcab361e366cfdb210f16",
+       "sha256": "fe57c83d6f625f7ae3b85ccf3f65a3f58a0a508c57bd0e2d0d2132ebf047dc98",
        "bytes": 249364
       }
      ],
      "comparison": {
       "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "6416cf992164b41a110bc973d8210ac739adaf5f",
+      "sourceRevision": "0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
       "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
       "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
       "registrationApproved": false,
@@ -5574,7 +5574,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "6416cf992164b41a110bc973d8210ac739adaf5f",
+     "sourceRevision": "0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6282,22 +6282,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "4c3d281ff83cc2b22672158173282c752a277c9c6add3a812bae7d52a875d5fe",
+       "sha256": "cb477d6c8165f6cf2cdef38a0199fe962e6b7d59f72f17e573961e6acf5dca46",
        "bytes": 228778
       },
       {
        "name": "rear.png",
-       "sha256": "9621fefaf273ddf91d1583cd520c8f179b01aaff7401883668ab938ed2e2ab83",
+       "sha256": "124ac4b8b1734ffa9e49f9344c99642901d95d2faabb26abd56845d2ef6b8260",
        "bytes": 229248
       },
       {
        "name": "side.png",
-       "sha256": "d36584fa64da15c18ed8dd8323abc4814d9c4e19fab38d215a1af7192fd9086e",
+       "sha256": "889c56618b1f69e7685200cdfdca0cde04915383493f5aa6c89d9e8bc5e4fbe5",
        "bytes": 232883
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "49478816498",
+     "runId": "49485756160",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6336,7 +6336,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "9dc91b9dfb9ead428beeee72c62c0ce16cbc0503",
+     "sourceRevision": "8f2f7cac5e6f80a918849570a5cfef905652a001",
      "sourceMemberSha256": "3e2395c2303334305cc5c6ef551ce954808d3037e12cc0e85ced4f82b2eadbfd",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7452,22 +7452,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "91e4431916f5c1f8be1db9cbadb1b3677655a92f04b7c6d2b54946ca769bfa33",
+       "sha256": "ab2d901062dc7460beca10ab43045ec4dc068f00123ad1eed87a1408931a69d5",
        "bytes": 350808
       },
       {
        "name": "rear.png",
-       "sha256": "09b5ce3204d64c0c2a37eaf306c4447ef14cddf464060cd516b0bd4a81e8990d",
+       "sha256": "0479f5f4adc53572dfaa07d65b9d7e90b2553bff4e5924140436f8ec3743185d",
        "bytes": 337499
       },
       {
        "name": "side.png",
-       "sha256": "c98c92666ebf58776f9a7d7df77be37270a20fb14ac3efabef7863c7a59aee04",
+       "sha256": "eb652987e976ee887246c99fa86c57e1c53d5b9c58a53d2a88d1c29895dc19df",
        "bytes": 313391
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "49478816498",
+     "runId": "49482715576",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7475,44 +7475,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "6416cf992164b41a110bc973d8210ac739adaf5f",
-     "sourceMemberSha256": "729f47b10f29e13d128aa2e0a2a5ba47be40cb6593e1e86ac31e236e93bef003",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    },
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "729f47b10f29e13d-729f47b10f29e13d",
-     "sourceMemberSha256": "729f47b10f29e13d128aa2e0a2a5ba47be40cb6593e1e86ac31e236e93bef003",
-     "triangles": 4926,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "b8880c96cef48139813c5ec1dafa1223f6d4688b08a918c9155912fe81547d37",
-       "bytes": 350803
-      },
-      {
-       "name": "rear.png",
-       "sha256": "b5faa555ce28af27bd7a63d8b7972f70fdd707d74c762278f63af6a6c47cf5e9",
-       "bytes": 337493
-      },
-      {
-       "name": "side.png",
-       "sha256": "d9e6237ad9b5e40c87f42a2ec518e74b38ef35438ca075589568bec5b119e53d",
-       "bytes": 313362
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "6416cf992164b41a110bc973d8210ac739adaf5f",
+     "sourceRevision": "c2f3e2c4406724d616ecfacedee4e1b521e1cbcf",
      "sourceMemberSha256": "729f47b10f29e13d128aa2e0a2a5ba47be40cb6593e1e86ac31e236e93bef003",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7551,22 +7514,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "3535a97ac730221792cb08d4b141bdbb971d4bdb3d19b6b51a2ed44c847d3c61",
+       "sha256": "1fed9d36b18d6ba91d15eba2a35b742dca4764eea6ba93404fca2c24795bddca",
        "bytes": 310637
       },
       {
        "name": "rear.png",
-       "sha256": "e3ec3b7635ac9525028e74487ca18fb1605ba140f643f2b6316ed52dda7dab8f",
+       "sha256": "19435c2411caa89fec6abec75dbadb0c4d1ab5c2ada3f9ca423e4a3bfb39d318",
        "bytes": 298117
       },
       {
        "name": "side.png",
-       "sha256": "be48729a11f5a435b19a8d4ce9ade98d886b250ad808be4c29a862204e6e7f91",
+       "sha256": "822b7374398cf0b078c7135fe971d82db77ab725b67cd559b7610d4e302d76b1",
        "bytes": 276964
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "49463232511",
+     "runId": "49482715576",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7574,44 +7537,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "6416cf992164b41a110bc973d8210ac739adaf5f",
-     "sourceMemberSha256": "577b9e48ce7cee955c6dac1b0a70333eccdfcad3f11eaa1f96a15900b64ca25e",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    },
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "577b9e48ce7cee95-577b9e48ce7cee95",
-     "sourceMemberSha256": "577b9e48ce7cee955c6dac1b0a70333eccdfcad3f11eaa1f96a15900b64ca25e",
-     "triangles": 4786,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "f1eabddcc34409fbec19ddb28ce18a15096cfffbcaa27a628c531e10cc9527fc",
-       "bytes": 310598
-      },
-      {
-       "name": "rear.png",
-       "sha256": "f5954f267beb20762a6c45bafe80e331744afad745b245eb21b9aac4d96c531e",
-       "bytes": 298079
-      },
-      {
-       "name": "side.png",
-       "sha256": "c54f5207954cc9e5dbc1185b95d91e5d2879c0df55d4f0af3b47566881527653",
-       "bytes": 276997
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "6416cf992164b41a110bc973d8210ac739adaf5f",
+     "sourceRevision": "c2f3e2c4406724d616ecfacedee4e1b521e1cbcf",
      "sourceMemberSha256": "577b9e48ce7cee955c6dac1b0a70333eccdfcad3f11eaa1f96a15900b64ca25e",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -123300,6 +123226,1769 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
+    "name": "sea_arabian_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_arabian_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "83e6aabb00154d131c11a6b2455d9f923e44fc6861ca65a5b1356cc552891955",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_arabian_far.glb",
+      "format": "GLB",
+      "bytes": 394040,
+      "sha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6"
+     }
+    ],
+    "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
+    "bytes": 394040,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 3912,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "6b565771fef1a52e-6b565771fef1a52e",
+     "sourceMemberSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
+     "triangles": 3912,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "b7ebd918e82b71c85b5ea78ae7268a908fe289aaa0883f9e4bd6e5209ee89477",
+       "bytes": 218254
+      },
+      {
+       "name": "rear.png",
+       "sha256": "304b03149fa5e04deaf4875e11415e177a5ac6c8ac13b75a5d061311245b5257",
+       "bytes": 219225
+      },
+      {
+       "name": "side.png",
+       "sha256": "c3c29389bef75f0db3f3f8be7eb989475b592b08934b19903353e9cc461bfbc4",
+       "bytes": 208702
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "b7ebd918e82b71c85b5ea78ae7268a908fe289aaa0883f9e4bd6e5209ee89477",
+        "mean": 109.733,
+        "contrast": 7.276,
+        "flat": 0.9097,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000000000000000102f504020000000000000000000000000000000000000000000001020202010101f103000000000000000000000000000000000000000001020201010101000101f0040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f70716c6b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6a58576152456a7171717170716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d60554e4746445769595656625d6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706d69636667645a574d4e4e5d626c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070707070706f6e6d6d6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "304b03149fa5e04deaf4875e11415e177a5ac6c8ac13b75a5d061311245b5257",
+        "mean": 109.084,
+        "contrast": 9.861,
+        "flat": 0.9097,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000000000101020202f403000000000000000000000000000000000000000000010202020101010102ef04000000000000000000000000000000000000000102020101000001010101ee040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070716f706f6f6c6d706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6a49605c3f5e726e41446c706e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d585745453e3a3d6059332f43494d716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706e6b6a615f5d5551484143576c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707071707071716f6d6a676d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "c3c29389bef75f0db3f3f8be7eb989475b592b08934b19903353e9cc461bfbc4",
+        "mean": 110.222,
+        "contrast": 6.307,
+        "flat": 0.9653,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000000000000000001fa01010000000000000000000000000000000000000000000000000101000001f901000000000000000000000000000000000000000000010101000000000000f8010000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c626f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706139576e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c5845315c716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d624f2d58706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c64666e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     }
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
+     "sourceMemberSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "b7ebd918e82b71c85b5ea78ae7268a908fe289aaa0883f9e4bd6e5209ee89477",
+      "304b03149fa5e04deaf4875e11415e177a5ac6c8ac13b75a5d061311245b5257",
+      "c3c29389bef75f0db3f3f8be7eb989475b592b08934b19903353e9cc461bfbc4"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Naval/sea_arabian_far",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "83e6aabb00154d131c11a6b2455d9f923e44fc6861ca65a5b1356cc552891955",
+     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Naval/sea_arabian_far",
+     "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
+     "sourceRevision": "0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
+     "sourceProofSha256": "83e6aabb00154d131c11a6b2455d9f923e44fc6861ca65a5b1356cc552891955",
+     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "b7ebd918e82b71c85b5ea78ae7268a908fe289aaa0883f9e4bd6e5209ee89477",
+      "304b03149fa5e04deaf4875e11415e177a5ac6c8ac13b75a5d061311245b5257",
+      "c3c29389bef75f0db3f3f8be7eb989475b592b08934b19903353e9cc461bfbc4"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
+   },
+   {
+    "name": "sea_arabian_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_arabian_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "22b005b45352452d252156e3a7ba5a45b8537bfabdc824a7db6c38b1bdd91715",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_arabian_mid.glb",
+      "format": "GLB",
+      "bytes": 551164,
+      "sha256": "cde89c16b1f82a5a5b18412abb35c951b22cdcfca718c145254b1c27522e9fa1"
+     }
+    ],
+    "sourceSha256": "cde89c16b1f82a5a5b18412abb35c951b22cdcfca718c145254b1c27522e9fa1",
+    "bytes": 551164,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 8898,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "cde89c16b1f82a5a-cde89c16b1f82a5a",
+     "sourceMemberSha256": "cde89c16b1f82a5a5b18412abb35c951b22cdcfca718c145254b1c27522e9fa1",
+     "triangles": 8898,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "79909680bf981f5779fac567570fa4ce96c9d4c7ba21c88ce5bbc7559bd145c3",
+       "bytes": 220552
+      },
+      {
+       "name": "rear.png",
+       "sha256": "a161fd1a7fae764106de773a017bc9f7928d7717fbe4a3521c8b2fcbb446a713",
+       "bytes": 220511
+      },
+      {
+       "name": "side.png",
+       "sha256": "e7d6b52c38daeb92139743570af6e300c08d3672281275a60b561204087fd466",
+       "bytes": 215706
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "79909680bf981f5779fac567570fa4ce96c9d4c7ba21c88ce5bbc7559bd145c3",
+        "mean": 110.24,
+        "contrast": 5.225,
+        "flat": 0.8819,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000000000001010102f205020100000000000000000000000000000000000000000000000001020304f203000000000000000000000000000000000000000000000000010203020202ef030000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706c6e6e686d706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c635e5b6067574d646c6f707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70726c6c6864685f4d536266666568676c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6d6b67676e6e64656c686b676467686f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f70707070707170706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "a161fd1a7fae764106de773a017bc9f7928d7717fbe4a3521c8b2fcbb446a713",
+        "mean": 109.618,
+        "contrast": 7.264,
+        "flat": 0.9097,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000000000102010202f303000000000000000000000000000000000000000000000000010102030202f003000000000000000000000000000000000000000000000101020202010101ef040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6e6e6f6e6f707070706f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6a5d5e5a5c5e5f656456686c666771706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c696866686a685f55484a504d3e565e6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070706f6b665a474651564b52636e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6b696b6d6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "e7d6b52c38daeb92139743570af6e300c08d3672281275a60b561204087fd466",
+        "mean": 110.406,
+        "contrast": 5.301,
+        "flat": 0.9236,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000000000000010102f603010100000000000000000000000000000000000000000000000001010102f502000000000000000000000000000000000000000000000000010101020101f4030000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6a6b6e6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6b6a5b5b55627d67666f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d636b7354475a61655d5e6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716e635d626d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     }
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
+     "sourceMemberSha256": "cde89c16b1f82a5a5b18412abb35c951b22cdcfca718c145254b1c27522e9fa1",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "79909680bf981f5779fac567570fa4ce96c9d4c7ba21c88ce5bbc7559bd145c3",
+      "a161fd1a7fae764106de773a017bc9f7928d7717fbe4a3521c8b2fcbb446a713",
+      "e7d6b52c38daeb92139743570af6e300c08d3672281275a60b561204087fd466"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Naval/sea_arabian_mid",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "22b005b45352452d252156e3a7ba5a45b8537bfabdc824a7db6c38b1bdd91715",
+     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Naval/sea_arabian_mid",
+     "sourceSha256": "cde89c16b1f82a5a5b18412abb35c951b22cdcfca718c145254b1c27522e9fa1",
+     "sourceRevision": "0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
+     "sourceProofSha256": "22b005b45352452d252156e3a7ba5a45b8537bfabdc824a7db6c38b1bdd91715",
+     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "79909680bf981f5779fac567570fa4ce96c9d4c7ba21c88ce5bbc7559bd145c3",
+      "a161fd1a7fae764106de773a017bc9f7928d7717fbe4a3521c8b2fcbb446a713",
+      "e7d6b52c38daeb92139743570af6e300c08d3672281275a60b561204087fd466"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
+   },
+   {
+    "name": "sea_atlantic_islands_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_atlantic_islands_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "c512dd9ef9f6b3314ece2d0cb3b638abf2abcde44201c0d77f485d3580414b8e",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_atlantic_islands_far.glb",
+      "format": "GLB",
+      "bytes": 246828,
+      "sha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325"
+     }
+    ],
+    "sourceSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
+    "bytes": 246828,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 2304,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_atlantic_islands_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_atlantic_islands_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "aad75e5aea7f61e8db7bc4e240a31f39cdcbb9c81e7b0360782577ad5bb3144b",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_atlantic_islands_mid.glb",
+      "format": "GLB",
+      "bytes": 380944,
+      "sha256": "26bec92327679a10d2375f8d86d59a651b045af3cf2e70e648d6ba8e7d3b0bbb"
+     }
+    ],
+    "sourceSha256": "26bec92327679a10d2375f8d86d59a651b045af3cf2e70e648d6ba8e7d3b0bbb",
+    "bytes": 380944,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 6484,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_baltic_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_baltic_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_baltic_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "237d497e21380fcac6f4c8de4a2bc69227e05e4f20af2c9a6c6cba7e2040adb3",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_baltic_far.glb",
+      "format": "GLB",
+      "bytes": 378816,
+      "sha256": "b3fa0bb829faae447666c620b568123b4d44ab252256c8c6ae92ab95cce6e682"
+     }
+    ],
+    "sourceSha256": "b3fa0bb829faae447666c620b568123b4d44ab252256c8c6ae92ab95cce6e682",
+    "bytes": 378816,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/nature-kit",
+    "geometry": {
+     "triangles": 4105,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_baltic_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_baltic_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_baltic_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "1b1c67a822fc15084140d0ea4c0b28e61ff9ff6cb003e908babe8076e8d719ae",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_baltic_mid.glb",
+      "format": "GLB",
+      "bytes": 395696,
+      "sha256": "83dd2ba1dc4f1c664b4196dd1814b815571ca1ccebb8dd70270c7f57d8b3ce1e"
+     }
+    ],
+    "sourceSha256": "83dd2ba1dc4f1c664b4196dd1814b815571ca1ccebb8dd70270c7f57d8b3ce1e",
+    "bytes": 395696,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 5044,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_bengal_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_bengal_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_bengal_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "9042135947fb04a49a8f8aa485f1abf8e4f0da4283cd284283ba99de7eb20d3a",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_bengal_far.glb",
+      "format": "GLB",
+      "bytes": 281016,
+      "sha256": "fe03afb17bcbef894537eb358cd8d4263629ecb5c30bfb566b2e789d0bd2fd24"
+     }
+    ],
+    "sourceSha256": "fe03afb17bcbef894537eb358cd8d4263629ecb5c30bfb566b2e789d0bd2fd24",
+    "bytes": 281016,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/nature-kit",
+    "geometry": {
+     "triangles": 3916,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_bengal_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_bengal_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_bengal_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "ec0572fe7081204051c9b02d5397e807e60296d3f179a94ad44562cfa9553969",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_bengal_mid.glb",
+      "format": "GLB",
+      "bytes": 757700,
+      "sha256": "85c68b47f188e902cb516bf725cafdc4774123b3edca6097950b736d89f10aa8"
+     }
+    ],
+    "sourceSha256": "85c68b47f188e902cb516bf725cafdc4774123b3edca6097950b736d89f10aa8",
+    "bytes": 757700,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 11111,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_biscay_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_biscay_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_biscay_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "3ca97cf8c082f476d16ebc619731c0fa07a581f01ab1d4bc643646bb6cbca370",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_biscay_far.glb",
+      "format": "GLB",
+      "bytes": 550964,
+      "sha256": "fad9a2c0478639043b1db88a9b0fe97ee8947efd5b8f3e5b7286897b4811cb21"
+     }
+    ],
+    "sourceSha256": "fad9a2c0478639043b1db88a9b0fe97ee8947efd5b8f3e5b7286897b4811cb21",
+    "bytes": 550964,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/nature-kit",
+    "geometry": {
+     "triangles": 8406,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_biscay_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_biscay_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_biscay_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "4aa3186016db437bdeb27dde737e9926732fd593648279b178de541070332eda",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_biscay_mid.glb",
+      "format": "GLB",
+      "bytes": 287648,
+      "sha256": "2118dd02dab4756cf44929e9cc6aae1433f285262ee44f346e94fe1f4bbf382c"
+     }
+    ],
+    "sourceSha256": "2118dd02dab4756cf44929e9cc6aae1433f285262ee44f346e94fe1f4bbf382c",
+    "bytes": 287648,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 4146,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_caribbean_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_caribbean_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_caribbean_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "15548933222ddf8f17006c6777dee7f12285147689524daee6032e9a5f1dde1a",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_caribbean_mid.glb",
+      "format": "GLB",
+      "bytes": 627792,
+      "sha256": "3b349e2d073c3ef944a6f3c7dbcfae44cada7d6c635c5ad00f7915f9e974dc47"
+     }
+    ],
+    "sourceSha256": "3b349e2d073c3ef944a6f3c7dbcfae44cada7d6c635c5ad00f7915f9e974dc47",
+    "bytes": 627792,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 8291,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_channel_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_channel_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_channel_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "3d4e09423db12af4e7bea586b7ae7cbe40a8b58bb607213e1711f1acba87f561",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_channel_mid.glb",
+      "format": "GLB",
+      "bytes": 629900,
+      "sha256": "e8fb50a15cab7226a6bd3b51d199b08ed4bb51d76474b944843164fe958d4b19"
+     }
+    ],
+    "sourceSha256": "e8fb50a15cab7226a6bd3b51d199b08ed4bb51d76474b944843164fe958d4b19",
+    "bytes": 629900,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 7876,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_east_china_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_east_china_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_east_china_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "c4e5e76f2cd9fafa87cb2bd126c456e70a4722bfc421f7e0881eb2a8b97d74b2",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_east_china_far.glb",
+      "format": "GLB",
+      "bytes": 269684,
+      "sha256": "7dbf561767d1bec0c0b4c0378df84cb4d839f47847d42b47020551e9f3ca76ea"
+     }
+    ],
+    "sourceSha256": "7dbf561767d1bec0c0b4c0378df84cb4d839f47847d42b47020551e9f3ca76ea",
+    "bytes": 269684,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 3988,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_east_china_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_east_china_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_east_china_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "fc0bd484fbaac93a6c1e8a34377cf33b3e9b5100c676cf5049253533a36c4555",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_east_china_mid.glb",
+      "format": "GLB",
+      "bytes": 1474612,
+      "sha256": "b046e1477a278a352f35adf480e2576e030f3883f1392d2556bc7ebeb2175664"
+     }
+    ],
+    "sourceSha256": "b046e1477a278a352f35adf480e2576e030f3883f1392d2556bc7ebeb2175664",
+    "bytes": 1474612,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 16042,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_gulf_mexico_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_gulf_mexico_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "d0315a67c11898af57af23877865549fc6d6fd49752d778afd3730d510b37dd9",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_gulf_mexico_mid.glb",
+      "format": "GLB",
+      "bytes": 559816,
+      "sha256": "295341a74d89e0a41c43ccd0afd40df9cfcd7e0d6aefbb15aebe2f97ba0cc62a"
+     }
+    ],
+    "sourceSha256": "295341a74d89e0a41c43ccd0afd40df9cfcd7e0d6aefbb15aebe2f97ba0cc62a",
+    "bytes": 559816,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 8945,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_iberian_atlantic_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_iberian_atlantic_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_iberian_atlantic_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "928394c1076e48fa12847b3e8be3d8b1ba718bbae96f46aab14ee265f70c12fd",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_iberian_atlantic_far.glb",
+      "format": "GLB",
+      "bytes": 92340,
+      "sha256": "ccce55d9793ffe8654aca2efd92cfa5a24a2185b0a29f8d9847b97bae6a0e63b"
+     }
+    ],
+    "sourceSha256": "ccce55d9793ffe8654aca2efd92cfa5a24a2185b0a29f8d9847b97bae6a0e63b",
+    "bytes": 92340,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 1278,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_iberian_atlantic_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_iberian_atlantic_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_iberian_atlantic_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "8e51632442b4f8f6217d26bc3256db2757daa460aaca62df6a2e98574dd1b681",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_iberian_atlantic_mid.glb",
+      "format": "GLB",
+      "bytes": 446876,
+      "sha256": "b8e760bcbd19d873188a0063058a443d8b9f9b522b352afcd358166422041bc6"
+     }
+    ],
+    "sourceSha256": "b8e760bcbd19d873188a0063058a443d8b9f9b522b352afcd358166422041bc6",
+    "bytes": 446876,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 6714,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_japan_sea_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_japan_sea_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_japan_sea_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "a0f3f992afbd51196b37e6137c84dcf8c17edfba1ed6c068a0e0950dbc281a11",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_japan_sea_far.glb",
+      "format": "GLB",
+      "bytes": 305756,
+      "sha256": "14f07c4d37870082f4cc3b2c249002fe657cd5750f9da783cedc79c5ff89ea4e"
+     }
+    ],
+    "sourceSha256": "14f07c4d37870082f4cc3b2c249002fe657cd5750f9da783cedc79c5ff89ea4e",
+    "bytes": 305756,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 4828,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_japan_sea_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_japan_sea_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_japan_sea_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "44279bae998e008af511d54e801f1a881f5014026ec6b4ac538554a21d02c4a8",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_japan_sea_mid.glb",
+      "format": "GLB",
+      "bytes": 648160,
+      "sha256": "b82f6cc41ebfd9f49afd0fadd96e6aad90992de7094b118cf9a004bcd2331380"
+     }
+    ],
+    "sourceSha256": "b82f6cc41ebfd9f49afd0fadd96e6aad90992de7094b118cf9a004bcd2331380",
+    "bytes": 648160,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 7336,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_malabar_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_malabar_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malabar_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "855b07eb68781bca1d65dc15ba0e943f0304fba90c40a5f208affa2be0f4416f",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_malabar_far.glb",
+      "format": "GLB",
+      "bytes": 232204,
+      "sha256": "efa3aefafe114aa7d1770f3c6b61f6d10fcd168d6f70059cd2a06b3442030f74"
+     }
+    ],
+    "sourceSha256": "efa3aefafe114aa7d1770f3c6b61f6d10fcd168d6f70059cd2a06b3442030f74",
+    "bytes": 232204,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 3310,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_malabar_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_malabar_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malabar_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "17c2a88ff9f79c8f796e896ada416af1357471c470f01d0f8381f71b7d18f3e6",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_malabar_mid.glb",
+      "format": "GLB",
+      "bytes": 568464,
+      "sha256": "91df3beeb02c1653f664423a15524c3900c330010107965fff7f7c1e01c77121"
+     }
+    ],
+    "sourceSha256": "91df3beeb02c1653f664423a15524c3900c330010107965fff7f7c1e01c77121",
+    "bytes": 568464,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 7878,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_malacca_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_malacca_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_malacca_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "2fd82eb49ffab83a76fc36ad1c5b0137b5b1c8ff796849787fac52c015ecbd97",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_malacca_mid.glb",
+      "format": "GLB",
+      "bytes": 535544,
+      "sha256": "bf514a48a0e57abfb629bf2420ce700ae3a682b0568b96429108f7f083a90231"
+     }
+    ],
+    "sourceSha256": "bf514a48a0e57abfb629bf2420ce700ae3a682b0568b96429108f7f083a90231",
+    "bytes": 535544,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 6644,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_med_west_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_med_west_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_west_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "da72248ba69129c37a5149dc54e56ef04b0491f5b4aabf1994e3860d784acdc7",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_med_west_mid.glb",
+      "format": "GLB",
+      "bytes": 445524,
+      "sha256": "cbd42acecc0bbb2aa690c717154dc976d572a41a9fa380a5fd31ea728a39e5bd"
+     }
+    ],
+    "sourceSha256": "cbd42acecc0bbb2aa690c717154dc976d572a41a9fa380a5fd31ea728a39e5bd",
+    "bytes": 445524,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 5392,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_north_atlantic_america_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_north_atlantic_america_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_atlantic_america_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "c598c3e0a986b6b0f951ac909416043b723979d6c2a5b4a8babaca9b1bdeb666",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_north_atlantic_america_far.glb",
+      "format": "GLB",
+      "bytes": 301292,
+      "sha256": "c7a2aae7685527e61c1b1a577faf4b36150eaa382e3acb027901a0d6ebdf3b12"
+     }
+    ],
+    "sourceSha256": "c7a2aae7685527e61c1b1a577faf4b36150eaa382e3acb027901a0d6ebdf3b12",
+    "bytes": 301292,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 3792,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_north_atlantic_america_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_north_atlantic_america_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_atlantic_america_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "da0fc1046eccecb8e4aae4ea6eaf2708a274414a3a2f362e5975cd49effe6d03",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_north_atlantic_america_mid.glb",
+      "format": "GLB",
+      "bytes": 783656,
+      "sha256": "18e5e39a8e9a6ccf2749861d6c5b5cac29c1509772406a67f54334f643ea4c39"
+     }
+    ],
+    "sourceSha256": "18e5e39a8e9a6ccf2749861d6c5b5cac29c1509772406a67f54334f643ea4c39",
+    "bytes": 783656,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 9089,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_north_pacific_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_north_pacific_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_pacific_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "5839180848ed42cc20103f31eb9a7f34cb8c9d852158ffbf23de733f9d11ed4a",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_north_pacific_mid.glb",
+      "format": "GLB",
+      "bytes": 557636,
+      "sha256": "b4ae0f69257772c4d91e5e2186d133602ebf5ac427347d9d29374f6e1524023e"
+     }
+    ],
+    "sourceSha256": "b4ae0f69257772c4d91e5e2186d133602ebf5ac427347d9d29374f6e1524023e",
+    "bytes": 557636,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 7903,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_north_sea_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_north_sea_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_sea_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "2d7db2d9fffe0d267a67bee0d815cfa566912bf13a7cd3707620f90a6d03ec13",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_north_sea_mid.glb",
+      "format": "GLB",
+      "bytes": 323416,
+      "sha256": "91af696d11b0731fbeee0342aa0b584daf3910db42d59703eacf49e3628e808e"
+     }
+    ],
+    "sourceSha256": "91af696d11b0731fbeee0342aa0b584daf3910db42d59703eacf49e3628e808e",
+    "bytes": 323416,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 4974,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_pacific_south_america_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_pacific_south_america_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_pacific_south_america_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "850fabfedd80571d98aef6a6eb24459bc2ad2a9b8057d365dba5b39633e93ee2",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_pacific_south_america_mid.glb",
+      "format": "GLB",
+      "bytes": 372336,
+      "sha256": "d04f57e28dacf1883b612462f1a977007a7b2749d6fdc3f5c111d25c2fcf6fa8"
+     }
+    ],
+    "sourceSha256": "d04f57e28dacf1883b612462f1a977007a7b2749d6fdc3f5c111d25c2fcf6fa8",
+    "bytes": 372336,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 6670,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_red_sea_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_red_sea_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_red_sea_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "f1f4a5a0effa17335aa5d2b57ff6f6e98ddefa2c1d2237a3ec276b202718430f",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_red_sea_mid.glb",
+      "format": "GLB",
+      "bytes": 295744,
+      "sha256": "e6657aa7b2d6e381e7356a7b185811e728a3b784f69cc376f428dc09b6161457"
+     }
+    ],
+    "sourceSha256": "e6657aa7b2d6e381e7356a7b185811e728a3b784f69cc376f428dc09b6161457",
+    "bytes": 295744,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 3954,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_south_china_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_south_china_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "6ab51f041bd37d0e86d81188546f6e0cac201737fb16ff8b1b667b8b743ca700",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_south_china_mid.glb",
+      "format": "GLB",
+      "bytes": 2146980,
+      "sha256": "66effe72cba359ec6fb12b3c146fea15f4dfd5277c8e8161efa393c5ad732836"
+     }
+    ],
+    "sourceSha256": "66effe72cba359ec6fb12b3c146fea15f4dfd5277c8e8161efa393c5ad732836",
+    "bytes": 2146980,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 8186,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_south_pacific_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_south_pacific_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_pacific_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "3408a981ff264a31f2b21feed46b8395da9fd814bb02d93683ca0f7e6dd27bc1",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_south_pacific_mid.glb",
+      "format": "GLB",
+      "bytes": 370656,
+      "sha256": "0e3b6909b420aeb2a1ef5cc18784bfb8425dc2dba447d41179153153427601c4"
+     }
+    ],
+    "sourceSha256": "0e3b6909b420aeb2a1ef5cc18784bfb8425dc2dba447d41179153153427601c4",
+    "bytes": 370656,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 5102,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_spice_islands_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_spice_islands_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_spice_islands_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "f0913b3f8d6fc5ed2c3d282b75478493d09b2a8968bf5c02a1b0ad168bb241a2",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_spice_islands_far.glb",
+      "format": "GLB",
+      "bytes": 1445608,
+      "sha256": "6ecbfdd85872713fb5e42b11087323106a2a12d603fda545bad6b57a6c3833d5"
+     }
+    ],
+    "sourceSha256": "6ecbfdd85872713fb5e42b11087323106a2a12d603fda545bad6b57a6c3833d5",
+    "bytes": 1445608,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 26582,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_spice_islands_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_spice_islands_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_spice_islands_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "dbebfbd1b27a9c402f8473e2cb5a446966f1db70720638b29c51289b03f0c86f",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_spice_islands_mid.glb",
+      "format": "GLB",
+      "bytes": 613556,
+      "sha256": "e0956bddff26ec6f7dc12db451cefd4f0573b9e6f1aad7cf38516c36a8d6a7e1"
+     }
+    ],
+    "sourceSha256": "e0956bddff26ec6f7dc12db451cefd4f0573b9e6f1aad7cf38516c36a8d6a7e1",
+    "bytes": 613556,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 10323,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_swahili_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_swahili_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_swahili_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "74fe61ba3df7d2c66d8d3e01e6e38e02000af56693549cfa5f7d0d936b127096",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_swahili_far.glb",
+      "format": "GLB",
+      "bytes": 1274936,
+      "sha256": "9a0ad5cfad91906c831e54beb8e7fcc320966f74daf24036d0df1f78a84d3346"
+     }
+    ],
+    "sourceSha256": "9a0ad5cfad91906c831e54beb8e7fcc320966f74daf24036d0df1f78a84d3346",
+    "bytes": 1274936,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 23779,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_swahili_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_swahili_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_swahili_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "fc7baf3099bd08b0b6e50dec20ba5915244dc01d12a1a3aa42c1ccfbfb0bf63a",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_swahili_mid.glb",
+      "format": "GLB",
+      "bytes": 755564,
+      "sha256": "78ef93261c6f2e217fd2bf5c0abe36bc767aa1c7e573d095474c295f762f5e27"
+     }
+    ],
+    "sourceSha256": "78ef93261c6f2e217fd2bf5c0abe36bc767aa1c7e573d095474c295f762f5e27",
+    "bytes": 755564,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 9308,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_west_africa_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_west_africa_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_west_africa_far.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "2b1aae987034b66aaca1dbff6b67e71dbbf9246e6920ae2fc5c99e5e03749a3d",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_west_africa_far.glb",
+      "format": "GLB",
+      "bytes": 1107224,
+      "sha256": "0f6888515c715ef1e924a2d2a00c58528f2414db40bbedb268b751428d678dc1"
+     }
+    ],
+    "sourceSha256": "0f6888515c715ef1e924a2d2a00c58528f2414db40bbedb268b751428d678dc1",
+    "bytes": 1107224,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 16080,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_west_africa_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_west_africa_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_west_africa_mid.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "7ace1a2d5500fac832bb008584336104b0ad3a023d4cb40c066deeb031849daf",
+    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+    "modelMembers": [
+     {
+      "member": "sea_west_africa_mid.glb",
+      "format": "GLB",
+      "bytes": 532440,
+      "sha256": "73f37eaeb796076ff2a1e9dba34b9ee5dd3d62b21320a054f7e74992df11e485"
+     }
+    ],
+    "sourceSha256": "73f37eaeb796076ff2a1e9dba34b9ee5dd3d62b21320a054f7e74992df11e485",
+    "bytes": 532440,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 7962,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
     "name": "batavia_landmark_full",
     "sceneKind": "Town",
     "targets": [
@@ -125262,15 +126951,15 @@
    "knownSourceHashes": 1913
   },
   "sceneDatasetSources": {
-   "malabar_house_1": "NO_CC0_DATASET_MATCH",
-   "swahili_house_1": "NO_CC0_DATASET_MATCH",
-   "china_house_1": "NO_CC0_DATASET_MATCH"
+   "japan_house_1": "NO_CC0_DATASET_MATCH",
+   "korea_house_1": "NO_CC0_DATASET_MATCH",
+   "italy_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "49480608716",
+   "runId": "49486497542",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "49317575203",
@@ -125281,9 +126970,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "malabar_house_1": "NO_CC0_DATASET_MATCH",
-    "swahili_house_1": "NO_CC0_DATASET_MATCH",
-    "china_house_1": "NO_CC0_DATASET_MATCH"
+    "japan_house_1": "NO_CC0_DATASET_MATCH",
+    "korea_house_1": "NO_CC0_DATASET_MATCH",
+    "italy_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
@@ -125291,8 +126980,8 @@
    "downloadAttempts": 2,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-   "sceneRenderedCount": 0,
-   "renderedCount": 3,
+   "sceneRenderedCount": 2,
+   "renderedCount": 1,
    "renderFailures": [],
    "deferredTextureOriginals": [
     {
@@ -125303,11 +126992,11 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
-   "visualObservationCount": 0,
-   "sceneVisualObservationCount": 0,
+   "visualObservationCount": 2,
+   "sceneVisualObservationCount": 2,
    "visionRoute": "VERIFIED_FREE",
    "localVisionState": "MODEL_NOT_CONFIGURED",
-   "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
+   "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
   },
   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
   "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED"
