@@ -36,7 +36,7 @@ MAX_PROOF = 256 * 1024
 PREFLIGHT_WORKERS = 4
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from asset_color_check import OPAQUE_KNOWLEDGE_CARD, color_problem, opaque_knowledge_card_problem  # noqa: E402
+from asset_color_check import color_problem, OPAQUE_KNOWLEDGE_CARD, opaque_knowledge_card_problem  # noqa: E402
 
 
 def log(*a):
