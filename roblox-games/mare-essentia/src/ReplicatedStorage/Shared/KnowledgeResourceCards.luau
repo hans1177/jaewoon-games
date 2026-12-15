@@ -7,14 +7,14 @@ local Rows: { { any } } = {
 		{ kind = "plant", subkind = "향신료 작물", entityType = "taxon", topic = "earth",
 			discipline = "botany", evidence = "documented", era = "중세 후기~근세", region = "valencia",
 			tags = { "사프란", "크로커스", "향신료" },
-			relations = { { type = "tradedAs", target = "good:saffron" }, { type = "foundAt", target = "site:saffron_fields" } } } },
+			relations = { { type = "tradedAs", target = "good:saffron" }, { type = "foundAt", target = "port:valencia" } } } },
 	{ "good_fresh_fish", "어시장의 생선", "Goods", "Common",
 		"항구 어시장에서 다루는 가공 전 생선. 이름이 같은 시장 화물이라도 어종과 판매 시기가 다르다.",
 		"바르셀로나 어시장에서 기존 어종 기록과 시장 장부 대조", 0, 0, nil, nil, nil,
 		{ kind = "goods", subkind = "시장 식재료", entityType = "class", topic = "economy",
 			discipline = "commerce", evidence = "documented", era = "중세 후기~근세", region = "barcelona",
 			tags = { "어시장", "생선", "식재료" },
-			relations = { { type = "tradedAs", target = "good:fish" }, { type = "foundAt", target = "site:barcelona_market" } } } },
+			relations = { { type = "tradedAs", target = "good:fish" }, { type = "foundAt", target = "port:barcelona" } } } },
 }
 
 -- Only offer the added observation after the previous pool is known. This keeps
