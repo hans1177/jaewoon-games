@@ -1,6 +1,7 @@
 --!nonstrict
 -- Read-only journal projection of existing authored stories; never accepts, travels or awards.
 local J = {}
+local RouenOrchard = require(script.Parent.RouenOrchardJournal)
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
 local rank={active=1,available=2,clue=3,done=4}
 function J.project(lat,lon)
@@ -347,6 +348,30 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	local orchard = view.rouenOrchardJournal
+	if type(orchard)=="table" and type(orchard.done)=="number" and orchard.done%1==0
+		and orchard.done>=0 and orchard.done<=#RouenOrchard.stages then
+		local ns={}
+		for i,stage in RouenOrchard.stages do
+			local status=if i<=orchard.done then "done" elseif i==orchard.done+1 and orchard.active then "active"
+				elseif i==orchard.done+1 and orchard.action==stage.action then "available" else "clue"
+			local n=node(stage.id,i,stage.title,RouenOrchard.portId,status,if status=="clue" then nil else stage.goal)
+			n.questId=stage.id
+			if i==1 and status=="done" then n.knowledge="bot_apple" end
+			if i==orchard.done+1 then
+				if here==RouenOrchard.portId and orchard.action==stage.action then
+					n.journalDestination,n.journalButton=stage.action,stage.button
+				end
+				if orchard.researchDaysLeft and i==2 then n.goal=stage.goal.." · 남은 게임 날 "..tostring(orchard.researchDaysLeft)
+				elseif orchard.targetDay and (i==4 or i==5) then n.goal=stage.goal.." · 장부상 목표 게임 날 "..tostring(orchard.targetDay)
+				elseif here~=RouenOrchard.portId then n.goal="루앙에 돌아가 이어가세요. "..stage.goal
+				else n.goal=stage.goal end
+			end
+			table.insert(ns,n)
+		end
+		add({key="production:rouen_orchard",name=RouenOrchard.title,region="europe",category="research",nodes=ns,
+			openKind="rouenOrchard",teaser=RouenOrchard.teaser})
+	end
 	-- Some older local activities were only shown in an activity menu. Surface the same
 	-- live server quest in the journal once, without inventing quests or changing a state.
 	local indexed={}

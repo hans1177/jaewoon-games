@@ -1723,6 +1723,7 @@ return function(D, S)
 		view.appleOrchardStudy = D.AppleOrchardStudy and D.AppleOrchardStudy.view(D, S, state) or nil
 		view.farmAppleOrchard = if view.appleOrchardStudy and view.appleOrchardStudy.phase == "ready" and S.FarmOperations
 			then S.FarmOperations.view(state, "apple") else nil
+		view.rouenOrchardJournal = if S.FarmOperations then S.FarmOperations.rouenStory(state) else nil
 		view.inductionWorkshop = S.InductionWorkshop and S.InductionWorkshop.viewOf(state, view.harbor.sim) or nil
 
 		do

@@ -723,7 +723,11 @@ function P.using(rt)
 				end
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
-			if selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="portobeloSilver" then
+			if selectedVisible and row.openKind=="rouenOrchard" and chosen.journalDestination and ctx.onRouenOrchard then
+				rightButton("OpenRouenOrchardDestination",chosen.journalButton,function()
+					ctx.onRouenOrchard(chosen.id,chosen.journalDestination)
+				end)
+			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			-- The current selected node and server-derived status are the only reading authority.

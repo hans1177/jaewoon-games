@@ -103,7 +103,14 @@ function F.restore(raw, ports, programs)
 		if row.batch ~= nil and (not work2 or work2.start < row.opened) then return nil end
 		count += 1
 		if count > capacity(raw.xp) or count > 5 then return nil end
-		parcels[id] = { specialty = spec.specialty, opened = row.opened, batch = work2 }
+		local firstHarvest = row.firstHarvest
+		if firstHarvest ~= nil then
+			if not spec.orchard or type(firstHarvest) ~= "table" or firstHarvest.quantity ~= spec.count
+				or not whole(firstHarvest.day, row.opened + spec.growDays, MAX)
+				or not whole(firstHarvest.revision, 1, raw.revision) then return nil end
+			firstHarvest = { day = firstHarvest.day, quantity = spec.count, revision = firstHarvest.revision }
+		end
+		parcels[id] = { specialty = spec.specialty, opened = row.opened, batch = work2, firstHarvest = firstHarvest }
 	end
 	if t.phase ~= "licensed" and (count ~= 0 or raw.xp ~= 0) then return nil end
 	return { version = 1, revision = raw.revision, xp = raw.xp, parcels = parcels,
@@ -143,6 +150,24 @@ function F.writeDecision(previous, proposed, marker, ports, programs)
 	if type(marker) ~= "table" or not whole(marker.revision, 1, MAX) or not sameMarker(new, marker) then return "stale" end
 	if sameMarker(old, marker) then return if sameValue(old, new) then "replay" else "stale" end
 	if (old and old.revision or 0) ~= marker.revision - 1 then return "stale" end
+	-- A later batch or independent farm operation must not erase this exact clue.
+	for id, row in (old and old.parcels) or {} do
+		if row.firstHarvest and not (new.parcels[id] and sameValue(row.firstHarvest, new.parcels[id].firstHarvest)) then return "stale" end
+	end
+	for id, row in new.parcels do
+		local lastPlot = old and old.parcels[id]
+		local sample = row.firstHarvest
+		if sample and not (lastPlot and lastPlot.firstHarvest) then
+			local spec = plotById(id, ports, programs)
+			local work = lastPlot and lastPlot.batch
+			local before = previous.cargo and (previous.cargo[spec.product] or 0)
+			local after = proposed.cargo and proposed.cargo[spec.product]
+			if not spec.orchard or marker.action ~= "FarmHarvest" or marker.siteId ~= id or sample.revision ~= marker.revision
+				or sample.day ~= proposed.day or not work or not work.tended
+				or sample.day < math.max(work.start + spec.growDays, work.tended + spec.afterCareDays)
+				or type(before) ~= "number" or after ~= before + sample.quantity then return "stale" end
+		end
+	end
 	return "write"
 end
 
@@ -373,6 +398,49 @@ function F.bind(D, S)
 				or (if blockedPort then "이미 이 항구에 운영 중인 농장이 있어요." elseif seed ~= nil and seed < 1 then D.Ports.Goods[spec.product].name .. " 파종에는 실제 화물 1개가 필요해요." else nil) or (if state._farmOperatorReady ~= true then "저장이 연결된 뒤 농장을 시작할 수 있어요." else nil) }
 	end
 
+	-- The Journal reads exactly this already-durable orchard task, not cargo bought in a market.
+	function A.rouenStory(state)
+		local orchard = programs and programs.apple
+		local study = fields.apple
+		if not orchard or not study or orchard.portId ~= "rouen" or orchard.originSite ~= "norman_orchards"
+			or state._farmOperatorInvalid or state._appleOrchardStudyInvalid then return nil end
+		local ledger = restore(state.farmOperator)
+		if state.farmOperator ~= nil and not ledger then return nil end
+		local id = "apple:rouen"
+		local parcel = ledger and ledger.parcels[id]
+		local p = ledger and ledger.permit
+		local origin = state.cardOrigins and state.cardOrigins[orchard.baseCardId]
+		local observed = state.discovered and state.discovered[orchard.baseCardId] == true and type(origin) == "table"
+			and origin.portId == orchard.portId and origin.siteId == orchard.originSite and origin.method == "explore"
+			and whole(origin.day, 0, state.day)
+		local records = if observed then study.restore(D, state[orchard.studyKey], state.discovered, state.day, state.cardOrigins) else nil
+		local report = records and records[orchard.portId]
+		local here = state.portId == orchard.portId
+		local localView = if here then study.view(D, S, state) else nil
+		local canSee = here and localView ~= nil and study.activeFarm(D, S, state) ~= nil
+		if not observed and not canSee then return nil end
+		local actual = S.CityInvestment and S.CityInvestment.stage and S.CityInvestment.stage(state, orchard.portId, "scholar")
+		local savedDays = if whole(actual, 0, 2) then actual else 0
+		local ready = report ~= nil and state.day >= report.day + orchard.requiredDays - savedDays
+		local batchNow = parcel and parcel.batch
+		local finish = parcel and parcel.firstHarvest
+		-- An older save may have a batch, but never guess its first harvest from inventory or farm XP.
+		local done = if not observed then 0 elseif not ready then 1 elseif not parcel then 2
+			elseif finish then 5 elseif batchNow and batchNow.tended then 4 else 3
+		local current = done + 1
+		local action
+		if here and done < 5 and not (state.pendingBattle or state.war or state.seaBoss or state.voyageChoice) then
+			if current == 1 and canSee then action = "field"
+			elseif current == 2 and localView then action = "scholar"
+			elseif current >= 3 and canSee then action = "farm" end
+		end
+		local delay = localView and localView.phase == "studying" and localView.daysLeft or nil
+		local nextDay = if done == 4 then readyDay(batchNow, plotById(id, portData, programs))
+			elseif done == 3 and batchNow then batchNow.start + orchard.minCareDays else nil
+		return { done = done, active = (done > 0 and done < 5) or (p ~= nil and p.siteId == id and canSee),
+			action = action, researchDaysLeft = delay, targetDay = nextDay }
+	end
+
 	function A.prepare(state, action, payload)
 		if not F.Actions[action] or type(payload) ~= "table" or not token(payload.requestId)
 			or not whole(payload.revision, 0, MAX - 1) or type(payload.siteId) ~= "string" then
@@ -471,6 +539,9 @@ function F.bind(D, S)
 				local before = draft.cargo[spec.product] or 0
 				draft.cargo[spec.product] = before + spec.count
 				draft.basis[spec.product] = (before * (draft.basis[spec.product] or 0) + (work.seedCost or 0)) / draft.cargo[spec.product]
+				if spec.orchard and not row.firstHarvest then
+					row.firstHarvest = { day = day, quantity = spec.count, revision = marker.revision }
+				end
 				row.batch = nil
 				ledger.xp = math.min(MAX, ledger.xp + 1)
 				message = D.Ports.Goods[spec.product].name .. " " .. tostring(spec.count) .. "개를 실었어요. 농장 경험 +1"
