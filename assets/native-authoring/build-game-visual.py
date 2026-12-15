@@ -2469,7 +2469,8 @@ def reconstruct_verified_source():
             raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_SPEC_INVALID')
         damage=architecture.get('damage')
         if damage is not None:
-            if (not isinstance(damage,dict) or set(damage)!={'stage','parts'}
+            if (not isinstance(damage,dict) or not {'stage','parts'}<=set(damage) or set(damage)-{'stage','parts','debris'}
+                    or type(damage.get('debris',False)) is not bool
                     or damage['stage'] not in ('DAMAGED','COLLAPSED')
                     or not isinstance(damage['parts'],list) or not 1<=len(damage['parts'])<=32
                     or any(not isinstance(name,str) or not name or len(name)>128 for name in damage['parts'])
@@ -3149,6 +3150,100 @@ def reconstruct_verified_source():
                     raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_OPEN_SOURCE_PART')
             finally:
                 bm.free()
+        debris_rows=[]
+        debris_held=[]
+        if damage.get('debris',False):
+            # 실제 원본 폐합 부재를 정적 잔해로 옮긴다. 임의 축소·파쇄나 물리 시뮬레이션은 하지 않는다.
+            from mathutils import Matrix
+            from mathutils.bvhtree import BVHTree
+            foundations=[obj for obj in remaining if single_role(obj)=='FOUNDATION']
+            if len(foundations)!=1:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_SINGLE_SUPPORT_REQUIRED')
+            slab=foundations[0]
+            if slab.modifiers or slab.data.shape_keys:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_DYNAMIC_SUPPORT')
+            slab_points=[slab.matrix_world @ v.co for v in slab.data.vertices]
+            if not slab_points:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_EMPTY_SUPPORT')
+            xmin,xmax=min(v.x for v in slab_points),max(v.x for v in slab_points)
+            ymin,ymax=min(v.y for v in slab_points),max(v.y for v in slab_points)
+            ground=max(v.z for v in slab_points)
+            if xmax-xmin<.5 or ymax-ymin<.5:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_SUPPORT_TOO_SMALL')
+            slab.data.calc_loop_triangles()
+            support=BVHTree.FromPolygons(slab_points,[tuple(t.vertices) for t in slab.data.loop_triangles],all_triangles=True)
+            occupied=[]
+            for obj in remaining:
+                if obj==slab:continue
+                vertices=[obj.matrix_world @ v.co for v in obj.data.vertices]
+                if vertices:
+                    occupied.append(([min(v[i] for v in vertices) for i in range(3)],
+                                     [max(v[i] for v in vertices) for i in range(3)]))
+            # 작은 부재부터 최대 8개를 배치하고 큰 부재 또는 빈 공간 부족은 명시적으로 보류한다.
+            ordered=sorted(targets,key=lambda obj:(len(obj.data.vertices),obj.name))
+            for obj in ordered:
+                if len(debris_rows)>=8 or obj.modifiers or obj.constraints or obj.animation_data:
+                    debris_held.append(obj.name)
+                    continue
+                world=[obj.matrix_world @ v.co for v in obj.data.vertices]
+                if not world:
+                    debris_held.append(obj.name)
+                    continue
+                origin=Vector(tuple((min(v[i] for v in world)+max(v[i] for v in world))*.5 for i in range(3)))
+                orientations=(('X',math.pi/2),('Y',math.pi/2),('X',-math.pi/2),('Y',-math.pi/2),('Z',0.))
+                # 가장 낮은 정착 자세를 먼저 시도한다. 원본 정점·UV·재질은 그대로 유지한다.
+                poses=[]
+                for axis,angle in orientations:
+                    matrix=Matrix.Translation(origin) @ Matrix.Rotation(angle,4,axis) @ Matrix.Translation(-origin) @ obj.matrix_world
+                    pts=[matrix @ v.co for v in obj.data.vertices]
+                    low=[min(v[i] for v in pts) for i in range(3)]
+                    high=[max(v[i] for v in pts) for i in range(3)]
+                    poses.append((high[2]-low[2],matrix,low,high,axis,angle))
+                chosen=None
+                for h,matrix,low,high,axis,angle in sorted(poses,key=lambda pose:pose[0]):
+                    width,depth=high[0]-low[0],high[1]-low[1]
+                    if min(width,depth,h)<=1e-6 or h>1.2 or width+.10>xmax-xmin or depth+.10>ymax-ymin:
+                        continue
+                    for iy in range(5):
+                        for ix in range(5):
+                            x=xmin+.05+width*.5+(xmax-xmin-width-.10)*ix/4
+                            y=ymin+.05+depth*.5+(ymax-ymin-depth-.10)*iy/4
+                            delta=Vector((x-(low[0]+high[0])*.5,y-(low[1]+high[1])*.5,ground-low[2]+.005))
+                            a=[low[i]+delta[i] for i in range(3)]
+                            b=[high[i]+delta[i] for i in range(3)]
+                            if any(all(min(b[i],q[i])-max(a[i],p[i])>.005 for i in range(3)) for p,q in occupied):
+                                continue
+                            # 기초의 실제 표면을 9점 확인한다. 지형·플레이어 통행 검증을 대신하지 않는다.
+                            supported=True
+                            for u in (0.,.5,1.):
+                                for v in (0.,.5,1.):
+                                    hit,normal,_,_=support.ray_cast(Vector((a[0]+width*u,a[1]+depth*v,ground+.1)),Vector((0.,0.,-1.)),.2)
+                                    if hit is None or abs(hit.z-ground)>.025 or abs(normal.z)<.95:
+                                        supported=False
+                            if supported:
+                                chosen=(matrix,delta,a,b,axis,angle)
+                                break
+                        if chosen is not None:break
+                    if chosen is not None:break
+                if chosen is None:
+                    debris_held.append(obj.name)
+                    continue
+                matrix,delta,a,b,axis,angle=chosen
+                duplicate=obj.copy()
+                duplicate.data=obj.data.copy()
+                duplicate.parent=None
+                matrix.translation+=delta
+                duplicate.matrix_world=matrix
+                duplicate.name='CollapsedDebris_'+obj.name
+                bpy.context.collection.objects.link(duplicate)
+                ASSET_OBJECTS.append(duplicate)
+                occupied.append((a,b))
+                derived.append({'kind':'FALLEN_BUILDING_COMPONENT','sourceMesh':obj.name,
+                                'sourceAssetId':ARGS.library_parent_id,'runtimeVerified':False})
+                debris_rows.append({'sourceMesh':obj.name,'derivedMesh':duplicate.name,
+                                    'rotationAxis':axis,'rotationRadians':angle,'bounds':[a,b]})
+            if not debris_rows:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_NO_SUPPORTED_PLACEMENT')
         rows=[]
         for obj in targets:
             name=obj.name
@@ -3160,7 +3255,9 @@ def reconstruct_verified_source():
         structural_evidence['damageVariant']={'stage':damage['stage'],'removedParts':rows,
             'remainingObjectCount':len(remaining),'foundationRetained':True,'remainingGeometryRetained':True,
             'mode':'REVIEWED_SEPARATE_PART_REMOVAL','physicsSimulated':False,
-            'debrisGenerated':False,'runtimeVerified':False}
+            'debrisGenerated':bool(debris_rows),'debrisParts':debris_rows,'debrisHeldParts':debris_held,
+            'debrisMode':'SOURCE_COMPONENT_FALLEN_STATIC' if debris_rows else 'NONE',
+            'debrisFractureSimulated':False,'terrainAndTraversalVerified':False,'runtimeVerified':False}
         structural_evidence['sourceTopologyPreserved']=False
     if architecture is not None and architecture.get('fortification'):
         # 승인된 성곽의 독립 성벽·망루 모듈을 원본 형상 그대로 연장한다.
