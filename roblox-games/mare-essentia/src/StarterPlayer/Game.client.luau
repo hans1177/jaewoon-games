@@ -5084,7 +5084,11 @@ do
 			status.Position, status.Size = UDim2.fromScale(0.04, if cardOnly then 0.18 else 0.34), UDim2.fromScale(0.92, 0.087)
 			status.TextScaled, status.ZIndex = true, 72
 			if offer then
-				local cardArt = NavalBattle or require(Shared:WaitForChild("NavalBattle"))
+				local cardArt = require(Shared:WaitForChild("CardArt"))
+				local artworkDisplay = require(Shared:WaitForChild("CardArtworkDisplay"))({
+					Instance = Instance, Vector2 = Vector2, UDim2 = UDim2, Color3 = Color3,
+					Enum = Enum, UDim = UDim, task = task,
+				})
 				local function storyChoiceCapped(id)
 					if not storySource then return false end
 					local def=CBk.def(id)
@@ -5095,7 +5099,7 @@ do
 				for index, id in offer.ids do
 					local data = CBk.def(id)
 					local name = data and data.name or id
-					local key = data and cardArt.cardArtworkKey(data)
+					local key, unavailable = cardArt.battleKey(id)
 					local artId = key and AssetIds[key]
 					local capped=storyChoiceCapped(id)
 					local isSelected = selected == id and not capped
@@ -5108,12 +5112,14 @@ do
 						art.BackgroundTransparency, art.ZIndex = 1, pick.ZIndex + 3
 						art.Image, art.ScaleType = "rbxassetid://" .. tostring(artId), Enum.ScaleType.Fit
 						art.Parent = pick
+						artworkDisplay.observe(pick, art, nil, pick.ZIndex + 4)
+					else
+						artworkDisplay.observe(pick, nil, unavailable, pick.ZIndex + 4)
 					end
 					local nameLabel = mkLabel(pick, (if isSelected then "✓ " else "") .. name .. (if capped then " · 한도" else ""), 16,
 						if isSelected then INK else Color3.fromRGB(255, 238, 204), true)
 					nameLabel.AutomaticSize = Enum.AutomaticSize.None
-				nameLabel.Size, nameLabel.Position = UDim2.fromScale(0.93, if artId then 0.23 else 0.65),
-						UDim2.fromScale(0.035, if artId then 0.74 else 0.18)
+					nameLabel.Size, nameLabel.Position = UDim2.fromScale(0.93, 0.23), UDim2.fromScale(0.035, 0.74)
 					nameLabel.TextScaled, nameLabel.ZIndex = true, pick.ZIndex + 5
 					if reveal and not reduced then
 						local final = pick.Position
@@ -15165,9 +15171,10 @@ local function paintCardArt(parent, card, fieldDef)
 end
 
 function H.combatCardImage(unit)
-	local artKey = if unit.special == "scorch" then "event_harbor_fire"
-		elseif unit.special == "weather" then "event_storm" else "event_calm_seas"
-	return "rbxassetid://" .. AssetIds["CardArt/" .. artKey]
+	local cardArt = require(Shared:WaitForChild("CardArt"))
+	local key = cardArt.battleKey(unit.id)
+	local id = key and AssetIds[key]
+	return if id then "rbxassetid://" .. tostring(id) else ""
 end
 
 function H.codexCardTile(grid, card, field, badge, tint, onClick)

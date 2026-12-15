@@ -6,6 +6,10 @@ local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardBattleInspect = require(script.Parent:WaitForChild("CardBattleInspect"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
+local ArtworkDisplay = require(script.Parent:WaitForChild("CardArtworkDisplay"))({
+	Instance = Instance, Vector2 = Vector2, UDim2 = UDim2, Color3 = Color3,
+	Enum = Enum, UDim = UDim, task = task,
+})
 
 local Gallery = {}
 
@@ -208,22 +212,22 @@ local function showDetail(ctx, id, readOnly, deckActions)
 	frame.ZIndex = 52
 	frame.Parent = card
 	corner(frame, 8)
-	local key = if leader then (ctx.leaderArtKey and ctx.leaderArtKey(id) or "CardArt/leader_" .. id) else ctx.artKey(d)
-	local exactArt = ctx.AssetIds[key]
+	local key, unavailable
+	if leader then key = (ctx.leaderArtKey and ctx.leaderArtKey(id) or "CardArt/leader_" .. id)
+	else key, unavailable = ctx.artKey(d) end
+	local exactArt = key and ctx.AssetIds[key]
 	local region = if leader then leader.culture else ctx.BC.cardRegionPrefix(id)
 	if grayscale then
 		local outline = Instance.new("UIStroke")
 		outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(142, 142, 142), 1.5, frame
 		frame.BackgroundColor3 = Color3.fromRGB(29, 29, 29)
 		local kind = if leader then "leader" elseif d.special then "tactic" else "unit"
-		CardTheme.addMonochromeFace(frame, ctx.AssetIds, kind, id, key, region, if leader or d.special then nil else d.power, 52)
+		local art = CardTheme.addMonochromeFace(frame, ctx.AssetIds, kind, id, key, region, if leader or d.special then nil else d.power, 52)
+		ArtworkDisplay.observe(frame, art, if exactArt then "grayscale" else unavailable, 56)
 	else
-		CardTheme.addOriginalFace(frame, ctx.AssetIds, exactArt, region, if owned > 0 and not leader then tier else nil,
+		local art = CardTheme.addOriginalFace(frame, ctx.AssetIds, exactArt, region, if owned > 0 and not leader then tier else nil,
 			if leader then nil else CardTheme.displayedPower(ctx.BC, book, id, d), 52)
-		if not exactArt then
-			local missing = newLabel(frame, "원화 준비 중", 15, CardTheme.cream, true)
-			missing.Size, missing.ZIndex = UDim2.fromScale(1, 1), 56
-		end
+		ArtworkDisplay.observe(frame, if exactArt then art else nil, unavailable, 56)
 	end
 	local sink = Instance.new("TextButton")
 	sink.Name, sink.BackgroundTransparency, sink.Text = "ArtworkClickShield", 1, ""
