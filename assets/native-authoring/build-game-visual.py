@@ -3652,6 +3652,8 @@ def reconstruct_verified_source():
         support_bounds=[]
         foundation_bounds=[]
         roof_points=[]
+        space_candidates=[]
+        space_candidate_counts={}
         for obj in original_meshes:
             mesh=obj.data
             coords=[obj.matrix_world @ v.co for v in mesh.vertices]
@@ -3669,6 +3671,28 @@ def reconstruct_verified_source():
             groups={}
             for index in range(len(coords)):
                 groups.setdefault(root(index),[]).append(index)
+            # 연결 부품별 실제 면의 방향과 수평면 높이를 한 번만 누적한다.
+            # 이름이 없는 원본도 후보를 추출하되 확정 역할이나 가공 허가로 승격하지 않는다.
+            surface_stats={}
+            height_bin=max(size.z*.002,1e-7)
+            mesh.calc_loop_triangles()
+            for tri in mesh.loop_triangles:
+                ia,ib,ic=tri.vertices
+                a,b,p=coords[ia],coords[ib],coords[ic]
+                normal=(b-a).cross(p-a)
+                area=normal.length*.5
+                if area<=1e-12:continue
+                group=root(ia)
+                stat=surface_stats.setdefault(group,{'horizontal':0.,'vertical':0.,'total':0.,'levels':{}})
+                stat['total']+=area
+                nz=abs(normal.z)/normal.length
+                if nz>=.98:
+                    stat['horizontal']+=area
+                    # 위를 향하는 면만 디딤판 후보로 기록한다.
+                    if normal.z>0:
+                        key=round(((a.z+b.z+p.z)/3-lo.z)/height_bin)
+                        stat['levels'][key]=stat['levels'].get(key,0.)+area
+                elif nz<=.18:stat['vertical']+=area
             # Blender/glTF 이름은 단서일 뿐이며 이름이 없는 모델도 위치·형상 후보를 기록한다.
             name=re.sub(r'([a-z0-9])([A-Z])',r'\1 \2',obj.name)
             name=re.sub(r'[^A-Za-z0-9]+',' ',name).lower()
@@ -3708,6 +3732,34 @@ def reconstruct_verified_source():
                         confidence='NAMED_GEOMETRY'
                 if confidence=='UNRESOLVED' and candidate!='UNKNOWN':
                     confidence='GEOMETRY_CANDIDATE'
+                stat=surface_stats.get(root(indices[0]),{'horizontal':0.,'vertical':0.,'total':0.,'levels':{}})
+                total=max(stat['total'],1e-12)
+                horizontal=stat['horizontal']/total
+                vertical=stat['vertical']/total
+                # 미세 장식과 수치 잡음은 높이 단계에서 제외한다.
+                levels=sorted(key*height_bin for key,area in stat['levels'].items()
+                              if area>=max(stat['horizontal']*.018,dx*dy*.015))
+                gaps=[b-a for a,b in zip(levels,levels[1:])]
+                regular_steps=(len(levels)>=4 and min(gaps)>height_bin*2
+                               and max(gaps)<=min(gaps)*1.45)
+                space_role=None
+                if regular_steps and horizontal>=.25 and vertical>=.08 and dz>=.12*size.z:
+                    space_role='STAIR_TREAD_CANDIDATE'
+                elif thin_z and broad and horizontal>=.55 and levels:
+                    space_role='FLOOR_SURFACE_CANDIDATE'
+                elif role=='DOOR' and vertical>=.45 and dz>=.18*size.z and min(dx,dy)<=max(dx,dy)*.35:
+                    space_role='DOOR_COMPONENT_CANDIDATE'
+                elif candidate=='WALL' and vertical>=.55:
+                    space_role='WALL_BARRIER_CANDIDATE'
+                if space_role:
+                    space_candidate_counts[space_role]=space_candidate_counts.get(space_role,0)+1
+                    if len(space_candidates)<256:
+                        space_candidates.append({'mesh':obj.name,'component':indices[0],
+                            'candidate':space_role,'boundsSourceUnits':[low,high],
+                            'horizontalAreaRatio':horizontal,'verticalAreaRatio':vertical,
+                            'upwardSurfaceLevelsSourceUnits':[lo.z+z for z in levels[:64]],
+                            'levelsTruncated':len(levels)>64,
+                            'semanticReviewRequired':True})
                 for i in indices:
                     roles[i]=role
                 affected=sum(coords[i].z-lo.z>eave+1e-7 for i in indices)
@@ -3755,6 +3807,12 @@ def reconstruct_verified_source():
             'foundationComponentCount':len(foundation_bounds),
             'attachmentMapping':'CONTINUOUS_FOUNDATION_EAVE_ROOF' if wall_scale!=1. else 'ORIGINAL_EAVE_MAPPING',
             'otherVerticesAboveEave':high_unresolved,
+            'spaceRecognition':{'method':'CONNECTED_COMPONENT_WORLD_TRIANGLE_SURFACES',
+                'candidateCounts':space_candidate_counts,'candidates':space_candidates,
+                'sampleTruncated':sum(space_candidate_counts.values())>len(space_candidates),
+                'coordinateSpace':'SOURCE_WORLD_UNITS','doorOpeningVerified':False,
+                'roomConnectivityVerified':False,'navigationVerified':False,
+                'sourceGeometryModifiedByRecognition':False,'semanticReviewRequired':True},
             'logicalSegmentationOnly':True,'sourceTopologyPreserved':True,
             'runtimeVerified':False}
     if architecture is not None and architecture.get('storeys',1)>1:
