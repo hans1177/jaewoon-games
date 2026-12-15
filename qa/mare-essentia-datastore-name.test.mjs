@@ -1038,11 +1038,23 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   // 실제 승인 기록을 찾지 못한 트랙은 계속 연결을 금지한다.
   const pendingTracks=activeTracks.filter(track=>!Object.hasOwn(receipts,track.name) && !recoveredNames.has(track.name));
   for(const track of pendingTracks){
-    assert.match(track.name,/^music_(?:nation|market_nation|market_region)_[a-z_]+$/);
-    assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
+    // 기존 미등록 음악 규칙은 유지한다. 신규 가축 녹음 후보는 정확한 원본만 다운로드 단계에 허용한다.
+    if (track.name==='sfx_animal_dog'||track.name==='sfx_animal_sheep') {
+      assert.equal(track.status,'PENDING_SOURCE_DOWNLOAD_HASH_UPLOAD_AND_NATIVE_RUNTIME_QA');
+      assert.equal(track.sourceLicenseCheckedOn,'2026-12-15');
+      assert.equal(track.sourceUrl,track.name==='sfx_animal_dog'
+        ?'https://opengameart.org/content/dog-barking-mono':'https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg');
+      assert.equal(track.sourceDownloadUrl,track.name==='sfx_animal_dog'
+        ?'https://opengameart.org/sites/default/files/dog_barking_mono.wav':'https://upload.wikimedia.org/wikipedia/commons/2/28/Sheep_bleat.ogg');
+      if(track.sourceSha256!==undefined)assert.match(track.sourceSha256,/^[a-f0-9]{64}$/);
+      if(track.name==='sfx_animal_sheep')assert.equal(track.sourcePublishedSha1,'5432bbb6d9ca4a11cd72f3648686e444cdf13340');
+    } else {
+      assert.match(track.name,/^music_(?:nation|market_nation|market_region)_[a-z_]+$/);
+      assert.equal(track.status,'PENDING_UPLOAD_AND_NATIVE_RUNTIME_QA');
+      assert.match(track.sourceSha256,/^[a-f0-9]{64}$/);
+    }
     assert.equal(track.license,'CC0-1.0');
     assert.equal(track.source,'VERIFIED_CC0_ORIGINAL_DERIVATIVE');
-    assert.match(track.sourceSha256,/^[a-f0-9]{64}$/);
     assert.ok(!audioIds.includes(track.name+'="rbxassetid://'),'미등록 후보 ID 연결 금지');
   }
   assert.deepEqual(activeTracks.filter(track=>Object.hasOwn(receipts,track.name)).map(track=>track.name).sort(),Object.keys(receipts).sort());
