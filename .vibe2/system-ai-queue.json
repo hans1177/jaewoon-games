@@ -351126,6 +351126,78 @@
       "learningCandidate": true,
       "createdAt": "2026-12-15T00:44:58.804Z",
       "updatedAt": "2026-12-15T00:44:58.804Z"
+    },
+    {
+      "id": "sys-qa-source-sync-a24536f865b4124f6925188d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b0b9892c9702aab932c3aca4f4a5d74fb3363333",
+        "qa-auto-source-head:335791794bd5c54b87766d29b60dd711b4701abb",
+        "qa-auto-source-blob:99cb1a0e5b6e2baa7f735884077a58550c8aca69:roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-880df40ae2465344f91442fc",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-high-end-visual-contract.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-learning-motor.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-high-end-visual-contract.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b0b9892c9702aab932c3aca4f4a5d74fb3363333",
+        "qa-auto-source-head:335791794bd5c54b87766d29b60dd711b4701abb",
+        "qa-auto-source-blob:628f7ca37b3652bd57ae3d8a21254f0ec65b41b3:tools/vibe2-learning-motor.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-high-end-visual-contract.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -354023,6 +354095,11 @@
       "runId": "49430124892",
       "head": "46c6fc6283d55cddc4445f2d8c56bc387e474a0b",
       "createdAt": "2026-12-15T00:33:21.000Z"
+    },
+    {
+      "runId": "49432375364",
+      "head": "335791794bd5c54b87766d29b60dd711b4701abb",
+      "createdAt": "2026-12-15T00:47:50.000Z"
     }
   ],
   "updatedAt": "2026-12-14T10:28:50.008Z"
