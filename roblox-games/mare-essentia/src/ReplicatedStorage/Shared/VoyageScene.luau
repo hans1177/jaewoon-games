@@ -325,6 +325,52 @@ local function weatherAt(path, cum, total, progress, day, rng)
 	return region, SEASON_LIGHT[season], SEA_WEATHER[choices[rng:NextInteger(1, #choices)]]
 end
 
+-- A verified server offer can use the existing route camera and its registered native models.
+-- Non-participating/automatic voyages remain the standard scene.
+local function playSeaLifeCapture(info, gui, folder, anchor, stillHere, offer)
+	local ready, capture = pcall(function() return require(script.Parent:WaitForChild("SeaLifeCaptureHud", 2)) end)
+	if not ready then return end
+	local assetsOk, assets = pcall(function() return require(script.Parent:WaitForChild("AssetIds", 2)) end)
+	if not assetsOk or not stillHere() then return end
+	local ok, hud = pcall(capture.mount, {
+		Instance = Instance, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3, UDim = UDim,
+		Enum = Enum, CFrame = CFrame, Vector3 = Vector3, task = task,
+	}, {
+		gui = gui, scene = folder, assets = assets, place = info.place,
+		request = info.seaLifeCaptureAction, render = RunService.RenderStepped,
+		anchor = function() return anchor end,
+	}, offer)
+	if not ok or not hud then return end
+	local camera = workspace.CurrentCamera
+	local oldCamera = camera and camera.CFrame
+	local aimed = CFrame.lookAt(anchor.Position - anchor.LookVector * 54 + anchor.RightVector * 16 + Vector3.new(0, 28, 0),
+		anchor.Position + anchor.LookVector * 32 + Vector3.new(0, 5, 0))
+	local started = os.clock()
+	local played, err = pcall(function()
+		while stillHere() and not hud.isClosed() and os.clock() - started < 55 do
+			local dt = RunService.Heartbeat:Wait()
+			if stillHere() and camera and camera == workspace.CurrentCamera then
+				camera.CFrame = camera.CFrame:Lerp(aimed, 1 - math.exp(-dt * 4))
+			end
+		end
+	end)
+	hud.close("voyage_resume")
+	if camera and oldCamera and camera == workspace.CurrentCamera then camera.CFrame = oldCamera end
+	if not played then warn("[VoyageScene] sea life capture skipped:", err) end
+end
+
+-- No added setup locals: the existing frame forwards an unconsumed offer exactly once.
+local function takeSeaLifeOffer(info, gui, folder, pos, dir, waterline, manual, stillHere)
+	local offer = info.seaLifeCapture
+	info.seaLifeCapture = nil
+	if not manual or type(offer) ~= "table" or offer.status ~= "offered"
+		or type(info.seaLifeCaptureAction) ~= "function" or not stillHere() then return end
+	local start = Vector3.new(pos.X, waterline, pos.Z)
+	local facing = Vector3.new(dir.X, 0, dir.Z)
+	if facing.Magnitude <= 0.01 then return end
+	playSeaLifeCapture(info, gui, folder, CFrame.lookAt(start, start + facing), stillHere, offer)
+end
+
 -- info: { shipId, steam, days, path, fromName, toName, makeShip, event = { kind, won } }
 function VoyageScene.play(info)
 	local player = Players.LocalPlayer
@@ -2490,6 +2536,11 @@ function VoyageScene.play(info)
 		sea.CFrame = CFrame.new(pos.X, seaCenterY, pos.Z)
 
 		local k = dist / total
+		if info.seaLifeCapture ~= nil and k >= EVENT_AT then
+			takeSeaLifeOffer(info, gui, folder, pos, dir, waterline, manual, function()
+				return not skipped and not autoRing and not school and gui.Parent ~= nil and folder.Parent ~= nil
+			end)
+		end
 		if t > nextGull and k < 0.4 then
 			nextGull = t + rng:NextNumber(6, 12)
 			Sfx.play("sfx_gull", 0.35)
