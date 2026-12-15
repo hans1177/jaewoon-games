@@ -1363,69 +1363,8 @@ def object_asset():
         'runtimeVerified':False}
 
 
-def building_asset():
-    global MODULE_PROVENANCE
-    # 실제 벽 두께·개구부·지붕 단면을 가진 닫힌 건축 메시. 기본 도형 대체 금지.
-    spec=BUILDING_SPEC
-    w,d,level_h=(float(spec[key]) for key in ('width','depth','wallHeight'))
-    storeys=spec.get('storeys',1)
-    h=level_h*storeys
-    hw,hd=w/2,d/2
-    style=spec['style']
-    purpose=spec.get('purpose','HOUSE')
-    lod=spec.get('detailLevel','NEAR')
-    # 상세도별 동일 설계 입력을 별도 비공개 출력으로 제작한다. 기존 내보내기/검증 경로 유지.
-    arch_steps={'NEAR':24,'MID':16,'FAR':8}[lod]
-    arch_stones={'NEAR':12,'MID':8,'FAR':4}[lod]
-    column_sides={'NEAR':16,'MID':12,'FAR':8}[lod]
-    roof_steps={'NEAR':12,'MID':8,'FAR':4}[lod]
-    shop=purpose=='SHOP'
-    warehouse=purpose=='WAREHOUSE'
-    civic=purpose=='CIVIC_HALL'
-    fort=purpose=='FORT_GATEHOUSE'
-    north=style=='NORTH_SEA_BRICK'
-    iberian=style=='IBERIAN_TERRACOTTA'
-    hanok=style=='JOSEON_HANOK'
-    ottoman=style=='OTTOMAN_TIMBER'
-    swahili=style=='SWAHILI_CORAL'
-    ming=style=='MING_BRICK'
-    edo=style=='EDO_MACHIYA'
-    malabar=style=='MALABAR_LATERITE'
-    malay=style=='MALAY_STILT'
-    omani=style=='OMANI_EARTH'
-    maghreb=style=='MAGHREB_COURTYARD'
-    caribbean=style=='CARIBBEAN_COLONIAL'
-    regional=spec.get('regionalDetails',False) or not (north or iberian)
-    hip=((regional and iberian) or ottoman or malabar or caribbean) and not fort
-    wall_color={'NORTH_SEA_BRICK':(.42,.16,.09),'IBERIAN_TERRACOTTA':(.78,.61,.39),
-                'JOSEON_HANOK':(.80,.77,.69),'OTTOMAN_TIMBER':(.58,.51,.41),
-                'SWAHILI_CORAL':(.80,.77,.66),'MING_BRICK':(.36,.37,.36),
-                'EDO_MACHIYA':(.83,.80,.72),'MALABAR_LATERITE':(.49,.26,.15),
-                'MALAY_STILT':(.31,.21,.13),'OMANI_EARTH':(.67,.48,.30),
-                'MAGHREB_COURTYARD':(.73,.55,.35),'CARIBBEAN_COLONIAL':(.83,.77,.55)}[style]
-    roof_color=(.15,.20,.23) if north else (.15,.16,.18) if (hanok or ming or edo) else (.69,.65,.52) if (swahili or omani or maghreb) else (.48,.17,.075)
-    wall=material('Architecture_Wall',wall_color,.89,0.)
-    roof=material('Architecture_Roof',roof_color,.86,0.)
-    stone=material('Architecture_Stone',(.49,.46,.40) if north else (.62,.53,.39),.91,0.)
-    timber=material('Architecture_Timber',(.32,.09,.045) if ming else (.20,.12,.07),.82,0.)
-    # [건축 재질] 기존 제작기의 직물과 동일한 실제 이미지/PBR 내보내기 방식.
-    # 원본 가공 경로에는 적용하지 않으며 외부 텍스처·유료 도구가 필요 없다.
-    surface_size=min(256 if LOW_POLY else 512,{'NEAR':512,'MID':256,'FAR':128}[lod])
-    if BUILDING_LEARNING and BUILDING_LEARNING['status']=='VERIFIED_RECIPE_REUSED':
-        surface_size=min(surface_size,BUILDING_LEARNING['sourceTextureSize'])
-        BUILDING_LEARNING['appliedTextureSize']=surface_size
-        BUILDING_LEARNING['appliedKeys'].append('surfaceTextureSize')
-    surfaces=((wall,'BRICK' if (north or ming) else 'CORAL' if swahili else 'LATERITE' if malabar else 'TIMBER' if malay else 'EARTH' if (omani or maghreb) else 'STONE' if ottoman else 'PLASTER',1.20,.89),
-              (roof,'SLATE' if north else 'PLASTER' if (swahili or omani or maghreb) else 'TERRACOTTA',1.20,.86),
-              (stone,'STONE',1.60,.91),(timber,'TIMBER',1.20,.82))
-    if regional and iberian:
-        ceramic=material('Architecture_Azulejo',(.68,.75,.81),.76,0.)
-        surfaces+=((ceramic,'AZULEJO',.80,.76),)
-    surface_periods={mat.name:period for mat,kind,period,roughness in surfaces}
-    if regional:
-        iron=material('Architecture_WroughtIron',(.055,.063,.064),.65,0.)
-        iron.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
-        surface_periods[iron.name]=1.
+# 건축 재질 생성의 단일 책임: 자체 제작과 승인 원본 가공에서 동일한 PBR 표면 사용.
+def architecture_surface_maps(surfaces,surface_size):
     for mat,kind,period,roughness in surfaces:
         height=array('f');colors=array('f');rough=array('f');normals=array('f')
         base=tuple(mat.diffuse_color[:3])
@@ -1534,6 +1473,71 @@ def building_asset():
                 channel=nodes.new('ShaderNodeSeparateColor');channel.mode='RGB'
                 links.new(node.outputs['Color'],channel.inputs['Color'])
                 links.new(channel.outputs['Green'],bsdf.inputs['Roughness'])
+
+def building_asset():
+    global MODULE_PROVENANCE
+    # 실제 벽 두께·개구부·지붕 단면을 가진 닫힌 건축 메시. 기본 도형 대체 금지.
+    spec=BUILDING_SPEC
+    w,d,level_h=(float(spec[key]) for key in ('width','depth','wallHeight'))
+    storeys=spec.get('storeys',1)
+    h=level_h*storeys
+    hw,hd=w/2,d/2
+    style=spec['style']
+    purpose=spec.get('purpose','HOUSE')
+    lod=spec.get('detailLevel','NEAR')
+    # 상세도별 동일 설계 입력을 별도 비공개 출력으로 제작한다. 기존 내보내기/검증 경로 유지.
+    arch_steps={'NEAR':24,'MID':16,'FAR':8}[lod]
+    arch_stones={'NEAR':12,'MID':8,'FAR':4}[lod]
+    column_sides={'NEAR':16,'MID':12,'FAR':8}[lod]
+    roof_steps={'NEAR':12,'MID':8,'FAR':4}[lod]
+    shop=purpose=='SHOP'
+    warehouse=purpose=='WAREHOUSE'
+    civic=purpose=='CIVIC_HALL'
+    fort=purpose=='FORT_GATEHOUSE'
+    north=style=='NORTH_SEA_BRICK'
+    iberian=style=='IBERIAN_TERRACOTTA'
+    hanok=style=='JOSEON_HANOK'
+    ottoman=style=='OTTOMAN_TIMBER'
+    swahili=style=='SWAHILI_CORAL'
+    ming=style=='MING_BRICK'
+    edo=style=='EDO_MACHIYA'
+    malabar=style=='MALABAR_LATERITE'
+    malay=style=='MALAY_STILT'
+    omani=style=='OMANI_EARTH'
+    maghreb=style=='MAGHREB_COURTYARD'
+    caribbean=style=='CARIBBEAN_COLONIAL'
+    regional=spec.get('regionalDetails',False) or not (north or iberian)
+    hip=((regional and iberian) or ottoman or malabar or caribbean) and not fort
+    wall_color={'NORTH_SEA_BRICK':(.42,.16,.09),'IBERIAN_TERRACOTTA':(.78,.61,.39),
+                'JOSEON_HANOK':(.80,.77,.69),'OTTOMAN_TIMBER':(.58,.51,.41),
+                'SWAHILI_CORAL':(.80,.77,.66),'MING_BRICK':(.36,.37,.36),
+                'EDO_MACHIYA':(.83,.80,.72),'MALABAR_LATERITE':(.49,.26,.15),
+                'MALAY_STILT':(.31,.21,.13),'OMANI_EARTH':(.67,.48,.30),
+                'MAGHREB_COURTYARD':(.73,.55,.35),'CARIBBEAN_COLONIAL':(.83,.77,.55)}[style]
+    roof_color=(.15,.20,.23) if north else (.15,.16,.18) if (hanok or ming or edo) else (.69,.65,.52) if (swahili or omani or maghreb) else (.48,.17,.075)
+    wall=material('Architecture_Wall',wall_color,.89,0.)
+    roof=material('Architecture_Roof',roof_color,.86,0.)
+    stone=material('Architecture_Stone',(.49,.46,.40) if north else (.62,.53,.39),.91,0.)
+    timber=material('Architecture_Timber',(.32,.09,.045) if ming else (.20,.12,.07),.82,0.)
+    # [건축 재질] 기존 제작기의 직물과 동일한 실제 이미지/PBR 내보내기 방식.
+    # 원본 가공 경로에는 적용하지 않으며 외부 텍스처·유료 도구가 필요 없다.
+    surface_size=min(256 if LOW_POLY else 512,{'NEAR':512,'MID':256,'FAR':128}[lod])
+    if BUILDING_LEARNING and BUILDING_LEARNING['status']=='VERIFIED_RECIPE_REUSED':
+        surface_size=min(surface_size,BUILDING_LEARNING['sourceTextureSize'])
+        BUILDING_LEARNING['appliedTextureSize']=surface_size
+        BUILDING_LEARNING['appliedKeys'].append('surfaceTextureSize')
+    surfaces=((wall,'BRICK' if (north or ming) else 'CORAL' if swahili else 'LATERITE' if malabar else 'TIMBER' if malay else 'EARTH' if (omani or maghreb) else 'STONE' if ottoman else 'PLASTER',1.20,.89),
+              (roof,'SLATE' if north else 'PLASTER' if (swahili or omani or maghreb) else 'TERRACOTTA',1.20,.86),
+              (stone,'STONE',1.60,.91),(timber,'TIMBER',1.20,.82))
+    if regional and iberian:
+        ceramic=material('Architecture_Azulejo',(.68,.75,.81),.76,0.)
+        surfaces+=((ceramic,'AZULEJO',.80,.76),)
+    surface_periods={mat.name:period for mat,kind,period,roughness in surfaces}
+    if regional:
+        iron=material('Architecture_WroughtIron',(.055,.063,.064),.65,0.)
+        iron.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
+        surface_periods[iron.name]=1.
+    architecture_surface_maps(surfaces,surface_size)
     thickness=.65 if fort else .30 if north else .38
     opening_h=min(2.75 if warehouse or fort else 2.45 if civic else 2.22,level_h-.42)
     arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
@@ -2330,15 +2334,100 @@ def reconstruct_verified_source():
     if body_plan=='WORLD' and (ARGS.profile not in ('environment','building','prop','weapon') or ASSET_ARMATURES):
         raise RuntimeError('RECONSTRUCTION_WORLD_REQUIRES_STATIC_WORLD_SOURCE')
     architecture=recipe.get('architecture')
+    culture_plan=None
+    if isinstance(architecture,dict) and 'culture' in architecture:
+        # 기존 마레 제작기의 지역 양식 이름과 원본 지붕 재구축 경로를 재사용한다.
+        # 시대/용도는 지원 가능한 대표형의 범위를 제한하며, 원본 용도 자체를 자동 변경하지 않는다.
+        culture=architecture['culture']
+        if (not isinstance(culture,dict) or not {'style','year','purpose'}<=set(culture) or set(culture)-{'style','year','purpose','surfaces','facade','extensions'}
+                or type(culture['year']) is not int or not 1500<=culture['year']<=1800
+                or 'targetRoof' in architecture or 'rebuildRoof' in architecture):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SPEC_INVALID')
+        styles={
+            'IBERIAN_TERRACOTTA':('HIP',.25,1500,1800),
+            'NORTH_SEA_BRICK':('GABLE',.46,1500,1800),
+            'JOSEON_HANOK':('HIP_GABLE',.29,1500,1800),
+            'OTTOMAN_TIMBER':('HIP',.24,1500,1800),
+            'SWAHILI_CORAL':('FLAT',.015,1500,1800),
+            'MING_BRICK':('HIP_GABLE',.32,1500,1644),
+            'EDO_MACHIYA':('GABLE',.26,1603,1800),
+            'MALABAR_LATERITE':('HIP',.39,1500,1800),
+            'OMANI_EARTH':('FLAT',.015,1500,1800),
+            'CARIBBEAN_COLONIAL':('HIP',.23,1500,1800)}
+        if any(type(culture.get(key,False)) is not bool for key in ('surfaces','facade')):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SURFACES_INVALID')
+        extensions=culture.get('extensions',[])
+        if (not isinstance(extensions,list) or len(extensions)>5
+                or any(not isinstance(item,str) or item not in ('LATTICE','CHIMNEY','BALCONY_RAIL','BALCONY','GALLERY') for item in extensions)
+                or len(set(extensions))!=len(extensions)
+                or ('BALCONY' in extensions and 'BALCONY_RAIL' in extensions)
+                or (extensions and not culture.get('facade',False))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_EXTENSIONS_INVALID')
+        style=culture['style']
+        purpose=culture['purpose']
+        if (not isinstance(style,str) or style not in styles
+                or purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL')):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_UNSUPPORTED')
+        target,pitch,first,last=styles[style]
+        if not first<=culture['year']<=last:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_ERA_UNSUPPORTED')
+        if purpose!='HOUSE' and style not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK'):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_PURPOSE_REVIEW_REQUIRED')
+        if purpose=='WAREHOUSE':
+            target='GABLE'
+            pitch*=.85
+        elif purpose=='SHOP':
+            pitch*=.92
+        elif purpose=='CIVIC_HALL':
+            pitch*=1.08
+        architecture=dict(architecture,targetRoof=target,rebuildRoof=True)
+        culture_plan={'style':style,'year':culture['year'],'purpose':purpose,
+                      'roofTarget':target,'riseToShortSpan':pitch,'replaceSurfaces':culture.get('surfaces',False),'facadeDetails':culture.get('facade',False),'extensions':extensions,
+                      'originalUseMustMatchRequestedUse':True,
+                      'historicalVisualReviewRequired':True}
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or set(architecture)!={'eaveRatio','riseScale'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles'}
+                or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
-        for key,minimum,maximum in (('eaveRatio',.55,.88),('riseScale',.75,1.30)):
+        for key,minimum,maximum in (('eaveRatio',.55,.98 if architecture.get('rebuildRoof') is True else .88),('riseScale',.75,1.30)):
             value=architecture[key]
             if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
                 raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID:'+key)
+        wall_scale=architecture.get('wallHeightScale',1.)
+        if (not isinstance(wall_scale,(int,float)) or isinstance(wall_scale,bool)
+                or not math.isfinite(wall_scale) or not .85<=wall_scale<=1.15
+                or (wall_scale!=1. and architecture.get('scope','HEIGHT')!='COMPONENTS')):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_WALL_HEIGHT_INVALID')
+        rebuild_roof=architecture.get('rebuildRoof',False)
+        if type(rebuild_roof) is not bool:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_INVALID')
+        roof_types=('GABLE','HIP','CURVED_GABLE','CURVED_HIP','LOW_SLOPE_HIP')+ (('FLAT','DOME','HIP_GABLE') if rebuild_roof else ())
+        shape_keys={'sourceRoof','targetRoof','ridgeAxis'} & set(architecture)
+        if shape_keys and (shape_keys!={'sourceRoof','targetRoof','ridgeAxis'}
+                or architecture.get('scope')!='COMPONENTS'
+                or architecture['sourceRoof'] not in roof_types
+                or architecture['targetRoof'] not in roof_types
+                or (architecture['sourceRoof']==architecture['targetRoof'] and culture_plan is None)
+                or architecture['ridgeAxis'] not in ('X','Y')):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SHAPE_INVALID')
+        if rebuild_roof and (not shape_keys or architecture['targetRoof'] not in ('GABLE','HIP','FLAT','DOME','HIP_GABLE') or wall_scale!=1.):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_INVALID')
+        storeys=architecture.get('storeys',1)
+        if (type(storeys) is not int or storeys not in (1,2,3,4)
+                or (storeys>1 and (architecture.get('scope')!='COMPONENTS' or rebuild_roof or shape_keys
+                                   or wall_scale!=1. or architecture['riseScale']!=1.))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_INVALID')
+        if architecture.get('interior','OPEN') not in ('OPEN','ROOMS') or (architecture.get('interior','OPEN')!='OPEN' and storeys==1):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_INTERIOR_INVALID')
+        repair_names=architecture.get('repairHoles',[])
+        if (not isinstance(repair_names,list) or len(repair_names)>16
+                or any(not isinstance(name,str) or not name or len(name)>128 for name in repair_names)
+                or len(set(repair_names))!=len(repair_names)
+                or (repair_names and (culture_plan is not None or rebuild_roof or shape_keys or storeys!=1
+                                      or wall_scale!=1. or architecture['riseScale']!=1.))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_SPEC_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2351,6 +2440,10 @@ def reconstruct_verified_source():
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if any(not 0<=float(morph[key])<=1 for key in ('muscle','monster') if key in morph):
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
+    if architecture is not None and (architecture.get('rebuildRoof') or architecture.get('storeys',1)>1) and any(value!=1. for value in morph.values()):
+        raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_REQUIRES_FIXED_WALLS')
+    if architecture is not None and architecture.get('repairHoles') and any(value!=1. for value in morph.values()):
+        raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_REQUIRES_FIXED_SOURCE')
     detail=recipe.get('detail','KEEP')
     if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
         raise RuntimeError('RECONSTRUCTION_DETAIL_UNSUPPORTED')
@@ -2384,19 +2477,415 @@ def reconstruct_verified_source():
     size=hi-lo
     if min(size)<1e-6: raise RuntimeError('RECONSTRUCTION_SOURCE_BOUNDS_INVALID')
     center=(lo+hi)/2
+    # 건축 원본의 연결 부품 분류: 원본 메시, UV, 재질 인덱스는 분리/재작성하지 않는다.
+    # 이름과 실제 치수의 교차 증거만 사용한다. 합쳐진 벽/지붕 등은 UNKNOWN으로 보류한다.
+    structural_evidence=None
+    structural_roles={}
+    foundation_top=0.
+    roof_shape=None
+    roof_rebuild=None
+    storey_plan=None
+    if body_plan=='WORLD' and ARGS.profile=='building':
+        eave=(architecture['eaveRatio'] if architecture is not None else .72)*size.z
+        label_patterns={
+            'ROOF':r'\b(?:roof|roofs|rafter|rafters|eave|eaves|roofing)\b',
+            'GABLE':r'\b(?:gable|gables)\b',
+            'WALL':r'\b(?:wall|walls|wallshell|facade|masonry)\b',
+            'COLUMN':r'\b(?:column|columns|pillar|pillars|pier|piers|post|posts)\b',
+            'WINDOW':r'\b(?:window|windows|shutter|shutters|glazing|sill)\b',
+            'DOOR':r'\b(?:door|doors|doorway|entrance|jamb|lintel)\b',
+            'FOUNDATION':r'\b(?:foundation|foundations|plinth|footing|footings)\b',
+            'FLOOR':r'\b(?:floor|floors|storeyfloor|slab)\b',
+            'STAIRS':r'\b(?:stairs|stair|staircase|stairflight|steps|landing)\b',
+            'EXTENSION':r'\b(?:balcony|chimney|veranda|portico|arcade|tower|parapet|railing|rail)\b'}
+        counts={}
+        samples=[]
+        high_unresolved=0
+        high_roof=0
+        total_components=0
+        support_bounds=[]
+        foundation_bounds=[]
+        roof_points=[]
+        for obj in original_meshes:
+            mesh=obj.data
+            coords=[obj.matrix_world @ v.co for v in mesh.vertices]
+            parents=list(range(len(coords)))
+            def root(index):
+                while parents[index]!=index:
+                    parents[index]=parents[parents[index]]
+                    index=parents[index]
+                return index
+            for edge in mesh.edges:
+                a,b=edge.vertices
+                a,b=root(a),root(b)
+                if a!=b:
+                    parents[max(a,b)]=min(a,b)
+            groups={}
+            for index in range(len(coords)):
+                groups.setdefault(root(index),[]).append(index)
+            # Blender/glTF 이름은 단서일 뿐이며 이름이 없는 모델도 위치·형상 후보를 기록한다.
+            name=re.sub(r'([a-z0-9])([A-Z])',r'\1 \2',obj.name)
+            name=re.sub(r'[^A-Za-z0-9]+',' ',name).lower()
+            labels=[role for role,pattern in label_patterns.items() if re.search(pattern,name)]
+            if 'GABLE' in labels and 'ROOF' in labels:
+                labels.remove('ROOF')
+            # 혼합 이름과 여러 연결 부품을 가진 메시에는 이름을 일괄 전파하지 않는다.
+            roles=['UNKNOWN']*len(coords)
+            for indices in groups.values():
+                low=[min(coords[i][axis] for i in indices) for axis in range(3)]
+                high=[max(coords[i][axis] for i in indices) for axis in range(3)]
+                dx,dy,dz=(high[a]-low[a] for a in range(3))
+                z0,z1=low[2]-lo.z,high[2]-lo.z
+                broad=max(dx/size.x,dy/size.y)>=.35
+                thin_z=dz<=.12*size.z
+                near_base=z0<=.08*size.z
+                top=z0>=eave-.12*size.z and z1>eave+1e-7
+                candidate='UNKNOWN'
+                if near_base and thin_z and broad:
+                    candidate='FOUNDATION'
+                elif top and broad and z1-z0<=.50*size.z:
+                    candidate='ROOF'
+                elif dz>=.35*size.z and max(dx/size.x,dy/size.y)<=.12:
+                    candidate='COLUMN'
+                elif dz>=.35*size.z and broad and min(dx/size.x,dy/size.y)<=.12:
+                    candidate='WALL'
+                role='UNKNOWN'
+                confidence='UNRESOLVED'
+                if len(labels)==1 and len(groups)==1:
+                    proposed=labels[0]
+                    plausible=(top if proposed in ('ROOF','GABLE') else
+                               near_base if proposed=='FOUNDATION' else
+                               dz>=.15*size.z if proposed in ('COLUMN','WALL') else
+                               len(indices)>=4)
+                    if plausible and len(indices)>=4:
+                        role=proposed
+                        confidence='NAMED_GEOMETRY'
+                if confidence=='UNRESOLVED' and candidate!='UNKNOWN':
+                    confidence='GEOMETRY_CANDIDATE'
+                for i in indices:
+                    roles[i]=role
+                affected=sum(coords[i].z-lo.z>eave+1e-7 for i in indices)
+                if role in ('ROOF','GABLE'):
+                    high_roof+=affected
+                    if role=='ROOF':
+                        roof_points.extend(coords[i] for i in indices)
+                else:
+                    high_unresolved+=affected
+                if role=='FOUNDATION':
+                    foundation_bounds.append((z0,z1))
+                elif role in ('WALL','COLUMN'):
+                    support_bounds.append((z0,z1,role))
+                counts[role]=counts.get(role,0)+1
+                total_components+=1
+                if len(samples)<128:
+                    samples.append({'mesh':obj.name,'component':indices[0],'role':role,
+                                    'candidate':candidate,'confidence':confidence,
+                                    'vertexCount':len(indices),'bounds':[low,high]})
+            structural_roles[obj]=roles
+        scope=architecture.get('scope','HEIGHT') if architecture is not None else 'NONE'
+        if scope=='COMPONENTS' and (not high_roof or high_unresolved):
+            raise RuntimeError('BUILDING_STRUCTURAL_ROOF_AMBIGUOUS')
+        foundation_top=max((upper for lower,upper in foundation_bounds),default=0.)
+        wall_scale=architecture.get('wallHeightScale',1.) if architecture is not None else 1.
+        if wall_scale!=1.:
+            # 기초의 상단과 처마 사이만 변형. 벽체·기둥과 개구부는 같은 연속 좌표계를 공유한다.
+            # 임의의 기초 또는 구조 높이를 추측하지 않고 실제 인식된 지지 부품을 요구한다.
+            if not support_bounds or foundation_top>=eave-.15*size.z:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_SUPPORT_AMBIGUOUS')
+            if not any(lower<=foundation_top+.08*size.z and upper>=eave-.12*size.z
+                       for lower,upper,role in support_bounds):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_SUPPORT_SPAN_AMBIGUOUS')
+            if any(obj.data.shape_keys for obj in original_meshes):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DYNAMIC_STRUCTURE_UNSUPPORTED')
+        structural_evidence={'method':'CONNECTED_MESH_COMPONENTS_NAME_AND_BOUNDS',
+            'componentCount':total_components,'roleCounts':counts,'sampleComponents':samples,
+            'sampleTruncated':total_components>len(samples),'eaveHeightSourceUnits':eave,
+            'roofScope':scope,'roofVerticesAboveEave':high_roof,
+            'foundationTopSourceUnits':foundation_top,
+            'wallHeightScaleRequested':wall_scale,
+            'supportComponentCount':len(support_bounds),
+            'foundationComponentCount':len(foundation_bounds),
+            'attachmentMapping':'CONTINUOUS_FOUNDATION_EAVE_ROOF' if wall_scale!=1. else 'ORIGINAL_EAVE_MAPPING',
+            'otherVerticesAboveEave':high_unresolved,
+            'logicalSegmentationOnly':True,'sourceTopologyPreserved':True,
+            'runtimeVerified':False}
+    if architecture is not None and architecture.get('storeys',1)>1:
+        # 기존 1층 외벽·창호·기초를 보존한다. 혼합 메시와 내부 장애물은 자동 확장하지 않는다.
+        allowed={'ROOF','GABLE','WALL','WINDOW','DOOR','FOUNDATION','FLOOR'}
+        if any(not roles or len(set(roles))!=1 or set(roles)-allowed or obj.data.shape_keys
+               for obj,roles in structural_roles.items()):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_AMBIGUOUS_PARTS')
+        walls=[obj for obj,roles in structural_roles.items() if roles[0]=='WALL']
+        foundations=[obj for obj,roles in structural_roles.items() if roles[0]=='FOUNDATION']
+        if not walls or not foundations:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_SUPPORT_REQUIRED')
+        wall_points=[obj.matrix_world @ v.co for obj in walls for v in obj.data.vertices]
+        ground=lo.z+foundation_top
+        top=max(p.z for p in wall_points)
+        level_h=top-ground
+        xmin,xmax=min(p.x for p in wall_points),max(p.x for p in wall_points)
+        ymin,ymax=min(p.y for p in wall_points),max(p.y for p in wall_points)
+        w,d=xmax-xmin,ymax-ymin
+        if not (2.8<=level_h<=4.5 and 5.4<=w<=12. and 5.<=d<=16.
+                and abs(top-lo.z-eave)<=.025*size.z):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_DIMENSIONS_UNSUPPORTED')
+        tol=.015
+        top_points=[p for p in wall_points if abs(p.z-top)<=tol]
+        corners=[(xmin,ymin),(xmax,ymin),(xmax,ymax),(xmin,ymax)]
+        if any(not any(abs(p.x-x)<=tol and abs(p.y-y)<=tol for p in top_points) for x,y in corners):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_RECTANGULAR_SUPPORT_REQUIRED')
+        # 실제 벽 상단의 내부 모서리로 벽 두께를 추정한다.
+        candidates=sorted({round(p.x-xmin,3) for p in top_points if .15<=p.x-xmin<=.65})
+        thickness=next((t for t in candidates if all(
+            any(abs(p.x-x)<=tol and abs(p.y-y)<=tol for p in top_points)
+            for x,y in ((xmin+t,ymin+t),(xmax-t,ymin+t),(xmax-t,ymax-t),(xmin+t,ymax-t)))),None)
+        if thickness is None:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_WALL_THICKNESS_AMBIGUOUS')
+        wall_mats={slot.material for obj in walls for slot in obj.material_slots if slot.material}
+        floor_mats={slot.material for obj in foundations for slot in obj.material_slots if slot.material}
+        if len(wall_mats)!=1 or len(floor_mats)!=1:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_MATERIAL_AMBIGUOUS')
+        ix0,ix1=xmin+thickness,xmax-thickness
+        iy0,iy1=ymin+thickness,ymax-thickness
+        steps=math.ceil(level_h/.18)
+        run=steps*.26
+        sx1=ix1-.20; sx0=sx1-1.10
+        sy0=(iy0+iy1-run)*.5; sy1=sy0+run
+        if sx0-ix0<1.10 or sy0-iy0<1.10 or iy1-sy1<1.10:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_STAIRS_SPACE_INSUFFICIENT')
+        # 계단과 양쪽 착지 영역에 원본 벽/창호/천장 등이 침범하는지 보수적으로 확인한다.
+        for obj,roles in structural_roles.items():
+            if roles[0] in ('ROOF','GABLE'):
+                continue
+            coords=[obj.matrix_world @ v.co for v in obj.data.vertices]
+            for poly in obj.data.polygons:
+                pts=[coords[i] for i in poly.vertices]
+                if (max(p.x for p in pts)>sx0 and min(p.x for p in pts)<sx1
+                        and max(p.y for p in pts)>sy0-1.10 and min(p.y for p in pts)<sy1+1.10
+                        and max(p.z for p in pts)>ground+.025 and min(p.z for p in pts)<top+.025):
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_INTERIOR_OBSTRUCTION')
+        for obj,roles in structural_roles.items():
+            if roles[0]=='FLOOR' and max((obj.matrix_world @ v.co).z for v in obj.data.vertices)>ground+.15:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_SOURCE_LEVEL_AMBIGUOUS')
+        interior=architecture.get('interior','OPEN')
+        corridor_width=1.25
+        partition_x=sx0-corridor_width
+        if interior=='ROOMS' and (partition_x-ix0<2.35 or (iy1-iy0)*.5<2.35):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_INTERIOR_ROOM_SPACE_INSUFFICIENT')
+        storey_plan={'bounds':(xmin,xmax,ymin,ymax,ground,top),'wallThickness':thickness,
+                     'storeys':architecture['storeys'],'interior':interior,'partitionX':partition_x,
+                     'inner':(ix0,ix1,iy0,iy1),'shaft':(sx0,sx1,sy0,sy1),
+                     'steps':steps,'height':level_h,'wallMat':next(iter(wall_mats)),
+                     'floorMat':next(iter(floor_mats))}
+        structural_evidence['storeyExpansion']={'sourceStoreys':1,'targetStoreys':storey_plan['storeys'],
+            'interiorLayout':interior,'corridorWidthSourceUnits':corridor_width if interior=='ROOMS' else None,
+            'sourceStoreysAssumption':'SINGLE_LEVEL_APPROVED_RECTANGULAR_SOURCE',
+            'levelHeightSourceUnits':level_h,'wallThicknessSourceUnits':thickness,
+            'stairSteps':steps,'stairWidthSourceUnits':1.10,'stairRunSourceUnits':run,
+            'stairRiseSourceUnits':level_h/steps,'landingMinimumSourceUnits':1.10,
+            'originalGroundFloorPreserved':True,'runtimeVerified':False}
+    # 지붕 원형의 좌표별 높이 함수. 기존 지붕 재질/두께를 보존하며 같은 지지 경계의
+    # 형태끼리 변환한다. 박공 끝벽을 무너뜨리는 교차 계열 변환은 재구축 단계에서 처리한다.
+    def roof_profile(kind,u,v):
+        across=max(0.,1.-min(1.,abs(u)))
+        along=max(0.,1.-min(1.,abs(v)))
+        if kind=='GABLE':
+            return across
+        if kind=='CURVED_GABLE':
+            return math.sqrt(max(0.,1.-min(1.,abs(u))**2))
+        if kind=='HIP':
+            return min(across,2.*along)
+        if kind=='CURVED_HIP':
+            return math.sqrt(max(0.,1.-min(1.,abs(u))**2))*math.sqrt(max(0.,1.-min(1.,abs(v))**2))
+        if kind=='LOW_SLOPE_HIP':
+            return .18*min(across,2.*along)
+        raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_PROFILE_INVALID')
+    if architecture is not None and architecture.get('rebuildRoof'):
+        # 승인 원본의 벽체·창호·기초를 그대로 사용하고 분리된 지붕/박공만 재구축한다.
+        # 혼합 메시, 다중 재질 지붕, 비직사각 지지 구조는 자동 대체하지 않는다.
+        roof_objects=[obj for obj,roles in structural_roles.items() if roles and set(roles)=={'ROOF'}]
+        gable_objects=[obj for obj,roles in structural_roles.items() if roles and set(roles)=={'GABLE'}]
+        wall_objects=[obj for obj,roles in structural_roles.items() if roles and set(roles)=={'WALL'}]
+        if len(roof_objects)!=1 or not wall_objects or any(obj.data.shape_keys for obj in original_meshes):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_PARTS_UNSUPPORTED')
+        old_roof=roof_objects[0]
+        roof_mats={slot.material for slot in old_roof.material_slots if slot.material}
+        wall_mats={slot.material for obj in wall_objects+gable_objects for slot in obj.material_slots if slot.material}
+        if len(roof_mats)!=1 or len(wall_mats)!=1:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_MATERIAL_AMBIGUOUS')
+        wall_points=[obj.matrix_world @ v.co for obj in wall_objects for v in obj.data.vertices]
+        top=max(p.z for p in wall_points)
+        xmin,xmax=min(p.x for p in wall_points),max(p.x for p in wall_points)
+        ymin,ymax=min(p.y for p in wall_points),max(p.y for p in wall_points)
+        w,d=xmax-xmin,ymax-ymin
+        tol=.018*min(w,d)
+        if min(w,d)<=1e-6 or abs(top-lo.z-eave)>.035*size.z:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_EAVE_MISMATCH')
+        corners=[(xmin,ymin),(xmax,ymin),(xmax,ymax),(xmin,ymax)]
+        if any(not any(abs(p.x-x)<=tol and abs(p.y-y)<=tol and abs(p.z-top)<=tol
+                       for p in wall_points) for x,y in corners):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_RECTANGULAR_SUPPORT_REQUIRED')
+        roof_min=[min(p[i] for p in roof_points) for i in range(3)]
+        roof_max=[max(p[i] for p in roof_points) for i in range(3)]
+        if (roof_min[0]>xmin+tol or roof_max[0]<xmax-tol or roof_min[1]>ymin+tol or roof_max[1]<ymax-tol
+                or abs(roof_min[2]-top)>.12*size.z):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_SOURCE_FOOTPRINT_MISMATCH')
+        source_peak=roof_max[2]-top
+        if source_peak<=1e-6:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_SOURCE_RISE_INVALID')
+        target=architecture['targetRoof']
+        if culture_plan is not None:
+            purpose=culture_plan['purpose']
+            if purpose!='HOUSE' and (w< (7.2 if purpose in ('WAREHOUSE','CIVIC_HALL') else 6.4)
+                    or top-lo.z-foundation_top<(3.4 if purpose=='WAREHOUSE' else 3.0)):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_PURPOSE_DIMENSIONS_UNSUPPORTED')
+            rise=min(.65*min(w,d),max(.015*min(w,d),
+                min(w,d)*culture_plan['riseToShortSpan']*architecture['riseScale']))
+            culture_plan['appliedRiseSourceUnits']=rise
+            structural_evidence['cultureConversion']=culture_plan
+        else:
+            rise=min(.65*min(w,d),max(.18*min(w,d),source_peak*architecture['riseScale']))
+        if target=='FLAT':
+            rise=.015*min(w,d)
+        if culture_plan is not None:
+            culture_plan['appliedRiseSourceUnits']=rise
+        if target=='DOME' and max(w,d)/min(w,d)>1.25:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_DOME_SUPPORT_TOO_ELONGATED')
+        thick=.025*min(w,d)
+        roof_rebuild={'objects':roof_objects+gable_objects,'roofMat':next(iter(roof_mats)),
+                      'wallMat':next(iter(wall_mats)),'bounds':(xmin,xmax,ymin,ymax,top),
+                      'rise':rise,'thickness':thick,'target':target,'axis':architecture['ridgeAxis']}
+        if culture_plan is not None and culture_plan['replaceSurfaces']:
+            # 승인 원본은 그대로 두고 새 파생본의 벽/지붕/기초 재질만 교체한다.
+            # 유리·문·장식 등 복합 재질의 의미를 추측하지 않는다.
+            palette={
+                'IBERIAN_TERRACOTTA':('PLASTER',(.78,.61,.39),'TERRACOTTA',(.48,.17,.075)),
+                'NORTH_SEA_BRICK':('BRICK',(.42,.16,.09),'SLATE',(.15,.20,.23)),
+                'JOSEON_HANOK':('PLASTER',(.80,.77,.69),'SLATE',(.15,.16,.18)),
+                'OTTOMAN_TIMBER':('STONE',(.58,.51,.41),'TERRACOTTA',(.48,.17,.075)),
+                'SWAHILI_CORAL':('CORAL',(.80,.77,.66),'PLASTER',(.69,.65,.52)),
+                'MING_BRICK':('BRICK',(.36,.37,.36),'SLATE',(.15,.16,.18)),
+                'EDO_MACHIYA':('TIMBER',(.31,.21,.13),'SLATE',(.15,.16,.18)),
+                'MALABAR_LATERITE':('LATERITE',(.49,.26,.15),'TERRACOTTA',(.48,.17,.075)),
+                'OMANI_EARTH':('EARTH',(.67,.48,.30),'PLASTER',(.69,.65,.52)),
+                'CARIBBEAN_COLONIAL':('PLASTER',(.83,.77,.55),'TERRACOTTA',(.48,.17,.075))}
+            wk,wc,rk,rc=palette[culture_plan['style']]
+            wall_new=material('Architecture_ConvertedWall',wc,.89,0.)
+            roof_new=material('Architecture_ConvertedRoof',rc,.86,0.)
+            foundation_objects=[obj for obj,roles in structural_roles.items() if roles and set(roles)=={'FOUNDATION'}]
+            foundation_new=None
+            surface_specs=[(wall_new,wk,1.20,.89),(roof_new,rk,1.20,.86)]
+            if foundation_objects:
+                foundation_new=material('Architecture_ConvertedFoundation',(.62,.53,.39),.91,0.)
+                surface_specs.append((foundation_new,'STONE',1.60,.91))
+            architecture_surface_maps(surface_specs,256)
+            # 원본 UV 층과 면/정점은 보존한다. 새 반복 재질에는 별도 미터 단위 UV를 지정한다.
+            for obj,mat,period in [(obj,wall_new,1.20) for obj in wall_objects]+[(obj,foundation_new,1.60) for obj in foundation_objects]:
+                if obj.data.users>1:
+                    obj.data=obj.data.copy()
+                mesh=obj.data
+                mesh.materials.append(mat)
+                slot=len(mesh.materials)-1
+                for poly in mesh.polygons:
+                    poly.material_index=slot
+                uv=mesh.uv_layers.new(name='ArchitectureConvertedMetricUV')
+                mesh.uv_layers.active=uv
+                uv.active_render=True
+                normal_matrix=obj.matrix_world.to_3x3().inverted_safe().transposed()
+                for poly in mesh.polygons:
+                    normal=normal_matrix @ poly.normal
+                    normal_axis=max(range(3),key=lambda axis:abs(normal[axis]))
+                    axes=[axis for axis in range(3) if axis!=normal_axis]
+                    for li in poly.loop_indices:
+                        p=obj.matrix_world @ mesh.vertices[mesh.loops[li].vertex_index].co
+                        uv.data[li].uv=(p[axes[0]]/period,p[axes[1]]/period)
+                obj['vibeUvMode']='GENERATED_ARCHITECTURE_METRIC_UV'
+            roof_rebuild['roofMat']=roof_new
+            roof_rebuild['wallMat']=wall_new
+            roof_rebuild['surfacePeriod']=1.20
+            culture_plan['surfaceConversion']={'wall':wk,'roof':rk,'foundation':'STONE' if foundation_objects else None,
+                'textureSize':256,'maps':['BASE_COLOR','NORMAL','ROUGHNESS'],
+                'convertedWallObjects':len(wall_objects),'convertedFoundationObjects':len(foundation_objects),
+                'sourceUvLayerRetained':True,'windowDoorMaterialsPreserved':True}
+        structural_evidence['roofFormConversion']={'source':architecture['sourceRoof'],'target':target,
+            'ridgeAxis':architecture['ridgeAxis'],'topologyRebuild':True,'rectangularSupportCorners':4,
+            'roofMaterialReused':not (culture_plan and culture_plan['replaceSurfaces']),
+            'wallMaterialReused':not (culture_plan and culture_plan['replaceSurfaces']),'originalRoofUvPreserved':False,
+            'newRoofUvMode':'METRIC_REPEAT' if 'surfacePeriod' in roof_rebuild else 'PLANAR_WORLD','supportBoundaryPreservedByProfile':True}
+    elif architecture is not None and 'targetRoof' in architecture:
+        source_kind,target_kind=architecture['sourceRoof'],architecture['targetRoof']
+        gable_types=('GABLE','CURVED_GABLE')
+        if (source_kind in gable_types)!=(target_kind in gable_types):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SUPPORT_REBUILD_REQUIRED')
+        if any(obj.data.shape_keys for obj in original_meshes) or len(roof_points)<16:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SAMPLING_INSUFFICIENT')
+        axis=0 if architecture['ridgeAxis']=='Y' else 1
+        along_axis=1-axis
+        cross_min=min(p[axis] for p in roof_points)
+        cross_max=max(p[axis] for p in roof_points)
+        along_min=min(p[along_axis] for p in roof_points)
+        along_max=max(p[along_axis] for p in roof_points)
+        half_cross=(cross_max-cross_min)*.5
+        half_along=(along_max-along_min)*.5
+        if min(half_cross,half_along)<1e-6:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_FOOTPRINT_INVALID')
+        cross_center=(cross_min+cross_max)*.5
+        along_center=(along_min+along_max)*.5
+        peak=max(p.z-lo.z for p in roof_points)-eave
+        amplitude=peak/(.18 if source_kind=='LOW_SLOPE_HIP' else 1.)
+        if peak<=1e-6 or amplitude>.65*size.z:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_RISE_INVALID')
+        normalized=[((p[axis]-cross_center)/half_cross,(p[along_axis]-along_center)/half_along,
+                     (p.z-lo.z-eave)/amplitude) for p in roof_points]
+        # 표면의 X/Y 표본 및 원형 적합도가 낮으면 단순 사각 지붕으로 오인하지 않는다.
+        if len({round(u,2) for u,v,z in normalized})<5 or len({round(v,2) for u,v,z in normalized})<3:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SAMPLING_INSUFFICIENT')
+        errors=sorted(abs(z-roof_profile(source_kind,u,v)) for u,v,z in normalized)
+        if errors[len(errors)//2]>.12 or errors[-1]>.35:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SOURCE_FORM_MISMATCH')
+        if max(abs(roof_profile(target_kind,u,v)-roof_profile(source_kind,u,v))
+               for u,v,z in normalized)<.06:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_TARGET_SAMPLING_INSUFFICIENT')
+        roof_shape=(axis,along_axis,cross_center,along_center,half_cross,half_along,amplitude,source_kind,target_kind)
+        structural_evidence['roofFormConversion']={'source':source_kind,'target':target_kind,
+            'ridgeAxis':architecture['ridgeAxis'],'sourceSampleCount':len(normalized),
+            'sourceMedianRelativeDeviation':errors[len(errors)//2],
+            'sourceMaxRelativeDeviation':errors[-1],
+            'supportBoundaryPreservedByProfile':True,'topologyRebuild':False}
     def smooth(t):
         t=max(0.,min(1.,t))
         return t*t*(3-2*t)
-    def transform(pos,intensity):
+    def transform(pos,intensity,role=None):
         if body_plan=='WORLD':
             width=1+(float(morph.get('width',1))-1)*intensity
             depth=1+(float(morph.get('depth',1))-1)*intensity
             height=1+(float(morph.get('height',1))-1)*intensity
             z=pos.z-lo.z
-            if architecture is not None:
+            if storey_plan is not None and role in ('ROOF','GABLE'):
+                return Vector((pos.x,pos.y,pos.z+storey_plan['height']*(storey_plan['storeys']-1)))
+            if architecture is not None and roof_rebuild is None and (architecture.get('scope','HEIGHT')=='HEIGHT' or role in ('ROOF','GABLE')):
                 # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
                 eave=architecture['eaveRatio']*size.z
-                z+=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
+                roof_delta=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
+                if roof_shape is not None:
+                    axis,along_axis,cx,cy,hx,hy,amplitude,source_kind,target_kind=roof_shape
+                    u=(pos[axis]-cx)/hx
+                    v=(pos[along_axis]-cy)/hy
+                    before=roof_profile(source_kind,u,v)
+                    after=roof_profile(target_kind,u,v)
+                    # 지붕의 같은 수평 좌표에 있는 상하 표면은 동일량 이동해 두께를 보존한다.
+                    # 박공 벽체는 처마 고정, 상단 프로필에 비례해 변환한다.
+                    displacement=(after-before)*amplitude
+                    if role=='GABLE':
+                        displacement*=max(0.,min(1.,(z-eave)/max(1e-7,before*amplitude)))
+                    roof_delta=displacement*intensity+max(0.,z-eave+displacement)*(architecture['riseScale']-1)*intensity
+            else:
+                roof_delta=0.
+            if architecture is not None:
+                # 모든 부품에 동일한 기초~처마 좌표 매핑을 적용한다.
+                # 처마 위 지붕은 벽체 높이 변화량만큼 함께 이동한 후 자체 경사를 변형한다.
+                wall_delta=max(0.,min(z,architecture['eaveRatio']*size.z)-foundation_top)
+                z+=wall_delta*(architecture.get('wallHeightScale',1.)-1)*intensity+roof_delta
             return Vector((center.x+(pos.x-center.x)*width,
                            center.y+(pos.y-center.y)*depth,
                            lo.z+z*height))
@@ -2437,15 +2926,17 @@ def reconstruct_verified_source():
     max_face_count=450000
     selected_factor=None
     trials=[]
-    for factor in (1.,.8,.6):
+    for factor in ((1.,) if roof_shape is not None or roof_rebuild is not None or storey_plan is not None else (1.,.8,.6)):
         for obj,positions,shape_coords in original_coords:
             inv=obj.matrix_world.inverted_safe()
             for vert,point in zip(obj.data.vertices,positions):
-                vert.co=inv @ transform(obj.matrix_world @ point,factor)
+                role=structural_roles[obj][vert.index] if obj in structural_roles else None
+                vert.co=inv @ transform(obj.matrix_world @ point,factor,role)
             for name,points in shape_coords:
                 key=obj.data.shape_keys.key_blocks[name]
-                for vertex,point in zip(key.data,points):
-                    vertex.co=inv @ transform(obj.matrix_world @ point,factor)
+                for index,(vertex,point) in enumerate(zip(key.data,points)):
+                    role=structural_roles[obj][index] if obj in structural_roles else None
+                    vertex.co=inv @ transform(obj.matrix_world @ point,factor,role)
             obj.data.update()
         valid=True;triangles=0
         for obj in original_meshes:
@@ -2465,6 +2956,10 @@ def reconstruct_verified_source():
         if valid and 4<=triangles<=max_face_count:
             selected_factor=factor;break
     if selected_factor is None: raise RuntimeError('RECONSTRUCTION_MORPH_STATIC_QA_FAILED')
+    if structural_evidence is not None and architecture is not None:
+        structural_evidence['wallHeightScaleApplied']=1.+(architecture.get('wallHeightScale',1.)-1.)*selected_factor
+        structural_evidence['roofRiseScaleApplied']=1.+(architecture['riseScale']-1.)*selected_factor
+        structural_evidence['eaveDisplacementSourceUnits']=(architecture['eaveRatio']*size.z-foundation_top)*(structural_evidence['wallHeightScaleApplied']-1.)
     rig_adjusted=0
     if ASSET_ARMATURES and morph:
         for rig in ASSET_ARMATURES:
@@ -2499,6 +2994,639 @@ def reconstruct_verified_source():
             bpy.data.objects.remove(obj,do_unlink=True)
             removed.append({'kind':kind,'sourceMesh':source_name})
     derived=[]
+    parts=[]
+    swap=False
+    if roof_rebuild is not None:
+        xmin,xmax,ymin,ymax,top=roof_rebuild['bounds']
+        rise,thick=roof_rebuild['rise'],roof_rebuild['thickness']
+        target=roof_rebuild['target']
+        # 로컬 지붕 좌표 X=경사 방향, Y=용마루 방향. 기존 지지 사각형에 정확히 맞춘다.
+        swap=roof_rebuild['axis']=='X'
+        ax,bx,ay,by=(ymin,ymax,xmin,xmax) if swap else (xmin,xmax,ymin,ymax)
+        cx,cy=(ax+bx)*.5,(ay+by)*.5
+        hx,hy=(bx-ax)*.5,(by-ay)*.5
+        base=[(ax,ay,top),(bx,ay,top),(bx,by,top),(ax,by,top)]
+        gable_sections=[]
+        if target=='DOME':
+            # 정방형 벽체에서 원형 스프링 링까지 이어지는 전이 지붕과 반타원 돔.
+            # 하부가 열린 이중 표면이며 방을 채우는 고체 구체를 사용하지 않는다.
+            segments=32
+            rings=8
+            radius=.88*min(hx,hy)
+            spring=top+rise*.18
+            base=[]
+            for k in range(segments):
+                angle=2*math.pi*k/segments
+                ux,uy=math.cos(angle),math.sin(angle)
+                m=max(abs(ux),abs(uy))
+                base.append((cx+hx*ux/m,cy+hy*uy/m,top))
+            for j in range(rings):
+                phi=math.pi*j/(2*rings)
+                for k in range(segments):
+                    angle=2*math.pi*k/segments
+                    base.append((cx+radius*math.cos(phi)*math.cos(angle),
+                                 cy+radius*math.cos(phi)*math.sin(angle),
+                                 spring+rise*.82*math.sin(phi)))
+            apex=len(base)
+            base.append((cx,cy,top+rise))
+            slopes=[]
+            for j in range(rings):
+                for k in range(segments):
+                    a=j*segments+k
+                    b=j*segments+(k+1)%segments
+                    slopes.append((a,b,b+segments,a+segments))
+            last=rings*segments
+            slopes.extend((last+k,last+(k+1)%segments,apex) for k in range(segments))
+            n=len(base)
+            verts=base+[(x,y,z+thick) for x,y,z in base]
+            faces=[tuple(reversed(face)) for face in slopes]+[tuple(i+n for i in face) for face in slopes]
+            faces.extend((k,(k+1)%segments,(k+1)%segments+n,k+n) for k in range(segments))
+        elif target=='FLAT':
+            # 배수 경사를 가진 낮은 상부 슬래브; 하부는 벽 상단과 완전히 맞닿는다.
+            verts=base+[(x,y,z+thick+(rise if y==ay else 0.)) for x,y,z in base]
+            faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+        else:
+            if target=='GABLE':
+                base.extend(((cx,ay,top+rise),(cx,by,top+rise)))
+                slopes=[(0,4,5,3),(4,1,2,5)]
+                rim=[0,4,1,2,5,3]
+            elif target=='HIP_GABLE':
+                if hy<hx:
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_HIP_GABLE_RIDGE_AXIS_MISMATCH')
+                # 팔작: 네 방향 하부 지붕과 상부 박공지붕, 양 끝 합각벽을 별도로 닫는다.
+                shoulder=top+rise*.48
+                sx,sy=hx*.58,hy*.62
+                rx0,rx1=cx-sx,cx+sx
+                ry0,ry1=cy-sy,cy+sy
+                base.extend(((rx0,ry0,shoulder),(rx1,ry0,shoulder),
+                             (rx1,ry1,shoulder),(rx0,ry1,shoulder),
+                             (cx,ry0,top+rise),(cx,ry1,top+rise)))
+                # 벽 상단 지지 링은 그대로 유지하고 외부 처마 링을 별도로 확장한다.
+                # 하부 지붕·합각·용마루에 같은 분할점을 사용하여 이음매를 공유한다.
+                overhang=.10*min(hx,hy)
+                base.extend(((ax-overhang,ay-overhang,top),(bx+overhang,ay-overhang,top),
+                             (bx+overhang,by+overhang,top),(ax-overhang,by+overhang,top)))
+                patches=[(10,11,1,0),(11,12,2,1),(12,13,3,2),(13,10,0,3),
+                         (0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),
+                         (4,8,9,7),(8,5,6,9)]
+                corners=base
+                base=[]
+                upper_relief=[]
+                lookup={}
+                slopes=[]
+                steps=12
+                for face_index,patch in enumerate(patches):
+                    grid=[]
+                    for j in range(steps+1):
+                        v=j/steps
+                        row=[]
+                        for i in range(steps+1):
+                            u=i/steps
+                            weights=((1-u)*(1-v),u*(1-v),u*v,(1-u)*v)
+                            x,y,z=(sum(corners[patch[k]][axis]*weights[k] for k in range(4)) for axis in range(3))
+                            key=tuple(round(value,10) for value in (x,y,z))
+                            # 처마 외곽은 중앙에서 내려가고 모서리에서 올라간다.
+                            # 지지 링은 변위 0으로 고정하여 기존 벽과 떨어지지 않게 한다.
+                            ex=abs(x-cx)/hx
+                            ey=abs(y-cy)/hy
+                            extension=max(0.,min(1.,max((ex-1.)*hx/overhang,(ey-1.)*hy/overhang)))
+                            corner=min(1.,min(abs(x-cx)/(hx+overhang),abs(y-cy)/(hy+overhang)))
+                            z+=extension*rise*(.12*corner**3-.055)
+                            interior=math.sin(math.pi*u)*math.sin(math.pi*v) if 0<i<steps and 0<j<steps else 0.
+                            if 4<=face_index<8:
+                                z-=rise*.065*interior
+                            elif face_index>=8:
+                                z-=rise*.035*interior
+                            # 기와 골을 상부에만 부여한다. 경계에서 0으로 수렴하여 공유 면을 보존한다.
+                            tile_axis=v if face_index>=8 else u
+                            relief=thick*.22*(.5+.5*math.cos(2*math.pi*tile_axis*4))*interior
+                            if key not in lookup:
+                                lookup[key]=len(base)
+                                base.append((x,y,z))
+                                upper_relief.append(relief)
+                            row.append(lookup[key])
+                        grid.append(row)
+                    for j in range(steps):
+                        for i in range(steps):
+                            slopes.append((grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]))
+                rim=[]
+                structural_evidence['roofFormConversion']['curvedEaveOverhangSourceUnits']=overhang
+                structural_evidence['roofFormConversion']['roofSurfaceTileRelief']='INTEGRATED_GEOMETRIC_CHANNELS'
+                structural_evidence['roofFormConversion']['surfacePatchSubdivisions']=steps
+                gable_sections=[('Front',rx0,rx1,ry0,ry0+min(.06*hy,.12*sy),shoulder),
+                                ('Back',rx0,rx1,ry1-min(.06*hy,.12*sy),ry1,shoulder)]
+            elif hy>=hx:
+                offset=hy-hx
+                if offset<=1e-7:
+                    base.append((cx,cy,top+rise))
+                    slopes=[(0,1,4),(1,2,4),(2,3,4),(3,0,4)]
+                else:
+                    base.extend(((cx,cy-offset,top+rise),(cx,cy+offset,top+rise)))
+                    slopes=[(0,1,4),(1,2,5,4),(2,3,5),(3,0,4,5)]
+                rim=[0,1,2,3]
+            else:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_HIP_RIDGE_AXIS_MISMATCH')
+            n=len(base)
+            verts=base+[(x,y,z+thick+(upper_relief[i] if target=='HIP_GABLE' else 0.))
+                        for i,(x,y,z) in enumerate(base)]
+            faces=[tuple(reversed(face)) for face in slopes]+[tuple(i+n for i in face) for face in slopes]
+            if target=='HIP_GABLE':
+                # 열린 합각 삼각 경계까지 두께를 마감한다. 공통 모서리는 중복 생성하지 않는다.
+                edges={}
+                for face in slopes:
+                    for a,b in zip(face,face[1:]+face[:1]):
+                        key=tuple(sorted((a,b)))
+                        edges[key]=edges.get(key,0)+1
+                faces.extend((a,b,b+n,a+n) for (a,b),count in edges.items() if count==1)
+            else:
+                faces.extend((a,b,b+n,a+n) for a,b in zip(rim,rim[1:]+rim[:1]))
+        parts=[('RebuiltRoof',verts,faces,roof_rebuild['roofMat'])]
+        if target=='GABLE':
+            # 양쪽 박공 벽을 삼각 프리즘으로 닫고, 안쪽 공간은 그대로 유지한다.
+            wall_t=min(.045*min(hx*2,hy*2),hy*.15)
+            gable_sections=[('Front',ax,bx,ay,ay+wall_t,top),
+                            ('Back',ax,bx,by-wall_t,by,top)]
+        for label,x0,x1,y0,y1,z0 in gable_sections:
+            gv=[(x0,y0,z0),(x1,y0,z0),(cx,y0,top+rise),
+                (x0,y1,z0),(x1,y1,z0),(cx,y1,top+rise)]
+            gf=[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)]
+            parts.append(('RebuiltGable_'+label,gv,gf,roof_rebuild['wallMat']))
+    if storey_plan is not None:
+        xmin,xmax,ymin,ymax,ground,top=storey_plan['bounds']
+        ix0,ix1,iy0,iy1=storey_plan['inner']
+        sx0,sx1,sy0,sy1=storey_plan['shaft']
+        h=storey_plan['height']
+        mat=storey_plan['wallMat']
+        floor_mat=storey_plan['floorMat']
+        # 상층은 네 면에 창문 개구부를 둔 연속 벽체 셀로 생성한다.
+        cx,cy=(xmin+xmax)*.5,(ymin+ymax)*.5
+        wx=min(.65,(ix1-ix0)*.15)
+        wy=min(.65,(iy1-iy0)*.15)
+        xs=sorted({xmin,ix0,cx-wx,cx+wx,ix1,xmax})
+        ys=sorted({ymin,iy0,cy-wy,cy+wy,iy1,ymax})
+        zs=[top,top+.85,top+min(2.15,h-.35),top+h]
+        solid=set()
+        for i in range(len(xs)-1):
+            for j in range(len(ys)-1):
+                for k in range(len(zs)-1):
+                    x=(xs[i]+xs[i+1])*.5
+                    y=(ys[j]+ys[j+1])*.5
+                    xwall=x<ix0 or x>ix1
+                    ywall=y<iy0 or y>iy1
+                    if not (xwall or ywall):
+                        continue
+                    if k==1 and ((ywall and abs(x-cx)<wx) or (xwall and abs(y-cy)<wy)):
+                        continue
+                    solid.add((i,j,k))
+        verts=[];faces=[];index={}
+        directions=(((-1,0,0),((0,0,0),(0,0,1),(0,1,1),(0,1,0))),
+                    ((1,0,0),((1,0,0),(1,1,0),(1,1,1),(1,0,1))),
+                    ((0,-1,0),((0,0,0),(1,0,0),(1,0,1),(0,0,1))),
+                    ((0,1,0),((0,1,0),(0,1,1),(1,1,1),(1,1,0))),
+                    ((0,0,-1),((0,0,0),(0,1,0),(1,1,0),(1,0,0))),
+                    ((0,0,1),((0,0,1),(1,0,1),(1,1,1),(0,1,1))))
+        for i,j,k in sorted(solid):
+            for (di,dj,dk),corners in directions:
+                if (i+di,j+dj,k+dk) in solid:
+                    continue
+                face=[]
+                for a,b,e in corners:
+                    key=(i+a,j+b,k+e)
+                    if key not in index:
+                        index[key]=len(verts)
+                        verts.append((xs[key[0]],ys[key[1]],zs[key[2]]))
+                    face.append(index[key])
+                faces.append(tuple(face))
+        parts.append(('ExpandedStoreyWall',verts,faces,mat))
+        # 실제 계단 구멍이 있는 층간 슬래브. 바닥을 메운 채 계단을 덧붙이지 않는다.
+        outer=[(ix0,iy0),(ix1,iy0),(ix1,iy1),(ix0,iy1)]
+        hole=[(sx0,sy0),(sx1,sy0),(sx1,sy1),(sx0,sy1)]
+        verts=[(x,y,z) for z in (top-.18,top) for x,y in outer+hole]
+        faces=[]
+        for i in range(4):
+            j=(i+1)%4
+            faces.extend(((i,i+4,j+4,j),(i+8,j+8,j+12,i+12),
+                          (i,j,j+8,i+8),(i+4,i+12,j+12,j+4)))
+        parts.append(('ExpandedStoreyFloor',verts,faces,floor_mat))
+        # 연속 톱니 단면 계단과 경사진 하부. 끝 디딤판은 위층 바닥과 같은 높이.
+        profile=[(sy0,ground-.08)]
+        for i in range(storey_plan['steps']):
+            y=sy0+i*.26
+            z=ground+(i+1)*h/storey_plan['steps']
+            profile.extend(((y,z),(y+.26,z)))
+        profile[-1]=(sy1,top)
+        profile.append((sy1,top-.28))
+        n=len(profile)
+        verts=[(x,y,z) for x in (sx0,sx1) for y,z in profile]
+        faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
+        faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
+        parts.append(('ExpandedStoreyStairFlight',verts,faces,floor_mat))
+        # 개구부 긴 두 변의 난간. 계단 시작/도착 통로는 막지 않는다.
+        for side,x in (('Left',sx0-.045),('Right',sx1+.045)):
+            for i in range(5):
+                y=sy0+.10+(sy1-sy0-.20)*i/4
+                box=[(x-.035,y-.035),(x+.035,y-.035),(x+.035,y+.035),(x-.035,y+.035)]
+                verts=[(a,b,z) for z in (top,top+.95) for a,b in box]
+                faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+                parts.append(('ExpandedLandingPost_'+side+'_'+str(i),verts,faces,floor_mat))
+            box=[(x-.04,sy0),(x+.04,sy0),(x+.04,sy1),(x-.04,sy1)]
+            verts=[(a,b,z) for z in (top+.90,top+.98) for a,b in box]
+            parts.append(('ExpandedLandingRail_'+side,verts,faces,floor_mat))
+        # 동일 계단 축을 층별로 정렬한다. 층간 바닥의 구멍과 시작·도착 착지 영역을 일치시킨다.
+        # 원본 1층은 손대지 않으며 다음 층은 완성된 첫 상층 구조를 그대로 수직 반복한다.
+        template=list(parts)
+        for level in range(2,storey_plan['storeys']):
+            dz=(level-1)*h
+            for name,verts,faces,material in template:
+                parts.append((name+'_'+str(level),[(x,y,z+dz) for x,y,z in verts],faces,material))
+        if storey_plan['interior']=='ROOMS':
+            # 복도는 계단 측면을 따라 연속 확보. 각 방의 출입구는 슬래브 위 2.05 높이로 개방한다.
+            px=storey_plan['partitionX']
+            cy=(iy0+iy1)*.5
+            door_centers=((iy0+cy)*.5,(cy+iy1)*.5)
+            door_half=.48
+            t=.12
+            for level in range(1,storey_plan['storeys']):
+                z0=top+(level-1)*h
+                z1=z0+h-.18
+                segments=[]
+                cursor=iy0
+                for door in door_centers:
+                    segments.extend(((px-t,px,cursor,door-door_half,z0,z1),
+                                     (px-t,px,door-door_half,door+door_half,z0+2.05,z1)))
+                    cursor=door+door_half
+                segments.extend(((px-t,px,cursor,iy1,z0,z1),
+                                 (ix0,px-t,cy-t*.5,cy+t*.5,z0,z1)))
+                for part,(a,b,c,d,e,f) in enumerate(segments):
+                    verts=[(x,y,z) for z in (e,f) for x,y in ((a,c),(b,c),(b,d),(a,d))]
+                    faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+                    parts.append(('ExpandedRoomPartition_%d_%d'%(level,part),verts,faces,mat))
+        structural_evidence['storeyExpansion']['generatedPartCount']=len(parts)
+        structural_evidence['storeyExpansion']['upperWindowOpenings']=4*(storey_plan['storeys']-1)
+        structural_evidence['storeyExpansion']['stairFlights']=storey_plan['storeys']-1
+        structural_evidence['storeyExpansion']['generatedRooms']=2*(storey_plan['storeys']-1) if storey_plan['interior']=='ROOMS' else 0
+        structural_evidence['storeyExpansion']['alignedShafts']=True
+        structural_evidence['storeyExpansion']['stairHandrailRuntimeReviewed']=False
+        structural_evidence['sourceTopologyPreserved']=False
+    if roof_rebuild is not None and culture_plan is not None and culture_plan['facadeDetails']:
+        # 실측된 창호 주변 외벽에만 장식을 붙인다. 기존 창호, 개구부, 출입 동선은 변경하지 않는다.
+        xmin,xmax,ymin,ymax,top=roof_rebuild['bounds']
+        style=culture_plan['style']
+        trim_specs={
+            'IBERIAN_TERRACOTTA':('STONE',(.62,.53,.39),.12,.065,'ARCH'),
+            'NORTH_SEA_BRICK':('STONE',(.49,.46,.40),.10,.055,'HEADER'),
+            'JOSEON_HANOK':('TIMBER',(.32,.15,.07),.085,.055,'BEAM'),
+            'OTTOMAN_TIMBER':('TIMBER',(.36,.20,.11),.09,.065,'BEAM'),
+            'SWAHILI_CORAL':('STONE',(.77,.72,.61),.12,.07,'ARCH'),
+            'MING_BRICK':('TIMBER',(.32,.09,.045),.09,.055,'BEAM'),
+            'EDO_MACHIYA':('TIMBER',(.32,.18,.09),.075,.05,'BEAM'),
+            'MALABAR_LATERITE':('TIMBER',(.35,.18,.075),.10,.065,'BEAM'),
+            'OMANI_EARTH':('EARTH',(.74,.57,.36),.11,.065,'HEADER'),
+            'CARIBBEAN_COLONIAL':('PLASTER',(.83,.77,.55),.105,.06,'HEADER')}
+        kind,color,trim,depth,form=trim_specs[style]
+        mat=material('Architecture_ConvertedFacade',color,.87,0.)
+        architecture_surface_maps([(mat,kind,1.20,.87)],256)
+        wall_planes=(('FRONT',1,ymin,-1,xmin,xmax),('BACK',1,ymax,1,xmin,xmax),
+                     ('LEFT',0,xmin,-1,ymin,ymax),('RIGHT',0,xmax,1,ymin,ymax))
+        openings=[]
+        for obj,roles in structural_roles.items():
+            if not roles or len(set(roles))!=1 or roles[0] not in ('WINDOW','DOOR'):
+                continue
+            points=[obj.matrix_world @ v.co for v in obj.data.vertices]
+            low=[min(p[i] for p in points) for i in range(3)]
+            high=[max(p[i] for p in points) for i in range(3)]
+            matches=[]
+            for side,axis,plane,sign,edge0,edge1 in wall_planes:
+                along=1-axis
+                a,b=low[along],high[along]
+                z0,z1=low[2],high[2]
+                if (low[axis]-.20<=plane<=high[axis]+.20 and high[axis]-low[axis]<=.75
+                        and .40<=b-a<=3. and .45<=z1-z0<=3.5
+                        and a>=edge0+2*trim and b<=edge1-2*trim and z1+trim<=top):
+                    matches.append((side,axis,plane,sign,a,b,z0,z1,roles[0]))
+            if len(matches)==1:
+                openings.append(matches[0])
+        accepted=0
+        skipped=0
+        start_count=len(parts)
+        lattice_count=0
+        balcony_rail_count=0
+        balcony_count=0
+        gallery_count=0
+        chimney_count=0
+        extension_skips=[]
+        extensions=culture_plan['extensions']
+        lattice_styles={'JOSEON_HANOK','MING_BRICK','EDO_MACHIYA','OTTOMAN_TIMBER','MALABAR_LATERITE','SWAHILI_CORAL'}
+        balcony_styles={'IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER','SWAHILI_CORAL','CARIBBEAN_COLONIAL'}
+        timber_trim=None
+        if 'LATTICE' in extensions and style in lattice_styles:
+            timber_trim=material('Architecture_LatticeTimber',(.26,.13,.055),.84,0.)
+            architecture_surface_maps([(timber_trim,'TIMBER',1.20,.84)],256)
+        rail_mat=mat
+        if ('BALCONY_RAIL' in extensions or 'BALCONY' in extensions) and style in balcony_styles and style not in ('OTTOMAN_TIMBER','SWAHILI_CORAL'):
+            rail_mat=material('Architecture_FacadeIron',(.09,.085,.075),.68,0.)
+        ground=lo.z+foundation_top
+        existing_extension=any('EXTENSION' in roles for roles in structural_roles.values())
+        for i,(side,axis,plane,sign,a,b,z0,z1,role) in enumerate(openings):
+            arch_r=min((b-a)*.5,.45) if form=='ARCH' else 0.
+            upper=z1+trim+arch_r+(trim*.5 if form=='ARCH' else trim if form=='BEAM' else 0.)
+            if upper>top or any(j!=i and other[0]==side and
+                    a-1.5*trim<other[5]+1.5*trim and b+1.5*trim>other[4]-1.5*trim and
+                    z0-trim<other[7]+trim and upper>other[6]-trim
+                    for j,other in enumerate(openings)):
+                skipped+=1
+                continue
+            # 장식은 창호 원본 범위의 바깥만 차지한다. 문 하단에는 문턱을 만들지 않는다.
+            profiles=[('JambL',[(a-trim,z0),(a,z0),(a,z1),(a-trim,z1)]),
+                      ('JambR',[(b,z0),(b+trim,z0),(b+trim,z1),(b,z1)]),
+                      ('Lintel',[(a-trim,z1),(b+trim,z1),(b+trim,z1+trim),(a-trim,z1+trim)])]
+            if role=='WINDOW':
+                profiles.append(('Sill',[(a-trim,z0-trim),(b+trim,z0-trim),(b+trim,z0),(a-trim,z0)]))
+            if form=='ARCH':
+                # 실제 개구부를 좁히지 않는 상부 장식 아치(반원 세그먼트).
+                center=(a+b)*.5
+                radius=(b-a)*.5
+                for k in range(8):
+                    angle0=math.pi*k/8
+                    angle1=math.pi*(k+1)/8
+                    profiles.append(('Arch'+str(k),[(center+radius*math.cos(angle0),z1+trim+arch_r*math.sin(angle0)),
+                        (center+(radius+trim)*math.cos(angle0),z1+trim+(arch_r+trim*.5)*math.sin(angle0)),
+                        (center+(radius+trim)*math.cos(angle1),z1+trim+(arch_r+trim*.5)*math.sin(angle1)),
+                        (center+radius*math.cos(angle1),z1+trim+arch_r*math.sin(angle1))]))
+            elif form=='BEAM':
+                if z1+2*trim<=top:
+                    profiles.append(('UpperBeam',[(a-trim*1.5,z1+trim),(b+trim*1.5,z1+trim),
+                        (b+trim*1.5,z1+2*trim),(a-trim*1.5,z1+2*trim)]))
+            if timber_trim is not None and role=='WINDOW' and .65<=b-a<=2.4 and .65<=z1-z0<=2.5:
+                # 격자는 창 외부의 별도 얇은 부재로 제작한다. 기존 창 유리 및 문은 보존.
+                # 교차점은 수평 부재를 분절해 같은 공간에 중복 메시를 만들지 않는다.
+                bars=max(2,min(6,math.ceil((b-a)/.24)-1))
+                rows=max(1,min(5,math.ceil((z1-z0)/.30)-1))
+                half=.016
+                xs=[a+(b-a)*k/(bars+1) for k in range(1,bars+1)]
+                gaps=[a]+[v for x in xs for v in (x-half,x+half)]+[b]
+                lattice_profiles=[('LatticeV'+str(k),[(x-half,z0),(x+half,z0),(x+half,z1),(x-half,z1)])
+                                  for k,x in enumerate(xs)]
+                for k in range(1,rows+1):
+                    z=z0+(z1-z0)*k/(rows+1)
+                    for j in range(0,len(gaps)-1,2):
+                        l,r=gaps[j],gaps[j+1]
+                        lattice_profiles.append(('LatticeH%d_%d'%(k,j),[(l,z-half),(r,z-half),(r,z+half),(l,z+half)]))
+                profiles.extend(lattice_profiles)
+                lattice_count+=1
+            if (('BALCONY_RAIL' in extensions or 'BALCONY' in extensions) and style in balcony_styles and role=='DOOR'
+                    and not existing_extension and foundation_bounds and z0-ground>=2.30 and b-a>=.80):
+                # 돌출 바닥이 없는 프렌치식 외부 난간. 내부 바닥 지지 증거가 있는 문만 허용.
+                floor_support=False
+                for support,sroles in structural_roles.items():
+                    if not sroles or set(sroles)!={'FLOOR'}:
+                        continue
+                    pts=[support.matrix_world @ v.co for v in support.data.vertices]
+                    if abs(max(p.z for p in pts)-z0)<=.08 and min(p[1-axis] for p in pts)<=a and max(p[1-axis] for p in pts)>=b:
+                        inner=plane-sign*.20
+                        if min(p[axis] for p in pts)<=inner<=max(p[axis] for p in pts):
+                            floor_support=True
+                if floor_support and z1-z0>=1.10 and 'BALCONY_RAIL' in extensions:
+                    for k in range(1,max(3,math.ceil((b-a)/.12))):
+                        x=a+(b-a)*k/max(3,math.ceil((b-a)/.12))
+                        profiles.append(('RailV'+str(k),[(x-.012,z0),(x+.012,z0),(x+.012,z0+.95),(x-.012,z0+.95)]))
+                    profiles.append(('RailTop',[(a-trim,z0+.95),(b+trim,z0+.95),(b+trim,z0+1.0),(a-trim,z0+1.0)]))
+                    balcony_rail_count+=1
+                if floor_support and 'BALCONY' in extensions and z1-z0>=1.90 and b-a>=.90:
+                    # 실제 문 높이와 바닥 접점에 맞춘 외부 플랫폼. 인접 창호나 원본 외부 부재와 충돌하면 보류.
+                    margin=.25
+                    left,right=a-margin,b+margin
+                    projection=1.05
+                    edge0,edge1=next((e0,e1) for s,ax_,p,sg,e0,e1 in wall_planes if s==side)
+                    clear=left>=edge0+.10 and right<=edge1-.10 and z0-ground>=2.60
+                    clear=clear and not any(j!=i and other[0]==side
+                        and left-.08<other[5] and right+.08>other[4]
+                        and z0-.72<other[7] and z0+1.05>other[6] for j,other in enumerate(openings))
+                    for source,sroles in structural_roles.items():
+                        if source in roof_rebuild['objects'] or not sroles or set(sroles)<= {'WALL','FLOOR','FOUNDATION'}:
+                            continue
+                        if not ('UNKNOWN' in sroles or 'EXTENSION' in sroles or 'COLUMN' in sroles):
+                            continue
+                        pts=[source.matrix_world @ v.co for v in source.data.vertices]
+                        outward=[sign*(p[axis]-plane) for p in pts]
+                        if (max(outward)>.015 and min(outward)<projection+.08
+                                and min(p[1-axis] for p in pts)<right and max(p[1-axis] for p in pts)>left
+                                and min(p.z for p in pts)<z0+1.05 and max(p.z for p in pts)>z0-.72):
+                            clear=False
+                            break
+                    if clear:
+                        # 각 부재는 실제 닫힌 단면. 바닥과 삼각 받침, 3면 난간을 같은 축으로 맞춘다.
+                        # 아래층 출입구와 충돌하지 않는 위치만 허용한다.
+                        pieces=[('Deck',[(left,z0-.16),(right,z0-.16),(right,z0),(left,z0)],-.06,projection,mat)]
+                        for k in range(2):
+                            u=left+.12+(right-left-.24)*k
+                            pieces.append(('Bracket'+str(k),[(u-.06,z0-.66),(u+.06,z0-.66),
+                                (u+.06,z0-.16),(u-.06,z0-.16)],-.04,.13,mat))
+                            # 대각 받침: 외향 깊이와 높이의 단면을 직접 압출한다.
+                            profile=[(.02,z0-.66),(.12,z0-.66),(.88,z0-.16),(.72,z0-.16)]
+                            verts=[]
+                            for t in (u-.06,u+.06):
+                                for out,z in profile:
+                                    normal=plane+sign*out
+                                    x,y=(t,normal) if axis==1 else (normal,t)
+                                    verts.append((y,x,z) if swap else (x,y,z))
+                            faces=[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]
+                            parts.append(('Facade_%s_%d_BalconyBrace%d'%(side,i,k),verts,faces,mat))
+                        rail_height=.98
+                        rail_half=.025
+                        posts=max(3,math.ceil((right-left)/.12))
+                        for k in range(posts+1):
+                            u=left+.025+(right-left-.05)*k/posts
+                            pieces.append(('FrontPost'+str(k),[(u-rail_half,z0),(u+rail_half,z0),
+                                (u+rail_half,z0+rail_height),(u-rail_half,z0+rail_height)],
+                                projection-.065,projection-.015,rail_mat))
+                        pieces.append(('FrontRail',[(left-.025,z0+rail_height),(right+.025,z0+rail_height),
+                            (right+.025,z0+rail_height+.045),(left-.025,z0+rail_height+.045)],
+                            projection-.075,projection,rail_mat))
+                        for end,u in (('Left',left+.025),('Right',right-.025)):
+                            pieces.append((end+'Rail',[(u-.025,z0+rail_height),(u+.025,z0+rail_height),
+                                (u+.025,z0+rail_height+.045),(u-.025,z0+rail_height+.045)],.04,projection,rail_mat))
+                            for k in range(1,9):
+                                out=projection*k/9
+                                pieces.append((end+'Post'+str(k),[(u-.025,z0),(u+.025,z0),
+                                    (u+.025,z0+rail_height),(u-.025,z0+rail_height)],
+                                    out-.022,out+.022,rail_mat))
+                        for label,profile,near,far,part_mat in pieces:
+                            verts=[]
+                            for outward in (near,far):
+                                for u,z in profile:
+                                    normal=plane+sign*outward
+                                    x,y=(u,normal) if axis==1 else (normal,u)
+                                    verts.append((y,x,z) if swap else (x,y,z))
+                            n=len(profile)
+                            faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
+                            faces.extend((k,k+n,(k+1)%n+n,(k+1)%n) for k in range(n))
+                            parts.append(('Facade_%s_%d_Balcony%s'%(side,i,label),verts,faces,part_mat))
+                        balcony_count+=1
+            for label,profile in profiles:
+                # 면별 좌표를 실제 외벽 면으로 매핑한다. 공통 출력의 축 교환을 상쇄한다.
+                n=len(profile)
+                verts=[]
+                is_lattice=label.startswith('Lattice')
+                is_rail=label.startswith('Rail')
+                offsets=(depth-.015,depth+.025) if is_lattice else (depth-.015,depth+.035) if is_rail else (-.008,depth)
+                for outward in offsets:
+                    for u,z in profile:
+                        normal=plane+sign*outward
+                        x,y=(u,normal) if axis==1 else (normal,u)
+                        verts.append((y,x,z) if swap else (x,y,z))
+                faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
+                faces.extend((k,k+n,(k+1)%n+n,(k+1)%n) for k in range(n))
+                parts.append(('Facade_%s_%d_%s'%(side,i,label),verts,faces,timber_trim if is_lattice else rail_mat if is_rail else mat))
+            accepted+=1
+        if 'GALLERY' in extensions:
+            # 지면 출입구를 기준으로 한 면의 지붕 있는 회랑만 확장한다.
+            # 기존 기초 윗면과 문턱이 맞고, 문·창 앞 및 외부 점유가 분명할 때만 허용.
+            gallery_styles={'IBERIAN_TERRACOTTA','OTTOMAN_TIMBER','SWAHILI_CORAL','MALABAR_LATERITE','CARIBBEAN_COLONIAL'}
+            if style in gallery_styles and not existing_extension and foundation_bounds and not balcony_count:
+                for side,axis,plane,sign,edge0,edge1 in wall_planes:
+                    doors=[o for o in openings if o[0]==side and o[8]=='DOOR' and abs(o[6]-ground)<=.08]
+                    if len(doors)!=1:
+                        continue
+                    _,_,_,_,a,b,z0,z1,_=doors[0]
+                    left,right=a-1.05,b+1.05
+                    projection=1.65
+                    column_w=.22
+                    eave_z=max(z1+.35,ground+2.45)
+                    high_z=eave_z+.34
+                    if (b-a<.85 or left<edge0+.10 or right>edge1-.10 or high_z+.12>top
+                            or ground-lo.z>.24):
+                        continue
+                    clear=True
+                    # 지붕 접합 띠가 다른 창문을 가리면 회랑을 만들지 않는다.
+                    for o in openings:
+                        if o[0]==side and left<o[5] and right>o[4] and eave_z-.12<o[7] and high_z+.12>o[6]:
+                            clear=False
+                    # 건물 외측 원본 메시의 범위와 대조한다. 지붕 교체 대상과 기초만 제외.
+                    for source,sroles in structural_roles.items():
+                        if source in roof_rebuild['objects'] or (sroles and set(sroles)=={'FOUNDATION'}):
+                            continue
+                        pts=[source.matrix_world @ v.co for v in source.data.vertices]
+                        outward=[sign*(p[axis]-plane) for p in pts]
+                        if (max(outward)>.10 and min(outward)<projection+.14
+                                and min(p[1-axis] for p in pts)<right+.10 and max(p[1-axis] for p in pts)>left-.10
+                                and min(p.z for p in pts)<high_z+.12 and max(p.z for p in pts)>ground-.20):
+                            clear=False
+                            break
+                    if not clear:
+                        continue
+                    # 바닥·기둥 받침·주두·보·경사 지붕을 실제 폐합 부재로 작성한다.
+                    # 가운데 통행로와 기존 문 앞을 비워 둔다. 외부 지형 접지는 별도 런타임 검증 대상.
+                    gallery_boxes=[('Floor',left,right,-.04,projection,ground-.16,ground,mat)]
+                    for label,u in (('Left',left+.18),('Right',right-.18)):
+                        gallery_boxes.extend(((label+'Base',u-.16,u+.16,projection-.36,projection-.04,ground,ground+.14,mat),
+                            (label+'Column',u-column_w*.5,u+column_w*.5,projection-.31,projection-.09,ground+.14,eave_z-.22,mat),
+                            (label+'Capital',u-.15,u+.15,projection-.35,projection-.05,eave_z-.22,eave_z-.10,mat)))
+                    gallery_boxes.append(('Beam',left,right,projection-.33,projection-.05,eave_z-.10,eave_z,mat))
+                    faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+                    for label,l,r,near,far,bottom,upper,part_mat in gallery_boxes:
+                        verts=[]
+                        for z in (bottom,upper):
+                            for u,out in ((l,near),(r,near),(r,far),(l,far)):
+                                normal=plane+sign*out
+                                x,y=(u,normal) if axis==1 else (normal,u)
+                                verts.append((y,x,z) if swap else (x,y,z))
+                        parts.append(('Facade_Gallery_'+label,verts,faces,part_mat))
+                    verts=[]
+                    for offset in (0.,.12):
+                        for u,out,z in ((left-.08,-.035,high_z),(right+.08,-.035,high_z),
+                                        (right+.08,projection+.08,eave_z),(left-.08,projection+.08,eave_z)):
+                            normal=plane+sign*out
+                            x,y=(u,normal) if axis==1 else (normal,u)
+                            verts.append((y,x,z+offset) if swap else (x,y,z+offset))
+                    parts.append(('Facade_Gallery_Roof',verts,faces,roof_rebuild['roofMat']))
+                    gallery_count=1
+                    break
+            if not gallery_count:
+                extension_skips.append('GALLERY_NO_CLEAR_GROUND_DOOR_OR_STYLE')
+        if 'CHIMNEY' in extensions:
+            # 지붕 중앙 용마루의 시각용 속 빈 굴뚝. 내부 연도는 임의로 뚫지 않는다.
+            # 원본 지붕에 이미 확장 부품이 있거나 비대상 문화권이면 추가하지 않는다.
+            if style in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','CARIBBEAN_COLONIAL') and not existing_extension and target in ('GABLE','HIP'):
+                hx=(bx-ax)*.5;hy=(by-ay)*.5
+                half=min(.26,hx*.09,hy*.09)
+                rim_half=half+.055
+                inner_half=half*.60
+                zbase=top+rise-.16
+                zcap=top+rise+max(.55,min(.95,rise*.48))
+                # 지붕 위쪽 두께보다 충분히 높은 열린 상단과 지붕 위로 솟은 연통.
+                # 시작점은 지붕 경사 위 최대/최소 높이에 따라 아래쪽에 겹쳐 붙인다.
+                zbase-=rise*min(1.,half/max(1e-6,min(hx,hy)))
+                rings=[]
+                for z,extent in ((zbase,half),(zcap-.10,half),(zcap-.10,rim_half),(zcap,rim_half),(zcap,inner_half),(zbase,inner_half)):
+                    rings.extend(((cx-extent,cy-extent,z),(cx+extent,cy-extent,z),
+                                  (cx+extent,cy+extent,z),(cx-extent,cy+extent,z)))
+                faces=[]
+                for row in range(6):
+                    nxt=(row+1)%6
+                    for j in range(4):
+                        k=(j+1)%4
+                        faces.append((row*4+j,row*4+k,nxt*4+k,nxt*4+j))
+                parts.append(('Facade_RidgeChimney',rings,faces,mat))
+                chimney_count=1
+            else:
+                extension_skips.append('CHIMNEY_STYLE_OR_SOURCE_UNSUPPORTED')
+        if 'LATTICE' in extensions and not lattice_count:
+            extension_skips.append('LATTICE_NO_COMPATIBLE_WINDOW')
+        if 'BALCONY_RAIL' in extensions and not balcony_rail_count:
+            extension_skips.append('BALCONY_RAIL_NO_VERIFIED_UPPER_DOOR_FLOOR')
+        if 'BALCONY' in extensions and not balcony_count:
+            extension_skips.append('BALCONY_NO_CLEAR_SUPPORTED_UPPER_DOOR')
+        culture_plan['facadeConversion']={'style':style,'trimKind':kind,'ornament':form,
+            'recognizedOpenings':len(openings),'decoratedOpenings':accepted,'overlapOrHeightSkipped':skipped,
+            'generatedPartCount':len(parts)-start_count,'originalOpeningGeometryPreserved':True,
+            'latticeWindows':lattice_count,'balconyRails':balcony_rail_count,'chimneys':chimney_count,
+            'extensionSkips':extension_skips,'galleryCount':gallery_count,'galleryTraversalVerified':False,
+            'balconyPlatforms':balcony_count,'walkableBalconyAdded':balcony_count>0,
+            'balconyTraversalVerified':False,'chimneyFlueCut':False,'runtimeVerified':False}
+    if parts:
+        for label,verts,faces,mat in parts:
+            if swap:
+                verts=[(y,x,z) for x,y,z in verts]
+                faces=[tuple(reversed(face)) for face in faces]
+            mesh=bpy.data.meshes.new(label)
+            mesh.from_pydata(verts,[],faces)
+            mesh.update()
+            # 각 폐곡면의 법선을 일관되게 정리하고 UV는 새 표면 좌표로 작성한다.
+            bm=bmesh.new()
+            try:
+                bm.from_mesh(mesh)
+                bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+                if any(not edge.is_manifold for edge in bm.edges):
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_OPEN_SURFACE')
+                bm.to_mesh(mesh)
+            finally:
+                bm.free()
+            mesh.update()
+            mesh.materials.append(mat)
+            uv=mesh.uv_layers.new(name='RebuiltRoofUV')
+            for poly in mesh.polygons:
+                normal_axis=max(range(3),key=lambda axis:abs(poly.normal[axis]))
+                uv_axes=[axis for axis in range(3) if axis!=normal_axis]
+                for loop_id in poly.loop_indices:
+                    p=mesh.vertices[mesh.loops[loop_id].vertex_index].co
+                    period=1.20 if label.startswith('Facade_') else roof_rebuild.get('surfacePeriod',1.) if roof_rebuild is not None else 1.
+                    uv.data[loop_id].uv=(p[uv_axes[0]]/period,p[uv_axes[1]]/period)
+            obj=bpy.data.objects.new(label,mesh)
+            if (roof_rebuild is not None and 'surfacePeriod' in roof_rebuild) or label.startswith('Facade_'):
+                obj['vibeUvMode']='GENERATED_ARCHITECTURE_METRIC_UV'
+            bpy.context.collection.objects.link(obj)
+            ASSET_OBJECTS.append(obj)
+            derived.append({'kind':label,'mode':'VERIFIED_BUILDING_STOREY_EXPANSION' if storey_plan is not None else 'VERIFIED_BUILDING_SUPPORT_REBUILD',
+                            'sourceAssetId':ARGS.library_parent_id,'runtimeVerified':False})
+    if roof_rebuild is not None:
+        for obj in roof_rebuild['objects']:
+            removed.append({'kind':'REPLACED_ROOF_OR_GABLE','sourceMesh':obj.name})
+            ASSET_OBJECTS.remove(obj)
+            bpy.data.objects.remove(obj,do_unlink=True)
+        structural_evidence['sourceTopologyPreserved']=False
+        structural_evidence['roofFormConversion']['rebuiltPartCount']=sum(not name.startswith('Facade_') for name,_,_,_ in parts)
+        structural_evidence['roofFormConversion']['newRiseSourceUnits']=rise
     for row in additions:
         kind=row['kind']
         if row['mode']=='CC0_PART':
@@ -2640,6 +3768,136 @@ def reconstruct_verified_source():
                 modifier.levels=1
                 modifier.render_levels=1
             bpy.ops.object.modifier_apply(modifier=modifier.name)
+    if architecture is not None and architecture.get('repairHoles'):
+        # 실제 경계가 확인된 작은 표면 결손만 닫는다. 전체 벽/창/지붕 누락의 추정 복원은 금지.
+        # 원본 메시의 나머지 면·정점·UV·재질을 그대로 보존한다.
+        repair_names=architecture['repairHoles']
+        candidates={obj.name:obj for obj in original_meshes if obj.name in repair_names}
+        if set(candidates)!=set(repair_names):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_TARGET_NOT_FOUND')
+        repair_rows=[]
+        total_filled=0
+        max_diameter=min(.30,.08*min(size.x,size.y,size.z))
+        for name,obj in candidates.items():
+            roles=structural_roles.get(obj,[])
+            if (not roles or len(set(roles))!=1 or roles[0] not in ('WALL','ROOF','GABLE','FOUNDATION')
+                    or obj.data.shape_keys or obj.modifiers):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_TARGET_AMBIGUOUS:'+name)
+            if obj.data.users>1:
+                obj.data=obj.data.copy()
+            mesh=obj.data
+            bm=bmesh.new()
+            filled=0
+            skipped=0
+            before_faces=len(mesh.polygons)
+            try:
+                bm.from_mesh(mesh)
+                bm.normal_update()
+                # 열린 경계 중 분기 없이 닫힌 독립 루프만 처리한다.
+                boundary={edge for edge in bm.edges if edge.is_boundary}
+                pending=set(boundary)
+                while pending:
+                    first=pending.pop()
+                    component={first}
+                    todo=[first]
+                    while todo:
+                        edge=todo.pop()
+                        for vert in edge.verts:
+                            for neighbor in vert.link_edges:
+                                if neighbor in pending:
+                                    pending.remove(neighbor)
+                                    component.add(neighbor)
+                                    todo.append(neighbor)
+                    verts={v for edge in component for v in edge.verts}
+                    if not 3<=len(component)<=8 or len(verts)!=len(component) or any(
+                            sum(edge in component for edge in v.link_edges)!=2 for v in verts):
+                        skipped+=1
+                        continue
+                    # 인접 원본 면의 방향을 역으로 따라 새 면이 공유 모서리 방향을 보존하게 한다.
+                    first=next(iter(component))
+                    adjacent=first.link_loops[0]
+                    ordered=[adjacent.link_loop_next.vert,adjacent.vert]
+                    while len(ordered)<len(verts):
+                        nxt=[edge.other_vert(ordered[-1]) for edge in ordered[-1].link_edges
+                             if edge in component and edge.other_vert(ordered[-1])!=ordered[-2]]
+                        if len(nxt)!=1 or nxt[0] in ordered:
+                            break
+                        ordered.append(nxt[0])
+                    if len(ordered)!=len(verts) or any(not any(
+                            edge in component and edge.other_vert(ordered[k])==ordered[(k+1)%len(ordered)]
+                            and edge.link_loops[0].vert==ordered[(k+1)%len(ordered)]
+                            for edge in ordered[k].link_edges) for k in range(len(ordered))):
+                        skipped+=1
+                        continue
+                    points=[obj.matrix_world @ v.co for v in ordered]
+                    diameter=max((a-b).length for a in points for b in points)
+                    normal=Vector((0.,0.,0.))
+                    origin=points[0]
+                    for k in range(1,len(points)-1):
+                        normal+=(points[k]-origin).cross(points[k+1]-origin)
+                    if (diameter>max_diameter or diameter<1e-5 or normal.length<1e-8):
+                        skipped+=1
+                        continue
+                    normal.normalize()
+                    # 평면/볼록 결손만 자동 복원한다. 휘어진 파단면과 비볼록 구멍은 검토로 남긴다.
+                    if any(abs((p-origin).dot(normal))>max(1e-5,.015*diameter) for p in points) or any(
+                            (points[(k+1)%len(points)]-points[k]).cross(
+                                points[(k+2)%len(points)]-points[(k+1)%len(points)]).dot(normal)<=1e-10
+                            for k in range(len(points))):
+                        skipped+=1
+                        continue
+                    materials={edge.link_faces[0].material_index for edge in component}
+                    if len(materials)!=1:
+                        skipped+=1
+                        continue
+                    # 원본 UV 경계가 연속된 경우에만 복원. 아틀라스 이음매를 추측하지 않는다.
+                    uv_layers=list(bm.loops.layers.uv.values())
+                    uv_by_layer=[]
+                    consistent=True
+                    for layer in uv_layers:
+                        layer_values={}
+                        for vert in ordered:
+                            values=[loop[layer].uv.copy() for loop in vert.link_loops]
+                            if not values or any((uv-values[0]).length>1e-5 for uv in values[1:]):
+                                consistent=False
+                                break
+                            layer_values[vert]=values[0]
+                        if not consistent:
+                            break
+                        uv_by_layer.append((layer,layer_values))
+                    if not consistent:
+                        skipped+=1
+                        continue
+                    face=bm.faces.new(ordered)
+                    face.material_index=next(iter(materials))
+                    face.smooth=all(edge.link_faces[0].smooth for edge in component)
+                    for loop in face.loops:
+                        for layer,values in uv_by_layer:
+                            loop[layer].uv=values[loop.vert]
+                    if any(not edge.is_manifold for edge in component):
+                        raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_BOUNDARY_NOT_CLOSED')
+                    filled+=1
+                    if filled>=32:
+                        break
+                if filled:
+                    bm.normal_update()
+                    bm.to_mesh(mesh)
+                    mesh.update()
+            finally:
+                bm.free()
+            if filled:
+                derived.append({'kind':'REPAIRED_SURFACE_BOUNDARY','sourceMesh':name,
+                                'filledFaces':filled,'runtimeVerified':False})
+            total_filled+=filled
+            repair_rows.append({'mesh':name,'filledFaces':filled,'unresolvedBoundaryGroups':skipped,
+                                'sourceFaces':before_faces,'resultFaces':len(mesh.polygons)})
+        structural_evidence['surfaceRepair']={'targets':repair_rows,'filledFaces':total_filled,
+            'maxHoleDiameterSourceUnits':max_diameter,'requiresExplicitReviewedTargets':True,
+            'originalVerticesRetained':True,'missingWholePartsInferred':False,'runtimeVerified':False}
+        if total_filled:
+            structural_evidence['sourceTopologyPreserved']=False
+        if not total_filled:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_NO_ELIGIBLE_HOLES')
     final_triangles=0
     for obj in ASSET_OBJECTS:
         obj.data.calc_loop_triangles()
@@ -2662,7 +3920,7 @@ def reconstruct_verified_source():
                                 'detail':detail,'staticQa':True})
     RECONSTRUCTION_EVIDENCE={'method':'OFFLINE_CC0_SOURCE_MESH_RECONSTRUCTION',
         'parentId':ARGS.library_parent_id,'parentSha256':SOURCE_PROVENANCE['sourceSha256'],
-        'bodyPlan':body_plan,'morph':morph,'architecture':architecture,'detail':detail,'morphRetries':trials,
+        'bodyPlan':body_plan,'morph':morph,'architecture':architecture,'structuralRecognition':structural_evidence,'detail':detail,'morphRetries':trials,
         'selectedMorphIntensity':selected_factor,'adjustedRigBoneCount':rig_adjusted,
         'sourceGeometryActuallyChanged':geometry_changed,
         'additions':derived,'removals':removed,'finalTriangleCount':final_triangles,
