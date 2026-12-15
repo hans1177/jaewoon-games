@@ -3,17 +3,19 @@
 -- authority. Registration for scenery, ownership and shape alone do not
 -- approve a dedicated wildlife encounter.
 local LIFETIME = 100
+-- These are existing game site/card pairs, not a claim of wild-animal
+-- occurrence at a precise real location. Small scout and apex are distinct.
+-- No profile can appear without its own separately verified provider proof.
 local profiles = table.freeze({
-	gothenburg_beaver_lake = table.freeze({
-		siteId = "gothenburg_beaver_lake", portId = "gothenburg", cardId = "zoo_beaver",
-		sceneId = "beaver_bank_watch",
-		signs = table.freeze({ "gnawed_branches", "moving_water" }),
+	bergen_kelp_coast = table.freeze({
+		siteId = "bergen_kelp_coast", portId = "bergen", cardId = "zoo_arctic_fox",
+		sceneId = "arctic_fox_shore_scout", tier = "scout",
+		signs = table.freeze({ "small_paw_marks", "coastal_shadow" }),
 	}),
-	gothenburg_forest = table.freeze({
-		siteId = "gothenburg_forest", portId = "gothenburg", cardId = "zoo_reindeer",
-		sceneId = "reindeer_woodland_watch",
-		signs = table.freeze({ "hoofprints", "brush_movement" }),
-		-- Only the existing scene's real surface/season may show snowy hoofprints.
+	calcutta_delta = table.freeze({
+		siteId = "calcutta_delta", portId = "calcutta", cardId = "zoo_bengal_tiger",
+		sceneId = "bengal_tiger_territory", tier = "apex",
+		signs = table.freeze({ "broad_paw_marks", "shifting_reeds" }),
 	}),
 })
 
@@ -79,7 +81,7 @@ return function(D)
 		if not record then return nil end
 		local row = record.profile
 		return {
-			id = record.id, phase = record.phase, siteId = row.siteId, expiresAt = record.untilTime,
+			id = record.id, phase = record.phase, siteId = row.siteId, tier = row.tier, expiresAt = record.untilTime,
 			signs = if record.phase == "offer" then table.clone(row.signs) else nil,
 			sceneId = if record.phase == "selected" then row.sceneId else nil,
 		}

@@ -115,6 +115,15 @@ local ctx = {
 		-- encounter evidence, approved game equipment and a durable capture receipt owner.
 	},
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
+	fisheryTrackId = function() return HttpService:GenerateGUID(false) end,
+	fisherySchoolReady = function()
+		if not D.AssetIds["Cargo/fish-large"] or not D.AssetIds["Animals/discovery_whale"] then return false end
+		local models = ReplicatedStorage:FindFirstChild("MareAssets")
+		local cargo, animals = models and models:FindFirstChild("Cargo"), models and models:FindFirstChild("Animals")
+		local fish, whale = cargo and cargo:FindFirstChild("fish-large"), animals and animals:FindFirstChild("discovery_whale")
+		return fish ~= nil and fish:IsA("Model") and fish:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+			and whale ~= nil and whale:IsA("Model") and whale:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+	end,
 	rareSeaId = function() return HttpService:GenerateGUID(false) end,
 	rareSeaModelReady = function(key, assetId)
 		if not D.AssetIds[key] or D.AssetIds[key] ~= assetId then return false end
@@ -196,6 +205,8 @@ local function captainSourceFront(anchor, garment, x, y, front)
 	return front
 end
 
+local CaptainSpawnAppearance = require(ReplicatedStorage.Shared.CaptainSpawnAppearance)
+
 -- Game-only alternative to layered clothing: put the original mesh sections on the live R15 body.
 -- The native Accessory path still takes precedence. These models are never represented as Roblox wearables.
 local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, garment)
@@ -222,6 +233,9 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 		if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < 0.95 then hasMesh = true; break end
 	end
 	if not hasMesh then copy:Destroy(); return nil end
+	for _,part in parts do
+		CaptainSpawnAppearance.restoreFlatColor(part,key,id,Color3.fromRGB)
+	end
 	-- New item-box sources have exact named mesh pieces, not arbitrary CFrames from the client.
 	local wardrobePieces = {}
 	if wardrobeSpec then
@@ -450,6 +464,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
 			and garment:GetAttribute("RegisteredAssetId") or 0) else nil
 		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId
+			and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
 			and (valid or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId) then continue end
 		local fitted
 		if valid then
@@ -457,11 +472,12 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			copy.Name = slot.name
 			copy:SetAttribute("RegisteredAssetId", registered)
 			local added = pcall(human.AddAccessory, human, copy)
-			if added and copy.Parent == character then fitted = copy else copy:Destroy() end
+			if added and CaptainSpawnAppearance.isAttached(copy,character) then fitted = copy else copy:Destroy() end
 		end
 		-- 등록된 네이티브 소품이 아직 준비되지 않았으면 같은 국가의 승인 실물만 사용한다.
 		if not fitted and not isHair then
 			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId
+				and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
 				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then continue end
 			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
 				elseif slot.suffix == "shoe_right" then "RightFoot"
@@ -492,7 +508,7 @@ local function fitCompleteCaptainGarment(character, human, nationId, portrait, s
 		copy:SetAttribute("CaptainWholeGarment", key)
 		copy:SetAttribute("RegisteredAssetId", registered)
 		local added = pcall(human.AddAccessory, human, copy)
-		if added and copy.Parent == character then return copy end
+		if added and CaptainSpawnAppearance.isAttached(copy,character) then return copy end
 		copy:Destroy()
 	end
 	-- 네이티브 착용 실패/미등록 시에도 같은 국가의 등록된 실물 원본만 사용한다.
@@ -511,7 +527,7 @@ local function tryWardrobe(character, human, item, old)
 		and template.AccessoryType == Enum.AccessoryType.Jacket
 	if old and old:GetAttribute("MareWardrobeId") == item.id then
 		local appliedId = old:GetAttribute("RegisteredAssetId")
-		if (nativeReady and old:IsA("Accessory") and appliedId == nativeId)
+		if (nativeReady and old:IsA("Accessory") and appliedId == nativeId and CaptainSpawnAppearance.isAttached(old,character))
 			or (not nativeReady and old:IsA("Model") and appliedId == sourceId) then return old end
 	end
 	local fitted
@@ -520,7 +536,7 @@ local function tryWardrobe(character, human, item, old)
 		copy.Name = "CaptainOutfit"
 		copy:SetAttribute("RegisteredAssetId", nativeId)
 		local ok = pcall(human.AddAccessory, human, copy)
-		if ok and copy.Parent == character then fitted = copy else copy:Destroy() end
+		if ok and CaptainSpawnAppearance.isAttached(copy,character) then fitted = copy else copy:Destroy() end
 	end
 	if not fitted and old and old:GetAttribute("MareWardrobeId") == item.id
 		and old:IsA("Model") and old:GetAttribute("RegisteredAssetId") == sourceId then
@@ -538,7 +554,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local session = sessions[player]
 	local state = session and session.state
 	local portrait = state and state.captain and state.captain.portrait
-	if not character or character ~= player.Character or not character.Parent then return end
+	if not character or character ~= player.Character or not session or not session.ready then return end
+	if not character.Parent then return "RIG_PENDING" end
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
 		if old then old:Destroy() end
@@ -555,7 +572,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
-	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
+	if not human or not chest or not waist or not head then return "RIG_PENDING" end
+	if human.RigType ~= Enum.HumanoidRigType.R15 then return end
 	local nationId = state.nationId
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
 	local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, nationId)
@@ -591,7 +609,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") == garmentKey then
 		local native, nativeHandle = findCaptainWearable(garmentKey)
 		local nativeReady = native and nativeHandle and nativeHandle:FindFirstChildWhichIsA("WrapLayer")
-		if (old:IsA("Accessory") and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. garmentKey])
+		if (old:IsA("Accessory") and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. garmentKey]
+			and CaptainSpawnAppearance.isAttached(old,character))
 			or (not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
 				and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. sourceKey]) then
 			applyCaptainSeparateSlots(character, human, nationId, nil, old)
@@ -614,6 +633,14 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	applyCaptainSeparateSlots(character, human, nationId)
 	character:SetAttribute("CaptainPortraitLook", nil)
 	character:SetAttribute("CaptainWearableStatus", "whole_garment_pending")
+	return "OUTFIT_PENDING"
+end
+
+local captainAppearanceQueue = CaptainSpawnAppearance.newQueue(task.defer,task.delay,function(player,character)
+	return player.Parent==Players and player.Character==character
+end,applyCaptainAppearance)
+local function queueCaptainAppearance(player,character)
+	captainAppearanceQueue.request(player,character)
 end
 
 local store = nil
@@ -735,7 +762,7 @@ local function loadSession(player)
 	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
 	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
-	if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
+	if player.Character then queueCaptainAppearance(player, player.Character) end
 end
 
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
@@ -789,6 +816,7 @@ local function saveSession(player, final)
 			if not settled then error(reason or "해전 정산 실패") end
 		end
 		session.state._scholarMailDirty = nil
+		session.state._cityInvestmentDirty = nil
 		local data = S.State.serialize(session.state)
 		fame = math.max(0, math.floor(session.state.fame))
 		-- 종료 저장 실패만 같은 스냅샷으로 한 번 재시도한다. 전투 정산을 반복하지 않는다.
@@ -823,6 +851,7 @@ local function reply(state, ok, message)
 		S.History.tick(state)
 		S.Stock.tick(state)
 		S.Econ.advance(state)
+		if S.CityInvestment.advance(state) then state._cityInvestmentDirty = true end
 		local news = S.World.tick(state)
 		local scholarMail = S.ScholarMail.tick(state)
 		if scholarMail then table.insert(news, scholarMail) end
@@ -841,7 +870,8 @@ local function reply(state, ok, message)
 			state.pendingScene = nil
 		end
 		result.view = S.View.build(state, ctx)
-		result.view.seaLifeCapture = S.SeaLifeCapture.view(state)
+		result.view.seaLifeCapture = if S.FisheryTracks.allowsOrdinary(state) then S.SeaLifeCapture.view(state) else nil
+		result.view.fisheryTracks = S.FisheryTracks.view(state)
 	end
 	return result
 end
@@ -1247,7 +1277,7 @@ local function onInvoke(player, action, payload)
 			and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
 		session.state = newState
 		script:SetAttribute("MareAssetPort_" .. player.UserId, newState.portId)
-		task.defer(applyCaptainAppearance, player, player.Character)
+		queueCaptainAppearance(player, player.Character)
 		session.dirty = true
 		return reply(session.state, true, string.format("%d년, %s에서 항해를 시작합니다!%s", S.State.year(newState), D.Ports.Ports[newState.portId].name, if newState.room then " (같이 하기: 시대가 현실 시간으로 흘러요)" else ""))
 	end
@@ -1260,6 +1290,9 @@ local function onInvoke(player, action, payload)
 		and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
 	if captureHandler then
 		local canWrite = store ~= nil and session.canSave and not session.saving and not session.closing and session.inFlight == 1
+		if not S.FisheryTracks.allowsOrdinary(state) then
+			return { ok = false, message = "이 항로의 포획 흔적을 발견한 뒤 조업을 골라 주세요." }
+		end
 		local ok, success, message, capture = pcall(captureHandler, state, payload, ctx, canWrite)
 		if not ok then
 			warn("[Core] sea life capture error:", action, success)
@@ -1341,7 +1374,7 @@ local function onInvoke(player, action, payload)
 		local fitted = pcall(applyCaptainAppearance, player, player.Character, true)
 		if desired and (not fitted or not player.Character or player.Character:GetAttribute("MareWardrobeEquipped") ~= desired) then
 			state.wardrobe.equipped = before
-			if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
+			if player.Character then queueCaptainAppearance(player, player.Character) end
 			return wardrobeReply(false, "등록 의상이 아직 이 선장에게 준비되지 않았어요.")
 		end
 		if before ~= desired then session.dirty = true end
@@ -1393,6 +1426,12 @@ local function onInvoke(player, action, payload)
 		return result
 	end
 
+	if action == "VoyageFisheryTrack" then
+		local ok, success, message, tracks, entry, changed = pcall(S.FisheryTracks.input, state, payload, ctx)
+		if ok and changed then session.dirty = true end
+		return { ok = ok and success == true, message = if ok then message or "" else "흔적을 확인하지 못했어요.",
+			fisheryTracks = if ok then tracks else nil, entry = if ok then entry else nil }
+	end
 	-- Optional land tracks do not run the generic quest/economy/save action loop.
 	if action == "FieldWildlifeDecision" then
 		local ok, success, message, selected = pcall(S.FieldWildlifeTracks.decide, state, payload, ctx)
@@ -1418,8 +1457,10 @@ local function onInvoke(player, action, payload)
 	end
 	if action == "Sail" and success then
 		local quietObservation = state.voyageEvent and state.voyageEvent.rareObservation ~= nil
-		local captureOk, captureError = pcall(S.SeaLifeCapture.noteSail, state, ctx.seaLifeCapture, payload.fishSchool == true and not quietObservation)
-		if not captureOk then warn("[Core] sea life offer skipped:", captureError) end
+		local canPrepare = payload.fishSchool == true and not quietObservation and S.FisheryTracks.allowOrdinaryPreparation(state)
+		local captureOk, captureError = pcall(S.SeaLifeCapture.noteSail, state, ctx.seaLifeCapture, canPrepare)
+		if captureOk then S.FisheryTracks.includeOrdinary(state, ctx)
+		else warn("[Core] sea life offer skipped:", captureError) end
 	end
 	if action == "VoyageFishSchool" then
 		-- Small scene input receipt only: do not rerender the harbor or run world
@@ -1458,7 +1499,7 @@ local function onInvoke(player, action, payload)
 		if action ~= "FieldPracticeBegin" then
 			session.dirty = true -- 저장은 자동저장 루프가 모아서 한다 (응답을 막지 않는다)
 		end
-		if action == "IntroPortrait" then task.defer(applyCaptainAppearance, player, player.Character) end
+		if action == "IntroPortrait" then queueCaptainAppearance(player, player.Character) end
 		-- 탐험·전투·연구 등으로 퀘스트 조건을 채우면 바로 알려 준다
 		local extra = {}
 		if QUEST_WATCH[action] then
@@ -1548,14 +1589,16 @@ if game:GetService("RunService"):IsStudio() then
 end
 
 local function startPlayerSession(player)
-	-- Stock avatars still use CharacterAppearanceLoaded. A custom StarterCharacter may not emit it.
-	player.CharacterAppearanceLoaded:Connect(function(character)
-		task.defer(applyCaptainAppearance, player, character)
-	end)
+	-- Custom StarterCharacter may not fire CharacterAppearanceLoaded. Use CharacterAdded for both,
+	-- then wait a bounded time for the current R15 joints/approved originals, regardless of attribute timing.
 	player.CharacterAdded:Connect(function(character)
-		if character:GetAttribute("MareOfficialRigJoints") == 52 then
-			task.defer(applyCaptainAppearance, player, character)
-		end
+		queueCaptainAppearance(player,character)
+	end)
+	player.CharacterAppearanceLoaded:Connect(function(character)
+		queueCaptainAppearance(player,character)
+	end)
+	player.CharacterRemoving:Connect(function(character)
+		captainAppearanceQueue.cancel(player,character)
 	end)
 	task.spawn(loadSession, player)
 end
@@ -1580,7 +1623,7 @@ do
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
 				or assetName:find("captain_" .. nation .. "_", 1, true) == 1
 				or assetName:find("captain_source_captain_" .. nation .. "_", 1, true) == 1 then
-				task.defer(applyCaptainAppearance, player, player.Character)
+				queueCaptainAppearance(player, player.Character)
 			end
 		end
 	end)
@@ -1589,12 +1632,13 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(function()
 	if ReplicatedStorage:GetAttribute("MareAssetsSettled") then
 		for _, player in Players:GetPlayers() do
-			if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
+			if player.Character then queueCaptainAppearance(player, player.Character) end
 		end
 	end
 end)
 
 Players.PlayerRemoving:Connect(function(player)
+	captainAppearanceQueue.cancel(player)
 	-- 마지막 이용자가 나가면 빈 서버가 종료되기 전에 세계경제 기록을 확정한다.
 	local lastPlayer = true
 	for other in sessions do
@@ -1628,7 +1672,7 @@ task.spawn(function()
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
 			local state = session.state
-			if state and state._scholarMailDirty then session.dirty = true end
+			if state and (state._scholarMailDirty or state._cityInvestmentDirty) then session.dirty = true end
 			local awaiting = session.pendingFirstResearchSettlement
 			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)
 			local retryAt = techId and session.firstResearchRetry and session.firstResearchRetry[techId] or 0

@@ -1270,6 +1270,9 @@ return function(D)
 		-- The existing DataStore call can yield before writing. Keep the
 		-- captured coin balance, charged receipt, choices, order and ownership together.
 		local stats = table.clone(state.stats)
+		if stats.buildProjects then stats.buildProjects = D.PortBuildings.Projects.sanitize(stats.buildProjects) end
+		local portStages = {}
+		for portId, stages in state.portStages or {} do portStages[portId] = table.clone(stages) end
 		local paid = stats.tavernTierBox
 		if paid then
 			stats.tavernTierBox = table.clone(paid)
@@ -1325,7 +1328,7 @@ return function(D)
 			history = state.history,
 			stocks = state.stocks,
 			cardbook = cardbook,
-			portStages = state.portStages,
+			portStages = portStages,
 			pace = state.pace,
 			world = state.world,
 			diplo = state.diplo,

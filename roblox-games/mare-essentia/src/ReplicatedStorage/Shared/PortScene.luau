@@ -15356,6 +15356,7 @@ function PortScene.build(info, onFacility)
 		local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
 		local people = shelf and shelf:FindFirstChild("People")
 		if people then
+			local official = require(script.Parent:WaitForChild("OfficialAdvancedRig"))
 			local queued, refreshReady = false, false
 			local outfitThread
 			local function refreshOutfits(includeReady)
@@ -15389,9 +15390,13 @@ function PortScene.build(info, onFacility)
 				return (name == left or name == right) and AssetIds["People/" .. left] and AssetIds["People/" .. right]
 					and people:FindFirstChild(left) and people:FindFirstChild(right)
 			end
+			local function officialWearableArrived(name)
+				-- These two registered names do not use the normal outfit_, acc_ or ranger prefixes.
+				return name == official.woodlandTop or name == official.workBoots
+			end
 			local outfitConn = people.ChildAdded:Connect(function(asset)
 				if not asset:IsA("Model") or not AssetIds["People/" .. asset.Name] then return end
-				if nationalShoePairArrived(asset.Name) then refreshOutfits(true); return end
+				if nationalShoePairArrived(asset.Name) or officialWearableArrived(asset.Name) then refreshOutfits(true); return end
 				-- [기존 무료 장신구 지연 입고] cc0_ 모델도 이미 준비된 주민의 기존 착용 함수를 갱신한다.
 				local wearable = string.sub(asset.Name, 1, 5) == "hair_"
 					or string.sub(asset.Name, 1, 4) == "acc_" or string.sub(asset.Name, 1, 4) == "cc0_"
@@ -15407,7 +15412,7 @@ function PortScene.build(info, onFacility)
 				while asset and asset.Parent ~= people do asset = asset.Parent end
 				if not (asset and asset:IsA("Model") and AssetIds["People/" .. asset.Name]) then return end
 				local name = asset.Name
-				if nationalShoePairArrived(name) then refreshOutfits(true); return end
+				if nationalShoePairArrived(name) or officialWearableArrived(name) then refreshOutfits(true); return end
 				if string.sub(name, 1, 5) == "hair_" or string.sub(name, 1, 4) == "acc_"
 					or string.sub(name, 1, 4) == "cc0_" or string.sub(name, 1, 7) == "outfit_"
 					or string.find(name, "peasant", 1, true) or string.find(name, "ranger", 1, true) then
@@ -15740,6 +15745,32 @@ function PortScene.build(info, onFacility)
 	controls.refreshQuayCargo = info.refreshQuayCargo
 	controls.refreshShipyard = info.refreshShipyard
 	controls.refreshCivicSites = info.refreshCivicSites
+	do
+		local presentation = require(script.Parent:WaitForChild("CityInvestmentPresentation"))
+		local signs = presentation.bindStageSigns(folder, info.portId, info.facilities, AssetIds, function(mesh, title)
+			-- Keep the established short-range native marker, without its 3D/icon fallback.
+			return sign(folder, mesh, title, C(247, 225, 184), math.min(mesh.Size.Y * 0.5, 12), true)
+		end)
+		local court = presentation.bindLondonCourtFurnishing(folder, info.portId, info.facilities, AssetIds,
+			function()
+				return if palaceCourt then folder:FindFirstChild("LondonTudorPalace") else nil
+			end,
+			function(assetKey)
+				-- Just outside the original court footprint, off the gate/promenade axis.
+				if not palaceCourt or assetKey ~= "Town/london-curved-stone-bench-source" then return nil end
+				local at = Vector3.new(palaceCourt.front + 26, 0, -36)
+				local bench = importedModel(folder, "Town", "london-curved-stone-bench-source", at, 7, false)
+				if bench then
+					rotateAround(bench, at, math.pi)
+					for _, part in ipairs(bench:GetDescendants()) do
+						if part:IsA("BasePart") then part.CanCollide, part.CanTouch, part.CanQuery = false, false, false end
+					end
+				end
+				return bench
+			end)
+		controls.refreshInvestmentSectors = function(rows) signs(rows); court(rows) end
+		controls.refreshInvestmentSectors(info.investmentSectors)
+	end
 	controls.refreshHousing = info.refreshHousing
 	controls.refreshStreetPaving = info.refreshStreetPaving
 	controls.refreshStreetLanterns = info.refreshStreetLanterns

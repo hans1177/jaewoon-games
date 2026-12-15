@@ -25,6 +25,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Sailing = require(script.Parent.Sailing)(D, S)
 	-- Capture requests have a compact Core path, not the world/quest mutation handler loop.
 	S.SeaLifeCapture = require(script.Parent.SeaLifeCapture)(D, S)
+	S.FisheryTracks = require(script.Parent.FisheryTracks)(D, S)
 	S.FieldWildlifeTracks = require(script.Parent.FieldWildlifeTracks)(D)
 	S.Discovery = require(script.Parent.Discovery)(D, S)
 	S.Facility = require(script.Parent.Facility)(D, S)
@@ -55,6 +56,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 		if court then table.insert(docs, 1, court) end
 		return docs
 	end
+	S.CityInvestment = require(script.Parent.CityInvestment)(D, S)
 	S.View = require(script.Parent.View)(D, S)
 
 	local handlers: ActionMap = {}

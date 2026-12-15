@@ -5478,7 +5478,8 @@ test('Mare naval skill icons compose readiness glow once and skip identical writ
   const skill=naval.slice(start,naval.indexOf('-- 배 카드:',start));
   assert.equal(skill.split('b:FindFirstChild("NavalButtonArtwork")').length-1,1);
   assert.equal(skill.split('art.ImageColor3 =').length-1,1);
-  for(const token of ['if shade.Visible ~= visible then shade.Visible = visible end','if shade.BackgroundTransparency ~= transparency then shade.BackgroundTransparency = transparency end','if art.ImageTransparency ~= transparency then art.ImageTransparency = transparency end','if art.ImageColor3 ~= color then art.ImageColor3 = color end','if pulse > 0 then color = color:Lerp(Color3.fromRGB(255, 232, 143), pulse * 0.9) end','if rim.Color ~= color then rim.Color = color end','if rim.Thickness ~= thickness then rim.Thickness = thickness end','if rim.Transparency ~= transparency then rim.Transparency = transparency end','b:SetAttribute("NavalReadyPulseUntil", now + 0.55)','if okFx and ButtonFx then ButtonFx.ready(b) end','local pulse = math.clamp(((b:GetAttribute("NavalReadyPulseUntil") or 0) - now) / 0.55, 0, 1)','if rim and rim.Enabled then','TweenInfo.new(0.42','local interactable = ready and phase == "duel" and not opts.cardOnly and not opts.card']) assert.ok(skill.includes(token),token);
+  assert.doesNotMatch(skill,/NavalReadyScale|TweenInfo\.new\(0\.42/,'원화 준비 반응은 공용 크기 효과 한 번만');
+  for(const token of ['if shade.Visible ~= visible then shade.Visible = visible end','if shade.BackgroundTransparency ~= transparency then shade.BackgroundTransparency = transparency end','if art.ImageTransparency ~= transparency then art.ImageTransparency = transparency end','if art.ImageColor3 ~= color then art.ImageColor3 = color end','if pulse > 0 then color = color:Lerp(Color3.fromRGB(255, 232, 143), pulse * 0.9) end','if rim.Color ~= color then rim.Color = color end','if rim.Thickness ~= thickness then rim.Thickness = thickness end','if rim.Transparency ~= transparency then rim.Transparency = transparency end','b:SetAttribute("NavalReadyPulseUntil", now + 0.55)','if okFx and ButtonFx then ButtonFx.ready(b) end','local pulse = math.clamp(((b:GetAttribute("NavalReadyPulseUntil") or 0) - now) / 0.55, 0, 1)','if rim and rim.Enabled then','local interactable = ready and phase == "duel" and not opts.cardOnly and not opts.card']) assert.ok(skill.includes(token),token);
 });
 
 
@@ -6456,23 +6457,26 @@ test('양발 지형 보정은 실제 충돌 표면과 보행 위상 및 제한�
  }
 });
 
-test('해전 동료 초상 터치와 지원 우선 표시 및 전투 아이콘 내부 효과', () => {
+test('해전 동료 신원·행동 조언 분리와 전투 아이콘 내부 효과', () => {
   const root='roblox-games/mare-essentia/src/';
   const game=readText(root+'StarterPlayer/Game.client.luau');
   const naval=readText(root+'ReplicatedStorage/Shared/NavalBattle.luau');
   const fx=readText(root+'ReplicatedStorage/Shared/BattleButtonFx.luau');
-  assert.match(game,/memberId = member\.id, name = member\.name, role = member\.role/);
-  const say=naval.slice(naval.indexOf('local function navalSay('),naval.indexOf('-- [해전 전술 판넬]',naval.indexOf('local function navalSay(')));
+  const roster=game.slice(game.indexOf('crewPortraits = (function()'),game.indexOf('advisorName = (function()',game.indexOf('crewPortraits = (function()')));
+  assert.match(roster,/if member\.joined and type\(member\.id\) == "string" and member\.id ~= "" then[\s\S]*?table\.insert\(portraits, \{ id, offset, size, memberId = member\.id, name = member\.name, role = member\.role/);
+  assert.doesNotMatch(roster,/if id then table\.insert/,'초상 원화가 없어도 실제 편성 신원은 살아 있다');
+  const say=naval.slice(naval.indexOf('local function navalSay('),naval.indexOf('-- Real aiming/range guidance'));
   assert.match(say,/local incoming = key == "incoming"/);
-  assert.match(say,/if incoming and adviceShown\[key\] then return false end/,'같은 회피 경고 반복 금지');
-  assert.match(say,/if not incoming and now < \(adviceShown\.dodgeUntil or 0\) then return false end/);
+  assert.match(say,/if not \(incoming or dutyField\) or adviceShown\[key\] then return false end/,'실제 회피·지원 외 일반 안내 금지, 같은 안내 반복 금지');
+  assert.match(say,/if not incoming and now < \(adviceShown\.dodgeUntil or 0\) then return false/);
   assert.match(say,/elseif not incoming and adviceLine:GetAttribute\("NavalDutyActive"\) then return false/,'실제 임박 회피 이외에는 지원 대사를 덮지 않음');
-  assert.match(say,/if incoming then adviceShown\.dodgeUntil = now \+ 0\.9 end/);
+  assert.match(say,/if incoming then adviceShown\.dodgeUntil = now \+ 0\.90/);
   const warning=naval.slice(naval.indexOf('local function warnRing('),naval.indexOf('local conn',naval.indexOf('local function warnRing(')));
-  assert.match(warning,/if hasParty and opts\.advisorName and readable and onLand and not decoy and not cardBusy and not rt\.ended and phase == "duel"\s+and \(me\.pos - center\)\.Magnitude <= diameter \* 0\.5 then\s+navalSay\("incoming", [^\n]+\)/,'실제 위협·거리 조건에서만 예외 허용');
-  assert.match(naval,/if duty\.id == data\.memberId then status =/);
-  assert.match(naval,/navalSay\("crew:" \.\. tostring\(data\.memberId or index\), status, os\.clock\(\), nil, nil, data\)/);
-  assert.match(say,/task\.delay\(if incoming then 0\.75 elseif support then 2\.8 elseif crew then 3\.2 else 5\.5/,'회피 경고만 짧게, 지원·승선원·기타 안내 시간 보존');
+  assert.match(warning,/if party\.advisor and readable and onLand and not decoy and not cardBusy and not rt\.ended and phase == "duel"\s+and \(me\.pos - center\)\.Magnitude <= diameter \* 0\.5 then\s+navalSay\("incoming", [^\n]+\)/,'실제 위협·거리 조건에서만 예외 허용');
+  const inspect=naval.slice(naval.indexOf('portrait.Activated:Connect(function()'),naval.indexOf('local function placeParty()'));
+  assert.match(inspect,/if duty\.id == data\.memberId then status =[\s\S]*?caption\.Text = status[\s\S]*?if caption\.Parent and member\.inspectSerial == serial then caption\.Text = name end/);
+  assert.doesNotMatch(inspect,/navalSay\(/,'직접 누른 승선 정보는 조언 줄이 아니라 기존 이름 자리에 표시');
+  assert.match(say,/task\.delay\(if incoming then 0\.75 else 2\.0/,'실제 회피 경고는 판정이 끝나기 전에 종료');
   assert.match(naval,/adviceShown\.serial == serial/);
   const press=fx.slice(fx.indexOf('function Fx.press('),fx.indexOf('function Fx.ready('));
   const ready=fx.slice(fx.indexOf('function Fx.ready('),fx.indexOf('function Fx.attach('));
@@ -6490,7 +6494,7 @@ test('해전 동료 초상 터치와 지원 우선 표시 및 전투 아이콘 �
   assert.match(outlines,/if outerEdge then outerEdge\.Enabled = false end/);
   assert.match(fx,/local noOuter = disableOuterRings\(button\)[\s\S]*?if not fieldAction and not noOuter then\s+local outline = target:FindFirstChild\("CombatStateOutline"\)/);
   const mk=naval.slice(naval.indexOf('local function mkBtn('),naval.indexOf('local steerDir',naval.indexOf('local function mkBtn(')));
-  assert.match(mk,/local assetId = iconKey and AssetIds\[iconKey\]\s+if assetId then\s+b:SetAttribute\("CombatNoOuterRing", true\)[\s\S]*?art\.Parent = b\s+end\s+NavalBattle\.ButtonFx\.attach\(b\)/,'등록 원화가 있으면 외곽선만 제거하고 입력 효과는 연결');
+  assert.match(mk,/if iconKey then\s+b:SetAttribute\("CombatNoOuterRing", true\)[\s\S]*?st\.Enabled = false\s+b\.BackgroundTransparency = 1[\s\S]*?end\s+local assetId = iconKey and AssetIds\[iconKey\]\s+if assetId then[\s\S]*?art\.Parent = b\s+end\s+NavalBattle\.ButtonFx\.attach\(b\)/,'오른쪽 전투 버튼은 원화 로딩과 별개로 장식 없이 기존 입력 효과를 유지');
 });
 
 test('항구와 지상 동료 초상은 실제 상태를 표시하고 지원 대사를 보호한다', () => {
