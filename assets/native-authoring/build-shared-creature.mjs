@@ -46,9 +46,9 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
  const legs=[],extras=[];
  for(let p=0;p<cfg.pairs;p++)for(const side of [-1,1]){
    const prefix='Leg'+p+(side<0?'L':'R'),depth=cfg.pairs===1?0:p/(cfg.pairs-1)-.5;
-   const hip=addJoint(prefix,torso,[side*(id==='golem'?.34:.30),id==='golem'?-0.54:-.22,depth*.96]);
-   const knee=addJoint(prefix+'Knee',hip,[side*(id==='golem'?.03:.30),id==='golem'?-.57:-.27,.03]);
-   const foot=addJoint(prefix+'Foot',knee,[side*.06,id==='golem'?-.42:-.30,-.10]);
+   const hip=addJoint(prefix,torso,id==='wolf'?[side*.19,-.14,depth*.88]:[side*(id==='golem'?.34:.30),id==='golem'?-0.54:-.22,depth*.96]);
+   const knee=addJoint(prefix+'Knee',hip,id==='wolf'?[side*.02,-.34,p===0?.035:-.13]:[side*(id==='golem'?.03:.30),id==='golem'?-.57:-.27,.03]);
+   const foot=addJoint(prefix+'Foot',knee,id==='wolf'?[side*.01,-.34,p===0?-.035:.13]:[side*.06,id==='golem'?-.42:-.30,-.10]);
    legs.push({hip,knee,foot,p,side});
  }
  if(id==='golem'){
@@ -159,6 +159,60 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
      const center=vertex(0,bone,[0,cy,z],[0,0,rear?1:-1],.5,rear?1:0);
      for(let k=0;k<sides;k++)if(rear)g.indices.push(center,row[k],row[k+1]);else g.indices.push(center,row[k+1],row[k]);
    }
+ }else if(id==='wolf'){
+   // 늑대: 몸통·목·주둥이·귀·다리·꼬리의 해부학 단면을 단일 표피로 합성.
+   const parts=[];
+   function ell(b,c,rad){parts.push({b,dist(p){const q=diff(p,c),k0=Math.hypot(...q.map((x,i)=>x/rad[i])),k1=Math.hypot(...q.map((x,i)=>x/(rad[i]*rad[i])));return k1>1e-10?k0*(k0-1)/k1:-Math.min(...rad);}});}
+   function limb(b,a,z,r0,r1){const v=diff(z,a),l=v.reduce((n,x)=>n+x*x,0);parts.push({b,dist(p){const q=diff(p,a),t=Math.max(0,Math.min(1,q.reduce((n,x,i)=>n+x*v[i],0)/l));return Math.hypot(...diff(q,mul(v,t)))-(r0+(r1-r0)*t);}});}
+   const center=world[torso],h=world[head];
+   ell(torso,add(center,[0,.015,-.29]),[.30,.32,.36]);
+   ell(torso,add(center,[0,-.025,.05]),[.24,.23,.38]);
+   ell(torso,add(center,[0,.005,.34]),[.27,.27,.30]);
+   limb(torso,add(center,[0,.07,-.34]),h,.24,.19);
+   ell(head,add(h,[0,.045,-.06]),[.20,.20,.23]);
+   ell(head,add(h,[0,-.025,-.26]),[.14,.11,.20]);
+   ell(jaw,add(h,[0,-.115,-.22]),[.12,.08,.16]);
+   for(const sign of [-1,1])limb(head,add(h,[sign*.11,.12,.015]),add(h,[sign*.15,.32,.035]),.12,.042);
+   for(const l of legs){
+     const hip=world[l.hip],knee=world[l.knee],foot=world[l.foot];
+     limb(l.hip,add(hip,[0,.15,0]),knee,l.p===0?.145:.16,.105);
+     limb(l.knee,knee,foot,.105,.075);
+     ell(l.foot,add(foot,[0,-.01,-.043]),[.10,.075,.13]);
+   }
+   const tb=world[tail],tm=add(tb,[0,-.13,.23]),tt=add(tb,[0,-.28,.48]);
+   limb(tail,tb,tm,.15,.115);limb(tail,tm,tt,.115,.055);
+   const smoothMin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25;};
+   const field=p=>{let d=Infinity;for(const q of parts)d=smoothMin(d,q.dist(p),.10);return d;};
+   // 격자 공유 교차점으로 닫힌 등위면을 추출한다. 원래 관절 이름·클립은 유지한다.
+   const lo=[-.48,-.09,-1.04],hi=[.48,1.49,1.20],g=groups[0],grid=[8,12,18],step=grid.map((v,i)=>(hi[i]-lo[i])/v);
+   const nx=grid[0]+1,ny=grid[1]+1,at=(x,y,z)=>x+nx*(y+ny*z),points=[],values=[];
+   for(let z=0;z<=grid[2];z++)for(let y=0;y<=grid[1];y++)for(let x=0;x<=grid[0];x++){
+     const p=[lo[0]+x*step[0],lo[1]+y*step[1],lo[2]+z*step[2]];points.push(p);values.push(field(p));
+   }
+   const cache=new Map();
+   function edge(a,b){
+     const key=a<b?a+':'+b:b+':'+a;if(cache.has(key))return cache.get(key);
+     const t=values[a]/(values[a]-values[b]),p=add(points[a],mul(diff(points[b],points[a]),t)),eps=.002;
+     const n=[0,1,2].map(axis=>{const d=[0,0,0];d[axis]=eps;return field(add(p,d))-field(diff(p,d));});
+     const byBone=new Map();for(const q of parts){const d=q.dist(p);byBone.set(q.b,Math.min(byBone.get(q.b)??Infinity,d));}
+     const best=[...byBone].sort((a,b)=>a[1]-b[1]).slice(0,2),blend=1/(1+Math.exp(Math.min(60,(best[1][1]-best[0][1])/.045)));
+     const v=vertex(0,best[0][0],p,n,(p[2]-lo[2])/(hi[2]-lo[2]),(p[1]-lo[1])/(hi[1]-lo[1]),best[1][0],blend);
+     cache.set(key,v);return v;
+   }
+   function face(a,b,c){
+     const p=[a,b,c].map(i=>g.p.slice(i*3,i*3+3)),n=cross(diff(p[1],p[0]),diff(p[2],p[0])),ref=[0,1,2].map(k=>g.n[a*3+k]+g.n[b*3+k]+g.n[c*3+k]);
+     if(n.reduce((v,x,k)=>v+x*ref[k],0)<0)g.indices.push(a,c,b);else g.indices.push(a,b,c);
+   }
+   const tetra=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+   for(let z=0;z<grid[2];z++)for(let y=0;y<grid[1];y++)for(let x=0;x<grid[0];x++){
+     const c=[at(x,y,z),at(x+1,y,z),at(x+1,y+1,z),at(x,y+1,z),at(x,y,z+1),at(x+1,y,z+1),at(x+1,y+1,z+1),at(x,y+1,z+1)];
+     for(const t of tetra){const ins=t.map(i=>c[i]).filter(i=>values[i]<0),out=t.map(i=>c[i]).filter(i=>values[i]>=0);
+       if(ins.length===1)face(...out.map(v=>edge(ins[0],v)));
+       else if(ins.length===3)face(...ins.map(v=>edge(out[0],v)));
+       else if(ins.length===2){const a=edge(ins[0],out[0]),b=edge(ins[0],out[1]),c=edge(ins[1],out[0]),d=edge(ins[1],out[1]);face(a,b,c);face(b,d,c);}
+     }
+   }
+   if(!g.indices.length)throw Error('EMPTY_QUADRUPED_SURFACE');
  }else{
   ball(0,torso,world[torso],id==='golem'?[.55,.64,.37]:id==='serpent'?[.31,.25,.54]:[.35,.28,.54],18,10);
   ball(1,head,world[head],id==='golem'?[.33,.33,.30]:[.26,.22,.29]);
