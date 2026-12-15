@@ -575,7 +575,7 @@ jobs:
           & $rojo build "main/roblox-games/$($env:CAP_GAME)/default.project.json" -o $place
           if ($LASTEXITCODE -ne 0) { throw 'rojo build failed' }
           "MARE_PLACE=$place" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          if ($env:CAP_GAME -ceq 'mare-essentia' -and -not $env:STUDIO_CANDIDATE_REF -and -not $env:STUDIO_MOTION_ATOM -and $env:GITHUB_REF -ceq 'refs/heads/main') {
+          if ($env:CAP_GAME -ceq 'mare-essentia' -and -not $env:STUDIO_CANDIDATE_REF -and -not $env:STUDIO_MOTION_ATOM -and $env:GITHUB_REF -ceq 'refs/heads/main' -and $env:CAP_SCRIPT -cne 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json') {
             # One build slot, outside runner scratch and screenshot cleanup.
             $cache = 'E:\JaewoonRobloxStudioRunner\_work\mare-recording-build'
             try {
@@ -2271,7 +2271,7 @@ jobs:
         # [백업 전용] 무료 네이버 MYBOX N:이 연결된 경우에만 기존 등록 원본을 증분 복사한다.
         # [게임 보호] QA 스크린샷, .git, 게임 저장 파일, 미검증 바이너리, 러너 등록정보는 백업하지 않는다.
         # [승인 분리] 원본 해시/사용권한 확인은 백업 자격일 뿐 실제 게임 품질 승인 또는 출시 PASS가 아니다.
-        if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_MOTION_ATOM == '' && (inputs.backup_only || vars.MYBOX_DEDICATED_RUNNER != 'true') }}
+        if: ${{ !inputs.video_only && !cancelled() && env.STUDIO_MOTION_ATOM == '' && (inputs.backup_only || (inputs.script != 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json' && vars.MYBOX_DEDICATED_RUNNER != 'true')) }}
         env:
           GH_TOKEN: ${{ github.token }}
           MYBOX_BACKUP_ONLY: ${{ inputs.backup_only || false }}
