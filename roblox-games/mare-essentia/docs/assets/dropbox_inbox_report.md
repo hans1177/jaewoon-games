@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-15 13:49 UTC
+갱신: 2026-12-15 14:06 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,9 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-15T14:06Z | `/Vibe2Transfer/inbox/CardArt/relic_gold_weights.png` | 후보 반입 |  |
+| 2026-12-15T14:06Z | `/Vibe2Transfer/inbox/CardArt/site_cape_castle.png` | 후보 반입 |  |
+| 2026-12-15T14:06Z | `/Vibe2Transfer/inbox/CardArt/af_ahmad_baba_1615.png` | 후보 반입 |  |
 | 2026-12-15T13:48Z | `/Vibe2Transfer/inbox/CardArt/am_obsidian_aztec.png` | 후보 반입 |  |
 | 2026-12-15T13:48Z | `/Vibe2Transfer/inbox/CardArt/am_chinampa_raised_fields.png` | 후보 반입 |  |
 | 2026-12-15T13:48Z | `/Vibe2Transfer/inbox/CardArt/am_inca_quipu.png` | 후보 반입 |  |
@@ -103,6 +106,3 @@
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_macaw.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_toucan.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/pac_kiwi.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_albatross.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:51Z | `/Vibe2Transfer/inbox/Animals/camel.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:51Z | `/Vibe2Transfer/inbox/Animals/turkey.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
