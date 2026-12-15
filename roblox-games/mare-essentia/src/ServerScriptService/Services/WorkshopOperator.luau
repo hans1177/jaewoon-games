@@ -2,13 +2,15 @@
 -- Personal civilian workshop. It is not the late InductionWorkshop, a Farm
 -- holding, a trade outlet, or a source of newly mined goods.
 local M = {}
+local Catalog = require(script.Parent.WorkshopCatalog)
 local FIRST, BUYER, QUEST = "london", "amsterdam", "workshop_first_cloth_delivery"
 local MAX_SEQ, MAX_XP = 1000000, 10000
 local XP_FOR_SLOT = table.freeze({ 0, 3, 7, 12, 20 })
--- These slots consume already lawful cargo. A future slot still needs a real
--- workshop venue at that port; a resource/farm/mine alone cannot grant one.
-local BASE_RECIPE = table.freeze({ london = "london", amsterdam = "amsterdam", busan = "busan", hull = "london", edinburgh = "london" })
-local ACTIONS = table.freeze({ WorkshopPermitStart = true, WorkshopProcess = true, WorkshopDeliver = true, WorkshopOpen = true })
+local ACTIONS = table.freeze({ WorkshopPermitStart = true, WorkshopProcess = true, WorkshopDeliver = true, WorkshopOpen = true,
+	WorkshopResearchStart = true, WorkshopResearchReport = true })
+local RESEARCH = table.freeze({
+	london = table.freeze({ cardId = "study_london_wool_cloth_1517", recipeId = "farm_wool_cloth", venueId = "workshop:london:local_textile" }),
+})
 M.questId, M.actions = QUEST, ACTIONS
 -- Each recipe/venue needs its own early local research source. These are
 -- exact integration slots, not claims those source cards are already live.
@@ -47,24 +49,8 @@ local function copyPorts(map)
 	return out
 end
 
-local function recipeFor(D, portId)
-	local from = BASE_RECIPE[portId]
-	if not from then return nil end
-	local port = D.Ports.Ports[portId]
-	local orders = D.ProductionChains and D.ProductionChains.FarmOrders
-	local recipe = orders and orders[from]
-	if not port or type(port.produces) ~= "table" or not recipe
-		or type(recipe.input) ~= "string" or type(recipe.output) ~= "string"
-		or not table.find(port.produces, recipe.input) or recipe.input == recipe.output
-		or not D.Ports.Goods[recipe.input] or not D.Ports.Goods[recipe.output]
-		or not int(recipe.inputQty, 2, 20) or not int(recipe.fee, 0, 1000) then
-		return nil
-	end
-	return recipe
-end
-
 local function trialSpec(D)
-	local r = recipeFor(D, FIRST)
+	local r = D.ProductionChains and D.ProductionChains.FarmOrders and D.ProductionChains.FarmOrders[FIRST]
 	if not r or r.id ~= "farm_wool_cloth" or r.input ~= "wool" or r.output ~= "p_cloth_wool"
 		or r.inputQty ~= 2 or r.toPort ~= BUYER or D.ProductionChains.FarmDeliveryAmount ~= 2
 		or not D.Ports.Ports[BUYER] then return nil end
@@ -79,7 +65,7 @@ function M.record(raw, D)
 	if not operationId(raw.firstResearchReceipt) then return nil end
 	local out = { v = 1, revision = raw.revision, lastOperation = raw.lastOperation, stage = raw.stage, xp = raw.xp, ports = {}, firstResearchReceipt = raw.firstResearchReceipt }
 	for k, v in pairs(raw.ports) do
-		if type(k) ~= "string" or not BASE_RECIPE[k] or v ~= true or not D.Ports.Ports[k] then return nil end
+		if type(k) ~= "string" or v ~= true or not D.Ports.Ports[k] then return nil end
 		out.ports[k] = true
 	end
 	local n = count(out.ports)
@@ -95,6 +81,22 @@ function M.record(raw, D)
 		out.permitReceipt = raw.permitReceipt
 	else
 		return nil
+	end
+	if raw.studies ~= nil then
+		if raw.stage ~= "licensed" or type(raw.studies) ~= "table" then return nil end
+		local studies, extraPortCount = {}, 0
+		for portId, recipes in pairs(raw.studies) do
+			if type(portId) ~= "string" or not D.Ports.Ports[portId] or type(recipes) ~= "table" or next(recipes) == nil then return nil end
+			if not out.ports[portId] then extraPortCount += 1 end
+			if extraPortCount > 1 or (extraPortCount > 0 and n >= slots(out.xp)) then return nil end
+			studies[portId] = {}
+			for recipeId, line in pairs(recipes) do
+				if not Catalog.get(D, recipeId) or type(line) ~= "table" or not int(line.started, 0, MAX_SEQ)
+					or (line.reported ~= nil and not int(line.reported, line.started, MAX_SEQ)) then return nil end
+				studies[portId][recipeId] = { started = line.started, reported = line.reported }
+			end
+		end
+		if next(studies) then out.studies = studies end
 	end
 	return out
 end
@@ -113,8 +115,17 @@ function M.stamp(raw, D)
 	local portIds = {}
 	for portId in pairs(row.ports) do table.insert(portIds, portId) end
 	table.sort(portIds)
-	return table.concat({ tostring(row.revision), row.lastOperation, row.stage, tostring(row.xp),
+	local base = table.concat({ tostring(row.revision), row.lastOperation, row.stage, tostring(row.xp),
 		row.permitReceipt or "", row.firstResearchReceipt, tostring(row.lot or 0), table.concat(portIds, ",") }, "|")
+	if not row.studies then return base end -- v1 saves keep the original stamp until the first new research.
+	local signatures = {}
+	for portId, recipes in pairs(row.studies) do
+		for recipeId, study in pairs(recipes) do
+			table.insert(signatures, string.format("%s:%s:%d:%d", portId, recipeId, study.started, study.reported or -1))
+		end
+	end
+	table.sort(signatures)
+	return base .. "|" .. table.concat(signatures, ",")
 end
 
 -- Reuse Core's existing UpdateAsync on the same player key as cargo, coins
@@ -164,6 +175,7 @@ end
 
 function M.bind(D, S)
 	local W = { handlers = {} }
+	local recipeIds = Catalog.recipeIds(D)
 	W.stamp = function(snapshot) return M.stamp(type(snapshot) == "table" and snapshot.workshopOperator or nil, D) end
 	W.writeDecision = function(previous, expected, data, operation)
 		return M.writeDecision(previous, expected, data, operation, D)
@@ -175,9 +187,41 @@ function M.bind(D, S)
 			and S.Sailing and S.Sailing.regionBlock and not S.Sailing.regionBlock(state, port)
 	end
 
+	local function canResearchHere(state, portId)
+		return state.portId == portId and destinationOpen(state, portId) and S.Harbor and D.Facilities
+			and D.Facilities.has("scholar", portId, S.Harbor.level(state, portId))
+	end
+
+	local function canStudyAt(state, row, portId)
+		if not canResearchHere(state, portId) then return false end
+		if row.ports[portId] then return true end
+		if count(row.ports) >= slots(row.xp) then return false end
+		for pending in pairs(row.studies or {}) do
+			if not row.ports[pending] and pending ~= portId then return false end
+		end
+		return true
+	end
+
+	local function knows(state, recipe)
+		return recipe and state.discovered and state.discovered[recipe.cardId] == true
+	end
+	local function localStudy(row, portId, recipeId)
+		return row.studies and row.studies[portId] and row.studies[portId][recipeId] or nil
+	end
+	local function hasStudy(state, row, portId, recipe, trial, ctx)
+		if not recipe then return false end
+		-- Reuse earned London credential for the original wool work; do not charge twice.
+		if portId == FIRST and recipe.id == "r_cloth_wool" and verifiedResearch(D, state, FIRST, trial, ctx) == row.firstResearchReceipt then
+			return true
+		end
+		local learned = localStudy(row, portId, recipe.id)
+		return knows(state, recipe) and learned and int(learned.reported, learned.started, state.day) or false
+	end
+
 	local function commit(state, current, changes, receipt)
 		local row = current and { v = 1, stage = current.stage, xp = current.xp, ports = copyPorts(current.ports),
-			lot = current.lot, permitReceipt = current.permitReceipt, firstResearchReceipt = current.firstResearchReceipt } or { v = 1, stage = "order", xp = 0, ports = {} }
+			lot = current.lot, permitReceipt = current.permitReceipt, firstResearchReceipt = current.firstResearchReceipt,
+			studies = current.studies } or { v = 1, stage = "order", xp = 0, ports = {} }
 		for k, v in pairs(changes) do row[k] = v end
 		if row.stage ~= "packed" then row.lot = nil end
 		row.revision = (current and current.revision or 0) + 1
@@ -187,7 +231,7 @@ function M.bind(D, S)
 
 	-- "ctx" is trusted server context, never the client payload. Normal
 	-- production costs are charged only when the player asks to process.
-	function W.apply(state, action, ctx)
+	function W.apply(state, action, ctx, selection)
 		if type(ctx) ~= "table" or not operationId(ctx.operationId) or not ACTIONS[action] then
 			return false, "공방 작업 기록을 확인할 수 없어요."
 		end
@@ -220,13 +264,34 @@ function M.bind(D, S)
 			state.workshopOperator = nextRow
 			return true, "암스테르담 주문처에 견본을 넘겼어요. 런던의 첫 공방을 열었어요.", QUEST
 		end
-		if action == "WorkshopOpen" then
-			if current.stage ~= "licensed" or current.ports[portId] or count(current.ports) >= slots(current.xp)
-				or not recipeFor(D, portId) or type(ctx.approvedVenue) ~= "function" or ctx.approvedVenue(portId) ~= true then
-				return false, "실제 문을 연 공방 장소와 내 공방의 가공 실적이 더 필요해요."
+		local recipeId = type(selection) == "table" and selection.recipeId or nil
+		local legacyWool = action == "WorkshopProcess" and recipeId == nil and portId == FIRST
+			and (type(selection) ~= "table" or (selection.inputId == nil and selection.extraId == nil))
+		local recipe = Catalog.get(D, if legacyWool then "r_cloth_wool" else recipeId)
+		if action == "WorkshopResearchStart" or action == "WorkshopResearchReport" then
+			if current.stage ~= "licensed" or not recipe or not knows(state, recipe) or not canStudyAt(state, current, portId)
+				or not int(state.day, 0, MAX_SEQ) then
+				return false, "해당 지식카드를 보유한 채 이 항구의 서재에서 실제 공방 연구를 진행하세요."
 			end
-			if not verifiedResearch(D, state, portId, recipeFor(D, portId), ctx) then
-				return false, "이 항구 서재에서 이 공방의 가공법을 연구하고 보고해 주세요."
+			local existing = localStudy(current, portId, recipe.id)
+			if action == "WorkshopResearchStart" then
+				if existing or hasStudy(state, current, portId, recipe, trial, ctx) then return false, "이미 이 항구에서 시작한 연구예요." end
+			elseif not existing or existing.reported or state.day < existing.started then
+				return false, "먼저 이 항구 서재에서 이 가공법을 연구하세요."
+			end
+			local studies = table.clone(current.studies or {})
+			local lines = table.clone(studies[portId] or {})
+			lines[recipe.id] = if existing then { started = existing.started, reported = state.day } else { started = state.day }
+			studies[portId] = lines
+			local nextRow = commit(state, current, { studies = studies }, receipt)
+			if not nextRow then return false, "공방 연구 장부를 확인할 수 없어요." end
+			state.workshopOperator = nextRow
+			return true, if existing then "이 항구의 연구 보고를 남겼어요." else "이 항구 서재에서 가공 연구를 시작했어요."
+		end
+		if action == "WorkshopOpen" then
+			if current.stage ~= "licensed" or current.ports[portId] or not canStudyAt(state, current, portId)
+				or not hasStudy(state, current, portId, recipe, trial, ctx) then
+				return false, "이 항구의 연구 보고와 빈 공방 자리가 필요해요."
 			end
 			local opened = copyPorts(current.ports); opened[portId] = true
 			local nextRow = commit(state, current, { ports = opened }, receipt)
@@ -234,42 +299,53 @@ function M.bind(D, S)
 			state.workshopOperator = nextRow
 			return true, "이 항구에 내 공방을 열었어요."
 		end
-		-- Production output is either an exact sealed quest lot or normal
-		-- cargo sellable through the ordinary market. This action never pays.
+
 		local isTrial = current.stage == "order" and portId == FIRST
-		local recipe
-		if isTrial then recipe = trial elseif current.stage == "licensed" and current.ports[portId] then recipe = recipeFor(D, portId) end
-		if not recipe then return false, "현재 항구에 처리할 공방 주문이 없어요." end
-		local study = verifiedResearch(D, state, portId, recipe, ctx)
-		if not study or (isTrial and study ~= current.firstResearchReceipt) then
-			return false, "이 공방의 가공법을 같은 항구의 서재에서 연구·보고한 기록이 필요해요."
+		local input, output, extra, quantity, units, fee
+		if isTrial then
+			if not trial or not destinationOpen(state, BUYER) or verifiedResearch(D, state, FIRST, trial, ctx) ~= current.firstResearchReceipt then
+				return false, "런던 서재에 보고한 첫 주문 연구를 확인해 주세요."
+			end
+			input, output, quantity, units, fee = trial.input, trial.output, 2 * trial.inputQty, 2, 0
+		else
+			if current.stage ~= "licensed" or not current.ports[portId] or not recipe
+				or not hasStudy(state, current, portId, recipe, trial, ctx) then
+				return false, "이 공방에서 보고한 가공법을 선택해 주세요."
+			end
+			local chosen = if legacyWool then Catalog.defaultSelection(state, recipe)
+				else Catalog.inputSelection(state, recipe, selection.inputId, selection.extraId)
+			if not chosen then return false, "선택한 실제 원료를 화물에 충분히 실어 주세요." end
+			input, output, extra, quantity, units, fee = chosen.input, recipe.output, chosen.extra, chosen.amount, 1, recipe.fee
 		end
-		if isTrial and not destinationOpen(state, BUYER) then return false, "아직 주문 목적지로 갈 수 없어요." end
-		local units, fee = if isTrial then 2 else 1, if isTrial then 0 else recipe.fee
-		local input = units * recipe.inputQty
-		local owned = state.cargo[recipe.input] or 0
-		if not int(owned, input, 1000000) then return false, "가공에 쓸 실제 화물 원료를 확보해 주세요." end
+		if not int(state.cargo[input] or 0, quantity, 1000000) then return false, "실제 화물 원료가 부족해요." end
 		if not int(state.coins, fee, 1000000000000) then return false, "가공비가 부족해요." end
-		if S.State.cargoUsed(state) - input + units > S.State.cargoCapacity(state) then return false, "화물칸이 부족해요." end
+		if S.State.cargoUsed(state) - quantity - (if extra then 1 else 0) + units > S.State.cargoCapacity(state) then
+			return false, "화물칸이 부족해요."
+		end
 		local nextRow = commit(state, current, if isTrial then { stage = "packed", lot = units }
 			else { xp = math.min(MAX_XP, current.xp + 1) }, receipt)
 		if not nextRow then return false, "공방 가공 기록을 만들지 못했어요." end
-		local subtotal = (state.basis[recipe.input] or D.Ports.Goods[recipe.input].basePrice) * input + fee
-		local output = state.cargo[recipe.output] or 0
-		local oldBasis = (state.basis[recipe.output] or 0) * output
-		S.State.removeCargo(state, recipe.input, input)
+		local goods = D.Ports.Goods
+		local subtotal = (state.basis[input] or goods[input].basePrice) * quantity + fee
+		local owned = state.cargo[output] or 0
+		local oldBasis = (state.basis[output] or 0) * owned
+		if extra then
+			subtotal += state.basis[extra] or goods[extra].basePrice
+			S.State.removeCargo(state, extra, 1)
+		end
+		S.State.removeCargo(state, input, quantity)
 		state.coins -= fee
 		if not isTrial then
-			state.cargo[recipe.output] = output + units
-			state.basis[recipe.output] = (oldBasis + subtotal) / (output + units)
+			state.cargo[output] = owned + units
+			state.basis[output] = (oldBasis + subtotal) / (owned + units)
 		end
 		state.workshopOperator = nextRow
 		return true, if isTrial then "직물 두 상자를 봉인했어요. 암스테르담 교역소의 주문처에 직접 납품하세요."
-			else D.Ports.Goods[recipe.output].name .. " 1개를 화물에 실었어요."
+			else goods[output].name .. " 1개를 화물에 실었어요."
 	end
 
 	for action in pairs(ACTIONS) do
-		W.handlers[action] = function(state, _, ctx) return W.apply(state, action, ctx) end
+		W.handlers[action] = function(state, selection, ctx) return W.apply(state, action, ctx, selection) end
 	end
 
 	function W.viewOf(state, ctx)
@@ -292,20 +368,53 @@ function M.bind(D, S)
 		elseif stage == "order" and state.portId == FIRST and destinationOpen(state, BUYER)
 			and study == row.firstResearchReceipt and (state.cargo.wool or 0) >= 4 then action = "WorkshopProcess"
 		elseif stage == "packed" and state.portId == BUYER then action = "WorkshopDeliver" end
-		local localRecipe = row and row.ports[state.portId] and recipeFor(D, state.portId) or nil
-		local recipe
-		if localRecipe then
-			local verified = verifiedResearch(D, state, state.portId, localRecipe, ctx) ~= nil
-			recipe = { input = localRecipe.input, inputQty = localRecipe.inputQty, output = localRecipe.output,
-				fee = localRecipe.fee, action = if verified then "WorkshopProcess" else nil,
-				researchCardId = RESEARCH[state.portId].cardId, researchVerified = verified }
+		local choices, ownsHere = {}, row and row.ports[state.portId] == true or false
+		local canStudy = row and row.stage == "licensed" and canStudyAt(state, row, state.portId)
+		if row and row.stage == "licensed" and (ownsHere or canStudy) then
+			local localGoods = D.Ports.Ports[state.portId].produces or {}
+			for _, id in recipeIds do
+				local item = Catalog.get(D, id)
+				if not item then continue end
+				local permitted = hasStudy(state, row, state.portId, item, trial, ctx)
+				local pending = localStudy(row, state.portId, id)
+				local variants, labelInputs, relevant = {}, {}, knows(state, item) or permitted
+				for _, inputId in item.inputs do
+					local amount = state.cargo[inputId] or 0
+					if amount > 0 or table.find(localGoods, inputId) then relevant = true end
+					table.insert(labelInputs, D.Ports.Goods[inputId].name)
+					if amount >= item.units then
+						for _, extraId in item.extra or { false } do
+							if not extraId or (state.cargo[extraId] or 0) >= 1 then
+								table.insert(variants, { inputId = inputId, extraId = extraId or nil,
+									label = D.Ports.Goods[inputId].name .. " " .. item.units .. "개"
+										.. (if extraId then " + " .. D.Ports.Goods[extraId].name .. " 1개" else "") })
+							end
+						end
+					end
+				end
+				if relevant then
+					local extraLabels = {}
+					for _, extraId in item.extra or {} do table.insert(extraLabels, D.Ports.Goods[extraId].name) end
+					table.insert(choices, { id = id, name = item.name, group = item.groupName, cardName = item.cardName,
+						inputLabel = table.concat(labelInputs, "/") .. " " .. item.units .. "개"
+							.. (if #extraLabels > 0 then " + " .. table.concat(extraLabels, "/") .. " 1개" else ""),
+						fee = item.fee, variants = variants, learned = permitted,
+						researchAction = if permitted or not canStudy or not knows(state, item) then nil
+							elseif pending then "WorkshopResearchReport" else "WorkshopResearchStart" })
+				end
+			end
+		end
+		local openRecipe
+		if canStudy and not ownsHere then
+			for _, recipe in choices do if recipe.learned then openRecipe = recipe.id; break end end
 		end
 		return { quest = { id = QUEST, name = "물길을 건넌 첫 직물", stage = stage, text = titles[stage],
 			targetPortId = where, facility = if stage == "clue" and not study then "scholar" else "workshopOperator", action = action },
 			initialResearch = { cardId = RESEARCH[FIRST].cardId, portId = FIRST, recipeId = trial.id, venueId = RESEARCH[FIRST].venueId,
 				configured = researchConfiguration(D, FIRST, trial) ~= nil, verifiedHere = study ~= nil, studiedHere = studiedHere == true },
 			xp = row and row.xp or 0, opened = row and count(row.ports) or 0,
-			slotLimit = row and slots(row.xp) or 0, maximum = #XP_FOR_SLOT, personalRecipe = recipe,
+			slotLimit = row and slots(row.xp) or 0, maximum = #XP_FOR_SLOT, ownsHere = ownsHere,
+			recipes = choices, openRecipe = openRecipe, catalogSize = #recipeIds,
 			trialWool = if stage == "order" then math.min(4, state.cargo.wool or 0) else nil,
 			reservedCargo = M.reservedQuantity(state, D) }
 	end

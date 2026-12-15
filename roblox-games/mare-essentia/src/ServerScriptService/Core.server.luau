@@ -1274,21 +1274,35 @@ end
 
 -- Independent private workshop transition: no world stock, commerce or reward writes.
 -- On timeout retry the same snapshot/operation on the same original player key.
-local function processWorkshopOperator(player, session, action)
+local function processWorkshopOperator(player, session, action, payload)
 	local state = session.state
 	local service = S.WorkshopOperator
 	local pending = session.pendingWorkshopOperator
+	local selection = {}
+	if action and type(payload) == "table" then
+		for _, name in { "recipeId", "inputId", "extraId" } do
+			local supplied = payload[name]
+			if supplied ~= nil then
+				if type(supplied) ~= "string" or #supplied > 64 or not string.match(supplied, "^[a-z][a-z0-9_]*$") then
+					return { ok = false, message = "공방 가공품 또는 원료 선택을 확인해 주세요." }
+				end
+				selection[name] = supplied
+			end
+		end
+	end
 	local function answer(ok, message, include)
 		return { ok = ok, message = message or "",
 			view = if include and sessions[player] == session and not session.closing then S.View.build(state, ctx) else nil }
 	end
 	if not (state and store and session.canSave) or state._workshopOperatorInvalid or session.saveSuperseded
 		or session.closing or session.saving or session.pendingRoyalGrant or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)
-		or session.firstResearchBusy or state.pendingBattle or S.SeaLifeCapture.hasUnconfirmedSettlement(state)
+		or session.firstResearchBusy or state.pendingBattle or state.voyageChoice or state._voyageSchool
+		or S.SeaLifeCapture.hasUnconfirmedSettlement(state)
 		or (session.inFlight or 0) > (if action then 1 else 0) then
 		return answer(false, "공방 장부를 지금 저장할 수 없어요. 잠시 뒤 다시 확인해 주세요.", false)
 	end
-	if pending and action and pending.action ~= action then
+	if pending and action and (pending.action ~= action or pending.recipeId ~= selection.recipeId
+		or pending.inputId ~= selection.inputId or pending.extraId ~= selection.extraId) then
 		return answer(false, "직전 공방 장부를 확인하는 중이에요. 같은 작업을 다시 눌러 주세요.", false)
 	end
 	if not action and not pending then return answer(false, "", false) end
@@ -1303,10 +1317,11 @@ local function processWorkshopOperator(player, session, action)
 			draft.cargo, draft.basis = table.clone(state.cargo), table.clone(state.basis)
 			local context = table.clone(ctx)
 			context.operationId = HttpService:GenerateGUID(false)
-			local changed, note = service.apply(draft, action, context)
+			local changed, note = service.apply(draft, action, context, selection)
 			if not changed then return nil, note end
 			pending = { action = action, snapshot = S.State.serialize(draft), message = note,
-				expected = service.stamp(state), operation = context.operationId }
+				expected = service.stamp(state), operation = context.operationId,
+				recipeId = selection.recipeId, inputId = selection.inputId, extraId = selection.extraId }
 			session.pendingWorkshopOperator = pending
 		end
 		session.lastWorkshopAttempt = now
@@ -1593,7 +1608,7 @@ local function onInvoke(player, action, payload)
 	S.Room.sync(state)
 	state._marketOperatorReady = store ~= nil and session.canSave == true and session.marketSaveStamp ~= nil
 		and not state._marketOperatorInvalid
-	if S.WorkshopOperator.handlers[action] then return processWorkshopOperator(player, session, action) end
+	if S.WorkshopOperator.handlers[action] then return processWorkshopOperator(player, session, action, payload) end
 	if action == "MarketOperatorPermitStart" then
 		-- Permit audience is session-only; the Open choice below is the durable grant.
 		if session.saving or session.pendingMarketOperator or state.pendingBattle or (session.inFlight or 0) > 1 then
