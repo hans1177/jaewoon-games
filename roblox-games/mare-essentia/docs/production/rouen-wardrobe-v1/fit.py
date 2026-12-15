@@ -338,6 +338,9 @@ def fit_rest_vertices(inner,vertex_parts,bones):
    attempts.append({'regularization':regularization,'reason':'NONFINITE_MAPPING'})
    continue
   extent=float(np.ptp(mapped,axis=0).max())
+  if not math.isfinite(extent):
+   attempts.append({'regularization':regularization,'reason':'NONFINITE_BOUNDS'})
+   continue
   reason='LANDMARK_ERROR' if error>.002 else 'EXCESSIVE_BOUNDS' if extent>limit else 'REST_GEOMETRY_ACCEPTED'
   attempts.append({'regularization':regularization,'reason':reason,'landmarkError':error,'extent':extent})
   if reason=='REST_GEOMETRY_ACCEPTED':
