@@ -78,14 +78,54 @@ if ARGS.building_spec_json:
     if dst==repo or repo in dst.parents or (dst.exists() and (not dst.is_dir() or any(dst.iterdir()))):
         raise RuntimeError('BUILDING_PRIVATE_NEW_OUTPUT_REQUIRED')
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
-    if not isinstance(BUILDING_SPEC,dict) or set(BUILDING_SPEC)!={'style','width','depth','wallHeight'}:
+    if (not isinstance(BUILDING_SPEC,dict)
+            or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
-    if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK'):
+    if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
+                                      'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
+                                      'OMANI_EARTH','MAGHREB_COURTYARD','CARIBBEAN_COLONIAL'):
         raise RuntimeError('BUILDING_STYLE_UNSUPPORTED')
+    if BUILDING_SPEC.get('entrance','RECTANGULAR') not in ('RECTANGULAR','ROUND_ARCH'):
+        raise RuntimeError('BUILDING_ENTRANCE_UNSUPPORTED')
+    if type(BUILDING_SPEC.get('columns',False)) is not bool:
+        raise RuntimeError('BUILDING_COLUMNS_BOOLEAN_REQUIRED')
+    if BUILDING_SPEC.get('columns',False) and BUILDING_SPEC.get('entrance')!='ROUND_ARCH':
+        raise RuntimeError('BUILDING_COLUMNS_REQUIRE_ARCH')
     for field,minimum,maximum in (('width',5.4,12.),('depth',5.,16.),('wallHeight',2.8,4.5)):
         value=BUILDING_SPEC[field]
         if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
             raise RuntimeError('BUILDING_DIMENSION_OUT_OF_RANGE:'+field)
+    if type(BUILDING_SPEC.get('regionalDetails',False)) is not bool:
+        raise RuntimeError('BUILDING_REGIONAL_DETAILS_BOOLEAN_REQUIRED')
+    storeys=BUILDING_SPEC.get('storeys',1)
+    if type(storeys) is not int or not 1<=storeys<=3:
+        raise RuntimeError('BUILDING_STOREYS_OUT_OF_RANGE')
+    if BUILDING_SPEC['style'] in ('JOSEON_HANOK','SWAHILI_CORAL','MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT','OMANI_EARTH','MAGHREB_COURTYARD','CARIBBEAN_COLONIAL') and storeys!=1:
+        raise RuntimeError('BUILDING_STYLE_SINGLE_STOREY_REQUIRED')
+    if BUILDING_SPEC['style'] in ('JOSEON_HANOK','MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT') and BUILDING_SPEC.get('entrance','RECTANGULAR')!='RECTANGULAR':
+        raise RuntimeError('BUILDING_STYLE_RECTANGULAR_ENTRANCE_REQUIRED')
+    if BUILDING_SPEC.get('detailLevel','NEAR') not in ('NEAR','MID','FAR'):
+        raise RuntimeError('BUILDING_DETAIL_LEVEL_UNSUPPORTED')
+    purpose=BUILDING_SPEC.get('purpose','HOUSE')
+    if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE'):
+        raise RuntimeError('BUILDING_PURPOSE_UNSUPPORTED')
+    if purpose!='HOUSE':
+        # 지원하지 않는 역사적 시설을 주거 모델로 대신 생성하지 않는다.
+        allowed=('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OMANI_EARTH') if purpose=='FORT_GATEHOUSE' else ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')
+        if BUILDING_SPEC['style'] not in allowed or storeys!=1:
+            raise RuntimeError('BUILDING_PURPOSE_STYLE_OR_STOREYS_UNSUPPORTED')
+        if BUILDING_SPEC.get('entrance','RECTANGULAR')!='RECTANGULAR':
+            raise RuntimeError('BUILDING_PURPOSE_RECTANGULAR_ENTRANCE_REQUIRED')
+        if BUILDING_SPEC['width']< (7.2 if purpose in ('WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE') else 6.4):
+            raise RuntimeError('BUILDING_PURPOSE_WIDTH_INSUFFICIENT')
+        if BUILDING_SPEC['wallHeight']< (3.4 if purpose in ('WAREHOUSE','FORT_GATEHOUSE') else 3.0):
+            raise RuntimeError('BUILDING_PURPOSE_HEIGHT_INSUFFICIENT')
+    if storeys>1:
+        wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
+        step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
+        if BUILDING_SPEC['depth']-2*wall_t<step_count*.26+2.20:
+            raise RuntimeError('BUILDING_DEPTH_INSUFFICIENT_FOR_STAIRS_AND_LANDINGS')
 # [주민 외형] 자체 원본 허용 범위 및 명시 치수만 사용한다.
 if ARGS.module == 'hair' or ARGS.hair_spec_json:
     if (ARGS.module != 'hair' or not ARGS.hair_spec_json
@@ -1231,27 +1271,193 @@ def building_asset():
     global MODULE_PROVENANCE
     # 실제 벽 두께·개구부·지붕 단면을 가진 닫힌 건축 메시. 기본 도형 대체 금지.
     spec=BUILDING_SPEC
-    w,d,h=(float(spec[key]) for key in ('width','depth','wallHeight'))
+    w,d,level_h=(float(spec[key]) for key in ('width','depth','wallHeight'))
+    storeys=spec.get('storeys',1)
+    h=level_h*storeys
     hw,hd=w/2,d/2
-    north=spec['style']=='NORTH_SEA_BRICK'
-    wall=material('Architecture_Wall',(.42,.16,.09) if north else (.78,.61,.39),.89,0.)
-    roof=material('Architecture_Roof',(.15,.20,.23) if north else (.48,.17,.075),.86,0.)
+    style=spec['style']
+    purpose=spec.get('purpose','HOUSE')
+    lod=spec.get('detailLevel','NEAR')
+    # 상세도별 동일 설계 입력을 별도 비공개 출력으로 제작한다. 기존 내보내기/검증 경로 유지.
+    arch_steps={'NEAR':24,'MID':16,'FAR':8}[lod]
+    arch_stones={'NEAR':12,'MID':8,'FAR':4}[lod]
+    column_sides={'NEAR':16,'MID':12,'FAR':8}[lod]
+    roof_steps={'NEAR':12,'MID':8,'FAR':4}[lod]
+    shop=purpose=='SHOP'
+    warehouse=purpose=='WAREHOUSE'
+    civic=purpose=='CIVIC_HALL'
+    fort=purpose=='FORT_GATEHOUSE'
+    north=style=='NORTH_SEA_BRICK'
+    iberian=style=='IBERIAN_TERRACOTTA'
+    hanok=style=='JOSEON_HANOK'
+    ottoman=style=='OTTOMAN_TIMBER'
+    swahili=style=='SWAHILI_CORAL'
+    ming=style=='MING_BRICK'
+    edo=style=='EDO_MACHIYA'
+    malabar=style=='MALABAR_LATERITE'
+    malay=style=='MALAY_STILT'
+    omani=style=='OMANI_EARTH'
+    maghreb=style=='MAGHREB_COURTYARD'
+    caribbean=style=='CARIBBEAN_COLONIAL'
+    regional=spec.get('regionalDetails',False) or not (north or iberian)
+    hip=((regional and iberian) or ottoman or malabar or caribbean) and not fort
+    wall_color={'NORTH_SEA_BRICK':(.42,.16,.09),'IBERIAN_TERRACOTTA':(.78,.61,.39),
+                'JOSEON_HANOK':(.80,.77,.69),'OTTOMAN_TIMBER':(.58,.51,.41),
+                'SWAHILI_CORAL':(.80,.77,.66),'MING_BRICK':(.36,.37,.36),
+                'EDO_MACHIYA':(.83,.80,.72),'MALABAR_LATERITE':(.49,.26,.15),
+                'MALAY_STILT':(.31,.21,.13),'OMANI_EARTH':(.67,.48,.30),
+                'MAGHREB_COURTYARD':(.73,.55,.35),'CARIBBEAN_COLONIAL':(.83,.77,.55)}[style]
+    roof_color=(.15,.20,.23) if north else (.15,.16,.18) if (hanok or ming or edo) else (.69,.65,.52) if (swahili or omani or maghreb) else (.48,.17,.075)
+    wall=material('Architecture_Wall',wall_color,.89,0.)
+    roof=material('Architecture_Roof',roof_color,.86,0.)
     stone=material('Architecture_Stone',(.49,.46,.40) if north else (.62,.53,.39),.91,0.)
-    timber=material('Architecture_Timber',(.20,.12,.07),.82,0.)
-    thickness=.30 if north else .38
-    opening_h=min(2.22,h-.42)
-    window_top=h-.48
-    openings=[]
-    # 정면 중앙 출입구 및 양옆 창, 후면과 측면 채광창. 벽 내부를 실제로 비운다.
-    for side in ('FRONT','BACK'):
-        if side=='FRONT': openings.append((side,-.55,.55,0.,opening_h))
-        for t in (-.30,.30):
-            cx=w*t; half=min(.55,w*.085)
-            openings.append((side,cx-half,cx+half,1.02,window_top))
-    for side in ('LEFT','RIGHT'):
-        for t in (-.23,.23):
-            cy=d*t; half=min(.55,d*.085)
-            openings.append((side,cy-half,cy+half,1.02,window_top))
+    timber=material('Architecture_Timber',(.32,.09,.045) if ming else (.20,.12,.07),.82,0.)
+    # [건축 재질] 기존 제작기의 직물과 동일한 실제 이미지/PBR 내보내기 방식.
+    # 원본 가공 경로에는 적용하지 않으며 외부 텍스처·유료 도구가 필요 없다.
+    surface_size=min(256 if LOW_POLY else 512,{'NEAR':512,'MID':256,'FAR':128}[lod])
+    surfaces=((wall,'BRICK' if (north or ming) else 'CORAL' if swahili else 'LATERITE' if malabar else 'TIMBER' if malay else 'EARTH' if (omani or maghreb) else 'STONE' if ottoman else 'PLASTER',1.20,.89),
+              (roof,'SLATE' if north else 'PLASTER' if (swahili or omani or maghreb) else 'TERRACOTTA',1.20,.86),
+              (stone,'STONE',1.60,.91),(timber,'TIMBER',1.20,.82))
+    if regional and iberian:
+        ceramic=material('Architecture_Azulejo',(.68,.75,.81),.76,0.)
+        surfaces+=((ceramic,'AZULEJO',.80,.76),)
+    surface_periods={mat.name:period for mat,kind,period,roughness in surfaces}
+    if regional:
+        iron=material('Architecture_WroughtIron',(.055,.063,.064),.65,0.)
+        iron.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
+        surface_periods[iron.name]=1.
+    for mat,kind,period,roughness in surfaces:
+        height=array('f');colors=array('f');rough=array('f');normals=array('f')
+        base=tuple(mat.diffuse_color[:3])
+        for iy in range(surface_size):
+            for ix in range(surface_size):
+                u=(ix+.5)/surface_size;v=(iy+.5)/surface_size
+                grain=(math.sin(math.tau*(13*u+19*v))+
+                       math.sin(math.tau*(31*u-23*v))+
+                       math.cos(math.tau*(47*u+41*v)))/3
+                joint=0.;variation=0.
+                if kind in ('BRICK','STONE','SLATE','TERRACOTTA'):
+                    cols,rows={'BRICK':(4,12),'STONE':(4,6),'SLATE':(5,8),'TERRACOTTA':(6,4)}[kind]
+                    row=math.floor(v*rows)
+                    x=u*cols+.5*(row%2);y=v*rows
+                    col=math.floor(x)%cols
+                    fu=x%1.;fv=y%1.
+                    variation=math.sin(math.tau*((col*13+row*7)%29)/29)
+                    margin=.045 if kind in ('BRICK','STONE') else .025
+                    edge=min(fu,1-fu,fv,1-fv)
+                    joint=1-max(0.,min(1.,edge/margin))
+                    relief=.54+.14*grain+.06*variation-.37*joint
+                    if kind=='TERRACOTTA':
+                        relief+=.20*math.sin(math.pi*fu)**2
+                    elif kind=='SLATE':
+                        relief+=.08*math.sin(math.tau*fv)
+                elif kind=='EARTH':
+                    # 햇볕에 말린 흙벽돌, 마모된 줄눈과 회반죽 아래 흙의 불균일한 결.
+                    x=u*3+.5*(math.floor(v*8)%2);y=v*8
+                    fu=x%1.;fv=y%1.
+                    joint=1-max(0.,min(1.,min(fu,1-fu,fv,1-fv)/.035))
+                    pores=max(0.,math.sin(math.tau*(19*u+31*v))*math.cos(math.tau*(37*u-17*v)))**3
+                    relief=.58+.16*grain-.17*joint-.12*pores
+                    variation=-pores
+                elif kind=='LATERITE':
+                    # 다공질 적갈색 라테라이트의 블록 경계와 작은 풍화 구멍.
+                    x=u*4+.5*(math.floor(v*6)%2);y=v*6
+                    fu=x%1.;fv=y%1.
+                    joint=1-max(0.,min(1.,min(fu,1-fu,fv,1-fv)/.045))
+                    pores=max(0.,math.sin(math.tau*(31*u+27*v))*math.cos(math.tau*(43*u-21*v)))**3
+                    relief=.62+.13*grain-.33*pores-.26*joint
+                    variation=-pores
+                elif kind=='CORAL':
+                    # 석회질 산호석의 미세 다공질과 거친 줄눈. 색상만 교체하지 않는다.
+                    x=u*4+.5*(math.floor(v*6)%2);y=v*6
+                    fu=x%1.;fv=y%1.
+                    joint=1-max(0.,min(1.,min(fu,1-fu,fv,1-fv)/.035))
+                    pores=max(0.,math.sin(math.tau*(37*u+29*v))*math.sin(math.tau*(23*u-41*v)))**5
+                    relief=.62+.10*grain-.30*pores-.24*joint
+                    variation=-pores
+                elif kind=='AZULEJO':
+                    fu=(u*4)%1.;fv=(v*4)%1.
+                    edge=min(fu,1-fu,fv,1-fv)
+                    joint=1-max(0.,min(1.,edge/.035))
+                    # 반복되는 청색 꽃잎 문양과 테두리. 외부 그림 복제 없음.
+                    px=fu-.5;py=fv-.5
+                    radius=math.hypot(px,py)
+                    angle=math.atan2(py,px)
+                    petal=.19+.075*math.cos(4*angle)
+                    variation=1. if abs(radius-petal)<.035 or abs(radius-.06)<.027 or .065<edge<.10 else 0.
+                    relief=.60-.24*joint+.025*grain
+                elif kind=='TIMBER':
+                    x=u*5;fu=x%1.
+                    joint=1-max(0.,min(1.,min(fu,1-fu)/.025))
+                    fiber=math.sin(math.tau*(u*37+.28*math.sin(math.tau*3*v)))
+                    variation=.65*fiber+.35*math.sin(math.tau*(u*11+v))
+                    relief=.54+.15*variation+.08*grain-.30*joint
+                else:
+                    relief=.55+.12*grain+.08*math.sin(math.tau*(5*u+7*v))
+                height.append(relief)
+                mortar=(.40,.36,.29) if kind=='STONE' else (.43,.37,.31)
+                for channel,b in enumerate(base):
+                    value=b*(1+.16*grain+.14*variation)
+                    if kind=='AZULEJO':
+                        blue=(.035,.12,.30)[channel]
+                        value=(value*(1-variation)+blue*variation)*(1-joint)+mortar[channel]*joint
+                    elif kind in ('BRICK','STONE','CORAL','LATERITE','EARTH'):
+                        value=value*(1-joint)+mortar[channel]*joint
+                    elif kind in ('TIMBER','SLATE','TERRACOTTA'):
+                        value*=1-.34*joint
+                    value=max(0.,min(1.,value))
+                    colors.append(12.92*value if value<=.0031308 else 1.055*value**(1/2.4)-.055)
+                colors.append(1.)
+                rv=max(.70,min(.98,roughness+.04*grain+.04*joint))
+                rough.extend((1.,rv,0.,1.))
+        gain=.85 if kind in ('STONE','BRICK','TERRACOTTA') else .55
+        for iy in range(surface_size):
+            for ix in range(surface_size):
+                dx=(height[iy*surface_size+(ix+1)%surface_size]-height[iy*surface_size+(ix-1)%surface_size])*gain
+                dy=(height[((iy+1)%surface_size)*surface_size+ix]-height[((iy-1)%surface_size)*surface_size+ix])*gain
+                length=math.sqrt(1.+dx*dx+dy*dy)
+                normals.extend((.5-.5*dx/length,.5-.5*dy/length,.5+.5/length,1.))
+        nodes=mat.node_tree.nodes;links=mat.node_tree.links
+        bsdf=nodes.get('Principled BSDF')
+        for name,pixels,space in (('Color',colors,'sRGB'),('Normal',normals,'Non-Color'),('Roughness',rough,'Non-Color')):
+            image=bpy.data.images.new('Architecture_'+kind+'_'+name,width=surface_size,height=surface_size,alpha=False)
+            image.colorspace_settings.name=space
+            image.pixels.foreach_set(pixels);image.update();image.pack()
+            node=nodes.new('ShaderNodeTexImage');node.image=image;node.extension='REPEAT'
+            if name=='Color':
+                links.new(node.outputs['Color'],bsdf.inputs['Base Color'])
+            elif name=='Normal':
+                normal=nodes.new('ShaderNodeNormalMap');normal.space='TANGENT'
+                links.new(node.outputs['Color'],normal.inputs['Color'])
+                links.new(normal.outputs['Normal'],bsdf.inputs['Normal'])
+            else:
+                channel=nodes.new('ShaderNodeSeparateColor');channel.mode='RGB'
+                links.new(node.outputs['Color'],channel.inputs['Color'])
+                links.new(channel.outputs['Green'],bsdf.inputs['Roughness'])
+    thickness=.65 if fort else .30 if north else .38
+    opening_h=min(2.75 if warehouse or fort else 2.45 if civic else 2.22,level_h-.42)
+    arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
+    columns=spec.get('columns',False)
+    arch_radius=1.15 if warehouse else .95 if fort else .80 if civic else .55
+    arch_spring=opening_h-arch_radius
+    opening_cut_top=opening_h+.10 if arched else opening_h
+    window_top=level_h-.48
+    window_bottom=level_h-.96 if (warehouse or fort) else 1.52 if omani else 1.38 if maghreb else .82 if shop else 1.02
+    openings=[('FRONT',-arch_radius,arch_radius,0.,opening_cut_top)]
+    balconies=set()
+    # 층별 개구부를 동일 책임 벽체 메시에서 빼낸다. 외벽 및 창대 연속성을 유지한다.
+    for floor in range(storeys):
+        z=floor*level_h
+        for side in ('FRONT','BACK'):
+            for t in (-.30,.30):
+                cx=w*t; half=min(.16 if fort else .32 if warehouse or omani else .38 if maghreb else .80 if shop and side=='FRONT' else .55,w*.12 if shop else w*.085)
+                balcony=regional and (iberian or ottoman) and floor>0 and side=='FRONT' and t<0
+                openings.append((side,cx-half,cx+half,z if balcony else z+window_bottom,z+window_top))
+                if balcony: balconies.add(len(openings)-1)
+        for side in ('LEFT','RIGHT'):
+            for t in (-.23,.23):
+                cy=d*t; half=min(.16 if fort else .32 if warehouse or omani else .38 if maghreb else .55,d*.085)
+                openings.append((side,cy-half,cy+half,z+window_bottom,z+window_top))
     xs={-hw,-hw+thickness,hw-thickness,hw}
     ys={-hd,-hd+thickness,hd-thickness,hd}
     zs={0.,h}
@@ -1277,7 +1483,38 @@ def building_asset():
         mesh=bpy.data.meshes.new(name+'Mesh')
         mesh.from_pydata(verts,[],polys)
         mesh.update()
+        if name=='Architecture_OpeningsWallShell' and lod!='NEAR':
+            # 같은 평면에 있는 벽체 셀의 내부 분할선만 제거한다. 모서리·출입구 경계는 유지.
+            import bmesh
+            bm=bmesh.new()
+            try:
+                bm.from_mesh(mesh)
+                bm.normal_update()
+                bmesh.ops.dissolve_limit(bm,angle_limit=1e-6,use_dissolve_boundaries=False,
+                                         verts=list(bm.verts),edges=list(bm.edges),
+                                         delimit={'NORMAL','MATERIAL'})
+                bm.to_mesh(mesh)
+            finally:
+                bm.free()
+            mesh.update()
+        # 실제 미터 단위의 반복 UV. 인접 벽 셀의 줄눈과 재질 크기가 끊기지 않는다.
+        uv=mesh.uv_layers.new(name='ArchitectureMetricUV')
+        period=surface_periods[mat.name]
+        for poly in mesh.polygons:
+            normal=poly.normal
+            axis=max(range(3),key=lambda a:abs(normal[a]))
+            if mat==roof and abs(normal.z)>.20 and abs(normal.y)<.80:
+                u_axis=Vector((0.,1.,0.))
+                v_axis=normal.cross(u_axis).normalized()
+            else:
+                u_axis=Vector((0.,1.,0.)) if axis==0 else Vector((1.,0.,0.))
+                n_axis=Vector(tuple((1. if normal[axis]>=0 else -1.) if a==axis else 0. for a in range(3)))
+                v_axis=n_axis.cross(u_axis)
+            for li in poly.loop_indices:
+                point=mesh.vertices[mesh.loops[li].vertex_index].co
+                uv.data[li].uv=(point.dot(u_axis)/period,point.dot(v_axis)/period)
         obj=bpy.data.objects.new(name,mesh)
+        obj['vibeUvMode']='GENERATED_ARCHITECTURE_METRIC_UV'
         SCENE.collection.objects.link(obj)
         return finish(obj,mat,0)
     def vi(p):
@@ -1300,24 +1537,220 @@ def building_asset():
     # 단면을 압출해 실제 면과 두께를 가진 박공지붕·기초·창대·테두리 제작.
     # front/back caps use opposite winding; all profiles are counterclockwise in X/Z.
     def prism(name,profile,y0,y1,mat,rotate=False):
+        signed_area=sum(x*profile[(i+1)%len(profile)][1]-z*profile[(i+1)%len(profile)][0]
+                        for i,(x,z) in enumerate(profile))
+        if signed_area<0: profile=list(reversed(profile))
         n=len(profile)
         verts=[(x,y,z) if not rotate else (y,-x,z) for y in (y0,y1) for x,z in profile]
         faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
         faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
         return mesh_object(name,verts,faces,mat)
-    prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,stone)
+    prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    stair_count=math.ceil(level_h/.18) if storeys>1 else 0
+    stair_width=1.10
+    if storeys>1:
+        # 동일한 층고에서 계단 상하 공간을 연속 확보한다. 바닥은 실제 개구부가 있는 링 메시.
+        step_run=.26
+        step_rise=level_h/stair_count
+        run=stair_count*step_run
+        ix0,ix1=-hw+thickness,hw-thickness
+        iy0,iy1=-hd+thickness,hd-thickness
+        sx1=ix1-.12; sx0=sx1-stair_width
+        sy1=run/2; sy0=-run/2
+        outer_xy=[(ix0,iy0),(ix1,iy0),(ix1,iy1),(ix0,iy1)]
+        hole_xy=[(sx0,sy0),(sx1,sy0),(sx1,sy1),(sx0,sy1)]
+        for level in range(1,storeys):
+            top_z=level*level_h
+            base_z=top_z-level_h
+            verts=[(x,y,z) for z in (top_z-.18,top_z) for x,y in outer_xy+hole_xy]
+            polys=[]
+            for i in range(4):
+                j=(i+1)%4
+                # 인덱스 0~3 외측 하단, 4~7 내측 하단, 8~11 외측 상단, 12~15 내측 상단.
+                polys.extend(((i,i+4,j+4,j),(i+8,j+8,j+12,i+12),
+                              (i,j,j+8,i+8),(i+4,i+12,j+12,j+4)))
+            mesh_object('Architecture_StoreyFloor_%d'%level,verts,polys,timber)
+            # 계단은 1개의 톱니 단면 메시. 경사진 하부로 바로 아래 층의 머리 공간 확보.
+            x0=-sy1; x1=-sy0
+            profile=[(x0,base_z-.10)]
+            for step in range(stair_count):
+                x=x0+step*step_run
+                z=base_z+(step+1)*step_rise
+                profile.extend(((x,z),(x+step_run,z)))
+            profile[-1]=(x1,top_z)
+            profile.append((x1,top_z-.30))
+            prism('Architecture_StairFlight_%d'%level,profile,sx0,sx1,timber,True)
+            # 개구부 긴 측면 난간과 경사진 계단 손잡이. 시작/도착 양쪽 통로는 열린 상태.
+            for side in (sx0-.045,sx1+.045):
+                for i in range(5):
+                    x=x0+.10+(run-.20)*i/4
+                    prism('Architecture_LandingPost_%d_%s_%d'%(level,'L' if side<sx0 else 'R',i),
+                          [(x-.035,top_z),(x+.035,top_z),(x+.035,top_z+.95),(x-.035,top_z+.95)],
+                          side-.035,side+.035,timber,True)
+                prism('Architecture_LandingRail_%d_%s'%(level,'L' if side<sx0 else 'R'),
+                      [(x0,top_z+.90),(x1,top_z+.90),(x1,top_z+.98),(x0,top_z+.98)],
+                      side-.045,side+.045,timber,True)
+            rail_x=sx0+.045
+            # 계단 자체의 난간은 열린 면에만 두고 유효 보행 폭을 보존한다.
+            for i in range(5):
+                x=x0+.12+(run-.24)*i/4
+                step=min(stair_count-1,int((x-x0)/step_run))
+                tread_z=base_z+(step+1)*step_rise
+                rail_z=base_z+(x-x0)*level_h/run+.96
+                prism('Architecture_StairPost_%d_%d'%(level,i),
+                      [(x-.025,tread_z),(x+.025,tread_z),(x+.025,rail_z),(x-.025,rail_z)],
+                      rail_x-.025,rail_x+.025,timber,True)
+            prism('Architecture_StairHandrail_%d'%level,
+                  [(x0,base_z+.91),(x1,top_z+.91),(x1,top_z+.99),(x0,base_z+.99)],
+                  rail_x-.04,rail_x+.04,timber,True)
     rise=hw*(.95 if north else .48)
     overhang=.24 if north else .36
     outer=hw+overhang
     edge=h-rise*overhang/hw
     t=.13 if north else .18
-    prism('Architecture_PitchedRoof',[(-outer,edge),(0.,h+rise),(outer,edge),
-             (outer,edge+t),(0.,h+rise+t),(-outer,edge+t)],-hd-overhang,hd+overhang,roof)
-    for side,y0,y1 in (('Front',-hd,-hd+thickness),('Back',hd-thickness,hd)):
-        prism('Architecture_Gable_'+side,[(-hw,h),(hw,h),(0.,h+rise)],y0,y1,wall)
+    if fort:
+        # 방어용 관문 건축의 두꺼운 외벽, 상부 석조 슬래브, 연속 흉벽과 개별 치형.
+        rise=.18
+        prism('Architecture_GatehouseRoof',[(-hw,h-.12),(hw,h-.12),(hw,h+.18),(-hw,h+.18)],-hd,hd,stone)
+        for side,y0,y1 in (('Front',-hd,-hd+.36),('Back',hd-.36,hd)):
+            prism('Architecture_GatehouseParapet_'+side,[(-hw,h+.18),(hw,h+.18),(hw,h+.58),(-hw,h+.58)],y0,y1,stone)
+            n=max(3,math.floor(w/.95))
+            for k in range(n):
+                x=-hw+(k+.5)*w/n
+                half=min(.26,w/n*.28)
+                prism('Architecture_GatehouseCoping_'+side+'_'+str(k),[(x-half,h+.58),(x+half,h+.58),(x+half-.035,h+.94),(x-half+.035,h+.94)],y0,y1,stone)
+        for side,x0,x1 in (('Left',-hw,-hw+.36),('Right',hw-.36,hw)):
+            prism('Architecture_GatehouseParapet_'+side,[(-hd+.36,h+.18),(hd-.36,h+.18),(hd-.36,h+.58),(-hd+.36,h+.58)],x0,x1,stone,True)
+            n=max(2,math.floor((d-.72)/.95))
+            for k in range(n):
+                x=-hd+.36+(k+.5)*(d-.72)/n
+                half=min(.26,(d-.72)/n*.28)
+                prism('Architecture_GatehouseCoping_'+side+'_'+str(k),[(x-half,h+.58),(x+half,h+.58),(x+half-.035,h+.94),(x-half+.035,h+.94)],x0,x1,stone,True)
+    elif hanok or ming or edo:
+        # 기와의 연속 곡면 단면: 처마 끝에서 들림, 중앙 용마루, 측면 처마 연장.
+        overhang=.85 if ming else .44 if edo else .68
+        outer=hw+overhang
+        rise=hw*(.64 if ming else .50 if edo else .52)
+        curve=1.55 if ming else 1.10 if edo else 1.35
+        corner_lift=.34 if ming else .025 if edo else .16
+        eave_lift=.24 if ming else .025 if edo else .19
+        t=.14
+        def roof_z(x):
+            q=abs(x)/hw
+            return h+rise*(max(0.,1-q)**curve)+eave_lift*(max(0.,q-1)*hw/overhang)**2
+        section=sorted(set([-outer,-hw,0.,hw,outer]+[outer*i/roof_steps for i in range(-roof_steps,roof_steps+1)]))
+        # 실제 지붕 두께를 유지하며 외측 처마 모서리만 위로 들어 올린다.
+        rows=(-hd-overhang,-hd,0.,hd,hd+overhang)
+        base=[(x,y,roof_z(x)+corner_lift*(max(0.,abs(y)-hd)/overhang)**2*(abs(x)/outer)**2)
+              for y in rows for x in section]
+        m=len(section);n=len(base)
+        verts=base+[(x,y,z+t) for x,y,z in base]
+        polys=[]
+        for j in range(len(rows)-1):
+            for i in range(m-1):
+                k=j*m+i
+                face=(k,k+1,k+m+1,k+m)
+                polys.extend((tuple(reversed(face)),tuple(q+n for q in face)))
+        rim=list(range(m))+[j*m+m-1 for j in range(1,len(rows))]+list(range(n-2,n-m-1,-1))+[j*m for j in range(len(rows)-2,0,-1)]
+        polys.extend((a,b,b+n,a+n) for a,b in zip(rim,rim[1:]+rim[:1]))
+        mesh_object('Architecture_RegionalCurvedRoof',verts,polys,roof)
+        inner=[x for x in section if -hw<=x<=hw]
+        gable=[(-hw,h),(hw,h)]+[(x,roof_z(x)) for x in reversed(inner[1:-1])]
+        for side,y0,y1 in (('Front',-hd,-hd+thickness),('Back',hd-thickness,hd)):
+            prism('Architecture_HanokGable_'+side,gable,y0,y1,wall)
+        # 처마 밑 서까래와 보: 실제 길이 및 위치, 문과 창 개구부 보존.
+        rafter_count=max(4,math.ceil(d/{'NEAR':.55,'MID':.82,'FAR':1.10}[lod]))
+        for i in range(rafter_count):
+            y=-hd+.20+(d-.40)*i/(rafter_count-1)
+            for sign in (-1,1):
+                a,b=sorted((sign*(hw-.24),sign*outer))
+                prism('Architecture_Rafter_%d_%s'%(i,'L' if sign<0 else 'R'),
+                      [(a,roof_z(a)-.13),(b,roof_z(b)-.13),(b,roof_z(b)),(a,roof_z(a))],
+                      y-.045,y+.045,timber)
+    elif maghreb:
+        # 지붕을 닫지 않은 중앙 중정: 안쪽으로 경사진 네 구역의 연속 링 메시.
+        cx=min(hw*.40,hw-thickness-1.05)
+        cy=min(hd*.40,hd-thickness-1.05)
+        rise=.12
+        outer_xy=[(-hw,-hd),(hw,-hd),(hw,hd),(-hw,hd)]
+        inner_xy=[(-cx,-cy),(cx,-cy),(cx,cy),(-cx,cy)]
+        base=[(x,y,h) for x,y in outer_xy]+[(x,y,h-.10) for x,y in inner_xy]
+        verts=base+[(x,y,z+.16) for x,y,z in base]
+        polys=[]
+        for i in range(4):
+            j=(i+1)%4
+            polys.extend(((i,i+4,j+4,j),(i+8,j+8,j+12,i+12),
+                          (i,j,j+8,i+8),(i+4,i+12,j+12,j+4)))
+        mesh_object('Architecture_OpenCourtyardRoof',verts,polys,roof)
+        # 안쪽 아케이드의 받침 기둥과 아치: 중앙 중정과 둘레 보행 공간은 열린 상태.
+        span=2*cx;spring=h-.78;radius=min(span/4,.55)
+        for sign in (-1,1):
+            y=sign*cy
+            for i,x in enumerate((-cx,0.,cx)):
+                prism('Architecture_CourtyardPier_%s_%d'%(sign,i),
+                      [(x-.11,0.),(x+.11,0.),(x+.11,spring),(x-.11,spring)],
+                      y-.11,y+.11,stone)
+            for i,x in enumerate((-cx/2,cx/2)):
+                half=cx/2
+                # 반타원 곡선으로 기둥 안쪽부터 연속된 아치 개구부.
+                a=half-.11
+                if a<=.04:continue
+                courtyard_steps={'NEAR':16,'MID':12,'FAR':8}[lod]
+                arc=[(x+a*math.cos(math.pi*(1-k/courtyard_steps)),spring+radius*math.sin(math.pi*(1-k/courtyard_steps))) for k in range(courtyard_steps+1)]
+                arc[0]=(x-a,spring);arc[-1]=(x+a,spring)
+                prism('Architecture_CourtyardArcade_%s_%d'%(sign,i),
+                      [(x-half,spring)]+arc+[(x+half,spring),(x+half,h-.10),(x-half,h-.10)],y-.11,y+.11,stone)
+        for sign in (-1,1):
+            x=sign*cx
+            prism('Architecture_CourtyardSideBeam_'+str(sign),
+                  [(-cy,h-.34),(cy,h-.34),(cy,h-.10),(-cy,h-.10)],x-.11,x+.11,stone,True)
+        for side,y0,y1 in (('Front',-hd,-hd+.22),('Back',hd-.22,hd)):
+            prism('Architecture_CourtyardParapet_'+side,[(-hw,h+.16),(hw,h+.16),(hw,h+.66),(-hw,h+.66)],y0,y1,wall)
+        for side,x0,x1 in (('Left',-hw,-hw+.22),('Right',hw-.22,hw)):
+            prism('Architecture_CourtyardParapet_'+side,[(-hd+.22,h+.16),(hd-.22,h+.16),(hd-.22,h+.66),(-hd+.22,h+.66)],x0,x1,wall,True)
+    elif swahili or omani:
+        # 평지붕은 배수 경사가 있는 슬래브와 열린 배수구, 낮은 석조 난간.
+        rise=.10
+        prism('Architecture_FlatRoof',[(-hd,h-.04),(hd,h-.04),(hd,h+.10),(-hd,h+.20)],-hw,hw,roof,True)
+        for side,y0,y1 in (('Front',-hd,-hd+.23),('Back',hd-.23,hd)):
+            spans=[(-hw,hw)] if side=='Back' else [(-hw,-.14),(.14,hw)]
+            for k,(a,b) in enumerate(spans):
+                prism('Architecture_Parapet_'+side+'_'+str(k),[(a,h+.06),(b,h+.06),(b,h+.68),(a,h+.68)],y0,y1,wall)
+        for side,x0,x1 in (('Left',-hw,-hw+.23),('Right',hw-.23,hw)):
+            prism('Architecture_Parapet_'+side,[(-hd+.23,h+.06),(hd-.23,h+.06),(hd-.23,h+.68),(-hd+.23,h+.68)],x0,x1,wall,True)
+    elif hip:
+        # 네 방향 경사와 실제 지붕 두께. 정사각 평면은 단일 꼭짓점으로 수렴.
+        overhang=.85 if malabar else 1.05 if caribbean else overhang
+        ox,oy=hw+overhang,hd+overhang
+        pitch=.78 if malabar else .45 if caribbean else .48
+        short=min(hw,hd);rise=short*pitch;edge=h-overhang*pitch
+        ridge_half=abs(hw-hd)
+        perimeter=[(-ox,-oy,edge),(ox,-oy,edge),(ox,oy,edge),(-ox,oy,edge)]
+        if ridge_half<1e-7:
+            base=perimeter+[(0.,0.,h+rise)]
+            slopes=[(0,1,4),(1,2,4),(2,3,4),(3,0,4)]
+        elif hd>hw:
+            base=perimeter+[(0.,-ridge_half,h+rise),(0.,ridge_half,h+rise)]
+            slopes=[(0,1,4),(1,2,5,4),(2,3,5),(3,0,4,5)]
+        else:
+            base=perimeter+[(-ridge_half,0.,h+rise),(ridge_half,0.,h+rise)]
+            slopes=[(0,1,5,4),(1,2,5),(2,3,4,5),(3,0,4)]
+        n=len(base)
+        verts=base+[(x,y,z+t) for x,y,z in base]
+        polys=[tuple(reversed(face)) for face in slopes]
+        polys.extend(tuple(i+n for i in face) for face in slopes)
+        polys.extend((i,(i+1)%4,(i+1)%4+n,i+n) for i in range(4))
+        mesh_object('Architecture_HippedRoof',verts,polys,roof)
+    else:
+        if malay:
+            overhang=.92;outer=hw+overhang;rise=hw*.82;edge=h-overhang*.82
+        prism('Architecture_PitchedRoof',[(-outer,edge),(0.,h+rise),(outer,edge),
+                 (outer,edge+t),(0.,h+rise+t),(-outer,edge+t)],-hd-overhang,hd+overhang,roof)
+        for side,y0,y1 in (('Front',-hd,-hd+thickness),('Back',hd-thickness,hd)):
+            prism('Architecture_Gable_'+side,[(-hw,h),(hw,h),(0.,h+rise)],y0,y1,wall)
     # 창대는 배수 경사와 드립 단면을 갖는 석재. 창의 빈 공간은 막지 않는다.
     for i,(side,a,b,z0,z1) in enumerate(openings):
-        if z0==0.:continue
+        if z0==0. or i in balconies:continue
         if side=='FRONT':
             prism('Architecture_Sill_'+str(i),[(a-.055,z0-.12),(b+.055,z0-.12),(b+.055,z0),(a-.055,z0)],-hd-.11,-hd,stone)
         elif side=='BACK':
@@ -1325,12 +1758,276 @@ def building_asset():
         else:
             y0,y1=(-hw-.11,-hw) if side=='LEFT' else (hw,hw+.11)
             prism('Architecture_Sill_'+str(i),[(-b-.055,z0-.12),(-a+.055,z0-.12),(-a+.055,z0),(-b-.055,z0)],y0,y1,stone,True)
+    # [문화권 장식] 개구부에 맞춘 창틀과 실제 상층 출입 가능한 발코니.
+    if regional and purpose=='HOUSE':
+        for i,(side,a,b,z0,z1) in enumerate(openings):
+            if z0==0.:continue
+            rotate=side in ('LEFT','RIGHT')
+            if rotate:
+                a,b=-b,-a
+                y0,y1=(-hw-.06,-hw+.045) if side=='LEFT' else (hw-.045,hw+.06)
+            else:
+                y0,y1=(-hd-.06,-hd+.045) if side=='FRONT' else (hd-.045,hd+.06)
+            trim=timber if (north or hanok or ottoman or swahili or ming or edo or malabar or malay) else stone
+            pieces=[(a-.045,a+.045,z0,z1),(b-.045,b+.045,z0,z1),
+                    (a-.045,b+.045,z1-.045,z1+.045)]
+            if i not in balconies:
+                pieces.extend(((a,b,z0-.045,z0+.045),((a+b)/2-.026,(a+b)/2+.026,z0,z1)))
+            if (hanok or ottoman or swahili or ming or edo or malabar or malay) and i not in balconies:
+                divisions=8 if edo else 6 if ming else 4
+                if lod=='MID':divisions=max(2,divisions-2)
+                elif lod=='FAR':divisions=2
+                for k in range(1,divisions):
+                    if k==divisions//2:continue
+                    x=a+(b-a)*k/divisions
+                    pieces.append((x-.017,x+.017,z0,z1))
+                crossbars=2 if edo or lod=='FAR' else 3 if lod=='MID' else 4
+                for k in range(1,crossbars):
+                    z=z0+(z1-z0)*k/crossbars
+                    pieces.append((a,b,z-.017,z+.017))
+            for k,(x0,x1,lo,hi) in enumerate(pieces):
+                prism('Architecture_WindowFrame_%d_%d'%(i,k),
+                      [(x0,lo),(x1,lo),(x1,hi),(x0,hi)],y0,y1,trim,rotate)
+            if (north or caribbean) and side=='FRONT':
+                # 철제 창 난간. 창 위쪽 채광부를 보존한다.
+                for k in range(5):
+                    x=a+(b-a)*k/4
+                    prism('Architecture_WindowIron_%d_%d'%(i,k),
+                          [(x-.012,z0),(x+.012,z0),(x+.012,z0+.48),(x-.012,z0+.48)],
+                          -hd-.13,-hd-.10,iron)
+                prism('Architecture_WindowIronTop_%d'%i,[(a,z0+.45),(b,z0+.45),(b,z0+.49),(a,z0+.49)],-hd-.14,-hd-.09,iron)
+            if i in balconies:
+                left,right=a-.22,b+.22
+                front=-hd-.85
+                railing=timber if ottoman else iron
+                prism('Architecture_BalconyDeck_%d'%i,[(left,z0-.16),(right,z0-.16),(right,z0),(left,z0)],front,-hd,stone)
+                for k in range(math.ceil((right-left)/.15)+1):
+                    x=left+(right-left)*k/math.ceil((right-left)/.15)
+                    prism('Architecture_BalconyIron_%d_%d'%(i,k),[(x-.014,z0),(x+.014,z0),(x+.014,z0+1.0),(x-.014,z0+1.0)],front,front+.035,railing)
+                prism('Architecture_BalconyFrontRail_%d'%i,[(left,z0+.96),(right,z0+.96),(right,z0+1.01),(left,z0+1.01)],front-.01,front+.05,railing)
+                for x in (left,right):
+                    for k in range(1,6):
+                        y=front+(-hd-front)*k/6
+                        prism('Architecture_BalconySidePost_%d_%s_%d'%(i,'L' if x==left else 'R',k),
+                              [(-y-.014,z0),(-y+.014,z0),(-y+.014,z0+1.0),(-y-.014,z0+1.0)],x-.017,x+.017,railing,True)
+                    prism('Architecture_BalconySideRail_%d_%s'%(i,'L' if x==left else 'R'),
+                          [(hd,z0+.96),(-front,z0+.96),(-front,z0+1.01),(hd,z0+1.01)],x-.025,x+.025,railing,True)
+                for x in (left+.16,right-.16):
+                    prism('Architecture_BalconyBracket_%d_%s'%(i,'L' if x<0 else 'R'),
+                          [(hd,z0-.46),(-front+.12,z0-.16),(hd,z0-.16)],x-.07,x+.07,stone,True)
+        if north:
+            # 굴뚝은 속이 빈 석조 단면으로 제작. 실내 계단과 분리된 후면 외측.
+            cx=hw*.57;cy=hd+.20;zbase=h-.65;ztop=h+rise+.42
+            corners=[(cx-.24,cy-.30),(cx+.24,cy-.30),(cx+.24,cy+.30),(cx-.24,cy+.30)]
+            inner=[(cx-.12,cy-.18),(cx+.12,cy-.18),(cx+.12,cy+.18),(cx-.12,cy+.18)]
+            verts=[(x,y,z) for z in (zbase,ztop) for x,y in corners+inner]
+            polys=[]
+            for i in range(4):
+                j=(i+1)%4
+                polys.extend(((i,i+4,j+4,j),(i+8,j+8,j+12,i+12),
+                              (i,j,j+8,i+8),(i+4,i+12,j+12,j+4)))
+            mesh_object('Architecture_HollowChimney',verts,polys,wall)
+        elif hanok or ottoman or ming or edo or malabar or malay:
+            # 목조 입면: 기둥은 출입구·창 영역 밖, 상부 보의 연결을 실제 메시로 구성.
+            for i,x in enumerate((-hw+.13,hw-.13,-w*.15,w*.15)):
+                prism('Architecture_FacadePost_'+str(i),
+                      [(x-.075,0.),(x+.075,0.),(x+.075,h),(x-.075,h)],-hd-.075,-hd+.045,timber)
+            for level in range(1,storeys+1):
+                z=level*level_h
+                prism('Architecture_FacadeBeam_'+str(level),[(-hw,z-.20),(hw,z-.20),(hw,z),( -hw,z)],-hd-.09,-hd+.06,timber)
+            if ming:
+                # 무문자 현판과 지붕 받침의 층층이 연결된 목조 브래킷.
+                z=min(h-.30,opening_h+.26)
+                prism('Architecture_Plaque',[(-.65,z-.12),(.65,z-.12),(.65,z+.12),(-.65,z+.12)],-hd-.13,-hd-.06,timber)
+                for i,x in enumerate((-hw+.25,-w*.15,w*.15,hw-.25)):
+                    prism('Architecture_Bracket_'+str(i),
+                          [(x-.10,h-.36),(x+.10,h-.36),(x+.10,h-.24),(x+.23,h-.12),(x+.23,h),(x-.23,h),(x-.23,h-.12),(x-.10,h-.24)],
+                          -hd-.26,-hd+.035,timber)
+            elif edo:
+                # 처마를 받치는 가로 들보와 촘촘한 상점 격자창은 별개 구조로 유지.
+                z=h-.23
+                prism('Architecture_EdoEaveBeam',[(-hw-.18,z-.06),(hw+.18,z-.06),(hw+.18,z+.06),(-hw-.18,z+.06)],-hd-.30,-hd-.10,timber)
+                for i,x in enumerate((-hw+.15,hw-.15)):
+                    prism('Architecture_EdoSidePost_'+str(i),[(x-.075,0.),(x+.075,0.),(x+.075,z),(x-.075,z)],-hd-.28,-hd-.12,timber)
+            elif malabar:
+                # 깊은 현관 처마 아래의 회랑, 계단 없는 지상 출입구 확보.
+                for i,x in enumerate((-hw+.22,-w*.16,w*.16,hw-.22)):
+                    prism('Architecture_MalabarVerandaPost_'+str(i),[(x-.09,0.),(x+.09,0.),(x+.09,h-.30),(x-.09,h-.30)],-hd-.69,-hd-.51,timber)
+                prism('Architecture_MalabarVerandaBeam',[(-hw,h-.37),(hw,h-.37),(hw,h-.22),(-hw,h-.22)],-hd-.72,-hd-.47,timber)
+                prism('Architecture_MalabarVerandaFloor',[(-hw,-.13),(hw,-.13),(hw,0.),(-hw,0.)],-hd-.78,-hd,stone)
+        elif omani:
+            # 오만 주거의 깊은 돌출 창 격자와 문 양쪽 흙벽 보강 띠.
+            for i,(side,a,b,z0,z1) in enumerate(openings):
+                if side!='FRONT' or z0==0.:continue
+                for k in range(1,4):
+                    x=a+(b-a)*k/4
+                    prism('Architecture_OmaniScreen_%d_%d'%(i,k),
+                          [(x-.02,z0),(x+.02,z0),(x+.02,z1),(x-.02,z1)],-hd-.16,-hd-.08,timber)
+                for z in (z0+(z1-z0)/3,z0+2*(z1-z0)/3):
+                    prism('Architecture_OmaniScreenBeam_%d_%d'%(i,round(z*100)),
+                          [(a,z-.02),(b,z-.02),(b,z+.02),(a,z+.02)],-hd-.17,-hd-.07,timber)
+            for sign in (-1,1):
+                x=sign*.73
+                prism('Architecture_OmaniPortalPier_'+str(sign),
+                      [(x-.10,0.),(x+.10,0.),(x+.085,opening_h+.10),(x-.085,opening_h+.10)],
+                      -hd-.18,-hd+.015,stone)
+        elif caribbean:
+            # 열대 식민지 주택의 넓은 처마 아래 실제 현관 회랑 및 개방형 출입.
+            veranda_y=-hd-.80
+            beam_z=h-.45*.80-.13
+            for i,x in enumerate((-hw+.18,-w*.16,w*.16,hw-.18)):
+                prism('Architecture_CaribbeanGalleryPost_'+str(i),
+                      [(x-.085,0.),(x+.085,0.),(x+.085,beam_z),(x-.085,beam_z)],
+                      veranda_y-.085,veranda_y+.085,timber)
+            prism('Architecture_CaribbeanGalleryBeam',[(-hw,beam_z),(hw,beam_z),(hw,beam_z+.13),(-hw,beam_z+.13)],veranda_y-.10,veranda_y+.10,timber)
+            prism('Architecture_CaribbeanGalleryFloor',[(-hw,-.15),(hw,-.15),(hw,0.),(-hw,0.)],-hd-.95,-hd,stone)
+            for i,(side,a,b,z0,z1) in enumerate(openings):
+                if side!='FRONT' or z0==0.:continue
+                # 벽면을 따라 열린 두 짝 판재 셔터. 창 개구부는 남긴다.
+                half=(b-a)/2
+                for sign in (-1,1):
+                    x0,x1=(a-half,a-.035) if sign<0 else (b+.035,b+half)
+                    prism('Architecture_CaribbeanShutter_%d_%s'%(i,sign),
+                          [(x0,z0),(x1,z0),(x1,z1),(x0,z1)],-hd-.075,-hd-.035,timber)
+        elif swahili:
+            # 조각 문틀을 둘러싼 작은 연속 양각. 실제 출입구는 열린 상태로 유지.
+            for sign in (-1,1):
+                x=sign*.69
+                for i in range(8):
+                    z=.16+i*.22
+                    prism('Architecture_CarvedDoor_%s_%d'%('L' if sign<0 else 'R',i),
+                          [(x-.085,z),(x,z-.075),(x+.085,z),(x,z+.075)],-hd-.07,-hd-.015,timber)
+            for sign in (-1,1):
+                x=sign*.69
+                prism('Architecture_CarvedDoorJamb_'+str(sign),[(x-.10,0.),(x+.10,0.),(x+.10,opening_h),(x-.10,opening_h)],-hd-.035,-hd+.015,timber)
+        elif iberian:
+            # 출입구 양옆의 장식 타일 판. 창이나 통로와 겹치지 않는 하단 여유 공간.
+            for sign in (-1,1):
+                cx=sign*1.33
+                prism('Architecture_AzulejoPanel_'+str(sign),
+                      [(cx-.23,.18),(cx+.23,.18),(cx+.23,.83),(cx-.23,.83)],-hd-.025,-hd,ceramic)
     # 실제 공간을 비워둔 출입구 위의 보. 다른 창과 실내를 막지 않는다.
-    prism('Architecture_DoorLintel',[(-.64,opening_h),(.64,opening_h),(.64,opening_h+.13),(-.64,opening_h+.13)],-hd-.045,-hd,timber)
+    if arched:
+        # 실제 원호 개구부: 절개 상부만 벽과 동일 두께의 곡선 단면으로 채운다.
+        angles=[math.pi*(1-i/arch_steps) for i in range(arch_steps+1)]
+        arc=[(arch_radius*math.cos(a),arch_spring+arch_radius*math.sin(a)) for a in angles]
+        arc[0],arc[-1]=(-arch_radius,arch_spring),(arch_radius,arch_spring)
+        prism('Architecture_ArchSpandrel',arc+[(arch_radius,opening_cut_top),(-arch_radius,opening_cut_top)],
+              -hd,-hd+thickness,wall)
+        # 석재 아치 띠: 방사형 줄눈이 있는 쐐기석. 통로는 비워 둔다.
+        outer_radius=.72
+        for i in range(arch_stones):
+            a0=math.pi*(1-i/arch_stones)-.006
+            a1=math.pi*(1-(i+1)/arch_stones)+.006
+            profile=[(r*math.cos(a),arch_spring+r*math.sin(a))
+                     for r,a in ((arch_radius,a0),(arch_radius,a1),(outer_radius,a1),(outer_radius,a0))]
+            prism('Architecture_ArchVoussoir_%02d'%i,profile,-hd-.17,-hd+.005,stone)
+        if columns:
+            # 주초, 테이퍼 몸체, 주두가 이어지는 회전 단면 메시.
+            rings=((0.,.17),(.075,.17),(.11,.145),(.18,.115),
+                   (arch_spring-.20,.095),(arch_spring-.13,.125),
+                   (arch_spring-.07,.16),(arch_spring,.17))
+            for sign in (-1,1):
+                cx=sign*outer_radius; cy=-hd-.085
+                count=column_sides
+                verts=[(cx+r*math.cos(2*math.pi*i/count),cy+r*math.sin(2*math.pi*i/count),z)
+                       for z,r in rings for i in range(count)]
+                polys=[tuple(reversed(range(count)))]
+                for j in range(len(rings)-1):
+                    polys.extend((j*count+i,j*count+(i+1)%count,(j+1)*count+(i+1)%count,(j+1)*count+i)
+                                 for i in range(count))
+                polys.append(tuple(range((len(rings)-1)*count,len(rings)*count)))
+                mesh_object('Architecture_ArchColumn_'+('Left' if sign<0 else 'Right'),verts,polys,stone)
+    else:
+        lintel_half=arch_radius+.09
+        prism('Architecture_DoorLintel',[(-lintel_half,opening_h),(lintel_half,opening_h),(lintel_half,opening_h+.13),(-lintel_half,opening_h+.13)],-hd-.045,-hd,stone if fort else timber)
+    # [용도별 구조] 주거 기본값과 문화권을 보존하며 실제 개구부/공간을 다르게 제작한다.
+    if shop:
+        for i,(side,a,b,z0,z1) in enumerate(openings):
+            if side!='FRONT' or z0==0.:continue
+            # 넓은 판매창에 맞춘 경사진 차양과 두 끝 받침.
+            prism('Architecture_ShopCanopy_'+str(i),[(-.02,z1+.10),(.85,z1-.08),(.85,z1+.025),(-.02,z1+.205)],
+                  a-.09,b+.09,timber,True)
+            # 회전 압출의 가로 단면은 -Y 방향이므로 건물 정면으로 옮긴다.
+            ASSET_OBJECTS[-1].location.y=-hd
+            prism('Architecture_ShopCounter_'+str(i),[(a-.055,z0-.10),(b+.055,z0-.10),(b+.055,z0+.035),(a-.055,z0+.035)],-hd-.28,-hd+thickness+.20,timber)
+            for x in (a+.09,b-.09):
+                prism('Architecture_ShopCounterSupport_%d_%d'%(i,round(x*100)),[(x-.045,0.),(x+.045,0.),(x+.045,z0-.10),(x-.045,z0-.10)],-hd+.05,-hd+thickness+.15,timber)
+    elif warehouse:
+        # 하역구 중앙 동선을 비우고 좌우 벽에 붙은 높이별 적재 선반.
+        for sign in (-1,1):
+            x=sign*(hw-thickness-.42)
+            for i,z in enumerate((.40,1.12,1.84)):
+                prism('Architecture_WarehouseShelf_%s_%d'%(sign,i),[(x-.38,z-.07),(x+.38,z-.07),(x+.38,z),(x-.38,z)],-hd+thickness+.60,hd-thickness-.60,timber)
+            for y in (-hd+thickness+.65,0.,hd-thickness-.65):
+                for xx in (x-.33,x+.33):
+                    prism('Architecture_WarehouseRack_%s_%d_%d'%(sign,round(y*100),round(xx*100)),[(xx-.045,0.),(xx+.045,0.),(xx+.045,1.92),(xx-.045,1.92)],y-.045,y+.045,timber)
+        for x in (-arch_radius-.10,arch_radius+.10):
+            prism('Architecture_LoadingJamb_'+str(x),[(x-.065,0.),(x+.065,0.),(x+.065,opening_h),(x-.065,opening_h)],-hd-.10,-hd+.02,timber)
+    elif civic:
+        # 일반 공공 회관의 독립 현관과 기둥·연속 보, 단일 내부 홀.
+        y=-hd-.90
+        z=h-.42
+        for i,x in enumerate((-hw+.28,-w*.22,w*.22,hw-.28)):
+            prism('Architecture_CivicPorticoPier_'+str(i),[(x-.14,0.),(x+.14,0.),(x+.115,z),(x-.115,z)],y-.14,y+.14,stone)
+        prism('Architecture_CivicPorticoBeam',[(-hw,z),(hw,z),(hw,z+.20),(-hw,z+.20)],y-.16,-hd,stone)
+        prism('Architecture_CivicPorticoRoof',[(hd,z+.20),(hd+1.12,z+.08),(hd+1.12,z+.20),(hd,z+.32)],-hw,hw,roof,True)
+        prism('Architecture_CivicPorticoFloor',[(-hw,-.14),(hw,-.14),(hw,0.),(-hw,0.)],y-.23,-hd,stone)
+        # 특정 국가 관청·실존 궁전으로 등록하는 것은 별도 역사/실물 증빙이 필요하다.
+    elif fort:
+        for x in (-arch_radius-.15,arch_radius+.15):
+            prism('Architecture_GatehousePortalPier_'+str(x),[(x-.10,0.),(x+.10,0.),(x+.10,opening_h),(x-.10,opening_h)],-hd-.12,-hd+.06,stone)
+    if malay:
+        # 기존 외피와 바닥 전체를 올린 후, 독립 하중 지지 목조 기둥과 현관 계단을 연결한다.
+        lift=1.24
+        for obj in ASSET_OBJECTS:
+            obj.location.z+=lift
+        for i,x in enumerate((-hw+.32,0.,hw-.32)):
+            for j,y in enumerate((-hd+.32,0.,hd-.32)):
+                prism('Architecture_Stilt_%d_%d'%(i,j),
+                      [(x-.105,0.),(x+.105,0.),(x+.085,lift-.20),(x-.085,lift-.20)],
+                      y-.105,y+.105,timber)
+        # 정면 중앙 현관 플랫폼과 여덟 단 연속 계단, 입구까지의 끊김 없는 연결.
+        prism('Architecture_StiltLanding',[(-.67,lift-.15),(.67,lift-.15),(.67,lift),(-.67,lift)],-hd-.75,-hd,timber)
+        count=8;run=.26;step_h=lift/count
+        start=hd+.75+count*run
+        profile=[(hd+.75,0.),(start,0.)]
+        for k in range(count):
+            x=start-k*run
+            z=(k+1)*step_h
+            profile.extend(((x,z),(x-run,z)))
+        prism('Architecture_StiltEntranceStairs',profile,-.60,.60,timber,True)
+        for sign in (-1,1):
+            x=sign*.63
+            for k in range(4):
+                y=hd+.75+k*count*run/3
+                z=lift*(1-(y-hd-.75)/(count*run))
+                prism('Architecture_StiltStairPost_%s_%d'%(sign,k),
+                      [(y-.025,z),(y+.025,z),(y+.025,z+.92),(y-.025,z+.92)],x-.025,x+.025,timber,True)
+            prism('Architecture_StiltStairRail_'+str(sign),
+                  [(hd+.75,lift+.87),(start,.87),(start,.97),(hd+.75,lift+.97)],x-.04,x+.04,timber,True)
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
-        'roofRiseMeters':rise,'storeys':1,'generatedGeometry':True,'externalInputs':[],
+        'roofRiseMeters':rise,'roofType':'GATEHOUSE_PARAPET' if fort else 'CURVED_GABLE' if (hanok or ming or edo) else 'OPEN_COURTYARD' if maghreb else 'FLAT_PARAPET' if (swahili or omani) else 'HIP' if hip else 'GABLE',
+        'purpose':purpose,'entranceWidthMeters':2*arch_radius,
+        'raisedFloorMeters':1.24 if malay else 0.,
+        'courtyardOpenAreaM2':4*min(hw*.40,hw-thickness-1.05)*min(hd*.40,hd-thickness-1.05) if maghreb else 0.,
+        'regionalDetails':regional,'balconyCount':len(balconies),
+        'storeys':storeys,'storeyHeightMeters':level_h,
+        'stairFlights':storeys-1,'stepsPerFlight':stair_count,
+        'stairWidthMeters':stair_width if stair_count else None,
+        'detailLevel':lod,'surfaceTextureSize':surface_size,
+        'detailSampling':{'roofHalfSegments':roof_steps,'archSegments':arch_steps,
+                          'columnRadialSegments':column_sides},
+        'authoredTriangleCount':sum(len(poly.vertices)-2 for obj in ASSET_OBJECTS for poly in obj.data.polygons),
+        'authoredMeshCount':len(ASSET_OBJECTS),
+        'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
+        'surfaceMaterials':[{'kind':kind,'repeatMeters':period,'maps':['BASE_COLOR','NORMAL','ROUGHNESS']}
+                            for mat,kind,period,roughness in surfaces],
+        'entrance':spec.get('entrance','RECTANGULAR'),
+        'archSegments':arch_stones if arched else 0,'columnCount':2 if columns else 0,
+        'generatedGeometry':True,'externalInputs':[],
         'sourceRights':'PROJECT_ORIGINAL_ART','visualQualityApproved':False,
         'registrationApproved':False,'runtimeVerified':False}
 
@@ -1924,7 +2621,8 @@ for obj in ASSET_OBJECTS:
     if obj.data.uv_layers:
         if not all(math.isfinite(v) for layer in obj.data.uv_layers for loop in layer.data for v in loop.uv):
             raise RuntimeError('NATIVE_SOURCE_UV_INVALID')
-        obj['vibeUvMode']='SOURCE_UV_PRESERVED'
+        if obj.get('vibeUvMode')!='GENERATED_ARCHITECTURE_METRIC_UV':
+            obj['vibeUvMode']='SOURCE_UV_PRESERVED'
     else:
         bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT')
         bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.025)
