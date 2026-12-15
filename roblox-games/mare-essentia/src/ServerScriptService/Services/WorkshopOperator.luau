@@ -213,10 +213,15 @@ function M.bind(D, S)
 		local node = D.KnowledgeTree and D.KnowledgeTree.TechnologyStudies and D.KnowledgeTree.TechnologyStudies.lens_proof
 		local reported = state.discovered and state.discovered[recipe.cardId] == true
 			and state.reported and state.reported[recipe.cardId] == true
-		local adopted = S.Econ and S.Econ.veniceGlassmakingAdopted and S.Econ.veniceGlassmakingAdopted(state) == true
+		local adopted, workshopActive = false, false
+		if S.Econ and S.Econ.veniceGlassmakingStatus then
+			adopted, workshopActive = S.Econ.veniceGlassmakingStatus(state)
+		end
 		local why = if not reported then "무라노에서 유리 지식을 찾고 학자에게 화학 보고를 마치세요."
-			elseif not adopted then "베네치아 기술표에서 ‘개량 유리 공방’이 실용화되어야 제작할 수 있어요." else nil
+			elseif not adopted then "베네치아 기술표에서 ‘개량 유리 공방’이 실용화되어야 제작할 수 있어요."
+			elseif not workshopActive then "베네치아의 공예 공방이 가동되어야 세공품을 만들 수 있어요." else nil
 		return { id = id, why = why, reportDone = reported == true, adopted = adopted == true,
+			workshopActive = workshopActive == true,
 			studyId = node and node.technologyId == id and node.id or nil }
 	end
 	local function localStudy(row, portId, recipeId)

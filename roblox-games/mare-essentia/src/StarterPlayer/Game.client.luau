@@ -12393,7 +12393,8 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 			end
 			if recipe.civic and not (section == "market" and recipe.learned and recipe.civic.why) then
 				line ..= "\n무라노 · 화학 보고 " .. (if recipe.civic.reportDone then "완료" else "대기")
-					.. " · 도시 기술 " .. (if recipe.civic.adopted then "실용화" else "대기")
+					.. " · 기술 " .. (if recipe.civic.adopted then "실용화" else "대기")
+					.. " · 시설 " .. (if recipe.civic.workshopActive then "가동" else "대기")
 			end
 			return mkRow(content, recipe.name, line, buttons, if recipe.civic then 115 else 100)
 		end)
@@ -21820,8 +21821,9 @@ local function renderCodexOverview()
 						end
 						local detail = string.format("%s · %s", node.disciplineName or node.discipline, status)
 						if node.id == "glassmaking" and view.player.portId == "venice" then
-							detail ..= "\n유리의 화학 보고와 현지 공방 연구를 마치면 무라노 유리 세공을 할 수 있어요."
-							return mkRow(content,node.name,detail,{},88)
+							detail ..= "\n유리 카드 → 화학 보고·현지 가공 연구 → 이 기술 실용화 → 공예 공방 가동 → 유리 세공품"
+							detail ..= "\n발전 효과: 도시 공예 생산 효율 +2%. 세공품은 공방에서 실제 재료를 가공해 획득."
+							return mkRow(content,node.name,detail,{},116)
 						end
 						if #prereq > 0 then detail ..= " · 선행 " .. table.concat(prereq, ", ") end
 						if node.resource then
