@@ -2573,6 +2573,12 @@ function H.layoutBook()
   local total = tabCount * tabH + math.max(0, tabCount - 1) * gap
   H.tabStrip.CanvasSize = UDim2.fromOffset(0, total)
   local viewport = if hasInnerTabs then math.min(railHeight, total, math.max(tabH, math.floor(railHeight * 0.42))) else railHeight
+  if tabs and hasInnerTabs and currentTab == "market" then
+    -- 거래소의 상품·판매 하위 탭이 항구 정보 같은 상위 메뉴를 가리지 않게 한다.
+    -- 하위 탭에도 실제 터치 한 줄을 남기고, 부족한 높이는 각 레일에서 스크롤한다.
+    local reserve = H.mobileUI.TouchMin + gap
+    viewport = math.min(total, railHeight, math.max(viewport, railHeight - reserve))
+  end
   tabBar.Size = UDim2.fromOffset(railW, viewport)
   if sectionRail then
     sectionRail.Visible = not not hasInnerTabs
