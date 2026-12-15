@@ -480,7 +480,7 @@ return function(D, S)
 		if run.marketSurvey then
 			local survey = marketSurvey(state, site)
 			if not survey or survey.locked or cardId ~= survey.observation or cardId ~= run.cardId
-				or p.bossRoom ~= nil or p.inquiryRecord ~= nil or type(stage) ~= "number" or stage ~= math.floor(stage)
+				or p.bossRoom ~= nil or p.inquiryRecord ~= nil or type(stage) ~= "number" or stage ~= math.floor(stage :: number)
 				or stage < 1 or stage > math.clamp(site.days, 1, 3) then
 				return false, "현재 산지의 표본 기록이 아니에요"
 			end

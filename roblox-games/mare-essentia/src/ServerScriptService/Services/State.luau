@@ -820,7 +820,7 @@ return function(D)
 					local card = type(record) == "table" and type(record.cardId) == "string" and D.Cards.ById[record.cardId]
 					local day = card and record.day
 					if card and s.discovered[record.cardId] == true and table.find(site.marketSource.cardIds, record.cardId)
-						and table.find(site.pool, record.cardId) and type(day) == "number" and day == math.floor(day)
+						and table.find(site.pool, record.cardId) and type(day) == "number" and day == math.floor(day :: number)
 						and day >= 0 and day <= s.day then
 						local year = s.startYear + math.floor(day / 365)
 						if D.PortEras.isOpen(site.portId, year) and (not site.fromYear or year >= site.fromYear)
