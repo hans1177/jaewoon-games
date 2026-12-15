@@ -672,7 +672,7 @@ return function(D)
 		s.title = math.floor(num(saved.title, 0, 0, #D.Facilities.TITLES))
 		if type(saved.contract) == "table" and D.Ports.Goods[saved.contract.goodId] and D.Ports.Ports[saved.contract.toPortId] then
 			local c = saved.contract
-			s.contract = {
+			local restored = {
 				goodId = c.goodId,
 				amount = math.floor(num(c.amount, 1, 1, 100)),
 				toPortId = c.toPortId,
@@ -680,6 +680,18 @@ return function(D)
 				fame = math.floor(num(c.fame, 0, 0, 1000)),
 				deadline = math.floor(num(c.deadline, 0, 0, 1e9)),
 			}
+			if c.workOrder == nil then
+				s.contract = restored
+			else
+				local orders = D.ProductionChains.FarmOrdersById
+				local order = type(c.workOrder) == "string" and orders and orders[c.workOrder]
+				-- Validate the existing contract's optional provenance; never restore an invalid public order as a guild quest.
+				if order and order.output == c.goodId and order.toPort == c.toPortId
+					and restored.amount == D.ProductionChains.FarmDeliveryAmount then
+					restored.workOrder = order.id
+					s.contract = restored
+				end
+			end
 		end
 		if type(saved.collected) == "table" then
 			for key, v in saved.collected do

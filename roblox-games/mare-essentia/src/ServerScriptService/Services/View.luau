@@ -1716,10 +1716,14 @@ return function(D, S)
 				name = D.Facilities.bankAt(S.Harbor.level(state)).name,
 				level = S.Harbor.level(state),
 			}
-			view.guild = { offers = S.Facility.offers(state), contract = nil, workshop = S.Facility.farmWorkshopView(state) }
-			if state.contract then
-				local c = state.contract
-				view.guild.contract = {
+			view.guild = { offers = S.Facility.offers(state), contract = nil }
+			local workshop, publicOffer = S.Facility.farmWorkshopView(state), S.Facility.farmDeliveryOffer(state)
+			local c = state.contract
+			if workshop or publicOffer or (c and c.workOrder) then
+				view.farmWorkshop = { work = workshop, offer = publicOffer }
+			end
+			if c then
+				local delivery = {
 					goodName = D.Ports.Goods[c.goodId].name,
 					amount = c.amount,
 					toPortName = D.Ports.Ports[c.toPortId].name,
@@ -1728,6 +1732,7 @@ return function(D, S)
 					daysLeft = c.deadline - state.day,
 					have = state.cargo[c.goodId] or 0,
 				}
+				if c.workOrder then view.farmWorkshop.contract = delivery else view.guild.contract = delivery end
 			end
 			local nextTitle = D.Facilities.TITLES[state.title + 1]
 			local grant = if table.find(view.facilities, "palace") then S.Facility.royalGrantOffer(state) else nil

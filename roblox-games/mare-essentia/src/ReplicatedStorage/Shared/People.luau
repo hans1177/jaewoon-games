@@ -272,6 +272,9 @@ P.Links = {
 	galileo = { disc = "physics" },
 	kepler = { disc = "astronomy" },
 	hooke = { disc = "physics", goods = { "glass" }, events = { "great_fire", "principia" } },
+	-- 1674-04-07 현미경 우유 관찰 편지, 런던 왕립학회 Royal Society Archives EL/L1/2.
+	-- https://makingscience.royalsociety.org/items/el_l1_2/letter-from-antoni-van-leeuwenhoek-to-henry-oldenburg-dated-at-delft
+	leeuwenhoek = { disc = "physics", goods = { "milk" } },
 	cassini = { disc = "astronomy" },
 	euler = { disc = "astronomy" },
 	lomonosov = { disc = "chemistry", goods = { "glass" } },

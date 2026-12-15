@@ -122,6 +122,11 @@ P.FarmOrders = table.freeze({
 	busan = table.freeze({ id = "farm_ginseng_apothecary", title = "납품용 인삼 약재 가공", input = "ginseng", inputQty = 2, output = P.goodId(P.ById.r_ginseng_medicine), fee = 8, toPort = "osaka", buyer = "약방" }),
 })
 
+P.FarmDeliveryAmount = 2
+P.FarmOrdersById = {}
+for _, order in P.FarmOrders do P.FarmOrdersById[order.id] = order end
+table.freeze(P.FarmOrdersById)
+
 P.Brands = {
 	{ port = "london", recipe = "r_cloth_wool", source = "wool", name = "런던 왕립 모직", destinations = { "amsterdam", "lisbon", "venice", "goa" } },
 	{ port = "amsterdam", recipe = "r_aged_cheese", source = "cheese", name = "암스테르담 숙성 치즈", destinations = { "london", "lisbon", "venice", "batavia" } },
