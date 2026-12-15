@@ -1577,6 +1577,27 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
     failureFingerprint,
     domainClassification,
     failureLocalMemory:ranked.filter(x=>x.reasons.includes('same-game-same-failure')||x.reasons.includes('same-failure')).slice(0,5).map(x=>({id:x.record.id,gameId:x.record.gameId,engine:x.record.engine,outcome:x.record.outcome,failureCause:x.record.failureCause,reusablePatterns:x.record.reusablePatterns,avoidPatterns:x.record.avoidPatterns,relevance:x.score,reasons:x.reasons,verified:true,reusable:true})),
+    // [자체 제작 환류] 승인된 같은 게임의 실제 자산 증거를 기존 경험 조회에서 전달한다.
+    // 원본 제작 수치는 메인 제작 계획에서 실제 GLB/제작 영수증과 다시 대조한다.
+    nativeAssetRecipeEvidence:assetTask?ranked.flatMap(({record})=>{
+      if(record.gameId!==gameId||lower(record.engine)!==engine||engine!=='roblox'
+        ||upper(record.outcome)!=='PASS'||!nativePositiveMasteryAllowed(record,'ASSET_PRODUCTION'))return [];
+      const evidence=(record.evidence||[]).map(clean);
+      if(!evidence.includes('ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS')
+        ||!evidence.includes('roblox-open-cloud-runtime:PASS')
+        ||evidence.some(v=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(v)))return [];
+      const paths=evidence.filter(v=>/^asset-authoring-evidence:assets\/generated\/roblox\/mare-essentia\/(?:item|prop)-hair-[0-9a-f]{16}\/evidence\.json$/.test(v));
+      const hashes=uniq(evidence.filter(v=>/^(?:asset-source-sha256|asset-sha256):[0-9a-f]{64}$/.test(v)).map(v=>v.split(':')[1]));
+      const revisions=uniq(evidence.filter(v=>/^source-revision:[0-9a-f]{40}$/.test(v)));
+      const artifacts=uniq(evidence.filter(v=>/^artifact-id:\S+$/.test(v)));
+      if(paths.length!==1||hashes.length!==1||revisions.length!==1||artifacts.length!==1
+        ||!evidence.some(v=>/^(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*$/.test(v))
+        ||!evidence.some(v=>/^(?:runtime-evidence-ref|qa-evidence-ref):\S+$/.test(v)))return [];
+      return [{experienceId:clean(record.id),gameId,engine,sourceSha256:hashes[0],
+        evidencePath:paths[0].slice('asset-authoring-evidence:'.length),
+        sourceRevision:revisions[0].slice('source-revision:'.length),artifactIdentity:artifacts[0].slice('artifact-id:'.length),
+        verifiedAt:record.lastVerifiedAt||record.createdAt||null}];
+    }):[],
     experience:ranked.map(x=>{
       const normalized=normalizedExperienceById.get(clean(x.record.id))||null;
       return {id:x.record.id,gameId:x.record.gameId,engine:x.record.engine,outcome:x.record.outcome,reusablePatterns:x.record.reusablePatterns,avoidPatterns:x.record.avoidPatterns,failureCause:x.record.failureCause,relevance:x.score,reasons:x.reasons,verifiedExternalLearningApplication:normalized?.verifiedExternalLearningApplication||null};
