@@ -88,6 +88,8 @@ return function(D: any, S: any)
 		if not port or type(port.produces) ~= "table" or not table.find(port.produces, goodId) then return nil end
 		local sourceLock = S.Discovery and S.Discovery.marketSourceLock and S.Discovery.marketSourceLock(state, portId, goodId)
 		if sourceLock then return sourceLock end
+		local good = D.Ports.Goods[goodId]
+		if good and good.shelfStockTrade then return nil end -- 지식·허가증이 아닌 선반의 실물만 확인한다.
 		local rep = state.rep[port.country] or 0
 		local level = S.Harbor.level(state, portId)
 		local permit = state.stats and state.stats.permits and state.stats.permits[portId] == true
@@ -110,10 +112,11 @@ return function(D: any, S: any)
 	local function buyLockOf(state, portId, goodId, stock)
 		local lock = lockOf(state, portId, goodId)
 		if lock and lock.tier == "source" then return lock end
-		if S.Discovery and S.Discovery.marketSourceFor and S.Discovery.marketSourceFor(portId, goodId) then
+		local good = D.Ports.Goods[goodId]
+		if (good and good.shelfStockTrade) or (S.Discovery and S.Discovery.marketSourceFor and S.Discovery.marketSourceFor(portId, goodId)) then
 			local actual = stock or (S.Econ and S.Econ.limits and S.Econ.limits(state, portId, goodId))
 			if not actual or type(actual.supply) ~= "number" or not (actual.supply > 0) then
-				return { tier = "source_stock", tierName = "재고", text = "이 항구의 산지는 확인했지만 시장에 판매할 재고가 없어요." }
+				return { tier = "source_stock", tierName = "재고", text = if good and good.shelfStockTrade then "이 항구에 판매할 재고가 없어요." else "이 항구의 산지는 확인했지만 시장에 판매할 재고가 없어요." }
 			end
 		end
 		return lock

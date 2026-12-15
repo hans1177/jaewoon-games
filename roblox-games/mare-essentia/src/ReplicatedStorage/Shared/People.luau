@@ -295,7 +295,10 @@ P.Links = {
 	montesquieu = { disc = "history", events = { "french_revolution" } },
 	voltaire = { disc = "philosophy", events = { "lisbon_quake" } },
 	hume = { disc = "philosophy" },
-	adam_smith = { disc = "commerce", events = { "industrial_start" } },
+	-- 『국부론』 1권 제11장: 감자 수확량·토지 지대와 아일랜드 식생활.
+	-- https://www.gutenberg.org/files/3300/3300-h/3300-h#chap11
+	adam_smith = { disc = "commerce", goods = { "potato" }, events = { "industrial_start" },
+		goodsReference = { fromYear = 1776, note = "참고: 『국부론』 제11장의 감자와 토지 지대" } },
 	kant = { disc = "philosophy", events = { "lisbon_quake" } },
 	park_jiwon = { disc = "commerce" },
 	bruegel = { disc = "art" },
