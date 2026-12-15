@@ -47,6 +47,16 @@
 | 오세아니아 호주 본토 열린 지형 | 에뮤 *Dromaius novaehollandiae*, 관찰 | 회갈색 털 같은 깃, 길고 우뚝 선 몸통과 세 발가락. 달릴 때 목으로 균형, **비행 없음**. | 먼지 사이 깃이 흔들림. 타조 게임이나 깃털을 재사용하지 않음. [Australian Museum](https://australian.museum/learn/animals/birds/emu/) |
 | 오세아니아 아오테아로아 북섬 숲 후보 | 북섬갈색키위 *Apteryx mantelli*, 보호 야간 관찰 | 깃의 털 같은 질감, 짧은 다리·긴 부리. 머리를 낮춘 얕은 탐색과 갑자기 숨는 동작을 잔잔하게. | 야간 옆 실루엣만 표시, 사냥·재료 금지. 토착 육상 포유류 맹수 대체 금지. [뉴질랜드 DOC](https://www.doc.govt.nz/nature/native-animals/birds/birds-a-z/kiwi/facts/) |
 
+## 지상 현행 키와 장부에서 먼저 확인할 항목
+
+| 항목 | 현행 데이터와 확인 범위 | 제작·정합 작업 |
+|---|---|---|
+| 함부르크 조류 | `auto_zoology_hamburg_low` / `zoo_gull`, `Animals/discovery_seagull` **126347802825959** 사용권 확인. 3D 외형·모션 실측, 총 미니게임 전용 장면과 서버 장착은 별개. | 갈매기 원본을 유지, 꼬리는 제비처럼 깊이 갈라지지 않게. 낮은 활공→발부터 착지→날개 접기. 다른 새나 가금으로 대체하지 않는다. |
+| 스톡홀름 무스 | `stockholm_woods` / `zoo_elk`, 배경 `Terrain/field_stockholm_woods` **140008174830480** 사용권 확인. 무스 본체는 미등록. | 성체 수컷 손바닥뿔을 어린 개체나 암컷에 강제하지 않는다. 퀘벡 `quebec_wilds` / `am_moose`는 같은 종의 북미 지역형으로, 새 종으로 중복 제작하지 않는다. |
+| 예테보리 비버 | `gothenburg_beaver_lake` / `zoo_beaver`, 원경 **100546150341166** 사용권 확인, 개체 미등록. | 낮은 몸, 납작한 꼬리, 둑에서 걸음→정지→수변. 지상 2번이 보류이므로 관찰만 한다. [Swedish Museum of Natural History](https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/baver) |
+| 남아메리카와 오세아니아 카드 배치 오류 후보 | 기존 팜파스의 북미 들소/안데스 라마 카드와 호바트의 뉴질랜드 키위 카드는 생체 서식 근거가 아니다. | 이번 문서로 현행 카드 획득을 삭제하지 않는다. 토착 대체 카드 및 올바른 별도 산지가 있을 때만 이전하며, 호바트에 키위 모델을 배치하지 않는다. |
+| 벵골호랑이/타조 | `calcutta_delta` / `zoo_bengal_tiger`, `benguela_desert` / `zoo_ostrich`는 카드 지점 근거일 뿐 현장 스폰 확인 아님. | 벵골호랑이는 해당 시대 권역에서 관찰만. 타조는 종을 확정해 두 발가락·실제 달리기 실루엣으로 만들고 비행 금지. 타조 깃털에만 기존 `feathers`를 검토한다. [NTCA 벵골 삼각주](https://ntca.gov.in/assets/uploads/briefnote/sunderbans.pdf) · [Smithsonian 타조](https://nationalzoo.si.edu/animals/ostrich) |
+
 ## 해양: 항로별 분배표
 
 토착 계절과 수심이 맞는 종을 2~4개씩 같은 항로의 후보로 넣되, 모든 항로에서 같은 어군을 강제하지 않는다. 1번은 일반 어군, 2번은 큰 일반종의 선택 포획 후보, 3번은 희귀 관찰 또는 **독립된 가상 보스전**이다. 아직 모델/권한/포획결과가 없는 2번은 신규 출력 미개방. 아래 항구 사이 항해와 중간 해역은 장면 후보이며, 새 항로나 자유 출항을 등록한 것은 아니다.
