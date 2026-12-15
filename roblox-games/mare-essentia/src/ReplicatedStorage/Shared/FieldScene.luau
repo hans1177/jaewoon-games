@@ -1023,6 +1023,30 @@ local function label(parent, text, size, color)
 	return l
 end
 
+-- [공용 파티 표시] 시작 집안 선택 화면과 같은 등록 원본 사각형만 사용한다.
+local function partyName(holder, labelName, displayName, originId, y)
+	local name = label(holder, displayName, 14, Color3.fromRGB(255, 238, 205))
+	name.Name = labelName
+	name.Size = UDim2.fromOffset(70, 18)
+	name.Position = UDim2.fromOffset(0, y)
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	local icon = Instance.new("ImageLabel")
+	icon.BackgroundTransparency = 1
+	icon.ScaleType = Enum.ScaleType.Fit
+	icon.Name = "PartyOriginEmblem"
+	icon.Size = UDim2.fromOffset(14, 14)
+	icon.Position = UDim2.fromOffset(0, y + 2)
+	if require(script.Parent:WaitForChild("OriginEmblems")).apply(icon, originId, AssetIds) then
+		icon.Parent = holder
+		name.Position = UDim2.fromOffset(17, y)
+		name.Size = UDim2.fromOffset(53, 18)
+	else
+		icon:Destroy()
+	end
+	return name
+end
+
 local okButtonFx, ButtonFx = pcall(function() return require(script.Parent:WaitForChild("BattleButtonFx", 5)) end)
 local function btn(parent, text, color, size, pos, anchor)
 	local b = Instance.new("TextButton")
@@ -4141,16 +4165,18 @@ function FieldScene.start(opts)
 	end
 
 	local title
+	-- 두 동료가 표시될 때는 상단 목표가 초상 영역에 걸치지 않게 한다.
+	pl.partyObjectiveInset = if type(opts.allies) == "table" and #opts.allies >= 2 then 205 else 145
 	if opts.questObjective then
 		pl.questObjective = require(script.Parent:WaitForChild("ObjectiveHud")).mount(pl.topHud, "FieldObjectiveHud", opts.questObjective, {
 			position = function(width, height)
 				if width < 520 or width <= height then return 9, 9, 53 end
-				return 125, if visualMobile then 208 else 225, 0
+				return pl.partyObjectiveInset, if visualMobile then 208 else 225, 0
 			end,
 		}, { Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3 })
 		title = pl.questObjective.caption
 	else
-		local title = label(pl.topHud, "", if compactTouch then 12 elseif visualMobile then 13 else 16, Color3.fromRGB(255, 231, 179))
+		title = label(pl.topHud, "", if compactTouch then 12 elseif visualMobile then 13 else 16, Color3.fromRGB(255, 231, 179))
 		title.Name = "FieldObjectiveHud"
 		title.BackgroundTransparency = 1
 		title.TextStrokeTransparency = 0.18
@@ -4158,7 +4184,7 @@ function FieldScene.start(opts)
 		title.TextTruncate = Enum.TextTruncate.AtEnd
 		-- 가로 화면은 Roblox 버튼과 미니맵 사이. 좁은 세로만 맨 위 컨트롤 바로 아래로 배치한다.
 		do
-			local left = if compactTouch then 9 elseif visualMobile then 154 else 125
+			local left = if compactTouch then 9 else pl.partyObjectiveInset
 			local right = if compactTouch then 9 elseif visualMobile then 208 else 225 -- 미니맵, 시야, 포기 자리
 			title.Position = UDim2.fromOffset(left, if compactTouch then 56 else 3)
 			title.Size = UDim2.new(1, -left - right, 0, 24)
@@ -4206,16 +4232,24 @@ function FieldScene.start(opts)
 	-- [탐험 파티 HUD] 기존 선장실 초상 시트 좌표를 그대로 표시하고 체력·기력·마력을 한 카드에 모은다.
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
-	heroPanel.Size = UDim2.fromOffset(212, 91)
-	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, 8)
+	heroPanel.Size = UDim2.fromOffset(234, 155)
+	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, if compactTouch then 78 else 8)
 	heroPanel.BackgroundTransparency = 1
 	heroPanel.BorderSizePixel = 0
 	heroPanel.Parent = gui
 	-- [모바일 정보창 축소] 전투 수치와 입력은 유지하고 카드 표시만 줄인다.
 	do
 		local scale = Instance.new("UIScale")
-		scale.Scale = if workspace.CurrentCamera.ViewportSize.Y < 500 then 0.76 else 0.82
 		scale.Parent = heroPanel
+		local camera = workspace.CurrentCamera
+		local function layoutParty()
+			local viewport = camera.ViewportSize
+			local narrow = visualMobile and (viewport.X < 520 or viewport.X <= viewport.Y)
+			scale.Scale = if narrow and viewport.Y < 250 then 0.70 elseif viewport.Y < 500 then 0.76 else 0.82
+			heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, if narrow then 78 else 8)
+		end
+		layoutParty()
+		table.insert(conns, camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutParty))
 	end
 	local heroFace = Instance.new("ImageLabel")
 	heroFace.Name = "FieldHeroPortrait"
@@ -4238,27 +4272,29 @@ function FieldScene.start(opts)
 		local edge = Instance.new("UIStroke")
 		edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(226, 182, 92), 2, heroFace
 	end
-	local heroName = label(heroPanel, tostring(opts.heroName or player.DisplayName), 14)
-	heroName.Name = "FieldHeroName"
-	heroName.Visible = false
-	heroName.Size = UDim2.fromOffset(136, 20)
-	heroName.Position = UDim2.fromOffset(58, 5)
-	heroName.TextXAlignment = Enum.TextXAlignment.Left
-	heroName.TextTruncate = Enum.TextTruncate.AtEnd
+	do
+		local identity = Instance.new("Frame")
+		identity.Name = "FieldHeroIdentity"
+		identity.BackgroundTransparency = 1
+		identity.Position = UDim2.fromOffset(7, 0)
+		identity.Size = UDim2.fromOffset(70, 109)
+		identity.Parent = heroPanel
+		partyName(identity, "FieldHeroName", tostring(opts.heroName or player.DisplayName), opts.heroOriginId, 90)
+	end
 	hpBack.Parent = heroPanel
 	hpBack.AnchorPoint = Vector2.zero
-	hpBack.Position = UDim2.fromOffset(72, 22)
-	hpBack.Size = UDim2.fromOffset(133, 11)
+	hpBack.Position = UDim2.fromOffset(7, 110)
+	hpBack.Size = UDim2.fromOffset(220, 11)
 	local healthNumber = label(heroPanel, "", 11, Color3.fromRGB(233, 255, 234))
 	healthNumber.Name = "FieldHeroHealthText"
-	healthNumber.Position = UDim2.fromOffset(72, 22)
-	healthNumber.Size = UDim2.fromOffset(133, 11)
+	healthNumber.Position = UDim2.fromOffset(7, 110)
+	healthNumber.Size = UDim2.fromOffset(220, 11)
 	healthNumber.ZIndex = 6
 	-- [상태이상 HUD] 초상화 아래에 간결하게 표시해 기존 기력·마력 진행선과 겹치지 않는다.
 	local debuffLabel = label(heroPanel, "", 10, Color3.fromRGB(151, 210, 249))
 	debuffLabel.Name = "FieldHeroDebuff"
-	debuffLabel.Position = UDim2.fromOffset(72, 75)
-	debuffLabel.Size = UDim2.fromOffset(133, 13)
+	debuffLabel.Position = UDim2.fromOffset(7, 141)
+	debuffLabel.Size = UDim2.fromOffset(220, 13)
 	debuffLabel.TextScaled = true
 	debuffLabel.ZIndex = 7
 	local magicUser = opts.heroUsesMana == true
@@ -4266,8 +4302,8 @@ function FieldScene.start(opts)
 	if magicUser then
 		local magicBack = Instance.new("Frame")
 		magicBack.Name = "FieldHeroMana"
-		magicBack.Size = UDim2.fromOffset(133, 7)
-		magicBack.Position = UDim2.fromOffset(72, 62)
+		magicBack.Size = UDim2.fromOffset(220, 7)
+		magicBack.Position = UDim2.fromOffset(7, 132)
 		magicBack.BackgroundColor3 = Color3.fromRGB(34, 40, 65)
 		magicBack.BorderSizePixel = 0
 		magicBack.Parent = heroPanel
@@ -4278,8 +4314,8 @@ function FieldScene.start(opts)
 		magicFill.BorderSizePixel = 0
 		magicFill.Parent = magicBack
 		magicAmount = label(heroPanel, "마력 100", 10, Color3.fromRGB(194, 222, 255))
-		magicAmount.Size = UDim2.fromOffset(127, 12)
-		magicAmount.Position = UDim2.fromOffset(72, 62)
+		magicAmount.Size = UDim2.fromOffset(214, 9)
+		magicAmount.Position = UDim2.fromOffset(7, 131)
 		magicAmount.TextXAlignment = Enum.TextXAlignment.Right
 		magicAmount.ZIndex = 6
 	end
@@ -6630,84 +6666,80 @@ function FieldScene.start(opts)
 		mec.CornerRadius = UDim.new(1, 0)
 		mec.Parent = me
 		me.Parent = map
-		-- 파티 상태의 원래 초상만 유지하고, 왼쪽 동료 대사에는 초상을 다시 그리지 않는다.
-		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
-		local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {} -- 실제 편성 동료만 발견물 힌트를 제공한다.
-		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
-		local talkRng = Random.new(math.floor(os.clock() * 1000) % 2147483647)
-		local dialogueFrame, speakerLabel, speechLabel = nil, nil, nil
-		local nextTalkAt, lastSpeech, dialogueSerial = os.clock() + 3.5, "", 0
-		if type(opts.allies) == "table" and #opts.allies > 0 then
-			dialogueFrame = Instance.new("Frame")
-			dialogueFrame.Name = "FieldCompanionDialogue"
-			dialogueFrame.AnchorPoint = Vector2.zero
-			dialogueFrame.Size = UDim2.fromOffset(190, 64)
-			dialogueFrame.BackgroundColor3 = Color3.fromRGB(250, 241, 222)
-			dialogueFrame.BackgroundTransparency = 0.04
-			dialogueFrame.BorderSizePixel = 0
-			dialogueFrame.Active = false
-			dialogueFrame.ZIndex = 10
-			dialogueFrame.Visible = false
-			dialogueFrame.Parent = gui
-			local rounded = Instance.new("UICorner")
-			rounded.CornerRadius = UDim.new(0, 14)
-			rounded.Parent = dialogueFrame
-			local border = Instance.new("UIStroke")
-			border.Color = Color3.fromRGB(150, 110, 60)
-			border.Thickness = 1.5
-			border.Parent = dialogueFrame
-			speakerLabel = label(dialogueFrame, "", 15, Color3.fromRGB(120, 76, 30))
-			speakerLabel.Name = "FieldCompanionSpeaker"
-			speakerLabel.Position = UDim2.fromOffset(12, 5)
-			speakerLabel.Size = UDim2.new(1, -24, 0, 21)
-			speakerLabel.TextXAlignment = Enum.TextXAlignment.Left
-			speakerLabel.TextTruncate = Enum.TextTruncate.AtEnd
-			speakerLabel.ZIndex = 11
-			speechLabel = label(dialogueFrame, "", if visualMobile then 13 else 16, Color3.fromRGB(48, 34, 22))
-			speechLabel.Font = Enum.Font.Gotham
-			speechLabel.Name = "FieldCompanionLine"
-			speechLabel.Position = UDim2.fromOffset(12, 27)
-			speechLabel.Size = UDim2.new(1, -24, 1, -31)
-			speechLabel.TextXAlignment = Enum.TextXAlignment.Left
-			speechLabel.TextYAlignment = Enum.TextYAlignment.Top
-			speechLabel.TextWrapped = true
-			speechLabel.TextTruncate = Enum.TextTruncate.AtEnd
-			speechLabel.ZIndex = 11
-			pl.companionDialogue = function(id, name, kind, text, isSupport)
-				if dialogueFrame.Visible and dialogueFrame:GetAttribute("FieldSupportLine") and not isSupport then return end
-				local right, bottom = heroPanel.Position.X.Offset + heroFace.AbsoluteSize.X, heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y
-				local sourceX = heroPanel.Position.X.Offset
-				for _, card in gui:GetChildren() do
-					if card:IsA("GuiObject") and string.sub(card.Name, 1, 15) == "FieldAllyStatus" then
-						right = math.max(right, card.Position.X.Offset + card.AbsoluteSize.X)
-						bottom = math.max(bottom, card.Position.Y.Offset + card.AbsoluteSize.Y)
-						if card:GetAttribute("CompanionId") == id then sourceX = card.Position.X.Offset end
+		-- 실제 편성 동료만 조언한다. 상태줄 아래 남는 공간에 한 줄, 끝난 사건은 즉시 지운다.
+		local companionRows = {}
+		for _, row in (if type(opts.allies) == "table" then opts.allies else {}) do
+			if type(row) == "table" and type(row.id) == "string" and row.id ~= "" and type(row.name) == "string"
+				and not companionRows[row.id] and #companionRows < 2 then
+				companionRows[row.id] = row
+				table.insert(companionRows, row)
+			end
+		end
+		local advice = { seen = {}, shown = nil, isValid = nil, priority = 0, untilAt = 0 }
+		if #companionRows > 0 then
+			local caption = label(gui, "", if visualMobile then 13 else 15, Color3.fromRGB(255, 239, 213))
+			caption.Name = "FieldCompanionDialogue"
+			caption.BackgroundTransparency = 1
+			caption.TextStrokeTransparency = 0.5
+			caption.TextTruncate = Enum.TextTruncate.AtEnd
+			caption.TextXAlignment = Enum.TextXAlignment.Left
+			caption.TextWrapped = false
+			caption.Active, caption.Selectable, caption.Visible, caption.ZIndex = false, false, false, 11
+			local function layout()
+				local scale = heroPanel:FindFirstChildOfClass("UIScale").Scale
+				local x = math.round(heroPanel.Position.X.Offset + 7 * scale)
+				local y = math.round(heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y + 4)
+				local viewport = workspace.CurrentCamera.ViewportSize
+				local screen = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize else viewport
+				local width = math.min(244, math.floor(screen.X * 0.48) - x)
+				local pad = gui:FindFirstChild("FieldMovePad")
+				if pad then
+					local top = screen.Y + pad.Position.Y.Offset - pad.AbsoluteSize.Y
+					local padLeft = pad.Position.X.Offset
+					if y + 18 > top and x < padLeft + pad.AbsoluteSize.X then
+						width = math.min(width, padLeft - x - 4)
 					end
 				end
-				local screen = workspace.CurrentCamera.ViewportSize
-				local besideX = math.max(MobileUI.BattleEdge, right + 8)
-				local leftLimit = math.floor(screen.X * 0.49)
-				local side = screen.X > screen.Y and leftLimit - besideX >= 130
-				local x = if side then besideX else MobileUI.BattleEdge
-				local width = math.min(204, math.max(1, leftLimit - x))
-				local y = if side then math.max(91, bottom - 42) else bottom + 5
-				dialogueFrame.Position = UDim2.fromOffset(x, y)
-				dialogueFrame.Size = UDim2.fromOffset(width, if visualMobile then 56 else 66)
-				dialogueFrame:SetAttribute("PortraitAnchorX", sourceX)
-				dialogueFrame:SetAttribute("FieldSupportLine", isSupport)
-				speakerLabel.Text = name .. " · " .. kind
-				speechLabel.Text = text
-				dialogueFrame:SetAttribute("FieldDialogueKind", kind)
-				dialogueFrame.Visible = true
-				dialogueSerial += 1
-				local serial = dialogueSerial
-				if isSupport then nextTalkAt = math.max(nextTalkAt, os.clock() + 3.2) end
-				task.delay(if isSupport then 2.8 else 5.8, function()
-					if dialogueFrame.Parent and dialogueSerial == serial then
-						dialogueFrame.Visible = false
-					end
-				end)
+				if width < 118 or y + 18 > screen.Y then return false end
+				caption.Position = UDim2.fromOffset(x, y)
+				caption.Size = UDim2.fromOffset(width, 18)
 				return true
+			end
+			local function clear()
+				advice.isValid, advice.priority, advice.untilAt = nil, 0, 0
+				caption.Visible = false
+				caption.Text = ""
+				caption:SetAttribute("FieldDialogueKind", nil)
+				caption:SetAttribute("AdviceSpeakerId", nil)
+			end
+			advice.shown = function()
+				if not caption.Visible then return end
+				if finished or pl.hp <= 0 or os.clock() >= advice.untilAt or not advice.isValid() or not layout() then
+					clear()
+				end
+			end
+			pl.companionAdvice = function(speakerId, kind, key, line, seconds, valid)
+				local priority = if kind == "dodge" then 3 elseif kind == "support" then 2 else 1
+				if advice.seen[key] or not companionRows[speakerId] or finished or pl.hp <= 0 or not valid() then return end
+				advice.shown()
+				if priority <= advice.priority or not layout() then return end
+				advice.seen[key] = true
+				advice.isValid, advice.priority, advice.untilAt = valid, priority, os.clock() + seconds
+				caption:SetAttribute("FieldDialogueKind", kind)
+				caption:SetAttribute("AdviceSpeakerId", speakerId)
+				caption.Text, caption.Visible = line, true
+			end
+			pl.companionDodgeAdvice = function(enemy, root)
+				local move = AC.Moves.dodge
+				local function available()
+					local now = os.clock()
+					if not enemy.root.Parent or not root.Parent or enemy.ac.dead or enemy.ac.state ~= "windup"
+						or (enemy.warnUntil or 0) - now < 0.08 or folder:GetAttribute("MapObjectiveEntryPresenting")
+						or (pl.cd.dodge or 0) > now or pl.stamina < move.stamina or (pl.invulnUntil or 0) > now then return false end
+					local delta = enemy.root.Position - root.Position
+					return Vector2.new(delta.X, delta.Z).Magnitude <= enemy.ac.def.range * 2
+				end
+				pl.companionAdvice(companionRows[1].id, "dodge", "dodge:first-window", "지금 피하세요!", 0.9, available)
 			end
 		end
 		local acc = 0
@@ -6722,82 +6754,24 @@ function FieldScene.start(opts)
 				return
 			end
 			local p0 = hrp0.Position
-			if dialogueFrame and #companionRows > 0 and os.clock() >= nextTalkAt then
-				local speaker = companionRows[talkRng:NextInteger(1, #companionRows)]
-				local speakerId = if type(speaker) == "table" then tostring(speaker.id or "") else ""
-				local speakerName = if type(speaker) == "table" then tostring(speaker.name or "동료") else tostring(speaker)
-				local nearEnemy = false
-				for _, hostile in enemies do
-					if hostile.root and hostile.root.Parent and not hostile.ac.dead
-						and (hostile.root.Position - p0).Magnitude < 35 then
-						nearEnemy = true
-						break
+			if advice.shown then
+				advice.shown()
+				-- 서버의 실제 미발견 목록에 있고, 지금 열려 있는 첫 조사 포인트만. 위치명·카드명 스포일러 없음.
+				if targetCard and found == 0 and not observedCardId and opts.newDiscoveryCardIds
+					and opts.newDiscoveryCardIds[targetCard.id] == true and not bossRoom and not rareTrace then
+					local point = folder:FindFirstChild("Discovery1")
+					local prompt = point and point:FindFirstChildOfClass("ProximityPrompt")
+					local function available()
+						return point and point:IsA("BasePart") and point.Parent == folder and prompt and prompt.Enabled
+							and point:GetAttribute("FieldObjectiveKind") == "survey"
+							and not point:GetAttribute("FieldCheckpointPending") and found == 0 and not observedCardId
+							and workspace:GetAttribute("FieldCombatReady") == true and not folder:GetAttribute("MapObjectiveEntryPresenting")
+							and hrp0.Parent and (point.Position - hrp0.Position).Magnitude <= prompt.MaxActivationDistance + 7
 					end
-				end
-				local nearbyDiscovery, nearestDistance = nil, math.huge
-				local tracePending = found == 0 and (folder:GetAttribute("FieldRareTraceFound") or 0) < (folder:GetAttribute("FieldRareTraceTotal") or 0)
-				for _, point in folder:GetChildren() do
-					if point:IsA("BasePart") and (if tracePending then string.match(point.Name, "^FieldEvidence%d+$") ~= nil
-						else string.sub(point.Name, 1, 9) == "Discovery" and point:GetAttribute("FieldRouteStep") == found + 1) then
-						local distance = (point.Position - p0).Magnitude
-						if distance < nearestDistance then
-							nearbyDiscovery, nearestDistance = point, distance
-						end
+					if available() then
+						pl.companionAdvice(companionRows[1].id, "discovery", "discovery:" .. targetCard.id,
+							"근처에 미조사 단서가 있어요.", 2.8, available)
 					end
-				end
-				local kind = talkRng:NextInteger(1, 6)
-				local speech, category
-				if bossRoom and not bossRoom.active and found==0 then
-					speech,category="외곽의 금빛 표시는 서재 문이에요. 보스방으로 들어가는 길이에요.","발견물 힌트"
-				elseif bossRoom and bossRoom.active and bossRoom.recorded then
-					speech,category="서재 출구로 돌아가 외곽 조사를 계속해요.","발견물 힌트"
-				elseif nearEnemy and (not nearbyDiscovery or (lastSpeech ~= "" and nearestDistance > 35)) and kind <= 3 then
-					local battleLines = {
-						"정면에서 무리하지 마세요. 적의 공격 뒤가 빈틈이에요!",
-						"적이 가까워요. 회피하고 빈틈을 노려요.",
-						"지금은 흩어지지 말고 서로의 뒤를 봐요.",
-						"주변을 살펴요. 다른 적이 끼어들 수 있어요.",
-					}
-					speech, category = battleLines[talkRng:NextInteger(1, #battleLines)], "전투 조언"
-				elseif nearbyDiscovery and (lastSpeech == "" or not nearEnemy or kind <= 4) then
-					local offset = nearbyDiscovery.Position - p0
-					local direction = if math.abs(offset.X) >= math.abs(offset.Z)
-						then (if offset.X >= 0 then "동쪽" else "서쪽")
-						else (if offset.Z >= 0 then "남쪽" else "북쪽")
-					local rangeText = if nearestDistance < 25 then "바로 근처" elseif nearestDistance < 70 then "조금 앞" else "멀리"
-					local objectiveName = if targetCard and found == 0 then targetCard.name else tostring(nearbyDiscovery:GetAttribute("FieldZoneName") or "다음 조사 지점")
-					if tracePending then
-						speech = string.format("%s %s에 %s 단서가 있어요. 청록색 지점부터 조사해요.", direction, rangeText, objectiveName)
-					elseif nearbyDiscovery:GetAttribute("FieldObjectiveKind") == "escape" then
-						speech = string.format("%s %s에 귀환 입구가 있어요. 금빛 지점으로 이동해요.", direction, rangeText)
-					else
-						speech = string.format("%s %s에 %s 조사 지점이 있어요. 금빛 지점을 확인해요.", direction, rangeText, objectiveName)
-					end
-					category = "발견물 힌트"
-				else
-					local lines = talkHistory[speakerId] and talkHistory[speakerId][1]
-					if lines and #lines > 0 and kind >= 3 then
-						speech, category = lines[talkRng:NextInteger(1, #lines)], "개인 이야기"
-					else
-							local feelings = {
-							"이곳의 공기는 항구와 전혀 다르네요. 조금 설레요.",
-							"오늘은 낯선 풍경을 오래 기억하고 싶어요.",
-							"멀리 떠나온 가족들이 문득 생각나요.",
-							"함께 걸으니 조금은 마음이 놓여요.",
-							"무사히 돌아가면 따뜻한 식사가 그립겠어요.",
-						}
-							speech, category = feelings[talkRng:NextInteger(1, #feelings)], "동료의 마음"
-					end
-				end
-				if speech ~= lastSpeech then
-					if not pl.companionDialogue(speakerId, speakerName, category, speech, false) then
-						nextTalkAt = os.clock() + 2
-					else
-						lastSpeech = speech
-						nextTalkAt = os.clock() + (if category == "발견물 힌트" then talkRng:NextNumber(9, 13) else talkRng:NextNumber(12, 18))
-					end
-				else
-					nextTalkAt = os.clock() + 4
 				end
 			end
 			local used = 0
@@ -11946,12 +11920,12 @@ function FieldScene.start(opts)
 	staminaFill.Parent = staminaBack
 	staminaBack.Parent = heroPanel
 	staminaBack.AnchorPoint = Vector2.zero
-	staminaBack.Size = UDim2.fromOffset(133, 8)
-	staminaBack.Position = UDim2.fromOffset(72, 43)
+	staminaBack.Size = UDim2.fromOffset(220, 8)
+	staminaBack.Position = UDim2.fromOffset(7, 122)
 	local staminaNumber = label(heroPanel, "", 11, Color3.fromRGB(255, 237, 178))
 	staminaNumber.Name = "FieldHeroStaminaText"
-	staminaNumber.Position = UDim2.fromOffset(72, 42)
-	staminaNumber.Size = UDim2.fromOffset(133, 11)
+	staminaNumber.Position = UDim2.fromOffset(7, 121)
+	staminaNumber.Size = UDim2.fromOffset(220, 11)
 	staminaNumber.ZIndex = 6
 	local combatBtns = {}
 	-- [회피] 공격 다음 첫 자리. 별도의 확장 터치 영역은 서로 침범하지 않는다.
@@ -12692,9 +12666,8 @@ function FieldScene.start(opts)
 				e.warnUntil = now + e.ac.def.windup
 				burst(e.root.Position + Vector3.new(0, 3, 0), 0, false, "telegraph")
 				sfx("sfx_event_danger", 0.35, 1.2)
-				-- [타이밍 안내] 처음 몇 번은 무엇을 해야 하는지 말해 준다
-				pl.fieldTeach = (pl.fieldTeach or 0) + 1
-				if pl.fieldTeach <= 3 then say("빨간 신호! 맞기 직전에 회피 → 반격 ×2", 1.6) end
+				-- 제때 피할 수 있는 최초 실제 예고만 파티 조언으로 표시한다.
+				if pl.companionDodgeAdvice then pl.companionDodgeAdvice(e, hrp) end
 				if e.ac.def.aoe then
 					groundRing(e.root.Position - Vector3.new(0, e.root.Size.Y * 0.5 + 2.6, 0), e.ac.def.range * STUD * 0.85, e.ac.def.windup)
 				end
@@ -13572,7 +13545,7 @@ function FieldScene.start(opts)
 			local chain = ({warrior = "돌격의 맹세", gunner = "폭풍 포화", clergy = "성역의 가호", doctor = "생명의 손길", navigator = "승리의 항로", merchant = "황금의 축복", scholar = "전장의 해석"})[member.role]
 			local dialogue = if automatic then (lines[id] or "지원하겠어!") else (chain .. "! " .. (lines[id] or "지원하겠어!"))
 			member.status:SetAttribute("FieldSupportDialogue", dialogue)
-			member.nameText.Text = member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain)
+			-- Keep the character name stable while real support resolves.
 			member.statusText.Text = dialogue
 			member.statusText.TextColor3 = tint
 			member.outline.Color = tint
@@ -13580,9 +13553,6 @@ function FieldScene.start(opts)
 			member.pulse.Scale = 1.08
 			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
 			member.pulseTween:Play()
-			if pl.companionDialogue then
-				pl.companionDialogue(member.id, member.name, if automatic then JobSkills.Skills[id].name else chain, dialogue, true)
-			end
 			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
 			return true
 		end
@@ -13655,22 +13625,26 @@ function FieldScene.start(opts)
 				status:SetAttribute("SupportEnabled", true)
 				-- 항구·해전과 같은 화면 좌표 및 실제 픽셀 크기.
 				do
-					local row = count - 1
+					local slot = count
+					local scale = Instance.new("UIScale")
+					scale.Parent = status
+					status.Size = UDim2.fromOffset(70, 102)
 					local function layout()
-						local top = heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y + MobileUI.Gap
-						local x = heroPanel.Position.X.Offset + math.round(7 * heroPanel.AbsoluteSize.X / 212)
-						status.Size = UDim2.fromOffset(heroFace.AbsoluteSize.X, heroFace.AbsoluteSize.Y)
-						status.Position = UDim2.fromOffset(x + row * (heroFace.AbsoluteSize.X + MobileUI.Gap), top)
+						local currentScale = heroPanel:FindFirstChildOfClass("UIScale").Scale
+						scale.Scale = currentScale
+						status.Position = UDim2.fromOffset(heroPanel.Position.X.Offset + (7 + slot * 76) * currentScale,
+							heroPanel.Position.Y.Offset + 8 * currentScale)
 					end
 					layout()
 					table.insert(conns, heroPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+					table.insert(conns, heroPanel:GetPropertyChangedSignal("Position"):Connect(layout))
 				end
 				status.BackgroundTransparency = 1
 				status.BorderSizePixel = 0
 				status.Parent = gui
 				ui.face = Instance.new("ImageButton")
 				ui.face.Name = "FieldAllyPortrait"
-				ui.face.Size = UDim2.fromScale(1, 1)
+				ui.face.Size = UDim2.fromOffset(56, 80)
 				ui.face.Position = UDim2.fromOffset(0, 0)
 				ui.face.BackgroundTransparency = 1
 				ui.face.BorderSizePixel = 0
@@ -13687,16 +13661,7 @@ function FieldScene.start(opts)
 				ui.outline.Color, ui.outline.Thickness, ui.outline.Parent = Color3.fromRGB(226, 182, 92), 2, ui.face
 				if ui.face:IsA("ImageButton") then
 					ui.face.AutoButtonColor, ui.face.Selectable = false, false
-					ui.face.Activated:Connect(function()
-						if pl.companionDialogue and not finished and not status:GetAttribute("FieldSupportVisualActive") then
-							local ready = status:GetAttribute("SupportReady") == true
-							local gauge = status:GetAttribute("FieldSupportGauge")
-							local detail = if ready then "자동 지원 준비 완료" else "자동 지원 대기"
-							if type(gauge) == "number" then detail ..= string.format(" · 지원 %d%%", math.floor(gauge)) end
-							local category = if JobSkills.Categories[ui.role] then ui.role else JobSkills.categoryOf(ui.role)
-							pl.companionDialogue(member.id, member.name, JobSkills.Categories[category].name, detail, false)
-						end
-					end)
+					-- 자동 지원만 유지한다. 대기 중 초상 탭으로 조작 안내를 띄우지 않는다.
 				end
 				ui.faceRounded = Instance.new("UICorner")
 				ui.faceRounded.CornerRadius = UDim.new(0, 2)
@@ -13704,13 +13669,8 @@ function FieldScene.start(opts)
 				ui.pulse = Instance.new("UIScale")
 				ui.pulse.Name = "FieldSupportPortraitPulse"
 				ui.pulse.Parent = ui.face
-				ui.nameText = label(status, member.name, if visualMobile then 12 else 13)
-				ui.nameText.Name = "FieldAllyName"
-				ui.nameText.Visible = false
-				ui.nameText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 4)
-				ui.nameText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
-				ui.nameText.TextXAlignment = Enum.TextXAlignment.Left
-				ui.nameText.TextTruncate = Enum.TextTruncate.AtEnd
+				ui.displayName = if type(member.displayName) == "string" and member.displayName ~= "" then member.displayName else member.name
+				ui.nameText = partyName(status, "FieldAllyName", ui.displayName, member.originId, 82)
 				ui.role = if type(member.role) == "string" and member.role ~= "" then member.role else "동료"
 				ui.statusText = label(status, ui.role .. " · 자동 지원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
 				ui.statusText.Name = "FieldAllyPartyRole"
@@ -13764,13 +13724,20 @@ function FieldScene.start(opts)
 				member.status:SetAttribute("FieldSupportGauge", support.gauge)
 				member.status:SetAttribute("FieldSupportAutoRetry", support.failed)
 				member.status:SetAttribute("SupportReady", ready)
+				if ready and pl.companionAdvice and not member.status:GetAttribute("FieldSupportVisualActive") then
+					pl.companionAdvice(member.id, "support", "support:" .. member.id .. ":" .. id,
+						JobSkills.Skills[id].name .. " 준비됐어요.", 1.8, function()
+							local live = if not finished and pl.hp > 0 and support.gauge >= 35
+								and os.clock() >= support.nextAt then context() else nil
+							return live ~= nil and choose(member, live, true) == id
+						end)
+				end
 				if now < member.visualUntil then
 					member.outline.Color = member.visualTint
 				else
 					member.outline.Color = if ready then Color3.fromRGB(255, 222, 124) else Color3.fromRGB(105, 200, 223)
 					if member.status:GetAttribute("FieldSupportVisualActive") == true then
 						member.status:SetAttribute("FieldSupportVisualActive", false)
-						member.nameText.Text = member.name
 						member.statusText.Text = member.roleLabel .. " · 자동 지원"
 						member.statusText.TextColor3 = Color3.fromRGB(168, 210, 190)
 					end
@@ -13816,7 +13783,7 @@ function FieldScene.start(opts)
 				local cardBottom = heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y
 				for index = 1, 2 do
 					local card = gui:FindFirstChild("FieldAllyStatus" .. index)
-					if card then cardBottom = math.max(cardBottom, card.Position.Y.Offset + card.Size.Y.Offset) end
+					if card then cardBottom = math.max(cardBottom, card.Position.Y.Offset + card.AbsoluteSize.Y) end
 				end
 				local available = height - 18 - cardBottom - MobileUI.Gap
 				local preferred = if viewport.X > viewport.Y then math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal

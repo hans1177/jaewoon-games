@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 -- [모바일 입자 예산] 효과 밀도만 조절한다. 명중·사거리·재사용 대기시간은 변경하지 않는다.
 local MOBILE_VFX = game:GetService("UserInputService").TouchEnabled
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+local OriginEmblems = require(script.Parent:WaitForChild("OriginEmblems"))
 local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local CardArt = require(script.Parent:WaitForChild("CardArt")).Art
 local Pose = require(script.Parent:WaitForChild("Pose"))
@@ -43,6 +44,34 @@ function NavalBattle.combatSlot(viewport, mobile, slot)
 	return x, y, compact, short
 end
 
+
+-- Shared field party proportions; on narrow displays the existing center line has its own row.
+local function navalPartyLayout(width, height, hasObjective, count)
+	local compact = width < 720
+	local short = height < 385
+	local scale = if height < 250 then 0.70 elseif height < 500 then 0.76 else 0.82
+	local x = MobileUI.BattleEdge + 7
+	local step = math.clamp(math.floor((width - x - 12) / math.max(count, 1)), 54, 76)
+	local tileW, tileH = math.round(56 * scale), math.round(80 * scale)
+	local y = if not compact then 14 elseif hasObjective and not short then 114 else 38
+	local captionY = y + tileH + 3
+	local statusY = captionY + 20
+	local adviceY = statusY + 37
+	local partyRight = x + (count - 1) * step + step - 6
+	local tightObjective = compact and short and hasObjective and width < 480
+	local skipNaturalY = if tightObjective then adviceY + 64 else adviceY + 21
+	local skipY = math.min(skipNaturalY, math.max(0, height - 48))
+	return {
+		x = x, y = y, tileW = tileW, tileH = tileH, step = step, captionY = captionY,
+		statusY = statusY, adviceY = adviceY, partyRight = partyRight,
+		hullWidth = if compact then 93 else 110,
+		adviceWidth = math.min(270, math.max(76, (if width < 480 then width * 0.72 else width * 0.40) - x)),
+		-- A very short landscape view cannot move the party below the centered objective.
+		objectiveX = if compact and short and width >= 480 then partyRight + 10 elseif tightObjective and skipY < skipNaturalY then x + 64 else 10,
+		objectiveY = if tightObjective then adviceY + 20 else 68,
+		skipY = skipY,
+	}
+end
 
 local ORIGIN = Vector3.new(6000, 0, 0)
 
@@ -1558,12 +1587,28 @@ function NavalBattle.play(opts)
 		gui.Destroying:Connect(function() backdrop:Destroy() end)
 	end
 
+	local party = { members = {} }
+	if not opts.cardOnly then
+		for index = 1, 3 do
+			local data = opts.crewPortraits and opts.crewPortraits[index]
+			if data and (type(data[1]) == "number" or type(data[1]) == "string") and (tonumber(data[1]) or 0) > 0 then
+				table.insert(party.members, { index = index, data = data })
+			end
+		end
+	end
+	local hasParty = #party.members > 0
+
 	if not opts.cardOnly and opts.questObjective then
 		require(script.Parent:WaitForChild("ObjectiveHud")).mount(gui, "NavalObjectiveHud", opts.questObjective, {
 			z = 24,
 			-- 양쪽 선체·함대와 조타 안내 아래의 빈 중앙 줄을 쓴다.
 			position = function(width, height)
 				local side = if width < 520 or width <= height then 10 else math.floor(width * 0.28)
+				if hasParty then
+					local layout = navalPartyLayout(width, height, true, #party.members)
+					if width < 720 then return layout.objectiveX, 10, layout.objectiveY end
+					return math.max(side, layout.partyRight + 10), side, 68
+				end
 				return side, side, 68
 			end,
 		}, { Instance = Instance, Enum = Enum, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3 })
@@ -1706,6 +1751,7 @@ function NavalBattle.play(opts)
 	local myCards, foeCards = {}, {}
 	do
 		local mine = cardRow(0, 0, 32)
+		party.fleetRow = mine
 		table.insert(myCards, { c = card(mine, opts.shipName or "기함", Color3.fromRGB(91, 181, 120), true), share = 1 })
 		for _, f in opts.fleet or {} do
 			table.insert(myCards, { c = card(mine, f, Color3.fromRGB(91, 181, 120), false), share = 0.5 })
@@ -1726,12 +1772,22 @@ function NavalBattle.play(opts)
 	end
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(48, 34, 22))
+	if hasParty then adviceLine.Name = "NavalPartyAdvice" end
 	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
 	adviceLine.ClipsDescendants = false
 	adviceLine.TextXAlignment = Enum.TextXAlignment.Left
 	do
 		local function layoutAdvice()
 			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+			if hasParty then
+				local height = if gui.AbsoluteSize.Y > 0 then gui.AbsoluteSize.Y else battleViewport.Y
+				local pos = navalPartyLayout(width, height, opts.questObjective ~= nil, #party.members)
+				adviceLine.AnchorPoint = Vector2.zero
+				adviceLine.Position = UDim2.fromOffset(pos.x, pos.adviceY)
+				adviceLine.Size = UDim2.fromOffset(pos.adviceWidth, 18)
+				adviceLine.TextSize = if width < 480 then 11 else 13
+				return
+			end
 			local crewCount = math.min(3, math.max(1, #(opts.crewPortraits or {}) - 1))
 			local x = MobileUI.BattleEdge + crewCount * (46 + MobileUI.Gap)
 			local maxLeft = math.max(128, math.floor(width * 0.57) - x)
@@ -1742,7 +1798,7 @@ function NavalBattle.play(opts)
 		layoutAdvice()
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutAdvice)
 	end
-	adviceLine.TextSize = if battleViewport.X < 480 then 12 else 13
+	if not hasParty then adviceLine.TextSize = if battleViewport.X < 480 then 12 else 13 end
 	adviceLine.ZIndex = 25
 	adviceLine.Active = false
 	adviceLine.Visible = true -- [상단 중앙] 모바일에서도 동료 길잡이 도움말 표시.
@@ -1750,29 +1806,36 @@ function NavalBattle.play(opts)
 	adviceLine.BackgroundTransparency = 1
 	adviceLine.TextTransparency = 1
 	adviceLine.TextStrokeTransparency = 1
-	adviceLine.TextWrapped = true
-	local adviceCorner = Instance.new("UICorner")
-	adviceCorner.CornerRadius = UDim.new(0, 14)
-	adviceCorner.Parent = adviceLine
-	do
+	adviceLine.TextWrapped = not hasParty
+	if hasParty then
+		adviceLine.TextTruncate = Enum.TextTruncate.AtEnd
+		adviceLine.TextStrokeColor3 = Color3.fromRGB(18, 23, 29)
+	else
+		local adviceCorner = Instance.new("UICorner")
+		adviceCorner.CornerRadius = UDim.new(0, 14)
+		adviceCorner.Parent = adviceLine
 		local edge = Instance.new("UIStroke")
 		edge.ApplyStrokeMode, edge.Color, edge.Thickness, edge.Parent = Enum.ApplyStrokeMode.Border, Color3.fromRGB(150, 110, 60), 1.5, adviceLine
 		-- 판정이 끝난 뒤 비어 있는 대화 외곽이 남지 않게 배경 페이드와 같이 숨긴다.
 		edge.Transparency = 1
 		adviceLine:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function() edge.Transparency = adviceLine.BackgroundTransparency end)
-	end
-	do
 		local inset = Instance.new("UIPadding")
 		inset.PaddingLeft, inset.PaddingRight, inset.Parent = UDim.new(0, 10), UDim.new(0, 10), adviceLine
 	end
 	local adviceNext, adviceShown = 0, {}
 	local function navalSay(key, text, now, dutyField, receipt, crew)
-		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
+		-- 일회성 회피 조언은 실제 유효 예고만, 직책은 기존 지원이 다시 발생한 경우만 표시한다.
+		local incoming = key == "incoming"
+		if hasParty then
+			if not dutyField and not crew and not incoming then return false end
+			if incoming and adviceShown[key] then return false end
+			if not incoming and now < (adviceShown.dodgeUntil or 0) then return false end
+		end
 		if dutyField then
 			if not receipt and (now < (adviceShown[key] or 0) or now < (adviceShown.dutyNext or 0)) then return false end
-		elseif adviceLine:GetAttribute("NavalDutyActive") then return false
+		elseif not incoming and adviceLine:GetAttribute("NavalDutyActive") then return false
 		elseif not crew and (adviceShown[key] or 0) >= 2 then return false end
-		if not dutyField and not crew and now < adviceNext then return false end
+		if not dutyField and not crew and not incoming and now < adviceNext then return false end
 		local support = receipt
 		if dutyField then
 			if not receipt then
@@ -1802,9 +1865,10 @@ function NavalBattle.play(opts)
 		adviceShown.serial = (adviceShown.serial or 0) + 1
 		local serial = adviceShown.serial
 		adviceNext = now + 9
+		if incoming then adviceShown.dodgeUntil = now + 0.9 end
 		adviceLine:SetAttribute("NavalDutyField", dutyField or "")
 		adviceLine:SetAttribute("NavalDutyActive", support ~= nil)
-		adviceLine.TextColor3 = Color3.fromRGB(48, 34, 22)
+		adviceLine.TextColor3 = if hasParty then Color3.fromRGB(255, 239, 201) else Color3.fromRGB(48, 34, 22)
 		local cue = "sfx_bell"
 		if support then
 			local cues = {
@@ -1831,18 +1895,19 @@ function NavalBattle.play(opts)
 				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
 			end
 		end
-		adviceLine.Text = string.format("%s\n%s", if support then support.companionName elseif crew then crew.name or "동료" else opts.advisorName or "동료", text)
-		adviceLine.BackgroundTransparency = 0.04
+		local speaker = if support then support.companionName elseif crew then crew.displayName or crew.name else opts.advisorName
+		adviceLine.Text = string.format(if hasParty then "%s · %s" else "%s\n%s", speaker or "동료", text)
+		adviceLine.BackgroundTransparency = if hasParty then 1 else 0.04
 		adviceLine.TextTransparency = 0
-		adviceLine.TextStrokeTransparency = 1
-		task.delay(if support then 2.8 elseif crew then 3.2 else 5.5, function()
+		adviceLine.TextStrokeTransparency = if hasParty then 0.24 else 1
+		task.delay(if incoming then 0.75 elseif support then 2.8 elseif crew then 3.2 else 5.5, function()
 			if adviceLine.Parent and adviceShown.serial == serial then
 				adviceLine:SetAttribute("NavalDutyActive", false)
-				adviceShown.fade = Tw:Create(adviceLine, TweenInfo.new(0.6), { BackgroundTransparency = 1, TextTransparency = 1, TextStrokeTransparency = 1 })
+				adviceShown.fade = Tw:Create(adviceLine, TweenInfo.new(if incoming then 0.15 else 0.6), { BackgroundTransparency = 1, TextTransparency = 1, TextStrokeTransparency = 1 })
 				adviceShown.fade:Play()
 			end
 		end)
-		if not crew then Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click") end
+		if not crew and not incoming then Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click") end
 		return true
 	end
 	-- [해전 전술 판넬] 실제 적과의 거리·선측 각·장전 시간으로 다음 행동을 시각화한다.
@@ -1984,14 +2049,20 @@ function NavalBattle.play(opts)
 			-- [카드 지원 겹침 방지] 실제 효과/칩은 모두 유지하고 보이는 높이만 남은 조작 공간에 맞춘다.
 			local panel = Instance.new("ScrollingFrame")
 			panel.AnchorPoint = Vector2.new(1, 0)
-			panel.Position = UDim2.new(1, -16, 0, if battleViewport.X < 480 then 120 elseif battleViewport.X < 720 then 173 else 122)
+			local supportTop = if battleViewport.X < 480 then 120 elseif battleViewport.X < 720 then 173 else 122
+			local supportOffset = 0
+			if hasParty and battleViewport.X < 520 then
+				local pos = navalPartyLayout(battleViewport.X, battleViewport.Y, opts.questObjective ~= nil, #party.members)
+				supportOffset = math.max(0, pos.adviceY + 19 - supportTop)
+			end
+			panel.Position = UDim2.new(1, -16, 0, supportTop + supportOffset)
 			local entriesHeight = 24 + #entries * 30
 			-- [세로 폰] 104px 포 사격 버튼의 상단보다 10px 위에서 스크롤 영역을 끝낸다.
 			local availableHeight = if battleViewport.X < 480 then math.max(34, battleViewport.Y - 482)
 				elseif battleViewport.X < 720 then math.max(54, battleViewport.Y - 405)
 				else math.max(54, battleViewport.Y - 330)
 			panel.Size = UDim2.fromOffset(if battleViewport.X < 480 then 166 else 190,
-				math.min(entriesHeight, availableHeight))
+				math.min(entriesHeight, math.max(34, availableHeight - supportOffset)))
 			panel.CanvasSize = UDim2.fromOffset(0, entriesHeight)
 			panel.ScrollingDirection = Enum.ScrollingDirection.Y
 			panel.ScrollBarThickness = 3
@@ -2269,9 +2340,9 @@ function NavalBattle.play(opts)
 	skip.TextWrapped = battleViewport.X < 480
 	skip:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	skip.Activated:Connect(finish)
-	do
-		for index, data in opts.crewPortraits or {} do
-			if not data[1] then continue end
+	if hasParty then
+		for _, member in party.members do
+			local index, data = member.index, member.data
 			local portrait = Instance.new(if index == 1 then "ImageLabel" else "ImageButton")
 			portrait.Name = if index == 1 then "NavalCaptainPortrait" else "NavalCrewPortrait"
 			portrait.BackgroundTransparency = 1
@@ -2279,13 +2350,33 @@ function NavalBattle.play(opts)
 			portrait.ImageRectOffset = data[2] or Vector2.zero
 			portrait.ImageRectSize = data[3] or Vector2.zero
 			portrait.ScaleType = Enum.ScaleType.Crop
-			local scale = if battleViewport.Y < 500 then 0.76 else 0.82
-			portrait.Size = UDim2.fromOffset(math.round(56 * scale), math.round(80 * scale))
-			portrait.Position = UDim2.fromOffset(MobileUI.BattleEdge + math.max(0, index - 2) * (math.round(56 * scale) + MobileUI.Gap), if index == 1 then 8 else 73)
-			portrait.Parent = gui
+			portrait.ZIndex = 25
+			portrait.Parent = gui -- existing support lookup expects the crew button to be a direct child
+			member.portrait = portrait
 			Instance.new("UICorner", portrait).CornerRadius = UDim.new(0, 2)
 			local edge = Instance.new("UIStroke")
 			edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(226, 182, 92), 2, portrait
+			local name = data.displayName or data.name
+			if type(name) ~= "string" or name == "" then name = if index == 1 then "선장" else "동료" end
+			local caption = label(gui, name, 12, Color3.fromRGB(255, 239, 201), true)
+			caption.Name = "NavalPartyName"
+			caption.TextXAlignment = Enum.TextXAlignment.Left
+			caption.TextTruncate = Enum.TextTruncate.AtEnd
+			caption.TextStrokeTransparency = 0.24
+			caption.TextStrokeColor3 = Color3.fromRGB(18, 23, 29)
+			caption.ZIndex = 25
+			member.caption = caption
+			local emblem = Instance.new("ImageLabel")
+			if OriginEmblems.apply(emblem, data.originId, AssetIds) then
+				emblem.Name = "NavalPartyOriginEmblem"
+				emblem.BackgroundTransparency = 1
+				emblem.Size = UDim2.fromOffset(14, 14)
+				emblem.ZIndex = 25
+				emblem.Parent = gui
+				member.emblem = emblem
+			else
+				emblem:Destroy()
+			end
 			if portrait:IsA("ImageButton") then
 				portrait.AutoButtonColor, portrait.Selectable = false, false
 				portrait:SetAttribute("CompanionId", data.memberId)
@@ -2300,9 +2391,30 @@ function NavalBattle.play(opts)
 				end)
 			end
 		end
-		if not opts.cardOnly and opts.crewPortraits and ((opts.crewPortraits[1] and opts.crewPortraits[1][1]) or #opts.crewPortraits > 1) then
-			skip.Position = UDim2.fromOffset(MobileUI.BattleEdge + 56, if battleViewport.X < 520 then 84 else 122)
+		local function placeParty()
+			local size = gui.AbsoluteSize
+			local width, height = if size.X > 0 then size.X else battleViewport.X, if size.Y > 0 then size.Y else battleViewport.Y
+			local layout = navalPartyLayout(width, height, opts.questObjective ~= nil, #party.members)
+			for i, member in party.members do
+				local x = layout.x + (i - 1) * layout.step
+				member.portrait.Size = UDim2.fromOffset(layout.tileW, layout.tileH)
+				member.portrait.Position = UDim2.fromOffset(x, layout.y)
+				local inset = 0
+				if member.emblem then
+					member.emblem.Position = UDim2.fromOffset(x, layout.captionY)
+					inset = 17
+				end
+				member.caption.Position = UDim2.fromOffset(x + inset, layout.captionY)
+				member.caption.Size = UDim2.fromOffset(layout.step - 6 - inset, 15)
+				member.caption.TextSize = if width < 480 then 11 else 12
+			end
+			meFill.Parent.Position = UDim2.fromOffset(layout.x, layout.statusY + 8)
+			meFill.Parent.Size = UDim2.fromOffset(layout.hullWidth, 18)
+			party.fleetRow.Position = UDim2.fromOffset(layout.x + layout.hullWidth + 8, layout.statusY)
+			skip.Position = UDim2.fromOffset(layout.x, layout.skipY)
 		end
+		placeParty()
+		table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeParty))
 	end
 	local phase = "duel" -- duel → board → end (도주 중엔 fleeing)
 	-- [함선 특화 2스킬] 기존 Ships.trait에서 선박 역할을 읽는다. 모든 기함은 포 사격(Q) + 특화(E) 정확히 두 개.
@@ -6550,6 +6662,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local ring = part(folder, Vector3.new(0.4, diameter, diameter), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
 		ring.Transparency = 0.45
 		local t0 = os.clock()
+		if hasParty and opts.advisorName and onLand and not decoy and not cardBusy
+			and (me.pos - center).Magnitude <= (bossRadius or 20) then
+			navalSay("incoming", "붉은 원 밖으로 벗어나요!", t0)
+		end
 		local conn
 		conn = RunService.Heartbeat:Connect(function()
 			local k = (os.clock() - t0) / 0.9
@@ -8106,7 +8222,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 			end
 			local wf = windFactor(me.theta)
-			if phase == "duel" and not opts.cardOnly and not finished then
+			if not hasParty and phase == "duel" and not opts.cardOnly and not finished then
 				local dist = (foe.pos - me.pos).Magnitude
 				if RT and (stickThrottle or throttle) > 0 then
 					navalSay("duty_helm", "바람을 타고 돌파하겠소!", now, "speed")
@@ -8136,7 +8252,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if now < (me.bossSlowUntil or 0) then me.speed *= 0.65 end
 			if cardBusy then me.speed = 0 end
 			me.pos += forward(me.theta) * me.speed * dt
-			if RT and phase == "duel" and me.speed > 0 and dt > 0 then me.supportCue("speed") end
+			if RT and phase == "duel" and me.speed > 0 and dt > 0 then
+				me.supportCue("speed")
+				if hasParty then navalSay("duty_helm", "바람을 타고 돌파하겠소!", now, "speed") end
+			end
 			if rt and not rt.ended and now < (me.bossPullUntil or 0) then
 				local pull = foe.pos - me.pos
 				if pull.Magnitude > 40 then me.pos += pull.Unit * math.min(8 * dt, pull.Magnitude - 40) end
