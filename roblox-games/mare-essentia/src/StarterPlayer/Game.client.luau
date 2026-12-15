@@ -3731,6 +3731,15 @@ do
 				todo += 1
 			end
 		end
+		local kitchen = view.tavernKitchen
+		if kitchen and kitchen.portId == view.player.portId and kitchen.phase ~= "running" then
+			local card = goal("주점 · 요리와 운영권", if kitchen.phase == "recipe" then "잠김 · 현지 주점의 레시피 의뢰부터 확인하세요." else "직접 요리하고 첫 손님을 대접하면 운영권 의뢰를 마칠 수 있어요.", nil, COLORS.gold)
+			mkButton(card, "주점 활동 열기", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+				close()
+				H.goAdvice("board", { tavernKitchen = true, page = "visit" })
+			end, true).LayoutOrder = 4
+			todo += 1
+		end
 		if todo == 0 then
 			goal("할 일이 없어요", "항구를 둘러보고 새 의뢰를 찾아보세요.", nil)
 		end
@@ -25348,6 +25357,39 @@ function RENDERERS.board()
 	if page == "visit" then
 	-- 3) 주점에서 할 수 있는 일
 	add(function() return mkHeader(content, "주점에서") end)
+	do
+		local kitchen = view.tavernKitchen
+		if kitchen and kitchen.portId == view.player.portId then
+			add(function()
+				local phase, title, body, button, action, payload = kitchen.phase, "암스테르담 주방"
+				if phase == "recipe" then
+					body = "레시피 잠김 · 치즈 한 개를 주점 주인에게 건네 조리법을 배워요."
+					button, action, payload = if kitchen.lessonReady then "레시피 의뢰 완료" else "치즈 한 개 건네기",
+						if kitchen.lessonReady then "Claim" else "TurnIn", {questId=kitchen.recipeQuestId}
+				elseif phase == "guest_serve" then
+					body = "수프 한 그릇 완성 · 첫 손님의 무료 시식 주문"
+					button, action = "첫 손님에게 대접", "TavernServeGuest"
+				elseif phase == "permit_claim" then
+					body = "첫 손님에게 대접했어요. 주점 의뢰를 완료하고 운영권을 확인하세요."
+					button, action, payload = "첫 손님 의뢰 완료", "Claim", {questId=kitchen.permitQuestId}
+				elseif phase == "open" then
+					body = "운영권 의뢰 완료 · 이 주점의 첫 주방을 등록할 수 있어요."
+					button, action = "주방 운영 시작", "TavernOpenKitchen"
+				else
+					body = if phase == "running" then "주방 운영 등록 · 유료 주문은 아직 준비 중이에요." else "첫 손님의 수프 · 보유 화물에서 재료를 써요."
+					button, action = "수프 한 그릇 조리", "TavernCook"
+				end
+				if kitchen.learned then
+					body ..= string.format("\n%s · 치즈 %d/1 · 우유 %d/1\n완성 %d그릇 · 요리 경험치 %d", kitchen.dishName, kitchen.cheese, kitchen.milk, kitchen.prepared, kitchen.xp)
+				end
+				local enabled = (action ~= "TavernCook" or (kitchen.cheese >= 1 and kitchen.milk >= 1 and kitchen.prepared < 4))
+					and (action ~= "TurnIn" or kitchen.cheese >= 1)
+				return mkRow(content,title,body,{{text=button,color=COLORS.gold,enabled=enabled,onClick=function()
+					call(action,payload or {revision=kitchen.revision})
+				end}},126)
+			end)
+		end
+	end
 	add(function()
 		return H.tileGrid({
 			{ icon = "quest", title = "일반 소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
@@ -30100,6 +30142,11 @@ function H.openGuideDestination(tab, step)
 		return
 	end
 	menuToggle.Visible = false
+	if tab == "board" and step and step.tavernKitchen then
+		H.tavernMenuPage = "visit"
+		openTab("board",nil,nil,"visit",true)
+		return
+	end
 	if tab == "scholar" and step and step.knowledgeCardId then
 		for _, card in (view and view.codex and view.codex.cards) or {} do
 			if card.id == step.knowledgeCardId and not card.found then

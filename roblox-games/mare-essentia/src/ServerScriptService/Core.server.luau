@@ -766,7 +766,8 @@ local function loadSession(player)
 end
 
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
-local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction)
+local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore)
+	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
@@ -774,6 +775,13 @@ local function writePlayerSnapshot(player, session, data, claim, research, reser
 			session.marketSaveStamp, marketAction)
 		if decision == "stale" then return nil end
 		if decision == "replay" then return previous end
+		if tavernBefore then
+			local guarded, kitchenDecision = S.TavernKitchen.applyUpdate(previous, tavernBefore, data)
+			if not guarded then decision="tavern_wait"; return nil end
+			if kitchenDecision=="ALREADY" then return previous end
+			guarded.marketSaveStamp=data.marketSaveStamp
+			return guarded
+		end
 		return data
 	end)
 	if stored then
@@ -1124,6 +1132,7 @@ end
 local function processMarketOperator(player, session, name, payload)
 	local state = session.state
 	local service = S.MarketOperator
+	if session.pendingTavernKitchen then return {ok=false, message="주방 장부 확인 중이에요."} end
 	local function answer(ok, message, include)
 		return { ok = ok, message = message or "",
 			view = if include and state and sessions[player] == session and not session.closing then S.View.build(state, ctx) else nil }
@@ -1182,6 +1191,79 @@ local function processMarketOperator(player, session, name, payload)
 	return answer(true, pending.message, name ~= nil)
 end
 
+local function processTavernKitchen(player, session, state, action, payload)
+	local service = S.TavernKitchen
+	local pending = session.pendingTavernKitchen
+	if not store or not session.canSave or not session.marketSaveStamp or session.closing or session.saving
+		or session.pendingRoyalGrant or session.pendingMarketOperator or session.firstResearchBusy
+		or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
+		or state._firstSupplyInvalid or state._tavernKitchenInvalid or state.pendingBattle
+		or (state.municipalSale and state.municipalSale.stage=="reserved") or (session.inFlight or 0)>1
+		or S.SeaLifeCapture.hasUnconfirmedSettlement(state) then
+		return {ok=false,message="저장할 수 있는 항구 상태에서 다시 확인해 주세요."}
+	end
+	if type(payload.revision)~="number" then return {ok=false,message="주방 기록을 먼저 다시 열어 주세요."} end
+	for key in payload do if key~="revision" then return {ok=false,message="잘못된 주방 요청이에요."} end end
+	if pending and (pending.action~=action or pending.revision~=payload.revision) then
+		return {ok=false,message="확인 중인 같은 주방 작업을 다시 눌러 주세요."}
+	end
+	local now=os.clock()
+	if now-(session.lastTavernAttempt or -math.huge)<6 then return {ok=false,message="주방 장부 저장 후 잠시 뒤 다시 눌러 주세요."} end
+	local before, draft
+	if not pending then
+		before=S.State.serialize(state)
+		local status
+		draft,status=service.prepare(before,{action=action,revision=payload.revision,id=HttpService:GenerateGUID(false)},{
+			validQuest=function(id,port,kind)
+				local q=D.Quests.ById[id]
+				return q~=nil and q.portId==port and q.kind==kind
+			end,
+			canVisit=function(_,port)
+				return state.portId==port and D.PortEras.isOpen(port,S.State.year(state)) and not state.pendingBattle
+					and not state._voyageSchool and state.voyageChoice==nil
+			end,
+			quote=function(_,port,id)
+				local good=D.Ports.Goods[id]
+				if not good or port~=state.portId then return nil end
+				local ev=ctx.market:eventMult(port,id)*S.History.mult(state,port,id)*S.Econ.marketFactor(state,port,id)
+				return D.TradeMath.getPrice(port,id,ctx.market:get(port,id),ev*S.Knowledge.supplyMult(state,port,id))
+			end,
+			removeCargo=S.State.removeCargo,
+		})
+		if not draft or status~="READY" then
+			local reasons={RECIPE_QUEST_REQUIRED="주점 레시피 의뢰를 먼저 완료해 주세요.",PERMIT_QUEST_REQUIRED="첫 손님 의뢰를 완료해야 운영권이 열려요.",
+				MISSING_INGREDIENTS_OR_QUOTE="치즈와 우유 또는 현재 현지 시세를 확인해 주세요.",CAPACITY_OR_MARKET="주방에 완성된 요리를 먼저 확인해 주세요."}
+			return {ok=false,message=reasons[status] or "주방 기록이나 현재 조건을 다시 확인해 주세요.",view=S.View.build(state,ctx)}
+		end
+		pending={action=action,revision=payload.revision,before=before,snapshot=draft}
+		session.pendingTavernKitchen=pending
+	end
+	session.saving,session.lastTavernAttempt=true,now
+	local ok,stored,decision=pcall(writePlayerSnapshot,player,session,pending.snapshot,nil,nil,nil,nil,pending.before)
+	session.saving=false
+	if not ok then return {ok=false,message="저장 결과를 확인 중이에요. 같은 주방 버튼으로 다시 확인해 주세요."} end
+	if not stored then
+		session.pendingTavernKitchen=nil
+		return {ok=false,message=if decision=="tavern_wait" then "이전 화물·퀘스트 기록이 저장되면 다시 눌러 주세요." else "다른 저장 이후 주방 기록을 다시 열어 주세요."}
+	end
+	local confirmed=stored.tavernKitchen
+	if sessions[player]~=session or not confirmed or confirmed.lastRequest~=pending.snapshot.tavernKitchen.lastRequest then
+		session.saveSuperseded=true
+		return {ok=false,message="주방 기록이 현재 접속과 달라요. 다시 접속해 주세요."}
+	end
+	session.pendingTavernKitchen=nil
+	state.tavernKitchen=confirmed
+	if action=="TavernCook" then state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats end
+	if action=="TavernServeGuest" then
+		-- Loading/Claim may reconstruct this one progress marker from the same persisted receipt.
+		if S.Quest.recordTavernGuest(state) then session.dirty=true end
+	end
+	local note=if action=="TavernCook" then "치즈 우유 수프 한 그릇 완성 · 요리 경험치 +1"
+		elseif action=="TavernServeGuest" then "손님에게 한 그릇을 대접했어요. 주점에서 운영권 의뢰를 완료하세요."
+		else "암스테르담 주방 운영권 등록 · 유료 주문은 아직 열리지 않았어요."
+	return {ok=true,message=note,view=S.View.build(state,ctx)}
+end
+
 local function onInvoke(player, action, payload)
 	local session = sessions[player]
 	if session and session.closing then
@@ -1205,6 +1287,12 @@ local function onInvoke(player, action, payload)
 
 	if session.saveSuperseded then
 		return { ok = false, message = "다른 접속에서 저장이 갱신됐어요. 다시 접속해 주세요." }
+	end
+	if session.state and session.state._tavernKitchenInvalid then
+		return {ok=false,message="주방 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
+	end
+	if session.pendingTavernKitchen and action~=session.pendingTavernKitchen.action then
+		return {ok=false,message="주방 장부 확인 중이에요. 같은 작업을 다시 확인해 주세요."}
 	end
 	if session.state and session.state._marketOperatorInvalid then
 		return { ok = false, message = "예약한 시장 화물을 안전하게 읽지 못했어요. 기존 장부는 수정하지 않았어요." }
@@ -1392,6 +1480,10 @@ local function onInvoke(player, action, payload)
 		return { ok = ok, message = note, view = S.View.build(state, ctx) }
 	end
 	if S.MarketOperator.handlers[action] then return processMarketOperator(player, session, action, payload) end
+	if action=="TavernCook" or action=="TavernServeGuest" or action=="TavernOpenKitchen" then
+		return processTavernKitchen(player,session,state,action,payload)
+	end
+	if action=="Claim" and payload.questId=="q_tavern_amsterdam_first_order" then S.Quest.recordTavernGuest(state) end
 
 	if action == "RoyalGrantClaim" then
 		return claimRoyalGrant(player, session, state, payload.year)
@@ -1671,7 +1763,7 @@ task.spawn(function()
 			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)
 			local retryAt = techId and session.firstResearchRetry and session.firstResearchRetry[techId] or 0
 			if techId and store and S.Econ.worldFirstDiscovery and session.canSave and not session.saveSuperseded and not session.pendingRoyalGrant
-				and not session.pendingMarketOperator
+				and not (session.pendingMarketOperator or session.pendingTavernKitchen)
 				and not state.pendingBattle and not session.saving and not session.closing
 				and (session.firstResearchActiveCalls or 0) == 0 and os.clock() >= retryAt then
 				task.spawn(function()
