@@ -2061,8 +2061,9 @@ function VoyageScene.play(info)
 	local yaw = yawOf(select(2, positionAt(pts, cum, 0)))
 	local dist = 0
 	local fading = false
-	while not skipped and dist < total and gui.Parent do
-		local dt = RunService.Heartbeat:Wait()
+	-- Frame temporaries must not consume the scene setup's local-register
+	-- budget. The same calling thread still waits on Heartbeat before each step.
+	local function applyVoyageFrame(dt)
 		local quality, visualScale = Pose.visualTier(), Pose.visualScale()
 		t += dt
 		beaconTick += dt
@@ -2786,6 +2787,10 @@ function VoyageScene.play(info)
 				end
 			end)
 		end
+	end
+
+	while not skipped and dist < total and gui.Parent do
+		applyVoyageFrame(RunService.Heartbeat:Wait())
 	end
 
 	-- 결과 패널을 잠깐 읽게 둔다
