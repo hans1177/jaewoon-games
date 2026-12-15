@@ -93,6 +93,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  # Build an actual surface index in the garment's existing rest coordinates.
  bpy.context.view_layer.update()
  points=[garment.matrix_world@v.co for v in garment.data.vertices]
+ if not points or not all(math.isfinite(c) for p in points for c in p):raise ValueError('WARDROBE_EMPTY_OR_NONFINITE_SURFACE')
+ bounds_min=Vector(tuple(min(p[i] for p in points) for i in range(3)))
+ bounds_max=Vector(tuple(max(p[i] for p in points) for i in range(3)))
  faces=[tuple(p.vertices) for p in garment.data.polygons]
  surface=BVHTree.FromPolygons(points,faces,all_triangles=False)
  # Append/import only the reference cage; its topology and UVs remain intact.
@@ -144,6 +147,8 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  eps=max_offset*0.0001
  moved=0
  largest=0.0
+ eligible=0; missed=0; outside_budget=0; ray_limit=0; exhausted=0
+ precision_retries=0; precision_recovered=0; extended_rays=0
  rework=alignment.get('learningRework') if isinstance(alignment,dict) else None
  clearance=0.0
  if rework is not None:
@@ -163,18 +168,47 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   normal=(normal_matrix@v.normal).normalized()
   if normal.length_squared<1e-12:continue
   origin=matrix@v.co
-  start=origin-normal*eps
+  eligible+=1
+  # [실측 범위] 원본 경계와 교차하는 광선만 처리하고 기존 이동 상한을 지킨다.
+  near=0.0; far=float('inf')
+  for axis in range(3):
+   d=normal[axis]; lo=bounds_min[axis]-eps; hi=bounds_max[axis]+eps
+   if abs(d)<1e-12:
+    if origin[axis]<lo or origin[axis]>hi:far=-1.0;break
+   else:
+    a=(lo-origin[axis])/d; b=(hi-origin[axis])/d
+    near=max(near,min(a,b));far=min(far,max(a,b))
+  if far<near:
+   missed+=1;continue
+  if near>max_offset:
+   outside_budget+=1;continue
+  if far>max_offset:ray_limit+=1
   farthest=None
-  distance_left=max_offset+eps
-  for _ in range(64):
-   hit,_,_,distance=surface.ray_cast(start,normal,distance_left)
-   if hit is None:break
-   offset=(hit-origin).dot(normal)
-   if offset>=0:farthest=offset
-   advance=max(distance+eps,eps)
-   distance_left-=advance
-   if distance_left<=0:break
-   start+=normal*advance
+  ray_end=min(max_offset,far)
+  for attempt,step in enumerate((eps,eps*.1)):
+   if attempt:precision_retries+=1
+   start=origin-normal*step
+   distance_left=ray_end+step
+   best=None; complete=False
+   for iteration in range(256):
+    hit,_,_,distance=surface.ray_cast(start,normal,distance_left)
+    if hit is None:
+     complete=True;break
+    offset=(hit-origin).dot(normal)
+    if 0<=offset<=max_offset:best=offset if best is None else max(best,offset)
+    advance=max(distance+step,step)
+    distance_left-=advance
+    if distance_left<=0:
+     complete=True;break
+    start+=normal*advance
+    if iteration==63:extended_rays+=1
+   if not complete:
+    exhausted+=1
+    continue
+   if best is not None:
+    farthest=best
+    if attempt:precision_recovered+=1
+    break
   if farthest is not None:
    # [검증 실패 재가공] 동일 원본의 관통 실패에서만 작은 여유 후보를 만든다.
    # 실제 교차점과 기존 최대 이동 한도를 보존하며 착용 합격으로 취급하지 않는다.
@@ -182,7 +216,10 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
    v.co=inv@(origin+normal*offset)
    moved+=1
    largest=max(largest,offset)
- if moved==0:raise ValueError('No outward cloth intersections; check rest alignment')
+ if moved==0:
+  if eligible and outside_budget+missed==eligible and outside_budget:raise ValueError('WARDROBE_OFFSET_BUDGET_EXCEEDED')
+  if exhausted:raise ValueError('WARDROBE_RAY_ITERATION_EXHAUSTED')
+  raise ValueError('WARDROBE_NO_OUTWARD_INTERSECTIONS')
  outer.data.update()
  for cage in (inner,outer):
   cage.display_type='WIRE'
@@ -200,6 +237,11 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   'officialTemplateSha256':template_sha,
   'cageVertices':len(inner.data.vertices),'cageFaces':len(inner.data.polygons),
   'outerMovedVertices':moved,'maxOuterOffset':largest,
+  'fitDiagnostics':{'method':'MEASURED_SOURCE_RAY_BOUNDS','eligibleVertices':eligible,
+   'raysOutsideSourceBounds':missed,'raysOutsideOffsetBudget':outside_budget,
+   'raysLimitedByOffsetBudget':ray_limit,'rayIterationLimitReached':exhausted,
+   'extendedRays':extended_rays,'precisionRetries':precision_retries,'precisionRecovered':precision_recovered,
+   'maxOffsetBudget':max_offset,'learningState':'PENDING_NATIVE_EVIDENCE'},
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
   'restFitFeedback':alignment.get('fitFeedback') if isinstance(alignment,dict) else None,
@@ -240,9 +282,12 @@ def parallel_blender(arguments,requested=4,allow_partial=False):
    threads=max(1,cpu//len(batch))
    def launch(args):
     result=subprocess.run([bpy.app.binary_path,'--background','--factory-startup','--disable-autoexec','--threads',str(threads),'--python-exit-code','1','--python',str(D/'fit.py'),'--',*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace')
-    return args,result.returncode
-   for args,code in pool.map(launch,batch):
-    if code:failed.append((args,code))
+    known=('WARDROBE_EMPTY_OR_NONFINITE_SURFACE','WARDROBE_NO_OUTWARD_INTERSECTIONS',
+      'WARDROBE_OFFSET_BUDGET_EXCEEDED','WARDROBE_RAY_ITERATION_EXHAUSTED')
+    reason=next((code for code in known if code in result.stdout),'WARDROBE_WORKER_EXIT')
+    return args,result.returncode,reason
+   for args,code,reason in pool.map(launch,batch):
+    if code:failed.append((args,code,reason))
  if failed and not allow_partial:raise RuntimeError('WARDROBE_WORKER_FAILED count='+str(len(failed))+' exit='+str(failed[0][1]))
  return failed
 
@@ -489,9 +534,12 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
     raise ValueError('Private candidate identity mismatch')
    rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256'],
      'sourceSha256':row['sourceSha256'],'restFitFeedback':row.get('restFitFeedback'),
-     'learningRework':row.get('learningRework')})
+     'learningRework':row.get('learningRework'),'fitDiagnostics':row.get('fitDiagnostics')})
  summary={'stage':'PRIVATE_CAGE_CANDIDATES','requested':len(sources),'completed':len(rows),'rows':rows,
    'rejected':rejected,'workerFailures':len(failed),'learningRevision':args.learning_revision,
+   'failureEvidence':[{'source':Path(cmd[cmd.index('--cage-source')+1]).name,
+     'sourceSha256':file_hash(Path(cmd[cmd.index('--cage-source')+1])),
+     'exitCode':code,'reason':reason} for cmd,code,reason in failed],
    'learnedReworkCount':sum(bool(r.get('learningRework')) for r in rows),'learningState':'PENDING_NATIVE_EVIDENCE',
    'nativeWearVerified':False,'registrationApproved':False}
  (out/'cage-summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
@@ -747,13 +795,13 @@ def resident_inventory(argv):
     commands.append(['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(tmp)])
     attempt_paths[row['sourceSha256']]=tmp
    failed=parallel_blender(commands,workers,allow_partial=True)
-   failed_paths={Path(args[args.index('--private-output')+1]) for args,code in failed}
+   failed_paths={Path(args[args.index('--private-output')+1]):reason for args,code,reason in failed}
    if attempt=='parallel':initial_failures=len(failed)
    unresolved=[]
    for src,row,dest in entries:
     sha=row['sourceSha256'];tmp=attempt_paths[sha]
     measured,cause=read_measurement(tmp,sha)
-    if tmp in failed_paths:cause='MEASUREMENT_WORKER_EXIT'
+    if tmp in failed_paths:cause=('MEASUREMENT_WORKER_EXIT' if failed_paths[tmp]=='WARDROBE_WORKER_EXIT' else failed_paths[tmp])
     if cause is not None:
      row['measurementFailureCause']=cause
      unresolved.append((src,row,dest));continue
