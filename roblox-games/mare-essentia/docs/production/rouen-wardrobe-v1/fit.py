@@ -190,6 +190,7 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   'outerMovedVertices':moved,'maxOuterOffset':largest,
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
+  'restFitFeedback':alignment.get('fitFeedback') if isinstance(alignment,dict) else None,
   'candidateSha256':file_hash(target),
   'alignment':None if isinstance(alignment,dict) else [[float(x) for x in row] for row in alignment],
   'nativeWearVerified':False,'registrationApproved':False,
@@ -312,19 +313,36 @@ def fit_rest_vertices(inner,vertex_parts,bones):
   r2=((a[:,None,:]-b[None,:,:])**2).sum(axis=2)
   return .5*r2*np.log(np.maximum(r2,1e-30))
  poly=np.c_[np.ones(len(x)),x]
- system=np.block([[kernel(x,x)+np.eye(len(x))*1e-9,poly],[poly.T,np.zeros((3,3))]])
+ # [실측 피드백] Preserve the existing solution when it passes. If the
+ # actual landmark error or bounds reject it, retry bounded conditioning
+ # against the same measurements, never relaxing the original limits.
  values=targets.copy();values[:,1]-=anchors[:,1]*scale
- coeff=np.linalg.solve(system,np.vstack([values,np.zeros((3,3))]))
- def evaluate(points):
-  q=(points[:,[0,2]]-center)/span
-  result=np.c_[kernel(q,x),np.ones(len(q)),q]@coeff
-  result[:,1]+=points[:,1]*scale
-  return result
- mapped=evaluate(vertices)
- error=float(np.linalg.norm(evaluate(anchors)-targets,axis=1).max())
- if not np.isfinite(mapped).all() or error>.002 or np.ptp(mapped,axis=0).max()>np.ptp(targets,axis=0).max()*3:
-  raise ValueError('Unstable anatomical alignment')
- return mapped.tolist(),error
+ rhs=np.vstack([values,np.zeros((3,3))])
+ gram=kernel(x,x)
+ limit=float(np.ptp(targets,axis=0).max()*3)
+ attempts=[]
+ for regularization in (1e-9,1e-8,1e-7,1e-6,1e-5):
+  system=np.block([[gram+np.eye(len(x))*regularization,poly],[poly.T,np.zeros((3,3))]])
+  try:coeff=np.linalg.solve(system,rhs)
+  except np.linalg.LinAlgError:
+   attempts.append({'regularization':regularization,'reason':'SINGULAR_LANDMARK_SYSTEM'})
+   continue
+  def evaluate(points):
+   q=(points[:,[0,2]]-center)/span
+   result=np.c_[kernel(q,x),np.ones(len(q)),q]@coeff
+   result[:,1]+=points[:,1]*scale
+   return result
+  mapped=evaluate(vertices)
+  error=float(np.linalg.norm(evaluate(anchors)-targets,axis=1).max())
+  if not np.isfinite(mapped).all() or not math.isfinite(error):
+   attempts.append({'regularization':regularization,'reason':'NONFINITE_MAPPING'})
+   continue
+  extent=float(np.ptp(mapped,axis=0).max())
+  reason='LANDMARK_ERROR' if error>.002 else 'EXCESSIVE_BOUNDS' if extent>limit else 'REST_GEOMETRY_ACCEPTED'
+  attempts.append({'regularization':regularization,'reason':reason,'landmarkError':error,'extent':extent})
+  if reason=='REST_GEOMETRY_ACCEPTED':
+   return mapped.tolist(),error,{'selectedRegularization':regularization,'attempts':attempts}
+ raise ValueError('Unstable anatomical alignment: '+','.join(a['reason'] for a in attempts))
 
 def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
  import json,tempfile
@@ -339,9 +357,9 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
    try:
     bones={b['name']:b for b in row['bones']}
     shoe=src.stem in ('outfit_korea_boot_left-fit-v1','outfit_korea_boot_right-fit-v1')
-    mapped,error=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones)
+    mapped,error,fit_feedback=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones)
     plan={'method':'OFFICIAL_UV_SEAM_SOURCE_REST_CANDIDATE','sourceSha256':row['sha256'],
-      'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error}
+      'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error,'fitFeedback':fit_feedback}
     if shoe:
      side='Left' if '_left-' in src.stem else 'Right'
      foot=[i for i,parts in enumerate(vertex_parts) if side+'Foot' in parts]
@@ -361,7 +379,8 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
     commands.append(['--cage-template',str(args.cage_template.resolve()),'--template-sha256',args.template_sha256,
       '--cage-source',str(src),'--alignment',str(path),'--max-offset','.6','--private-output',str(dest),'--workers','1'])
    except (ValueError,ArithmeticError,RuntimeError) as exc:
-    rejected.append({'source':src.name,'reason':type(exc).__name__})
+    rejected.append({'source':src.name,'sourceSha256':row['sha256'],'reason':type(exc).__name__,
+      'diagnostic':str(exc)[:240] if isinstance(exc,ValueError) else type(exc).__name__})
   failed=parallel_blender(commands,4,allow_partial=True)
  rows=[]
  for src in sources:
@@ -373,7 +392,8 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
     raise ValueError('Private candidate identity mismatch')
    rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256']})
  summary={'stage':'PRIVATE_CAGE_CANDIDATES','requested':len(sources),'completed':len(rows),'rows':rows,
-   'rejected':rejected,'workerFailures':len(failed),'nativeWearVerified':False,'registrationApproved':False}
+   'rejected':rejected,'workerFailures':len(failed),'learningState':'PENDING_NATIVE_EVIDENCE',
+   'nativeWearVerified':False,'registrationApproved':False}
  (out/'cage-summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
  print('MARE_WARDROBE_CANDIDATES='+str(len(rows))+'/'+str(len(sources)),flush=True)
 
