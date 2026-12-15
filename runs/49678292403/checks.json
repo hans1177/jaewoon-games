@@ -1,57 +1,44 @@
 {
-  "runId": "49563249199",
+  "runId": "49678292403",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-official-fit-review.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
+  "scriptSha256": "9af25e3db28c5de95a022422826b922c5196749f3195fda7e9b88ac8a4d1cef0",
   "portBatch": null,
-  "sourceRevision": "4b2f9657f66955ed4f9867e4fc9d46de9c8c9f7c",
-  "result": "FAIL",
+  "sourceRevision": "71ac5baea65629ce3c1c4f9b68bed917d86dd5d4",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-49563249199",
+    "name": "studio-frames-49678292403",
     "retentionDays": 1,
-    "runId": "49563249199"
+    "runId": "49678292403"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "4428f52086726a34327b1dd1e154027411571e4f",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "5a9b89ad07aa457167f7b56f0ebe985e10542b36",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 21,
-    "completedSteps": 21,
+    "plannedSteps": 42,
+    "completedSteps": 42,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 6,
     "capturedFrames": 6,
-    "abortedEarly": true
+    "abortedEarly": false
   },
-  "errors": [
-    "step20:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] per,humanoid_enemy.lower,humanoid_enemy.hair,humanoid_enemy.hat,humanoid_enemy.beard,humanoid_enemy.leftShoe,humanoid_enemy.rightShoe,humanoid_enemy.accessory | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          20
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4b2f9657f66955ed4f9867e4fc9d46de9c8c9f7c",
+    "sourceRevision": "71ac5baea65629ce3c1c4f9b68bed917d86dd5d4",
     "exactScript": false,
-    "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
+    "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -76,7 +63,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "cc15e7bbe61b940e44be24ad6be2f0df3c58bc6b",
+        "documentBlob": "9761bd0b86ac12a922771cf5b759c155b2d034a5",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -429,26 +416,24 @@
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 6,
-      "type": "capture",
-      "name": "official_london_docker_boots_step_a",
+      "step": 5,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "official_london_docker_boots_step_a-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 7,
@@ -460,10 +445,10 @@
     {
       "step": 8,
       "type": "capture",
-      "name": "official_london_docker_boots_step_b",
+      "name": "f_trade",
       "status": "PASS",
       "screenshots": [
-        "official_london_docker_boots_step_b-0.jpg"
+        "f_trade-0.jpg"
       ]
     },
     {
@@ -475,58 +460,54 @@
     },
     {
       "step": 10,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "capture",
-      "name": "official_london_royal_gardener_top_step_a",
-      "status": "PASS",
-      "screenshots": [
-        "official_london_royal_gardener_top_step_a-0.jpg"
-      ]
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "capture",
-      "name": "official_london_royal_gardener_top_step_b",
-      "status": "PASS",
-      "screenshots": [
-        "official_london_royal_gardener_top_step_b-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 14,
       "type": "capture",
-      "name": "fixed_london_trade_stage1",
+      "name": "f_route",
       "status": "PASS",
       "screenshots": [
-        "fixed_london_trade_stage1-0.jpg"
+        "f_route-0.jpg"
       ]
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 17,
@@ -537,125 +518,247 @@
     },
     {
       "step": 18,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "capture",
-      "name": "fixed_plymouth_trade_stage1",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "fixed_plymouth_trade_stage1-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 20,
+      "type": "capture",
+      "name": "f_yard",
+      "status": "PASS",
+      "screenshots": [
+        "f_yard-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "capture",
+      "name": "f_quest",
+      "status": "PASS",
+      "screenshots": [
+        "f_quest-0.jpg"
+      ]
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "capture",
+      "name": "f_codex",
+      "status": "PASS",
+      "screenshots": [
+        "f_codex-0.jpg"
+      ]
+    },
+    {
+      "step": 33,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "capture",
+      "name": "f_status",
+      "status": "PASS",
+      "screenshots": [
+        "f_status-0.jpg"
+      ]
+    },
+    {
+      "step": 39,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "fixed_london_trade_stage1-0.jpg",
-      "sha256": "358a136965b45c8369661262b08ac69aae808c5a7c1d71131705b646edb0fec3",
-      "comparison": "CHANGED_BYTES",
-      "width": 1311,
-      "height": 490,
-      "baseline": {
-        "runId": "49315162602",
-        "name": "fixed_london_trade_stage1-0.jpg",
-        "sha256": "4fd6ae5c330f0e7293c47060d16b82eaea9c586a7445fe692bb7d8f126eceb9f",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49563249199"
-    },
-    {
-      "name": "fixed_plymouth_trade_stage1-0.jpg",
-      "sha256": "b97076bdaa91ec88cc7ec34ce85feb136f148d5945310ab05a6f2613502b6b1c",
-      "comparison": "CHANGED_BYTES",
-      "width": 1311,
-      "height": 490,
-      "baseline": {
-        "runId": "49315162602",
-        "name": "fixed_plymouth_trade_stage1-0.jpg",
-        "sha256": "ef26aac7b6377de62730675ee5faf0417da263edb74d1cde4c8dae2a21bb1dd5",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49563249199"
-    },
-    {
-      "name": "official_london_docker_boots_step_a-0.jpg",
-      "sha256": "c62d015c56be368bfc0c9b5289962fbdb52e4963b6babd9986b5f16f212d46fe",
-      "comparison": "CHANGED_BYTES",
-      "width": 1311,
-      "height": 490,
-      "baseline": {
-        "runId": "49315162602",
-        "name": "official_london_docker_boots_step_a-0.jpg",
-        "sha256": "f7e3fec48e30032639197da550ec694b1251212b31191c77f0fdcfbde432a6eb",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49563249199"
-    },
-    {
-      "name": "official_london_docker_boots_step_b-0.jpg",
-      "sha256": "bfb1b5e443e63eb87b0bb664533ba0cdf6266eaff5b537433f44832977e5bf19",
-      "comparison": "CHANGED_BYTES",
-      "width": 1311,
-      "height": 490,
-      "baseline": {
-        "runId": "49315162602",
-        "name": "official_london_docker_boots_step_b-0.jpg",
-        "sha256": "abd8efff7c4f6a2114cd35e2a486f7e24cb44370e57a44a0903c9383e8be0345",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49315162602"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49563249199"
-    },
-    {
-      "name": "official_london_royal_gardener_top_step_a-0.jpg",
-      "sha256": "7a1e27a93d5f4fb5b7f12f5a5d0b8a60815f757e91b0134f00efdc444d9fbdb5",
+      "name": "f_codex-0.jpg",
+      "sha256": "f56135431d833dcd4c50f43b9c4be4554e8d29d66753cda1226649175d1cc689",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49563249199"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
     },
     {
-      "name": "official_london_royal_gardener_top_step_b-0.jpg",
-      "sha256": "b711d23f8bab7e30abdb037123ed41b644a2f8aea0ad74b769e44a2bd9679548",
+      "name": "f_quest-0.jpg",
+      "sha256": "71d443338277b63b98f4dee1b58ea0a613a2fa54dae983f98efea6990c814708",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49563249199"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+    },
+    {
+      "name": "f_route-0.jpg",
+      "sha256": "2abff0c6afffc9855c63fe1ec2a513a2f40d021ee1811df4fc1ef55fa4363945",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+    },
+    {
+      "name": "f_status-0.jpg",
+      "sha256": "64c0021a7081404d643359c9cc27c9b4b3b2b37aa5adb6c73c73f1460557f33b",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+    },
+    {
+      "name": "f_trade-0.jpg",
+      "sha256": "1f0bb817c8a60beaf479bb37a740a45ea6a6cc5fa5b4fd5110a65a0f47986b38",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+    },
+    {
+      "name": "f_yard-0.jpg",
+      "sha256": "5e7d3c50ab74eba2582a24bd85b135dbd3ed762e9a4dd3d6daf57d0cee884200",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
     }
   ],
   "screenshotFrameAudit": {
@@ -666,43 +769,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "fixed_london_trade_stage1-0.jpg",
-        "bytes": 105973,
+        "name": "f_codex-0.jpg",
+        "bytes": 172350,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "fixed_plymouth_trade_stage1-0.jpg",
-        "bytes": 79430,
+        "name": "f_quest-0.jpg",
+        "bytes": 196952,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "official_london_docker_boots_step_a-0.jpg",
-        "bytes": 84902,
+        "name": "f_route-0.jpg",
+        "bytes": 162421,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "official_london_docker_boots_step_b-0.jpg",
-        "bytes": 87705,
+        "name": "f_status-0.jpg",
+        "bytes": 114671,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "official_london_royal_gardener_top_step_a-0.jpg",
-        "bytes": 89082,
+        "name": "f_trade-0.jpg",
+        "bytes": 114697,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "official_london_royal_gardener_top_step_b-0.jpg",
-        "bytes": 89104,
+        "name": "f_yard-0.jpg",
+        "bytes": 158367,
         "width": 1311,
         "height": 490,
         "status": "PASS"
@@ -711,5 +814,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "49315162602"
+  "previousRunId": null
 }
