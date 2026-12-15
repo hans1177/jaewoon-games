@@ -269,6 +269,13 @@ jobs:
             capture_only=true
             mode=scene
           fi
+          # Only a verified, non-empty Mare-only PR can skip clearly unrelated platforms/titles.
+          mare_only=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$before" && -s "$scope_file" ]] &&
+             awk '$0 !~ /^roblox-games\/mare-essentia\// { off_scope=1 } END { exit (off_scope || NR == 0) }' "$scope_file"; then
+            mare_only=true
+          fi
+          echo "mare_only=$mare_only" >> "$GITHUB_OUTPUT"
           echo "capture_only=$capture_only" >> "$GITHUB_OUTPUT"
           echo "content_only=$content_only" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
@@ -485,12 +492,12 @@ jobs:
           node qa/game-catalog-normalization.test.mjs
 
       - name: Validate Google Play rotation workflow structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
+        if: steps.qa_scope.outputs.mare_only != 'true' && steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node qa/external-mobile-free-game-playtest-workflow.test.mjs
           node qa/vibe2-google-play-catalog-coverage.test.mjs
       - name: Validate horror escape room release gates
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
+        if: steps.qa_scope.outputs.mare_only != 'true' && steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: node --test qa/horror-escape-room-release.test.mjs
 
       - name: Validate changed Roblox source synchronization and package binding
@@ -542,7 +549,7 @@ jobs:
           fi
 
       - name: Check Godot common toolkit structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
+        if: steps.qa_scope.outputs.mare_only != 'true' && steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           python - <<'PY'
           from pathlib import Path
