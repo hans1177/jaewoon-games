@@ -15740,6 +15740,32 @@ function PortScene.build(info, onFacility)
 	controls.refreshQuayCargo = info.refreshQuayCargo
 	controls.refreshShipyard = info.refreshShipyard
 	controls.refreshCivicSites = info.refreshCivicSites
+	do
+		local presentation = require(script.Parent.CityInvestmentPresentation)
+		local signs = presentation.bindStageSigns(folder, info.portId, info.facilities, AssetIds, function(mesh, title)
+			-- Keep the established short-range native marker, without its 3D/icon fallback.
+			return sign(folder, mesh, title, C(247, 225, 184), math.min(mesh.Size.Y * 0.5, 12), true)
+		end)
+		local court = presentation.bindLondonCourtFurnishing(folder, info.portId, info.facilities, AssetIds,
+			function()
+				return if palaceCourt then folder:FindFirstChild("LondonTudorPalace") else nil
+			end,
+			function(assetKey)
+				-- Just outside the original court footprint, off the gate/promenade axis.
+				if not palaceCourt or assetKey ~= "Town/london-curved-stone-bench-source" then return nil end
+				local at = Vector3.new(palaceCourt.front + 26, 0, -36)
+				local bench = importedModel(folder, "Town", "london-curved-stone-bench-source", at, 7, false)
+				if bench then
+					rotateAround(bench, at, math.pi)
+					for _, part in ipairs(bench:GetDescendants()) do
+						if part:IsA("BasePart") then part.CanCollide, part.CanTouch, part.CanQuery = false, false, false end
+					end
+				end
+				return bench
+			end)
+		controls.refreshInvestmentSectors = function(rows) signs(rows); court(rows) end
+		controls.refreshInvestmentSectors(info.investmentSectors)
+	end
 	controls.refreshHousing = info.refreshHousing
 	controls.refreshStreetPaving = info.refreshStreetPaving
 	controls.refreshStreetLanterns = info.refreshStreetLanterns

@@ -6625,6 +6625,12 @@ local function sail(portId)
 			weatherId = view.weather and view.weather.id,
 			event = view.voyageEvent,
 			fishSchoolAction = if fishOffer then fishSchoolAction else nil,
+			seaLifeCapture = if manualVoyage and not fishOffer and result and result.ok == true and result.view
+				then result.view.seaLifeCapture else nil,
+			seaLifeCaptureAction = function(action, payload)
+				local response = remote:InvokeServer(action, payload)
+				return if type(response) == "table" then response else nil
+			end,
 			rings = manualVoyage, -- 기본은 직접 항해(바람 고리). 처음 가는 항구는 반드시 직접 항해
 			firstVisit = firstVisit,
 			crew = view.crew,
@@ -9630,6 +9636,35 @@ function RENDERERS.harbor()
 	end)
 	end
 	if page == "build" then
+	if type(h.investmentSectors) == "table" and #h.investmentSectors > 0 then
+		add(function() return mkHeader(content, "도시 개발 투자") end)
+		require(Shared:WaitForChild("CityInvestmentPresentation")).render(content, h.investmentSectors, {
+			add = add,
+			row = mkRow,
+			gold = COLORS.gold,
+			coins = H.commas,
+			goodName = function(id)
+				local good = PortData.Goods[id]
+				return good and good.name
+			end,
+			onInvest = function(payload) call("Invest", payload) end,
+			visibleStage = function(sector, key)
+				local scene = workspace:FindFirstChild("PortScene")
+				if scene and scene:GetAttribute("PortSceneActive") == true
+					and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId
+					and scene:GetAttribute("CityInvestmentModel_" .. sector) == key then
+					return scene:GetAttribute("CityInvestmentStage_" .. sector)
+				end
+			end,
+			visibleCourtDetail = function(stage)
+				local scene = workspace:FindFirstChild("PortScene")
+				return stage == 1 and view.player.portId == "london" and scene
+					and scene:GetAttribute("PortSceneActive") == true
+					and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId
+					and scene:GetAttribute("CityInvestmentGeometry_civic") == "Town/london-curved-stone-bench-source"
+			end,
+		})
+	end
 	add(function() return mkHeader(content, "교역소 투자") end)
 	H.statStrip({
 		{ "현재 발전", tostring(h.level) .. "단계", tone = "key" },
@@ -26919,6 +26954,7 @@ syncScene = function()
 	local eco = view.harbor and view.harbor.economy or {}
 	-- [실물경제·시대] 기존 항구 정적 경기가 아니라 공통 세계의 최신 기술·인구를 3D 장면에 연결한다.
 	local sim = view.harbor and view.harbor.sim
+	local investmentSectors = view.harbor and view.harbor.investmentSectors
 	local techStamp = sim and sim.technology and sim.technology.adopted or 0
 	local industryStamp = 0
 	for _, row in ipairs((sim and sim.industries) or {}) do industryStamp += row.stage end
@@ -26977,6 +27013,7 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshShipRefit then sceneCtl.refreshShipRefit(ship) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
+			if sceneCtl and sceneCtl.refreshInvestmentSectors then sceneCtl.refreshInvestmentSectors(investmentSectors) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
 			if sceneCtl and sceneCtl.refreshStreetPaving then sceneCtl.refreshStreetPaving(sim) end
 			if sceneCtl and sceneCtl.refreshStreetLanterns then sceneCtl.refreshStreetLanterns(sim) end
@@ -27047,6 +27084,7 @@ syncScene = function()
 		facilities = view.facilities,
 		palaceName = view.palace and view.palace.name,
 		development = view.village and view.village.here,
+		investmentSectors = investmentSectors,
 		builtLandmarks = view.harbor and view.harbor.builtLandmarks,
 		year = p.year,
 		day = p.day,
