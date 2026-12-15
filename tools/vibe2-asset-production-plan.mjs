@@ -3304,6 +3304,9 @@ export const VIBE_NATIVE_OPEN_SOURCE_MODULES=freeze({
   clothing:freeze({source:'https://github.com/blender/blender',
     license:'GPL-2.0-or-later',engine:'BLENDER_CLOTHING_GEOMETRY',
     types:freezeList(['item','prop'])}),
+  hair:freeze({source:'https://github.com/blender/blender',
+    license:'GPL-2.0-or-later',engine:'BLENDER_NATIVE_HAIR_MESH',
+    types:freezeList(['item','prop'])}),
   object:freeze({source:'https://github.com/blender/blender',
     license:'GPL-2.0-or-later',engine:'BLENDER_NATIVE_3D_GAME_OBJECT',
     types:freezeList(['background','environment','item','weapon','prop'])}),
@@ -3468,6 +3471,21 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   const gameSlug=(clean(task?.gameId)||'game').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'game';
   const typeBaseSlug=typeName.replace(/[^a-z0-9._-]+/g,'-')||'asset';
   // Explicit garment pattern inputs belong to the existing Blender recipe, not a second generator.
+  const hairSpec=task.assetAuthoring?.hairSpec;
+  let hairInput=null;
+  if(module==='hair'||hairSpec!==undefined){
+    const ranges={headWidth:[.05,3],headDepth:[.05,3],headHeight:[.05,3],density:[.5,1.5],length:[.1,2]};
+    const keys=[...Object.keys(ranges),'style','color'];
+    if(module!=='hair'||gameSlug!=='mare-essentia'||targetName!=='roblox'||imageRequested||modelRequested
+      ||!hairSpec||typeof hairSpec!=='object'||Array.isArray(hairSpec)||Object.keys(hairSpec).length!==keys.length
+      ||keys.some(k=>!Object.hasOwn(hairSpec,k))
+      ||Object.entries(ranges).some(([k,[lo,hi]])=>typeof hairSpec[k]!=='number'||!Number.isFinite(hairSpec[k])||hairSpec[k]<lo||hairSpec[k]>hi)
+      ||!['SHORT','LONG','WAVY','BEARD','MUSTACHE'].includes(hairSpec.style)
+      ||!['BLACK','BROWN','CHESTNUT','BLOND','GRAY'].includes(hairSpec.color))
+      throw new Error('HAIR_NATIVE_MARE_SPEC_REQUIRED');
+    hairInput=Object.fromEntries(keys.map(k=>[k,hairSpec[k]]));
+  }
+  const hairVariant=hairInput?'-hair-'+crypto.createHash('sha256').update(JSON.stringify(hairInput)).digest('hex').slice(0,16):'';
   const garmentMeasurements=task.assetAuthoring?.garmentMeasurements;
   const garmentPattern=task.assetAuthoring?.garmentPattern;
   const garmentFabric=task.assetAuthoring?.garmentFabric;
@@ -3488,7 +3506,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   // 선택한 원본과 역할을 기존 출력 경로의 식별자에 묶어 다른 충원 결과를 덮지 않는다.
   const typeSlug=librarySource?.automaticGapRole
     ?typeBaseSlug+(librarySource.automaticGapFamily==='BUILDING'?'-building':'')+'-'+librarySource.automaticGapRole.replace(/_/g,'-')+'-'+librarySource.sourceSha256.slice(0,16)
-    :typeBaseSlug+garmentVariant;
+    :typeBaseSlug+garmentVariant+hairVariant;
   const outputRoot=`assets/generated/${targetName}/${gameSlug}/${typeSlug}`;
   const family=librarySource?.automaticGapFamily==='BUILDING'?'BUILDING':nativeDccFamilyForTypes([typeName]);
   const concept=inferRequestedConcept(task,clean(task.goal||task.request));
@@ -3637,6 +3655,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
         ?({ENVIRONMENT:'environment',BUILDING:'building',PROP:'prop',WEAPON:'weapon'}[family])
         :actualProfile,'--target',targetName,'--subject',subject,
       '--style-json',JSON.stringify(expression),'--genre',genre,
+      ...(hairInput?['--hair-spec-json',JSON.stringify(hairInput)]:[]),
       ...(garmentInput?['--garment-measurements-json',JSON.stringify(garmentInput)]:[]),
       ...(garmentPattern!==undefined?['--garment-pattern',garmentPattern]:[]),
       ...(garmentFabric!==undefined?['--garment-fabric',garmentFabric]:[]),
