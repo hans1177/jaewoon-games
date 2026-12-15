@@ -2332,10 +2332,13 @@ def reconstruct_verified_source():
     architecture=recipe.get('architecture')
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or set(architecture)!={'eaveRatio','riseScale'}
+                or set(architecture) not in ({'eaveRatio','riseScale'},{'autoEave','riseScale'})
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
+        if 'autoEave' in architecture and architecture['autoEave'] is not True:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_AUTO_EAVE_REQUIRED')
         for key,minimum,maximum in (('eaveRatio',.55,.88),('riseScale',.75,1.30)):
+            if key not in architecture:continue
             value=architecture[key]
             if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
                 raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID:'+key)
@@ -2384,6 +2387,102 @@ def reconstruct_verified_source():
     size=hi-lo
     if min(size)<1e-6: raise RuntimeError('RECONSTRUCTION_SOURCE_BOUNDS_INVALID')
     center=(lo+hi)/2
+    architecture_analysis=None
+    roof_eave=None
+    if architecture is not None:
+        # 실제 세계 좌표의 삼각면 경사·투영 면적·높이·수직 지지면으로 구조를 추정한다.
+        # 이름만으로 지붕을 선택하지 않으며 미확인 실내/복합 지붕은 자동 변형하지 않는다.
+        footprint=size.x*size.y
+        sloped=[];vertical=[];flat=[]
+        object_faces=[]
+        for obj in original_meshes:
+            mesh=obj.data
+            if mesh.shape_keys and architecture.get('autoEave'):
+                raise RuntimeError('BUILDING_AUTO_EAVE_SHAPE_KEYS_UNSUPPORTED')
+            coords=[obj.matrix_world @ v.co for v in mesh.vertices]
+            if not coords:continue
+            bounds_lo=[min(p[i] for p in coords) for i in range(3)]
+            bounds_hi=[max(p[i] for p in coords) for i in range(3)]
+            dims=[b-a for a,b in zip(bounds_lo,bounds_hi)]
+            mesh.calc_loop_triangles()
+            counts={'UPPER_SLOPE':0,'VERTICAL':0,'HORIZONTAL':0,'OTHER':0}
+            for tri in mesh.loop_triangles:
+                a,b,d=(coords[i] for i in tri.vertices)
+                n=(b-a).cross(d-a)
+                area=n.length*.5
+                if area<=1e-12:continue
+                nz=abs(n.z)/n.length
+                zmin=(min(a.z,b.z,d.z)-lo.z)/size.z
+                zmax=(max(a.z,b.z,d.z)-lo.z)/size.z
+                zmid=(a.z+b.z+d.z-3*lo.z)/(3*size.z)
+                if .22<=nz<=.97 and zmin>=.48 and zmax>=.73:
+                    counts['UPPER_SLOPE']+=1
+                    sloped.append((zmin,zmax,area*nz))
+                elif nz<=.18:
+                    counts['VERTICAL']+=1
+                    vertical.append((zmin,zmax,area))
+                elif nz>=.98:
+                    counts['HORIZONTAL']+=1
+                    flat.append((zmid,area*nz))
+                else:counts['OTHER']+=1
+            label=(obj.name+' '+mesh.name).lower()
+            hints=[]
+            for role,pattern in (
+                ('ROOF',r'roof|eave|gable|tile|지붕|기와'),
+                ('WALL',r'wall|facade|벽체|외벽'),
+                ('COLUMN',r'column|pillar|post|기둥'),
+                ('WINDOW',r'window|shutter|창문'),
+                ('DOOR',r'door|gate|출입|문짝'),
+                ('FOUNDATION',r'foundation|plinth|base|기초'),
+                ('STAIR',r'stair|step|계단'),('RAIL',r'rail|balustrade|난간')):
+                if re.search(pattern,label):hints.append(role)
+            # 형상과 명칭은 독립 증거로 남긴다. 얇은 벽·기둥·창은 자동 확정하지 않는다.
+            span_xy=(dims[0]/size.x,dims[1]/size.y)
+            low=(bounds_lo[2]-lo.z)/size.z;high=(bounds_hi[2]-lo.z)/size.z
+            total=sum(counts.values())
+            role='UNCLASSIFIED'
+            if total and low>=.48 and high>=.73 and counts['UPPER_SLOPE']/total>=.35 and max(span_xy)>=.35:
+                role='ROOF_SLOPE_CANDIDATE'
+            elif total and counts['VERTICAL']/total>=.55 and dims[2]>=size.z*.35 and min(span_xy)<=.12 and max(span_xy)>=.35:
+                role='WALL_CANDIDATE'
+            elif total and counts['VERTICAL']/total>=.45 and max(span_xy)<=.16 and dims[2]>=size.z*.28:
+                role='COLUMN_CANDIDATE'
+            elif total and high<=.18 and min(span_xy)>=.45:
+                role='FOUNDATION_CANDIDATE'
+            object_faces.append({'object':obj.name,'role':role,'nameHints':hints,'faceClasses':counts,
+                                 'heightRange':[round(low,6),round(high,6)],
+                                 'relativeFootprint':[round(v,6) for v in span_xy]})
+        # 지붕의 실제 수평 투영 면적 기준 하위 15% 지점에서 처마 후보를 얻는다.
+        # 작은 장식·굴뚝·난간이 전체 처마 높이를 결정하는 것을 막는다.
+        projected=sum(v[2] for v in sloped)
+        detected=None
+        if projected>0:
+            running=0.
+            for low,high,area in sorted(sloped,key=lambda v:v[0]):
+                running+=area
+                if running>=projected*.15:
+                    detected=low;break
+        supporting=0. if detected is None else sum(area for low,high,area in vertical if low<detected-.18 and abs(high-detected)<=.12)
+        top_flat=sum(area for z,area in flat if z>=.70)
+        high_slope=0. if detected is None else sum(area for low,high,area in sloped if low>detected+.18)
+        confident=bool(detected is not None and .55<=detected<=.88
+                       and .28<=projected/footprint<=2.6
+                       and supporting>=.12*size.z*(size.x+size.y)
+                       and top_flat<projected*.75 and high_slope<projected*.55)
+        architecture_analysis={'method':'WORLD_TRIANGLE_SLOPE_AND_SUPPORT_GEOMETRY',
+            'sourceObjectCount':len(original_meshes),'partCandidates':object_faces[:256],
+            'partCandidatesTruncated':len(object_faces)>256,
+            'detectedEaveRatio':round(detected,6) if detected is not None else None,
+            'roofProjectionToFootprint':round(projected/footprint,6),
+            'supportingWallArea':round(supporting,6),'upperFlatArea':round(top_flat,6),
+            'confidence':'GEOMETRY_SUPPORTED_CANDIDATE' if confident else 'UNCERTAIN',
+            'semanticReviewRequired':True,'interiorAccessVerified':False}
+        if architecture.get('autoEave'):
+            if not confident:raise RuntimeError('BUILDING_AUTO_EAVE_GEOMETRY_AMBIGUOUS')
+            roof_eave=detected
+        else:roof_eave=architecture['eaveRatio']
+        architecture_analysis['appliedEaveRatio']=roof_eave
+        architecture_analysis['eaveAuthority']='GEOMETRY_CANDIDATE' if architecture.get('autoEave') else 'EXPLICIT_RECIPE'
     def smooth(t):
         t=max(0.,min(1.,t))
         return t*t*(3-2*t)
@@ -2395,7 +2494,7 @@ def reconstruct_verified_source():
             z=pos.z-lo.z
             if architecture is not None:
                 # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
-                eave=architecture['eaveRatio']*size.z
+                eave=roof_eave*size.z
                 z+=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
             return Vector((center.x+(pos.x-center.x)*width,
                            center.y+(pos.y-center.y)*depth,
@@ -2662,7 +2761,7 @@ def reconstruct_verified_source():
                                 'detail':detail,'staticQa':True})
     RECONSTRUCTION_EVIDENCE={'method':'OFFLINE_CC0_SOURCE_MESH_RECONSTRUCTION',
         'parentId':ARGS.library_parent_id,'parentSha256':SOURCE_PROVENANCE['sourceSha256'],
-        'bodyPlan':body_plan,'morph':morph,'architecture':architecture,'detail':detail,'morphRetries':trials,
+        'bodyPlan':body_plan,'morph':morph,'architecture':architecture,'architectureAnalysis':architecture_analysis,'detail':detail,'morphRetries':trials,
         'selectedMorphIntensity':selected_factor,'adjustedRigBoneCount':rig_adjusted,
         'sourceGeometryActuallyChanged':geometry_changed,
         'additions':derived,'removals':removed,'finalTriangleCount':final_triangles,
