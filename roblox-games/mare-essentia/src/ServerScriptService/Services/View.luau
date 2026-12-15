@@ -1681,6 +1681,7 @@ return function(D, S)
 				options = D.Harbor.OPTIONS,
 				investmentSectors = if S.CityInvestment then S.CityInvestment.view(state) else {},
 				rumorCost = D.Harbor.RUMOR_COST,
+				fishery = if S.FisheryTracks then S.FisheryTracks.guide(state, ctx, port.id) else S.Harbor.fishery(state, port.id),
 				produces = {},
 				demands = {},
 			}

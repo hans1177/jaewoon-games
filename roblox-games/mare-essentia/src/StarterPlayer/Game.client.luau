@@ -3593,6 +3593,8 @@ do
 		-- [메뉴 조언 단일화] 비서의 긴급·진행 권고는 저널에서만 보여 준다.
 		head("추가 안내")
 		local todo = 0
+		local investPanel = require(Shared:WaitForChild("CityInvestmentPresentation"))
+		local cityInvestmentTip = investPanel.guide(view)
 		local nextStep = featured and featured.alternative
 		if featured and not nextStep then todo = 1 end
 		if nextStep then
@@ -3609,6 +3611,43 @@ do
 				local otherGo = mkButton(other, "대체 의뢰로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(alt.tab, alt) end, true)
 				otherGo.LayoutOrder = 4
 				todo += 1
+			end
+		end
+		-- One optional card at a time. First-harbor help only explains the
+		-- activities; it is not a quest and never displaces early objectives.
+		do
+			local fishery = view.harbor and view.harbor.fishery
+			local captain = view.captain
+			local localFishery = fishery and fishery.portId == view.player.portId
+			if not captain or captain.step ~= "done" or (not localFishery and (view.player.day or 0) == 0) then
+				goal("항구 생활 · 교역·투자·조업", table.concat({
+					"교역: 항구마다 시세가 달라요. 현지 상품을 사고 다른 항구의 판매가를 비교해 보세요.",
+					"투자: 건설·행정에서 교역소에 투자하면 항구가 발전해요.",
+					"조업: 생선을 생산하는 항구가 발전하면 직접 항해 중 수면 흔적을 따라가 조업할 수 있어요.",
+				}, "\n"), nil, COLORS.gold)
+				todo += 1
+			elseif localFishery then
+				if not fishery.open then
+					local card = goal("수산업 · 항해 추적", H.harborFisheryText(fishery), nil, COLORS.gold)
+					-- The city's own guide already points to this exact build page when relevant.
+					if not cityInvestmentTip or cityInvestmentTip.portId ~= view.player.portId then
+						mkButton(card, "건설·행정 열기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+							close()
+							H.goAdvice("harbor", { tab = "harbor", page = "build", text = "수산업 발전 확인" })
+						end, true).LayoutOrder = 4
+					end
+					todo += 1
+				elseif type(fishery.activities) == "table" then
+					local details, canTry = H.marineCaptureGuideText(fishery.activities)
+					local card = goal("해양 포획", details, nil, if canTry then COLORS.green else COLORS.gold)
+					if canTry then
+						mkButton(card, "수동 항해 항로 보기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+							close()
+							H.goAdvice("route")
+						end, true).LayoutOrder = 4
+					end
+					todo += 1
+				end
 			end
 		end
 		do
@@ -3679,8 +3718,7 @@ do
 		end
 		-- [선택 안내] 필수 첫 항해가 끝난 뒤 현재 항구의 실제 투자 상태만 안내한다.
 		do
-			local investPanel = require(Shared:WaitForChild("CityInvestmentPresentation"))
-			local tip = investPanel.guide(view)
+			local tip = cityInvestmentTip
 			if tip then
 				local card = goal(tip.title, tip.detail, tip.progress, if tip.locked then COLORS.muted else COLORS.gold)
 				local go = mkButton(card, tip.action, COLORS.paper, UDim2.new(1, 0, 0, 46), function()
@@ -6519,7 +6557,8 @@ local function sail(portId)
 	local storyMarker=H.cardAcquisitionMap
 	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
 	local manualVoyage = player:GetAttribute("ManualHelm") ~= false or firstVisit
-	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage}
+	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage,
+		fisheryTracks=manualVoyage and view.harbor and view.harbor.fishery and view.harbor.fishery.open==true or nil}
 	local result=call("Sail",departure)
 	-- 서버 속도 제한("너무 빨라요")에 걸리면 출항이 조용히 사라지던 문제: 잠깐 뒤 몇 번 다시 시도한다
 	for _ = 1, 5 do
@@ -6549,6 +6588,19 @@ local function sail(portId)
 		Sfx.play("sfx_sail")
 		Sfx.play("sfx_sail_fabric", 0.25)
 		local fishOffer = view and view.voyageEvent and view.voyageEvent.school
+		local function fisheryTrackSubmit(id, action, cueId)
+			local response = remote:InvokeServer("VoyageFisheryTrack", { id = id, action = action, cueId = cueId })
+			if type(response) ~= "table" then return nil end
+			-- Let the original voyage teardown close the same confirmed school, including missing 3D.
+			local picked = response.entry
+			local snapshot = response.fisheryTracks
+			if action == "choose" and response.ok == true and type(snapshot) == "table"
+				and snapshot.id == id and snapshot.status == "selected" and type(picked) == "table" and picked.kind == "shoal"
+				and type(picked.school) == "table" and picked.school.stage == "offer" and type(picked.school.id) == "string" then
+				fishOffer = picked.school
+			end
+			return response
+		end
 		local function fishSchoolAction(id, action, side, pace)
 			local response = remote:InvokeServer("VoyageFishSchool", { id = id, action = action, side = side, pace = pace })
 			return if type(response) == "table" then response else nil
@@ -6642,8 +6694,11 @@ local function sail(portId)
 			escorts = math.min(3, (view.fleet and view.fleet.escorts or 0) + (view.fleet and view.fleet.ships and #view.fleet.ships or 0)),
 			weatherId = view.weather and view.weather.id,
 			event = view.voyageEvent,
-			fishSchoolAction = if fishOffer then fishSchoolAction else nil,
-			rareSeaSubmit = if view.voyageEvent and view.voyageEvent.rareObservation then function(id, action, stage)
+			fisheryTracks = if departure.fisheryTracks and result and result.ok == true and result.view
+				then result.view.fisheryTracks else nil,
+			fisheryTrackSubmit = if departure.fisheryTracks then fisheryTrackSubmit else nil,
+			fishSchoolAction = if fishOffer or departure.fisheryTracks then fishSchoolAction else nil,
+			rareSeaSubmit = if (view.voyageEvent and view.voyageEvent.rareObservation) or departure.fisheryTracks then function(id, action, stage)
 				return remote:InvokeServer("VoyageRareObservation", { id = id, action = action, stage = stage })
 			end else nil,
 			seaLifeCapture = if manualVoyage and not fishOffer and result and result.ok == true and result.view
@@ -9685,6 +9740,15 @@ function RENDERERS.harbor()
 					and scene:GetAttribute("CityInvestmentGeometry_civic") == "Town/london-curved-stone-bench-source"
 			end,
 		})
+	end
+	local fishery = h.fishery
+	if fishery and fishery.portId == view.player.portId then
+		add(function()
+			local actions = if fishery.open then {
+				{ text = "항로 보기", color = COLORS.blue, onClick = function() openTab("route", nil, nil, nil, true) end },
+			} else {}
+			return mkRow(content, "수산업 · 현지 생선 생산", H.harborFisheryText(fishery), actions, 120)
+		end)
 	end
 	add(function() return mkHeader(content, "교역소 투자") end)
 	H.statStrip({
@@ -29972,7 +30036,33 @@ function H.openCabin()
 	build()
 end
 
+function H.marineCaptureGuideText(activities)
+	local reason = {
+		ready = "항해 중 흔적을 만나면 참여 가능",
+		model = "잠김 · 승인된 실물 또는 로딩 확인 전",
+		provider = "잠김 · 검증된 포획 연결 전",
+		route = "잠김 · 이 항구에서 이어지는 확인된 항로 없음",
+	}
+	local locked = "잠김 · 아직 확인 전"
+	return table.concat({
+		"직접 항해에서 배를 수면 흔적 쪽으로 몰아 가까이서 확인하세요. 찾으면 참가하거나 지나갈 수 있어요.",
+		"어군 몰이 · " .. (reason[activities.shoal] or locked),
+		"대형 생물 포획 · " .. (reason[activities.capture] or locked),
+		"희귀 조우 · " .. (reason[activities.rare] or locked),
+	}, "\n"), activities.shoal == "ready" or activities.capture == "ready" or activities.rare == "ready"
+end
+
 -- 길잡이는 목적지만 아니라 다음에 열릴 조작 화면을 버튼에 표시한다.
+function H.harborFisheryText(fishery)
+	if fishery.open then
+		return "수산업 개방 · 항해 중 추적 단서를 만나면 참가 여부를 선택할 수 있어요."
+	end
+	local stock = if fishery.productionActive then "현지 생선 생산 중" else "현지 생선 생산 해금 전"
+	local gap = math.max(0, (fishery.nextAt or 0) - (fishery.invested or 0))
+	local investment = if gap > 0 then " · 일반 발전 " .. H.commas(gap) .. "코인 상당 남음" else ""
+	return string.format("수산업 미개방 · 항구 발전 %d/%d단계\n%s%s", fishery.level, fishery.requiredLevel, stock, investment)
+end
+
 function H.guideActionLabel(step)
 	local tab, quest = step.tab, step.quest
 	if step.introStage == "name" then return "이름 등록 창 열기" end

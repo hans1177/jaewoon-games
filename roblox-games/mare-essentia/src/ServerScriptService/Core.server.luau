@@ -115,6 +115,15 @@ local ctx = {
 		-- encounter evidence, approved game equipment and a durable capture receipt owner.
 	},
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
+	fisheryTrackId = function() return HttpService:GenerateGUID(false) end,
+	fisherySchoolReady = function()
+		if not D.AssetIds["Cargo/fish-large"] or not D.AssetIds["Animals/discovery_whale"] then return false end
+		local models = ReplicatedStorage:FindFirstChild("MareAssets")
+		local cargo, animals = models and models:FindFirstChild("Cargo"), models and models:FindFirstChild("Animals")
+		local fish, whale = cargo and cargo:FindFirstChild("fish-large"), animals and animals:FindFirstChild("discovery_whale")
+		return fish ~= nil and fish:IsA("Model") and fish:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+			and whale ~= nil and whale:IsA("Model") and whale:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+	end,
 	rareSeaId = function() return HttpService:GenerateGUID(false) end,
 	rareSeaModelReady = function(key, assetId)
 		if not D.AssetIds[key] or D.AssetIds[key] ~= assetId then return false end
@@ -861,7 +870,8 @@ local function reply(state, ok, message)
 			state.pendingScene = nil
 		end
 		result.view = S.View.build(state, ctx)
-		result.view.seaLifeCapture = S.SeaLifeCapture.view(state)
+		result.view.seaLifeCapture = if S.FisheryTracks.allowsOrdinary(state) then S.SeaLifeCapture.view(state) else nil
+		result.view.fisheryTracks = S.FisheryTracks.view(state)
 	end
 	return result
 end
@@ -1280,6 +1290,9 @@ local function onInvoke(player, action, payload)
 		and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
 	if captureHandler then
 		local canWrite = store ~= nil and session.canSave and not session.saving and not session.closing and session.inFlight == 1
+		if not S.FisheryTracks.allowsOrdinary(state) then
+			return { ok = false, message = "이 항로의 포획 흔적을 발견한 뒤 조업을 골라 주세요." }
+		end
 		local ok, success, message, capture = pcall(captureHandler, state, payload, ctx, canWrite)
 		if not ok then
 			warn("[Core] sea life capture error:", action, success)
@@ -1413,6 +1426,12 @@ local function onInvoke(player, action, payload)
 		return result
 	end
 
+	if action == "VoyageFisheryTrack" then
+		local ok, success, message, tracks, entry, changed = pcall(S.FisheryTracks.input, state, payload, ctx)
+		if ok and changed then session.dirty = true end
+		return { ok = ok and success == true, message = if ok then message or "" else "흔적을 확인하지 못했어요.",
+			fisheryTracks = if ok then tracks else nil, entry = if ok then entry else nil }
+	end
 	local handler = handlers[action]
 	if not handler then
 		return reply(state, false, "알 수 없는 요청")
@@ -1432,8 +1451,10 @@ local function onInvoke(player, action, payload)
 	end
 	if action == "Sail" and success then
 		local quietObservation = state.voyageEvent and state.voyageEvent.rareObservation ~= nil
-		local captureOk, captureError = pcall(S.SeaLifeCapture.noteSail, state, ctx.seaLifeCapture, payload.fishSchool == true and not quietObservation)
-		if not captureOk then warn("[Core] sea life offer skipped:", captureError) end
+		local canPrepare = payload.fishSchool == true and not quietObservation and S.FisheryTracks.allowOrdinaryPreparation(state)
+		local captureOk, captureError = pcall(S.SeaLifeCapture.noteSail, state, ctx.seaLifeCapture, canPrepare)
+		if captureOk then S.FisheryTracks.includeOrdinary(state, ctx)
+		else warn("[Core] sea life offer skipped:", captureError) end
 	end
 	if action == "VoyageFishSchool" then
 		-- Small scene input receipt only: do not rerender the harbor or run world
