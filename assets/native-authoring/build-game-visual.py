@@ -223,14 +223,22 @@ if ARGS.building_spec_json:
             raise RuntimeError('BUILDING_PALACE_COMPOUND_UNSUPPORTED')
     compound=BUILDING_SPEC.get('fortCompound')
     if compound is not None:
-        if (not isinstance(compound,dict) or set(compound)!={'yardDepth','towerWidth'}
-                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
-                       or not math.isfinite(v) for v in compound.values())
+        if (not isinstance(compound,dict) or not {'yardDepth','towerWidth'}<=set(compound)
+                or set(compound)-{'yardDepth','towerWidth','wallWalk'}
+                or type(compound.get('wallWalk',False)) is not bool
+                or any(not isinstance(compound[k],(int,float)) or isinstance(compound[k],bool)
+                       or not math.isfinite(compound[k]) for k in ('yardDepth','towerWidth'))
                 or purpose!='FORT_GATEHOUSE' or not 6.<=compound['yardDepth']<=12.
                 or not 2.4<=compound['towerWidth']<=3.4
                 or BUILDING_SPEC['width']-2*compound['towerWidth']<2.
                 or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')):
             raise RuntimeError('BUILDING_FORT_COMPOUND_UNSUPPORTED')
+        if compound.get('wallWalk',False):
+            walk_height=BUILDING_SPEC['wallHeight']-.45
+            walk_steps=math.ceil(walk_height/.18)
+            if (BUILDING_SPEC['width']<9. or compound['towerWidth']<2.8
+                    or compound['yardDepth']-compound['towerWidth']<walk_steps*.28+2.2):
+                raise RuntimeError('BUILDING_FORT_WALL_WALK_DIMENSIONS_UNSUPPORTED')
     annex=BUILDING_SPEC.get('annex')
     if annex is not None:
         if (not isinstance(annex,dict) or not {'width','depth','corridorLength'}<=set(annex)
@@ -2842,6 +2850,8 @@ def building_asset():
         curtain_h=h-.45
         ct=.55
         tt=.38
+        walk=compound.get('wallWalk',False)
+        walk_evidence=None
         # 안뜰 바닥은 외부 지형과 독립된 기존 기초 높이로 유지.
         prism('Architecture_FortCourtyardFoundation',
               [(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],hd,rear,stone)
@@ -2852,6 +2862,12 @@ def building_asset():
         for side,x0,x1,y0,y1 in curtain_spans:
             prism('Architecture_FortCurtain_'+side,
                   [(x0,0.),(x1,0.),(x1,curtain_h),(x0,curtain_h)],y0,y1,stone)
+            merlon_base=curtain_h
+            if walk and side=='Left':
+                # 기존 성벽 위 외측 흉벽과 내부 통로를 분리한다.
+                merlon_base+=.95
+                prism('Architecture_FortWalkOuterParapet',
+                      [(x0,curtain_h),(x0+.22,curtain_h),(x0+.22,merlon_base),(x0,merlon_base)],y0,y1,stone)
             along_y=side!='Rear'
             lo,hi=(y0,y1) if along_y else (x0,x1)
             n=max(2,math.floor((hi-lo)/.95))
@@ -2863,8 +2879,10 @@ def building_asset():
                     ax,bx,ay,by=x0,x1,a,b
                 else:
                     ax,bx,ay,by=a,b,y0,y1
+                if walk and side=='Left':
+                    ax,bx=x0,x0+.22
                 prism('Architecture_FortCurtainMerlon_%s_%d'%(side,k),
-                      [(ax,curtain_h),(bx,curtain_h),(bx,curtain_h+.36),(ax,curtain_h+.36)],ay,by,stone)
+                      [(ax,merlon_base),(bx,merlon_base),(bx,merlon_base+.36),(ax,merlon_base+.36)],ay,by,stone)
                 merlons+=1
         for side,x0,x1 in (('Left',-hw,-hw+tw),('Right',hw-tw,hw)):
             cx=(x0+x1)/2
@@ -2896,11 +2914,55 @@ def building_asset():
                     prism('Architecture_FortTowerMerlon_%s_%s_%d'%(side,edge,k),
                           [(xa,tower_h+.58),(xb,tower_h+.58),(xb,tower_h+.94),(xa,tower_h+.94)],ya,yb,stone)
                     merlons+=1
+        if walk:
+            # 성벽 안쪽의 보행판, 독립 계단과 후면 착지 공간. 탑 지붕은 연결하지 않는다.
+            x0=-hw+ct
+            x1=x0+1.10
+            x2=x1+1.10
+            n=math.ceil(curtain_h/.18)
+            riser=curtain_h/n
+            y0=hd+1.10
+            y1=tower_start-1.10
+            tread=(y1-y0)/n
+            prism('Architecture_FortWalkDeck',
+                  [(x0,curtain_h-.18),(x1,curtain_h-.18),(x1,curtain_h),(x0,curtain_h)],hd,tower_start,stone)
+            for i in range(math.ceil((tower_start-hd)/1.5)):
+                y=hd+(i+.5)*(tower_start-hd)/math.ceil((tower_start-hd)/1.5)
+                prism('Architecture_FortWalkCorbel_%d'%i,
+                      [(x0,curtain_h-.70),(x1-.06,curtain_h-.18),(x0,curtain_h-.18)],y-.12,y+.12,stone)
+            prism('Architecture_FortWalkLanding',
+                  [(x1,curtain_h-.18),(x2,curtain_h-.18),(x2,curtain_h),(x1,curtain_h)],y1,tower_start,stone)
+            profile=[(-y0,0.),(-y1,0.),(-y1,curtain_h)]
+            for k in range(n,0,-1):
+                ya=y0+(k-1)*tread
+                profile.append((-ya,k*riser))
+                if k>1:profile.append((-ya,(k-1)*riser))
+            prism('Architecture_FortWalkStairs',profile,x1,x2,stone,True)
+            # 통로 난간은 계단 착지 쪽을 비우고, 계단 양측에는 경사 난간을 둔다.
+            for k,(x,ya,yb) in enumerate(((x1,hd,y1),(x2,y1,tower_start))):
+                prism('Architecture_FortWalkGuard_%d'%k,
+                      [(x-.04,curtain_h),(x+.04,curtain_h),(x+.04,curtain_h+.95),(x-.04,curtain_h+.95)],ya,yb,stone)
+            # 상단 출구의 후면 개방부도 막되, 착지판과 성벽 사이의 횡단은 남긴다.
+            prism('Architecture_FortWalkLandingRearGuard',
+                  [(x1,curtain_h),(x2,curtain_h),(x2,curtain_h+.95),(x1,curtain_h+.95)],tower_start-.08,tower_start,stone)
+            for side,x in enumerate((x1,x2)):
+                for k in range(n):
+                    if k%3 and k!=n-1:continue
+                    y=y0+(k+.5)*tread
+                    z=(k+1)*riser
+                    prism('Architecture_FortWalkStairPost_%d_%d'%(side,k),
+                          [(x-.025,z),(x+.025,z),(x+.025,z+1.04),(x-.025,z+1.04)],y-.025,y+.025,timber)
+                prism('Architecture_FortWalkStairRail_%d'%side,
+                      [(-y0,riser+.94),(-y1,curtain_h+.94),(-y1,curtain_h+1.02),(-y0,riser+1.02)],x-.035,x+.035,timber,True)
+            walk_evidence={'accessibleCurtainCount':1,'walkDeckWidthMeters':1.10,
+                'stairWidthMeters':1.10,'stairRisers':n,'stairRiserMeters':riser,
+                'stairTreadMeters':tread,'landingLengthMeters':1.10,
+                'runtimeTraversalVerified':False,'collisionVerified':False,'loadCapacityVerified':False}
         compound_evidence={'towerCount':2,'curtainWallCount':3,'merlonCount':merlons,
             'courtyardDepthMeters':yd,'courtyardClearWidthMeters':w-2*tw,
             'towerClearWidthMeters':tw-2*tt,'towerDoorWidthMeters':.90,
             'towerDoorHeightMeters':2.10,'gatePassageWidthMeters':2*arch_radius,
-            'roofAccessProvided':False,'runtimeTraversalVerified':False,'loadCapacityVerified':False}
+            'roofAccessProvided':False,'wallWalkEvidence':walk_evidence,'runtimeTraversalVerified':False,'loadCapacityVerified':False}
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
