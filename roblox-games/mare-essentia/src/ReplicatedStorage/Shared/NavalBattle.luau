@@ -3244,8 +3244,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		panel.BorderSizePixel = 0
 		panel.Parent = g
 		if opts.cardOnly then panel.BackgroundTransparency = 1 else frameEdge(panel, brass, 6) end
-		local battleBack = opts.cardOnly and (AssetIds["CardArt/ui_card_back_decks"] or AssetIds["CardArt/battle_card_back"])
-		local function sidePlate(y, color)
+		local function battleBack(side)
+			if not opts.cardOnly then return nil end
+			-- The same public side faction shown beside the score; never infer this from a hidden card.
+			local faction = m.faction and m.faction[side]
+			if faction and regionBattleArt[faction] then
+				local back = AssetIds["CardArt/ui_cardback_" .. faction]
+				if back then return back end
+			end
+			return AssetIds["CardArt/ui_card_back_decks"] or AssetIds["CardArt/battle_card_back"]
+		end
+		local function sidePlate(y, color, side)
+			local backId = battleBack(side)
 			local plate = Instance.new("Frame")
 			plate.Position = if compactCards then UDim2.fromScale(0.04, if y < 0.5 then 0.012 else 0.508) else UDim2.fromScale(0.05, y)
 			plate.Size = if compactCards then UDim2.fromScale(0.92, 0.48) else UDim2.fromScale(0.9, 0.4)
@@ -3308,15 +3318,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				sheet.BorderSizePixel = 0
 				sheet.Parent = pile
 				pileSheets[k + 1] = sheet
-				if battleBack then sheet.BackgroundTransparency = 1 else frameEdge(sheet, brass, 3) end
-				-- [카드 뒷면] 등록된 갑판 덱 원화를 각 카드 층에서 재사용한다.
-				if battleBack then
+				if backId then sheet.BackgroundTransparency = 1 else frameEdge(sheet, brass, 3) end
+				-- [카드 뒷면] 등록된 진영 덱 원화를 각 카드 층에서 재사용한다.
+				if backId then
 					local backArt = Instance.new("ImageLabel")
 					backArt.Name = "CardBackArtwork"
 					backArt.Size = UDim2.fromScale(1, 1)
 					backArt.BackgroundTransparency = 1
 					backArt.ScaleType = if opts.cardOnly then Enum.ScaleType.Fit else Enum.ScaleType.Crop
-					backArt.Image = "rbxassetid://" .. tostring(battleBack)
+					backArt.Image = "rbxassetid://" .. tostring(backId)
 					backArt.Parent = sheet
 					local backCorner = Instance.new("UICorner")
 					backCorner.CornerRadius = UDim.new(0, 3)
@@ -3412,16 +3422,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				passMark.Position, passMark.Size = UDim2.fromScale(0.05, 0.61), UDim2.fromScale(0.90, 0.16)
 				passMark.TextScaled, passMark.ZIndex, passMark.Visible = true, 12, false
 			end
-			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, deckSheets = pileSheets, score = score, passed = passMark }
+			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, deckSheets = pileSheets, score = score, passed = passMark, backId = backId }
 		end
-		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50))
-		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62))
-		if opts.cardOnly and battleBack then
+		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50), "foe")
+		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62), "me")
+		if opts.cardOnly and foePlate.backId then
 			-- 실제 상대 손패 수에 맞춘 카드 뒷면. 일부만 보이며 덱 더미와 혼동하지 않는다.
 			for index = 1, 3 do
 				local back = Instance.new("ImageLabel")
 				back.Name = "RivalHandBack" .. index
-				back.Image = "rbxassetid://" .. tostring(battleBack)
+				back.Image = "rbxassetid://" .. tostring(foePlate.backId)
 				back.AnchorPoint = Vector2.new(0.5, 1)
 				back.Position = UDim2.new(0.5, (index - 2) * math.max(23, math.floor(duelLayout.boardH * 0.17)), 0, duelLayout.top)
 				back.Size = UDim2.fromOffset(math.max(24, math.floor(duelLayout.boardH * 0.16)), math.max(34, math.floor(duelLayout.boardH * 0.23)))
@@ -3957,7 +3967,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 								if target.Parent then target.Visible = true end
 							end)
 						else
-							-- Only the generic card back may travel for the opponent.
+							-- Only the public faction card back may travel for the opponent.
 							local display = Instance.new("TextButton")
 							display.Text, display.BackgroundTransparency = "", 1
 							ghost.AnchorPoint, ghost.Position, ghost.Size, ghost.Rotation = Vector2.zero, UDim2.new(), UDim2.fromScale(1, 1), 0
