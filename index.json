@@ -28,7 +28,7 @@
     },
     "path": "runs/49317575203"
   },
-  "lastDeepAt": "2026-12-15T07:48:39.156Z",
+  "lastDeepAt": "2026-12-15T07:54:33.950Z",
   "runs": [
     {
       "runId": "49317575203",
@@ -56,6 +56,33 @@
         "abortedEarly": false
       },
       "path": "runs/49317575203"
+    },
+    {
+      "runId": "49490923184",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-15T07:54:33.950Z",
+      "sourceRevision": "14ad59151ce8a12a960e919f0fef74d895c1c776",
+      "captureArtifact": {
+        "name": "studio-frames-49490923184",
+        "retentionDays": 1,
+        "runId": "49490923184"
+      },
+      "result": "FAIL",
+      "frames": 9,
+      "changedFrames": 4,
+      "summary": {
+        "plannedSteps": 1304,
+        "completedSteps": 40,
+        "plannedClicks": 15,
+        "successfulClicks": 4,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 9,
+        "abortedEarly": true
+      },
+      "path": "runs/49490923184"
     },
     {
       "runId": "49490313713",
@@ -137,33 +164,6 @@
         "abortedEarly": true
       },
       "path": "runs/49478920034"
-    },
-    {
-      "runId": "49474823572",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-15T06:31:54.589Z",
-      "sourceRevision": "ed05e46cafbd45a9f83cf4cb78d3f88d43d25828",
-      "captureArtifact": {
-        "name": "studio-frames-49474823572",
-        "retentionDays": 1,
-        "runId": "49474823572"
-      },
-      "result": "FAIL",
-      "frames": 9,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1304,
-        "completedSteps": 40,
-        "plannedClicks": 15,
-        "successfulClicks": 4,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 9,
-        "abortedEarly": true
-      },
-      "path": "runs/49474823572"
     },
     {
       "runId": "49433318598",
