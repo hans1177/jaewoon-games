@@ -590201,11 +590201,172 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_e8659e9d225e517b81821520",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19682",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "7c30f230ffadf1bcc6bf4133d50a525b6d8277b9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19682,
+        "baseBranch": "main",
+        "headBranch": "mare-journal-prose-reconcile-19496",
+        "baseSha": "7c30f230ffadf1bcc6bf4133d50a525b6d8277b9",
+        "headSha": "85494d2dbf2164fa314cd51fe3c4894158ef6cdd",
+        "mergeCommitSha": "9d1dcfcd49229286262e7b1ad5d16db4601e7751",
+        "mergedAt": "2026-12-15T07:19:44Z",
+        "authorLogin": "hans1177",
+        "titleHash": "9faead98bcd2b58868b311a17b735ceafc8a63ff4c7a36a679e0b9d87be350bc",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-journal-prose-reconcile-19496",
+        "candidateSha": "85494d2dbf2164fa314cd51fe3c4894158ef6cdd"
+      },
+      "changeStats": {
+        "changedFileCount": 24,
+        "codingRelevantFileCount": 23,
+        "addedLineCount": 2133,
+        "deletedLineCount": 203,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/MARINE_ANIMAL_AND_LEGENDARY_CAPTURE_BRIEF.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChapterOneQuestNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChapterTwoQuestNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EarlyCampaignWarNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EarlyRegionalQuestNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EastAsiaChapterNarrative.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareJournalMainChapter3Prose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/QuestNarrative.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RareSeaObservation.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RareSeaObservationScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalScholarQuestNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Registry.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/SeaLifeCapture.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChapterOneQuestNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChapterTwoQuestNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EarlyCampaignWarNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EarlyRegionalQuestNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EastAsiaChapterNarrative.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareJournalMainChapter3Prose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/QuestNarrative.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RareSeaObservation.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RareSeaObservationScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalScholarQuestNarratives.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Registry.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/SeaLifeCapture.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19682",
+        "merge-commit:9d1dcfcd49229286262e7b1ad5d16db4601e7751",
+        "base-main:7c30f230ffadf1bcc6bf4133d50a525b6d8277b9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4333
+    "total": 4334
   }
 }
