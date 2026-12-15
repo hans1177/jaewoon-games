@@ -80,7 +80,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK'):
         raise RuntimeError('BUILDING_STYLE_UNSUPPORTED')
@@ -94,6 +94,14 @@ if ARGS.building_spec_json:
         value=BUILDING_SPEC[field]
         if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not minimum<=value<=maximum:
             raise RuntimeError('BUILDING_DIMENSION_OUT_OF_RANGE:'+field)
+    storeys=BUILDING_SPEC.get('storeys',1)
+    if type(storeys) is not int or not 1<=storeys<=3:
+        raise RuntimeError('BUILDING_STOREYS_OUT_OF_RANGE')
+    if storeys>1:
+        wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
+        step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
+        if BUILDING_SPEC['depth']-2*wall_t<step_count*.26+2.20:
+            raise RuntimeError('BUILDING_DEPTH_INSUFFICIENT_FOR_STAIRS_AND_LANDINGS')
 # [주민 외형] 자체 원본 허용 범위 및 명시 치수만 사용한다.
 if ARGS.module == 'hair' or ARGS.hair_spec_json:
     if (ARGS.module != 'hair' or not ARGS.hair_spec_json
@@ -1239,7 +1247,9 @@ def building_asset():
     global MODULE_PROVENANCE
     # 실제 벽 두께·개구부·지붕 단면을 가진 닫힌 건축 메시. 기본 도형 대체 금지.
     spec=BUILDING_SPEC
-    w,d,h=(float(spec[key]) for key in ('width','depth','wallHeight'))
+    w,d,level_h=(float(spec[key]) for key in ('width','depth','wallHeight'))
+    storeys=spec.get('storeys',1)
+    h=level_h*storeys
     hw,hd=w/2,d/2
     north=spec['style']=='NORTH_SEA_BRICK'
     wall=material('Architecture_Wall',(.42,.16,.09) if north else (.78,.61,.39),.89,0.)
@@ -1247,24 +1257,25 @@ def building_asset():
     stone=material('Architecture_Stone',(.49,.46,.40) if north else (.62,.53,.39),.91,0.)
     timber=material('Architecture_Timber',(.20,.12,.07),.82,0.)
     thickness=.30 if north else .38
-    opening_h=min(2.22,h-.42)
+    opening_h=min(2.22,level_h-.42)
     arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
     columns=spec.get('columns',False)
     arch_radius=.55
     arch_spring=opening_h-arch_radius
     opening_cut_top=opening_h+.10 if arched else opening_h
-    window_top=h-.48
-    openings=[]
-    # 정면 중앙 출입구 및 양옆 창, 후면과 측면 채광창. 벽 내부를 실제로 비운다.
-    for side in ('FRONT','BACK'):
-        if side=='FRONT': openings.append((side,-arch_radius,arch_radius,0.,opening_cut_top))
-        for t in (-.30,.30):
-            cx=w*t; half=min(.55,w*.085)
-            openings.append((side,cx-half,cx+half,1.02,window_top))
-    for side in ('LEFT','RIGHT'):
-        for t in (-.23,.23):
-            cy=d*t; half=min(.55,d*.085)
-            openings.append((side,cy-half,cy+half,1.02,window_top))
+    window_top=level_h-.48
+    openings=[('FRONT',-arch_radius,arch_radius,0.,opening_cut_top)]
+    # 층별 개구부를 동일 책임 벽체 메시에서 빼낸다. 외벽 및 창대 연속성을 유지한다.
+    for floor in range(storeys):
+        z=floor*level_h
+        for side in ('FRONT','BACK'):
+            for t in (-.30,.30):
+                cx=w*t; half=min(.55,w*.085)
+                openings.append((side,cx-half,cx+half,z+1.02,z+window_top))
+        for side in ('LEFT','RIGHT'):
+            for t in (-.23,.23):
+                cy=d*t; half=min(.55,d*.085)
+                openings.append((side,cy-half,cy+half,z+1.02,z+window_top))
     xs={-hw,-hw+thickness,hw-thickness,hw}
     ys={-hd,-hd+thickness,hd-thickness,hd}
     zs={0.,h}
@@ -1322,6 +1333,62 @@ def building_asset():
         faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
         return mesh_object(name,verts,faces,mat)
     prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,stone)
+    stair_count=math.ceil(level_h/.18) if storeys>1 else 0
+    stair_width=1.10
+    if storeys>1:
+        # 동일한 층고에서 계단 상하 공간을 연속 확보한다. 바닥은 실제 개구부가 있는 링 메시.
+        step_run=.26
+        step_rise=level_h/stair_count
+        run=stair_count*step_run
+        ix0,ix1=-hw+thickness,hw-thickness
+        iy0,iy1=-hd+thickness,hd-thickness
+        sx1=ix1-.12; sx0=sx1-stair_width
+        sy1=run/2; sy0=-run/2
+        outer_xy=[(ix0,iy0),(ix1,iy0),(ix1,iy1),(ix0,iy1)]
+        hole_xy=[(sx0,sy0),(sx1,sy0),(sx1,sy1),(sx0,sy1)]
+        for level in range(1,storeys):
+            top_z=level*level_h
+            base_z=top_z-level_h
+            verts=[(x,y,z) for z in (top_z-.18,top_z) for x,y in outer_xy+hole_xy]
+            polys=[]
+            for i in range(4):
+                j=(i+1)%4
+                polys.extend(((i,i+4,j+4,j),(i+8,j+8,j+12,i+12),
+                              (i,j,j+8,i+8),(i+4,i+12,j+12,j+4)))
+            mesh_object('Architecture_StoreyFloor_%d'%level,verts,polys,timber)
+            # 계단은 1개의 톱니 단면 메시. 경사진 하부로 바로 아래 층의 머리 공간 확보.
+            x0=-sy1; x1=-sy0
+            profile=[(x0,base_z-.10)]
+            for step in range(stair_count):
+                x=x0+step*step_run
+                z=base_z+(step+1)*step_rise
+                profile.extend(((x,z),(x+step_run,z)))
+            profile[-1]=(x1,top_z)
+            profile.append((x1,top_z-.30))
+            prism('Architecture_StairFlight_%d'%level,profile,sx0,sx1,timber,True)
+            # 개구부 긴 측면 난간과 경사진 계단 손잡이. 시작/도착 양쪽 통로는 열린 상태.
+            for side in (sx0-.045,sx1+.045):
+                for i in range(5):
+                    x=x0+.10+(run-.20)*i/4
+                    prism('Architecture_LandingPost_%d_%s_%d'%(level,'L' if side<sx0 else 'R',i),
+                          [(x-.035,top_z),(x+.035,top_z),(x+.035,top_z+.95),(x-.035,top_z+.95)],
+                          side-.035,side+.035,timber,True)
+                prism('Architecture_LandingRail_%d_%s'%(level,'L' if side<sx0 else 'R'),
+                      [(x0,top_z+.90),(x1,top_z+.90),(x1,top_z+.98),(x0,top_z+.98)],
+                      side-.045,side+.045,timber,True)
+            rail_x=sx0+.045
+            # 계단 자체의 난간은 열린 면에만 두고 유효 보행 폭을 보존한다.
+            for i in range(5):
+                x=x0+.12+(run-.24)*i/4
+                step=min(stair_count-1,int((x-x0)/step_run))
+                tread_z=base_z+(step+1)*step_rise
+                rail_z=base_z+(x-x0)*level_h/run+.96
+                prism('Architecture_StairPost_%d_%d'%(level,i),
+                      [(x-.025,tread_z),(x+.025,tread_z),(x+.025,rail_z),(x-.025,rail_z)],
+                      rail_x-.025,rail_x+.025,timber,True)
+            prism('Architecture_StairHandrail_%d'%level,
+                  [(x0,base_z+.91),(x1,top_z+.91),(x1,top_z+.99),(x0,base_z+.99)],
+                  rail_x-.04,rail_x+.04,timber,True)
     rise=hw*(.95 if north else .48)
     overhang=.24 if north else .36
     outer=hw+overhang
@@ -1378,7 +1445,10 @@ def building_asset():
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
-        'roofRiseMeters':rise,'storeys':1,'entrance':spec.get('entrance','RECTANGULAR'),
+        'roofRiseMeters':rise,'storeys':storeys,'storeyHeightMeters':level_h,
+        'stairFlights':storeys-1,'stepsPerFlight':stair_count,
+        'stairWidthMeters':stair_width if stair_count else None,
+        'entrance':spec.get('entrance','RECTANGULAR'),
         'archSegments':12 if arched else 0,'columnCount':2 if columns else 0,
         'generatedGeometry':True,'externalInputs':[],
         'sourceRights':'PROJECT_ORIGINAL_ART','visualQualityApproved':False,
