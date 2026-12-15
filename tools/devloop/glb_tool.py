@@ -4135,6 +4135,8 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
         mat = g.j["materials"][mi]
         pbr = mat.setdefault("pbrMetallicRoughness", {})
         existing_textures = any(k.endswith("Texture") for k in pbr) or any(k.endswith("Texture") for k in mat)
+        if project_animal_review and (role not in ("skin", "fur", "feather", "scale") or "baseColorTexture" not in pbr):
+            raise ValueError("자체 동물 검수는 기존 색상 지도와 유기 소재만 허용")
         blend_normal = bool(project_animal_review and "baseColorTexture" in pbr and "normalTexture" in mat)
         normal_only = bool(preserve_textures and existing_textures and "baseColorTexture" in pbr and ("normalTexture" not in mat or blend_normal))
         if mat.get("extensions") or mat.get("alphaMode", "OPAQUE") != "OPAQUE" or (existing_textures and not normal_only):
@@ -4264,16 +4266,34 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             with Image.open(io.BytesIO(g.view_bytes(image["bufferView"]))) as base, Image.open(io.BytesIO(selected[1])) as detail:
                 if base.mode != "RGB" or max(base.size) > 1024 or min(base.size) < 128:
                     raise ValueError("원본 노멀 형식·크기 보류")
-                n = np.asarray(base, dtype=np.float64) / 127.5 - 1
+                rgb = np.array(base, dtype=np.uint8)
+                n = rgb.astype(np.float64) / 127.5 - 1
                 d = np.asarray(detail.resize(base.size, Image.Resampling.BILINEAR), dtype=np.float64) / 127.5 - 1
-                if np.any(n[:, :, 2] < 0) or np.any(np.linalg.norm(n, axis=2) < 0.5):
-                    raise ValueError("원본 노멀 방향·길이 보류")
+                length = np.linalg.norm(n, axis=2)
+                invalid = (n[:, :, 2] < 0) | (length < 0.5)
+                if np.any(invalid):
+                    # 실제 아틀라스의 검은 미사용 영역만 예외. UV 범위와 여유 4픽셀까지 보수적으로 보호.
+                    if not np.all(rgb[invalid] == 0):
+                        raise ValueError("검은 여백 외 비정상 노멀 보류")
+                    width, height = base.size
+                    for target in targets:
+                        uv = g.accessor(target["attributes"]["TEXCOORD_0"])
+                        if not np.isfinite(uv).all() or np.any(uv < 0) or np.any(uv > 1):
+                            raise ValueError("반복 UV가 있는 검은 노멀 여백 보류")
+                        low = np.maximum(np.floor(uv.min(axis=0) * [width-1, height-1]).astype(int) - 4, 0)
+                        high = np.minimum(np.ceil(uv.max(axis=0) * [width-1, height-1]).astype(int) + 5, [width, height])
+                        if invalid[low[1]:high[1], low[0]:high[0]].any():
+                            raise ValueError("사용 UV 또는 경계 여유에 비정상 노멀 존재")
+                valid = ~invalid
+                if not valid.any():
+                    raise ValueError("유효 노멀 없음")
                 # 기존 법선의 기울기에 약한 세부 기울기만 더하고 단위 길이를 회복한다.
-                n /= np.linalg.norm(n, axis=2, keepdims=True)
-                n[:, :, :2] += 0.15 * d[:, :, :2]
-                n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-9)
+                nv = n[valid] / length[valid, None]
+                nv[:, :2] += 0.15 * d[valid, :2]
+                nv /= np.maximum(np.linalg.norm(nv, axis=1, keepdims=True), 1e-9)
+                rgb[valid] = np.rint(np.clip((nv + 1) * 127.5, 0, 255)).astype(np.uint8)
                 buf = io.BytesIO()
-                Image.fromarray(np.rint(np.clip((n + 1) * 127.5, 0, 255)).astype(np.uint8), "RGB").save(buf, format="PNG")
+                Image.fromarray(rgb, "RGB").save(buf, format="PNG")
             selected_maps = [("normal", buf.getvalue())]
         for label, data in selected_maps:
             vi = g.add_view(data)
