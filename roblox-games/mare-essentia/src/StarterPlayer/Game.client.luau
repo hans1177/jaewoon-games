@@ -253,7 +253,7 @@ local TABS = {
 	{ id = "tech", name = "연구" },
 	{ id = "map", name = "지도" },
 	{ id = "diplomacy", name = "외교" },
-	{ id = "explore", name = "지상 탐험" },
+	{ id = "explore", name = "탐험" },
 	{ id = "battle", name = "해적 사냥" },
 	{ id = "gwent", name = "카드 대결" },
 	{ id = "war", name = "함대전" },
@@ -2508,7 +2508,7 @@ function H.layoutBook()
   local tabs = tabCount > 1 and tabBar.Visible
   local facilityDetail = currentTab == "trade" or currentTab == "yard"
   local live = view ~= nil and not newGameMode
-  local status = live and not facilityDetail
+  local status = live and not facilityDetail and currentTab ~= "explore"
   local statusInline = status and (width >= 660 or (width >= 520 and width > height and height < 440))
   local headerH = if status and not statusInline then 78 else 48
   local nextChip = H.nextStepChip
@@ -14828,9 +14828,148 @@ function H.renderLocalStoryActions(mode)
 	end
 end
 
+function H.renderExplorationArea()
+	local Panel = require(Shared:WaitForChild("ExplorationEcosystemPanel"))
+	local dto = Panel.current(view)
+	local portId = view.player.portId
+	local selected = Panel.site(view, H.exploreSiteId)
+	if H.exploreSiteId and not selected then H.exploreSiteId, H.exploreReturnArea = nil, nil end
+	local area = if selected then "land" elseif H.exploreArea == "sea" or H.exploreArea == "resource" then H.exploreArea else "land"
+	H.exploreArea = area
+	local bar = Instance.new("Frame")
+	bar.Name = "ExplorationAreaTabs"
+	bar.BackgroundTransparency = 1
+	local active
+	for index, section in Panel.Sections do
+		local same = section.id == area
+		if same then active = section end
+		local tab = mkButton(bar, section.title, if same then COLORS.gold else COLORS.paper, UDim2.fromOffset(112, H.mobileUI.TouchMin), function()
+			if currentTab ~= "explore" or not view or view.player.portId ~= portId or (same and not selected) then return end
+			H.exploreArea = section.id
+			H.exploreSiteId, H.exploreReturnArea, H.exploreListReturn = nil, nil, nil
+			H.menuRestoreScroll = nil
+			content.CanvasPosition = Vector2.zero
+			render()
+		end, true, same)
+		tab.Name = "ExplorationArea_" .. section.id
+		tab.LayoutOrder = index
+		H.styleInnerTab(tab, section.title, section.icon, same)
+	end
+	H.attachSectionTabs(bar)
+	-- Existing selected site still owns its field/mineral detail and actual launch.
+	if area == "land" and (selected or not dto) then return false, dto ~= nil end
+	local rows = Panel.rows(view, area)
+	local knownSites, offered = {}, {}
+	local function fieldEntry(site, entry)
+		if not site or not site.unlocked or site.left <= 0 or offered[site.id] then return nil end
+		offered[site.id] = true
+		return { name = "FieldEntry_" .. site.id, text = if site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold,
+			onClick = function()
+				if currentTab ~= "explore" or H.exploreArea ~= "land" or busy or inField or sailingNow
+					or not view or view.player.portId ~= portId then return end
+				if entry then
+					local exact = Panel.readyField(view, entry.id, portId)
+					if not exact or exact.id ~= site.id then return end
+				end
+				local live = Panel.site(view, site.id)
+				if live and live.unlocked and live.left > 0 then H.startField(live) end
+			end }
+	end
+	local lastKind
+	for _, entry in rows do
+		if entry.kind == "ordinary" and entry.siteId and entry.id == "site:" .. entry.siteId then
+			knownSites[entry.siteId] = true
+		end
+		if entry.kind ~= lastKind then
+			add(function() return mkHeader(content, entry.kindLabel) end)
+			lastKind = entry.kind
+		end
+		add(function()
+			local context = entry.stateLabel
+			if entry.routeFrom and entry.routeTo and PortData.Ports[entry.routeFrom] and PortData.Ports[entry.routeTo] then
+				context ..= " · " .. PortData.Ports[entry.routeFrom].name .. " → " .. PortData.Ports[entry.routeTo].name
+			elseif entry.routeId and PortData.Ports[entry.routeId] then
+				context ..= " · 항로: " .. PortData.Ports[entry.routeId].name
+			end
+			if entry.owned ~= nil then context ..= string.format(" · 내 화물 %d개", entry.owned) end
+			if entry.detail then context ..= "\n" .. entry.detail end
+			local buttons = {}
+			if entry.action then
+				table.insert(buttons, { name = "ExploreNavigate_" .. entry.id, text = entry.actionLabel, color = COLORS.gold, onClick = function()
+					if currentTab ~= "explore" or H.exploreArea ~= area or busy or inField or sailingNow then return end
+					local dest = Panel.follow(view, area, entry.id, portId)
+					if not dest then return end
+					if dest.kind == "site" then
+						H.exploreListReturn = { tab = currentTab, port = portId, y = content.CanvasPosition.Y }
+						H.exploreReturnArea, H.exploreArea, H.exploreSiteId = area, "land", dest.siteId
+						content.CanvasPosition = Vector2.zero
+						render()
+					elseif dest.kind == "rumor" then
+						openTab("board", nil, nil, "visit", true)
+					elseif dest.kind == "fishery" then
+						openTab("harbor", nil, nil, "build", true)
+					elseif dest.kind == "route" then
+						H.routeDetailId = dest.routeId
+						openTab("route", nil, nil, nil, true)
+					end
+				end })
+			end
+			local site = if area == "land" then Panel.readyField(view, entry.id, portId) else nil
+			local direct = fieldEntry(site, entry)
+			if direct then table.insert(buttons, direct) end
+			local row = mkRow(content, entry.title, context, buttons, 84)
+			if site then
+				row:SetAttribute("ExploreSiteId", site.id)
+				row:SetAttribute("ExploreSiteReady", direct ~= nil)
+			end
+			row.Name = "ExplorationRecord_" .. entry.id
+			row:SetAttribute("ExplorationRecordState", entry.state)
+			row:SetAttribute("ExplorationRecordKind", entry.kind)
+			return row
+		end)
+	end
+	local remaining = 0
+	if area == "land" then
+		-- Other already-live discoveries remain accessible; these rows only open
+		-- native details, never assume availability from a model or reveal a hunt.
+		for _, site in view.sites or {} do
+			if site.portId ~= portId or knownSites[site.id] then continue end
+			remaining += 1
+			if remaining == 1 then add(function() return mkHeader(content, "기존 탐험 지점") end) end
+			add(function()
+				local state = if site.left == 0 then "조사 완료" elseif site.unlocked then "탐험 가능" else site.locked or "조건 미충족"
+				local actions = {{ text = "현장 보기", color = COLORS.paper, onClick = function()
+					if currentTab ~= "explore" or H.exploreArea ~= "land" or busy or inField or sailingNow
+						or not view or view.player.portId ~= portId or not Panel.site(view, site.id) then return end
+					H.exploreListReturn = { tab = currentTab, port = portId, y = content.CanvasPosition.Y }
+					H.exploreReturnArea, H.exploreSiteId = "land", site.id
+					content.CanvasPosition = Vector2.zero
+					render()
+				end }}
+				local direct = fieldEntry(site)
+				if direct then table.insert(actions, direct) end
+				local row = mkRow(content, site.name, state, actions, 84)
+				row:SetAttribute("ExploreSiteId", site.id)
+				row:SetAttribute("ExploreSiteReady", direct ~= nil)
+				return row
+			end)
+		end
+	end
+	if #rows == 0 and remaining == 0 and active then
+		add(function() return mkLabel(content, active.empty, 16, INK_SOFT, true) end)
+	end
+	return true, true
+end
+
 function RENDERERS.explore()
+	local localIndex
+	if not H.exploreScholarView then
+		local rendered
+		rendered, localIndex = H.renderExplorationArea()
+		if rendered then return end
+	end
 	H.addCompanionStoryBreadcrumb()
-	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
+	if H.exploreScholarView then H.walletBar("tavern") end
 	if not H.exploreScholarView and not H.exploreSiteId then H.renderLocalStoryActions("explore") end
 	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
@@ -14907,6 +15046,7 @@ function RENDERERS.explore()
 	for _, site in view.sites do if site.id == H.exploreSiteId then selected = site; break end end
 	if not selected then H.exploreSiteId = nil; H.exploreListReturn = nil end
 	local filter = H.exploreFilter or "all"
+	if not localIndex then
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "ExploreFilterIndex"
@@ -14977,11 +15117,13 @@ function RENDERERS.explore()
 		task.defer(fitIndex)
 		return bar
 	end)
+	end
 
 	if selected then
 		add(function()
 			return mkButton(content, "탐험지 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
 				H.exploreSiteId = nil
+				H.exploreArea, H.exploreReturnArea = H.exploreReturnArea or "land", nil
 				H.menuRestoreScroll = H.exploreListReturn; H.exploreListReturn = nil
 				content.CanvasPosition = Vector2.zero; render()
 			end, true)
@@ -15020,7 +15162,7 @@ function RENDERERS.explore()
 					onClick = function() H.startField(site, nil, nil, nil, true) end })
 			end
 			local field=site.fieldStory
-			if field and field.questId then
+			if field and field.questId and not localIndex then
 				table.insert(actions,{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",field.questId) end})
 			end
 			local row=mkRow(content,site.name,reason.."\n"..metrics..discoveryText..observable..levelText..yearText..(if survey and survey.locked then "\n산지 재조사: " .. survey.locked else "")..(if site.fieldQuest then "\n현장 의뢰: "..site.fieldQuest else ""),actions,136)
@@ -18731,7 +18873,7 @@ do
 			H.nextStepChip = chip
 		end
 		local inMenu = main.Visible and not newGameMode and not H.titleMenuOpen
-		local show = H.canUseNextStep(gui)
+		local show = H.canUseNextStep(gui) and not (inMenu and currentTab == "explore")
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
 		local parent = if inMenu then mainInner else gui
@@ -29295,7 +29437,7 @@ function render()
 	end
 
 	-- [시설 탭] 선택지가 두 개 이상인 시설에만 공통 탭을 표시한다.
-	tabBar.Visible = #groupOf(currentTab).tabs > 1
+	tabBar.Visible = currentTab ~= "explore" and #groupOf(currentTab).tabs > 1
 	H.renderTabs()
 
 	local p, ship = view.player, view.ship
@@ -29309,8 +29451,9 @@ function render()
 	headerLabel.Text = if #grp.tabs <= 1 and currentTab ~= "yard" and placeName ~= tabName
 		then placeName .. " · " .. tabName else placeName
 	local detailFacility = H.visitFacility or facilityGroup.name
-	H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)
-	H.pageDetails.Visible = H.facilityFullscreenGroup ~= nil
+	if currentTab == "explore" then headerLabel.Text = "탐험" end
+	H.pageDetails.Text = if currentTab == "explore" then p.portName else p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)
+	H.pageDetails.Visible = currentTab == "explore" or H.facilityFullscreenGroup ~= nil
 	H.layoutBook()
 	coinValue.Text = tostring(p.coins)
 	H.updateHud(p, ship)
@@ -29336,6 +29479,10 @@ function render()
 		if not mainInner:FindFirstChild("FacilityDetail") then H.tradeHall() end
 	elseif currentTab == "yard" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end
+	elseif currentTab == "explore" then
+		-- Exploration owns its own scope; job/story progress stays in the journal.
+		RENDERERS.explore()
+		H.layoutBook()
 	else
 		-- 담당자의 열린 이야기와 실제 다음 행동을 기존 시설에서 보여준다.
 		local giver = if currentTab == "crew" and H.crewPage == "recruit" then "recruit" else currentTab
@@ -29399,7 +29546,7 @@ function render()
 	-- [긴 설명 접기] 다 그린 다음 프레임에 본문·시설 상세의 긴 설명을 한 줄 + ⓘ 로 줄인다.
 	task.defer(function()
 		if H.contentRenderSerial ~= renderSerial then return end
-		local n = H.compactLongText(content)
+		local n = if currentTab == "explore" then 0 else H.compactLongText(content)
 		local detail = mainInner:FindFirstChild("FacilityDetail")
 		if detail then n += H.compactLongText(detail) end
 		H.bronzeEmoji(mainInner)
