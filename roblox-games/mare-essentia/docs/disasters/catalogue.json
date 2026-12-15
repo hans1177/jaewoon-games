@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "mode": "design_only",
+  "live": false,
+  "sourceRevision": "e00e35b82ba34ebc51049ad528522be9b01dd9ed",
+  "groupOrder": [
+    "coast",
+    "waterway",
+    "land_climate",
+    "food_land",
+    "civic",
+    "mine"
+  ],
+  "signalRegistry": {
+    "port_identity": "PortIdentity.get, Ports.Ports: 항구·문화권·배치·등록 장소 식별. 지진·수심·둑 높이는 아님.",
+    "maritime_weather": "Voyage.weather(day, portId): 서버/클라이언트가 읽을 수 있는 게임 날짜별 항해 범주. 강수량·조위·기온은 아님.",
+    "game_season": "Voyage.season(day, latitude): 반구별 게임 계절. 서리·적설·얼음 두께·지역 평년값은 아님.",
+    "marine_route": "SeaRoutes.path(fromId,toId,ports): 해상 경유 좌표. 지정 운항 구간이 수심·나루·갑문을 증명하지 않음.",
+    "site_registry": "Sites: 현장 id·접근 항구·개장 조건. 구조, 시설 operability, 토양·수위는 아님.",
+    "city_market": "Economy: 도시 stock, dem, out에는 확인된 가격·수급·생산 결과가 있다. 원인·수확 필지·창고별 물량은 아님.",
+    "city_infra": "Economy: bld, cov, E.infrastructureBottlenecks(t). 시설 보급·건설 진척·곡물 창고 충족도; 사고·손상·물리적 용량은 아님.",
+    "mine_context": "Sites.falun_mine and city technology steam_pumping: 탐험지와 도시 기술 도입만. 해당 갱도 양수기 설치·가동·광산 수량은 아님."
+  },
+  "pilots": {
+    "existing_grain_pressure_observer": {
+      "firstCandidate": "곡물 창고·시장 수급 읽기 전용 관측. 물리 손상 이벤트는 아님.",
+      "inputs": [
+        "Economy.GRAIN is internal",
+        "Economy.infrastructureBottlenecks(t)",
+        "town.stock.rice/maize, town.dem, town.out",
+        "AlternateHistoryEvents.dock_bottleneck"
+      ],
+      "output": "별도 사건이나 보상 없이 현존 장부의 부족·회복을 관측한다. 기존 부두 병목은 동일 기간·품목의 원인 설명을 한 번만 보여 준다.",
+      "live": false
+    }
+  },
+  "events": [
+    {
+      "id": "coastal_quake_tsunami",
+      "name": "해안 지진·해일",
+      "group": "coast",
+      "scope": "coastal_site",
+      "readable": [
+        "port_identity",
+        "marine_route"
+      ],
+      "missing": [
+        "지진·연안 노출 증거",
+        "독립적인 바다 이상 또는 파도 관측",
+        "영향 받은 시설의 실제 구역"
+      ],
+      "warning": "기록된 흔들림 이후 해안에서는 이상 수위 보고만 경보로 표시한다. 지진을 미리 예고하지 않는다.",
+      "impact": "해안 지진은 파손이 확인된 시설에만. 해일은 물결·침수 증거가 있을 때만 같은 사건의 다른 피해 항목으로 기록한다.",
+      "resolution": "연안 시설 재점검과 안전한 통행이 확인된 구역부터 연다. 해일 확인이 없으면 경보만 해제한다.",
+      "cooldown": "동일 진원 사건과 여진·파도는 하나의 사고. 현장 재개와 안정 확인이 끝나기 전에는 반복 없음.",
+      "overlap": [
+        "earthquake",
+        "tsunami",
+        "fx_port_royal",
+        "fx_chile_quake",
+        "fx_calabria_quake",
+        "alternate:dock_bottleneck",
+        "history:lisbon_quake"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "coastal_levee_overtopping",
+      "name": "바닷둑이 넘침",
+      "group": "coast",
+      "scope": "levee_site",
+      "readable": [
+        "port_identity",
+        "maritime_weather",
+        "city_infra"
+      ],
+      "missing": [
+        "해안 둑의 실재·관할",
+        "현장 해안 수위와 실제 월류 기록",
+        "육지 쪽 영향 구역 또는 우회길"
+      ],
+      "warning": "해안 수위가 관측상 오르고 보호 중인 저지대가 있을 때 둑 점검 소식을 알린다. 폭풍 이름만으론 경보를 확정하지 않는다.",
+      "impact": "둑을 넘어온 물이 확인된 좁은 구역과 연결 시설만 쉬게 한다. 둑 파열은 별도 확인 전에는 쓰지 않는다.",
+      "resolution": "물이 빠지고 둑·진입로가 다시 점검된 뒤 정지한 구역만 연다.",
+      "cooldown": "같은 고수위기에 나오는 후속 보고는 1건. 물러난 뒤 새로 시작한 고수위가 독립 증거를 가져야 한다.",
+      "overlap": [
+        "storm",
+        "hurricane",
+        "fx_calcutta_cyclone",
+        "fx_great_hurricane",
+        "alternate:dock_bottleneck"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "river_flood_ferry_loss",
+      "name": "강 범람·나루터 중단",
+      "group": "waterway",
+      "scope": "river_ferry_segment",
+      "readable": [
+        "port_identity",
+        "site_registry",
+        "maritime_weather"
+      ],
+      "missing": [
+        "실제 유역·운영 중인 나루 노선",
+        "강 수위와 침수 표식",
+        "나루 운항 중단 또는 시설 손실 증거"
+      ],
+      "warning": "상류와 나루의 보고가 물 상승을 함께 보여 줄 때 구간 우회 가능성을 알린다.",
+      "impact": "강물이 실제 범람하고 해당 나루의 운항 중단이 확인되면 그 연결편만 막는다. 배를 잃었다는 표현은 물적 확인이 있을 때만 쓴다.",
+      "resolution": "안전한 강변 통로나 실제 운항 가능한 나루가 확보되면 해당 연결편을 재개한다.",
+      "cooldown": "같은 유역의 같은 범람기는 하나. 다음 번은 수위·운항이 정상으로 돌아온 뒤 독립 관측해야 한다.",
+      "overlap": [],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "slope_landslide",
+      "name": "산비탈 붕괴",
+      "group": "land_climate",
+      "scope": "slope_path",
+      "readable": [
+        "site_registry",
+        "maritime_weather"
+      ],
+      "missing": [
+        "해당 길에 연결된 사면과 노출 위치",
+        "낙석·붕괴의 직접 확인",
+        "안전한 우회길 또는 통행 판정"
+      ],
+      "warning": "경사가 확인된 길에 땅 움직임을 의심할 현장 보고가 이어지면 이동 주의를 알린다. 비나 지진만으로 닫지 않는다.",
+      "impact": "사면의 붕괴와 막힌 구간이 확인되었을 때만 그 길의 이용을 멈추고, 실재하는 다른 길만 안내한다.",
+      "resolution": "점검을 마친 길 또는 복구된 우회 구간만 연다. 길 뒤의 시장 전체는 막지 않는다.",
+      "cooldown": "같은 사면·같은 붕괴의 후속 낙석은 한 사건. 다른 사면이나 새 독립 손상만 별도.",
+      "overlap": [],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "local_volcanic_ash",
+      "name": "한 지역의 화산재",
+      "group": "land_climate",
+      "scope": "ash_exposure_site",
+      "readable": [
+        "site_registry",
+        "maritime_weather",
+        "city_market"
+      ],
+      "missing": [
+        "확인된 분화 원인 기록",
+        "장소별 재 낙하 증거",
+        "실제 노출된 길·밭과 상태"
+      ],
+      "warning": "분화 소식과 별도로 관측이 확인된 인근 마을의 재 가능성을 알린다. 위치가 불명확한 소문은 대기한다.",
+      "impact": "재가 실제 쌓인 밭·길만 쉬게 한다. 분화 한 번을 모든 항구의 낙진이나 흉작으로 치환하지 않는다.",
+      "resolution": "재가 쌓인 경로나 밭이 점검되어 다시 사용 가능하다는 기록이 있어야 연다.",
+      "cooldown": "동일 화산 사건·장소의 후속 관측은 연장. 다른 곳은 각각 실측이 있어야 별도.",
+      "overlap": [
+        "volcano",
+        "fx_fuji",
+        "fx_vesuvius",
+        "fx_huaynaputina",
+        "famine",
+        "history:laki_eruption"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "distant_summer_cooling",
+      "name": "먼 지역의 서늘한 여름",
+      "group": "land_climate",
+      "scope": "region_season",
+      "readable": [
+        "game_season",
+        "site_registry",
+        "city_market"
+      ],
+      "missing": [
+        "지역 계절 기준과 반복 기온 관측",
+        "서로 다른 장소의 생육 또는 기록 근거",
+        "분화에 연결하려면 독립적인 광역 기후 원인 근거"
+      ],
+      "warning": "평년의 따뜻한 시기에 여러 장소 기록이 일관되게 서늘할 때 지연 가능성을 알린다. 분화와 연결은 증거가 생길 때까지 보류한다.",
+      "impact": "확인된 작물·지역에서만 수확 지연 선택을 열고, 국지 재 피해나 한밤의 서리로 기입하지 않는다.",
+      "resolution": "계절 관측과 실제 생육·수확 보고가 회복되거나 작기가 끝나면 마감한다. 원인 미확정도 결말이다.",
+      "cooldown": "기후 이상과 농사 계절을 짝지어 한 번만 판정. 다음 작기에 새 기록이 있어야 한다.",
+      "overlap": [
+        "volcano",
+        "fx_huaynaputina",
+        "famine",
+        "history:laki_eruption"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "local_drought",
+      "name": "가뭄",
+      "group": "food_land",
+      "scope": "water_catchment",
+      "readable": [
+        "game_season",
+        "maritime_weather",
+        "city_market"
+      ],
+      "missing": [
+        "현지 강수 또는 수분 계측과 평년 기준",
+        "독립적인 실제 용수·토양 상태",
+        "해당 수계에 연결된 밭·물터"
+      ],
+      "warning": "평년보다 낮은 강수와 수분·용수 부족이 함께 오래 이어질 때만 저수 상태 점검을 알린다.",
+      "impact": "확인된 수계의 관개 가능한 농지와 공급 시점만 줄인다. 재고가 낮다는 것만으로 가뭄이라 하지 않는다.",
+      "resolution": "충분한 수분 회복과 관개 가능한 상태를 확인한다. 비 한 번이나 시장 입고만으로 끝내지 않는다.",
+      "cooldown": "수계가 건조한 동안 하나의 사건. 충분한 회복 후 다시 누적된 부족만 새 사건.",
+      "overlap": [
+        "drought",
+        "famine",
+        "monsoon_fail",
+        "fx_bengal_famine"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "late_crop_frost",
+      "name": "늦서리",
+      "group": "food_land",
+      "scope": "crop_plot",
+      "readable": [
+        "game_season",
+        "site_registry",
+        "city_market"
+      ],
+      "missing": [
+        "지역 파종·개화·생육 시기",
+        "현지 야간 냉해 측정",
+        "필지의 실제 작물 피해 기록"
+      ],
+      "warning": "이미 새싹·꽃 등 취약한 생육기에 들어간 밭에 냉해 신호가 확인되면 경보한다.",
+      "impact": "실제로 피해가 확인된 작물·필지만 다시 파종하거나 수확 지연을 고려한다. 겨울·서늘한 여름과 합산하지 않는다.",
+      "resolution": "다음 생육 확인이나 실제 재파종·수확 결과에 따라 마감한다.",
+      "cooldown": "같은 필지·작물·생육 단계는 하나. 새 단계 또는 다른 필지의 확인이 있어야 한다.",
+      "overlap": [
+        "hard_winter",
+        "famine",
+        "fx_irish_famine"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "locust_crop_damage",
+      "name": "메뚜기 농작물 피해",
+      "group": "food_land",
+      "scope": "farm_area",
+      "readable": [
+        "game_season",
+        "site_registry",
+        "city_market"
+      ],
+      "missing": [
+        "해당 농지의 공적 농황 목격 기록",
+        "실제 관할의 포장 피해 조사",
+        "해당 작물의 최종 수확 자료"
+      ],
+      "warning": "공적 농황 보고가 합치할 때 농가에 관측과 재고 점검을 알린다. 비·열기·시장 재고만으로 떼를 만들지 않는다.",
+      "impact": "조사로 확인한 농지와 작물의 수급만 이야기에서 다룬다. 번식·살포·이동 제어·플레이어 조작은 설계하지 않는다.",
+      "resolution": "농황 감시가 안정되고 새 수확 또는 별도 공급이 실제로 확인되면 끝낸다. 공급 회복이 피해 해제를 뜻하지는 않는다.",
+      "cooldown": "한 농황 보고권·작기당 한 사건. 같은 목격을 여러 도시에서 반복 집계하지 않는다.",
+      "overlap": [
+        "locusts",
+        "famine"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "pasture_exhaustion",
+      "name": "목초지 고갈",
+      "group": "food_land",
+      "scope": "grazing_parcel",
+      "readable": [
+        "game_season",
+        "city_market",
+        "city_infra"
+      ],
+      "missing": [
+        "목초 필지·실제 방목 일수",
+        "회복과 방목을 구분하는 목초량",
+        "가축의 접근 구역 및 대안"
+      ],
+      "warning": "같은 목초지 사용이 길어지고 독립 관측상 풀 회복이 뒤처질 때 휴식이 필요하다고 알린다.",
+      "impact": "확인된 목초지만 번갈아 쓰거나 쉬게 한다. 소유 가축의 삭제·강제 판매나 모든 목축 생산 중단은 없다.",
+      "resolution": "실제 풀 회복 또는 검증된 다른 목초지 이용이 확보될 때 경보를 해제한다.",
+      "cooldown": "같은 필지의 연속 방목기 1건. 목초 회복 뒤 새로운 사용이 근거를 쌓아야 한다.",
+      "overlap": [],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "grain_storage_damage",
+      "name": "곡물 창고 손상",
+      "group": "food_land",
+      "scope": "warehouse_site",
+      "readable": [
+        "city_infra",
+        "city_market"
+      ],
+      "missing": [
+        "손상된 실물 창고의 정확한 id·상태",
+        "실제로 노출된 시 재고 배치",
+        "점검에 의한 창고 재가동 기록"
+      ],
+      "warning": "창고 점검에서 불량 징후가 나온 경우만 손상 가능성으로 보도한다. 기존 창고 부족·낮은 재고는 수급 관측으로만 표시한다.",
+      "impact": "손상과 사용 불가가 확인된 시설만 대체 창고나 검증된 시장 공급을 안내한다. 원인 미확정 재고에는 손상 처리를 하지 않는다.",
+      "resolution": "수리 확인과 실제 보관 가동이 증명되면 시설을 연다. 장터 물량만 회복되면 수급 상태만 갱신한다.",
+      "cooldown": "동일 시설 손상은 한 사건. 같은 작기·품목의 부두 병목과 독립 비용이나 보상을 만들지 않는다.",
+      "overlap": [
+        "famine",
+        "drought",
+        "alternate:dock_bottleneck"
+      ],
+      "pilot": "existing_grain_pressure_observer",
+      "status": "draft"
+    },
+    {
+      "id": "river_freeze",
+      "name": "강이 얼어 노선 중단",
+      "group": "waterway",
+      "scope": "river_segment",
+      "readable": [
+        "game_season",
+        "site_registry",
+        "marine_route"
+      ],
+      "missing": [
+        "운항 중인 정확한 하천 노선",
+        "기록된 결빙 또는 관리자의 통항 제한",
+        "확인된 해빙·운항 재개 상태"
+      ],
+      "warning": "현장 결빙 관측이 쌓일 때만 알려 준다. 겨울 달력과 항해 날씨는 위험 참고일 뿐이다.",
+      "impact": "그 구간의 확인된 나루·하천편만 대체한다. 바다 전체나 갑문 고장·늦서리로 해석하지 않는다.",
+      "resolution": "안전 통행이 다시 확인되면 해당 노선만 재개한다.",
+      "cooldown": "같은 결빙기는 한 사건. 다음 한파라 하더라도 실제 해빙 후의 새 상태부터 판정.",
+      "overlap": [
+        "hard_winter",
+        "fx_irish_famine"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "urban_fire",
+      "name": "시가지 화재",
+      "group": "civic",
+      "scope": "civic_block",
+      "readable": [
+        "port_identity",
+        "city_infra"
+      ],
+      "missing": [
+        "실제 시가지·가동 중 시설",
+        "검증된 발생 보고와 영향 범위",
+        "현장 정리·재개 확인"
+      ],
+      "warning": "화재 예측 기능 없이 첫 확인 소식을 알린다. 원인 불명의 풍문은 경보가 아니라 미확정 단서다.",
+      "impact": "해당 거리의 상점·작업장만 임시 이동 또는 폐쇄한다. 추가 점화 방법·플레이어 방화·도시 전체 삭제는 없다.",
+      "resolution": "독립 점검으로 좁은 구역별 재개를 확인한다.",
+      "cooldown": "같은 발원과 번진 인접 구역은 한 사건. 지진 후 확인 화재는 하위 증거로 달고 피해를 겹치지 않는다.",
+      "overlap": [
+        "harbor_fire",
+        "fx_edo_fire",
+        "earthquake",
+        "history:great_fire"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "public_water_point_closure",
+      "name": "공공 물터 임시 폐쇄",
+      "group": "civic",
+      "scope": "water_point",
+      "readable": [
+        "port_identity",
+        "city_infra",
+        "site_registry"
+      ],
+      "missing": [
+        "가동 중인 공공 물터 ID와 관할",
+        "공적 시설 점검·사용 중지 확인",
+        "사용 가능한 대체 물터 또는 재개 확인"
+      ],
+      "warning": "관리 기록에서 문제가 확인된 한 물터만 예방적으로 알린다. 우물 모형이나 소문은 증거가 아니다.",
+      "impact": "그 시설만 사용 중지하고 확인된 대체 물터를 안내한다. 개별 건강·병원체·전파를 모델링하지 않는다.",
+      "resolution": "관할 점검의 사용 재개 기록이 있어야 마감한다. 단순 골드 기부나 재고 증가로 열지 않는다.",
+      "cooldown": "같은 공공시설 점검건은 하나. 재개 후의 새로운 공식 점검건만 새 사건.",
+      "overlap": [],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "mine_flooding",
+      "name": "갱도 침수",
+      "group": "mine",
+      "scope": "mine_section",
+      "readable": [
+        "site_registry",
+        "mine_context",
+        "maritime_weather"
+      ],
+      "missing": [
+        "팔룬 등 운영 중인 해당 갱도와 접근로",
+        "지하 수위 또는 현장 침수 확인",
+        "양수 설비의 설치·가동 사실 및 재개 확인"
+      ],
+      "warning": "해당 갱도의 현장 수위가 이상하거나 권한 있는 경보가 있을 때 점검을 알린다. 바깥 날씨나 도시 증기 기술만으로 발동하지 않는다.",
+      "impact": "실제 침수된 구간 접근만 막는다. 도시 광물 재고, 플레이어 화물, 시장 가격을 건드리지 않는다.",
+      "resolution": "현장 배수와 안전한 구간 개방이 실제 확인되면 해당 구간만 재개한다.",
+      "cooldown": "같은 갱도 및 물이 빠지지 않은 기간은 한 사건. 다른 갱도는 같은 시점이라도 독립 확인이 필요.",
+      "overlap": [],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "mine_collapse",
+      "name": "갱도 붕괴",
+      "group": "mine",
+      "scope": "mine_section",
+      "readable": [
+        "site_registry",
+        "mine_context"
+      ],
+      "missing": [
+        "운영 중인 실제 갱도 구역",
+        "구조 상태의 직접 확인",
+        "우회 터널 또는 안전점검 기록"
+      ],
+      "warning": "구조 변화 관측이 있으면 현장 접근을 보류한다. 단순 지진·침수·채굴 중단은 단서이지 붕괴가 아니다.",
+      "impact": "확인된 한 구간만 잠그고, 진짜 다른 탐사로가 있을 때만 제시한다. 연출로 광산 재고를 빼지 않는다.",
+      "resolution": "재점검 또는 우회로가 실제 열리는 것으로 마감한다.",
+      "cooldown": "같은 구조 손상은 한 사건. 침수와 겹치면 같은 갱도의 접근 손실을 두 번 부과하지 않는다.",
+      "overlap": [
+        "earthquake"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "canal_lock_failure",
+      "name": "운하 갑문 고장",
+      "group": "waterway",
+      "scope": "canal_lock",
+      "readable": [
+        "port_identity",
+        "site_registry",
+        "marine_route",
+        "city_infra"
+      ],
+      "missing": [
+        "소유·관할이 확인된 운영 갑문 ID",
+        "정상 동작이 실패했다는 물리적 기록",
+        "이 갑문에 의존하는 실제 항로와 복구 기록"
+      ],
+      "warning": "운영 기록에서 갑문 동작에 반복 이상이 확인될 때 해당 구간 지연 가능성을 알린다.",
+      "impact": "물리적 실패가 확인된 단일 갑문을 쓰는 연결편만 지연한다. 행정 분쟁이나 결빙 자체를 기계 파손으로 부르지 않는다.",
+      "resolution": "갑문 재작동과 실제 구간 통행이 확인된 경우에만 연다.",
+      "cooldown": "같은 갑문의 고장 기간은 하나. 공동 수로 분쟁 장부와 통항 지연 효과를 겹치지 않는다.",
+      "overlap": [
+        "alternate:shared_channel_dispute",
+        "alternate:dock_bottleneck"
+      ],
+      "pilot": null,
+      "status": "draft"
+    },
+    {
+      "id": "channel_shoaling",
+      "name": "물목에 모래가 쌓여 얕아짐",
+      "group": "coast",
+      "scope": "channel_segment",
+      "readable": [
+        "marine_route",
+        "port_identity",
+        "maritime_weather"
+      ],
+      "missing": [
+        "실재하는 항로 구간별 수심 기준",
+        "반복을 확인한 수심 조사 기록",
+        "실제 선형별 검증된 통항 제한"
+      ],
+      "warning": "같은 물목의 독립 측량에서 통과 여유가 지속적으로 줄 때만 얕아짐 가능성을 알린다.",
+      "impact": "확인된 선형·구간의 통항만 제한하고, 실제로 가능한 얕은 배 환적이나 우회만 제시한다.",
+      "resolution": "새 측량과 허용 운항 확인 후 해당 선형만 제한을 풀어 준다.",
+      "cooldown": "같은 물목의 연속 퇴적은 1건. 같은 원인의 부두 지연과 침몰은 독립 확인 없이는 추가하지 않는다.",
+      "overlap": [
+        "storm",
+        "sunk_cargo",
+        "alternate:dock_bottleneck",
+        "alternate:shared_channel_dispute"
+      ],
+      "pilot": null,
+      "status": "draft"
+    }
+  ]
+}
