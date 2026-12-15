@@ -596,17 +596,19 @@ return function(D, S)
 		local t = w and w.towns[portId]
 		if t then
 			local before = t.stock[goodId]
-			local cases = nil
+			local cases, accepted = nil, 0
 			E.tradeGive(t, goodId, n)
-			-- 실제로 창고에 들어간 교역품만 당일 사건을 바꿀 수 있다.
-			if before and t.stock[goodId] > before and E.alternateHistorySupply then
-				cases = E.alternateHistorySupply(w, portId, goodId)
+			local after = t.stock[goodId]
+			-- 실제로 늘어난 도시 재고만 입고로 표시한다. 분수 재고에서도 화물 단위는 정수다.
+			if type(before) == "number" and type(after) == "number" and after > before then
+				accepted = math.clamp(math.round(after - before), 0, n)
+				if E.alternateHistorySupply then cases = E.alternateHistorySupply(w, portId, goodId) end
 			end
 			worldDirty = true
 			table.insert(pendingOps, { kind = "give", portId = portId, goodId = goodId, count = n })
-			return cases
+			return cases, accepted
 		end
-		return nil
+		return nil, 0
 	end
 
 	-- 개인 의뢰와 분리된 세계 시뮬레이션 소식; 읽어도 상태가 바뀌지 않는다.
