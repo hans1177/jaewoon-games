@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
+import {runPython} from '../../tools/vibe-python.mjs';
 
 export const SHARED_CREATURE_SPECIES=Object.freeze({
   wolf:{bodyPlan:'QUADRUPED_CANINE',pairs:2,height:.90,signature:'WOLF_PACK_HOWL',palette:[.34,.34,.33]},
@@ -41,7 +42,7 @@ const quaternion=(x,y,z)=>{
  const a=Math.cos(x/2),b=Math.sin(x/2),c=Math.cos(y/2),d=Math.sin(y/2),e=Math.cos(z/2),f=Math.sin(z/2);
  return [b*c*e-a*d*f,a*d*e+b*c*f,a*c*f-b*d*e,a*c*e+b*d*f];
 };
-export function buildSharedCreature(species='wolf',{extended=false}={}){
+export function buildSharedCreature(species='wolf',{extended=false,textured=false,textureSize=512}={}){
  const id=String(species).toLowerCase(),cfg=SHARED_CREATURE_SPECIES[id];
  if(!cfg)throw Error('UNKNOWN_SHARED_CREATURE:'+id);
  const joints=[],world=[],addJoint=(name,parent,position)=>{
@@ -605,6 +606,65 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
    if(min)n.min=min;if(max)n.max=max;return doc.accessors.push(n)-1;
  }
  doc.materials=colors.map((v,i)=>({name:'Material'+i,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:v,metallicFactor:i===2?.12:.02,roughnessFactor:.84}}));
+ if(textured){
+   // 동일한 기존 surface_maps 함수를 호출한다. 별도 재질 엔진, 외부 생성 API, 승인 변경 없음.
+   if(![256,512,1024].includes(textureSize))throw Error('CREATURE_TEXTURE_SIZE_UNSUPPORTED');
+   const roles=bird?['feather','feather','bone','feather','feather']:
+     aquatic?(cetacean?['skin','skin','skin','skin','skin']:['scale','scale','skin','skin','scale']):
+     reptile?(tortoise?['skin','bone','bone','skin','bone']:['scale','scale','bone','skin','scale']):
+     id==='wolf'?['fur','fur','bone','skin','skin']:
+     id==='serpent'?['scale','scale','bone','skin','scale']:
+     id==='golem'?['stone','stone','stone','stone','ceramic']:['scale','scale','bone','skin','scale'];
+   const slots=groups.flatMap((g,i)=>g.indices.length?[{i,role:roles[i],color:colors[i].slice(0,3)}]:[]);
+   const pythonSource=[
+     'import sys,json,io,base64',
+     'import numpy as np',
+     'from PIL import Image',
+     'sys.path.insert(0,sys.argv[1])',
+     'from glb_tool import surface_maps',
+     'spec=json.loads(sys.argv[2]); size=spec["size"]; results=[]',
+     'cache={}',
+     'for slot in spec["slots"]:',
+     '    role=slot["role"]; i=slot["i"]',
+     '    if role not in cache: cache[role]=surface_maps(role,size,.85,spec["seed"]+len(cache)*97)[0]',
+     '    maps=cache[role]',
+     '    # 원본 선형 재질색을 지도에 합성하고 sRGB로 인코딩한다.',
+     '    shade=np.asarray(Image.open(io.BytesIO(maps[0])).convert("RGB"),dtype=np.float32)/255',
+     '    linear=np.where(shade<=.04045,shade/12.92,((shade+.055)/1.055)**2.4)*np.asarray(slot["color"],dtype=np.float32)',
+     '    srgb=np.where(linear<=.0031308,linear*12.92,1.055*np.maximum(linear,0)**(1/2.4)-.055)',
+     '    out=io.BytesIO(); Image.fromarray(np.rint(np.clip(srgb,0,1)*255).astype(np.uint8),"RGB").save(out,"PNG",optimize=True)',
+     '    results.append({"i":i,"role":role,"color":base64.b64encode(out.getvalue()).decode("ascii")})',
+     'print(json.dumps({"slots":results,"roles":{role:[base64.b64encode(m).decode("ascii") for m in maps[1:]] for role,maps in cache.items()}}))'
+   ].join('\n');
+   const seed=[...id].reduce((v,c)=>(Math.imul(v,31)+c.charCodeAt(0))>>>0,17);
+   const py=runPython(['-c',pythonSource,fileURLToPath(new URL('../../tools/devloop/',import.meta.url)),JSON.stringify({size:textureSize,seed,slots})],{encoding:'utf8',maxBuffer:96*1024*1024,timeout:120000});
+   if(py.error||py.status!==0)throw Error('CREATURE_SURFACE_MAPS_FAILED:'+String(py.error||py.stderr||py.status).slice(0,400));
+   const maps=JSON.parse(py.stdout),used=new Set();
+   doc.images=[];doc.textures=[];
+   doc.samplers=[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}];
+   function imageTexture(encoded,name){
+     if(typeof encoded!=='string'||!encoded)throw Error('CREATURE_TEXTURE_BYTES_MISSING');
+     const bytes=Buffer.from(encoded,'base64');
+     if(bytes.length<33||bytes.readUInt32BE(0)!==0x89504e47||bytes.readUInt32BE(4)!==0x0d0a1a0a||bytes.readUInt32BE(16)!==textureSize||bytes.readUInt32BE(20)!==textureSize||bytes[24]!==8||bytes[25]!==2)throw Error('CREATURE_TEXTURE_FORMAT_INVALID');
+     const image=doc.images.push({name,mimeType:'image/png',bufferView:view(bytes)})-1;
+     return doc.textures.push({source:image,sampler:0})-1;
+   }
+   const shared=new Map();
+   for(const slot of slots){
+     const result=maps.slots.find(v=>v.i===slot.i&&v.role===slot.role);
+     if(!result||used.has(slot.i))throw Error('CREATURE_MATERIAL_SLOT_MISSING');
+     used.add(slot.i);
+     if(!shared.has(slot.role)){
+       const data=maps.roles[slot.role];
+       if(!Array.isArray(data)||data.length!==2)throw Error('CREATURE_PBR_MAPS_MISSING');
+       shared.set(slot.role,[imageTexture(data[0],slot.role+'_normal'),imageTexture(data[1],slot.role+'_roughmetal')]);
+     }
+     const [normal,roughmetal]=shared.get(slot.role),mat=doc.materials[slot.i],pbr=mat.pbrMetallicRoughness;
+     pbr.baseColorTexture={index:imageTexture(result.color,slot.role+'_'+slot.i+'_color')};
+     pbr.baseColorFactor=[1,1,1,colors[slot.i][3]];pbr.metallicFactor=1;pbr.roughnessFactor=1;
+     pbr.metallicRoughnessTexture={index:roughmetal};mat.normalTexture={index:normal,scale:.65};
+   }
+ }
  doc.meshes=[{name:'CreatureMesh',primitives:groups.filter(g=>g.indices.length).map(g=>{
    if(g.p.length/3>=65535)throw Error('MOBILE_CREATURE_VERTEX_BUDGET_EXCEEDED');
    const positionMin=[0,1,2].map(axis=>Math.min(...g.p.filter((_,i)=>i%3===axis)));
@@ -643,6 +703,7 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
  if([...json].some(x=>x.charCodeAt(0)>127))throw Error('CREATURE_GLTF_JSON_REQUIRES_ASCII');
  const jsonSize=(encoded.length+3)&~3,binarySize=(binary.length+3)&~3,total=12+8+jsonSize+8+binarySize,
    output=new Uint8Array(total),dv=new DataView(output.buffer);
+ if(textured&&total>20_000_000)throw Error('CREATURE_TEXTURED_FILE_BUDGET_EXCEEDED');
  dv.setUint32(0,0x46546c67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);
  dv.setUint32(12,jsonSize,true);dv.setUint32(16,0x4e4f534a,true);
  output.fill(32,20,20+jsonSize);output.set(encoded,20);
@@ -651,6 +712,7 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
  output.set(binary,binAt+8);
  return {bytes:output,bodyPlan:cfg.bodyPlan,vertices:groups.reduce((n,g)=>n+g.p.length/3,0),
    triangles:groups.reduce((n,g)=>n+g.indices.length/3,0),jointCount:joints.length,clipNames:clips,
+   textureCount:doc.images?.length||0,textureSize:textured?textureSize:0,
    sourceVerified:false,nativeRuntimeVerified:false,productionVerified:false,gameplayAuthority:false};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
@@ -659,13 +721,14 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   // [연습 전용] 요청 출력 경로를 게임/공유 자산 저장에 사용하지 않는다.
   const targetDir=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-practice-'));
   try {
-  const extended=process.argv.includes('--extended-actions');
+  const extended=process.argv.includes('--extended-actions'),textured=process.argv.includes('--textured');
+  const sizeArg=process.argv.find(x=>x.startsWith('--texture-size=')),textureSize=sizeArg?Number(sizeArg.split('=')[1]):512;
   if(!wanted.length)throw Error('NO_CREATURE_SPECIES_REQUESTED');
   fs.mkdirSync(targetDir,{recursive:true});
   for(const id of new Set(wanted)){
-    const actor=buildSharedCreature(id,{extended}),file=path.join(targetDir,'creature-'+id+(extended?'-actions':'')+'.glb');
+    const actor=buildSharedCreature(id,{extended,textured,textureSize}),file=path.join(targetDir,'creature-'+id+(extended?'-actions':'')+(textured?'-pbr':'')+'.glb');
     fs.writeFileSync(file,actor.bytes);
-    console.log(JSON.stringify({file,bodyPlan:actor.bodyPlan,triangles:actor.triangles,skinnedJoints:actor.jointCount,clips:actor.clipNames,nativeRuntimeVerified:false}));
+    console.log(JSON.stringify({file,bodyPlan:actor.bodyPlan,triangles:actor.triangles,skinnedJoints:actor.jointCount,clips:actor.clipNames,textureCount:actor.textureCount,textureSize:actor.textureSize,nativeRuntimeVerified:false}));
   }
   } finally { fs.rmSync(targetDir,{recursive:true,force:true}); }
 }
