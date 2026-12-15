@@ -273,7 +273,7 @@ local Sites: { Site } = {
 	{ id = "lisbon_apothecary", name = "리스본 약재상", portId = "lisbon", minLevel = 2, days = 1, pool = { "med_cinchona" } },
 	{ id = "hamburg_docks", name = "함부르크 항구 도서관", portId = "hamburg", minLevel = 2, days = 1, pool = { "phy_pendulum" } },
 	{ id = "edinburgh_highlands", name = "스코틀랜드 고지", portId = "edinburgh", minLevel = 1, days = 1, pool = { "bot_heather", "min_peat", "zoo_gannet" } },
-	{ id = "edinburgh_colliery", name = "로디언 탄광", portId = "edinburgh", minLevel = 2, days = 1, pool = { "min_coal_seam" } },
+	{ id = "edinburgh_colliery", name = "로디언 탄광", portId = "edinburgh", minLevel = 2, days = 1, marketSource = { goodId = "coal", cardIds = { "min_coal_seam" } }, pool = { "min_coal_seam" } },
 	{ id = "orkney_brodgar", name = "오크니 환상열석", portId = "edinburgh", minLevel = 4, days = 3, pool = { "site_brodgar" } },
 	{ id = "london_tower", name = "런던탑과 템스 강변", portId = "london", minLevel = 2, days = 1, pool = { "site_tower_london" } },
 	{ id = "bergen_maelstrom", name = "말스트룀 해역", portId = "bergen", minLevel = 3, days = 2, pool = { "geo_maelstrom", "zoo_orca" } },

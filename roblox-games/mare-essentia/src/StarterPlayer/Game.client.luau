@@ -10939,6 +10939,10 @@ local function openTradeHall()
 			c:Destroy()
 		end
 		local goods = view.goods or {}
+		local guidedGood = H.guideTradeGood
+		local function listedGood(g)
+			return not g.marketRosterHidden or (H.hallFilter == "owned" and g.owned > 0)
+		end
 		if H.guideTradeGood then
 			hallGood = H.guideTradeGood
 			H.guideTradeGood = nil
@@ -10946,8 +10950,12 @@ local function openTradeHall()
 			query = ""
 			lastScroll, detailScroll = 0, 0
 		end
-		if not hallGood or not (function() for _, g in goods do if g.id == hallGood then return true end end return false end)() then
-			hallGood = goods[1] and goods[1].id
+		if not hallGood or not (function()
+			for _, g in goods do if g.id == hallGood and (listedGood(g) or g.id == guidedGood) then return true end end
+			return false
+		end)() then
+			hallGood = nil
+			for _, g in goods do if listedGood(g) then hallGood = g.id; break end end
 		end
 		local sel
 		for _, g in goods do
@@ -11333,7 +11341,7 @@ local function openTradeHall()
 		local indexed = {}
 		for i, g in (if list.Visible then sortedGoods else {}) do
 			local show = H.hallFilter == "all" or (H.hallFilter == "specialty" and g.tag == "특산") or (H.hallFilter == "demand" and g.tag == "수요") or (H.hallFilter == "owned" and g.owned > 0)
-			if not show then
+			if not show or not listedGood(g) then
 				continue
 			end
 			local row = Instance.new("TextButton")

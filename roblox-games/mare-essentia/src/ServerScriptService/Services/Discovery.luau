@@ -232,8 +232,11 @@ return function(D, S)
 		end
 		return false
 	end
+	local function marketSourceFor(portId, goodId)
+		return marketByPort[portId] and marketByPort[portId][goodId]
+	end
 	local function marketSourceLock(state, portId, goodId)
-		local source = marketByPort[portId] and marketByPort[portId][goodId]
+		local source = marketSourceFor(portId, goodId)
 		if not source then return nil end
 		local opening = math.max(D.PortEras.openYear(portId), source.fromYear or 0)
 		if S.State.year(state) < opening then
@@ -243,6 +246,19 @@ return function(D, S)
 			return { tier = "source", tierName = "산지", text = "현지 산지 발견 필요 · " .. source.name .. " (탐험)" }
 		end
 		return nil
+	end
+
+	-- A return receipt is the only place that announces a new local market source.
+	local function marketSourceNotice(state, site)
+		if marketSources[site.id] ~= site or not marketSourceFound(state, site) then return nil end
+		local goodId = site.marketSource.goodId
+		local good, port = D.Ports.Goods[goodId], D.Ports.Ports[site.portId]
+		if not (good and port) then return nil end
+		local stock = S.Econ and S.Econ.limits and S.Econ.limits(state, site.portId, goodId)
+		if stock and type(stock.supply) == "number" and stock.supply > 0 then
+			return string.format("산지 발견 · %s 시장 거래 목록에 ‘%s’ 추가.", port.name, good.name)
+		end
+		return string.format("산지 발견 · %s 시장의 ‘%s’ 공급이 열렸어요. 재고가 들어오면 거래할 수 있어요.", port.name, good.name)
 	end
 
 	-- A legacy or elsewhere-obtained card can be re-observed in the real site, without receiving it twice.
@@ -664,7 +680,7 @@ return function(D, S)
 			S.State.advanceDays(state, site.days)
 			state.stats.marketSourceSurveys = table.clone(state.stats.marketSourceSurveys or {})
 			state.stats.marketSourceSurveys[site.id] = { cardId = routeRun.cardId, day = state.day }
-			return true, site.name .. " · 현지 산지 확인. 기존 시장에서 거래 조건을 확인해 주세요."
+			return true, marketSourceNotice(state, site) or (site.name .. " · 현지 산지 확인.")
 		end
 		if routeRun and routeRun.courtSurveyId then
 			local blocked = siteBaseBlockReason(state, site)
@@ -756,6 +772,8 @@ return function(D, S)
 		local coinsBefore, fameBefore = state.coins, state.fame
 		local beforeLevel, beforeXp = state.careers.adventure.level, state.careers.adventure.xp
 		local receipt: { [string]: any } = { career = "adventure" }
+		local hadSource = marketSources[site.id] == site and marketSourceFound(state, site)
+		local sourceNotice
 		local msgs = { string.format("%s 탐험 (%d일)", site.name, site.days) }
 		-- Preserve the existing discovery roll position; the old bonus battle-card roll no longer awards anything.
 		ctx.rng()
@@ -782,6 +800,10 @@ return function(D, S)
 					if record then record.delivered=1 end
 				end
 				receipt.discovery = { id = cardId, name = D.Cards.ById[cardId].name }
+				if not hadSource then
+					sourceNotice = marketSourceNotice(state, site)
+					if sourceNotice then table.insert(msgs, sourceNotice) end
+				end
 				if evidenceQuestId and D.Quests.CardAcquisition.CompanionJoinByQuest[evidenceQuestId] then
 					S.Quest.recordCompanionField(state,evidenceQuestId,site.id,cardId)
 				end
@@ -799,7 +821,7 @@ return function(D, S)
 		receipt.beforeNextXp, receipt.afterNextXp = D.Careers.xpForNext(beforeLevel), D.Careers.xpForNext(after.level)
 		receipt.maxLevel = D.Careers.MAX_LEVEL
 		state._fieldReward = { id = site.id, name = site.name, field = true, grade = 1, rewardCareer = "adventure", receipt = receipt,
-			ending = if receipt.discovery then "현장 발견 기록을 등록했어." else "탐험을 마쳤지만 새로운 발견은 없었어." }
+			ending = sourceNotice or (if receipt.discovery then "현장 발견 기록을 등록했어." else "탐험을 마쳤지만 새로운 발견은 없었어.") }
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -954,5 +976,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceFor = marketSourceFor, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
 end
