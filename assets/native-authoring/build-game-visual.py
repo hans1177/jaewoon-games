@@ -1719,6 +1719,7 @@ def building_asset():
     prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
     stair_count=math.ceil(level_h/.18) if storeys>1 else 0
     stair_width=1.10
+    stair_route_evidence=None
     if storeys>1:
         # 동일한 층고에서 계단 상하 공간을 연속 확보한다. 바닥은 실제 개구부가 있는 링 메시.
         step_run=.26
@@ -1728,6 +1729,17 @@ def building_asset():
         iy0,iy1=-hd+thickness,hd-thickness
         sx1=ix1-.12; sx0=sx1-stair_width
         sy1=run/2; sy0=-run/2
+        # 층별 도착점에서 다음 출발점까지 연결되는 여유 공간을 확보한다.
+        landing_depth=min(sy0-iy0,iy1-sy1)
+        bypass_width=sx0-.09-ix0
+        effective_width=stair_width-.015
+        stacked_headroom=level_h-.30-step_rise
+        if min(landing_depth,bypass_width)<1.10-1e-7 or effective_width<1.05 or stacked_headroom<2.05:
+            raise RuntimeError('BUILDING_INTERIOR_STAIR_ROUTE_INSUFFICIENT')
+        stair_route_evidence={'landingDepthMeters':landing_depth,'bypassWidthMeters':bypass_width,
+            'effectiveStairWidthMeters':effective_width,'stackedFlightHeadroomLowerBoundMeters':stacked_headroom,
+            'stepRiseMeters':step_rise,'stepRunMeters':step_run,'topShaftGuard':True,
+            'routeGeometryOnly':True,'runtimeVerified':False}
         outer_xy=[(ix0,iy0),(ix1,iy0),(ix1,iy1),(ix0,iy1)]
         hole_xy=[(sx0,sy0),(sx1,sy0),(sx1,sy1),(sx0,sy1)]
         for level in range(1,storeys):
@@ -1761,7 +1773,7 @@ def building_asset():
                 prism('Architecture_LandingRail_%d_%s'%(level,'L' if side<sx0 else 'R'),
                       [(x0,top_z+.90),(x1,top_z+.90),(x1,top_z+.98),(x0,top_z+.98)],
                       side-.045,side+.045,timber,True)
-            rail_x=sx0+.045
+            rail_x=sx0-.025
             # 계단 자체의 난간은 열린 면에만 두고 유효 보행 폭을 보존한다.
             for i in range(5):
                 x=x0+.12+(run-.24)*i/4
@@ -1770,10 +1782,21 @@ def building_asset():
                 rail_z=base_z+(x-x0)*level_h/run+.96
                 prism('Architecture_StairPost_%d_%d'%(level,i),
                       [(x-.025,tread_z),(x+.025,tread_z),(x+.025,rail_z),(x-.025,rail_z)],
-                      rail_x-.025,rail_x+.025,timber,True)
+                      rail_x-.035,rail_x+.035,timber,True)
             prism('Architecture_StairHandrail_%d'%level,
                   [(x0,base_z+.91),(x1,top_z+.91),(x1,top_z+.99),(x0,base_z+.99)],
                   rail_x-.04,rail_x+.04,timber,True)
+            # 최상층의 출발측 구멍은 다음 계단이 없으므로 추락 방지 난간으로 막는다.
+            # 도착측과 중간층의 다음 계단 출발측은 열린 상태를 유지한다.
+            if level==storeys-1:
+                for i in range(3):
+                    xx=sx0+(sx1-sx0)*i/2
+                    prism('Architecture_TopShaftGuardPost_'+str(i),
+                          [(xx-.035,top_z),(xx+.035,top_z),(xx+.035,top_z+.95),(xx-.035,top_z+.95)],
+                          sy1,sy1+.07,timber)
+                prism('Architecture_TopShaftGuardRail',
+                      [(sx0,top_z+.90),(sx1,top_z+.90),(sx1,top_z+.98),(sx0,top_z+.98)],
+                      sy1,sy1+.08,timber)
     rise=hw*(.95 if north else .48)
     overhang=.24 if north else .36
     outer=hw+overhang
@@ -2217,6 +2240,7 @@ def building_asset():
         'storeys':storeys,'storeyHeightMeters':level_h,
         'stairFlights':storeys-1,'stepsPerFlight':stair_count,
         'stairWidthMeters':stair_width if stair_count else None,
+        'interiorRouteGeometry':stair_route_evidence,
         'detailLevel':lod,'surfaceTextureSize':surface_size,
         'verifiedRecipeReuse':BUILDING_LEARNING,
         'detailSampling':{'roofHalfSegments':roof_steps,'archSegments':arch_steps,
@@ -2862,8 +2886,12 @@ def reconstruct_verified_source():
         run=steps*.26
         sx1=ix1-.20; sx0=sx1-1.10
         sy0=(iy0+iy1-run)*.5; sy1=sy0+run
-        if sx0-ix0<1.10 or sy0-iy0<1.10 or iy1-sy1<1.10:
+        landing_depth=min(sy0-iy0,iy1-sy1)
+        bypass_width=(1.25 if architecture.get('interior','OPEN')=='ROOMS' else sx0-ix0)-.09
+        stacked_headroom=level_h-.28-level_h/steps
+        if min(bypass_width,landing_depth)<1.10-1e-7 or stacked_headroom<2.05:
             raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_STAIRS_SPACE_INSUFFICIENT')
+        route_x0=sx0-1.19
         # 계단과 양쪽 착지 영역에 원본 벽/창호/천장 등이 침범하는지 보수적으로 확인한다.
         for obj,roles in structural_roles.items():
             if roles[0] in ('ROOF','GABLE'):
@@ -2871,7 +2899,7 @@ def reconstruct_verified_source():
             coords=[obj.matrix_world @ v.co for v in obj.data.vertices]
             for poly in obj.data.polygons:
                 pts=[coords[i] for i in poly.vertices]
-                if (max(p.x for p in pts)>sx0 and min(p.x for p in pts)<sx1
+                if (max(p.x for p in pts)>route_x0 and min(p.x for p in pts)<sx1
                         and max(p.y for p in pts)>sy0-1.10 and min(p.y for p in pts)<sy1+1.10
                         and max(p.z for p in pts)>ground+.025 and min(p.z for p in pts)<top+.025):
                     raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_INTERIOR_OBSTRUCTION')
@@ -2894,6 +2922,9 @@ def reconstruct_verified_source():
             'levelHeightSourceUnits':level_h,'wallThicknessSourceUnits':thickness,
             'stairSteps':steps,'stairWidthSourceUnits':1.10,'stairRunSourceUnits':run,
             'stairRiseSourceUnits':level_h/steps,'landingMinimumSourceUnits':1.10,
+            'routeGeometry':{'landingDepthSourceUnits':landing_depth,'bypassWidthSourceUnits':bypass_width,
+                'effectiveStairWidthSourceUnits':1.085,'stackedFlightHeadroomLowerBoundSourceUnits':stacked_headroom,
+                'topShaftGuard':True,'runtimeVerified':False},
             'originalGroundFloorPreserved':True,'runtimeVerified':False}
     # 지붕 원형의 좌표별 높이 함수. 기존 지붕 재질/두께를 보존하며 같은 지지 경계의
     # 형태끼리 변환한다. 박공 끝벽을 무너뜨리는 교차 계열 변환은 재구축 단계에서 처리한다.
@@ -3696,6 +3727,20 @@ def reconstruct_verified_source():
             box=[(x-.04,sy0),(x+.04,sy0),(x+.04,sy1),(x-.04,sy1)]
             verts=[(a,b,z) for z in (top+.90,top+.98) for a,b in box]
             parts.append(('ExpandedLandingRail_'+side,verts,faces,floor_mat))
+        rail_x=sx0-.025
+        for i in range(5):
+            y=sy0+.12+(sy1-sy0-.24)*i/4
+            step=min(storey_plan['steps']-1,int((y-sy0)/.26))
+            z0=ground+(step+1)*h/storey_plan['steps']
+            z1=ground+(y-sy0)*h/(sy1-sy0)+.96
+            box=[(rail_x-.035,y-.025),(rail_x+.035,y-.025),(rail_x+.035,y+.025),(rail_x-.035,y+.025)]
+            verts=[(a,b,z) for z in (z0,z1) for a,b in box]
+            faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+            parts.append(('ExpandedStairPost_'+str(i),verts,faces,floor_mat))
+        profile=[(sy0,ground+.91),(sy1,top+.91),(sy1,top+.99),(sy0,ground+.99)]
+        verts=[(x,y,z) for x in (rail_x-.04,rail_x+.04) for y,z in profile]
+        faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+        parts.append(('ExpandedStairHandrail',verts,faces,floor_mat))
         # 동일 계단 축을 층별로 정렬한다. 층간 바닥의 구멍과 시작·도착 착지 영역을 일치시킨다.
         # 원본 1층은 손대지 않으며 다음 층은 완성된 첫 상층 구조를 그대로 수직 반복한다.
         template=list(parts)
@@ -3703,6 +3748,14 @@ def reconstruct_verified_source():
             dz=(level-1)*h
             for name,verts,faces,material in template:
                 parts.append((name+'_'+str(level),[(x,y,z+dz) for x,y,z in verts],faces,material))
+        ztop=ground+(storey_plan['storeys']-1)*h
+        guard_boxes=[(sx0,sx1,sy0-.08,sy0,ztop+.90,ztop+.98)]
+        guard_boxes.extend((x-.035,x+.035,sy0-.07,sy0,ztop,ztop+.95)
+                           for x in (sx0,(sx0+sx1)*.5,sx1))
+        for i,(a,b,c,d,e,f) in enumerate(guard_boxes):
+            verts=[(x,y,z) for z in (e,f) for x,y in ((a,c),(b,c),(b,d),(a,d))]
+            faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+            parts.append(('ExpandedTopShaftGuard_'+str(i),verts,faces,floor_mat))
         if storey_plan['interior']=='ROOMS':
             # 복도는 계단 측면을 따라 연속 확보. 각 방의 출입구는 슬래브 위 2.05 높이로 개방한다.
             px=storey_plan['partitionX']
