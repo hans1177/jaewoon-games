@@ -148,6 +148,7 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  moved=0
  largest=0.0
  eligible=0; missed=0; outside_budget=0; ray_limit=0; exhausted=0
+ precision_retries=0; precision_recovered=0; extended_rays=0
  # Cast outward from each reference vertex; use the farthest cloth surface
  # along that ray, leaving unrelated body areas unchanged. This is a
  # first-pass sculpt candidate, not proof of full enclosure or native fit.
@@ -174,26 +175,44 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   if near>max_offset:
    outside_budget+=1;continue
   if far>max_offset:ray_limit+=1
-  start=origin-normal*eps
+  # A measured miss may be caused by stepping over a thin layer.
+  # Retry only rays with an intersecting source AABB, not unrelated body areas.
+  # Escalate iteration budget only for rays that actually exhaust it.
   farthest=None
-  distance_left=min(max_offset,far)+eps
-  for _ in range(64):
-   hit,_,_,distance=surface.ray_cast(start,normal,distance_left)
-   if hit is None:break
-   offset=(hit-origin).dot(normal)
-   if offset>=0:farthest=offset
-   advance=max(distance+eps,eps)
-   distance_left-=advance
-   if distance_left<=0:break
-   start+=normal*advance
-  else:
-   exhausted+=1
+  ray_end=min(max_offset,far)
+  for attempt,step in enumerate((eps,eps*.1)):
+   if attempt:precision_retries+=1
+   start=origin-normal*step
+   distance_left=ray_end+step
+   best=None; complete=False
+   for iteration in range(256):
+    hit,_,_,distance=surface.ray_cast(start,normal,distance_left)
+    if hit is None:
+     complete=True;break
+    offset=(hit-origin).dot(normal)
+    if 0<=offset<=max_offset:best=offset
+    advance=max(distance+step,step)
+    distance_left-=advance
+    if distance_left<=0:
+     complete=True;break
+    start+=normal*advance
+    if iteration==63:extended_rays+=1
+   if not complete:
+    exhausted+=1
+    continue
+   if best is not None:
+    farthest=best
+    if attempt:precision_recovered+=1
+    break
   if farthest is not None:
    offset=min(max_offset,farthest+eps)
    v.co=inv@(origin+normal*offset)
    moved+=1
    largest=max(largest,offset)
- if moved==0:raise ValueError('WARDROBE_NO_OUTWARD_INTERSECTIONS')
+ if moved==0:
+  if eligible and outside_budget+missed==eligible and outside_budget:raise ValueError('WARDROBE_OFFSET_BUDGET_EXCEEDED')
+  if exhausted:raise ValueError('WARDROBE_RAY_ITERATION_EXHAUSTED')
+  raise ValueError('WARDROBE_NO_OUTWARD_INTERSECTIONS')
  outer.data.update()
  for cage in (inner,outer):
   cage.display_type='WIRE'
@@ -214,6 +233,7 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   'fitDiagnostics':{'method':'MEASURED_SOURCE_RAY_BOUNDS','eligibleVertices':eligible,
    'raysOutsideSourceBounds':missed,'raysOutsideOffsetBudget':outside_budget,
    'raysLimitedByOffsetBudget':ray_limit,'rayIterationLimitReached':exhausted,
+   'extendedRays':extended_rays,'precisionRetries':precision_retries,'precisionRecovered':precision_recovered,
    'maxOffsetBudget':max_offset,'learningState':'PENDING_NATIVE_EVIDENCE'},
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
@@ -254,7 +274,8 @@ def parallel_blender(arguments,requested=4,allow_partial=False):
    def launch(args):
     result=subprocess.run([bpy.app.binary_path,'--background','--factory-startup','--disable-autoexec','--threads',str(threads),'--python-exit-code','1','--python',str(D/'fit.py'),'--',*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace')
     # Retain only known causal codes and source identity, not raw logs.
-    known=('WARDROBE_EMPTY_OR_NONFINITE_SURFACE','WARDROBE_NO_OUTWARD_INTERSECTIONS')
+    known=('WARDROBE_EMPTY_OR_NONFINITE_SURFACE','WARDROBE_NO_OUTWARD_INTERSECTIONS',
+      'WARDROBE_OFFSET_BUDGET_EXCEEDED','WARDROBE_RAY_ITERATION_EXHAUSTED')
     reason=next((code for code in known if code in result.stdout),'WARDROBE_WORKER_EXIT')
     source=args[args.index('--cage-source')+1] if '--cage-source' in args else args[args.index('--measure-one')+1] if '--measure-one' in args else args[0]
     return Path(source).name,result.returncode,reason
