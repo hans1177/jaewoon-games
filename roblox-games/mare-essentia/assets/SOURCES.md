@@ -3356,3 +3356,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | me_mesopotamian_marsh_habitat.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_mesopotamian_marsh_habitat.png |
 | `cardart/` | relic_swahili_door.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_swahili_door.png |
 | `cardart/` | af_kilwa_mosque_vaults.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_kilwa_mosque_vaults.png |
+| `cardart/` | geo_persian_gulf.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_persian_gulf.png |
+| `cardart/` | me_persian_qanat.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_persian_qanat.png |
