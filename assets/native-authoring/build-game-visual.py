@@ -148,18 +148,40 @@ if ARGS.building_spec_json:
     terrain=BUILDING_SPEC.get('terrainFoundation')
     if terrain is not None:
         if (not isinstance(terrain,dict) or not {'frontDrop','backDrop'}<=set(terrain)
-                or set(terrain)-{'frontDrop','backDrop','crossGrade','sampleDrops','retainingWalls'}
+                or set(terrain)-{'frontDrop','backDrop','crossGrade','sampleDrops','retainingWalls',
+                                  'terraceDrops','terraceBreaks','approachGrade'}
                 or any(not isinstance(terrain[key],(int,float)) or isinstance(terrain[key],bool)
                        or not math.isfinite(terrain[key])
-                       for key in ('frontDrop','backDrop','crossGrade') if key in terrain)
+                       for key in ('frontDrop','backDrop','crossGrade','approachGrade') if key in terrain)
                 or type(terrain.get('retainingWalls',False)) is not bool
                 or abs(terrain.get('crossGrade',0.))>.12
-                or abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
-                or any(not .26<=terrain[key]+sign*terrain.get('crossGrade',0.)*BUILDING_SPEC['width']/2<=1.8
-                       for key in ('frontDrop','backDrop') for sign in (-1,1))
+                or ('terraceDrops' not in terrain and (
+                    abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
+                    or any(not .26<=terrain[key]+sign*terrain.get('crossGrade',0.)*BUILDING_SPEC['width']/2<=1.8
+                           for key in ('frontDrop','backDrop') for sign in (-1,1))))
                 or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')
                 or purpose!='HOUSE' or BUILDING_SPEC.get('columns',False)):
             raise RuntimeError('BUILDING_TERRAIN_FOUNDATION_UNSUPPORTED')
+        terraces=terrain.get('terraceDrops')
+        breaks=terrain.get('terraceBreaks')
+        if any(key in terrain for key in ('terraceDrops','terraceBreaks','approachGrade')):
+            # 실측된 정면→후면 3개 수평 대지, 경계는 전체 깊이의 비율이다.
+            # 출입 쪽 지면 경사는 단차와 독립 입력이며 횡경사/비평면과 혼합하지 않는다.
+            if (not isinstance(terraces,list) or len(terraces)!=3
+                    or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                           or not math.isfinite(v) or not .26<=v<=3. for v in terraces)
+                    or not isinstance(breaks,list) or len(breaks)!=2
+                    or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                           or not math.isfinite(v) for v in breaks)
+                    or not .2<=breaks[0] or breaks[1]>.8 or breaks[1]-breaks[0]<.2
+                    or min(breaks[0],breaks[1]-breaks[0],1.-breaks[1])*BUILDING_SPEC['depth']<1.
+                    or not .26<=terrain['frontDrop']<=1.8
+                    or abs(terraces[0]-terrain['frontDrop'])>1e-6
+                    or abs(terraces[-1]-terrain['backDrop'])>1e-6
+                    or any(not .12<=abs(a-b)<=1.4 for a,b in zip(terraces,terraces[1:]))
+                    or terrain.get('crossGrade',0.)!=0. or terrain.get('sampleDrops') is not None
+                    or 'approachGrade' not in terrain or abs(terrain['approachGrade'])>.18):
+                raise RuntimeError('BUILDING_TERRACE_FOUNDATION_UNSUPPORTED')
         samples=terrain.get('sampleDrops')
         if samples is not None:
             # 정면에서 후면 순서로 3행, 각 행은 좌→우. 출입 쪽은 기존 경사와 연결한다.
@@ -1776,17 +1798,30 @@ def building_asset():
     if terrain is None:
         prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
     else:
-        # 전후 중심 낙차와 좌우 기울기(오른쪽으로 내려가면 양수)를 받는 단일 평면.
-        # 벽·지붕·실내 바닥은 수평으로 유지하고 기초 아래의 네 모서리만 지형에 맞춘다.
+        # 전후·좌우 경사, 실측 9점 또는 세 구간의 단차 대지에 대응한다.
+        # 벽·지붕·실내 바닥은 수평으로 유지하고 기초 하부만 지형에 맞춘다.
         front_drop=float(terrain['frontDrop'])
         back_drop=float(terrain['backDrop'])
-        slope=(front_drop-back_drop)/d
+        terraces=terrain.get('terraceDrops')
+        slope=float(terrain['approachGrade']) if terraces is not None else (front_drop-back_drop)/d
         cross_grade=float(terrain.get('crossGrade',0.))
         embed=.12
         corners=[(-hw,-hd),(hw,-hd),(hw,hd),(-hw,hd)]
         corner_drops=[(front_drop if y<0 else back_drop)+cross_grade*x for x,y in corners]
         samples=terrain.get('sampleDrops')
-        if samples is not None:
+        terrace_lengths=None
+        if terraces is not None:
+            boundaries=[hd]+[hd-d*fraction for fraction in terrain['terraceBreaks']]+[-hd]
+            terrace_lengths=[boundaries[i]-boundaries[i+1] for i in range(3)]
+            # 하나의 폐합된 기초 메시: 수평 바닥 3구간과 수직 단차 2곳.
+            # 분리된 블록의 중복 접촉면을 만들지 않는다.
+            foundation_profile=[(hd,0.)]
+            for i,drop in enumerate(terraces):
+                foundation_profile.extend(((boundaries[i],-drop-embed),
+                                           (boundaries[i+1],-drop-embed)))
+            foundation_profile.append((-hd,0.))
+            prism('Architecture_Foundation',foundation_profile,-hw,hw,stone,True)
+        elif samples is not None:
             grid=[(x,y) for y in (-hd,0.,hd) for x in (-hw,0.,hw)]
             foundation_vertices=[(x,y,-drop-embed) for (x,y),drop in zip(grid,samples)]
             foundation_vertices.extend((x,y,0.) for x,y in grid)
@@ -1867,14 +1902,17 @@ def building_asset():
                       [(hd+landing-.14,.87),(end-.14,-count*riser+.87),
                        (end-.14,-count*riser+.97),(hd+landing-.14,.97)],
                       x-.035,x+.035,timber,True)
-        terrain_evidence={'method':'SUPPLIED_TRIANGULATED_3X3_GRID' if samples is not None else
-                ('SUPPLIED_COMPOUND_PLANAR_GRADE' if cross_grade else 'SUPPLIED_LONGITUDINAL_GRADE'),
+        terrain_evidence={'method':'SUPPLIED_THREE_TERRACE_PROFILE' if terraces is not None else
+                ('SUPPLIED_TRIANGULATED_3X3_GRID' if samples is not None else
+                ('SUPPLIED_COMPOUND_PLANAR_GRADE' if cross_grade else 'SUPPLIED_LONGITUDINAL_GRADE')),
             'frontDropMeters':front_drop,'backDropMeters':back_drop,
             'foundationEmbedMeters':embed,'grade':slope,'crossGrade':cross_grade,
             'foundationCornerDropMeters':dict(zip(('FRONT_LEFT','FRONT_RIGHT','BACK_RIGHT','BACK_LEFT'),corner_drops)),
-            'foundationSampleDropsMeters':samples,'foundationSampleCount':len(samples) if samples is not None else 4,
+            'foundationSampleDropsMeters':samples,'foundationSampleCount':len(samples) if samples is not None else (0 if terraces is not None else 4),
+            'terraceDropsMeters':terraces,'terraceSegmentLengthsMeters':terrace_lengths,
+            'terraceBreakFractions':terrain.get('terraceBreaks'),'terraceStepCount':2 if terraces is not None else 0,
             'stairSideWallCount':retaining_count,'stairSideWallGeometricOnly':True,
-            'approachTerrainModel':'EXTRAPOLATED_FRONT_PLANE',
+            'approachTerrainModel':'SUPPLIED_APPROACH_GRADE' if terraces is not None else 'EXTRAPOLATED_FRONT_PLANE',
             'soilPressureVerified':False,
             'floorElevationMeters':0.,'minimumTreadClearanceMeters':min_clearance,
             'approachRiserRangeMeters':[riser-cross_delta,riser+cross_delta],
