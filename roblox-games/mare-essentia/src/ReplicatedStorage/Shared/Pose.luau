@@ -494,7 +494,6 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local blockId = AssetIds["People/" .. OfficialAdvancedRig.blockModelName]
 	local blockCandidate = type(blockId) == "number" and blockId > 0
 		and block and block:IsA("Model") and block.Archivable and block:GetAttribute("MareOfficialRigJoints") == 52
-		and ReplicatedStorage:GetAttribute("MareBlockRigState") == "READY_52"
 	local readyBlockBody
 	if blockCandidate and not templateUsesBlock
 		and (r15BlockProbe.source ~= block or now >= r15BlockProbe.nextAt) then
