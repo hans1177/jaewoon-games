@@ -128,7 +128,7 @@ local function updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, ac
 end
 
 -- Manual school: actual existing steering selects a lead lane. The server
--- owns the clock, the net and the supplies; this controller only displays them.
+-- owns the clock, net and catch; this controller only displays them.
 local function schoolControls(gui, offer, send)
 	local panel = Instance.new("Frame")
 	panel.Name = "VoyageSchoolControls"
@@ -163,9 +163,11 @@ local function schoolControls(gui, offer, send)
 		return b
 	end
 	local action, leave = button("SchoolAction", 0, 0.66), button("SchoolLeave", 0.67, 0.33)
+	local cargo = if offer.cargoChoice == true then button("SchoolCargo", 0.33, 0.34) else nil
+	if cargo then cargo.Text, cargo.Visible = "생선 적재", false end
 	local control = { status = offer, busy = false, stopped = false }
 	local lane, intent, side, pace
-	local function request(verb, chosen, speed)
+	local function request(verb, chosen, speed, use, netId)
 		if control.busy or control.stopped or not gui.Parent then return end
 		control.busy = true
 		control.sent = (control.sent or 0) + 1
@@ -177,7 +179,7 @@ local function schoolControls(gui, offer, send)
 			if verb == "leave" then control.stopped = true end
 		end)
 		task.spawn(function()
-			local ok, result = pcall(send, offer.id, verb, chosen, speed)
+			local ok, result = pcall(send, offer.id, verb, chosen, speed, use, netId)
 			if not gui.Parent or sent ~= control.sent then return end
 			control.busy = false
 			if ok and result then
@@ -194,8 +196,17 @@ local function schoolControls(gui, offer, send)
 		end)
 	end
 	action.Activated:Connect(function()
-		if intent then request(intent, side, pace) end
+		if intent then
+			local r = control.status
+			request(intent, side, pace, if intent == "begin" and cargo then "supply" else nil,
+				if intent == "recall" and r.use == "cargo" then r.netId else nil)
+		end
 	end)
+	if cargo then
+		cargo.Activated:Connect(function()
+			if cargo.Visible and cargo.Interactable and control.status.stage == "offer" then request("begin", nil, nil, "cargo") end
+		end)
+	end
 	leave.Activated:Connect(function() request("leave") end)
 	function control:step(active, automatic, steer)
 		if self.stopped then panel.Visible = false; return false end
@@ -218,26 +229,32 @@ local function schoolControls(gui, offer, send)
 		intent, side, pace = nil, nil, nil
 		leave.Text = if r.stage == "offer" then "선원에게 맡기기" else "조업 끝내기"
 		local signal
+		local storage = if r.use == "cargo" then "적재 생선" else "확보 보급품"
+		if cargo then
+			cargo.Visible = r.stage == "offer"
+			cargo.Interactable = cargo.Visible and not self.busy
+			action.Size = UDim2.new(if cargo.Visible then 0.33 else 0.66, -4, 0, 44)
+		end
 		if r.stage == "offer" then
-			signal = "어군 발견 · 앞질러 두 갈래로 몰아 보세요"
-			intent, action.Text = "begin", "직접 조업"
+			signal = if cargo then "어군 발견 · 회수한 그물은 한 가지 용도로만 써요" else "어군 발견 · 앞질러 두 갈래로 몰아 보세요"
+			intent, action.Text = "begin", if cargo then "보급 조업" else "직접 조업"
 		elseif now >= r.dive and now < r.recover then
 			signal = if r.tookLarge then "고래가 물속으로 잠겼어요. 회수한 그물은 안전해요." else "고래가 회수하지 못한 큰 떼를 삼켰어요!"
 			action.Text = "잠수 경고"
 		elseif r.net and not (r.net == "large" and now >= r.dive) then
-			signal = if now >= r.spout and now < r.dive then "고래가 물을 뿜어요! 잠수 전에 그물을 회수하세요" else "그물을 배로 끌어올려야 보급품으로 확보돼요"
+			signal = if now >= r.spout and now < r.dive then "고래가 물을 뿜어요! 잠수 전에 그물을 회수하세요" else (if r.use == "cargo" then "그물을 회수하면 생선을 화물칸에 실어요" else "그물을 배로 끌어올려야 보급품으로 확보돼요")
 			intent, action.Text = if now >= r.netReady then "recall" else nil, "그물 회수"
 		elseif now >= r.recover then
 			local target = -r.largeSide
 			signal = (if target < 0 then "왼쪽" else "오른쪽") .. " · 살아남은 떼에 그물을 한 번 더 던질 수 있어요"
-			if r.survivorUsed then
-				signal = string.format("조업 완료 · 확보 보급품 %d", r.saved)
+			if r.survivorUsed or (r.use == "cargo" and r.cargoRemaining == 0) then
+				signal = string.format("조업 완료 · %s %d", storage, r.saved)
 				action.Text = "길을 계속 갑니다"
 			else
 				intent, side, action.Text = if lane == target then "cast" else nil, target, "남은 떼에 그물"
 			end
 		elseif r.primaryUsed then
-			signal = string.format("회수 완료 · 확보 %d. 고래가 지나가면 남은 떼를 볼 수 있어요", r.saved)
+			signal = string.format("회수 완료 · %s %d. 고래가 지나가면 남은 떼를 볼 수 있어요", storage, r.saved)
 			action.Text = "남은 떼 기다리기"
 		elseif r.target then
 			signal = if now >= r.spout then "고래가 물을 뿜어요! 잠수 전에 회수하세요" else "어군의 진행 방향 앞 길목에서 기다리세요"
@@ -252,7 +269,7 @@ local function schoolControls(gui, offer, send)
 			action.Text = if lane then (if large then "가속해 큰 떼 앞막기" else "서행해 작은 떼 앞막기") else "양쪽 중 한 곳으로 조타"
 			if now >= r.spout then signal = "고래 물기둥! " .. signal end
 		end
-		cap.Text = if self.note and not intent and os.clock() < (self.noteUntil or 0) then self.note else signal
+		cap.Text = if self.note and (not intent or r.stage == "offer") and os.clock() < (self.noteUntil or 0) then self.note else signal
 		action.Interactable = not self.busy and intent ~= nil
 		action.TextTransparency = if action.Interactable then 0 else 0.38
 		leave.Interactable = not self.busy
