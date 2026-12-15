@@ -800,6 +800,12 @@ return function(D, S)
 					if record then record.delivered=1 end
 				end
 				receipt.discovery = { id = cardId, name = D.Cards.ById[cardId].name }
+				-- Only a newly earned card matching the accepted final site observation
+				-- can lead to optional land wildlife. A remote checkpoint or roll alone cannot.
+				if S.FieldWildlifeTracks and p.fieldCheckpoint == true and checkpoint and checkpoint.cardId == cardId
+					and run and not run.storyQuestId and not run.storyClueId and not evidenceQuestId then
+					pcall(S.FieldWildlifeTracks.recordDiscovery, state, site, cardId, ctx)
+				end
 				if not hadSource then
 					sourceNotice = marketSourceNotice(state, site)
 					if sourceNotice then table.insert(msgs, sourceNotice) end

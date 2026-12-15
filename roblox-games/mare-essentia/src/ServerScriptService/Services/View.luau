@@ -706,6 +706,7 @@ return function(D, S)
 		end
 
 		-- 탐험 지점
+		view.fieldWildlifeTrack = if S.FieldWildlifeTracks then S.FieldWildlifeTracks.view(state, ctx) else nil
 		view.sites = {}
 		local court = S.Facility.courtCurrent(state, true)
 		for _, site in D.Sites.Sites do
