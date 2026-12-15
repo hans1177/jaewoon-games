@@ -98,7 +98,10 @@ local market = S.MarketClass.new()
 local ctx = {
 	localRecipeResearchEvidence = require(ServicesFolder:WaitForChild("WorkshopResearchProof")).read,
 	mineralRoundId = function() return HttpService:GenerateGUID(false) end,
-	mineralIndex = function(count) return random:NextInteger(1, count) end,
+	mineralIndex = (function()
+		local mineralRandom = Random.new() -- Tile patterns never advance the existing world RNG.
+		return function(count) return mineralRandom:NextInteger(1, count) end
+	end)(),
 	mineralSiteReady = function(name, id)
 		if D.AssetIds["Terrain/" .. name] ~= id then return false end
 		local library = ReplicatedStorage:FindFirstChild("MareAssets")
