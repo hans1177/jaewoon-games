@@ -1294,6 +1294,8 @@ return {
 	["Naval/sea_baltic_far"] = 127225430218572,
 	["Naval/sea_baltic_mid"] = 83305634987078,
 	["Naval/sea_baltic_near"] = 71788263440642,
+	["Naval/sea_bengal_far"] = 125810143559296,
+	["Naval/sea_bengal_mid"] = 73982088459715,
 	["Naval/sea_bengal_near"] = 79321253861171,
 	["Naval/sea_biscay_near"] = 74313030312251,
 	["Naval/sea_brazil_far"] = 133280617274485,
