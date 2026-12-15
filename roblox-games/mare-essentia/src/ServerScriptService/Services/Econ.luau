@@ -520,7 +520,15 @@ return function(D, S)
 				goods[id] = { units = units, producing = (t.out[id] or 0) > 0 }
 			end
 		end
-		return { day = w.day, goods = goods }
+		-- Compare the chosen country, not its general diplomatic power alias. A
+		-- native subject port may have an authoritative overlord without letting
+		-- another country's starting-port fallback qualify as its own country.
+		local homeNation = nil
+		if w.nations and E.Nations and E.Nations.portOwner then
+			local native = w.nations.liege[state.nationId] or state.nationId
+			homeNation = t.country == state.nationId and E.Nations.portOwner(w.nations, w, t.id) == native
+		end
+		return { day = w.day, goods = goods, homeNation = homeNation }
 	end
 
 	-- [국제 브랜드 시세] 기존 상품 가격은 그대로 둔다. 브랜드만 실물 재고로 움직이는 시세를 최대 10% 반영한다.

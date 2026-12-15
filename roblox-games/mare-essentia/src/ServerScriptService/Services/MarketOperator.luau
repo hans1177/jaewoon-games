@@ -109,16 +109,26 @@ function M.bind(D, S)
 		for _, row in pairs(record.offers) do lines = lines + 1; units = units + row.quantity end
 		return lines, units
 	end
-	local function eligibility(state)
+	local function eligibility(state, licensed, economic)
 		local portId = state.portId
 		local port = D.Ports.Ports[portId]
 		if not port or not D.PortEras.isOpen(portId, S.State.year(state)) then return nil end
-		-- portTradeCredit is the existing non-decaying formal Buy/Sell record.
-		-- harborTrade is only a recent bucket, cleared by harbor growth.
+		-- The existing Invest action is the only source of this paid record. The
+		-- town's self-development cannot fulfil its player investment requirement.
+		local requiredContribution = D.Harbor and D.Harbor.OPTIONS and D.Harbor.OPTIONS[1]
+		local homeNation = port.country == state.nationId
+		if homeNation then
+			if economic then homeNation = economic.homeNation
+			else homeNation = nil end
+		end
+		local development = S.Harbor and S.Harbor.level(state, portId) or nil
 		return {
 			tradeUnits = math.max((state.portTradeCredit and state.portTradeCredit[portId]) or 0,
 				(state.harborTrade and state.harborTrade[portId]) or 0),
 			requiredTradeUnits = MIN_TRADE, trust = (state.rep and state.rep[port.country]) or 0, requiredTrust = MIN_TRUST,
+			contribution = (state.harborPaid and state.harborPaid[portId]) or 0, requiredContribution = requiredContribution,
+			homeNation = homeNation, requireHomeNation = not licensed, requireContribution = not licensed,
+			development = development,
 		}
 	end
 	local function canUse(state)
@@ -126,10 +136,20 @@ function M.bind(D, S)
 			and D.PortEras.isOpen(state.portId, S.State.year(state))
 	end
 	local function localAccess(state, proof)
-		if not canUse(state) then return false, "현재 항구나 저장 장부를 아직 확인할 수 없어요." end
-		proof = proof or eligibility(state)
-		if not proof or proof.tradeUnits < proof.requiredTradeUnits or proof.trust < proof.requiredTrust then
-			return false, "이 항구 정식 교역 30개와 국가 우호도 5를 모두 채워야 해요."
+		if not canUse(state) or not proof or not proof.requiredContribution then
+			return false, "현재 항구나 저장 장부를 아직 확인할 수 없어요."
+		end
+		if proof.requireHomeNation and proof.homeNation ~= true then
+			return false, proof.homeNation == false and "첫 운영권은 선택한 본국의 항구에서만 받을 수 있어요."
+				or "지금은 본국 항구의 운영 상태를 확인할 수 없어요."
+		end
+		if proof.tradeUnits < proof.requiredTradeUnits then return false, "이 항구에서 정식 교역 30개를 먼저 채워 주세요." end
+		local trust, contribution = proof.trust >= proof.requiredTrust, proof.contribution >= proof.requiredContribution
+		if proof.requireContribution and not (trust and contribution) then
+			return false, string.format("첫 운영권에는 국가 우호도 %d와 이 항구의 직접 투자 %d코인이 모두 필요해요.", proof.requiredTrust, proof.requiredContribution)
+		end
+		if not (trust or contribution) then
+			return false, string.format("이 항구의 국가 우호도 %d 또는 직접 투자 %d코인 중 하나가 필요해요.", proof.requiredTrust, proof.requiredContribution)
 		end
 		return true
 	end
@@ -191,7 +211,9 @@ function M.bind(D, S)
 		local record = outlets[state.portId]
 		local open, outletCount = record ~= nil, #keys(outlets)
 		local maxUnlocked = slotLimit(ledger, outletCount)
-		local proof = eligibility(state)
+		local licensed = ledger and ledger.license ~= nil
+		local actualMarket = canUse(state) and terms(state) or nil
+		local proof = eligibility(state, licensed, actualMarket)
 		local allowed, why
 		if record then allowed = canUse(state)
 		else allowed, why = localAccess(state, proof) end
@@ -200,10 +222,9 @@ function M.bind(D, S)
 			why = outletCount >= MAX_OUTLETS and "한 선장은 다섯 항구에서만 가판대를 운영할 수 있어요."
 				or "판매 경험을 더 쌓으면 다음 지점을 열 수 있어요."
 		end
-		local economic = allowed and terms(state) or nil
+		local economic = allowed and actualMarket or nil
 		if allowed and not economic then why = "지금은 현지 시장 수요나 거래 허가를 확인할 수 없어요." end
 		local choices = not record and permitGoods(state, ctx, economic) or {}
-		local licensed = ledger and ledger.license ~= nil
 		local audience = not licensed and not record and state._marketOperatorAudience == state.portId and economic ~= nil
 		local stage = "not_ready"
 		if record then stage = "granted"
@@ -253,13 +274,13 @@ function M.bind(D, S)
 			local count = #keys(ledger.outlets)
 			if count >= slotLimit(ledger, count) then return false, count >= MAX_OUTLETS
 				and "가판대는 최대 다섯 항구에서만 운영할 수 있어요." or "판매 경험을 더 쌓으면 다음 지점을 열 수 있어요." end
-			local allowed, why = localAccess(state)
+			local inaugural = not ledger.license
+			local economic = canUse(state) and terms(state) or nil
+			local allowed, why = localAccess(state, eligibility(state, not inaugural, economic))
 			if not allowed then return false, why end
-			local economic = terms(state)
 			if not economic then return false, "지금은 현지 장터를 이용할 수 없어요." end
 			local choices = permitGoods(state, ctx, economic)
 			if #choices == 0 then return false, "이 항구에서 취급 가능한 공급품이나 보유 화물이 없어요." end
-			local inaugural = not ledger.license
 			if name == "MarketOperatorPermitStart" then
 				if not inaugural then return false, "이미 운영권을 받았어요. 여기서는 지점만 열면 돼요." end
 				state._marketOperatorAudience = state.portId
