@@ -83,6 +83,16 @@ return function(D, S)
 
 	-- One server-issued opportunity replaces only the primary, manually played
 	-- school. The other voyage events and the original maximum stay unchanged.
+	local MAX_SCHOOL_CARGO = 4
+	local function schoolCargoRoom(state)
+		if not D.Ports.Goods.fish then return 0 end
+		return math.max(0, math.min(MAX_SCHOOL_CARGO, S.State.cargoCapacity(state) - S.State.cargoUsed(state)))
+	end
+
+	local function schoolSummary(run)
+		return if run.use == "cargo" then string.format("적재 생선 %d", run.saved) else string.format("확보 보급품 %d", run.saved)
+	end
+
 	local function schoolSupplies(state, amount)
 		local n = math.max(0, math.min(amount, S.State.maxSupplies() - state.ship.supplies))
 		state.ship.supplies += n
@@ -102,6 +112,9 @@ return function(D, S)
 			spout = run.spout, dive = run.dive, recover = run.recover, untilTime = run.untilTime,
 			target = run.target, readyAt = run.readyAt, primaryUsed = run.primaryUsed, net = run.net and run.net.kind,
 			netReady = run.net and run.net.ready, tookLarge = run.tookLarge, survivorUsed = run.survivorUsed,
+			cargoChoice = run.cargoChoice, use = run.use,
+			netId = run.net and run.net.ordinal,
+			cargoRemaining = if run.use == "cargo" then math.min(MAX_SCHOOL_CARGO - run.saved, schoolCargoRoom(state)) else nil,
 		}
 	end
 
@@ -125,23 +138,41 @@ return function(D, S)
 			return false, "진행 중인 어군이 없어요"
 		end
 		if p.action == "leave" or now > run.expiry then
-			local n = closeSchool(state, run)
-			return true, string.format("어군 조업 종료 · 확보 보급품 %d", n)
+			closeSchool(state, run)
+			return true, "어군 조업 종료 · " .. schoolSummary(run)
 		end
 		if state.pendingBattle or state.seaBoss then
 			closeSchool(state, run)
 			return false, "다른 해상 사건을 먼저 마쳐야 해요"
 		end
+		if p.use == "cargo" or run.use == "cargo" then
+			for key in p do
+				if key ~= "id" and key ~= "action" and key ~= "side" and key ~= "pace" and key ~= "use" and key ~= "netId" then
+					return false, "조업 입력을 확인해 주세요"
+				end
+			end
+		end
+		if p.use ~= nil and (p.action ~= "begin" or (p.use ~= "supply" and p.use ~= "cargo")) then
+			return false, "조업 방식을 확인해 주세요"
+		end
 		if run.stage == "offer" then
 			if p.action ~= "begin" then return false, "먼저 직접 조업을 시작해 주세요" end
-			run.stage = "active"
+			if p.use == "cargo" then
+				if not run.cargoChoice then return false, "이 어군은 화물칸에 담을 수 없어요" end
+				if schoolCargoRoom(state) <= 0 then return false, "화물칸이 가득 찼어요" end
+			end
+			run.use, run.stage = p.use or "supply", "active"
 			run.spout, run.dive, run.recover, run.untilTime = now + 4.5, now + 9, now + 10.2, now + 17
 			schoolView(state, run)
 			return true, "어군이 갈라집니다. 지나갈 길목을 먼저 잡으세요"
 		end
 		if now >= run.untilTime then
-			local n = closeSchool(state, run)
-			return true, string.format("어군이 흩어졌어요 · 확보 보급품 %d", n)
+			closeSchool(state, run)
+			return true, "어군이 흩어졌어요 · " .. schoolSummary(run)
+		end
+		if p.action == "begin" then
+			if (p.use or "supply") == run.use then return true, "같은 조업을 이어가요" end
+			return false, "시작한 조업의 보관 방식은 바꿀 수 없어요"
 		end
 		local afterWhale = now >= run.recover
 		if now >= run.dive and run.net and run.net.kind == "large" then run.net = nil end
@@ -160,9 +191,11 @@ return function(D, S)
 			if run.net or (p.side ~= -1 and p.side ~= 1) then return false, "먼저 그물을 회수하세요" end
 			if afterWhale then
 				if run.survivorUsed or p.side ~= -run.largeSide then return false, "살아남은 작은 떼가 있는 쪽으로 조타하세요" end
-				if run.saved >= run.amount then return false, "이번 어군을 이미 모두 확보했어요" end
+				if run.saved >= (if run.use == "cargo" then MAX_SCHOOL_CARGO else run.amount) then
+					return false, "이번 어군을 이미 모두 확보했어요"
+				end
 				run.survivorUsed = true
-				run.net = { kind = "survivor", ready = now + 0.55, amount = run.small }
+				run.net = { kind = "survivor", ready = now + 0.55, amount = run.small, ordinal = 2 }
 				msg = "살아남은 떼에 그물을 던졌어요. 회수하면 확보돼요"
 			else
 				if now >= run.dive or run.primaryUsed or p.side ~= run.target or not run.readyAt or now < run.readyAt then
@@ -171,17 +204,33 @@ return function(D, S)
 				local large = run.target == run.largeSide
 				run.primaryUsed = true
 				run.net = { kind = if large then "large" else "small", ready = now + (if large then 1.20 else 0.55),
-					amount = if large then run.amount - run.small else run.small }
+					amount = if large then run.amount - run.small else run.small, ordinal = 1 }
 				msg = "그물이 찼어요. 배로 회수해야 확보돼요"
 			end
 		elseif p.action == "recall" then
+			if run.use == "cargo" and run.lastCargoNet and p.netId == run.lastCargoNet then
+				return true, "이미 회수한 그물이에요 · " .. schoolSummary(run)
+			end
 			if not run.net or now < run.net.ready then return false, "아직 회수할 그물이 없어요" end
 			local net = run.net
-			run.net = nil
-			local gained = schoolSupplies(state, math.min(net.amount, run.amount - run.saved))
-			run.saved += gained
+			if run.use == "cargo" then
+				if p.netId ~= net.ordinal then return false, "현재 그물의 회수 기록을 확인해 주세요" end
+				local gained = math.min(net.amount, MAX_SCHOOL_CARGO - run.saved, schoolCargoRoom(state))
+				if gained <= 0 then return false, "화물칸에 생선을 더 실을 수 없어요" end
+				-- This route grants ordinary, freely acquired cargo, not rare or purchased stock.
+				local owned = state.cargo.fish or 0
+				if state.basis.fish then state.basis.fish *= owned / (owned + gained) end
+				state.cargo.fish = owned + gained
+				run.net, run.lastCargoNet = nil, net.ordinal
+				run.saved += gained
+				msg = string.format("그물을 회수했어요 · 생선 +%d (화물칸 %d)", gained, run.saved)
+			else
+				run.net = nil
+				local gained = schoolSupplies(state, math.min(net.amount, run.amount - run.saved))
+				run.saved += gained
+				msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
+			end
 			if net.kind == "large" then run.tookLarge = true end
-			msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
 		else
 			return false, "지금 할 수 없는 조업이에요"
 		end
@@ -291,6 +340,8 @@ return function(D, S)
 		local run = state._voyageSchool
 		if not run or not run.hidden or run.stage ~= "offer" or state.portId ~= run.destination or now >= run.expiry
 			or not state.voyageEvent or state.voyageEvent.kind ~= "school" or not trackedSchoolAssets(ctx) then return nil end
+		-- Only a discovered and explicitly selected developed-port track enables cargo.
+		run.cargoChoice = schoolCargoRoom(state) > 0
 		run.hidden, run.expiry = false, now + 180
 		schoolView(state, run)
 		return state.voyageEvent.school

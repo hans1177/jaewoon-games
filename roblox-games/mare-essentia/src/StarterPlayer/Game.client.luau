@@ -6664,8 +6664,8 @@ local function sail(portId)
 			end
 			return response
 		end
-		local function fishSchoolAction(id, action, side, pace)
-			local response = remote:InvokeServer("VoyageFishSchool", { id = id, action = action, side = side, pace = pace })
+		local function fishSchoolAction(id, action, side, pace, use, netId)
+			local response = remote:InvokeServer("VoyageFishSchool", { id = id, action = action, side = side, pace = pace, use = use, netId = netId })
 			return if type(response) == "table" then response else nil
 		end
 		local vk = view and view.voyageEvent and view.voyageEvent.kind
@@ -30368,7 +30368,7 @@ function H.marineCaptureGuideText(activities)
 	local locked = "잠김 · 아직 확인 전"
 	return table.concat({
 		"직접 항해에서 배를 수면 흔적 쪽으로 몰아 가까이서 확인하세요. 찾으면 참가하거나 지나갈 수 있어요.",
-		"어군 몰이 · " .. (reason[activities.shoal] or locked),
+		"어군 몰이 · " .. (if activities.shoal == "ready" then "흔적을 찾으면 보급 또는 생선 적재 선택" else reason[activities.shoal] or locked),
 		"대형 생물 포획 · " .. (reason[activities.capture] or locked),
 		"희귀 조우 · " .. (reason[activities.rare] or locked),
 	}, "\n"), activities.shoal == "ready" or activities.capture == "ready" or activities.rare == "ready"
