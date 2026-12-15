@@ -102,7 +102,9 @@ PY
 fi
 # [비공개 복장 제작] 실제 게임/등록/공용 학습 코드가 불변인 정확한 가공기 단독 수정.
 # 변경 범위가 불명확하거나 삭제·신규·혼합 변경이면 원래 검사 범위를 유지한다.
-if [[ "${GITHUB_EVENT_NAME:-}" == pull_request || "${GITHUB_EVENT_NAME:-}" == push ]] &&
+if [[ -n "$scope_file" && -s "$scope_file" ]] &&
+   [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py ]] &&
+   [[ "${GITHUB_EVENT_NAME:-}" == pull_request || "${GITHUB_EVENT_NAME:-}" == push ]] &&
    [[ -n "${GITHUB_EVENT_PATH:-}" && -f "$GITHUB_EVENT_PATH" ]] &&
    python3 - "$ROOT" <<'PY'
 import json, os, pathlib, re, subprocess, sys
@@ -784,7 +786,7 @@ if [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/R
 fi
 echo "== 항구 스모크 빌드 =="
 SM="$TMP/smoke"; mkdir -p "$SM"
-cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,PortBuildingFinish,PortFacilityFacade,Voyage,Ships,ProductionChains,ResidentLife}.luau "$SM/"
+cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,PortBuildingFinish,PortFacilityFacade,OfficialAdvancedRig,Voyage,Ships,ProductionChains,ResidentLife,CityInvestmentPresentation}.luau "$SM/"
 { cat "$ROOT/tests/smoke_prelude.luau"; sed 1d "$ROOT"/src/ReplicatedStorage/Shared/PortIdentity.luau; } > "$SM/PortIdentity.luau"
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$SM"/Ports.luau
 cp "$ROOT"/tests/mockstate.luau "$ROOT"/tests/smoke_portscene.luau "$SM/"

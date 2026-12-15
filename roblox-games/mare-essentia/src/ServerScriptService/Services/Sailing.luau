@@ -81,6 +81,236 @@ return function(D, S)
 		return nil
 	end
 
+	-- One server-issued opportunity replaces only the primary, manually played
+	-- school. The other voyage events and the original maximum stay unchanged.
+	local function schoolSupplies(state, amount)
+		local n = math.max(0, math.min(amount, S.State.maxSupplies() - state.ship.supplies))
+		state.ship.supplies += n
+		return n
+	end
+
+	local function schoolClock(ctx)
+		if not ctx or type(ctx.now) ~= "function" then return nil end
+		local now = ctx.now()
+		return if type(now) == "number" and now >= 0 and now < math.huge then now else nil
+	end
+
+	local function schoolView(state, run)
+		if run.hidden or not state.voyageEvent or state.voyageEvent.kind ~= "school" then return end
+		state.voyageEvent.school = {
+			id = run.id, stage = run.stage, largeSide = run.largeSide, saved = run.saved,
+			spout = run.spout, dive = run.dive, recover = run.recover, untilTime = run.untilTime,
+			target = run.target, readyAt = run.readyAt, primaryUsed = run.primaryUsed, net = run.net and run.net.kind,
+			netReady = run.net and run.net.ready, tookLarge = run.tookLarge, survivorUsed = run.survivorUsed,
+		}
+	end
+
+	local function closeSchool(state, run)
+		if run.stage == "offer" then
+			run.saved = schoolSupplies(state, run.amount)
+		end
+		run.stage, run.net = "done", nil
+		state._voyageSchool = nil
+		schoolView(state, run)
+		return run.saved
+	end
+
+	function handlers.VoyageFishSchool(state, p, ctx)
+		local run, now = state._voyageSchool, schoolClock(ctx)
+		local last = state.voyageEvent and state.voyageEvent.school
+		if type(p) == "table" and p.action == "leave" and last and last.id == p.id and last.stage == "done" then
+			return true, "" -- scene teardown may acknowledge the already settled catch
+		end
+		if type(p) ~= "table" or not run or run.hidden or not now or p.id ~= run.id or state.portId ~= run.destination then
+			return false, "진행 중인 어군이 없어요"
+		end
+		if p.action == "leave" or now > run.expiry then
+			local n = closeSchool(state, run)
+			return true, string.format("어군 조업 종료 · 확보 보급품 %d", n)
+		end
+		if state.pendingBattle or state.seaBoss then
+			closeSchool(state, run)
+			return false, "다른 해상 사건을 먼저 마쳐야 해요"
+		end
+		if run.stage == "offer" then
+			if p.action ~= "begin" then return false, "먼저 직접 조업을 시작해 주세요" end
+			run.stage = "active"
+			run.spout, run.dive, run.recover, run.untilTime = now + 4.5, now + 9, now + 10.2, now + 17
+			schoolView(state, run)
+			return true, "어군이 갈라집니다. 지나갈 길목을 먼저 잡으세요"
+		end
+		if now >= run.untilTime then
+			local n = closeSchool(state, run)
+			return true, string.format("어군이 흩어졌어요 · 확보 보급품 %d", n)
+		end
+		local afterWhale = now >= run.recover
+		if now >= run.dive and run.net and run.net.kind == "large" then run.net = nil end
+		local msg
+		if p.action == "lead" then
+			if afterWhale or now >= run.dive or run.target or (p.side ~= -1 and p.side ~= 1) then
+				return false, "이미 몰이 중이거나 물고기떼가 지나갔어요"
+			end
+			local large = p.side == run.largeSide
+			if (large and p.pace ~= "fast") or (not large and p.pace ~= "steady") then
+				return false, "큰 떼는 가속, 작은 떼는 서행으로 접근하세요"
+			end
+			run.target, run.readyAt = p.side, now + (if large then 0.75 else 1.35)
+			msg = if large then "가속 중 · 큰 떼의 앞을 막아요" else "서행 중 · 작은 떼가 달아나지 않게 앞을 막아요"
+		elseif p.action == "cast" then
+			if run.net or (p.side ~= -1 and p.side ~= 1) then return false, "먼저 그물을 회수하세요" end
+			if afterWhale then
+				if run.survivorUsed or p.side ~= -run.largeSide then return false, "살아남은 작은 떼가 있는 쪽으로 조타하세요" end
+				if run.saved >= run.amount then return false, "이번 어군을 이미 모두 확보했어요" end
+				run.survivorUsed = true
+				run.net = { kind = "survivor", ready = now + 0.55, amount = run.small }
+				msg = "살아남은 떼에 그물을 던졌어요. 회수하면 확보돼요"
+			else
+				if now >= run.dive or run.primaryUsed or p.side ~= run.target or not run.readyAt or now < run.readyAt then
+					return false, "앞 길목에서 어군이 가까워진 뒤 그물을 던지세요"
+				end
+				local large = run.target == run.largeSide
+				run.primaryUsed = true
+				run.net = { kind = if large then "large" else "small", ready = now + (if large then 1.20 else 0.55),
+					amount = if large then run.amount - run.small else run.small }
+				msg = "그물이 찼어요. 배로 회수해야 확보돼요"
+			end
+		elseif p.action == "recall" then
+			if not run.net or now < run.net.ready then return false, "아직 회수할 그물이 없어요" end
+			local net = run.net
+			run.net = nil
+			local gained = schoolSupplies(state, math.min(net.amount, run.amount - run.saved))
+			run.saved += gained
+			if net.kind == "large" then run.tookLarge = true end
+			msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
+		else
+			return false, "지금 할 수 없는 조업이에요"
+		end
+		schoolView(state, run)
+		return true, msg
+	end
+
+	-- A single ephemeral server receipt bound to the original successful voyage.
+	-- View already projects the itinerary's voyageEvent, with no extra save keys.
+	local rareRecords = setmetatable({}, { __mode = "k" })
+	local rareRules = D.RareSeaObservation
+	local function rareHostReady(ctx, key, assetId)
+		if type(ctx.rareSeaModelReady) ~= "function" then return false end
+		local ok, ready = pcall(ctx.rareSeaModelReady, key, assetId)
+		return ok and ready == true
+	end
+
+	-- Snapshot clues/skill at departure, before this voyage can discover a new
+	-- card or recruit anyone. None of these fields come from the client.
+	local function rareInsight(state, p, fromId, toId)
+		if not rareRules or p.rareSeaObservation ~= true or p.fishSchool ~= true then return nil end
+		local pool = rareRules.pool(fromId, toId)
+		if not pool then return nil end
+		local anyApproved = false
+		for _, id in pool do
+			if rareRules.approvals[id] then anyApproved = true; break end
+		end
+		if not anyApproved then return nil end
+
+		local function ownsClue(id)
+			local card = D.Cards.ById[id]
+			return card ~= nil and card.field == "Zoology" and state.discovered and state.discovered[id] == true
+		end
+		local known = {}
+		for _, id in pool do
+			if ownsClue(id) or (id == "zoo_sperm_whale" and ownsClue("zoo_whale")) then known[id] = true end
+		end
+
+		local function suitable(perk)
+			return perk ~= nil and type(perk.discoverBonus) == "number" and perk.discoverBonus > 0
+				and type(perk.discoverFields) == "table" and table.find(perk.discoverFields, "Zoology") ~= nil
+		end
+		local specialties = D.Specialties and D.Specialties.SpecialtyById
+		local captain = specialties and state.specialty == "zoologist" and specialties.zoologist
+		local shipSkill = captain ~= nil and captain ~= false and suitable(captain.perk)
+		local observer = state.stations and state.stations.scholar
+		if not shipSkill and type(observer) == "string" and state.companions and table.find(state.companions, observer)
+			and S.Perk and type(S.Perk.companionPerk) == "function" then
+			shipSkill = suitable(S.Perk.companionPerk(state, observer))
+		end
+		return { known = known, shipSkill = shipSkill == true }
+	end
+
+	local function offerRare(state, p, ctx, fromId, toId, events, weather, departureDay, insight, pursuit)
+		if not rareRules or not D.AssetIds or p.rareSeaObservation ~= true or p.fishSchool ~= true
+			or (pursuit and not pursuit.open)
+			or #events ~= 1 or state._voyageSchool or state.pendingBattle or state.seaBoss or state.war or state.voyageChoice
+			or (weather.id ~= "clear" and weather.id ~= "tail" and weather.id ~= "head" and weather.id ~= "calm")
+			or (events[1].kind ~= "none" and events[1].kind ~= "calm" and events[1].kind ~= "tailwind") then return end
+		local row = rareRules.pick(fromId, toId, departureDay, state.campaignId, insight)
+		local approval = row and rareRules.approvals[row.id]
+		local card = row and D.Cards.ById[row.id]
+		if not (row and approval and card and card.field == "Zoology") then return end
+		local assetId = D.AssetIds[row.assetKey]
+		if not rareRules.canOffer(approval, assetId, rareHostReady(ctx, row.assetKey, assetId)) then return end
+		local now = schoolClock(ctx)
+		if not now or type(ctx.rareSeaId) ~= "function" then return end
+		local ok, id = pcall(ctx.rareSeaId)
+		local run = ok and type(id) == "string" and rareRules.begin(row, tostring(id), state.voyageRoute, now)
+		if not run then return end
+		rareRecords[state] = { run = run, event = state.voyageEvent, to = toId, campaign = state.campaignId,
+			assetId = assetId, hidden = pursuit ~= nil }
+		if pursuit then return { cardId = row.id, side = row.approach, lookout = insight and insight.shipSkill == true } end
+		state.voyageEvent.rareObservation = rareRules.view(run, now)
+		return nil
+	end
+
+	function handlers.VoyageRareObservation(state, p, ctx)
+		if not rareRules or type(p) ~= "table" or not rareRules.isId(p.id) or type(p.action) ~= "string"
+			or #p.action > 12 or type(p.stage) ~= "number" then return false, "이 항로에 유효한 관찰이 없어요." end
+		local n = 0
+		for k in p do
+			if k ~= "id" and k ~= "action" and k ~= "stage" then return false, "잘못된 관찰 요청이에요." end
+			n += 1
+		end
+		if n ~= 3 then return false, "잘못된 관찰 요청이에요." end
+		local record, now = rareRecords[state], schoolClock(ctx)
+		if not (record and not record.hidden and now and p.id == record.run.id and state.voyageEvent == record.event
+			and state.voyageRoute == record.run.route and state.portId == record.to and state.campaignId == record.campaign
+			and not state._voyageSchool and not state.pendingBattle and not state.seaBoss and not state.war
+			and rareHostReady(ctx, record.run.profile.assetKey, record.assetId)) then
+			return false, "이 항로에 유효한 관찰이 없어요."
+		end
+		local ok, message = rareRules.apply(record.run, p.action, now, p.stage)
+		local view = rareRules.view(record.run, now)
+		record.event.rareObservation = view
+		return ok, message, view
+	end
+
+	local function trackedSchoolAssets(ctx)
+		if not ctx or type(ctx.fisherySchoolReady) ~= "function" then return false end
+		local ok, ready = pcall(ctx.fisherySchoolReady)
+		return ok and ready == true
+	end
+
+	local function activateTrackedSchool(state, ctx, now)
+		local run = state._voyageSchool
+		if not run or not run.hidden or run.stage ~= "offer" or state.portId ~= run.destination or now >= run.expiry
+			or not state.voyageEvent or state.voyageEvent.kind ~= "school" or not trackedSchoolAssets(ctx) then return nil end
+		run.hidden, run.expiry = false, now + 180
+		schoolView(state, run)
+		return state.voyageEvent.school
+	end
+
+	local function closeTrackedSchool(state)
+		local run = state._voyageSchool
+		return if run and run.hidden then closeSchool(state, run) else 0
+	end
+
+	local function activateTrackedRare(state, ctx, now)
+		local rec = rareRecords[state]
+		if not rec or not rec.hidden or rec.event ~= state.voyageEvent or rec.run.route ~= state.voyageRoute
+			or rec.to ~= state.portId or rec.campaign ~= state.campaignId or now >= rec.run.expires
+			or not rareHostReady(ctx, rec.run.profile.assetKey, rec.assetId) then return nil end
+		rec.hidden, rec.run.expires = false, now + 180
+		rec.event.rareObservation = rareRules.view(rec.run, now)
+		return rec.event.rareObservation
+	end
+
 	function handlers.Sail(state, p, ctx)
 		local toId = p.portId
 		local to = type(toId) == "string" and D.Ports.Ports[toId]
@@ -100,12 +330,17 @@ return function(D, S)
 			return false, "선체가 너무 손상됐어요. 수리가 필요해요"
 		end
 		-- 거절된 출항은 이전 항해의 미처리 기록을 변경하지 않는다.
+		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
+		rareRecords[state] = nil
 		state.voyageChoice = nil
 		state.voyageBonusDays = nil
 		state.seaBoss = nil
 
 		local from = D.Ports.Ports[state.portId]
-		local weather = D.Voyage.weather(state.day, state.portId)
+		local departureDay = state.day
+		local pursuit = S.FisheryTracks and S.FisheryTracks.prepare(state, p, ctx, from.id)
+		local observationInsight = rareInsight(state, p, from.id, toId)
+		local weather = D.Voyage.weather(departureDay, state.portId)
 		local trait = def.trait or {}
 		local plan = preview(state, toId)
 		local dist = plan.distanceKm
@@ -176,7 +411,28 @@ return function(D, S)
 				table.insert(events, extra)
 			end
 		end
-		for _, ev in events do
+		-- Potentially conflicting secondary encounters (including ship damage,
+		-- supply theft and battles) keep their exact old event ordering.
+		local manualSchool = p.fishSchool == true and event.kind == "school"
+			and (not pursuit or (pursuit.open and trackedSchoolAssets(ctx)))
+		for i = 2, #events do
+			if events[i].kind ~= "school" then manualSchool = false end
+		end
+		local schoolRun
+		if manualSchool and type(ctx.fishSchoolId) == "function" then
+			local now = schoolClock(ctx)
+			local issued, id = pcall(ctx.fishSchoolId)
+			if now and issued and type(id) == "string" and #id == 36 and string.match(tostring(id), "^[%x%-]+$")
+				and event.amount >= 10 and event.amount <= 25 then
+				local amount = math.max(0, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies))
+				if amount >= 2 then
+					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0, hidden = pursuit ~= nil,
+						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
+						largeSide = if (state.day + event.amount) % 2 == 0 then -1 else 1 }
+				end
+			end
+		end
+		for i, ev in events do
 			local event = ev
 		-- 사건
 			if event.kind == "calm" then
@@ -198,10 +454,14 @@ return function(D, S)
 					table.insert(msgs, string.format("열병으로 선원 %d명을 잃었다", loss))
 				end
 			elseif event.kind == "school" then
-				local room = S.State.maxSupplies() - state.ship.supplies
-				local n = math.min(event.amount, room)
-				state.ship.supplies += n
-				table.insert(msgs, string.format("물고기떼를 만나 그물을 던졌다! 보급품 +%d", n))
+				if i == 1 and schoolRun then
+					if not schoolRun.hidden then table.insert(msgs, "물고기떼 발견 · 직접 조업하거나 선원들에게 맡길 수 있어요") end
+				else
+					-- Preserve primary reservation priority when both rolls are schools.
+					local reserved = if schoolRun then schoolRun.amount else 0
+					local n = schoolSupplies(state, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies - reserved))
+					table.insert(msgs, string.format("물고기떼를 만나 그물을 던졌다! 보급품 +%d", n))
+				end
 				moraleAdd(6)
 			elseif event.kind == "merchant" then
 				-- 상선 조우: 도착 후 어떻게 대할지 고른다 (VoyageChoice)
@@ -381,12 +641,16 @@ return function(D, S)
 
 		-- 연출용 기록(저장 안 함): 3D 항해 장면이 사건을 그린다
 		state.voyageEvent = { kind = event.kind, all = (function() local k = {} for _, e in events do table.insert(k, e.kind) end return k end)(), won = event.kind == "pirates" and not avoidedPirates and state.lastBattle ~= nil and state.lastBattle.winner == "a" or nil }
+		if schoolRun then
+			state._voyageSchool = schoolRun
+			schoolView(state, schoolRun)
+		end
 		-- 실제 발생한 사건의 참고 기록만 안내한다. 동일 카드 안내는 항해당 한 번.
 		local mentioned = {}
 		for _, occurred in events do
 			local record = D.Voyage.EventRecords[occurred.kind]
 			local card = record and D.Cards.ById[record.cardId]
-			if card and not mentioned[card.id] then
+			if card and not mentioned[card.id] and not (schoolRun and schoolRun.hidden and occurred.kind == "school") then
 				mentioned[card.id] = true
 				table.insert(msgs, string.format("항해 기록 · %s → %s: %s / 관련 백과: %s", from.name, to.name, record.title, card.name))
 			end
@@ -458,6 +722,8 @@ return function(D, S)
 		S.Shipyard.payUpkeep(state, days, msgs)
 		S.Shipyard.autoTopUp(state, msgs)
 		S.Quest.autoDeliver(state, msgs)
+		local trackedRare = offerRare(state, p, ctx, from.id, toId, events, weather, departureDay, observationInsight, pursuit)
+		if S.FisheryTracks then S.FisheryTracks.beginVoyage(state, pursuit, ctx, schoolRun and schoolRun.largeSide, trackedRare) end
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -600,5 +866,6 @@ return function(D, S)
 		return true, string.format("하루를 기다렸다. 오늘 날씨: %s", w.name)
 	end
 
-	return { handlers = handlers, preview = preview, regionBlock = regionBlock }
+	return { handlers = handlers, preview = preview, regionBlock = regionBlock, activateTrackedSchool = activateTrackedSchool,
+		closeTrackedSchool = closeTrackedSchool, activateTrackedRare = activateTrackedRare }
 end

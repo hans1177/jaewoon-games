@@ -39,6 +39,7 @@ local Goods: { [string]: Good } = {
 	wool = { id = "wool", name = "양모", basePrice = 40, resourceKind = "textile", knowledgeId = "goods_linen" },
 	coal = { id = "coal", name = "석탄", basePrice = 20, resourceKind = "energy", knowledgeId = "min_coal_seam" },
 	spice = { id = "spice", name = "향신료", basePrice = 120, resourceKind = "spice", knowledgeId = "geo_spice_islands" },
+	milk = { id = "milk", name = "우유", basePrice = 15, resourceKind = "animal", knowledgeId = "good_cheese" }, -- 치즈를 만드는 실제 원유,
 	cheese = { id = "cheese", name = "치즈", basePrice = 35, resourceKind = "food", knowledgeId = "good_cheese" },
 	wine = { id = "wine", name = "와인", basePrice = 80, resourceKind = "drink", knowledgeId = "good_wine" },
 	cloth = { id = "cloth", name = "직물", basePrice = 60, resourceKind = "textile", knowledgeId = "goods_linen" },
@@ -107,7 +108,7 @@ local Goods: { [string]: Good } = {
 	ambergris = { id = "ambergris", name = "용연향", basePrice = 280, resourceKind = "animal", knowledgeId = "zoo_sperm_whale" },
 }
 
--- [자원 분류] 기존 교역품 69종 + 이후 제품 제조법에서 생성되는 모든 품목을 동일한 기준으로 분류한다.
+-- [자원 분류] 기본 교역품 70종 + 이후 제품 제조법에서 생성되는 모든 품목을 동일한 기준으로 분류한다.
 local ResourceKinds = {
 	{ id = "ore", name = "광석·금속", discipline = "mineralogy" },
 	{ id = "stone", name = "암석·석재·염류", discipline = "mineralogy" },
@@ -130,11 +131,11 @@ local ResourceKinds = {
 local Ports: { [string]: Port } = {
 	london = {
 		id = "london", name = "런던", country = "england", lat = 51.51, lon = -0.13,
-		produces = { "wool", "coal", "tin" }, demands = { "spice", "wine", "amber", "tea", "silk", "porcelain", "whale_oil", "marble", "coral", "saffron", "carpet", "dates", "raisins", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "maize", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
+		produces = { "wool", "coal", "tin" }, demands = { "milk", "spice", "wine", "amber", "tea", "silk", "porcelain", "whale_oil", "marble", "coral", "saffron", "carpet", "dates", "raisins", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "maize", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
 	},
 	amsterdam = {
 		id = "amsterdam", name = "암스테르담", country = "netherlands", lat = 52.37, lon = 4.90,
-		produces = { "spice", "cheese", "tea", "porcelain" }, demands = { "wool", "timber", "iron", "whale_oil", "marble", "coral", "carpet", "dates", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
+		produces = { "spice", "cheese", "tea", "porcelain", "milk" }, demands = { "wool", "timber", "iron", "whale_oil", "marble", "coral", "carpet", "dates", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
 	},
 	rouen = {
 		id = "rouen", name = "루앙", country = "france", lat = 49.44, lon = 1.10,

@@ -3329,3 +3329,13 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | finance_bill_exchange.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/finance_bill_exchange.png |
 | `cardart/` | finance_marine_insurance.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/finance_marine_insurance.png |
 | `cardart/` | food_sourdough.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/food_sourdough.png |
+| `naval/` | sea_arabian_far.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_arabian_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_atlantic_islands_far.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_baltic_far.glb | Kenney; Quaternius; CreativeTrio · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `naval/` | sea_baltic_mid.glb | Kenney; Quaternius (북해 등대 원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_atlantic_islands_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_bengal_far.glb | Kenney; Quaternius · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `naval/` | sea_bengal_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `terrain/` | field_calicut_pepper.glb | Mare Essentia · Kenney CC0 mesh derivatives · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | field_venice_murano.glb | Mare Essentia · derived from Quaternius and Kenney · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |

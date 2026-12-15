@@ -129,12 +129,62 @@ return function(D, S)
 		return (h * (n + 3) + n * 7919) % 2147483647
 	end
 
-	-- 이 항구의 오늘 계약 제안 (날짜 10일 단위로 바뀌며, 같은 날엔 항상 같다)
+	local function localFarmOrder(state)
+		local order = D.ProductionChains.FarmOrders[state.portId]
+		if not order or not D.PortEras.isOpen(state.portId, S.State.year(state)) then return nil end
+		local input, output = D.Ports.Goods[order.input], D.Ports.Goods[order.output]
+		if not input or not output or order.input == order.output then return nil end
+		return order, input, output
+	end
+
+	local function farmWorkFee(state, order)
+		return if S.CityInvestment then S.CityInvestment.workshopFee(state, order.fee) else order.fee
+	end
+
+	local function farmWorkBlock(state, order)
+		if (state.cargo[order.input] or 0) < order.inputQty then return "원료 화물을 먼저 확보해 주세요." end
+		if state.coins < farmWorkFee(state, order) then return "가공비가 부족해요." end
+		if S.State.cargoUsed(state) - order.inputQty + 1 > S.State.cargoCapacity(state) then return "화물칸이 부족해요." end
+		return nil
+	end
+
+	local function farmWorkshopView(state)
+		local order, input, output = localFarmOrder(state)
+		if not order then return nil end
+		return { id = order.id, title = order.title, inputName = input.name, outputName = output.name,
+			inputQty = order.inputQty, have = state.cargo[order.input] or 0, fee = farmWorkFee(state, order),
+			blocked = farmWorkBlock(state, order) }
+	end
+
+	function handlers.ProcessFarmWork(state, payload)
+		local order, _, output = localFarmOrder(state)
+		if not order or type(payload) ~= "table" or payload.workOrder ~= order.id then
+			return false, "이 항구에서 할 수 있는 공방 작업이 아니에요."
+		end
+		local blocked = farmWorkBlock(state, order)
+		if blocked then return false, blocked end
+		-- All validation precedes a single non-yielding settlement. Do not call the market or grant a reward.
+		local owned = state.cargo[order.output] or 0
+		local oldCost = (state.basis[order.output] or 0) * owned
+		local fee = farmWorkFee(state, order)
+		local workCost = (state.basis[order.input] or D.Ports.Goods[order.input].basePrice) * order.inputQty + fee
+		S.State.removeCargo(state, order.input, order.inputQty)
+		state.coins -= fee
+		state.cargo[order.output] = owned + 1
+		state.basis[order.output] = (oldCost + workCost) / (owned + 1)
+		return true, string.format("%s 1개를 화물칸에 실었어요. 가공비 %d코인.", output.name, fee)
+	end
+
+	-- Keep guild offers, indices and the early-guild gate independent of the public workshop.
 	local function offers(state)
-		local port = D.Ports.Ports[state.portId]
 		local list = {}
-		if not hasHere(state, "guild") then
-			return list
+		if not hasHere(state, "guild") then return list end
+		local port = D.Ports.Ports[state.portId]
+		local goods = port.produces
+		-- Milk is a local workshop input; preserve Amsterdam's existing seeded guild list.
+		if port.id == "amsterdam" and table.find(goods, "milk") then
+			goods = table.clone(goods)
+			table.remove(goods, table.find(goods, "milk"))
 		end
 		local slot = math.floor(state.day / F.GUILD.REFRESH_DAYS)
 		local targets = {}
@@ -144,11 +194,11 @@ return function(D, S)
 				table.insert(targets, portId)
 			end
 		end
-		if #targets == 0 or #port.produces == 0 then return list end
+		if #targets == 0 or #goods == 0 then return list end
 		table.sort(targets)
 		for i = 1, F.GUILD.OFFERS do
 			local h = hash(port.id .. slot, i)
-			local goodId = port.produces[h % #port.produces + 1]
+			local goodId = goods[h % #goods + 1]
 			-- 그 상품을 필요로 하는 항구를 우선 고른다
 			local wanting = {}
 			for _, t in targets do
@@ -174,6 +224,18 @@ return function(D, S)
 		return list
 	end
 
+	local function farmDeliveryOffer(state)
+		local order, _, output = localFarmOrder(state)
+		if not order then return nil end
+		local target = D.Ports.Ports[order.toPort]
+		if not target or not D.PortEras.isOpen(order.toPort, S.State.year(state))
+			or S.Sailing.regionBlock(state, target) then return nil end
+		local amount = D.ProductionChains.FarmDeliveryAmount
+		return { goodId = order.output, goodName = output.name, amount = amount,
+			toPortId = order.toPort, toPortName = target.name, reward = math.floor(output.basePrice * amount * 1.35),
+			fame = 1, workOrder = order.id, buyer = order.buyer }
+	end
+
 	local function contractExpired(state)
 		local c = state.contract
 		if c and state.day > c.deadline then
@@ -184,20 +246,30 @@ return function(D, S)
 	end
 
 	function handlers.AcceptContract(state, p)
-		if not hasHere(state, "guild") then
+		if type(p) ~= "table" then return false, "잘못된 요청" end
+		local public = p.workOrder ~= nil
+		if public then
+			if type(p.workOrder) ~= "string" or p.index ~= nil then return false, "잘못된 요청" end
+		elseif not hasHere(state, "guild") then
 			return false, "이 항구에는 길드가 없어요"
 		end
 		contractExpired(state)
 		if state.contract then
 			return false, "이미 진행 중인 계약이 있어요"
 		end
-		local o: any = type(p.index) == "number" and offers(state)[math.floor(p.index)]
-		if not o then
-			return false, "잘못된 요청"
+		local o: any
+		if public then
+			o = farmDeliveryOffer(state)
+			if not o or o.workOrder ~= p.workOrder then
+				return false, "현재 항구에서 납품 주문을 다시 확인해 주세요."
+			end
+		else
+			o = type(p.index) == "number" and offers(state)[math.floor(p.index)]
+			if not o then return false, "잘못된 요청" end
 		end
 		state.contract = {
 			goodId = o.goodId, amount = o.amount, toPortId = o.toPortId, reward = o.reward, fame = o.fame,
-			deadline = state.day + F.GUILD.DEADLINE_DAYS,
+			deadline = state.day + F.GUILD.DEADLINE_DAYS, workOrder = o.workOrder,
 		}
 		return true, string.format("계약 체결: %s %d개를 %s까지 (기한 %d일)", o.goodName, o.amount, o.toPortName, F.GUILD.DEADLINE_DAYS)
 	end
@@ -219,8 +291,10 @@ return function(D, S)
 		S.State.removeCargo(state, c.goodId, c.amount)
 		state.coins += c.reward
 		state.fame += c.fame
-		local intro=S.Quest.beginAction(state,D.Quests.ById.intro_contract_1,"starter")
-		if intro then intro.delivered = 1 end
+		if not c.workOrder then
+			local intro=S.Quest.beginAction(state,D.Quests.ById.intro_contract_1,"starter")
+			if intro then intro.delivered = 1 end
+		end
 		state.contract = nil
 		local msgs = { string.format("납품 완료! +%d코인, 명성 +%d", c.reward, c.fame) }
 		S.State.gainXp(state, "trade", math.floor(c.reward / 20), msgs)
@@ -427,6 +501,8 @@ return function(D, S)
 		accrue = accrue,
 		loanLimit = loanLimit,
 		offers = offers,
+		farmWorkshopView = farmWorkshopView,
+		farmDeliveryOffer = farmDeliveryOffer,
 		contractExpired = contractExpired,
 		titleBonus = titleBonus,
 		courtTitle = courtTitle,

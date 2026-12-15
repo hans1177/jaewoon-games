@@ -224,7 +224,7 @@ test('CC0 mesh reconstruction keeps instance and shape key coordinates and recor
   assert.match(section,/if obj\.data\.users>1:\s+obj\.data=obj\.data\.copy\(\)/);
   assert.match(section,/shape_coords\.append\(\(key\.name,\[point\.co\.copy\(\) for point in key\.data\]\)\)/);
   assert.match(section,/for name,points in shape_coords:/);
-  assert.match(section,/vertex\.co=inv @ transform\(obj\.matrix_world @ point,factor\)/);
+  assert.match(section,/for index,\(vertex,point\) in enumerate\(zip\(key\.data,points\)\):\s+role=structural_roles\[obj\]\[index\] if obj in structural_roles else None\s+vertex\.co=inv @ transform\(obj\.matrix_world @ point,factor,role\)/);
   assert.match(section,/RECONSTRUCTION_SHAPE_KEY_TOPOLOGY_REQUIRES_REVIEW/);
   assert.match(section,/source_name=obj\.name\s+ASSET_OBJECTS\.remove\(obj\)\s+bpy\.data\.objects\.remove\(obj,do_unlink=True\)\s+removed\.append\(\{'kind':kind,'sourceMesh':source_name\}\)/);
 });

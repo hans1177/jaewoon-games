@@ -736,7 +736,8 @@ return function(D, S)
 		end
 		local allowed,reason=visible(state,quest)
 		if not allowed then return false,reason end
-		if quest.portId and quest.portId~=state.portId and not quest.cardAcquisitionRegion and (quest.kind=="deliver" or quest.exploreSite) then
+		if quest.portId and quest.portId~=state.portId and not quest.cardAcquisitionRegion
+			and (quest.kind=="deliver" or quest.exploreSite or quest.id=="q_tavern_amsterdam_first_order") then
 			return false,"기록을 확인할 지정 항구에 들러 주세요"
 		end
 		if progressAny(state,quest)<quest.amount then return false,"아직 실제 조건을 채우지 못했어요" end
@@ -975,6 +976,19 @@ return function(D, S)
 		return ok,msg
 	end
 
+	-- Called only after the actual guest serving receipt survives the locked player snapshot commit.
+	local function recordTavernGuest(state)
+		local id = "q_tavern_amsterdam_first_order"
+		local quest = D.Quests.ById[id]
+		if not S.TavernKitchen or not quest or quest.kind ~= "starter_event" or quest.portId ~= "amsterdam"
+			or state.portId ~= quest.portId or state.quests.done.q_tavern_amsterdam_recipe ~= true
+			or S.TavernKitchen.guestEvidence(state) ~= 1 then return false end
+		local rec = beginAction(state, quest, "tavern-kitchen")
+		if not rec then return false end
+		rec.delivered = 1
+		return true
+	end
+
 	-- Only Discovery's server-owned field run may submit the meeting's physical place and original evidence.
 	local function recordCompanionField(state,id,siteId,cardId)
 		local arc=D.Quests.CardAcquisition.CompanionJoinByQuest[id]
@@ -994,7 +1008,7 @@ return function(D, S)
 		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end
 
-	return { handlers = handlers, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
+	return { handlers = handlers, recordTavernGuest=recordTavernGuest, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		courtGround=courtGround,startCourtGround=startCourtGround,recordCourtGround=recordCourtGround,
 		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }

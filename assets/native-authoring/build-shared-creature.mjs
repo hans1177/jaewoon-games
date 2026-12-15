@@ -6,6 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {runPython} from '../../tools/vibe-python.mjs';
+import {loadVerifiedMotionHistory,validateMotionEvolutionEvidence} from '../../tools/vibe2-motion-evolution.mjs';
 
 export const SHARED_CREATURE_SPECIES=Object.freeze({
   wolf:{bodyPlan:'QUADRUPED_CANINE',pairs:2,height:.90,signature:'WOLF_PACK_HOWL',palette:[.34,.34,.33]},
@@ -42,9 +43,35 @@ const quaternion=(x,y,z)=>{
  const a=Math.cos(x/2),b=Math.sin(x/2),c=Math.cos(y/2),d=Math.sin(y/2),e=Math.cos(z/2),f=Math.sin(z/2);
  return [b*c*e-a*d*f,a*d*e+b*c*f,a*c*f-b*d*e,a*c*e+b*d*f];
 };
-export function buildSharedCreature(species='wolf',{extended=false,textured=false,textureSize=512}={}){
+export function buildSharedCreature(species='wolf',{extended=false,textured=false,textureSize,detail='near',learningGameId=''}={}){
+ if(!['near','mid','far'].includes(detail))throw Error('CREATURE_DETAIL_UNSUPPORTED');
+ const detailScale=detail==='near'?1:detail==='mid'?.78:.60;
+ textureSize=textureSize??(detail==='near'?512:256);
+ const radial=n=>detail==='near'?n:Math.min(n,Math.max(6,Math.round(n*detailScale/2)*2));
  const id=String(species).toLowerCase(),cfg=SHARED_CREATURE_SPECIES[id];
  if(!cfg)throw Error('UNKNOWN_SHARED_CREATURE:'+id);
+ // 기존 검증 장부에서 동일 게임·종·체형·제작 책임의 실제 모션 증거만 회수한다.
+ // 범용 CREATURE 점수나 다른 종의 관절 수치는 이 제작기에 적용하지 않는다.
+ const historyBodyPlan=({wolf:'QUADRUPED',tortoise:'QUADRUPED',crocodile:'QUADRUPED',
+   spider:'CRAWLER',beetle:'CRAWLER',eagle:'FLYER',serpent:'SERPENT'})[id];
+ const learnedMotion={},learningEvidence=[];
+ if(learningGameId==='mare-essentia'&&historyBodyPlan){
+   const history=loadVerifiedMotionHistory(fileURLToPath(new URL('../../',import.meta.url)));
+   const rows=history.filter(row=>validateMotionEvolutionEvidence(row).pass
+     &&row.gameId===learningGameId&&row.platform==='ROBLOX'&&row.actorClass==='CREATURE'
+     &&row.bodyPlan===historyBodyPlan&&row.creatureSpecies===id
+     &&row.sourceOwnerFile==='assets/native-authoring/build-shared-creature.mjs');
+   for(const [knob,feature] of [['limbArc','BODY_PLAN_LOCOMOTION'],['headLead','BODY_PLAN_LOCOMOTION'],['tailFollow','CREATURE_SPECIES_ACTING']]){
+     const best=rows.filter(row=>row.featureId===feature&&typeof row.profile?.[knob]==='number')
+       .sort((a,b)=>b.afterScore-a.afterScore||a.evidenceId.localeCompare(b.evidenceId))[0];
+     if(!best)continue;
+     // 적용 한도는 기존 검증 범위보다 좁게 유지하고 본래 관절 제한/IK를 거친다.
+     const applied=Math.max(.9,Math.min(1.1,best.profile[knob]));
+     if(applied===1)continue;
+     learnedMotion[knob]=applied;
+     learningEvidence.push({knob,applied,evidenceId:best.evidenceId,sourceRevision:best.candidateRevision});
+   }
+ }
  const joints=[],world=[],addJoint=(name,parent,position)=>{
    const k=joints.length;joints.push({name,parent,position});
    world.push(parent<0?position:add(world[parent],position));return k;
@@ -177,6 +204,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    return index;
  }
  function ball(mat,bone,center,radii,sides=14,rings=9){
+   sides=radial(sides);rings=detail==='near'?rings:Math.max(4,Math.round(rings*detailScale));
    const g=groups[mat],rows=[];
    for(let i=0;i<=rings;i++){
      const a=i/rings*Math.PI,row=[];
@@ -190,6 +218,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
  }
  function pipe(mat,bone,from,to,r0,r1,sides=10,endBone=bone){
+   sides=radial(sides);
    const g=groups[mat],dir=norm(diff(to,from)),reference=Math.abs(dir[1])>.9?[0,0,1]:[0,1,0];
    const axis=norm(cross(dir,reference)),other=norm(cross(dir,axis)),rings=[];
    for(let j=0;j<3;j++){
@@ -203,13 +232,28 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      const a=rings[j][k],b=rings[j+1][k];g.indices.push(a,b,a+1,a+1,b,b+1);
    }
  }
-   function loft(mat,sections,axis,sides=10){
+   function loft(mat,sections,axis,sides=10,camber=0){
+     sides=radial(sides);
      const g=groups[mat],rows=[],u=norm(axis);
+     const frames=sections.map(([c,rx,ry],i)=>{
+       const dir=norm(diff(sections[Math.min(i+1,sections.length-1)][0],sections[Math.max(i-1,0)][0])),v=norm(cross(dir,u)),basis=norm(cross(v,dir));
+       return {c,rx,ry,v,basis};
+     });
+     // 곡률은 기존 단면 두께 안에서 깃대의 볼록한 중앙과 낮은 가장자리를 만든다.
+     const point=(i,theta)=>{
+       const {c,rx,ry,v,basis}=frames[i],cs=Math.cos(theta),sn=Math.sin(theta);
+       return add(c,add(mul(basis,rx*cs),mul(v,ry*sn+camber*rx*sn*sn)));
+     };
      for(let i=0;i<sections.length;i++){
-       const [c,rx,ry,a,b=a,w=0]=sections[i],dir=norm(diff(sections[Math.min(i+1,sections.length-1)][0],sections[Math.max(i-1,0)][0])),v=norm(cross(dir,u)),basis=norm(cross(v,dir)),row=[];
+       const [,, ,a,b=a,w=0]=sections[i],{rx,ry,v,basis}=frames[i],row=[];
        for(let k=0;k<=sides;k++){
          const theta=k===sides?0:k*2*Math.PI/sides,cs=Math.cos(theta),sn=Math.sin(theta);
-         row.push(vertex(mat,a,add(c,add(mul(basis,rx*cs),mul(v,ry*sn))),add(mul(basis,cs/rx),mul(v,sn/ry)),k/sides,i/(sections.length-1),b,w));
+         const tangent=diff(point(i,theta+.001),point(i,theta-.001));
+         const longitudinal=diff(point(Math.min(i+1,sections.length-1),theta),point(Math.max(i-1,0),theta));
+         const radialNormal=add(mul(basis,cs/rx),mul(v,sn/ry)),normal=cross(tangent,longitudinal);
+         const length=Math.hypot(...normal),alignment=normal.reduce((sum,x,j)=>sum+x*radialNormal[j],0);
+         const surfaceNormal=length>1e-12&&Math.abs(alignment)>1e-12?mul(normal,alignment<0?-1:1):radialNormal;
+         row.push(vertex(mat,a,point(i,theta),surfaceNormal,k/sides,i/(sections.length-1),b,w));
        }
        rows.push(row);
      }
@@ -233,7 +277,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    // 깃대 방향의 4단면과 6각 단면으로 두께 보존·모바일 경량화.
    function feather(mat,b,c,start,end,width){
      const d=diff(end,start);
-     loft(mat,[[start,width*.20,.012,b,c,.1],[add(start,mul(d,.35)),width,.019,b,c,.35],[add(start,mul(d,.78)),width*.72,.012,c],[end,width*.05,.003,c]],[0,1,0],6);
+     loft(mat,[[start,width*.20,.012,b,c,.1],[add(start,mul(d,.35)),width,.019,b,c,.35],[add(start,mul(d,.78)),width*.72,.012,c],[end,width*.05,.003,c]],[0,1,0],6,.06);
    }
    for(const wing of wings){
      const {side,a,b,c,primary,secondary}=wing,A=world[a],E=world[b],W=world[c];
@@ -340,7 +384,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      }),
      [world[extras.at(-1)][2]+.21,world[extras.at(-1)][1]-.02,.009,.008]
    ];
-   const lo=sections[0][0],hi=sections.at(-1)[0],sides=20,rings=56;
+   const lo=sections[0][0],hi=sections.at(-1)[0],sides=radial(20),rings=detail==='near'?56:Math.round(56*detailScale);
    // 형태 제어점 사이 매끄러운 보간. 폐곡면의 단면 너비는 항상 양수.
    function section(z){
      let j=0;while(j<sections.length-2&&z>sections[j+1][0])j++;
@@ -385,7 +429,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    // 늑대: 몸통·목·주둥이·귀·다리·꼬리의 해부학 단면을 단일 표피로 합성.
    const parts=[];
    function ell(b,c,rad){parts.push({b,dist(p){const q=diff(p,c),k0=Math.hypot(...q.map((x,i)=>x/rad[i])),k1=Math.hypot(...q.map((x,i)=>x/(rad[i]*rad[i])));return k1>1e-10?k0*(k0-1)/k1:-Math.min(...rad);}});}
-   function limb(b,a,z,r0,r1){const v=diff(z,a),l=v.reduce((n,x)=>n+x*x,0);parts.push({b,dist(p){const q=diff(p,a),t=Math.max(0,Math.min(1,q.reduce((n,x,i)=>n+x*v[i],0)/l));return Math.hypot(...diff(q,mul(v,t)))-(r0+(r1-r0)*t);}});}
+   function limb(b,a,z,r0,r1,bulge=0){const v=diff(z,a),l=v.reduce((n,x)=>n+x*x,0);parts.push({b,dist(p){const q=diff(p,a),t=Math.max(0,Math.min(1,q.reduce((n,x,i)=>n+x*v[i],0)/l));const envelope=Math.sin(Math.PI*t)**2*(1-.45*t);return Math.hypot(...diff(q,mul(v,t)))-(r0+(r1-r0)*t+bulge*envelope);}});}
    const center=world[torso],h=world[head];
    ell(wolfChest,add(center,[0,.015,-.29]),[.30,.32,.36]);
    ell(torso,add(center,[0,-.025,.05]),[.24,.23,.38]);
@@ -398,8 +442,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    for(const sign of [-1,1])limb(head,add(h,[sign*.11,.12,.015]),add(h,[sign*.15,.32,.035]),.12,.042);
    for(const l of legs){
      const hip=world[l.hip],knee=world[l.knee],foot=world[l.foot];
-     limb(l.hip,add(hip,[0,.15,0]),knee,l.p===0?.145:.16,.105);
-     limb(l.knee,knee,world[l.ankle],.105,.082);
+     limb(l.hip,add(hip,[0,.15,0]),knee,l.p===0?.145:.16,.105,l.p===0?.020:.030);
+     limb(l.knee,knee,world[l.ankle],.105,.082,.009);
      limb(l.ankle,world[l.ankle],foot,.082,.075);
      ell(l.foot,add(foot,[0,-.01,-.043]),[.10,.075,.13]);
    }
@@ -408,7 +452,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const smoothMin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25;};
    const field=p=>{let d=Infinity;for(const q of parts)d=smoothMin(d,q.dist(p),.10);return d;};
    // 격자 공유 교차점으로 닫힌 등위면을 추출한다. 원래 관절 이름·클립은 유지한다.
-   const lo=[-.48,-.09,-1.04],hi=[.48,1.49,1.20],g=groups[0],grid=[8,12,18],step=grid.map((v,i)=>(hi[i]-lo[i])/v);
+   const lo=[-.48,-.09,-1.04],hi=[.48,1.49,1.20],g=groups[0],grid=detail==='near'?[8,12,18]:detail==='mid'?[7,10,16]:[6,9,13],step=grid.map((v,i)=>(hi[i]-lo[i])/v);
    const nx=grid[0]+1,ny=grid[1]+1,at=(x,y,z)=>x+nx*(y+ny*z),points=[],values=[];
    for(let z=0;z<=grid[2];z++)for(let y=0;y<=grid[1];y++)for(let x=0;x<=grid[0];x++){
      const p=[lo[0]+x*step[0],lo[1]+y*step[1],lo[2]+z*step[2]];points.push(p);values.push(field(p));
@@ -416,7 +460,18 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const cache=new Map();
    function edge(a,b){
      const key=a<b?a+':'+b:b+':'+a;if(cache.has(key))return cache.get(key);
-     const t=values[a]/(values[a]-values[b]),p=add(points[a],mul(diff(points[b],points[a]),t)),eps=.002;
+     // 선형 교차점의 오차를 기존 등위면에서 줄인다. 정점 수·공유 교차점·격자 예산은 유지.
+     let left=0,right=1,lv=values[a],rv=values[b];
+     const delta=diff(points[b],points[a]),sample=t=>field(add(points[a],mul(delta,t)));
+     let t=lv/(lv-rv),error=Math.abs(sample(t));
+     for(let i=0;i<8;i++){
+       const mid=(left+right)/2,value=sample(mid);
+       if(Math.abs(value)<error){t=mid;error=Math.abs(value);}
+       if((value<0)===(lv<0)){left=mid;lv=value;}else{right=mid;rv=value;}
+     }
+     const secant=left+(right-left)*lv/(lv-rv);
+     if(Number.isFinite(secant)&&Math.abs(sample(secant))<error)t=secant;
+     const p=add(points[a],mul(delta,t)),eps=.002;
      const n=[0,1,2].map(axis=>{const d=[0,0,0];d[axis]=eps;return field(add(p,d))-field(diff(p,d));});
      const byBone=new Map();for(const q of parts){const d=q.dist(p);byBone.set(q.b,Math.min(byBone.get(q.b)??Infinity,d));}
      // 5번째 관절의 점수를 경계값으로 빼면 상위 네 관절의 교체 시 영향이 0에서 연속적으로 바뀐다.
@@ -802,6 +857,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  for(let i=0;i<joints.length;i++)if(!doc.nodes[i].children.length)delete doc.nodes[i].children;
  doc.nodes.push({name:'SkinnedCreature',mesh:0,skin:0});
  const pieces=[];let length=0;
+ const animationAccessors=new Map();
  function view(data,target){
    const bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength),padding=(4-bytes.length%4)%4,
     o={buffer:0,byteOffset:length,byteLength:bytes.length};
@@ -810,8 +866,12 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    length+=bytes.length+padding;return doc.bufferViews.push(o)-1;
  }
  function accessor(data,type,componentType,target=undefined,min=undefined,max=undefined){
+   // 동일한 애니메이션/역바인드 배열은 바이트 단위로 공유한다. 정점·인덱스는 기존대로 분리.
+   const key=target===undefined?JSON.stringify([type,componentType,min,max,Array.from(new Uint8Array(data.buffer,data.byteOffset,data.byteLength))]):null;
+   if(key!==null&&animationAccessors.has(key))return animationAccessors.get(key);
    const n={bufferView:view(data,target),type,componentType,count:data.length/({SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[type])};
-   if(min)n.min=min;if(max)n.max=max;return doc.accessors.push(n)-1;
+   if(min)n.min=min;if(max)n.max=max;const index=doc.accessors.push(n)-1;
+   if(key!==null)animationAccessors.set(key,index);return index;
  }
  doc.materials=colors.map((v,i)=>({name:'Material'+i,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:v,metallicFactor:i===2?.12:.02,roughnessFactor:.84}}));
  if(textured){
@@ -899,7 +959,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const groundIK=restIK||((id==='wolf'||reptile||arthropod)&&['WALK','RUN','Walk','Run'].includes(clip));
    const fast=clip.toLowerCase()==='run',duty=arthropod?(fast?.58:.72):(fast?.55:.66);
    const stride=arthropod?(id==='spider'?(fast?.25:.16):(fast?.19:.12)):id==='wolf'?(fast?.36:.24):tortoise?(fast?.15:.10):(fast?.23:.15);
-   const lift=arthropod?(id==='spider'?(fast?.09:.065):(fast?.065:.045)):id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055);
+   const lift=(arthropod?(id==='spider'?(fast?.09:.065):(fast?.065:.045)):id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055))*(learnedMotion.limbArc??1);
    const drop=arthropod?(id==='spider'?.055:.045):id==='wolf'?.105:tortoise?.055:.060;
    const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
    const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
@@ -918,6 +978,11 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
         angles[hips]=[wolf?.12*restWeight*restScale:0,0,0];
         angles[head]=[.04*restWeight+(restIndex===1?.018*Math.sin(Math.PI*t)**2:0),0,0];
         if(wolf)angles[tail]=[.12*restWeight,0,0];
+      }
+      // 비전투 일반 자세의 머리·꼬리만 검증 수치를 재사용한다. 접지·공격·피격은 기존 책임 유지.
+      if(!groundIK&&/^(?:idle(?:_breath|_look)?|walk|run|fly_flap|fly_glide)$/i.test(clip)){
+        if(angles[head]&&learnedMotion.headLead!==undefined)angles[head]=mul(angles[head],learnedMotion.headLead);
+        if(angles[tail]&&learnedMotion.tailFollow!==undefined)angles[tail]=mul(angles[tail],learnedMotion.tailFollow);
       }
       const bounded=joints.map((_,b)=>(angles[b]||[0,0,0]).map((v,k)=>Math.max(-limits[b][k],Math.min(limits[b][k],v))));
       const rot=bounded.map(a=>quaternion(...a));
@@ -991,6 +1056,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
    doc.animations.push(animation);
  }
+ if(learningEvidence.length)doc.extras={...(doc.extras||{}),verifiedMotionRecipeReuse:{gameId:learningGameId,species:id,evidence:learningEvidence,candidateRuntimeVerified:false}};
  const binary=new Uint8Array(length);let offset=0;for(const part of pieces){binary.set(part,offset);offset+=part.length}
  doc.buffers=[{byteLength:length}];
  const json=JSON.stringify(doc),encoded=Uint8Array.from(json,x=>x.charCodeAt(0));
@@ -1006,8 +1072,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  output.set(binary,binAt+8);
  return {bytes:output,bodyPlan:cfg.bodyPlan,vertices:groups.reduce((n,g)=>n+g.p.length/3,0),
    triangles:groups.reduce((n,g)=>n+g.indices.length/3,0),jointCount:joints.length,clipNames:clips,
-   textureCount:doc.images?.length||0,textureSize:textured?textureSize:0,
-   sourceVerified:false,nativeRuntimeVerified:false,productionVerified:false,gameplayAuthority:false};
+   detail,textureCount:doc.images?.length||0,textureSize:textured?textureSize:0,
+   ...(learningEvidence.length?{learningEvidence}:{}),sourceVerified:false,nativeRuntimeVerified:false,productionVerified:false,gameplayAuthority:false};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const arg=process.argv.find(x=>x.startsWith('--species='));
@@ -1016,13 +1082,15 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   const targetDir=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-practice-'));
   try {
   const extended=process.argv.includes('--extended-actions'),textured=process.argv.includes('--textured');
-  const sizeArg=process.argv.find(x=>x.startsWith('--texture-size=')),textureSize=sizeArg?Number(sizeArg.split('=')[1]):512;
+  const sizeArg=process.argv.find(x=>x.startsWith('--texture-size=')),textureSize=sizeArg?Number(sizeArg.split('=')[1]):undefined;
+  const detailArg=process.argv.find(x=>x.startsWith('--detail=')),detail=detailArg?detailArg.split('=')[1]:'near';
+  const gameArg=process.argv.find(x=>x.startsWith('--game-id=')),learningGameId=gameArg?gameArg.slice('--game-id='.length):'';
   if(!wanted.length)throw Error('NO_CREATURE_SPECIES_REQUESTED');
   fs.mkdirSync(targetDir,{recursive:true});
   for(const id of new Set(wanted)){
-    const actor=buildSharedCreature(id,{extended,textured,textureSize}),file=path.join(targetDir,'creature-'+id+(extended?'-actions':'')+(textured?'-pbr':'')+'.glb');
+    const actor=buildSharedCreature(id,{extended,textured,textureSize,detail,learningGameId}),file=path.join(targetDir,'creature-'+id+(detail==='near'?'':'-'+detail)+(extended?'-actions':'')+(textured?'-pbr':'')+'.glb');
     fs.writeFileSync(file,actor.bytes);
-    console.log(JSON.stringify({file,bodyPlan:actor.bodyPlan,triangles:actor.triangles,skinnedJoints:actor.jointCount,clips:actor.clipNames,textureCount:actor.textureCount,textureSize:actor.textureSize,nativeRuntimeVerified:false}));
+    console.log(JSON.stringify({file,bodyPlan:actor.bodyPlan,detail:actor.detail,triangles:actor.triangles,skinnedJoints:actor.jointCount,clips:actor.clipNames,textureCount:actor.textureCount,textureSize:actor.textureSize,...(actor.learningEvidence?{learningEvidence:actor.learningEvidence}:{}),nativeRuntimeVerified:false}));
   }
   } finally { fs.rmSync(targetDir,{recursive:true,force:true}); }
 }
