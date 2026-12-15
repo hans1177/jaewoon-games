@@ -360,6 +360,22 @@ local function bootSource(garment, foot, side, category, create)
 	return acc
 end
 
+-- An Accessory can stay parented without a working joint. Keep the previous resident
+-- fallback eligible until both exact handles have valid cages and a same-side weld.
+local function bootIsMounted(acc, model, foot, side)
+	if not (acc and acc:IsA("Accessory") and acc.Parent == model and foot and foot:IsA("BasePart")) then return false end
+	local handle = acc:FindFirstChild("Handle")
+	if not wrappedMesh(handle) or handle.LocalTransparencyModifier >= 0.95 then return false end
+	local joint = handle:FindFirstChild("AccessoryWeld")
+	local pointName = side .. "FootAttachment"
+	local bodyPoint = foot:FindFirstChild(pointName)
+	local handlePoint = handle:FindFirstChild(pointName)
+	return joint ~= nil and joint:IsA("Weld") and joint.Enabled
+		and bodyPoint ~= nil and bodyPoint:IsA("Attachment")
+		and handlePoint ~= nil and handlePoint:IsA("Attachment")
+		and ((joint.Part0 == handle and joint.Part1 == foot) or (joint.Part1 == handle and joint.Part0 == foot))
+end
+
 local function mountBoot(acc, model, foot, side, create)
 	local handle = acc:FindFirstChild("Handle")
 	local pointName = side .. "FootAttachment"
@@ -388,7 +404,7 @@ local function mountBoot(acc, model, foot, side, create)
 		weld.Part0, weld.Part1, weld.C0, weld.C1 = handle, foot, point.CFrame, bodyPoint.CFrame
 		weld.Parent = handle
 	end
-	return true
+	return bootIsMounted(acc, model, foot, side)
 end
 
 function Official.tryWorkBoots(model, people, create, accessoryType)
@@ -397,7 +413,8 @@ function Official.tryWorkBoots(model, people, create, accessoryType)
 	if not garment then return false, "MODEL_NOT_LOADED" end
 	local left = model:FindFirstChild(bootSlot .. "Left")
 	local right = model:FindFirstChild(bootSlot .. "Right")
-	if left and right then return true, "PAIRED" end
+	if bootIsMounted(left, model, model:FindFirstChild("LeftFoot"), "Left")
+		and bootIsMounted(right, model, model:FindFirstChild("RightFoot"), "Right") then return true, "PAIRED" end
 	if left then left:Destroy() end
 	if right then right:Destroy() end
 	local staged = {}
