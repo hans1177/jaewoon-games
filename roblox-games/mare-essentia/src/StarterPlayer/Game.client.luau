@@ -3676,6 +3676,22 @@ do
 				done.LayoutOrder = 5
 			end
 		end
+		-- [선택 안내] 필수 첫 항해가 끝난 뒤 현재 항구의 실제 투자 상태만 안내한다.
+		do
+			local investPanel = require(Shared:WaitForChild("CityInvestmentPresentation"))
+			local tip = investPanel.guide(view)
+			if tip then
+				local card = goal(tip.title, tip.detail, tip.progress, if tip.locked then COLORS.muted else COLORS.gold)
+				local go = mkButton(card, tip.action, COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+					local current = investPanel.guide(view)
+					if not current or current.portId ~= tip.portId then return end
+					close()
+					H.goAdvice("harbor", { page = "build", portId = current.portId })
+				end, true)
+				go.LayoutOrder = 4
+				todo += 1
+			end
+		end
 		if todo == 0 then
 			goal("할 일이 없어요", "항구를 둘러보고 새 의뢰를 찾아보세요.", nil)
 		end

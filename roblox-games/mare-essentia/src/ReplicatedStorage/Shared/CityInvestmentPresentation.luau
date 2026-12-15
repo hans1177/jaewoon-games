@@ -17,6 +17,55 @@ local function word(value)
 	return if type(value) == "string" and value ~= "" then value else nil
 end
 
+-- A guide is an optional navigation hint, not an investment choice or a quote.
+-- Only the same current harbor view can supply project availability or a locked reason.
+type GuideTip = { portId: string, title: string, detail: string, action: string, progress: number?, locked: boolean? }
+
+function Panel.guide(view): GuideTip?
+	if type(view) ~= "table" then return nil end
+	local p, captain, h = view.player, view.captain, view.harbor
+	if type(p) ~= "table" or type(p.portId) ~= "string" or p.portId == ""
+		or type(p.day) ~= "number" or not (p.day > 0)
+		or type(captain) ~= "table" or captain.step ~= "done"
+		or type(h) ~= "table" or type(h.investmentSectors) ~= "table" then return nil end
+	local ready, waiting
+	for _, row in ipairs(h.investmentSectors) do
+		if type(row) == "table" and type(row.id) == "string" and SECTORS[row.id] then
+			local work, nextStage = row.project, row.next
+			if type(work) == "table" and type(work.name) == "string" and work.name ~= "" then
+				local text = work.name .. " · 공사 진행 중"
+				if work.paused == true then
+					text = work.name .. " · 공사 일시 중지"
+				elseif type(work.left) == "number" and work.left >= 1 and work.left <= MAX_COUNTER then
+					text = text .. " · " .. tostring(math.floor(work.left)) .. "일 남음"
+				elseif work.left == 0 then
+					text = work.name .. " · 이 항구에서 완공 상태를 다시 확인하세요."
+				end
+				local progress = work.progress
+				if type(progress) ~= "number" or not (progress >= 0 and progress <= 1) then progress = nil end
+				return { portId = p.portId, title = "도시 개발 투자 · 공사 확인", detail = text,
+					progress = progress, action = "투자 창 열기", locked = work.paused == true }
+			end
+			if type(nextStage) == "table" and type(nextStage.name) == "string" and nextStage.name ~= "" then
+				if not ready and nextStage.can == true and type(nextStage.cost) == "number"
+					and nextStage.cost >= 1 and nextStage.cost <= MAX_COUNTER and nextStage.cost == math.floor(nextStage.cost) then
+					ready = nextStage.name .. " · " .. tostring(nextStage.cost) .. "코인"
+				elseif not waiting and nextStage.can == false and type(nextStage.why) == "string" and nextStage.why ~= "" then
+					waiting = nextStage.name .. " · " .. nextStage.why
+				end
+			end
+		end
+	end
+	if ready then return { portId = p.portId, title = "도시 개발 투자", detail = ready, action = "투자 창 열기" } end
+	if waiting then return { portId = p.portId, title = "도시 개발 투자 · 조건 미충족", detail = waiting,
+		action = "투자 조건 보기", locked = true } end
+	if #h.investmentSectors == 0 and type(h.options) == "table" and type(h.options[1]) == "number" and h.options[1] > 0 then
+		return { portId = p.portId, title = "항구 투자", detail = "이 항구에는 분야별 개발 계획이 없어요. 기본 항구 투자는 투자 창에서 볼 수 있어요.",
+			action = "기본 투자 보기", locked = true }
+	end
+	return nil
+end
+
 function Panel.render(parent, sectors, ui)
 	if type(sectors) ~= "table" then return end
 	local listed = {}
