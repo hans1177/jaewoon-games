@@ -3329,3 +3329,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | finance_bill_exchange.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/finance_bill_exchange.png |
 | `cardart/` | finance_marine_insurance.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/finance_marine_insurance.png |
 | `cardart/` | food_sourdough.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/food_sourdough.png |
+| `naval/` | sea_arabian_far.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_arabian_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
