@@ -1869,10 +1869,15 @@ function Pose.residentSectionFit(skin, model, section, registeredId)
 			end
 			local a, b = source[leftName], source[rightName]
 			local pelvis, spine, root = source.pelvis, source.spine_03, source.root
-			-- 소매는 같은 스킨의 척추, 바지는 골반과 루트로 원본 위쪽을 정한다.
-			-- 쓰지 않는 반대 부위가 수입에서 빠져도 상관없고, 근거 없는 축을 새로 만들지 않는다.
+			-- 이 네 소매의 양쪽 실제 정점은 spine_02와 spine_03에 가중치가 있지만
+			-- pelvis에는 없다. 수입에서 비가중 골반이 사라져도 같은 원본의 연결된
+			-- 두 척추 Bone으로만 방향을 읽는다. 바지 및 다른 원본은 기존 기준을 유지한다.
+			local lowerSpine = splitSleeve and source.spine_02
+			local weightedBase = if spine and lowerSpine and spine.Parent == lowerSpine
+				and (spine.WorldPosition - lowerSpine.WorldPosition).Magnitude >= 0.001 then lowerSpine else nil
 			local up = if pelvis and spine then spine.WorldPosition - pelvis.WorldPosition
 				elseif pelvis and root then pelvis.WorldPosition - root.WorldPosition else Vector3.zero
+			if up.Magnitude < 0.001 and weightedBase then up = spine.WorldPosition - weightedBase.WorldPosition end
 			if a and b then
 				foundPair = true
 				local axis = b.WorldPosition - a.WorldPosition
@@ -1880,31 +1885,36 @@ function Pose.residentSectionFit(skin, model, section, registeredId)
 					return { left = a, right = b, up = up.Unit, targetLeft = left, targetRight = right,
 						targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
 				end
-			elseif splitSleeve and pelvis and spine and up.Magnitude >= 0.001 then
+			elseif splitSleeve and spine and (pelvis or weightedBase) and up.Magnitude >= 0.001 then
 				-- 뼈 이름만 맞는 관계없는 메시를 합치지 않는다. 말단은 이후 기존 바인딩에서도 확인한다.
 				if a and source[rightName] == nil and source.lowerarm_l and source.lowerarm_l.Parent == a then
-					table.insert(splitLeft, { shoulder = a, pelvis = pelvis, spine = spine })
+					table.insert(splitLeft, { shoulder = a, pelvis = pelvis, weightedBase = weightedBase, spine = spine })
 				elseif b and source[leftName] == nil and source.lowerarm_r and source.lowerarm_r.Parent == b then
-					table.insert(splitRight, { shoulder = b, pelvis = pelvis, spine = spine })
+					table.insert(splitRight, { shoulder = b, pelvis = pelvis, weightedBase = weightedBase, spine = spine })
 				end
 			end
 		end
 	end
 	if not foundPair and #splitLeft == 1 and #splitRight == 1 then
 		local l, r = splitLeft[1], splitRight[1]
-		local up = l.spine.WorldPosition - l.pelvis.WorldPosition
 		local axis = r.shoulder.WorldPosition - l.shoulder.WorldPosition
-		local tolerance = math.max(0.00001, up.Magnitude * 0.001)
-		local sameRig = (l.pelvis.WorldPosition - r.pelvis.WorldPosition).Magnitude <= tolerance
-			and (l.spine.WorldPosition - r.spine.WorldPosition).Magnitude <= tolerance
-			and l.pelvis.WorldCFrame.UpVector:Dot(r.pelvis.WorldCFrame.UpVector) >= 0.999
-			and l.pelvis.WorldCFrame.RightVector:Dot(r.pelvis.WorldCFrame.RightVector) >= 0.999
-			and l.spine.WorldCFrame.UpVector:Dot(r.spine.WorldCFrame.UpVector) >= 0.999
-			and l.spine.WorldCFrame.RightVector:Dot(r.spine.WorldCFrame.RightVector) >= 0.999
-		if sameRig and axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001
-			and axis.Unit:Cross(up.Unit).Magnitude >= 0.001 then
-			return { left = l.shoulder, right = r.shoulder, up = up.Unit, targetLeft = left, targetRight = right,
-				targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
+		-- 양쪽 모두에서 같은 기준만 비교한다. 한쪽 골반과 한쪽 척추는 조합하지 않는다.
+		for _, anchors in { { l.pelvis, r.pelvis }, { l.weightedBase, r.weightedBase } } do
+			local first, second = anchors[1], anchors[2]
+			if not first or not second then continue end
+			local up = l.spine.WorldPosition - first.WorldPosition
+			local tolerance = math.max(0.00001, up.Magnitude * 0.001)
+			local sameRig = (first.WorldPosition - second.WorldPosition).Magnitude <= tolerance
+				and (l.spine.WorldPosition - r.spine.WorldPosition).Magnitude <= tolerance
+				and first.WorldCFrame.UpVector:Dot(second.WorldCFrame.UpVector) >= 0.999
+				and first.WorldCFrame.RightVector:Dot(second.WorldCFrame.RightVector) >= 0.999
+				and l.spine.WorldCFrame.UpVector:Dot(r.spine.WorldCFrame.UpVector) >= 0.999
+				and l.spine.WorldCFrame.RightVector:Dot(r.spine.WorldCFrame.RightVector) >= 0.999
+			if sameRig and axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001
+				and axis.Unit:Cross(up.Unit).Magnitude >= 0.001 then
+				return { left = l.shoulder, right = r.shoulder, up = up.Unit, targetLeft = left, targetRight = right,
+					targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
+			end
 		end
 	end
 	return nil, "modular " .. section .. (if foundPair then " source orientation invalid" else " source joint pair missing")
