@@ -46,14 +46,24 @@ function prepareVerifiedCC0(track){
 
   // 기존 승인된 오디오는 재인코딩/재등록하지 않는다. 원본 해시 장부와 자산 바이트가 맞아야 재사용한다.
   // 예전 PR에서 12개가 Git LFS 포인터로 저장됐다면 실제 LFS OGG를 복원해 일반 Git 바이너리로 승격한다.
+  // 신규 가축 원본은 확인한 정확한 저자·CC0 페이지·파일만 허용한다.
+  const farmSourceApproved=track.sourceLicenseCheckedOn==='2026-12-15' && (
+    (track.name==='sfx_animal_dog' && track.creator==='Brandon Morris'
+      && track.sourceUrl==='https://opengameart.org/content/dog-barking-mono'
+      && track.sourceDownloadUrl==='https://opengameart.org/sites/default/files/dog_barking_mono.wav')
+    ||(track.name==='sfx_animal_sheep' && track.creator==='Eviatar Bach'
+      && track.sourceUrl==='https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg'
+      && track.sourceDownloadUrl==='https://upload.wikimedia.org/wikipedia/commons/2/28/Sheep_bleat.ogg'
+      && track.sourcePublishedSha1==='5432bbb6d9ca4a11cd72f3648686e444cdf13340')
+  );
   const externalSourceAllowed=(
     /^https:\/\/opengameart\.org\/content\/[a-z0-9-]+$/.test(String(track.sourceUrl||''))
     && /^https:\/\/opengameart\.org\/sites\/default\/files\/[A-Za-z0-9%_.()+-]+$/.test(String(track.sourceDownloadUrl||''))
   )||(
     /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[A-Za-z0-9%_.,()+-]+$/.test(String(track.sourceUrl||''))
     && /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[a-f0-9]\/[a-f0-9]{2}\/[A-Za-z0-9%_.,()+-]+$/.test(String(track.sourceDownloadUrl||''))
-    && track.sourceLicenseCheckedOn==='2026-12-12'
-    && /^[a-f0-9]{64}$/.test(String(track.sourceSha256||''))
+    && ((track.sourceLicenseCheckedOn==='2026-12-12'
+      && /^[a-f0-9]{64}$/.test(String(track.sourceSha256||''))) || farmSourceApproved)
   );
   const locked=preservedReceipts[track.name];
   if(locked?.granted){
@@ -72,7 +82,7 @@ function prepareVerifiedCC0(track){
         && /^[a-f0-9]{64}$/.test(String(locked.sourceSha256||''));
     }else if(track.sourceDownloadUrl&&!track.sourceFile){
       validOrigin=externalSourceAllowed
-        && (['2026-11-12','2026-12-12'].includes(track.sourceLicenseCheckedOn))
+        && (['2026-11-12','2026-12-12'].includes(track.sourceLicenseCheckedOn)||farmSourceApproved)
         && locked.sourceSha256===track.sourceSha256
         && locked.sourceDownloadUrl===track.sourceDownloadUrl
         && /^[a-f0-9]{64}$/.test(String(track.sourceSha256||''));
@@ -132,7 +142,8 @@ function prepareVerifiedCC0(track){
     // 외부 CC0 원본을 실제 내려받아 원본 SHA-256을 고정하고 게임 전용 OGG로 변환한다.
     // 원본은 OpenGameArt 개별 곡 페이지의 CC0 확인 후 등록한 URL만 허용한다.
     if(!externalSourceAllowed
-      ||!track.creator||(!['2026-11-12','2026-12-12'].includes(track.sourceLicenseCheckedOn) || (track.sourceLicenseCheckedOn==='2026-12-12'&&!/^[a-f0-9]{64}$/.test(String(track.sourceSha256||'')))))
+      ||!track.creator||(!['2026-11-12','2026-12-12'].includes(track.sourceLicenseCheckedOn)&&!farmSourceApproved)
+      || (track.sourceLicenseCheckedOn==='2026-12-12'&&!/^[a-f0-9]{64}$/.test(String(track.sourceSha256||''))))
       throw Error('CC0_AUDIO_EXTERNAL_SOURCE_NOT_APPROVED');
     original=execFileSync('curl',['--fail','--location','--silent','--show-error',
       '--retry','3','--connect-timeout','15','--max-time','120',
@@ -140,6 +151,9 @@ function prepareVerifiedCC0(track){
       {timeout:140000,maxBuffer:40*1024*1024});
     if(original.length<1500||original.length>36000000)
       throw Error('CC0_AUDIO_EXTERNAL_SOURCE_SIZE_INVALID');
+    // Wikimedia 원본에 공개된 SHA-1도 비교하고 기존 SHA-256 고정 절차를 그대로 사용한다.
+    if(track.sourcePublishedSha1 && crypto.createHash('sha1').update(original).digest('hex')!==track.sourcePublishedSha1)
+      throw Error('CC0_AUDIO_PUBLISHED_SOURCE_HASH_MISMATCH');
     const originalHash=crypto.createHash('sha256').update(original).digest('hex');
     if(track.sourceSha256&&track.sourceSha256!==originalHash)
       throw Error('CC0_AUDIO_EXTERNAL_SOURCE_HASH_MISMATCH');
