@@ -10,6 +10,7 @@ export type Profile = {
 }
 export type Run = { id: string, route: string, profile: Profile, stage: number, startAt: number, expires: number, result: string? }
 export type Approval = { assetId: number, sourceSha256: string, usePermissionGranted: boolean, nativeObservationVerified: boolean }
+export type Insight = { known: { [string]: boolean }, shipSkill: boolean }
 
 local profiles: { Profile } = {
 	{
@@ -113,7 +114,7 @@ function R.profile(id: string): Profile?
 	return byId[id]
 end
 
-function R.pick(from: string, to: string, day: number, campaign: string): Profile?
+function R.pick(from: string, to: string, day: number, campaign: string, insight: Insight?): Profile?
 	local key = routeKey(from, to)
 	local items = pools[key]
 	if not items or not finite(day) or day < 0 or day % 1 ~= 0
@@ -126,9 +127,16 @@ function R.pick(from: string, to: string, day: number, campaign: string): Profil
 	local draw = hash % 10000
 	for _, id in items do
 		local row = byId[id]
-		local width = math.floor(row.odds * 10000)
-		if draw < width then return row end
-		draw -= width
+		local width = math.floor(row.odds * 10000 + 0.5)
+		-- Reserve the maximum possible interval for this species. More knowledge
+		-- can turn a miss into this species, but never steal another species' slot.
+		local interval = width + math.floor(width / 2)
+		local boosters = if insight and insight.shipSkill == true then 1 else 0
+		if insight and insight.known[id] == true then boosters += 1 end
+		if draw < interval then
+			return if draw < width + math.floor(width * boosters / 4) then row else nil
+		end
+		draw -= interval
 	end
 	return nil
 end

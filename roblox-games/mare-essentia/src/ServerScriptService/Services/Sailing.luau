@@ -199,12 +199,48 @@ return function(D, S)
 		return ok and ready == true
 	end
 
-	local function offerRare(state, p, ctx, fromId, toId, events, weather, departureDay)
+	-- Snapshot clues/skill at departure, before this voyage can discover a new
+	-- card or recruit anyone. None of these fields come from the client.
+	local function rareInsight(state, p, fromId, toId)
+		if not rareRules or p.rareSeaObservation ~= true or p.fishSchool ~= true then return nil end
+		local pool = rareRules.pool(fromId, toId)
+		if not pool then return nil end
+		local anyApproved = false
+		for _, id in pool do
+			if rareRules.approvals[id] then anyApproved = true; break end
+		end
+		if not anyApproved then return nil end
+
+		local function ownsClue(id)
+			local card = D.Cards.ById[id]
+			return card ~= nil and card.field == "Zoology" and state.discovered and state.discovered[id] == true
+		end
+		local known = {}
+		for _, id in pool do
+			if ownsClue(id) or (id == "zoo_sperm_whale" and ownsClue("zoo_whale")) then known[id] = true end
+		end
+
+		local function suitable(perk)
+			return perk ~= nil and type(perk.discoverBonus) == "number" and perk.discoverBonus > 0
+				and type(perk.discoverFields) == "table" and table.find(perk.discoverFields, "Zoology") ~= nil
+		end
+		local specialties = D.Specialties and D.Specialties.SpecialtyById
+		local captain = specialties and state.specialty == "zoologist" and specialties.zoologist
+		local shipSkill = captain ~= nil and captain ~= false and suitable(captain.perk)
+		local observer = state.stations and state.stations.scholar
+		if not shipSkill and type(observer) == "string" and state.companions and table.find(state.companions, observer)
+			and S.Perk and type(S.Perk.companionPerk) == "function" then
+			shipSkill = suitable(S.Perk.companionPerk(state, observer))
+		end
+		return { known = known, shipSkill = shipSkill == true }
+	end
+
+	local function offerRare(state, p, ctx, fromId, toId, events, weather, departureDay, insight)
 		if not rareRules or not D.AssetIds or p.rareSeaObservation ~= true or p.fishSchool ~= true
 			or #events ~= 1 or state._voyageSchool or state.pendingBattle or state.seaBoss or state.war or state.voyageChoice
 			or (weather.id ~= "clear" and weather.id ~= "tail" and weather.id ~= "head" and weather.id ~= "calm")
 			or (events[1].kind ~= "none" and events[1].kind ~= "calm" and events[1].kind ~= "tailwind") then return end
-		local row = rareRules.pick(fromId, toId, departureDay, state.campaignId)
+		local row = rareRules.pick(fromId, toId, departureDay, state.campaignId, insight)
 		local approval = row and rareRules.approvals[row.id]
 		local card = row and D.Cards.ById[row.id]
 		if not (row and approval and card and card.field == "Zoology") then return end
@@ -268,6 +304,7 @@ return function(D, S)
 
 		local from = D.Ports.Ports[state.portId]
 		local departureDay = state.day
+		local observationInsight = rareInsight(state, p, from.id, toId)
 		local weather = D.Voyage.weather(departureDay, state.portId)
 		local trait = def.trait or {}
 		local plan = preview(state, toId)
@@ -649,7 +686,7 @@ return function(D, S)
 		S.Shipyard.payUpkeep(state, days, msgs)
 		S.Shipyard.autoTopUp(state, msgs)
 		S.Quest.autoDeliver(state, msgs)
-		offerRare(state, p, ctx, from.id, toId, events, weather, departureDay)
+		offerRare(state, p, ctx, from.id, toId, events, weather, departureDay, observationInsight)
 		return true, table.concat(msgs, "\n")
 	end
 
