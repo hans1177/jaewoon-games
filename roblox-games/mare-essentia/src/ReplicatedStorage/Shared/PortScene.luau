@@ -15741,7 +15741,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshShipyard = info.refreshShipyard
 	controls.refreshCivicSites = info.refreshCivicSites
 	do
-		local presentation = require(script.Parent.CityInvestmentPresentation)
+		local presentation = require(script.Parent:WaitForChild("CityInvestmentPresentation"))
 		local signs = presentation.bindStageSigns(folder, info.portId, info.facilities, AssetIds, function(mesh, title)
 			-- Keep the established short-range native marker, without its 3D/icon fallback.
 			return sign(folder, mesh, title, C(247, 225, 184), math.min(mesh.Size.Y * 0.5, 12), true)
