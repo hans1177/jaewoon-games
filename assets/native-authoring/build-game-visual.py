@@ -2845,9 +2845,58 @@ def reconstruct_verified_source():
                 base.extend(((rx0,ry0,shoulder),(rx1,ry0,shoulder),
                              (rx1,ry1,shoulder),(rx0,ry1,shoulder),
                              (cx,ry0,top+rise),(cx,ry1,top+rise)))
-                slopes=[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),
-                        (4,8,9,7),(8,5,6,9)]
-                rim=[0,1,2,3]
+                # 벽 상단 지지 링은 그대로 유지하고 외부 처마 링을 별도로 확장한다.
+                # 하부 지붕·합각·용마루에 같은 분할점을 사용하여 이음매를 공유한다.
+                overhang=.10*min(hx,hy)
+                base.extend(((ax-overhang,ay-overhang,top),(bx+overhang,ay-overhang,top),
+                             (bx+overhang,by+overhang,top),(ax-overhang,by+overhang,top)))
+                patches=[(10,11,1,0),(11,12,2,1),(12,13,3,2),(13,10,0,3),
+                         (0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),
+                         (4,8,9,7),(8,5,6,9)]
+                corners=base
+                base=[]
+                upper_relief=[]
+                lookup={}
+                slopes=[]
+                steps=12
+                for face_index,patch in enumerate(patches):
+                    grid=[]
+                    for j in range(steps+1):
+                        v=j/steps
+                        row=[]
+                        for i in range(steps+1):
+                            u=i/steps
+                            weights=((1-u)*(1-v),u*(1-v),u*v,(1-u)*v)
+                            x,y,z=(sum(corners[patch[k]][axis]*weights[k] for k in range(4)) for axis in range(3))
+                            key=tuple(round(value,10) for value in (x,y,z))
+                            # 처마 외곽은 중앙에서 내려가고 모서리에서 올라간다.
+                            # 지지 링은 변위 0으로 고정하여 기존 벽과 떨어지지 않게 한다.
+                            ex=abs(x-cx)/hx
+                            ey=abs(y-cy)/hy
+                            extension=max(0.,min(1.,max((ex-1.)*hx/overhang,(ey-1.)*hy/overhang)))
+                            corner=min(1.,min(abs(x-cx)/(hx+overhang),abs(y-cy)/(hy+overhang)))
+                            z+=extension*rise*(.12*corner**3-.055)
+                            interior=math.sin(math.pi*u)*math.sin(math.pi*v) if 0<i<steps and 0<j<steps else 0.
+                            if 4<=face_index<8:
+                                z-=rise*.065*interior
+                            elif face_index>=8:
+                                z-=rise*.035*interior
+                            # 기와 골을 상부에만 부여한다. 경계에서 0으로 수렴하여 공유 면을 보존한다.
+                            tile_axis=v if face_index>=8 else u
+                            relief=thick*.22*(.5+.5*math.cos(2*math.pi*tile_axis*4))*interior
+                            if key not in lookup:
+                                lookup[key]=len(base)
+                                base.append((x,y,z))
+                                upper_relief.append(relief)
+                            row.append(lookup[key])
+                        grid.append(row)
+                    for j in range(steps):
+                        for i in range(steps):
+                            slopes.append((grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]))
+                rim=[]
+                structural_evidence['roofFormConversion']['curvedEaveOverhangSourceUnits']=overhang
+                structural_evidence['roofFormConversion']['roofSurfaceTileRelief']='INTEGRATED_GEOMETRIC_CHANNELS'
+                structural_evidence['roofFormConversion']['surfacePatchSubdivisions']=steps
                 gable_sections=[('Front',rx0,rx1,ry0,ry0+min(.06*hy,.12*sy),shoulder),
                                 ('Back',rx0,rx1,ry1-min(.06*hy,.12*sy),ry1,shoulder)]
             elif hy>=hx:
@@ -2862,7 +2911,8 @@ def reconstruct_verified_source():
             else:
                 raise RuntimeError('BUILDING_RECONSTRUCTION_HIP_RIDGE_AXIS_MISMATCH')
             n=len(base)
-            verts=base+[(x,y,z+thick) for x,y,z in base]
+            verts=base+[(x,y,z+thick+(upper_relief[i] if target=='HIP_GABLE' else 0.))
+                        for i,(x,y,z) in enumerate(base)]
             faces=[tuple(reversed(face)) for face in slopes]+[tuple(i+n for i in face) for face in slopes]
             if target=='HIP_GABLE':
                 # 열린 합각 삼각 경계까지 두께를 마감한다. 공통 모서리는 중복 생성하지 않는다.
