@@ -363425,6 +363425,78 @@
       "impactComponents": null,
       "createdAt": "2026-12-15T09:26:12.431Z",
       "updatedAt": "2026-12-15T09:26:12.431Z"
+    },
+    {
+      "id": "sys-qa-source-sync-dad5dad0c51c9acfb5b72534",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureHud.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8fc4d8c55d8ec9505ea7fe2de4a09f9419cb1c48",
+        "qa-auto-source-head:ed05e46cafbd45a9f83cf4cb78d3f88d43d25828",
+        "qa-auto-source-blob:232c94bf38c8ef18a23e1b318d55cea8bed4fa20:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureHud.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-f17e119b5d3077775d035e0b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChestRewardVisual.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:3f57f6a5d4f53ac774b4da285fdc48408558a0d3",
+        "qa-auto-source-head:2a66559e142b94c77367b8f9e7003e5e04ea4650",
+        "qa-auto-source-blob:6e634f05ddf5318a995b6b2f0d2e8cc42320606d:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChestRewardVisual.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -366474,9 +366546,19 @@
       "createdAt": "2026-12-15T05:27:09.000Z"
     },
     {
+      "runId": "49474799608",
+      "head": "ed05e46cafbd45a9f83cf4cb78d3f88d43d25828",
+      "createdAt": "2026-12-15T05:54:32.000Z"
+    },
+    {
       "runId": "49474888037",
       "head": "3f57f6a5d4f53ac774b4da285fdc48408558a0d3",
       "createdAt": "2026-12-15T05:55:11.000Z"
+    },
+    {
+      "runId": "49474970220",
+      "head": "2a66559e142b94c77367b8f9e7003e5e04ea4650",
+      "createdAt": "2026-12-15T05:55:46.000Z"
     },
     {
       "runId": "49475407652",
