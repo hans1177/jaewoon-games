@@ -6119,16 +6119,17 @@ local function call(action, payload, harborFieldSite)
 			dutyPortrait = function(id) return H.portraitFor({ key = "comp:" .. id }, true) end,
 			crewPortraits = (function()
 				local portraits = { {} }
-				if H.capPortraitAsset and view.captain then
-					local id, offset, size = H.capPortraitAsset(view.captain.portrait)
+				if view.captain then
+					local id, offset, size
+					if H.capPortraitAsset then id, offset, size = H.capPortraitAsset(view.captain.portrait) end
 					portraits[1] = { id, offset, size, displayName = view.captain.name or player.DisplayName,
 						originId = view.captain.origin and view.captain.origin.id }
 				end
 				for _, member in (view.companions and view.companions.list) or {} do
-					if member.joined then
+					if member.joined and type(member.id) == "string" and member.id ~= "" then
 						local id, offset, size = H.portraitFor({ key = "comp:" .. member.id }, true)
-						if id then table.insert(portraits, { id, offset, size, memberId = member.id, name = member.name, role = member.role,
-							displayName = member.name, originId = H.originEmblems.forRole(member.role) }) end
+						table.insert(portraits, { id, offset, size, memberId = member.id, name = member.name, role = member.role,
+							displayName = member.name, originId = H.originEmblems.forRole(member.role) })
 						if #portraits >= 3 then break end
 					end
 				end
