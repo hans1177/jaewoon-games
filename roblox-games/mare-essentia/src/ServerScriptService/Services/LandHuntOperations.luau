@@ -3,13 +3,13 @@
 -- All equipment and encounter data come from a server-owned game provider.
 -- This module does not add cargo, credit a player, start a capture, or open a map by itself.
 local Hunt = {}
-local BOW_ID = "bow"
 local LIFETIME = 180
 
 local profiles = table.freeze({
 	stockholm_woods = table.freeze({
 		portId = "stockholm", siteId = "stockholm_woods", cardId = "zoo_elk",
 		species = "alces_alces", animalKey = "Animals/zoo_elk", sceneId = "stockholm_woods_elk",
+		arena = "stockholm_woods_elk_rare",
 		terrainKey = "Terrain/field_stockholm_woods", terrainId = 140008174830480,
 		adventure = 1, investmentLevel = 2,
 		materials = table.freeze({meat = true, hide = true}),
@@ -96,11 +96,13 @@ local function approved(D, p, host)
 	local rec = D.LandHuntApprovals and D.LandHuntApprovals[p.siteId]
 	if type(rec) ~= "table" or not host or type(host.now) ~= "function"
 		or type(host.nativeReady) ~= "function" or type(host.openEncounter) ~= "function"
+		or type(host.rareOffer) ~= "function"
 		or type(host.encounterResult) ~= "function" or type(host.settleOnce) ~= "function"
 		or type(host.leaveEncounter) ~= "function"
 		or type(host.gearReady) ~= "function" or type(host.activeGear) ~= "function"
 		or rec.siteId ~= p.siteId or rec.cardId ~= p.cardId or rec.species ~= p.species
-		or rec.sceneId ~= p.sceneId or rec.usePermissionGranted ~= true
+		or rec.sceneId ~= p.sceneId or rec.arenaId ~= p.arena or rec.arenaMode ~= "private_1v1"
+		or rec.usePermissionGranted ~= true or rec.nativeArenaVerified ~= true
 		or rec.nativeEncounterVerified ~= true or not exactHash(rec.sourceSha256)
 		or not whole(rec.materialVersion) or rec.materialVersion == 0
 		or D.AssetIds[p.animalKey] ~= rec.animalId or not assetNumber(rec.animalId)
@@ -109,39 +111,48 @@ local function approved(D, p, host)
 	return if ok and native == true then rec else nil
 end
 
+-- A rare sighting is issued elsewhere by the authoritative regional scenario.
+-- An ordinary discovery, reload, or direct action cannot roll it here.
+local function rareOffer(state, p, host)
+	local now = timeNow(host)
+	local ok, offer = pcall(host.rareOffer, state, p)
+	if not now or not ok or type(offer) ~= "table" or not validId(offer.id)
+		or offer.siteId ~= p.siteId or offer.campaignId ~= state.campaignId
+		or offer.sceneId ~= p.sceneId or offer.arenaId ~= p.arena or offer.day ~= state.day
+		or offer.rarity ~= "rare" or offer.verified ~= true or offer.status ~= "offered"
+		or type(offer.expiresAt) ~= "number" or not (offer.expiresAt > now and offer.expiresAt < math.huge) then return nil end
+	return offer.id
+end
+
 local function gearFor(D, state, p, year, host)
+	-- This is lane #3, not the separate gun-only bird game. No gear fallback or provision.
 	local called, active = pcall(host.activeGear, state, p)
-	local weapon = if called and type(active) == "string" then D.Weapons.get(active) else nil
+	if not called or type(active) ~= "string" then return nil end
 	local primary = D.Weapons.originWeapon(state.origin, year)
 	local sidearm = D.Weapons.originSidearm(state.origin, year)
-	-- Crossbow shares an old family label; require the exact game ID instead.
-	local allowed = active == "flintlock_musket" or active == "gun" or active == "bow"
-	local function ready(item)
-		if not item or not item.model or (item.id == "bow" and item.model ~= "weapon-bow") then return nil end
-		local key = "Relics/" .. item.model
-		local id = D.AssetIds[key]
-		if not assetNumber(id) then return nil end
-		local ok, present = pcall(host.gearReady, state, p, key, id)
-		return if ok and present == true then item.id else nil
-	end
-	if allowed and weapon and weapon.id == active and (active == primary.id or active == sidearm.id) then
-		local chosen = ready(weapon)
-		if chosen then return chosen end
-	end
-	return ready(D.Weapons.get(BOW_ID)) -- outing-only and never owned/granted
+	if active ~= primary.id and active ~= sidearm.id then return nil end
+	local weapon = D.Weapons.get(active)
+	if not weapon or weapon.id ~= active or not weapon.model then return nil end
+	local key = "Relics/" .. weapon.model
+	local id = D.AssetIds[key]
+	if not assetNumber(id) then return nil end
+	local ok, present = pcall(host.gearReady, state, p, key, id)
+	return if ok and present == true then weapon.id else nil
 end
 
 local function exactResult(result, entry)
 	return type(result) == "table" and result.verified == true and result.encounterId == entry.id
 		and validId(result.captureId) and result.campaignId == entry.campaign and result.siteId == entry.profile.siteId
 		and result.species == entry.profile.species and result.assetId == entry.assetId
+		and result.arenaId == entry.profile.arena and result.offerId == entry.offerId
 		and (result.condition == "live" or result.condition == "secured")
 end
 
 local function confirms(result, plan)
 	if type(result) ~= "table" or result.durable ~= true or result.campaignId ~= plan.campaignId
 		or result.captureId ~= plan.captureId or result.encounterId ~= plan.encounterId
-		or result.portId ~= plan.portId or result.siteId ~= plan.siteId
+		or result.portId ~= plan.portId or result.siteId ~= plan.siteId or result.arenaId ~= plan.arenaId
+		or result.offerId ~= plan.offerId
 		or result.disposition ~= plan.disposition or result.studyFacility ~= plan.studyFacility then return false end
 	if not plan.goods then return result.goods == nil end
 	if type(result.goods) ~= "table" or #result.goods ~= #plan.goods then return false end
@@ -157,12 +168,13 @@ local function inputShape(payload)
 	local verb = payload.verb
 	if verb ~= "choose" and verb ~= "leave" and verb ~= "materials" and verb ~= "study" then return false end
 	if verb == "choose" then
-		if type(payload.siteId) ~= "string" or #payload.siteId > 60 then return false end
+		if type(payload.siteId) ~= "string" or #payload.siteId > 60 or not validId(payload.offerId) then return false end
 	elseif not validId(payload.id) then
 		return false
 	end
 	for k in payload do
-		if k ~= "verb" and k ~= (if verb == "choose" then "siteId" else "id") then return false end
+		if k ~= "verb" and k ~= (if verb == "choose" then "siteId" else "id")
+			and not (verb == "choose" and k == "offerId") then return false end
 	end
 	return true
 end
@@ -171,6 +183,12 @@ function Hunt.new(D, stateYear)
 	local api = {}
 	local entries = setmetatable({}, {__mode = "k"})
 	local calls = setmetatable({}, {__mode = "k"})
+	local usedOffers = setmetatable({}, {__mode = "k"})
+	local function usedToday(state)
+		local bucket = usedOffers[state]
+		if bucket and bucket.campaign == state.campaignId and bucket.day == state.day then return bucket end
+		return nil
+	end
 
 	function api.view(state, siteId, host)
 		local p = profiles[siteId]
@@ -196,7 +214,11 @@ function Hunt.new(D, stateYear)
 		end
 		if not whole(threshold) or paid < threshold then row.status = "invest"; return row end
 		if not canPlay(state,p) then row.status = "busy"; return row end
-		row.status = "ready"
+		local id = rareOffer(state,p,host)
+		local used = usedToday(state)
+		if id and used and (used.ids[id] or used.count >= 64) then id = nil end
+		row.status = if id then "offer" else "no_rare_offer"
+		row.offerId = id
 		return row
 	end
 
@@ -206,7 +228,9 @@ function Hunt.new(D, stateYear)
 		if payload.verb == "choose" then
 			local p = profiles[payload.siteId]
 			local ready = p and api.view(state, p.siteId, host)
-			if not ready or ready.status ~= "ready" then return false, if ready then ready.status else "BAD_SITE" end
+			if not ready or ready.status ~= "offer" or ready.offerId ~= payload.offerId then
+				return false, if ready and ready.status ~= "offer" then ready.status else "NO_RARE_OFFER"
+			end
 			local now = timeNow(host)
 			if not now then return false, "BAD_CLOCK" end
 			if e and (e.working or e.plan or now < e.expires) then return false, "OUTING_ACTIVE" end
@@ -220,17 +244,26 @@ function Hunt.new(D, stateYear)
 			local proof = approved(D,p,host)
 			local gearId = proof and gearFor(D,state,p,stateYear(state),host)
 			if not gearId then return false, "GEAR_PENDING" end
+			local campaign, day = state.campaignId, state.day
 			local reserved = { working = true }
 			entries[state] = reserved
-			local ok, encounter = pcall(host.openEncounter, state, p, gearId)
+			local ok, encounter = pcall(host.openEncounter, state, p, gearId, payload.offerId)
 			if not ok or type(encounter) ~= "table" or not validId(encounter.id) or not canPlay(state,p)
 				or encounter.siteId ~= p.siteId or encounter.assetId ~= proof.animalId
-				or encounter.campaignId ~= state.campaignId or encounter.nativeStarted ~= true then
+				or encounter.campaignId ~= campaign or state.campaignId ~= campaign or state.day ~= day
+				or encounter.nativeStarted ~= true
+				or encounter.arenaId ~= p.arena or encounter.offerId ~= payload.offerId or encounter.private1v1 ~= true
+				or encounter.offerConsumed ~= true then
 				if entries[state] == reserved then entries[state] = nil end
 				return false, "NO_NATIVE_ENCOUNTER"
 			end
-			entries[state] = { id = encounter.id, profile = p, campaign = state.campaignId, day = state.day,
-				expires = now + LIFETIME, assetId = proof.animalId, materialVersion = proof.materialVersion }
+			local used = usedToday(state) or {campaign = campaign, day = day, ids = {}, count = 0}
+			used.ids[payload.offerId] = true
+			used.count += 1
+			usedOffers[state] = used
+			entries[state] = { id = encounter.id, profile = p, campaign = campaign, day = day,
+				expires = now + LIFETIME, assetId = proof.animalId, materialVersion = proof.materialVersion,
+				offerId = payload.offerId }
 			return true, {id = encounter.id}
 		end
 
@@ -271,6 +304,7 @@ function Hunt.new(D, stateYear)
 			end
 			e.plan = table.freeze({ captureId = result.captureId, encounterId = e.id, campaignId = e.campaign,
 				portId = p.portId, siteId = p.siteId, cardId = p.cardId, species = p.species,
+				arenaId = p.arena, offerId = e.offerId,
 				disposition = payload.verb, condition = result.condition, goods = goods, studyFacility = facility })
 		end
 		-- If a save acknowledgement is lost, the verified provider must reconcile the
