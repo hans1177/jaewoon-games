@@ -3795,6 +3795,126 @@ def reconstruct_verified_source():
                 raise RuntimeError('BUILDING_RECONSTRUCTION_SUPPORT_SPAN_AMBIGUOUS')
             if any(obj.data.shape_keys for obj in original_meshes):
                 raise RuntimeError('BUILDING_RECONSTRUCTION_DYNAMIC_STRUCTURE_UNSUPPORTED')
+        # 바닥 후보 높이에서 실제 원본 삼각면을 표본 광선으로 읽는다.
+        # 닫힌 공간/통과 후보만 산출하며 원본 형상이나 확정 부품 역할은 바꾸지 않는다.
+        room_scan={'status':'NO_FLOOR_CANDIDATES','levels':[],
+                   'doorOpeningVerified':False,'roomConnectivityVerified':False,
+                   'navigationVerified':False,'sourceGeometryModified':False}
+        floor_levels=sorted(z for row in space_candidates
+                            if row['candidate']=='FLOOR_SURFACE_CANDIDATE'
+                            for z in row['upwardSurfaceLevelsSourceUnits'])
+        unique_levels=[]
+        for z in floor_levels:
+            if not unique_levels or z-unique_levels[-1]>size.z*.012:
+                unique_levels.append(z)
+        if unique_levels and not any(obj.modifiers or obj.data.shape_keys for obj in original_meshes):
+            from mathutils.bvhtree import BVHTree
+            vertices=[]
+            triangles=[]
+            for obj in original_meshes:
+                offset=len(vertices)
+                vertices.extend(obj.matrix_world @ v.co for v in obj.data.vertices)
+                obj.data.calc_loop_triangles()
+                triangles.extend(tuple(offset+i for i in tri.vertices) for tri in obj.data.loop_triangles)
+            tree=BVHTree.FromPolygons(vertices,triangles,all_triangles=True)
+            cell=max(size.x,size.y)/48.
+            nx=max(1,math.ceil(size.x/cell))
+            ny=max(1,math.ceil(size.y/cell))
+            dx=size.x/nx
+            dy=size.y/ny
+            eps=max(size.z*.004,1e-7)
+            room_scan['status']='SAMPLED_CANDIDATES'
+            room_scan['gridSize']=[nx,ny]
+            room_scan['cellSizeSourceUnits']=[dx,dy]
+            room_scan['levelSampleTruncated']=len(unique_levels)>8
+            room_scan['inputCandidateSampleTruncated']=sum(space_candidate_counts.values())>len(space_candidates)
+            dirs=((1,0),(-1,0),(0,1),(0,-1))
+            for level_index,z in enumerate(unique_levels[:8]):
+                # 절대 미터 단위를 가정하지 않는다. 실제 높이 간격에서 상대 탐침 높이를 산출한다.
+                next_z=next((v for v in unique_levels if v>z+size.z*.12),None)
+                clearance=min(size.z*.5,next_z-z) if next_z is not None else min(size.z*.5,hi.z-z)
+                if clearance<size.z*.12:continue
+                cells={}
+                for ix in range(nx):
+                    for iy in range(ny):
+                        x=lo.x+(ix+.5)*dx
+                        y=lo.y+(iy+.5)*dy
+                        hit,normal,_,_=tree.ray_cast(Vector((x,y,z+eps*3)),Vector((0.,0.,-1.)),eps*6)
+                        if hit is None or normal.z<.95 or abs(hit.z-z)>eps*2:continue
+                        ceiling,_,_,_=tree.ray_cast(Vector((x,y,hit.z+eps)),Vector((0.,0.,1.)),clearance*1.5)
+                        if ceiling is None or ceiling.z-hit.z<clearance*.65:continue
+                        cells[(ix,iy)]=(x,y,hit.z)
+                links={key:set() for key in cells}
+                # 수평 광선으로 셀 사이 실제 벽을 확인한다. 두 높이 모두 비어 있어야 연결한다.
+                for key,(x,y,ground) in cells.items():
+                    for sx,sy in ((1,0),(0,1)):
+                        other=(key[0]+sx,key[1]+sy)
+                        if other not in cells:continue
+                        ox,oy,og=cells[other]
+                        if abs(ground-og)>eps*2:continue
+                        direction=Vector((ox-x,oy-y,0.))
+                        distance=direction.length
+                        direction.normalize()
+                        blocked=False
+                        for fraction in (.22,.52):
+                            start_z=max(ground,og)+clearance*fraction
+                            hit,_,_,_=tree.ray_cast(Vector((x,y,start_z)),direction,distance)
+                            if hit is not None:
+                                blocked=True
+                                break
+                        if not blocked:
+                            links[key].add(other)
+                            links[other].add(key)
+                # 두 격자 폭의 여유를 가진 중심부를 분리해 방 후보를 얻고 좁은 연결부는 따로 보관한다.
+                core={key for key in cells if len(links[key])==4
+                      and all(len(links[n])==4 for n in links[key])}
+                remaining=set(core)
+                rooms=[]
+                room_ids={}
+                while remaining:
+                    seed=min(remaining)
+                    remaining.remove(seed)
+                    stack=[seed]
+                    region=[seed]
+                    while stack:
+                        key=stack.pop()
+                        for n in sorted(links[key]&remaining):
+                            remaining.remove(n)
+                            stack.append(n)
+                            region.append(n)
+                    if len(region)<4:continue
+                    rid=len(rooms)
+                    for key in region:room_ids[key]=rid
+                    rooms.append({'id':rid,'coreCellCount':len(region),
+                        'centerSourceUnits':[sum(cells[k][axis] for k in region)/len(region) for axis in range(3)],
+                        'coreBoundsXYSourceUnits':[[min(cells[k][0] for k in region)-dx/2,min(cells[k][1] for k in region)-dy/2],
+                                                   [max(cells[k][0] for k in region)+dx/2,max(cells[k][1] for k in region)+dy/2]]})
+                # 여러 방 중심부에 접하는 좁은 연결 영역을 별도로 보고한다.
+                remaining=set(cells)-set(room_ids)
+                connections=[]
+                while remaining:
+                    seed=min(remaining)
+                    remaining.remove(seed)
+                    stack=[seed]
+                    region=[seed]
+                    touched=set()
+                    while stack:
+                        key=stack.pop()
+                        touched.update(room_ids[n] for n in links[key] if n in room_ids)
+                        for n in sorted(links[key]&remaining):
+                            remaining.remove(n)
+                            stack.append(n)
+                            region.append(n)
+                    if len(touched)>=2:
+                        connections.append({'roomIds':sorted(touched),'connectorCellCount':len(region),
+                            'centerSourceUnits':[sum(cells[k][axis] for k in region)/len(region) for axis in range(3)],
+                            'kind':'SAMPLED_OPEN_SPACE_CONNECTION_CANDIDATE'})
+                room_scan['levels'].append({'floorHeightSourceUnits':z,'sampleClearanceSourceUnits':clearance,
+                    'supportedEnclosedCellCount':len(cells),'roomCoreCount':len(rooms),
+                    'roomCores':rooms[:64],'roomSampleTruncated':len(rooms)>64,
+                    'connectionCandidates':connections[:64],'connectionSampleTruncated':len(connections)>64})
+        elif unique_levels:
+            room_scan['status']='DYNAMIC_SOURCE_REQUIRES_REVIEW'
         structural_evidence={'method':'CONNECTED_MESH_COMPONENTS_NAME_AND_BOUNDS',
             'autoEave':auto_eave_evidence,
             'variant':variant_plan,
@@ -3812,7 +3932,8 @@ def reconstruct_verified_source():
                 'sampleTruncated':sum(space_candidate_counts.values())>len(space_candidates),
                 'coordinateSpace':'SOURCE_WORLD_UNITS','doorOpeningVerified':False,
                 'roomConnectivityVerified':False,'navigationVerified':False,
-                'sourceGeometryModifiedByRecognition':False,'semanticReviewRequired':True},
+                'sourceGeometryModifiedByRecognition':False,'semanticReviewRequired':True,
+                'roomSpaceSampling':room_scan},
             'logicalSegmentationOnly':True,'sourceTopologyPreserved':True,
             'runtimeVerified':False}
     if architecture is not None and architecture.get('storeys',1)>1:
