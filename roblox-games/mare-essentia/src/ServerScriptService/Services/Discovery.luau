@@ -82,6 +82,12 @@ return function(D, S)
 				return "이 문헌은 실제 서재가 열린 뒤 연구할 수 있어요"
 			end
 		end
+		local exploreAfter = D.Cards.ResourceExploreAfter
+		for _, needId in exploreAfter and exploreAfter[card.id] or {} do
+			if not state.discovered[needId] then
+				return "먼저 해당 현장의 기본 기록을 모두 확인하세요."
+			end
+		end
 		local research = card.research
 		if not research then return nil end
 		for _, needId in research.found or {} do
