@@ -2,6 +2,7 @@
 // No gameplay, runner-workflow or recording policy change.
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 function makeProfile(plan,wave,lua) {
   const steps=[{type:"wait",ms:22000}];
   const q=(s)=>JSON.stringify(s);
@@ -46,7 +47,27 @@ if (require.main === module) {
     process.stderr.write("Usage: node generate_europe_video.cjs " + plan.waves.map(row => row.id).join("|") + " OUTPUT_JSON\n");
     process.exitCode = 2;
   } else {
-    const luau = fs.readFileSync(path.join(cwd, "europe-video-gallery.luau"), "utf8");
+    // [등록 원본 증거] 실제 로컬 바이트와 정식 등록 영수증이 일치하는 경우만 포함.
+    const game = path.resolve(cwd, "../..");
+    const repo = path.resolve(game, "../..");
+    const registry = JSON.parse(fs.readFileSync(path.join(game, "assets-registered.json"), "utf8"));
+    const entries = [];
+    for (const [key, row] of Object.entries(registry.assets || {}).sort(([a],[b])=>a.localeCompare(b))) {
+      if (!/^People\/[A-Za-z0-9_]+$/.test(key) || row.usePermissionGranted !== true ||
+          !/^[0-9a-f]{64}$/.test(row.sourceSha256 || "") || !/^[1-9][0-9]*$/.test(String(row.assetId)) ||
+          typeof row.source !== "string" || !row.source.startsWith("roblox-games/mare-essentia/assets/")) continue;
+      const source = path.resolve(repo,row.source);
+      if (!source.startsWith(path.join(game,"assets")+path.sep)) continue;
+      try {
+        if (!fs.lstatSync(source).isFile()) continue;
+        if (crypto.createHash("sha256").update(fs.readFileSync(source)).digest("hex") !== row.sourceSha256) continue;
+      } catch { continue; }
+      entries.push("["+JSON.stringify(key)+"]={assetId="+JSON.stringify(String(row.assetId))+",sha256="+JSON.stringify(row.sourceSha256)+"}");
+    }
+    const marker = "local registeredOrigins = {} -- MARE_REGISTERED_ORIGINS";
+    const template = fs.readFileSync(path.join(cwd, "europe-video-gallery.luau"), "utf8");
+    if (template.split(marker).length !== 2) throw new Error("MARE_REGISTERED_ORIGINS_MARKER");
+    const luau = template.replace(marker, () => "local registeredOrigins = {"+entries.join(",")+"}");
     fs.writeFileSync(output,"[\n"+makeProfile(plan,wave,luau).map(row=>"  "+JSON.stringify(row)).join(",\n")+"\n]\n");
   }
 }
