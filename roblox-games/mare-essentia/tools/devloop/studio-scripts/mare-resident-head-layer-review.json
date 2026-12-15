@@ -1,0 +1,299 @@
+[
+  {
+    "type": "wait",
+    "ms": 22000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "-- [기존 자동검수 후 중앙 검수] 별도 Studio 시작 없이 기존 플레이 세션에서 등록 실물 검수만 수행한다.\nassert(game:GetService(\"RunService\"):IsStudio(),\"REVIEW_STUDIO_ONLY\")\nlocal reviewPlayerGui=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal reviewHiddenGuis={}\n_G.ReviewHiddenGuis=reviewHiddenGuis\nfor _,g in reviewPlayerGui:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then reviewHiddenGuis[g]=true g.Enabled=false end\nend\nassert(not workspace:FindFirstChild(\"PoseLab\"),\"REVIEW_STAGE_ALREADY_EXISTS\")\n_G.LabModel=nil\nlocal folder=Instance.new(\"Folder\")\nfolder.Name=\"PoseLab\"\nfolder.Parent=workspace\nlocal floor=Instance.new(\"Part\")\nfloor.Anchored=true\nfloor.Size=Vector3.new(60,1,60)\nfloor.Position=Vector3.new(0,599.5,4000)\nfloor.Color=Color3.fromRGB(150,140,120)\nfloor.Parent=folder\nlocal cam=workspace.CurrentCamera\n_G.MareHeadCameraRestore={ cam.CameraType, cam.CFrame, cam.FieldOfView, cam.Focus, ShotCF=workspace:GetAttribute(\"ShotCF\"), ShotFov=workspace:GetAttribute(\"ShotFov\") }\nworkspace:SetAttribute(\"ShotCF\",nil)\n-- [중앙 검수] 기존 카메라와 소환 경로 사용. 실제 게임/저장/등록 변경 없음.\nlocal RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio(),\"REVIEW_STUDIO_ONLY\")\nlocal t=os.clock()\nwhile not RS:GetAttribute(\"MareAssetsSettled\") and os.clock()-t<40 do task.wait(1) end\nassert(RS:GetAttribute(\"MareAssetsSettled\"),\"REVIEW_ASSETS_NOT_SETTLED\")\n-- 검수 무대만 중립 주광으로 고정한다. 실제 게임의 밤/날씨 검사는 이미 끝났고 원값은 정리에서 복구한다.\nlocal reviewLighting=game:GetService(\"Lighting\")\nlocal reviewLightTarget={ClockTime=12,Brightness=2.5,Ambient=Color3.fromRGB(150,150,150),OutdoorAmbient=Color3.fromRGB(180,180,180),ExposureCompensation=0,ColorShift_Top=Color3.new(0,0,0),ColorShift_Bottom=Color3.new(0,0,0)}\nlocal reviewLightSaved={}\nfor k,v in pairs(reviewLightTarget) do reviewLightSaved[k]=reviewLighting[k] reviewLighting[k]=v end\n_G.ReviewLightingSaved=reviewLightSaved\nlocal run=game:GetService(\"RunService\")\nrun:BindToRenderStep(\"MareResidentHeadAB\",Enum.RenderPriority.Last.Value+2,function()\n -- [검수 화면 격리] 검수 도중 새로 생기거나 다시 열린 세계 사건·기타 화면층도 실제 렌더 직전에 숨긴다.\n for _,g in reviewPlayerGui:GetChildren() do\n  if g:IsA(\"ScreenGui\") and g.Enabled then reviewHiddenGuis[g]=true g.Enabled=false end\n end\n -- 시간/날씨 갱신이 검수 중 조명을 덮어쓸 때만 원래의 중립 설정으로 되돌린다.\n for k,v in pairs(reviewLightTarget) do if reviewLighting[k]~=v then reviewLighting[k]=v end end\n local cf=workspace:GetAttribute(\"ShotCF\")\n if cf then\n  local cam=workspace.CurrentCamera\n  cam.CameraType=Enum.CameraType.Scriptable\n  cam.CFrame=cf\n  cam.FieldOfView=workspace:GetAttribute(\"ShotFov\") or 50\n  local stage=workspace:FindFirstChild(\"MareShipStage\")\n  local subject=stage and stage:FindFirstChild(\"ReviewModel\") or _G.LabModel\n  if subject and subject.Parent then cam.Focus=subject:GetBoundingBox() end\n end\nend)\n_G.MareHeadAB=function(mode)\n local m=assert(_G.LabModel,\"REVIEW_RESIDENT_MISSING\")\n local head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\n local saved=_G.MareHeadABSaved\n if saved then\n  if saved.fresh then saved.fresh:Destroy() end\n  for part,value in pairs(saved.parts) do if part.Parent then part.LocalTransparencyModifier=value end end\n  for decal,value in pairs(saved.decals) do if decal.Parent then decal.Transparency=value end end\n end\n local count,meta=0,\"\"\n local record={parts={},decals={}}\n _G.MareHeadABSaved=record\n local classic=nil\n for _,d in head:GetChildren() do\n  if d.ClassName==\"Decal\" and d.Face==Enum.NormalId.Front and d.Transparency<0.95 then\n   if classic then error(\"REVIEW_FRONT_DECAL_AMBIGUOUS\") end\n   classic=d\n   meta=string.format(\" decal=%s uvOffset=%s uvScale=%s rotation=%s localTransparency=%s\",d.Texture,tostring(d.UVOffset),tostring(d.UVScale),tostring(d.Rotation),tostring(d.LocalTransparencyModifier))\n  end\n end\n local bare=mode==\"bare_original\" or mode==\"bare_off\" or mode==\"bare_fresh\"\n for _,child in m:GetChildren() do\n  local name=child.Name\n  local registeredHair=name:match(\"^R15Asset_hair_.+_Head$\") and not name:match(\"^R15Asset_hair_beard\")\n  local fallbackHair=child:IsA(\"BasePart\") and (name==\"HairScalp\" or name==\"HairScalpSide\" or name==\"Hair\")\n  local headwear=child:GetAttribute(\"ResidentRegionalHeadwear\")==true or name==\"Hat\"\n   or (child:IsA(\"Accessory\") and (child.AccessoryType==Enum.AccessoryType.Hat or child.AccessoryType==Enum.AccessoryType.Face))\n   or name:match(\"^R15Asset_acc_.+_Head$\") or name:match(\"^R15Asset_cc0_.+_Head$\")\n  local function hide(part)\n   if not part:IsA(\"BasePart\") then return end\n   if part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 then count+=1 end\n   record.parts[part]=part.LocalTransparencyModifier\n   part.LocalTransparencyModifier=1\n  end\n  if (registeredHair and (bare or mode==\"no_registered\")) or (fallbackHair and (bare or mode==\"no_fallback\"))\n   or (headwear and (bare or mode==\"no_headwear\")) then\n   hide(child)\n   for _,descendant in child:GetDescendants() do hide(descendant) end\n  end\n end\n if mode==\"bare_off\" or mode==\"bare_fresh\" then\n  assert(classic and classic.Texture~=\"\",\"REVIEW_CLASSIC_DECAL_MISSING\")\n  record.decals[classic]=classic.Transparency\n  classic.Transparency=1\n  if mode==\"bare_fresh\" then\n   local d=Instance.new(\"Decal\")\n   d.Name,d.Face,d.Texture,d.ZIndex=\"MareHeadABFresh\",Enum.NormalId.Front,classic.Texture,classic.ZIndex\n   d.Parent=head\n   record.fresh=d\n  end\n end\n return \"REVIEW_HEAD_AB \"..mode..\" hiddenVisibleParts=\"..count..\" head=\"..tostring(if head:IsA(\"MeshPart\") then head.MeshId else head.ClassName)..meta\nend\nreturn \"REVIEW_REGISTERED_ONLY_READY\"",
+    "timeoutMs": 85000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"nordic\",gender=\"female\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"bun\",identity=\"review:nordic_female\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"nordic\" and m:GetAttribute(\"AppearanceGender\")==\"female\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY nordic_female actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"REVIEW_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=\"face\"\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.05 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nfor _,reviewGui in game.Players.LocalPlayer.PlayerGui:GetChildren() do assert(not (reviewGui:IsA(\"ScreenGui\") and reviewGui.Enabled),\"REVIEW_GUI_OCCLUSION:\"..reviewGui.Name) end\nlocal frontCount,surfaceCount=0,0\nlocal frontTexture=\"\"\nfor _,child in head:GetChildren() do\n if child:IsA(\"Decal\") and child.Face==Enum.NormalId.Front and child.Transparency<0.95 then\n  frontCount+=1\n  frontTexture=child.Texture\n elseif child:IsA(\"SurfaceAppearance\") then surfaceCount+=1 end\nend\nlocal torso=m:FindFirstChild(\"UpperTorso\")\nlocal alignment=if torso and torso:IsA(\"BasePart\") then head.CFrame.LookVector:Dot(torso.CFrame.LookVector) else -2\nlocal headTexture=if head:IsA(\"MeshPart\") then head.TextureID else \"\"\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))\n ..\" frontLayers=\"..frontCount..\" frontTexture=\"..frontTexture..\" headTexture=\"..headTexture\n ..\" surfaceCount=\"..surfaceCount..\" headTorsoDot=\"..string.format(\"%.3f\",alignment)\n ..\" missing=\"..tostring(m:GetAttribute(\"OutfitMissing\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"baseline\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_female_baseline",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"no_registered\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_female_no_registered",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"no_fallback\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_female_no_fallback",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"no_headwear\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_female_no_headwear",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_original\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_female_bare_original",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_off\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_female_bare_off",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_fresh\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_female_bare_fresh",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"nordic\",gender=\"male\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"short\",identity=\"review:nordic_male\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"nordic\" and m:GetAttribute(\"AppearanceGender\")==\"male\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY nordic_male actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"REVIEW_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=\"face\"\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.05 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nfor _,reviewGui in game.Players.LocalPlayer.PlayerGui:GetChildren() do assert(not (reviewGui:IsA(\"ScreenGui\") and reviewGui.Enabled),\"REVIEW_GUI_OCCLUSION:\"..reviewGui.Name) end\nlocal frontCount,surfaceCount=0,0\nlocal frontTexture=\"\"\nfor _,child in head:GetChildren() do\n if child:IsA(\"Decal\") and child.Face==Enum.NormalId.Front and child.Transparency<0.95 then\n  frontCount+=1\n  frontTexture=child.Texture\n elseif child:IsA(\"SurfaceAppearance\") then surfaceCount+=1 end\nend\nlocal torso=m:FindFirstChild(\"UpperTorso\")\nlocal alignment=if torso and torso:IsA(\"BasePart\") then head.CFrame.LookVector:Dot(torso.CFrame.LookVector) else -2\nlocal headTexture=if head:IsA(\"MeshPart\") then head.TextureID else \"\"\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))\n ..\" frontLayers=\"..frontCount..\" frontTexture=\"..frontTexture..\" headTexture=\"..headTexture\n ..\" surfaceCount=\"..surfaceCount..\" headTorsoDot=\"..string.format(\"%.3f\",alignment)\n ..\" missing=\"..tostring(m:GetAttribute(\"OutfitMissing\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"baseline\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_male_baseline",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"no_registered\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_male_no_registered",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"no_fallback\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_male_no_fallback",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"no_headwear\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_male_no_headwear",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_original\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_male_bare_original",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_off\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_male_bare_off",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_fresh\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_nordic_male_bare_fresh",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"china\",gender=\"male\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"short\",identity=\"review:china_male\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"china\" and m:GetAttribute(\"AppearanceGender\")==\"male\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY china_male actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"REVIEW_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=\"face\"\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.05 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nfor _,reviewGui in game.Players.LocalPlayer.PlayerGui:GetChildren() do assert(not (reviewGui:IsA(\"ScreenGui\") and reviewGui.Enabled),\"REVIEW_GUI_OCCLUSION:\"..reviewGui.Name) end\nlocal frontCount,surfaceCount=0,0\nlocal frontTexture=\"\"\nfor _,child in head:GetChildren() do\n if child:IsA(\"Decal\") and child.Face==Enum.NormalId.Front and child.Transparency<0.95 then\n  frontCount+=1\n  frontTexture=child.Texture\n elseif child:IsA(\"SurfaceAppearance\") then surfaceCount+=1 end\nend\nlocal torso=m:FindFirstChild(\"UpperTorso\")\nlocal alignment=if torso and torso:IsA(\"BasePart\") then head.CFrame.LookVector:Dot(torso.CFrame.LookVector) else -2\nlocal headTexture=if head:IsA(\"MeshPart\") then head.TextureID else \"\"\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))\n ..\" frontLayers=\"..frontCount..\" frontTexture=\"..frontTexture..\" headTexture=\"..headTexture\n ..\" surfaceCount=\"..surfaceCount..\" headTorsoDot=\"..string.format(\"%.3f\",alignment)\n ..\" missing=\"..tostring(m:GetAttribute(\"OutfitMissing\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"baseline\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_china_male_baseline",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_original\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_china_male_bare_original",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_off\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_china_male_bare_off",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return _G.MareHeadAB(\"bare_fresh\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "capture",
+    "name": "resident_head_ab_china_male_bare_fresh",
+    "expect": "같은 주민 표본·카메라; 등록 머리/보조 두피/모자/얼굴 데칼 레이어 한 가지씩 비교; 숨긴 부위 수 0은 증거 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local run=game:GetService(\"RunService\")\nassert(run:IsStudio())\nrun:UnbindFromRenderStep(\"MareResidentHeadAB\")\nlocal floor=workspace:FindFirstChild(\"PoseLab\") if floor then floor:Destroy() end\nlocal l=game:GetService(\"Lighting\")\nfor k,v in pairs(_G.ReviewLightingSaved or {}) do l[k]=v end\nfor gui,enabled in pairs(_G.ReviewHiddenGuis or {}) do if gui.Parent then gui.Enabled=enabled end end\nlocal saved=_G.MareHeadCameraRestore\nif saved then\n workspace:SetAttribute(\"ShotCF\",saved.ShotCF)\n workspace:SetAttribute(\"ShotFov\",saved.ShotFov)\n local cam=workspace.CurrentCamera\n cam.CameraType,cam.CFrame,cam.FieldOfView,cam.Focus=saved[1],saved[2],saved[3],saved[4]\nend\n_G.LabModel,_G.ReviewHiddenGuis,_G.ReviewLightingSaved,_G.MareHeadCameraRestore,_G.MareHeadABSaved,_G.MareHeadAB=nil,nil,nil,nil,nil,nil\nreturn \"REVIEW_HEAD_AB_COMPLETE\""
+  }
+]
