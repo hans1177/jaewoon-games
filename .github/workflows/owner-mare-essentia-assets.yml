@@ -138,6 +138,9 @@ jobs:
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit-manifest.json
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned
+            roblox-games/mare-essentia/assets/people
+            roblox-games/mare-essentia/assets/inbox/People
+            roblox-games/mare-essentia/assets/inbox-hold/People
           sparse-checkout-cone-mode: false
       - name: Load existing central context and locate installed Blender
         env:
@@ -163,8 +166,9 @@ jobs:
           New-Item -ItemType Directory -Path $private -ErrorAction Stop | Out-Null
           "WARDROBE_PRIVATE=$private" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           "VIBE2_BLENDER_BINARY=$bl" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          if ($env:WARDROBE_COMMIT_MESSAGE -match '\[mare-wardrobe-inventory\]') { "WARDROBE_INVENTORY=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
       - name: Fetch exact owner supplied references privately
-        if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' }}
+        if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
@@ -193,12 +197,18 @@ jobs:
           '@ | python -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_REFERENCE_FAILED' }
       - name: Measure and sculpt all existing private garment cage candidates
-        if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' }}
+        if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $root = $env:WARDROBE_PRIVATE
           & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --measure-reference --prepare-candidates --body-reference (Join-Path $root 'HipToBeSquare.fbx') --body-sha256 66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf --cage-template (Join-Path $root 'Clothing_Cage_Template.fbx') --template-sha256 607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f --private-output $root
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_MEASUREMENT_FAILED' }
+      - name: Measure and classify unprocessed resident source assets
+        if: ${{ env.WARDROBE_INVENTORY == 'true' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --resident-inventory --private-output $env:WARDROBE_PRIVATE
+          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_INVENTORY_FAILED' }
       - name: Return private measurement and cage candidates to Dropbox
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
@@ -211,27 +221,9 @@ jobs:
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
           from dropbox_inbox import Dropbox,dropbox_hash
-          raw=(Path(os.environ['WARDROBE_PRIVATE'])/'rest-measurements.json').read_bytes()
-          row=json.loads(raw)
-          if row['stage']!='REST_MEASUREMENTS_ONLY' or len(row['garments'])!=19 or row['registrationApproved'] is not False: raise ValueError('WARDROBE_RECEIPT_INVALID')
-          sha=hashlib.sha256(raw).hexdigest()
-          dest='/Vibe2Transfer/unassigned/wardrobe-rest-'+sha[:16]+'.json'
-          db=Dropbox()
           from concurrent.futures import ThreadPoolExecutor
           root=Path(os.environ['WARDROBE_PRIVATE'])
-          summary=json.loads((root/'cage-summary.json').read_text(encoding='utf-8'))
-          if summary['stage']!='PRIVATE_CAGE_CANDIDATES' or summary['registrationApproved'] is not False or summary['requested']!=19:
-            raise ValueError('WARDROBE_CANDIDATE_SUMMARY_INVALID')
-          files=[]
-          for item in summary['rows']:
-            name=item['file']; receipt=item['receipt']
-            if Path(name).name!=name or Path(receipt).name!=receipt or not name.endswith('-cage-candidate.blend') or receipt!=Path(name).with_suffix('.json').name:
-              raise ValueError('WARDROBE_CANDIDATE_PATH_INVALID')
-            blend=root/'candidates'/name
-            proof=root/'candidates'/receipt
-            if hashlib.sha256(blend.read_bytes()).hexdigest()!=item['sha256'] or json.loads(proof.read_text(encoding='utf-8'))['registrationApproved'] is not False:
-              raise ValueError('WARDROBE_CANDIDATE_IDENTITY_MISMATCH')
-            files.extend((blend,proof))
+          db=Dropbox()
           write_lock=threading.Lock()
           def save(path, destination=None):
             if path.stat().st_size>50*1024*1024: raise ValueError('WARDROBE_PRIVATE_FILE_TOO_LARGE')
@@ -258,6 +250,32 @@ jobs:
                 print('MARE_WARDROBE_UPLOAD_RETRY='+str(attempt+1)+' delay='+str(delay),flush=True)
                 time.sleep(delay)
             return {'file':path.name,'dropboxPath':dst,'sha256':digest}
+          if os.environ.get('WARDROBE_INVENTORY')=='true':
+            report=root/'resident-fit-inventory.json'
+            inventory=json.loads(report.read_text(encoding='utf-8'))
+            if inventory['stage']!='RESIDENT_FIT_INVENTORY' or inventory['registrationApproved'] is not False or inventory['nativeWearVerified'] is not False:
+              raise ValueError('WARDROBE_INVENTORY_INVALID')
+            save(report)
+            print('MARE_WARDROBE_INVENTORY_UPLOADED='+str(len(inventory['rows'])))
+            sys.exit(0)
+          raw=(root/'rest-measurements.json').read_bytes()
+          row=json.loads(raw)
+          if row['stage']!='REST_MEASUREMENTS_ONLY' or not row['garments'] or row['registrationApproved'] is not False: raise ValueError('WARDROBE_RECEIPT_INVALID')
+          sha=hashlib.sha256(raw).hexdigest()
+          dest='/Vibe2Transfer/unassigned/wardrobe-rest-'+sha[:16]+'.json'
+          summary=json.loads((root/'cage-summary.json').read_text(encoding='utf-8'))
+          if summary['stage']!='PRIVATE_CAGE_CANDIDATES' or summary['registrationApproved'] is not False or summary['requested']!=len(row['garments']):
+            raise ValueError('WARDROBE_CANDIDATE_SUMMARY_INVALID')
+          files=[]
+          for item in summary['rows']:
+            name=item['file']; receipt=item['receipt']
+            if Path(name).name!=name or Path(receipt).name!=receipt or not name.endswith('-cage-candidate.blend') or receipt!=Path(name).with_suffix('.json').name:
+              raise ValueError('WARDROBE_CANDIDATE_PATH_INVALID')
+            blend=root/'candidates'/name
+            proof=root/'candidates'/receipt
+            if hashlib.sha256(blend.read_bytes()).hexdigest()!=item['sha256'] or json.loads(proof.read_text(encoding='utf-8'))['registrationApproved'] is not False:
+              raise ValueError('WARDROBE_CANDIDATE_IDENTITY_MISMATCH')
+            files.extend((blend,proof))
           save(root/'rest-measurements.json',dest)
           print('MARE_WARDROBE_PRIVATE_MEASUREMENT='+sha)
           with ThreadPoolExecutor(max_workers=4) as pool:
@@ -265,8 +283,8 @@ jobs:
           report=root/'cage-summary.json'
           report.write_text(json.dumps(summary,indent=2),encoding='utf-8')
           save(report)
-          print('MARE_WARDROBE_PRIVATE_CANDIDATES='+str(summary['completed'])+'/19')
-          if summary['completed']!=19: raise ValueError('WARDROBE_PARTIAL_CANDIDATES_RETAINED')
+          print('MARE_WARDROBE_PRIVATE_CANDIDATES='+str(summary['completed'])+'/'+str(summary['requested']))
+          if summary['completed']!=summary['requested']: raise ValueError('WARDROBE_PARTIAL_CANDIDATES_RETAINED')
           '@ | python -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_RECEIPT_FAILED' }
   register:
