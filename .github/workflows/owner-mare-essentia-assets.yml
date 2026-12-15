@@ -81,6 +81,11 @@ on:
         type: boolean
         required: false
         default: false
+      asset_prepare:
+        description: '기존 Windows 비공개 가공: JSON 배열 최대 4개, key=Town/이름, operation=AUTO|MOBILE|PREVIEW|ROOF|ANIMAL_QUALITY'
+        type: string
+        required: false
+        default: ''
       publish_after_register:
         description: '자산 등록 확인 후 게시까지 할지 (기본: 게시 안 함)'
         type: boolean
@@ -95,7 +100,7 @@ permissions:
 # [정체 복구] 평소에는 중단 없이 순차 등록한다. 저장소 체크아웃이 멈춘 경우만
 # 명시된 복구 커밋에서 기존 실행을 종료하고 최신 메인의 동일 정식 등록기로 재개한다.
 concurrency:
-  group: ${{ ((github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') || inputs.wardrobe_prepare == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
+  group: ${{ ((github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') || inputs.wardrobe_prepare == true || inputs.asset_prepare != '' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
   cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-recover-stalled-run]') }}
 
 jobs:
@@ -105,7 +110,7 @@ jobs:
       github.repository == 'hans1177/jaewoon-games' &&
       github.ref == 'refs/heads/main' &&
       github.actor == 'hans1177' && github.triggering_actor == 'hans1177' &&
-      ((github.event_name == 'workflow_dispatch' && inputs.wardrobe_prepare == true &&
+      ((github.event_name == 'workflow_dispatch' && (inputs.wardrobe_prepare == true || inputs.asset_prepare != '') && !(inputs.wardrobe_prepare == true && inputs.asset_prepare != '') &&
         inputs.studio_regrant != true && inputs.studio_reregister != true &&
         inputs.register_v5 != true && inputs.upgrade_cargo_quality != true &&
         inputs.animal_preview != true && inputs.scheduled_recovery != true &&
@@ -114,6 +119,7 @@ jobs:
        (github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *'))
     env:
       WARDROBE_LEARNED_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *' }}
+      MARE_ASSET_PREPARE: ${{ inputs.asset_prepare }}
     permissions:
       contents: read
     runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
@@ -140,6 +146,10 @@ jobs:
             tools/vibe-python.mjs
             tools/devloop/dropbox_inbox.py
             tools/devloop/asset_color_check.py
+            tools/devloop/glb_tool.py
+            tools/vibe_mesh_audit.py
+            assets/native-authoring/build-game-visual.py
+            roblox-games/mare-essentia/assets-registered.json
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit-manifest.json
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned
@@ -186,7 +196,7 @@ jobs:
             .vibe2/experience.json
           sparse-checkout-cone-mode: false
       - name: Fetch exact owner supplied references privately
-        if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
+        if: ${{ env.MARE_ASSET_PREPARE == '' && env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
@@ -215,7 +225,7 @@ jobs:
           '@ | python -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_REFERENCE_FAILED' }
       - name: Measure and sculpt all existing private garment cage candidates
-        if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
+        if: ${{ env.MARE_ASSET_PREPARE == '' && env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $root = $env:WARDROBE_PRIVATE
@@ -225,11 +235,161 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_MEASUREMENT_FAILED' }
       - name: Measure and classify unprocessed resident source assets
         id: resident_measure
-        if: ${{ env.WARDROBE_INVENTORY == 'true' }}
+        if: ${{ env.MARE_ASSET_PREPARE == '' && env.WARDROBE_INVENTORY == 'true' }}
         run: |
           $ErrorActionPreference = 'Stop'
           & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --resident-inventory --private-output $env:WARDROBE_PRIVATE --learning-root (Join-Path $env:GITHUB_WORKSPACE 'wardrobe-learning')
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_INVENTORY_FAILED' }
+      # 같은 Windows 작업의 제작 모드. 원본은 읽기 전용이고 실제 결과만 비공개 보관한다.
+      - name: Fetch selected existing assets with their original receipts
+        if: ${{ env.MARE_ASSET_PREPARE != '' }}
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib,json,os,re,subprocess,sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tools/devloop').resolve()))
+          from dropbox_inbox import Dropbox,MODEL_KINDS,MAX_MODEL,MAX_PROOF,read_listed_bytes,model_container_problem,check_model_proof
+          root=Path(os.environ['WARDROBE_PRIVATE'])
+          req=json.loads(os.environ['MARE_ASSET_PREPARE'])
+          if not isinstance(req,list) or not 1<=len(req)<=4: raise ValueError('MARE_ASSET_BATCH_SIZE')
+          seen=set();jobs=[]
+          for item in req:
+            if not isinstance(item,dict) or set(item)-{'key','operation','eaveRatio','riseScale'}: raise ValueError('MARE_ASSET_REQUEST_FIELDS')
+            key=item.get('key','');op=item.get('operation','AUTO')
+            if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z]+/[a-z0-9][a-z0-9_-]{1,60}',key) or key in seen: raise ValueError('MARE_ASSET_KEY')
+            kind,name=key.split('/')
+            if kind not in MODEL_KINDS or op not in ('AUTO','MOBILE','PREVIEW','ROOF','ANIMAL_QUALITY'): raise ValueError('MARE_ASSET_OPERATION')
+            if op=='ROOF':
+              if kind not in ('Town','Castle','Interior') or any(type(item.get(k)) not in (int,float) or not lo<=item[k]<=hi for k,lo,hi in (('eaveRatio',.55,.88),('riseScale',.75,1.30))): raise ValueError('MARE_ASSET_ROOF_SPEC')
+            elif set(item)&{'eaveRatio','riseScale'}: raise ValueError('MARE_ASSET_UNEXPECTED_ROOF_SPEC')
+            if op=='ANIMAL_QUALITY' and kind!='Animals': raise ValueError('MARE_ASSET_ANIMAL_SCOPE')
+            seen.add(key);jobs.append((item,kind,name,op))
+          db=Dropbox()
+          def fetch(path,limit):
+            meta=db.rpc('files/get_metadata',{'path':path})
+            raw,err,sha=read_listed_bytes(db,path,limit,meta.get('size'),meta.get('content_hash'),False)
+            if err: raise ValueError('MARE_ASSET_SOURCE_CHANGED')
+            return raw,sha
+          rows=[];total=0
+          for index,(item,kind,name,op) in enumerate(jobs):
+            try:
+              fn=name+'.glb'
+              remote='/Vibe2Transfer/inbox/'+item['key']+'.glb'
+              try: raw,sha=fetch(remote,MAX_MODEL)
+              except RuntimeError as exc:
+                if str(exc)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
+                remote='/Vibe2Transfer/inbox/_done/'+item['key']+'.glb'
+                raw,sha=fetch(remote,MAX_MODEL)
+              receipt,receipt_sha=fetch(remote+'.license.json',MAX_PROOF)
+              total+=len(raw)
+              if total>64*1024*1024: raise ValueError('MARE_ASSET_BATCH_BYTES')
+              if model_container_problem(fn,raw): raise ValueError('MARE_ASSET_CONTAINER')
+              doc=json.loads(raw[20:20+int.from_bytes(raw[12:16],'little')])
+              if any('uri' in v for k in ('buffers','images') for v in doc.get(k,[])) or len(doc.get('buffers',[]))!=1: raise ValueError('MARE_ASSET_EXTERNAL_REFERENCE')
+              declared=json.loads(receipt)
+              # 필요한 기존 공개 부모만 희소 체크아웃에 추가한다. 입력 경로를 명령으로 실행하지 않는다.
+              parents=[v.get('repositoryPath','') for v in declared.get('originalFiles',[]) if isinstance(v,dict)]
+              paths=['roblox-games/mare-essentia/assets/inbox-hold/'+kind+'/'+fn+'.license.json']
+              for parent in parents:
+                if not re.fullmatch(r'roblox-games/mare-essentia/assets/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.glb',parent): raise ValueError('MARE_ASSET_PARENT_PATH')
+                paths.append(parent)
+              if len(paths)>33: raise ValueError('MARE_ASSET_PARENT_LIMIT')
+              subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True)
+              if reason or not proof: raise ValueError('MARE_ASSET_SOURCE_RIGHTS_HELD')
+              if op=='ROOF' and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
+              actual=('PREVIEW' if doc.get('skins') or doc.get('animations') else 'MOBILE') if op=='AUTO' else op
+              directory=root/('asset-%02d'%index);directory.mkdir()
+              (directory/'source.glb').write_bytes(raw)
+              (directory/'source.glb.license.json').write_bytes(receipt)
+              rows.append({'index':index,'key':item['key'],'operation':actual,'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':bool(doc.get('skins')),'eaveRatio':item.get('eaveRatio'),'riseScale':item.get('riseScale')})
+            except Exception:
+              rows.append({'index':index,'state':'SOURCE_HELD','registrationApproved':False})
+          (root/'asset-prepare-input.json').write_text(json.dumps(rows),encoding='utf-8')
+          print('MARE_ASSET_PREPARE_INPUT_COUNT='+str(sum('sourceSha256' in row for row in rows)),flush=True)
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_INPUT_FAILED' }
+      - name: Prepare existing models with native tools or Blender
+        if: ${{ env.MARE_ASSET_PREPARE != '' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib,json,os,subprocess,sys
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tools/devloop').resolve()))
+          import glb_tool
+          root=Path(os.environ['WARDROBE_PRIVATE'])
+          repo=Path.cwd()
+          blender=os.environ['VIBE2_BLENDER_BINARY']
+          source_rows=json.loads((root/'asset-prepare-input.json').read_text(encoding='utf-8'))
+          safe_env={k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','WINDIR','PATH','PATHEXT','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','SYSTEMDRIVE','PROGRAMFILES','PROGRAMFILES(X86)','COMMONPROGRAMFILES','COMSPEC','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE')}
+          def run_blender(script,args,directory):
+            result=subprocess.run([blender,'--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--threads','2','--python',str(repo/script),'--',*map(str,args)],cwd=directory,env=safe_env,timeout=480,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            if result.returncode: raise ValueError('MARE_ASSET_BLENDER_FAILED')
+          def prepare(row):
+            if 'sourceSha256' not in row: return row
+            directory=root/('asset-%02d'%row['index']);src=directory/'source.glb';out=directory/'candidate.glb'
+            result={**row,'state':'HELD','registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False,'outputs':[]}
+            try:
+              if hashlib.sha256(src.read_bytes()).hexdigest()!=row['sourceSha256']: raise ValueError('MARE_ASSET_ORIGINAL_CHANGED')
+              if glb_tool.np is None: raise ValueError('MARE_ASSET_NUMPY_UNAVAILABLE')
+              before=glb_tool.inspect(str(src),row['key'].split('/')[0])
+              if before['fail'] or not before['tris']: raise ValueError('MARE_ASSET_SOURCE_INSPECTION_FAILED')
+              result['trianglesBefore']=before['tris']
+              op=row['operation']
+              if op=='MOBILE':
+                result['processingNotes']=glb_tool.mobile(str(src),str(out),.65,row['skinSafe'])
+              elif op=='ROOF':
+                recipe={'bodyPlan':'WORLD','detail':'KEEP','architecture':{'eaveRatio':row['eaveRatio'],'riseScale':row['riseScale']}}
+                native=directory/'native'
+                run_blender('assets/native-authoring/build-game-visual.py',['--output',native,'--asset-id','mare-essentia-'+row['key'].split('/')[1],'--profile','building','--target','roblox','--source-model',src,'--source-license','CC0-1.0','--library-parent-id',row['key'].replace('/','-'),'--library-source-sha256',row['sourceSha256'],'--reconstruct-json',json.dumps(recipe,separators=(',',':'))],directory)
+                proof=json.loads((native/'evidence.json').read_text(encoding='utf-8'))
+                candidate=(native/'asset.glb').read_bytes()
+                if proof.get('artifactHash')!=hashlib.sha256(candidate).hexdigest() or proof.get('productionVerified') is not False or proof.get('pbrMeshQa',{}).get('pass') is not True: raise ValueError('MARE_ASSET_NATIVE_PROOF')
+                out.write_bytes(candidate)
+                result['nativeEvidenceSha256']=hashlib.sha256((native/'evidence.json').read_bytes()).hexdigest()
+                result['outputs'].append('native/evidence.json')
+              else:
+                views=directory/'views';views.mkdir()
+                audit=directory/'audit.json'
+                args=['--input',src,'--output',audit,'--source-preview-dir',views]
+                if op=='ANIMAL_QUALITY': args+=['--animal-quality-candidate','--candidate-output',views/'quality.glb']
+                run_blender('tools/vibe_mesh_audit.py',args,directory)
+                measured=json.loads(audit.read_text(encoding='utf-8'))
+                if measured.get('sourcePreview',{}).get('sourceSha256')!=row['sourceSha256']: raise ValueError('MARE_ASSET_PREVIEW_IDENTITY')
+                result['outputs'].append('audit.json')
+                result['outputs'] += ['views/'+p.name for p in sorted(views.glob('*.png'))]
+                if op=='ANIMAL_QUALITY':
+                  quality=measured.get('candidate',{})
+                  raw=(views/'quality.glb').read_bytes() if quality.get('created') is True else b''
+                  if not raw or quality.get('sha256')!=hashlib.sha256(raw).hexdigest(): raise ValueError('MARE_ASSET_QUALITY_HELD')
+                  out.write_bytes(raw)
+                else: result['state']='MEASURED_ONLY'
+              if out.is_file():
+                after=glb_tool.inspect(str(out),row['key'].split('/')[0])
+                raw=out.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+                if after['fail'] or not after['tris']: raise ValueError('MARE_ASSET_CANDIDATE_INSPECTION_FAILED')
+                result.update(trianglesAfter=after['tris'],candidateBytes=len(raw),candidateSha256=digest)
+                if digest!=row['sourceSha256']:
+                  result['state']='PRIVATE_CANDIDATE';result['outputs'].append('candidate.glb')
+                else: result['state']='UNCHANGED'
+              if hashlib.sha256(src.read_bytes()).hexdigest()!=row['sourceSha256']: raise ValueError('MARE_ASSET_ORIGINAL_CHANGED')
+            except Exception:
+              result['state']='HELD';result['outputs']=[]
+            (directory/'candidate-receipt.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+            return result
+          with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(prepare,source_rows))
+          (root/'asset-prepare-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+          print('MARE_ASSET_PREPARE_CANDIDATES='+str(sum(row.get('state')=='PRIVATE_CANDIDATE' for row in results)),flush=True)
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_FAILED' }
       - name: Return private measurement and cage candidates to Dropbox
         if: ${{ !cancelled() && (success() || (env.WARDROBE_INVENTORY == 'true' && steps.resident_measure.outcome == 'failure')) }}
         env:
@@ -239,7 +399,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           @'
-          import hashlib,json,os,sys,time,threading
+          import hashlib,json,os,re,sys,time,threading
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
           from dropbox_inbox import Dropbox,dropbox_hash
@@ -272,6 +432,24 @@ jobs:
                 print('MARE_WARDROBE_UPLOAD_RETRY='+str(attempt+1)+' delay='+str(delay),flush=True)
                 time.sleep(delay)
             return {'file':path.name,'dropboxPath':dst,'sha256':digest}
+          if os.environ.get('MARE_ASSET_PREPARE'):
+            summary=root/'asset-prepare-summary.json'
+            rows=json.loads(summary.read_text(encoding='utf-8'))
+            for row in rows:
+              if 'sourceSha256' not in row: continue
+              directory=root/('asset-%02d'%row['index'])
+              if row.get('registrationApproved') is not False or row.get('runtimeVerified') is not False: raise ValueError('MARE_ASSET_PRIVATE_ONLY')
+              for relative in row.get('outputs',[])+['candidate-receipt.json']:
+                if relative not in ('candidate.glb','candidate-receipt.json','audit.json','native/evidence.json') and not re.fullmatch(r'views/[a-zA-Z0-9_-]+\.png',relative): raise ValueError('MARE_ASSET_OUTPUT_SCOPE')
+                file=directory/relative
+                if file.resolve()!=file or not file.is_file(): raise ValueError('MARE_ASSET_OUTPUT_PATH')
+                digest=hashlib.sha256(file.read_bytes()).hexdigest()
+                if relative=='candidate.glb' and digest!=row['candidateSha256']: raise ValueError('MARE_ASSET_OUTPUT_HASH')
+                save(file,'/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-'+file.name)
+            digest=hashlib.sha256(summary.read_bytes()).hexdigest()
+            save(summary,'/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-summary.json')
+            print('MARE_ASSET_PREPARE_PRIVATE_RETURN='+str(len(rows)),flush=True)
+            sys.exit(0)
           if os.environ.get('WARDROBE_INVENTORY')=='true':
             report=root/'resident-fit-inventory.json'
             inventory=json.loads(report.read_text(encoding='utf-8'))
@@ -315,7 +493,7 @@ jobs:
           '@ | python -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_RECEIPT_FAILED' }
   register:
-    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') && inputs.wardrobe_prepare != true && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
