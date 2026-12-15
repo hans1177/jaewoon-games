@@ -50,7 +50,11 @@ function Appearance.restoreFlatColor(part,key,id,fromRGB)
 	local function matches(r,g,b)
 		return math.abs(c.R-r/255)<0.5/255 and math.abs(c.G-g/255)<0.5/255 and math.abs(c.B-b/255)<0.5/255
 	end
-	if not (matches(163,162,165) or matches(255,255,255)) then return false end
+	-- The exact Spanish garment GLB defines every listed fabric color as a flat
+	-- material factor. Imports need not use either of the two historic gray/white
+	-- defaults. Restore this garment from its own source palette even on those
+	-- imports. Other assets keep the existing stricter recovery.
+	if key~="captain_source_spain" and not (matches(163,162,165) or matches(255,255,255)) then return false end
 	part.Color=fromRGB(rgb[1],rgb[2],rgb[3])
 	return true
 end
