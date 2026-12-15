@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-15 09:11 UTC
+갱신: 2026-12-15 12:34 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,13 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/relic_ship_log.png` | 후보 반입 |  |
+| 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/bot_herbarium.png` | 후보 반입 |  |
+| 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/bot_willow_notes.png` | 후보 반입 |  |
+| 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/med_willow_bark.png` | 후보 반입 |  |
+| 2026-12-15T12:19Z | `/Vibe2Transfer/inbox/CardArt/lang_ledger.png` | 후보 반입 |  |
+| 2026-12-15T12:19Z | `/Vibe2Transfer/inbox/CardArt/bot_willow.png` | 후보 반입 |  |
+| 2026-12-15T11:46Z | `/Vibe2Transfer/inbox/CardArt/bot_busan_paddy_specimen.png` | 후보 반입 |  |
 | 2026-12-15T09:11Z | `/Vibe2Transfer/inbox/Terrain/field_calicut_pepper.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-15T09:11Z | `/Vibe2Transfer/inbox/Terrain/field_venice_murano.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-15T08:18Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 62개; 뒤집힌 면 의심 861변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -99,10 +106,3 @@
 | 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/goose.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/water_buffalo.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/yak.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/alpaca.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/reindeer.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_aden_crater.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_auto_geography_london_low.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_colombo_gems.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_kilwa_ruins.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-14T11:18Z | `/Vibe2Transfer/inbox/Terrain/field_london_tower.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |

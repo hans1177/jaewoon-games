@@ -1118,11 +1118,13 @@ return function(D, S)
 					prevEnding = previous and select(2, S.Quest.storyOf(previous)) or nil,
 					nextName = nextName,
 				})
-			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) and q.kind == "deliver" and q.strand ~= "main" and (q.portId ~= state.portId or shownDeliver >= DELIVER_SHOWN_MAX) then
+			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) and q.kind == "deliver" and q.strand ~= "main"
+				and q.id ~= (D.Quests.PortobeloSilver and D.Quests.PortobeloSilver.supply)
+				and (q.portId ~= state.portId or shownDeliver >= DELIVER_SHOWN_MAX) then
 				-- 납품 의뢰는 지금 항구의 주점 게시판만, 최대 몇 개까지만 보여 준다 (나머지는 개수만 알린다)
 				view.quests.otherPortDeliver += 1
 			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) then
-				if q.kind == "deliver" then
+				if q.kind == "deliver" and q.id ~= (D.Quests.PortobeloSilver and D.Quests.PortobeloSilver.supply) then
 					shownDeliver += 1
 				end
 				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
@@ -1721,6 +1723,7 @@ return function(D, S)
 		view.appleOrchardStudy = D.AppleOrchardStudy and D.AppleOrchardStudy.view(D, S, state) or nil
 		view.farmAppleOrchard = if view.appleOrchardStudy and view.appleOrchardStudy.phase == "ready" and S.FarmOperations
 			then S.FarmOperations.view(state, "apple") else nil
+		view.rouenOrchardJournal = if S.FarmOperations then S.FarmOperations.rouenStory(state) else nil
 		view.inductionWorkshop = S.InductionWorkshop and S.InductionWorkshop.viewOf(state, view.harbor.sim) or nil
 
 		do
@@ -1968,6 +1971,8 @@ return function(D, S)
 		view.cardAcquisition.openingLeads=openingLeads
 		view.portStoryActions = localStoryActions(state,view)
 		view.lastBattle = state.lastBattle
+		local elmina = D.Quests.ElminaGoldEpisode
+		view.elminaGoldEpisode = elmina and elmina.project(D,S,state,view)
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
 		view.companionStories={}

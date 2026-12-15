@@ -920,7 +920,7 @@ return function(D, S)
 			end
 			local lastExpo = a.last["expo:" .. state.portId]
 			out.academy = {
-				theatre = theatre.view(state),
+				theatre = theatre.view(state), theatrePrograms = theatre.programs(state),
 				research = math.floor(r * 100 + 0.5), harborLevel = lvl, disciplines = names, present = pres,
 				presentMin = PRESENT_MIN, presented = a.presented, expos = a.expos, joint = a.joint or 0,
 			buildings = (function()
