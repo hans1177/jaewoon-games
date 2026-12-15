@@ -699,8 +699,8 @@ local function productionOf(t, g, price, w)
 		return (used * yield + fish) * t.fx.food * (1 + 0.05 * lvl)
 	end
 	if not t.produces[g] or Chains.ByGood[g] or Chains.BrandById[g] then return 0 end
-	if g == "potato" then
-		-- 생산은 산지의 실제 농지·농민·농업 수준으로만 계산한다.
+	if g == "potato" or g == "apple" then
+		-- 감자와 사과의 시장 공급은 기존 산지의 농지·일손에서만 계산한다(개인 농장과 별개).
 		local farmers = math.min(t.pop * sh.farmer, t.land, t.bld.farm * 16)
 		return farmers * 0.008 * (t.tech.agri ^ 0.6) * t.civBonus.food * t.fx.food * mult
 	end
