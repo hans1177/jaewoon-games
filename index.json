@@ -58,6 +58,33 @@
       "path": "runs/49537880579"
     },
     {
+      "runId": "49588054912",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json",
+      "portBatch": null,
+      "at": "2026-12-15T16:32:05.761Z",
+      "sourceRevision": "d635e05b822052e360e9d9d527e73a7b7380cf8f",
+      "captureArtifact": {
+        "name": "studio-frames-49588054912",
+        "retentionDays": 1,
+        "runId": "49588054912"
+      },
+      "result": "FAIL",
+      "frames": 23,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 235,
+        "completedSteps": 173,
+        "plannedClicks": 18,
+        "successfulClicks": 4,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 36,
+        "capturedFrames": 23,
+        "abortedEarly": true
+      },
+      "path": "runs/49588054912"
+    },
+    {
       "runId": "49586844957",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -272,33 +299,6 @@
         "abortedEarly": true
       },
       "path": "runs/49315162602"
-    },
-    {
-      "runId": "49316978996",
-      "kind": "autopilot",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-      "portBatch": null,
-      "at": "2026-12-14T15:08:41.200Z",
-      "sourceRevision": "805ca34feff55f9aa954e06b46db104bc6b9484c",
-      "captureArtifact": {
-        "name": "studio-frames-49316978996",
-        "retentionDays": 1,
-        "runId": "49316978996"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 5,
-        "completedSteps": 5,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 1,
-        "capturedFrames": 1,
-        "abortedEarly": false
-      },
-      "path": "runs/49316978996"
     },
     {
       "runId": "49121819003",
