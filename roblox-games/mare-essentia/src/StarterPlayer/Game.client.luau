@@ -3593,6 +3593,8 @@ do
 		-- [메뉴 조언 단일화] 비서의 긴급·진행 권고는 저널에서만 보여 준다.
 		head("추가 안내")
 		local todo = 0
+		local investPanel = require(Shared:WaitForChild("CityInvestmentPresentation"))
+		local cityInvestmentTip = investPanel.guide(view)
 		local nextStep = featured and featured.alternative
 		if featured and not nextStep then todo = 1 end
 		if nextStep then
@@ -3627,10 +3629,13 @@ do
 			elseif localFishery then
 				if not fishery.open then
 					local card = goal("수산업 · 항해 추적", H.harborFisheryText(fishery), nil, COLORS.gold)
-					mkButton(card, "건설·행정 열기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
-						close()
-						H.goAdvice("harbor", { tab = "harbor", page = "build", text = "수산업 발전 확인" })
-					end, true).LayoutOrder = 4
+					-- The city's own guide already points to this exact build page when relevant.
+					if not cityInvestmentTip or cityInvestmentTip.portId ~= view.player.portId then
+						mkButton(card, "건설·행정 열기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+							close()
+							H.goAdvice("harbor", { tab = "harbor", page = "build", text = "수산업 발전 확인" })
+						end, true).LayoutOrder = 4
+					end
 					todo += 1
 				elseif type(fishery.activities) == "table" then
 					local details, canTry = H.marineCaptureGuideText(fishery.activities)
@@ -3709,6 +3714,21 @@ do
 					call("AdviceDone", { id = c.id })
 				end, true)
 				done.LayoutOrder = 5
+			end
+		end
+		-- [선택 안내] 필수 첫 항해가 끝난 뒤 현재 항구의 실제 투자 상태만 안내한다.
+		do
+			local tip = cityInvestmentTip
+			if tip then
+				local card = goal(tip.title, tip.detail, tip.progress, if tip.locked then COLORS.muted else COLORS.gold)
+				local go = mkButton(card, tip.action, COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+					local current = investPanel.guide(view)
+					if not current or current.portId ~= tip.portId then return end
+					close()
+					H.goAdvice("harbor", { page = "build", portId = current.portId })
+				end, true)
+				go.LayoutOrder = 4
+				todo += 1
 			end
 		end
 		if todo == 0 then
@@ -9691,6 +9711,35 @@ function RENDERERS.harbor()
 	end)
 	end
 	if page == "build" then
+	if type(h.investmentSectors) == "table" and #h.investmentSectors > 0 then
+		add(function() return mkHeader(content, "도시 개발 투자") end)
+		require(Shared:WaitForChild("CityInvestmentPresentation")).render(content, h.investmentSectors, {
+			add = add,
+			row = mkRow,
+			gold = COLORS.gold,
+			coins = H.commas,
+			goodName = function(id)
+				local good = PortData.Goods[id]
+				return good and good.name
+			end,
+			onInvest = function(payload) call("Invest", payload) end,
+			visibleStage = function(sector, key)
+				local scene = workspace:FindFirstChild("PortScene")
+				if scene and scene:GetAttribute("PortSceneActive") == true
+					and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId
+					and scene:GetAttribute("CityInvestmentModel_" .. sector) == key then
+					return scene:GetAttribute("CityInvestmentStage_" .. sector)
+				end
+			end,
+			visibleCourtDetail = function(stage)
+				local scene = workspace:FindFirstChild("PortScene")
+				return stage == 1 and view.player.portId == "london" and scene
+					and scene:GetAttribute("PortSceneActive") == true
+					and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId
+					and scene:GetAttribute("CityInvestmentGeometry_civic") == "Town/london-curved-stone-bench-source"
+			end,
+		})
+	end
 	local fishery = h.fishery
 	if fishery and fishery.portId == view.player.portId then
 		add(function()
@@ -27079,6 +27128,7 @@ syncScene = function()
 	local eco = view.harbor and view.harbor.economy or {}
 	-- [실물경제·시대] 기존 항구 정적 경기가 아니라 공통 세계의 최신 기술·인구를 3D 장면에 연결한다.
 	local sim = view.harbor and view.harbor.sim
+	local investmentSectors = view.harbor and view.harbor.investmentSectors
 	local techStamp = sim and sim.technology and sim.technology.adopted or 0
 	local industryStamp = 0
 	for _, row in ipairs((sim and sim.industries) or {}) do industryStamp += row.stage end
@@ -27137,6 +27187,7 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshShipRefit then sceneCtl.refreshShipRefit(ship) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
+			if sceneCtl and sceneCtl.refreshInvestmentSectors then sceneCtl.refreshInvestmentSectors(investmentSectors) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
 			if sceneCtl and sceneCtl.refreshStreetPaving then sceneCtl.refreshStreetPaving(sim) end
 			if sceneCtl and sceneCtl.refreshStreetLanterns then sceneCtl.refreshStreetLanterns(sim) end
@@ -27207,6 +27258,7 @@ syncScene = function()
 		facilities = view.facilities,
 		palaceName = view.palace and view.palace.name,
 		development = view.village and view.village.here,
+		investmentSectors = investmentSectors,
 		builtLandmarks = view.harbor and view.harbor.builtLandmarks,
 		year = p.year,
 		day = p.day,

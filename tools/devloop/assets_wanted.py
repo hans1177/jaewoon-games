@@ -584,6 +584,62 @@ def gobkit_animal_sources(manifest, targets, scene=False, excluded_urls=()):
     return selected
 
 
+def resident_refinement_handoff(root, policy, pending, active_ids):
+    """Describe existing private wardrobe receipts; never authorize or enqueue anything."""
+    block_rig_key = "People/official_hip_to_be_square_hiptobesquare_211e9bb3"
+    origin = os.path.join(root, "assets", "inbox-hold", "People", "resident-trial-review.json")
+    trial = (policy.get("assetProductionParallelContract", {}).get("companyGraphicsLibrary24h", {})
+             .get("promotionRules", {}).get("refinedModelPrivateRegistration", {}))
+    scope = trial.get("residentOriginalTrial", {})
+    result = {"kind": "READ_ONLY_STATUS", "activeR15RigTarget": block_rig_key,
+              "targetJointCount": 52, "nativeFitVerified": False, "state": "NO_EXISTING_SCOPE", "assets": []}
+    if (trial.get("automaticPrivateCandidateRegistrationAllowed") is not True or scope.get("authorized") is not True
+            or scope.get("gameId") != "mare-essentia" or scope.get("registrationPurpose") != "UNBOUND_PLATFORM_VALIDATION_ONLY"):
+        return result
+    result["state"] = "EXISTING_PRIVATE_SCOPE"
+    try:
+        receipt = read_json(origin) if os.path.isfile(origin) and not os.path.islink(origin) else {}
+        ready = (receipt.get("scope") == "LOCAL_SOURCE_RENDER_ONLY" and receipt.get("nativeRuntimeVerified") is False
+                 and all(type(receipt.get(k)) is int and receipt[k] > 0 for k in ("sourceRun", "sourcePr", "artifactId"))
+                 and re.fullmatch(r"[0-9a-f]{40}", str(receipt.get("sourceHead", ""))))
+        candidates = {row["name"]: row for row in receipt.get("candidates", [])} if ready else {}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        candidates = {}
+    hex64 = lambda x: isinstance(x, str) and re.fullmatch(r"[0-9a-f]{64}", x) is not None
+    for key in sorted(set(scope.get("allowedAssetKeys", []))):
+        if not re.fullmatch(r"People/(?:outfit_|hair_|acc_)[a-z0-9_]+", key):
+            continue
+        row = pending.get(key, {})
+        candidate = candidates.get(key.split("/", 1)[1], {})
+        proof = all(hex64(candidate.get(k)) for k in ("sha256", "qualitySha256", "licenseSha256", "sheetSha256"))
+        same = proof and row.get("assetType") == "Model" and all(row.get(k) == candidate.get(v)
+                  for k, v in (("sourceSha256", "sha256"), ("qualityReportSha256", "qualitySha256"), ("sheetSha256", "sheetSha256")))
+        ident = str(row.get("assetId") or "")
+        id_with_rights = bool(same and row.get("usePermissionGranted") is True and re.fullmatch(r"[1-9][0-9]*", ident))
+        if id_with_rights and row.get("activeBinding") is False and row.get("registrationStatus") == "REGISTERED_PRIVATE_RUNTIME_QA_PENDING":
+            if active_ids.get(key) == ident:
+                state = "BOUND_REFERENCE_REVIEW_REQUIRED"
+            else:
+                state = "REGISTERED_PRIVATE_NO_DUPLICATE"
+            next_action = "EXISTING_STUDIO_R15_FIT_AND_MOBILE_QA"
+        elif same and row.get("registrationStatus") in ("UPLOAD_REQUEST_RESERVED", "UPLOAD_OPERATION_PENDING",
+                                                        "ASSET_ID_ISSUED_PERMISSION_PENDING"):
+            state = "IN_FLIGHT_REUSE_OPERATION"
+            next_action = "EXISTING_REGISTRAR_RECONCILE"
+        elif proof:
+            state = "LOCAL_REVIEW_RECEIPT_ONLY"
+            next_action = "EXISTING_REGISTRAR_VERIFY_SOURCE_AND_REVIEW"
+        else:
+            state = "NO_MATCHING_TRUSTED_REVIEW_RECEIPT"
+            next_action = "COLLECT_REAL_BEFORE_AFTER_EVIDENCE"
+        result["assets"].append({"assetKey": key, "state": state, "nextAction": next_action,
+                                 "matchingLocalReviewReceipt": bool(proof), "idAndPermissionReceipt": id_with_rights,
+                                 "assetId": ident if id_with_rights else None,
+                                 "sourceSha256": row.get("sourceSha256") if same else None,
+                                 "activeBindingVerified": False, "nativeFitVerified": False})
+    return result
+
+
 # [항구·전투 원본] 제작 지시서의 정확한 자산 키만 확보 대상으로 사용한다.
 def scene_source_targets(registry, progress=None, battle_progress=None):
     docs = os.path.join(root, "docs")
@@ -934,7 +990,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         }
         # [인입 주민 미연결] 논리 착용 슬롯과 별도로 실제 원본 전종을 대조한다.
         # 수염·장신구와 비공개 시험 등록도 누락 없이 구분한다.
-        imported_rows = []
+        imported_rows, trial, static_ids = [], {}, {}
         scan_state = "NO_IMPORT_LEDGER"
         ledger_path = os.path.join(root, "assets", "dropbox-imported.json")
         if os.path.lexists(ledger_path):
@@ -1051,6 +1107,8 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                             for action in sorted({row["nextAction"] for row in imported_rows})},
             "nativeRuntimeVerified": False, "assets": imported_rows,
         }
+        progress["residentAppearance"]["privateRefinementHandoff"] = resident_refinement_handoff(
+            root, policy, trial, static_ids)
         print("MARE_RESIDENT_IMPORTED_BINDING", json.dumps({
             "scanState": scan_state, "sourceCount": len(states),
             "states": progress["residentAppearance"]["importedOriginalBinding"]["states"],
