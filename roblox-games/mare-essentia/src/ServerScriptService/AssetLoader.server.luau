@@ -756,8 +756,11 @@ for _ = 1, 12 do
 					model.Parent = group
 					if item.kind == "People" and item.name == OfficialAdvancedRig.blockModelName then
 						-- 기존 등록 블록형 원본만 사용한다. 일반 FBX 모델을 완성된 R15+로 오인하지 않는다.
+						-- The registered source and the player's installed StarterCharacter have separate lifecycles.
+						-- An existing StarterCharacter must stay intact, but must not disqualify the verified NPC source.
+						local validOk, complete = pcall(OfficialAdvancedRig.isComplete, model)
+						if validOk and complete then model:SetAttribute("MareOfficialRigJoints", 52) end
 						local blockOk, status = pcall(OfficialAdvancedRig.installStarter, model, game:GetService("StarterPlayer"), CFrame.identity)
-						if blockOk and status == "READY_52" then model:SetAttribute("MareOfficialRigJoints", 52) end
 						ReplicatedStorage:SetAttribute("MareBlockRigState", if blockOk then status else "VALIDATION_ERROR")
 						if not blockOk or status ~= "READY_52" then warn("[MareEssentia] 블록형 R15+ 신체 미적용", status) end
 					end
