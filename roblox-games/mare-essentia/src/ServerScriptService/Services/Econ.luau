@@ -390,6 +390,15 @@ return function(D, S)
 		return town ~= nil and town.civTech[node.id] == true and (town.bld[node.facility] or 0) >= 1
 	end
 
+	function X.performanceRepertoryOpen(state, portId)
+		local node = E.DOSSIER_TECH_BY_ID.performance_repertory
+		if state.portId ~= portId or not node or not node.performanceRepertory or not node.portIds[portId] then return false end
+		local w = ensure(state)
+		local town = w and w.towns[portId]
+		return town ~= nil and town.civTech ~= nil and town.civTech[node.id] == true
+			and town.bld ~= nil and (town.bld[node.facility] or 0) >= 1
+	end
+
 	-- Read authoritative, current local ownership/technologies. Private
 	-- investment never changes the world treasury, stock or population.
 	function X.cityInvestmentContext(state)

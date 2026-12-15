@@ -4,7 +4,15 @@
 local Theatre = {}
 local PARTNER = { london = "veracruz", veracruz = "london" }
 local REPORTS = { "art_theater", "lang_translation" }
-local FEE, WINDOW = 40, 180
+local FEE, WINDOW, PROFESSIONAL_LEVEL = 40, 180, 5
+local PROGRAMS = {
+	{ id = "classic", title = "실내 악단의 첫 정기 연주",
+		rehearsal = "악장이 객석을 가리켰다. “맨 뒤 자리에서도 둘째 선율이 들리는지 봐 주시오.” 저녁 전까지 악단은 같은 구절을 세 번 고쳐 맞췄다.",
+		ending = "마지막 음이 잦아들었는데도 뒷줄 관객은 잠시 자리에서 일어나지 않았다. 악장은 그 침묵이 제일 정확한 박수라고 했다." },
+	{ id = "opera", title = "오페라 초연 · 돌아오지 않는 배",
+		rehearsal = "대본 작가가 마지막 장을 덮었다. “배가 돌아오지 않아도, 기다린 사람의 이야기는 끝나지 않아요.” 작곡가는 그 한 줄을 마지막 아리아로 옮겼다.",
+		ending = "배 그림자가 막 뒤에서 사라졌다. 혼자 남은 가수의 마지막 노래가 끝나자, 관객은 늦게야 무대가 비었다는 걸 알아차렸다." },
+}
 
 local function key(label, portId)
 	return "culture-theatre:" .. label .. ":" .. portId
@@ -70,7 +78,48 @@ function Theatre.create(D, S)
 		return { title = "도시 공연", text = "이 도시에서 공연을 열면 다른 도시 극장의 초청으로 이어져요.", action = "open", fee = FEE }
 	end
 
+	-- Both programs use the same established venue. No exclusive choice,
+	-- no new admission charge or reward, and no asset/audio loading side effects.
+	function V.programs(state)
+		local portId = state.portId
+		if type(state.day) ~= "number" or not venue(state, portId) then return nil end
+		local last = state.academy and state.academy.last or {}
+		local qualified = type(last[key("local", portId)]) == "number" or type(last[key("host", portId)]) == "number"
+		local level = S.Harbor.level(state, portId)
+		local adopted = S.Econ and S.Econ.performanceRepertoryOpen and S.Econ.performanceRepertoryOpen(state, portId) == true
+		local why = if level < PROFESSIONAL_LEVEL then "항구를 5단계까지 투자하세요."
+			elseif not qualified then "이 공연장에서 기존 지역 공연 또는 초청 공연을 먼저 마치세요."
+			elseif not adopted then "예술의 ‘극장’과 ‘번역서’를 보고하고, 이 도시의 기술표에서 ‘공연 편성법’을 실용화하세요."
+			elseif state.pendingBattle or state.war or state.seaBoss or state.voyageChoice or not legal(state, portId)
+			then "항구에 안정적으로 돌아온 뒤 공연을 진행하세요." else nil
+		local rows = {}
+		for _, program in ipairs(PROGRAMS) do
+			local prepared = last[key(program.id .. "-rehearsal", portId)]
+			local done = last[key(program.id .. "-show", portId)]
+			local step = if type(done) == "number" then "done" elseif type(prepared) == "number" then "show" else "rehearsal"
+			table.insert(rows, {
+				id = program.id, title = program.title, step = step,
+				text = if step == "done" then program.ending elseif step == "show" then program.rehearsal else nil,
+				action = if not why and step ~= "done" then program.id .. "-" .. step else nil,
+			})
+		end
+		return { portId = portId, level = level, requiredLevel = PROFESSIONAL_LEVEL, why = why, rows = rows,
+			technologyId = "performance_repertory", technologyReady = adopted == true }
+	end
+
 	function V.play(state, p)
+		if type(p) == "table" and type(p.kind) == "string"
+			and (string.match(p.kind, "^classic%-") or string.match(p.kind, "^opera%-")) then
+			local programView = V.programs(state)
+			for _, row in programView and programView.rows or {} do
+				if row.action and p.kind == row.action then
+					-- An existing local/host record was required above.
+					state.academy.last[key(row.action, state.portId)] = state.day
+					return true, row.title .. (if row.step == "show" then " 공연을 마쳤어요." else " 리허설을 마쳤어요.")
+				end
+			end
+			return false, "이 공연장의 현재 단계에서 진행할 수 없는 공연이에요."
+		end
 		local v = V.view(state)
 		if type(p) ~= "table" or not v or not v.action or p.kind ~= v.action then
 			return false, "지금 진행할 수 있는 공연이 없어요."

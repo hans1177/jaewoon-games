@@ -3732,6 +3732,21 @@ do
 				todo += 1
 			end
 		end
+		local stageProgram = view.academy and view.academy.theatrePrograms
+		if stageProgram and stageProgram.portId == view.player.portId then
+			local remaining = 0
+			for _, program in stageProgram.rows or {} do if program.step ~= "done" then remaining += 1 end end
+			if remaining>0 then
+				local card=goal("공연장 · 전문 공연",stageProgram.why or "기존 공연장에서 오페라와 기악 공연을 모두 올릴 수 있어요.",nil,COLORS.gold)
+				mkButton(card,"공연장 장부 열기",COLORS.paper,UDim2.new(1,0,0,46),function()
+					if not view or not view.player or view.player.portId ~= stageProgram.portId then return end
+					close()
+					H.scholarPage = "academy"
+					openTab("scholar",nil,nil,nil,true)
+				end,true).LayoutOrder=4
+				todo += 1
+			end
+		end
 		local kitchen = view.tavernKitchen
 		if kitchen and kitchen.portId == view.player.portId and kitchen.phase ~= "running" and kitchen.phase ~= "regional_done" then
 			local title = if kitchen.regional then "주점 · 현지 조리법" else "주점 · 요리와 운영권"
@@ -15656,6 +15671,30 @@ function RENDERERS.explore()
 							return mkRow(content, entry.title, entry.text, buttons, 76)
 						end)
 					end
+					if ac.theatrePrograms then
+						add(function() return mkHeader(content, "공연장 · 전문 공연") end)
+						local programs = ac.theatrePrograms
+						if programs.why then
+							add(function()
+								local buttons = {}
+								if not programs.technologyReady then
+									table.insert(buttons,{ text = "기술 보기", color = COLORS.blue,
+										onClick = function() H.goAdvice("tech",{techId=programs.technologyId}) end })
+								end
+								return mkRow(content,"해금 조건",programs.why,buttons,78)
+							end)
+						end
+						for _, program in programs.rows do
+							add(function()
+								local buttons = {}
+								if program.action then
+									table.insert(buttons, { text = if program.step == "show" then "공연 올리기" else "리허설 시작",
+										color = COLORS.gold, onClick = function() call("TheatreExchange", { kind = program.action }) end })
+								end
+								return mkRow(content,program.title,program.text or (if program.action then "공연장 장부에 들어온 새 작품." else "공연장 발전 후 진행"),buttons,114)
+							end)
+						end
+					end
 					add(function() return mkHeader(content, "학회 발표 · 공동 연구") end)
 					local orderedPresent = table.clone(ac.present)
 					local originalOrder = {}
@@ -21910,6 +21949,7 @@ local function renderCodexOverview()
 								elseif node.warehouseBudgetShare then
 								string.format("주택이 충분할 때 공사비 최대 %d%%를 부족한 기존 창고에 우선 배정", math.floor(node.warehouseBudgetShare * 100 + 0.5))
 								elseif node.grainRelief then "흉작으로 식량이 부족할 때 창고의 남는 쌀로 그날 주민 배식"
+								elseif node.performanceRepertory then "같은 공연장에서 클래식 기악과 오페라가 모두 열림 · 기존 공연 및 항구 투자 조건 별도"
 								elseif node.archivedTheatreInvites then "운영 중인 극장에서 만료된 런던 초청을 조건 충족 시 한 번 상연"
 								elseif node.capacityBonus and study.product then
 								string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
