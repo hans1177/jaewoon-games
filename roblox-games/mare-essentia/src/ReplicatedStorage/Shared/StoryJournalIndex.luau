@@ -236,6 +236,24 @@ function J.collect(ctx,view)
 		end
 	end
 
+	-- One narrative line: the unchosen ending is never shown as a second quest.
+	local silver=ctx.Quests.PortobeloSilver
+	if silver and (here==silver.port or A.questStatus(view,silver.lead)=="done") then
+		local ns={}
+		for i,id in silver.nodes(view) do
+			local q=id and ctx.Quests.ById[id]
+			if q then
+				local n=questNode(ctx,A,view,q,i)
+				if id==silver.compare and n.status=="done" then n.knowledge=silver.ledger end
+				table.insert(ns,n)
+			else
+				table.insert(ns,node(silver.key..":ending",i,"남겨야 할 기록",silver.port,"clue","사본을 받을 사람을 먼저 정하세요."))
+			end
+		end
+		add({key=silver.key,id=silver.key,name=silver.title,region="new_world",category="history",location="포르토벨로",
+			nodes=ns,edges=linear(ns),teaser=silver.teaser,openKind="portobeloSilver"})
+	end
+
 	for _, arc in A.CompanionStories do
 		local r=(view.companionStories or {})[arc.id]
 		if not r then continue end

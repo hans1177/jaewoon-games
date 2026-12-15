@@ -4581,6 +4581,22 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			H.call("ReportKnowledge",{scholarId="port_report",cardId=id})
 			H.openCardAcquisition(storyRegion,selectedNode,nil,previous)
 		end,
+		onPortobeloSilverAction=function(id,action,value)
+			local silver=quests.PortobeloSilver
+			if not silver or not view or busy or inField or sceneHold or H.sceneBusy then return end
+			for _,step in silver.actions(id,view) do
+				if step.kind~=action or step.value~=value then continue end
+				close();closeDeck()
+				if action=="Trade" then openTab("trade",nil,nil,nil,true);return end
+				if action=="ReportKnowledge" then
+					H.call("ReportKnowledge",{scholarId="port_report",cardId=silver.ledger})
+				else
+					H.call(action,{questId=id,value=value})
+				end
+				H.openStoryJournal(id)
+				return
+			end
+		end,
 		onTrackGoal=function(id,storyRegion,selectedNode)
 			local def=quests.ById[id]
 			if busy or not def or not def.cardAcquisitionGoal then return end
