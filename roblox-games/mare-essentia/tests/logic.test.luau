@@ -1138,7 +1138,8 @@ local function extraTests()
 		check("자원 분류: 기존 제작 가공품 전체 분류 자동 연결", processedCount == #D.ProductionChains.Recipes)
 		check("지역 브랜드 15종 백과·교역품 데이터 등록", brandCount == #D.ProductionChains.Brands and brandCount == 15)
 
-		check("지식 분류: 기존 57개 유지 + 약용식물학 융합만 추가", #tree.Disciplines == 58 and tree.DisciplineById.medicinal_botany ~= nil)
+		check("지식 분류: 기존 57개 유지 + 약용식물학·요리 추가", #tree.Disciplines == 59 and tree.DisciplineById.medicinal_botany ~= nil
+			and tree.DisciplineById.cooking ~= nil and tree.DisciplineById.cooking.parent == "agronomy")
 		local promotedCount, promotedLinked, duplicateAcademy = 0, 0, nil
 		local namesSeen = {}
 		for _, d in tree.Disciplines do
@@ -1153,7 +1154,9 @@ local function extraTests()
 			promotedLinked += 1
 			check("세부 학문: 기존 카드 참조 유효 " .. id, collection.ById[id] ~= nil and tree.ById[id] ~= nil and #discIds >= 1)
 		end
-		check("학문 확장: 기존 36개 유지 + 약용식물학 융합만 활성, 기존 카드 73장 이상 연결", promotedCount == 37 and tree.Promoted.medicinal_botany and promotedLinked >= 73 and duplicateAcademy == nil)
+		check("학문 확장: 기존 36개 유지 + 약용식물학·요리 활성, 기존 카드 73장 이상 연결",
+			promotedCount == 38 and tree.Promoted.medicinal_botany and tree.Promoted.cooking and promotedLinked >= 73 and duplicateAcademy == nil
+			and tree.ById.recipe_tavern_busan and tree.ById.recipe_tavern_busan.disc == "cooking")
 
 		-- [학문 보고 경로] 활성 학문은 직접 담당 학자가 있거나 기존 승격 학문의 상위 학자를 통해 보고 가능해야 한다.
 		local scholarsForDiscipline = {}
@@ -1175,7 +1178,7 @@ local function extraTests()
 			if not reachable then table.insert(unreportable, discipline.id) end
 		end
 		check("백과→학문: 기존 및 융합 활성 학문 모두 학자 보고 경로 존재",
-			#tree.Disciplines == 58 and #unreportable == 0, table.concat(unreportable, ", "))
+			#tree.Disciplines == 59 and #unreportable == 0, table.concat(unreportable, ", "))
 		-- [실제 보고] 미보고 금융·전승·잃어버린 대륙학도 기존 reported 키를 사용한다.
 		local tradingScholar = newState("england")
 		tradingScholar.portId = "hamburg"
