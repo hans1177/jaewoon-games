@@ -78,9 +78,9 @@ return function(D, S)
 	end
 
 	local function hostReady(host)
-		return rules ~= nil and catalog ~= nil and host ~= nil and type(host.now) == "function" and type(host.nonce) == "function"
+		return not not (rules and catalog and host and type(host.now) == "function" and type(host.nonce) == "function"
 			and type(host.seed) == "function" and type(host.modelReady) == "function"
-			and type(host.resolveEncounter) == "function" and type(host.commitCatch) == "function"
+			and type(host.resolveEncounter) == "function" and type(host.commitCatch) == "function")
 	end
 
 	-- Read-only capability for the guide. Do not ask the provider to create a
