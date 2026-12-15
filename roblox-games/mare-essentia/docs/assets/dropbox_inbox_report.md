@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-14 22:15 UTC
+갱신: 2026-12-15 02:33 UTC
 
 ## 전체 대기·재검사
 
@@ -17,7 +17,8 @@
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
 | Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 51 |
-| People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
+| People | DROPBOX_NETWORK_ERROR | 1 |
+| People | MODEL_RESIDENT_REVIEW_REQUIRED | 7 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 10 |
 | Town | MODEL_PROOF_INVALID | 1 |
 | Town | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING | 44 |
@@ -27,6 +28,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-15T02:31Z | `/Vibe2Transfer/inbox/People/hair_korea_female.glb` | 재검사 | DROPBOX_NETWORK_ERROR |
 | 2026-12-14T22:15Z | `/Vibe2Transfer/inbox/Animals/am_macaw.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T22:15Z | `/Vibe2Transfer/inbox/Animals/am_toucan.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-14T22:15Z | `/Vibe2Transfer/inbox/Animals/pac_kiwi.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
@@ -106,4 +108,3 @@
 | 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_crane.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_cuttlefish.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
 | 2026-12-13T19:06Z | `/Vibe2Transfer/inbox/CardArt/zoo_crab_hermit.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
-| 2026-12-13T18:45Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo_lake.png` | 거부 | ZOOLOGY_ORIGINAL_RGBA_REQUIRED |
