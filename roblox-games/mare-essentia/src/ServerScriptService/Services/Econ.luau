@@ -381,6 +381,22 @@ return function(D, S)
 		return town ~= nil and town.civTech[node.id] == true and (town.bld[node.facility] or 0) >= 1
 	end
 
+	-- Read authoritative, current local ownership/technologies. Private
+	-- investment never changes the world treasury, stock or population.
+	function X.cityInvestmentContext(state)
+		local w = ensure(state)
+		local t = w and w.towns[state.portId]
+		if not (t and w.nations and E.Nations and E.Nations.portOwner) then return nil end
+		local home = (D.Specialties and D.Specialties.NationPower and D.Specialties.NationPower[state.nationId]) or state.nationId
+		if type(home) ~= "string" or not w.nations.states[home] then return nil end
+		local tariff = E.Nations.tariffPolicy(w.nations, w, state.portId, home)
+		if not tariff then return nil end
+		local native = w.nations.liege[t.country] or t.country
+		return { embargo = tariff.closed == true, tech = t.civTech,
+			crisis = X.crisis(state, state.portId),
+			nativeAuthority = E.Nations.portOwner(w.nations, w, state.portId) == native }
+	end
+
 	function X.town(state, portId)
 		local w = ensure(state)
 		if not w then return nil end
