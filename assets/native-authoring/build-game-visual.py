@@ -2154,6 +2154,7 @@ def building_asset():
     interior_door_height=2.10
     partition_half=.08
     interior_stair_clearance=None
+    interior_route_evidence=None
     if interior=='TWO_ROOMS' and storeys==1:
         ix=hw-thickness
         iy=hd-thickness
@@ -2180,7 +2181,7 @@ def building_asset():
         divider_x=-.75  # 정면 중앙 출입구와 우측 계단을 침범하지 않는다.
         # 기존 계단 왼쪽 난간 바깥부터 칸막이까지의 유효 폭.
         stair_left=ix-.12-stair_width
-        interior_stair_clearance=stair_left-(divider_x+partition_half)
+        interior_stair_clearance=stair_left-.09-(divider_x+partition_half)
         for floor in range(storeys):
             z=floor*level_h
             top=z+level_h-(.18 if floor<storeys-1 else 0.)
@@ -2253,6 +2254,52 @@ def building_asset():
             prism('Architecture_StairHandrail_%d'%level,
                   [(x0,base_z+.91),(x1,top_z+.91),(x1,top_z+.99),(x0,base_z+.99)],
                   rail_x-.04,rail_x+.04,timber,True)
+    # 기존 실내 벽/문/계단 단면에서 이동 후보 좌표를 자동 산출한다.
+    # 실제 메시 충돌이나 Roblox 경로 탐색 결과로 간주하지 않는다.
+    if purpose=='HOUSE' and interior=='TWO_ROOMS':
+        ix,iy=hw-thickness,hd-thickness
+        nodes=[]
+        edges=[]
+        for floor in range(storeys):
+            z=floor*level_h
+            prefix='F%d_'%floor
+            if storeys==1:
+                nodes.append({'id':prefix+'Hall','pointMeters':[0.,-iy/2,z]})
+                for tag,x in (('Left',-ix/2),('Right',ix/2)):
+                    nodes.extend(({'id':prefix+tag+'Door','pointMeters':[x,0.,z]},
+                                  {'id':prefix+tag+'Room','pointMeters':[x,iy/2,z]}))
+                    edges.extend(({'from':prefix+'Hall','to':prefix+tag+'Door','widthMeters':interior_door_width},
+                                  {'from':prefix+tag+'Door','to':prefix+tag+'Room','widthMeters':interior_door_width}))
+            else:
+                corridor_x=(divider_x+partition_half+sx0-.09)/2
+                front_y=(iy0+sy0)/2
+                rear_y=(iy1+sy1)/2
+                stair_x=(sx0+sx1)/2
+                nodes.extend(({'id':prefix+'Front','pointMeters':[corridor_x,front_y,z]},
+                              {'id':prefix+'Rear','pointMeters':[corridor_x,rear_y,z]},
+                              {'id':prefix+'StairFront','pointMeters':[stair_x,front_y,z]},
+                              {'id':prefix+'StairRear','pointMeters':[stair_x,rear_y,z]}))
+                edges.extend(({'from':prefix+'Front','to':prefix+'StairFront','widthMeters':sy0-iy0},
+                              {'from':prefix+'Rear','to':prefix+'StairRear','widthMeters':iy1-sy1}))
+                for tag,y in (('Front',-iy/2),('Rear',iy/2)):
+                    room_x=(-ix+divider_x-partition_half)/2
+                    nodes.extend(({'id':prefix+tag+'Junction','pointMeters':[corridor_x,y,z]},
+                                  {'id':prefix+tag+'Door','pointMeters':[divider_x,y,z]},
+                                  {'id':prefix+tag+'Room','pointMeters':[room_x,y,z]}))
+                    edges.extend(({'from':prefix+tag,'to':prefix+tag+'Junction','widthMeters':interior_stair_clearance},
+                                  {'from':prefix+tag+'Junction','to':prefix+tag+'Door','widthMeters':min(interior_stair_clearance,interior_door_width)},
+                                  {'from':prefix+tag+'Door','to':prefix+tag+'Room','widthMeters':interior_door_width}))
+                edges.append({'from':prefix+'FrontJunction','to':prefix+'RearJunction','widthMeters':interior_stair_clearance})
+                if floor>0:
+                    # 기존 회전 압출은 +Y 후면에서 -Y 정면으로 상승한다.
+                    edges.append({'from':'F%d_StairRear'%(floor-1),'to':prefix+'StairFront',
+                                  'widthMeters':stair_width-.085,'kind':'STAIR',
+                                  'riserMeters':step_rise,'treadMeters':step_run})
+        interior_route_evidence={'method':'AUTHORED_PARTITION_DOOR_STAIR_GEOMETRY',
+            'nodes':nodes,'undirectedEdges':edges,
+            'minimumNominalWidthMeters':min(edge['widthMeters'] for edge in edges),
+            'runtimeTraversalVerified':False,'collisionVerified':False,
+            'coordinateSpace':'BUILDING_LOCAL_METERS'}
     rise=hw*(.95 if north else .48)
     overhang=.24 if north else .36
     outer=hw+overhang
@@ -3083,6 +3130,7 @@ def building_asset():
         'interiorDoorCount':2*storeys if interior=='TWO_ROOMS' else 0,
         'interiorCorridorCount':storeys if interior=='TWO_ROOMS' and storeys>1 else 0,
         'interiorStairClearanceMeters':interior_stair_clearance,
+        'interiorRouteEvidence':interior_route_evidence,
         'interiorDoorWidthMeters':interior_door_width if interior=='TWO_ROOMS' else None,
         'interiorDoorHeightMeters':interior_door_height if interior=='TWO_ROOMS' else None,
         'stairFlights':storeys-1,'stepsPerFlight':stair_count,
