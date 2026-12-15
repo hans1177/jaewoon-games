@@ -588943,11 +588943,153 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5cb2ea97831eb40b316d0292",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19662",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "6547f4726a58e248cacda19118aefc2e74833502",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19662,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-fish-school-whale-gameplay",
+        "baseSha": "6547f4726a58e248cacda19118aefc2e74833502",
+        "headSha": "bdde1341c365764e02e551e8ada50ce5043faf09",
+        "mergeCommitSha": "cd52509404057eae62cc88692cb149caef26e5e8",
+        "mergedAt": "2026-12-15T05:59:11Z",
+        "authorLogin": "hans1177",
+        "titleHash": "d1af7f5bf4f17ec50d7bab2002812e73319665f3fa82261f87f4a709ee5b2cca",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-fish-school-whale-gameplay",
+        "candidateSha": "bdde1341c365764e02e551e8ada50ce5043faf09"
+      },
+      "changeStats": {
+        "changedFileCount": 16,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 1763,
+        "deletedLineCount": 120,
+        "changedFiles": [
+          "assets/native-authoring/build-game-visual.py",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/BOSS_BRIEF.md",
+          "roblox-games/mare-essentia/docs/MARINE_ANIMAL_AND_LEGENDARY_CAPTURE_BRIEF.md",
+          "roblox-games/mare-essentia/docs/START_NATION_FLAGS_1517.md",
+          "roblox-games/mare-essentia/docs/ZOOLOGY_ANIMAL_PRODUCTION_GUIDE.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChestRewardVisual.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureCatalog.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureHud.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureRules.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StartFlags.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+        ],
+        "codingRelevantFiles": [
+          "assets/native-authoring/build-game-visual.py",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChestRewardVisual.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureCatalog.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureHud.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureRules.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StartFlags.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19662",
+        "merge-commit:cd52509404057eae62cc88692cb149caef26e5e8",
+        "base-main:6547f4726a58e248cacda19118aefc2e74833502"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4324
+    "total": 4325
   }
 }
