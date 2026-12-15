@@ -3697,30 +3697,42 @@ def render_animal_review_candidates(report, out):
         with open(culture_brief, encoding="utf-8") as handle:
             town_slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M))
         culture_names = {culture + "_" + slot for culture in cultures for slot in town_slots}
+        # 기존 derivedPortModel 장부는 항구뿐 아니라 정확한 해양 배경 슬롯에도 재사용한다.
+        naval_brief = os.path.join(root, "docs", "battle_backdrops", "backdrop_prompts.csv")
+        with open(naval_brief, encoding="utf-8-sig", newline="") as handle:
+            naval_names = {row["asset_id"] for row in csv.DictReader(handle)
+                           if row["category"] in ("naval-near", "naval-mid", "naval-far")
+                           and re.fullmatch(r"sea_[a-z0-9_]+_" + row["category"][6:], row["asset_id"])}
         groups = {}
-        for folder in ("inbox-hold", "inbox"):
-            directory = os.path.join(root, "assets", folder, "Town")
-            if not os.path.isdir(directory) or os.path.realpath(directory) != os.path.abspath(directory):
-                continue
-            for fn in sorted(os.listdir(directory)):
-                if re.fullmatch(r"[a-z0-9_]+\.glb", fn):
-                    groups.setdefault(fn, []).append(os.path.join(directory, fn))
+        for kind in ("Town", "Naval"):
+            for folder in ("inbox-hold", "inbox"):
+                directory = os.path.join(root, "assets", folder, kind)
+                if not os.path.isdir(directory) or os.path.realpath(directory) != os.path.abspath(directory):
+                    continue
+                for fn in sorted(os.listdir(directory)):
+                    if re.fullmatch(r"[a-z0-9_]+\.glb", fn):
+                        groups.setdefault((kind, fn), []).append(os.path.join(directory, fn))
         scenes = report.setdefault("sceneCandidates", [])
         scenes[:] = [row for row in scenes if row.get("derivedPortModel") is not True]
-        for fn, sources in sorted(groups.items()):
+        for (kind, fn), sources in sorted(groups.items()):
             name = fn[:-4]
-            key = "Town/" + name
+            key = kind + "/" + name
             if registry.get(key, {}).get("assetId"):
                 continue
             port = next((v for v in port_docs if name.startswith(v + "_")), None)
             common = name in culture_names
-            if not port and not common:
-                continue
-            brief_path = culture_brief if common else os.path.join(ports, port + ".md")
+            if kind == "Naval":
+                if name not in naval_names:
+                    continue
+                brief_path = naval_brief
+            else:
+                if not port and not common:
+                    continue
+                brief_path = culture_brief if common else os.path.join(ports, port + ".md")
             try:
                 with open(brief_path, "rb") as handle:
                     brief = handle.read()
-                if not common and not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
+                if kind == "Town" and not common and not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
                     continue
                 source = sources[0]
                 proof_path = source + ".license.json"
@@ -3733,8 +3745,10 @@ def render_animal_review_candidates(report, out):
                 with open(proof_path, "rb") as handle:
                     raw = handle.read(MAX_PROOF + 1)
                 proof = json.loads(raw)
-                if (proof.get("derived") is not True or proof.get("refinementVersion")
-                        or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED")):
+                if (proof.get("refinementVersion") or proof.get("requiredSubjectDetailsMissing") is True
+                        or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED")
+                        or proof.get("intakeMode") == "PRIVATE_ARCHIVE_ONLY"
+                        or re.match(r"^(?:HOLD|BLOCKED|PENDING|REJECTED)(?:_|$)", str(proof.get("registrationStatus", "")))):
                     continue
                 # 보관/입고의 같은 이름 원본이 다르면 임의 선택 금지.
                 conflict = False
@@ -3751,8 +3765,8 @@ def render_animal_review_candidates(report, out):
                                                text=True, timeout=20, stderr=subprocess.DEVNULL).strip() != blob_sha(payload)
                        for file, payload in ((source, data), (proof_path, raw), (brief_path, brief))):
                     continue
-                checked, reason = check_model_proof("Town", fn, data, raw, transfer_only=True)
-                if not checked or reason:
+                checked, reason = check_model_proof(kind, fn, data, raw, transfer_only=True)
+                if not checked or reason or checked.get("derived") is not True:
                     continue
                 digest = hashlib.sha256(data).hexdigest()
                 if any(v.get("sourceSha256") == digest and k != key for k, v in registry.items()):
@@ -3760,7 +3774,7 @@ def render_animal_review_candidates(report, out):
                 geometry = inspect_held_animal_glb(data)
             except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error, subprocess.SubprocessError):
                 continue
-            scenes.append({"name": name, "sceneKind": "Town", "targets": [key], "source": source,
+            scenes.append({"name": name, "sceneKind": kind, "targets": [key], "source": source,
                            "directModel": True, "derivedPortModel": True,
                            "requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True,
                            "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
@@ -3989,7 +4003,7 @@ def render_animal_review_candidates(report, out):
             and os.environ.get("MARE_DERIVED_PORT_VISION_MODEL") == "qwen3-vl:2b-instruct"
             and pending_scene is not None and pending_scene.get("derivedPortModel") is True):
         eligible = [row for row in pending_scenes if row not in selected and row not in deferred
-                    and row.get("sceneKind") == "Town" and row.get("derivedPortModel") is True
+                    and row.get("sceneKind") in ("Town", "Naval") and row.get("derivedPortModel") is True
                     and row.get("sourceProvenanceVerified") is True
                     and row.get("regionalAdaptationRequired") is not True]
         # 신규·오래 기다린 원본부터. 이전 렌더 기록은 순서에만 사용하고 승인으로 쓰지 않는다.
