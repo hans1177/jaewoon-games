@@ -111,8 +111,8 @@ const DOMAIN_PATTERNS=freeze({
   RECOVERY:/recovery|recover|retry|requeue|bottleneck|stale|checkpoint|fallback|repair.?loop|resume.?exact/i,
   SECURITY:/security|malware|virus|attack|secret|token|credential|supply.?chain|prompt.?injection|exfiltrat|backdoor|privilege|tamper/i,
   PERFORMANCE:/performance|fps|frame|memory|cpu|jank|pool|latency/i,
-  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model|\bglb\b|mesh|rigging|skin.?weight|자산.?제작|원본.?제작|메시|골격|리깅|스킨.?가중치|텍스처|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
-  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|mesh.?reduc|skin.?deform|uv.?seam|자산.?가공|피부.?변형|메시.?경량화|텍스처.?압축|가중치.?보정|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
+  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model|\bglb\b|mesh|rigging|skin.?weight|hair.?author|hair.?mesh|beard.?mesh|헤어|수염|모발|자산.?제작|원본.?제작|메시|골격|리깅|스킨.?가중치|텍스처|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
+  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|mesh.?reduc|skin.?deform|uv.?seam|hair.?fit|hair.?density|hair.?length|모발.?밀도|모발.?길이|헤어.?피팅|자산.?가공|피부.?변형|메시.?경량화|텍스처.?압축|가중치.?보정|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
   LIVING_MOTION:/living.?motion|idle.?breath|breath|locomotion.?blend|idle.?walk.?run|turn.?smooth|secondary.?motion|foot.?slid|foot.?plant|접지|발.?미끄럼|보행.?모션|기립.?모션|후행.?움직임|숨쉬기|부드러운.?이동/i,
   ANIMATION_FEEL:/animation.?feel|anticipation|hit.?stop|recoil|recovery|overshoot|settle|smear|squash|stretch|타격감|반동|복귀|예비.?동작/i,
   VFX:/\bvfx\b|particle|trail|afterimage|hit.?flash|shockwave|impact.?wave|telegraph|glow|이펙트|잔상|파티클|충격파/i,
@@ -1403,8 +1403,9 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
   // Clothing fitting tasks should not be led by unrelated generic Roblox history.
   const fittingScope=/clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|rouen-wardrobe|복장[ \t]*피팅|의상[ \t]*관통/i;
   const fittingTask=fittingScope.test(codingScopeText);
-  const assetTask=[...primaryDomains,...secondaryDomains].some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d))
-    &&/asset|\bglb\b|mesh|rigging|texture|material|자산|제작기|메시|골격|리깅|스킨|재질|텍스처|가축|복장/i.test(clean(task.goal)+' '+(task.responsibleFiles||[]).join(' '));
+  const explicitHairTask=engine==='roblox'&&gameId==='mare-essentia'&&task.assetAuthoring?.module==='hair';
+  const assetTask=explicitHairTask||[...primaryDomains,...secondaryDomains].some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d))
+    &&/asset|\bglb\b|mesh|rigging|texture|material|\bhair\b|beard|자산|제작기|메시|골격|리깅|스킨|재질|텍스처|가축|복장|헤어|수염/i.test(clean(task.goal)+' '+(task.responsibleFiles||[]).join(' '));
   const ranked=(normalizedExperience.records||[]).filter(record=>record.verified===true&&record.reusable===true
     &&record.retrievalEligible!==false&&knowledgeStateFor(mastery,'EXPERIENCE',record.id)!=='RETIRED').map(record=>{
     let score=0;const reasons=[];
@@ -3594,7 +3595,7 @@ function verifiedRobloxCloudReusablePatterns(binding={}){
   if(binding?.pass===true&&binding.exactAssetLearning===true)domains.push('ASSET_PRODUCTION','ASSET_ADAPTATION');
   return uniq(domains.map(domain=>'verified-open-cloud-runtime:'+lower(domain).replaceAll('_','-')));
 }
-export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}){
+export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={},assetRegistryInput={}){
   const records=[];
   for(const item of companyQueueInput?.items||companyQueueInput?.projects||[]){
     const gameId=clean(item?.gameId||item?.id);
@@ -3630,6 +3631,46 @@ export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}
       gameId,binding.sourceRevision,binding.artifactIdentity,String(binding.artifactRunId),
       binding.universeId,binding.placeId,String(binding.versionNumber)
     ].join('|'));
+    // 기존 공용 자산 승격의 실물 검증과 정확한 클라우드 실행이 모두 확인된 경우만 제작 수치를 학습한다.
+    const recipeEvidence=[];
+    if(gameId==='mare-essentia'&&binding.exactAssetLearning){
+      const plan=item.robloxAssetRuntimePromotionPlan,studio=item.robloxInternalVibePlayEvidence||{};
+      const runtimeEvidenceId=clean(studio.sessionId||studio.workflowRunId||item.robloxInternalPlaytestPassedAt||binding.sourceRevision);
+      if(plan?.status==='PENDING_EXACT_NATIVE_RUNTIME'&&plan.gameId===gameId&&plan.promotedMainSha===binding.sourceRevision
+        &&item.robloxInternalPlaytestPassed===true&&studio.pass===true&&studio.currentSourceArtifactBinding===true
+        &&studio.sourceRevision===binding.sourceRevision&&studio.artifactIdentity===binding.artifactIdentity
+        &&(studio.scenarioCoverage||[]).some(row=>row?.id==='adaptive-performance-budget'&&row.pass===true)){
+        const candidates=(Array.isArray(plan.candidates)?plan.candidates:[]).filter(row=>
+          row?.generatedByDeclaredRecipe===true&&row.persistedForCandidate===true&&row.candidateSourceBindingVerified===true
+          &&/^assets\/generated\/roblox\/mare-essentia\/(?:item|prop)-hair-[0-9a-f]{16}\/asset\.glb$/.test(clean(row.path))
+          &&/^[0-9a-f]{64}$/.test(clean(row.sourceHash))&&/^[0-9a-f]{64}$/.test(clean(row.artifactHash))
+          &&lower(row.license)==='project-original');
+        const verified=[];
+        for(const row of candidates){
+          const matches=(Array.isArray(assetRegistryInput.assets)?assetRegistryInput.assets:[]).filter(asset=>asset.id===row.assetId);
+          if(matches.length!==1)continue;
+          const asset=matches[0],proof=asset.promotionEvidence||{},render=proof.nativeRenderInspection||{};
+          if(asset.path!==row.path||upper(asset.platform)!=='ROBLOX'||lower(asset.license)!=='project-original'
+            ||asset.productionVerified!==true||asset.verifiedCompanyReusable!==true
+            ||asset.runtimeVerificationState!=='VERIFIED_NATIVE_RUNTIME'
+            ||!(asset.consumerGameIds||[]).includes(gameId)||asset.sourceHash!==row.sourceHash||asset.artifactHash!==row.artifactHash
+            ||proof.assetId!==row.assetId||proof.sourceHash!==row.sourceHash||proof.artifactHash!==row.artifactHash
+            ||proof.runtimeEvidenceId!==runtimeEvidenceId
+            ||['nativeBindingPass','visualRuntimePass','mobilePerformancePass','regressionPass','licenseProvenancePass'].some(k=>proof[k]!==true)
+            ||render.inspector!=='ROBLOX_STUDIO_RUNTIME'||!clean(render.sceneId)
+            ||!/^[0-9a-f]{64}$/i.test(clean(render.captureSha256))
+            ||!Number.isSafeInteger(render.meshCount)||render.meshCount<1
+            ||!Number.isSafeInteger(render.triangleCount)||render.triangleCount<1)continue;
+          verified.push(row);
+        }
+        if(verified.length===1){
+          const row=verified[0];
+          recipeEvidence.push('asset-source-sha256:'+row.artifactHash,
+            'asset-authoring-evidence:'+row.path.replace(/asset\.glb$/,'evidence.json'),
+            'runtime-evidence-ref:company-asset-library.json#'+row.assetId);
+        }
+      }
+    }
     const evidence=[
       'roblox-open-cloud-runtime:PASS',
       'roblox-open-cloud-exact-candidate:PASS',
@@ -3650,14 +3691,15 @@ export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}
       'universe-id:'+binding.universeId,
       'place-id:'+binding.placeId,
       'place-version:'+String(binding.versionNumber),
-      'roblox-open-cloud-outcome-id:'+outcomeId
+      'roblox-open-cloud-outcome-id:'+outcomeId,
+      ...recipeEvidence
     ].filter(Boolean);
     records.push({
       id:outcomeId,gameId,engine:'roblox',departments:['development','qa','learning'],
       taskType:'roblox-open-cloud-runtime',
       problem:'exact Roblox cloud candidate must preserve server authority, replication, persistence, mobile UI, QA, and regression on the published version',
       goal:'reuse only verified Open Cloud runtime and QA/regression coding outcomes for future Roblox development',
-      change:patterns.join(' | '),outcome:'PASS',failureCause:null,
+      change:patterns.join(' | ')+(recipeEvidence.length?' | verified hair asset recipe '+outcomeId:''),outcome:'PASS',failureCause:null,
       qa:['ROBLOX_OFFICIAL_CLOUD_API_ONLY','EXACT_SOURCE_ARTIFACT_UNIVERSE_PLACE_VERSION','SERVER_CLIENT_BOUNDARY','MOBILE_UI','INDEPENDENT_QA','REGRESSION'],
       build:binding.artifactIdentity,evidence,reusablePatterns:patterns,avoidPatterns:[],
       verified:true,reusable:true,confirmations:1,nativeRuntimeVerified:true,runtimeVerified:true,cloudRuntimeVerified:true,
@@ -3668,13 +3710,25 @@ export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}
   }
   return{version:1,kind:'verified-roblox-open-cloud-runtime-experience',records,positive:records.filter(row=>row.outcome==='PASS').length,negative:records.filter(row=>row.outcome==='FAIL').length,authority:'roblox-official-cloud-runtime-to-existing-learning-motor-only'};
 }
-export function mergeVerifiedRobloxCloudRuntimeExperienceMemory(experienceInput={},companyQueueInput={}){
+export function mergeVerifiedRobloxCloudRuntimeExperienceMemory(experienceInput={},companyQueueInput={},assetRegistryInput={}){
   const current=createVibeExperienceMemory(experienceInput);
-  const extracted=collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput);
+  const extracted=collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput,assetRegistryInput);
   const persisted=new Set((current.records||[]).flatMap(row=>row?.evidence||[]).map(clean).filter(value=>value.startsWith('roblox-open-cloud-outcome-id:')));
   const fresh=extracted.records.filter(row=>!persisted.has('roblox-open-cloud-outcome-id:'+clean(row.id)));
-  if(!fresh.length)return{memory:current,changed:false,added:0,positive:0,negative:0,candidates:extracted.records.length};
-  return{memory:createVibeExperienceMemory({records:[...(current.records||[]),...fresh]}),changed:true,added:fresh.length,positive:fresh.filter(row=>row.outcome==='PASS').length,negative:fresh.filter(row=>row.outcome==='FAIL').length,candidates:extracted.records.length};
+  // 늦게 도착한 실물 증빙은 기존 동일 실행의 기록만 보강한다. 중복 XP는 금지한다.
+  let enriched=0;
+  const updated=(current.records||[]).map(row=>{
+    const markers=(row.evidence||[]).filter(value=>value.startsWith('roblox-open-cloud-outcome-id:'));
+    if(markers.length!==1||row.outcome!=='PASS'||(row.evidence||[]).some(value=>value.startsWith('asset-authoring-evidence:')))return row;
+    const exact=extracted.records.find(candidate=>markers[0]==='roblox-open-cloud-outcome-id:'+candidate.id
+      &&candidate.outcome==='PASS'&&candidate.gameId===row.gameId);
+    const additions=(exact?.evidence||[]).filter(value=>/^(?:asset-source-sha256:|asset-authoring-evidence:|runtime-evidence-ref:)/.test(value));
+    if(additions.length!==3||!additions.some(value=>value.startsWith('asset-authoring-evidence:')))return row;
+    enriched++;
+    return {...row,evidence:uniq([...row.evidence,...additions]),change:exact.change};
+  });
+  if(!fresh.length&&!enriched)return{memory:current,changed:false,added:0,positive:0,negative:0,candidates:extracted.records.length};
+  return{memory:createVibeExperienceMemory({records:[...updated,...fresh]}),changed:true,added:fresh.length,positive:fresh.filter(row=>row.outcome==='PASS').length,negative:fresh.filter(row=>row.outcome==='FAIL').length,candidates:extracted.records.length};
 }
 
 function lastGraphicsEvolutionMarker(evidence=[],prefix=''){
@@ -3752,12 +3806,12 @@ export function mergeNativeMotionEvolutionEvidence({history=[],queueInput={},com
   }
   return {records,accepted,rejected,changed:accepted>0&&JSON.stringify(records)!==JSON.stringify(history)};
 }
-export function refreshLearningMotor({stateInput={},experienceInput={},codePatternsInput={},companyQueueInput={},queueInput={},roadmapInput={},externalRuntimeSamples=[],motionHistoryInput=[]}={}){
+export function refreshLearningMotor({stateInput={},experienceInput={},codePatternsInput={},companyQueueInput={},queueInput={},roadmapInput={},externalRuntimeSamples=[],motionHistoryInput=[],assetRegistryInput={}}={}){
   const motionEvolution=mergeNativeMotionEvolutionEvidence({history:motionHistoryInput,queueInput,companyQueueInput});
   const priorStateSemantic=learningStateSemanticSnapshot(stateInput);
   const specializedExperience=mergeVerifiedSpecializedQueueExperienceMemory(experienceInput,queueInput);
-  const cloudExperience=mergeVerifiedRobloxCloudRuntimeExperienceMemory(specializedExperience.memory,companyQueueInput);
-  const cloudExtracted=collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput);
+  const cloudExperience=mergeVerifiedRobloxCloudRuntimeExperienceMemory(specializedExperience.memory,companyQueueInput,assetRegistryInput);
+  const cloudExtracted=collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput,assetRegistryInput);
   const applied=applyVerifiedExperienceToMastery(stateInput,experienceInput);
   const cloudApplied=applyVerifiedExperienceToMastery(applied.state,cloudExtracted);
   const specializedApplied=applyVerifiedSpecializedQueueOutcomes(cloudApplied.state,queueInput);
@@ -3860,7 +3914,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(patternDelta)writeJson(codePatternsFile,patternLibrary);
   console.log('VIBE2_VERIFIED_PATTERN_REFRESH='+ (patternDelta?'EVIDENCE_DELTA':'NO_SUBSTANTIVE_CHANGE'));
   console.log('VIBE2_VERIFIED_PATTERN_ACTIVE='+ (patternLibrary.patterns||[]).filter(row=>row.retrievalEligible!==false).length);
-  const result=refreshLearningMotor({stateInput:readJson(stateFile,{}),experienceInput:readJson(experienceFile,{records:[]}),codePatternsInput:patternLibrary,companyQueueInput:readJson(companyQueueFile,{items:[]}),queueInput:queueFile?readJson(queueFile,{tasks:[]}):{tasks:[]},roadmapInput:readJson(roadmapFile,{}),externalRuntimeSamples:readExternalGameplayPracticeSamples(clean(a['external-samples'])||new URL('../company-learning/training-samples',import.meta.url).pathname),motionHistoryInput});
+  const result=refreshLearningMotor({stateInput:readJson(stateFile,{}),experienceInput:readJson(experienceFile,{records:[]}),codePatternsInput:patternLibrary,companyQueueInput:readJson(companyQueueFile,{items:[]}),queueInput:queueFile?readJson(queueFile,{tasks:[]}):{tasks:[]},roadmapInput:readJson(roadmapFile,{}),externalRuntimeSamples:readExternalGameplayPracticeSamples(clean(a['external-samples'])||new URL('../company-learning/training-samples',import.meta.url).pathname),motionHistoryInput,assetRegistryInput:readJson(new URL('../company-asset-library.json',import.meta.url),{})});
   if(result.motionEvolution.changed){
     const candidatePath=path.resolve(motionHistoryFile),repoRoot=path.resolve('.');
     if(!candidatePath.startsWith(repoRoot+path.sep)||!candidatePath.endsWith('/company-learning/motion-evolution-history.json'))
