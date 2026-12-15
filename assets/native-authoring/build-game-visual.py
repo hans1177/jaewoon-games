@@ -1364,7 +1364,7 @@ def object_asset():
 
 
 # 건축 재질 생성의 단일 책임: 자체 제작과 승인 원본 가공에서 동일한 PBR 표면 사용.
-def architecture_surface_maps(surfaces,surface_size):
+def architecture_surface_maps(surfaces,surface_size,weathering=0.):
     for mat,kind,period,roughness in surfaces:
         height=array('f');colors=array('f');rough=array('f');normals=array('f')
         base=tuple(mat.diffuse_color[:3])
@@ -1433,6 +1433,30 @@ def architecture_surface_maps(surfaces,surface_size):
                     relief=.54+.15*variation+.08*grain-.30*joint
                 else:
                     relief=.55+.12*grain+.08*math.sin(math.tau*(5*u+7*v))
+                crack=erosion=moss=bleach=stain=0.
+                if weathering>0.:
+                    # 주기적 좌표를 사용해 반복 텍스처 경계에서 균열과 풍화가 끊어지지 않는다.
+                    wave=math.sin(math.tau*(3*u+2*v)+.48*math.sin(math.tau*5*v))
+                    branch=math.sin(math.tau*(5*u-3*v)+.30*math.cos(math.tau*4*u))
+                    patch=(math.sin(math.tau*(2*u+v))+math.cos(math.tau*(u-3*v))+
+                           math.sin(math.tau*(4*u-2*v)))/3
+                    masonry=kind in ('BRICK','STONE','CORAL','LATERITE','EARTH','PLASTER')
+                    if masonry:
+                        crack=weathering*max(0.,1.-abs(wave)/.065)*max(0.,min(1.,(patch+.30)*2.))
+                        crack=max(crack,weathering*.65*max(0.,1.-abs(branch)/.045)*max(0.,min(1.,patch*3.)))
+                        erosion=weathering*max(0.,patch)*(.45+.55*joint)
+                        if kind in ('STONE','CORAL','BRICK','PLASTER','LATERITE'):
+                            moss=weathering*max(0.,min(1.,(patch-.20)*2.4))*(.30+.70*joint)
+                        relief-=.16*crack+.10*erosion
+                    elif kind in ('TIMBER','SLATE','TERRACOTTA'):
+                        erosion=weathering*max(0.,patch)*.65
+                        crack=weathering*.6*max(0.,1.-abs(wave)/.045)*max(0.,patch)
+                        relief-=.09*crack+.08*erosion
+                        if kind in ('SLATE','TERRACOTTA'):
+                            moss=weathering*.55*max(0.,min(1.,(patch-.25)*2.))
+                    bleach=weathering*max(0.,-patch)*.28
+                    stain=weathering*max(0.,math.sin(math.tau*(7*u)+.18*math.sin(math.tau*v)))*max(0.,patch)*.22
+                    relief=max(0.,min(1.,relief))
                 height.append(relief)
                 mortar=(.40,.36,.29) if kind=='STONE' else (.43,.37,.31)
                 for channel,b in enumerate(base):
@@ -1444,10 +1468,15 @@ def architecture_surface_maps(surfaces,surface_size):
                         value=value*(1-joint)+mortar[channel]*joint
                     elif kind in ('TIMBER','SLATE','TERRACOTTA'):
                         value*=1-.34*joint
+                    if weathering>0.:
+                        # 재질에 맞춰 탈색·물때·이끼 색을 합성하고 균열은 높이/색상에 함께 반영한다.
+                        value=value*(1.-bleach)+(.65,.61,.54)[channel]*bleach
+                        value*=1.-min(.72,.55*crack+.16*erosion+stain)
+                        value=value*(1.-moss*.65)+(.13,.19,.075)[channel]*moss*.65
                     value=max(0.,min(1.,value))
                     colors.append(12.92*value if value<=.0031308 else 1.055*value**(1/2.4)-.055)
                 colors.append(1.)
-                rv=max(.70,min(.98,roughness+.04*grain+.04*joint))
+                rv=max(.70,min(.98,roughness+.04*grain+.04*joint+.09*erosion+.06*crack+.04*moss))
                 rough.extend((1.,rv,0.,1.))
         gain=.85 if kind in ('STONE','BRICK','TERRACOTTA') else .55
         for iy in range(surface_size):
@@ -2339,7 +2368,7 @@ def reconstruct_verified_source():
         # 기존 마레 제작기의 지역 양식 이름과 원본 지붕 재구축 경로를 재사용한다.
         # 시대/용도는 지원 가능한 대표형의 범위를 제한하며, 원본 용도 자체를 자동 변경하지 않는다.
         culture=architecture['culture']
-        if (not isinstance(culture,dict) or not {'style','year','purpose'}<=set(culture) or set(culture)-{'style','year','purpose','surfaces','facade','extensions'}
+        if (not isinstance(culture,dict) or not {'style','year','purpose'}<=set(culture) or set(culture)-{'style','year','purpose','surfaces','facade','extensions','weathering'}
                 or type(culture['year']) is not int or not 1500<=culture['year']<=1800
                 or 'targetRoof' in architecture or 'rebuildRoof' in architecture):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SPEC_INVALID')
@@ -2356,6 +2385,10 @@ def reconstruct_verified_source():
             'CARIBBEAN_COLONIAL':('HIP',.23,1500,1800)}
         if any(type(culture.get(key,False)) is not bool for key in ('surfaces','facade')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SURFACES_INVALID')
+        age=culture.get('weathering',0.)
+        if (not isinstance(age,(int,float)) or isinstance(age,bool) or not math.isfinite(age)
+                or not 0.<=age<=1. or (age>0. and not culture.get('surfaces',False))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_WEATHERING_INVALID')
         extensions=culture.get('extensions',[])
         if (not isinstance(extensions,list) or len(extensions)>5
                 or any(not isinstance(item,str) or item not in ('LATTICE','CHIMNEY','BALCONY_RAIL','BALCONY','GALLERY') for item in extensions)
@@ -2382,12 +2415,12 @@ def reconstruct_verified_source():
             pitch*=1.08
         architecture=dict(architecture,targetRoof=target,rebuildRoof=True)
         culture_plan={'style':style,'year':culture['year'],'purpose':purpose,
-                      'roofTarget':target,'riseToShortSpan':pitch,'replaceSurfaces':culture.get('surfaces',False),'facadeDetails':culture.get('facade',False),'extensions':extensions,
+                      'roofTarget':target,'riseToShortSpan':pitch,'replaceSurfaces':culture.get('surfaces',False),'facadeDetails':culture.get('facade',False),'extensions':extensions,'weathering':float(age),
                       'originalUseMustMatchRequestedUse':True,
                       'historicalVisualReviewRequired':True}
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','damage'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2428,6 +2461,16 @@ def reconstruct_verified_source():
                 or (repair_names and (culture_plan is not None or rebuild_roof or shape_keys or storeys!=1
                                       or wall_scale!=1. or architecture['riseScale']!=1.))):
             raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_SPEC_INVALID')
+        damage=architecture.get('damage')
+        if damage is not None:
+            if (not isinstance(damage,dict) or set(damage)!={'stage','parts'}
+                    or damage['stage'] not in ('DAMAGED','COLLAPSED')
+                    or not isinstance(damage['parts'],list) or not 1<=len(damage['parts'])<=32
+                    or any(not isinstance(name,str) or not name or len(name)>128 for name in damage['parts'])
+                    or len(set(damage['parts']))!=len(damage['parts'])
+                    or culture_plan is not None or rebuild_roof or shape_keys or storeys!=1
+                    or repair_names or wall_scale!=1. or architecture['riseScale']!=1.):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_SPEC_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2442,7 +2485,7 @@ def reconstruct_verified_source():
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if architecture is not None and (architecture.get('rebuildRoof') or architecture.get('storeys',1)>1) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_REQUIRES_FIXED_WALLS')
-    if architecture is not None and architecture.get('repairHoles') and any(value!=1. for value in morph.values()):
+    if architecture is not None and (architecture.get('repairHoles') or architecture.get('damage')) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_REQUIRES_FIXED_SOURCE')
     detail=recipe.get('detail','KEEP')
     if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
@@ -2778,7 +2821,7 @@ def reconstruct_verified_source():
             if foundation_objects:
                 foundation_new=material('Architecture_ConvertedFoundation',(.62,.53,.39),.91,0.)
                 surface_specs.append((foundation_new,'STONE',1.60,.91))
-            architecture_surface_maps(surface_specs,256)
+            architecture_surface_maps(surface_specs,256,culture_plan['weathering'])
             # 원본 UV 층과 면/정점은 보존한다. 새 반복 재질에는 별도 미터 단위 UV를 지정한다.
             for obj,mat,period in [(obj,wall_new,1.20) for obj in wall_objects]+[(obj,foundation_new,1.60) for obj in foundation_objects]:
                 if obj.data.users>1:
@@ -2806,7 +2849,10 @@ def reconstruct_verified_source():
             culture_plan['surfaceConversion']={'wall':wk,'roof':rk,'foundation':'STONE' if foundation_objects else None,
                 'textureSize':256,'maps':['BASE_COLOR','NORMAL','ROUGHNESS'],
                 'convertedWallObjects':len(wall_objects),'convertedFoundationObjects':len(foundation_objects),
-                'sourceUvLayerRetained':True,'windowDoorMaterialsPreserved':True}
+                'sourceUvLayerRetained':True,'windowDoorMaterialsPreserved':True,
+                'weatheringIntensity':culture_plan['weathering'],
+                'weatheringMode':'SURFACE_COLOR_NORMAL_ROUGHNESS' if culture_plan['weathering']>0. else 'NONE',
+                'structuralDamageAdded':False}
         structural_evidence['roofFormConversion']={'source':architecture['sourceRoof'],'target':target,
             'ridgeAxis':architecture['ridgeAxis'],'topologyRebuild':True,'rectangularSupportCorners':4,
             'roofMaterialReused':not (culture_plan and culture_plan['replaceSurfaces']),
@@ -2996,6 +3042,54 @@ def reconstruct_verified_source():
     derived=[]
     parts=[]
     swap=False
+    if architecture is not None and architecture.get('damage'):
+        # 게임용 정적 손상 파생본: 검토 지정 독립 부재만 제거한다.
+        # 실제 구조의 파괴 물리나 재난 안전 판단을 추정하지 않는다.
+        damage=architecture['damage']
+        names=set(damage['parts'])
+        by_name={obj.name:obj for obj in original_meshes}
+        if not names<=set(by_name):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_PART_NOT_FOUND')
+        targets=[by_name[name] for name in damage['parts']]
+        def single_role(obj):
+            roles=structural_roles.get(obj,[])
+            return roles[0] if roles and len(set(roles))==1 else 'UNKNOWN'
+        if any(single_role(obj) not in ('ROOF','GABLE','WALL','EXTENSION') or obj.data.shape_keys
+               for obj in targets) or any(single_role(obj)=='UNKNOWN' for obj in original_meshes):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_PART_AMBIGUOUS')
+        remaining=[obj for obj in original_meshes if obj not in targets]
+        original_walls=[obj for obj in original_meshes if single_role(obj)=='WALL']
+        roof_objects=[obj for obj in original_meshes if single_role(obj) in ('ROOF','GABLE')]
+        removed_walls=[obj for obj in targets if single_role(obj)=='WALL']
+        if not any(single_role(obj)=='FOUNDATION' for obj in remaining) or not any(single_role(obj)=='WALL' for obj in remaining):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_BASE_OR_WALL_REQUIRED')
+        if damage['stage']=='DAMAGED':
+            if len(targets)>max(1,len(original_meshes)//3) or len(removed_walls)>1:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_EXCESSIVE')
+        elif not roof_objects or not all(obj in targets for obj in roof_objects) or not removed_walls or len(original_walls)<2:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_COLLAPSE_REQUIRES_SEPARATE_ROOF_AND_WALL')
+        # 제거할 부재는 폐합 메시만 허용하며 남은 부재의 원본 면에는 손대지 않는다.
+        for obj in targets:
+            bm=bmesh.new()
+            try:
+                bm.from_mesh(obj.data)
+                if not bm.faces or any(not edge.is_manifold for edge in bm.edges):
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_OPEN_SOURCE_PART')
+            finally:
+                bm.free()
+        rows=[]
+        for obj in targets:
+            name=obj.name
+            role=single_role(obj)
+            ASSET_OBJECTS.remove(obj)
+            bpy.data.objects.remove(obj,do_unlink=True)
+            removed.append({'kind':'BUILDING_DAMAGE_'+role,'sourceMesh':name})
+            rows.append({'mesh':name,'role':role})
+        structural_evidence['damageVariant']={'stage':damage['stage'],'removedParts':rows,
+            'remainingObjectCount':len(remaining),'foundationRetained':True,'remainingGeometryRetained':True,
+            'mode':'REVIEWED_SEPARATE_PART_REMOVAL','physicsSimulated':False,
+            'debrisGenerated':False,'runtimeVerified':False}
+        structural_evidence['sourceTopologyPreserved']=False
     if roof_rebuild is not None:
         xmin,xmax,ymin,ymax,top=roof_rebuild['bounds']
         rise,thick=roof_rebuild['rise'],roof_rebuild['thickness']
@@ -3285,7 +3379,7 @@ def reconstruct_verified_source():
             'CARIBBEAN_COLONIAL':('PLASTER',(.83,.77,.55),.105,.06,'HEADER')}
         kind,color,trim,depth,form=trim_specs[style]
         mat=material('Architecture_ConvertedFacade',color,.87,0.)
-        architecture_surface_maps([(mat,kind,1.20,.87)],256)
+        architecture_surface_maps([(mat,kind,1.20,.87)],256,culture_plan['weathering'])
         wall_planes=(('FRONT',1,ymin,-1,xmin,xmax),('BACK',1,ymax,1,xmin,xmax),
                      ('LEFT',0,xmin,-1,ymin,ymax),('RIGHT',0,xmax,1,ymin,ymax))
         openings=[]
@@ -3321,7 +3415,7 @@ def reconstruct_verified_source():
         timber_trim=None
         if 'LATTICE' in extensions and style in lattice_styles:
             timber_trim=material('Architecture_LatticeTimber',(.26,.13,.055),.84,0.)
-            architecture_surface_maps([(timber_trim,'TIMBER',1.20,.84)],256)
+            architecture_surface_maps([(timber_trim,'TIMBER',1.20,.84)],256,culture_plan['weathering'])
         rail_mat=mat
         if ('BALCONY_RAIL' in extensions or 'BALCONY' in extensions) and style in balcony_styles and style not in ('OTTOMAN_TIMBER','SWAHILI_CORAL'):
             rail_mat=material('Architecture_FacadeIron',(.09,.085,.075),.68,0.)
