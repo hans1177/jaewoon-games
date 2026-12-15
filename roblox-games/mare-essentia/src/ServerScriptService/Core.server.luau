@@ -13,6 +13,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ServicesFolder = script.Parent:WaitForChild("Services")
 
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-game-data")
+local CropStudy = require(Shared:WaitForChild("PotatoCultivation"))
 local D = {
 	Ports = require(Shared:WaitForChild("Ports")),
 	PortCultures = require(Shared:WaitForChild("PortCultures")),
@@ -30,7 +31,9 @@ local D = {
 	Skills = require(Shared:WaitForChild("Skills")),
 	Cards = require(Shared:WaitForChild("KnowledgeCards")),
 	Sites = require(Shared:WaitForChild("Sites")),
-	PotatoCultivation = require(Shared:WaitForChild("PotatoCultivation")),
+	PotatoCultivation = CropStudy,
+	MaizeCultivation = CropStudy.forGood("maize"),
+	FarmCultivationPrograms = require(Shared:WaitForChild("FarmCultivationPrograms")).portable,
 	Weapons = require(Shared:WaitForChild("Weapons")),
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
@@ -771,7 +774,7 @@ end
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
 local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
 	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
-	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid) then return nil, "farm_invalid" end
+	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid) then return nil, "farm_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
@@ -1386,7 +1389,7 @@ local processFarmOperations = require(ServicesFolder.FarmOperationTransaction)({
 	apply = function(state, stored, action, siteId)
 		state.farmOperator = S.FarmOperations.restore(stored.farmOperator)
 		if action == "FarmTend" then state.ship.supplies = stored.ship.supplies end
-		if action == "FarmHarvest" or (action == "FarmStartBatch" and siteId:match("^potato:")) then
+		if action == "FarmHarvest" or (action == "FarmStartBatch" and siteId:match("^[%w_]+:[%w_]+$")) then
 			state.cargo, state.basis = stored.cargo, stored.basis
 			if action == "FarmStartBatch" then state.stats = stored.stats end
 		end
@@ -1420,7 +1423,7 @@ local function onInvoke(player, action, payload)
 	if session.state and session.state._tavernKitchenInvalid then
 		return {ok=false,message="주방 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
 	end
-	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid) then
+	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid) then
 		return { ok = false, message = "농장 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요." }
 	end
 	if session.industryBusy or session.pendingIndustry then

@@ -146,7 +146,7 @@ return function(D, S)
 	-- 새로 지정한 문헌 카드는 실제 서재 액션만 지급한다. 출처 문자열을 완료 증빙으로 쓰지 않는다.
 	local studyReceipt = {}
 	local supervisedFarmReceipt = {}
-	local carriedPotatoSampleReceipt = {}
+	local carriedCropSampleReceipt = {}
 	-- 카드 발견 처리. 새로 발견했으면 true.
 	local function grantCard(state, cardId, msgs, origin, receipt: any?)
 		local card = D.Cards.ById[cardId]
@@ -178,12 +178,12 @@ return function(D, S)
 		end
 		-- [최초 카드] 카드 습득은 클라이언트의 비차단 카드 출현 연출만 쓴다.
 		-- 다른 항해·유적 원더 장면은 기존 전용 경로에 남겨 둔다.
-		local sample = receipt == carriedPotatoSampleReceipt and cardId == "am_potato"
+		local sample = receipt == carriedCropSampleReceipt and (cardId == "am_potato" or cardId == "am_maize_plant")
 		local coins = if sample then 0 else math.floor(card.reward.coins * S.Perk.coinMult(state, card.field))
 		local fame = if sample then 0 else card.reward.fame
 		state.coins += coins
 		state.fame += fame
-		table.insert(msgs, if sample then "감자 견본을 도감에 기록했어요. 감자 화물은 그대로예요."
+		table.insert(msgs, if sample then card.name .. " 견본을 도감에 기록했어요. 화물은 그대로예요."
 			else string.format("도감 등록: %s [%s] (+%d코인, 명성 +%d)", card.name, card.rarity, coins, fame))
 		table.insert(msgs, "발견 과정: " .. pathOf(card))
 		S.State.gainXp(state, "adventure", RARITY_XP[card.rarity] or 15, msgs)
@@ -375,19 +375,26 @@ return function(D, S)
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
 	-- Supervised in-port observation is a server action with its own receipt.
 	-- It does not inspect client position claims or advance the first-voyage day.
-	function handlers.FarmInspectPotato(state, p)
-		local cultivation = D.PotatoCultivation
-		if not cultivation or type(p) ~= "table" or p.goodId ~= cultivation.goodId then return false, "감자 화물을 확인해 주세요." end
+	function handlers.FarmInspectCrop(state, p)
+		if type(p) ~= "table" then return false, "작물 화물을 확인해 주세요." end
+		local cultivation = if p.goodId == "potato" then D.PotatoCultivation
+			elseif p.goodId == "maize" then D.MaizeCultivation else nil
+		if not cultivation then return false, "이 화물은 재배용 견본으로 확인할 수 없어요." end
 		for key in p do if key ~= "goodId" then return false, "잘못된 견본 조사 요청이에요." end end
 		local v = cultivation.view(D, S, state)
-		if not v then return false, "현재 항구 서재에서 감자 견본을 확인할 수 없어요." end
-		if v.phase ~= "card" then return true, "감자 지식은 이미 도감에 있어요." end
-		if v.seed < 1 then return false, "실제로 가져온 감자 화물 1개 이상이 필요해요." end
+		if not v then return false, "현재 항구 서재에서 견본을 확인할 수 없어요." end
+		if v.phase ~= "card" then return true, v.title .. " 지식은 이미 도감에 있어요." end
+		if v.seed < 1 then return false, "실제로 가져온 " .. v.title .. " 화물 1개 이상이 필요해요." end
 		local messages = {}
-		if not grantCard(state, "am_potato", messages, { method = "learn", scholarId = "port_report" }, carriedPotatoSampleReceipt) then
-			return false, "백과사전에 감자 견본을 기록하지 못했어요."
+		if not grantCard(state, cultivation.baseCardId, messages, { method = "learn", scholarId = "port_report" }, carriedCropSampleReceipt) then
+			return false, "백과사전에 견본을 기록하지 못했어요."
 		end
 		return true, table.concat(messages, "\n")
+	end
+
+	function handlers.FarmInspectPotato(state, p)
+		if type(p) ~= "table" or p.goodId ~= "potato" then return false, "감자 화물을 확인해 주세요." end
+		return handlers.FarmInspectCrop(state, p)
 	end
 
 	function handlers.FarmObserveBusanRice(state, p)

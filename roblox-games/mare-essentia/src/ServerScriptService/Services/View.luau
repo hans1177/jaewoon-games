@@ -1713,6 +1713,9 @@ return function(D, S)
 		view.potatoStudy = D.PotatoCultivation and D.PotatoCultivation.view(D, S, state) or nil
 		view.farmPotatoOperator = if view.potatoStudy and view.potatoStudy.phase == "ready" and S.FarmOperations
 			then S.FarmOperations.view(state, true) else nil
+		view.maizeStudy = D.MaizeCultivation and D.MaizeCultivation.view(D, S, state) or nil
+		view.farmMaizeOperator = if view.maizeStudy and view.maizeStudy.phase == "ready" and S.FarmOperations
+			then S.FarmOperations.view(state, "maize") else nil
 		view.inductionWorkshop = S.InductionWorkshop and S.InductionWorkshop.viewOf(state, view.harbor.sim) or nil
 
 		do
