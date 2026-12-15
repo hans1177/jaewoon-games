@@ -99,6 +99,7 @@ local Goods: { [string]: Good } = {
 	cochineal = { id = "cochineal", name = "코치닐", basePrice = 260, resourceKind = "chemical", knowledgeId = "chem_indigo" },
 	maize = { id = "maize", name = "옥수수", basePrice = 30, resourceKind = "food", knowledgeId = "am_maize_plant" },
 	potato = { id = "potato", name = "감자", basePrice = 22, resourceKind = "crops", knowledgeId = "am_potato", shelfStockTrade = true },
+	apple = { id = "apple", name = "사과", basePrice = 24, resourceKind = "crops", knowledgeId = "bot_apple", shelfStockTrade = true },
 	vanilla = { id = "vanilla", name = "바닐라", basePrice = 270, resourceKind = "spice", knowledgeId = "bot_vanilla" },
 	brazilwood = { id = "brazilwood", name = "브라질나무", basePrice = 110, resourceKind = "timber", knowledgeId = "am_brazilwood_tree" },
 	kauri = { id = "kauri", name = "카우리 목재", basePrice = 100, resourceKind = "timber", knowledgeId = "pac_kauri_tree" },
@@ -133,7 +134,7 @@ local ResourceKinds = {
 local Ports: { [string]: Port } = {
 	london = {
 		id = "london", name = "런던", country = "england", lat = 51.51, lon = -0.13,
-		produces = { "wool", "coal", "tin" }, demands = { "milk", "spice", "wine", "amber", "tea", "silk", "porcelain", "whale_oil", "marble", "coral", "saffron", "carpet", "dates", "raisins", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "maize", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
+		produces = { "wool", "coal", "tin" }, demands = { "milk", "spice", "wine", "amber", "tea", "silk", "porcelain", "whale_oil", "marble", "coral", "saffron", "carpet", "dates", "raisins", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "maize", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate", "apple" }, shipyard = true,
 	},
 	amsterdam = {
 		id = "amsterdam", name = "암스테르담", country = "netherlands", lat = 52.37, lon = 4.90,
@@ -141,7 +142,8 @@ local Ports: { [string]: Port } = {
 	},
 	rouen = {
 		id = "rouen", name = "루앙", country = "france", lat = 49.44, lon = 1.10,
-		produces = { "wine", "cloth", "salt", "tin" }, demands = { "coal", "fish", "iron", "incense", "cotton", "leather", "palm_oil", "indigo", "ambergris", "logwood", "cochineal", "vanilla", "brazilwood", "guano", "nitrate" }, shipyard = true,
+		-- 기존 노르망디 과수원 지역의 사과가 루앙 시장에 들어온다. 장부 공급은 개인 농장 권리가 아니다.
+		produces = { "wine", "cloth", "salt", "tin", "apple" }, demands = { "coal", "fish", "iron", "incense", "cotton", "leather", "palm_oil", "indigo", "ambergris", "logwood", "cochineal", "vanilla", "brazilwood", "guano", "nitrate" }, shipyard = true,
 	},
 	copenhagen = {
 		id = "copenhagen", name = "코펜하겐", country = "denmark", lat = 55.68, lon = 12.57,

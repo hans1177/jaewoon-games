@@ -509,6 +509,7 @@ do
 end
 -- 승인된 그림이 없는 상품 중, 같은 물건의 3D 모델이 있는 것은 그것을 쓴다
 for id, spec in {
+	apple = { "Cargo", "apple" },
 	gold = { "Cargo", "gold-bar" }, silver = { "Cargo", "silver-bar" }, copper = { "Cargo", "copper-bar" },
 	gems = { "Cargo", "gems-sack" }, jade = { "Cargo", "gem-medium", Color3.fromRGB(80, 170, 120) },
 	pearl_shell = { "Cargo", "mussel-open" },
