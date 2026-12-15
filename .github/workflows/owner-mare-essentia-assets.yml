@@ -32,6 +32,8 @@ on:
   # [동물 원본] 5분마다 동물·항구·해전·지상전 원본을 기존 절차에서 찾는다.
   schedule:
     - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+    # 기존 비공개 복장 작업: 검증된 새 실패만 4시간마다 재가공한다.
+    - cron: '23 */4 * * *'
   workflow_dispatch:
     inputs:
       universe_id:
@@ -93,7 +95,7 @@ permissions:
 # [정체 복구] 평소에는 중단 없이 순차 등록한다. 저장소 체크아웃이 멈춘 경우만
 # 명시된 복구 커밋에서 기존 실행을 종료하고 최신 메인의 동일 정식 등록기로 재개한다.
 concurrency:
-  group: ${{ (inputs.wardrobe_prepare == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
+  group: ${{ ((github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') || inputs.wardrobe_prepare == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
   cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-recover-stalled-run]') }}
 
 jobs:
@@ -108,7 +110,10 @@ jobs:
         inputs.register_v5 != true && inputs.upgrade_cargo_quality != true &&
         inputs.animal_preview != true && inputs.scheduled_recovery != true &&
         inputs.publish_after_register != true) ||
-       (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')))
+       (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) ||
+       (github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *'))
+    env:
+      WARDROBE_LEARNED_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *' }}
     permissions:
       contents: read
     runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
@@ -167,6 +172,19 @@ jobs:
           "WARDROBE_PRIVATE=$private" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           "VIBE2_BLENDER_BINARY=$bl" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           if ($env:WARDROBE_COMMIT_MESSAGE -match '\[mare-wardrobe-inventory\]') { "WARDROBE_INVENTORY=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+      # 정식 학습 엔진이 적립한 장부만 읽기 전용으로 재사용한다. 해당 가지의 코드는 실행하지 않는다.
+      - name: Read existing verified learning memory
+        if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' }}
+        uses: actions/checkout@v4
+        with:
+          ref: vibe2-unreal-core
+          path: wardrobe-learning
+          persist-credentials: false
+          lfs: false
+          filter: blob:none
+          sparse-checkout: |
+            .vibe2/experience.json
+          sparse-checkout-cone-mode: false
       - name: Fetch exact owner supplied references privately
         if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
         env:
@@ -201,21 +219,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $root = $env:WARDROBE_PRIVATE
-          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --measure-reference --prepare-candidates --body-reference (Join-Path $root 'HipToBeSquare.fbx') --body-sha256 66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf --cage-template (Join-Path $root 'Clothing_Cage_Template.fbx') --template-sha256 607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f --private-output $root
+          $learningArgs = @('--learning-root', (Join-Path $env:GITHUB_WORKSPACE 'wardrobe-learning'))
+          if ($env:WARDROBE_LEARNED_ONLY -eq 'true') { $learningArgs += '--learned-only' }
+          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --measure-reference --prepare-candidates --body-reference (Join-Path $root 'HipToBeSquare.fbx') --body-sha256 66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf --cage-template (Join-Path $root 'Clothing_Cage_Template.fbx') --template-sha256 607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f --private-output $root @learningArgs
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_MEASUREMENT_FAILED' }
-      # 정식 학습 엔진이 적립한 장부만 읽기 전용으로 재사용한다. 해당 가지의 코드는 실행하지 않는다.
-      - name: Read existing verified learning memory
-        if: ${{ env.WARDROBE_INVENTORY == 'true' }}
-        uses: actions/checkout@v4
-        with:
-          ref: vibe2-unreal-core
-          path: wardrobe-learning
-          persist-credentials: false
-          lfs: false
-          filter: blob:none
-          sparse-checkout: |
-            .vibe2/experience.json
-          sparse-checkout-cone-mode: false
       - name: Measure and classify unprocessed resident source assets
         id: resident_measure
         if: ${{ env.WARDROBE_INVENTORY == 'true' }}
@@ -273,6 +280,11 @@ jobs:
             save(report)
             print('MARE_WARDROBE_INVENTORY_UPLOADED='+str(len(inventory['rows'])))
             sys.exit(0)
+          if os.environ.get('WARDROBE_LEARNED_ONLY')=='true':
+            summary=json.loads((root/'cage-summary.json').read_text(encoding='utf-8'))
+            if summary.get('learningState')=='NO_NEW_VERIFIED_REWORK' and summary.get('requested')==0 and summary.get('registrationApproved') is False and summary.get('nativeWearVerified') is False:
+              print('MARE_WARDROBE_REWORK_NO_NEW_FAILURE')
+              sys.exit(0)
           raw=(root/'rest-measurements.json').read_bytes()
           row=json.loads(raw)
           if row['stage']!='REST_MEASUREMENTS_ONLY' or not row['garments'] or row['registrationApproved'] is not False: raise ValueError('WARDROBE_RECEIPT_INVALID')
@@ -303,7 +315,7 @@ jobs:
           '@ | python -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_RECEIPT_FAILED' }
   register:
-    if: ${{ inputs.wardrobe_prepare != true && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') && inputs.wardrobe_prepare != true && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
