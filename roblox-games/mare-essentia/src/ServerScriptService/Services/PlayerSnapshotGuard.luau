@@ -19,12 +19,38 @@ function Guard.decide(D: any, stateService: any, previous: any, savedCampaign: s
 	return if D.FirstSupplyTransfer.regularWrite(previous, data, D.Ports) then "write" else "stale"
 end
 
+-- Same player key and account stamp as trading/other single-key settlements.
+-- Normal saves may carry (never create or erase) a farm ledger.
+function Guard.farmDecision(stateService, FarmOperations, previous, savedCampaign, data, expectedStamp, industry, reset)
+	local active = if type(previous) == "table" then previous.farmOperator else nil
+	local proposed = if type(data) == "table" then data.farmOperator else nil
+	local action = industry and industry.farmAction
+	local baseline = industry and industry.farmBaseline
+	if active == nil and proposed == nil and not (action or baseline) then return "write" end
+	local stamp = MarketOperator.stamp(previous)
+	local incoming = MarketOperator.stamp(data)
+	local replay = incoming ~= nil and incoming == stamp
+	if not replay and expectedStamp ~= stamp then return "stale" end
+	-- The existing NewGame confirmation is the only authority to replace a
+	-- prior campaign. A regular save never discards a confirmed farm.
+	if active and not proposed and not action and not baseline and type(reset) == "table"
+		and savedCampaign == reset.from and stateService.campaignKey(previous) == reset.from
+		and stateService.campaignKey(data) == reset.to and reset.from ~= reset.to
+		and FarmOperations.restore(active) then return "write" end
+	if replay and action and not FarmOperations.matches(active, action) then return "stale" end
+	local result = FarmOperations.writeDecision(previous, data, action)
+	return if result == "stale" or (result == "replay" and not replay) then "stale" else "write"
+end
+
 -- Run every industry settlement on this same authoritative snapshot. Generic
 -- stale/replay and tavern checks remain in force; no auxiliary datastore.
-function Guard.industryDecision(stateService: any, services: any, previous: any, _savedCampaign: string?, data: any,
-	saveStamp: string?, industryWrite: any?, decision: string, _farmRestart: boolean?): string
+function Guard.industryDecision(stateService: any, services: any, previous: any, savedCampaign: string?, data: any,
+	saveStamp: string?, industryWrite: any?, decision: string, farmRestart: any?): string
 	if decision == "stale" then return "stale" end
 	local workshopAction = industryWrite and industryWrite.workshopAction
+	if workshopAction and (industryWrite.farmAction or industryWrite.farmBaseline) then return "stale" end
+	if Guard.farmDecision(stateService, services.FarmOperations, previous, savedCampaign, data, saveStamp,
+		industryWrite, farmRestart) ~= "write" then return "stale" end
 	local campaignChanged = stateService.campaignKey(previous) ~= data.campaignId
 	local w = services.WorkshopOperator
 	if not (campaignChanged and not workshopAction and data.workshopOperator == nil) then
@@ -41,8 +67,8 @@ end
 
 function Guard.hasUnfinishedReceipt(session: any): boolean
 	local state = session.state
-	return not not (session.pendingTavernKitchen or session.pendingMarketOperator or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
-		or (state and (state._tavernKitchenInvalid or state._firstSupplyInvalid or (state.municipalSale and state.municipalSale.stage == "reserved"))))
+	return not not (session.pendingIndustry or session.pendingTavernKitchen or session.pendingMarketOperator or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
+		or (state and (state._farmOperatorInvalid or state._tavernKitchenInvalid or state._firstSupplyInvalid or (state.municipalSale and state.municipalSale.stage == "reserved"))))
 end
 
 return Guard

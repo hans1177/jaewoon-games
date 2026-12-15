@@ -1707,6 +1707,8 @@ return function(D, S)
 			end
 		end
 
+		view.busanFarmStudy = D.Sites.BusanFarmStudy.view(D, S, state)
+		view.farmOperator = S.FarmOperations and S.FarmOperations.view(state) or nil
 		view.inductionWorkshop = S.InductionWorkshop and S.InductionWorkshop.viewOf(state, view.harbor.sim) or nil
 
 		do

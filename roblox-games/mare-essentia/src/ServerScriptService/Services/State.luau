@@ -6,6 +6,7 @@ local InductionWorkshop = require(script.Parent.InductionWorkshop)
 local MarketOperator = require(script.Parent.MarketOperator)
 local WorkshopOperator = require(script.Parent.WorkshopOperator)
 local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
+local FarmOperations = require(script.Parent.FarmOperations)
 local TavernKitchen = require(script.Parent.TavernKitchen)
 
 return function(D)
@@ -1173,6 +1174,14 @@ return function(D)
 			restored.workshopOperator = WorkshopOperator.record(saved.workshopOperator, D)
 			restored._workshopOperatorInvalid = restored.workshopOperator == nil or nil
 		end
+		if saved.farmOperator ~= nil then
+			restored.farmOperator = FarmOperations.restore(saved.farmOperator)
+			restored._farmOperatorInvalid = restored.farmOperator == nil or nil
+		end
+		if D.Sites.BusanFarmStudy then
+			restored.farmScholarReports = D.Sites.BusanFarmStudy.restoreReport(
+				saved.farmScholarReports, s.discovered, s.cardOrigins, s.reported, s.day)
+		end
 		restored.inductionWorkshop = InductionWorkshop.record(saved.inductionWorkshop, s.day)
 		if type(saved.stats)=="table" and type(saved.stats.knowledgeChestTaken)=="table" then
 			local restore:any=s.stats
@@ -1326,6 +1335,8 @@ return function(D)
 			cargo = state.cargo,
 			basis = state.basis,
 			discovered = state.discovered,
+			farmOperator = FarmOperations.restore(state.farmOperator),
+			farmScholarReports = state.farmScholarReports, -- 부산 논 현지 보고와 실제 연구 출처만 보존
 			cardOrigins = state.cardOrigins, -- 개인 백과 최초 발견 이력을 기존 저장 경로로 보존
 			codexLevel = state.codexLevel,
 			wikiQuiz = (state :: any).wikiQuiz,

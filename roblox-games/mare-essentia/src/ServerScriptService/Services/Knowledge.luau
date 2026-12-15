@@ -7,6 +7,7 @@ local TheatreExchange = require(script.Parent.TheatreExchange)
 local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
 
 return function(D, S)
+	local busanFarm = D.Sites and D.Sites.BusanFarmStudy
 	local K = D.KnowledgeTree
 	local theatre = TheatreExchange.create(D, S)
 
@@ -112,6 +113,17 @@ return function(D, S)
 		if p.cardId~=nil and not exact then return false,"보고할 지식을 확인할 수 없어요" end
 		local workshopReportBlock = exact and WorkshopResearchProof.reportBlock(D, S, state, exact.id)
 		if workshopReportBlock then return false, workshopReportBlock end
+		if exact and busanFarm and exact.id == busanFarm.cardId then
+			if not general then return false, "부산 서재의 현지 재배 연구 안내에서 보고해 주세요." end
+			local why = busanFarm.reportBlock(D, S, state, exact.id)
+			if why then return false, why end
+			if busanFarm.localReport(state) then return false, "부산 논벼 관찰은 이미 서재에 보고했어요." end
+			if not busanFarm.recordReport(state) then return false, "부산의 현지 보고 기록을 남기지 못했어요." end
+			return true, "부산 학자가 논벼 기록을 검토했어요. 같은 서재에서 직파와 물길을 연구할 수 있어요."
+		end
+		if exact and busanFarm and exact.id == busanFarm.studyId then
+			return false, "이 문헌은 부산 농장의 현지 연구 기록으로 남아요."
+		end
 		if exact and (K.status(state,exact)~="ready" or (not general and not table.find(discs,exact.disc))) then
 			return false,"이 지식은 아직 보고할 수 없어요"
 		end
@@ -127,7 +139,8 @@ return function(D, S)
 		for _ = 1, #K.Nodes do
 			local progressed = false
 			for _, node in K.Nodes do
-				if (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready"
+				local localCourse = busanFarm and (node.id == busanFarm.cardId or node.id == busanFarm.studyId)
+				if not localCourse and (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready"
 					and not WorkshopResearchProof.reportBlock(D, S, state, node.id) then
 					state.reported[node.id]=true
 					progressed=true
@@ -703,6 +716,8 @@ return function(D, S)
 		end
 		guide.localTargets = {}
 		for _, node in K.Nodes do
+			local course = D.Sites and D.Sites.BusanFarmStudy
+			if course and (node.id == course.cardId or node.id == course.studyId) then continue end
 			if state.discovered[node.id] and not K.understood(state, node.id) then
 				local status, missing = K.status(state, node)
 				if status == "ready" then

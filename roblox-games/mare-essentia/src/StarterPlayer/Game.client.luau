@@ -3740,6 +3740,20 @@ do
 			end, true).LayoutOrder = 4
 			todo += 1
 		end
+		local farmCourse = require(Shared:WaitForChild("BusanFarmStudyPanel"))
+		local farmTip = farmCourse.guide(view)
+		if farmTip then
+			local card = goal(farmTip.title, farmTip.detail, nil, COLORS.gold)
+			if farmTip.tab then
+				mkButton(card, farmTip.button, COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+					local current = farmCourse.guide(view)
+					if not current or not current.tab then return end
+					close()
+					H.goAdvice(current.tab, { page = current.page, portId = "busan", busanFarmStudy = true })
+				end, true).LayoutOrder = 4
+			end
+			todo += 1
+		end
 		if todo == 0 then
 			goal("할 일이 없어요", "항구를 둘러보고 새 의뢰를 찾아보세요.", nil)
 		end
@@ -9151,6 +9165,35 @@ local intelName
 local addRumorPanel
 local RENDERERS: { [string]: any } = {}
 
+function H.renderBusanFarmCourse(role)
+	if not (view and view.busanFarmStudy) then return end
+	require(Shared:WaitForChild("BusanFarmStudyPanel")).render(content, view, role, {
+		row = mkRow, add = add, gold = COLORS.gold,
+		current = function() return view end,
+		submit = function(action, payload) call(action, payload) end,
+	})
+end
+
+function H.submitFarmTask(action, revision, siteId)
+	local current = view and view.farmOperator
+	if not current or current.actionReady ~= true or current.siteId ~= siteId or current.revision ~= revision then return end
+	local key = action .. ":" .. siteId .. ":" .. tostring(revision)
+	local request = H.farmRequest
+	if request and request.key ~= key and request.payload.revision == revision and request.payload.siteId == siteId then
+		-- Preserve the previous token if the last response was not confirmed.
+		if request.uncertain then return end
+	end
+	if not request or request.key ~= key then
+		request = { key = key, payload = { siteId = siteId, revision = revision,
+			requestId = game:GetService("HttpService"):GenerateGUID(false) } }
+		H.farmRequest = request
+	end
+	request.uncertain = true
+	local result = call(action, request.payload)
+	if H.farmRequest ~= request then return end
+	if result and (result.ok == true or result.view) then H.farmRequest = nil end
+end
+
 function RENDERERS.harbor()
 	local h = view.harbor
 	if H.harborPagePort ~= view.player.portId then H.harborPage = "overview"; H.harborPagePort = view.player.portId end
@@ -9721,6 +9764,12 @@ function RENDERERS.harbor()
 	end)
 	end
 	if page == "build" then
+	H.renderBusanFarmCourse("harbor")
+	if view.farmOperator and view.farmOperator.research == "ready" then
+		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmOperator, {
+			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+		})
+	end
 	if type(h.investmentSectors) == "table" and #h.investmentSectors > 0 then
 		add(function() return mkHeader(content, "도시 개발 투자") end)
 		require(Shared:WaitForChild("CityInvestmentPresentation")).render(content, h.investmentSectors, {
@@ -24445,7 +24494,10 @@ end
 
 function RENDERERS.scholar()
 	H.addWorkshopNotice("scholar")
-	if H.scholarPage ~= "quiz" then H.renderHarborOpeningLeads("scholar") end
+	if H.scholarPage ~= "quiz" then
+		H.renderBusanFarmCourse("scholar")
+		H.renderHarborOpeningLeads("scholar")
+	end
 	H.exploreScholarView = true
 	local ok, err = pcall(RENDERERS.explore)
 	H.exploreScholarView = nil
@@ -30196,6 +30248,15 @@ function H.openGuideDestination(tab, step)
 		return
 	end
 	menuToggle.Visible = false
+	if step and step.busanFarmStudy and view and view.player.portId == "busan" then
+		if tab == "scholar" and (step.page == "report" or step.page == "paper") then
+			H.scholarPage = step.page
+			openTab("scholar", nil, nil, nil, true)
+		elseif tab == "harbor" and step.page == "build" then
+			openTab("harbor", nil, nil, "build", true)
+		end
+		return
+	end
 	if tab == "board" and step and step.tavernKitchen then
 		H.tavernMenuPage = "visit"
 		openTab("board",nil,nil,"visit",true)

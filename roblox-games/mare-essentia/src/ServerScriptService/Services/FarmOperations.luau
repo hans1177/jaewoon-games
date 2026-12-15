@@ -1,0 +1,407 @@
+--!nonstrict
+-- Source-backed farm plans and same-player snapshot preparation; no remote access.
+-- The host and world rights are resolved by the server from its current state.
+local F = {}
+
+local plots = {}
+local byPort = {}
+local function plot(id, port, label, specialty, product, asset, anchor, count)
+	local row = table.freeze({ id = id, port = port, name = label, specialty = specialty, product = product,
+		asset = asset, anchor = anchor, count = count })
+	plots[id], byPort[port] = row, row
+end
+
+-- Existing PortScene pasture/farmland, canonical Ports product, and exact active asset key.
+-- Orchard stays a supported specialization but is not advertised until there is an exact
+-- approved orchard + native produce credit + canonical crop commodity (not a substitute).
+plot("london_sheep", "london", "런던 양 방목지", "livestock", "wool", "Animals/sheep", "pasture", 1)
+plot("amsterdam_dairy", "amsterdam", "암스테르담 소 방목지", "livestock", "milk", "Animals/cow", "pasture", 2)
+plot("busan_rice", "busan", "부산 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
+plot("osaka_rice", "osaka", "오사카 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
+plot("cochin_rice", "cochin", "코친 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
+plot("charleston_rice", "charleston", "찰스턴 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
+F.Plots = table.freeze(plots)
+F.Specialties = table.freeze({ livestock = "목축", orchard = "과수", crops = "작물" })
+F.Actions = table.freeze({ FarmPermitStart = true, FarmStartBatch = true, FarmTend = true,
+	FarmHarvest = true, FarmPermitReport = true, FarmOpen = true })
+
+local MAX = 10000000
+local thresholds = table.freeze({ 0, 4, 10, 20, 35 })
+local phases = table.freeze({ assigned = true, growing = true, tended = true, in_escrow = true, licensed = true })
+local function whole(n, lo, hi)
+	return type(n) == "number" and n >= lo and n <= hi and n == math.floor(n)
+end
+
+local function token(t)
+	return type(t) == "string" and #t >= 8 and #t <= 64 and t:match("^[%w_%-]+$") ~= nil
+end
+
+local function capacity(xp)
+	local slots = 1
+	for i, value in ipairs(thresholds) do if xp >= value then slots = i else break end end
+	return slots
+end
+
+local function empty()
+	return { version = 1, revision = 0, xp = 0, parcels = {} }
+end
+
+local function batch(raw)
+	if type(raw) ~= "table" or not whole(raw.start, 0, MAX - 2) then return nil end
+	if raw.tended ~= nil and not whole(raw.tended, raw.start + 1, MAX - 1) then return nil end
+	return { start = raw.start, tended = raw.tended }
+end
+
+function F.restore(raw)
+	if raw == nil then return nil end
+	if type(raw) ~= "table" or raw.version ~= 1 or not whole(raw.revision, 1, MAX)
+		or not whole(raw.xp, 0, MAX) or type(raw.parcels) ~= "table" then return nil end
+	local last = raw.last
+	if type(last) ~= "table" or not token(last.requestId) or type(last.action) ~= "string" or not F.Actions[last.action]
+		or type(last.siteId) ~= "string" or not plots[last.siteId] then return nil end
+	local t = raw.permit
+	if type(t) ~= "table" or not plots[t.siteId] or not phases[t.phase] or not whole(t.day, 0, MAX) then return nil end
+	local work
+	if t.phase == "growing" or t.phase == "tended" then
+		work = batch(t.batch)
+		if not work or work.start < t.day or (work.tended ~= nil) ~= (t.phase == "tended") then return nil end
+	elseif t.batch ~= nil then return nil end
+	local escrow = t.phase == "in_escrow"
+	if escrow then
+		if type(t.harvest) ~= "table" or t.harvest.product ~= plots[t.siteId].product or t.harvest.quantity ~= 1
+			or not whole(t.harvest.day, t.day, MAX) then return nil end
+	elseif t.harvest ~= nil then return nil end
+
+	local parcels = {}
+	local count = 0
+	for id, row in pairs(raw.parcels) do
+		local spec = plots[id]
+		if not spec or type(row) ~= "table" or t.phase ~= "licensed" or row.specialty ~= spec.specialty
+			or not whole(row.opened, t.day, MAX) then return nil end
+		local work2 = if row.batch ~= nil then batch(row.batch) else nil
+		if row.batch ~= nil and (not work2 or work2.start < row.opened) then return nil end
+		count += 1
+		if count > capacity(raw.xp) or count > 5 then return nil end
+		parcels[id] = { specialty = spec.specialty, opened = row.opened, batch = work2 }
+	end
+	if t.phase ~= "licensed" and (count ~= 0 or raw.xp ~= 0) then return nil end
+	return { version = 1, revision = raw.revision, xp = raw.xp, parcels = parcels,
+		last = { requestId = last.requestId, action = last.action, siteId = last.siteId },
+		permit = { siteId = t.siteId, phase = t.phase, day = t.day, batch = work,
+			harvest = if escrow then { product = t.harvest.product, quantity = 1, day = t.harvest.day } else nil } }
+end
+
+local function sameMarker(ledger, marker)
+	return ledger ~= nil and ledger.revision == marker.revision and ledger.last.requestId == marker.requestId
+		and ledger.last.action == marker.action and ledger.last.siteId == marker.siteId
+end
+
+-- Core must additionally keep its existing campaign/player snapshot stamp and mutation lock.
+-- This guard only establishes which exact farm revision this acknowledged write represents.
+local function sameValue(a, b)
+	if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+	for k, v in pairs(a) do if not sameValue(v, b[k]) then return false end end
+	for k in pairs(b) do if a[k] == nil then return false end end
+	return true
+end
+
+function F.matches(raw, marker)
+	return type(marker) == "table" and sameMarker(F.restore(raw), marker)
+end
+
+function F.writeDecision(previous, proposed, marker)
+	if previous == nil and marker == nil and type(proposed) == "table" and proposed.farmOperator == nil then return "write" end
+	if type(previous) ~= "table" or type(proposed) ~= "table" then return "stale" end
+	local old = F.restore(previous.farmOperator)
+	local new = F.restore(proposed.farmOperator)
+	if (previous.farmOperator ~= nil and not old) or (proposed.farmOperator ~= nil and not new) then return "stale" end
+	if not marker then
+		if previous.farmOperator == nil and proposed.farmOperator == nil then return "write" end
+		return if sameValue(old, new) then "write" else "stale"
+	end
+	if type(marker) ~= "table" or not whole(marker.revision, 1, MAX) or not sameMarker(new, marker) then return "stale" end
+	if sameMarker(old, marker) then return if sameValue(old, new) then "replay" else "stale" end
+	if (old and old.revision or 0) ~= marker.revision - 1 then return "stale" end
+	return "write"
+end
+
+local function readyDay(work)
+	return if work and work.tended then math.max(work.start + 2, work.tended + 1) else nil
+end
+
+-- Only canonical site/card/study definitions can be used; an imported commodity,
+-- generic research level or a card acquired at a different port cannot qualify.
+local function researchRoute(D, spec)
+	local routes = D.FarmResearchRoutes or (D.Sites and D.Sites.FarmResearchRoutes)
+	local r = routes and routes[spec.id]
+	if type(r) ~= "table" or r.product ~= spec.product or type(r.siteId) ~= "string"
+		or type(r.cardId) ~= "string" or type(r.studyId) ~= "string" or r.cardId == r.studyId then return nil end
+	local book = D.Cards and D.Cards.ById
+	local selected = book and book[r.studyId]
+	local specimen = book and book[r.cardId]
+	local study = selected and selected.research
+	local field = if spec.specialty == "livestock" then "Zoology" else "Botany"
+	if not specimen or specimen.field ~= field or not selected or selected.field ~= field or selected.visitPort ~= spec.port
+		or not study or study.studyOnly ~= true or type(study.found) ~= "table" or not table.find(study.found, r.cardId)
+		or type(study.reported) ~= "table" or not table.find(study.reported, r.cardId) then return nil end
+	for _, site in (D.Sites and D.Sites.Sites) or {} do
+		if site.id == r.siteId and site.portId == spec.port and table.find(site.pool, r.cardId) then return r, site, selected end
+	end
+	return nil
+end
+
+local function acquired(state, spec, r)
+	local o = state.cardOrigins and state.cardOrigins[r.cardId]
+	return state.discovered and state.discovered[r.cardId] == true and type(o) == "table"
+		and o.method == "explore" and o.portId == spec.port and o.siteId == r.siteId and whole(o.day, 0, state.day)
+end
+
+local function reportRecord(D, state, spec, r)
+	local B = D.Sites and D.Sites.BusanFarmStudy
+	if B and spec.id == B.plotId and r.cardId == B.cardId and r.studyId == B.studyId and r.siteId == B.siteId then
+		return B.localReport(state)
+	end
+	local raw = state.farmScholarReports and state.farmScholarReports[spec.id]
+	local o = state.cardOrigins and state.cardOrigins[r.cardId]
+	return type(raw) == "table" and o and raw.siteId == r.siteId and raw.cardId == r.cardId
+		and raw.portId == spec.port and raw.studyId == r.studyId and state.reported and state.reported[r.cardId] == true
+		and whole(raw.day, o.day, state.day) and raw or nil
+end
+
+function F.restoreScholarReports(raw)
+	if type(raw) ~= "table" then return nil end
+	local out = {}
+	for id, rec in pairs(raw) do
+		local p = plots[id]
+		if not p or type(rec) ~= "table" or rec.portId ~= p.port or type(rec.siteId) ~= "string"
+			or #rec.siteId > 64 or type(rec.cardId) ~= "string" or #rec.cardId > 64 or type(rec.studyId) ~= "string"
+			or #rec.studyId > 64 or not whole(rec.day, 0, MAX)
+			or (rec.studyDay ~= nil and not whole(rec.studyDay, rec.day, MAX)) then return nil end
+		out[id] = { portId = rec.portId, siteId = rec.siteId, cardId = rec.cardId, studyId = rec.studyId,
+			day = rec.day, studyDay = rec.studyDay, source = if rec.source == "busan_local_scholar" and id == "busan_rice" then rec.source else nil }
+	end
+	return out
+end
+
+function F.bind(D, S)
+	local A = { actions = F.Actions, matches = F.matches, restore = F.restore, writeDecision = F.writeDecision }
+	local function lawfulPlot(state)
+		local spec = byPort[state.portId]
+		if not spec then return nil, "이곳에는 확인된 농장이 없어요." end
+		local port = D.Ports.Ports[spec.port]
+		if not port or not D.Ports.Goods[spec.product] or not table.find(port.produces, spec.product)
+			or type(D.AssetIds[spec.asset]) ~= "number" or D.AssetIds[spec.asset] <= 0
+			or not D.PortEras.isOpen(spec.port, S.State.year(state)) then
+			return nil, "현지 농장과 생산품이 함께 확인되지 않았어요."
+		end
+		-- Correct crop, not a processed-product or decorative stand-in.
+		if spec.specialty == "crops" and "Terrain/" .. tostring(D.PortBuildings.ruralCropAsset(spec.product, 1)) ~= spec.asset then
+			return nil, "해당 작물의 현장 원본을 확인할 수 없어요."
+		end
+		local legal = S.Econ.cityInvestmentContext(state)
+		local place = S.Econ.town(state, spec.port)
+		if not legal or legal.embargo or legal.crisis or not place or not place.buildings or (place.buildings.farm or 0) < 1 then
+			return nil, "현지 농사 허가와 운영 중인 농장을 확인해야 해요."
+		end
+		return spec
+	end
+
+	local function researchStatus(state, spec)
+		local r, site, card = researchRoute(D, spec)
+		if not r then return "held", "이 농산물의 현지 채집·보고·연구 경로가 아직 준비되지 않았어요." end
+		local year = S.State.year(state)
+		if (site.fromYear and year < site.fromYear) or (site.toYear and year > site.toYear)
+			or (card.fromYear and year < card.fromYear) then return "era", "지금은 해당 항구 연구가 열리는 시대가 아니에요.", r end
+		if not acquired(state, spec, r) then return "observe", "이 항구의 지정 현장에서 실제 표본 카드를 얻어야 해요.", r end
+		local rec = reportRecord(D, state, spec, r)
+		if not rec then return "report", "같은 항구 학자에게 현지 표본을 보고하세요.", r end
+		local o = state.cardOrigins and state.cardOrigins[r.studyId]
+		if not rec.studyDay or not state.discovered[r.studyId] or type(o) ~= "table"
+			or o.method ~= "research" or o.portId ~= spec.port or o.day ~= rec.studyDay then
+			return "study", "같은 항구 서재에서 이 작물·가축의 전문 연구를 끝내세요.", r
+		end
+		return "ready", nil, r
+	end
+
+	local function localScholar(state)
+		return D.Facilities and S.Harbor and D.Facilities.has("scholar", state.portId, S.Harbor.level(state))
+	end
+
+	-- Internal only: call after the canonical, successful local ReportKnowledge handler,
+	-- never register as a remote. It grants no reward or research by itself.
+	function A.recordLocalReport(state, id)
+		local spec = byPort[state.portId]
+		local r = spec and researchRoute(D, spec)
+		if not r or r.cardId ~= id or not localScholar(state) or not acquired(state, spec, r)
+			or not (state.reported and state.reported[id] == true) or reportRecord(D, state, spec, r) then return false end
+		local reports = F.restoreScholarReports(state.farmScholarReports) or {}
+		if state.farmScholarReports ~= nil and not F.restoreScholarReports(state.farmScholarReports) then return false end
+		reports[spec.id] = { portId = spec.port, siteId = r.siteId, cardId = r.cardId, studyId = r.studyId, day = state.day }
+		state.farmScholarReports = reports
+		return true
+	end
+
+	-- Returns nil for every unrelated card, which keeps existing research unchanged.
+	-- The native StudyKnowledgeCard checks these rules before grant and then records
+	-- only the actual saved origin of the newly acquired exact local specialization.
+	function A.studyBlock(state, id)
+		for _, spec in pairs(plots) do
+			local r = researchRoute(D, spec)
+			if r and r.studyId == id then
+				if state.portId ~= spec.port or not localScholar(state) then return "해당 농장의 현지 서재에서만 연구할 수 있어요." end
+				local status = researchStatus(state, spec)
+				return if status == "study" or status == "ready" then nil else "분야 현지 채집과 학자 보고를 먼저 완료하세요."
+			end
+		end
+		return nil
+	end
+
+	function A.recordLocalStudy(state, id)
+		local spec = byPort[state.portId]
+		local r = spec and researchRoute(D, spec)
+		if not r or r.studyId ~= id or not localScholar(state) or not acquired(state, spec, r) then return false end
+		local rec = reportRecord(D, state, spec, r)
+		local o = state.cardOrigins and state.cardOrigins[id]
+		if not rec or rec.studyDay or not state.discovered[id] or type(o) ~= "table" or o.method ~= "research"
+			or o.portId ~= spec.port or o.day ~= state.day or o.day < rec.day then return false end
+		local reports = F.restoreScholarReports(state.farmScholarReports)
+		if not reports then return false end
+		reports[spec.id].studyDay = o.day
+		state.farmScholarReports = reports
+		return true
+	end
+
+	local function countOf(ledger)
+		local count = 0
+		for _ in pairs(ledger.parcels) do count += 1 end
+		return count
+	end
+
+	local function validCargoSpace(state, quantity)
+		return S.State.cargoCapacity(state) - S.State.cargoUsed(state) >= quantity
+	end
+
+	function A.view(state)
+		if state._farmOperatorInvalid then return { notice = "농장 장부를 안전하게 읽지 못했어요." } end
+		local ledger = F.restore(state.farmOperator) or empty()
+		local spec, why = lawfulPlot(state)
+		local p = ledger.permit
+		local row = spec and ledger.parcels[spec.id]
+		local supervised = spec ~= nil and p ~= nil and p.siteId == spec.id and p.phase ~= "licensed"
+		local work = if supervised then p.batch else row and row.batch
+		local avail = capacity(ledger.xp)
+		local day = state.day
+		local gatherDay = readyDay(work)
+		local count = countOf(ledger)
+		local research, researchWhy, route
+		if spec then research, researchWhy, route = researchStatus(state, spec) end
+		local ready = state._farmOperatorReady == true and not state.pendingBattle and spec ~= nil and research == "ready"
+		return { revision = ledger.revision, xp = ledger.xp, count = count, unlocked = avail, max = 5,
+			nextXp = thresholds[avail + 1], siteId = spec and spec.id, name = spec and spec.name,
+			specialty = spec and spec.specialty, specialtyName = spec and F.Specialties[spec.specialty],
+			product = spec and spec.product, productName = spec and D.Ports.Goods[spec.product].name, anchor = spec and spec.anchor,
+			phase = if p then p.phase else "available",
+			quest = if p then { id = "q_farm_first_lease", title = "첫 농장의 운영 장부",
+				siteId = p.siteId, portId = plots[p.siteId].port, siteName = plots[p.siteId].name, phase = p.phase } else nil,
+			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start,
+			canPermit = ready and p == nil,
+			canOpen = ready and p ~= nil and p.phase == "licensed" and not row and count < avail,
+			canPlant = ready and ((supervised and p.phase == "assigned") or (row ~= nil and row.batch == nil)),
+			canTend = ready and work ~= nil and work.tended == nil and day > work.start and state.ship.supplies >= 1,
+			canGather = ready and gatherDay ~= nil and day >= gatherDay and (supervised or validCargoSpace(state, spec.count)),
+			canReport = ready and supervised and p.phase == "in_escrow", actionReady = ready == true,
+			research = research, observationSite = route and route.siteId, observationCard = route and route.cardId,
+			studyCard = route and route.studyId, notice = why or researchWhy or (if state._farmOperatorReady ~= true then "저장이 연결된 뒤 농장을 시작할 수 있어요." else nil) }
+	end
+
+	function A.prepare(state, action, payload)
+		if not F.Actions[action] or type(payload) ~= "table" or not token(payload.requestId)
+			or not whole(payload.revision, 0, MAX - 1) or type(payload.siteId) ~= "string" then
+			return nil, "농장 요청과 장부 번호를 다시 확인해 주세요."
+		end
+		for key in payload do
+			if key ~= "requestId" and key ~= "revision" and key ~= "siteId" then
+				return nil, "농장 요청에서 사용할 수 없는 항목이에요."
+			end
+		end
+		local ledger = F.restore(state.farmOperator)
+		if state._farmOperatorInvalid or (state.farmOperator ~= nil and not ledger) then
+			return nil, "기존 농장 장부를 안전하게 읽지 못했어요."
+		end
+		ledger = ledger or empty()
+		local marker = { revision = payload.revision + 1, requestId = payload.requestId, action = action, siteId = payload.siteId }
+		if sameMarker(ledger, marker) then return { replay = true, marker = marker, message = "같은 농장 기록은 이미 처리했어요." } end
+		if payload.revision ~= ledger.revision then return nil, "농장 장부가 갱신됐어요. 다시 확인해 주세요." end
+		if state._farmOperatorReady ~= true or state.pendingBattle or not whole(state.day, 0, MAX - 2) then
+			return nil, "현재는 농장 장부를 정산할 수 없어요."
+		end
+		local spec, why = lawfulPlot(state)
+		if not spec or spec.id ~= payload.siteId then return nil, why or "현재 항구의 농장을 확인해 주세요." end
+		local status, gate = researchStatus(state, spec)
+		if status ~= "ready" then return nil, gate end
+		local day, p = state.day, ledger.permit
+		local message
+		local row = ledger.parcels[spec.id]
+		local supervised = p and p.siteId == spec.id and p.phase ~= "licensed"
+		-- Draft owns mutable cargo, basis and ship tables; the live session remains untouched until CAS confirms.
+		local draft = table.clone(state)
+		draft.cargo, draft.basis, draft.ship = table.clone(state.cargo), table.clone(state.basis), table.clone(state.ship)
+		if action == "FarmPermitStart" then
+			if p then return nil, "운영권 의뢰는 다른 농장에서 이미 맡았거나 완료했어요." end
+			ledger.permit = { siteId = spec.id, phase = "assigned", day = day }
+			message = "농장지기가 실습을 맡겼어요. 실제 농사 기록을 남겨 제출하세요."
+		elseif action == "FarmPermitReport" then
+			if not (supervised and p.phase == "in_escrow" and p.harvest and p.harvest.product == spec.product) then
+				return nil, "같은 농장에서 실습 수확물을 기록한 뒤 보고해 주세요."
+			end
+			ledger.permit = { siteId = spec.id, phase = "licensed", day = day }
+			message = "실습 수확물을 제출해 농장 운영권을 받았어요. 첫 농장 자리를 선택하세요."
+		elseif action == "FarmOpen" then
+			if not p or p.phase ~= "licensed" then return nil, "먼저 농장 운영권 의뢰를 끝내 주세요." end
+			if row then return nil, "이 농장 자리는 이미 운영 중이에요." end
+			if countOf(ledger) >= capacity(ledger.xp) then return nil, "수확을 계속해 운영 자리를 늘리세요." end
+			ledger.parcels[spec.id] = { specialty = spec.specialty, opened = day }
+			message = F.Specialties[spec.specialty] .. " 농장을 열었어요."
+		elseif action == "FarmStartBatch" then
+			if supervised then
+				if p.phase ~= "assigned" then return nil, "이미 시작한 실습을 확인해 주세요." end
+				p.phase, p.batch = "growing", { start = day }
+			elseif row and not row.batch then row.batch = { start = day }
+			else return nil, "빈 작업이 있는 현재 농장만 시작할 수 있어요." end
+			message = if spec.specialty == "livestock" then "가축 돌봄을 시작했어요. 다음 게임 날에 먹이를 주세요."
+				else "재배를 시작했어요. 다음 게임 날에 밭을 돌보세요."
+		elseif action == "FarmTend" then
+			local work = if supervised then p.batch else row and row.batch
+			if not work or work.tended or day <= work.start then return nil, "다음 게임 날에 한 번 돌볼 수 있어요." end
+			if draft.ship.supplies < 1 then return nil, "농사 작업에 쓸 보급품 1개가 필요해요." end
+			draft.ship.supplies -= 1
+			work.tended = day
+			if supervised then p.phase = "tended" end
+			message = if spec.specialty == "livestock" then "보급품 1개를 써 먹이를 줬어요." else "보급품 1개를 써 작물을 돌봤어요."
+		elseif action == "FarmHarvest" then
+			local work = if supervised then p.batch else row and row.batch
+			local when = readyDay(work)
+			if not when or day < when then return nil, "돌봄을 마치고 수확 가능한 게임 날에 다시 오세요." end
+			if supervised then
+				p.batch, p.phase, p.harvest = nil, "in_escrow", { product = spec.product, quantity = 1, day = day }
+				message = "실습 수확물 1개를 농장 장부에 따로 보관했어요. 운영권 보고에만 사용해요."
+			else
+				if not validCargoSpace(draft, spec.count) then return nil, "수확물을 실을 빈 화물칸이 부족해요." end
+				local before = draft.cargo[spec.product] or 0
+				draft.cargo[spec.product] = before + spec.count
+				draft.basis[spec.product] = before * (draft.basis[spec.product] or 0) / draft.cargo[spec.product]
+				row.batch = nil
+				ledger.xp = math.min(MAX, ledger.xp + 1)
+				message = D.Ports.Goods[spec.product].name .. " " .. tostring(spec.count) .. "개를 실었어요. 농장 경험 +1"
+			end
+		end
+		ledger.revision, ledger.last = marker.revision, { requestId = marker.requestId, action = action, siteId = spec.id }
+		draft.farmOperator = F.restore(ledger)
+		if not draft.farmOperator then return nil, "농장 장부 검증을 마치지 못했어요." end
+		return { draft = draft, marker = marker, message = message }
+	end
+
+	return A
+end
+
+return F

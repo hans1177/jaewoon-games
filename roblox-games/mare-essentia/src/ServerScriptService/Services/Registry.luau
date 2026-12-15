@@ -58,6 +58,7 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 		if court then table.insert(docs, 1, court) end
 		return docs
 	end
+	S.FarmOperations = require(script.Parent.FarmOperations).bind(D, S)
 	S.CityInvestment = require(script.Parent.CityInvestment)(D, S)
 	S.View = require(script.Parent.View)(D, S)
 

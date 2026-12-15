@@ -5,6 +5,7 @@
 local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
 
 return function(D, S)
+	local busanFarm = D.Sites.BusanFarmStudy
 	local handlers = {}
 	-- [탐험 숙련] 각 게임 상태별로 진행 중인 한 번의 탐험만 임시로 추적한다.
 	local fieldRuns = setmetatable({}, { __mode = "k" })
@@ -61,6 +62,11 @@ return function(D, S)
 		if not card then return "존재하지 않는 카드예요" end
 		local workshopBlock = WorkshopResearchProof.studyBlock(D, S, state, card.id)
 		if workshopBlock then return workshopBlock end
+		local busanCourse = busanFarm and card.id == busanFarm.studyId
+		if busanCourse then
+			local localStudy = busanFarm.studyBlock(D, S, state, card.id)
+			if localStudy then return localStudy end
+		end
 		local year = S.State.year(state)
 		if card.fromYear and year < card.fromYear then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
@@ -86,7 +92,8 @@ return function(D, S)
 		-- 문헌 해독·종교 비교·법학/정치사상 등은 앞 단계의 발견만으로 해금되지 않는다.
 		-- 이미 존재하는 학자 보고 상태를 확인하므로 저장키나 별도 연구 화폐를 추가하지 않는다.
 		for _, needId in research.reported or {} do
-			if not (state.reported and state.reported[needId]) then
+			local localWitness = busanCourse and needId == busanFarm.cardId and busanFarm.localReport(state)
+			if not localWitness and not (state.reported and state.reported[needId]) then
 				return "먼저 학자에게 보고: " .. (D.Cards.ById[needId] and D.Cards.ById[needId].name or needId)
 			end
 		end
@@ -105,6 +112,7 @@ return function(D, S)
 
 	-- [3/3 시대] 시작 연도·모험 레벨·카드 선행 조건을 같은 실제 탐험 입구에서 검사한다.
 	local function siteBaseBlockReason(state, site)
+		if site.supervisedFarm then return "이곳의 관찰은 농장지기 안내에서 시작하세요." end
 		if site.fromYear and S.State.year(state) < site.fromYear then
 			return string.format("%d년부터 열리는 연구 장소예요", site.fromYear)
 		end
@@ -137,6 +145,7 @@ return function(D, S)
 
 	-- 새로 지정한 문헌 카드는 실제 서재 액션만 지급한다. 출처 문자열을 완료 증빙으로 쓰지 않는다.
 	local studyReceipt = {}
+	local supervisedFarmReceipt = {}
 	-- 카드 발견 처리. 새로 발견했으면 true.
 	local function grantCard(state, cardId, msgs, origin, receipt: any?)
 		local card = D.Cards.ById[cardId]
@@ -144,6 +153,7 @@ return function(D, S)
 			return false
 		end
 		if card.research and card.research.studyOnly and receipt ~= studyReceipt then return false end
+		if busanFarm and cardId == busanFarm.cardId and receipt ~= supervisedFarmReceipt then return false end
 		-- 융합 지식은 일반 방문이나 보상 경로가 아닌 실제 서재 문헌 연구를 통과해야 한다.
 		local fusion = fusionForCard(state, card)
 		if fusion and (type(origin) ~= "table" or origin.method ~= "research"
@@ -359,9 +369,31 @@ return function(D, S)
 	end
 
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
+	-- Supervised in-port observation is a server action with its own receipt.
+	-- It does not inspect client position claims or advance the first-voyage day.
+	function handlers.FarmObserveBusanRice(state, p)
+		if not busanFarm or type(p) ~= "table" or p.siteId ~= busanFarm.siteId then
+			return false, "부산 논두렁의 관찰 장소를 확인해 주세요."
+		end
+		local site = findSite(busanFarm.siteId)
+		if not site or not site.supervisedFarm or site.portId ~= state.portId or not table.find(site.pool, busanFarm.cardId) then
+			return false, "현재 부산 항구에서 지정된 논만 관찰할 수 있어요."
+		end
+		local stopped = busanFarm.hostBlock(D, S, state)
+		if stopped then return false, stopped end
+		if busanFarm.observed(state) then return true, "부산 논의 관찰은 이미 저널에 남았어요." end
+		local notes = { "농장지기: 볍씨의 모양만 보지 말고, 논에 물이 들어오는 길도 함께 보세요." }
+		if not grantCard(state, busanFarm.cardId, notes,
+			{ method = "explore", siteId = site.id }, supervisedFarmReceipt) then
+			return false, "부산 논의 관찰 기록을 확인하지 못했어요."
+		end
+		return true, table.concat(notes, "\n")
+	end
+
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site or site.portId ~= state.portId then return false, "잘못된 탐험지예요" end
+		if site.supervisedFarm then return false, "농장지기 안내의 현지 관찰을 이용하세요." end
 		if p.marketSurvey ~= nil then
 			local survey = marketSurvey(state, site)
 			if p.marketSurvey ~= true or not survey or survey.locked or p.warRescueQuestId ~= nil
@@ -662,6 +694,7 @@ return function(D, S)
 
 	function handlers.Explore(state: any, p, ctx)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
+		if site and site.supervisedFarm then return false, "농장지기 안내의 현지 관찰을 이용하세요." end
 		if not site then
 			return false, "잘못된 요청"
 		end
@@ -946,6 +979,10 @@ return function(D, S)
 		local msgs={selected.name.." 연구를 완료했다."}
 		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id},studyReceipt) then
 			return false, "이미 등록된 지식이에요"
+		end
+		if busanFarm and selected.id == busanFarm.studyId and not busanFarm.recordStudy(state) then
+			-- Fail closed if the exact observed/report/study proof did not agree.
+			return false, "부산 서재의 현지 연구 기록을 확인하지 못했어요."
 		end
 		if beginArc and ownArc then
 			state.stats.scholarStories=state.stats.scholarStories or {}
