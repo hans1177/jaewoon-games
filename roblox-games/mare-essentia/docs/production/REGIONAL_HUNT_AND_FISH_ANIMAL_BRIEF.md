@@ -72,6 +72,24 @@
 
 레거시 희귀 경로 12개는 [RareSeaObservation](../../src/ReplicatedStorage/Shared/RareSeaObservation.luau)의 개별 키 및 시작 항로 방향을 대조한다. 하위 해역 후보가 없는 경우 글로벌 랜덤 대체 없음. 3번의 가상 해전은 실존 해양 포유류를 사냥시키는 기능과 분리해 생산하고, 실존 휘발/희귀 사건의 물결 보상·재료를 미리 등록하지 않는다.
 
+### 12개 기존 왕복 항로의 제작 우선 원본
+
+아래 12쌍은 `SeaRoutes1–6`에서 확인한 **왕복 항로**다. 같은 해역 안에서도 섬 연안·대륙붕과 원양은 서로 다른 후보를 쓴다. 해양 2번과 희귀 실물은 제작·등록·결산 증빙 전에는 열지 않는다.
+
+| 정확 항로 | 1번 어군 우선 원본과 동작 | 2번 일반 대형 후보 | 기존 3번 관찰 후보 |
+|---|---|---|---|
+| `funchal↔ponta_delgada`, `funchal↔las_palmas`, `las_palmas↔ponta_delgada` | 푸른전갱이 *Trachurus picturatus*: 큰 눈과 갈래 꼬리, 두 타원으로 갈라졌다 합침. 대서양 처브고등어 *Scomber colias*: 어두운 등무늬와 빨리 방향을 바꾸는 지그재그. 섬 사면·연안부터. [아조레스·마데이라 어종 조사](https://cinea.ec.europa.eu/system/files/2022-04/OverviewDataCollection-EUORsHZ0322004ENN.en_.pdf#page=37) | 황새치: 긴 주둥이, 직선 가속 뒤 깊이 들어감 | 대왕오징어·향유고래 |
+| `dublin↔st_johns`, `halifax↔st_johns` | 대서양청어의 넓은 리본과 카펠린 *Mallotus villosus*의 촘촘한 작은 무리. 아일랜드 출항 직후가 아니라 뉴펀들랜드 쪽 대륙붕에서 카펠린. [캐나다 DFO 해양 조사](https://www.dfo-mpo.gc.ca/oceans/publications/soto-rceo/2022/report-rapport-eng.html) | 대서양대구는 선박 돌진 없이 낮은 유영과 길게 남는 그림자 | 범고래·대왕오징어 |
+| `benguela↔cape_town`, `cape_town↔st_helena` | 벵겔라 냉수의 남아프리카 정어리·케이프전갱이 *Trachurus capensis*, 세인트헬레나 방향 따뜻한 원양은 가다랑어. [남아공 DFFE 해양 자원](https://www.dffe.gov.za/sites/default/files/reports/research/fisheries/statusofsouthafrican_marinefisheryresources2025.pdf#page=9) | 황다랑어는 따뜻한 원양에서만 긴 가속, 모든 접안에서 나오지 않음 | 향유고래 |
+| `sitka↔vancouver`, `san_francisco↔vancouver` | 태평양청어 *Clupea pallasii*의 넓은 은빛 대열, 태평양정어리의 반점과 좁게 갈라지는 무리는 남쪽부터. [NOAA 태평양청어](https://www.fisheries.noaa.gov/species/pacific-herring) | 외해 수온 및 계절이 적합한 날개다랑어; 싯카 연안 상시 출현 금지 | 범고래 |
+| `auckland↔sydney` | 연안의 호주멸치 *Engraulis australis*는 짧은 펄스와 돌출 주둥이, 청고등어 *Scomber australasicus*는 금속성 등무늬와 두 줄 속도가 다르게. [호주 AFMA 청고등어](https://www.afma.gov.au/species/blue-mackerel) | 옐로테일 킹피시 *Seriola lalandi*는 양끝 연안/해산에서 한두 개체의 넓은 호. [호주 국가평가](https://fish.gov.au/reports/species/yellowtail-kingfish) | 대왕오징어·향유고래 |
+| `colombo↔port_louis` | 콜롬보 연안 인도고등어 *Rastrelliger kanagurta*와 큰 눈·좁은 꼬리자루의 눈큰전갱이 *Selar crumenophthalmus*. 먼바다는 가다랑어. [스리랑카 자료 p.101](https://www.parliament.lk/uploads/documents/paperspresented/1717041340024051.pdf#page=101) | 황다랑어는 몸통 전체를 고무처럼 흔들지 않고 꼬리로 추진 | 모리셔스 방향 향유고래 |
+| `cape_town↔port_louis` | 케이프와 아굴라스 가까이 정어리·케이프전갱이, 모리셔스 쪽 원양 가다랑어. 방향을 뒤집어도 같은 수역 조건. | 황다랑어는 따뜻한 원양 구간만 | 향유고래, [모리셔스 현장 연구](https://doi.org/10.3389/fmars.2022.815684) |
+
+**해상 최초 신규 원본 우선순위:** 푼샬↔폰타델가다 푸른전갱이, 다음은 처브고등어. 기존 `Cargo/fish-large` 일반 어군은 장소·이동을 검증하는 브리지이며 종별 새 원본 두 개를 이미 보유했다는 뜻은 아니다. 기사·공공 자료 링크는 분포/외형 참고일 뿐 이미지·메시 복제권이나 포획 허가를 주지 않는다.
+
+**해양 모션 분리:** 1번 어군은 꼬리 위상 세 가지와 배와 별개인 중심 경로. 작은 떼 서행/큰 떼 가속의 기존 게임 판정을 유지하되 무리가 배에 자석처럼 붙지 않는다. 2번 성체는 짧은 V자 흔적 뒤 잠수하고 다른 각도로 재등장한다. 황새치의 직선 이탈, 킹피시의 큰 측면 회전, 날개다랑어의 일정 선회, 대구의 깊은 층 전환을 분리한다. 3번 실존 향유고래는 각진 머리·꼬리 잠수, 범고래는 개체마다 등지느러미 높이, 대왕오징어는 비늘 없는 외투와 8개 팔·2개 긴 촉완으로 구별. 실물 종은 관찰만 하며, 승인된 별도의 가상 보스만 전투에 쓴다. 기존 `Animals/discovery_whale` **78528789369811**(방해 관찰 모델)와 `Cargo/fish-large` **94985745220243**(일반 어군)은 그대로 분리.
+
 ## 생존 인계와 목축 제작표
 
 야생 현장과 이미 길들인 가축을 같은 모델로 대체하지 않는다. 아래는 새로운 수렵 보상 해금 표가 아니라 농장/학자 인계가 실물로 이어질 때 사용할 검토 표다. [FAO 가축 다양성 DAD‑IS](https://www.fao.org/dad-is/)와 [FAO 사육종 기원 자료](https://www.fao.org/4/y2647e/y2647e15.htm)를 참고하고, 지역별 이미 도입된 역사권을 별도로 확인한다.
