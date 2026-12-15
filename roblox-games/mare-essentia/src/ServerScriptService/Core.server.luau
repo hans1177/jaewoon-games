@@ -38,6 +38,7 @@ local D = {
 	Weapons = require(Shared:WaitForChild("Weapons")),
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
+	StockholmIronEpisode = require(Shared:WaitForChild("StockholmIronEpisode")),
 	TradeMath = require(Shared:WaitForChild("TradeMath")),
 	Careers = require(Shared:WaitForChild("Careers")),
 	Voyage = require(Shared:WaitForChild("Voyage")),
@@ -1653,7 +1654,8 @@ local function onInvoke(player, action, payload)
 		local ok, success, note, changed = pcall(S.MineralDiscovery.input, state, payload, ctx)
 		if ok and changed then session.dirty = true end
 		return { ok = ok and success == true, message = if ok then note else "발굴을 이어가지 못했어요.",
-			mineralSync = true, mineralPort = state.portId, mineralDiscovery = S.MineralDiscovery.view(state, ctx) }
+			mineralSync = true, mineralPort = state.portId, mineralDiscovery = S.MineralDiscovery.view(state, ctx),
+			stockholmIronEpisode = S.Quest.stockholmIronView(state,ctx) }
 	end
 	S.Room.sync(state)
 	state._marketOperatorReady = store ~= nil and session.canSave == true and session.marketSaveStamp ~= nil
