@@ -2332,7 +2332,8 @@ def reconstruct_verified_source():
     architecture=recipe.get('architecture')
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or set(architecture)!={'eaveRatio','riseScale'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope'}
+                or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
         for key,minimum,maximum in (('eaveRatio',.55,.88),('riseScale',.75,1.30)):
@@ -2384,16 +2385,118 @@ def reconstruct_verified_source():
     size=hi-lo
     if min(size)<1e-6: raise RuntimeError('RECONSTRUCTION_SOURCE_BOUNDS_INVALID')
     center=(lo+hi)/2
+    # 건축 원본의 연결 부품 분류: 원본 메시, UV, 재질 인덱스는 분리/재작성하지 않는다.
+    # 이름과 실제 치수의 교차 증거만 사용한다. 합쳐진 벽/지붕 등은 UNKNOWN으로 보류한다.
+    structural_evidence=None
+    structural_roles={}
+    if body_plan=='WORLD' and ARGS.profile=='building':
+        eave=(architecture['eaveRatio'] if architecture is not None else .72)*size.z
+        label_patterns={
+            'ROOF':r'\b(?:roof|roofs|rafter|rafters|eave|eaves|roofing)\b',
+            'GABLE':r'\b(?:gable|gables)\b',
+            'WALL':r'\b(?:wall|walls|wallshell|facade|masonry)\b',
+            'COLUMN':r'\b(?:column|columns|pillar|pillars|pier|piers|post|posts)\b',
+            'WINDOW':r'\b(?:window|windows|shutter|shutters|glazing|sill)\b',
+            'DOOR':r'\b(?:door|doors|doorway|entrance|jamb|lintel)\b',
+            'FOUNDATION':r'\b(?:foundation|foundations|plinth|footing|footings)\b',
+            'FLOOR':r'\b(?:floor|floors|storeyfloor|slab)\b',
+            'STAIRS':r'\b(?:stairs|stair|staircase|stairflight|steps|landing)\b',
+            'EXTENSION':r'\b(?:balcony|chimney|veranda|portico|arcade|tower|parapet|railing|rail)\b'}
+        counts={}
+        samples=[]
+        high_unresolved=0
+        high_roof=0
+        total_components=0
+        for obj in original_meshes:
+            mesh=obj.data
+            coords=[obj.matrix_world @ v.co for v in mesh.vertices]
+            parents=list(range(len(coords)))
+            def root(index):
+                while parents[index]!=index:
+                    parents[index]=parents[parents[index]]
+                    index=parents[index]
+                return index
+            for edge in mesh.edges:
+                a,b=edge.vertices
+                a,b=root(a),root(b)
+                if a!=b:
+                    parents[max(a,b)]=min(a,b)
+            groups={}
+            for index in range(len(coords)):
+                groups.setdefault(root(index),[]).append(index)
+            # Blender/glTF 이름은 단서일 뿐이며 이름이 없는 모델도 위치·형상 후보를 기록한다.
+            name=re.sub(r'([a-z0-9])([A-Z])',r'\1 \2',obj.name)
+            name=re.sub(r'[^A-Za-z0-9]+',' ',name).lower()
+            labels=[role for role,pattern in label_patterns.items() if re.search(pattern,name)]
+            if 'GABLE' in labels and 'ROOF' in labels:
+                labels.remove('ROOF')
+            # 혼합 이름과 여러 연결 부품을 가진 메시에는 이름을 일괄 전파하지 않는다.
+            roles=['UNKNOWN']*len(coords)
+            for indices in groups.values():
+                low=[min(coords[i][axis] for i in indices) for axis in range(3)]
+                high=[max(coords[i][axis] for i in indices) for axis in range(3)]
+                dx,dy,dz=(high[a]-low[a] for a in range(3))
+                z0,z1=low[2]-lo.z,high[2]-lo.z
+                broad=max(dx/size.x,dy/size.y)>=.35
+                thin_z=dz<=.12*size.z
+                near_base=z0<=.08*size.z
+                top=z0>=eave-.12*size.z and z1>eave+1e-7
+                candidate='UNKNOWN'
+                if near_base and thin_z and broad:
+                    candidate='FOUNDATION'
+                elif top and broad and z1-z0<=.50*size.z:
+                    candidate='ROOF'
+                elif dz>=.35*size.z and max(dx/size.x,dy/size.y)<=.12:
+                    candidate='COLUMN'
+                elif dz>=.35*size.z and broad and min(dx/size.x,dy/size.y)<=.12:
+                    candidate='WALL'
+                role='UNKNOWN'
+                confidence='UNRESOLVED'
+                if len(labels)==1 and len(groups)==1:
+                    proposed=labels[0]
+                    plausible=(top if proposed in ('ROOF','GABLE') else
+                               near_base if proposed=='FOUNDATION' else
+                               dz>=.15*size.z if proposed in ('COLUMN','WALL') else
+                               len(indices)>=4)
+                    if plausible and len(indices)>=4:
+                        role=proposed
+                        confidence='NAMED_GEOMETRY'
+                if confidence=='UNRESOLVED' and candidate!='UNKNOWN':
+                    confidence='GEOMETRY_CANDIDATE'
+                for i in indices:
+                    roles[i]=role
+                affected=sum(coords[i].z-lo.z>eave+1e-7 for i in indices)
+                if role in ('ROOF','GABLE'):
+                    high_roof+=affected
+                else:
+                    high_unresolved+=affected
+                counts[role]=counts.get(role,0)+1
+                total_components+=1
+                if len(samples)<128:
+                    samples.append({'mesh':obj.name,'component':indices[0],'role':role,
+                                    'candidate':candidate,'confidence':confidence,
+                                    'vertexCount':len(indices),'bounds':[low,high]})
+            structural_roles[obj]=roles
+        scope=architecture.get('scope','HEIGHT') if architecture is not None else 'NONE'
+        if scope=='COMPONENTS' and (not high_roof or high_unresolved):
+            raise RuntimeError('BUILDING_STRUCTURAL_ROOF_AMBIGUOUS')
+        structural_evidence={'method':'CONNECTED_MESH_COMPONENTS_NAME_AND_BOUNDS',
+            'componentCount':total_components,'roleCounts':counts,'sampleComponents':samples,
+            'sampleTruncated':total_components>len(samples),'eaveHeightSourceUnits':eave,
+            'roofScope':scope,'roofVerticesAboveEave':high_roof,
+            'otherVerticesAboveEave':high_unresolved,
+            'logicalSegmentationOnly':True,'sourceTopologyPreserved':True,
+            'runtimeVerified':False}
     def smooth(t):
         t=max(0.,min(1.,t))
         return t*t*(3-2*t)
-    def transform(pos,intensity):
+    def transform(pos,intensity,role=None):
         if body_plan=='WORLD':
             width=1+(float(morph.get('width',1))-1)*intensity
             depth=1+(float(morph.get('depth',1))-1)*intensity
             height=1+(float(morph.get('height',1))-1)*intensity
             z=pos.z-lo.z
-            if architecture is not None:
+            if architecture is not None and (architecture.get('scope','HEIGHT')=='HEIGHT' or role in ('ROOF','GABLE')):
                 # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
                 eave=architecture['eaveRatio']*size.z
                 z+=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
@@ -2441,11 +2544,13 @@ def reconstruct_verified_source():
         for obj,positions,shape_coords in original_coords:
             inv=obj.matrix_world.inverted_safe()
             for vert,point in zip(obj.data.vertices,positions):
-                vert.co=inv @ transform(obj.matrix_world @ point,factor)
+                role=structural_roles[obj][vert.index] if obj in structural_roles else None
+                vert.co=inv @ transform(obj.matrix_world @ point,factor,role)
             for name,points in shape_coords:
                 key=obj.data.shape_keys.key_blocks[name]
-                for vertex,point in zip(key.data,points):
-                    vertex.co=inv @ transform(obj.matrix_world @ point,factor)
+                for index,(vertex,point) in enumerate(zip(key.data,points)):
+                    role=structural_roles[obj][index] if obj in structural_roles else None
+                    vertex.co=inv @ transform(obj.matrix_world @ point,factor,role)
             obj.data.update()
         valid=True;triangles=0
         for obj in original_meshes:
@@ -2662,7 +2767,7 @@ def reconstruct_verified_source():
                                 'detail':detail,'staticQa':True})
     RECONSTRUCTION_EVIDENCE={'method':'OFFLINE_CC0_SOURCE_MESH_RECONSTRUCTION',
         'parentId':ARGS.library_parent_id,'parentSha256':SOURCE_PROVENANCE['sourceSha256'],
-        'bodyPlan':body_plan,'morph':morph,'architecture':architecture,'detail':detail,'morphRetries':trials,
+        'bodyPlan':body_plan,'morph':morph,'architecture':architecture,'structuralRecognition':structural_evidence,'detail':detail,'morphRetries':trials,
         'selectedMorphIntensity':selected_factor,'adjustedRigBoneCount':rig_adjusted,
         'sourceGeometryActuallyChanged':geometry_changed,
         'additions':derived,'removals':removed,'finalTriangleCount':final_triangles,
