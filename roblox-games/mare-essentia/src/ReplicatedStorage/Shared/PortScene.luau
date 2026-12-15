@@ -3608,6 +3608,17 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				rigRight = rigForward:Cross(Vector3.yAxis).Unit
 			end
 			local bodyExtent = math.max(rigBounds.X, rigBounds.Y, rigBounds.Z)
+			-- [개체 간격] 원본 경계 상자의 수평 모서리와 피벗 오프셋을 실측한다.
+			local animalRadius = 0.18
+			for _, x in { -1, 1 } do
+				for _, y in { -1, 1 } do
+					for _, z in { -1, 1 } do
+						local corner = rigBox:PointToWorldSpace(rigBounds * Vector3.new(x, y, z) * 0.5)
+						local rel = (corner - basePivot.Position) * Vector3.new(1, 0, 1)
+						animalRadius = math.max(animalRadius, rel.Magnitude)
+					end
+				end
+			end
 			for _, node in m:GetDescendants() do
 				-- 관절 자체 이름이 일반적일 때 실제 움직이는 사지의 파츠 이름까지 확인한다.
 				local name = string.lower(node.Name)
@@ -3902,7 +3913,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				elseif #animalJoints + #animalParts > 0 then "IDLE_ONLY" else "STATIC_UNRIGGED")
 			table.insert(walkers, { model = m, base = basePivot, mode = "animal",
 				akind = k[2], phase = rng:NextNumber(0, 10), gait = gaitOf[species] or 7,
-				stepSize = stepSize, hd = 0, animalType = species, biped = biped,
+				stepSize = stepSize, hd = 0, animalType = species, biped = biped, animalRadius = animalRadius,
 				fastAt = fastOf[species], motionWeight = 0, fastWeight = 0,
 				-- 유연한 소형 사족, 대형 가축, 조류의 척추·무릎 움직임 차등.
 				spineFlex = (if species == "cat" or species == "dog" then 0.11
@@ -4025,6 +4036,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				if sp == "elephant" then
 					animal(sp, c)
 				else
+					local herdLeader
 					for k = 1, herd do
 						local at = if sp == "sheep" then flockAt + Vector3.new(rng:NextNumber(-9, 9), 0, rng:NextNumber(-7, 7))
 							elseif sp == "pig" then c + Vector3.new(halfX - 15, 0, -halfZ + 15) + Vector3.new(rng:NextNumber(-12, 4), 0, rng:NextNumber(-4, 12))
@@ -4037,6 +4049,37 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						if #walkers > n0 and w then
 							w.span = rng:NextNumber(2, if sp == "pig" then 7 else 11)
 							w.rate = rng:NextNumber(0.12, 0.28)
+							-- 초기 배치는 원래 목장 안에서 실제 크기를 고려해 겹침을 줄인다.
+							-- 원래 생성 수량과 난수 순서를 보존하고, 안전한 후보가 있을 때만 이동한다.
+							local original = w.base.Position
+							local radius = w.animalRadius
+							local best, bestGap = original, -math.huge
+							for candidate = 0, 24 do
+								local ring = math.ceil(candidate / 8)
+								local angle = candidate * math.pi / 4
+								local distance = ring * math.max(radius, 1)
+								local point = original + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+								if candidate > 0 and (math.abs(point.X - c.X) + radius > halfX - 1
+									or math.abs(point.Z - c.Z) + radius > halfZ - 1) then continue end
+								local gap = math.huge
+								for _, other in walkers do
+									if other ~= w and other.mode == "animal" and other.model.Parent then
+										local rel = (point - other.base.Position) * Vector3.new(1, 0, 1)
+										gap = math.min(gap, rel.Magnitude - radius - other.animalRadius - 0.12)
+									end
+								end
+								if gap > bestGap then best, bestGap = point, gap end
+								if gap >= 0 then break end
+							end
+							if best ~= original then
+								w.base = CFrame.new(best - original) * w.base
+								w.model:PivotTo(w.base)
+							end
+							-- 양·라마는 무리, 말은 두 마리 단위로 기존 왕복 주기를 완만하게 맞춘다.
+							if sp == "sheep" or sp == "llama" or sp == "horse" then
+								if not herdLeader or (sp == "horse" and k % 2 == 1) then herdLeader = w end
+								if herdLeader ~= w and herdLeader.canWalk then w.herdLeader = herdLeader end
+							end
 						end
 					end
 				end
@@ -11884,6 +11927,28 @@ function PortScene.build(info, onFacility)
 	animalGround.FilterType = Enum.RaycastFilterType.Include
 	animalGround.FilterDescendantsInstances = animalFloors
 	animalGround.RespectCanCollide = false
+	-- [가축 동선] 기존 왕복 경로가 겹칠 수 있는 개체만 초기 한 번 연결한다.
+	-- 매 프레임 전체 가축/주민을 다시 비교하지 않는다.
+	do
+		local animals = {}
+		for _, w in walkers do
+			if w.mode == "animal" then
+				w.animalNeighbors = {}
+				table.insert(animals, w)
+			end
+		end
+		for i, w in animals do
+			for j = i + 1, #animals do
+				local other = animals[j]
+				local rel = (w.base.Position - other.base.Position) * Vector3.new(1, 0, 1)
+				local reach = (w.span or 0) + (other.span or 0) + w.animalRadius + other.animalRadius + 0.12
+				if rel.Magnitude <= reach then
+					table.insert(w.animalNeighbors, other)
+					table.insert(other.animalNeighbors, w)
+				end
+			end
+		end
+	end
 	-- 주민이 광장을 천천히 오간다 (끝에서 몸을 돌려 되돌아온다)
 	-- 공식 Motor6D.Transform 적용 시점: Animator 갱신 후, 물리 처리 직전.
 	local walkConn = RunService.PreSimulation:Connect(function(deltaTime)
@@ -12544,6 +12609,12 @@ function PortScene.build(info, onFacility)
 				if w.model.Parent then
 					local t = now + w.phase
 					local u = if w.span then t * w.rate else 0
+					local leader = w.herdLeader
+					if leader and leader.model.Parent and leader.rate then
+						local leadPhase = (now + leader.phase) * leader.rate
+						-- 같은 경로/같은 위치 강제 대신 각 개체의 위상을 최대 0.35라디안만 보정한다.
+						u += math.sin(leadPhase - u) * 0.35
+					end
 					-- [스키 이동 방지] 사지 리그 없는 원본은 통째로 미끄러지게 이동시키지 않는다.
 					local hasGait = w.canWalk == true
 					local targetD = if w.span and hasGait then math.sin(u) * w.span else 0
@@ -12562,7 +12633,31 @@ function PortScene.build(info, onFacility)
 					-- [뒤돌기/접지] 실제 몸 방향이 반대로 돌아가는 동안 뒷걸음질하거나 미끄러지지 않도록 감속.
 					local alignment = if math.abs(turn) < 0.12 then 1 else 0
 					if w.span then
-						d += delta * (1 - math.exp(-8 * dt)) * alignment
+						local advance = delta * (1 - math.exp(-8 * dt)) * alignment
+						if math.abs(advance) > 0.00001 then
+							local direction = w.forward * (if advance > 0 then 1 else -1)
+							local distance = math.abs(advance)
+							local from = w.base.Position + w.forward * d
+							for _, other in w.animalNeighbors or {} do
+								if not other.model.Parent then continue end
+								local at = other.base.Position + other.forward * (other.travelD or 0)
+								local rel = (from - at) * Vector3.new(1, 0, 1)
+								local limit = w.animalRadius + other.animalRadius + 0.12
+								local dot = rel:Dot(direction)
+								local c = rel:Dot(rel) - limit * limit
+								if c <= 0 then
+									-- 이미 겹친 경우 서로 멀어지는 방향만 허용한다.
+									if dot < 0 then distance = 0 end
+								elseif dot < 0 then
+									local disc = dot * dot - c
+									if disc >= 0 then
+										distance = math.min(distance, math.max(0, -dot - math.sqrt(disc) - 0.02))
+									end
+								end
+								if distance <= 0 then break end
+							end
+							d += distance * (if advance > 0 then 1 else -1)
+						end
 						w.travelD = d
 					end
 					local walked = math.abs(d - (w.lastD or 0))
