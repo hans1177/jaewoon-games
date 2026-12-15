@@ -2330,9 +2330,51 @@ def reconstruct_verified_source():
     if body_plan=='WORLD' and (ARGS.profile not in ('environment','building','prop','weapon') or ASSET_ARMATURES):
         raise RuntimeError('RECONSTRUCTION_WORLD_REQUIRES_STATIC_WORLD_SOURCE')
     architecture=recipe.get('architecture')
+    culture_plan=None
+    if isinstance(architecture,dict) and 'culture' in architecture:
+        # 기존 마레 제작기의 지역 양식 이름과 원본 지붕 재구축 경로를 재사용한다.
+        # 시대/용도는 지원 가능한 대표형의 범위를 제한하며, 원본 용도 자체를 자동 변경하지 않는다.
+        culture=architecture['culture']
+        if (not isinstance(culture,dict) or set(culture)!={'style','year','purpose'}
+                or type(culture['year']) is not int or not 1500<=culture['year']<=1800
+                or 'targetRoof' in architecture or 'rebuildRoof' in architecture):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SPEC_INVALID')
+        styles={
+            'IBERIAN_TERRACOTTA':('HIP',.25,1500,1800),
+            'NORTH_SEA_BRICK':('GABLE',.46,1500,1800),
+            'JOSEON_HANOK':('HIP_GABLE',.29,1500,1800),
+            'OTTOMAN_TIMBER':('HIP',.24,1500,1800),
+            'SWAHILI_CORAL':('FLAT',.015,1500,1800),
+            'MING_BRICK':('HIP_GABLE',.32,1500,1644),
+            'EDO_MACHIYA':('GABLE',.26,1603,1800),
+            'MALABAR_LATERITE':('HIP',.39,1500,1800),
+            'OMANI_EARTH':('FLAT',.015,1500,1800),
+            'CARIBBEAN_COLONIAL':('HIP',.23,1500,1800)}
+        style= culture['style']
+        purpose=culture['purpose']
+        if (not isinstance(style,str) or style not in styles
+                or purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL')):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_UNSUPPORTED')
+        target,pitch,first,last=styles[style]
+        if not first<=culture['year']<=last:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_ERA_UNSUPPORTED')
+        if purpose!='HOUSE' and style not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK'):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_PURPOSE_REVIEW_REQUIRED')
+        if purpose=='WAREHOUSE':
+            target='GABLE'
+            pitch*=.85
+        elif purpose=='SHOP':
+            pitch*=.92
+        elif purpose=='CIVIC_HALL':
+            pitch*=1.08
+        architecture=dict(architecture,targetRoof=target,rebuildRoof=True)
+        culture_plan={'style':style,'year':culture['year'],'purpose':purpose,
+                      'roofTarget':target,'riseToShortSpan':pitch,
+                      'originalUseMustMatchRequestedUse':True,
+                      'historicalVisualReviewRequired':True}
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2354,7 +2396,7 @@ def reconstruct_verified_source():
                 or architecture.get('scope')!='COMPONENTS'
                 or architecture['sourceRoof'] not in roof_types
                 or architecture['targetRoof'] not in roof_types
-                or architecture['sourceRoof']==architecture['targetRoof']
+                or (architecture['sourceRoof']==architecture['targetRoof'] and culture_plan is None)
                 or architecture['ridgeAxis'] not in ('X','Y')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SHAPE_INVALID')
         if rebuild_roof and (not shape_keys or architecture['targetRoof'] not in ('GABLE','HIP','FLAT','DOME','HIP_GABLE') or wall_scale!=1.):
@@ -2670,9 +2712,21 @@ def reconstruct_verified_source():
         if source_peak<=1e-6:
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_SOURCE_RISE_INVALID')
         target=architecture['targetRoof']
-        rise=min(.65*min(w,d),max(.18*min(w,d),source_peak*architecture['riseScale']))
+        if culture_plan is not None:
+            purpose=culture_plan['purpose']
+            if purpose!='HOUSE' and (w< (7.2 if purpose in ('WAREHOUSE','CIVIC_HALL') else 6.4)
+                    or top-lo.z-foundation_top<(3.4 if purpose=='WAREHOUSE' else 3.0)):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_PURPOSE_DIMENSIONS_UNSUPPORTED')
+            rise=min(.65*min(w,d),max(.015*min(w,d),
+                min(w,d)*culture_plan['riseToShortSpan']*architecture['riseScale']))
+            culture_plan['appliedRiseSourceUnits']=rise
+            structural_evidence['cultureConversion']=culture_plan
+        else:
+            rise=min(.65*min(w,d),max(.18*min(w,d),source_peak*architecture['riseScale']))
         if target=='FLAT':
             rise=.015*min(w,d)
+        if culture_plan is not None:
+            culture_plan['appliedRiseSourceUnits']=rise
         if target=='DOME' and max(w,d)/min(w,d)>1.25:
             raise RuntimeError('BUILDING_RECONSTRUCTION_DOME_SUPPORT_TOO_ELONGATED')
         thick=.025*min(w,d)
