@@ -15,12 +15,21 @@ M.ByPort, M.ByCard, M.Rows = {}, {}, {}
 for _, row in ipairs(rows) do
 	local port, dish, goods, body = table.unpack(row)
 	local id, questId = "recipe_tavern_" .. port, "q_tavern_" .. port .. "_recipe"
-	local lesson = table.freeze({ portId = port, cardId = id, questId = questId })
+	local lesson = table.freeze({ portId = port, cardId = id, questId = questId, dish = dish, description = body })
 	M.ByPort[port], M.ByCard[id] = lesson, lesson
 	local relations = {}
 	for _, good in ipairs(goods) do table.insert(relations, {type="usesMaterial",target="good:"..good}) end
 	table.insert(M.Rows, {id, dish .. " 조리법", "Goods", "Common", body, "현지 주점의 조리법 의뢰 완료", 0, 0,
 		nil, nil, nil, {kind="food",subkind="요리 레시피",topic="lifestyle",discipline="cooking",entityType="process",
 			evidence="fiction",region=port,relations=relations,tags={"주점","요리","레시피"}}})
+end
+-- Read-only projection for the first-visit journal. It never grants a card or starts a quest.
+local doneByPhase = table.freeze({recipe=0,guest_cook=1,guest_serve=2,regional_done=3,permit_claim=3,open=3,running=3})
+function M.progress(kitchen, here)
+	if type(kitchen) ~= "table" or kitchen.portId ~= here then return nil end
+	local lesson = M.ByPort[here]
+	local done = doneByPhase[kitchen.phase]
+	if not lesson or kitchen.recipeQuestId ~= lesson.questId or done == nil then return nil end
+	return lesson, done
 end
 return table.freeze(M)

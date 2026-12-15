@@ -682,7 +682,9 @@ function P.using(rt)
 			if selectedVisible and chosen.id==row.next.id and row.status~="done" then
 				right("ActualNextObjective","지금 할 일 · "..(chosen.goal or chosen.title),25,15,false,PAPER_INK)
 				local activity=chosen.questId and ctx.journalActivity and ctx.journalActivity(chosen.questId)
-				if activity and ctx.onOpenJournalActivity then
+				if row.openKind=="tavernRecipe" and ctx.onTavernRecipe then
+					rightButton("OpenEarlyTavernKitchen","요리 개발 열기",function() ctx.onTavernRecipe(chosen.portId) end)
+				elseif activity and ctx.onOpenJournalActivity then
 					rightButton("OpenLinkedJournalActivity",activity,function() ctx.onOpenJournalActivity(chosen.questId) end)
 				end
 			end
@@ -743,12 +745,12 @@ function P.using(rt)
 				rightButton("OpenRouenOrchardDestination",chosen.journalButton,function()
 					ctx.onRouenOrchard(chosen.id,chosen.journalDestination)
 				end)
-			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" then
+			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="tavernRecipe" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			-- The current selected node and server-derived status are the only reading authority.
 			-- Keep actionable goals, artwork and buttons above the long text, on mobile and wide layouts.
-			local scene=StoryNarrative.forStage(chosen.questId,chosen.id,chosen.status)
+			local scene=chosen.recipeNarrative or StoryNarrative.forStage(chosen.questId,chosen.id,chosen.status)
 				or (row.openKind=="portobeloSilver" and ctx.Quests.PortobeloSilver and ctx.Quests.PortobeloSilver.scene(chosen.questId,chosen.status))
 			if scene then
 				right("StoryNarrativeHeading",if chosen.status=="done" then "마무리 기록" else "이야기 본문",25,18,true,PAPER_META)
