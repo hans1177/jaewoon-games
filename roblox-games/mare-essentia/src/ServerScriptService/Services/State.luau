@@ -455,6 +455,11 @@ return function(D)
 					end
 				end
 			end
+			-- Exact completed lessons are evidence for older saves. Do not invent
+			-- when the recipe was learned or replay any rewards or card animations.
+			for cardId, lesson in (D.Cards :: any).TavernRecipeLessons or {} do
+				if s.quests.done[lesson.questId] and D.Cards.ById[cardId] then s.discovered[cardId] = true end
+			end
 			local target=if type(saved.quests.cardTarget)=="string" then D.Quests.ById[saved.quests.cardTarget] else nil
 			if target and target.cardAcquisitionGoal and not s.quests.done[target.id] then s.quests.cardTarget=target.id end
 			if type(saved.quests.active) == "table" then

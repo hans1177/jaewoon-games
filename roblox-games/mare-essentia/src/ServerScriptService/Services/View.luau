@@ -936,7 +936,7 @@ return function(D, S)
 		local finalCard="nav_star_compass"
 		local reportNode=D.KnowledgeTree.ById[finalCard]
 		if reportNode then
-			local status,missing=D.KnowledgeTree.status(state,reportNode)
+			local status,missing=S.Knowledge.reportStatus(state,reportNode)
 			local names={}
 			for _, id in missing do if D.Cards.ById[id] then table.insert(names,D.Cards.ById[id].name) end end
 			view.cardAcquisition.report={id=finalCard,status=status,need=table.concat(names," · "),
@@ -1067,7 +1067,7 @@ return function(D, S)
 				local nextName = if #nextNames > 0 then table.concat(nextNames, " · ") elseif waitingChoice then "선택에 따라 달라지는 결말" else nil
 				table.insert(view.quests.active, {
 					id = q.id,
-					name = q.name,
+					name = if willowArchiveQuest then "서재의 수도원 장부" else q.name,
 					summary = if willowArchiveQuest then "안트베르펜 서재에서 수도원 장부 대조" else q.summary,
 					story = willowArchiveStory or (S.Quest.storyOf(q)),
 					strand = q.strand or (if q.companionId then "companion" else nil),
@@ -1121,14 +1121,16 @@ return function(D, S)
 					prevEnding = previous and select(2, S.Quest.storyOf(previous)) or nil,
 					nextName = nextName,
 				})
-			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) and q.kind == "deliver" and q.strand ~= "main" and (q.portId ~= state.portId or shownDeliver >= DELIVER_SHOWN_MAX) then
+			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) and q.kind == "deliver" and q.strand ~= "main"
+				and q.id ~= (D.Quests.PortobeloSilver and D.Quests.PortobeloSilver.supply)
+				and (q.portId ~= state.portId or shownDeliver >= DELIVER_SHOWN_MAX) then
 				-- 납품 의뢰는 지금 항구의 주점 게시판만, 최대 몇 개까지만 보여 준다 (나머지는 개수만 알린다)
 				view.quests.otherPortDeliver += 1
 			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) then
-				if q.kind == "deliver" then
+				if q.kind == "deliver" and q.id ~= (D.Quests.PortobeloSilver and D.Quests.PortobeloSilver.supply) then
 					shownDeliver += 1
 				end
-				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = (if willowArchiveQuest then "안트베르펜 서재에서 수도원 장부 대조" else q.summary) .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = willowArchiveStory or (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=if willowArchiveQuest then nil else q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
+				table.insert(view.quests.available, { id = q.id, name = if willowArchiveQuest then "서재의 수도원 장부" else q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = (if willowArchiveQuest then "안트베르펜 서재에서 수도원 장부 대조" else q.summary) .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = willowArchiveStory or (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=if willowArchiveQuest then nil else q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
 					choices=q.choices, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
 			end
 		end
@@ -1297,6 +1299,7 @@ return function(D, S)
 			local found = state.discovered[c.id] == true
 			local willowArchive, willowBlock = false, nil
 			if S.Discovery.willowArchiveStudy then willowArchive, willowBlock = S.Discovery.willowArchiveStudy(state, c) end
+			local privateWillowRecord = found and S.Discovery.willowArchiveOrigin and S.Discovery.willowArchiveOrigin(state,c)
 			local studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil
 			-- [근거 분류] 미발견 카드는 근거 유형을 공개하지 않고, 완료된 카드만 집계.
 			if found then view.codex.evidenceCounts[evidenceId] = (view.codex.evidenceCounts[evidenceId] or 0) + 1 end
@@ -1374,9 +1377,9 @@ return function(D, S)
 				rarityGuide = S.Discovery.rarityGuide(c),
 				found = found,
 				name = if found then c.name else "???",
-				description = if found then c.description elseif willowArchive then "발견 방법: 안트베르펜 서재에서 수도원 장부 대조" else "발견 방법: " .. c.source,
-				source = if willowArchive and not found then "안트베르펜 서재의 수도원 장부" else c.source,
-				path = if willowArchive and not found then "연구 · 안트베르펜 서재에서 수도원 장부 대조" elseif personResearch then string.format("%s · %s의 연구 우편이 열리면 「%s」 완료 후 보고", personResearch.port, personResearch.scholar, D.Cards.ById[personResearch.resultId].name) else S.Discovery.pathOf(c),
+				description = if privateWillowRecord then "안트베르펜 서재의 수도원 사본. 버드나무에 대해 직접 관찰한 내용과 오래 전해진 이야기를 구분해 기록했다. 약방 검증이나 현대 의학의 효과를 입증한 문서는 아니다." elseif found then c.description elseif willowArchive then "발견 방법: 안트베르펜 서재에서 수도원 장부 대조" else "발견 방법: " .. c.source,
+				source = if privateWillowRecord or (willowArchive and not found) then "안트베르펜 서재의 수도원 장부" else c.source,
+				path = if privateWillowRecord then "개인 연구 · 안트베르펜 서재에서 대조한 수도원 사본" elseif willowArchive and not found then "연구 · 안트베르펜 서재에서 수도원 장부 대조" elseif personResearch then string.format("%s · %s의 연구 우편이 열리면 「%s」 완료 후 보고", personResearch.port, personResearch.scholar, D.Cards.ById[personResearch.resultId].name) else S.Discovery.pathOf(c),
 				fromYear = if willowArchive then nil else c.fromYear,
 				studyLocked = if found then nil elseif willowArchive then willowBlock elseif c.research or c.fromYear then S.Discovery.cardBlockReason(state, c) else nil,
 				studyPortId = if not found and willowArchive then "antwerp" else studyPortId,
@@ -1727,6 +1730,7 @@ return function(D, S)
 		view.appleOrchardStudy = D.AppleOrchardStudy and D.AppleOrchardStudy.view(D, S, state) or nil
 		view.farmAppleOrchard = if view.appleOrchardStudy and view.appleOrchardStudy.phase == "ready" and S.FarmOperations
 			then S.FarmOperations.view(state, "apple") else nil
+		view.rouenOrchardJournal = if S.FarmOperations then S.FarmOperations.rouenStory(state) else nil
 		view.inductionWorkshop = S.InductionWorkshop and S.InductionWorkshop.viewOf(state, view.harbor.sim) or nil
 
 		do
@@ -1974,6 +1978,8 @@ return function(D, S)
 		view.cardAcquisition.openingLeads=openingLeads
 		view.portStoryActions = localStoryActions(state,view)
 		view.lastBattle = state.lastBattle
+		local elmina = D.Quests.ElminaGoldEpisode
+		view.elminaGoldEpisode = elmina and elmina.project(D,S,state,view)
 		view.voyageEvent = state.voyageEvent
 		view.visitedPorts = state.stats.visited
 		view.companionStories={}
@@ -2024,7 +2030,7 @@ return function(D, S)
 			local function status(cardId)
 				local node=D.KnowledgeTree.ById[cardId]
 				local value,needs
-				if node then value,needs=D.KnowledgeTree.status(state,node) end
+				if node then value,needs=S.Knowledge.reportStatus(state,node) end
 				local names={}
 				for _, id in needs or {} do if D.Cards.ById[id] then table.insert(names,D.Cards.ById[id].name) end end
 				return {id=cardId,found=state.discovered[cardId]==true,reported=state.reported[cardId]==true,

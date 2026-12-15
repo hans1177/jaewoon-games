@@ -3339,3 +3339,42 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `naval/` | sea_bengal_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `terrain/` | field_calicut_pepper.glb | Mare Essentia · Kenney CC0 mesh derivatives · CC0-1.0 | https://kenney.nl/assets/nature-kit |
 | `terrain/` | field_venice_murano.glb | Mare Essentia · derived from Quaternius and Kenney · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `cardart/` | bot_busan_paddy_specimen.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_busan_paddy_specimen.png |
+| `cardart/` | lang_ledger.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lang_ledger.png |
+| `cardart/` | bot_willow.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_willow.png |
+| `cardart/` | relic_ship_log.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_ship_log.png |
+| `cardart/` | bot_herbarium.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_herbarium.png |
+| `cardart/` | bot_willow_notes.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_willow_notes.png |
+| `cardart/` | med_willow_bark.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/med_willow_bark.png |
+| `cardart/` | arch_arsenal.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/arch_arsenal.png |
+| `cardart/` | relic_arsenal.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_arsenal.png |
+| `cardart/` | site_basra_canals.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_basra_canals.png |
+| `cardart/` | me_al_jazari_elephant_clock.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_al_jazari_elephant_clock.png |
+| `cardart/` | geo_malacca_strait.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_malacca_strait.png |
+| `cardart/` | sa_melaka_shared_market.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/sa_melaka_shared_market.png |
+| `cardart/` | bot_lotus.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_lotus.png |
+| `cardart/` | me_mesopotamian_marsh_habitat.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_mesopotamian_marsh_habitat.png |
+| `cardart/` | relic_swahili_door.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_swahili_door.png |
+| `cardart/` | af_kilwa_mosque_vaults.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_kilwa_mosque_vaults.png |
+| `cardart/` | geo_persian_gulf.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_persian_gulf.png |
+| `cardart/` | me_persian_qanat.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_persian_qanat.png |
+| `cardart/` | am_maya_stela.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_maya_stela.png |
+| `cardart/` | am_maya_venus_tables.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_maya_venus_tables.png |
+| `cardart/` | am_obsidian_aztec.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_obsidian_aztec.png |
+| `cardart/` | am_chinampa_raised_fields.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_chinampa_raised_fields.png |
+| `cardart/` | am_inca_quipu.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_inca_quipu.png |
+| `cardart/` | site_machu_picchu.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_machu_picchu.png |
+| `cardart/` | am_qhapaq_nan_engineering.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_qhapaq_nan_engineering.png |
+| `cardart/` | relic_gold_weights.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_gold_weights.png |
+| `cardart/` | site_cape_castle.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_cape_castle.png |
+| `cardart/` | af_ahmad_baba_1615.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_ahmad_baba_1615.png |
+| `cardart/` | relic_gamelan.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_gamelan.png |
+| `cardart/` | sa_borobudur_story_reliefs.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/sa_borobudur_story_reliefs.png |
+| `cardart/` | relic_fan.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_fan.png |
+| `cardart/` | ea_jikji_movable_type.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_jikji_movable_type.png |
+| `cardart/` | ea_hunminjeongeum_haerye.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_hunminjeongeum_haerye.png |
+| `cardart/` | bot_ginseng_root.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_ginseng_root.png |
+| `cardart/` | ea_donguibogam_1613.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_donguibogam_1613.png |
+| `cardart/` | relic_astrolabe.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_astrolabe.png |
+| `cardart/` | geo_bosphorus.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_bosphorus.png |
+| `cardart/` | me_ibn_sina_canon.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_ibn_sina_canon.png |

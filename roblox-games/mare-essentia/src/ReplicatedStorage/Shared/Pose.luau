@@ -494,7 +494,6 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local blockId = AssetIds["People/" .. OfficialAdvancedRig.blockModelName]
 	local blockCandidate = type(blockId) == "number" and blockId > 0
 		and block and block:IsA("Model") and block.Archivable and block:GetAttribute("MareOfficialRigJoints") == 52
-		and ReplicatedStorage:GetAttribute("MareBlockRigState") == "READY_52"
 	local readyBlockBody
 	if blockCandidate and not templateUsesBlock
 		and (r15BlockProbe.source ~= block or now >= r15BlockProbe.nextAt) then
@@ -1888,9 +1887,13 @@ function Pose.residentSectionFit(skin, model, section, registeredId)
 			end
 			local a, b = source[leftName], source[rightName]
 			local pelvis, spine, root = source.pelvis, source.spine_03, source.root
-			-- 소매는 같은 스킨의 척추, 바지는 골반과 루트로 원본 위쪽을 정한다.
-			-- 쓰지 않는 반대 부위가 수입에서 빠져도 상관없고, 근거 없는 축을 새로 만들지 않는다.
-			local up = if pelvis and spine then spine.WorldPosition - pelvis.WorldPosition
+			-- The four registered sleeves weight spine_02 and spine_03, but not pelvis.
+			-- Use the actual surviving spine chain if import omitted the unweighted pelvis.
+			local base = pelvis
+			if splitSleeve and source.pelvis == nil and spine and source.spine_02 and spine.Parent == source.spine_02 then
+				base = source.spine_02
+			end
+			local up = if base and spine then spine.WorldPosition - base.WorldPosition
 				elseif pelvis and root then pelvis.WorldPosition - root.WorldPosition else Vector3.zero
 			if a and b then
 				foundPair = true
@@ -1899,25 +1902,25 @@ function Pose.residentSectionFit(skin, model, section, registeredId)
 					return { left = a, right = b, up = up.Unit, targetLeft = left, targetRight = right,
 						targetUp = torso.CFrame.UpVector, ratio = targetSpan.Magnitude / axis.Magnitude }
 				end
-			elseif splitSleeve and pelvis and spine and up.Magnitude >= 0.001 then
+			elseif splitSleeve and base and spine and up.Magnitude >= 0.001 then
 				-- 뼈 이름만 맞는 관계없는 메시를 합치지 않는다. 말단은 이후 기존 바인딩에서도 확인한다.
 				if a and source[rightName] == nil and source.lowerarm_l and source.lowerarm_l.Parent == a then
-					table.insert(splitLeft, { shoulder = a, pelvis = pelvis, spine = spine })
+					table.insert(splitLeft, { shoulder = a, base = base, spine = spine })
 				elseif b and source[leftName] == nil and source.lowerarm_r and source.lowerarm_r.Parent == b then
-					table.insert(splitRight, { shoulder = b, pelvis = pelvis, spine = spine })
+					table.insert(splitRight, { shoulder = b, base = base, spine = spine })
 				end
 			end
 		end
 	end
 	if not foundPair and #splitLeft == 1 and #splitRight == 1 then
 		local l, r = splitLeft[1], splitRight[1]
-		local up = l.spine.WorldPosition - l.pelvis.WorldPosition
+		local up = l.spine.WorldPosition - l.base.WorldPosition
 		local axis = r.shoulder.WorldPosition - l.shoulder.WorldPosition
 		local tolerance = math.max(0.00001, up.Magnitude * 0.001)
-		local sameRig = (l.pelvis.WorldPosition - r.pelvis.WorldPosition).Magnitude <= tolerance
+		local sameRig = (l.base.WorldPosition - r.base.WorldPosition).Magnitude <= tolerance
 			and (l.spine.WorldPosition - r.spine.WorldPosition).Magnitude <= tolerance
-			and l.pelvis.WorldCFrame.UpVector:Dot(r.pelvis.WorldCFrame.UpVector) >= 0.999
-			and l.pelvis.WorldCFrame.RightVector:Dot(r.pelvis.WorldCFrame.RightVector) >= 0.999
+			and l.base.WorldCFrame.UpVector:Dot(r.base.WorldCFrame.UpVector) >= 0.999
+			and l.base.WorldCFrame.RightVector:Dot(r.base.WorldCFrame.RightVector) >= 0.999
 			and l.spine.WorldCFrame.UpVector:Dot(r.spine.WorldCFrame.UpVector) >= 0.999
 			and l.spine.WorldCFrame.RightVector:Dot(r.spine.WorldCFrame.RightVector) >= 0.999
 		if sameRig and axis.Magnitude >= 0.0001 and up.Magnitude >= 0.001

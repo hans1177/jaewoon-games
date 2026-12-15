@@ -61,12 +61,20 @@ return function(D, S)
 		return out
 	end
 
+	local function archivePublicationBlock(state, cardId)
+		return S.Discovery and S.Discovery.willowArchivePublicationBlock and S.Discovery.willowArchivePublicationBlock(state,cardId)
+	end
+	local function reportStatus(state, node)
+		if not (state.reported and state.reported[node.id]) and archivePublicationBlock(state,node.id) then return "blocked", {} end
+		return K.status(state,node)
+	end
+
 	-- 지금 이 학자에게 보고할 수 있는 노드 수
 	local function reportableCount(state, scholar)
 		local discs = scholarDisciplines(scholar)
 		local n = 0
 		for _, node in K.Nodes do
-			if table.find(discs, node.disc) and K.status(state, node) == "ready" then
+			if table.find(discs, node.disc) and reportStatus(state, node) == "ready" then
 				n += 1
 			end
 		end
@@ -117,6 +125,8 @@ return function(D, S)
 		state.reported=state.reported or {}
 		local exact = if type(p.cardId)=="string" then K.ById[p.cardId] else nil
 		if p.cardId~=nil and not exact then return false,"보고할 지식을 확인할 수 없어요" end
+		local archiveBlock = exact and archivePublicationBlock(state, exact.id)
+		if archiveBlock then return false, archiveBlock end
 		local workshopReportBlock = exact and WorkshopResearchProof.reportBlock(D, S, state, exact.id)
 		if workshopReportBlock then return false, workshopReportBlock end
 		if exact and busanFarm and exact.id == busanFarm.cardId then
@@ -130,7 +140,7 @@ return function(D, S)
 		if exact and busanFarm and exact.id == busanFarm.studyId then
 			return false, "이 문헌은 부산 농장의 현지 연구 기록으로 남아요."
 		end
-		if exact and (K.status(state,exact)~="ready" or (not general and not table.find(discs,exact.disc))) then
+		if exact and (reportStatus(state,exact)~="ready" or (not general and not table.find(discs,exact.disc))) then
 			return false,"이 지식은 아직 보고할 수 없어요"
 		end
 		if not general and #discs == 0 then
@@ -146,7 +156,7 @@ return function(D, S)
 			local progressed = false
 			for _, node in K.Nodes do
 				local localCourse = busanFarm and (node.id == busanFarm.cardId or node.id == busanFarm.studyId)
-				if not localCourse and (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready"
+				if not localCourse and (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and reportStatus(state, node) == "ready"
 					and not WorkshopResearchProof.reportBlock(D, S, state, node.id) then
 					state.reported[node.id]=true
 					progressed=true
@@ -176,7 +186,7 @@ return function(D, S)
 			local hints = {}
 			for _, node in K.Nodes do
 				if general or table.find(discs, node.disc) then
-					local st, missing = K.status(state, node)
+					local st, missing = reportStatus(state, node)
 					if st == "blocked" and #hints < 2 then
 						local names = {}
 						for _, m in missing do
@@ -725,7 +735,7 @@ return function(D, S)
 			local course = D.Sites and D.Sites.BusanFarmStudy
 			if course and (node.id == course.cardId or node.id == course.studyId) then continue end
 			if state.discovered[node.id] and not K.understood(state, node.id) then
-				local status, missing = K.status(state, node)
+				local status, missing = reportStatus(state, node)
 				if status == "ready" then
 					guide.readyCount += 1
 					-- 기존 안내 순회에서 서재 보고 대상도 계산한다. 추가 전체 노드 순회 없음.
@@ -794,7 +804,7 @@ return function(D, S)
 			for _, node in K.Nodes do
 				if K.belongsToDiscipline(node, d.id) then
 					total += 1
-					local st, missing = K.status(state, node)
+					local st, missing = reportStatus(state, node)
 					if node.disc == d.id and st == "ready" then primaryReady = true end
 					if st == "done" then
 						done += 1
@@ -920,7 +930,7 @@ return function(D, S)
 			end
 			local lastExpo = a.last["expo:" .. state.portId]
 			out.academy = {
-				theatre = theatre.view(state),
+				theatre = theatre.view(state), theatrePrograms = theatre.programs(state),
 				research = math.floor(r * 100 + 0.5), harborLevel = lvl, disciplines = names, present = pres,
 				presentMin = PRESENT_MIN, presented = a.presented, expos = a.expos, joint = a.joint or 0,
 			buildings = (function()
@@ -975,7 +985,7 @@ return function(D, S)
 
 	return {
 		handlers = handlers, goodsMult = goodsMult, speedBonus = K.speedBonus, viewOf = viewOf,
-		reportableCount = reportableCount, scholarDisciplines = scholarDisciplines,
+		reportableCount = reportableCount, reportStatus = reportStatus, scholarDisciplines = scholarDisciplines,
 		masteryOf = masteryOf,
 		supplyMult = supplyMult, researchOf = researchOf, understoodIn = understoodIn,
 		techLevel = function(state, portId, disc)

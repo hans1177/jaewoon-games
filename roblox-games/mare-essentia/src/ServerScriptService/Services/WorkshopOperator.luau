@@ -205,6 +205,25 @@ function M.bind(D, S)
 	local function knows(state, recipe)
 		return recipe and state.discovered and state.discovered[recipe.cardId] == true
 	end
+	-- The Murano finishing line links the real chemistry report, city adoption
+	-- and local know-how, without changing the ordinary glass commodity.
+	local function civicGate(state, recipe)
+		if not recipe or state.portId ~= "venice" or recipe.id ~= "r_fine_glass" then return nil end
+		local id = "glassmaking"
+		local node = D.KnowledgeTree and D.KnowledgeTree.TechnologyStudies and D.KnowledgeTree.TechnologyStudies.lens_proof
+		local reported = state.discovered and state.discovered[recipe.cardId] == true
+			and state.reported and state.reported[recipe.cardId] == true
+		local adopted, workshopActive = false, false
+		if S.Econ and S.Econ.veniceGlassmakingStatus then
+			adopted, workshopActive = S.Econ.veniceGlassmakingStatus(state)
+		end
+		local why = if not reported then "무라노에서 유리 지식을 찾고 학자에게 화학 보고를 마치세요."
+			elseif not adopted then "베네치아 기술표에서 ‘개량 유리 공방’이 실용화되어야 제작할 수 있어요."
+			elseif not workshopActive then "베네치아의 공예 공방이 가동되어야 세공품을 만들 수 있어요." else nil
+		return { id = id, why = why, reportDone = reported == true, adopted = adopted == true,
+			workshopActive = workshopActive == true,
+			studyId = node and node.technologyId == id and node.id or nil }
+	end
 	local function localStudy(row, portId, recipeId)
 		return row.studies and row.studies[portId] and row.studies[portId][recipeId] or nil
 	end
@@ -312,6 +331,8 @@ function M.bind(D, S)
 				or not hasStudy(state, current, portId, recipe, trial, ctx) then
 				return false, "이 공방에서 보고한 가공법을 선택해 주세요."
 			end
+			local civic = civicGate(state, recipe)
+			if civic and civic.why then return false, civic.why end
 			local chosen = if legacyWool then Catalog.defaultSelection(state, recipe)
 				else Catalog.inputSelection(state, recipe, selection.inputId, selection.extraId)
 			if not chosen then return false, "선택한 실제 원료를 화물에 충분히 실어 주세요." end
@@ -377,6 +398,7 @@ function M.bind(D, S)
 				if not item then continue end
 				local permitted = hasStudy(state, row, state.portId, item, trial, ctx)
 				local pending = localStudy(row, state.portId, id)
+				local civic = civicGate(state, item)
 				local variants, labelInputs, relevant = {}, {}, knows(state, item) or permitted
 				for _, inputId in item.inputs do
 					local amount = state.cargo[inputId] or 0
@@ -398,7 +420,7 @@ function M.bind(D, S)
 					table.insert(choices, { id = id, name = item.name, group = item.groupName, cardName = item.cardName,
 						inputLabel = table.concat(labelInputs, "/") .. " " .. item.units .. "개"
 							.. (if #extraLabels > 0 then " + " .. table.concat(extraLabels, "/") .. " 1개" else ""),
-						fee = item.fee, variants = variants, learned = permitted,
+						fee = item.fee, variants = variants, learned = permitted, civic = civic,
 						researchAction = if permitted or not canStudy or not knows(state, item) then nil
 							elseif pending then "WorkshopResearchReport" else "WorkshopResearchStart" })
 				end

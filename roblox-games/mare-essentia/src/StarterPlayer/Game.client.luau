@@ -3732,16 +3732,31 @@ do
 				todo += 1
 			end
 		end
+		local stageProgram = view.academy and view.academy.theatrePrograms
+		if stageProgram and stageProgram.portId == view.player.portId then
+			local remaining = 0
+			for _, program in stageProgram.rows or {} do if program.step ~= "done" then remaining += 1 end end
+			if remaining>0 then
+				local card=goal("공연장 · 전문 공연",stageProgram.why or "기존 공연장에서 오페라와 기악 공연을 모두 올릴 수 있어요.",nil,COLORS.gold)
+				mkButton(card,"공연장 장부 열기",COLORS.paper,UDim2.new(1,0,0,46),function()
+					if not view or not view.player or view.player.portId ~= stageProgram.portId then return end
+					close()
+					H.scholarPage = "academy"
+					openTab("scholar",nil,nil,nil,true)
+				end,true).LayoutOrder=4
+				todo += 1
+			end
+		end
 		local kitchen = view.tavernKitchen
 		if kitchen and kitchen.portId == view.player.portId and kitchen.phase ~= "running" and kitchen.phase ~= "regional_done" then
 			local title = if kitchen.regional then "주점 · 현지 조리법" else "주점 · 요리와 운영권"
-			local hint = if kitchen.phase == "recipe" then "잠김 · 현지 주점의 레시피 의뢰부터 확인하세요."
+			local hint = if kitchen.phase == "recipe" then "첫 주점 수업 · 투자나 운영권 없이 재료를 가져가 레시피 카드를 배우세요."
 				elseif kitchen.regional then "보유 화물로 이 항구의 요리를 만들어 첫 손님에게 무료로 내어 보세요."
 				else "직접 요리하고 첫 손님을 대접하면 운영권 의뢰를 마칠 수 있어요."
 			local card = goal(title, hint, nil, COLORS.gold)
-			mkButton(card, "주점 활동 열기", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+			mkButton(card, "요리 개발 열기", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
 				close()
-				H.goAdvice("board", { tavernKitchen = true, page = "visit" })
+				H.goAdvice("board", { tavernKitchen = true, page = "kitchen" })
 			end, true).LayoutOrder = 4
 			todo += 1
 		end
@@ -4446,6 +4461,10 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	local bc = require(Shared:WaitForChild("BoardingCards"))
 	local quests = require(Shared:WaitForChild("Quests"))
 	local rules=quests.CardAcquisition
+	local elmina=quests.ElminaGoldEpisode
+	if elmina and questId and elmina.isQuest(questId) and view.elminaGoldEpisode then
+		journalFocus=journalFocus or {key=elmina.key,node=questId}
+	end
 	local firstCrew=questId and (rules.CompanionByQuest[questId] or rules.CompanionJoinByQuest[questId])
 	if firstCrew and not eventId then eventId="companion:"..firstCrew.id; region=firstCrew.region end
 	local route=questId and rules.ByQuest[questId]
@@ -4487,6 +4506,51 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
+		end,
+		onRouenOrchard=function(id,action)
+			if busy or inField or H.sceneBusy or not view or not view.player or view.player.portId~="rouen" then return end
+			local story=view.rouenOrchardJournal
+			local catalog=require(Shared:WaitForChild("RouenOrchardJournal"))
+			local current=story and catalog.stages[story.done+1]
+			if not current or current.id~=id or current.action~=action or story.action~=action then return end
+			close()
+			if action=="field" then H.goAdvice("explore",{siteId=catalog.siteId,portId=catalog.portId})
+			elseif action=="scholar" then H.goAdvice("scholar",{page="report",portId=catalog.portId,potatoStudy=true})
+			elseif action=="farm" then H.goAdvice("harbor",{page="build",portId=catalog.portId,potatoStudy=true}) end
+		end,
+		onElminaEpisode=function(id, kind, value)
+			local episode=view and view.elminaGoldEpisode
+			local action=episode and episode.nextAction
+			if busy or inField or H.sceneBusy or not elmina or not action
+				or action.id~=id or action.kind~=kind or view.player.portId~=elmina.portId then return end
+			if kind=="choice" or kind=="claim" then
+				if kind=="choice" then
+					local allowed=false
+					for _, option in action.choices do if option.value==value then allowed=true; break end end
+					if not allowed then return end
+				end
+				local result=H.call(if kind=="choice" then "StoryChoose" else "Claim",{questId=id,value=value})
+				if result and result.ok then
+					close(); closeDeck()
+					task.defer(H.openCardAcquisition,nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key=elmina.key})
+				end
+			elseif kind=="field" or kind=="resurvey" then
+				for _, site in view.sites or {} do
+					if site.id~=elmina.siteId or site.portId~=elmina.portId then continue end
+					close(); closeDeck()
+					if kind=="resurvey" then H.startField(site,nil,nil,nil,true)
+					else H.startField(site,nil,{id=id,region="africa",node=2}) end
+					if not inField then H.openCardAcquisition(nil,nil,nil,id,nil,nil,true) end
+					return
+				end
+			end
+		end,
+		onTavernRecipe=function(portId)
+			local kitchen=view and view.tavernKitchen
+			if busy or inField or H.sceneBusy or not kitchen or not view.player
+				or kitchen.portId~=portId or view.player.portId~=portId then return end
+			close()
+			H.goAdvice("board",{ tavernKitchen=true, page="kitchen" })
 		end,
 		onOpenJournalActivity=function(id)
 			if busy or inField or H.sceneBusy then return end
@@ -4581,6 +4645,18 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			H.call("ReportKnowledge",{scholarId="port_report",cardId=id})
 			H.openCardAcquisition(storyRegion,selectedNode,nil,previous)
 		end,
+		onPortobeloSilverAction=function(id,action,value)
+			local silver=quests.PortobeloSilver
+			if not silver or not view or busy or inField or sceneHold or H.sceneBusy then return end
+			for _,step in silver.actions(id,view) do
+				if step.kind~=action or step.value~=value then continue end
+				close();closeDeck()
+				if action=="Trade" then openTab("trade",nil,nil,nil,true);return end
+				H.call(action,{questId=id,value=value})
+				H.openStoryJournal(id)
+				return
+			end
+		end,
 		onTrackGoal=function(id,storyRegion,selectedNode)
 			local def=quests.ById[id]
 			if busy or not def or not def.cardAcquisitionGoal then return end
@@ -4588,6 +4664,25 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			if result and result.ok then
 				close()
 				H.openCardAcquisition(storyRegion,selectedNode,nil,id,nil,nil,true)
+			end
+		end,
+		onPortugalFishery=function(action,id,value)
+			local episode=quests.PortugalFishery
+			local q=episode.contains(id) and quests.ById[id]
+			if busy or inField or H.sceneBusy or not q or not view.player or q.portId~=view.player.portId then return end
+			local status, live=rules.questStatus(view,id,q)
+			if action=="StoryChoose" then
+				if q.kind~="choice" or status~="available" and status~="active" then return end
+				local option=false
+				for _, row in q.choices do if row.value==value then option=true; break end end
+				if not option then return end
+			elseif action~="Claim" or status~="active" or not live or (tonumber(live.progress) or 0)<q.amount then
+				return
+			end
+			local result=H.call(action,{questId=id,value=value})
+			if result and result.ok then
+				close()
+				H.openCardAcquisition("europe",nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,{key=episode.Key})
 			end
 		end,
 		onCampaign=function(action,q,value)
@@ -4816,7 +4911,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			trackStory(storyQuestId,false)
 			close(); closeDeck()
 			H.selectedMapPort = portId
-			H.cardAcquisitionMap = { port = portId, region = regionId, node = selectedNode, id = storyQuestId }
+			H.cardAcquisitionMap = { port = portId, region = regionId, node = selectedNode, id = storyQuestId,
+				journalKey=if storyQuestId==quests.PortugalFishery.Voyage then quests.PortugalFishery.Key else nil }
 			openTab("map", nil, nil, nil, true)
 		end,
 		onRouteAction = function(action, route, selectedNode)
@@ -5961,6 +6057,7 @@ local function call(action, payload, harborFieldSite)
 	-- [기존 보상 장부] 서버 요청 이전 후보를 기록해 이번에 발생한 보상만 연결한다.
 	local oldPick = view and view.cardbook and view.cardbook.pick
 	local oldStudy = action=="ReportKnowledge" and view and view.scholarStories or nil
+	local oldDish = (action=="TavernCook" or action=="TavernServeGuest") and view and view.tavernKitchen or nil
 	local oldChestId=if action=="OpenStoryBattleReward" and type(payload)=="table" and view and view.cardAcquisition and view.cardAcquisition.battleChests
 		then payload.id else nil
 	local reportInStory = action=="ReportKnowledge" and player.PlayerGui:FindFirstChild("CardAcquisitionWindow")~=nil
@@ -6156,6 +6253,12 @@ local function call(action, payload, harborFieldSite)
 	end
 	-- 서버 상태 로드가 끝날 때 제목 화면만 한 번 만들고, 실제 게임 창은 이어하기에서 구성한다.
 	-- render가 새 시설 본문을 생성했다면 이미 최신 응답으로 그렸으므로 다시 만들지 않는다.
+	if result.ok and result.view and oldDish and H.tavernMenuPage == "kitchen" and currentTab == "quest" and H.questSection == "tavern" then
+		local scene = require(Shared:WaitForChild("TavernKitchenScene"))
+		local after = result.view.tavernKitchen
+		local reveal = scene.receipt(oldDish,after,action,payload and payload.revision)
+		if reveal then H.tavernDishReveal = {portId=after.portId,revision=after.revision,kind=reveal} end
+	end
 	local existingFacilityRefresh = tradeHallRefresh
 	if not startupStateRequest then render() end
 	if existingFacilityRefresh and tradeHallRefresh == existingFacilityRefresh then
@@ -12355,6 +12458,10 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 				line ..= " · 보유 지식: " .. recipe.cardName
 				table.insert(buttons, { text = if recipe.researchAction == "WorkshopResearchReport" then "연구 보고" else "연구 시작",
 					color = COLORS.blue, onClick = function() call(recipe.researchAction, { recipeId = recipe.id }) end })
+			elseif recipe.learned and recipe.civic and recipe.civic.why then
+				line ..= "\n" .. recipe.civic.why
+				table.insert(buttons,{ text = "도시 기술 보기", color = COLORS.blue,
+					onClick = function() H.goAdvice("tech",{techId=recipe.civic.id}) end })
 			elseif recipe.learned then
 				local variants = recipe.variants or {}
 				if #variants > 0 then
@@ -12376,7 +12483,12 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 			else
 				line ..= " · 지식 필요: " .. recipe.cardName
 			end
-			return mkRow(content, recipe.name, line, buttons, 100)
+			if recipe.civic and not (section == "market" and recipe.learned and recipe.civic.why) then
+				line ..= "\n무라노 · 화학 보고 " .. (if recipe.civic.reportDone then "완료" else "대기")
+					.. " · 기술 " .. (if recipe.civic.adopted then "실용화" else "대기")
+					.. " · 시설 " .. (if recipe.civic.workshopActive then "가동" else "대기")
+			end
+			return mkRow(content, recipe.name, line, buttons, if recipe.civic then 115 else 100)
 		end)
 	end
 end
@@ -15585,6 +15697,30 @@ function RENDERERS.explore()
 							end
 							return mkRow(content, entry.title, entry.text, buttons, 76)
 						end)
+					end
+					if ac.theatrePrograms then
+						add(function() return mkHeader(content, "공연장 · 전문 공연") end)
+						local programs = ac.theatrePrograms
+						if programs.why then
+							add(function()
+								local buttons = {}
+								if not programs.technologyReady then
+									table.insert(buttons,{ text = "기술 보기", color = COLORS.blue,
+										onClick = function() H.goAdvice("tech",{techId=programs.technologyId}) end })
+								end
+								return mkRow(content,"해금 조건",programs.why,buttons,78)
+							end)
+						end
+						for _, program in programs.rows do
+							add(function()
+								local buttons = {}
+								if program.action then
+									table.insert(buttons, { text = if program.step == "show" then "공연 올리기" else "리허설 시작",
+										color = COLORS.gold, onClick = function() call("TheatreExchange", { kind = program.action }) end })
+								end
+								return mkRow(content,program.title,program.text or (if program.action then "공연장 장부에 들어온 새 작품." else "공연장 발전 후 진행"),buttons,114)
+							end)
+						end
 					end
 					add(function() return mkHeader(content, "학회 발표 · 공동 연구") end)
 					local orderedPresent = table.clone(ac.present)
@@ -21800,6 +21936,27 @@ local function renderCodexOverview()
 							table.insert(prereq, techNames[id] or id)
 						end
 						local detail = string.format("%s · %s", node.disciplineName or node.discipline, status)
+						if node.id == "glassmaking" and view.player.portId == "venice" then
+							detail ..= "\n유리 카드 → 화학 보고·현지 가공 연구 → 이 기술 실용화 → 공예 공방 가동 → 유리 세공품"
+							detail ..= "\n발전 효과: 도시 공예 생산 효율 +2%. 세공품은 공방에서 실제 재료를 가공해 획득."
+							local actions = {{
+								text = "공방 장부", color = COLORS.blue,
+								onClick = function()
+									if view and view.player and view.player.portId == "venice" then openTab("market",nil,nil,"board",true) end
+								end,
+							}}
+							for _, study in view.civicStudies or {} do
+								if study.id ~= "lens_proof" then continue end
+								detail ..= string.format("\n광학 전문 연구: 굴절·유리·달 관측 보고 %d/%d",study.complete,study.total)
+								table.insert(actions,{ text = "렌즈 융합 연구", color = COLORS.gold, onClick = function()
+									if not (view and view.player and view.player.portId == "venice") then return end
+									H.scholarPage = "academy"
+									openTab("scholar",nil,nil,nil,true)
+								end })
+								break
+							end
+							return mkRow(content,node.name,detail,actions,144)
+						end
 						if #prereq > 0 then detail ..= " · 선행 " .. table.concat(prereq, ", ") end
 						if node.resource then
 							local resource = PortData.Goods[node.resource]
@@ -21819,6 +21976,7 @@ local function renderCodexOverview()
 								elseif node.warehouseBudgetShare then
 								string.format("주택이 충분할 때 공사비 최대 %d%%를 부족한 기존 창고에 우선 배정", math.floor(node.warehouseBudgetShare * 100 + 0.5))
 								elseif node.grainRelief then "흉작으로 식량이 부족할 때 창고의 남는 쌀로 그날 주민 배식"
+								elseif node.performanceRepertory then "같은 공연장에서 클래식 기악과 오페라가 모두 열림 · 기존 공연 및 항구 투자 조건 별도"
 								elseif node.archivedTheatreInvites then "운영 중인 극장에서 만료된 런던 초청을 조건 충족 시 한 번 상연"
 								elseif node.capacityBonus and study.product then
 								string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))
@@ -25629,6 +25787,9 @@ function RENDERERS.board()
 		end)
 	end
 	local page = H.tavernMenuPage or (if q.active or q.grandOffer or #(q.offer or {}) > 0 then "jobs" else "visit")
+	local localKitchen = view.tavernKitchen
+	if localKitchen and localKitchen.portId ~= view.player.portId then localKitchen = nil end
+	if page == "kitchen" and not localKitchen then page = "visit" end
 	-- 서버가 새 제안이나 선택 사건을 돌려주면 해당 내용이 있는 화면을 바로 연다.
 	if q.offer ~= H.tavernShownOffers and #(q.offer or {}) > 0 then
 		local offerKey = tostring(q.offerKind) .. ":" .. tostring(q.offer[1].id)
@@ -25649,15 +25810,17 @@ function RENDERERS.board()
 		bar.Name = "TavernSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 52)
-		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.new(1/3, -4, 0, 48), function()
+		local tabs = {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }}
+		if localKitchen then table.insert(tabs, { "kitchen", "요리 개발" }) end
+		for n, spec in tabs do
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.new(1/#tabs, -4, 0, 48), function()
 				if page == spec[1] then return end
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			button.LayoutOrder = n
-			H.styleInnerTab(button, spec[2], ({ "board", "quest", "journal" })[n], page == spec[1])
+			H.styleInnerTab(button, spec[2], ({ "board", "quest", "journal", "board" })[n], page == spec[1])
 		end
 		return H.attachSectionTabs(bar)
 	end)
@@ -25753,11 +25916,39 @@ function RENDERERS.board()
 	end
 	return
 	end
-	if page == "visit" then
-	-- 3) 주점에서 할 수 있는 일
-	add(function() return mkHeader(content, "주점에서") end)
+	if page == "kitchen" and localKitchen then
+	add(function() return mkHeader(content, "요리 개발") end)
 	do
-		local kitchen = view.tavernKitchen
+		local kitchen = localKitchen
+		if kitchen.phase ~= "recipe" then
+			add(function()
+				local stage = require(Shared:WaitForChild("TavernKitchenScene"))
+				local portScene = workspace:FindFirstChild("PortScene")
+				local guest
+				if portScene and portScene:GetAttribute("PortSceneActive") == true
+					and portScene:GetAttribute("CityPortVisualIdentity") == kitchen.portId then
+					local score = -1
+					for _, npc in game:GetService("CollectionService"):GetTagged("MareResident") do
+						local job = npc:GetAttribute("Job")
+						if npc:IsA("Model") and npc.Archivable and npc:IsDescendantOf(portScene)
+							and npc:GetAttribute("ResidentName") and npc:FindFirstChild("UpperTorso",true) then
+							local rank = if job=="fisher" or job=="laborer" or job=="sailor" then 2 else 1
+							if npc:GetAttribute("NpcAppearanceState") == "ready" then rank += 3 end
+							if rank > score or (rank == score and npc:GetAttribute("ResidentName") < guest:GetAttribute("ResidentName")) then
+								guest,score = npc,rank
+							end
+						end
+					end
+				end
+				local reveal = H.tavernDishReveal
+				local event = reveal and reveal.portId == kitchen.portId and reveal.revision == kitchen.revision and reveal.kind or nil
+				H.tavernDishReveal = nil
+				return stage.build(kitchen,event,{Instance=Instance,Vector3=Vector3,Color3=Color3,CFrame=CFrame,
+					resident=guest,workspaceOwner=player.PlayerGui,tweens=game:GetService("TweenService"),
+					UDim2=UDim2,UDim=UDim,Enum=Enum,TweenInfo=TweenInfo,delay=task.delay,
+					reduced=game:GetService("GuiService").ReducedMotionEnabled})
+			end)
+		end
 		if kitchen and kitchen.portId == view.player.portId and kitchen.regional then
 			add(function()
 				local labels, actions = {}, {}
@@ -25772,7 +25963,7 @@ function RENDERERS.board()
 				end
 				if phase == "recipe" then
 					hint = "현지 조리법 잠김 · 주점에 "..(sample and sample.name or "재료").." 한 개를 건네요."
-					button(if kitchen.lessonReady then "조리법 배우기" else "재료 건네기", if kitchen.lessonReady then "Claim" else "TurnIn",
+					button(if kitchen.lessonReady then "레시피 카드 받기" else "재료 건네기", if kitchen.lessonReady then "Claim" else "TurnIn",
 						{questId=kitchen.recipeQuestId}, kitchen.lessonReady or (kitchen.ingredients[1] and kitchen.ingredients[1].have>=1))
 				elseif phase == "guest_cook" then
 					hint = "보유 화물로 첫 한 그릇을 조리해요."
@@ -25791,7 +25982,7 @@ function RENDERERS.board()
 				local phase, title, body, button, action, payload = kitchen.phase, "암스테르담 주방"
 				if phase == "recipe" then
 					body = "레시피 잠김 · 치즈 한 개를 주점 주인에게 건네 조리법을 배워요."
-					button, action, payload = if kitchen.lessonReady then "레시피 의뢰 완료" else "치즈 한 개 건네기",
+					button, action, payload = if kitchen.lessonReady then "레시피 카드 받기" else "치즈 한 개 건네기",
 						if kitchen.lessonReady then "Claim" else "TurnIn", {questId=kitchen.recipeQuestId}
 				elseif phase == "guest_serve" then
 					body = "수프 한 그릇 완성 · 첫 손님의 무료 시식 주문"
@@ -25817,6 +26008,11 @@ function RENDERERS.board()
 			end)
 		end
 	end
+	return
+	end
+	if page == "visit" then
+	-- 주점의 기존 일상 활동과 요리 개발은 탭을 나눈다.
+	add(function() return mkHeader(content, "주점에서") end)
 	add(function()
 		return H.tileGrid({
 			{ icon = "quest", title = "일반 소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
@@ -26789,8 +26985,11 @@ function RENDERERS.map()
 	if H.cardAcquisitionMap then
 		local marker = H.cardAcquisitionMap
 		add(function()
-			return mkButton(content,"카드 획득 항로로 돌아가기",COLORS.gold,UDim2.new(1,-6,0,40),function()
-				H.openCardAcquisition(marker.region,marker.node,nil,marker.id)
+			return mkButton(content,if marker.journalKey then "이야기로 돌아가기" else "카드 획득 항로로 돌아가기",
+				COLORS.gold,UDim2.new(1,-6,0,40),function()
+				if marker.journalKey then
+					H.openCardAcquisition(marker.region,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,{key=marker.journalKey})
+				else H.openCardAcquisition(marker.region,marker.node,nil,marker.id) end
 			end)
 		end)
 	end
@@ -30603,8 +30802,8 @@ function H.openGuideDestination(tab, step)
 		return
 	end
 	if tab == "board" and step and step.tavernKitchen then
-		H.tavernMenuPage = "visit"
-		openTab("board",nil,nil,"visit",true)
+		H.tavernMenuPage = "kitchen"
+		openTab("board",nil,nil,"kitchen",true)
 		return
 	end
 	if tab == "scholar" and step and step.knowledgeCardId then

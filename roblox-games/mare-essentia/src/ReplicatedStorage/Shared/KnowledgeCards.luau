@@ -964,6 +964,9 @@ for _, row in RegionalResearch.Rows do table.insert(Rows,row) end
 local WorkshopStudy = require(script.Parent.WorkshopStudyData) :: any
 for _, row in WorkshopStudy.Rows do table.insert(Rows,row) end
 
+local TavernRecipes = require(script.Parent.TavernRecipeCards) :: any
+for _, row in TavernRecipes.Rows do table.insert(Rows,row) end
+
 local Cards: { Card } = {}
 for _, r in Rows do
 	table.insert(Cards, card(r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12]))
@@ -1293,6 +1296,7 @@ for id, article in WorkshopStudy.Articles do Articles[id]=article end
 
 return {
 	RegionalResearchIds = RegionalResearch.ById,
+	TavernRecipeLessons = TavernRecipes.ByCard,
 	Wiki = require(script.Parent.KnowledgeWiki).Wiki :: any, -- [백과 위키 해설] 추가 데이터. 읽기 퀴즈 포함(타입 검사 복잡도 한계 회피용 any)
 	QuizReward = require(script.Parent.KnowledgeWiki).QuizReward :: any,
 	GradeQuiz = require(script.Parent.KnowledgeWiki).Grade :: any,

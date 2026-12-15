@@ -20,11 +20,15 @@ local function add(shard: any)
 end
 add(require(script.Parent.ChapterOneQuestNarratives))
 add(require(script.Parent.ChapterTwoQuestNarratives))
+add(require(script.Parent.PortugalFisheryQuests).Narrative)
 add(require(script.Parent.MareJournalMainChapter3Prose))
 add(require(script.Parent.EastAsiaChapterNarrative))
 add(require(script.Parent.EarlyCampaignWarNarratives))
 add(require(script.Parent.EarlyRegionalQuestNarratives))
 add(require(script.Parent.RegionalScholarQuestNarratives))
+
+add(require(script.Parent.RouenOrchardJournal).narrative)
+add(require(script.Parent.ElminaGoldEpisode).narrative)
 
 local Narrative = {}
 function Narrative.forStage(questId: unknown, nodeId: unknown, status: unknown): Scene?

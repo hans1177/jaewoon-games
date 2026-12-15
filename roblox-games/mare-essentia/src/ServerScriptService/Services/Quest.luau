@@ -4,6 +4,11 @@
 
 return function(D, S)
 	local handlers = {}
+	local portugal = D.Quests.PortugalFishery
+	local function isPortugal(quest)
+		return portugal ~= nil and quest ~= nil and portugal.contains(quest.id)
+	end
+	local elminaGold = D.Quests.ElminaGoldEpisode
 	-- Existing saves can retain any number of legitimately active quests.
 
 	-- 발견·방문·연구처럼 플레이어 상태만으로 진행도가 정해지는 퀘스트는 수락하지 않아도 자동으로 보고된다.
@@ -127,6 +132,9 @@ return function(D, S)
 		elseif quest.kind == "court_survey" then
 			return if (a.delivered or 0) >= quest.amount then quest.amount else 0
 		elseif quest.kind=="discover_card" then
+			if elminaGold and quest.id==elminaGold.ids[2] then
+				return if state.portId==elminaGold.portId and elminaGold.sourceConfirmed(D,S,state) then 1 else 0
+			end
 			if quest.portId and (quest.chapter or quest.exploreSite) and state.portId~=quest.portId then return 0 end
 			if quest.exploreSite and quest.cardId and D.Quests.CardAcquisition.isLinkedQuest(quest) and not (a.delivered and a.delivered>=1) then
 				local origin=state.cardOrigins and state.cardOrigins[quest.cardId]
@@ -255,6 +263,18 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if isPortugal(quest) and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
+			-- Normal port availability only: no new historical-year or investment lock.
+			local year = S.State.year(state)
+			if not D.PortEras.isOpen(portugal.Origin,year) or not D.PortEras.isOpen(portugal.Destination,year) then
+				return false,"두 항구가 모두 열린 뒤에 확인해 주세요"
+			end
+			if state.portId~=(if quest.id==portugal.Voyage then portugal.Origin else quest.portId) then
+				return false,"이 이야기의 지정 항구에서 확인해 주세요"
+			end
+		end
+		local elminaBlock = elminaGold and elminaGold.blockReason(D,S,state,quest.id)
+		if elminaBlock then return false,elminaBlock end
 		if quest.courtLetter and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			return false,"왕궁 서신의 지정 현장에서 첫 행동을 진행해 주세요"
 		end
@@ -270,6 +290,8 @@ return function(D, S)
 			return false,"지정 항구에서 이 이야기를 이어갈 수 있어요"
 		end
 		if quest.discoveryClue and not discoveryClueMet(state,quest) then return false,"먼저 현장에서 이야기의 단서를 발견해 주세요" end
+		local silver=D.Quests.PortobeloSilver
+		if silver and silver.ById[quest.id] and state.portId~=silver.port then return false,"포르토벨로에서 인수표와 실제 화물을 확인하세요." end
 		if quest.storyEventAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id]
 			and not state.story[quest.storyEventAfter] then return false,"먼저 앞 장면을 마쳐 주세요" end
 		if quest.storyAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id] and not state.quests.done[quest.storyAfter] then
@@ -447,6 +469,37 @@ return function(D, S)
 			local route, a = cardStep(state, id, "Voyage", "relay")
 			if route and route.port == from and route.relay == to then D.Quests.CardAcquisition.recordStep(route,a,"Voyage") end
 		end
+	end
+
+	-- Sailing calls this after its verified direct arrival, not as a separate remote.
+	local function recordPortugalVoyage(state, id, from, to)
+		if not (portugal and id==portugal.Voyage and from==portugal.Origin and to==portugal.Destination
+			and state.portId==to and state.voyageRoute==from..">"..to and type(D.SeaRoutes.hasNativeRoute)=="function"
+			and D.SeaRoutes.hasNativeRoute(from,to) and not state.quests.active[id] and not state.quests.done[id]) then return false end
+		local q=D.Quests.ById[id]
+		local year=S.State.year(state)
+		if not (q and q.kind=="starter_event" and q.portId==to and state.quests.done[portugal.First]
+			and D.PortEras.isOpen(from,year) and D.PortEras.isOpen(to,year)) then return false end
+		local a=acceptRecord(state,q)
+		a.directMode=true
+		a.delivered=1
+		return true
+	end
+
+	-- Only the existing net settlement calls this, after a positive actual grant.
+	local function recordPortugalSchool(state, run, gained)
+		if not (portugal and run and state._voyageSchool==run and run.portugalJournal and run.cargoChoice~=nil
+			and gained>0 and state.voyageRoute==portugal.Origin..">"..portugal.Destination and state.portId==portugal.Destination
+			and state.quests.active[portugal.Voyage] and not state.quests.done[portugal.Voyage]) then return end
+		local use=run.use
+		if use~="cargo" and use~="supply" then return end
+		local choices=state.stats.storyChoices or {}
+		if choices[portugal.LandingKey] then return end
+		local count=0
+		for _ in choices do count+=1 end
+		if count>=D.Quests.Kit.MAX_CHOICES-1 then return end
+		choices[portugal.LandingKey]=use
+		state.stats.storyChoices=choices
 	end
 
 	function handlers.CardAcquisitionDeliver(state, p)
@@ -739,7 +792,7 @@ return function(D, S)
 		local allowed,reason=visible(state,quest)
 		if not allowed then return false,reason end
 		if quest.portId and quest.portId~=state.portId and not quest.cardAcquisitionRegion
-			and (quest.kind=="deliver" or quest.exploreSite or quest.id=="q_tavern_amsterdam_first_order") then
+			and (quest.kind=="deliver" or quest.exploreSite or quest.id=="q_tavern_amsterdam_first_order" or isPortugal(quest)) then
 			return false,"기록을 확인할 지정 항구에 들러 주세요"
 		end
 		if progressAny(state,quest)<quest.amount then return false,"아직 실제 조건을 채우지 못했어요" end
@@ -821,7 +874,7 @@ return function(D, S)
 		if not kinds then return nil end
 		local evidence={}
 		for _,quest in D.Quests.Quests do
-			if kinds[quest.kind] and not quest.courtLetter and not quest.cardAcquisitionRegion and not state.quests.done[quest.id] and visible(state,quest)
+			if kinds[quest.kind] and not isPortugal(quest) and not quest.courtLetter and not quest.cardAcquisitionRegion and not state.quests.done[quest.id] and visible(state,quest)
 				and (not quest.portId or quest.portId==state.portId or action=="Sail" and quest.kind=="visit") then
 				evidence[quest.id]=progressAny(state,quest)
 			end
@@ -851,8 +904,9 @@ return function(D, S)
 	local function offer(state, msgs, how, personId)
 		local pick = nil
 		for _, quest in D.Quests.Quests do
+			if elminaGold and elminaGold.isQuest(quest.id) then continue end -- this local play opens in the Journal, not a random arrival scene.
 			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not D.Quests.CardAcquisition.isPortRequest(quest) and not (state.storySeen or {})["quest_lead:"..quest.id] and not isAuto(quest) and visible(state,quest)
-				and not quest.courtLetter and (quest.kind ~= "deliver" or quest.portId == state.portId) then
+				and not isPortugal(quest) and not quest.courtLetter and (quest.kind ~= "deliver" or quest.portId == state.portId) then
 				if quest.companionId then
 					if quest.companionId == personId then
 						pick = quest
@@ -1012,6 +1066,7 @@ return function(D, S)
 
 	return { handlers = handlers, recordTavernGuest=recordTavernGuest, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
+		recordPortugalVoyage=recordPortugalVoyage, recordPortugalSchool=recordPortugalSchool,
 		courtGround=courtGround,startCourtGround=startCourtGround,recordCourtGround=recordCourtGround,
 		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end

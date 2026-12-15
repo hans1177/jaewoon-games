@@ -1,6 +1,8 @@
 --!nonstrict
 -- Read-only journal projection of existing authored stories; never accepts, travels or awards.
 local J = {}
+local RouenOrchard = require(script.Parent.RouenOrchardJournal)
+local TavernRecipes = require(script.Parent.TavernRecipeCards)
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
 local rank={active=1,available=2,clue=3,done=4}
 function J.project(lat,lon)
@@ -189,6 +191,30 @@ function J.collect(ctx,view)
 			edges=if #edges>0 then edges else nil,teaser=story.teaser,openKind="quest"})
 	end
 
+	local portugal=ctx.Quests.PortugalFishery
+	if portugal then
+		local ns={}
+		local choices=(view.quests and view.quests.choices) or {}
+		for i,q in portugal.Quests do
+			local n=questNode(ctx,A,view,q,i)
+			local status,live=A.questStatus(view,q.id,q)
+			n.progressReady=status=="active" and live and (tonumber(live.progress) or 0)>=q.amount
+			if q.id==portugal.Voyage then
+				if n.status=="available" then n.fromPortId=portugal.Origin end
+				local use=choices[portugal.LandingKey]
+				n.portugalLanding=if use=="cargo" then "실제 그물 회수 · 교역용 생선 적재"
+					elseif use=="supply" then "실제 그물 회수 · 선박 보급" else nil
+			elseif q.choiceKey and n.status=="done" then
+				for _, option in q.choices or {} do
+					if choices[q.choiceKey]==option.value then n.portugalDecision=option.result; break end
+				end
+			end
+			table.insert(ns,n)
+		end
+		add({key=portugal.Key,name=portugal.Title,region="europe",category="explore",nodes=ns,
+			teaser="퐁타델가다에 같은 무게가 두 번 적혀 있다. 선창의 로자가 다른 종이를 꺼낸다.",openKind="portugalFishery"})
+	end
+
 	for _, route in A.ByQuest do
 		local q=ctx.Quests.ById[route.id]
 		if not q or route.proofPending or q.cardAcquisitionPaused then continue end
@@ -234,6 +260,24 @@ function J.collect(ctx,view)
 			local key="route:"..host.id
 			battleGroups[key]=battleGroups[key] or {};table.insert(battleGroups[key],row)
 		end
+	end
+
+	-- One narrative line: the unchosen ending is never shown as a second quest.
+	local silver=ctx.Quests.PortobeloSilver
+	if silver and (here==silver.port or A.questStatus(view,silver.lead)=="done") then
+		local ns={}
+		for i,id in silver.nodes(view) do
+			local q=id and ctx.Quests.ById[id]
+			if q then
+				local n=questNode(ctx,A,view,q,i)
+				if id==silver.compare and n.status=="done" then n.knowledge=silver.ledger end
+				table.insert(ns,n)
+			else
+				table.insert(ns,node(silver.key..":ending",i,"남겨야 할 기록",silver.port,"clue","사본을 받을 사람을 먼저 정하세요."))
+			end
+		end
+		add({key=silver.key,id=silver.key,name=silver.title,region="new_world",category="history",location="포르토벨로",
+			nodes=ns,edges=linear(ns),teaser=silver.teaser,openKind="portobeloSilver"})
 	end
 
 	for _, arc in A.CompanionStories do
@@ -320,6 +364,27 @@ function J.collect(ctx,view)
 			complete=arc.events.lc_5 and arc.events.lc_5.done,teaser=arc.events.lc_1 and arc.events.lc_1.opening,artKnowledge="relic_lostchart"})
 	end
 
+	local elmina=ctx.Quests.ElminaGoldEpisode
+	local elminaView=view.elminaGoldEpisode
+	if elmina and elminaView then
+		local stages={}
+		for i, stage in elminaView.stages do
+			local q=ctx.Quests.ById[stage.id]
+			if q and elmina.ids[i]==q.id then
+				local n=questNode(ctx,A,view,q,i)
+				n.status=stage.status
+				n.blocked=stage.blocked
+				n.picked=stage.picked
+				n.knowledge=if stage.status=="done" then q.cardId else nil
+				table.insert(stages,n)
+			end
+		end
+		if #stages==3 then
+			add({key=elmina.key,id=elmina.key,name=elmina.name,region="africa",category="history",nodes=stages,
+				teaser=elmina.teaser,openKind="localQuest",elminaGold=true})
+		end
+	end
+
 	local history=view.history or {}
 	local function historical(e,live)
 		if not (e and e.id) then return end
@@ -329,6 +394,53 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	local orchard = view.rouenOrchardJournal
+	if type(orchard)=="table" and type(orchard.done)=="number" and orchard.done%1==0
+		and orchard.done>=0 and orchard.done<=#RouenOrchard.stages then
+		local ns={}
+		for i,stage in RouenOrchard.stages do
+			local status=if i<=orchard.done then "done" elseif i==orchard.done+1 and orchard.active then "active"
+				elseif i==orchard.done+1 and orchard.action==stage.action then "available" else "clue"
+			local n=node(stage.id,i,stage.title,RouenOrchard.portId,status,if status=="clue" then nil else stage.goal)
+			n.questId=stage.id
+			if i==1 and status=="done" then n.knowledge="bot_apple" end
+			if i==orchard.done+1 then
+				if here==RouenOrchard.portId and orchard.action==stage.action then
+					n.journalDestination,n.journalButton=stage.action,stage.button
+				end
+				if orchard.researchDaysLeft and i==2 then n.goal=stage.goal.." · 남은 게임 날 "..tostring(orchard.researchDaysLeft)
+				elseif orchard.targetDay and (i==4 or i==5) then n.goal=stage.goal.." · 장부상 목표 게임 날 "..tostring(orchard.targetDay)
+				elseif here~=RouenOrchard.portId then n.goal="루앙에 돌아가 이어가세요. "..stage.goal
+				else n.goal=stage.goal end
+			end
+			table.insert(ns,n)
+		end
+		add({key="production:rouen_orchard",name=RouenOrchard.title,region="europe",category="research",nodes=ns,
+			openKind="rouenOrchard",teaser=RouenOrchard.teaser})
+	end
+	local recipe, lessonDone = TavernRecipes.progress(view.tavernKitchen, here)
+	local lessonQuest = recipe and ctx.Quests.ById[recipe.questId]
+	if recipe and lessonQuest and lessonQuest.portId == here and normalPort(ctx, here) then
+		local titles = {"주점 주인에게 배우기", "첫 한 그릇 조리", "첫 손님에게 대접"}
+		local goals = {lessonQuest.summary, "배운 조리법으로 지금 가진 화물을 써 첫 그릇을 조리하세요.",
+			"만든 음식을 기다리는 손님에게 내고 시식 이야기를 마무리하세요."}
+		local stages = {}
+		for index, title in ipairs(titles) do
+			local status = if index <= lessonDone then "done" elseif index == lessonDone+1 then "available" else "clue"
+			local stageId = if index == 1 then recipe.questId else recipe.questId .. ":" .. tostring(index)
+			local n=node(stageId,index,title,here,status,if status=="clue" then nil else goals[index])
+			n.goal=if status=="clue" then nil else goals[index]
+			if index == 1 then n.questId, n.knowledge = recipe.questId, recipe.cardId end
+			if status ~= "clue" then
+				local prose=if index==1 then (if status=="done" then lessonQuest.result else lessonQuest.story)
+					elseif index==2 then recipe.description else "아직 따뜻한 그릇을 손님에게 내자. 주점의 첫 평가는 장부가 아니라 식탁에서 시작된다."
+				n.recipeNarrative = { prose={prose or goals[index]}, lines={} }
+			end
+			table.insert(stages,n)
+		end
+		add({key="tavern-recipe:"..here,name=recipe.dish.." · 주점 첫 수업",region="shared",category="research",
+			nodes=stages,openKind="tavernRecipe",teaser=lessonQuest.summary,complete=lessonDone==3})
+	end
 	-- Some older local activities were only shown in an activity menu. Surface the same
 	-- live server quest in the journal once, without inventing quests or changing a state.
 	local indexed={}

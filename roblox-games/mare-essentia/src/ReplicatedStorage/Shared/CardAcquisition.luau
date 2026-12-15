@@ -504,7 +504,7 @@ function A.isLocalCompanionOpening(q: any): boolean
 end
 
 function A.isLinkedQuest(q: any): boolean
-	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.isLocalCompanionOpening(q) or KNOWLEDGE_SINGLE[q.id]~=nil
+	return q~=nil and not q.cardAcquisitionPaused and (q.id=="q_side_elmina_gold_2" or q.id=="q_lost_chart_house" or q.cardAcquisitionRegion~=nil or A.mainChapterOf(q)~=nil or A.CompanionJoinByQuest[q.id]~=nil or A.isLocalCompanionOpening(q) or KNOWLEDGE_SINGLE[q.id]~=nil
 		or (q.routeId and KNOWLEDGE_ROUTE_REGION[q.routeId]~=nil) or q.id=="q_first_discovery") == true
 end
 
@@ -536,6 +536,10 @@ function A.resolveLink(quests: any, view: any, kind: string, id: string)
 			return {kind=kind,id=id,region=companion.region,arc="companion:"..companion.id}
 		end
 		local q=quests.ById[id]
+		local elmina = quests.ElminaGoldEpisode
+		if q and elmina and elmina.isQuest(id) and view.elminaGoldEpisode then
+			return {kind=kind,id=id,region="africa",arc=elmina.key}
+		end
 		if not A.isLinkedQuest(q) then return nil end
 		if id=="q_lost_chart_house" then return {kind=kind,id=id,region="europe",arc="lost-chart"} end
 		if A.mainChapterOf(q) then return {kind=kind,id=id,region="campaign"} end
