@@ -189,6 +189,58 @@ return function(D, S)
 		return true, msg
 	end
 
+	-- A single ephemeral server receipt bound to the original successful voyage.
+	-- View already projects the itinerary's voyageEvent, with no extra save keys.
+	local rareRecords = setmetatable({}, { __mode = "k" })
+	local rareRules = D.RareSeaObservation
+	local function rareHostReady(ctx, key, assetId)
+		if type(ctx.rareSeaModelReady) ~= "function" then return false end
+		local ok, ready = pcall(ctx.rareSeaModelReady, key, assetId)
+		return ok and ready == true
+	end
+
+	local function offerRare(state, p, ctx, fromId, toId, events, weather)
+		if not rareRules or not D.AssetIds or p.rareSeaObservation ~= true or p.fishSchool ~= true
+			or #events ~= 1 or state._voyageSchool or state.pendingBattle or state.seaBoss or state.war or state.voyageChoice
+			or (weather.id ~= "clear" and weather.id ~= "tail" and weather.id ~= "head" and weather.id ~= "calm")
+			or (events[1].kind ~= "none" and events[1].kind ~= "calm" and events[1].kind ~= "tailwind") then return end
+		local row = rareRules.find(fromId, toId)
+		local approval = row and rareRules.approvals[row.id]
+		local card = row and D.Cards.ById[row.id]
+		if not (row and approval and card and card.field == "Zoology") then return end
+		local assetId = D.AssetIds[row.assetKey]
+		if not rareRules.canOffer(row, state.day, state.campaignId, approval, assetId, rareHostReady(ctx, row.assetKey, assetId)) then return end
+		local now = schoolClock(ctx)
+		if not now or type(ctx.rareSeaId) ~= "function" then return end
+		local ok, id = pcall(ctx.rareSeaId)
+		local run = ok and type(id) == "string" and rareRules.begin(row, tostring(id), state.voyageRoute, now)
+		if not run then return end
+		rareRecords[state] = { run = run, event = state.voyageEvent, to = toId, campaign = state.campaignId, assetId = assetId }
+		state.voyageEvent.rareObservation = rareRules.view(run, now)
+	end
+
+	function handlers.VoyageRareObservation(state, p, ctx)
+		if not rareRules or type(p) ~= "table" or not rareRules.isId(p.id) or type(p.action) ~= "string"
+			or #p.action > 12 or type(p.stage) ~= "number" then return false, "이 항로에 유효한 관찰이 없어요." end
+		local n = 0
+		for k in p do
+			if k ~= "id" and k ~= "action" and k ~= "stage" then return false, "잘못된 관찰 요청이에요." end
+			n += 1
+		end
+		if n ~= 3 then return false, "잘못된 관찰 요청이에요." end
+		local record, now = rareRecords[state], schoolClock(ctx)
+		if not (record and now and p.id == record.run.id and state.voyageEvent == record.event
+			and state.voyageRoute == record.run.route and state.portId == record.to and state.campaignId == record.campaign
+			and not state._voyageSchool and not state.pendingBattle and not state.seaBoss and not state.war
+			and rareHostReady(ctx, record.run.profile.assetKey, record.assetId)) then
+			return false, "이 항로에 유효한 관찰이 없어요."
+		end
+		local ok, message = rareRules.apply(record.run, p.action, now, p.stage)
+		local view = rareRules.view(record.run, now)
+		record.event.rareObservation = view
+		return ok, message, view
+	end
+
 	function handlers.Sail(state, p, ctx)
 		local toId = p.portId
 		local to = type(toId) == "string" and D.Ports.Ports[toId]
@@ -209,6 +261,7 @@ return function(D, S)
 		end
 		-- 거절된 출항은 이전 항해의 미처리 기록을 변경하지 않는다.
 		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
+		rareRecords[state] = nil
 		state.voyageChoice = nil
 		state.voyageBonusDays = nil
 		state.seaBoss = nil
@@ -595,6 +648,7 @@ return function(D, S)
 		S.Shipyard.payUpkeep(state, days, msgs)
 		S.Shipyard.autoTopUp(state, msgs)
 		S.Quest.autoDeliver(state, msgs)
+		offerRare(state, p, ctx, from.id, toId, events, weather)
 		return true, table.concat(msgs, "\n")
 	end
 
