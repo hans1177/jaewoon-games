@@ -560,7 +560,10 @@ def clothing_asset():
         or dims['cuffDiameter']>dims['upperArmDiameter']*1.2
         or ease>.1*h or thickness>min(ease*.6,h*.025)):
         raise RuntimeError('GARMENT_SEAM_PROPORTION_INVALID')
-    verts=[];faces=[];trim=[]
+    verts=[];faces=[];trim=[];weights={};sleeve_axes={}
+    # Smooth cubic transition, with at most three nonzero weights at a seam.
+    def ease_weight(t):
+        t=max(0.,min(1.,t));return t*t*(3.-2.*t)
     segments=24
     hip=(dims['hipWidth']/2+ease,dims['hipDepth']/2+ease)
     waist=(dims['waistWidth']/2+ease,dims['waistDepth']/2+ease)
@@ -573,6 +576,8 @@ def clothing_asset():
             angle=i*math.tau/segments
             # Hem and neckline keep clean seams; restrained folds follow the vertical cloth.
             fold=1+.025*math.sin(math.pi*z)**2*math.cos(angle*7)
+            upper=ease_weight((z-.30)/.40)
+            weights[len(verts)]={'LowerTorso':1-upper,'UpperTorso':upper}
             verts.append((rx*fold*math.cos(angle),ry*fold*math.sin(angle),z*h))
     # Shoulder openings remove exact torso quads. Their oriented boundaries become
     # sleeve seam vertices; no overlapping cylinders, disconnected cuff or collar.
@@ -606,12 +611,24 @@ def clothing_asset():
         angles=[math.atan2(verts[i][2]-cz,verts[i][1]-cy) for i in seam]
         previous=seam
         length=dims['sleeveLength']
-        for t in (.12,.38,.68,.91,1.):
+        arm='Left' if side>0 else 'Right'
+        upper_arm=arm+'UpperArm';lower_arm=arm+'LowerArm'
+        sleeve_axes[arm]=((side*root,cy,cz),(side*(root+length*.52),cy,cz-length*.18*.52),
+            (side*(root+length),cy,cz-length*.18))
+        # Shared shoulder vertices blend with the torso; do not infer limb
+        # membership from object names or move the opposite sleeve.
+        for idx in seam:
+            weights[idx]={k:w*.55 for k,w in weights[idx].items()}
+            weights[idx][upper_arm]=.45
+        for t in (.12,.28,.40,.48,.56,.65,.78,.91,1.):
             radius=((1-t)*dims['upperArmDiameter']+t*dims['cuffDiameter'])/2+ease*.65
             ring=[]
             for angle in angles:
                 fold=1+.025*math.sin(math.pi*t)*math.cos(angle*5)
                 ring.append(len(verts))
+                torso=.45*(1-ease_weight(t/.28))
+                lower=ease_weight((t-.36)/.32)
+                weights[len(verts)]={'UpperTorso':torso,upper_arm:(1-torso)*(1-lower),lower_arm:(1-torso)*lower}
                 verts.append((side*(root+length*t),cy+radius*fold*math.cos(angle),
                     cz-length*.18*t+radius*fold*math.sin(angle)))
             for i in range(n):
@@ -631,13 +648,46 @@ def clothing_asset():
     mesh.materials.append(ACCENT)
     for i in trim:mesh.polygons[i].material_index=1
     for poly in mesh.polygons:poly.use_smooth=not LOW_POLY
+    # [관절 변형] 연결된 재봉 메시의 정점 가중치를 먼저 기록한다.
+    # 두께 생성 시 원본과 안쪽 면이 동일한 가중치를 물려받도록 한 뒤
+    # 기존 스킨 GLB 경로에 전달한다. 공식 인체 리그가 아닌 제작용 기준 리그다.
+    groups={name:obj.vertex_groups.new(name=name) for name in
+        ('LowerTorso','UpperTorso','LeftUpperArm','LeftLowerArm','RightUpperArm','RightLowerArm')}
+    for old_idx,new_idx in remap.items():
+        valid={k:w for k,w in weights[old_idx].items() if w>1e-8}
+        total=sum(valid.values())
+        for name,w in valid.items():groups[name].add([new_idx],w/total,'REPLACE')
     thick=obj.modifiers.new('GarmentFabricThickness','SOLIDIFY')
     thick.thickness=thickness
     thick.offset=-1.
+    bpy.ops.object.select_all(action='DESELECT');obj.select_set(True)
+    bpy.context.view_layer.objects.active=obj
+    bpy.ops.object.modifier_apply(modifier=thick.name)
+    rig_data=bpy.data.armatures.new('GarmentPatternRestBones')
+    rig=bpy.data.objects.new('GarmentPatternRestRig',rig_data)
+    SCENE.collection.objects.link(rig)
+    bpy.ops.object.select_all(action='DESELECT');rig.select_set(True)
+    bpy.context.view_layer.objects.active=rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    bones=rig_data.edit_bones
+    pelvis=bones.new('LowerTorso');pelvis.head=(0,0,0);pelvis.tail=(0,0,.40*h)
+    torso=bones.new('UpperTorso');torso.head=pelvis.tail;torso.tail=(0,0,.91*h)
+    torso.parent=pelvis;torso.use_connect=True
+    for side,(shoulder,elbow,wrist) in sleeve_axes.items():
+        upper=bones.new(side+'UpperArm');upper.head=shoulder;upper.tail=elbow;upper.parent=torso
+        lower=bones.new(side+'LowerArm');lower.head=elbow;lower.tail=wrist;lower.parent=upper;lower.use_connect=True
+    bpy.ops.object.mode_set(mode='OBJECT')
+    # No invented body fitting result: this is the garment's own rest skeleton.
+    obj.parent=rig
+    deform=obj.modifiers.new('GarmentJointDeformation','ARMATURE')
+    deform.object=rig;deform.use_deform_preserve_volume=True
+    ASSET_ARMATURES.append(rig)
     MODULE_PROVENANCE={'kind':'clothing','source':OPEN_SOURCE_MODULES['clothing'],
         'method':'BLENDER_MEASUREMENT_PATTERN_CONNECTED_SEAMS_SOLIDIFY',
         'generatedGeometry':True,'measurementOrigin':'REFERENCE_DIMENSIONS' if supplied is None else 'CALLER_DIMENSIONS_UNVERIFIED',
-        'garmentMeasurements':dims,'connectedSleeves':True,'hasRig':False,
+        'garmentMeasurements':dims,'connectedSleeves':True,'hasRig':True,
+        'rigKind':'GENERATED_GARMENT_REST_RIG_NOT_OFFICIAL_BODY','boneCount':6,
+        'weightMethod':'CONNECTED_SEAM_AND_ELBOW_SMOOTHSTEP','officialBodyBindingVerified':False,
         'nativeWearVerified':False,'runtimeVerified':False}
 
 
