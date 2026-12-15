@@ -1638,7 +1638,8 @@ return function(D, S)
 
 		view.wars, view.war = S.Battle.warView(state)
 		view.tavern = S.Tavern.view(state)
-		view.tavernKitchen = if S.TavernKitchen then S.TavernKitchen.view(state, D.Quests.ById) else nil
+		view.tavernKitchen = if S.TavernKitchen and (port.id=="amsterdam" or D.Facilities.has("tavern",port.id,S.Harbor.level(state)))
+			then S.TavernKitchen.view(state, D.Quests.ById, D.Ports.Goods) else nil
 		view.tavernQ = S.Tavern.questView(state)
 		view.chron = S.Chronicle.view(state)
 		if D.FirstTechnologyResearch then

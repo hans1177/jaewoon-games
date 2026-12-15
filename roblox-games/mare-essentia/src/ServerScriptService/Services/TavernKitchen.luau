@@ -6,7 +6,22 @@ local PORT, DISH = "amsterdam", "amsterdam_milk_cheese_soup"
 local RECIPE, PERMIT = "q_tavern_amsterdam_recipe", "q_tavern_amsterdam_first_order"
 local MAX_DAY, MAX_COIN, MAX_STOCK, MAX_XP, MAX_SITES = 365000, 1e9, 4, 10000, 5
 local ingredients = table.freeze({ "milk", "cheese" })
-local sites = table.freeze({ amsterdam = true }) -- only a real configured venue is initially eligible
+local sites = table.freeze({ amsterdam = true }) -- operating permit remains Amsterdam-only
+local function lesson(portId,dishName,...)
+	local inputs=table.freeze({...})
+	return table.freeze({portId=portId,dishName=dishName,recipeQuestId="q_tavern_"..portId.."_recipe",inputs=inputs})
+end
+-- The six additional existing visitable taverns are training kitchens only.
+-- Do not infer ingredient origin from cargo (the current ledger has no lot provenance).
+local regional = table.freeze({
+	london=lesson("london","우유 생선 스튜","fish","milk"),
+	lisbon=lesson("lisbon","올리브유 소금 생선","salt","fish","olive_oil"),
+	venice=lesson("venice","석호 생선 국물","olive_oil","fish"),
+	istanbul=lesson("istanbul","사프란 쌀밥","saffron","rice"),
+	busan=lesson("busan","생선 쌀죽","rice","fish"),
+	nagasaki=lesson("nagasaki","소금 생선 주먹밥","rice","fish","salt"),
+})
+function M.recipeForPort(portId) return regional[portId] end
 local actions = { TavernCook=true, TavernServeGuest=true, TavernOpenKitchen=true, TavernServeOrder=true, TavernCollect=true }
 M.actions = table.freeze(actions)
 M.pilot = table.freeze({ portId=PORT, dishId=DISH, dishName="치즈 우유 수프", recipeQuestId=RECIPE, permitQuestId=PERMIT, maxSites=MAX_SITES })
@@ -42,8 +57,19 @@ function M.restore(raw)
 		if count>MAX_SITES then return nil end
 		out[id] = { pending=row.pending, lastDay=row.lastDay }
 	end
+	local lessons
+	if raw.regional ~= nil then
+		if type(raw.regional)~="table" then return nil end
+		lessons={}
+		for portId, row in pairs(raw.regional) do
+			if not regional[portId] or type(row)~="table" or not int(row.prepared,0,1)
+				or type(row.served)~="boolean" or (row.served and row.prepared~=0)
+				or (not row.served and row.prepared~=1) or raw.xp<1 then return nil end
+			lessons[portId]={prepared=row.prepared,served=row.served}
+		end
+	end
 	return { revision=raw.revision, lastRequest=raw.lastRequest, lastAction=raw.lastAction, xp=raw.xp, operatingXp=raw.operatingXp,
-		prepared=raw.prepared, basis=raw.basis, guestServed=raw.guestServed, outlets=out }
+		prepared=raw.prepared, basis=raw.basis, guestServed=raw.guestServed, outlets=out, regional=lessons }
 end
 
 local function slots(xp)
@@ -51,7 +77,7 @@ local function slots(xp)
 	for _, needed in ipairs({10,25,50,90}) do if xp>=needed then count+=1 end end
 	return count
 end
-local function copyForCraft(save)
+local function copyForCraft(save,inputIds)
 	if type(save.cargo)~="table" or type(save.basis)~="table" or type(save.stats)~="table" then return nil end
 	local draft=table.clone(save)
 	draft.cargo, draft.basis, draft.stats=table.clone(save.cargo),table.clone(save.basis),table.clone(save.stats)
@@ -60,12 +86,45 @@ local function copyForCraft(save)
 		draft.stats.tradeFun=table.clone(fun)
 		if type(fun.rare)=="table" then
 			draft.stats.tradeFun.rare=table.clone(fun.rare)
-			for _, id in ipairs(ingredients) do
+			for _, id in ipairs(inputIds) do
 				if type(fun.rare[id])=="table" then draft.stats.tradeFun.rare[id]=table.clone(fun.rare[id]) end
 			end
 		end
 	end
 	return draft
+end
+
+local function prepareRegional(save,x,recipe,action,host)
+	if action~="TavernCook" and action~="TavernServeGuest" then return nil,"REGIONAL_LESSON_ONLY" end
+	if type(host.validGood)~="function" then return nil,"PORT_OR_QUEST_UNVERIFIED" end
+	for _, id in ipairs(recipe.inputs) do
+		if not host.validGood(id) then return nil,"PORT_OR_QUEST_UNVERIFIED" end
+	end
+	local row=x.regional and x.regional[recipe.portId]
+	local draft
+	if action=="TavernCook" then
+		if row then return nil,"REGIONAL_SAMPLE_LIMIT" end
+		if type(host.removeCargo)~="function" then return nil,"MISSING_CARGO" end
+		draft=copyForCraft(save,recipe.inputs)
+		if not draft then return nil,"MISSING_CARGO" end
+		for _, id in ipairs(recipe.inputs) do
+			if not int(draft.cargo[id],1,1e8) then return nil,"MISSING_REGIONAL_INGREDIENTS" end
+		end
+		for _, id in ipairs(recipe.inputs) do
+			local before=draft.cargo[id]
+			host.removeCargo(draft,id,1)
+			if (draft.cargo[id] or 0)~=before-1 then return nil,"CARGO_NOT_DEBITED" end
+		end
+		row={prepared=1,served=false}
+		x.xp=math.min(MAX_XP,x.xp+1)
+	else
+		if not row or row.served or row.prepared~=1 then return nil,"NO_GUEST_ORDER" end
+		draft=table.clone(save)
+		row={prepared=0,served=true}
+	end
+	x.regional=x.regional or {}
+	x.regional[recipe.portId]=row
+	return draft,"READY"
 end
 
 -- host is SERVER-ONLY configuration:
@@ -76,23 +135,30 @@ function M.prepare(save, request, host)
 	if type(save)~="table" or type(host)~="table" or type(request)~="table"
 		or not actions[request.action] or not guid(request.id) or not int(request.revision,0,MAX_COIN) then return nil,"INVALID" end
 	for k in pairs(request) do if k~="action" and k~="id" and k~="revision" then return nil,"INVALID" end end
-	if save.portId~=PORT or not guid(save.campaignId) or not int(save.day,0,MAX_DAY) or not int(save.coins,0,MAX_COIN)
+	local port=save.portId
+	local recipe=regional[port]
+	local lessonId=if recipe then recipe.recipeQuestId else RECIPE
+	if (port~=PORT and not recipe) or not guid(save.campaignId) or not int(save.day,0,MAX_DAY) or not int(save.coins,0,MAX_COIN)
 		or type(host.validQuest)~="function" or type(host.canVisit)~="function"
-		or not host.canVisit(save,PORT) or not host.validQuest(RECIPE,PORT,"deliver")
-		or not host.validQuest(PERMIT,PORT,"starter_event") then return nil,"PORT_OR_QUEST_UNVERIFIED" end
+		or not host.canVisit(save,port) or not host.validQuest(lessonId,port,"deliver",if recipe then recipe.inputs[1] else nil)
+		or (not recipe and not host.validQuest(PERMIT,PORT,"starter_event")) then return nil,"PORT_OR_QUEST_UNVERIFIED" end
 	local x=M.restore(save.tavernKitchen)
 	if not x then return nil,"CORRUPT" end
 	local action=request.action
 	if x.lastRequest==request.id and x.lastAction==action and x.revision==request.revision+1 then return save,"ALREADY" end
 	if x.revision~=request.revision or x.lastRequest==request.id then return nil,"STALE" end
-	if not questFlag(save,RECIPE) then return nil,"RECIPE_QUEST_REQUIRED" end
+	if not questFlag(save,lessonId) then return nil,"RECIPE_QUEST_REQUIRED" end
 	local outlet=x.outlets[PORT]
 	local draft
-	if action=="TavernCook" then
+	if recipe then
+		local reason
+		draft,reason=prepareRegional(save,x,recipe,action,host)
+		if not draft then return nil,reason end
+	elseif action=="TavernCook" then
 		if outlet and not questFlag(save,PERMIT) then return nil,"PERMIT_QUEST_REQUIRED" end
 		if not outlet and (x.prepared>0 or x.guestServed) then return nil,"GUEST_KITCHEN_LIMIT" end
 		if x.prepared>=MAX_STOCK or type(host.quote)~="function" or type(host.removeCargo)~="function" then return nil,"CAPACITY_OR_MARKET" end
-		draft=copyForCraft(save)
+		draft=copyForCraft(save,ingredients)
 		if not draft then return nil,"MISSING_CARGO" end
 		local cost=0
 		for _, id in ipairs(ingredients) do
@@ -165,8 +231,12 @@ function M.writeDecision(previous,before,nextSave)
 	if not current or not old or not changed or changed.revision~=old.revision+1 then return "STALE" end
 	if current.revision==changed.revision and current.lastRequest==changed.lastRequest
 		and current.lastAction==changed.lastAction and equal(current,changed,5) then return "ALREADY" end
-	if not equal(current,old,5) or previous.portId~=before.portId or previous.day~=before.day or previous.coins~=before.coins
-		or questFlag(previous,RECIPE)~=questFlag(before,RECIPE) or questFlag(previous,PERMIT)~=questFlag(before,PERMIT) then return "STALE" end
+	local recipe=regional[before.portId]
+	local lessonId=if recipe then recipe.recipeQuestId else RECIPE
+	if (before.portId~=PORT and not recipe) or not equal(current,old,5) or previous.portId~=before.portId
+		or previous.day~=before.day or previous.coins~=before.coins
+		or questFlag(previous,lessonId)~=questFlag(before,lessonId)
+		or (not recipe and questFlag(previous,PERMIT)~=questFlag(before,PERMIT)) then return "STALE" end
 	if changed.lastAction=="TavernCook" and (not equal(previous.cargo,before.cargo,4)
 		or not equal(previous.basis,before.basis,4) or not equal(previous.stats,before.stats,8)) then return "STALE" end
 	return "READY"
@@ -184,7 +254,30 @@ function M.applyUpdate(previous,before,nextSave)
 	elseif nextSave.tavernKitchen.lastAction=="TavernCollect" then out.coins=nextSave.coins end
 	return out,result
 end
-function M.view(state, quests)
+function M.view(state, quests, goods)
+	local recipe=regional[state.portId]
+	if recipe then
+		local q=quests[recipe.recipeQuestId]
+		if state._tavernKitchenInvalid or not q or q.kind~="deliver" or q.portId~=recipe.portId
+			or q.goodId~=recipe.inputs[1] or q.amount~=1 or type(goods)~="table" then return nil end
+		local x=M.restore(state.tavernKitchen)
+		if not x then return nil end
+		local learned=questFlag(state,recipe.recipeQuestId)
+		local active=state.quests and state.quests.active and state.quests.active[recipe.recipeQuestId]
+		local row=x.regional and x.regional[recipe.portId]
+		local stock, ready={}, true
+		for _, id in ipairs(recipe.inputs) do
+			if not goods[id] or goods[id].id~=id then return nil end
+			local have=state.cargo[id] or 0
+			if not int(have,0,1e8) then return nil end
+			if have<1 then ready=false end
+			table.insert(stock,{id=id,have=have,need=1})
+		end
+		return {portId=recipe.portId,regional=true,revision=x.revision,dishName=recipe.dishName,xp=x.xp,
+			phase=if not learned then "recipe" elseif not row then "guest_cook" elseif row.served then "regional_done" else "guest_serve",
+			recipeQuestId=recipe.recipeQuestId,lessonGoodId=recipe.inputs[1],ingredients=stock,enough=ready,
+			lessonReady=active~=nil and (active.delivered or 0)>=1}
+	end
 	if state.portId~=PORT or state._tavernKitchenInvalid or not quests[RECIPE] or not quests[PERMIT] then return nil end
 	local x=M.restore(state.tavernKitchen)
 	if not x then return nil end
