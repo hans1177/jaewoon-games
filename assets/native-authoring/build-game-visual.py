@@ -126,11 +126,11 @@ if ARGS.building_spec_json:
             raise RuntimeError('BUILDING_PURPOSE_WIDTH_INSUFFICIENT')
         if BUILDING_SPEC['wallHeight']< (3.4 if purpose in ('WAREHOUSE','FORT_GATEHOUSE') else 3.0):
             raise RuntimeError('BUILDING_PURPOSE_HEIGHT_INSUFFICIENT')
-    # 실내 평면은 검증 가능한 단층 주거 양식에만 명시적으로 적용한다.
+    # 실내 평면은 기존 층수 규격을 만족하는 주거 양식에만 명시적으로 적용한다.
     interior=BUILDING_SPEC.get('interiorLayout','OPEN')
     if interior not in ('OPEN','TWO_ROOMS'):
         raise RuntimeError('BUILDING_INTERIOR_LAYOUT_UNSUPPORTED')
-    if interior=='TWO_ROOMS' and (storeys!=1 or purpose!='HOUSE'
+    if interior=='TWO_ROOMS' and (purpose!='HOUSE'
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')):
         raise RuntimeError('BUILDING_INTERIOR_STYLE_OR_STOREYS_UNSUPPORTED')
     if storeys>1:
@@ -1726,7 +1726,8 @@ def building_asset():
     interior_door_width=.96
     interior_door_height=2.10
     partition_half=.08
-    if interior=='TWO_ROOMS':
+    interior_stair_clearance=None
+    if interior=='TWO_ROOMS' and storeys==1:
         ix=hw-thickness
         iy=hd-thickness
         centers=(-ix/2,ix/2)
@@ -1745,6 +1746,31 @@ def building_asset():
               -partition_half,partition_half,wall,True)
     stair_count=math.ceil(level_h/.18) if storeys>1 else 0
     stair_width=1.10
+    if interior=='TWO_ROOMS' and storeys>1:
+        # 계단은 기존 우측 위치를 그대로 사용. 좌측 두 방과 층별 공용 통로를 분리한다.
+        ix=hw-thickness
+        iy=hd-thickness
+        divider_x=-.75  # 정면 중앙 출입구와 우측 계단을 침범하지 않는다.
+        # 기존 계단 왼쪽 난간 바깥부터 칸막이까지의 유효 폭.
+        stair_left=ix-.12-stair_width
+        interior_stair_clearance=stair_left-(divider_x+partition_half)
+        for floor in range(storeys):
+            z=floor*level_h
+            top=z+level_h-(.18 if floor<storeys-1 else 0.)
+            # 회전 압출의 단면 X는 실제 -Y. 양쪽 방 문은 각 층 바닥에서 시작한다.
+            profile=[(-iy,z)]
+            for center in (-iy/2,iy/2):
+                a=center-interior_door_width/2
+                b=center+interior_door_width/2
+                profile.extend(((a,z),(a,z+interior_door_height),
+                                (b,z+interior_door_height),(b,z)))
+            profile.extend(((iy,z),(iy,top),(-iy,top)))
+            prism('Architecture_InteriorCorridorWall_%d'%floor,profile,
+                  divider_x-partition_half,divider_x+partition_half,wall,True)
+            prism('Architecture_InteriorRoomDivider_%d'%floor,
+                  [(-ix,z),(divider_x-partition_half,z),
+                   (divider_x-partition_half,top),(-ix,top)],
+                  -partition_half,partition_half,wall)
     if storeys>1:
         # 동일한 층고에서 계단 상하 공간을 연속 확보한다. 바닥은 실제 개구부가 있는 링 메시.
         step_run=.26
@@ -2212,8 +2238,10 @@ def building_asset():
         'courtyardOpenAreaM2':4*min(hw*.40,hw-thickness-1.05)*min(hd*.40,hd-thickness-1.05) if maghreb else 0.,
         'regionalDetails':regional,'balconyCount':len(balconies),
         'storeys':storeys,'storeyHeightMeters':level_h,
-        'interiorLayout':interior,'interiorRoomCount':2 if interior=='TWO_ROOMS' else 0,
-        'interiorDoorCount':2 if interior=='TWO_ROOMS' else 0,
+        'interiorLayout':interior,'interiorRoomCount':2*storeys if interior=='TWO_ROOMS' else 0,
+        'interiorDoorCount':2*storeys if interior=='TWO_ROOMS' else 0,
+        'interiorCorridorCount':storeys if interior=='TWO_ROOMS' and storeys>1 else 0,
+        'interiorStairClearanceMeters':interior_stair_clearance,
         'interiorDoorWidthMeters':interior_door_width if interior=='TWO_ROOMS' else None,
         'interiorDoorHeightMeters':interior_door_height if interior=='TWO_ROOMS' else None,
         'stairFlights':storeys-1,'stepsPerFlight':stair_count,
