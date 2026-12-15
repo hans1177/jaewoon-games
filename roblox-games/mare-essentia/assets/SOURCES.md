@@ -3360,3 +3360,8 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | me_persian_qanat.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_persian_qanat.png |
 | `cardart/` | am_maya_stela.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_maya_stela.png |
 | `cardart/` | am_maya_venus_tables.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_maya_venus_tables.png |
+| `cardart/` | am_obsidian_aztec.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_obsidian_aztec.png |
+| `cardart/` | am_chinampa_raised_fields.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_chinampa_raised_fields.png |
+| `cardart/` | am_inca_quipu.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_inca_quipu.png |
+| `cardart/` | site_machu_picchu.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_machu_picchu.png |
+| `cardart/` | am_qhapaq_nan_engineering.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_qhapaq_nan_engineering.png |
