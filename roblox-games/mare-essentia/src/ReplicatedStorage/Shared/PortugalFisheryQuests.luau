@@ -15,7 +15,7 @@ local definitions = {
 			{value="hold", label="선창의 무게표부터 대조한다", result="같은 무게표가 두 번 옮겨 적혔는지부터 확인하기로 했다."},
 		}, rewardCoins=0, rewardFame=0, rewardXp=0 },
 	{ id=Voyage, name="두 섬 사이에서 남는 몫", kind="starter_event", portId=Destination, amount=1, storyAfter=First,
-		routeName=title, speaker="로자",
+		routeName=title, speaker="로자", loreCardId="relic_ship_log",
 		summary="이야기 지도에서 퐁타델가다를 출발해 푼샬에 도착한다. 실제 조업은 선택이다.",
 		story="빈 장부 한 장을 배에 올린다. 이번에는 사람이 먹을 몫과 내릴 화물을 서로 다른 줄에 적는다.",
 		result="퐁타델가다에서 푼샬까지의 항해를 확인했다. 실제 그물 회수 기록이 있다면 항해 기록과 따로 남는다.",
