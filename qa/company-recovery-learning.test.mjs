@@ -1314,7 +1314,8 @@ test('Studio QA failure uses exact source evidence and canonical source intake b
 test('Studio QA evidence feeds the existing recovery queue and preserves reports before failure',()=>{
   const studio=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   const recovery=fs.readFileSync('.github/workflows/vibe2-recovery-fast.yml','utf8');
-  assert.match(studio,/run-name: Devloop Studio Capture/);
+  assert.match(studio,/^name: Devloop Studio Capture$/m);
+  assert.match(studio,/^run-name: .*\|\| 'Devloop Studio Capture' \}\}/m);
   assert.match(studio,/STUDIO_QA_FAILURE_STAGE=\$qaStage/);
   assert.match(studio,/STUDIO_QA_FAILURE_SIGNATURE=\$qaSignature/);
   assert.match(studio,/STUDIO_MCP_TOOL_TIMEOUT/);
