@@ -276,6 +276,8 @@ return function(D, S)
 			return false,"지정 항구에서 이 이야기를 이어갈 수 있어요"
 		end
 		if quest.discoveryClue and not discoveryClueMet(state,quest) then return false,"먼저 현장에서 이야기의 단서를 발견해 주세요" end
+		local silver=D.Quests.PortobeloSilver
+		if silver and silver.ById[quest.id] and state.portId~=silver.port then return false,"포르토벨로에서 인수표와 실제 화물을 확인하세요." end
 		if quest.storyEventAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id]
 			and not state.story[quest.storyEventAfter] then return false,"먼저 앞 장면을 마쳐 주세요" end
 		if quest.storyAfter and not state.quests.active[quest.id] and not state.quests.done[quest.id] and not state.quests.done[quest.storyAfter] then
