@@ -29,11 +29,12 @@ PARSER.add_argument('--garment-measurements-json', default='')
 PARSER.add_argument('--garment-pattern', choices=['SHIRT','TUNIC','FLARED_TUNIC','COAT','CAPE','TROUSERS'], default='SHIRT')
 PARSER.add_argument('--garment-fabric', choices=['DEFAULT','LINEN','WOOL','SILK','LEATHER'], default='DEFAULT')
 PARSER.add_argument('--garment-trim', choices=['NONE','TAILORED','BELTED'], default='NONE')
+PARSER.add_argument('--hair-spec-json', default='')
 PARSER.add_argument('--genre', default='')
 PARSER.add_argument('--source-image', default='')
 PARSER.add_argument('--source-license', default='')
 PARSER.add_argument('--source-credit', default='')
-PARSER.add_argument('--module', choices=['auto','mesh-ai','human','clothing','object','design','medical','animation','video'], default='auto')
+PARSER.add_argument('--module', choices=['auto','mesh-ai','human','clothing','hair','object','design','medical','animation','video'], default='auto')
 PARSER.add_argument('--source-model', default='')
 # Explicit, reviewed source material names only; never guess opacity for transparent assets.
 PARSER.add_argument('--opaque-material', action='append', default=[])
@@ -51,6 +52,14 @@ PARSER.add_argument('--sprite-atlas', action='store_true')
 PARSER.add_argument('--reconstruct-json', default='')
 ARGV = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 ARGS = PARSER.parse_args(ARGV)
+# [주민 외형] 자체 원본 허용 범위 및 명시 치수만 사용한다.
+if ARGS.module == 'hair' or ARGS.hair_spec_json:
+    if (ARGS.module != 'hair' or not ARGS.hair_spec_json
+            or ARGS.target != 'roblox' or ARGS.profile not in ('item','prop')
+            or not ARGS.asset_id.startswith('mare-essentia-')
+            or ARGS.source_image or ARGS.source_model or ARGS.reconstruct_json
+            or ARGS.sprite_atlas or len(ARGS.hair_spec_json)>950):
+        raise RuntimeError('HAIR_NATIVE_MARE_SPEC_REQUIRED')
 # [내부 라이브러리] 실제 파일·부모 ID·원본 해시가 함께 고정된 자동 파생만 허용한다.
 if bool(ARGS.library_parent_id) != bool(ARGS.library_source_sha256) or (ARGS.library_parent_id and not ARGS.source_model):
     raise RuntimeError('LIBRARY_DERIVATIVE_PARENT_AND_SOURCE_REQUIRED')
@@ -153,6 +162,7 @@ OPEN_SOURCE_MODULES = {
     'human': {'source': 'https://github.com/makehumancommunity/mpfb2', 'engine': 'MPFB2', 'license': 'GPL-3.0-or-later', 'assetLicense': 'CC0'},
     'object': {'source': 'https://github.com/blender/blender', 'engine': 'BlenderNativeGeometry', 'license': 'GPL-2.0-or-later'},
     'clothing': {'source': 'https://github.com/blender/blender', 'engine': 'BlenderMeshAndCloth', 'license': 'GPL-2.0-or-later'},
+    'hair': {'source': 'https://github.com/blender/blender', 'engine': 'BlenderNativeHairMesh', 'license': 'GPL-2.0-or-later'},
     'design': {'source': 'https://github.com/blender/blender', 'engine': 'BlenderParametricGeometry', 'license': 'GPL-2.0-or-later'},
     'medical': {'source': 'https://github.com/Slicer/Slicer', 'engine': 'SlicerCompatibleSurfaceImportAndBlender', 'license': 'BSD-style-Slicer-GPL-Blender'},
     'animation': {'source': 'https://github.com/blender/blender', 'engine': 'BlenderKeyframesAndNLA', 'license': 'GPL-2.0-or-later'},
@@ -977,6 +987,156 @@ def clothing_asset():
 
 
 # 메인: 블렌더 형상·베벨·재질을 활용한 파라메트릭 설계용 입체 메시.
+# [헤어·수염] 두상/턱 기준 곡면과 방향성 모발 다발을 단일 메시로 제작한다.
+def hair_asset():
+    global MODULE_PROVENANCE
+    spec=json.loads(ARGS.hair_spec_json)
+    keys={'headWidth','headDepth','headHeight','style','color','density','length'}
+    if not isinstance(spec,dict) or set(spec)!=keys:
+        raise RuntimeError('HAIR_SPEC_INVALID')
+    ranges={'headWidth':(.05,3.),'headDepth':(.05,3.),'headHeight':(.05,3.),
+            'density':(.5,1.5),'length':(.1,2.)}
+    for key,(minimum,maximum) in ranges.items():
+        value=spec[key]
+        if type(value) not in (int,float) or not math.isfinite(value) or not minimum<=value<=maximum:
+            raise RuntimeError('HAIR_DIMENSION_INVALID:'+key)
+    style=spec['style']
+    palette={'BLACK':(.035,.025,.019),'BROWN':(.16,.078,.035),
+             'CHESTNUT':(.27,.10,.045),'BLOND':(.48,.32,.14),'GRAY':(.38,.35,.31)}
+    if style not in ('SHORT','LONG','WAVY','BEARD','MUSTACHE') or spec['color'] not in palette:
+        raise RuntimeError('HAIR_STYLE_OR_COLOR_INVALID')
+    rx,ry,rz=(spec[k]/2 for k in ('headWidth','headDepth','headHeight'))
+    scale=min(rx,ry,rz)
+    density=spec['density']; length=spec['length']
+    facial=style in ('BEARD','MUSTACHE')
+    verts=[]; faces=[]; face_uv=[]
+    # Each closed swept lock has an independent root-to-tip UV strip. No alpha cards.
+    def sweep(points,widths,depths,sides=6):
+        base=len(verts); count=len(points)
+        for j,p in enumerate(points):
+            tangent=(points[min(j+1,count-1)]-points[max(0,j-1)]).normalized()
+            axis=Vector((p.x/(rx*rx),p.y/(ry*ry),p.z/(rz*rz)))
+            normal=axis-tangent*axis.dot(tangent)
+            if normal.length<1e-8:
+                axis=Vector((1,0,0)) if abs(tangent.x)<.9 else Vector((0,1,0))
+                normal=axis-tangent*axis.dot(tangent)
+            normal.normalize()
+            lateral=tangent.cross(normal).normalized()
+            for k in range(sides):
+                a=2*math.pi*k/sides
+                v=p+normal*(depths[j]*math.cos(a))+lateral*(widths[j]*math.sin(a))
+                verts.append(tuple(v))
+        for j in range(count-1):
+            for k in range(sides):
+                a=base+j*sides+k; b=base+j*sides+(k+1)%sides
+                faces.append((a,b,b+sides,a+sides))
+                face_uv.append(((k/sides,j/(count-1)),((k+1)/sides,j/(count-1)),
+                                ((k+1)/sides,(j+1)/(count-1)),(k/sides,(j+1)/(count-1))))
+        faces.append(tuple(base+k for k in reversed(range(sides))))
+        faces.append(tuple(base+(count-1)*sides+k for k in range(sides)))
+        capuv=tuple((.5+.45*math.cos(2*math.pi*k/sides),.5+.45*math.sin(2*math.pi*k/sides)) for k in range(sides))
+        face_uv.extend((tuple(reversed(capuv)),capuv))
+    def scalp(theta,phi,lift):
+        return Vector(((rx+lift)*math.sin(theta)*math.sin(phi),
+                       -(ry+lift)*math.sin(theta)*math.cos(phi),(rz+lift)*math.cos(theta)))
+    # Front hairline remains above the brow; the back follows the nape.
+    def edge(phi):
+        return 1.00+.98*(1-math.cos(phi))/2
+    if not facial:
+        count=round(36*density)
+        for i in range(count):
+            phi=2*math.pi*i/count
+            points=[]; widths=[]; depths=[]
+            for j in range(11):
+                t=j/10
+                angle=phi+(.18 if style=='SHORT' else .12)*math.sin(math.pi*t)
+                if style=='WAVY': angle+=.13*math.sin(t*math.pi*3+i*.39)*t
+                limit=edge(phi); theta=.10+(limit-.10)*min(1,t*1.35)
+                drop=max(0,t*1.35-1)/.35
+                lift=scale*(.035+.10*math.sin(math.pi*t))
+                p=scalp(theta,angle,lift)
+                # Only side/back locks extend down; keep the face clear.
+                if style in ('LONG','WAVY'):
+                    back=(1-math.cos(phi))/2
+                    p.z-=rz*.80*length*drop*back
+                    p.y+=ry*.15*drop*back
+                else:
+                    p+=p.normalized()*(scale*.045*length*math.sin(math.pi*t))
+                points.append(p)
+                w=max(.004,math.sin(theta))*math.pi*min(rx,ry)/count
+                widths.append(w*(1.55 if j<9 else 1.55*(1-.42*(j-8))))
+                depths.append(scale*(.055+.035*math.sin(math.pi*t))*(1-.72*t))
+            sweep(points,widths,depths)
+        # Crown closure: short overlapping locks across the part without a full-head primitive.
+        for i in range(8):
+            phi=2*math.pi*i/8
+            points=[scalp(.025+.38*j/6,phi+.22*j/6,scale*(.085+.025*math.sin(math.pi*j/6))) for j in range(7)]
+            sweep(points,[scale*(.045+.04*math.sin(math.pi*j/6)) for j in range(7)],
+                  [scale*(.055-.04*j/6) for j in range(7)])
+    else:
+        count=round((24 if style=='BEARD' else 18)*density)
+        for i in range(count):
+            u=-1+2*(i+.5)/count
+            points=[]; widths=[]; depths=[]
+            for j in range(9):
+                t=j/8
+                if style=='BEARD':
+                    x=rx*u*(.82-.35*t)
+                    z=-rz*(.30+.55*t+.40*length*t*(1-abs(u)*.65))
+                    # Follow the front jaw, extending outward instead of through the skin.
+                    y=-ry*math.sqrt(max(.03,1-(x/rx)**2-min(.97,abs(z/rz))**2))-scale*(.09+.22*t)
+                else:
+                    x=rx*u*(.27+.44*t)
+                    z=-rz*(.16+.13*t*length+.08*abs(u))
+                    y=-ry*math.sqrt(max(.03,1-(x/rx)**2-(z/rz)**2))-scale*(.055+.07*t)
+                points.append(Vector((x,y,z)))
+                widths.append(scale*(.09 if style=='BEARD' else .055)*(1-.80*t))
+                depths.append(scale*(.045 if style=='BEARD' else .033)*(1-.75*t))
+            sweep(points,widths,depths)
+    mesh=bpy.data.meshes.new('VibeHairFlowMesh')
+    mesh.from_pydata(verts,[],faces)
+    mesh.update()
+    obj=bpy.data.objects.new('VibeFacialHair' if facial else 'VibeScalpHair',mesh)
+    bpy.context.collection.objects.link(obj)
+    uv=mesh.uv_layers.new(name='HairRootToTip')
+    for polygon,coords in zip(mesh.polygons,face_uv):
+        polygon.use_smooth=True
+        for loop,coord in zip(polygon.loop_indices,coords):
+            uv.data[loop].uv=coord
+    # Packed full-color directional texture; standard glTF base-color material.
+    mat=bpy.data.materials.new('VibeHairNaturalColor')
+    mat.use_nodes=True
+    bsdf=mat.node_tree.nodes.get('Principled BSDF')
+    color=palette[spec['color']]
+    mat.diffuse_color=(*color,1)
+    bsdf.inputs['Base Color'].default_value=(*color,1)
+    bsdf.inputs['Roughness'].default_value=.60
+    size=1024
+    tex=bpy.data.images.new('VibeHairColor',width=size,height=size,alpha=False)
+    pixels=array('f')
+    for y in range(size):
+        t=y/(size-1)
+        for x in range(size):
+            u=x/(size-1)
+            grain=.78+.17*math.sin(2*math.pi*(u*48+.035*math.sin(t*8)))+.09*math.sin(2*math.pi*(u*113+t*.23))
+            shade=grain*(.82+.30*t)
+            pixels.extend((*[min(1,c*shade) for c in color],1.))
+    tex.pixels.foreach_set(pixels); tex.pack()
+    node=mat.node_tree.nodes.new('ShaderNodeTexImage'); node.image=tex
+    mat.node_tree.links.new(node.outputs['Color'],bsdf.inputs['Base Color'])
+    mesh.materials.append(mat)
+    # These coordinates are authoring references, not official R15 attachment measurements.
+    obj['vibeHairAttachmentIntent']='FaceFrontAttachment' if facial else 'HairAttachment'
+    obj['vibeHairHeadDimensions']=[rx*2,ry*2,rz*2]
+    obj['vibeHairReferenceCenter']=[0.,0.,0.]
+    ASSET_OBJECTS.append(obj)
+    MODULE_PROVENANCE={'kind':'hair','source':OPEN_SOURCE_MODULES['hair'],
+        'method':'MEASURED_INPUT_SCALP_JAW_SWEPT_LOCKS_UV_COLOR',
+        'generatedGeometry':True,'hairSpec':spec,'textureSize':size,
+        'attachmentIntent':obj['vibeHairAttachmentIntent'],
+        'officialHeadFitVerified':False,'runtimeVerified':False}
+
+
 def design_asset():
     global MODULE_PROVENANCE
     box('DesignMainFrame',(0,0,.78),(1.15,.85,.60),BASE,bevel=.14)
@@ -1574,6 +1734,8 @@ elif ARGS.module == 'human':
     human_asset()
 elif ARGS.module == 'clothing':
     clothing_asset()
+elif ARGS.module == 'hair':
+    hair_asset()
 elif ARGS.module == 'object':
     object_asset()
 elif ARGS.module == 'design':
