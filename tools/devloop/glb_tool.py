@@ -13,10 +13,10 @@
                                                크기 맞추기·큰 텍스처 줄이기
   repair-backdrop-orphans <glb> -o <새후보.glb> --expected-sha256 <해시>
                                                확정된 경관 중복 부모만 로컬 가공(원본·등록·승인 유지)
-  mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
+  mobile <glb> -o <out> [--ratio 0.5] [--skin-safe]  휴대폰판: 동일 가중치 스킨 정점만 선택적으로 병합
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
   rig <glb> -o <후보.glb> --game <게임폴더> --skeleton <json>  승인 정적 메시의 범용 관절·스킨 가중치 제작
-  refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>] [--subdivide 1|2] [--preserve-textures]
+  refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>] [--subdivide 1|2] [--preserve-textures] [--project-animal-review]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
   budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 40000 삼각형 검사(반복 착용은 반복 입력)
@@ -831,9 +831,9 @@ def fix(src, out, kind=None, yaw=0, height=None, tex=None):
     return notes
 
 
-def mobile(src, out, ratio=0.5):
-    """정적 메시 경량화. UV 이음·외곽·부품·날카로운 모서리를 잠그고 실제 연결된 점만 병합한다."""
-    if not 0 < ratio <= 1 or Path(src).resolve() == Path(out).resolve():
+def mobile(src, out, ratio=0.5, skin_safe=False):
+    """UV·외곽·부품 보호. 선택형 스킨 경량화는 동일 관절·가중치의 정점만 병합한다."""
+    if not 0 < ratio <= 1 or Path(src).resolve() == Path(out).resolve() or (skin_safe and Path(out).exists()):
         raise ValueError("경량화 비율 오류 또는 원본 덮어쓰기 금지")
     original_bytes = Path(src).read_bytes()
     g = Glb(original_bytes)
@@ -847,13 +847,31 @@ def mobile(src, out, ratio=0.5):
             count = g.j["accessors"][p["indices"]]["count"] // 3 if "indices" in p else g.j["accessors"][attrs["POSITION"]]["count"] // 3
             before += count
             after += count
-            # 스킨·모프·접선·특수 속성은 손대지 않는다. 작은 독립 부품도 보존.
-            if count < 150 or mi in skinned or "indices" not in p or p.get("targets") or p.get("extensions") or set(attrs) - {"POSITION", "NORMAL", "TEXCOORD_0", "TEXCOORD_1", "COLOR_0"}:
+            # 모프·접선·특수 속성은 보존. 스킨은 명시 선택한 동일 영향 정점만 허용.
+            is_skin = mi in skinned
+            allowed = {"POSITION", "NORMAL", "TEXCOORD_0", "TEXCOORD_1", "COLOR_0"}
+            if is_skin and skin_safe:
+                allowed |= {"JOINTS_0", "WEIGHTS_0"}
+            if count < 150 or (is_skin and not skin_safe) or "indices" not in p or p.get("targets") or p.get("extensions") or set(attrs) - allowed:
                 continue
+            if is_skin:
+                if not {"JOINTS_0", "WEIGHTS_0"} <= set(attrs):
+                    continue
+                ja, wa = (g.j["accessors"][attrs[k]] for k in ("JOINTS_0", "WEIGHTS_0"))
+                if (ja["type"] != "VEC4" or ja["componentType"] not in (5121, 5123) or ja.get("normalized")
+                        or wa["type"] != "VEC4" or wa["componentType"] not in (5121, 5123, 5126)
+                        or (wa["componentType"] != 5126 and not wa.get("normalized"))):
+                    continue
             if g.j["accessors"][attrs["POSITION"]]["componentType"] != 5126 or any(g.j["accessors"][ai].get("sparse") for ai in [*attrs.values(), p["indices"]]):
                 continue
             values = {k: g.accessor(ai) for k, ai in attrs.items()}
             pos = values["POSITION"]
+            if is_skin:
+                joints, weights = values["JOINTS_0"], values["WEIGHTS_0"]
+                sizes = [len(g.j["skins"][n["skin"]]["joints"]) for n in g.j["nodes"] if n.get("mesh") == mi and "skin" in n]
+                if (not sizes or joints.shape != (len(pos), 4) or weights.shape != joints.shape or not np.isfinite(weights).all()
+                        or np.any(joints < 0) or np.any(joints >= min(sizes)) or np.any(weights < 0) or np.any(np.abs(weights.sum(axis=1) - 1) > 0.0001)):
+                    continue
             tri = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
             if not len(pos) or not all(np.isfinite(v).all() for v in values.values()) or tri.min() < 0 or tri.max() >= len(pos):
                 continue
@@ -905,6 +923,8 @@ def mobile(src, out, ratio=0.5):
                     continue
                 if "COLOR_0" in values and not np.array_equal(values["COLOR_0"][u], values["COLOR_0"][v]):
                     continue
+                if is_skin and (not np.array_equal(joints[u], joints[v]) or not np.array_equal(weights[u], weights[v])):
+                    continue
                 eligible.append((u, v))
             if not eligible:
                 continue
@@ -935,7 +955,7 @@ def mobile(src, out, ratio=0.5):
                             sub /= np.maximum(np.linalg.norm(sub, axis=1, keepdims=True), 1e-9)
                         # 단독 보호 정점과 색상은 원본 값 그대로.
                         sub[n[:, 0] == 1] = arr[first[n[:, 0] == 1]]
-                        if k == "COLOR_0":
+                        if k in ("COLOR_0", "JOINTS_0", "WEIGHTS_0"):
                             sub = arr[first]
                         candidate[k] = sub
                     v = candidate["POSITION"]
@@ -3990,13 +4010,46 @@ def sculpt_surface(pos, normals, tri, controls):
                              "minJacobianDeterminant":float(determinants.min()),"minFaceDirectionCosine":float(orient.min())}
 
 
-def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7, sculpt=None, subdivide=0, preserve_textures=False):
-    """실제 승인 모델에만 가공. 수치 검사는 화면 평가가 아니며 항상 검증 후보로 남긴다."""
-    raw, original, proof = approved_original(src, game)
+def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7, sculpt=None, subdivide=0, preserve_textures=False, project_animal_review=False):
+    """승인 원본 또는 명시적 비공개 자체 동물 검수 후보만 가공한다. 승인·등록 권한은 없다."""
     src, out = Path(src).resolve(), Path(out).resolve()
+    root = Path(__file__).resolve().parents[2]
     hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
-    if hold not in out.parents or out == src or out.suffix != ".glb" or out.exists() or Path(str(out) + ".license.json").exists():
+    if out == src or out.suffix != ".glb" or out.exists() or Path(str(out) + ".license.json").exists():
         raise ValueError("새 검증 보관 경로만 허용, 원본/기존 후보 덮어쓰기 금지")
+    if project_animal_review:
+        # 비공개 보관 원본의 국소 가공만 허용. 등록 원본 승인 함수/정책은 변경하지 않는다.
+        if (Path(game).resolve() != root / "roblox-games/mare-essentia" or root in src.parents
+                or root in out.parents or src.parent != out.parent or src.suffix != ".glb"
+                or not re.fullmatch(r"[a-z0-9_-]+", src.stem) or not preserve_textures
+                or shape or sculpt is not None or subdivide or not materials):
+            raise ValueError("마레 비공개 동물 재질 검수만 허용")
+        policy = json.loads((root / "company-learning/platform-release-roadmap.json").read_text(encoding="utf-8"))
+        exception = policy["ownerCanonicalRules"]["rule5"]["ownerMareOriginalProductionException"]
+        if exception.get("enabled") is not True or exception.get("scope", {}).get("gameId") != "mare-essentia" or exception.get("productionAssetsOnly") is not True:
+            raise ValueError("자체 제작 예외 비활성")
+        if not 20 <= src.stat().st_size <= 20_000_000:
+            raise ValueError("원본 크기 범위 오류")
+        raw = src.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        blob = hashlib.sha1(("blob %d\0" % len(raw)).encode() + raw).hexdigest()
+        blocked = {h for row in policy["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]["blockedAssets"] for h in row.get("sha256", [])}
+        proof = json.loads(Path(str(src) + ".license.json").read_text(encoding="utf-8"))
+        if (digest in blocked or proof.get("license") != "PROJECT_ORIGINAL_ART"
+                or proof.get("targetAssetKey") != "Animals/" + src.stem or proof.get("intakeMode") != "PRIVATE_ARCHIVE_ONLY"
+                or proof.get("source") != "owner-directed-original-production" or proof.get("projectOriginal") is not True
+                or proof.get("derived") is not False or proof.get("externalInputs") != [] or proof.get("archiveApproved") is not True
+                or proof.get("registrationStatus") != "HOLD_VISUAL_FIT_QA" or proof.get("registrationApproved") is not False
+                or proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob or proof.get("bytes") != len(raw)
+                or not all(isinstance(proof.get(k), str) and proof[k].strip() for k in ("author", "date", "tool", "provenanceNote"))):
+            raise ValueError("비공개 자체 동물 원본 증빙 불일치")
+        original = {"assetKey": proof["targetAssetKey"], "license": proof["license"], "sha256": digest,
+                    "gitBlobSha1": blob, "source": proof["source"], "author": proof["author"],
+                    "date": proof["date"], "tool": proof["tool"], "provenanceNote": proof["provenanceNote"]}
+    else:
+        if hold not in out.parents:
+            raise ValueError("기존 검증 보관 경로만 허용")
+        raw, original, proof = approved_original(src, game)
     if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or (not materials and not shape and sculpt is None and not subdivide) or any(role not in SURFACE_PROFILES for role in materials.values()):
         raise ValueError("소재·해상도·반복 횟수 범위 오류")
     if not 0.5 <= surface_strength <= 1.3:
@@ -4010,7 +4063,7 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
         raise ValueError("외부 참조 원본은 보류")
     before_bin = g.bin
     before_scene = json.dumps([g.j.get(k) for k in ("nodes", "skins", "animations", "scenes")], sort_keys=True)
-    before = inspect(str(src))
+    before = inspect(str(src), "Animals" if project_animal_review else None)
     if before["fail"] or not before["tris"]:
         raise ValueError("원본 메시·관절 검사 실패")
     prims = [p for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", [])]
@@ -4082,7 +4135,8 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
         mat = g.j["materials"][mi]
         pbr = mat.setdefault("pbrMetallicRoughness", {})
         existing_textures = any(k.endswith("Texture") for k in pbr) or any(k.endswith("Texture") for k in mat)
-        normal_only = bool(preserve_textures and existing_textures and "baseColorTexture" in pbr and "normalTexture" not in mat)
+        blend_normal = bool(project_animal_review and "baseColorTexture" in pbr and "normalTexture" in mat)
+        normal_only = bool(preserve_textures and existing_textures and "baseColorTexture" in pbr and ("normalTexture" not in mat or blend_normal))
         if mat.get("extensions") or mat.get("alphaMode", "OPAQUE") != "OPAQUE" or (existing_textures and not normal_only):
             raise ValueError("정상 원본 텍스처·확장 재질·투명 재질 보호")
         if normal_only:
@@ -4091,6 +4145,11 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             if base_info.get("extensions") or base_info.get("texCoord",0)!=0:
                 raise ValueError("원본 UV 변환 또는 보조 UV의 노멀 자동 보완 보류")
             source_texture=g.j["textures"][base_info["index"]]
+            if blend_normal:
+                normal_info = dict(mat["normalTexture"])
+                if normal_info.get("extensions") or normal_info.get("texCoord", 0) != 0:
+                    raise ValueError("원본 노멀 UV 변환 보호")
+                source_texture = g.j["textures"][normal_info["index"]]
             if source_texture.get("extensions") or "source" not in source_texture:
                 raise ValueError("확장 텍스처 형식 보호")
         targets = [p for p in prims if p.get("material") == mi]
@@ -4197,6 +4256,25 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             raise ValueError("정밀 표면 수치 검사 실패: 후보 미생성")
         ids = []
         selected_maps = [("normal", selected[1])] if normal_only else list(zip(("color", "normal", "roughmetal"), selected))
+        if blend_normal:
+            from PIL import Image
+            image = g.j["images"][source_texture["source"]]
+            if image.get("mimeType") != "image/png" or "bufferView" not in image:
+                raise ValueError("내장 PNG 노멀만 합성")
+            with Image.open(io.BytesIO(g.view_bytes(image["bufferView"]))) as base, Image.open(io.BytesIO(selected[1])) as detail:
+                if base.mode != "RGB" or max(base.size) > 1024 or min(base.size) < 128:
+                    raise ValueError("원본 노멀 형식·크기 보류")
+                n = np.asarray(base, dtype=np.float64) / 127.5 - 1
+                d = np.asarray(detail.resize(base.size, Image.Resampling.BILINEAR), dtype=np.float64) / 127.5 - 1
+                if np.any(n[:, :, 2] < 0) or np.any(np.linalg.norm(n, axis=2) < 0.5):
+                    raise ValueError("원본 노멀 방향·길이 보류")
+                # 기존 법선의 기울기에 약한 세부 기울기만 더하고 단위 길이를 회복한다.
+                n /= np.linalg.norm(n, axis=2, keepdims=True)
+                n[:, :, :2] += 0.15 * d[:, :, :2]
+                n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-9)
+                buf = io.BytesIO()
+                Image.fromarray(np.rint(np.clip((n + 1) * 127.5, 0, 255)).astype(np.uint8), "RGB").save(buf, format="PNG")
+            selected_maps = [("normal", buf.getvalue())]
         for label, data in selected_maps:
             vi = g.add_view(data)
             images = g.j.setdefault("images", [])
@@ -4208,8 +4286,8 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             textures.append(texture)
             ids.append(len(textures) - 1)
         if normal_only:
-            mat["normalTexture"]={"index":ids[0],"scale":.65}
-            changes.append({"material":mi,"role":role,"maps":1,"originalTexturesPreserved":True})
+            mat["normalTexture"] = {**normal_info, "index": ids[0]} if blend_normal else {"index": ids[0], "scale": .65}
+            changes.append({"material":mi,"role":role,"maps":1,"originalTexturesPreserved":True,"normalDetailBlended":blend_normal})
         else:
             pbr.update({"baseColorTexture": {"index": ids[0]}, "metallicRoughnessTexture": {"index": ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0})
             mat["normalTexture"] = {"index": ids[1]}
@@ -4248,6 +4326,14 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             "shapeRefinement": shape_report, "subdivision": subdivision_report, "maxWorldDisplacement": moved_world,
             "materials": changes, "uvAddedPrimitives": uv_added, "skinUvPreservedPrimitives": skin_uv_added, "trials": trials, "surfaceStrength": surface_strength,
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED", "r15FitQa": "UNVERIFIED"}
+    if project_animal_review:
+        meta.update({"license": "PROJECT_ORIGINAL_ART", "source": proof["source"], "projectOriginal": True,
+                     "intakeMode": "PRIVATE_ARCHIVE_ONLY", "targetAssetKey": proof["targetAssetKey"],
+                     "registrationApproved": False, "visualQualityApproved": False, "nativeRuntimeVerified": False,
+                     "archiveApproved": False, "externalInputs": [], "productionVerified": False,
+                     "sourceGitBlobSha1": hashlib.sha1(("blob %d\0" % len(data)).encode() + data).hexdigest(),
+                     "bytes": len(data), "date": proof["date"], "tool": proof["tool"],
+                     "modification": "Private review only: original color, geometry, skin and animation preserved; bounded normal detail candidate"})
     with out.open("xb") as f:
         f.write(data)
     try:
@@ -4889,7 +4975,7 @@ def main(argv):
         return 0
     if cmd == "mobile":
         try:
-            print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)))))
+            print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)), "--skin-safe" in argv)))
             return 0
         except (ValueError, OSError, TypeError, KeyError, IndexError) as e:
             print("경량화 보류:", e, file=sys.stderr)
@@ -4918,7 +5004,7 @@ def main(argv):
                 return 0
             materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(",") if x)}
             sculpt = json.loads(Path(opt("--sculpt")).read_text(encoding="utf-8")) if opt("--sculpt") else None
-            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)), sculpt, int(opt("--subdivide", 0)), "--preserve-textures" in argv)
+            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)), sculpt, int(opt("--subdivide", 0)), "--preserve-textures" in argv, "--project-animal-review" in argv)
             print(json.dumps(rep, ensure_ascii=False, indent=2))
             return 0
         except (ValueError, OSError, KeyError, TypeError, IndexError) as e:
