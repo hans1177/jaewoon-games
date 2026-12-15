@@ -6625,6 +6625,12 @@ local function sail(portId)
 			weatherId = view.weather and view.weather.id,
 			event = view.voyageEvent,
 			fishSchoolAction = if fishOffer then fishSchoolAction else nil,
+			seaLifeCapture = if manualVoyage and not fishOffer and result and result.ok == true and result.view
+				then result.view.seaLifeCapture else nil,
+			seaLifeCaptureAction = function(action, payload)
+				local response = remote:InvokeServer(action, payload)
+				return if type(response) == "table" then response else nil
+			end,
 			rings = manualVoyage, -- 기본은 직접 항해(바람 고리). 처음 가는 항구는 반드시 직접 항해
 			firstVisit = firstVisit,
 			crew = view.crew,

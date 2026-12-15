@@ -19,6 +19,10 @@ local D = {
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
+	SeaLifeCaptureCatalog = require(Shared:WaitForChild("SeaLifeCaptureCatalog")),
+	SeaLifeCaptureRules = require(Shared:WaitForChild("SeaLifeCaptureRules")),
+	-- No exact species has a verified capture-ready model + Universe grant yet.
+	SeaLifeCaptureApprovals = table.freeze({}),
 	Ships = require(Shared:WaitForChild("Ships")),
 	CultureRegions = require(Shared:WaitForChild("CultureRegions")),
 	Tech = require(Shared:WaitForChild("Tech")),
@@ -94,6 +98,21 @@ local ctx = {
 	now = function() return workspace:GetServerTimeNow() end,
 	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
 	practiceMatchId = function() return HttpService:GenerateGUID(false) end,
+	seaLifeCapture = {
+		now = os.clock,
+		nonce = function() return HttpService:GenerateGUID(false) end,
+		seed = function() return random:NextInteger(0, 2147483647) end,
+		modelReady = function(key, id)
+			if D.AssetIds[key] ~= id then return false end
+			local name = key:match("^Animals/([%w_%-]+)$")
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local animals = library and library:FindFirstChild("Animals")
+			local model = name and animals and animals:FindFirstChild(name)
+			return not not (model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true))
+		end,
+		-- Leave resolveEncounter, canShoot and commitCatch absent until there is real
+		-- encounter evidence, approved game equipment and a durable capture receipt owner.
+	},
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
 	rng = function()
 		return random:NextNumber()
@@ -727,6 +746,7 @@ local function saveSession(player, final)
 	if not session or not session.state or not session.canSave or not store or session.saveSuperseded then
 		return
 	end
+	if S.SeaLifeCapture.hasUnconfirmedSettlement(session.state) then return end
 	if not final and (session.pendingRoyalGrant or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)) then return end
 	if final then
 		session.closing = true
@@ -735,6 +755,7 @@ local function saveSession(player, final)
 		end
 		-- 진행 중인 저장이 멈춘 뒤 재확인한다. 확답이 없는 영수증에 이전 잔액을 쓰지 않는다.
 		if sessions[player] ~= session or session.saveSuperseded or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)
+			or S.SeaLifeCapture.hasUnconfirmedSettlement(session.state)
 			or (session.finalSaved and not session.dirty) then return end
 	elseif session.saving or session.closing or session.state.pendingBattle then
 		return -- 진행 중인 해전을 확정하지 않고 dirty를 유지한다. 기존 주기에 다시 저장한다.
@@ -801,6 +822,7 @@ local function reply(state, ok, message)
 			state.pendingScene = nil
 		end
 		result.view = S.View.build(state, ctx)
+		result.view.seaLifeCapture = S.SeaLifeCapture.view(state)
 	end
 	return result
 end
@@ -1056,7 +1078,9 @@ local function onInvoke(player, action, payload)
 	if type(action) ~= "string" then
 		return { ok = false, message = "잘못된 요청" }
 	end
+	local captureHandler = S.SeaLifeCapture.handlers[action]
 	if type(payload) ~= "table" then
+		if captureHandler then return { ok = false, message = "잘못된 포획 요청" } end
 		payload = {}
 	end
 
@@ -1067,6 +1091,9 @@ local function onInvoke(player, action, payload)
 		return { ok = false, message = "왕실 장부 정산 중이에요. 후원금 받기를 다시 누르면 확인할 수 있어요." }
 	end
 	if session.supplyBusy then return { ok = false, message = "조달 장부 정산 중이에요." } end
+	if action ~= "SeaLifeCaptureFinish" and S.SeaLifeCapture.hasUnconfirmedSettlement(session.state) then
+		return { ok = false, message = "포획품 장부 정산 중이에요. 같은 포획 기록으로 확인해 주세요." }
+	end
 	if session.firstResearchBusy or (session.pendingFirstResearchSettlement and action ~= "State") then
 		return { ok = false, message = "연구 후원 장부를 확인 중이에요. 입금이 확인되면 이어서 플레이할 수 있어요." }
 	end
@@ -1076,6 +1103,7 @@ local function onInvoke(player, action, payload)
 	-- 시작 안내(Intro*)는 한 번만 되는 검증된 동작이라 제한에서 뺀다: 다른 요청과 겹쳐도 막히지 않게
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
+			if captureHandler then return { ok = false, message = "잠시 뒤 다시 눌러 주세요." } end
 			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" or action == "HaggleBoardInput" then return { ok = false, message = "너무 빨라요" } end
 			if action == "RoyalGrantClaim" or session.pendingSupplyStart or (session.state and (session.state._firstSupplyInvalid
 				or (session.state.municipalSale and session.state.municipalSale.stage == "reserved"))) then
@@ -1135,6 +1163,15 @@ local function onInvoke(player, action, payload)
 	end
 	state._firstSupplyReady = store ~= nil and session.canSave == true and not session.saveSuperseded and not state._firstSupplyInvalid
 		and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
+	if captureHandler then
+		local canWrite = store ~= nil and session.canSave and not session.saving and not session.closing and session.inFlight == 1
+		local ok, success, message, capture = pcall(captureHandler, state, payload, ctx, canWrite)
+		if not ok then
+			warn("[Core] sea life capture error:", action, success)
+			return { ok = false, message = "포획 요청을 확인하지 못했어요." }
+		end
+		return { ok = success, message = message or "", seaLifeCapture = capture }
+	end
 	if action == "SetBundledAccessoryVisible" then
 		-- This sets visibility for the one existing accessory, not a new equip grant.
 		local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId)
@@ -1261,6 +1298,10 @@ local function onInvoke(player, action, payload)
 	if not ok then
 		warn("[Core] handler error:", action, success)
 		return reply(state, false, "오류가 발생했어요")
+	end
+	if action == "Sail" and success then
+		local captureOk, captureError = pcall(S.SeaLifeCapture.noteSail, state, ctx.seaLifeCapture, payload.fishSchool == true)
+		if not captureOk then warn("[Core] sea life offer skipped:", captureError) end
 	end
 	if action == "VoyageFishSchool" then
 		-- Small scene input receipt only: do not rerender the harbor or run world
