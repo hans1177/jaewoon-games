@@ -156,12 +156,31 @@ if ARGS.building_spec_json:
         raise RuntimeError('BUILDING_STRUCTURAL_BRACING_UNSUPPORTED')
     terrain=BUILDING_SPEC.get('terrainFoundation')
     if terrain is not None:
-        if (not isinstance(terrain,dict) or set(terrain)!={'frontDrop','backDrop'}
-                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
-                       or not math.isfinite(v) or not .26<=v<=1.8 for v in terrain.values())
-                or abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
+        if (not isinstance(terrain,dict)
+                or set(terrain) not in ({'frontDrop','backDrop'},{'gridDrops','approachDrop','approachDistance'})
                 or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')
                 or purpose!='HOUSE' or BUILDING_SPEC.get('columns',False)):
+            raise RuntimeError('BUILDING_TERRAIN_FOUNDATION_UNSUPPORTED')
+        if 'gridDrops' in terrain:
+            grid=terrain['gridDrops']
+            if (not isinstance(grid,list) or len(grid)!=3
+                    or any(not isinstance(row,list) or len(row)!=3 for row in grid)
+                    or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                           or not math.isfinite(v) or not .26<=v<=1.8 for row in grid for v in row)):
+                raise RuntimeError('BUILDING_TERRAIN_GRID_INVALID')
+            for key,low,high in (('approachDrop',.20,2.5),('approachDistance',1.5,6.)):
+                value=terrain[key]
+                if (not isinstance(value,(int,float)) or isinstance(value,bool)
+                        or not math.isfinite(value) or not low<=value<=high):
+                    raise RuntimeError('BUILDING_TERRAIN_APPROACH_INVALID')
+            if (any(abs(row[i+1]-row[i])/(BUILDING_SPEC['width']/2)>.30 for row in grid for i in range(2))
+                    or any(abs(grid[j+1][i]-grid[j][i])/(BUILDING_SPEC['depth']/2)>.30 for j in range(2) for i in range(3))
+                    or max(grid[0])-min(grid[0])>.02
+                    or abs(terrain['approachDrop']-grid[0][1])/terrain['approachDistance']>.18):
+                raise RuntimeError('BUILDING_TERRAIN_GRID_GRADE_UNSUPPORTED')
+        elif (any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                   or not math.isfinite(v) or not .26<=v<=1.8 for v in terrain.values())
+                or abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18):
             raise RuntimeError('BUILDING_TERRAIN_FOUNDATION_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
@@ -1775,16 +1794,34 @@ def building_asset():
     if terrain is None:
         prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
     else:
-        # 실제 현장 전후면 높이 입력에 맞춰 기초 하단만 변경한다.
-        # 현재 지원은 횡경사 없는 단일 평면이며 벽, 지붕 및 모든 실내 바닥은 수평 유지.
-        front_drop=float(terrain['frontDrop'])
-        back_drop=float(terrain['backDrop'])
-        slope=(front_drop-back_drop)/d
+        # 입력된 높이 표본에 맞춰 기초 하부를 변형한다. 건축물의 상면은 항상 수평.
         embed=.12
-        # 회전 압출의 단면 X축은 실제 -Y, 따라서 +hd가 정면이다.
-        prism('Architecture_Foundation',
-              [(-hd,-back_drop-embed),(hd,-front_drop-embed),(hd,0.),(-hd,0.)],
-              -hw,hw,stone,True)
+        grid=terrain.get('gridDrops')
+        approach_distance=None
+        if grid is None:
+            front_drop=float(terrain['frontDrop'])
+            back_drop=float(terrain['backDrop'])
+            slope=(front_drop-back_drop)/d
+            prism('Architecture_Foundation',
+                  [(-hd,-back_drop-embed),(hd,-front_drop-embed),(hd,0.),(-hd,0.)],
+                  -hw,hw,stone,True)
+        else:
+            # 앞/중간/뒤 행, 왼/중앙/오른쪽 열: 측정값과 동일한 3x3 정점.
+            front_drop=float(grid[0][1])
+            back_drop=float(grid[2][1])
+            approach_distance=float(terrain['approachDistance'])
+            slope=(float(terrain['approachDrop'])-front_drop)/approach_distance
+            xy=[(x,y) for y in (-hd,0.,hd) for x in (-hw,0.,hw)]
+            verts=[(x,y,-float(grid[i//3][i%3])-embed) for i,(x,y) in enumerate(xy)]
+            verts.extend((x,y,0.) for x,y in xy)
+            polys=[]
+            for j in range(2):
+                for i in range(2):
+                    a=j*3+i;b=a+1;c=a+4;e=a+3
+                    polys.extend(((a,c,b),(a,e,c),(a+9,b+9,c+9),(a+9,c+9,e+9)))
+            rim=(0,1,2,5,8,7,6,3)
+            polys.extend((a,b,b+9,a+9) for a,b in zip(rim,rim[1:]+rim[:1]))
+            mesh_object('Architecture_Foundation',verts,polys,stone)
         landing=.85
         tread=.28
         chosen=None
@@ -1794,6 +1831,7 @@ def building_asset():
             riser=approach_drop/(count+1)
             # 앞쪽 지면이 올라가는 경우에도 모든 디딤판이 지면 위에 있어야 한다.
             if (.10<=riser<=.18 and .20<=approach_drop<=2.5
+                    and (approach_distance is None or run<=approach_distance)
                     and front_drop+slope*landing>riser
                     and riser>=max(0.,slope*tread)+.02):
                 chosen=(count,run,approach_drop,riser)
@@ -1823,7 +1861,8 @@ def building_asset():
                       [(hd+landing-.14,.87),(end-.14,-count*riser+.87),
                        (end-.14,-count*riser+.97),(hd+landing-.14,.97)],
                       x-.035,x+.035,timber,True)
-        terrain_evidence={'method':'SUPPLIED_LONGITUDINAL_GRADE',
+        terrain_evidence={'method':'SUPPLIED_GRID_HEIGHTS' if grid is not None else 'SUPPLIED_LONGITUDINAL_GRADE',
+            'gridDropsMeters':grid,'approachMeasuredDistanceMeters':approach_distance,
             'frontDropMeters':front_drop,'backDropMeters':back_drop,
             'foundationEmbedMeters':embed,'grade':slope,'floorElevationMeters':0.,
             'entranceRunMeters':run,'entranceRiserCount':count+1,'entranceTreadCount':count,
