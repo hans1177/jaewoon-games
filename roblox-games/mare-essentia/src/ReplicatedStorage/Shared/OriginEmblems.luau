@@ -26,22 +26,23 @@ function Emblems.forRole(role: string?): string?
 	return if type(role) == "string" then roleEmblem[role] else nil
 end
 
-function Emblems.resolve(originId: string?, assets: {[string]: number}): (number?, Vector2?, Vector2?)
+function Emblems.resolve(originId: string?, assets: {[string]: number}): (number?, number?, number?, number?, number?)
 	local spec = if type(originId) == "string" then Emblems.Specs[originId] else nil
-	if spec == nil then return nil, nil, nil end
+	if spec == nil then return nil, nil, nil, nil, nil end
 	local id = assets["CardArt/" .. tostring(spec[1])]
 	local cell, w, h = tonumber(spec[2]), tonumber(spec[3]), tonumber(spec[4])
-	if type(id) ~= "number" or id <= 0 or not cell or not w or not h then return nil, nil, nil end
-	return id, Vector2.new(cell % 4 * w, math.floor(cell / 4) * h), Vector2.new(w, h)
+	if type(id) ~= "number" or id <= 0 or not cell or not w or not h then return nil, nil, nil, nil, nil end
+	return id, cell % 4 * w, math.floor(cell / 4) * h, w, h
 end
 
-function Emblems.apply(image: ImageLabel, originId: string?, assets: {[string]: number}): boolean
-	local id, offset, size = Emblems.resolve(originId, assets)
-	if not id or not offset or not size then return false end
+-- The caller supplies its native UI vector and fit mode; registry and crop math stay engine-independent.
+function Emblems.apply<T>(image: any, originId: string?, assets: {[string]: number}, vector: (number, number) -> T, fit: any): boolean
+	local id, x, y, w, h = Emblems.resolve(originId, assets)
+	if not id or not x or not y or not w or not h then return false end
 	image.Image = "rbxassetid://" .. tostring(id)
-	image.ScaleType = Enum.ScaleType.Fit
-	image.ImageRectOffset = offset
-	image.ImageRectSize = size
+	image.ScaleType = fit
+	image.ImageRectOffset = vector(x, y)
+	image.ImageRectSize = vector(w, h)
 	return true
 end
 

@@ -28091,7 +28091,7 @@ renderTitle = function()
 	local function stampOrigin(parent, originId, size)
 		local icon = Instance.new("ImageLabel")
 		icon.Name = "OriginEmblem"
-		if not H.originEmblems.apply(icon, originId, AssetIds) then icon:Destroy(); return nil end
+		if not H.originEmblems.apply(icon, originId, AssetIds, Vector2.new, Enum.ScaleType.Fit) then icon:Destroy(); return nil end
 		icon.Size = UDim2.fromOffset(size, size)
 		icon.BackgroundTransparency = 1
 		icon.ZIndex = 14

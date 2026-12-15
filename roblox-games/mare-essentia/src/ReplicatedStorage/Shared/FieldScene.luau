@@ -1052,7 +1052,7 @@ local function partyName(holder, labelName, displayName, originId, y)
 	icon.Name = "PartyOriginEmblem"
 	icon.Size = UDim2.fromOffset(14, 14)
 	icon.Position = UDim2.fromOffset(0, y + 2)
-	if require(script.Parent:WaitForChild("OriginEmblems")).apply(icon, originId, AssetIds) then
+	if require(script.Parent:WaitForChild("OriginEmblems")).apply(icon, originId, AssetIds, Vector2.new, Enum.ScaleType.Fit) then
 		icon.Parent = holder
 		name.Position = UDim2.fromOffset(17, y)
 		name.Size = UDim2.fromOffset(53, 18)

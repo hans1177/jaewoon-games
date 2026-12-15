@@ -2382,7 +2382,7 @@ function NavalBattle.play(opts)
 			caption.ZIndex = 25
 			member.caption = caption
 			local emblem = Instance.new("ImageLabel")
-			if OriginEmblems.apply(emblem, data.originId, AssetIds) then
+			if OriginEmblems.apply(emblem, data.originId, AssetIds, Vector2.new, Enum.ScaleType.Fit) then
 				emblem.Name = "NavalPartyOriginEmblem"
 				emblem.BackgroundTransparency = 1
 				emblem.Size = UDim2.fromOffset(14, 14)
