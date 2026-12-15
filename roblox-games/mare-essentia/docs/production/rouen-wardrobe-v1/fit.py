@@ -461,10 +461,11 @@ def measure_reference(argv):
 # [원본 자동 분류] 기존 승인된 자체 제작 주민 자산만 실측한다.
 # 공식 착용 좌표 또는 케이지가 없는 원본은 공식 Studio 피팅 대상으로 남긴다.
 def resident_inventory(argv):
- import argparse,hashlib,json,os,re,subprocess,tempfile
+ import argparse,hashlib,json,os,re,subprocess,tempfile,time
  parser=argparse.ArgumentParser()
  parser.add_argument('--resident-inventory',action='store_true',required=True)
  parser.add_argument('--private-output',type=Path,required=True)
+ parser.add_argument('--learning-root',type=Path)
  args=parser.parse_args(argv)
  root=next((p for p in D.parents if (p/'.git').exists()),None)
  out=args.private_output.resolve()
@@ -476,6 +477,28 @@ def resident_inventory(argv):
  blocked=policy['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
  blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
  blocked_hashes={h for row in blocked for h in row.get('sha256',[])}
+ # [기존 바이브 학습 장부] 읽기 전용으로 정확한 자산 원본의 검증된 기록만 사용.
+ # 다른 게임/자산의 실패나 일반 경험치 점수는 피팅 품질 판정을 변경하지 않는다.
+ learning_revision=None; learning_by_sha={}
+ if args.learning_root:
+  learning_root=args.learning_root.resolve()
+  learning_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True).strip()
+  if not re.fullmatch(r'[0-9a-f]{40}',learning_revision):raise ValueError('LEARNING_REVISION_INVALID')
+  memory=json.loads((learning_root/'.vibe2'/'experience.json').read_text(encoding='utf-8'))
+  for record in memory.get('records',[]):
+   if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True:continue
+   if record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+   if record.get('infrastructureFailure') is True or record.get('retrievalEligible') is False or record.get('quarantineReason'):continue
+   if str(record.get('outcome','')).upper() not in ('PASS','FAIL'):continue
+   identity=record.get('id')
+   if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
+   for evidence in record.get('evidence',[]):
+    if not isinstance(evidence,str):continue
+    match=re.fullmatch(r'(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})',evidence)
+    if match:
+     entry=learning_by_sha.setdefault(match.group(1),[])
+     if not any(x['id']==identity for x in entry):
+      entry.append({'id':identity,'outcome':str(record.get('outcome','')).upper(),'cause':str(record.get('failureCause') or '')[:160]})
  rows=[]; jobs=[]; seen=set()
  for folder in (game/'assets'/'people',game/'assets'/'inbox'/'People',game/'assets'/'inbox-hold'/'People'):
   if not folder.is_dir() or folder.is_symlink():continue
@@ -496,7 +519,9 @@ def resident_inventory(argv):
     row['status']='HOLD_BLOCKED';continue
    try:meta=json.loads(proof.read_text(encoding='utf-8'))
    except (ValueError,OSError):row['status']='HOLD_PROOF_INVALID';continue
+   if not isinstance(meta,dict):row['status']='HOLD_PROOF_INVALID';continue
    original=meta.get('dropboxOriginalProof',meta)
+   if not isinstance(original,dict):row['status']='HOLD_PROOF_INVALID';continue
    if meta.get('license')!='PROJECT_ORIGINAL_ART' or original.get('projectOriginal') is not True or original.get('sourceSha256')!=sha or original.get('sourceGitBlobSha1')!=blob:
     row['status']='HOLD_RIGHTS_OR_HASH';continue
    if subprocess.run(['git','ls-files','--error-unmatch',key,proof.relative_to(root).as_posix()],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
@@ -505,6 +530,9 @@ def resident_inventory(argv):
    if sha in seen:row['status']='DUPLICATE_SOURCE';continue
    seen.add(sha)
    row['status']='PENDING_OFFICIAL_FIT'
+   lessons=learning_by_sha.get(sha,[])
+   row['learningEvidenceIds']=[x['id'] for x in lessons][:16]
+   row['verifiedPriorFailure']=any(x['outcome']=='FAIL' and re.search(r'wardrobe|garment|cage|measurement|clothing|accessory.fit',x['cause'],re.I) for x in lessons)
    jobs.append((src,row))
  out.mkdir(parents=True,exist_ok=True)
  # Cache only complete, finite measurements of the exact source and fitter.
@@ -532,7 +560,7 @@ def resident_inventory(argv):
    if type(mesh.get('vertices')) is not int or mesh['vertices']<=0:
     return None,'MEASUREMENT_GEOMETRY_INVALID'
   return measured,None
- measured_by_sha={};pending=[];initial_failures=0;recovered=0;retried=0
+ measured_by_sha={};pending=[];isolated=[];initial_failures=0;recovered=0;retried=0;start=time.monotonic()
  with tempfile.TemporaryDirectory(prefix='resident-',dir=out) as work:
   work=Path(work)
   for src,row in jobs:
@@ -542,7 +570,7 @@ def resident_inventory(argv):
     measured_by_sha[sha]=measured;row['measurementOutcome']='CACHE_REUSED'
    else:
     row['previousMeasurementCause']=cause
-    pending.append((src,row,dest))
+    (isolated if row['verifiedPriorFailure'] else pending).append((src,row,dest))
   def run_measurements(entries,attempt,workers):
    nonlocal initial_failures
    commands=[];attempt_paths={}
@@ -563,9 +591,10 @@ def resident_inventory(argv):
      unresolved.append((src,row,dest));continue
     os.replace(tmp,dest)
     measured_by_sha[sha]=measured
-    row['measurementOutcome']='SERIAL_RECOVERED' if attempt=='serial' else 'PARALLEL_MEASURED'
+    row['measurementOutcome']='SERIAL_RECOVERED' if attempt=='serial' else 'VERIFIED_FAILURE_ISOLATED' if attempt=='learned' else 'PARALLEL_MEASURED'
    return unresolved
   unresolved=run_measurements(pending,'parallel',4)
+  unresolved+=run_measurements(isolated,'learned',1)
   # Use the observed failure to change the next processing attempt, not to
   # manufacture native wear evidence or penalize the canonical game mastery.
   if unresolved:
@@ -587,6 +616,8 @@ def resident_inventory(argv):
  summary={'stage':'RESIDENT_FIT_INVENTORY','rows':rows,'counts':dict(Counter(r['status'] for r in rows)),'kinds':dict(Counter(r['kind'] for r in rows)),
   'sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
   'workerFailures':len(unresolved),'initialWorkerFailures':initial_failures,'serialRetryCount':retried,'recoveredMeasurements':recovered,
+  'learningRevision':learning_revision,'learningMatches':sum(bool(r.get('learningEvidenceIds')) for r in rows),
+  'learnedIsolationCount':len(isolated),'measurementSeconds':round(time.monotonic()-start,3),
   'learningState':'PENDING_NATIVE_EVIDENCE','nativeWearVerified':False,'registrationApproved':False}
  (out/'resident-fit-inventory.json').write_text(json.dumps(summary,indent=2,allow_nan=False),encoding='utf-8')
  print('MARE_RESIDENT_FIT_INVENTORY='+json.dumps(summary['counts'],sort_keys=True),flush=True)
