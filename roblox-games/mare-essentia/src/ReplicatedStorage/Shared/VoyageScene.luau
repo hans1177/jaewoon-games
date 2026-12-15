@@ -2862,6 +2862,9 @@ function VoyageScene.play(info)
 			})
 		end
 		if manual and info.fisheryTracks and info.fisheryTrackSubmit and not (ev.school or ev.rareObservation or info.seaLifeCapture) then
+			local function sampleTrackAhead(ahead)
+				return positionAt(pts, cum, math.min(total, dist + ahead))
+			end
 			local guiService = game:GetService("GuiService")
 			local ok, controller = pcall(function()
 				local module = script.Parent:FindFirstChild("VoyageFisheryTrackScene")
@@ -2869,7 +2872,7 @@ function VoyageScene.play(info)
 					instance=Instance.new, color=Color3.fromRGB, ud2=UDim2.new, ud=UDim.new, v2=Vector2.new, v3=Vector3.new,
 					colors=ColorSequence.new, numbers=NumberSequence.new, bold=Enum.Font.GothamBold,
 					spawn=task.spawn, delay=task.delay, serverTime=function() return workspace:GetServerTimeNow() end,
-					reduced=function() return guiService.ReducedMotionEnabled end,
+					reduced=function() return guiService.ReducedMotionEnabled end, pathAhead=sampleTrackAhead,
 				})
 			end)
 			if ok then tracks = controller end
@@ -2883,7 +2886,7 @@ function VoyageScene.play(info)
 			if tracks then
 				if not tracks.done then
 					tracks:step(dist / total >= EVENT_AT, autoRing or workspace:GetAttribute("DevAutoPlay") == true,
-						ship:GetPivot(), yaw, waterline, speedNow)
+						ship:GetPivot().Position, dist, waterline)
 				elseif tracks.entry then
 					local entry = tracks.entry
 					tracks.entry = nil

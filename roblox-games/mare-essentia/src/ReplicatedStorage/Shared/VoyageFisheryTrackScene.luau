@@ -2,8 +2,11 @@
 -- Shipboard water signs only. No models, inventory, eligibility or mode actions.
 local Track = {}
 local kinds = { shoal = "shoal", capture = "ordinary", rare = "rare" }
-local rareSignals = { spout = true, fin = true, shadow = true }
-local labels = { split = "은빛 갈래", v_wake = "작은 V 물결", spout = "물기둥", fin = "지느러미 자국", shadow = "짙은 수면 그림자" }
+local rareSignals = { spout = "spout_ripple", fin = "fin_pair", shadow = "shadow_turn" }
+local labels = {
+	split = "은빛 갈래", v_wake = "작은 V 물결", spout = "물기둥", fin = "지느러미 자국", shadow = "짙은 수면 그림자",
+	spout_ripple = "물기둥 아래 물결", fin_pair = "잇따른 지느러미 자국", shadow_turn = "돌아 나가는 그림자",
+}
 local entryLabels = { shoal = "어군 추적", ordinary = "낚시 조우", rare = "희귀 조우" }
 -- [across, rise, forward]. Every segment is a water sign, not a stand-in animal.
 local signs = {
@@ -17,6 +20,12 @@ local signs = {
 		edges = { {1,2}, {2,4}, {3,4} }, width = 1.25 },
 	shadow = { { -2, 0, -11 }, { 0, 0, 0 }, { 2, 0, 12 },
 		edges = { {1,2}, {2,3} }, width = 4.2 },
+	spout_ripple = { { -7, 0, -3 }, { -4, 0, 3 }, { 4, 0, 3 }, { 7, 0, -3 },
+		edges = { {1,2}, {2,3}, {3,4} }, width = 1.2 },
+	fin_pair = { { -4, 0, -9 }, { 0, 0, -4 }, { 3, 0, -2 }, { -3, 0, 0 }, { 1, 0, 5 }, { 4, 0, 7 },
+		edges = { {1,2}, {2,3}, {4,5}, {5,6} }, width = 1.4 },
+	shadow_turn = { { -6, 0, -5 }, { -1, 0, -2 }, { 2, 0, 4 }, { 7, 0, 8 },
+		edges = { {1,2}, {2,3}, {3,4} }, width = 4.7 },
 }
 
 local function token(s)
@@ -28,7 +37,7 @@ local function validSignal(row)
 	if row.kind == "ordinary" then return row.signal == "v_wake" and row.signal or nil end
 	if not rareSignals[row.signal] then return nil end
 	if row.phase == "second" then
-		return rareSignals[row.signal2] and row.signal ~= row.signal2 and row.signal2 or nil
+		return rareSignals[row.signal] == row.signal2 and row.signal2 or nil
 	end
 	return row.signal
 end
@@ -58,7 +67,7 @@ local function readOffer(raw, current)
 			if row.closed == true or (phase == "found" and row.kind == "rare" and previous.phase == "second") then signal = previous.signal end
 		end
 		if not signal then return nil end
-		local lead = type(row.lead) == "string" and #row.lead <= 96 and not row.lead:find("[%c]") and row.lead or nil
+		local lead = type(row.lead) == "string" and #row.lead <= 96 and not row.lead:match("%c") and row.lead or nil
 		seen[row.id] = true
 		offer.cues[i] = { id = row.id, kind = row.kind, side = row.side, signal = signal,
 			discovered = row.discovered, closed = row.closed == true, lead = row.discovered and lead or nil, phase = row.phase,
@@ -88,12 +97,12 @@ end
 
 function Track.new(gui, folder, terrain, raw, request, native)
 	local offer = readOffer(raw, nil)
-	if not offer or offer.status ~= "search" or type(request) ~= "function" or type(native) ~= "table" then return nil end
+	if not offer or offer.status ~= "search" or type(request) ~= "function" or type(native) ~= "table" or type(native.pathAhead) ~= "function" then return nil end
 	local seaInk, cream = native.color(24, 43, 51), native.color(246, 228, 188)
 	local silver, blue, dark = native.color(213, 231, 237), native.color(133, 195, 209), native.color(27, 49, 66)
 	local scene = { done = false, active = false, busy = false, generation = 0 }
-	local markers, buttons, status, tray = {}, {}, nil, nil
-	local origin, forward, right, start, speed, lastUpdate
+	local markers, buttons, near, status, tray = {}, {}, {}, nil, nil
+	local start, lastUpdate
 	local destroying
 	local function clearMarkers(i)
 		local old = markers[i]
@@ -119,9 +128,10 @@ function Track.new(gui, folder, terrain, raw, request, native)
 			local b = buttons[i]
 			if b then
 				local side = if r.side < 0 then "왼쪽" else "오른쪽"
-				b.Text = if r.closed then "사라진 흔적" elseif r.discovered then entryLabels[r.kind] else side .. " " .. labels[r.signal] .. " 확인"
+				b.Text = if r.closed then "사라진 흔적" elseif r.discovered then entryLabels[r.kind]
+					else side .. " " .. labels[r.signal] .. (if near[r.id] then " 확인" else " 접근")
 				b.BackgroundColor3 = if r.discovered then native.color(83, 65, 45) else seaInk
-				b.Interactable = not (scene.busy or r.closed)
+				b.Interactable = not (scene.busy or r.closed) and (r.discovered or near[r.id] == true)
 			end
 		end
 	end
@@ -132,7 +142,7 @@ function Track.new(gui, folder, terrain, raw, request, native)
 	end
 	local function send(action, row)
 		if scene.done or scene.busy or row.closed then return end
-		if action == "choose" and not row.discovered then return end
+		if (action == "choose" and not row.discovered) or (action == "discover" and not near[row.id]) then return end
 		scene.busy = true
 		scene.generation += 1
 		local ticket = scene.generation
@@ -159,12 +169,15 @@ function Track.new(gui, folder, terrain, raw, request, native)
 					close(false)
 					return
 				end
+				for i, following in nextOffer.cues do
+					if following.signal ~= offer.cues[i].signal then near[following.id] = false end
+				end
 				offer = nextOffer
 				local open = false
 				for i, cue in offer.cues do
 					if cue.closed then clearMarkers(i) else open = true end
 				end
-				if not open then close(false); return end
+				if not open then close(true); return end
 			end
 			local latest
 			for _, cue in offer.cues do if cue.id == row.id then latest = cue end end
@@ -192,7 +205,7 @@ function Track.new(gui, folder, terrain, raw, request, native)
 		status.Name, status.Size, status.BackgroundTransparency = "TrackHint", native.ud2(1, 0, 0, 29), 1
 		status.TextColor3, status.TextStrokeTransparency, status.Font = cream, 0.24, native.bold
 		status.TextSize, status.TextWrapped, status.ZIndex = 13, true, 12
-		status.Text = "수면 흔적을 확인하거나 그대로 지나가세요."
+		status.Text = "배를 흔적 쪽으로 몰아 확인하거나, 그대로 지나가세요."
 		for _, r in offer.cues do
 			if hint(r) then status.Text = hint(r); break end
 		end
@@ -218,12 +231,12 @@ function Track.new(gui, folder, terrain, raw, request, native)
 		end
 		drawStatus()
 	end
-	local function marker(i, signal)
+	local function marker(i, signal, distance)
 		local existing = markers[i]
 		if existing and existing.signal == signal then return existing end
 		clearMarkers(i)
 		local shape = signs[signal]
-		local item = { signal = signal, anchors = {}, beams = {}, visible = nil }
+		local item = { signal = signal, anchors = {}, beams = {}, visible = nil, startDistance = distance }
 		markers[i] = item
 		for _ = 1, #shape do
 			local a = native.instance("Attachment", terrain)
@@ -234,39 +247,45 @@ function Track.new(gui, folder, terrain, raw, request, native)
 			local b = native.instance("Beam", folder)
 			b.Name, b.Attachment0, b.Attachment1 = "VoyageTrackWake", item.anchors[edge[1]], item.anchors[edge[2]]
 			b.Width0, b.Width1, b.FaceCamera = shape.width, shape.width * 0.56, true
-			b.LightEmission = if signal == "shadow" then 0 else 0.24
-			b.Color = native.colors(if signal == "shadow" then dark elseif signal == "v_wake" then blue else silver)
-			b.Transparency = native.numbers(if signal == "shadow" then 0.34 else 0.13)
+			local submerged = signal == "shadow" or signal == "shadow_turn"
+			b.LightEmission = if submerged then 0 else 0.24
+			b.Color = native.colors(if submerged then dark elseif signal == "v_wake" then blue else silver)
+			b.Transparency = native.numbers(if submerged then 0.34 else 0.13)
 			b.Enabled = false
 			table.insert(item.beams, b)
 		end
 		return item
 	end
-	function scene:step(deployed, automatic, ship, yaw, waterline, travelRate)
+	function scene:step(deployed, automatic, shipPosition, distance, waterline)
 		if self.done then return end
 		if automatic or not (folder.Parent and gui.Parent) then close(true); return end
-		if offer.expiresAt and native.serverTime() >= offer.expiresAt then close(false); return end
+		if offer.expiresAt and native.serverTime() >= offer.expiresAt then close(true); return end
 		if not deployed then return end
 		local now = os.clock()
 		if not self.active then
 			self.active = true
-			origin, start = ship.Position, now
-			forward, right = native.v3(math.cos(yaw), 0, -math.sin(yaw)), native.v3(math.sin(yaw), 0, math.cos(yaw))
-			speed, lastUpdate = math.clamp(travelRate or 62, 24, 128), -math.huge
+			start, lastUpdate = now, -math.huge
 			controls()
 		end
 		if now - lastUpdate < 0.048 then return end
 		lastUpdate = now
-		local t, still = now - start, native.reduced()
+		local t, still, refresh = now - start, native.reduced(), false
 		for i, row in offer.cues do
 			if row.closed then continue end
-			local item = marker(i, row.signal)
+			local item = marker(i, row.signal, distance)
 			local phase = t + i * 0.48
-			local drift = if still then 0 elseif row.signal == "split" then 5 * math.sin(phase * 1.35) else 2 * math.sin(phase * 0.9)
+			local drift = if still then 0 elseif row.signal == "split" then 3 * math.sin(phase * 1.35) else 1.5 * math.sin(phase * 0.9)
 			local dip = not still and row.signal == "v_wake" and (phase % 3.8) > 2.9
-			local ahead = 65 + t * speed * 0.86 + (i - 1) * 11
-			local across = row.side * (22 + (i - 1) * 13) + drift
-			local root = native.v3(origin.X, waterline + 0.46, origin.Z) + forward * ahead + right * across
+			local lead = math.max(24, 68 + (i - 1) * 9 - (distance - item.startDistance) * 0.40)
+			local center, forward = native.pathAhead(lead)
+			local right = native.v3(-forward.Z, 0, forward.X)
+			-- Stay inside the existing ±22-stud helm band; never derive the wake from the player's lateral movement.
+			local across = row.side * (12 + (i - 1) * 4 + (if row.phase == "second" then 2 else 0)) + drift
+			local root = native.v3(center.X, waterline + 0.46, center.Z) + right * across
+			local gapX, gapZ = root.X - shipPosition.X, root.Z - shipPosition.Z
+			local closeEnough = not dip and lead <= 57 and gapX * gapX + gapZ * gapZ <= 58 * 58
+				and math.abs(gapX * right.X + gapZ * right.Z) <= 8
+			if near[row.id] ~= closeEnough then near[row.id], refresh = closeEnough, true end
 			-- A split shoal wheels around its central wake; the small V only dips and returns.
 			local swing = if not still and row.signal == "split" then 0.44 * math.sin(phase * 1.08) else 0
 			local wakeFwd = forward * math.cos(swing) + right * math.sin(swing)
@@ -281,6 +300,7 @@ function Track.new(gui, folder, terrain, raw, request, native)
 				for _, beam in item.beams do beam.Enabled = item.visible end
 			end
 		end
+		if refresh then drawStatus() end
 	end
 	return scene
 end

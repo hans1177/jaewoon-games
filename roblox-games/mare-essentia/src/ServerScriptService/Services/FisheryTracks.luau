@@ -2,7 +2,11 @@
 -- Optional organized fishing receipt, bound to a single successful real manual
 -- voyage. Existing fishing/capture/observation handlers remain reward owners.
 local LIFETIME, LEAD_DELAY, SECOND_DELAY = 150, 2.5, 1.2
-local signals = table.freeze({ zoo_sperm_whale = "spout", zoo_orca = "fin", zoo_squid_giant = "shadow" })
+local signals = table.freeze({
+	zoo_sperm_whale = table.freeze({ first = "spout", second = "spout_ripple" }),
+	zoo_orca = table.freeze({ first = "fin", second = "fin_pair" }),
+	zoo_squid_giant = table.freeze({ first = "shadow", second = "shadow_turn" }),
+})
 
 local function clock(ctx)
 	if not ctx or type(ctx.now) ~= "function" then return nil end
@@ -70,8 +74,8 @@ return function(D, S)
 		end
 		local signal = rare and signals[rare.cardId]
 		if signal and (rare.side == -1 or rare.side == 1) then
-			put(rec, { id = "rare", kind = "rare", side = rare.side, signal = signal,
-				signal2 = signal, hintSide = if rare.lookout == true then rare.side else nil })
+			put(rec, { id = "rare", kind = "rare", side = rare.side, signal = signal.first,
+				signal2 = signal.second, hintSide = if rare.lookout == true then rare.side else nil })
 		end
 	end
 
