@@ -3898,22 +3898,34 @@ def surface_maps(role, size, strength, seed):
             pigment = .55*macro + .24*meso - .14*folds
             chroma = np.array([.024, -.010, -.022])
         elif role == "fur":
-            bend = .40*field(7, 4) + .15*macro
-            locks = field(15, 5)
-            fibers = np.sin(2*np.pi*(x*54+bend+.28*locks))
-            finer = np.sin(2*np.pi*(x*87+.65*bend+.16*meso))
-            h = .31*locks + .24*fibers + .10*finer + .10*grain
-            pigment = .56*locks + .24*macro + .13*fibers
+            # 주기적 방향장·밀도장과 털 성장 길이. 같은 시드의 거시 배열은 해상도에 무관하다.
+            bend = .65*field(7,4) + .20*macro
+            locks = field(15,5)
+            density = field(9,7)
+            growth = field(5,11)
+            phase = 54*x + bend + .36*locks + .42*density
+            fibers = np.sin(2*np.pi*phase)
+            guard = np.sin(2*np.pi*(87*x+.65*bend+.23*meso+.24*growth))
+            taper = .65+.35*(.5+.5*np.sin(2*np.pi*(y*7+.30*growth)))
+            fine_gain = min(1.,size/384.)
+            h = .29*locks+.23*fibers*taper+.10*guard*fine_gain+.10*grain+.07*density
+            pigment = .52*locks+.24*macro+.13*fibers*taper+.08*density
             chroma = np.array([.022, .006, -.020])
         elif role == "feather":
-            u = (x*10+.17*macro)%1-.5
-            v = (y*8+.16*meso+.5*(np.floor(x*10+.17*macro)%2))%1
-            shaft = np.exp(-110*u*u)*(.62+.38*np.sin(np.pi*v)**2)
-            barbs = np.sin(2*np.pi*(v*9-5*np.abs(u)+.10*meso))
-            rim = .14+.60*u*u
+            # 행마다 반 칸씩 엇갈린 덮깃. 깃대·깃가지와 겹침 경계의 높이를 부드럽게 연결한다.
+            row = y*8+.15*macro
+            v = row%1
+            stagger = .5*(np.floor(row)%2)
+            u = (x*10+stagger+.18*meso+.13*field(7,5))%1-.5
+            taper = np.sin(np.pi*v)**2
+            shaft = np.exp(-135*u*u)*taper
+            barb_phase = v*9-5*np.abs(u)+.13*meso
+            barbs = np.sin(2*np.pi*barb_phase)
+            rim = .16+.62*u*u
             edge = np.exp(-65*np.sin(np.pi*(v-rim))**2)
-            h = .30*shaft + .20*barbs*(1-1.6*np.abs(u)) - .27*edge + .08*grain
-            pigment = .40*macro + .20*shaft - .20*edge + .10*meso
+            overlap = taper*(1-.8*np.abs(u))
+            h = .28*shaft+.22*barbs*overlap-.23*edge*taper+.08*grain+.09*macro
+            pigment = .39*macro+.22*shaft-.19*edge*taper+.10*meso
             chroma = np.array([.026, .006, -.024])
         else:
             row = y*14+.15*macro
