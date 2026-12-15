@@ -403,9 +403,10 @@ test('탐험 자동저장과 종료 저장은 동일 세션에서 겹치지 않�
   const save = core.slice(core.indexOf('local function saveSession('), core.indexOf('local function reply('));
   assert.match(save,/if final and session\.state\.pendingBattle then\s+local settled, reason = S\.Battle\.resolve\(session\.state, ctx, false\)/);
   assert.match(save,/local written, stored = pcall\(writePlayerSnapshot, player, session, data\)\s+if not written and final then\s+task\.wait\(1\)\s+written, stored = pcall\(writePlayerSnapshot, player, session, data\)\s+end\s+if not written then error\(stored\) end/);
-  // The production guard combines royal, research and municipal receipts; its
-  // transition behavior is exercised by the existing native save_compat case.
-  assert.match(core,/local stored = store:UpdateAsync\(keyFor\(player\), function\(previous\)\s+decision = D\.PlayerSnapshotGuard\.decide\(D, S\.State, previous, session\.savedCampaign, data, claim, research, reservation,\s+session\.marketSaveStamp, marketAction\)\s+if decision == "stale" then return nil end\s+if decision == "replay" then return previous end\s+return data/);
+  // Reject stale snapshots and preserve receipt replays before choosing a write.
+  // A rejected kitchen CAS cancels the same UpdateAsync; ordinary saves still return data.
+  const write = core.slice(core.indexOf('local function writePlayerSnapshot('), core.indexOf('local function saveSession('));
+  assert.match(write,/local stored = store:UpdateAsync\(keyFor\(player\), function\(previous\)\s+decision = D\.PlayerSnapshotGuard\.decide\(D, S\.State, previous, session\.savedCampaign, data, claim, research, reservation,\s+session\.marketSaveStamp, marketAction\)\s+if decision == "stale" then return nil end\s+if decision == "replay" then return previous end\s+if tavernBefore then\s+local guarded,\s*kitchenDecision = S\.TavernKitchen\.applyUpdate\(previous, tavernBefore, data\)\s+if not guarded then decision\s*=\s*"tavern_wait"; return nil end\s+if kitchenDecision\s*==\s*"ALREADY" then return previous end\s+guarded\.marketSaveStamp\s*=\s*data\.marketSaveStamp\s+return guarded\s+end\s+return data\s+end\)/);
   assert.match(save,/if not final and \(session\.pendingRoyalGrant or D\.PlayerSnapshotGuard\.hasUnfinishedReceipt\(session\)\) then return end/);
   const waitForCurrentSave = save.indexOf('while session.saving and sessions[player] == session do');
   const checkUnfinishedAfterWaiting = save.indexOf('or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)\n', save.indexOf('if final then'));

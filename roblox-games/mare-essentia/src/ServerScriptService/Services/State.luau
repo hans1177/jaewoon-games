@@ -4,6 +4,7 @@
 
 local InductionWorkshop = require(script.Parent.InductionWorkshop)
 local MarketOperator = require(script.Parent.MarketOperator)
+local TavernKitchen = require(script.Parent.TavernKitchen)
 
 return function(D)
 	local State = {}
@@ -301,6 +302,10 @@ return function(D)
 		if saved.municipalSale ~= nil and D.FirstSupplyTransfer then
 			s.municipalSale = D.FirstSupplyTransfer.restore(saved.municipalSale, D.Ports)
 			s._firstSupplyInvalid = s.municipalSale == nil or nil -- 알 수 없는 예약은 저장하거나 환불하지 않는다.
+		end
+		if saved.tavernKitchen ~= nil then
+			s.tavernKitchen = TavernKitchen.restore(saved.tavernKitchen)
+			s._tavernKitchenInvalid = s.tavernKitchen == nil or nil
 		end
 		if saved.marketOperator ~= nil then
 			s.marketOperator = MarketOperator.restore(saved.marketOperator, D.Ports)
@@ -1300,6 +1305,7 @@ return function(D)
 			royalGrant = state.royalGrant,
 			municipalSale = state.municipalSale,
 			marketOperator = MarketOperator.restore(state.marketOperator, D.Ports),
+			tavernKitchen = if state.tavernKitchen then TavernKitchen.restore(state.tavernKitchen) else nil,
 			researchFirst = if D.FirstTechnologyResearch then D.FirstTechnologyResearch.read(state) else nil,
 			fame = state.fame,
 			day = state.day,
