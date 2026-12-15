@@ -1315,7 +1315,7 @@ test('Studio QA evidence feeds the existing recovery queue and preserves reports
   const studio=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   const recovery=fs.readFileSync('.github/workflows/vibe2-recovery-fast.yml','utf8');
   assert.match(studio,/^name: Devloop Studio Capture$/m);
-  assert.match(studio,/^run-name: .*\|\| 'Devloop Studio Capture' \}\}/m);
+  assert.match(studio,/^run-name: \$\{\{ [^\r\n]*inputs\.backup_only && 'MYBOX Official Originals' \|\| 'Devloop Studio Capture' \}\} · /m);
   assert.match(studio,/STUDIO_QA_FAILURE_STAGE=\$qaStage/);
   assert.match(studio,/STUDIO_QA_FAILURE_SIGNATURE=\$qaSignature/);
   assert.match(studio,/STUDIO_MCP_TOOL_TIMEOUT/);
