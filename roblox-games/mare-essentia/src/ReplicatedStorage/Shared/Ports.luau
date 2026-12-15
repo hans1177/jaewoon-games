@@ -169,7 +169,8 @@ local Ports: { [string]: Port } = {
 	},
 	dublin = {
 		id = "dublin", name = "더블린", country = "ireland", lat = 53.35, lon = -6.26,
-		produces = { "wool", "beer" }, demands = { "iron", "sugar", "raisins" }, shipyard = false,
+		-- 감자는 수입 수요만 있고 초기 현지 재고·생산은 없다.
+		produces = { "wool", "beer" }, demands = { "iron", "sugar", "raisins", "potato" }, shipyard = false,
 	},
 	bordeaux = {
 		id = "bordeaux", name = "보르도", country = "france", lat = 44.84, lon = -0.58,
