@@ -4377,20 +4377,23 @@ out = {
     "inboxWaiting": pending,
 }
 # 기존 음향 부족 목표를 실제 등록 원장과 대조한다. 새 원본이 필요한 경우만 무료 수급 대상으로 남긴다.
-audio_goal = next((row for row in seed if row.get("id") == "naval-melee-audio"), None)
-if audio_goal and audio_goal.get("requiredAudio"):
+audio_goals = [row for row in seed if row.get("kind") == "Audio" and row.get("requiredAudio")]
+if audio_goals:
     from sound_ledger import audit_audio
     try:
-        audio_audit = audit_audio(root, audio_goal["requiredAudio"])
-        audio_goal["audioDemand"] = {name: audio_audit["rows"][name]["state"]
-                                     for name in audio_goal["requiredAudio"]}
-        states = set(audio_goal["audioDemand"].values())
-        audio_goal["status"] = ("missing" if "SOURCE_REQUIRED" in states else
-                                "registered-runtime-qa-pending" if states == {"REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING"}
-                                else "audio-registration-or-rights-repair-pending")
+        required_audio = sorted({name for goal in audio_goals for name in goal["requiredAudio"]})
+        audio_audit = audit_audio(root, required_audio)
+        for audio_goal in audio_goals:
+            audio_goal["audioDemand"] = {name: audio_audit["rows"][name]["state"]
+                                         for name in audio_goal["requiredAudio"]}
+            states = set(audio_goal["audioDemand"].values())
+            audio_goal["status"] = ("missing" if "SOURCE_REQUIRED" in states else
+                                    "registered-runtime-qa-pending" if states == {"REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING"}
+                                    else "audio-registration-or-rights-repair-pending")
         out["audioAudit"] = audio_audit
     except (OSError, ValueError, KeyError, TypeError) as error:
-        audio_goal["status"] = "audio-audit-unverified"
+        for audio_goal in audio_goals:
+            audio_goal["status"] = "audio-audit-unverified"
         out["audioAudit"] = {"scope": "STATIC_AUDIO_DEMAND_NOT_RUNTIME_PLAYBACK",
                              "nativeRuntimeVerified": False, "state": "SCAN_ERROR"}
         print("MARE_AUDIO_DEMAND_SCAN_ERROR", type(error).__name__, file=sys.stderr)
