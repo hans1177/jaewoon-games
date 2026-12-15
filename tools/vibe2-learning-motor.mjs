@@ -111,8 +111,8 @@ const DOMAIN_PATTERNS=freeze({
   RECOVERY:/recovery|recover|retry|requeue|bottleneck|stale|checkpoint|fallback|repair.?loop|resume.?exact/i,
   SECURITY:/security|malware|virus|attack|secret|token|credential|supply.?chain|prompt.?injection|exfiltrat|backdoor|privilege|tamper/i,
   PERFORMANCE:/performance|fps|frame|memory|cpu|jank|pool|latency/i,
-  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model|\bglb\b|mesh|rigging|skin.?weight|자산.?제작|원본.?제작|메시|골격|리깅|스킨.?가중치|텍스처|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
-  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|mesh.?reduc|skin.?deform|uv.?seam|자산.?가공|피부.?변형|메시.?경량화|텍스처.?압축|가중치.?보정|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
+  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model|\bglb\b|mesh|rigging|skin.?weight|hair.?author|hair.?mesh|beard.?mesh|헤어|수염|모발|자산.?제작|원본.?제작|메시|골격|리깅|스킨.?가중치|텍스처|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
+  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|mesh.?reduc|skin.?deform|uv.?seam|hair.?fit|hair.?density|hair.?length|모발.?밀도|모발.?길이|헤어.?피팅|자산.?가공|피부.?변형|메시.?경량화|텍스처.?압축|가중치.?보정|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
   LIVING_MOTION:/living.?motion|idle.?breath|breath|locomotion.?blend|idle.?walk.?run|turn.?smooth|secondary.?motion|foot.?slid|foot.?plant|접지|발.?미끄럼|보행.?모션|기립.?모션|후행.?움직임|숨쉬기|부드러운.?이동/i,
   ANIMATION_FEEL:/animation.?feel|anticipation|hit.?stop|recoil|recovery|overshoot|settle|smear|squash|stretch|타격감|반동|복귀|예비.?동작/i,
   VFX:/\bvfx\b|particle|trail|afterimage|hit.?flash|shockwave|impact.?wave|telegraph|glow|이펙트|잔상|파티클|충격파/i,
@@ -1403,7 +1403,8 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
   // Clothing fitting tasks should not be led by unrelated generic Roblox history.
   const fittingScope=/clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|rouen-wardrobe|복장[ \t]*피팅|의상[ \t]*관통/i;
   const fittingTask=fittingScope.test(codingScopeText);
-  const assetTask=[...primaryDomains,...secondaryDomains].some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d))
+  const explicitHairTask=engine==='roblox'&&gameId==='mare-essentia'&&task.assetAuthoring?.module==='hair';
+  const assetTask=explicitHairTask||[...primaryDomains,...secondaryDomains].some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d))
     &&/asset|\bglb\b|mesh|rigging|texture|material|\bhair\b|beard|자산|제작기|메시|골격|리깅|스킨|재질|텍스처|가축|복장|헤어|수염/i.test(clean(task.goal)+' '+(task.responsibleFiles||[]).join(' '));
   const ranked=(normalizedExperience.records||[]).filter(record=>record.verified===true&&record.reusable===true
     &&record.retrievalEligible!==false&&knowledgeStateFor(mastery,'EXPERIENCE',record.id)!=='RETIRED').map(record=>{
