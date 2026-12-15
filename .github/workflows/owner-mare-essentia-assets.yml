@@ -82,7 +82,7 @@ on:
         required: false
         default: false
       asset_prepare:
-        description: '기존 Windows 비공개 가공: JSON 배열 최대 4개, key=Town/이름, operation=AUTO|MOBILE|PREVIEW|ROOF|ANIMAL_QUALITY'
+        description: '기존 Windows 비공개 가공: JSON 배열 최대 60개, key=Town/이름, operation=AUTO|MOBILE|PREVIEW|ROOF|ANIMAL_QUALITY'
         type: string
         required: false
         default: ''
@@ -120,10 +120,11 @@ jobs:
     env:
       WARDROBE_LEARNED_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *' }}
       MARE_ASSET_PREPARE: ${{ inputs.asset_prepare }}
+      MARE_ASSET_AUTO: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *' }}
     permissions:
       contents: read
     runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
-    timeout-minutes: 25
+    timeout-minutes: 90
     defaults:
       run:
         shell: powershell
@@ -242,7 +243,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_INVENTORY_FAILED' }
       # 같은 Windows 작업의 제작 모드. 원본은 읽기 전용이고 실제 결과만 비공개 보관한다.
       - name: Fetch selected existing assets with their original receipts
-        if: ${{ env.MARE_ASSET_PREPARE != '' }}
+        if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
@@ -255,11 +256,44 @@ jobs:
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
           from dropbox_inbox import Dropbox,MODEL_KINDS,MAX_MODEL,MAX_PROOF,read_listed_bytes,model_container_problem,check_model_proof
           root=Path(os.environ['WARDROBE_PRIVATE'])
-          req=json.loads(os.environ['MARE_ASSET_PREPARE'])
-          if not isinstance(req,list) or not 1<=len(req)<=4: raise ValueError('MARE_ASSET_BATCH_SIZE')
+          automatic=os.environ.get('MARE_ASSET_AUTO')=='true' and not os.environ.get('MARE_ASSET_PREPARE')
+          db=Dropbox()
+          receipts={}
+          if automatic:
+            listing={v['path_display'].lower():v for v in db.list() if isinstance(v.get('path_display'),str)}
+            # 기존 비공개 반환 영수증을 그대로 활용한다. 새 큐/장부를 만들지 않는다.
+            try:
+              page=db.rpc('files/list_folder',{'path':'/Vibe2Transfer/unassigned','recursive':False,'limit':2000})
+              while True:
+                for v in page.get('entries',[]):
+                  if v.get('.tag')=='file' and re.fullmatch(r'asset-prepare-[0-9a-f]{64}-candidate-receipt\.json',v.get('name','')):
+                    receipts[v['name']]=v
+                if not page.get('has_more'):break
+                page=db.rpc('files/list_folder/continue',{'cursor':page['cursor']})
+            except RuntimeError as e:
+              if str(e)!='DROPBOX_HTTP_409_PATH_NOT_FOUND':raise
+            req=[];keys=set();total_listed=0
+            for path,v in sorted(listing.items(),key=lambda kv:(0 if '/animals/' in kv[0] else 1,kv[0])):
+              m=re.fullmatch(r'/Vibe2Transfer/inbox/(?:_done/)?([A-Za-z]+)/([a-z0-9][a-z0-9_-]{1,60})\.glb',v['path_display'])
+              if not m or m[1] not in MODEL_KINDS:continue
+              key=m[1]+'/'+m[2]
+              proof_meta=listing.get(path+'.license.json')
+              size=v.get('size',0)
+              if key in keys or not proof_meta or type(size) is not int or not 20<=size<=MAX_MODEL:continue
+              if not all(re.fullmatch(r'[a-f0-9]{64}',str(x.get('content_hash',''))) for x in (v,proof_meta)):continue
+              identity=hashlib.sha256(('AUTO-v2|'+key+'|'+v['content_hash']+'|'+proof_meta['content_hash']).encode()).hexdigest()
+              if 'asset-prepare-'+identity+'-candidate-receipt.json' in receipts:continue
+              if total_listed+size>512*1024*1024:continue
+              keys.add(key);total_listed+=size
+              req.append({'key':key,'operation':'AUTO','_identity':identity,'_remote':v['path_display'],'_modelHash':v['content_hash'],'_proofHash':proof_meta['content_hash']})
+              if len(req)>=60:break
+          else:
+            req=json.loads(os.environ['MARE_ASSET_PREPARE'])
+          if not isinstance(req,list) or not (0 if automatic else 1)<=len(req)<=60: raise ValueError('MARE_ASSET_BATCH_SIZE')
           seen=set();jobs=[]
           for item in req:
-            if not isinstance(item,dict) or set(item)-{'key','operation','eaveRatio','riseScale'}: raise ValueError('MARE_ASSET_REQUEST_FIELDS')
+            allowed={'key','operation','eaveRatio','riseScale'}|({'_identity','_remote','_modelHash','_proofHash'} if automatic else set())
+            if not isinstance(item,dict) or set(item)-allowed: raise ValueError('MARE_ASSET_REQUEST_FIELDS')
             key=item.get('key','');op=item.get('operation','AUTO')
             if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z]+/[a-z0-9][a-z0-9_-]{1,60}',key) or key in seen: raise ValueError('MARE_ASSET_KEY')
             kind,name=key.split('/')
@@ -269,9 +303,9 @@ jobs:
             elif set(item)&{'eaveRatio','riseScale'}: raise ValueError('MARE_ASSET_UNEXPECTED_ROOF_SPEC')
             if op=='ANIMAL_QUALITY' and kind!='Animals': raise ValueError('MARE_ASSET_ANIMAL_SCOPE')
             seen.add(key);jobs.append((item,kind,name,op))
-          db=Dropbox()
-          def fetch(path,limit):
+          def fetch(path,limit,expected=None):
             meta=db.rpc('files/get_metadata',{'path':path})
+            if expected is not None and meta.get('content_hash')!=expected: raise ValueError('MARE_ASSET_LISTING_CHANGED')
             raw,err,sha=read_listed_bytes(db,path,limit,meta.get('size'),meta.get('content_hash'),False)
             if err: raise ValueError('MARE_ASSET_SOURCE_CHANGED')
             return raw,sha
@@ -279,15 +313,15 @@ jobs:
           for index,(item,kind,name,op) in enumerate(jobs):
             try:
               fn=name+'.glb'
-              remote='/Vibe2Transfer/inbox/'+item['key']+'.glb'
-              try: raw,sha=fetch(remote,MAX_MODEL)
+              remote=item.get('_remote') or '/Vibe2Transfer/inbox/'+item['key']+'.glb'
+              try: raw,sha=fetch(remote,MAX_MODEL,item.get('_modelHash'))
               except RuntimeError as exc:
-                if str(exc)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
+                if automatic or str(exc)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
                 remote='/Vibe2Transfer/inbox/_done/'+item['key']+'.glb'
                 raw,sha=fetch(remote,MAX_MODEL)
-              receipt,receipt_sha=fetch(remote+'.license.json',MAX_PROOF)
+              receipt,receipt_sha=fetch(remote+'.license.json',MAX_PROOF,item.get('_proofHash'))
               total+=len(raw)
-              if total>64*1024*1024: raise ValueError('MARE_ASSET_BATCH_BYTES')
+              if total>512*1024*1024: raise ValueError('MARE_ASSET_BATCH_BYTES')
               if model_container_problem(fn,raw): raise ValueError('MARE_ASSET_CONTAINER')
               doc=json.loads(raw[20:20+int.from_bytes(raw[12:16],'little')])
               if any('uri' in v for k in ('buffers','images') for v in doc.get(k,[])) or len(doc.get('buffers',[]))!=1: raise ValueError('MARE_ASSET_EXTERNAL_REFERENCE')
@@ -303,11 +337,16 @@ jobs:
               proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True)
               if reason or not proof: raise ValueError('MARE_ASSET_SOURCE_RIGHTS_HELD')
               if op=='ROOF' and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
-              actual=('PREVIEW' if doc.get('skins') or doc.get('animations') else 'MOBILE') if op=='AUTO' else op
+              actual=op
+              if op=='AUTO':
+                if kind=='Animals' and doc.get('skins') and doc.get('animations'):
+                  tris=sum(doc['accessors'][p['indices']]['count']//3 for m in doc.get('meshes',[]) for p in m.get('primitives',[]) if p.get('mode',4)==4 and 'indices' in p)
+                  actual='ANIMAL_QUALITY' if 0<tris<1000 else 'ANIMAL_TEXTURE'
+                else:actual='PREVIEW' if doc.get('skins') or doc.get('animations') else 'MOBILE'
               directory=root/('asset-%02d'%index);directory.mkdir()
               (directory/'source.glb').write_bytes(raw)
               (directory/'source.glb.license.json').write_bytes(receipt)
-              rows.append({'index':index,'key':item['key'],'operation':actual,'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':bool(doc.get('skins')),'eaveRatio':item.get('eaveRatio'),'riseScale':item.get('riseScale')})
+              rows.append({'index':index,'key':item['key'],'operation':actual,'autoIdentity':item.get('_identity'),'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':bool(doc.get('skins')),'eaveRatio':item.get('eaveRatio'),'riseScale':item.get('riseScale')})
             except Exception:
               rows.append({'index':index,'state':'SOURCE_HELD','registrationApproved':False})
           (root/'asset-prepare-input.json').write_text(json.dumps(rows),encoding='utf-8')
@@ -315,11 +354,11 @@ jobs:
           '@ | python -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_INPUT_FAILED' }
       - name: Prepare existing models with native tools or Blender
-        if: ${{ env.MARE_ASSET_PREPARE != '' }}
+        if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
         run: |
           $ErrorActionPreference = 'Stop'
           @'
-          import hashlib,json,os,subprocess,sys
+          import hashlib,json,os,subprocess,sys,ctypes,re,threading,time
           from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
@@ -328,12 +367,30 @@ jobs:
           repo=Path.cwd()
           blender=os.environ['VIBE2_BLENDER_BINARY']
           source_rows=json.loads((root/'asset-prepare-input.json').read_text(encoding='utf-8'))
+          learning_root=Path(os.environ['GITHUB_WORKSPACE'])/'wardrobe-learning'
+          revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True,timeout=20).strip()
+          if not re.fullmatch(r'[0-9a-f]{40}',revision):raise ValueError('MARE_ASSET_LEARNING_REVISION')
+          memory=json.loads(subprocess.check_output(['git','show',revision+':.vibe2/experience.json'],cwd=learning_root,timeout=20))
+          class Memory(ctypes.Structure):
+            _fields_=[('length',ctypes.c_ulong),('load',ctypes.c_ulong)]+[(k,ctypes.c_ulonglong) for k in ('total','available','pageTotal','pageAvailable','virtualTotal','virtualAvailable','extended')]
+          mem=Memory();mem.length=ctypes.sizeof(mem)
+          available=mem.available if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(mem)) else 0
+          cores=os.cpu_count() or 1
+          workers=max(1,min(60,cores-2,max(1,int((available-3*1024**3)//(512*1024**2)))))
+          blender_workers=max(1,min(workers,cores//2,max(1,int((available-3*1024**3)//(2*1024**3)))))
+          blender_slots=threading.BoundedSemaphore(blender_workers)
+          # 제한 시간 전 새 제작 시작을 멈추고 실제 완료 파일만 반환한다.
+          deadline=time.monotonic()+55*60
+          print('MARE_ASSET_WORKERS='+str(workers)+' BLENDER='+str(blender_workers),flush=True)
           safe_env={k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','WINDIR','PATH','PATHEXT','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','SYSTEMDRIVE','PROGRAMFILES','PROGRAMFILES(X86)','COMMONPROGRAMFILES','COMSPEC','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE')}
           def run_blender(script,args,directory):
-            result=subprocess.run([blender,'--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--threads','2','--python',str(repo/script),'--',*map(str,args)],cwd=directory,env=safe_env,timeout=480,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            if result.returncode: raise ValueError('MARE_ASSET_BLENDER_FAILED')
+            with blender_slots:
+              if time.monotonic()>=deadline:raise TimeoutError('MARE_ASSET_BATCH_TIME_LIMIT')
+              result=subprocess.run([blender,'--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--threads','2','--python',str(repo/script),'--',*map(str,args)],cwd=directory,env=safe_env,timeout=480,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              if result.returncode: raise ValueError('MARE_ASSET_BLENDER_FAILED')
           def prepare(row):
             if 'sourceSha256' not in row: return row
+            if time.monotonic()>=deadline:return {**row,'state':'DEFERRED','registrationApproved':False,'runtimeVerified':False,'outputs':[]}
             directory=root/('asset-%02d'%row['index']);src=directory/'source.glb';out=directory/'candidate.glb'
             result={**row,'state':'HELD','registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False,'outputs':[]}
             try:
@@ -345,6 +402,8 @@ jobs:
               op=row['operation']
               if op=='MOBILE':
                 result['processingNotes']=glb_tool.mobile(str(src),str(out),.65,row['skinSafe'])
+              elif op=='ANIMAL_TEXTURE':
+                result['processingNotes']=glb_tool.mobile(str(src),str(out),1.,True,512,learning_root)
               elif op=='ROOF':
                 recipe={'bodyPlan':'WORLD','detail':'KEEP','architecture':{'eaveRatio':row['eaveRatio'],'riseScale':row['riseScale']}}
                 native=directory/'native'
@@ -376,15 +435,31 @@ jobs:
                 raw=out.read_bytes();digest=hashlib.sha256(raw).hexdigest()
                 if after['fail'] or not after['tris']: raise ValueError('MARE_ASSET_CANDIDATE_INSPECTION_FAILED')
                 result.update(trianglesAfter=after['tris'],candidateBytes=len(raw),candidateSha256=digest)
+                verified=[];failed=[]
+                for record in memory.get('records',[]):
+                  if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True or record.get('retrievalEligible') is False or record.get('quarantineReason') or record.get('infrastructureFailure') is True or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+                  evidence={v for v in record.get('evidence',[]) if isinstance(v,str)}
+                  if 'asset-source-sha256:'+row['sourceSha256'] not in evidence or 'asset-sha256:'+digest not in evidence:continue
+                  if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in evidence):continue
+                  ident=record.get('id')
+                  if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
+                  if str(record.get('outcome','')).upper()=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):failed.append(ident)
+                  elif str(record.get('outcome','')).upper()=='PASS' and {'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS'}<=evidence:verified.append(ident)
+                result['learningRevision']=revision
+                result['matchingVerifiedExperienceIds']=sorted(set(verified))
+                result['matchingFailureExperienceIds']=sorted(set(failed))
+                if failed:raise ValueError('MARE_ASSET_VERIFIED_FAILURE_REUSE_BLOCKED')
                 if digest!=row['sourceSha256']:
                   result['state']='PRIVATE_CANDIDATE';result['outputs'].append('candidate.glb')
                 else: result['state']='UNCHANGED'
               if hashlib.sha256(src.read_bytes()).hexdigest()!=row['sourceSha256']: raise ValueError('MARE_ASSET_ORIGINAL_CHANGED')
+            except TimeoutError:
+              result['state']='DEFERRED';result['outputs']=[]
             except Exception:
               result['state']='HELD';result['outputs']=[]
             (directory/'candidate-receipt.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
             return result
-          with ThreadPoolExecutor(max_workers=2) as pool:
+          with ThreadPoolExecutor(max_workers=workers) as pool:
             results=list(pool.map(prepare,source_rows))
           (root/'asset-prepare-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
           print('MARE_ASSET_PREPARE_CANDIDATES='+str(sum(row.get('state')=='PRIVATE_CANDIDATE' for row in results)),flush=True)
@@ -432,11 +507,11 @@ jobs:
                 print('MARE_WARDROBE_UPLOAD_RETRY='+str(attempt+1)+' delay='+str(delay),flush=True)
                 time.sleep(delay)
             return {'file':path.name,'dropboxPath':dst,'sha256':digest}
-          if os.environ.get('MARE_ASSET_PREPARE'):
+          if os.environ.get('MARE_ASSET_PREPARE') or os.environ.get('MARE_ASSET_AUTO')=='true':
             summary=root/'asset-prepare-summary.json'
             rows=json.loads(summary.read_text(encoding='utf-8'))
             for row in rows:
-              if 'sourceSha256' not in row: continue
+              if 'sourceSha256' not in row or row.get('state')=='DEFERRED': continue
               directory=root/('asset-%02d'%row['index'])
               if row.get('registrationApproved') is not False or row.get('runtimeVerified') is not False: raise ValueError('MARE_ASSET_PRIVATE_ONLY')
               for relative in row.get('outputs',[])+['candidate-receipt.json']:
@@ -445,11 +520,13 @@ jobs:
                 if file.resolve()!=file or not file.is_file(): raise ValueError('MARE_ASSET_OUTPUT_PATH')
                 digest=hashlib.sha256(file.read_bytes()).hexdigest()
                 if relative=='candidate.glb' and digest!=row['candidateSha256']: raise ValueError('MARE_ASSET_OUTPUT_HASH')
-                save(file,'/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-'+file.name)
+                identity=row.get('autoIdentity')
+                dest=('/Vibe2Transfer/unassigned/asset-prepare-'+identity+'-candidate-receipt.json') if relative=='candidate-receipt.json' and identity and row['state'] in ('PRIVATE_CANDIDATE','UNCHANGED','MEASURED_ONLY') else '/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-'+file.name
+                save(file,dest)
             digest=hashlib.sha256(summary.read_bytes()).hexdigest()
             save(summary,'/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-summary.json')
             print('MARE_ASSET_PREPARE_PRIVATE_RETURN='+str(len(rows)),flush=True)
-            sys.exit(0)
+            if os.environ.get('MARE_ASSET_PREPARE'):sys.exit(0)
           if os.environ.get('WARDROBE_INVENTORY')=='true':
             report=root/'resident-fit-inventory.json'
             inventory=json.loads(report.read_text(encoding='utf-8'))
