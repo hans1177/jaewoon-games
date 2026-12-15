@@ -1363,69 +1363,8 @@ def object_asset():
         'runtimeVerified':False}
 
 
-def building_asset():
-    global MODULE_PROVENANCE
-    # 실제 벽 두께·개구부·지붕 단면을 가진 닫힌 건축 메시. 기본 도형 대체 금지.
-    spec=BUILDING_SPEC
-    w,d,level_h=(float(spec[key]) for key in ('width','depth','wallHeight'))
-    storeys=spec.get('storeys',1)
-    h=level_h*storeys
-    hw,hd=w/2,d/2
-    style=spec['style']
-    purpose=spec.get('purpose','HOUSE')
-    lod=spec.get('detailLevel','NEAR')
-    # 상세도별 동일 설계 입력을 별도 비공개 출력으로 제작한다. 기존 내보내기/검증 경로 유지.
-    arch_steps={'NEAR':24,'MID':16,'FAR':8}[lod]
-    arch_stones={'NEAR':12,'MID':8,'FAR':4}[lod]
-    column_sides={'NEAR':16,'MID':12,'FAR':8}[lod]
-    roof_steps={'NEAR':12,'MID':8,'FAR':4}[lod]
-    shop=purpose=='SHOP'
-    warehouse=purpose=='WAREHOUSE'
-    civic=purpose=='CIVIC_HALL'
-    fort=purpose=='FORT_GATEHOUSE'
-    north=style=='NORTH_SEA_BRICK'
-    iberian=style=='IBERIAN_TERRACOTTA'
-    hanok=style=='JOSEON_HANOK'
-    ottoman=style=='OTTOMAN_TIMBER'
-    swahili=style=='SWAHILI_CORAL'
-    ming=style=='MING_BRICK'
-    edo=style=='EDO_MACHIYA'
-    malabar=style=='MALABAR_LATERITE'
-    malay=style=='MALAY_STILT'
-    omani=style=='OMANI_EARTH'
-    maghreb=style=='MAGHREB_COURTYARD'
-    caribbean=style=='CARIBBEAN_COLONIAL'
-    regional=spec.get('regionalDetails',False) or not (north or iberian)
-    hip=((regional and iberian) or ottoman or malabar or caribbean) and not fort
-    wall_color={'NORTH_SEA_BRICK':(.42,.16,.09),'IBERIAN_TERRACOTTA':(.78,.61,.39),
-                'JOSEON_HANOK':(.80,.77,.69),'OTTOMAN_TIMBER':(.58,.51,.41),
-                'SWAHILI_CORAL':(.80,.77,.66),'MING_BRICK':(.36,.37,.36),
-                'EDO_MACHIYA':(.83,.80,.72),'MALABAR_LATERITE':(.49,.26,.15),
-                'MALAY_STILT':(.31,.21,.13),'OMANI_EARTH':(.67,.48,.30),
-                'MAGHREB_COURTYARD':(.73,.55,.35),'CARIBBEAN_COLONIAL':(.83,.77,.55)}[style]
-    roof_color=(.15,.20,.23) if north else (.15,.16,.18) if (hanok or ming or edo) else (.69,.65,.52) if (swahili or omani or maghreb) else (.48,.17,.075)
-    wall=material('Architecture_Wall',wall_color,.89,0.)
-    roof=material('Architecture_Roof',roof_color,.86,0.)
-    stone=material('Architecture_Stone',(.49,.46,.40) if north else (.62,.53,.39),.91,0.)
-    timber=material('Architecture_Timber',(.32,.09,.045) if ming else (.20,.12,.07),.82,0.)
-    # [건축 재질] 기존 제작기의 직물과 동일한 실제 이미지/PBR 내보내기 방식.
-    # 원본 가공 경로에는 적용하지 않으며 외부 텍스처·유료 도구가 필요 없다.
-    surface_size=min(256 if LOW_POLY else 512,{'NEAR':512,'MID':256,'FAR':128}[lod])
-    if BUILDING_LEARNING and BUILDING_LEARNING['status']=='VERIFIED_RECIPE_REUSED':
-        surface_size=min(surface_size,BUILDING_LEARNING['sourceTextureSize'])
-        BUILDING_LEARNING['appliedTextureSize']=surface_size
-        BUILDING_LEARNING['appliedKeys'].append('surfaceTextureSize')
-    surfaces=((wall,'BRICK' if (north or ming) else 'CORAL' if swahili else 'LATERITE' if malabar else 'TIMBER' if malay else 'EARTH' if (omani or maghreb) else 'STONE' if ottoman else 'PLASTER',1.20,.89),
-              (roof,'SLATE' if north else 'PLASTER' if (swahili or omani or maghreb) else 'TERRACOTTA',1.20,.86),
-              (stone,'STONE',1.60,.91),(timber,'TIMBER',1.20,.82))
-    if regional and iberian:
-        ceramic=material('Architecture_Azulejo',(.68,.75,.81),.76,0.)
-        surfaces+=((ceramic,'AZULEJO',.80,.76),)
-    surface_periods={mat.name:period for mat,kind,period,roughness in surfaces}
-    if regional:
-        iron=material('Architecture_WroughtIron',(.055,.063,.064),.65,0.)
-        iron.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
-        surface_periods[iron.name]=1.
+# 건축 재질 생성의 단일 책임: 자체 제작과 승인 원본 가공에서 동일한 PBR 표면 사용.
+def architecture_surface_maps(surfaces,surface_size):
     for mat,kind,period,roughness in surfaces:
         height=array('f');colors=array('f');rough=array('f');normals=array('f')
         base=tuple(mat.diffuse_color[:3])
@@ -1534,6 +1473,71 @@ def building_asset():
                 channel=nodes.new('ShaderNodeSeparateColor');channel.mode='RGB'
                 links.new(node.outputs['Color'],channel.inputs['Color'])
                 links.new(channel.outputs['Green'],bsdf.inputs['Roughness'])
+
+def building_asset():
+    global MODULE_PROVENANCE
+    # 실제 벽 두께·개구부·지붕 단면을 가진 닫힌 건축 메시. 기본 도형 대체 금지.
+    spec=BUILDING_SPEC
+    w,d,level_h=(float(spec[key]) for key in ('width','depth','wallHeight'))
+    storeys=spec.get('storeys',1)
+    h=level_h*storeys
+    hw,hd=w/2,d/2
+    style=spec['style']
+    purpose=spec.get('purpose','HOUSE')
+    lod=spec.get('detailLevel','NEAR')
+    # 상세도별 동일 설계 입력을 별도 비공개 출력으로 제작한다. 기존 내보내기/검증 경로 유지.
+    arch_steps={'NEAR':24,'MID':16,'FAR':8}[lod]
+    arch_stones={'NEAR':12,'MID':8,'FAR':4}[lod]
+    column_sides={'NEAR':16,'MID':12,'FAR':8}[lod]
+    roof_steps={'NEAR':12,'MID':8,'FAR':4}[lod]
+    shop=purpose=='SHOP'
+    warehouse=purpose=='WAREHOUSE'
+    civic=purpose=='CIVIC_HALL'
+    fort=purpose=='FORT_GATEHOUSE'
+    north=style=='NORTH_SEA_BRICK'
+    iberian=style=='IBERIAN_TERRACOTTA'
+    hanok=style=='JOSEON_HANOK'
+    ottoman=style=='OTTOMAN_TIMBER'
+    swahili=style=='SWAHILI_CORAL'
+    ming=style=='MING_BRICK'
+    edo=style=='EDO_MACHIYA'
+    malabar=style=='MALABAR_LATERITE'
+    malay=style=='MALAY_STILT'
+    omani=style=='OMANI_EARTH'
+    maghreb=style=='MAGHREB_COURTYARD'
+    caribbean=style=='CARIBBEAN_COLONIAL'
+    regional=spec.get('regionalDetails',False) or not (north or iberian)
+    hip=((regional and iberian) or ottoman or malabar or caribbean) and not fort
+    wall_color={'NORTH_SEA_BRICK':(.42,.16,.09),'IBERIAN_TERRACOTTA':(.78,.61,.39),
+                'JOSEON_HANOK':(.80,.77,.69),'OTTOMAN_TIMBER':(.58,.51,.41),
+                'SWAHILI_CORAL':(.80,.77,.66),'MING_BRICK':(.36,.37,.36),
+                'EDO_MACHIYA':(.83,.80,.72),'MALABAR_LATERITE':(.49,.26,.15),
+                'MALAY_STILT':(.31,.21,.13),'OMANI_EARTH':(.67,.48,.30),
+                'MAGHREB_COURTYARD':(.73,.55,.35),'CARIBBEAN_COLONIAL':(.83,.77,.55)}[style]
+    roof_color=(.15,.20,.23) if north else (.15,.16,.18) if (hanok or ming or edo) else (.69,.65,.52) if (swahili or omani or maghreb) else (.48,.17,.075)
+    wall=material('Architecture_Wall',wall_color,.89,0.)
+    roof=material('Architecture_Roof',roof_color,.86,0.)
+    stone=material('Architecture_Stone',(.49,.46,.40) if north else (.62,.53,.39),.91,0.)
+    timber=material('Architecture_Timber',(.32,.09,.045) if ming else (.20,.12,.07),.82,0.)
+    # [건축 재질] 기존 제작기의 직물과 동일한 실제 이미지/PBR 내보내기 방식.
+    # 원본 가공 경로에는 적용하지 않으며 외부 텍스처·유료 도구가 필요 없다.
+    surface_size=min(256 if LOW_POLY else 512,{'NEAR':512,'MID':256,'FAR':128}[lod])
+    if BUILDING_LEARNING and BUILDING_LEARNING['status']=='VERIFIED_RECIPE_REUSED':
+        surface_size=min(surface_size,BUILDING_LEARNING['sourceTextureSize'])
+        BUILDING_LEARNING['appliedTextureSize']=surface_size
+        BUILDING_LEARNING['appliedKeys'].append('surfaceTextureSize')
+    surfaces=((wall,'BRICK' if (north or ming) else 'CORAL' if swahili else 'LATERITE' if malabar else 'TIMBER' if malay else 'EARTH' if (omani or maghreb) else 'STONE' if ottoman else 'PLASTER',1.20,.89),
+              (roof,'SLATE' if north else 'PLASTER' if (swahili or omani or maghreb) else 'TERRACOTTA',1.20,.86),
+              (stone,'STONE',1.60,.91),(timber,'TIMBER',1.20,.82))
+    if regional and iberian:
+        ceramic=material('Architecture_Azulejo',(.68,.75,.81),.76,0.)
+        surfaces+=((ceramic,'AZULEJO',.80,.76),)
+    surface_periods={mat.name:period for mat,kind,period,roughness in surfaces}
+    if regional:
+        iron=material('Architecture_WroughtIron',(.055,.063,.064),.65,0.)
+        iron.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
+        surface_periods[iron.name]=1.
+    architecture_surface_maps(surfaces,surface_size)
     thickness=.65 if fort else .30 if north else .38
     opening_h=min(2.75 if warehouse or fort else 2.45 if civic else 2.22,level_h-.42)
     arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
@@ -2335,7 +2339,7 @@ def reconstruct_verified_source():
         # 기존 마레 제작기의 지역 양식 이름과 원본 지붕 재구축 경로를 재사용한다.
         # 시대/용도는 지원 가능한 대표형의 범위를 제한하며, 원본 용도 자체를 자동 변경하지 않는다.
         culture=architecture['culture']
-        if (not isinstance(culture,dict) or set(culture)!={'style','year','purpose'}
+        if (not isinstance(culture,dict) or not {'style','year','purpose'}<=set(culture) or set(culture)-{'style','year','purpose','surfaces'}
                 or type(culture['year']) is not int or not 1500<=culture['year']<=1800
                 or 'targetRoof' in architecture or 'rebuildRoof' in architecture):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SPEC_INVALID')
@@ -2350,7 +2354,9 @@ def reconstruct_verified_source():
             'MALABAR_LATERITE':('HIP',.39,1500,1800),
             'OMANI_EARTH':('FLAT',.015,1500,1800),
             'CARIBBEAN_COLONIAL':('HIP',.23,1500,1800)}
-        style= culture['style']
+        if type(culture.get('surfaces',False)) is not bool:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SURFACES_INVALID')
+        style=culture['style']
         purpose=culture['purpose']
         if (not isinstance(style,str) or style not in styles
                 or purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL')):
@@ -2369,7 +2375,7 @@ def reconstruct_verified_source():
             pitch*=1.08
         architecture=dict(architecture,targetRoof=target,rebuildRoof=True)
         culture_plan={'style':style,'year':culture['year'],'purpose':purpose,
-                      'roofTarget':target,'riseToShortSpan':pitch,
+                      'roofTarget':target,'riseToShortSpan':pitch,'replaceSurfaces':culture.get('surfaces',False),
                       'originalUseMustMatchRequestedUse':True,
                       'historicalVisualReviewRequired':True}
     if architecture is not None:
@@ -2733,10 +2739,63 @@ def reconstruct_verified_source():
         roof_rebuild={'objects':roof_objects+gable_objects,'roofMat':next(iter(roof_mats)),
                       'wallMat':next(iter(wall_mats)),'bounds':(xmin,xmax,ymin,ymax,top),
                       'rise':rise,'thickness':thick,'target':target,'axis':architecture['ridgeAxis']}
+        if culture_plan is not None and culture_plan['replaceSurfaces']:
+            # 승인 원본은 그대로 두고 새 파생본의 벽/지붕/기초 재질만 교체한다.
+            # 유리·문·장식 등 복합 재질의 의미를 추측하지 않는다.
+            palette={
+                'IBERIAN_TERRACOTTA':('PLASTER',(.78,.61,.39),'TERRACOTTA',(.48,.17,.075)),
+                'NORTH_SEA_BRICK':('BRICK',(.42,.16,.09),'SLATE',(.15,.20,.23)),
+                'JOSEON_HANOK':('PLASTER',(.80,.77,.69),'SLATE',(.15,.16,.18)),
+                'OTTOMAN_TIMBER':('STONE',(.58,.51,.41),'TERRACOTTA',(.48,.17,.075)),
+                'SWAHILI_CORAL':('CORAL',(.80,.77,.66),'PLASTER',(.69,.65,.52)),
+                'MING_BRICK':('BRICK',(.36,.37,.36),'SLATE',(.15,.16,.18)),
+                'EDO_MACHIYA':('TIMBER',(.31,.21,.13),'SLATE',(.15,.16,.18)),
+                'MALABAR_LATERITE':('LATERITE',(.49,.26,.15),'TERRACOTTA',(.48,.17,.075)),
+                'OMANI_EARTH':('EARTH',(.67,.48,.30),'PLASTER',(.69,.65,.52)),
+                'CARIBBEAN_COLONIAL':('PLASTER',(.83,.77,.55),'TERRACOTTA',(.48,.17,.075))}
+            wk,wc,rk,rc=palette[culture_plan['style']]
+            wall_new=material('Architecture_ConvertedWall',wc,.89,0.)
+            roof_new=material('Architecture_ConvertedRoof',rc,.86,0.)
+            foundation_objects=[obj for obj,roles in structural_roles.items() if roles and set(roles)=={'FOUNDATION'}]
+            foundation_new=None
+            surface_specs=[(wall_new,wk,1.20,.89),(roof_new,rk,1.20,.86)]
+            if foundation_objects:
+                foundation_new=material('Architecture_ConvertedFoundation',(.62,.53,.39),.91,0.)
+                surface_specs.append((foundation_new,'STONE',1.60,.91))
+            architecture_surface_maps(surface_specs,256)
+            # 원본 UV 층과 면/정점은 보존한다. 새 반복 재질에는 별도 미터 단위 UV를 지정한다.
+            for obj,mat,period in [(obj,wall_new,1.20) for obj in wall_objects]+[(obj,foundation_new,1.60) for obj in foundation_objects]:
+                if obj.data.users>1:
+                    obj.data=obj.data.copy()
+                mesh=obj.data
+                mesh.materials.append(mat)
+                slot=len(mesh.materials)-1
+                for poly in mesh.polygons:
+                    poly.material_index=slot
+                uv=mesh.uv_layers.new(name='ArchitectureConvertedMetricUV')
+                mesh.uv_layers.active=uv
+                uv.active_render=True
+                normal_matrix=obj.matrix_world.to_3x3().inverted_safe().transposed()
+                for poly in mesh.polygons:
+                    normal=normal_matrix @ poly.normal
+                    normal_axis=max(range(3),key=lambda axis:abs(normal[axis]))
+                    axes=[axis for axis in range(3) if axis!=normal_axis]
+                    for li in poly.loop_indices:
+                        p=obj.matrix_world @ mesh.vertices[mesh.loops[li].vertex_index].co
+                        uv.data[li].uv=(p[axes[0]]/period,p[axes[1]]/period)
+                obj['vibeUvMode']='GENERATED_ARCHITECTURE_METRIC_UV'
+            roof_rebuild['roofMat']=roof_new
+            roof_rebuild['wallMat']=wall_new
+            roof_rebuild['surfacePeriod']=1.20
+            culture_plan['surfaceConversion']={'wall':wk,'roof':rk,'foundation':'STONE' if foundation_objects else None,
+                'textureSize':256,'maps':['BASE_COLOR','NORMAL','ROUGHNESS'],
+                'convertedWallObjects':len(wall_objects),'convertedFoundationObjects':len(foundation_objects),
+                'sourceUvLayerRetained':True,'windowDoorMaterialsPreserved':True}
         structural_evidence['roofFormConversion']={'source':architecture['sourceRoof'],'target':target,
             'ridgeAxis':architecture['ridgeAxis'],'topologyRebuild':True,'rectangularSupportCorners':4,
-            'roofMaterialReused':True,'wallMaterialReused':True,'originalRoofUvPreserved':False,
-            'newRoofUvMode':'PLANAR_WORLD','supportBoundaryPreservedByProfile':True}
+            'roofMaterialReused':not (culture_plan and culture_plan['replaceSurfaces']),
+            'wallMaterialReused':not (culture_plan and culture_plan['replaceSurfaces']),'originalRoofUvPreserved':False,
+            'newRoofUvMode':'METRIC_REPEAT' if 'surfacePeriod' in roof_rebuild else 'PLANAR_WORLD','supportBoundaryPreservedByProfile':True}
     elif architecture is not None and 'targetRoof' in architecture:
         source_kind,target_kind=architecture['sourceRoof'],architecture['targetRoof']
         gable_types=('GABLE','CURVED_GABLE')
@@ -3219,8 +3278,11 @@ def reconstruct_verified_source():
                 uv_axes=[axis for axis in range(3) if axis!=normal_axis]
                 for loop_id in poly.loop_indices:
                     p=mesh.vertices[mesh.loops[loop_id].vertex_index].co
-                    uv.data[loop_id].uv=(p[uv_axes[0]],p[uv_axes[1]])
+                    period=roof_rebuild.get('surfacePeriod',1.) if roof_rebuild is not None else 1.
+                    uv.data[loop_id].uv=(p[uv_axes[0]]/period,p[uv_axes[1]]/period)
             obj=bpy.data.objects.new(label,mesh)
+            if roof_rebuild is not None and 'surfacePeriod' in roof_rebuild:
+                obj['vibeUvMode']='GENERATED_ARCHITECTURE_METRIC_UV'
             bpy.context.collection.objects.link(obj)
             ASSET_OBJECTS.append(obj)
             derived.append({'kind':label,'mode':'VERIFIED_BUILDING_STOREY_EXPANSION' if storey_plan is not None else 'VERIFIED_BUILDING_SUPPORT_REBUILD',
