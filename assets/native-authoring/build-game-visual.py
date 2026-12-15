@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','weathering','terrainFoundation'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -112,6 +112,10 @@ if ARGS.building_spec_json:
         raise RuntimeError('BUILDING_STYLE_RECTANGULAR_ENTRANCE_REQUIRED')
     if BUILDING_SPEC.get('detailLevel','NEAR') not in ('NEAR','MID','FAR'):
         raise RuntimeError('BUILDING_DETAIL_LEVEL_UNSUPPORTED')
+    weathering=BUILDING_SPEC.get('weathering',0.)
+    if (not isinstance(weathering,(int,float)) or isinstance(weathering,bool)
+            or not math.isfinite(weathering) or not 0.<=weathering<=1.):
+        raise RuntimeError('BUILDING_WEATHERING_INVALID')
     purpose=BUILDING_SPEC.get('purpose','HOUSE')
     if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE','VAULTED_HALL'):
         raise RuntimeError('BUILDING_PURPOSE_UNSUPPORTED')
@@ -150,6 +154,15 @@ if ARGS.building_spec_json:
             storeys!=1 or interior!='OPEN' or purpose not in ('HOUSE','VAULTED_HALL')
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER'))):
         raise RuntimeError('BUILDING_STRUCTURAL_BRACING_UNSUPPORTED')
+    terrain=BUILDING_SPEC.get('terrainFoundation')
+    if terrain is not None:
+        if (not isinstance(terrain,dict) or set(terrain)!={'frontDrop','backDrop'}
+                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                       or not math.isfinite(v) or not .26<=v<=1.8 for v in terrain.values())
+                or abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')
+                or purpose!='HOUSE' or BUILDING_SPEC.get('columns',False)):
+            raise RuntimeError('BUILDING_TERRAIN_FOUNDATION_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -240,8 +253,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'weathering':0.,'terrainFoundation':None}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','weathering','terrainFoundation'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1426,6 +1439,14 @@ def architecture_surface_maps(surfaces,surface_size,weathering=0.):
     for mat,kind,period,roughness in surfaces:
         height=array('f');colors=array('f');rough=array('f');normals=array('f')
         base=tuple(mat.diffuse_color[:3])
+        # 재질별 균열·마모·생물 풍화·탈색·물때 반응. 원래 색과 기하를 유지한다.
+        crack_gain,erosion_gain,moss_gain,bleach_gain,stain_gain={
+            'BRICK':(.85,1.,.8,.55,.85),'STONE':(.72,1.,1.,.55,.8),
+            'CORAL':(.7,1.,.85,.4,.9),'LATERITE':(.65,1.,.75,.5,.8),
+            'EARTH':(1.,1.,0.,.85,.85),'PLASTER':(1.,.9,.75,.9,1.),
+            'TIMBER':(.8,.8,0.,1.,.75),'SLATE':(.5,.8,.85,.4,.7),
+            'TERRACOTTA':(.65,.8,.95,.55,.8),'AZULEJO':(.2,.35,0.,.2,.5)
+        }[kind]
         for iy in range(surface_size):
             for ix in range(surface_size):
                 u=(ix+.5)/surface_size;v=(iy+.5)/surface_size
@@ -1505,15 +1526,23 @@ def architecture_surface_maps(surfaces,surface_size,weathering=0.):
                         erosion=weathering*max(0.,patch)*(.45+.55*joint)
                         if kind in ('STONE','CORAL','BRICK','PLASTER','LATERITE'):
                             moss=weathering*max(0.,min(1.,(patch-.20)*2.4))*(.30+.70*joint)
-                        relief-=.16*crack+.10*erosion
                     elif kind in ('TIMBER','SLATE','TERRACOTTA'):
                         erosion=weathering*max(0.,patch)*.65
                         crack=weathering*.6*max(0.,1.-abs(wave)/.045)*max(0.,patch)
-                        relief-=.09*crack+.08*erosion
+                        if kind=='TIMBER':
+                            # 목재 갈라짐은 섬유 방향을 따르며 석조와 같은 사선 균열을 쓰지 않는다.
+                            split=math.sin(math.tau*(u*5+.08*math.sin(math.tau*2*v)))
+                            crack=weathering*max(0.,1.-abs(split)/.08)*max(0.,patch)
                         if kind in ('SLATE','TERRACOTTA'):
                             moss=weathering*.55*max(0.,min(1.,(patch-.25)*2.))
-                    bleach=weathering*max(0.,-patch)*.28
-                    stain=weathering*max(0.,math.sin(math.tau*(7*u)+.18*math.sin(math.tau*v)))*max(0.,patch)*.22
+                    elif kind=='AZULEJO':
+                        # 유약 타일은 표면 전체 대신 줄눈 주변에 작은 손상만 표현한다.
+                        erosion=weathering*joint*max(0.,patch)
+                        crack=weathering*joint*max(0.,1.-abs(branch)/.065)
+                    crack*=crack_gain;erosion*=erosion_gain;moss*=moss_gain
+                    bleach=weathering*max(0.,-patch)*.28*bleach_gain
+                    stain=weathering*max(0.,math.sin(math.tau*(7*u)+.18*math.sin(math.tau*v)))*max(0.,patch)*.22*stain_gain
+                    relief-= (.16*crack+.10*erosion) if masonry else (.09*crack+.08*erosion)
                     relief=max(0.,min(1.,relief))
                 height.append(relief)
                 mortar=(.40,.36,.29) if kind=='STONE' else (.43,.37,.31)
@@ -1628,7 +1657,8 @@ def building_asset():
         iron=material('Architecture_WroughtIron',(.055,.063,.064),.65,0.)
         iron.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
         surface_periods[iron.name]=1.
-    architecture_surface_maps(surfaces,surface_size)
+    weathering=float(spec.get('weathering',0.))
+    architecture_surface_maps(surfaces,surface_size,weathering)
     thickness=.65 if fort else .30 if north else .38
     opening_h=min(2.75 if warehouse or fort else 2.45 if civic else 2.22,level_h-.42)
     arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
@@ -1740,7 +1770,68 @@ def building_asset():
         faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
         faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
         return mesh_object(name,verts,faces,mat)
-    prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    terrain=spec.get('terrainFoundation')
+    terrain_evidence=None
+    if terrain is None:
+        prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    else:
+        # 실제 현장 전후면 높이 입력에 맞춰 기초 하단만 변경한다.
+        # 현재 지원은 횡경사 없는 단일 평면이며 벽, 지붕 및 모든 실내 바닥은 수평 유지.
+        front_drop=float(terrain['frontDrop'])
+        back_drop=float(terrain['backDrop'])
+        slope=(front_drop-back_drop)/d
+        embed=.12
+        # 회전 압출의 단면 X축은 실제 -Y, 따라서 +hd가 정면이다.
+        prism('Architecture_Foundation',
+              [(-hd,-back_drop-embed),(hd,-front_drop-embed),(hd,0.),(-hd,0.)],
+              -hw,hw,stone,True)
+        landing=.85
+        tread=.28
+        chosen=None
+        for count in range(1,17):
+            run=landing+count*tread
+            approach_drop=front_drop+slope*run
+            riser=approach_drop/(count+1)
+            # 앞쪽 지면이 올라가는 경우에도 모든 디딤판이 지면 위에 있어야 한다.
+            if (.10<=riser<=.18 and .20<=approach_drop<=2.5
+                    and front_drop+slope*landing>riser
+                    and riser>=max(0.,slope*tread)+.02):
+                chosen=(count,run,approach_drop,riser)
+                break
+        if chosen is None:
+            raise RuntimeError('BUILDING_TERRAIN_ENTRANCE_STAIR_UNSUPPORTED')
+        count,run,approach_drop,riser=chosen
+        end=hd+run
+        half_width=arch_radius+.15
+        profile=[(hd,-front_drop-embed),(end,-approach_drop-embed)]
+        for k in range(count,0,-1):
+            x=hd+landing+k*tread
+            profile.extend(((x,-k*riser),(x-tread,-k*riser)))
+        profile.extend(((hd+landing,0.),(hd,0.)))
+        prism('Architecture_TerrainEntranceStairs',profile,-half_width,half_width,stone,True)
+        # 난간은 보행 폭 바깥으로 배치하여 정면 출입구를 가리지 않는다.
+        if approach_drop>.60:
+            for sign in (-1,1):
+                x=sign*(half_width-.035)
+                for k in range(count+1):
+                    p=hd+landing-.14 if k==0 else hd+landing+(k-.5)*tread
+                    z=-k*riser
+                    prism('Architecture_TerrainRailPost_%d_%d'%(sign,k),
+                          [(p-.025,z),(p+.025,z),(p+.025,z+.92),(p-.025,z+.92)],
+                          x-.025,x+.025,timber,True)
+                prism('Architecture_TerrainHandrail_%d'%sign,
+                      [(hd+landing-.14,.87),(end-.14,-count*riser+.87),
+                       (end-.14,-count*riser+.97),(hd+landing-.14,.97)],
+                      x-.035,x+.035,timber,True)
+        terrain_evidence={'method':'SUPPLIED_LONGITUDINAL_GRADE',
+            'frontDropMeters':front_drop,'backDropMeters':back_drop,
+            'foundationEmbedMeters':embed,'grade':slope,'floorElevationMeters':0.,
+            'entranceRunMeters':run,'entranceRiserCount':count+1,'entranceTreadCount':count,
+            'entranceRiserMeters':riser,'entranceTreadMeters':tread,
+            'entranceLandingMeters':landing,'approachDropMeters':approach_drop,
+            'terrainSamplesRequired':True,'terrainRuntimeVerified':False,
+            'loadCapacityVerified':False}
+
     # [연결부 보강] 기초에 닿는 네 모서리 부재와 처마 아래 연속 둘레 띠.
     # 벽 안쪽 접합면만 사용하고 원래 외곽과 문·창의 빈 공간을 유지한다.
     bracing_evidence=None
@@ -2407,7 +2498,11 @@ def building_asset():
         'authoredMeshCount':len(ASSET_OBJECTS),
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
         'structuralBracingEvidence':bracing_evidence,
+        'terrainFoundationEvidence':terrain_evidence,
         'detailSilhouetteEvidence':silhouette_evidence,
+        'weatheringIntensity':weathering,
+        'weatheringMode':'MATERIAL_SPECIFIC_COLOR_NORMAL_ROUGHNESS' if weathering>0. else 'NONE',
+        'weatheringGeometryChanged':False,
         'openingGeometrySource':openings,
         'openingAndWallDimensionsIndependentOfDetail':True,
         'surfaceMaterials':[{'kind':kind,'repeatMeters':period,'maps':['BASE_COLOR','NORMAL','ROUGHNESS']}
