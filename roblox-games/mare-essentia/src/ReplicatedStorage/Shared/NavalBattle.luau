@@ -2560,15 +2560,15 @@ function NavalBattle.play(opts)
 			elseif sk.id == "evade" or sk.id == "dash" then
 				(if compact then MobileUI.DodgeCompact elseif short then 52 elseif MOBILE_VFX then MobileUI.DodgeNormal else 70)
 			else (if compact then MobileUI.AuxCompact elseif short then 44 elseif MOBILE_VFX then MobileUI.AuxNormal else 60)
-		-- [해상 아이콘] 승인된 기존 그림으로 함선별 기술을 구별한다. 원화가 없으면 기존 글자 버튼을 유지한다.
+		-- [해상 아이콘] 승인된 기존 그림으로 함선별 기술을 구별한다. 원화가 없으면 등록된 공용 기술 아이콘으로 대체한다.
 		local iconKey = if sk.id == "fire" then "Menu/naval_fire"
 			elseif sk.id == "dash" then "Menu/chart_anchor"
 			elseif sk.id == "guard" then "Menu/cc0_shield"
 			elseif sk.id == "evade" then "Menu/field_dodge"
 			else "Menu/naval_skill"
-		local b = mkBtn(sk.text, UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5), iconKey)
-		b.TextSize = 14
-		b.TextWrapped = true
+		local b = mkBtn("", UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5), if AssetIds[iconKey] then iconKey else "Menu/naval_skill")
+		b:SetAttribute("CombatActionLabel", sk.text)
+		b:SetAttribute("CombatIconOnly", true)
 		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 		b.BackgroundColor3 = sk.col
 		b.Visible = not opts.cardOnly
@@ -9295,7 +9295,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if shade.BackgroundTransparency ~= transparency then shade.BackgroundTransparency = transparency end
 			end
 			-- [한글 선명도] 초 숫자·그림자 제거. 아이콘은 어두운 상태에서 점점 원래 색으로 복귀한다.
-			if b.Text ~= sk.text then b.Text = sk.text end
 			local buttonColor = sk.col:Lerp(Color3.fromRGB(49, 59, 75), ratio)
 			if b.BackgroundColor3 ~= buttonColor then b.BackgroundColor3 = buttonColor end
 			if art and art:IsA("ImageLabel") then

@@ -165,7 +165,8 @@ function Fx.state(button, state, caption, ratio, top)
 	end
 	if badge.TextColor3 ~= tint then badge.TextColor3 = tint end
 	if badge.BackgroundColor3 ~= bg then badge.BackgroundColor3 = bg end
-	if badge.Text ~= caption then badge.Text = caption end
+	local visibleCaption = if iconOnly then "" else caption
+	if badge.Text ~= visibleCaption then badge.Text = visibleCaption end
 	local fill = badge:FindFirstChild("Fill")
 	local size = UDim2.new(math.clamp(ratio or 0, 0, 1), 0, 0, 2)
 	if fill.Size ~= size then fill.Size = size end
@@ -349,7 +350,9 @@ function Fx.ultimateState(button, state, ratio)
 				elseif state == "cooldown" then Color3.fromRGB(156, 155, 174) else Color3.fromRGB(120, 112, 117)
 		end
 		local label = button.UltimateStatePlate
-		label.Text, label.TextColor3, label.NameplateEdge.Color = palette.label, palette.ink, palette.inset
+		local iconOnly = button:GetAttribute("CombatIconOnly") == true
+		label.Visible = not iconOnly
+		label.Text, label.TextColor3, label.NameplateEdge.Color = if iconOnly then "" else palette.label, palette.ink, palette.inset
 		if state == "ready" and oldState and not GuiService.ReducedMotionEnabled then
 			Fx.ready(button, palette.ring)
 		end

@@ -141,11 +141,12 @@ local function addIcon(button: TextButton, key: string)
 end
 
 local function presentFieldAction(button, art, accessibleName)
-	button.Text = accessibleName
-	if not art then return end
+	button:SetAttribute("CombatActionLabel", accessibleName)
 	button:SetAttribute("CombatIconOnly", true)
-	button.BackgroundTransparency = 1
+	button.Text = ""
 	button.TextTransparency, button.TextStrokeTransparency = 1, 1
+	if not art then return end
+	button.BackgroundTransparency = 1
 	local medallion = button:FindFirstChild("FieldIconMedallion")
 	if medallion then medallion.Visible = false end
 	local outline = button:FindFirstChildOfClass("UIStroke")
@@ -11774,7 +11775,6 @@ function FieldScene.start(opts)
 				TweenService:Create(pop, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
 			wbtn:SetAttribute("SkillFullName", wpn.name .. " ↔ " .. reserveWeapon.name)
-			if wbtn:GetAttribute("IconArtKey") ~= "Menu/field_weapon" then wbtn.Text = "교체" end
 			wbtn:SetAttribute("WeaponPrimaryId", wpn.id)
 			wbtn:SetAttribute("WeaponSecondaryId", reserveWeapon.id)
 			if attackIcon and attackBtn:GetAttribute("IconArtKey") ~= "Menu/field_attack" then
@@ -13588,9 +13588,6 @@ function FieldScene.start(opts)
 				elseif support.ultimate < 100 then
 					ButtonFx.ultimateState(ultimate, "charging", support.ultimate / 100)
 				else ButtonFx.ultimateState(ultimate, "ready") end
-			else
-				ultimate.Text = if pl.hp <= 0 then "사용 불가" elseif now < support.nextUltimate then "재사용 대기"
-					elseif support.ultimate >= 100 then "필살 가능" else "필살 충전"
 			end
 			ultimate:SetAttribute("UltimateRank", pl.masteryRank or 1)
 			ultimate:SetAttribute("UltimateGauge", support.ultimate)
