@@ -3657,9 +3657,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						end
 					end
 					local side = if left then 1 else -1
-					-- [사족 보행] 소·말·양은 네 발 순서대로 딛고, 개·고양이는 대각선 보폭을 사용한다.
-					local fourBeat = species == "cow" or species == "horse" or species == "donkey"
-						or species == "sheep" or species == "llama" or species == "elephant" or species == "pig"
+					-- [사족 보행] 느린 걸음은 네 발을 순차적으로 딛고, 빠른 보행 위상은 이동 분기에서 연속 보간한다.
+					local fourBeat = not biped
 					local phaseOffset = if kind ~= "leg" then 0 elseif fourBeat then
 						(if rear then (if left then math.pi * 1.5 else math.pi * 0.5)
 						else (if left then 0 else math.pi))
@@ -3750,6 +3749,9 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				cow = 5.5, horse = 6.5, donkey = 7, llama = 7, elephant = 4 }
 			local stepOf = { dog = 2.2, cat = 1.9, duck = 1.1, chicken = 1.0, pig = 2.5, sheep = 2.6,
 				cow = 3.8, horse = 4.3, donkey = 3.2, llama = 3.4, elephant = 4.8 }
+			-- 실제 이동 속도가 충분할 때만 빠른 걸음으로 전환한다. 동선·속도 자체는 변경하지 않는다.
+			local fastOf = { dog = 1.35, cat = 1.25, chicken = 1.1, duck = 1.4, pig = 2.0,
+				sheep = 1.9, horse = 2.5, donkey = 2.1, llama = 2.3 }
 			m:SetAttribute("AnimalRigParts", #animalParts)
 			m:SetAttribute("AnimalRigJoints", #animalJoints)
 			-- [보행 오판 방지] 무릎·발목이 많은 한쪽 다리만으로 걷기 리그를 판정하지 않는다.
@@ -3829,7 +3831,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				elseif #animalJoints + #animalParts > 0 then "IDLE_ONLY" else "STATIC_UNRIGGED")
 			table.insert(walkers, { model = m, base = basePivot, mode = "animal",
 				akind = k[2], phase = rng:NextNumber(0, 10), gait = gaitOf[species] or 7,
-				stepSize = stepSize, hd = 0, animalType = species,
+				stepSize = stepSize, hd = 0, animalType = species, biped = biped,
+				fastAt = fastOf[species], motionWeight = 0, fastWeight = 0,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
 				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
@@ -12464,7 +12467,8 @@ function PortScene.build(info, onFacility)
 						w.hd, w.headingStarted = want, true
 					end
 					local turn = math.atan2(math.sin(want - w.hd), math.cos(want - w.hd))
-					w.hd += turn * (1 - math.exp(-5.5 * dt))
+					local turned = turn * (1 - math.exp(-5.5 * dt))
+					w.hd += turned
 					-- [뒤돌기/접지] 실제 몸 방향이 반대로 돌아가는 동안 뒷걸음질하거나 미끄러지지 않도록 감속.
 					local alignment = if math.abs(turn) < 0.12 then 1 else 0
 					if w.span then
@@ -12475,13 +12479,25 @@ function PortScene.build(info, onFacility)
 					w.lastD = d
 					local speed = if dt > 0 then walked / dt else 0
 					local moving = hasGait and w.span ~= nil and alignment > 0.25 and speed > 0.08
-					if moving then
-						w.travelPhase = (w.travelPhase + walked * (2 * math.pi / w.stepSize)) % (2 * math.pi)
+					local turning = hasGait and w.span ~= nil and alignment == 0 and math.abs(turned) > 0.0001
+					-- [보행 전환] 실제 전진 거리와 제자리 회전량으로 위상을 이어가며, 정지 시 자세만 감쇠한다.
+					local response = 1 - math.exp(-8 * dt)
+					local motionTarget = if moving then math.clamp(speed / 0.55, 0, 1)
+						elseif turning then math.clamp(math.abs(turned) / math.max(dt, 0.001) / 2.5, 0, 0.65) else 0
+					w.motionWeight += (motionTarget - w.motionWeight) * response
+					local fastTarget = if moving and w.fastAt then math.clamp((speed / w.fastAt - 1) / 0.65, 0, 1) else 0
+					w.fastWeight += (fastTarget - w.fastWeight) * (1 - math.exp(-4 * dt))
+					local phaseShift = if w.biped then 0 else -math.pi * 0.5 * w.fastWeight
+					local stance = (if w.biped then 0.62 else 0.68) - 0.16 * w.fastWeight
+					local travel = walked + (if turning then math.abs(turned) * w.stepSize * 0.32 else 0)
+					if hasGait then
+						w.travelPhase = (w.travelPhase + travel * (2 * math.pi / w.stepSize)) % (2 * math.pi)
 					end
+					local locomotion = moving or turning or w.motionWeight > 0.035
 					-- [가축별 생활] 정지 시 먹이·물·정리·휴식·귀 움직임, 이동 중 실제 보행.
 					local cycle = (t * 0.56) % 21
 					local action
-					if moving then action = "walk"
+					if locomotion then action = "walk"
 					elseif #w.animalJoints + #w.animalParts == 0 then action = "rest"
 					elseif w.akind == "graze" then
 						action = if cycle < 5 then "graze" elseif cycle < 8 then "chew"
@@ -12507,9 +12523,10 @@ function PortScene.build(info, onFacility)
 					-- 렌더 높이·경사만 보정하고 이동 속도·거리·관절 원본은 유지한다.
 					local heading = CFrame.Angles(0, w.hd, 0) * w.base.Rotation
 					-- 정지·회전·원거리 또는 발을 드는 구간에서 이전 지지발 위치를 재사용하지 않는다.
-					for _, chain in w.groundChains do
-						local gait = ((w.travelPhase + chain.phase) % (2 * math.pi)) / (2 * math.pi)
-						if not close or not moving or alignment == 0 or gait >= 0.6
+					for group, chain in w.groundChains do
+						local rearShift = if group == "rear_left" or group == "rear_right" then phaseShift else 0
+						local gait = ((w.travelPhase + chain.phase + rearShift) % (2 * math.pi)) / (2 * math.pi)
+						if not close or not moving or alignment == 0 or gait >= stance
 							or (chain.lastGait and gait < chain.lastGait) then
 							chain.planted = nil
 						end
@@ -12570,21 +12587,21 @@ function PortScene.build(info, onFacility)
 						math.acos(math.clamp(w.groundUp.Y, -1, 1))) else CFrame.identity
 					-- [접지 보행] 몸 전체를 뒤집지 않고 실제 전진 거리로 작은 체중 이동만 준다.
 					local step = w.travelPhase
-					local bob = if not hasGait then 0
-						elseif moving then math.abs(math.sin(step)) * (if w.akind == "peck" then 0.025 else 0.042)
-						elseif action == "peck" then math.sin(t * 5) * 0.009
-						elseif action == "shake" then math.sin(t * 9) * 0.013
-						else math.sin(t * 1.3) * 0.009
+					local idleBob = if action == "peck" then math.sin(t * 5) * 0.009
+						elseif action == "shake" then math.sin(t * 9) * 0.013 else math.sin(t * 1.3) * 0.009
+					local gaitBob = math.abs(math.sin(step)) * (if w.akind == "peck" then 0.025 else 0.042)
+						* (1 + 0.30 * w.fastWeight)
+					local bob = if not hasGait then 0 else idleBob * (1 - w.motionWeight) + gaitBob * w.motionWeight
 					local pivot = CFrame.new(destination + Vector3.new(0, w.groundOffset + bob, 0))
 						* groundTilt * heading
 					w.model:PivotTo(pivot)
 					if close then
 						-- [원본 관절] 다리·목·꼬리·귀·날개가 실제로 분리된 가축만 별도 움직임을 준다.
 						-- 관절이 없는 단일 FBX 메시는 현재 원형을 보존하고 걷기·접지·회전만 적용한다.
-						local swing = if moving then (if w.animalType == "horse" or w.animalType == "donkey" then 0.26
+						local swing = (if w.animalType == "horse" or w.animalType == "donkey" then 0.26
 							elseif w.animalType == "dog" or w.animalType == "cat" then 0.30 else 0.20)
-							* math.clamp(speed / 2.5, 0.20, 1) else 0
-						local nod = if moving then math.sin(step * 2 + 0.4) * 0.035
+							* w.motionWeight * (0.65 + 0.55 * w.fastWeight)
+						local nod = if locomotion then math.sin(step * 2 + 0.4) * 0.035 * w.motionWeight
 							elseif action == "graze" or action == "drink" then 0.22 + math.sin(t * 1.5) * 0.08
 							elseif action == "peck" then 0.17 + math.max(0, math.sin(t * 5)) * 0.16
 							elseif action == "sniff" then 0.14 + math.sin(t * 3) * 0.06
@@ -12603,10 +12620,10 @@ function PortScene.build(info, onFacility)
 						for _, limb in w.animalJoints do
 							local pitch, yaw, roll, footLift = 0, 0, 0, 0
 							if limb.kind == "leg" then
-								-- [발 접지] 60% 지지·40% 들어 올림. 코사인 완화로 발끝 방향과 착지 충격을 부드럽게 이어준다.
-								local gait = ((step + limb.phase) % (math.pi * 2)) / (math.pi * 2)
-								if moving then
-									local stance = 0.6
+								-- [발 접지] 종별 보행 위상·지지 시간을 뼈와 분리 메시에서 동일하게 사용한다.
+								local rearShift = if limb.group == "rear_left" or limb.group == "rear_right" then phaseShift else 0
+								local gait = ((step + limb.phase + rearShift) % (math.pi * 2)) / (math.pi * 2)
+								if locomotion then
 									pitch = (if gait < stance then math.cos(gait / stance * math.pi)
 										else -math.cos((gait - stance) / (1 - stance) * math.pi)) * swing
 									if gait >= stance then
@@ -12650,11 +12667,13 @@ function PortScene.build(info, onFacility)
 							-- 매 프레임 기존 기준으로 역산하여 이전 보정이 누적되지 않는다.
 							knee.Transform, foot.Transform = chain.kneeBase, chain.footBase
 							local hit = w.groundHits[group]
-							local gait = ((step + chain.phase) % (math.pi * 2)) / (math.pi * 2)
+							local rearShift = if group == "rear_left" or group == "rear_right" then phaseShift else 0
+							local gait = ((step + chain.phase + rearShift) % (math.pi * 2)) / (math.pi * 2)
 							local weight = 1
-							if moving then
-								-- 지지 구간은 지면을 따라가고 들어 올리는 구간은 기존 보행을 보존한다.
-								weight = if gait < 0.6 then math.min(1, gait / 0.08, (0.6 - gait) / 0.08) else 0
+							if locomotion then
+								-- 회전·감속도 동일한 발 디딤 구간을 따른다. 수평 고정은 실제 전진 시에만 적용한다.
+								local support = if gait < stance then math.min(1, gait / 0.08, (stance - gait) / 0.08) else 0
+								weight = 1 + (support - 1) * w.motionWeight
 							elseif action == "scratch" or action == "stretch" then weight = 0 end
 							if not hit then chain.planted = nil; continue end
 							local u = upper.TransformedWorldCFrame
@@ -12664,14 +12683,14 @@ function PortScene.build(info, onFacility)
 							local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
 							if math.min(l1, l2) < 0.015 then continue end
 							-- 지지 구간에 들어온 발의 XZ를 고정하고 스윙·회전 시 해제한다.
-							if moving and gait < 0.6 and not chain.planted then chain.planted = c end
+							if moving and gait < stance and not chain.planted then chain.planted = c end
 							if weight <= 0 then continue end
 							local anchor = chain.planted or c
 							local horizontal = Vector3.new(anchor.X-c.X, 0, anchor.Z-c.Z)
 							local limit = math.min(l1, l2) * 0.45
 							if horizontal.Magnitude > limit then
 								-- 도달 범위를 넘은 지지점은 강제로 끌지 않고 현재 발 위치로 복귀한다.
-								chain.planted = if moving and gait < 0.6 then c else nil
+								chain.planted = if moving and gait < stance then c else nil
 								horizontal = Vector3.zero
 							end
 							local target = c + horizontal * weight
@@ -12717,10 +12736,10 @@ function PortScene.build(info, onFacility)
 						for _, limb in w.animalParts do
 							local pitch, yaw, roll, footLift = 0, 0, 0, 0
 							if limb.kind == "leg" then
-								-- [발 접지] 60% 지지·40% 들어 올림. 코사인 완화로 발끝 방향과 착지 충격을 부드럽게 이어준다.
-								local gait = ((step + limb.phase) % (math.pi * 2)) / (math.pi * 2)
-								if moving then
-									local stance = 0.6
+								-- [발 접지] 종별 보행 위상·지지 시간을 뼈와 분리 메시에서 동일하게 사용한다.
+								local rearShift = if limb.group == "rear_left" or limb.group == "rear_right" then phaseShift else 0
+								local gait = ((step + limb.phase + rearShift) % (math.pi * 2)) / (math.pi * 2)
+								if locomotion then
 									pitch = (if gait < stance then math.cos(gait / stance * math.pi)
 										else -math.cos((gait - stance) / (1 - stance) * math.pi)) * swing
 									if gait >= stance then
