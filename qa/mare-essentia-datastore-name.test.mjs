@@ -1451,7 +1451,7 @@ test('탐험 지역 기후·사계절 배경과 바람 입자 디테일',()=>{
   assert.ok(field.includes('mat ~= Enum.Material.Snow and mat ~= Enum.Material.Ground'),'복셀 언덕의 눈·흙 재질 보존');
   assert.match(field,/elseif questTerrain == "coast" then[\s\S]*?if winterScene then\s+biome\.mat = Enum\.Material\.Snow/,'북방 해안의 겨울 눈 보존');
   assert.match(field,/local weatherOptions = if snowy then/);
-  assert.match(field,/drift\.Rate = \(8 \* Pose\.visualScale\(\)\) \* \(if weather == "소나기" then 0\.45 else 1\)/,'실측 품질별 바람 입자·소나기 감쇠');
+  assert.match(field,/drift\.Rate = if mode == "shelter" or not hrp0 then 0 else math\.min\(\(8 \* Pose\.visualScale\(\)\) \* \(if weather == "소나기" then 0\.45 else 1\)[\s\S]{0,230}?if motion\.ReducedMotionEnabled then 3 elseif visualMobile then 7 else 12\)/,'실측 품질별 바람 입자·소나기 감쇠와 실내·모바일 상한');
   assert.doesNotMatch(field,/timeLabel\.Text = string\.format/);
   assert.match(field,/folder:SetAttribute\("FieldClockTime", clock\)/);
   assert.match(field,/placeModel\(folder, entry\[1\], entry\[2\], pos, entry\[3\], entry\[6\], entry\.tint, entry\.band\)/);
