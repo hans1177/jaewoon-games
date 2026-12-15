@@ -3471,7 +3471,8 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   const garmentMeasurements=task.assetAuthoring?.garmentMeasurements;
   const garmentPattern=task.assetAuthoring?.garmentPattern;
   const garmentFabric=task.assetAuthoring?.garmentFabric;
-  const garmentRequested=garmentMeasurements!==undefined||garmentPattern!==undefined||garmentFabric!==undefined;
+  const garmentTrim=task.assetAuthoring?.garmentTrim;
+  const garmentRequested=garmentMeasurements!==undefined||garmentPattern!==undefined||garmentFabric!==undefined||garmentTrim!==undefined;
   if(garmentRequested&&(module!=='clothing'||imageRequested||modelRequested))
     throw new Error('GARMENT_PATTERN_REQUIRES_NATIVE_CLOTHING_AUTHORING');
   const garmentKeys=['torsoHeight','chestWidth','waistWidth','hipWidth','chestDepth','waistDepth','hipDepth','neckWidth','neckDepth','sleeveLength','upperArmDiameter','cuffDiameter','ease','fabricThickness'];
@@ -3480,8 +3481,9 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
     throw new Error('GARMENT_MEASUREMENTS_INVALID');
   if(garmentPattern!==undefined&&!['SHIRT','TUNIC','FLARED_TUNIC'].includes(garmentPattern))throw new Error('GARMENT_PATTERN_INVALID');
   if(garmentFabric!==undefined&&!['DEFAULT','LINEN','WOOL','SILK','LEATHER'].includes(garmentFabric))throw new Error('GARMENT_FABRIC_INVALID');
+  if(garmentTrim!==undefined&&!['NONE','TAILORED','BELTED'].includes(garmentTrim))throw new Error('GARMENT_TRIM_INVALID');
   const garmentInput=garmentMeasurements===undefined?null:Object.fromEntries(garmentKeys.map(k=>[k,garmentMeasurements[k]]));
-  const garmentVariant=garmentRequested?'-garment-'+crypto.createHash('sha256').update(JSON.stringify([garmentInput,garmentPattern||'SHIRT',garmentFabric||'DEFAULT'])).digest('hex').slice(0,16):'';
+  const garmentVariant=garmentRequested?'-garment-'+crypto.createHash('sha256').update(JSON.stringify([garmentInput,garmentPattern||'SHIRT',garmentFabric||'DEFAULT',...(garmentTrim&&garmentTrim!=='NONE'?[garmentTrim]:[])])).digest('hex').slice(0,16):'';
   // 선택한 원본과 역할을 기존 출력 경로의 식별자에 묶어 다른 충원 결과를 덮지 않는다.
   const typeSlug=librarySource?.automaticGapRole
     ?typeBaseSlug+(librarySource.automaticGapFamily==='BUILDING'?'-building':'')+'-'+librarySource.automaticGapRole.replace(/_/g,'-')+'-'+librarySource.sourceSha256.slice(0,16)
@@ -3637,6 +3639,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
       ...(garmentInput?['--garment-measurements-json',JSON.stringify(garmentInput)]:[]),
       ...(garmentPattern!==undefined?['--garment-pattern',garmentPattern]:[]),
       ...(garmentFabric!==undefined?['--garment-fabric',garmentFabric]:[]),
+      ...(garmentTrim!==undefined?['--garment-trim',garmentTrim]:[]),
       ...(module!=='auto'?['--module',module]:[]),
       ...(imageRequested?['--source-image',sourceImage,'--mesh-model',meshModel]:[]),
       ...(modelRequested?['--source-model',sourceModel]:[]),

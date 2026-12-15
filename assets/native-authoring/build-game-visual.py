@@ -28,6 +28,7 @@ PARSER.add_argument('--style-json', default='{}')
 PARSER.add_argument('--garment-measurements-json', default='')
 PARSER.add_argument('--garment-pattern', choices=['SHIRT','TUNIC','FLARED_TUNIC'], default='SHIRT')
 PARSER.add_argument('--garment-fabric', choices=['DEFAULT','LINEN','WOOL','SILK','LEATHER'], default='DEFAULT')
+PARSER.add_argument('--garment-trim', choices=['NONE','TAILORED','BELTED'], default='NONE')
 PARSER.add_argument('--genre', default='')
 PARSER.add_argument('--source-image', default='')
 PARSER.add_argument('--source-license', default='')
@@ -550,7 +551,7 @@ def clothing_asset():
     if ARGS.garment_measurements_json and 'garmentMeasurements' in STYLE:
         raise RuntimeError('GARMENT_MEASUREMENTS_AMBIGUOUS')
     supplied=json.loads(ARGS.garment_measurements_json) if ARGS.garment_measurements_json else STYLE.get('garmentMeasurements')
-    pattern=ARGS.garment_pattern; fabric=ARGS.garment_fabric
+    pattern=ARGS.garment_pattern; fabric=ARGS.garment_fabric; tailoring=ARGS.garment_trim
     if supplied is not None and (not isinstance(supplied,dict) or set(supplied)!=set(reference)):
         raise RuntimeError('GARMENT_MEASUREMENTS_COMPLETE_REQUIRED')
     dims=reference if supplied is None else dict(supplied)
@@ -776,6 +777,105 @@ def clothing_asset():
     deform=obj.modifiers.new('GarmentJointDeformation','ARMATURE')
     deform.object=rig;deform.use_deform_preserve_volume=True
     ASSET_ARMATURES.append(rig)
+    # [재봉 장식] 기존 몸통 정점에서 위치와 스킨을 함께 보간한다.
+    # 의상 외부에 부착된 별도 재질의 실제 메시이며, 기존 기본형은 유지한다.
+    detail_triangles=0;button_count=0;stitch_count=0
+    if tailoring!='NONE':
+        dv=[];df=[];dm=[];dw=[]
+        detail_materials=[MID,ACCENT,DARK,METAL]
+        def add_vertex(pos,w):
+            idx=len(dv);dv.append(tuple(pos));dw.append(w);return idx
+        def add_face(indices,material_index):
+            df.append(tuple(indices));dm.append(material_index)
+        def surface(z,angle,offset=0.):
+            row=next(i for i in range(len(sections)-1) if z<=sections[i+1][0]+1e-9)
+            t=(z-sections[row][0])/(sections[row+1][0]-sections[row][0])
+            t=max(0.,min(1.,t))
+            a=(angle%math.tau)*segments/math.tau
+            i=int(a)%segments;u=a-int(a);j=(i+1)%segments
+            samples=((row*segments+i,(1-t)*(1-u)),(row*segments+j,(1-t)*u),
+                ((row+1)*segments+i,t*(1-u)),((row+1)*segments+j,t*u))
+            point=Vector((0.,0.,0.));w={}
+            for idx,factor in samples:
+                point+=Vector(verts[idx])*factor
+                for key,value in weights[idx].items():w[key]=w.get(key,0.)+value*factor
+            outward=Vector((point.x,point.y,0.)).normalized()
+            return point+outward*offset,w
+        def panel(levels,angles,offset,depth,material_index,closed=False):
+            # Thin closed seam/band patch follows the original cloth, including
+            # the hem flare. Intermediate levels include existing ring breaks.
+            start=len(dv);cols=len(angles);rows=len(levels);count=cols*rows
+            for layer in (offset,offset-depth):
+                for z in levels:
+                    for angle in angles:
+                        point,w=surface(z,angle,layer);add_vertex(point,w)
+            edges={}
+            for row in range(rows-1):
+                for i in range(cols if closed else cols-1):
+                    j=(i+1)%cols
+                    f=(start+row*cols+i,start+row*cols+j,start+(row+1)*cols+j,start+(row+1)*cols+i)
+                    add_face(f,material_index)
+                    add_face(tuple(v+count for v in reversed(f)),material_index)
+                    for k,v in enumerate(f):
+                        edge=(v,f[(k+1)%4])
+                        if edge[::-1] in edges:del edges[edge[::-1]]
+                        else:edges[edge]=True
+            for a,b in edges:add_face((b,a,a+count,b+count),material_index)
+        def levels(lo,hi):
+            return [lo,*[z for z,_ in sections if lo<z<hi],hi]
+        lift=max(thickness*.6,h*.002)
+        angles=[i*math.tau/segments for i in range(segments)]
+        front=math.tau*.75
+        # Neck facing is raised above the same neckline, not a floating torus.
+        panel(levels(.955,1.),angles,lift*1.4,lift*1.8,1,True)
+        placket_half=.065
+        panel(levels(.26,.965),[front-placket_half,front,front+placket_half],lift,lift*1.3,0)
+        # Double rows of short raised stitches follow the placket edges.
+        for sign in (-1,1):
+            a=front+sign*(placket_half-.012)
+            for k in range(18):
+                z=.285+k*.035
+                panel(levels(z,z+.013),[a-.004,a+.004],lift*1.7,lift*.55,1)
+                stitch_count+=1
+        # Lathed rimmed buttons, front facing, with a recessed center.
+        # The whole button shares the skin of its attachment so it cannot
+        # stretch independently of the underlying placket.
+        for z in (.33,.46,.59,.72,.85):
+            point,w=surface(z,front,lift)
+            radius=min(h*.018,waist[0]*.09)
+            depth=radius*.46
+            n=12;start=len(dv)
+            for scale,advance in ((.75,0.),(1.,depth*.35),(1.,depth*.80),(.68,depth),(.60,depth*.65)):
+                for i in range(n):
+                    a=i*math.tau/n
+                    add_vertex(point+Vector((radius*scale*math.cos(a),-advance,radius*scale*math.sin(a))),w)
+            for row in range(4):
+                for i in range(n):
+                    j=(i+1)%n
+                    add_face((start+row*n+i,start+row*n+j,start+(row+1)*n+j,start+(row+1)*n+i),3)
+            add_face(tuple(start+i for i in reversed(range(n))),3)
+            add_face(tuple(start+4*n+i for i in range(n)),3)
+            button_count+=1
+        if tailoring=='BELTED':
+            panel(levels(.405,.465),angles,lift*2.0,lift*2.4,2,True)
+            # Buckle frame follows the belt surface; it has an open center.
+            for lo,hi,aa in ((.398,.411,[front-.115,front+.115]),(.459,.472,[front-.115,front+.115]),
+                    (.411,.459,[front-.115,front-.09]),(.411,.459,[front+.09,front+.115])):
+                panel(levels(lo,hi),aa,lift*3.2,lift*1.4,3)
+        detail_mesh=bpy.data.meshes.new('GarmentTailoringMesh')
+        detail_mesh.from_pydata(dv,[],df);detail_mesh.update()
+        detail=bpy.data.objects.new('GarmentTailoring',detail_mesh);SCENE.collection.objects.link(detail)
+        finish(detail,detail_materials[0],0)
+        for mat in detail_materials[1:]:detail_mesh.materials.append(mat)
+        for poly,index in zip(detail_mesh.polygons,dm):poly.material_index=index
+        for name in groups:detail.vertex_groups.new(name=name)
+        for idx,w in enumerate(dw):
+            valid={k:v for k,v in w.items() if v>1e-8};total=sum(valid.values())
+            for key,value in valid.items():detail.vertex_groups[key].add([idx],value/total,'REPLACE')
+        detail.parent=rig
+        binding=detail.modifiers.new('GarmentTailoringDeformation','ARMATURE')
+        binding.object=rig;binding.use_deform_preserve_volume=True
+        detail_triangles=sum(len(face)-2 for face in df)
     MODULE_PROVENANCE={'kind':'clothing','source':OPEN_SOURCE_MODULES['clothing'],
         'method':'BLENDER_MEASUREMENT_PATTERN_CONNECTED_SEAMS_SOLIDIFY',
         'generatedGeometry':True,'measurementOrigin':'REFERENCE_DIMENSIONS' if supplied is None else 'CALLER_DIMENSIONS_UNVERIFIED',
@@ -783,6 +883,8 @@ def clothing_asset():
         'garmentPattern':pattern,'garmentFabric':fabric,'hemExtensionRatio':extension,
         'hemFlareRatio':flare,'fabricTreatment':'GEOMETRIC_FOLD_AND_ROUGHNESS_ONLY' if fabric=='DEFAULT' else 'PERIODIC_TEXTILE_COLOR_NORMAL_ROUGHNESS_AND_SEWING_UV',
         'fabricTextureResolution':0 if fabric=='DEFAULT' else size,
+        'garmentTrim':tailoring,'tailoringTriangles':detail_triangles,'buttonCount':button_count,
+        'stitchCount':stitch_count,'beltGenerated':tailoring=='BELTED','tailoringWearVerified':False,
         'rigKind':'GENERATED_GARMENT_REST_RIG_NOT_OFFICIAL_BODY','boneCount':6,
         'weightMethod':'CONNECTED_SEAM_AND_ELBOW_SMOOTHSTEP','officialBodyBindingVerified':False,
         'nativeWearVerified':False,'runtimeVerified':False}
