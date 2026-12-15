@@ -372,6 +372,15 @@ return function(D, S)
 		return true, "도시로 검증 자료를 전달 중이에요. 실제 도입은 시설·재고·연구·국고를 갖춘 뒤 도시가 판단해요."
 	end
 
+	-- Read the actual civic adoption, not the experimental lens proof or local study flag.
+	function X.veniceGlassmakingStatus(state)
+		if state.portId ~= "venice" then return false, false end
+		local world = ensure(state)
+		local city = world and world.towns and world.towns.venice
+		return city ~= nil and city.civTech ~= nil and city.civTech.glassmaking == true,
+			city ~= nil and city.bld ~= nil and (city.bld.workshop or 0) >= 1
+	end
+
 	-- Culture actions only read the shared, actually adopted facility, not client hints or queued reports.
 	function X.theaterArchiveOpen(state, portId)
 		local node = E and E.DOSSIER_TECH_BY_ID and E.DOSSIER_TECH_BY_ID.theater_cue_book

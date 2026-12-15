@@ -12404,6 +12404,10 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 				line ..= " · 보유 지식: " .. recipe.cardName
 				table.insert(buttons, { text = if recipe.researchAction == "WorkshopResearchReport" then "연구 보고" else "연구 시작",
 					color = COLORS.blue, onClick = function() call(recipe.researchAction, { recipeId = recipe.id }) end })
+			elseif recipe.learned and recipe.civic and recipe.civic.why then
+				line ..= "\n" .. recipe.civic.why
+				table.insert(buttons,{ text = "도시 기술 보기", color = COLORS.blue,
+					onClick = function() H.goAdvice("tech",{techId=recipe.civic.id}) end })
 			elseif recipe.learned then
 				local variants = recipe.variants or {}
 				if #variants > 0 then
@@ -12425,7 +12429,12 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 			else
 				line ..= " · 지식 필요: " .. recipe.cardName
 			end
-			return mkRow(content, recipe.name, line, buttons, 100)
+			if recipe.civic and not (section == "market" and recipe.learned and recipe.civic.why) then
+				line ..= "\n무라노 · 화학 보고 " .. (if recipe.civic.reportDone then "완료" else "대기")
+					.. " · 기술 " .. (if recipe.civic.adopted then "실용화" else "대기")
+					.. " · 시설 " .. (if recipe.civic.workshopActive then "가동" else "대기")
+			end
+			return mkRow(content, recipe.name, line, buttons, if recipe.civic then 115 else 100)
 		end)
 	end
 end
@@ -21849,6 +21858,27 @@ local function renderCodexOverview()
 							table.insert(prereq, techNames[id] or id)
 						end
 						local detail = string.format("%s · %s", node.disciplineName or node.discipline, status)
+						if node.id == "glassmaking" and view.player.portId == "venice" then
+							detail ..= "\n유리 카드 → 화학 보고·현지 가공 연구 → 이 기술 실용화 → 공예 공방 가동 → 유리 세공품"
+							detail ..= "\n발전 효과: 도시 공예 생산 효율 +2%. 세공품은 공방에서 실제 재료를 가공해 획득."
+							local actions = {{
+								text = "공방 장부", color = COLORS.blue,
+								onClick = function()
+									if view and view.player and view.player.portId == "venice" then openTab("market",nil,nil,"board",true) end
+								end,
+							}}
+							for _, study in view.civicStudies or {} do
+								if study.id ~= "lens_proof" then continue end
+								detail ..= string.format("\n광학 전문 연구: 굴절·유리·달 관측 보고 %d/%d",study.complete,study.total)
+								table.insert(actions,{ text = "렌즈 융합 연구", color = COLORS.gold, onClick = function()
+									if not (view and view.player and view.player.portId == "venice") then return end
+									H.scholarPage = "academy"
+									openTab("scholar",nil,nil,nil,true)
+								end })
+								break
+							end
+							return mkRow(content,node.name,detail,actions,144)
+						end
 						if #prereq > 0 then detail ..= " · 선행 " .. table.concat(prereq, ", ") end
 						if node.resource then
 							local resource = PortData.Goods[node.resource]
