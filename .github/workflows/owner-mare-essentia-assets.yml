@@ -367,7 +367,23 @@ jobs:
                           or old.get('registrationApproved') is not False or old.get('runtimeVerified') is not False
                           or not re.fullmatch(r'[0-9a-f]{64}',str(old.get('candidateSha256','')))):
                         raise ValueError('MARE_ASSET_VARIANT_RECEIPT_CONFLICT')
-                      rows.append({'index':job_index,'key':item['key'],'variantIndex':variant,'state':'ALREADY_PREPARED','registrationApproved':False})
+                      # 영수증만으로 중복 처리하지 않는다. 기존 반환 파일의 실제 바이트와 제작 증빙을 다시 대조한다.
+                      digest=old['candidateSha256'];native_sha=old.get('nativeEvidenceSha256','')
+                      if not re.fullmatch(r'[0-9a-f]{64}',str(native_sha)):raise ValueError('MARE_ASSET_VARIANT_NATIVE_PROOF_MISSING')
+                      candidate,candidate_sha=fetch('/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-candidate.glb',MAX_MODEL)
+                      native,native_hash=fetch('/Vibe2Transfer/unassigned/asset-prepare-'+native_sha[:24]+'-evidence.json',MAX_PROOF)
+                      previous_proof=json.loads(native)
+                      variant_proof=previous_proof.get('meshReconstruction',{}).get('structuralRecognition',{}).get('variant',{})
+                      if (candidate_sha!=digest or native_hash!=native_sha or len(candidate)!=old.get('candidateBytes')
+                          or model_container_problem(fn,candidate) or previous_proof.get('artifactHash')!=digest
+                          or previous_proof.get('productionVerified') is not False or previous_proof.get('pbrMeshQa',{}).get('pass') is not True
+                          or variant_proof.get('sourceSha256')!=sha or variant_proof.get('index')!=variant
+                          or variant_proof.get('requestedAmplitudeRetained') is not True):
+                        raise ValueError('MARE_ASSET_VARIANT_RETURNED_PROOF_MISMATCH')
+                      rows.append({'index':job_index,'key':item['key'],'operation':op,'variantIndex':variant,
+                        'state':'ALREADY_PREPARED','autoIdentity':identity,'sourceSha256':sha,
+                        'sourceReceiptSha256':receipt_sha,'candidateSha256':digest,'nativeEvidenceSha256':native_sha,
+                        'registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False})
                       continue
                     directory=root/('asset-%02d'%job_index);directory.mkdir()
                     (directory/'source.glb').write_bytes(raw)
@@ -424,8 +440,40 @@ jobs:
               if time.monotonic()>=deadline:raise TimeoutError('MARE_ASSET_BATCH_TIME_LIMIT')
               result=subprocess.run([blender,'--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--threads','2','--python',str(repo/script),'--',*map(str,args)],cwd=directory,env=safe_env,timeout=480,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
               if result.returncode: raise ValueError('MARE_ASSET_BLENDER_FAILED')
+          # 기존 장부 대조를 단일 책임으로 통합한다. 이전 후보와 새 후보가 동일한 검증 기준을 사용한다.
+          def match_experience(row):
+            digest=row['candidateSha256']
+            building=row.get('operation')=='BUILDING_VARIANTS'
+            verified=[];failed=[]
+            for record in memory.get('records',[]):
+              if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True or record.get('retrievalEligible') is False or record.get('quarantineReason') or record.get('infrastructureFailure') is True or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+              evidence={v for v in record.get('evidence',[]) if isinstance(v,str)}
+              if 'asset-source-sha256:'+row['sourceSha256'] not in evidence or 'asset-sha256:'+digest not in evidence:continue
+              if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in evidence):continue
+              ident=record.get('id')
+              if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
+              required={'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS'}
+              if building:
+                if 'asset-authoring-evidence-sha256:'+row['nativeEvidenceSha256'] not in evidence:continue
+                if not all(any(re.fullmatch(pattern,v) for v in evidence) for pattern in (
+                    r'source-revision:[0-9a-f]{40}',r'artifact-id:\S+',r'(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*',r'(?:runtime-evidence-ref|qa-evidence-ref):\S+')):continue
+                required|={'roblox-open-cloud-exact-candidate:PASS','provider:ROBLOX_OFFICIAL_CLOUD_API_ONLY','roblox-independent-qa:PASS','roblox-regression:PASS'}
+              outcome=str(record.get('outcome','')).upper()
+              if outcome=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):
+                if not building or (record.get('failureCause') and evidence&{'VERIFIED_BUILDING_GRAMMAR_FAILURE','verified-marker:VERIFIED_BUILDING_GRAMMAR_FAILURE'}):
+                  failed.append(ident)
+              elif outcome=='PASS' and required<=evidence:verified.append(ident)
+            return {'learningRevision':revision,'matchingVerifiedExperienceIds':sorted(set(verified)),
+              'matchingFailureExperienceIds':sorted(set(failed))}
           def prepare(row):
             if 'sourceSha256' not in row: return row
+            if row.get('state')=='ALREADY_PREPARED':
+              # 실패가 성공보다 우선한다. 기존 영수증은 덮어쓰지 않고 현재 장부의 판정을 요약에 남긴다.
+              result={**row,**match_experience(row),'outputs':[]}
+              if result['matchingFailureExperienceIds']:result['state']='VERIFIED_VARIANT_REJECTED'
+              elif result['matchingVerifiedExperienceIds']:result['state']='VERIFIED_VARIANT_REUSE'
+              else:result['state']='ALREADY_PREPARED'
+              return result
             if time.monotonic()>=deadline:return {**row,'state':'DEFERRED','registrationApproved':False,'runtimeVerified':False,'outputs':[]}
             directory=root/('asset-%02d'%row['index']);src=directory/'source.glb';out=directory/'candidate.glb'
             result={**row,'state':'HELD','registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False,'outputs':[]}
@@ -480,20 +528,8 @@ jobs:
                 raw=out.read_bytes();digest=hashlib.sha256(raw).hexdigest()
                 if after['fail'] or not after['tris']: raise ValueError('MARE_ASSET_CANDIDATE_INSPECTION_FAILED')
                 result.update(trianglesAfter=after['tris'],candidateBytes=len(raw),candidateSha256=digest)
-                verified=[];failed=[]
-                for record in memory.get('records',[]):
-                  if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True or record.get('retrievalEligible') is False or record.get('quarantineReason') or record.get('infrastructureFailure') is True or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
-                  evidence={v for v in record.get('evidence',[]) if isinstance(v,str)}
-                  if 'asset-source-sha256:'+row['sourceSha256'] not in evidence or 'asset-sha256:'+digest not in evidence:continue
-                  if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in evidence):continue
-                  ident=record.get('id')
-                  if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
-                  if str(record.get('outcome','')).upper()=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):failed.append(ident)
-                  elif str(record.get('outcome','')).upper()=='PASS' and {'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS'}<=evidence:verified.append(ident)
-                result['learningRevision']=revision
-                result['matchingVerifiedExperienceIds']=sorted(set(verified))
-                result['matchingFailureExperienceIds']=sorted(set(failed))
-                if failed:raise ValueError('MARE_ASSET_VERIFIED_FAILURE_REUSE_BLOCKED')
+                result.update(match_experience(result))
+                if result['matchingFailureExperienceIds']:raise ValueError('MARE_ASSET_VERIFIED_FAILURE_REUSE_BLOCKED')
                 if digest!=row['sourceSha256']:
                   result['state']='PRIVATE_CANDIDATE';result['outputs'].append('candidate.glb')
                 else: result['state']='UNCHANGED'
@@ -556,7 +592,7 @@ jobs:
             summary=root/'asset-prepare-summary.json'
             rows=json.loads(summary.read_text(encoding='utf-8'))
             for row in rows:
-              if 'sourceSha256' not in row or row.get('state')=='DEFERRED': continue
+              if 'sourceSha256' not in row or row.get('state') in ('DEFERRED','ALREADY_PREPARED','VERIFIED_VARIANT_REJECTED','VERIFIED_VARIANT_REUSE'): continue
               directory=root/('asset-%02d'%row['index'])
               if row.get('registrationApproved') is not False or row.get('runtimeVerified') is not False: raise ValueError('MARE_ASSET_PRIVATE_ONLY')
               for relative in row.get('outputs',[])+['candidate-receipt.json']:
