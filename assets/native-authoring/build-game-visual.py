@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound','palaceCompound'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -145,11 +145,112 @@ if ARGS.building_spec_json:
     if interior=='TWO_ROOMS' and (purpose!='HOUSE'
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')):
         raise RuntimeError('BUILDING_INTERIOR_STYLE_OR_STOREYS_UNSUPPORTED')
+    terrain=BUILDING_SPEC.get('terrainFoundation')
+    if terrain is not None:
+        if (not isinstance(terrain,dict) or not {'frontDrop','backDrop'}<=set(terrain)
+                or set(terrain)-{'frontDrop','backDrop','crossGrade','sampleDrops','retainingWalls',
+                                  'terraceDrops','terraceBreaks','approachGrade','cliffArcade'}
+                or any(not isinstance(terrain[key],(int,float)) or isinstance(terrain[key],bool)
+                       or not math.isfinite(terrain[key])
+                       for key in ('frontDrop','backDrop','crossGrade','approachGrade') if key in terrain)
+                or type(terrain.get('retainingWalls',False)) is not bool
+                or type(terrain.get('cliffArcade',False)) is not bool
+                or abs(terrain.get('crossGrade',0.))>.12
+                or ('terraceDrops' not in terrain and (
+                    abs(terrain['frontDrop']-terrain['backDrop'])/BUILDING_SPEC['depth']>.18
+                    or any(not .26<=terrain[key]+sign*terrain.get('crossGrade',0.)*BUILDING_SPEC['width']/2<=1.8
+                           for key in ('frontDrop','backDrop') for sign in (-1,1))))
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')
+                or purpose!='HOUSE' or BUILDING_SPEC.get('columns',False)):
+            raise RuntimeError('BUILDING_TERRAIN_FOUNDATION_UNSUPPORTED')
+        terraces=terrain.get('terraceDrops')
+        breaks=terrain.get('terraceBreaks')
+        if any(key in terrain for key in ('terraceDrops','terraceBreaks','approachGrade')):
+            # 실측된 정면→후면 3개 수평 대지, 경계는 전체 깊이의 비율이다.
+            # 출입 쪽 지면 경사는 단차와 독립 입력이며 횡경사/비평면과 혼합하지 않는다.
+            if (not isinstance(terraces,list) or len(terraces)!=3
+                    or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                           or not math.isfinite(v) or not .26<=v<=3. for v in terraces)
+                    or not isinstance(breaks,list) or len(breaks)!=2
+                    or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                           or not math.isfinite(v) for v in breaks)
+                    or not .2<=breaks[0] or breaks[1]>.8 or breaks[1]-breaks[0]<.2
+                    or min(breaks[0],breaks[1]-breaks[0],1.-breaks[1])*BUILDING_SPEC['depth']<1.
+                    or not .26<=terrain['frontDrop']<=1.8
+                    or abs(terraces[0]-terrain['frontDrop'])>1e-6
+                    or abs(terraces[-1]-terrain['backDrop'])>1e-6
+                    or any(not .12<=abs(a-b)<=1.4 for a,b in zip(terraces,terraces[1:]))
+                    or terrain.get('crossGrade',0.)!=0. or terrain.get('sampleDrops') is not None
+                    or 'approachGrade' not in terrain or abs(terrain['approachGrade'])>.18):
+                raise RuntimeError('BUILDING_TERRACE_FOUNDATION_UNSUPPORTED')
+        if terrain.get('cliffArcade',False):
+            if (terraces is None or not 2.1<=terraces[2]<=3.
+                    or terraces[2]-terraces[1]<.55
+                    or not 1.8<=BUILDING_SPEC['depth']*(1.-breaks[1])<=4.8
+                    or storeys!=1):
+                raise RuntimeError('BUILDING_CLIFF_ARCADE_UNSUPPORTED')
+        samples=terrain.get('sampleDrops')
+        if samples is not None:
+            # 정면에서 후면 순서로 3행, 각 행은 좌→우. 출입 쪽은 기존 경사와 연결한다.
+            if (not isinstance(samples,list) or len(samples)!=9
+                    or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                           or not math.isfinite(v) or not .26<=v<=1.8 for v in samples)):
+                raise RuntimeError('BUILDING_TERRAIN_SAMPLE_GRID_INVALID')
+            width,depth=BUILDING_SPEC['width'],BUILDING_SPEC['depth']
+            for i,value in enumerate(samples):
+                row,col=divmod(i,3)
+                expected=terrain['frontDrop']+(terrain['backDrop']-terrain['frontDrop'])*row/2+terrain.get('crossGrade',0.)*(col-1)*width/2
+                if abs(value-expected)>(1e-6 if row==0 else .45):
+                    raise RuntimeError('BUILDING_TERRAIN_SAMPLE_DEVIATION_UNSUPPORTED')
+                if ((col>0 and abs(value-samples[i-1])/(width/2)>.35)
+                        or (row>0 and abs(value-samples[i-3])/(depth/2)>.35)):
+                    raise RuntimeError('BUILDING_TERRAIN_SAMPLE_GRADE_UNSUPPORTED')
     bracing=BUILDING_SPEC.get('structuralBracing',False)
     if type(bracing) is not bool or (bracing and (
             storeys!=1 or interior!='OPEN' or purpose not in ('HOUSE','VAULTED_HALL')
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER'))):
         raise RuntimeError('BUILDING_STRUCTURAL_BRACING_UNSUPPORTED')
+    palace=BUILDING_SPEC.get('palaceCompound')
+    if palace is not None:
+        if (not isinstance(palace,dict) or set(palace)!={'wingWidth','wingDepth','galleryDepth'}
+                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                       or not math.isfinite(v) for v in palace.values())
+                or purpose!='CIVIC_HALL' or interior!='OPEN' or BUILDING_SPEC['wallHeight']<3.6
+                or not 3.2<=palace['wingWidth']<=4.2 or not 6.3<=palace['wingDepth']<=7.2
+                or not 2.0<=palace['galleryDepth']<=3.0
+                or palace['wingWidth']>.40*BUILDING_SPEC['width']
+                or .60*BUILDING_SPEC['width']-palace['wingWidth']<2.4):
+            raise RuntimeError('BUILDING_PALACE_COMPOUND_UNSUPPORTED')
+    compound=BUILDING_SPEC.get('fortCompound')
+    if compound is not None:
+        if (not isinstance(compound,dict) or set(compound)!={'yardDepth','towerWidth'}
+                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                       or not math.isfinite(v) for v in compound.values())
+                or purpose!='FORT_GATEHOUSE' or not 6.<=compound['yardDepth']<=12.
+                or not 2.4<=compound['towerWidth']<=3.4
+                or BUILDING_SPEC['width']-2*compound['towerWidth']<2.
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')):
+            raise RuntimeError('BUILDING_FORT_COMPOUND_UNSUPPORTED')
+    annex=BUILDING_SPEC.get('annex')
+    if annex is not None:
+        if (not isinstance(annex,dict) or not {'width','depth','corridorLength'}<=set(annex)
+                or set(annex)-{'width','depth','corridorLength','layout'}
+                or annex.get('layout','SINGLE') not in ('SINGLE','TWIN_COURTYARD')
+                or any(not isinstance(annex[key],(int,float)) or isinstance(annex[key],bool)
+                       or not math.isfinite(annex[key]) for key in ('width','depth','corridorLength'))
+                or not 2.8<=annex['width']<=4.8 or not 2.8<=annex['depth']<=5.
+                or not 1.5<=annex['corridorLength']<=3.
+                or storeys!=1 or purpose!='HOUSE' or interior!='OPEN' or terrain is not None
+                or BUILDING_SPEC['wallHeight']<3.5 or BUILDING_SPEC['width']<6.4
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')
+                or BUILDING_SPEC.get('columns',False)):
+            raise RuntimeError('BUILDING_ANNEX_UNSUPPORTED')
+        if annex.get('layout','SINGLE')=='TWIN_COURTYARD':
+            main_width=BUILDING_SPEC['width']
+            if (annex['width']>.40*main_width
+                    or .60*main_width-annex['width']<2.0
+                    or annex['corridorLength']<1.8):
+                raise RuntimeError('BUILDING_ANNEX_COURTYARD_CLEARANCE_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -240,8 +341,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None,'annex':None,'fortCompound':None,'palaceCompound':None}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound','palaceCompound'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1639,6 +1740,15 @@ def building_asset():
     window_top=level_h-.48
     window_bottom=level_h-.96 if (warehouse or fort) else 1.52 if omani else 1.38 if maghreb else .82 if shop else 1.02
     openings=[('FRONT',-arch_radius,arch_radius,0.,opening_cut_top)]
+    palace=spec.get('palaceCompound')
+    compound=spec.get('fortCompound')
+    if compound is not None:
+        openings.append(('BACK',-arch_radius,arch_radius,0.,opening_h))
+    annex=spec.get('annex')
+    twin_annex=annex is not None and annex.get('layout','SINGLE')=='TWIN_COURTYARD'
+    if annex is not None and not twin_annex:
+        # 본채 뒤 중앙 통로를 기존 벽체 셀에서 실제로 제거한다.
+        openings.append(('BACK',-.60,.60,0.,2.16))
     balconies=set()
     # 층별 개구부를 동일 책임 벽체 메시에서 빼낸다. 외벽 및 창대 연속성을 유지한다.
     for floor in range(storeys):
@@ -1646,6 +1756,10 @@ def building_asset():
         for side in ('FRONT','BACK'):
             for t in (-.30,.30):
                 cx=w*t; half=min(.16 if fort else .32 if warehouse or omani else .38 if maghreb else .80 if shop and side=='FRONT' else .55,w*.12 if shop else w*.085)
+                if (twin_annex or palace is not None) and side=='BACK' and floor==0:
+                    door_half=.70 if palace is not None else .60
+                    openings.append((side,cx-door_half,cx+door_half,0.,2.16))
+                    continue
                 balcony=regional and (iberian or ottoman) and floor>0 and side=='FRONT' and t<0
                 openings.append((side,cx-half,cx+half,z if balcony else z+window_bottom,z+window_top))
                 if balcony: balconies.add(len(openings)-1)
@@ -1740,7 +1854,252 @@ def building_asset():
         faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
         faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
         return mesh_object(name,verts,faces,mat)
-    prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    terrain=spec.get('terrainFoundation')
+    terrain_evidence=None
+    if terrain is None:
+        prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    else:
+        # 전후·좌우 경사, 실측 9점 또는 세 구간의 단차 대지에 대응한다.
+        # 벽·지붕·실내 바닥은 수평으로 유지하고 기초 하부만 지형에 맞춘다.
+        front_drop=float(terrain['frontDrop'])
+        back_drop=float(terrain['backDrop'])
+        terraces=terrain.get('terraceDrops')
+        slope=float(terrain['approachGrade']) if terraces is not None else (front_drop-back_drop)/d
+        cross_grade=float(terrain.get('crossGrade',0.))
+        embed=.12
+        corners=[(-hw,-hd),(hw,-hd),(hw,hd),(-hw,hd)]
+        corner_drops=[(front_drop if y<0 else back_drop)+cross_grade*x for x,y in corners]
+        samples=terrain.get('sampleDrops')
+        terrace_lengths=None
+        cliff_arcade_evidence=None
+        if terraces is not None:
+            boundaries=[hd]+[hd-d*fraction for fraction in terrain['terraceBreaks']]+[-hd]
+            terrace_lengths=[boundaries[i]-boundaries[i+1] for i in range(3)]
+            # 하나의 폐합된 기초 메시: 일반 단차 또는 뒤쪽 아치 지지 바닥판.
+            cliff_arcade=terrain.get('cliffArcade',False)
+            foundation_profile=[(hd,0.)]
+            for i,drop in enumerate(terraces):
+                bottom=-.26 if cliff_arcade and i==2 else -drop-embed
+                foundation_profile.extend(((boundaries[i],bottom),(boundaries[i+1],bottom)))
+            foundation_profile.append((-hd,0.))
+            prism('Architecture_Foundation',foundation_profile,-hw,hw,stone,True)
+            if cliff_arcade:
+                # 후면의 낮은 실측 대지에 접지하는 2열 석조 아치.
+                # 빈 아치 공간을 실제 단면으로 만들어 바닥판을 연결한다.
+                pier=.45
+                bays=math.ceil((w-pier)/2.8)
+                opening=(w-(bays+1)*pier)/bays
+                radius=opening/2
+                rise=min(radius,.75)
+                deck_bottom=-.26
+                crown=deck_bottom-.32
+                spring=crown-rise
+                base=-terraces[2]-embed
+                if opening<1. or spring-base<.55:
+                    raise RuntimeError('BUILDING_CLIFF_ARCADE_CLEARANCE_UNSUPPORTED')
+                segments=12 if lod=='NEAR' else 8 if lod=='MID' else 6
+                arcade_profile=[(-hw,base)]
+                for i in range(bays):
+                    left=-hw+pier+i*(opening+pier)
+                    center=left+radius
+                    right=left+opening
+                    arcade_profile.extend(((left,base),(left,spring)))
+                    for j in range(1,segments):
+                        angle=math.pi*(1.-j/segments)
+                        arcade_profile.append((center+radius*math.cos(angle),spring+rise*math.sin(angle)))
+                    arcade_profile.extend(((right,spring),(right,base)))
+                arcade_profile.extend(((hw,base),(hw,deck_bottom),(-hw,deck_bottom)))
+                rear_start=-boundaries[2]
+                rear_length=terrace_lengths[2]
+                for row,fraction in enumerate((.25,.75)):
+                    center_y=rear_start+rear_length*fraction
+                    prism('Architecture_CliffArcade_%d'%row,arcade_profile,
+                          center_y-.20,center_y+.20,stone)
+                cliff_arcade_evidence={'rows':2,'baysPerRow':bays,'piersPerRow':bays+1,
+                    'clearOpeningMeters':opening,'archRiseMeters':rise,'archSegments':segments,
+                    'minimumSpringClearanceMeters':spring-base,'deckThicknessMeters':.26,
+                    'pierWidthMeters':pier,'groundEmbedMeters':embed,
+                    'rearGroundDropMeters':terraces[2],'geometricConnectionOnly':True,
+                    'loadCapacityVerified':False,'runtimeVerified':False}
+        elif samples is not None:
+            grid=[(x,y) for y in (-hd,0.,hd) for x in (-hw,0.,hw)]
+            foundation_vertices=[(x,y,-drop-embed) for (x,y),drop in zip(grid,samples)]
+            foundation_vertices.extend((x,y,0.) for x,y in grid)
+            foundation_faces=[]
+            for row in range(2):
+                for col in range(2):
+                    a=row*3+col
+                    b,c,e=a+1,a+4,a+3
+                    # 비평면 하부는 삼각 분할하고 수평 상부와 바깥 둘레를 폐합한다.
+                    foundation_faces.extend(((c,b,a),(e,c,a),(a+9,b+9,c+9),(a+9,c+9,e+9)))
+            perimeter=(0,1,2,5,8,7,6,3)
+            for i,a in enumerate(perimeter):
+                b=perimeter[(i+1)%len(perimeter)]
+                foundation_faces.append((a,b,b+9,a+9))
+            mesh_object('Architecture_Foundation',foundation_vertices,foundation_faces,stone)
+            corner_drops=[samples[i] for i in (0,2,8,6)]
+        elif cross_grade==0.:
+            prism('Architecture_Foundation',
+                  [(-hd,-back_drop-embed),(hd,-front_drop-embed),(hd,0.),(-hd,0.)],
+                  -hw,hw,stone,True)
+        else:
+            foundation_vertices=[(x,y,-drop-embed) for (x,y),drop in zip(corners,corner_drops)]
+            foundation_vertices.extend((x,y,0.) for x,y in corners)
+            mesh_object('Architecture_Foundation',foundation_vertices,
+                        [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],stone)
+        landing=.85
+        tread=.28
+        half_width=arch_radius+.15
+        cross_delta=abs(cross_grade)*half_width
+        chosen=None
+        for count in range(1,17):
+            run=landing+count*tread
+            approach_drop=front_drop+slope*run
+            riser=approach_drop/(count+1)
+            # 양쪽 최종 단높이와 모든 수평 디딤판의 가장 높은 지면을 확인한다.
+            min_clearance=min(front_drop+min(0.,slope*landing)-cross_delta,
+                min(front_drop+min(slope*(landing+(k-1)*tread),slope*(landing+k*tread))
+                    -cross_delta-k*riser for k in range(1,count+1)))
+            if (.10<=riser-cross_delta and riser+cross_delta<=.18
+                    and .20<=approach_drop-cross_delta and approach_drop+cross_delta<=2.5
+                    and min_clearance>=.02 and embed-cross_delta>=.02):
+                chosen=(count,run,approach_drop,riser,min_clearance)
+                break
+        if chosen is None:
+            raise RuntimeError('BUILDING_TERRAIN_ENTRANCE_STAIR_UNSUPPORTED')
+        count,run,approach_drop,riser,min_clearance=chosen
+        end=hd+run
+        profile=[(hd,-front_drop-embed),(end,-approach_drop-embed)]
+        for k in range(count,0,-1):
+            x=hd+landing+k*tread
+            profile.extend(((x,-k*riser),(x-tread,-k*riser)))
+        profile.extend(((hd+landing,0.),(hd,0.)))
+        prism('Architecture_TerrainEntranceStairs',profile,-half_width,half_width,stone,True)
+        # 지정된 현장에서 높은 계단의 바깥쪽에 낮은 석재 측벽을 만든다.
+        # 계단 상부 형상을 따라가며 보행 폭을 침범하지 않는다. 실제 토압 설계는 별도다.
+        retaining_count=0
+        if terrain.get('retainingWalls',False) and approach_drop+cross_delta>.60:
+            wall_width=.16
+            coping=.12
+            for sign in (-1,1):
+                x0,x1=(half_width,half_width+wall_width) if sign>0 else (-half_width-wall_width,-half_width)
+                extra_embed=max(0.,cross_grade*x0,cross_grade*x1)
+                wall_profile=[(p,z-extra_embed) for p,z in profile[:2]]
+                wall_profile.extend((p,z+coping) for p,z in profile[2:])
+                prism('Architecture_TerrainStairSideWall_%d'%sign,wall_profile,x0,x1,stone,True)
+                retaining_count+=1
+        # 난간은 보행 폭 바깥으로 배치하여 정면 출입구를 가리지 않는다.
+        if approach_drop+cross_delta>.60:
+            for sign in (-1,1):
+                x=sign*(half_width-.035)
+                for k in range(count+1):
+                    p=hd+landing-.14 if k==0 else hd+landing+(k-.5)*tread
+                    z=-k*riser
+                    prism('Architecture_TerrainRailPost_%d_%d'%(sign,k),
+                          [(p-.025,z),(p+.025,z),(p+.025,z+.92),(p-.025,z+.92)],
+                          x-.025,x+.025,timber,True)
+                prism('Architecture_TerrainHandrail_%d'%sign,
+                      [(hd+landing-.14,.87),(end-.14,-count*riser+.87),
+                       (end-.14,-count*riser+.97),(hd+landing-.14,.97)],
+                      x-.035,x+.035,timber,True)
+        terrain_evidence={'method':'SUPPLIED_THREE_TERRACE_PROFILE' if terraces is not None else
+                ('SUPPLIED_TRIANGULATED_3X3_GRID' if samples is not None else
+                ('SUPPLIED_COMPOUND_PLANAR_GRADE' if cross_grade else 'SUPPLIED_LONGITUDINAL_GRADE')),
+            'frontDropMeters':front_drop,'backDropMeters':back_drop,
+            'foundationEmbedMeters':embed,'grade':slope,'crossGrade':cross_grade,
+            'foundationCornerDropMeters':dict(zip(('FRONT_LEFT','FRONT_RIGHT','BACK_RIGHT','BACK_LEFT'),corner_drops)),
+            'foundationSampleDropsMeters':samples,'foundationSampleCount':len(samples) if samples is not None else (0 if terraces is not None else 4),
+            'terraceDropsMeters':terraces,'terraceSegmentLengthsMeters':terrace_lengths,
+            'terraceBreakFractions':terrain.get('terraceBreaks'),'terraceStepCount':2 if terraces is not None else 0,
+            'cliffArcadeEvidence':cliff_arcade_evidence,
+            'stairSideWallCount':retaining_count,'stairSideWallGeometricOnly':True,
+            'approachTerrainModel':'SUPPLIED_APPROACH_GRADE' if terraces is not None else 'EXTRAPOLATED_FRONT_PLANE',
+            'soilPressureVerified':False,
+            'floorElevationMeters':0.,'minimumTreadClearanceMeters':min_clearance,
+            'approachRiserRangeMeters':[riser-cross_delta,riser+cross_delta],
+            'entranceRunMeters':run,'entranceRiserCount':count+1,'entranceTreadCount':count,
+            'entranceRiserMeters':riser,'entranceTreadMeters':tread,
+            'entranceLandingMeters':landing,'approachDropMeters':approach_drop,
+            'terrainSamplesRequired':True,'terrainRuntimeVerified':False,
+            'loadCapacityVerified':False}
+    # [별관 증축] 본채 뒤쪽에 지붕 있는 통로와 독립실을 연결한다.
+    annex_evidence=None
+    if annex is not None:
+        aw,ad,cl=(float(annex[key]) for key in ('width','depth','corridorLength'))
+        ahw=aw/2
+        corridor_half=.60
+        t=.22
+        start=hd+cl
+        end=start+ad
+        room_h=2.50
+        corridor_h=2.24
+        # 동일 바닥 높이의 단일 또는 복수 별관. 기존 압출·재질·내보내기 경로를 공유한다.
+        centers=(-.30*w,.30*w) if twin_annex else (0.,)
+        rx=corridor_half+t+.10
+        rise_annex=min(.90,ahw*.42)
+        outer=ahw+.22
+        edge=room_h-.10
+        for wing,cx in enumerate(centers):
+            suffix=('_%d'%wing) if twin_annex else ''
+            prism('Architecture_AnnexCorridorFoundation'+suffix,
+                  [(cx-corridor_half-t,-.26),(cx+corridor_half+t,-.26),
+                   (cx+corridor_half+t,0.),(cx-corridor_half-t,0.)],hd,start,stone)
+            prism('Architecture_AnnexFoundation'+suffix,
+                  [(cx-ahw,-.26),(cx+ahw,-.26),(cx+ahw,0.),(cx-ahw,0.)],start,end,stone)
+            for side,x0,x1 in (('Left',cx-corridor_half-t,cx-corridor_half),
+                                ('Right',cx+corridor_half,cx+corridor_half+t)):
+                inward=twin_annex and ((cx<0. and side=='Right') or (cx>0. and side=='Left'))
+                if inward:
+                    # 안뜰을 향한 폭 1m·높이 2.10m의 실제 옆문.
+                    mid=(hd+start)/2
+                    for part,y0,y1,z0,z1 in (
+                            ('Front',hd,mid-.50,0.,corridor_h),
+                            ('Back',mid+.50,start,0.,corridor_h),
+                            ('Lintel',mid-.50,mid+.50,2.10,corridor_h)):
+                        prism('Architecture_AnnexCourtyardDoor_'+side+'_'+part+suffix,
+                              [(x0,z0),(x1,z0),(x1,z1),(x0,z1)],y0,y1,wall)
+                else:
+                    prism('Architecture_AnnexCorridorWall_'+side+suffix,
+                          [(x0,0.),(x1,0.),(x1,corridor_h),(x0,corridor_h)],hd,start,wall)
+            prism('Architecture_AnnexCorridorRoof'+suffix,
+                  [(cx-rx,corridor_h),(cx,corridor_h+.22),(cx+rx,corridor_h),
+                   (cx+rx,corridor_h+.10),(cx,corridor_h+.32),(cx-rx,corridor_h+.10)],hd,start,roof)
+            prism('Architecture_AnnexFrontWall'+suffix,
+                  [(cx-ahw,0.),(cx-corridor_half,0.),(cx-corridor_half,2.16),(cx+corridor_half,2.16),
+                   (cx+corridor_half,0.),(cx+ahw,0.),(cx+ahw,room_h),(cx-ahw,room_h)],start,start+t,wall)
+            for side,x0,x1 in (('Left',cx-ahw,cx-ahw+t),('Right',cx+ahw-t,cx+ahw)):
+                prism('Architecture_AnnexSideWall_'+side+suffix,
+                      [(x0,0.),(x1,0.),(x1,room_h),(x0,room_h)],start+t,end-t,wall)
+            window_half=.42
+            for name,x0,x1,z0,z1 in (
+                    ('Left',cx-ahw,cx-window_half,0.,room_h),('Right',cx+window_half,cx+ahw,0.,room_h),
+                    ('Sill',cx-window_half,cx+window_half,0.,1.0),('Lintel',cx-window_half,cx+window_half,1.90,room_h)):
+                prism('Architecture_AnnexBackWall_'+name+suffix,
+                      [(x0,z0),(x1,z0),(x1,z1),(x0,z1)],end-t,end,wall)
+            prism('Architecture_AnnexRoof'+suffix,[(cx-outer,edge),(cx,room_h+rise_annex),(cx+outer,edge),
+                  (cx+outer,edge+.12),(cx,room_h+rise_annex+.12),(cx-outer,edge+.12)],start,end+.22,roof)
+            for side,y0,y1 in (('Front',start,start+t),('Back',end-t,end)):
+                prism('Architecture_AnnexGable_'+side+suffix,
+                      [(cx-ahw,room_h),(cx+ahw,room_h),(cx,room_h+rise_annex)],y0,y1,wall)
+        courtyard_width=None
+        if twin_annex:
+            courtyard_width=centers[1]-centers[0]-aw
+            # 앞쪽 통로 사이와 뒤쪽 별관 사이의 바닥을 같은 높이로 연결한다.
+            for name,x0,x1,y0,y1 in (
+                    ('Approach',centers[0]+corridor_half+t,centers[1]-corridor_half-t,hd,start),
+                    ('Open',centers[0]+ahw,centers[1]-ahw,start,end)):
+                prism('Architecture_AnnexCourtyard_'+name,
+                      [(x0,-.12),(x1,-.12),(x1,0.),(x0,0.)],y0,y1,stone)
+        annex_evidence={'rearAnnexCount':len(centers),'layout':'TWIN_COURTYARD' if twin_annex else 'SINGLE',
+            'corridorLengthMeters':cl,'corridorClearWidthMeters':1.20,
+            'doorClearHeightMeters':2.16,'annexWidthMeters':aw,'annexDepthMeters':ad,
+            'annexClearFloorAreaSquareMeters':(aw-2*t)*(ad-2*t),
+            'courtyardClearWidthMeters':courtyard_width,
+            'courtyardRoofClearWidthMeters':courtyard_width-.44 if twin_annex else None,
+            'courtyardOpenAreaSquareMeters':courtyard_width*ad if twin_annex else None,
+            'courtyardSideDoorCount':2 if twin_annex else 0,
+            'floorElevationMeters':0.,'rearWindowOpeningMeters':[.84,.90],
+            'runtimeTraversalVerified':False,'collisionVerified':False}
     # [연결부 보강] 기초에 닿는 네 모서리 부재와 처마 아래 연속 둘레 띠.
     # 벽 안쪽 접합면만 사용하고 원래 외곽과 문·창의 빈 공간을 유지한다.
     bracing_evidence=None
@@ -2382,6 +2741,166 @@ def building_asset():
                       [(y-.025,z),(y+.025,z),(y+.025,z+.92),(y-.025,z+.92)],x-.025,x+.025,timber,True)
             prism('Architecture_StiltStairRail_'+str(sign),
                   [(hd+.75,lift+.87),(start,.87),(start,.97),(hd+.75,lift+.97)],x-.04,x+.04,timber,True)
+    palace_evidence=None
+    if palace is not None:
+        # 기존 대전 뒤쪽의 개방 회랑과 두 개의 2층 별궁. 동일 기초 및 재질 사용.
+        ww,wd,gd=(float(palace[key]) for key in ('wingWidth','wingDepth','galleryDepth'))
+        centers=(-.30*w,.30*w)
+        start=hd+gd
+        end=start+wd
+        t=.24
+        floor_h=2.50
+        upper_h=2*floor_h
+        gallery_h=2.52
+        gap=.60*w-ww
+        prism('Architecture_PalaceGalleryFoundation',
+              [(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],hd,start,stone)
+        prism('Architecture_PalaceGalleryRoof',
+              [(-start,gallery_h),(-hd,gallery_h+.30),(-hd,gallery_h+.44),(-start,gallery_h+.14)],
+              -hw,hw,roof,True)
+        for i,x in enumerate((-hw+.15,-gap/2-.12,gap/2+.12,hw-.15)):
+            prism('Architecture_PalaceGalleryPier_%d'%i,
+                  [(x-.10,0.),(x+.10,0.),(x+.10,gallery_h),(x-.10,gallery_h)],start-.30,start-.10,stone)
+        prism('Architecture_PalaceCourtyardFloor',
+              [(-gap/2,-.12),(gap/2,-.12),(gap/2,0.),(-gap/2,0.)],start,end,stone)
+        stair_count=14
+        stair_rise=floor_h/stair_count
+        stair_start=start+t+1.0
+        stair_end=end-t-1.10
+        tread=(stair_end-stair_start)/(stair_count-1)
+        for wing,cx in enumerate(centers):
+            x0,x1=cx-ww/2,cx+ww/2
+            ix0,ix1=x0+t,x1-t
+            stair_left=ix1-1.05
+            suffix='_%d'%wing
+            prism('Architecture_PalaceWingFoundation'+suffix,
+                  [(x0,-.26),(x1,-.26),(x1,0.),(x0,0.)],start,end,stone)
+            # 정면 출입구와 상층 창을 연속 단면의 실제 빈 공간으로 제작.
+            prism('Architecture_PalaceWingEntrance'+suffix,
+                  [(x0,0.),(cx-.70,0.),(cx-.70,2.16),(cx+.70,2.16),(cx+.70,0.),
+                   (x1,0.),(x1,upper_h),(x0,upper_h)],start,start+t,wall)
+            for side,a,b in (('Left',x0,ix0),('Right',ix1,x1)):
+                prism('Architecture_PalaceWingSide_'+side+suffix,
+                      [(a,0.),(b,0.),(b,upper_h),(a,upper_h)],start+t,end-t,wall)
+            for part,a,b,lo,hi in (
+                    ('Left',x0,cx-.48,0.,upper_h),('Right',cx+.48,x1,0.,upper_h),
+                    ('Base',cx-.48,cx+.48,0.,1.0),('Middle',cx-.48,cx+.48,1.90,3.50),
+                    ('Top',cx-.48,cx+.48,4.40,upper_h)):
+                prism('Architecture_PalaceWingRear_'+part+suffix,
+                      [(a,lo),(b,lo),(b,hi),(a,hi)],end-t,end,wall)
+            # 상층 슬래브의 계단 통로를 실제로 비우고 상단 착지 공간을 연결한다.
+            for part,a,b,ya,yb in (
+                    ('Main',ix0,stair_left,start+t,end-t),
+                    ('Front',stair_left,ix1,start+t,stair_start),
+                    ('Landing',stair_left,ix1,stair_end,end-t)):
+                prism('Architecture_PalaceUpperFloor_'+part+suffix,
+                      [(a,floor_h-.16),(b,floor_h-.16),(b,floor_h),(a,floor_h)],ya,yb,stone)
+            # 회전 압출의 단면 좌표는 실제 -Y. 14개 단높이와 13개 디딤판.
+            profile=[(-stair_start,0.),(-stair_end,0.),(-stair_end,floor_h)]
+            for k in range(stair_count-1,0,-1):
+                ya=stair_start+(k-1)*tread
+                yb=stair_start+k*tread
+                profile.extend(((-yb,k*stair_rise),(-ya,k*stair_rise)))
+            prism('Architecture_PalaceWingStairs'+suffix,profile,stair_left,ix1,stone,True)
+            # 위층 개구부의 열린 측면 및 앞쪽에 난간 설치, 상단 출구는 비운다.
+            for i in range(5):
+                y=stair_start+(stair_end-stair_start)*i/4
+                prism('Architecture_PalaceUpperRailPost_%d'%i+suffix,
+                      [(stair_left-.045,floor_h),(stair_left+.015,floor_h),
+                       (stair_left+.015,floor_h+.95),(stair_left-.045,floor_h+.95)],y-.025,y+.025,timber)
+            prism('Architecture_PalaceUpperSideRail'+suffix,
+                  [(stair_left-.055,floor_h+.90),(stair_left+.025,floor_h+.90),
+                   (stair_left+.025,floor_h+.97),(stair_left-.055,floor_h+.97)],stair_start,stair_end,timber)
+            prism('Architecture_PalaceUpperFrontRail'+suffix,
+                  [(stair_left,floor_h+.90),(ix1,floor_h+.90),(ix1,floor_h+.97),(stair_left,floor_h+.97)],
+                  stair_start-.06,stair_start,timber)
+            for x in (stair_left+.06,ix1-.06):
+                prism('Architecture_PalaceUpperFrontPost_%d'%round(x*100)+suffix,
+                      [(x-.025,floor_h),(x+.025,floor_h),(x+.025,floor_h+.95),(x-.025,floor_h+.95)],
+                      stair_start-.06,stair_start-.01,timber)
+            rise_wing=min(.95,ww*.24)
+            outer=ww/2+.20
+            edge=upper_h-.10
+            prism('Architecture_PalaceWingRoof'+suffix,
+                  [(cx-outer,edge),(cx,upper_h+rise_wing),(cx+outer,edge),
+                   (cx+outer,edge+.12),(cx,upper_h+rise_wing+.12),(cx-outer,edge+.12)],start,end+.20,roof)
+            for side,ya,yb in (('Front',start,start+t),('Rear',end-t,end)):
+                prism('Architecture_PalaceWingGable_'+side+suffix,
+                      [(x0,upper_h),(x1,upper_h),(cx,upper_h+rise_wing)],ya,yb,wall)
+        palace_evidence={'centralHallCount':1,'galleryCount':1,'wingCount':2,'wingStoreys':2,
+            'courtyardClearWidthMeters':gap,'galleryDepthMeters':gd,'wingFloorHeightMeters':floor_h,
+            'wingStairRisers':stair_count,'wingStairRiserMeters':stair_rise,'wingStairTreadMeters':tread,
+            'wingStairWidthMeters':1.05,'wingUpperLandingMeters':1.10,
+            'runtimeTraversalVerified':False,'collisionVerified':False,'loadCapacityVerified':False}
+    compound_evidence=None
+    if compound is not None:
+        # 관문 후면에서 연결되는 세 성벽과 두 모서리 탑. 안뜰과 탑 내부는 비운다.
+        yd,tw=(float(compound[key]) for key in ('yardDepth','towerWidth'))
+        rear=hd+yd
+        tower_start=rear-tw
+        tower_h=h+.65
+        curtain_h=h-.45
+        ct=.55
+        tt=.38
+        # 안뜰 바닥은 외부 지형과 독립된 기존 기초 높이로 유지.
+        prism('Architecture_FortCourtyardFoundation',
+              [(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],hd,rear,stone)
+        curtain_spans=(('Left',-hw,-hw+ct,hd,tower_start),
+                       ('Right',hw-ct,hw,hd,tower_start),
+                       ('Rear',-hw+tw,hw-tw,rear-ct,rear))
+        merlons=0
+        for side,x0,x1,y0,y1 in curtain_spans:
+            prism('Architecture_FortCurtain_'+side,
+                  [(x0,0.),(x1,0.),(x1,curtain_h),(x0,curtain_h)],y0,y1,stone)
+            along_y=side!='Rear'
+            lo,hi=(y0,y1) if along_y else (x0,x1)
+            n=max(2,math.floor((hi-lo)/.95))
+            for k in range(n):
+                center=lo+(k+.5)*(hi-lo)/n
+                half=min(.25,(hi-lo)/n*.28)
+                a,b=center-half,center+half
+                if along_y:
+                    ax,bx,ay,by=x0,x1,a,b
+                else:
+                    ax,bx,ay,by=a,b,y0,y1
+                prism('Architecture_FortCurtainMerlon_%s_%d'%(side,k),
+                      [(ax,curtain_h),(bx,curtain_h),(bx,curtain_h+.36),(ax,curtain_h+.36)],ay,by,stone)
+                merlons+=1
+        for side,x0,x1 in (('Left',-hw,-hw+tw),('Right',hw-tw,hw)):
+            cx=(x0+x1)/2
+            door=.45
+            # 정면 탑 벽에는 바닥부터 열린 실제 출입구가 있다.
+            prism('Architecture_FortTowerFront_'+side,
+                  [(x0,0.),(cx-door,0.),(cx-door,2.10),(cx+door,2.10),
+                   (cx+door,0.),(x1,0.),(x1,tower_h),(x0,tower_h)],tower_start,tower_start+tt,stone)
+            for edge,ax,bx,ay,by in (
+                    ('Left',x0,x0+tt,tower_start+tt,rear-tt),
+                    ('Right',x1-tt,x1,tower_start+tt,rear-tt),
+                    ('Back',x0,x1,rear-tt,rear)):
+                prism('Architecture_FortTowerWall_'+side+'_'+edge,
+                      [(ax,0.),(bx,0.),(bx,tower_h),(ax,tower_h)],ay,by,stone)
+            prism('Architecture_FortTowerRoof_'+side,
+                  [(x0,tower_h),(x1,tower_h),(x1,tower_h+.18),(x0,tower_h+.18)],tower_start,rear,stone)
+            for edge,ax,bx,ay,by in (
+                    ('Front',x0,x1,tower_start,tower_start+tt),('Back',x0,x1,rear-tt,rear),
+                    ('Left',x0,x0+tt,tower_start+tt,rear-tt),('Right',x1-tt,x1,tower_start+tt,rear-tt)):
+                prism('Architecture_FortTowerParapet_'+side+'_'+edge,
+                      [(ax,tower_h+.18),(bx,tower_h+.18),(bx,tower_h+.58),(ax,tower_h+.58)],ay,by,stone)
+                along_y=edge in ('Left','Right')
+                lo,hi=(ay,by) if along_y else (ax,bx)
+                n=max(2,math.floor((hi-lo)/.9))
+                for k in range(n):
+                    center=lo+(k+.5)*(hi-lo)/n
+                    half=min(.22,(hi-lo)/n*.28)
+                    xa,xb,ya,yb=(ax,bx,center-half,center+half) if along_y else (center-half,center+half,ay,by)
+                    prism('Architecture_FortTowerMerlon_%s_%s_%d'%(side,edge,k),
+                          [(xa,tower_h+.58),(xb,tower_h+.58),(xb,tower_h+.94),(xa,tower_h+.94)],ya,yb,stone)
+                    merlons+=1
+        compound_evidence={'towerCount':2,'curtainWallCount':3,'merlonCount':merlons,
+            'courtyardDepthMeters':yd,'courtyardClearWidthMeters':w-2*tw,
+            'towerClearWidthMeters':tw-2*tt,'towerDoorWidthMeters':.90,
+            'towerDoorHeightMeters':2.10,'gatePassageWidthMeters':2*arch_radius,
+            'roofAccessProvided':False,'runtimeTraversalVerified':False,'loadCapacityVerified':False}
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
@@ -2407,6 +2926,10 @@ def building_asset():
         'authoredMeshCount':len(ASSET_OBJECTS),
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
         'structuralBracingEvidence':bracing_evidence,
+        'annexEvidence':annex_evidence,
+        'fortCompoundEvidence':compound_evidence,
+        'palaceCompoundEvidence':palace_evidence,
+        'terrainFoundationEvidence':terrain_evidence,
         'detailSilhouetteEvidence':silhouette_evidence,
         'openingGeometrySource':openings,
         'openingAndWallDimensionsIndependentOfDetail':True,
