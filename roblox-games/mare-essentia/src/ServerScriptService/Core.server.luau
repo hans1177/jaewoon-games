@@ -95,6 +95,7 @@ local ctx = {
 	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
 	practiceMatchId = function() return HttpService:GenerateGUID(false) end,
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
+	marketPermitId = function() return HttpService:GenerateGUID(false) end,
 	rng = function()
 		return random:NextNumber()
 	end,
@@ -674,6 +675,8 @@ local function loadSession(player)
 				if okS and st ~= nil then
 					session.state = st
 					session.savedCampaign = st.campaignId
+					session.marketSaveStamp = S.MarketOperator.stamp(saved)
+					st._marketOperatorReady = session.marketSaveStamp ~= nil and not st._marketOperatorInvalid
 					session.savedResearchFirst = D.FirstTechnologyResearch.read(st)
 				else
 					session.canSave = false
@@ -705,10 +708,12 @@ local function loadSession(player)
 end
 
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
-local function writePlayerSnapshot(player, session, data, claim, research, reservation)
+local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction)
 	local decision
+	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
-		decision = D.PlayerSnapshotGuard.decide(D, S.State, previous, session.savedCampaign, data, claim, research, reservation)
+		decision = D.PlayerSnapshotGuard.decide(D, S.State, previous, session.savedCampaign, data, claim, research, reservation,
+			session.marketSaveStamp, marketAction)
 		if decision == "stale" then return nil end
 		if decision == "replay" then return previous end
 		return data
@@ -716,6 +721,8 @@ local function writePlayerSnapshot(player, session, data, claim, research, reser
 	if stored then
 		session.savedCampaign = S.State.campaignKey(stored)
 		session.savedResearchFirst = D.FirstTechnologyResearch.read(stored)
+		session.marketSaveStamp = S.MarketOperator.stamp(stored)
+		if session.state then session.state._marketOperatorReady = session.marketSaveStamp ~= nil and not session.state._marketOperatorInvalid end
 	end
 	return stored, decision
 end
@@ -865,7 +872,7 @@ local function settleFirstTechnologyResearch(player, session, state, preferred, 
 	local queued = if preferred or awaiting then "연구는 완료됐어요. 최초 기록과 후원금은 장부에서 확인 중이에요." else ""
 	if not store or not session.canSave or not S.Econ.worldFirstDiscovery or session.saving or session.closing
 		or session.pendingRoyalGrant or session.firstResearchBusy or session.saveSuperseded or state.pendingBattle
-		or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid
+		or session.pendingMarketOperator or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid
 		or (state.municipalSale and state.municipalSale.stage == "reserved")
 		or (session.firstResearchActiveCalls or 0) > (if insideAction then 1 else 0) then return state, queued end
 	local now = os.clock()
@@ -1019,12 +1026,17 @@ local function settleMunicipalSupply(player, session, payload)
 		return stop(false, "도시 장부의 정산을 확인 중이에요. 잠시 뒤 같은 거래를 확인해 주세요.", false)
 	end
 	local changed
+	local finishStamp = HttpService:GenerateGUID(false)
 	local savedOk, stored = pcall(function()
 		return store:UpdateAsync(keyFor(player), function(previous)
 			if S.State.campaignKey(previous) ~= session.savedCampaign then return nil end
 			local nextSnapshot, finalStatus
 			nextSnapshot, finalStatus, changed = transfer.finish(previous, current.opId, outcome, receipt, D.Ports)
-			return if finalStatus == "paid" or finalStatus == "refunded" then nextSnapshot else nil
+			if finalStatus ~= "paid" and finalStatus ~= "refunded" then return nil end
+			if not changed then return previous end
+			local nextData = table.clone(nextSnapshot)
+			nextData.marketSaveStamp = finishStamp
+			return nextData
 		end)
 	end)
 	if not savedOk or not stored then
@@ -1037,8 +1049,72 @@ local function settleMunicipalSupply(player, session, payload)
 	end
 	-- Same transaction may have been finalized by a reconnected session before this reply.
 	local restored = install(stored, not changed)
+	session.marketSaveStamp = S.MarketOperator.stamp(stored)
+	state._marketOperatorReady = session.marketSaveStamp ~= nil and not state._marketOperatorInvalid
 	if not restored then return stop(false, "지급 결과를 불러오지 못했어요. 재접속해 주세요.", false) end
 	return complete(restored)
+end
+
+-- The entire retail transition is committed by the existing private player save.
+-- A timed-out write keeps this exact snapshot/request until the same marker is recovered.
+local function processMarketOperator(player, session, name, payload)
+	local state = session.state
+	local service = S.MarketOperator
+	local function answer(ok, message, include)
+		return { ok = ok, message = message or "",
+			view = if include and state and sessions[player] == session and not session.closing then S.View.build(state, ctx) else nil }
+	end
+	if not (state and store and session.canSave and session.marketSaveStamp and not state._marketOperatorInvalid)
+		or session.saveSuperseded or session.closing or session.saving or session.pendingRoyalGrant
+		or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid
+		or (state.municipalSale and state.municipalSale.stage == "reserved")
+		or session.firstResearchBusy or session.pendingFirstResearchSettlement or state.pendingBattle
+		or (session.inFlight or 0) > (if name then 1 else 0) then
+		return answer(false, "저장 가능한 가판대 장부를 잠시 뒤 다시 확인해 주세요.", false)
+	end
+	local now = os.clock()
+	if now - (session.lastMarketOperatorAttempt or -math.huge) < 6 then
+		return answer(false, "가판대 장부를 저장 중이에요. 잠시 뒤 다시 눌러 주세요.", name ~= nil)
+	end
+	local pending = session.pendingMarketOperator
+	if pending and name and (pending.action ~= name or payload.goodId ~= pending.goodId
+		or payload.quantity ~= pending.quantity or payload.price ~= pending.price) then
+		return answer(false, if pending.action then "직전 거래를 확인 중이에요. 같은 요청을 다시 확인해 주세요."
+			else "팔린 물건의 장부를 확인 중이에요. 확인이 끝나면 대금이 표시돼요.", false)
+	end
+	session.saving, session.marketOperatorBusy = true, true
+	local ok, stored, decision = pcall(function()
+		if not pending then
+			local draft = table.clone(state)
+			draft.cargo, draft.basis = table.clone(state.cargo), table.clone(state.basis)
+			local changed, message
+			if name then changed, message = service.handlers[name](draft, payload, ctx)
+			else changed = service.settle(draft, ctx) end
+			if not changed then return nil, message or "" end
+			pending = { action = name, snapshot = S.State.serialize(draft), message = message or "",
+				goodId = payload and payload.goodId, quantity = payload and payload.quantity, price = payload and payload.price }
+			session.pendingMarketOperator = pending
+		end
+		session.lastMarketOperatorAttempt = now
+		return writePlayerSnapshot(player, session, pending.snapshot, nil, nil, nil, true)
+	end)
+	session.saving, session.marketOperatorBusy = false, false
+	if not ok then
+		return answer(false, "가판대 장부 결과가 아직 확인되지 않았어요. 잠시 뒤 다시 확인해 주세요.", false)
+	end
+	if not pending then return answer(false, decision, name ~= nil) end
+	if not stored or service.stamp(stored) ~= service.stamp(pending.snapshot) then
+		session.saveSuperseded = true
+		session.pendingMarketOperator = nil
+		return answer(false, "다른 접속에서 장부가 바뀌었어요. 재접속해 주세요.", false)
+	end
+	if sessions[player] ~= session then return answer(false, "", false) end
+	state.marketOperator = pending.snapshot.marketOperator
+	if pending.action == "MarketOperatorOpen" then state._marketOperatorAudience = nil end
+	state.coins, state.cargo, state.basis = stored.coins, table.clone(stored.cargo), table.clone(stored.basis)
+	session.pendingMarketOperator = nil
+	session.dirty = false
+	return answer(true, pending.message, name ~= nil)
 end
 
 local function onInvoke(player, action, payload)
@@ -1063,10 +1139,16 @@ local function onInvoke(player, action, payload)
 	if session.saveSuperseded then
 		return { ok = false, message = "다른 접속에서 저장이 갱신됐어요. 다시 접속해 주세요." }
 	end
+	if session.state and session.state._marketOperatorInvalid then
+		return { ok = false, message = "예약한 시장 화물을 안전하게 읽지 못했어요. 기존 장부는 수정하지 않았어요." }
+	end
 	if session.pendingRoyalGrant and action ~= "RoyalGrantClaim" then
 		return { ok = false, message = "왕실 장부 정산 중이에요. 후원금 받기를 다시 누르면 확인할 수 있어요." }
 	end
 	if session.supplyBusy then return { ok = false, message = "조달 장부 정산 중이에요." } end
+	if session.marketOperatorBusy or (session.pendingMarketOperator and not S.MarketOperator.handlers[action]) then
+		return { ok = false, message = "가판대 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요." }
+	end
 	if session.firstResearchBusy or (session.pendingFirstResearchSettlement and action ~= "State") then
 		return { ok = false, message = "연구 후원 장부를 확인 중이에요. 입금이 확인되면 이어서 플레이할 수 있어요." }
 	end
@@ -1077,7 +1159,7 @@ local function onInvoke(player, action, payload)
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
 			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" or action == "HaggleBoardInput" then return { ok = false, message = "너무 빨라요" } end
-			if action == "RoyalGrantClaim" or session.pendingSupplyStart or (session.state and (session.state._firstSupplyInvalid
+			if action == "RoyalGrantClaim" or session.pendingMarketOperator or session.pendingSupplyStart or (session.state and (session.state._firstSupplyInvalid
 				or (session.state.municipalSale and session.state.municipalSale.stage == "reserved"))) then
 				return { ok = false, message = "잠시 뒤 다시 눌러 주세요." }
 			end
@@ -1216,6 +1298,17 @@ local function onInvoke(player, action, payload)
 		return wardrobeReply(true, if desired then "의상을 입었어요." else "기본 선장 의상으로 돌아갔어요.")
 	end
 	S.Room.sync(state)
+	state._marketOperatorReady = store ~= nil and session.canSave == true and session.marketSaveStamp ~= nil
+		and not state._marketOperatorInvalid
+	if action == "MarketOperatorPermitStart" then
+		-- Permit audience is session-only; the Open choice below is the durable grant.
+		if session.saving or session.pendingMarketOperator or state.pendingBattle or (session.inFlight or 0) > 1 then
+			return { ok = false, message = "현재 거래소 심사를 받을 수 없어요." }
+		end
+		local ok, note = S.MarketOperator.handlers[action](state, payload, ctx)
+		return { ok = ok, message = note, view = S.View.build(state, ctx) }
+	end
+	if S.MarketOperator.handlers[action] then return processMarketOperator(player, session, action, payload) end
 
 	if action == "RoyalGrantClaim" then
 		return claimRoyalGrant(player, session, state, payload.year)
@@ -1292,6 +1385,7 @@ local function onInvoke(player, action, payload)
 		-- [자산 우선순위] 서버가 확정한 항구 이동만 반영한다. 저장·원격 요청 계약은 그대로다.
 		local portAttribute = "MareAssetPort_" .. player.UserId
 		if script:GetAttribute(portAttribute) ~= state.portId then
+			state._marketOperatorAudience = nil
 			script:SetAttribute(portAttribute, state.portId)
 		end
 		-- [숙련 입장] 임시 입장 확인은 영구 상태를 바꾸지 않아 저장하지 않는다.
@@ -1473,6 +1567,7 @@ task.spawn(function()
 			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)
 			local retryAt = techId and session.firstResearchRetry and session.firstResearchRetry[techId] or 0
 			if techId and store and S.Econ.worldFirstDiscovery and session.canSave and not session.saveSuperseded and not session.pendingRoyalGrant
+				and not session.pendingMarketOperator
 				and not state.pendingBattle and not session.saving and not session.closing
 				and (session.firstResearchActiveCalls or 0) == 0 and os.clock() >= retryAt then
 				task.spawn(function()
@@ -1480,6 +1575,12 @@ task.spawn(function()
 					if note ~= "" and not D.FirstTechnologyResearch.pending(updated, techId) and not session.saveSuperseded then
 						session.firstResearchNotice = note
 					end
+				end)
+			elseif state and not session.saving and not session.closing and (session.inFlight or 0) == 0
+				and (session.pendingMarketOperator or (state._marketOperatorReady and S.MarketOperator.hasListings(state))) then
+				task.spawn(function()
+					processMarketOperator(player, session)
+					if session.dirty and not session.pendingMarketOperator then saveSession(player) end
 				end)
 			elseif session.dirty and not session.saving and not session.closing then
 				task.spawn(saveSession, player)
