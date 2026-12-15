@@ -111,9 +111,9 @@ const DOMAIN_PATTERNS=freeze({
   RECOVERY:/recovery|recover|retry|requeue|bottleneck|stale|checkpoint|fallback|repair.?loop|resume.?exact/i,
   SECURITY:/security|malware|virus|attack|secret|token|credential|supply.?chain|prompt.?injection|exfiltrat|backdoor|privilege|tamper/i,
   PERFORMANCE:/performance|fps|frame|memory|cpu|jank|pool|latency/i,
-  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
-  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
-  LIVING_MOTION:/living.?motion|idle.?breath|breath|locomotion.?blend|idle.?walk.?run|turn.?smooth|secondary.?motion|foot.?slid|후행.?움직임|숨쉬기|부드러운.?이동/i,
+  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model|\bglb\b|mesh|rigging|skin.?weight|자산.?제작|원본.?제작|메시|골격|리깅|스킨.?가중치|텍스처|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
+  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|mesh.?reduc|skin.?deform|uv.?seam|자산.?가공|피부.?변형|메시.?경량화|텍스처.?압축|가중치.?보정|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
+  LIVING_MOTION:/living.?motion|idle.?breath|breath|locomotion.?blend|idle.?walk.?run|turn.?smooth|secondary.?motion|foot.?slid|foot.?plant|접지|발.?미끄럼|보행.?모션|기립.?모션|후행.?움직임|숨쉬기|부드러운.?이동/i,
   ANIMATION_FEEL:/animation.?feel|anticipation|hit.?stop|recoil|recovery|overshoot|settle|smear|squash|stretch|타격감|반동|복귀|예비.?동작/i,
   VFX:/\bvfx\b|particle|trail|afterimage|hit.?flash|shockwave|impact.?wave|telegraph|glow|이펙트|잔상|파티클|충격파/i,
   AUDIO_FEEL:/audio.?feel|adaptive.?music|music.?state|crossfade|beat.?aware|mute|volume|audio.?context|sound.?effect|bgm|음악|효과음|사운드/i,
@@ -1403,6 +1403,8 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
   // Clothing fitting tasks should not be led by unrelated generic Roblox history.
   const fittingScope=/clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|rouen-wardrobe|복장[ \t]*피팅|의상[ \t]*관통/i;
   const fittingTask=fittingScope.test(codingScopeText);
+  const assetTask=[...primaryDomains,...secondaryDomains].some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d))
+    &&/asset|\bglb\b|mesh|rigging|texture|material|자산|제작기|메시|골격|리깅|스킨|재질|텍스처|가축|복장/i.test(clean(task.goal)+' '+(task.responsibleFiles||[]).join(' '));
   const ranked=(normalizedExperience.records||[]).filter(record=>record.verified===true&&record.reusable===true
     &&record.retrievalEligible!==false&&knowledgeStateFor(mastery,'EXPERIENCE',record.id)!=='RETIRED').map(record=>{
     let score=0;const reasons=[];
@@ -1439,6 +1441,17 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
     const fittingRecord=fittingScope.test([record.problem,record.goal,record.change,record.failureCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[]),...(record.evidence||[])].join(' '));
     if(fittingTask&&fittingRecord&&engine&&lower(record.engine)===engine){score+=60;reasons.push('same-verified-fitting-domain');}
     if(fittingTask&&!fittingRecord&&!sameFailure&&!sameAssetMotion&&!overlap)return {record,score:0,reasons:[]};
+    if(assetTask){
+      const assetDomains=inferDomains([record.problem,record.goal,record.change,record.failureCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].join(' '),'');
+      const relevantAsset=assetDomains.some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d));
+      const verifiedAssetPass=upper(record.outcome)==='PASS'&&relevantAsset&&nativePositiveMasteryAllowed(record,'ASSET_PRODUCTION');
+      const verifiedAssetFailure=upper(record.outcome)==='FAIL'&&relevantAsset
+        &&record.infrastructureFailure!==true&&!(record.evidence||[]).some(v=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(clean(v)));
+      // 실제 자산 실패/성공을 먼저 전달한다. 일반 클라우드 성공은 자산 제작 성과로 추천하지 않는다.
+      if(verifiedAssetPass||verifiedAssetFailure){score+=80;reasons.push('verified-asset-production-feedback');}
+      else if(relevantAsset&&upper(record.outcome)==='PASS'&&lower(record.engine)==='roblox'&&!verifiedAssetPass)return {record,score:0,reasons:[]};
+      else if(!sameFailure&&!sameAssetMotion&&!overlap)return {record,score:0,reasons:[]};
+    }
     score+=Math.min(10,Math.log2(Math.max(1,Number(record.confirmations)||1)+1)*2);
     score+=knowledgeEffectAdjustment(mastery,'EXPERIENCE',record.id);
     return {record,score:Number(score.toFixed(3)),reasons};
@@ -3524,6 +3537,19 @@ function verifiedRobloxCloudRuntimeBinding(item={}){
     :runtime?.studioAssetSelectionMatched===true);
   const expectedAtoms=uniq(asset?.expectedStudioAssetAtoms||[]).sort();
   const observedAtoms=uniq(asset?.observedStudioAssetAtoms||[]).sort();
+  // 자산 학습은 일반 실행 통과와 분리한다. 실제 선택 원자, 선택 지문, 라이브러리 판본,
+  // 동일 실행 리비전/아티팩트까지 일치한 경우만 기존 자산 경험치/재사용 근거로 인정한다.
+  const exactAssetLearning=Boolean(assetBindingRequired&&exactAsset&&assetBindingPassed
+    &&asset.targetEngineAtomMatch===true&&asset.targetEngineFingerprintMatch===true
+    &&asset.targetEngineLibraryVersionMatch===true
+    &&expectedAtoms.length>0&&expectedAtoms.every(v=>/^[A-Z0-9_]{1,100}$/.test(v))
+    &&JSON.stringify(expectedAtoms)===JSON.stringify(observedAtoms)
+    &&clean(asset.expectedSelectionFingerprint)&&clean(asset.expectedSelectionFingerprint)===clean(asset.observedSelectionFingerprint)
+    &&Number.isSafeInteger(Number(asset.expectedLibraryVersion))&&Number(asset.expectedLibraryVersion)>0
+    &&Number(asset.expectedLibraryVersion)===Number(asset.observedLibraryVersion)
+    &&clean(runtime.sourceRevision)===sourceRevision&&clean(runtime.artifactIdentity)===artifactIdentity
+    &&Number.isSafeInteger(artifactRunId)&&artifactRunId>0&&Number(runtime.artifactRunId)===artifactRunId
+    &&clean(runtime.universeId)===universeId&&Number(runtime.candidateVersionNumber)===versionNumber);
   const exactAssetMismatch=Boolean(exactCandidate&&cloudObserved&&exactRuntimeIdentity&&assetBindingRequired&&exactAsset
     &&asset.targetEngineStudioAssetApplied===true&&asset.targetEngineSelectionMatched===false
     &&asset.targetEngineAtomMatch===false&&expectedAtoms.length>0&&observedAtoms.length>0
@@ -3537,14 +3563,14 @@ function verifiedRobloxCloudRuntimeBinding(item={}){
     &&serverClientPassed&&mobileUiPassed&&independentQaPassed&&regressionPassed
     &&(!saveRequired||datastorePassed)&&(!multiplayerRequired||multiplayerPassed)&&assetBindingPassed
   );
-  return{pass,candidate,runtime,sourceRevision,artifactIdentity,artifactRunId,universeId,placeId,versionNumber,datastorePassed,multiplayerPassed,saveRequired,multiplayerRequired,assetBindingRequired,assetBindingPassed,exactAssetMismatch,expectedAtoms,observedAtoms};
+  return{pass,candidate,runtime,sourceRevision,artifactIdentity,artifactRunId,universeId,placeId,versionNumber,datastorePassed,multiplayerPassed,saveRequired,multiplayerRequired,assetBindingRequired,assetBindingPassed,exactAssetLearning,exactAssetMismatch,expectedAtoms,observedAtoms,asset};
 }
 function verifiedRobloxCloudReusablePatterns(binding={}){
   const domains=['ROBLOX_REMOTE_SECURITY','ROBLOX_REPLICATION','ROBLOX_CHARACTER_STATE','ROBLOX_TOUCH_INPUT','ROBLOX_UI_STATE'];
   if(binding?.datastorePassed===true)domains.push('ROBLOX_DATASTORE');
   if(binding?.multiplayerPassed===true)domains.push('ROBLOX_MULTIPLAYER');
   // 기존 공식 클라우드 자산 연결 증거가 있을 때만 자산 제작·가공 학습으로 환류한다.
-  if(binding?.pass===true&&binding.assetBindingRequired===true&&binding.assetBindingPassed===true)domains.push('ASSET_PRODUCTION','ASSET_ADAPTATION');
+  if(binding?.pass===true&&binding.exactAssetLearning===true)domains.push('ASSET_PRODUCTION','ASSET_ADAPTATION');
   return uniq(domains.map(domain=>'verified-open-cloud-runtime:'+lower(domain).replaceAll('_','-')));
 }
 export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}){
@@ -3594,7 +3620,9 @@ export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}
       binding.multiplayerPassed?'roblox-multiplayer:PASS':'roblox-multiplayer:NOT_REQUIRED',
       'roblox-independent-qa:PASS',
       'roblox-regression:PASS',
-      binding.assetBindingRequired&&binding.assetBindingPassed?'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS':null,
+      binding.exactAssetLearning?'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS':null,
+      ...(binding.exactAssetLearning?['expected-asset-atoms:'+binding.expectedAtoms.join(','),'observed-asset-atoms:'+binding.observedAtoms.join(','),
+        'asset-selection-fingerprint:'+clean(binding.asset.expectedSelectionFingerprint),'asset-library-version:'+String(binding.asset.expectedLibraryVersion)]:[]),
       'source-revision:'+binding.sourceRevision,
       'artifact-id:'+binding.artifactIdentity,
       'artifact-run-id:'+String(binding.artifactRunId),
@@ -3612,7 +3640,7 @@ export function collectVerifiedRobloxCloudRuntimeExperience(companyQueueInput={}
       qa:['ROBLOX_OFFICIAL_CLOUD_API_ONLY','EXACT_SOURCE_ARTIFACT_UNIVERSE_PLACE_VERSION','SERVER_CLIENT_BOUNDARY','MOBILE_UI','INDEPENDENT_QA','REGRESSION'],
       build:binding.artifactIdentity,evidence,reusablePatterns:patterns,avoidPatterns:[],
       verified:true,reusable:true,confirmations:1,nativeRuntimeVerified:true,runtimeVerified:true,cloudRuntimeVerified:true,
-      cloudAssetRuntimeBindingPassed:binding.assetBindingRequired&&binding.assetBindingPassed,
+      cloudAssetRuntimeBindingPassed:binding.exactAssetLearning===true,
       createdAt:clean(item?.robloxRegressionPassedAt)||clean(item?.robloxRuntimePassedAt)||clean(item?.updatedAt)||null,
       lastVerifiedAt:clean(item?.robloxRegressionPassedAt)||clean(item?.robloxRuntimePassedAt)||clean(item?.updatedAt)||null
     });
