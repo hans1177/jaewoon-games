@@ -2421,7 +2421,7 @@ def reconstruct_verified_source():
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
                 or 'riseScale' not in architecture or ('eaveRatio' in architecture)==('autoEave' in architecture)
-                or set(architecture)-{'eaveRatio','autoEave','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','damage','fortification'}
+                or set(architecture)-{'eaveRatio','autoEave','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','damage','fortification','restoreParts'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2467,9 +2467,20 @@ def reconstruct_verified_source():
                 or (repair_names and (culture_plan is not None or rebuild_roof or shape_keys or storeys!=1
                                       or wall_scale!=1. or architecture['riseScale']!=1.))):
             raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_SPEC_INVALID')
+        restore_parts=architecture.get('restoreParts',[])
+        if (not isinstance(restore_parts,list) or len(restore_parts)>8
+                or any(not isinstance(row,dict) or set(row)!={'source','axis'}
+                       or not isinstance(row['source'],str) or not row['source'] or len(row['source'])>128
+                       or row['axis'] not in ('X','Y') for row in restore_parts)
+                or len({(row['source'],row['axis']) for row in restore_parts})!=len(restore_parts)
+                or (restore_parts and (culture_plan is not None or rebuild_roof or shape_keys or storeys!=1
+                    or repair_names or architecture.get('damage') is not None or architecture.get('fortification') is not None
+                    or wall_scale!=1. or architecture['riseScale']!=1.))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_PARTS_SPEC_INVALID')
         damage=architecture.get('damage')
         if damage is not None:
-            if (not isinstance(damage,dict) or set(damage)!={'stage','parts'}
+            if (not isinstance(damage,dict) or not {'stage','parts'}<=set(damage) or set(damage)-{'stage','parts','debris'}
+                    or type(damage.get('debris',False)) is not bool
                     or damage['stage'] not in ('DAMAGED','COLLAPSED')
                     or not isinstance(damage['parts'],list) or not 1<=len(damage['parts'])<=32
                     or any(not isinstance(name,str) or not name or len(name)>128 for name in damage['parts'])
@@ -2505,7 +2516,7 @@ def reconstruct_verified_source():
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if architecture is not None and (architecture.get('rebuildRoof') or architecture.get('storeys',1)>1) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_REQUIRES_FIXED_WALLS')
-    if architecture is not None and (architecture.get('repairHoles') or architecture.get('damage') or architecture.get('fortification')) and any(value!=1. for value in morph.values()):
+    if architecture is not None and (architecture.get('repairHoles') or architecture.get('damage') or architecture.get('fortification') or architecture.get('restoreParts')) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_REQUIRES_FIXED_SOURCE')
     detail=recipe.get('detail','KEEP')
     if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
@@ -3149,6 +3160,100 @@ def reconstruct_verified_source():
                     raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_OPEN_SOURCE_PART')
             finally:
                 bm.free()
+        debris_rows=[]
+        debris_held=[]
+        if damage.get('debris',False):
+            # 실제 원본 폐합 부재를 정적 잔해로 옮긴다. 임의 축소·파쇄나 물리 시뮬레이션은 하지 않는다.
+            from mathutils import Matrix
+            from mathutils.bvhtree import BVHTree
+            foundations=[obj for obj in remaining if single_role(obj)=='FOUNDATION']
+            if len(foundations)!=1:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_SINGLE_SUPPORT_REQUIRED')
+            slab=foundations[0]
+            if slab.modifiers or slab.data.shape_keys:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_DYNAMIC_SUPPORT')
+            slab_points=[slab.matrix_world @ v.co for v in slab.data.vertices]
+            if not slab_points:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_EMPTY_SUPPORT')
+            xmin,xmax=min(v.x for v in slab_points),max(v.x for v in slab_points)
+            ymin,ymax=min(v.y for v in slab_points),max(v.y for v in slab_points)
+            ground=max(v.z for v in slab_points)
+            if xmax-xmin<.5 or ymax-ymin<.5:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_SUPPORT_TOO_SMALL')
+            slab.data.calc_loop_triangles()
+            support=BVHTree.FromPolygons(slab_points,[tuple(t.vertices) for t in slab.data.loop_triangles],all_triangles=True)
+            occupied=[]
+            for obj in remaining:
+                if obj==slab:continue
+                vertices=[obj.matrix_world @ v.co for v in obj.data.vertices]
+                if vertices:
+                    occupied.append(([min(v[i] for v in vertices) for i in range(3)],
+                                     [max(v[i] for v in vertices) for i in range(3)]))
+            # 작은 부재부터 최대 8개를 배치하고 큰 부재 또는 빈 공간 부족은 명시적으로 보류한다.
+            ordered=sorted(targets,key=lambda obj:(len(obj.data.vertices),obj.name))
+            for obj in ordered:
+                if len(debris_rows)>=8 or obj.modifiers or obj.constraints or obj.animation_data:
+                    debris_held.append(obj.name)
+                    continue
+                world=[obj.matrix_world @ v.co for v in obj.data.vertices]
+                if not world:
+                    debris_held.append(obj.name)
+                    continue
+                origin=Vector(tuple((min(v[i] for v in world)+max(v[i] for v in world))*.5 for i in range(3)))
+                orientations=(('X',math.pi/2),('Y',math.pi/2),('X',-math.pi/2),('Y',-math.pi/2),('Z',0.))
+                # 가장 낮은 정착 자세를 먼저 시도한다. 원본 정점·UV·재질은 그대로 유지한다.
+                poses=[]
+                for axis,angle in orientations:
+                    matrix=Matrix.Translation(origin) @ Matrix.Rotation(angle,4,axis) @ Matrix.Translation(-origin) @ obj.matrix_world
+                    pts=[matrix @ v.co for v in obj.data.vertices]
+                    low=[min(v[i] for v in pts) for i in range(3)]
+                    high=[max(v[i] for v in pts) for i in range(3)]
+                    poses.append((high[2]-low[2],matrix,low,high,axis,angle))
+                chosen=None
+                for h,matrix,low,high,axis,angle in sorted(poses,key=lambda pose:pose[0]):
+                    width,depth=high[0]-low[0],high[1]-low[1]
+                    if min(width,depth,h)<=1e-6 or h>1.2 or width+.10>xmax-xmin or depth+.10>ymax-ymin:
+                        continue
+                    for iy in range(5):
+                        for ix in range(5):
+                            x=xmin+.05+width*.5+(xmax-xmin-width-.10)*ix/4
+                            y=ymin+.05+depth*.5+(ymax-ymin-depth-.10)*iy/4
+                            delta=Vector((x-(low[0]+high[0])*.5,y-(low[1]+high[1])*.5,ground-low[2]+.005))
+                            a=[low[i]+delta[i] for i in range(3)]
+                            b=[high[i]+delta[i] for i in range(3)]
+                            if any(all(min(b[i],q[i])-max(a[i],p[i])>.005 for i in range(3)) for p,q in occupied):
+                                continue
+                            # 기초의 실제 표면을 9점 확인한다. 지형·플레이어 통행 검증을 대신하지 않는다.
+                            supported=True
+                            for u in (0.,.5,1.):
+                                for v in (0.,.5,1.):
+                                    hit,normal,_,_=support.ray_cast(Vector((a[0]+width*u,a[1]+depth*v,ground+.1)),Vector((0.,0.,-1.)),.2)
+                                    if hit is None or abs(hit.z-ground)>.025 or abs(normal.z)<.95:
+                                        supported=False
+                            if supported:
+                                chosen=(matrix,delta,a,b,axis,angle)
+                                break
+                        if chosen is not None:break
+                    if chosen is not None:break
+                if chosen is None:
+                    debris_held.append(obj.name)
+                    continue
+                matrix,delta,a,b,axis,angle=chosen
+                duplicate=obj.copy()
+                duplicate.data=obj.data.copy()
+                duplicate.parent=None
+                matrix.translation+=delta
+                duplicate.matrix_world=matrix
+                duplicate.name='CollapsedDebris_'+obj.name
+                bpy.context.collection.objects.link(duplicate)
+                ASSET_OBJECTS.append(duplicate)
+                occupied.append((a,b))
+                derived.append({'kind':'FALLEN_BUILDING_COMPONENT','sourceMesh':obj.name,
+                                'sourceAssetId':ARGS.library_parent_id,'runtimeVerified':False})
+                debris_rows.append({'sourceMesh':obj.name,'derivedMesh':duplicate.name,
+                                    'rotationAxis':axis,'rotationRadians':angle,'bounds':[a,b]})
+            if not debris_rows:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_DEBRIS_NO_SUPPORTED_PLACEMENT')
         rows=[]
         for obj in targets:
             name=obj.name
@@ -3160,7 +3265,9 @@ def reconstruct_verified_source():
         structural_evidence['damageVariant']={'stage':damage['stage'],'removedParts':rows,
             'remainingObjectCount':len(remaining),'foundationRetained':True,'remainingGeometryRetained':True,
             'mode':'REVIEWED_SEPARATE_PART_REMOVAL','physicsSimulated':False,
-            'debrisGenerated':False,'runtimeVerified':False}
+            'debrisGenerated':bool(debris_rows),'debrisParts':debris_rows,'debrisHeldParts':debris_held,
+            'debrisMode':'SOURCE_COMPONENT_FALLEN_STATIC' if debris_rows else 'NONE',
+            'debrisFractureSimulated':False,'terrainAndTraversalVerified':False,'runtimeVerified':False}
         structural_evidence['sourceTopologyPreserved']=False
     if architecture is not None and architecture.get('fortification'):
         # 승인된 성곽의 독립 성벽·망루 모듈을 원본 형상 그대로 연장한다.
@@ -4163,6 +4270,119 @@ def reconstruct_verified_source():
             structural_evidence['sourceTopologyPreserved']=False
         if not total_filled:
             raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_NO_ELIGIBLE_HOLES')
+    if architecture is not None and architecture.get('restoreParts'):
+        # 검토 지정 부재를 실제 대칭 근거가 있는 위치에만 복원한다.
+        # 임의 벽체 생성 및 창문/출입구의 추정 폐쇄를 금지한다.
+        from mathutils import Matrix
+        from mathutils.bvhtree import BVHTree
+        source_by_name={obj.name:obj for obj in original_meshes}
+        roles={obj:values[0] if values and len(set(values))==1 else 'UNKNOWN'
+               for obj,values in structural_roles.items()}
+        foundations=[obj for obj in original_meshes if roles.get(obj)=='FOUNDATION']
+        if len(foundations)!=1 or any(obj.modifiers or obj.data.shape_keys for obj in original_meshes):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_SUPPORT_AMBIGUOUS')
+        bounds={}
+        for obj in original_meshes:
+            pts=[obj.matrix_world @ v.co for v in obj.data.vertices]
+            if not pts:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_EMPTY_PART')
+            bounds[obj]=([min(v[i] for v in pts) for i in range(3)],[max(v[i] for v in pts) for i in range(3)])
+        slab=foundations[0]
+        fa,fb=bounds[slab]
+        tolerance=.025
+        if min(fb[0]-fa[0],fb[1]-fa[1])<1.:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_SMALL_FOUNDATION')
+        slab.data.calc_loop_triangles()
+        support=BVHTree.FromPolygons([slab.matrix_world @ v.co for v in slab.data.vertices],
+                                    [tuple(t.vertices) for t in slab.data.loop_triangles],all_triangles=True)
+        occupied=list(bounds.values())
+        restored=[]
+        for row in architecture['restoreParts']:
+            obj=source_by_name.get(row['source'])
+            role=roles.get(obj)
+            if (obj is None or role not in ('WALL','COLUMN','ROOF','GABLE')
+                    or obj.constraints or obj.animation_data or obj.data.has_custom_normals):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_TEMPLATE_AMBIGUOUS')
+            axis=0 if row['axis']=='X' else 1
+            plane=(fa[axis]+fb[axis])*.5
+            a,b=bounds[obj]
+            if a[axis]<=plane+tolerance and b[axis]>=plane-tolerance:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_TEMPLATE_CROSSES_AXIS')
+            # 별도 부재 쌍에서 기초 중심 대칭을 교차 확인한다.
+            witnesses=[]
+            for left,(p,q) in bounds.items():
+                if left in (obj,slab) or roles[left] not in ('WALL','COLUMN','ROOF','GABLE','WINDOW','DOOR') or q[axis]>=plane-tolerance:
+                    continue
+                low=p.copy();high=q.copy()
+                low[axis],high[axis]=2*plane-q[axis],2*plane-p[axis]
+                for right,(u,v) in bounds.items():
+                    if right in (left,obj,slab) or roles[right]!=roles[left]:
+                        continue
+                    if all(abs(low[i]-u[i])<=tolerance and abs(high[i]-v[i])<=tolerance for i in range(3)):
+                        witnesses.append([left.name,right.name])
+                        break
+            if not witnesses:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_SYMMETRY_UNCONFIRMED')
+            low=a.copy();high=b.copy()
+            low[axis],high[axis]=2*plane-b[axis],2*plane-a[axis]
+            margin=.15 if role in ('ROOF','GABLE') else tolerance
+            if any(low[i]<fa[i]-margin or high[i]>fb[i]+margin for i in (0,1)):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_OUTSIDE_FOUNDATION')
+            if any(all(min(high[i],q[i])-max(low[i],p[i])>tolerance for i in range(3)) for p,q in occupied):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_TARGET_OCCUPIED')
+            # 원형의 부착 창호 또는 문을 독립 복제하지 않는다.
+            if any(roles[other] in ('WINDOW','DOOR','STAIRS','UNKNOWN') and all(
+                    min(b[i]+tolerance,q[i])-max(a[i]-tolerance,p[i])>0. for i in range(3))
+                    for other,(p,q) in bounds.items() if other!=obj):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_ATTACHED_PARTS_AMBIGUOUS')
+            if role in ('WALL','COLUMN'):
+                if abs(low[2]-fb[2])>tolerance or abs(a[2]-fb[2])>tolerance:
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_BASE_UNSUPPORTED')
+                for x in (low[0],(low[0]+high[0])*.5,high[0]):
+                    for y in (low[1],(low[1]+high[1])*.5,high[1]):
+                        hit,normal,_,_=support.ray_cast(Vector((x,y,fb[2]+.1)),Vector((0.,0.,-1.)),.2)
+                        if hit is None or abs(hit.z-fb[2])>tolerance or abs(normal.z)<.95:
+                            raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_BASE_UNSUPPORTED')
+            else:
+                # 지붕 후보는 남아 있는 실제 벽/기둥의 상단과 접해야 한다.
+                supporting=[other.name for other,(p,q) in bounds.items()
+                            if roles[other] in ('WALL','COLUMN') and abs(q[2]-low[2])<=tolerance
+                            and all(min(high[i],q[i])-max(low[i],p[i])>tolerance for i in (0,1))]
+                if not supporting:
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_ROOF_SUPPORT_REQUIRED')
+            bm=bmesh.new()
+            try:
+                bm.from_mesh(obj.data)
+                if not bm.faces or any(not edge.is_manifold for edge in bm.edges):
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_RESTORE_OPEN_TEMPLATE')
+            finally:
+                bm.free()
+            reflect=Matrix.Identity(4)
+            reflect[axis][axis]=-1.
+            reflect[axis][3]=2*plane
+            # 원본의 월드 좌표를 대칭 복제하되 음수 오브젝트 스케일을 남기지 않는다.
+            duplicate=obj.copy()
+            duplicate.data=obj.data.copy()
+            duplicate.parent=None
+            transform=reflect @ obj.matrix_world
+            duplicate.data.transform(transform)
+            if transform.to_3x3().determinant()<0.:
+                duplicate.data.flip_normals()
+            duplicate.data.update()
+            duplicate.matrix_world=Matrix.Identity(4)
+            duplicate.name='Restored_'+obj.name+'_'+row['axis']
+            bpy.context.collection.objects.link(duplicate)
+            ASSET_OBJECTS.append(duplicate)
+            occupied.append((low,high))
+            derived.append({'kind':'SYMMETRIC_BUILDING_COMPONENT_RESTORE','sourceMesh':obj.name,
+                            'sourceAssetId':ARGS.library_parent_id,'runtimeVerified':False})
+            restored.append({'sourceMesh':obj.name,'derivedMesh':duplicate.name,'role':role,
+                             'axis':row['axis'],'planeSourceUnits':plane,'targetBounds':[low,high],
+                             'symmetryWitnesses':witnesses[:8]})
+        structural_evidence['missingPartRestore']={'parts':restored,'sourceTopologyPreserved':True,
+            'sourceMaterialsAndUvRetained':True,'reviewedTemplatesRequired':True,
+            'arbitraryMissingPartsInferred':False,'runtimeVerified':False}
+        structural_evidence['sourceTopologyPreserved']=False
     final_triangles=0
     for obj in ASSET_OBJECTS:
         obj.data.calc_loop_triangles()
