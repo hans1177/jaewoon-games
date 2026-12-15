@@ -602,30 +602,31 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
         if scenery and proof.get("requiredSubjectDetailsMissing") is True:
             return proof, "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
         # 제작 항구 모델은 기존 장면 장부의 실제 로컬 검수와 동일한 본판 파일만 승격한다.
-        if kind == "Town" and scenery and not registry.get("Town/" + fn[:-4], {}).get("assetId"):
+        if kind in ("Town", "Naval") and scenery and not registry.get(kind + "/" + fn[:-4], {}).get("assetId"):
             try:
                 ledger = subprocess.check_output(
                     ["git", "-C", REPO, "show", "HEAD:roblox-games/mare-essentia/assets-wanted.json"],
                     timeout=20, stderr=subprocess.DEVNULL)
                 scenes = json.loads(ledger).get("animalSourcePractice", {}).get("sceneCandidates", [])
                 matches = [row for row in scenes if row.get("derivedPortModel") is True
-                           and row.get("targets") == ["Town/" + fn[:-4]] and row.get("sourceSha256") == digest
+                           and row.get("targets") == [kind + "/" + fn[:-4]] and row.get("sourceSha256") == digest
                            and row.get("sourceProvenanceVerified") is True]
                 if len(matches) == 1:
                     row = matches[0]
                     approval = row.get("sourceVisualContentReview", {})
                     observation = row.get("sourceVisualObservation", {})
                     local_source = row.get("source", "")
-                    allowed_sources = [os.path.join("roblox-games", "mare-essentia", "assets", folder, "Town", fn)
+                    allowed_sources = [os.path.join("roblox-games", "mare-essentia", "assets", folder, kind, fn)
                                        for folder in ("inbox-hold", "inbox")]
                     brief_path = row.get("portBriefPath", "")
                     brief_match = re.fullmatch(r"roblox-games/mare-essentia/docs/ports/([a-z0-9_]+)\.md", brief_path)
-                    common_brief = brief_path == "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md"
-                    if (local_source not in allowed_sources or not (common_brief or (brief_match and fn.startswith(brief_match[1] + "_")))
+                    common_brief = kind == "Town" and brief_path == "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md"
+                    naval_brief = kind == "Naval" and brief_path == "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv"
+                    if (local_source not in allowed_sources or not (naval_brief or common_brief or (kind == "Town" and brief_match and fn.startswith(brief_match[1] + "_")))
                             or approval.get("reviewScope") != "SOURCE_REGISTRATION_ONLY"
                             or approval.get("method") != "VIBE_AGENT_VISUAL_REVIEW" or approval.get("reviewer") != "vibe"
                             or not str(approval.get("provider", "")).startswith("local:")
-                            or approval.get("targetAssetKey") != "Town/" + fn[:-4] or approval.get("sourceSha256") != digest
+                            or approval.get("targetAssetKey") != kind + "/" + fn[:-4] or approval.get("sourceSha256") != digest
                             or approval.get("derivedPortModel") is not True or approval.get("registrationApproved") is not True
                             or approval.get("nativeRuntimeVerified") is not False or approval.get("uncertain") is not False
                             or observation.get("state") != "SOURCE_VISUAL_OBSERVED_ONLY"
@@ -653,7 +654,12 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                         local_raw = handle.read(MAX_PROOF + 1)
                     with open(brief, "rb") as handle:
                         brief_bytes = handle.read()
-                    if common_brief:
+                    if naval_brief:
+                        match = re.fullmatch(r"sea_[a-z0-9_]+_(near|mid|far)\.glb", fn)
+                        brief_has_target = bool(match and sum(
+                            row.get("asset_id") == fn[:-4] and row.get("category") == "naval-" + match[1]
+                            for row in csv.DictReader(io.StringIO(brief_bytes.decode("utf-8-sig")))) == 1)
+                    elif common_brief:
                         roster = os.path.join(GAME, "docs", "residents", "OUTFIT_SPEC.md")
                         with open(roster, encoding="utf-8") as handle:
                             cultures = set(re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", handle.read(), re.M))
@@ -661,7 +667,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                         brief_has_target = fn[:-4] in {culture + "_" + slot for culture in cultures for slot in slots}
                     else:
                         brief_has_target = bool(re.search(r"(?m)^#### " + chr(96) + re.escape(fn[:-4]) + chr(96) + r"(?:\s|$)", brief_bytes.decode("utf-8")))
-                    if (local_bytes != data or len(local_raw) > MAX_PROOF or json.loads(local_raw) != proof
+                    if (local_bytes != data or len(local_raw) > MAX_PROOF
+                            or (local_raw != raw if naval_brief else json.loads(local_raw) != proof)
                             or hashlib.sha256(local_raw).hexdigest() != approval["sourceProofSha256"]
                             or hashlib.sha256(brief_bytes).hexdigest() != approval["portBriefSha256"]
                             or not brief_has_target):
