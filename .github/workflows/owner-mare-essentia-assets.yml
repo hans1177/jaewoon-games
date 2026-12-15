@@ -2344,21 +2344,38 @@ jobs:
           if [[ "$MARE_MODELS_ONLY" != "true" ]]; then
             python3 - <<'PY'
           import json
-          report = json.load(open("roblox-games/mare-essentia/assets-wanted.json", encoding="utf-8"))
-          audit = report["tradeGoods3DPractice"]
-          s = audit["stats"]
-          complete = (s["targetCount"] == 69 and s["visualRestricted"] == 4
-                      and s["registeredSourceChecked"] == 65
+          import re
+          from pathlib import Path
+
+          game = Path("roblox-games/mare-essentia")
+          ports = (game / "src/ReplicatedStorage/Shared/Ports.luau").read_text(encoding="utf-8")
+          parts = ports.split("local Goods:", 1)
+          if len(parts) != 2 or "\nlocal Ports:" not in parts[1]:
+              raise SystemExit("TRADE_GOODS_SOURCE_SECTION_UNVERIFIED")
+          goods_source = parts[1].split("\nlocal Ports:", 1)[0]
+          expected = re.findall(r'^\s*([a-z][a-z0-9_]*)\s*=\s*\{\s*id\s*=\s*"\1"', goods_source, re.M)
+          audit = json.loads((game / "assets-wanted.json").read_text(encoding="utf-8"))["tradeGoods3DPractice"]
+          s, rows = audit["stats"], audit["goods"]
+          row_ids = [row["id"] for row in rows]
+          protected = {"beer", "sake", "rum", "wine"}
+          restricted = {row["id"] for row in rows if row["state"] == "VISUAL_POLICY_RESTRICTED"}
+          if (len(expected) < 69 or len(set(expected)) != len(expected)
+                  or len(row_ids) != len(set(row_ids)) or set(row_ids) != set(expected)
+                  or restricted != protected or not protected <= set(expected)):
+              raise SystemExit("TRADE_GOODS_3D_COVERAGE_INCONSISTENT")
+          allowed_count = len(expected) - len(protected)
+          complete = (s["targetCount"] == len(expected) and s["visualRestricted"] == len(protected)
+                      and s["registeredSourceChecked"] == allowed_count
                       and s["missingExactModel"] == 0 and s["unverified"] == 0)
           if not complete:
               raise SystemExit("TRADE_GOODS_3D_REGISTRATION_NOT_COMPLETE:" + json.dumps(s))
-          for row in audit["goods"]:
-              if row["state"] == "VISUAL_POLICY_RESTRICTED":
+          for row in rows:
+              if row["id"] in protected:
                   continue
               if (row["state"] != "REGISTERED_SOURCE_CHECKED_RUNTIME_PENDING"
-                  or not row["assetId"] or not row["sourceSha256"] or not row["source"]):
+                      or not row["assetId"] or not row["sourceSha256"] or not row["source"]):
                   raise SystemExit("TRADE_GOODS_3D_ITEM_NOT_VERIFIED:" + row["id"])
-          print("TRADE_GOODS_3D_ALL_ALLOWED_REGISTERED_WITH_UNIVERSE_RIGHTS=65")
+          print(f"TRADE_GOODS_3D_ALL_ALLOWED_REGISTERED_WITH_UNIVERSE_RIGHTS={allowed_count}")
           print("TRADE_GOODS_3D_RUNTIME_AND_VISUAL_QA=UNVERIFIED")
           PY
           fi
