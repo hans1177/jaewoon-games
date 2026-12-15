@@ -142,7 +142,7 @@ local function request()
 				if slot.Parent then publish(slot,port,"Motion",diagnostic.result("NOT_RUN","scene_replaced_during_sample")) end
 				return
 			end
-			local motion=if motionOk then diagnostic.motion(observed) else diagnostic.result("FAIL","motion_probe_error")
+			local motion=if motionOk then diagnostic.motion(observed,function(data) return HttpService:JSONDecode(data) end) else diagnostic.result("FAIL","motion_probe_error")
 			publish(slot,port,"Motion",motion)
 			firstDone=true
 			note("COMPLETE","sample_finished_read_each_subsystem")
