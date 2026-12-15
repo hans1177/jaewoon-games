@@ -80,7 +80,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -105,6 +105,20 @@ if ARGS.building_spec_json:
         raise RuntimeError('BUILDING_STYLE_SINGLE_STOREY_REQUIRED')
     if BUILDING_SPEC['style'] in ('JOSEON_HANOK','MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT') and BUILDING_SPEC.get('entrance','RECTANGULAR')!='RECTANGULAR':
         raise RuntimeError('BUILDING_STYLE_RECTANGULAR_ENTRANCE_REQUIRED')
+    purpose=BUILDING_SPEC.get('purpose','HOUSE')
+    if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE'):
+        raise RuntimeError('BUILDING_PURPOSE_UNSUPPORTED')
+    if purpose!='HOUSE':
+        # 지원하지 않는 역사적 시설을 주거 모델로 대신 생성하지 않는다.
+        allowed=('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OMANI_EARTH') if purpose=='FORT_GATEHOUSE' else ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')
+        if BUILDING_SPEC['style'] not in allowed or storeys!=1:
+            raise RuntimeError('BUILDING_PURPOSE_STYLE_OR_STOREYS_UNSUPPORTED')
+        if BUILDING_SPEC.get('entrance','RECTANGULAR')!='RECTANGULAR':
+            raise RuntimeError('BUILDING_PURPOSE_RECTANGULAR_ENTRANCE_REQUIRED')
+        if BUILDING_SPEC['width']< (7.2 if purpose in ('WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE') else 6.4):
+            raise RuntimeError('BUILDING_PURPOSE_WIDTH_INSUFFICIENT')
+        if BUILDING_SPEC['wallHeight']< (3.4 if purpose in ('WAREHOUSE','FORT_GATEHOUSE') else 3.0):
+            raise RuntimeError('BUILDING_PURPOSE_HEIGHT_INSUFFICIENT')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -1260,6 +1274,11 @@ def building_asset():
     h=level_h*storeys
     hw,hd=w/2,d/2
     style=spec['style']
+    purpose=spec.get('purpose','HOUSE')
+    shop=purpose=='SHOP'
+    warehouse=purpose=='WAREHOUSE'
+    civic=purpose=='CIVIC_HALL'
+    fort=purpose=='FORT_GATEHOUSE'
     north=style=='NORTH_SEA_BRICK'
     iberian=style=='IBERIAN_TERRACOTTA'
     hanok=style=='JOSEON_HANOK'
@@ -1273,7 +1292,7 @@ def building_asset():
     maghreb=style=='MAGHREB_COURTYARD'
     caribbean=style=='CARIBBEAN_COLONIAL'
     regional=spec.get('regionalDetails',False) or not (north or iberian)
-    hip=(regional and iberian) or ottoman or malabar or caribbean
+    hip=((regional and iberian) or ottoman or malabar or caribbean) and not fort
     wall_color={'NORTH_SEA_BRICK':(.42,.16,.09),'IBERIAN_TERRACOTTA':(.78,.61,.39),
                 'JOSEON_HANOK':(.80,.77,.69),'OTTOMAN_TIMBER':(.58,.51,.41),
                 'SWAHILI_CORAL':(.80,.77,.66),'MING_BRICK':(.36,.37,.36),
@@ -1407,15 +1426,15 @@ def building_asset():
                 channel=nodes.new('ShaderNodeSeparateColor');channel.mode='RGB'
                 links.new(node.outputs['Color'],channel.inputs['Color'])
                 links.new(channel.outputs['Green'],bsdf.inputs['Roughness'])
-    thickness=.30 if north else .38
-    opening_h=min(2.22,level_h-.42)
+    thickness=.65 if fort else .30 if north else .38
+    opening_h=min(2.75 if warehouse or fort else 2.45 if civic else 2.22,level_h-.42)
     arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
     columns=spec.get('columns',False)
-    arch_radius=.55
+    arch_radius=1.15 if warehouse else .95 if fort else .80 if civic else .55
     arch_spring=opening_h-arch_radius
     opening_cut_top=opening_h+.10 if arched else opening_h
     window_top=level_h-.48
-    window_bottom=1.52 if omani else 1.38 if maghreb else 1.02
+    window_bottom=level_h-.96 if (warehouse or fort) else 1.52 if omani else 1.38 if maghreb else .82 if shop else 1.02
     openings=[('FRONT',-arch_radius,arch_radius,0.,opening_cut_top)]
     balconies=set()
     # 층별 개구부를 동일 책임 벽체 메시에서 빼낸다. 외벽 및 창대 연속성을 유지한다.
@@ -1423,13 +1442,13 @@ def building_asset():
         z=floor*level_h
         for side in ('FRONT','BACK'):
             for t in (-.30,.30):
-                cx=w*t; half=min(.30 if omani else .38 if maghreb else .55,w*.085)
+                cx=w*t; half=min(.16 if fort else .32 if warehouse or omani else .38 if maghreb else .80 if shop and side=='FRONT' else .55,w*.12 if shop else w*.085)
                 balcony=regional and (iberian or ottoman) and floor>0 and side=='FRONT' and t<0
                 openings.append((side,cx-half,cx+half,z if balcony else z+window_bottom,z+window_top))
                 if balcony: balconies.add(len(openings)-1)
         for side in ('LEFT','RIGHT'):
             for t in (-.23,.23):
-                cy=d*t; half=min(.30 if omani else .38 if maghreb else .55,d*.085)
+                cy=d*t; half=min(.16 if fort else .32 if warehouse or omani else .38 if maghreb else .55,d*.085)
                 openings.append((side,cy-half,cy+half,z+window_bottom,z+window_top))
     xs={-hw,-hw+thickness,hw-thickness,hw}
     ys={-hd,-hd+thickness,hd-thickness,hd}
@@ -1567,7 +1586,25 @@ def building_asset():
     outer=hw+overhang
     edge=h-rise*overhang/hw
     t=.13 if north else .18
-    if hanok or ming or edo:
+    if fort:
+        # 방어용 관문 건축의 두꺼운 외벽, 상부 석조 슬래브, 연속 흉벽과 개별 치형.
+        rise=.18
+        prism('Architecture_GatehouseRoof',[(-hw,h-.12),(hw,h-.12),(hw,h+.18),(-hw,h+.18)],-hd,hd,stone)
+        for side,y0,y1 in (('Front',-hd,-hd+.36),('Back',hd-.36,hd)):
+            prism('Architecture_GatehouseParapet_'+side,[(-hw,h+.18),(hw,h+.18),(hw,h+.58),(-hw,h+.58)],y0,y1,stone)
+            n=max(3,math.floor(w/.95))
+            for k in range(n):
+                x=-hw+(k+.5)*w/n
+                half=min(.26,w/n*.28)
+                prism('Architecture_GatehouseCoping_'+side+'_'+str(k),[(x-half,h+.58),(x+half,h+.58),(x+half-.035,h+.94),(x-half+.035,h+.94)],y0,y1,stone)
+        for side,x0,x1 in (('Left',-hw,-hw+.36),('Right',hw-.36,hw)):
+            prism('Architecture_GatehouseParapet_'+side,[(-hd+.36,h+.18),(hd-.36,h+.18),(hd-.36,h+.58),(-hd+.36,h+.58)],x0,x1,stone,True)
+            n=max(2,math.floor((d-.72)/.95))
+            for k in range(n):
+                x=-hd+.36+(k+.5)*(d-.72)/n
+                half=min(.26,(d-.72)/n*.28)
+                prism('Architecture_GatehouseCoping_'+side+'_'+str(k),[(x-half,h+.58),(x+half,h+.58),(x+half-.035,h+.94),(x-half+.035,h+.94)],x0,x1,stone,True)
+    elif hanok or ming or edo:
         # 기와의 연속 곡면 단면: 처마 끝에서 들림, 중앙 용마루, 측면 처마 연장.
         overhang=.85 if ming else .44 if edo else .68
         outer=hw+overhang
@@ -1698,7 +1735,7 @@ def building_asset():
             y0,y1=(-hw-.11,-hw) if side=='LEFT' else (hw,hw+.11)
             prism('Architecture_Sill_'+str(i),[(-b-.055,z0-.12),(-a+.055,z0-.12),(-a+.055,z0),(-b-.055,z0)],y0,y1,stone,True)
     # [문화권 장식] 개구부에 맞춘 창틀과 실제 상층 출입 가능한 발코니.
-    if regional:
+    if regional and purpose=='HOUSE':
         for i,(side,a,b,z0,z1) in enumerate(openings):
             if z0==0.:continue
             rotate=side in ('LEFT','RIGHT')
@@ -1875,7 +1912,44 @@ def building_asset():
                 polys.append(tuple(range((len(rings)-1)*count,len(rings)*count)))
                 mesh_object('Architecture_ArchColumn_'+('Left' if sign<0 else 'Right'),verts,polys,stone)
     else:
-        prism('Architecture_DoorLintel',[(-.64,opening_h),(.64,opening_h),(.64,opening_h+.13),(-.64,opening_h+.13)],-hd-.045,-hd,timber)
+        lintel_half=arch_radius+.09
+        prism('Architecture_DoorLintel',[(-lintel_half,opening_h),(lintel_half,opening_h),(lintel_half,opening_h+.13),(-lintel_half,opening_h+.13)],-hd-.045,-hd,stone if fort else timber)
+    # [용도별 구조] 주거 기본값과 문화권을 보존하며 실제 개구부/공간을 다르게 제작한다.
+    if shop:
+        for i,(side,a,b,z0,z1) in enumerate(openings):
+            if side!='FRONT' or z0==0.:continue
+            # 넓은 판매창에 맞춘 경사진 차양과 두 끝 받침.
+            prism('Architecture_ShopCanopy_'+str(i),[(-.02,z1+.10),(.85,z1-.08),(.85,z1+.025),(-.02,z1+.205)],
+                  a-.09,b+.09,timber,True)
+            # 회전 압출의 가로 단면은 -Y 방향이므로 건물 정면으로 옮긴다.
+            ASSET_OBJECTS[-1].location.y=-hd
+            prism('Architecture_ShopCounter_'+str(i),[(a-.055,z0-.10),(b+.055,z0-.10),(b+.055,z0+.035),(a-.055,z0+.035)],-hd-.28,-hd+thickness+.20,timber)
+            for x in (a+.09,b-.09):
+                prism('Architecture_ShopCounterSupport_%d_%d'%(i,round(x*100)),[(x-.045,0.),(x+.045,0.),(x+.045,z0-.10),(x-.045,z0-.10)],-hd+.05,-hd+thickness+.15,timber)
+    elif warehouse:
+        # 하역구 중앙 동선을 비우고 좌우 벽에 붙은 높이별 적재 선반.
+        for sign in (-1,1):
+            x=sign*(hw-thickness-.42)
+            for i,z in enumerate((.40,1.12,1.84)):
+                prism('Architecture_WarehouseShelf_%s_%d'%(sign,i),[(x-.38,z-.07),(x+.38,z-.07),(x+.38,z),(x-.38,z)],-hd+thickness+.60,hd-thickness-.60,timber)
+            for y in (-hd+thickness+.65,0.,hd-thickness-.65):
+                for xx in (x-.33,x+.33):
+                    prism('Architecture_WarehouseRack_%s_%d_%d'%(sign,round(y*100),round(xx*100)),[(xx-.045,0.),(xx+.045,0.),(xx+.045,1.92),(xx-.045,1.92)],y-.045,y+.045,timber)
+        for x in (-arch_radius-.10,arch_radius+.10):
+            prism('Architecture_LoadingJamb_'+str(x),[(x-.065,0.),(x+.065,0.),(x+.065,opening_h),(x-.065,opening_h)],-hd-.10,-hd+.02,timber)
+    elif civic:
+        # 일반 공공 회관의 독립 현관과 기둥·연속 보, 단일 내부 홀.
+        y=-hd-.90
+        z=h-.42
+        for i,x in enumerate((-hw+.28,-w*.22,w*.22,hw-.28)):
+            prism('Architecture_CivicPorticoPier_'+str(i),[(x-.14,0.),(x+.14,0.),(x+.115,z),(x-.115,z)],y-.14,y+.14,stone)
+        prism('Architecture_CivicPorticoBeam',[(-hw,z),(hw,z),(hw,z+.20),(-hw,z+.20)],y-.16,-hd,stone)
+        prism('Architecture_CivicPorticoRoof',[(hd,z+.20),(hd+1.12,z+.08),(hd+1.12,z+.20),(hd,z+.32)],-hw,hw,roof,True)
+        prism('Architecture_CivicPorticoFloor',[(-hw,-.14),(hw,-.14),(hw,0.),(-hw,0.)],y-.23,-hd,stone)
+        # 특정 국가 관청·실존 궁전으로 등록하는 것은 별도 역사/실물 증빙이 필요하다.
+    elif fort:
+        for x in (-arch_radius-.15,arch_radius+.15):
+            prism('Architecture_GatehousePortalPier_'+str(x),[(x-.10,0.),(x+.10,0.),(x+.10,opening_h),(x-.10,opening_h)],-hd-.12,-hd+.06,stone)
     if malay:
         # 기존 외피와 바닥 전체를 올린 후, 독립 하중 지지 목조 기둥과 현관 계단을 연결한다.
         lift=1.24
@@ -1908,7 +1982,8 @@ def building_asset():
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
-        'roofRiseMeters':rise,'roofType':'CURVED_GABLE' if (hanok or ming or edo) else 'OPEN_COURTYARD' if maghreb else 'FLAT_PARAPET' if (swahili or omani) else 'HIP' if hip else 'GABLE',
+        'roofRiseMeters':rise,'roofType':'GATEHOUSE_PARAPET' if fort else 'CURVED_GABLE' if (hanok or ming or edo) else 'OPEN_COURTYARD' if maghreb else 'FLAT_PARAPET' if (swahili or omani) else 'HIP' if hip else 'GABLE',
+        'purpose':purpose,'entranceWidthMeters':2*arch_radius,
         'raisedFloorMeters':1.24 if malay else 0.,
         'courtyardOpenAreaM2':4*min(hw*.40,hw-thickness-1.05)*min(hd*.40,hd-thickness-1.05) if maghreb else 0.,
         'regionalDetails':regional,'balconyCount':len(balconies),
