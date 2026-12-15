@@ -247,7 +247,11 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	local source = id and shelf and shelf:FindFirstChild(key)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	local head = character:FindFirstChild("Head")
-	if not (source and source:IsA("Model") and root and root:IsA("BasePart") and head and head:IsA("BasePart")) then return nil end
+	local function recordWholeFit(stage)
+		if not bodyName then character:SetAttribute("CaptainGarmentFitStage", stage) end
+	end
+	if not source or not source:IsA("Model") then recordWholeFit("SOURCE_NOT_READY"); return nil end
+	if not (root and root:IsA("BasePart") and head and head:IsA("BasePart")) then recordWholeFit("BODY_NOT_READY"); return nil end
 	local copy = source:Clone()
 	copy.Name = name
 	copy:SetAttribute("RegisteredAssetId", id)
@@ -263,7 +267,7 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	for _, part in parts do
 		if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < 0.95 then hasMesh = true; break end
 	end
-	if not hasMesh then copy:Destroy(); return nil end
+	if not hasMesh then recordWholeFit("SOURCE_WITHOUT_VISIBLE_MESH"); copy:Destroy(); return nil end
 	for _,part in parts do
 		CaptainSpawnAppearance.restoreFlatColor(part,key,id,Color3.fromRGB)
 	end
@@ -308,20 +312,53 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 				end
 			end
 		end
-		for _ = 1, #motors do
-			local changed = false
-			for _, joint in motors do
-				if rest[joint.Part0] and not rest[joint.Part1] then
-					rest[joint.Part1] = rest[joint.Part0] * joint.C0 * joint.C1:Inverse()
-					changed = true
-				elseif rest[joint.Part1] and not rest[joint.Part0] then
-					rest[joint.Part0] = rest[joint.Part1] * joint.C1 * joint.C0:Inverse()
-					changed = true
+		local function resolveNeutral()
+			for _ = 1, #motors do
+				local changed = false
+				for _, joint in motors do
+					if rest[joint.Part0] and not rest[joint.Part1] then
+						rest[joint.Part1] = rest[joint.Part0] * joint.C0 * joint.C1:Inverse()
+						changed = true
+					elseif rest[joint.Part1] and not rest[joint.Part0] then
+						rest[joint.Part0] = rest[joint.Part1] * joint.C1 * joint.C0:Inverse()
+						changed = true
+					end
+				end
+				if not changed then break end
+			end
+		end
+		resolveNeutral()
+		-- Missing live joint objects must not discard a complete national outfit
+		-- when the same real R15 body still has the exact paired neutral attachments.
+		-- This reads existing anchors only; it never edits the character or uses its animated pose as rest.
+		if not rest[head] or not rest[character:FindFirstChild("LeftLowerLeg")]
+			or not rest[character:FindFirstChild("RightLowerLeg")] or not rest[character:FindFirstChild("RightLowerArm")]
+			or not rest[character:FindFirstChild("LeftLowerArm")] then
+			for _, pair in {
+				{ "HumanoidRootPart", "LowerTorso", "Root" },
+				{ "LowerTorso", "UpperTorso", "Waist" },
+				{ "UpperTorso", "Head", "Neck" },
+				{ "UpperTorso", "LeftUpperArm", "LeftShoulder" },
+				{ "UpperTorso", "RightUpperArm", "RightShoulder" },
+				{ "LeftUpperArm", "LeftLowerArm", "LeftElbow" },
+				{ "RightUpperArm", "RightLowerArm", "RightElbow" },
+				{ "LowerTorso", "LeftUpperLeg", "LeftHip" },
+				{ "LowerTorso", "RightUpperLeg", "RightHip" },
+				{ "LeftUpperLeg", "LeftLowerLeg", "LeftKnee" },
+				{ "RightUpperLeg", "RightLowerLeg", "RightKnee" },
+			} do
+				local p0, p1 = character:FindFirstChild(pair[1]), character:FindFirstChild(pair[2])
+				local key = pair[3] .. "RigAttachment"
+				if p0 and p0:IsA("BasePart") and p1 and p1:IsA("BasePart") and not (rest[p0] and rest[p1]) then
+					local a0, a1 = p0:FindFirstChild(key), p1:FindFirstChild(key)
+					if a0 and a0.ClassName == "Attachment" and a1 and a1.ClassName == "Attachment" then
+						table.insert(motors, { Part0 = p0, Part1 = p1, C0 = a0.CFrame, C1 = a1.CFrame })
+					end
 				end
 			end
-			if not changed then break end
+			resolveNeutral()
 		end
-		if not rest[head] then copy:Destroy(); return nil end
+		if not rest[head] then recordWholeFit("R15_NECK_NEUTRAL_NOT_READY"); copy:Destroy(); return nil end
 	end
 	if bodyName == "Head" then
 		scale = head.Size.X * 1.38 / size.X
@@ -343,7 +380,9 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 		-- 신발은 별도 슬롯이므로 옷자락의 끝은 실제 중립 자세의 종아리 하단으로 맞춘다.
 		local left = character:FindFirstChild("LeftLowerLeg")
 		local right = character:FindFirstChild("RightLowerLeg")
-		if not left or not right or not rest[left] or not rest[right] then copy:Destroy(); return nil end
+		if not left or not right or not rest[left] or not rest[right] then
+			recordWholeFit("R15_LEG_NEUTRAL_NOT_READY"); copy:Destroy(); return nil
+		end
 		local bottom = math.min(rest[left].Position.Y - left.Size.Y * 0.5, rest[right].Position.Y - right.Size.Y * 0.5)
 		local top = rest[head].Position.Y - head.Size.Y * 0.36
 		if top <= bottom then copy:Destroy(); return nil end
@@ -427,6 +466,7 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 		end
 	end
 	copy.Parent = character
+	recordWholeFit("REGISTERED_MODEL_MOUNTED")
 	-- 이미 맞춘 단일 고정형 원본은 주민과 같은 공식 Accessory 구조로 전환한다.
 	if bodyName then
 		local wearableKey = key:gsub("^captain_source_", "")
