@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','weathering'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -112,6 +112,10 @@ if ARGS.building_spec_json:
         raise RuntimeError('BUILDING_STYLE_RECTANGULAR_ENTRANCE_REQUIRED')
     if BUILDING_SPEC.get('detailLevel','NEAR') not in ('NEAR','MID','FAR'):
         raise RuntimeError('BUILDING_DETAIL_LEVEL_UNSUPPORTED')
+    weathering=BUILDING_SPEC.get('weathering',0.)
+    if (not isinstance(weathering,(int,float)) or isinstance(weathering,bool)
+            or not math.isfinite(weathering) or not 0.<=weathering<=1.):
+        raise RuntimeError('BUILDING_WEATHERING_INVALID')
     purpose=BUILDING_SPEC.get('purpose','HOUSE')
     if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE','VAULTED_HALL'):
         raise RuntimeError('BUILDING_PURPOSE_UNSUPPORTED')
@@ -235,8 +239,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO'}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','weathering':0.}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','weathering'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1421,6 +1425,14 @@ def architecture_surface_maps(surfaces,surface_size,weathering=0.):
     for mat,kind,period,roughness in surfaces:
         height=array('f');colors=array('f');rough=array('f');normals=array('f')
         base=tuple(mat.diffuse_color[:3])
+        # 재질별 균열·마모·생물 풍화·탈색·물때 반응. 원래 색과 기하를 유지한다.
+        crack_gain,erosion_gain,moss_gain,bleach_gain,stain_gain={
+            'BRICK':(.85,1.,.8,.55,.85),'STONE':(.72,1.,1.,.55,.8),
+            'CORAL':(.7,1.,.85,.4,.9),'LATERITE':(.65,1.,.75,.5,.8),
+            'EARTH':(1.,1.,0.,.85,.85),'PLASTER':(1.,.9,.75,.9,1.),
+            'TIMBER':(.8,.8,0.,1.,.75),'SLATE':(.5,.8,.85,.4,.7),
+            'TERRACOTTA':(.65,.8,.95,.55,.8),'AZULEJO':(.2,.35,0.,.2,.5)
+        }[kind]
         for iy in range(surface_size):
             for ix in range(surface_size):
                 u=(ix+.5)/surface_size;v=(iy+.5)/surface_size
@@ -1500,15 +1512,23 @@ def architecture_surface_maps(surfaces,surface_size,weathering=0.):
                         erosion=weathering*max(0.,patch)*(.45+.55*joint)
                         if kind in ('STONE','CORAL','BRICK','PLASTER','LATERITE'):
                             moss=weathering*max(0.,min(1.,(patch-.20)*2.4))*(.30+.70*joint)
-                        relief-=.16*crack+.10*erosion
                     elif kind in ('TIMBER','SLATE','TERRACOTTA'):
                         erosion=weathering*max(0.,patch)*.65
                         crack=weathering*.6*max(0.,1.-abs(wave)/.045)*max(0.,patch)
-                        relief-=.09*crack+.08*erosion
+                        if kind=='TIMBER':
+                            # 목재 갈라짐은 섬유 방향을 따르며 석조와 같은 사선 균열을 쓰지 않는다.
+                            split=math.sin(math.tau*(u*5+.08*math.sin(math.tau*2*v)))
+                            crack=weathering*max(0.,1.-abs(split)/.08)*max(0.,patch)
                         if kind in ('SLATE','TERRACOTTA'):
                             moss=weathering*.55*max(0.,min(1.,(patch-.25)*2.))
-                    bleach=weathering*max(0.,-patch)*.28
-                    stain=weathering*max(0.,math.sin(math.tau*(7*u)+.18*math.sin(math.tau*v)))*max(0.,patch)*.22
+                    elif kind=='AZULEJO':
+                        # 유약 타일은 표면 전체 대신 줄눈 주변에 작은 손상만 표현한다.
+                        erosion=weathering*joint*max(0.,patch)
+                        crack=weathering*joint*max(0.,1.-abs(branch)/.065)
+                    crack*=crack_gain;erosion*=erosion_gain;moss*=moss_gain
+                    bleach=weathering*max(0.,-patch)*.28*bleach_gain
+                    stain=weathering*max(0.,math.sin(math.tau*(7*u)+.18*math.sin(math.tau*v)))*max(0.,patch)*.22*stain_gain
+                    relief-= (.16*crack+.10*erosion) if masonry else (.09*crack+.08*erosion)
                     relief=max(0.,min(1.,relief))
                 height.append(relief)
                 mortar=(.40,.36,.29) if kind=='STONE' else (.43,.37,.31)
@@ -1623,7 +1643,8 @@ def building_asset():
         iron=material('Architecture_WroughtIron',(.055,.063,.064),.65,0.)
         iron.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
         surface_periods[iron.name]=1.
-    architecture_surface_maps(surfaces,surface_size)
+    weathering=float(spec.get('weathering',0.))
+    architecture_surface_maps(surfaces,surface_size,weathering)
     thickness=.65 if fort else .30 if north else .38
     opening_h=min(2.75 if warehouse or fort else 2.45 if civic else 2.22,level_h-.42)
     arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
@@ -2367,6 +2388,9 @@ def building_asset():
         'authoredMeshCount':len(ASSET_OBJECTS),
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
         'detailSilhouetteEvidence':silhouette_evidence,
+        'weatheringIntensity':weathering,
+        'weatheringMode':'MATERIAL_SPECIFIC_COLOR_NORMAL_ROUGHNESS' if weathering>0. else 'NONE',
+        'weatheringGeometryChanged':False,
         'openingGeometrySource':openings,
         'openingAndWallDimensionsIndependentOfDetail':True,
         'surfaceMaterials':[{'kind':kind,'repeatMeters':period,'maps':['BASE_COLOR','NORMAL','ROUGHNESS']}
