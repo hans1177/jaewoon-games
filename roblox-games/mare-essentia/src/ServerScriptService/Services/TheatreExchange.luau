@@ -86,8 +86,10 @@ function Theatre.create(D, S)
 		local last = state.academy and state.academy.last or {}
 		local qualified = type(last[key("local", portId)]) == "number" or type(last[key("host", portId)]) == "number"
 		local level = S.Harbor.level(state, portId)
-		local why = if level < PROFESSIONAL_LEVEL then "항구를 5단계까지 투자하면 두 정기 공연이 모두 열려요."
+		local adopted = S.Econ and S.Econ.performanceRepertoryOpen and S.Econ.performanceRepertoryOpen(state, portId) == true
+		local why = if level < PROFESSIONAL_LEVEL then "항구를 5단계까지 투자하세요."
 			elseif not qualified then "이 공연장에서 기존 지역 공연 또는 초청 공연을 먼저 마치세요."
+			elseif not adopted then "예술의 ‘극장’과 ‘번역서’를 보고하고, 이 도시의 기술표에서 ‘공연 편성법’을 실용화하세요."
 			elseif state.pendingBattle or state.war or state.seaBoss or state.voyageChoice or not legal(state, portId)
 			then "항구에 안정적으로 돌아온 뒤 공연을 진행하세요." else nil
 		local rows = {}
@@ -101,7 +103,8 @@ function Theatre.create(D, S)
 				action = if not why and step ~= "done" then program.id .. "-" .. step else nil,
 			})
 		end
-		return { portId = portId, level = level, requiredLevel = PROFESSIONAL_LEVEL, why = why, rows = rows }
+		return { portId = portId, level = level, requiredLevel = PROFESSIONAL_LEVEL, why = why, rows = rows,
+			technologyId = "performance_repertory", technologyReady = adopted == true }
 	end
 
 	function V.play(state, p)

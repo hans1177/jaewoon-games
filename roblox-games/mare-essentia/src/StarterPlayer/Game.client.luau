@@ -15616,7 +15616,14 @@ function RENDERERS.explore()
 						add(function() return mkHeader(content, "공연장 · 전문 공연") end)
 						local programs = ac.theatrePrograms
 						if programs.why then
-							add(function() return mkLabel(content, programs.why, 14, COLORS.muted, true) end)
+							add(function()
+								local buttons = {}
+								if not programs.technologyReady then
+									table.insert(buttons,{ text = "기술 보기", color = COLORS.blue,
+										onClick = function() H.goAdvice("tech",{techId=programs.technologyId}) end })
+								end
+								return mkRow(content,"해금 조건",programs.why,buttons,78)
+							end)
 						end
 						for _, program in programs.rows do
 							add(function()
@@ -21862,6 +21869,7 @@ local function renderCodexOverview()
 								elseif node.warehouseBudgetShare then
 								string.format("주택이 충분할 때 공사비 최대 %d%%를 부족한 기존 창고에 우선 배정", math.floor(node.warehouseBudgetShare * 100 + 0.5))
 								elseif node.grainRelief then "흉작으로 식량이 부족할 때 창고의 남는 쌀로 그날 주민 배식"
+								elseif node.performanceRepertory then "같은 공연장에서 클래식 기악과 오페라가 모두 열림 · 기존 공연 및 항구 투자 조건 별도"
 								elseif node.archivedTheatreInvites then "운영 중인 극장에서 만료된 런던 초청을 조건 충족 시 한 번 상연"
 								elseif node.capacityBonus and study.product then
 								string.format("%s 가공 처리량 상한 +%d%% · 실제 잉여 원료만 사용", study.product, math.floor(node.capacityBonus * 100 + 0.5))

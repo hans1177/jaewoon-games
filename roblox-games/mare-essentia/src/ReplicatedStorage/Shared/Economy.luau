@@ -172,7 +172,14 @@ local urbanCharter = {
 	reportDisciplines = { relic_royal_charter = "historiography" },
 	requires = { "guild_accounting" }, warehouseBudgetShare = 0.20,
 }
-E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit, theaterCueBook, publicGrainRelief, urbanCharter }
+-- This program applies only where the existing live venue already supports both forms.
+local repertory = {
+	id = "performance_repertory", name = "공연 편성법", disc = "art", field = "gov",
+	level = 1.12, stage = 3, facility = "hall", cost = 240,
+	portIds = table.freeze({ london = true, veracruz = true }),
+	reports = { "art_theater", "lang_translation" }, performanceRepertory = true,
+}
+E.MUNICIPAL_TECH = { raisedWarehouseFloor, appropriationAudit, theaterCueBook, publicGrainRelief, urbanCharter, repertory }
 local function urbanCharterAuthority(t, w)
 	local n = w and w.nations
 	local senate = n and n.states[urbanCharter.portId]
@@ -197,7 +204,8 @@ end
 function E.hasDossierProject(t, node)
 	if not node then return false end
 	if node.recipe then return E.hasIndustrialRecipe(t, node) end
-	return node.portId == t.id and (not node.resource or (t.stock ~= nil and t.stock[node.resource] ~= nil))
+	local eligiblePort = if node.portIds then node.portIds[t.id] == true else node.portId == t.id
+	return eligiblePort and (not node.resource or (t.stock ~= nil and t.stock[node.resource] ~= nil))
 end
 
 local function dossierStatus(t, node, w)
@@ -317,6 +325,7 @@ function E.technologyView(t, year, w)
 				output = if recipe then Chains.goodId(recipe) else nil,
 				capacityBonus = node.capacityBonus, stockLossReduction = node.stockLossReduction,
 				operatingRetention = node.operatingRetention, archivedTheatreInvites = node.archivedTheatreInvites,
+				performanceRepertory = node.performanceRepertory,
 				grainRelief = node.reliefPortionsPerLot ~= nil,
 				warehouseBudgetShare = node.warehouseBudgetShare,
 				charterOperating = if node == urbanCharter and status == "adopted"
