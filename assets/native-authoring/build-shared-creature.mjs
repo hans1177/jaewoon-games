@@ -419,8 +419,13 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      const t=values[a]/(values[a]-values[b]),p=add(points[a],mul(diff(points[b],points[a]),t)),eps=.002;
      const n=[0,1,2].map(axis=>{const d=[0,0,0];d[axis]=eps;return field(add(p,d))-field(diff(p,d));});
      const byBone=new Map();for(const q of parts){const d=q.dist(p);byBone.set(q.b,Math.min(byBone.get(q.b)??Infinity,d));}
-     // 가까운 네 관절에 정규화한 거리 가중치를 분배해 피부 경계를 부드럽게 연결한다.
-      const best=[...byBone].sort((a,b)=>a[1]-b[1]).slice(0,4),score=best.map(([,d])=>Math.exp(-(d-best[0][1])/.045)),total=score.reduce((a,b)=>a+b,0);
+     // 5번째 관절의 점수를 경계값으로 빼면 상위 네 관절의 교체 시 영향이 0에서 연속적으로 바뀐다.
+     // 실제 몸통 크기에 비례한 감쇠 폭을 사용하고 모바일의 4관절 한도는 유지한다.
+     const ranked=[...byBone].sort((a,b)=>a[1]-b[1]||a[0]-b[0]),best=ranked.slice(0,4),
+       falloff=.25*cfg.height/.90,cutoff=Math.exp(-(ranked[4][1]-ranked[0][1])/falloff),
+       score=best.map(([,d])=>Math.max(0,Math.exp(-(d-best[0][1])/falloff)-cutoff));
+     let total=score.reduce((a,b)=>a+b,0);
+     if(total<1e-12){score.fill(0);score[0]=1;total=1;}
      const v=vertex(0,best[0][0],p,n,(p[2]-lo[2])/(hi[2]-lo[2]),(p[1]-lo[1])/(hi[1]-lo[1]));
       for(let i=0;i<4;i++){g.bones[v*4+i]=best[i][0];g.weights[v*4+i]=score[i]/total;}
      cache.set(key,v);return v;
@@ -460,7 +465,41 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
   }
  }
  const extraClips=extended?SHARED_CREATURE_ACTION_LIBRARY[id]:[];
+ // [휴식 모션] 기존 확장팩에만 추가한다. 낮춤-유지-기립을 동일한 자세 곡선으로 합성.
+ const restClips=extended?(wolf?['SIT_DOWN','SEATED_REST','STAND_UP']:reptile?['Lower_To_Rest','Ground_Rest','Rise']:bird?['Crouch_Down','Crouch_Rest','Rise']:[]):[];
+ let restDepth=restClips.length?Math.min(wolf?.21:bird?.13:tortoise?.065:.075,...legs.map(l=>{
+   const a=world[l.hip],b=world[l.knee],c=world[wolf?l.ankle:l.foot],
+    L1=Math.hypot(...diff(b,a)),L2=Math.hypot(...diff(c,b));
+   return Math.max(0,Math.min((a[1]-c[1])*.40,(Math.hypot(...diff(c,a))-Math.abs(L1-L2))*.35));
+ })):0;
+ // [가동 범위 자동 산출] 기준 관절의 실제 굽힘에서 허용되는 추가 굽힘을 계산한다.
+ // 휴식 전체 구간의 몸통 하강·기울기를 함께 제한해 발을 억지로 당기거나 관절을 뒤집지 않는다.
+ // 이 값은 제작용 안전 한도이며 실제 동물의 임상적 가동 범위는 아니다.
+ let restScale=1;
+ if(restClips.length){
+   const clampCos=v=>Math.max(-1,Math.min(1,v));
+   const ranges=legs.map(l=>{
+     const a=world[l.hip],b=world[l.knee],c=world[wolf?l.ankle:l.foot],L1=Math.hypot(...diff(b,a)),L2=Math.hypot(...diff(c,b));
+     const flex=d=>Math.acos(clampCos((d*d-L1*L1-L2*L2)/(2*L1*L2)));
+     const bindFlex=flex(Math.hypot(...diff(c,a)));
+     return {local:diff(a,world[hips]),target:c,L1,L2,flex,min:Math.max(0,bindFlex-.18),max:Math.min(Math.PI-.12,bindFlex+.65)};
+   });
+   for(let attempt=0;attempt<=20;attempt++){
+     const scale=1-attempt/20;
+     let valid=true;
+     for(let i=0;i<=24&&valid;i++){
+       const u=i/24,k=u*scale,angle=wolf?.12*k:0,cs=Math.cos(angle),sn=Math.sin(angle);
+       for(const leg of ranges){
+         const [x,y,z]=leg.local,A=add(world[hips],[x,cs*y-sn*z-restDepth*k,sn*y+cs*z]),d=Math.hypot(...diff(leg.target,A)),bend=leg.flex(d);
+         if(d<Math.abs(leg.L1-leg.L2)+1e-6||d>leg.L1+leg.L2-1e-6||bend<leg.min-1e-8||bend>leg.max+1e-8){valid=false;break;}
+       }
+     }
+     if(valid||attempt===20){restScale=scale;break;}
+   }
+   restDepth*=restScale;
+ }
  const clips=reptile?['Idle','Idle_Look','Walk','Run','Alert','Threat','Attack','Hit','Death','Flee_Start',...extraClips]:aquatic?['Idle','Idle_Look','Swim_Slow','Swim_Fast','Surface','Dive','Alert','Threat','Attack','Hit','Death','Flee_Start',...extraClips]:bird?['Idle','Idle_Look','Peck','Walk','Run','Alert','Threat','Attack','Hit','Death','Fly_Flap','Fly_Glide','TakeOff','Land','Hover','Wing_Fold','Wing_Spread',...extraClips]:['IDLE_BREATH','WALK','RUN','TURN','ATTACK_A','ATTACK_B','SKILL_PREPARE','SKILL_RELEASE','HIT_FRONT','DEATH',cfg.signature,...extraClips];
+ clips.push(...restClips);
  function pose(clip,t){
    if(reptile){
      const phase=t*Math.PI*2,cycle=Math.sin(phase),sweep=Math.sin(Math.PI*t),event=pulse(t,.62,.16);
@@ -851,11 +890,13 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
     inverseBindMatrices:accessor(new Float32Array(inverse),'MAT4',5126)}];
  for(const clip of clips){
    const frames=25,duration=reptile?({Idle:4,Walk:1.35,Run:.8,Withdraw:2,Extend:2,Attack:1.2,Swim_Slow:2.4,Swim_Fast:1.2,Death:1.8}[clip]||1.5):aquatic?({Idle:4,Swim_Slow:2.4,Swim_Fast:1.2,Surface:3,Dive:3,Breach:3,Surface_Breathe:4,Death:1.8}[clip]||1.7):bird?({Idle:4,Idle_Look:2.4,Peck:3,Walk:1.2,Run:.7,Death:1.6,Fly_Flap:1.1,Fly_Glide:2,TakeOff:1.7,Land:1.7,Hover:1.2,Wing_Fold:1.3,Wing_Spread:1.3}[clip]||1.2):clip==='IDLE_BREATH'?2:clip==='DEATH'?1.4:clip===cfg.signature?1.3:.9,
-    time=accessor(Float32Array.from({length:frames},(_,i)=>i/(frames-1)*duration),'SCALAR',5126,undefined,[0],[duration]);
+    restIndex=restClips.indexOf(clip),clipDuration=restIndex===1?4:restIndex>=0?(wolf?1.8:bird?1.3:2.1):duration,
+    time=accessor(Float32Array.from({length:frames},(_,i)=>i/(frames-1)*clipDuration),'SCALAR',5126,undefined,[0],[clipDuration]);
    const animation={name:clip,samplers:[],channels:[]};
    // 네발 지상 이동: 기존 포즈를 실제 두 뼈 길이와 발 목표점으로 풀어낸다.
    // 가상 보폭만 기록하며 게임의 루트 이동/속도 권한은 포함하지 않는다.
-   const groundIK=(id==='wolf'||reptile||arthropod)&&['WALK','RUN','Walk','Run'].includes(clip);
+   const restIK=restIndex>=0;
+   const groundIK=restIK||((id==='wolf'||reptile||arthropod)&&['WALK','RUN','Walk','Run'].includes(clip));
    const fast=clip.toLowerCase()==='run',duty=arthropod?(fast?.58:.72):(fast?.55:.66);
    const stride=arthropod?(id==='spider'?(fast?.25:.16):(fast?.19:.12)):id==='wolf'?(fast?.36:.24):tortoise?(fast?.15:.10):(fast?.23:.15);
    const lift=arthropod?(id==='spider'?(fast?.09:.065):(fast?.065:.045)):id==='wolf'?(fast?.115:.075):tortoise?(fast?.060:.040):(fast?.085:.055);
@@ -871,7 +912,13 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
    const samples=[],hipSamples=[];
    for(let i=0;i<frames;i++){
-     const t=i/(frames-1),angles=pose(clip,t);
+     const t=i/(frames-1),restU=restIndex===0?t:restIndex===1?1:restIndex===2?1-t:0,
+      restWeight=restU*restU*(3-2*restU),angles=restIK?(bird?pose('Idle',0):{}):pose(clip,t);
+      if(restIK){
+        angles[hips]=[wolf?.12*restWeight*restScale:0,0,0];
+        angles[head]=[.04*restWeight+(restIndex===1?.018*Math.sin(Math.PI*t)**2:0),0,0];
+        if(wolf)angles[tail]=[.12*restWeight,0,0];
+      }
       const bounded=joints.map((_,b)=>(angles[b]||[0,0,0]).map((v,k)=>Math.max(-limits[b][k],Math.min(limits[b][k],v))));
       const rot=bounded.map(a=>quaternion(...a));
       // 비접지 자세에서 충돌 위험이 있으면 해당 말단 회전만 축소한다.
@@ -890,7 +937,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
         }
       }
      if(groundIK){
-       const hipLocal=add(joints[hips].position,[0,-drop,0]);hipSamples.push(...hipLocal);
+       const hipLocal=add(joints[hips].position,[0,restIK?-restDepth*restWeight:-drop,0]);hipSamples.push(...hipLocal);
        const positions=[],orient=[];
        for(let b=0;b<joints.length;b++){
          const p=joints[b].parent,loc=b===hips?hipLocal:joints[b].position;
@@ -901,12 +948,12 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
          const phase=(t+(arthropod?(l.p%2)*.5:l.p===0?0:.5)+(l.side<0?0:.5))%1;
          const stance=phase<duty,u=stance?phase/duty:(phase-duty)/(1-duty);
          const swing=u*u*(3-2*u),z=stance?stride*(u-.5):stride*(.5-swing),y=stance?0:lift*Math.sin(Math.PI*u)**2;
-         const paw=add(world[l.foot],[0,y,z]),target=wolf?diff(paw,joints[l.foot].position):paw,A=positions[l.hip],delta=diff(target,A),dist=Math.hypot(...delta);
+         const paw=restIK?world[l.foot]:add(world[l.foot],[0,y,z]),target=wolf?diff(paw,joints[l.foot].position):paw,A=positions[l.hip],delta=diff(target,A),dist=Math.hypot(...delta);
          const upper=joints[l.knee].position,lower=joints[wolf?l.ankle:l.foot].position,L1=Math.hypot(...upper),L2=Math.hypot(...lower);
          const d=Math.max(Math.abs(L1-L2)+1e-6,Math.min(L1+L2-1e-6,dist)),dir=norm(delta);
          // 기준 자세의 무릎 방향을 보존해 좌우 다리가 안쪽으로 뒤집히지 않도록 한다.
          // 늑대의 앞·뒷다리 굽힘 방향을 고정해 반복 보행 중 역산 특이점을 피한다.
-          const rest=wolf?[l.side*.35,0,l.p===0?1:-1]:crocodile?[l.side,0,l.p===0?-.40:.40]:diff(world[l.knee],world[l.hip]);
+          const rest=restIK?diff(world[l.knee],world[l.hip]):wolf?[l.side*.35,0,l.p===0?1:-1]:crocodile?[l.side,0,l.p===0?-.40:.40]:diff(world[l.knee],world[l.hip]);
          let pole=diff(rest,mul(dir,dot(rest,dir)));
          if(Math.hypot(...pole)<1e-5){const fallback=[l.side*.25,0,l.p===0?.5:-.5];pole=diff(fallback,mul(dir,dot(fallback,dir)));}
          const along=(L1*L1-L2*L2+d*d)/(2*d),bend=Math.sqrt(Math.max(0,L1*L1-along*along));
@@ -926,7 +973,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      samples.push(rot);
    }
    if(groundIK){
-     animation.extras={nominalStride:stride/duty,nominalSpeed:stride/duty/duration,stanceFraction:duty,rootMotion:false,footIK:true};
+     animation.extras=restIK?{restPose:true,restDepth,restScale,transition:restIndex===0?'lower':restIndex===1?'hold':'rise',rootMotion:false,footIK:true}
+       :{nominalStride:stride/duty,nominalSpeed:stride/duty/duration,stanceFraction:duty,rootMotion:false,footIK:true};
      const out=accessor(new Float32Array(hipSamples),'VEC3',5126);
      animation.channels.push({sampler:animation.samplers.push({input:time,output:out,interpolation:'LINEAR'})-1,target:{node:hips,path:'translation'}});
    }

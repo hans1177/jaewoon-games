@@ -1285,6 +1285,7 @@ end
 function C.portMotion(id, passive)
 	local f = portScope(id)
 	local rows, roles = {}, {}
+	local wearEvidence = {}
 	local noRig, detached, wardrobeRigid, wardrobeLayered, changedRoster = 0, 0, 0, 0, 0
 	local function part(m, name)
 		local p = m:FindFirstChild(name)
@@ -1302,15 +1303,16 @@ function C.portMotion(id, passive)
 			if not (slot.Name:sub(1,9) == "R15Asset_" or slot:IsA("Accessory")) then continue end
 			local layered = slot:FindFirstChildWhichIsA("WrapLayer", true) ~= nil
 			if layered then wardrobeLayered += 1 continue end
+			local assetKey = slot.Name:match("^R15Asset_(.+)_[^_]+$")
 			-- Use the real attachment and follow its relative transform; do not equate a visible MeshPart with fit.
 			for _, joint in slot:GetDescendants() do
 				local a, b
 				if joint:IsA("WeldConstraint") and joint.Enabled then a,b=joint.Part0,joint.Part1
 				elseif joint:IsA("Weld") and joint.Enabled then a,b=joint.Part0,joint.Part1 end
 				if a and b and b:IsDescendantOf(slot) and a.Parent == m and renderablePart(b) then
-					table.insert(row.wear,{a=a,b=b,offset=a.CFrame:ToObjectSpace(b.CFrame)})
+					table.insert(row.wear,{a=a,b=b,offset=a.CFrame:ToObjectSpace(b.CFrame),asset=assetKey})
 				elseif a and b and a:IsDescendantOf(slot) and b.Parent == m and renderablePart(a) then
-					table.insert(row.wear,{a=b,b=a,offset=b.CFrame:ToObjectSpace(a.CFrame)})
+					table.insert(row.wear,{a=b,b=a,offset=b.CFrame:ToObjectSpace(a.CFrame),asset=assetKey})
 				end
 			end
 		end
@@ -1362,12 +1364,25 @@ function C.portMotion(id, passive)
 					r.idle += if idle then 1 else 0
 					r.native = r.native or animateNative(r.animator)
 					if step or turn or work or idle then
-						r.wearSampled = #r.wear > 0
 						for _, w in r.wear do
-							if not (w.a.Parent and w.b.Parent) then continue end -- late replacement isn't a detached joint
+							if not (w.a.Parent and w.b.Parent and w.a:IsDescendantOf(r.m) and w.b:IsDescendantOf(r.m)) then continue end
+							r.wearSampled = true
 							local now = w.a.CFrame:ToObjectSpace(w.b.CFrame)
-							if (w.offset.Position-now.Position).Magnitude > 0.30
-								or w.offset.LookVector:Dot(now.LookVector) < 0.96 then r.detach += 1 end
+							local distance = (w.offset.Position-now.Position).Magnitude
+							local facing = w.offset.LookVector:Dot(now.LookVector)
+							local drift = distance > 0.30 or facing < 0.96
+							if drift then r.detach += 1 end
+							-- [가공 피드백] Actual mounted asset and body joint only.
+							-- This is diagnostic motion evidence, not a native clothing/visual PASS.
+							if w.asset then
+								local key = w.asset .. "/" .. w.a.Name
+								local e = wearEvidence[key] or {asset=w.asset,bodyPart=w.a.Name,samples=0,drift=0,maxOffset=0,minFacing=1}
+								e.samples += 1
+								if drift then e.drift += 1 end
+								e.maxOffset = math.max(e.maxOffset,distance)
+								e.minFacing = math.min(e.minFacing,facing)
+								wearEvidence[key] = e
+							end
 						end
 					end
 				end
@@ -1411,12 +1426,21 @@ function C.portMotion(id, passive)
 		roles[r.role] = s
 	end
 	portJobMotion[f] = jobEvidence
+	local wearRows = {}
+	for _, e in wearEvidence do table.insert(wearRows,e) end
+	table.sort(wearRows,function(a,b)
+		if a.drift ~= b.drift then return a.drift > b.drift end
+		return a.asset.."/"..a.bodyPart < b.asset.."/"..b.bodyPart
+	end)
+	local wearCount = #wearRows
+	while #wearRows > 8 do table.remove(wearRows) end
 	local status = if samplePairs == 0 or walked + turn + work + idle == 0 then "NOT_EXERCISED"
 		elseif stalled > 0 or detached > 0 or changedRoster > 0 or notExercised > 0 or noRig > 0 then "NEEDS_REVIEW" else "OBSERVED"
 	return ("PORT_MOTION %s %s rigs=%d/%d sampledPairs=%d moved=%d gait=%d turn=%d job=%d idle=%d noRig=%d stalled=%d notExercised=%d replaced=%d nativeTrack=%d rigidFollow=%d drift=%d wrapLayerSlots=%d\n"):format(
 		id,status,#rows,#roster,samplePairs,moved,walked,turn,work,idle,noRig,stalled,notExercised,changedRoster,native,wardrobeRigid,detached,wardrobeLayered)
 		.. game:GetService("HttpService"):JSONEncode({roleColumns={"rigs","gait","turn","job","idle"},roles=roles, actions=workActions,
-			layeredFit="VISUAL_REVIEW_ONLY", scope=if readOnly then "Studio passive observations; clock unchanged" else "Studio port fixtures, observed motion only; absent native track can be scripted motion"})
+			rigidAssetObservations=wearRows, rigidAssetObservationCount=wearCount,
+			wearEvidenceScope="RIGID_ATTACHMENT_MOTION_ONLY", layeredFit="VISUAL_REVIEW_ONLY", scope=if readOnly then "Studio passive observations; clock unchanged" else "Studio port fixtures, observed motion only; absent native track can be scripted motion"})
 end
 
 return C

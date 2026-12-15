@@ -149,6 +149,12 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  largest=0.0
  eligible=0; missed=0; outside_budget=0; ray_limit=0; exhausted=0
  precision_retries=0; precision_recovered=0; extended_rays=0
+ rework=alignment.get('learningRework') if isinstance(alignment,dict) else None
+ clearance=0.0
+ if rework is not None:
+  if rework.get('sourceSha256')!=file_hash(src) or rework.get('strategy')!='BOUNDED_OUTER_CLEARANCE' or rework.get('fitRevision')!=file_hash(Path(__file__)) or rework.get('templateSha256')!=template_sha:
+   raise ValueError('Learning rework identity mismatch')
+  clearance=max_offset*.02
  # Cast outward from each reference vertex; use the farthest cloth surface
  # along that ray, leaving unrelated body areas unchanged. This is a
  # first-pass sculpt candidate, not proof of full enclosure or native fit.
@@ -159,9 +165,7 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   if normal.length_squared<1e-12:continue
   origin=matrix@v.co
   eligible+=1
-  # Measure the exact source bounds along the outward ray. A narrow
-  # garment should not spend the full distance budget on every vertex.
-  # Keep the owner-supplied cap; no unverified expansion of the cage.
+  # [실측 범위] 원본 경계와 교차하는 광선만 처리하고 기존 이동 상한을 지킨다.
   near=0.0; far=float('inf')
   for axis in range(3):
    d=normal[axis]; lo=bounds_min[axis]-eps; hi=bounds_max[axis]+eps
@@ -175,9 +179,6 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   if near>max_offset:
    outside_budget+=1;continue
   if far>max_offset:ray_limit+=1
-  # A measured miss may be caused by stepping over a thin layer.
-  # Retry only rays with an intersecting source AABB, not unrelated body areas.
-  # Escalate iteration budget only for rays that actually exhaust it.
   farthest=None
   ray_end=min(max_offset,far)
   for attempt,step in enumerate((eps,eps*.1)):
@@ -190,7 +191,7 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
     if hit is None:
      complete=True;break
     offset=(hit-origin).dot(normal)
-    if 0<=offset<=max_offset:best=offset
+    if 0<=offset<=max_offset:best=offset if best is None else max(best,offset)
     advance=max(distance+step,step)
     distance_left-=advance
     if distance_left<=0:
@@ -205,7 +206,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
     if attempt:precision_recovered+=1
     break
   if farthest is not None:
-   offset=min(max_offset,farthest+eps)
+   # [검증 실패 재가공] 동일 원본의 관통 실패에서만 작은 여유 후보를 만든다.
+   # 실제 교차점과 기존 최대 이동 한도를 보존하며 착용 합격으로 취급하지 않는다.
+   offset=min(max_offset,farthest+eps+clearance)
    v.co=inv@(origin+normal*offset)
    moved+=1
    largest=max(largest,offset)
@@ -237,6 +240,8 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
    'maxOffsetBudget':max_offset,'learningState':'PENDING_NATIVE_EVIDENCE'},
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
+  'restFitFeedback':alignment.get('fitFeedback') if isinstance(alignment,dict) else None,
+  'learningRework':rework,'extraClearanceLimit':clearance,
   'candidateSha256':file_hash(target),
   'alignment':None if isinstance(alignment,dict) else [[float(x) for x in row] for row in alignment],
   'nativeWearVerified':False,'registrationApproved':False,
@@ -325,7 +330,8 @@ def cage_layout_hash(topology,loop_uv):
  raw=json.dumps([topology,loop_uv],separators=(',',':'),allow_nan=False).encode()
  return hashlib.sha256(raw).hexdigest()
 
-def fit_rest_vertices(inner,vertex_parts,bones):
+def fit_rest_vertices(inner,vertex_parts,bones,feedback=None,revision=None):
+ import hashlib
  import numpy as np
  def joint(name,tail=False):
   b=bones.get(name)
@@ -362,36 +368,125 @@ def fit_rest_vertices(inner,vertex_parts,bones):
   r2=((a[:,None,:]-b[None,:,:])**2).sum(axis=2)
   return .5*r2*np.log(np.maximum(r2,1e-30))
  poly=np.c_[np.ones(len(x)),x]
- system=np.block([[kernel(x,x)+np.eye(len(x))*1e-9,poly],[poly.T,np.zeros((3,3))]])
+ # [실측 피드백] Preserve the existing solution when it passes. If the
+ # actual landmark error or bounds reject it, retry bounded conditioning
+ # against the same measurements, never relaxing the original limits.
  values=targets.copy();values[:,1]-=anchors[:,1]*scale
- coeff=np.linalg.solve(system,np.vstack([values,np.zeros((3,3))]))
- def evaluate(points):
-  q=(points[:,[0,2]]-center)/span
-  result=np.c_[kernel(q,x),np.ones(len(q)),q]@coeff
-  result[:,1]+=points[:,1]*scale
-  return result
- mapped=evaluate(vertices)
- error=float(np.linalg.norm(evaluate(anchors)-targets,axis=1).max())
- if not np.isfinite(mapped).all() or error>.002 or np.ptp(mapped,axis=0).max()>np.ptp(targets,axis=0).max()*3:
-  raise ValueError('Unstable anatomical alignment')
- return mapped.tolist(),error
+ rhs=np.vstack([values,np.zeros((3,3))])
+ gram=kernel(x,x)
+ limit=float(np.ptp(targets,axis=0).max()*3)
+ # Identical measured landmarks and cage geometry may reuse only the
+ # numerical starting choice, not a previous fit result or runtime verdict.
+ identity=hashlib.sha256()
+ for values_array in (vertices,anchors,targets):
+  identity.update(str(values_array.shape).encode('ascii'))
+  identity.update(np.asarray(values_array,dtype='<f8').tobytes())
+ geometry=identity.hexdigest()
+ candidates=(1e-9,1e-8,1e-7,1e-6,1e-5)
+ prior=(feedback or {}).get(geometry)
+ preferred=prior.get('selectedRegularization') if isinstance(prior,dict) and prior.get('fitRevision')==revision else None
+ order=([preferred]+[v for v in candidates if v!=preferred]) if preferred in candidates else list(candidates)
+ attempts=[]
+ for regularization in order:
+  system=np.block([[gram+np.eye(len(x))*regularization,poly],[poly.T,np.zeros((3,3))]])
+  try:coeff=np.linalg.solve(system,rhs)
+  except np.linalg.LinAlgError:
+   attempts.append({'regularization':regularization,'reason':'SINGULAR_LANDMARK_SYSTEM'})
+   continue
+  def evaluate(points):
+   q=(points[:,[0,2]]-center)/span
+   result=np.c_[kernel(q,x),np.ones(len(q)),q]@coeff
+   result[:,1]+=points[:,1]*scale
+   return result
+  mapped=evaluate(vertices)
+  error=float(np.linalg.norm(evaluate(anchors)-targets,axis=1).max())
+  if not np.isfinite(mapped).all() or not math.isfinite(error):
+   attempts.append({'regularization':regularization,'reason':'NONFINITE_MAPPING'})
+   continue
+  extent=float(np.ptp(mapped,axis=0).max())
+  if not math.isfinite(extent):
+   attempts.append({'regularization':regularization,'reason':'NONFINITE_BOUNDS'})
+   continue
+  reason='LANDMARK_ERROR' if error>.002 else 'EXCESSIVE_BOUNDS' if extent>limit else 'REST_GEOMETRY_ACCEPTED'
+  attempts.append({'regularization':regularization,'reason':reason,'landmarkError':error,'extent':extent})
+  if reason=='REST_GEOMETRY_ACCEPTED':
+   result={'geometrySha256':geometry,'fitRevision':revision,'selectedRegularization':regularization,
+     'reusedMeasuredStrategy':preferred in candidates,'attempts':attempts}
+   if feedback is not None:feedback[geometry]=result
+   return mapped.tolist(),error,result
+ raise ValueError('Unstable anatomical alignment: '+','.join(a['reason'] for a in attempts))
+
+def read_verified_fit_experience(learning_root):
+ import json,re,subprocess
+ # [기존 바이브 학습 장부] 읽기 전용으로 정확한 자산 원본의 검증된 기록만 사용.
+ # 다른 게임/자산의 실패나 일반 경험치 점수는 피팅 품질 판정을 변경하지 않는다.
+ learning_revision=None; learning_by_sha={}
+ if learning_root:
+  learning_root=learning_root.resolve()
+  learning_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True).strip()
+  if not re.fullmatch(r'[0-9a-f]{40}',learning_revision):raise ValueError('LEARNING_REVISION_INVALID')
+  memory=json.loads((learning_root/'.vibe2'/'experience.json').read_text(encoding='utf-8'))
+  for record in memory.get('records',[]):
+   if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True:continue
+   if record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+   if record.get('infrastructureFailure') is True or record.get('retrievalEligible') is False or record.get('quarantineReason'):continue
+   if str(record.get('outcome','')).upper() not in ('PASS','FAIL'):continue
+   identity=record.get('id')
+   if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
+   for evidence in record.get('evidence',[]):
+    if not isinstance(evidence,str):continue
+    match=re.fullmatch(r'(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})',evidence)
+    if match:
+     entry=learning_by_sha.setdefault(match.group(1),[])
+     if not any(x['id']==identity for x in entry):
+      entry.append({'id':identity,'outcome':str(record.get('outcome','')).upper(),'cause':str(record.get('failureCause') or '')[:160],'verifiedAt':record.get('lastVerifiedAt') or record.get('createdAt')})
+ return learning_revision,learning_by_sha
+
 
 def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
- import json,tempfile
+ import json,re,tempfile
  import numpy as np
  # No public derivative: all mapping files and editable models stay outside checkout.
  dest=out/'candidates';dest.mkdir(exist_ok=False)
- common_bones={b['name']:b for b in garments[0]['bones']}
+ common_bones={b['name']:b for b in args.reference_bones}
  layout=cage_layout_hash(inner['topology'],inner['loopUv'])
  commands=[];rejected=[]
+ # Read recent existing private receipts, not a separate learning store.
+ # Only exact geometry + implementation can suggest a bounded starting choice.
+ revision=file_hash(Path(__file__))
+ feedback={}
+ previous=sorted((p for p in out.parent.iterdir() if p!=out and not p.is_symlink() and p.is_dir()
+   and re.fullmatch(r'[0-9]{5,15}-[0-9]{1,3}',p.name)),
+   key=lambda p:tuple(map(int,p.name.split('-'))),reverse=True)[:8]
+ for prior_run in previous:
+  report=prior_run/'cage-summary.json'
+  try:
+   if report.is_symlink() or not report.is_file() or report.stat().st_size>1024*1024:continue
+   prior=json.loads(report.read_text(encoding='utf-8'))
+   if prior.get('stage')!='PRIVATE_CAGE_CANDIDATES' or prior.get('registrationApproved') is not False:continue
+   for row in prior.get('rows',[]):
+    fit=row.get('restFitFeedback')
+    if not isinstance(fit,dict) or fit.get('fitRevision')!=revision:continue
+    geometry=fit.get('geometrySha256','')
+    if not isinstance(geometry,str) or not re.fullmatch(r'[a-f0-9]{64}',geometry):continue
+    chosen=fit.get('selectedRegularization')
+    if chosen not in (1e-9,1e-8,1e-7,1e-6,1e-5):continue
+    attempts=fit.get('attempts',[])
+    if not isinstance(attempts,list) or not attempts:continue
+    last=attempts[-1]
+    if not isinstance(last,dict) or last.get('reason')!='REST_GEOMETRY_ACCEPTED' or last.get('regularization')!=chosen:continue
+    feedback.setdefault(geometry,fit)
+  except (OSError,ValueError,TypeError,AttributeError):continue
  with tempfile.TemporaryDirectory(prefix='fit-',dir=out) as work:
   for src,row in zip(sources,garments):
    try:
     bones={b['name']:b for b in row['bones']}
     shoe=src.stem in ('outfit_korea_boot_left-fit-v1','outfit_korea_boot_right-fit-v1')
-    mapped,error=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones)
+    mapped,error,fit_feedback=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones,feedback,revision)
     plan={'method':'OFFICIAL_UV_SEAM_SOURCE_REST_CANDIDATE','sourceSha256':row['sha256'],
-      'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error}
+      'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error,'fitFeedback':fit_feedback}
+    rework=args.learning_rework.get(row['sha256'])
+    if rework is not None:plan['learningRework']=rework
     if shoe:
      side='Left' if '_left-' in src.stem else 'Right'
      foot=[i for i,parts in enumerate(vertex_parts) if side+'Foot' in parts]
@@ -411,7 +506,8 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
     commands.append(['--cage-template',str(args.cage_template.resolve()),'--template-sha256',args.template_sha256,
       '--cage-source',str(src),'--alignment',str(path),'--max-offset','.6','--private-output',str(dest),'--workers','1'])
    except (ValueError,ArithmeticError,RuntimeError) as exc:
-    rejected.append({'source':src.name,'reason':type(exc).__name__})
+    rejected.append({'source':src.name,'sourceSha256':row['sha256'],'reason':type(exc).__name__,
+      'diagnostic':str(exc)[:240] if isinstance(exc,ValueError) else type(exc).__name__})
   failed=parallel_blender(commands,4,allow_partial=True)
  rows=[]
  for src in sources:
@@ -421,11 +517,16 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
    row=json.loads(proof.read_text(encoding='utf-8'))
    if row.get('candidateSha256')!=file_hash(blendfile) or row.get('sourceSha256')!=file_hash(src) or row.get('registrationApproved') is not False:
     raise ValueError('Private candidate identity mismatch')
-   rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256']})
+   rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256'],
+     'sourceSha256':row['sourceSha256'],'restFitFeedback':row.get('restFitFeedback'),
+     'learningRework':row.get('learningRework'),'fitDiagnostics':row.get('fitDiagnostics')})
  summary={'stage':'PRIVATE_CAGE_CANDIDATES','requested':len(sources),'completed':len(rows),'rows':rows,
-   'rejected':rejected,'workerFailures':len(failed),
-   'failureEvidence':[{'source':Path(cmd[cmd.index('--cage-source')+1]).name if '--cage-source' in cmd else 'unknown','exitCode':code,'reason':reason} for cmd,code,reason in failed],
-   'learningState':'PENDING_NATIVE_EVIDENCE','nativeWearVerified':False,'registrationApproved':False}
+   'rejected':rejected,'workerFailures':len(failed),'learningRevision':args.learning_revision,
+   'failureEvidence':[{'source':Path(cmd[cmd.index('--cage-source')+1]).name,
+     'sourceSha256':file_hash(Path(cmd[cmd.index('--cage-source')+1])),
+     'exitCode':code,'reason':reason} for cmd,code,reason in failed],
+   'learnedReworkCount':sum(bool(r.get('learningRework')) for r in rows),'learningState':'PENDING_NATIVE_EVIDENCE',
+   'nativeWearVerified':False,'registrationApproved':False}
  (out/'cage-summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
  print('MARE_WARDROBE_CANDIDATES='+str(len(rows))+'/'+str(len(sources)),flush=True)
 
@@ -433,9 +534,12 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
 # Official references and their measurements never enter the public checkout.
 def measure_reference(argv):
  import argparse,hashlib,json,re
+ from datetime import datetime
  parser=argparse.ArgumentParser()
  parser.add_argument('--measure-reference',action='store_true',required=True)
  parser.add_argument('--prepare-candidates',action='store_true')
+ parser.add_argument('--learning-root',type=Path)
+ parser.add_argument('--learned-only',action='store_true')
  parser.add_argument('--body-reference',type=Path,required=True)
  parser.add_argument('--body-sha256',required=True)
  parser.add_argument('--cage-template',type=Path,required=True)
@@ -462,6 +566,59 @@ def measure_reference(argv):
   if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()!=row['blob']:raise ValueError('Resident garment source mismatch')
   sources.append(src)
  if not sources or len(set(sources))!=len(sources):raise ValueError('Expected unique manifest sources')
+ # [학습 → 기존 가공기] 검증된 동일 원본의 최신 판정만 사용한다.
+ # 장착 불일치나 인프라 실패는 형상 변경 근거가 아니다.
+ if args.learned_only and (not args.learning_root or not args.prepare_candidates):
+  raise ValueError('Learned rework requires verified memory and candidate preparation')
+ args.learning_revision,lessons=read_verified_fit_experience(args.learning_root)
+ args.learning_rework={}
+ revision=file_hash(Path(__file__))
+ for src in sources:
+  sha=file_hash(src);dated=[]
+  for lesson in lessons.get(sha,[]):
+   try:
+    when=datetime.fromisoformat(str(lesson['verifiedAt']).replace('Z','+00:00'))
+    if when.tzinfo is None:continue
+   except (ValueError,TypeError):continue
+   dated.append((when,lesson))
+  if not dated:continue
+  newest=max(t for t,_ in dated)
+  current=[v for t,v in dated if t==newest]
+  if any(v['outcome']=='PASS' for v in current):continue
+  clipping=[v for v in current if re.search(r'clothing[ _-]*clipping|garment[ _-]*clipping|wardrobe[ _-]*clipping|복장[ \t]*관통|의상[ \t]*관통',v['cause'],re.I)]
+  if not clipping:continue
+  ids=sorted({v['id'] for v in clipping})
+  args.learning_rework[sha]={'sourceSha256':sha,'experienceIds':ids,'verifiedAt':newest.isoformat(),
+    'strategy':'BOUNDED_OUTER_CLEARANCE','fitRevision':revision,'templateSha256':args.template_sha256}
+ if args.learned_only:
+  # 기존 비공개 후보 영수증에서 이미 전송된 같은 전략만 중복 제외한다.
+  out.mkdir(parents=True,exist_ok=True)
+  completed=set()
+  previous=sorted((p for p in out.parent.iterdir() if p!=out and not p.is_symlink() and p.is_dir()
+    and re.fullmatch(r'[0-9]{5,15}-[0-9]{1,3}',p.name)),key=lambda p:tuple(map(int,p.name.split('-'))),reverse=True)
+  for prior_run in (previous if args.learning_rework else []):
+   report=prior_run/'cage-summary.json'
+   try:
+    if report.is_symlink() or not report.is_file() or report.stat().st_size>1024*1024:continue
+    prior=json.loads(report.read_text(encoding='utf-8'))
+    if prior.get('stage')!='PRIVATE_CAGE_CANDIDATES' or prior.get('registrationApproved') is not False or not prior.get('dropboxFiles'):continue
+    uploaded={(item.get('file'),item.get('sha256')) for item in prior['dropboxFiles'] if isinstance(item,dict)}
+    for row in prior.get('rows',[]):
+     sha=row.get('sourceSha256')
+     if sha not in args.learning_rework or row.get('learningRework')!=args.learning_rework[sha]:continue
+     if (row.get('file'),row.get('sha256')) in uploaded and any(name==row.get('receipt') for name,_ in uploaded):
+      completed.add(sha)
+    if completed==set(args.learning_rework):break
+   except (OSError,ValueError,TypeError,AttributeError):continue
+  reference_source=sources[0]
+  sources=[src for src in sources if file_hash(src) in args.learning_rework and file_hash(src) not in completed]
+  if not sources:
+   (out/'cage-summary.json').write_text(json.dumps({'stage':'PRIVATE_CAGE_CANDIDATES','requested':0,'completed':0,
+     'rows':[],'learningRevision':args.learning_revision,'learningState':'NO_NEW_VERIFIED_REWORK',
+     'nativeWearVerified':False,'registrationApproved':False},indent=2),encoding='utf-8')
+   print('MARE_WARDROBE_LEARNED_REWORK=0',flush=True)
+   return
+  print('MARE_WARDROBE_LEARNED_REWORK='+str(len(sources)),flush=True)
  body=scene_measurement(args.body_reference.resolve(),True);template=scene_measurement(args.cage_template.resolve(),True)
  body_uv=body.pop('_cageUv');template_uv=template.pop('_cageUv')
  inners=[v for k,v in template_uv.items() if k.lower().endswith('_innercage')]
@@ -499,6 +656,10 @@ def measure_reference(argv):
   parallel_blender([['--measure-one',str(src),'--source-sha256',file_hash(src),'--private-output',str(dest)] for src,dest in zip(sources,files)])
   garments=[json.loads(dest.read_text(encoding='utf-8')) for dest in files]
   if any(row['sha256']!=file_hash(src) for row,src in zip(garments,sources)):raise ValueError('Measurement source identity mismatch')
+  args.reference_bones=garments[0]['bones']
+  if args.learned_only:
+   if reference_source in sources:args.reference_bones=garments[sources.index(reference_source)]['bones']
+   else:args.reference_bones=scene_measurement(reference_source)['bones']
  target=out/'rest-measurements.json'
  with target.open('x',encoding='utf-8') as stream:
   json.dump({'stage':'REST_MEASUREMENTS_ONLY','body':body,'template':template,'garments':garments,'uvCorrespondence':correspondence,
@@ -529,28 +690,7 @@ def resident_inventory(argv):
  blocked=policy['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
  blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
  blocked_hashes={h for row in blocked for h in row.get('sha256',[])}
- # [기존 바이브 학습 장부] 읽기 전용으로 정확한 자산 원본의 검증된 기록만 사용.
- # 다른 게임/자산의 실패나 일반 경험치 점수는 피팅 품질 판정을 변경하지 않는다.
- learning_revision=None; learning_by_sha={}
- if args.learning_root:
-  learning_root=args.learning_root.resolve()
-  learning_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True).strip()
-  if not re.fullmatch(r'[0-9a-f]{40}',learning_revision):raise ValueError('LEARNING_REVISION_INVALID')
-  memory=json.loads((learning_root/'.vibe2'/'experience.json').read_text(encoding='utf-8'))
-  for record in memory.get('records',[]):
-   if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True:continue
-   if record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
-   if record.get('infrastructureFailure') is True or record.get('retrievalEligible') is False or record.get('quarantineReason'):continue
-   if str(record.get('outcome','')).upper() not in ('PASS','FAIL'):continue
-   identity=record.get('id')
-   if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
-   for evidence in record.get('evidence',[]):
-    if not isinstance(evidence,str):continue
-    match=re.fullmatch(r'(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})',evidence)
-    if match:
-     entry=learning_by_sha.setdefault(match.group(1),[])
-     if not any(x['id']==identity for x in entry):
-      entry.append({'id':identity,'outcome':str(record.get('outcome','')).upper(),'cause':str(record.get('failureCause') or '')[:160]})
+ learning_revision,learning_by_sha=read_verified_fit_experience(args.learning_root)
  rows=[]; jobs=[]; seen=set()
  for folder in (game/'assets'/'people',game/'assets'/'inbox'/'People',game/'assets'/'inbox-hold'/'People'):
   if not folder.is_dir() or folder.is_symlink():continue
@@ -631,13 +771,13 @@ def resident_inventory(argv):
     commands.append(['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(tmp)])
     attempt_paths[row['sourceSha256']]=tmp
    failed=parallel_blender(commands,workers,allow_partial=True)
-   failed_paths={Path(args[args.index('--private-output')+1]) for args,code,reason in failed}
+   failed_paths={Path(args[args.index('--private-output')+1]):reason for args,code,reason in failed}
    if attempt=='parallel':initial_failures=len(failed)
    unresolved=[]
    for src,row,dest in entries:
     sha=row['sourceSha256'];tmp=attempt_paths[sha]
     measured,cause=read_measurement(tmp,sha)
-    if tmp in failed_paths:cause='MEASUREMENT_WORKER_EXIT'
+    if tmp in failed_paths:cause=failed_paths[tmp]
     if cause is not None:
      row['measurementFailureCause']=cause
      unresolved.append((src,row,dest));continue

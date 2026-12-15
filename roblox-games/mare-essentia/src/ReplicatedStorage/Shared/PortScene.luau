@@ -3585,7 +3585,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			-- 실제 머리 방향에서 몸의 좌우축을 얻고, 다리 분류도 몸 기준 좌표로 한다.
 			local rigRight, rigForward, facingKnown
 			local biped = species == "chicken" or species == "duck"
-			local legHinges = {}
+			local legHinges, footAnchors = {}, {}
 			do
 				local front, rear, heads, tails = Vector3.zero, Vector3.zero, 0, 0
 				for _, node in m:GetDescendants() do
@@ -3608,6 +3608,17 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				rigRight = rigForward:Cross(Vector3.yAxis).Unit
 			end
 			local bodyExtent = math.max(rigBounds.X, rigBounds.Y, rigBounds.Z)
+			-- [개체 간격] 원본 경계 상자의 수평 모서리와 피벗 오프셋을 실측한다.
+			local animalRadius = 0.18
+			for _, x in { -1, 1 } do
+				for _, y in { -1, 1 } do
+					for _, z in { -1, 1 } do
+						local corner = rigBox:PointToWorldSpace(rigBounds * Vector3.new(x, y, z) * 0.5)
+						local rel = (corner - basePivot.Position) * Vector3.new(1, 0, 1)
+						animalRadius = math.max(animalRadius, rel.Magnitude)
+					end
+				end
+			end
 			for _, node in m:GetDescendants() do
 				-- 관절 자체 이름이 일반적일 때 실제 움직이는 사지의 파츠 이름까지 확인한다.
 				local name = string.lower(node.Name)
@@ -3657,9 +3668,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						end
 					end
 					local side = if left then 1 else -1
-					-- [사족 보행] 소·말·양은 네 발 순서대로 딛고, 개·고양이는 대각선 보폭을 사용한다.
-					local fourBeat = species == "cow" or species == "horse" or species == "donkey"
-						or species == "sheep" or species == "llama" or species == "elephant" or species == "pig"
+					-- [사족 보행] 느린 걸음은 네 발을 순차적으로 딛고, 빠른 보행 위상은 이동 분기에서 연속 보간한다.
+					local fourBeat = not biped
 					local phaseOffset = if kind ~= "leg" then 0 elseif fourBeat then
 						(if rear then (if left then math.pi * 1.5 else math.pi * 0.5)
 						else (if left then 0 else math.pi))
@@ -3667,6 +3677,21 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					-- [중복 관절 제거] 한 다리의 무릎·발목은 서로 다른 보행 다리로 집계하지 않는다.
 					local legGroup = if kind == "leg" then (if rear then "rear" else "front")
 						.. (if left then "_left" else "_right") else nil
+					-- 실제 발·발굽·발끝의 기준 위치 수집. 보행 대상에서 제외한 하위 본도 접지에는 사용한다.
+					if legGroup and legFrame and (name:find("foot", 1, true) or name:find("hoof", 1, true)
+						or name:find("paw", 1, true) or name:find("toe", 1, true)) then
+						local point = legFrame.Position
+						local footPart = if targetPart and targetPart:IsA("BasePart") then targetPart
+							elseif node:IsA("BasePart") then node else nil
+						if footPart then
+							local cf, half = footPart.CFrame, footPart.Size * 0.5
+							point = cf.Position - Vector3.yAxis * (math.abs(cf.RightVector.Y) * half.X
+								+ math.abs(cf.UpVector.Y) * half.Y + math.abs(cf.LookVector.Y) * half.Z)
+						end
+						if not footAnchors[legGroup] or point.Y < footAnchors[legGroup].Y then
+							footAnchors[legGroup] = point
+						end
+					end
 					if node:IsA("Bone") and legChild then
 						-- [관절 한도 낭비 제거] 무릎·발목 하위 뼈는 회전 0이라 움직임이 없다. 말·개가 다리 2개만 잡히던 원인(14개 한도).
 						continue
@@ -3735,6 +3760,9 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				cow = 5.5, horse = 6.5, donkey = 7, llama = 7, elephant = 4 }
 			local stepOf = { dog = 2.2, cat = 1.9, duck = 1.1, chicken = 1.0, pig = 2.5, sheep = 2.6,
 				cow = 3.8, horse = 4.3, donkey = 3.2, llama = 3.4, elephant = 4.8 }
+			-- 실제 이동 속도가 충분할 때만 빠른 걸음으로 전환한다. 동선·속도 자체는 변경하지 않는다.
+			local fastOf = { dog = 1.35, cat = 1.25, chicken = 1.1, duck = 1.4, pig = 2.0,
+				sheep = 1.9, horse = 2.5, donkey = 2.1, llama = 2.3 }
 			m:SetAttribute("AnimalRigParts", #animalParts)
 			m:SetAttribute("AnimalRigJoints", #animalJoints)
 			-- [보행 오판 방지] 무릎·발목이 많은 한쪽 다리만으로 걷기 리그를 판정하지 않는다.
@@ -3753,6 +3781,153 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 			local requiredLegs = if biped then 2 else 4
 			local canWalk = facingKnown and legCount == requiredLegs
+			-- 완전한 다리 그룹만 실제 기준 발 위치를 피벗 좌표로 보관한다.
+			local groundFeet = {}
+			if canWalk then
+				for group in legGroups do
+					local point = footAnchors[group]
+					if point then table.insert(groundFeet, { group = group, point = basePivot:PointToObjectSpace(Vector3.new(point.X, pos.Y, point.Z)) }) end
+				end
+				if #groundFeet ~= requiredLegs then table.clear(groundFeet) end
+			end
+			-- 실제 상단-무릎-발목의 직접 연결만 역산 대상으로 사용한다.
+			-- 이름 또는 계층이 불명확한 리그와 분리 메시는 기존 동작을 유지한다.
+			local groundChains = {}
+			if canWalk and #groundFeet == requiredLegs then
+				for _, limb in animalJoints do
+					if not limb.group or not limb.joint:IsA("Bone") or limb.legChild then continue end
+					local upper = limb.joint
+					local knee, foot
+					for _, child in upper:GetChildren() do
+						local n = child.Name:lower()
+						if child:IsA("Bone") and (n:find("knee", 1, true) or n:find("lower", 1, true) or n:find("shin", 1, true)) then
+							if knee then knee = nil; break end
+							knee = child
+						end
+					end
+					if not knee then continue end
+					for _, child in knee:GetChildren() do
+						local n = child.Name:lower()
+						if child:IsA("Bone") and (n:find("foot", 1, true) or n:find("hoof", 1, true) or n:find("paw", 1, true)) then
+							if foot then foot = nil; break end
+							foot = child
+						end
+					end
+					if not foot then continue end
+					local a, b, c = upper.TransformedWorldCFrame.Position, knee.TransformedWorldCFrame.Position, foot.TransformedWorldCFrame.Position
+					local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
+					local line = c - a
+					if math.min(l1, l2, line.Magnitude) < 0.015 then continue end
+					local pole = b - a - line.Unit * (b - a):Dot(line.Unit)
+					if pole.Magnitude < 0.005 then continue end
+					-- 원래 굽힘 방향과 발목-바닥 높이를 모델 피벗 기준으로 보존한다.
+					groundChains[limb.group] = { upper = upper, knee = knee, foot = foot, kneeBase = knee.Transform,
+						footBase = foot.Transform, length = l1 + l2, pole = basePivot:VectorToObjectSpace(pole.Unit),
+						sole = math.clamp(c.Y - pos.Y, 0, math.min(l2, 0.8)), phase = limb.phase, side = limb.side,
+						restFoot = basePivot:PointToObjectSpace(c), restHip = basePivot:PointToObjectSpace(a),
+						restLimit = math.max(0, math.min(math.min(l1, l2) * 0.35,
+							(line.Magnitude - math.abs(l1-l2)) * 0.30, (a.Y-c.Y) * 0.30)) }
+				end
+			end
+			-- 기존 종별 보폭을 실제 다리 길이로 제한한다. 모든 발의 뼈 계층이 확인된 경우만 적용한다.
+			local stepSize = stepOf[species] or 2.5
+			local chainCount, strideLimit = 0, stepSize
+			for _, chain in groundChains do
+				chainCount += 1
+				strideLimit = math.min(strideLimit, chain.length * 0.55 / 0.6)
+			end
+			if chainCount == requiredLegs then stepSize = math.max(0.05, strideLimit) end
+			-- [휴식 자세] 실제 발/무릎 계층과 굽힘 여유가 모두 확인된 종만 몸을 낮춘다.
+			-- 말·당나귀·코끼리는 기존 서서 쉬는 자세 유지. 단일 메시/불완전 리그는 강제 변형하지 않는다.
+			local restKind = if species == "dog" or species == "cat" then "sit"
+				elseif biped then "crouch"
+				elseif species == "cow" or species == "sheep" or species == "llama" or species == "pig" then "fold" else nil
+			local restDepth, restCenter, restPitch = 0, Vector3.zero, 0
+			if restKind and chainCount == requiredLegs and #animalParts == 0 then
+				restDepth = bodyExtent * 0.10
+				for _, chain in groundChains do
+					restDepth = math.min(restDepth, chain.restLimit)
+					restCenter += chain.restHip / requiredLegs
+				end
+				local radius = 0
+				for _, chain in groundChains do
+					radius = math.max(radius, (chain.restHip - restCenter).Magnitude)
+				end
+				-- 몸통 앞뒤 높이 차가 실측 다리 여유를 넘지 않게 제한한다.
+				restPitch = math.min(0.10, restDepth * 0.25 / math.max(radius, 0.1))
+			end
+			if restDepth < 0.015 then restKind, restDepth = nil, 0 end
+			-- [척추] 발 접지가 가능한 실제 스킨 리그만 기존 관절 목록에 추가한다.
+			-- 다리·머리 관절 한도는 먼저 확보하고, 척추는 최대 세 개의 명시적인 본만 사용한다.
+			if canWalk and chainCount == requiredLegs and #animalParts == 0 then
+				local spineCount = 0
+				for _, node in m:GetDescendants() do
+					if spineCount >= 3 then break end
+					if not node:IsA("Bone") or not node.Parent:IsA("Bone") then continue end
+					local name = node.Name:lower():gsub("[%s_%-]", "")
+					if not (name:match("^spine%d*$") or name:match("^chest%d*$") or name:match("^thorax%d*$")) then continue end
+					local cf = node.TransformedWorldCFrame
+					table.insert(animalJoints, { joint = node, base = node.Transform, kind = "spine",
+						side = 1, phase = 0, pitchAxis = cf:VectorToObjectSpace(rigRight),
+						yawAxis = cf:VectorToObjectSpace(Vector3.yAxis), rollAxis = cf:VectorToObjectSpace(rigForward) })
+					spineCount += 1
+				end
+				for _, limb in animalJoints do
+					if limb.kind == "spine" then limb.spineShare = 1 / spineCount end
+				end
+			end
+			-- [눈꺼풀] 실제 좌우 상·하 눈꺼풀이 같은 부모 본 아래 존재할 때만 닫힘 거리를 계산한다.
+			local lids = {}
+			-- [먹이 섭취] 명확한 머리-아래턱 관절 하나만 사용한다. 부리·전신 메시를 임의 변형하지 않는다.
+			if facingKnown then
+				local jaw, ambiguous = nil, false
+				for _, node in m:GetDescendants() do
+					if not node:IsA("Bone") or not node.Parent:IsA("Bone") then continue end
+					local name = node.Name:lower():gsub("[%s_%-]", "")
+					local parent = node.Parent.Name:lower():gsub("[%s_%-]", "")
+					if (name == "jaw" or name == "lowerjaw" or name == "mandible" or name == "lowerbeak")
+						and (parent:match("^head%d*$") or parent:match("^skull%d*$")) then
+						if jaw then ambiguous = true; break end
+						jaw = node
+					end
+				end
+				if jaw and not ambiguous then
+					table.insert(animalJoints, { joint = jaw, base = jaw.Transform, kind = "jaw",
+						jawAxis = jaw.TransformedWorldCFrame:VectorToObjectSpace(rigRight) })
+				end
+			end
+			if facingKnown then
+				for _, node in m:GetDescendants() do
+					if not node:IsA("Bone") or not node.Parent:IsA("Bone") or node:FindFirstChildWhichIsA("Bone") then continue end
+					local name = node.Name:lower():gsub("[%s_%-]", "")
+					local side, level
+					for _, label in {"left", "right", "l", "r"} do
+						for _, height in {"upper", "lower"} do
+							if name == label .. height .. "eyelid" or name == height .. "eyelid" .. label
+								or name == "eyelid" .. height .. label or name == label .. "eyelid" .. height then
+								side, level = if label == "left" or label == "l" then "left" else "right", height
+							end
+						end
+					end
+					if side and level then
+						lids[side] = lids[side] or {}
+						lids[side][level] = if lids[side][level] == nil then node else false
+					end
+				end
+				for _, pair in lids do
+					local upper, lower = pair.upper, pair.lower
+					if upper and lower and upper.Parent == lower.Parent then
+						local a, b = upper.TransformedWorldCFrame, lower.TransformedWorldCFrame
+						local gap = a.Position - b.Position
+						if gap.Y > 0 and gap.Magnitude > 0.001 and gap.Magnitude < bodyExtent * 0.12 then
+							table.insert(animalJoints, { joint = upper, base = upper.Transform, kind = "eyelid",
+								blinkOffset = a:VectorToObjectSpace(-gap * 0.60) })
+							table.insert(animalJoints, { joint = lower, base = lower.Transform, kind = "eyelid",
+								blinkOffset = b:VectorToObjectSpace(gap * 0.40) })
+						end
+					end
+				end
+			end
 			m:SetAttribute("AnimalFacing", if facingKnown then "ANATOMICAL_FORWARD" else "UNVERIFIED_STATIC")
 			m:SetAttribute("AnimalLegGroups", legCount)
 			m:SetAttribute("AnimalRequiredLegGroups", requiredLegs)
@@ -3761,10 +3936,26 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				elseif #animalJoints + #animalParts > 0 then "IDLE_ONLY" else "STATIC_UNRIGGED")
 			table.insert(walkers, { model = m, base = basePivot, mode = "animal",
 				akind = k[2], phase = rng:NextNumber(0, 10), gait = gaitOf[species] or 7,
-				stepSize = stepOf[species] or 2.5, hd = 0, animalType = species,
+				stepSize = stepSize, hd = 0, animalType = species, biped = biped, animalRadius = animalRadius,
+				fastAt = fastOf[species], motionWeight = 0, fastWeight = 0,
+				-- 유연한 소형 사족, 대형 가축, 조류의 척추·무릎 움직임 차등.
+				spineFlex = (if species == "cat" or species == "dog" then 0.11
+					elseif species == "horse" or species == "donkey" then 0.065
+					elseif biped then 0.045 elseif species == "cow" or species == "elephant" then 0.025 else 0.04),
+				kneeFlex = (if biped then 0.28 elseif species == "cat" or species == "dog" then 0.24
+					elseif species == "horse" or species == "donkey" then 0.22 else 0.13),
+				loadSide = 0, loadFore = 0,
+				breathRate = (if biped then 0.85 elseif species == "dog" or species == "cat" then 0.48
+					elseif species == "elephant" or species == "cow" then 0.18 else 0.28),
+				earRange = (if species == "donkey" or species == "horse" or species == "llama" then 0.19
+					elseif species == "dog" or species == "cat" then 0.14 else 0.08),
+				alertYaw = 0, alertWeight = 0, breathPhase = 0, restWeight = 0,
+				restKind = restKind, restDepth = restDepth, restCenter = restCenter, restPitch = restPitch,
+				restAxis = basePivot:VectorToObjectSpace(rigRight), foldProgress = 0,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
-				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0 })
+				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
+				groundFeet = groundFeet, groundChains = groundChains, groundHits = {}, groundUp = Vector3.yAxis, groundUpTarget = Vector3.yAxis })
 		end
 		local lay = zoneLayout(info.portId, lvl, info.hasShipyard, info.sim and info.sim.buildings)
 		local has = {}
@@ -3870,6 +4061,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				if sp == "elephant" then
 					animal(sp, c)
 				else
+					local herdLeader
 					for k = 1, herd do
 						local at = if sp == "sheep" then flockAt + Vector3.new(rng:NextNumber(-9, 9), 0, rng:NextNumber(-7, 7))
 							elseif sp == "pig" then c + Vector3.new(halfX - 15, 0, -halfZ + 15) + Vector3.new(rng:NextNumber(-12, 4), 0, rng:NextNumber(-4, 12))
@@ -3882,6 +4074,37 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						if #walkers > n0 and w then
 							w.span = rng:NextNumber(2, if sp == "pig" then 7 else 11)
 							w.rate = rng:NextNumber(0.12, 0.28)
+							-- 초기 배치는 원래 목장 안에서 실제 크기를 고려해 겹침을 줄인다.
+							-- 원래 생성 수량과 난수 순서를 보존하고, 안전한 후보가 있을 때만 이동한다.
+							local original = w.base.Position
+							local radius = w.animalRadius
+							local best, bestGap = original, -math.huge
+							for candidate = 0, 24 do
+								local ring = math.ceil(candidate / 8)
+								local angle = candidate * math.pi / 4
+								local distance = ring * math.max(radius, 1)
+								local point = original + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+								if candidate > 0 and (math.abs(point.X - c.X) + radius > halfX - 1
+									or math.abs(point.Z - c.Z) + radius > halfZ - 1) then continue end
+								local gap = math.huge
+								for _, other in walkers do
+									if other ~= w and other.mode == "animal" and other.model.Parent then
+										local rel = (point - other.base.Position) * Vector3.new(1, 0, 1)
+										gap = math.min(gap, rel.Magnitude - radius - other.animalRadius - 0.12)
+									end
+								end
+								if gap > bestGap then best, bestGap = point, gap end
+								if gap >= 0 then break end
+							end
+							if best ~= original then
+								w.base = CFrame.new(best - original) * w.base
+								w.model:PivotTo(w.base)
+							end
+							-- 양·라마는 무리, 말은 두 마리 단위로 기존 왕복 주기를 완만하게 맞춘다.
+							if sp == "sheep" or sp == "llama" or sp == "horse" then
+								if not herdLeader or (sp == "horse" and k % 2 == 1) then herdLeader = w end
+								if herdLeader ~= w and herdLeader.canWalk then w.herdLeader = herdLeader end
+							end
 						end
 					end
 				end
@@ -11729,6 +11952,28 @@ function PortScene.build(info, onFacility)
 	animalGround.FilterType = Enum.RaycastFilterType.Include
 	animalGround.FilterDescendantsInstances = animalFloors
 	animalGround.RespectCanCollide = false
+	-- [가축 동선] 기존 왕복 경로가 겹칠 수 있는 개체만 초기 한 번 연결한다.
+	-- 매 프레임 전체 가축/주민을 다시 비교하지 않는다.
+	do
+		local animals = {}
+		for _, w in walkers do
+			if w.mode == "animal" then
+				w.animalNeighbors = {}
+				table.insert(animals, w)
+			end
+		end
+		for i, w in animals do
+			for j = i + 1, #animals do
+				local other = animals[j]
+				local rel = (w.base.Position - other.base.Position) * Vector3.new(1, 0, 1)
+				local reach = (w.span or 0) + (other.span or 0) + w.animalRadius + other.animalRadius + 0.12
+				if rel.Magnitude <= reach then
+					table.insert(w.animalNeighbors, other)
+					table.insert(other.animalNeighbors, w)
+				end
+			end
+		end
+	end
 	-- 주민이 광장을 천천히 오간다 (끝에서 몸을 돌려 되돌아온다)
 	-- 공식 Motor6D.Transform 적용 시점: Animator 갱신 후, 물리 처리 직전.
 	local walkConn = RunService.PreSimulation:Connect(function(deltaTime)
@@ -11741,6 +11986,13 @@ function PortScene.build(info, onFacility)
 		-- [항구 모션 거리] 카메라·거리 기준은 프레임당 한 번만 읽는다. 실측 스튜디오 모션 검사는 보존한다.
 		local motionCamera = workspace.CurrentCamera
 		local motionEye = motionCamera and motionCamera.CFrame.Position
+		-- 기존 항구 날씨와 실제 플레이어 위치를 프레임당 한 번만 읽는다.
+		local animalWeather = folder:GetAttribute("PortWeatherInput")
+		local animalStorm = animalWeather == "storm"
+		local animalWet = animalStorm or animalWeather == "rain" or animalWeather == "snow"
+		local animalCharacter = Players.LocalPlayer and Players.LocalPlayer.Character
+		local animalPlayerRoot = animalCharacter and animalCharacter:FindFirstChild("HumanoidRootPart")
+		local animalPlayerPosition = animalPlayerRoot and animalPlayerRoot:IsA("BasePart") and animalPlayerRoot.Position
 		local motionRange = 80 + 100 * Pose.visualScale()
 		local nearMotionRange = 35 + 45 * Pose.visualScale()
 		local middleMotionInterval = if Pose.visualTier() <= 2 then 0.05 else 1 / 30
@@ -12382,9 +12634,29 @@ function PortScene.build(info, onFacility)
 				if w.model.Parent then
 					local t = now + w.phase
 					local u = if w.span then t * w.rate else 0
+					local leader = w.herdLeader
+					if leader and leader.model.Parent and leader.rate then
+						local leadPhase = (now + leader.phase) * leader.rate
+						-- 같은 경로/같은 위치 강제 대신 각 개체의 위상을 최대 0.35라디안만 보정한다.
+						u += math.sin(leadPhase - u) * 0.35
+					end
 					-- [스키 이동 방지] 사지 리그 없는 원본은 통째로 미끄러지게 이동시키지 않는다.
 					local hasGait = w.canWalk == true
 					local targetD = if w.span and hasGait then math.sin(u) * w.span else 0
+					-- [휴식 전환] 기존 생활 주기 마지막 구간을 사용하고 일어선 뒤에만 이동을 재개한다.
+					local cycle = (t * 0.56) % 21
+					local previousD = w.travelD or 0
+					local nearRest = not motionEye or (motionEye - (w.base.Position + w.forward * previousD)).Magnitude < (65 + 90 * Pose.visualScale())
+					local supported = w.restKind ~= nil and w.groundUp.Y > 0.994
+					if supported then
+						for group in w.groundChains do
+							if not w.groundHits[group] then supported = false; break end
+						end
+					end
+					local foldWanted = nearRest and supported and cycle >= (if w.akind == "peck" then 18 else 17)
+					local wasFolded = w.foldProgress > 0
+					local pauseForRest = foldWanted or wasFolded
+					if pauseForRest then targetD = previousD end
 					-- 실제 남은 이동량과 몸의 정면이 일치해야 한다. 최초 위치에서 시작해 순간 이동을 막는다.
 					local d = w.travelD or 0
 					local delta = targetD - d
@@ -12395,24 +12667,60 @@ function PortScene.build(info, onFacility)
 						w.hd, w.headingStarted = want, true
 					end
 					local turn = math.atan2(math.sin(want - w.hd), math.cos(want - w.hd))
-					w.hd += turn * (1 - math.exp(-5.5 * dt))
+					local turned = if pauseForRest then 0 else turn * (1 - math.exp(-5.5 * dt))
+					w.hd += turned
 					-- [뒤돌기/접지] 실제 몸 방향이 반대로 돌아가는 동안 뒷걸음질하거나 미끄러지지 않도록 감속.
 					local alignment = if math.abs(turn) < 0.12 then 1 else 0
 					if w.span then
-						d += delta * (1 - math.exp(-8 * dt)) * alignment
+						local advance = delta * (1 - math.exp(-8 * dt)) * alignment
+						if math.abs(advance) > 0.00001 then
+							local direction = w.forward * (if advance > 0 then 1 else -1)
+							local distance = math.abs(advance)
+							local from = w.base.Position + w.forward * d
+							for _, other in w.animalNeighbors or {} do
+								if not other.model.Parent then continue end
+								local at = other.base.Position + other.forward * (other.travelD or 0)
+								local rel = (from - at) * Vector3.new(1, 0, 1)
+								local limit = w.animalRadius + other.animalRadius + 0.12
+								local dot = rel:Dot(direction)
+								local c = rel:Dot(rel) - limit * limit
+								if c <= 0 then
+									-- 이미 겹친 경우 서로 멀어지는 방향만 허용한다.
+									if dot < 0 then distance = 0 end
+								elseif dot < 0 then
+									local disc = dot * dot - c
+									if disc >= 0 then
+										distance = math.min(distance, math.max(0, -dot - math.sqrt(disc) - 0.02))
+									end
+								end
+								if distance <= 0 then break end
+							end
+							d += distance * (if advance > 0 then 1 else -1)
+						end
 						w.travelD = d
 					end
 					local walked = math.abs(d - (w.lastD or 0))
 					w.lastD = d
 					local speed = if dt > 0 then walked / dt else 0
 					local moving = hasGait and w.span ~= nil and alignment > 0.25 and speed > 0.08
-					if moving then
-						w.travelPhase += walked * (2 * math.pi / w.stepSize)
+					local turning = not pauseForRest and hasGait and w.span ~= nil and alignment == 0 and math.abs(turned) > 0.0001
+					-- [보행 전환] 실제 전진 거리와 제자리 회전량으로 위상을 이어가며, 정지 시 자세만 감쇠한다.
+					local response = 1 - math.exp(-8 * dt)
+					local motionTarget = if moving then math.clamp(speed / 0.55, 0, 1)
+						elseif turning then math.clamp(math.abs(turned) / math.max(dt, 0.001) / 2.5, 0, 0.65) else 0
+					w.motionWeight += (motionTarget - w.motionWeight) * response
+					local fastTarget = if moving and w.fastAt then math.clamp((speed / w.fastAt - 1) / 0.65, 0, 1) else 0
+					w.fastWeight += (fastTarget - w.fastWeight) * (1 - math.exp(-4 * dt))
+					local phaseShift = if w.biped then 0 else -math.pi * 0.5 * w.fastWeight
+					local stance = (if w.biped then 0.62 else 0.68) - 0.16 * w.fastWeight
+					local travel = walked + (if turning then math.abs(turned) * w.stepSize * 0.32 else 0)
+					if hasGait then
+						w.travelPhase = (w.travelPhase + travel * (2 * math.pi / w.stepSize)) % (2 * math.pi)
 					end
+					local locomotion = moving or turning or w.motionWeight > 0.035
 					-- [가축별 생활] 정지 시 먹이·물·정리·휴식·귀 움직임, 이동 중 실제 보행.
-					local cycle = (t * 0.56) % 21
 					local action
-					if moving then action = "walk"
+					if locomotion then action = "walk"
 					elseif #w.animalJoints + #w.animalParts == 0 then action = "rest"
 					elseif w.akind == "graze" then
 						action = if cycle < 5 then "graze" elseif cycle < 8 then "chew"
@@ -12428,41 +12736,118 @@ function PortScene.build(info, onFacility)
 						action = if cycle < 6 then "look" elseif cycle < 11 then "groom"
 							elseif cycle < 16 then "stretch" else "rest"
 					end
+					-- 선행 감속 후 다리를 접고, 휴식 종료 시 역순으로 기립한다.
+					local foldTarget = if foldWanted and not locomotion then 1 else 0
+					local foldRate = if w.biped or w.restKind == "sit" then 1.4 else 0.85
+					w.foldProgress = math.clamp(w.foldProgress + (if foldTarget > w.foldProgress then 1 else -1)
+						* math.min(math.abs(foldTarget - w.foldProgress), dt * foldRate), 0, 1)
+					local fold = w.foldProgress * w.foldProgress * (3 - 2 * w.foldProgress)
+					if w.foldProgress > 0 then
+						action = if not foldWanted then "rising" elseif w.foldProgress < 1 then "lowering"
+							elseif w.restKind == "sit" then "seated_rest" elseif w.restKind == "crouch" then "crouch" else "folded_rest"
+					end
 					if action ~= w.lastAnimalAction then
 						w.lastAnimalAction = action
 						w.model:SetAttribute("AnimalActivity", action)
 					end
+					-- [생활 모션] 속도에 따른 호흡 위상을 누적해 달리기/정지 전환의 순간 튐을 없앤다.
+					w.breathPhase = (w.breathPhase + dt * 2 * math.pi * w.breathRate * (1 + 0.45 * w.fastWeight)) % (2 * math.pi)
+					w.restWeight += ((if action == "rest" or fold > 0 then 1 else 0) - w.restWeight) * (1 - math.exp(-3 * dt))
 					local destination = w.base.Position + w.forward * d
-					local close = not motionEye or (motionEye - destination).Magnitude < (65 + 90 * Pose.visualScale())
-					-- [지면 접촉] 타일·경사·부두 높이를 0.18초마다 확인하고 실제 높이로 지수 보간한다.
-					-- 원본 모델 발-몸통 간격과 축은 그대로 보존한다. 레이캐스트 실패 시 원래 높이를 따른다.
+					local close = wasFolded or w.foldProgress > 0 or not motionEye or (motionEye - destination).Magnitude < (65 + 90 * Pose.visualScale())
+					-- [다점 접지] 승인 바닥에서 중심과 기준 발 위치를 같은 기존 주기로 읽는다.
+					-- 렌더 높이·경사만 보정하고 이동 속도·거리·관절 원본은 유지한다.
+					local heading = CFrame.Angles(0, w.hd, 0) * w.base.Rotation
+					-- 정지·회전·원거리 또는 발을 드는 구간에서 이전 지지발 위치를 재사용하지 않는다.
+					for group, chain in w.groundChains do
+						local rearShift = if group == "rear_left" or group == "rear_right" then phaseShift else 0
+						local gait = ((w.travelPhase + chain.phase + rearShift) % (2 * math.pi)) / (2 * math.pi)
+						if not close or not moving or alignment == 0 or gait >= stance
+							or (chain.lastGait and gait < chain.lastGait) then
+							chain.planted = nil
+						end
+						chain.lastGait = gait
+					end
 					if close and now >= w.groundCheckAt then
 						w.groundCheckAt = now + 0.18 + (w.phase % 0.08)
 						local ground = workspace:Raycast(
 							Vector3.new(destination.X, w.homeFloor + 7, destination.Z),
 							Vector3.new(0, -14, 0), animalGround)
+						w.groundTarget = 0
+						w.groundUpTarget = Vector3.yAxis
+						table.clear(w.groundHits)
 						if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.homeFloor) < 1.4 then
 							w.groundTarget = ground.Position.Y - w.homeFloor
 						end
+						if hasGait and #w.groundFeet > 0 then
+							local samples, normalSum = {}, Vector3.zero
+							for _, foot in w.groundFeet do
+								local at = destination + heading:VectorToWorldSpace(foot.point)
+								local chain = w.groundChains[foot.group]
+								-- 같은 발의 지지점에서 기존 조회를 수행한다. 새 지면 질의는 추가하지 않는다.
+								local probe = if chain and chain.planted then chain.planted else at
+								local hit = workspace:Raycast(Vector3.new(probe.X, w.homeFloor + 7, probe.Z),
+									Vector3.new(0, -14, 0), animalGround)
+								if hit and hit.Normal.Y > 0.7 and math.abs(hit.Position.Y - w.homeFloor) < 1.4 then
+									-- 고정 지지점의 표면을 몸통 기준 발 위치까지 투영해 경사 높이를 중복 반영하지 않는다.
+									local shift = at - hit.Position
+									local supportY = hit.Position.Y - (hit.Normal.X * shift.X + hit.Normal.Z * shift.Z) / hit.Normal.Y
+									table.insert(samples, { foot = foot.point, y = supportY })
+									w.groundHits[foot.group] = { position = hit.Position, normal = hit.Normal }
+									normalSum += hit.Normal
+								elseif chain then
+									chain.planted = nil
+								end
+							end
+							-- 모든 발판이 유효할 때만 경사 적용. 12도 이상 기울이지 않는다.
+							if #samples == #w.groundFeet and normalSum.Magnitude > 0.001 then
+								local normal = normalSum.Unit
+								local axis = Vector3.yAxis:Cross(normal)
+								local tilt = if axis.Magnitude > 0.001 then CFrame.fromAxisAngle(axis.Unit,
+									math.min(math.acos(math.clamp(normal.Y, -1, 1)), math.rad(12))) else CFrame.identity
+								w.groundUpTarget = tilt.UpVector
+								local support = -math.huge
+								for _, sample in samples do
+									local soleY = destination.Y + (tilt * heading):VectorToWorldSpace(sample.foot).Y
+									support = math.max(support, sample.y - soleY)
+								end
+								w.groundTarget = math.clamp(support, -1.4, 1.4)
+							end
+						end
 					end
-					w.groundOffset += (w.groundTarget - w.groundOffset) * (1 - math.exp(-9 * dt))
+					local groundBlend = 1 - math.exp(-9 * dt)
+					w.groundOffset += (w.groundTarget - w.groundOffset) * groundBlend
+					w.groundUp = w.groundUp:Lerp(w.groundUpTarget, groundBlend).Unit
+					local groundAxis = Vector3.yAxis:Cross(w.groundUp)
+					local groundTilt = if groundAxis.Magnitude > 0.001 then CFrame.fromAxisAngle(groundAxis.Unit,
+						math.acos(math.clamp(w.groundUp.Y, -1, 1))) else CFrame.identity
 					-- [접지 보행] 몸 전체를 뒤집지 않고 실제 전진 거리로 작은 체중 이동만 준다.
 					local step = w.travelPhase
-					local bob = if not hasGait then 0
-						elseif moving then math.abs(math.sin(step)) * (if w.akind == "peck" then 0.025 else 0.042)
-						elseif action == "peck" then math.sin(t * 5) * 0.009
-						elseif action == "shake" then math.sin(t * 9) * 0.013
-						else math.sin(t * 1.3) * 0.009
-					local pivot = CFrame.new(destination + Vector3.new(0, w.groundOffset + bob, 0))
-						* CFrame.Angles(0, w.hd, 0) * w.base.Rotation
+					local idleBob = if action == "peck" then math.sin(t * 5) * 0.009
+						elseif action == "shake" then math.sin(t * 9) * 0.013 else math.sin(t * 1.3) * 0.009
+					local gaitBob = math.abs(math.sin(step)) * (if w.akind == "peck" then 0.025 else 0.042)
+						* (1 + 0.30 * w.fastWeight)
+					local bob = if not hasGait then 0 else idleBob * (1 - w.motionWeight) + gaitBob * w.motionWeight
+					local standingPivot = CFrame.new(destination + Vector3.new(0, w.groundOffset + bob * (1-fold), 0))
+						* groundTilt * heading
+					local pivot = standingPivot
+					if fold > 0 then
+						local center = standingPivot:PointToWorldSpace(w.restCenter)
+						local axis = standingPivot:VectorToWorldSpace(w.restAxis)
+						-- 개·고양이는 엉덩이 먼저, 라마 등은 앞다리 먼저 낮춘다. 좌우 뒤집기는 하지 않는다.
+						local pitch = if w.restKind == "sit" then w.restPitch * fold
+							elseif w.restKind == "fold" then -w.restPitch * math.sin(math.pi * fold) else 0
+						pivot = CFrame.new(0, -w.restDepth * fold, 0) * CFrame.new(center)
+							* CFrame.fromAxisAngle(axis, pitch) * CFrame.new(-center) * standingPivot
+					end
 					w.model:PivotTo(pivot)
 					if close then
 						-- [원본 관절] 다리·목·꼬리·귀·날개가 실제로 분리된 가축만 별도 움직임을 준다.
 						-- 관절이 없는 단일 FBX 메시는 현재 원형을 보존하고 걷기·접지·회전만 적용한다.
-						local swing = if moving then (if w.animalType == "horse" or w.animalType == "donkey" then 0.26
+						local swing = (if w.animalType == "horse" or w.animalType == "donkey" then 0.26
 							elseif w.animalType == "dog" or w.animalType == "cat" then 0.30 else 0.20)
-							* math.clamp(speed / 2.5, 0.20, 1) else 0
-						local nod = if moving then math.sin(step * 2 + 0.4) * 0.035
+							* w.motionWeight * (0.65 + 0.55 * w.fastWeight)
+						local nod = if locomotion then math.sin(step * 2 + 0.4) * 0.035 * w.motionWeight
 							elseif action == "graze" or action == "drink" then 0.22 + math.sin(t * 1.5) * 0.08
 							elseif action == "peck" then 0.17 + math.max(0, math.sin(t * 5)) * 0.16
 							elseif action == "sniff" then 0.14 + math.sin(t * 3) * 0.06
@@ -12470,21 +12855,73 @@ function PortScene.build(info, onFacility)
 							elseif action == "shake" then math.sin(t * 9) * 0.12
 							elseif action == "stretch" then -0.14 + math.sin(t * 0.75) * 0.04
 							elseif action == "preen" or action == "groom" then -0.10
-							elseif action == "rest" then -0.05 else math.sin(t * 0.9) * 0.045
+							elseif action == "rest" or fold > 0 then -0.05 + math.sin(w.breathPhase) * 0.012
+							else math.sin(t * 0.9) * 0.045
 						local headYaw = if action == "shake" then math.sin(t * 9) * 0.14
 							elseif action == "look" then math.sin(t * 0.8) * 0.20 else math.sin(t * 0.42) * 0.055
-						local wag = if action == "wag" or action == "walk" then math.sin(t * (w.gait or 7)) * 0.30
-							else math.sin(t * 1.4) * 0.08
 						local blend = 1 - math.exp(-11 * dt)
+						-- 접근한 플레이어를 고개와 귀로만 따라본다. 이동·행동 결정은 유지한다.
+						local attention, lookYaw = 0, 0
+						if animalPlayerPosition and not locomotion and action ~= "graze" and action ~= "drink" and action ~= "peck" then
+							local toward = (animalPlayerPosition - destination) * Vector3.new(1, 0, 1)
+							local forward = CFrame.Angles(0, w.hd, 0):VectorToWorldSpace(w.forward)
+							if toward.Magnitude > 0.1 and toward.Magnitude < 12 and toward.Unit:Dot(forward) > -0.15 then
+								attention = math.clamp((12 - toward.Magnitude) / 6, 0, 1)
+								lookYaw = math.clamp(-math.atan2(toward.Unit:Dot(forward:Cross(Vector3.yAxis)), toward.Unit:Dot(forward)), -0.38, 0.38)
+							end
+						end
+						w.alertWeight += (attention - w.alertWeight) * blend
+						w.alertYaw += (lookYaw * attention - w.alertYaw) * blend
+						headYaw = headYaw * (1 - w.alertWeight) + w.alertYaw
+						local breath = math.sin(w.breathPhase)
+							* (1 - 0.35 * w.motionWeight)
+						-- 섭취는 아래턱의 열고 닫는 주기로 표현하며 기존 행동 시간과 보상은 바꾸지 않는다.
+						local chewRate = if w.biped then 3.2 elseif w.animalType == "cow" or w.animalType == "sheep" then 1.7
+							elseif w.animalType == "horse" or w.animalType == "donkey" then 1.35 else 2.1
+						local jawOpen = if locomotion then 0
+							elseif action == "graze" or action == "chew" or action == "peck" then
+								(0.5 + 0.5 * math.sin(t * 2 * math.pi * chewRate)) * (if w.biped then 0.10 else 0.14)
+							elseif action == "drink" then (0.5 + 0.5 * math.sin(t * 2 * math.pi * 2.3)) * 0.08
+							else 0
+						local blinkTime = (t + math.sin(math.floor(t / 8) + w.phase) * 0.35) % 4.7
+						local blink = if blinkTime < 0.22 then math.sin(math.pi * blinkTime / 0.22) ^ 2 else 0
+						-- 쉬는 동안만 눈꺼풀을 완만하게 내린다. 눈꺼풀 뼈가 없으면 원형 유지.
+						blink = math.max(blink, w.restWeight * 0.32)
+						local flick = math.max(0, math.sin(t * (if animalWet then 3.1 else 1.2))) ^ 10
+						local tailRange = if w.animalType == "dog" then 0.32 elseif w.animalType == "cat" then 0.20
+							elseif w.biped then 0.045 else 0.15
+						local wag = if locomotion then math.sin(step + 0.65) * tailRange * w.motionWeight
+							elseif action == "wag" then math.sin(t * (w.gait or 7)) * tailRange
+							else math.sin(t * 1.4) * tailRange * 0.35
+								+ flick * tailRange * (if animalWet then 0.5 else 0.2)
+						if animalStorm then nod += 0.04 * (1 - w.motionWeight) end
+						-- [체중 이동] 같은 지지 위상으로 좌우·앞뒤 하중을 추정한다.
+						-- 모델 피벗과 충돌체는 추가로 이동시키지 않는다. 척추 자세에만 반영한다.
+						do
+							local sum, sideLoad, foreLoad = 0, 0, 0
+							for group, chain in w.groundChains do
+								local rear = group == "rear_left" or group == "rear_right"
+								local gait = ((step + chain.phase + (if rear then phaseShift else 0)) % (2 * math.pi)) / (2 * math.pi)
+								if gait < stance and w.groundHits[group] then
+									local load = math.sin(gait / stance * math.pi)
+									sum += load
+									sideLoad += chain.side * load
+									foreLoad += (if rear then -1 else 1) * load
+								end
+							end
+							local amount = if locomotion and sum > 0.001 then w.motionWeight / sum else 0
+							w.loadSide += (math.clamp(sideLoad * amount, -1, 1) - w.loadSide) * blend
+							w.loadFore += ((if w.biped then 0 else math.clamp(foreLoad * amount, -1, 1)) - w.loadFore) * blend
+						end
 						local legSwingScale = if w.animalType == "sheep" or w.animalType == "elephant" then 0.65
 							elseif w.animalType == "chicken" or w.animalType == "duck" then 0.80 else 0.75
 						for _, limb in w.animalJoints do
 							local pitch, yaw, roll, footLift = 0, 0, 0, 0
 							if limb.kind == "leg" then
-								-- [발 접지] 60% 지지·40% 들어 올림. 코사인 완화로 발끝 방향과 착지 충격을 부드럽게 이어준다.
-								local gait = ((step + limb.phase) % (math.pi * 2)) / (math.pi * 2)
-								if moving then
-									local stance = 0.6
+								-- [발 접지] 종별 보행 위상·지지 시간을 뼈와 분리 메시에서 동일하게 사용한다.
+								local rearShift = if limb.group == "rear_left" or limb.group == "rear_right" then phaseShift else 0
+								local gait = ((step + limb.phase + rearShift) % (math.pi * 2)) / (math.pi * 2)
+								if locomotion then
 									pitch = (if gait < stance then math.cos(gait / stance * math.pi)
 										else -math.cos((gait - stance) / (1 - stance) * math.pi)) * swing
 									if gait >= stance then
@@ -12497,17 +12934,31 @@ function PortScene.build(info, onFacility)
 								elseif action == "stretch" then
 									pitch = math.sin(t * 0.7 + limb.phase) * 0.095
 								end
+							elseif limb.kind == "spine" then
+								-- 척추 총 회전량을 실제 본 개수에 분배해 누적 굽힘을 제한한다.
+								local flex = w.spineFlex * limb.spineShare
+								pitch = (w.loadFore * 0.35 + math.sin(step * 2) * w.motionWeight * w.fastWeight * 0.65) * flex
+									+ breath * 0.012 * limb.spineShare
+								roll = w.loadSide * flex * 0.55
+								yaw = math.clamp(turn, -1, 1) * flex * w.motionWeight * 0.35
 							elseif limb.kind == "head" then pitch, yaw = nod, headYaw
 							elseif limb.kind == "tail" then yaw = wag * limb.side
 							elseif limb.kind == "trunk" then
 								pitch = if action == "drink" then 0.24 elseif action == "look" then -0.12 else math.sin(t * 1.2) * 0.12
 								yaw = wag * 0.5
-							elseif limb.kind == "ear" then roll = math.sin(t * 2.1) * 0.07 * limb.side
+							elseif limb.kind == "ear" then
+								roll = (math.sin(t * 2.1) * 0.30 + flick * 0.55) * w.earRange * limb.side
+								yaw = w.alertYaw * 0.40
+								pitch = if animalWet then 0.045 * flick else 0
 							elseif limb.kind == "wing" then roll = if action == "preen" or action == "shake"
 							then math.sin(t * 5) * 0.15 * limb.side else 0
 							end
 							local targetPose
-							if limb.kind == "leg" then
+							if limb.kind == "eyelid" then
+								targetPose = CFrame.new(limb.blinkOffset * blink)
+							elseif limb.kind == "jaw" then
+								targetPose = CFrame.fromAxisAngle(limb.jawAxis, -jawOpen)
+							elseif limb.kind == "leg" then
 								-- 검증되지 않은 축의 다리는 원본 자세를 유지한다. 발목에 보폭을 중복 적용하지 않는다.
 								targetPose = if limb.legAxis and hasGait
 									then CFrame.fromAxisAngle(limb.legAxis, if limb.legChild then 0 else pitch * legSwingScale) else CFrame.identity
@@ -12520,13 +12971,104 @@ function PortScene.build(info, onFacility)
 							limb.pose = (limb.pose or CFrame.identity):Lerp(targetPose, blend)
 							limb.joint.Transform = limb.base * limb.pose
 						end
+						-- [발별 접지] 기존 보행 자세를 기준으로 지지발의 월드 위치와 실제 지면 높이를 보정한다.
+						-- 두 분절 길이를 유지하고 무릎 굽힘 방향과 발목 자세를 보존한다.
+						for group, chain in w.groundChains do
+							local upper, knee, foot = chain.upper, chain.knee, chain.foot
+							if not upper.Parent or knee.Parent ~= upper or foot.Parent ~= knee then continue end
+							-- 매 프레임 기존 기준으로 역산하여 이전 보정이 누적되지 않는다.
+							knee.Transform, foot.Transform = chain.kneeBase, chain.footBase
+							local hit = w.groundHits[group]
+							local rearShift = if group == "rear_left" or group == "rear_right" then phaseShift else 0
+							local gait = ((step + chain.phase + rearShift) % (math.pi * 2)) / (math.pi * 2)
+							local weight = 1
+							if locomotion then
+								-- 회전·감속도 동일한 발 디딤 구간을 따른다. 수평 고정은 실제 전진 시에만 적용한다.
+								local support = if gait < stance then math.min(1, gait / 0.08, (stance - gait) / 0.08) else 0
+								weight = 1 + (support - 1) * w.motionWeight
+							elseif action == "scratch" or action == "stretch" then weight = 0 end
+							local u = upper.TransformedWorldCFrame
+							local kl, fl = knee.CFrame * chain.kneeBase, foot.CFrame * chain.footBase
+							local k, f = u * kl, u * kl * fl
+							-- [무릎 굽힘] 발을 들어 올리는 동안 원래 해부학적 굽힘 평면으로만 회전한다.
+							-- 위치·뼈 길이는 그대로 두고 착지 시 원본 회전으로 연속 복귀한다.
+							if locomotion and gait >= stance then
+								local axis = (k.Position-u.Position):Cross(f.Position-k.Position)
+								if axis.Magnitude > 0.0001 then
+									local lift = math.sin((gait - stance) / (1 - stance) * math.pi)
+									local flex = lift * w.kneeFlex * w.motionWeight * (0.65 + 0.35 * w.fastWeight)
+									knee.Transform = chain.kneeBase * CFrame.fromAxisAngle(k:VectorToObjectSpace(axis.Unit), flex)
+									kl = knee.CFrame * knee.Transform
+									local lifted = u * kl * fl
+									foot.Transform = chain.footBase * CFrame.identity:Lerp(lifted.Rotation:ToObjectSpace(f.Rotation), 0.65)
+									fl = foot.CFrame * foot.Transform
+									k, f = u * kl, u * kl * fl
+								end
+							end
+							if not hit then chain.planted = nil; continue end
+							local a, b, c = u.Position, k.Position, f.Position
+							local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
+							if math.min(l1, l2) < 0.015 then continue end
+							-- 지지 구간에 들어온 발의 XZ를 고정하고 스윙·회전 시 해제한다.
+							if moving and gait < stance and not chain.planted then chain.planted = c end
+							if weight <= 0 then continue end
+							local anchor = chain.planted or c
+							local horizontal = Vector3.new(anchor.X-c.X, 0, anchor.Z-c.Z)
+							local limit = math.min(l1, l2) * 0.45
+							if horizontal.Magnitude > limit then
+								-- 도달 범위를 넘은 지지점은 강제로 끌지 않고 현재 발 위치로 복귀한다.
+								chain.planted = if moving and gait < stance then c else nil
+								horizontal = Vector3.zero
+							end
+							local target = if fold > 0 then standingPivot:PointToWorldSpace(chain.restFoot) else c + horizontal * weight
+							local delta = target - hit.position
+							if Vector3.new(delta.X, 0, delta.Z).Magnitude > math.max(0.25, l1 + l2) then chain.planted = nil; continue end
+							-- 기존 지면 법선으로 목표 위치 높이를 예측한다.
+							local floorY = hit.position.Y - (hit.normal.X * delta.X + hit.normal.Z * delta.Z) / hit.normal.Y
+							local correction = math.clamp(floorY + chain.sole - c.Y, -math.min(l1,l2)*0.28, math.min(l1,l2)*0.28) * weight
+							local offset = if fold > 0 then Vector3.new(target.X-c.X, floorY+chain.sole-c.Y, target.Z-c.Z)
+								else horizontal * weight + Vector3.yAxis * correction
+							if offset.Magnitude < 0.001 then continue end
+							local reach = c + offset - a
+							if reach.Magnitude < 0.001 then continue end
+							local dir = reach.Unit
+							local dist = math.clamp(reach.Magnitude, math.abs(l1-l2)+0.001, l1+l2-0.001)
+							local pole = pivot:VectorToWorldSpace(chain.pole)
+							pole -= dir * pole:Dot(dir)
+							if pole.Magnitude < 0.001 then continue end
+							local along = (l1*l1 - l2*l2 + dist*dist) / (2*dist)
+							local bend = math.sqrt(math.max(0, l1*l1 - along*along))
+							local wantedKnee = a + dir*along + pole.Unit*bend
+							local wantedFoot = a + dir*dist
+							-- 보행은 기존 25도 제한, 휴식은 실측 굽힘 여유 안에서만 점진적으로 확대한다.
+							local angleLimit = math.rad(25 + 40 * fold)
+							local from, to = (b-a).Unit, (wantedKnee-a).Unit
+							local axis = from:Cross(to)
+							local angle = math.acos(math.clamp(from:Dot(to), -1, 1))
+							if angle > angleLimit or (axis.Magnitude < 0.0001 and angle > 0.001) then continue end
+							local ur = if axis.Magnitude > 0.0001 then CFrame.fromAxisAngle(u:VectorToObjectSpace(axis.Unit), angle) else CFrame.identity
+							local ku = u * ur * kl
+							local lower = ku:VectorToWorldSpace(fl.Position)
+							local desired = wantedFoot - ku.Position
+							if desired.Magnitude < 0.001 then continue end
+							from, to = lower.Unit, desired.Unit
+							axis = from:Cross(to)
+							angle = math.acos(math.clamp(from:Dot(to), -1, 1))
+							if angle > angleLimit or (axis.Magnitude < 0.0001 and angle > 0.001) then continue end
+							local kr = if axis.Magnitude > 0.0001 then CFrame.fromAxisAngle(ku:VectorToObjectSpace(axis.Unit), angle) else CFrame.identity
+							local newFoot = ku * kr * fl
+							local ankle = newFoot.Rotation:ToObjectSpace(f.Rotation)
+							upper.Transform = upper.Transform * ur
+							knee.Transform = knee.Transform * kr
+							foot.Transform = foot.Transform * CFrame.identity:Lerp(ankle, 0.85)
+						end
 						for _, limb in w.animalParts do
 							local pitch, yaw, roll, footLift = 0, 0, 0, 0
 							if limb.kind == "leg" then
-								-- [발 접지] 60% 지지·40% 들어 올림. 코사인 완화로 발끝 방향과 착지 충격을 부드럽게 이어준다.
-								local gait = ((step + limb.phase) % (math.pi * 2)) / (math.pi * 2)
-								if moving then
-									local stance = 0.6
+								-- [발 접지] 종별 보행 위상·지지 시간을 뼈와 분리 메시에서 동일하게 사용한다.
+								local rearShift = if limb.group == "rear_left" or limb.group == "rear_right" then phaseShift else 0
+								local gait = ((step + limb.phase + rearShift) % (math.pi * 2)) / (math.pi * 2)
+								if locomotion then
 									pitch = (if gait < stance then math.cos(gait / stance * math.pi)
 										else -math.cos((gait - stance) / (1 - stance) * math.pi)) * swing
 									if gait >= stance then
@@ -12544,7 +13086,10 @@ function PortScene.build(info, onFacility)
 							elseif limb.kind == "trunk" then
 								pitch = if action == "drink" then 0.24 elseif action == "look" then -0.12 else math.sin(t * 1.2) * 0.12
 								yaw = wag * 0.5
-							elseif limb.kind == "ear" then roll = math.sin(t * 2.1) * 0.07 * limb.side
+							elseif limb.kind == "ear" then
+								roll = (math.sin(t * 2.1) * 0.30 + flick * 0.55) * w.earRange * limb.side
+								yaw = w.alertYaw * 0.40
+								pitch = if animalWet then 0.045 * flick else 0
 							elseif limb.kind == "wing" then roll = if action == "preen" or action == "shake"
 							then math.sin(t * 5) * 0.15 * limb.side else 0
 							end
