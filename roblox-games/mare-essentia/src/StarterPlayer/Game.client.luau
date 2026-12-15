@@ -12366,6 +12366,10 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 				line ..= " · 보유 지식: " .. recipe.cardName
 				table.insert(buttons, { text = if recipe.researchAction == "WorkshopResearchReport" then "연구 보고" else "연구 시작",
 					color = COLORS.blue, onClick = function() call(recipe.researchAction, { recipeId = recipe.id }) end })
+			elseif recipe.learned and recipe.civic and recipe.civic.why then
+				line ..= "\n" .. recipe.civic.why
+				table.insert(buttons,{ text = "도시 기술 보기", color = COLORS.blue,
+					onClick = function() H.goAdvice("tech",{techId=recipe.civic.id}) end })
 			elseif recipe.learned then
 				local variants = recipe.variants or {}
 				if #variants > 0 then
@@ -12387,7 +12391,11 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 			else
 				line ..= " · 지식 필요: " .. recipe.cardName
 			end
-			return mkRow(content, recipe.name, line, buttons, 100)
+			if recipe.civic and not (section == "market" and recipe.learned and recipe.civic.why) then
+				line ..= "\n무라노 · 화학 보고 " .. (if recipe.civic.reportDone then "완료" else "대기")
+					.. " · 도시 기술 " .. (if recipe.civic.adopted then "실용화" else "대기")
+			end
+			return mkRow(content, recipe.name, line, buttons, if recipe.civic then 115 else 100)
 		end)
 	end
 end
@@ -21811,6 +21819,10 @@ local function renderCodexOverview()
 							table.insert(prereq, techNames[id] or id)
 						end
 						local detail = string.format("%s · %s", node.disciplineName or node.discipline, status)
+						if node.id == "glassmaking" and view.player.portId == "venice" then
+							detail ..= "\n유리의 화학 보고와 현지 공방 연구를 마치면 무라노 유리 세공을 할 수 있어요."
+							return mkRow(content,node.name,detail,{},88)
+						end
 						if #prereq > 0 then detail ..= " · 선행 " .. table.concat(prereq, ", ") end
 						if node.resource then
 							local resource = PortData.Goods[node.resource]
