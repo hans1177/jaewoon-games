@@ -9322,7 +9322,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if b.Active ~= interactable then b.Active = interactable end
 			if b.AutoButtonColor ~= interactable then b.AutoButtonColor = interactable end
 			local rim = b:FindFirstChildOfClass("UIStroke")
-			local pulse = if rim then math.clamp(((b:GetAttribute("NavalReadyPulseUntil") or 0) - now) / 0.55, 0, 1) else 0
+			-- Readiness is an icon effect even when the separate outer ring is removed.
+			local pulse = math.clamp(((b:GetAttribute("NavalReadyPulseUntil") or 0) - now) / 0.55, 0, 1)
 			-- [준비광] 기본색과 준비광을 합성한 최종색만 기록한다.
 			if art and art:IsA("ImageLabel") then
 				local color = Color3.fromRGB(255, 255, 255):Lerp(Color3.fromRGB(84, 96, 110), ratio)
