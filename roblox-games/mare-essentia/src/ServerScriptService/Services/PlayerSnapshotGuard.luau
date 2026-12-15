@@ -49,6 +49,16 @@ function Guard.industryDecision(stateService: any, services: any, previous: any,
 	if decision == "stale" then return "stale" end
 	local workshopAction = industryWrite and industryWrite.workshopAction
 	if workshopAction and (industryWrite.farmAction or industryWrite.farmBaseline) then return "stale" end
+	local oldStudy = type(previous) == "table" and previous.potatoStudies ~= nil
+	if oldStudy or data.potatoStudies ~= nil then
+		local durableStamp = MarketOperator.stamp(previous)
+		local incomingStamp = MarketOperator.stamp(data)
+		if durableStamp ~= saveStamp and durableStamp ~= incomingStamp then return "stale" end
+		local explicitRestart = oldStudy and data.potatoStudies == nil and type(farmRestart) == "table"
+			and savedCampaign == farmRestart.from and stateService.campaignKey(previous) == farmRestart.from
+			and stateService.campaignKey(data) == farmRestart.to and farmRestart.from ~= farmRestart.to
+		if not explicitRestart and not services.FarmOperations.studyPreserved(previous, data) then return "stale" end
+	end
 	if Guard.farmDecision(stateService, services.FarmOperations, previous, savedCampaign, data, saveStamp,
 		industryWrite, farmRestart) ~= "write" then return "stale" end
 	local campaignChanged = stateService.campaignKey(previous) ~= data.campaignId
@@ -68,7 +78,7 @@ end
 function Guard.hasUnfinishedReceipt(session: any): boolean
 	local state = session.state
 	return not not (session.pendingIndustry or session.pendingTavernKitchen or session.pendingMarketOperator or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
-		or (state and (state._farmOperatorInvalid or state._tavernKitchenInvalid or state._firstSupplyInvalid or (state.municipalSale and state.municipalSale.stage == "reserved"))))
+		or (state and (state._farmOperatorInvalid or state._potatoStudyInvalid or state._tavernKitchenInvalid or state._firstSupplyInvalid or (state.municipalSale and state.municipalSale.stage == "reserved"))))
 end
 
 return Guard

@@ -146,6 +146,7 @@ return function(D, S)
 	-- 새로 지정한 문헌 카드는 실제 서재 액션만 지급한다. 출처 문자열을 완료 증빙으로 쓰지 않는다.
 	local studyReceipt = {}
 	local supervisedFarmReceipt = {}
+	local carriedPotatoSampleReceipt = {}
 	-- 카드 발견 처리. 새로 발견했으면 true.
 	local function grantCard(state, cardId, msgs, origin, receipt: any?)
 		local card = D.Cards.ById[cardId]
@@ -177,15 +178,18 @@ return function(D, S)
 		end
 		-- [최초 카드] 카드 습득은 클라이언트의 비차단 카드 출현 연출만 쓴다.
 		-- 다른 항해·유적 원더 장면은 기존 전용 경로에 남겨 둔다.
-		local coins = math.floor(card.reward.coins * S.Perk.coinMult(state, card.field))
+		local sample = receipt == carriedPotatoSampleReceipt and cardId == "am_potato"
+		local coins = if sample then 0 else math.floor(card.reward.coins * S.Perk.coinMult(state, card.field))
+		local fame = if sample then 0 else card.reward.fame
 		state.coins += coins
-		state.fame += card.reward.fame
-		table.insert(msgs, string.format("도감 등록: %s [%s] (+%d코인, 명성 +%d)", card.name, card.rarity, coins, card.reward.fame))
+		state.fame += fame
+		table.insert(msgs, if sample then "감자 견본을 도감에 기록했어요. 감자 화물은 그대로예요."
+			else string.format("도감 등록: %s [%s] (+%d코인, 명성 +%d)", card.name, card.rarity, coins, fame))
 		table.insert(msgs, "발견 과정: " .. pathOf(card))
 		S.State.gainXp(state, "adventure", RARITY_XP[card.rarity] or 15, msgs)
 		-- 전문 분야 선택은 자유 선택. 카드 발견은 교역·모험·전투 성장과 무관하게 누적된다.
 		S.Perk.gainSpec(state, card.field, RARITY_XP[card.rarity] or 15, msgs)
-		S.Perk.addAffinity(state, 1, msgs)
+		if not sample then S.Perk.addAffinity(state, 1, msgs) end
 		return true
 	end
 
@@ -371,6 +375,21 @@ return function(D, S)
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
 	-- Supervised in-port observation is a server action with its own receipt.
 	-- It does not inspect client position claims or advance the first-voyage day.
+	function handlers.FarmInspectPotato(state, p)
+		local cultivation = D.PotatoCultivation
+		if not cultivation or type(p) ~= "table" or p.goodId ~= cultivation.goodId then return false, "감자 화물을 확인해 주세요." end
+		for key in p do if key ~= "goodId" then return false, "잘못된 견본 조사 요청이에요." end end
+		local v = cultivation.view(D, S, state)
+		if not v then return false, "현재 항구 서재에서 감자 견본을 확인할 수 없어요." end
+		if v.phase ~= "card" then return true, "감자 지식은 이미 도감에 있어요." end
+		if v.seed < 1 then return false, "실제로 가져온 감자 화물 1개 이상이 필요해요." end
+		local messages = {}
+		if not grantCard(state, "am_potato", messages, { method = "learn", scholarId = "port_report" }, carriedPotatoSampleReceipt) then
+			return false, "백과사전에 감자 견본을 기록하지 못했어요."
+		end
+		return true, table.concat(messages, "\n")
+	end
+
 	function handlers.FarmObserveBusanRice(state, p)
 		if not busanFarm or type(p) ~= "table" or p.siteId ~= busanFarm.siteId then
 			return false, "부산 논두렁의 관찰 장소를 확인해 주세요."
