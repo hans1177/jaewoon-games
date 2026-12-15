@@ -42,7 +42,11 @@ const quaternion=(x,y,z)=>{
  const a=Math.cos(x/2),b=Math.sin(x/2),c=Math.cos(y/2),d=Math.sin(y/2),e=Math.cos(z/2),f=Math.sin(z/2);
  return [b*c*e-a*d*f,a*d*e+b*c*f,a*c*f-b*d*e,a*c*e+b*d*f];
 };
-export function buildSharedCreature(species='wolf',{extended=false,textured=false,textureSize=512}={}){
+export function buildSharedCreature(species='wolf',{extended=false,textured=false,textureSize,detail='near'}={}){
+ if(!['near','mid','far'].includes(detail))throw Error('CREATURE_DETAIL_UNSUPPORTED');
+ const detailScale=detail==='near'?1:detail==='mid'?.78:.60;
+ textureSize=textureSize??(detail==='near'?512:256);
+ const radial=n=>detail==='near'?n:Math.min(n,Math.max(6,Math.round(n*detailScale/2)*2));
  const id=String(species).toLowerCase(),cfg=SHARED_CREATURE_SPECIES[id];
  if(!cfg)throw Error('UNKNOWN_SHARED_CREATURE:'+id);
  const joints=[],world=[],addJoint=(name,parent,position)=>{
@@ -177,6 +181,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    return index;
  }
  function ball(mat,bone,center,radii,sides=14,rings=9){
+   sides=radial(sides);rings=detail==='near'?rings:Math.max(4,Math.round(rings*detailScale));
    const g=groups[mat],rows=[];
    for(let i=0;i<=rings;i++){
      const a=i/rings*Math.PI,row=[];
@@ -190,6 +195,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
  }
  function pipe(mat,bone,from,to,r0,r1,sides=10,endBone=bone){
+   sides=radial(sides);
    const g=groups[mat],dir=norm(diff(to,from)),reference=Math.abs(dir[1])>.9?[0,0,1]:[0,1,0];
    const axis=norm(cross(dir,reference)),other=norm(cross(dir,axis)),rings=[];
    for(let j=0;j<3;j++){
@@ -204,6 +210,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
  }
    function loft(mat,sections,axis,sides=10){
+     sides=radial(sides);
      const g=groups[mat],rows=[],u=norm(axis);
      for(let i=0;i<sections.length;i++){
        const [c,rx,ry,a,b=a,w=0]=sections[i],dir=norm(diff(sections[Math.min(i+1,sections.length-1)][0],sections[Math.max(i-1,0)][0])),v=norm(cross(dir,u)),basis=norm(cross(v,dir)),row=[];
@@ -340,7 +347,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      }),
      [world[extras.at(-1)][2]+.21,world[extras.at(-1)][1]-.02,.009,.008]
    ];
-   const lo=sections[0][0],hi=sections.at(-1)[0],sides=20,rings=56;
+   const lo=sections[0][0],hi=sections.at(-1)[0],sides=radial(20),rings=detail==='near'?56:Math.round(56*detailScale);
    // 형태 제어점 사이 매끄러운 보간. 폐곡면의 단면 너비는 항상 양수.
    function section(z){
      let j=0;while(j<sections.length-2&&z>sections[j+1][0])j++;
@@ -408,7 +415,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const smoothMin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25;};
    const field=p=>{let d=Infinity;for(const q of parts)d=smoothMin(d,q.dist(p),.10);return d;};
    // 격자 공유 교차점으로 닫힌 등위면을 추출한다. 원래 관절 이름·클립은 유지한다.
-   const lo=[-.48,-.09,-1.04],hi=[.48,1.49,1.20],g=groups[0],grid=[8,12,18],step=grid.map((v,i)=>(hi[i]-lo[i])/v);
+   const lo=[-.48,-.09,-1.04],hi=[.48,1.49,1.20],g=groups[0],grid=detail==='near'?[8,12,18]:detail==='mid'?[7,10,16]:[6,9,13],step=grid.map((v,i)=>(hi[i]-lo[i])/v);
    const nx=grid[0]+1,ny=grid[1]+1,at=(x,y,z)=>x+nx*(y+ny*z),points=[],values=[];
    for(let z=0;z<=grid[2];z++)for(let y=0;y<=grid[1];y++)for(let x=0;x<=grid[0];x++){
      const p=[lo[0]+x*step[0],lo[1]+y*step[1],lo[2]+z*step[2]];points.push(p);values.push(field(p));
@@ -802,6 +809,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  for(let i=0;i<joints.length;i++)if(!doc.nodes[i].children.length)delete doc.nodes[i].children;
  doc.nodes.push({name:'SkinnedCreature',mesh:0,skin:0});
  const pieces=[];let length=0;
+ const animationAccessors=new Map();
  function view(data,target){
    const bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength),padding=(4-bytes.length%4)%4,
     o={buffer:0,byteOffset:length,byteLength:bytes.length};
@@ -810,8 +818,12 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    length+=bytes.length+padding;return doc.bufferViews.push(o)-1;
  }
  function accessor(data,type,componentType,target=undefined,min=undefined,max=undefined){
+   // 동일한 애니메이션/역바인드 배열은 바이트 단위로 공유한다. 정점·인덱스는 기존대로 분리.
+   const key=target===undefined?JSON.stringify([type,componentType,min,max,Array.from(new Uint8Array(data.buffer,data.byteOffset,data.byteLength))]):null;
+   if(key!==null&&animationAccessors.has(key))return animationAccessors.get(key);
    const n={bufferView:view(data,target),type,componentType,count:data.length/({SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[type])};
-   if(min)n.min=min;if(max)n.max=max;return doc.accessors.push(n)-1;
+   if(min)n.min=min;if(max)n.max=max;const index=doc.accessors.push(n)-1;
+   if(key!==null)animationAccessors.set(key,index);return index;
  }
  doc.materials=colors.map((v,i)=>({name:'Material'+i,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:v,metallicFactor:i===2?.12:.02,roughnessFactor:.84}}));
  if(textured){
@@ -1006,7 +1018,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  output.set(binary,binAt+8);
  return {bytes:output,bodyPlan:cfg.bodyPlan,vertices:groups.reduce((n,g)=>n+g.p.length/3,0),
    triangles:groups.reduce((n,g)=>n+g.indices.length/3,0),jointCount:joints.length,clipNames:clips,
-   textureCount:doc.images?.length||0,textureSize:textured?textureSize:0,
+   detail,textureCount:doc.images?.length||0,textureSize:textured?textureSize:0,
    sourceVerified:false,nativeRuntimeVerified:false,productionVerified:false,gameplayAuthority:false};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
@@ -1016,13 +1028,14 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   const targetDir=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-practice-'));
   try {
   const extended=process.argv.includes('--extended-actions'),textured=process.argv.includes('--textured');
-  const sizeArg=process.argv.find(x=>x.startsWith('--texture-size=')),textureSize=sizeArg?Number(sizeArg.split('=')[1]):512;
+  const sizeArg=process.argv.find(x=>x.startsWith('--texture-size=')),textureSize=sizeArg?Number(sizeArg.split('=')[1]):undefined;
+  const detailArg=process.argv.find(x=>x.startsWith('--detail=')),detail=detailArg?detailArg.split('=')[1]:'near';
   if(!wanted.length)throw Error('NO_CREATURE_SPECIES_REQUESTED');
   fs.mkdirSync(targetDir,{recursive:true});
   for(const id of new Set(wanted)){
-    const actor=buildSharedCreature(id,{extended,textured,textureSize}),file=path.join(targetDir,'creature-'+id+(extended?'-actions':'')+(textured?'-pbr':'')+'.glb');
+    const actor=buildSharedCreature(id,{extended,textured,textureSize,detail}),file=path.join(targetDir,'creature-'+id+(detail==='near'?'':'-'+detail)+(extended?'-actions':'')+(textured?'-pbr':'')+'.glb');
     fs.writeFileSync(file,actor.bytes);
-    console.log(JSON.stringify({file,bodyPlan:actor.bodyPlan,triangles:actor.triangles,skinnedJoints:actor.jointCount,clips:actor.clipNames,textureCount:actor.textureCount,textureSize:actor.textureSize,nativeRuntimeVerified:false}));
+    console.log(JSON.stringify({file,bodyPlan:actor.bodyPlan,detail:actor.detail,triangles:actor.triangles,skinnedJoints:actor.jointCount,clips:actor.clipNames,textureCount:actor.textureCount,textureSize:actor.textureSize,nativeRuntimeVerified:false}));
   }
   } finally { fs.rmSync(targetDir,{recursive:true,force:true}); }
 }
