@@ -461,10 +461,11 @@ def measure_reference(argv):
 # [원본 자동 분류] 기존 승인된 자체 제작 주민 자산만 실측한다.
 # 공식 착용 좌표 또는 케이지가 없는 원본은 공식 Studio 피팅 대상으로 남긴다.
 def resident_inventory(argv):
- import argparse,hashlib,json,re,subprocess,tempfile
+ import argparse,hashlib,json,re,subprocess,tempfile,time,math
  parser=argparse.ArgumentParser()
  parser.add_argument('--resident-inventory',action='store_true',required=True)
  parser.add_argument('--private-output',type=Path,required=True)
+ parser.add_argument('--learning-root',type=Path)
  args=parser.parse_args(argv)
  root=next((p for p in D.parents if (p/'.git').exists()),None)
  out=args.private_output.resolve()
@@ -476,6 +477,26 @@ def resident_inventory(argv):
  blocked=policy['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
  blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
  blocked_hashes={h for row in blocked for h in row.get('sha256',[])}
+ # [기존 바이브 학습 장부] 읽기 전용으로 정확한 자산 원본의 검증된 기록만 사용.
+ # 다른 게임/자산의 실패나 일반 경험치 점수는 피팅 품질 판정을 변경하지 않는다.
+ learning_revision=None; learning_by_sha={}
+ if args.learning_root:
+  learning_root=args.learning_root.resolve()
+  learning_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True).strip()
+  if not re.fullmatch(r'[0-9a-f]{40}',learning_revision):raise ValueError('LEARNING_REVISION_INVALID')
+  memory=json.loads((learning_root/'.vibe2'/'experience.json').read_text(encoding='utf-8'))
+  for record in memory.get('records',[]):
+   if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True:continue
+   if record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+   identity=record.get('id')
+   if not isinstance(identity,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',identity):continue
+   for evidence in record.get('evidence',[]):
+    if not isinstance(evidence,str):continue
+    match=re.fullmatch(r'(?:asset-source-sha256|source-sha256|asset-sha256):([0-9a-f]{64})',evidence)
+    if match:
+     entry=learning_by_sha.setdefault(match.group(1),[])
+     if not any(x['id']==identity for x in entry):
+      entry.append({'id':identity,'outcome':str(record.get('outcome','')).upper(),'cause':str(record.get('failureCause') or '')[:160]})
  rows=[]; jobs=[]; seen=set()
  for folder in (game/'assets'/'people',game/'assets'/'inbox'/'People',game/'assets'/'inbox-hold'/'People'):
   if not folder.is_dir() or folder.is_symlink():continue
@@ -496,7 +517,9 @@ def resident_inventory(argv):
     row['status']='HOLD_BLOCKED';continue
    try:meta=json.loads(proof.read_text(encoding='utf-8'))
    except (ValueError,OSError):row['status']='HOLD_PROOF_INVALID';continue
+   if not isinstance(meta,dict):row['status']='HOLD_PROOF_INVALID';continue
    original=meta.get('dropboxOriginalProof',meta)
+   if not isinstance(original,dict):row['status']='HOLD_PROOF_INVALID';continue
    if meta.get('license')!='PROJECT_ORIGINAL_ART' or original.get('projectOriginal') is not True or original.get('sourceSha256')!=sha or original.get('sourceGitBlobSha1')!=blob:
     row['status']='HOLD_RIGHTS_OR_HASH';continue
    if subprocess.run(['git','ls-files','--error-unmatch',key,proof.relative_to(root).as_posix()],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
@@ -505,6 +528,9 @@ def resident_inventory(argv):
    if sha in seen:row['status']='DUPLICATE_SOURCE';continue
    seen.add(sha)
    row['status']='PENDING_OFFICIAL_FIT'
+   lessons=learning_by_sha.get(sha,[])
+   row['learningEvidenceIds']=[x['id'] for x in lessons][:16]
+   row['verifiedPriorFailure']=any(x['outcome']=='FAIL' for x in lessons)
    jobs.append((src,row))
  out.mkdir(parents=True,exist_ok=True)
  # Cache measurement only by exact original bytes and fitting implementation.
@@ -512,18 +538,43 @@ def resident_inventory(argv):
  cache=out.parent/'resident-measurements'
  cache.mkdir(exist_ok=True)
  revision=file_hash(Path(__file__))
- pending=[]
- for src,row in jobs:
-  dest=cache/(row['sourceSha256']+'-'+revision[:16]+'.json')
-  if not dest.is_file():pending.append((src,row,dest))
- failed=parallel_blender([['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(dest)] for src,row,dest in pending],4,allow_partial=True)
+ pending=[]; serial=[]; measurements={}; start=time.monotonic()
  for src,row in jobs:
   dest=cache/(row['sourceSha256']+'-'+revision[:16]+'.json')
   try:
-   measured=json.loads(dest.read_text(encoding='utf-8'))
+   data=json.loads(dest.read_text(encoding='utf-8'))
+   if data['sha256']!=row['sourceSha256'] or not data['meshes']:raise ValueError('MEASUREMENT_IDENTITY')
+   if any(not math.isfinite(float(v)) for m in data['meshes'] for v in m['min']+m['max']):raise ValueError('MEASUREMENT_BOUNDS')
+   measurements[row['sourceSha256']]=data
+   row['measurementOrigin']='EXACT_CACHE'
+   continue
+  except (ValueError,OSError,KeyError,TypeError):
+   # This is a derived measurement cache, not the immutable original.
+   if dest.is_file():dest.unlink()
+  task=(src,row,dest)
+  if row['verifiedPriorFailure']:serial.append(task)
+  else:pending.append(task)
+ failed=parallel_blender([['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(dest)] for src,row,dest in pending],4,allow_partial=True)
+ # A failed parallel measurement gets one isolated retry, while successful results remain cached.
+ retry=[]
+ for src,row,dest in pending:
+  if not dest.is_file():
+   row['measurementOrigin']='ISOLATED_RETRY'
+   retry.append((src,row,dest))
+  else:row['measurementOrigin']='FRESH_PARALLEL'
+ for src,row,dest in serial:row['measurementOrigin']='VERIFIED_FAILURE_ISOLATED'
+ isolated=serial+retry
+ final_failed=parallel_blender([['--measure-one',str(src),'--source-sha256',row['sourceSha256'],'--private-output',str(dest)] for src,row,dest in isolated],1,allow_partial=True)
+ for src,row in jobs:
+  dest=cache/(row['sourceSha256']+'-'+revision[:16]+'.json')
+  try:
+   measured=measurements.get(row['sourceSha256']) or json.loads(dest.read_text(encoding='utf-8'))
    if measured['sha256']!=row['sourceSha256'] or not measured['meshes']:raise ValueError('MEASUREMENT_IDENTITY')
-  except (ValueError,OSError,KeyError):
-   row['status']='HOLD_MEASUREMENT_FAILED';continue
+   if any(not math.isfinite(float(v)) for m in measured['meshes'] for v in m['min']+m['max']):raise ValueError('MEASUREMENT_BOUNDS')
+  except (ValueError,OSError,KeyError,TypeError):
+   row['status']='HOLD_MEASUREMENT_FAILED'
+   row['failureCause']='RESIDENT_MEASUREMENT_MISSING_OR_INVALID'
+   continue
   row['meshCount']=len(measured['meshes'])
   row['vertices']=sum(m['vertices'] for m in measured['meshes'])
   row['boneCount']=len(measured['bones'])
@@ -531,10 +582,13 @@ def resident_inventory(argv):
   row['nextAction']='OFFICIAL_AVATAR_SETUP_AND_ACCESSORY_FITTING' if row['kind'] in ('CLOTHING','SHOE') or row['meshCount']!=1 else 'OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
  summary={'stage':'RESIDENT_FIT_INVENTORY','rows':rows,'counts':dict(Counter(r['status'] for r in rows)),'kinds':dict(Counter(r['kind'] for r in rows)),
   'sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
-  'workerFailures':len(failed),'learningState':'PENDING_NATIVE_EVIDENCE','nativeWearVerified':False,'registrationApproved':False}
+  'workerFailures':len(final_failed),'parallelFailures':len(failed),'isolatedRetries':len(retry),'measurementSeconds':round(time.monotonic()-start,3),
+  'learningRevision':learning_revision,'learningMatches':sum(bool(r.get('learningEvidenceIds')) for r in rows),
+  'measurementOrigins':dict(Counter(r['measurementOrigin'] for r in rows if 'measurementOrigin' in r)),
+  'learningState':'PENDING_NATIVE_EVIDENCE','nativeWearVerified':False,'registrationApproved':False}
  (out/'resident-fit-inventory.json').write_text(json.dumps(summary,indent=2,allow_nan=False),encoding='utf-8')
  print('MARE_RESIDENT_FIT_INVENTORY='+json.dumps(summary['counts'],sort_keys=True),flush=True)
- if failed or any(r['status']=='HOLD_MEASUREMENT_FAILED' for r in rows):raise RuntimeError('RESIDENT_MEASUREMENT_PARTIAL')
+ if final_failed or any(r['status']=='HOLD_MEASUREMENT_FAILED' for r in rows):raise RuntimeError('RESIDENT_MEASUREMENT_PARTIAL')
 
 def main():
  import argparse,sys,json,re
@@ -558,7 +612,20 @@ def main():
    allowed.update((game/p).resolve() for p in ('people','inbox/People','inbox-hold/People'))
   if root is None or root in out.parents or out==root or src.parent not in allowed or src.suffix.lower()!='.glb' or file_hash(src)!=a.source_sha256:
    raise ValueError('Invalid private measurement input')
-  with out.open('x',encoding='utf-8') as stream:json.dump(scene_measurement(src),stream,allow_nan=False)
+  # Publish a complete cache receipt atomically, never an interrupted JSON file.
+  import os,tempfile
+  payload=scene_measurement(src)
+  tmp=None
+  try:
+   with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=out.parent,prefix=out.name+'.',suffix='.tmp',delete=False) as stream:
+    tmp=Path(stream.name)
+    json.dump(payload,stream,allow_nan=False)
+    stream.flush()
+    os.fsync(stream.fileno())
+   if out.exists():raise FileExistsError(str(out))
+   os.replace(tmp,out)
+  finally:
+   if tmp is not None and tmp.exists():tmp.unlink()
   return
  if '--measure-reference' in sys.argv[sys.argv.index('--')+1:]:
   measure_reference(sys.argv[sys.argv.index('--')+1:]);return
