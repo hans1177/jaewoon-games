@@ -1788,14 +1788,14 @@ def building_asset():
             for sign in (-1,1):
                 x=sign*(half_width-.035)
                 for k in range(count+1):
-                    p=hd+landing+k*tread
+                    p=hd+landing-.14 if k==0 else hd+landing+(k-.5)*tread
                     z=-k*riser
                     prism('Architecture_TerrainRailPost_%d_%d'%(sign,k),
                           [(p-.025,z),(p+.025,z),(p+.025,z+.92),(p-.025,z+.92)],
                           x-.025,x+.025,timber,True)
                 prism('Architecture_TerrainHandrail_%d'%sign,
-                      [(hd+landing,.87),(end,-count*riser+.87),
-                       (end,-count*riser+.97),(hd+landing,.97)],
+                      [(hd+landing-.14,.87),(end-.14,-count*riser+.87),
+                       (end-.14,-count*riser+.97),(hd+landing-.14,.97)],
                       x-.035,x+.035,timber,True)
         terrain_evidence={'method':'SUPPLIED_LONGITUDINAL_GRADE',
             'frontDropMeters':front_drop,'backDropMeters':back_drop,
