@@ -5,6 +5,7 @@
 local Panel = {}
 local TOUCH = 48
 local PAGE_SIZE = 8
+local GOOD_ROW = 70
 local MAX_INTEGER = 1000000000
 
 local function whole(n, lo, hi)
@@ -157,6 +158,56 @@ function Panel.build(parent, dto, ui)
 		return b
 	end
 
+	-- Card art is the normal registered trade-good illustration, resolved by the host.
+	-- An absent image leaves no placeholder or empty reserved thumbnail space.
+	local function goodLine(parentPanel, goodId, name, detail, darkInk)
+		local line = Instance.new("Frame")
+		line.Name = "OperatorGoodLine"
+		line.BackgroundTransparency = 1
+		line.Size = UDim2.fromScale(1, 1)
+		line.ZIndex = parentPanel.ZIndex + 3
+		line.Active = false
+		line.Parent = parentPanel
+		local picture
+		local id = if ui.goodArt then ui.goodArt(goodId) else nil
+		if whole(id, 1, 9007199254740991) then
+			picture = Instance.new("ImageLabel")
+			picture.Name = "OperatorGoodArtwork"
+			picture.BackgroundTransparency = 1
+			picture.AnchorPoint = Vector2.new(0, 0.5)
+			picture.Position = UDim2.new(0, 8, 0.5, 0)
+			picture.Image = "rbxassetid://" .. tostring(id)
+			picture.ScaleType = Enum.ScaleType.Fit
+			picture.Active = false
+			picture.ZIndex = line.ZIndex
+			picture.Parent = line
+		end
+		local nameLabel = label(line, name, if darkInk then color.ink else color.text, 16, true, 1)
+		nameLabel.Name = "OperatorGoodName"
+		nameLabel.AutomaticSize = Enum.AutomaticSize.None
+		nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+		nameLabel.Active = false
+		nameLabel.ZIndex = line.ZIndex
+		local detailLabel = label(line, detail, if darkInk then color.brown else color.text, 14, false, 2)
+		detailLabel.Name = "OperatorGoodQuantity"
+		detailLabel.AutomaticSize = Enum.AutomaticSize.None
+		detailLabel.Active = false
+		detailLabel.ZIndex = line.ZIndex
+		local function fitGoodLine()
+			local compact = line.AbsoluteSize.X > 0 and line.AbsoluteSize.X < 150
+			local artSize = if compact then 28 else 42
+			if picture then picture.Size = UDim2.fromOffset(artSize, artSize) end
+			local inset = if picture then artSize + 15 else 8
+			nameLabel.TextSize = if compact then 14 else 16
+			nameLabel.Position = UDim2.fromOffset(inset, 4)
+			nameLabel.Size = UDim2.new(1, -inset - 7, 0, 32)
+			detailLabel.Position = UDim2.fromOffset(inset, 36)
+			detailLabel.Size = UDim2.new(1, -inset - 7, 0, 32)
+		end
+		line:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitGoodLine)
+		fitGoodLine()
+	end
+
 	local function card(panel, name, order)
 		local section = stack(panel, name, color.row, 7, 10)
 		section.LayoutOrder = order
@@ -166,13 +217,13 @@ function Panel.build(parent, dto, ui)
 
 	local active = dto.isOpen == true
 	local status = card(root, "OperatorStatus", 1)
-	label(status, if active then "영업 중" elseif dto.canOpen == true then "개점 가능" else "아직 개점할 수 없어요",
+	label(status, if active then "교역소 운영 중" elseif dto.canOpen == true then "교역소 운영 가능" else "현재 교역소를 운영할 수 없어요",
 		color.text, 20, true, 1)
 	statusNote = label(status, if type(dto.notice) == "string" then dto.notice else "", color.muted, 14, false, 2)
 	statusNote.Visible = statusNote.Text ~= ""
 	if not active then
 		if dto.canOpen == true then
-			button(status, "거래소 개점", color.gold, function() request("MarketOperatorOpen", {}) end, 3, function() return canSend end)
+			button(status, "교역소 운영 시작", color.gold, function() request("MarketOperatorOpen", {}) end, 3, function() return canSend end)
 		end
 	end
 
@@ -180,19 +231,21 @@ function Panel.build(parent, dto, ui)
 	if active or (pending and pending > 0) or dto.canCollect == true then
 		local account = card(root, "OperatorProceeds", 2)
 		label(account, "판매금 수금", color.text, 18, true, 1)
+		if whole(ui.walletCoins, 0, MAX_INTEGER) then
+			label(account, string.format("보유 자금 · %s코인", coins(ui.walletCoins)), color.text, 15, false, 2)
+		end
 		if pending then
-			local detail = string.format("받을 판매금 %s코인", coins(pending))
+			label(account, string.format("미수 판매금 · %s코인", coins(pending)), color.muted, 15, false, 3)
 			if whole(dto.soldQuantity, 0, MAX_INTEGER) then
-				detail ..= string.format(" · 팔린 수량 %d개", dto.soldQuantity)
+				label(account, string.format("팔린 수량 · %d개", dto.soldQuantity), color.muted, 14, false, 4)
 			end
-			label(account, detail, color.muted, 15, false, 2)
 		else
-			label(account, "정산 장부를 불러오지 못했어요.", color.muted, 15, false, 2)
+			label(account, "정산 장부를 불러오지 못했어요.", color.muted, 15, false, 3)
 		end
 		local collectText = if not pending then "장부 확인 필요" elseif pending > 0 then "판매금 받기" else "받을 판매금 없음"
 		button(account, collectText, color.gold, function()
 			request("MarketOperatorCollect", {})
-		end, 3, function() return canSend and dto.canCollect == true and pending ~= nil and pending > 0 end)
+		end, 5, function() return canSend and dto.canCollect == true and pending ~= nil and pending > 0 end)
 	end
 	if not active then
 		refreshButtons()
@@ -260,8 +313,11 @@ function Panel.build(parent, dto, ui)
 			local entry = stack(offersBody, "OperatorListedGood", color.coverRaised, 4, 8)
 			entry.LayoutOrder = index
 			if ui.corner then ui.corner(entry, 6) end
-			label(entry, itemName(offer.goodId, offer.name), color.text, 16, true, 1)
-			label(entry, string.format("남은 수량 %d개 · 개당 %s코인", offer.quantity, coins(offer.price)), color.muted, 14, false, 2)
+			local product = fixed(entry, "OperatorListedProduct", GOOD_ROW, 1)
+			goodLine(product, offer.goodId, itemName(offer.goodId, offer.name),
+				string.format("남은 %d개 · 개당 %s코인", offer.quantity, coins(offer.price)), false)
+			local listingStatus = label(entry, "판매 대기", color.muted, 13, false, 2)
+			listingStatus.Name = "OperatorListedStatus"
 			button(entry, "판매 취소", color.red, function()
 				request("MarketOperatorCancel", { goodId = offer.goodId })
 			end, 3, function() return canSend and offer.canCancel ~= false end)
@@ -396,14 +452,20 @@ function Panel.build(parent, dto, ui)
 		for index = (current - 1) * PAGE_SIZE + 1, math.min(current * PAGE_SIZE, #inventory) do
 			local item = inventory[index]
 			local selected = item.goodId == memory.selectedGoodId
-			button(stockList, string.format("%s · %d개", itemName(item.goodId, item.name), item.available),
-				if selected then color.gold else color.paper, function()
-					if memory.selectedGoodId == item.goodId then return end
-					selectItem(item)
-					rerenderEditor()
-					renderStock()
-					focusEditor(item.goodId)
-				end, index, function() return true end, nil, selected)
+			local name = itemName(item.goodId, item.name)
+			local detail = string.format("등록 가능 %d개", item.available)
+			local rowButton = button(stockList, name .. " · " .. detail, if selected then color.gold else color.paper, function()
+				if memory.selectedGoodId == item.goodId then return end
+				selectItem(item)
+				rerenderEditor()
+				renderStock()
+				focusEditor(item.goodId)
+			end, index, function() return true end, UDim2.new(1, 0, 0, GOOD_ROW), selected)
+			-- Keep the factory's accessible button text and click area; replace only its visible caption.
+			rowButton.TextTransparency = 1
+			local caption = rowButton:FindFirstChild("PrintedCaption")
+			if caption then caption.Visible = false end
+			goodLine(rowButton, item.goodId, name, detail, true)
 		end
 		pager(stockList, #inventory + 1, current, total, function(to)
 			memory.stockPage = to
