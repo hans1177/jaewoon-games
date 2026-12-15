@@ -37,10 +37,11 @@ for _, row in SeaCards.Rows do
 	inSeaCards[row.id] = true
 end
 
-local SHOT_IF_INTERFERING: BirdEncounter = table.freeze({
+local SHOT_IF_INTERFERING: BirdEncounter = {
 	mode = "in_game_shot",
 	requiresInterference = true,
-})
+}
+table.freeze(SHOT_IF_INTERFERING)
 
 local function add(id: string, taxonStatus: TaxonStatus, habitat: Habitat, behavior: Behavior?,
 	observationReason: ObservationReason?, ambientModelAssetKey: string?, relatedCardId: string?, birdEncounter: BirdEncounter?)
@@ -59,9 +60,9 @@ local function add(id: string, taxonStatus: TaxonStatus, habitat: Habitat, behav
 		ambientModelAssetKey = ambientModelAssetKey,
 		relatedCardId = relatedCardId,
 	}
-	local frozen = table.freeze(row)
-	byId[id] = frozen
-	table.insert(entries, frozen)
+	table.freeze(row)
+	byId[id] = row
+	table.insert(entries, row)
 end
 
 -- 성체 대형 추격의 분류 후보. 현재 승인된 포획 모델이 없어 전부 잠김.
