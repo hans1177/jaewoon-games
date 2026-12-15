@@ -111,8 +111,8 @@ const DOMAIN_PATTERNS=freeze({
   RECOVERY:/recovery|recover|retry|requeue|bottleneck|stale|checkpoint|fallback|repair.?loop|resume.?exact/i,
   SECURITY:/security|malware|virus|attack|secret|token|credential|supply.?chain|prompt.?injection|exfiltrat|backdoor|privilege|tamper/i,
   PERFORMANCE:/performance|fps|frame|memory|cpu|jank|pool|latency/i,
-  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model/i,
-  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|파츠|재질|색감|스타일.?락/i,
+  ASSET_PRODUCTION:/asset|sprite|svg|canvas|texture|animation|vfx|audio|model|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통/i,
+  ASSET_ADAPTATION:/asset.?adapt|style.?lock|material|roughness|gloss|emission|outline|palette|texture.?rework|clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|복장[ \t]*피팅|의상[ \t]*관통|파츠|재질|색감|스타일.?락/i,
   LIVING_MOTION:/living.?motion|idle.?breath|breath|locomotion.?blend|idle.?walk.?run|turn.?smooth|secondary.?motion|foot.?slid|후행.?움직임|숨쉬기|부드러운.?이동/i,
   ANIMATION_FEEL:/animation.?feel|anticipation|hit.?stop|recoil|recovery|overshoot|settle|smear|squash|stretch|타격감|반동|복귀|예비.?동작/i,
   VFX:/\bvfx\b|particle|trail|afterimage|hit.?flash|shockwave|impact.?wave|telegraph|glow|이펙트|잔상|파티클|충격파/i,
@@ -663,7 +663,12 @@ export function applyVerifiedExperienceToMastery(stateInput={},experienceInput={
     const outcome=upper(record.outcome);
     const failure=clean(record.failureCause)||(record.avoidPatterns||[]).length>0;
     if(outcome!=='PASS'&&!failure) continue;
-    const text=[record.problem,record.goal,record.change,record.failureCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].filter(Boolean).join(' ');
+    // [복장 학습] Existing verified experience only; a diagnostic report is not ingress.
+    const evidence=(record.evidence||[]).map(clean);
+    const infrastructureFailure=record.infrastructureFailure===true||evidence.some(value=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(value));
+    if(outcome!=='PASS'&&infrastructureFailure)continue;
+    const assetCause=outcome==='FAIL'&&evidence.some(value=>/^(?:verified-marker:)?VERIFIED_CLOTHING_CLIPPING_FAILURE$/i.test(value))?'clothing clipping':'';
+    const text=[record.problem,record.goal,record.change,record.failureCause,assetCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].filter(Boolean).join(' ');
     const domains=inferDomains(text,record.engine);
     for(const d of domains){
       const row=state.domains[d];
@@ -1395,7 +1400,11 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
   const secondaryDomains=new Set(domainClassification.secondary);
   const normalizedExperience=createVibeExperienceMemory(experienceInput);
   const normalizedExperienceById=new Map((normalizedExperience.records||[]).map(row=>[clean(row.id),row]));
-  const ranked=(normalizedExperience.records||[]).map(record=>{
+  // Clothing fitting tasks should not be led by unrelated generic Roblox history.
+  const fittingScope=/clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|rouen-wardrobe|복장[ \t]*피팅|의상[ \t]*관통/i;
+  const fittingTask=fittingScope.test(codingScopeText);
+  const ranked=(normalizedExperience.records||[]).filter(record=>record.verified===true&&record.reusable===true
+    &&record.retrievalEligible!==false&&knowledgeStateFor(mastery,'EXPERIENCE',record.id)!=='RETIRED').map(record=>{
     let score=0;const reasons=[];
     const recordFailureFingerprint=failureFingerprintForExperience(record);
     const recordFailureCodes=explicitFailureCodes([
@@ -1427,6 +1436,9 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
     const rWords=words([record.problem,record.goal,record.change,record.failureCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].filter(Boolean).join(' '));
     const overlap=overlapScore(qWords,rWords);
     if(overlap){score+=Math.min(20,overlap*2);reasons.push('keyword-overlap:'+overlap);}
+    const fittingRecord=fittingScope.test([record.problem,record.goal,record.change,record.failureCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[]),...(record.evidence||[])].join(' '));
+    if(fittingTask&&fittingRecord&&engine&&lower(record.engine)===engine){score+=60;reasons.push('same-verified-fitting-domain');}
+    if(fittingTask&&!fittingRecord&&!sameFailure&&!sameAssetMotion&&!overlap)return {record,score:0,reasons:[]};
     score+=Math.min(10,Math.log2(Math.max(1,Number(record.confirmations)||1)+1)*2);
     score+=knowledgeEffectAdjustment(mastery,'EXPERIENCE',record.id);
     return {record,score:Number(score.toFixed(3)),reasons};
