@@ -20,6 +20,7 @@ local function add(shard: any)
 end
 add(require(script.Parent.ChapterOneQuestNarratives))
 add(require(script.Parent.ChapterTwoQuestNarratives))
+add(require(script.Parent.PortugalFisheryQuests).Narrative)
 add(require(script.Parent.MareJournalMainChapter3Prose))
 add(require(script.Parent.EastAsiaChapterNarrative))
 add(require(script.Parent.EarlyCampaignWarNarratives))

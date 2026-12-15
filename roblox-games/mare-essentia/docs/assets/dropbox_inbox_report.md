@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-15 12:34 UTC
+갱신: 2026-12-15 12:56 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,16 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/arch_arsenal.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/relic_arsenal.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/site_basra_canals.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/me_al_jazari_elephant_clock.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/geo_malacca_strait.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/sa_melaka_shared_market.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/bot_lotus.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/me_mesopotamian_marsh_habitat.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/relic_swahili_door.png` | 후보 반입 |  |
+| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/af_kilwa_mosque_vaults.png` | 후보 반입 |  |
 | 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/relic_ship_log.png` | 후보 반입 |  |
 | 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/bot_herbarium.png` | 후보 반입 |  |
 | 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/bot_willow_notes.png` | 후보 반입 |  |
@@ -96,13 +106,3 @@
 | 2026-12-15T02:51Z | `/Vibe2Transfer/inbox/Animals/lion.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:51Z | `/Vibe2Transfer/inbox/Animals/zoo_bengal_tiger.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:50Z | `/Vibe2Transfer/inbox/People/hair_korea_female.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-14T21:34Z | `/Vibe2Transfer/inbox/Animals/goat_v2.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_HASH_OR_SIZE |
-| 2026-12-14T12:27Z | `/Vibe2Transfer/inbox/Animals/rhino.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/guinea_pig.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/guinea_fowl.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/zoo_peacock.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/quail.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T12:11Z | `/Vibe2Transfer/inbox/Animals/pheasant.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/goose.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/water_buffalo.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
-| 2026-12-14T11:53Z | `/Vibe2Transfer/inbox/Animals/yak.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |

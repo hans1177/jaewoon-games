@@ -3346,3 +3346,13 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | bot_herbarium.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_herbarium.png |
 | `cardart/` | bot_willow_notes.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_willow_notes.png |
 | `cardart/` | med_willow_bark.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/med_willow_bark.png |
+| `cardart/` | arch_arsenal.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/arch_arsenal.png |
+| `cardart/` | relic_arsenal.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_arsenal.png |
+| `cardart/` | site_basra_canals.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_basra_canals.png |
+| `cardart/` | me_al_jazari_elephant_clock.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_al_jazari_elephant_clock.png |
+| `cardart/` | geo_malacca_strait.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_malacca_strait.png |
+| `cardart/` | sa_melaka_shared_market.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/sa_melaka_shared_market.png |
+| `cardart/` | bot_lotus.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_lotus.png |
+| `cardart/` | me_mesopotamian_marsh_habitat.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_mesopotamian_marsh_habitat.png |
+| `cardart/` | relic_swahili_door.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_swahili_door.png |
+| `cardart/` | af_kilwa_mosque_vaults.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_kilwa_mosque_vaults.png |
