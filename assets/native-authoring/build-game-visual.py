@@ -2357,8 +2357,8 @@ def reconstruct_verified_source():
         if any(type(culture.get(key,False)) is not bool for key in ('surfaces','facade')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SURFACES_INVALID')
         extensions=culture.get('extensions',[])
-        if (not isinstance(extensions,list) or len(extensions)>4
-                or any(not isinstance(item,str) or item not in ('LATTICE','CHIMNEY','BALCONY_RAIL','BALCONY') for item in extensions)
+        if (not isinstance(extensions,list) or len(extensions)>5
+                or any(not isinstance(item,str) or item not in ('LATTICE','CHIMNEY','BALCONY_RAIL','BALCONY','GALLERY') for item in extensions)
                 or len(set(extensions))!=len(extensions)
                 or ('BALCONY' in extensions and 'BALCONY_RAIL' in extensions)
                 or (extensions and not culture.get('facade',False))):
@@ -3303,6 +3303,7 @@ def reconstruct_verified_source():
         lattice_count=0
         balcony_rail_count=0
         balcony_count=0
+        gallery_count=0
         chimney_count=0
         extension_skips=[]
         extensions=culture_plan['extensions']
@@ -3469,6 +3470,71 @@ def reconstruct_verified_source():
                 faces.extend((k,k+n,(k+1)%n+n,(k+1)%n) for k in range(n))
                 parts.append(('Facade_%s_%d_%s'%(side,i,label),verts,faces,timber_trim if is_lattice else rail_mat if is_rail else mat))
             accepted+=1
+        if 'GALLERY' in extensions:
+            # 지면 출입구를 기준으로 한 면의 지붕 있는 회랑만 확장한다.
+            # 기존 기초 윗면과 문턱이 맞고, 문·창 앞 및 외부 점유가 분명할 때만 허용.
+            gallery_styles={'IBERIAN_TERRACOTTA','OTTOMAN_TIMBER','SWAHILI_CORAL','MALABAR_LATERITE','CARIBBEAN_COLONIAL'}
+            if style in gallery_styles and not existing_extension and foundation_bounds and not balcony_count:
+                for side,axis,plane,sign,edge0,edge1 in wall_planes:
+                    doors=[o for o in openings if o[0]==side and o[8]=='DOOR' and abs(o[6]-ground)<=.08]
+                    if len(doors)!=1:
+                        continue
+                    _,_,_,_,a,b,z0,z1,_=doors[0]
+                    left,right=a-1.05,b+1.05
+                    projection=1.65
+                    column_w=.22
+                    eave_z=max(z1+.35,ground+2.45)
+                    high_z=eave_z+.34
+                    if (b-a<.85 or left<edge0+.10 or right>edge1-.10 or high_z+.12>top
+                            or ground-lo.z>.24):
+                        continue
+                    clear=True
+                    # 지붕 접합 띠가 다른 창문을 가리면 회랑을 만들지 않는다.
+                    for o in openings:
+                        if o[0]==side and left<o[5] and right>o[4] and eave_z-.12<o[7] and high_z+.12>o[6]:
+                            clear=False
+                    # 건물 외측 원본 메시의 범위와 대조한다. 지붕 교체 대상과 기초만 제외.
+                    for source,sroles in structural_roles.items():
+                        if source in roof_rebuild['objects'] or (sroles and set(sroles)=={'FOUNDATION'}):
+                            continue
+                        pts=[source.matrix_world @ v.co for v in source.data.vertices]
+                        outward=[sign*(p[axis]-plane) for p in pts]
+                        if (max(outward)>.10 and min(outward)<projection+.14
+                                and min(p[1-axis] for p in pts)<right+.10 and max(p[1-axis] for p in pts)>left-.10
+                                and min(p.z for p in pts)<high_z+.12 and max(p.z for p in pts)>ground-.20):
+                            clear=False
+                            break
+                    if not clear:
+                        continue
+                    # 바닥·기둥 받침·주두·보·경사 지붕을 실제 폐합 부재로 작성한다.
+                    # 가운데 통행로와 기존 문 앞을 비워 둔다. 외부 지형 접지는 별도 런타임 검증 대상.
+                    gallery_boxes=[('Floor',left,right,-.04,projection,ground-.16,ground,mat)]
+                    for label,u in (('Left',left+.18),('Right',right-.18)):
+                        gallery_boxes.extend(((label+'Base',u-.16,u+.16,projection-.36,projection-.04,ground,ground+.14,mat),
+                            (label+'Column',u-column_w*.5,u+column_w*.5,projection-.31,projection-.09,ground+.14,eave_z-.22,mat),
+                            (label+'Capital',u-.15,u+.15,projection-.35,projection-.05,eave_z-.22,eave_z-.10,mat)))
+                    gallery_boxes.append(('Beam',left,right,projection-.33,projection-.05,eave_z-.10,eave_z,mat))
+                    faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+                    for label,l,r,near,far,bottom,upper,part_mat in gallery_boxes:
+                        verts=[]
+                        for z in (bottom,upper):
+                            for u,out in ((l,near),(r,near),(r,far),(l,far)):
+                                normal=plane+sign*out
+                                x,y=(u,normal) if axis==1 else (normal,u)
+                                verts.append((y,x,z) if swap else (x,y,z))
+                        parts.append(('Facade_Gallery_'+label,verts,faces,part_mat))
+                    verts=[]
+                    for offset in (0.,.12):
+                        for u,out,z in ((left-.08,-.035,high_z),(right+.08,-.035,high_z),
+                                        (right+.08,projection+.08,eave_z),(left-.08,projection+.08,eave_z)):
+                            normal=plane+sign*out
+                            x,y=(u,normal) if axis==1 else (normal,u)
+                            verts.append((y,x,z+offset) if swap else (x,y,z+offset))
+                    parts.append(('Facade_Gallery_Roof',verts,faces,roof_rebuild['roofMat']))
+                    gallery_count=1
+                    break
+            if not gallery_count:
+                extension_skips.append('GALLERY_NO_CLEAR_GROUND_DOOR_OR_STYLE')
         if 'CHIMNEY' in extensions:
             # 지붕 중앙 용마루의 시각용 속 빈 굴뚝. 내부 연도는 임의로 뚫지 않는다.
             # 원본 지붕에 이미 확장 부품이 있거나 비대상 문화권이면 추가하지 않는다.
@@ -3506,7 +3572,8 @@ def reconstruct_verified_source():
             'recognizedOpenings':len(openings),'decoratedOpenings':accepted,'overlapOrHeightSkipped':skipped,
             'generatedPartCount':len(parts)-start_count,'originalOpeningGeometryPreserved':True,
             'latticeWindows':lattice_count,'balconyRails':balcony_rail_count,'chimneys':chimney_count,
-            'extensionSkips':extension_skips,'balconyPlatforms':balcony_count,'walkableBalconyAdded':balcony_count>0,
+            'extensionSkips':extension_skips,'galleryCount':gallery_count,'galleryTraversalVerified':False,
+            'balconyPlatforms':balcony_count,'walkableBalconyAdded':balcony_count>0,
             'balconyTraversalVerified':False,'chimneyFlueCut':False,'runtimeVerified':False}
     if parts:
         for label,verts,faces,mat in parts:
