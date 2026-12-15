@@ -58,7 +58,7 @@ return function(D, S)
 	end
 
 	-- [2/3 연계 연구] 기존 도감·연구·동료·퀘스트 저장만 읽는다.
-	local function cardBlockReason(state, card)
+	local function cardBlockReason(state, card, nonPublicArchive)
 		if not card then return "존재하지 않는 카드예요" end
 		local workshopBlock = WorkshopResearchProof.studyBlock(D, S, state, card.id)
 		if workshopBlock then return workshopBlock end
@@ -68,7 +68,7 @@ return function(D, S)
 			if localStudy then return localStudy end
 		end
 		local year = S.State.year(state)
-		if card.fromYear and year < card.fromYear then
+		if card.fromYear and year < card.fromYear and not (nonPublicArchive and card.id == "med_willow_bark") then
 			return string.format("%d년 이후 연구할 수 있는 지식이에요", card.fromYear)
 		end
 		local fusion = fusionForCard(state, card)
@@ -961,6 +961,24 @@ return function(D, S)
 		return rows
 	end
 
+
+	local function willowArchiveStudy(state, card)
+		if not card or card.id ~= "med_willow_bark" or not card.fromYear
+			or S.State.year(state) >= card.fromYear or state.portId ~= "antwerp" then return false end
+		if not (state.quests and state.quests.done.q_willow_notes) then
+			return true, "먼저 수도원 약초원에서 표본 대조 이야기를 마쳐 주세요."
+		end
+		if not D.PortEras.isOpen(state.portId, S.State.year(state))
+			or not D.Facilities.has("scholar", state.portId, S.Harbor.level(state)) then
+			return true, "안트베르펜의 서재가 열리면 수도원 장부를 대조할 수 있어요."
+		end
+		local origin = state.cardOrigins and state.cardOrigins.bot_willow_notes
+		if not origin or origin.method ~= "explore" or origin.portId ~= "antwerp" or origin.siteId ~= "antwerp_monastery_herbs" then
+			return true, "안트베르펜 수도원에서 얻은 표본 대조 기록이 필요해요."
+		end
+		return true, cardBlockReason(state, card, true)
+	end
+
 	function handlers.StudyKnowledgeCard(state, p)
 		if type(p) == "table" and p.technologyStudyId ~= nil then
 			local rule = type(p.technologyStudyId) == "string" and D.KnowledgeTree.TechnologyStudies[p.technologyStudyId]
@@ -975,6 +993,20 @@ return function(D, S)
 		end
 		local cardId = type(p) == "table" and type(p.cardId) == "string" and p.cardId
 		local selected = cardId and D.Cards.ById[cardId]
+		local archive, archiveBlock = willowArchiveStudy(state, selected)
+		if archive then
+			if archiveBlock then return false, archiveBlock end
+			if state.discovered[selected.id] then return false, "이미 연구해 도감에 등록했어요" end
+			local quest = D.Quests.ById.q_willow_medicine
+			local record, why = S.Quest.beginAction(state, quest, "field")
+			if not record then return false, why end
+			local msgs = { "안트베르펜 서재에서 수도원 장부를 대조했다. 직접 본 것과 전해 들은 이야기를 나눈 기록이다." }
+			if not grantCard(state, selected.id, msgs, { method = "research", questId = quest.id }, studyReceipt) then
+				return false, "수도원 기록을 등록하지 못했어요."
+			end
+			record.delivered = math.max(record.delivered or 0, 1)
+			return true, table.concat(msgs, "\n")
+		end
 		if not selected or not selected.visitPort or not selected.research or not selected.research.reported then
 			return false, "연구할 수 없는 지식이에요"
 		end
@@ -1049,5 +1081,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceFor = marketSourceFor, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, willowArchiveStudy = willowArchiveStudy, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceFor = marketSourceFor, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
 end

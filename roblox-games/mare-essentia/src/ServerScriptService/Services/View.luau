@@ -997,6 +997,9 @@ return function(D, S)
 				and q.kind~="win" and q.kind~="war_clear" and q.kind~="duel_leader" and S.Quest.visible(state,q) then
 				table.insert(view.quests.localOpen,{id=q.id,active=state.quests.active[q.id]~=nil})
 			end
+			local willowArchiveQuest = q.id == "q_willow_medicine" and S.Discovery.willowArchiveStudy
+				and S.Discovery.willowArchiveStudy(state, D.Cards.ById[q.cardId])
+			local willowArchiveStory = if willowArchiveQuest then "서재의 학자가 물에 젖은 수도원 장부를 펼친다. 옛 기록을 옮긴 문장 옆에는 누가 직접 본 것인지 적혀 있지 않다. “한 줄을 지우는 건 쉽지요. 하지만 이건 사실이 아니라, 아직 답하지 못한 질문이라 적읍시다.” 강변 표본을 다시 펴 놓고 직접 관찰한 기록과 전해 들은 이야기를 갈라 적자." else nil
 			if state.quests.active[q.id] then
 				-- 지정 현장이 없는 카드 의뢰의 실제 발견 후보. 현재 항구/기존 항로만 사용한다.
 				local discoveryDestination
@@ -1065,8 +1068,8 @@ return function(D, S)
 				table.insert(view.quests.active, {
 					id = q.id,
 					name = q.name,
-					summary = q.summary,
-					story = (S.Quest.storyOf(q)),
+					summary = if willowArchiveQuest then "안트베르펜 서재에서 수도원 장부 대조" else q.summary,
+					story = willowArchiveStory or (S.Quest.storyOf(q)),
 					strand = q.strand or (if q.companionId then "companion" else nil),
 					kind = q.kind,
 					starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage,
@@ -1101,7 +1104,7 @@ return function(D, S)
 					-- [다음 할 일 안내 · 2026-11-28] 목적지·상품·인과(문제→원인→결과)·장 표시용. 판정·저장은 그대로.
 					portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil,
 					goodId = q.goodId, goodName = q.goodId and D.Ports.Goods[q.goodId] and D.Ports.Goods[q.goodId].name or nil,
-					exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId,
+					exploreSite = if willowArchiveQuest then nil else q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId,
 					discoveryDestination = discoveryDestination,
 					problem = q.problem or (function()
 						-- 따로 적은 문제가 없으면 사연의 첫 문장을 '왜?'로 쓴다
@@ -1112,7 +1115,7 @@ return function(D, S)
 					end)(),
 					cause = q.cause, result = q.result,
 					chapter = q.chapter or (string.find(q.summary or "", " — ", 1, true) and string.sub(q.summary, 1, (string.find(q.summary, " — ", 1, true) :: number) - 1)) or nil,
-					guide = q.guide,
+					guide = if willowArchiveQuest then "안트베르펜 서재에서 수도원 장부를 대조하세요. 백과의 연구 버튼을 사용합니다." else q.guide,
 					-- [지난 이야기·다음 이야기] 앞 단계의 결말과 다음 단계 이름
 					prevName = previous and previous.name or nil,
 					prevEnding = previous and select(2, S.Quest.storyOf(previous)) or nil,
@@ -1125,7 +1128,7 @@ return function(D, S)
 				if q.kind == "deliver" then
 					shownDeliver += 1
 				end
-				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
+				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = (if willowArchiveQuest then "안트베르펜 서재에서 수도원 장부 대조" else q.summary) .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = willowArchiveStory or (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=if willowArchiveQuest then nil else q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
 					choices=q.choices, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
 			end
 		end
@@ -1292,6 +1295,9 @@ return function(D, S)
 				pair[1][pair[2]] = (pair[1][pair[2]] or 0) + 1
 			end
 			local found = state.discovered[c.id] == true
+			local willowArchive, willowBlock = false, nil
+			if S.Discovery.willowArchiveStudy then willowArchive, willowBlock = S.Discovery.willowArchiveStudy(state, c) end
+			local studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil
 			-- [근거 분류] 미발견 카드는 근거 유형을 공개하지 않고, 완료된 카드만 집계.
 			if found then view.codex.evidenceCounts[evidenceId] = (view.codex.evidenceCounts[evidenceId] or 0) + 1 end
 			local art = D.CardArt.Art[c.id]
@@ -1371,12 +1377,12 @@ return function(D, S)
 				description = if found then c.description else "발견 방법: " .. c.source,
 				source = c.source,
 				path = if personResearch then string.format("%s · %s의 연구 우편이 열리면 「%s」 완료 후 보고", personResearch.port, personResearch.scholar, D.Cards.ById[personResearch.resultId].name) else S.Discovery.pathOf(c),
-				fromYear = c.fromYear,
-				studyLocked = if not found and (c.research or c.fromYear) then S.Discovery.cardBlockReason(state, c) else nil,
-				studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil,
+				fromYear = if willowArchive then nil else c.fromYear,
+				studyLocked = if found then nil elseif willowArchive then willowBlock elseif c.research or c.fromYear then S.Discovery.cardBlockReason(state, c) else nil,
+				studyPortId = if not found and willowArchive then "antwerp" else studyPortId,
 				-- 서버 판정: 선행 보고를 끝낸 카드만 해당 항구에서 문헌 연구 버튼을 연다.
-				studyReady = not found and c.visitPort == state.portId and c.research ~= nil and c.research.reported ~= nil
-					and S.Discovery.cardBlockReason(state, c) == nil or false,
+				studyReady = not found and (if willowArchive then willowBlock == nil else c.visitPort == state.portId and c.research ~= nil
+					and c.research.reported ~= nil and S.Discovery.cardBlockReason(state, c) == nil),
 				fame = c.reward.fame,
 				coins = c.reward.coins,
 				image = if found and art then art.image else nil,

@@ -280,7 +280,9 @@ return function(D, S)
 			and not state.discovered[quest.cardId] then
 			local card=D.Cards.ById[quest.cardId]
 			if card and card.research then
-				local reason=S.Discovery.cardBlockReason(state,card)
+				local archive, archiveBlock = false, nil
+				if S.Discovery.willowArchiveStudy then archive, archiveBlock = S.Discovery.willowArchiveStudy(state, card) end
+				local reason = if archive then archiveBlock else S.Discovery.cardBlockReason(state, card)
 				if reason then return false,reason end
 			end
 		end
