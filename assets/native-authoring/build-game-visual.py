@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound','palaceCompound'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -210,6 +210,17 @@ if ARGS.building_spec_json:
             storeys!=1 or interior!='OPEN' or purpose not in ('HOUSE','VAULTED_HALL')
             or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER'))):
         raise RuntimeError('BUILDING_STRUCTURAL_BRACING_UNSUPPORTED')
+    palace=BUILDING_SPEC.get('palaceCompound')
+    if palace is not None:
+        if (not isinstance(palace,dict) or set(palace)!={'wingWidth','wingDepth','galleryDepth'}
+                or any(not isinstance(v,(int,float)) or isinstance(v,bool)
+                       or not math.isfinite(v) for v in palace.values())
+                or purpose!='CIVIC_HALL' or interior!='OPEN' or BUILDING_SPEC['wallHeight']<3.6
+                or not 3.2<=palace['wingWidth']<=4.2 or not 6.3<=palace['wingDepth']<=7.2
+                or not 2.0<=palace['galleryDepth']<=3.0
+                or palace['wingWidth']>.40*BUILDING_SPEC['width']
+                or .60*BUILDING_SPEC['width']-palace['wingWidth']<2.4):
+            raise RuntimeError('BUILDING_PALACE_COMPOUND_UNSUPPORTED')
     compound=BUILDING_SPEC.get('fortCompound')
     if compound is not None:
         if (not isinstance(compound,dict) or set(compound)!={'yardDepth','towerWidth'}
@@ -330,8 +341,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None,'annex':None,'fortCompound':None}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None,'annex':None,'fortCompound':None,'palaceCompound':None}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound','palaceCompound'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1729,6 +1740,7 @@ def building_asset():
     window_top=level_h-.48
     window_bottom=level_h-.96 if (warehouse or fort) else 1.52 if omani else 1.38 if maghreb else .82 if shop else 1.02
     openings=[('FRONT',-arch_radius,arch_radius,0.,opening_cut_top)]
+    palace=spec.get('palaceCompound')
     compound=spec.get('fortCompound')
     if compound is not None:
         openings.append(('BACK',-arch_radius,arch_radius,0.,opening_h))
@@ -1744,8 +1756,9 @@ def building_asset():
         for side in ('FRONT','BACK'):
             for t in (-.30,.30):
                 cx=w*t; half=min(.16 if fort else .32 if warehouse or omani else .38 if maghreb else .80 if shop and side=='FRONT' else .55,w*.12 if shop else w*.085)
-                if twin_annex and side=='BACK' and floor==0:
-                    openings.append((side,cx-.60,cx+.60,0.,2.16))
+                if (twin_annex or palace is not None) and side=='BACK' and floor==0:
+                    door_half=.70 if palace is not None else .60
+                    openings.append((side,cx-door_half,cx+door_half,0.,2.16))
                     continue
                 balcony=regional and (iberian or ottoman) and floor>0 and side=='FRONT' and t<0
                 openings.append((side,cx-half,cx+half,z if balcony else z+window_bottom,z+window_top))
@@ -2728,6 +2741,97 @@ def building_asset():
                       [(y-.025,z),(y+.025,z),(y+.025,z+.92),(y-.025,z+.92)],x-.025,x+.025,timber,True)
             prism('Architecture_StiltStairRail_'+str(sign),
                   [(hd+.75,lift+.87),(start,.87),(start,.97),(hd+.75,lift+.97)],x-.04,x+.04,timber,True)
+    palace_evidence=None
+    if palace is not None:
+        # 기존 대전 뒤쪽의 개방 회랑과 두 개의 2층 별궁. 동일 기초 및 재질 사용.
+        ww,wd,gd=(float(palace[key]) for key in ('wingWidth','wingDepth','galleryDepth'))
+        centers=(-.30*w,.30*w)
+        start=hd+gd
+        end=start+wd
+        t=.24
+        floor_h=2.50
+        upper_h=2*floor_h
+        gallery_h=2.52
+        gap=.60*w-ww
+        prism('Architecture_PalaceGalleryFoundation',
+              [(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],hd,start,stone)
+        prism('Architecture_PalaceGalleryRoof',
+              [(-start,gallery_h),(-hd,gallery_h+.30),(-hd,gallery_h+.44),(-start,gallery_h+.14)],
+              -hw,hw,roof,True)
+        for i,x in enumerate((-hw+.15,-gap/2-.12,gap/2+.12,hw-.15)):
+            prism('Architecture_PalaceGalleryPier_%d'%i,
+                  [(x-.10,0.),(x+.10,0.),(x+.10,gallery_h),(x-.10,gallery_h)],start-.30,start-.10,stone)
+        prism('Architecture_PalaceCourtyardFloor',
+              [(-gap/2,-.12),(gap/2,-.12),(gap/2,0.),(-gap/2,0.)],start,end,stone)
+        stair_count=14
+        stair_rise=floor_h/stair_count
+        stair_start=start+t+1.0
+        stair_end=end-t-1.10
+        tread=(stair_end-stair_start)/(stair_count-1)
+        for wing,cx in enumerate(centers):
+            x0,x1=cx-ww/2,cx+ww/2
+            ix0,ix1=x0+t,x1-t
+            stair_left=ix1-1.05
+            suffix='_%d'%wing
+            prism('Architecture_PalaceWingFoundation'+suffix,
+                  [(x0,-.26),(x1,-.26),(x1,0.),(x0,0.)],start,end,stone)
+            # 정면 출입구와 상층 창을 연속 단면의 실제 빈 공간으로 제작.
+            prism('Architecture_PalaceWingEntrance'+suffix,
+                  [(x0,0.),(cx-.70,0.),(cx-.70,2.16),(cx+.70,2.16),(cx+.70,0.),
+                   (x1,0.),(x1,upper_h),(x0,upper_h)],start,start+t,wall)
+            for side,a,b in (('Left',x0,ix0),('Right',ix1,x1)):
+                prism('Architecture_PalaceWingSide_'+side+suffix,
+                      [(a,0.),(b,0.),(b,upper_h),(a,upper_h)],start+t,end-t,wall)
+            for part,a,b,lo,hi in (
+                    ('Left',x0,cx-.48,0.,upper_h),('Right',cx+.48,x1,0.,upper_h),
+                    ('Base',cx-.48,cx+.48,0.,1.0),('Middle',cx-.48,cx+.48,1.90,3.50),
+                    ('Top',cx-.48,cx+.48,4.40,upper_h)):
+                prism('Architecture_PalaceWingRear_'+part+suffix,
+                      [(a,lo),(b,lo),(b,hi),(a,hi)],end-t,end,wall)
+            # 상층 슬래브의 계단 통로를 실제로 비우고 상단 착지 공간을 연결한다.
+            for part,a,b,ya,yb in (
+                    ('Main',ix0,stair_left,start+t,end-t),
+                    ('Front',stair_left,ix1,start+t,stair_start),
+                    ('Landing',stair_left,ix1,stair_end,end-t)):
+                prism('Architecture_PalaceUpperFloor_'+part+suffix,
+                      [(a,floor_h-.16),(b,floor_h-.16),(b,floor_h),(a,floor_h)],ya,yb,stone)
+            # 회전 압출의 단면 좌표는 실제 -Y. 14개 단높이와 13개 디딤판.
+            profile=[(-stair_start,0.),(-stair_end,0.),(-stair_end,floor_h)]
+            for k in range(stair_count-1,0,-1):
+                ya=stair_start+(k-1)*tread
+                yb=stair_start+k*tread
+                profile.extend(((-yb,k*stair_rise),(-ya,k*stair_rise)))
+            prism('Architecture_PalaceWingStairs'+suffix,profile,stair_left,ix1,stone,True)
+            # 위층 개구부의 열린 측면 및 앞쪽에 난간 설치, 상단 출구는 비운다.
+            for i in range(5):
+                y=stair_start+(stair_end-stair_start)*i/4
+                prism('Architecture_PalaceUpperRailPost_%d'%i+suffix,
+                      [(stair_left-.045,floor_h),(stair_left+.015,floor_h),
+                       (stair_left+.015,floor_h+.95),(stair_left-.045,floor_h+.95)],y-.025,y+.025,timber)
+            prism('Architecture_PalaceUpperSideRail'+suffix,
+                  [(stair_left-.055,floor_h+.90),(stair_left+.025,floor_h+.90),
+                   (stair_left+.025,floor_h+.97),(stair_left-.055,floor_h+.97)],stair_start,stair_end,timber)
+            prism('Architecture_PalaceUpperFrontRail'+suffix,
+                  [(stair_left,floor_h+.90),(ix1,floor_h+.90),(ix1,floor_h+.97),(stair_left,floor_h+.97)],
+                  stair_start-.06,stair_start,timber)
+            for x in (stair_left+.06,ix1-.06):
+                prism('Architecture_PalaceUpperFrontPost_%d'%round(x*100)+suffix,
+                      [(x-.025,floor_h),(x+.025,floor_h),(x+.025,floor_h+.95),(x-.025,floor_h+.95)],
+                      stair_start-.06,stair_start-.01,timber)
+            rise_wing=min(.95,ww*.24)
+            outer=ww/2+.20
+            edge=upper_h-.10
+            prism('Architecture_PalaceWingRoof'+suffix,
+                  [(cx-outer,edge),(cx,upper_h+rise_wing),(cx+outer,edge),
+                   (cx+outer,edge+.12),(cx,upper_h+rise_wing+.12),(cx-outer,edge+.12)],start,end+.20,roof)
+            for side,ya,yb in (('Front',start,start+t),('Rear',end-t,end)):
+                prism('Architecture_PalaceWingGable_'+side+suffix,
+                      [(x0,upper_h),(x1,upper_h),(cx,upper_h+rise_wing)],ya,yb,wall)
+        palace_evidence={'centralHallCount':1,'galleryCount':1,'wingCount':2,'wingStoreys':2,
+            'courtyardClearWidthMeters':gap,'galleryDepthMeters':gd,'wingFloorHeightMeters':floor_h,
+            'wingStairRisers':stair_count,'wingStairRiserMeters':stair_rise,'wingStairTreadMeters':tread,
+            'wingStairWidthMeters':1.05,'wingUpperLandingMeters':1.10,
+            'runtimeTraversalVerified':False,'collisionVerified':False,'loadCapacityVerified':False}
     compound_evidence=None
     if compound is not None:
         # 관문 후면에서 연결되는 세 성벽과 두 모서리 탑. 안뜰과 탑 내부는 비운다.
@@ -2824,6 +2928,7 @@ def building_asset():
         'structuralBracingEvidence':bracing_evidence,
         'annexEvidence':annex_evidence,
         'fortCompoundEvidence':compound_evidence,
+        'palaceCompoundEvidence':palace_evidence,
         'terrainFoundationEvidence':terrain_evidence,
         'detailSilhouetteEvidence':silhouette_evidence,
         'openingGeometrySource':openings,
