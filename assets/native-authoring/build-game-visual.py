@@ -2931,9 +2931,13 @@ def building_asset():
                 # 넓은 탑의 상층에서 지붕까지 두 직선 계단을 U자로 연결한다.
                 # 상층 바닥과 기존 성벽 통과 동선은 보존하고 지붕 개구부만 분할한다.
                 roof_z=tower_h+.18
-                a=x0+tt+.20
+                # 두 탑 모두 계단을 외벽 쪽에 두어 안쪽 성벽 출입구까지
+                # 연속된 상층 보행 공간을 남긴다. 오른쪽 탑은 좌우 반전한다.
+                a=x0+tt+.20 if side=='Left' else x1-tt-.20-1.88
                 m=a+.94
                 b=m+.94
+                lower_a,lower_b=(a,m) if side=='Left' else (m,b)
+                upper_a,upper_b=(m,b) if side=='Left' else (a,m)
                 ya=tower_start+tt+1.05
                 yb=ya+2.08
                 yc=yb+1.05
@@ -2946,8 +2950,8 @@ def building_asset():
                 mid_z=curtain_h+7*rise_step
                 # 첫 계단은 후면, 두 번째는 정면을 향해 올라간다.
                 for flight,xa,xb,begin,end,z0,steps in (
-                        ('Lower',a,m,ya,yb,curtain_h,7),
-                        ('Upper',m,b,yb,ya,mid_z,8)):
+                        ('Lower',lower_a,lower_b,ya,yb,curtain_h,7),
+                        ('Upper',upper_a,upper_b,yb,ya,mid_z,8)):
                     profile=[(-begin,z0-.16),(-end,z0-.16),(-end,z0+steps*rise_step)]
                     for k in range(steps,0,-1):
                         y=begin+(end-begin)*(k-1)/steps
@@ -2972,7 +2976,7 @@ def building_asset():
                           [(xa,mid_z),(xb,mid_z),(xb,mid_z+.95),(xa,mid_z+.95)],ys,ye,timber)
                 # 지붕의 개구부 둘레 난간. 두 번째 계단의 정면 출구는 비워 둔다.
                 for tag,xa,xb,ys,ye in (('Left',a-.06,a,ya,yc),('Right',b,b+.06,ya,yc),
-                        ('Rear',a,b,yc,yc+.06),('Front',a,m,ya-.06,ya)):
+                        ('Rear',a,b,yc,yc+.06),('Front',lower_a,lower_b,ya-.06,ya)):
                     prism('Architecture_FortTowerRoofOpeningGuard_'+side+'_'+tag,
                           [(xa,roof_z),(xb,roof_z),(xb,roof_z+.95),(xa,roof_z+.95)],ys,ye,stone)
             else:
@@ -3061,7 +3065,10 @@ def building_asset():
             'towerDoorHeightMeters':2.10,'gatePassageWidthMeters':2*arch_radius,
             'roofAccessProvided':roof_access,'roofStairEvidence':({'towerCount':2,'risers':15,
                 'riserMeters':2.53/15,'flightTreadMeters':[2.08/7,2.08/8],
-                'stairWidthMeters':.94,'turnLandingMeters':1.05,'runtimeTraversalVerified':False}
+                'stairWidthMeters':.94,'nominalStairClearWidthMeters':.87,'turnLandingMeters':1.05,
+                'stairLayout':'MIRRORED_OUTER_WALL',
+                'nominalInnerPassageWidthMeters':tw-2*tt-.20-1.88-.06,
+                'frontApproachDepthMeters':1.05,'runtimeTraversalVerified':False}
                 if roof_access else None),'wallWalkEvidence':walk_evidence,'runtimeTraversalVerified':False,'loadCapacityVerified':False}
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
