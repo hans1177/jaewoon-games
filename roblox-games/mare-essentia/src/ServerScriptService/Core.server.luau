@@ -30,6 +30,7 @@ local D = {
 	Skills = require(Shared:WaitForChild("Skills")),
 	Cards = require(Shared:WaitForChild("KnowledgeCards")),
 	Sites = require(Shared:WaitForChild("Sites")),
+	PotatoCultivation = require(Shared:WaitForChild("PotatoCultivation")),
 	Weapons = require(Shared:WaitForChild("Weapons")),
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
@@ -770,7 +771,7 @@ end
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
 local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
 	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
-	if session.state and session.state._farmOperatorInvalid then return nil, "farm_invalid" end
+	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid) then return nil, "farm_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
@@ -1352,10 +1353,13 @@ local processFarmOperations = require(ServicesFolder.FarmOperationTransaction)({
 		return S.MarketOperator.stamp(stored) == S.MarketOperator.stamp(prior.snapshot)
 			and S.FarmOperations.matches(stored.farmOperator, prior.marker)
 	end,
-	apply = function(state, stored, action)
+	apply = function(state, stored, action, siteId)
 		state.farmOperator = S.FarmOperations.restore(stored.farmOperator)
 		if action == "FarmTend" then state.ship.supplies = stored.ship.supplies end
-		if action == "FarmHarvest" then state.cargo, state.basis = stored.cargo, stored.basis end
+		if action == "FarmHarvest" or (action == "FarmStartBatch" and siteId:match("^potato:")) then
+			state.cargo, state.basis = stored.cargo, stored.basis
+			if action == "FarmStartBatch" then state.stats = stored.stats end
+		end
 	end,
 })
 
@@ -1386,7 +1390,7 @@ local function onInvoke(player, action, payload)
 	if session.state and session.state._tavernKitchenInvalid then
 		return {ok=false,message="주방 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
 	end
-	if session.state and session.state._farmOperatorInvalid then
+	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid) then
 		return { ok = false, message = "농장 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요." }
 	end
 	if session.industryBusy or session.pendingIndustry then

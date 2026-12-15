@@ -106,6 +106,11 @@ return function(D, S)
 				return false, string.format("지금(%d년)은 만날 수 없어요", year)
 			end
 		end
+		if p.cultivationGoodId ~= nil then
+			local cultivation = D.PotatoCultivation
+			if cultivation then return cultivation.report(D, S, state, p) end
+			return false, "현재 재배 연구 안내를 열 수 없어요."
+		end
 		local reporter = if general then "항구 서재" else scholar.name
 		local discs = if general then {} else scholarDisciplines(scholar)
 		state.reported=state.reported or {}

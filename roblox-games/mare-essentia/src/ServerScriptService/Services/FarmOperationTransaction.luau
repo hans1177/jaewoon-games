@@ -51,7 +51,7 @@ return function(opts)
 		end
 		if opts.current(player) ~= session then return answer(false, "", false) end
 		if result.stored then
-			opts.apply(state, result.stored, prior.action)
+			opts.apply(state, result.stored, prior.action, prior.siteId)
 			session.pendingIndustry, session.dirty = nil, false
 		end
 		return answer(result.ok, result.message, name ~= nil)

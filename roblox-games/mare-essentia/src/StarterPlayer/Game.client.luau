@@ -3754,6 +3754,26 @@ do
 			end
 			todo += 1
 		end
+		local potato = view.potatoStudy
+		if potato and potato.portId == view.player.portId and (potato.phase ~= "card" or potato.seed > 0) then
+			local ready = potato.phase == "ready"
+			local body = if potato.phase == "card" then "가져온 감자에서 지식카드를 만들고 같은 항구 학자에게 보고하세요."
+				elseif potato.phase == "report" then "감자 지식카드를 현지 학자에게 보고해 재배 연구를 시작하세요."
+				elseif potato.phase == "studying" then string.format("현지 재배 연구 진행 중 · 남은 게임 날 %d", potato.daysLeft)
+				elseif view.farmPotatoOperator and view.farmPotatoOperator.actionReady then "연구가 끝났어요. 농장에서 재배하거나 운영권 실습을 진행하세요."
+				else "연구 완료 · 실제 운영할 농장과 항구 상태를 확인하세요."
+			local card = goal("감자 재배 연구", body, nil, COLORS.gold)
+			if not ready or (view.farmPotatoOperator and view.farmPotatoOperator.actionReady) then
+				mkButton(card, if ready then "농장 운영 열기" else "현재 항구 서재", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+					local now = view and view.potatoStudy
+					if not now or now.portId ~= potato.portId or ready ~= (now.phase == "ready") then return end
+					close()
+					H.goAdvice(if ready then "harbor" else "scholar",
+						{ page = if ready then "build" else "report", portId = now.portId, potatoStudy = true })
+				end, true).LayoutOrder = 4
+			end
+			todo += 1
+		end
 		if todo == 0 then
 			goal("할 일이 없어요", "항구를 둘러보고 새 의뢰를 찾아보세요.", nil)
 		end
@@ -9174,8 +9194,31 @@ function H.renderBusanFarmCourse(role)
 	})
 end
 
+function H.renderPotatoStudy()
+	local study = view and view.potatoStudy
+	if not study or study.portId ~= view.player.portId or (study.phase == "card" and study.seed < 1) then return end
+	local actions = {}
+	local text = if study.phase == "card" then "실제 감자 화물을 표본으로 관찰하세요. 상품은 소비하지 않아요."
+		elseif study.phase == "report" then "감자 카드를 현지 학자에게 보고하면 이 항구에서 재배 연구가 시작돼요. 카드는 도감에 남아요."
+		elseif study.phase == "studying" then string.format("이 항구 재배 연구 · 남은 게임 날 %d", study.daysLeft)
+		else "이 항구 재배 연구 완료 · 실제 농장이 있으면 파종에 감자 화물 1개를 써요."
+	if study.investmentDaysSaved > 0 then text ..= string.format("\n이 항구의 서재 투자 완공으로 %d일 단축", study.investmentDaysSaved) end
+	if study.phase == "card" or study.canReport then
+		table.insert(actions, { text = if study.phase == "card" then "감자 표본 관찰" else "감자 카드 보고", color = COLORS.gold, onClick = function()
+			local now = view and view.potatoStudy
+			if not now or now.portId ~= study.portId or now.phase ~= study.phase then return end
+			if now.phase == "card" and now.seed >= 1 then
+				call("FarmInspectPotato", { goodId = "potato" })
+			elseif now.canReport then
+				call("ReportKnowledge", { scholarId = "port_report", cultivationGoodId = "potato", cardId = now.cardId })
+			end
+		end })
+	end
+	add(function() return mkRow(content, "감자 · 현지 재배 연구", text, actions, 100) end)
+end
+
 function H.submitFarmTask(action, revision, siteId)
-	local current = view and view.farmOperator
+	local current = view and (if siteId:match("^potato:") then view.farmPotatoOperator else view.farmOperator)
 	if not current or current.actionReady ~= true or current.siteId ~= siteId or current.revision ~= revision then return end
 	local key = action .. ":" .. siteId .. ":" .. tostring(revision)
 	local request = H.farmRequest
@@ -9767,6 +9810,11 @@ function RENDERERS.harbor()
 	H.renderBusanFarmCourse("harbor")
 	if view.farmOperator and view.farmOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmOperator, {
+			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+		})
+	end
+	if view.farmPotatoOperator and view.farmPotatoOperator.research == "ready" then
+		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmPotatoOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
 		})
 	end
@@ -24496,6 +24544,7 @@ function RENDERERS.scholar()
 	H.addWorkshopNotice("scholar")
 	if H.scholarPage ~= "quiz" then
 		H.renderBusanFarmCourse("scholar")
+		H.renderPotatoStudy()
 		H.renderHarborOpeningLeads("scholar")
 	end
 	H.exploreScholarView = true
@@ -30248,7 +30297,7 @@ function H.openGuideDestination(tab, step)
 		return
 	end
 	menuToggle.Visible = false
-	if step and step.busanFarmStudy and view and view.player.portId == "busan" then
+	if step and (step.busanFarmStudy or step.potatoStudy) and view and view.player.portId == step.portId then
 		if tab == "scholar" and (step.page == "report" or step.page == "paper") then
 			H.scholarPage = step.page
 			openTab("scholar", nil, nil, nil, true)

@@ -1175,8 +1175,12 @@ return function(D)
 			restored._workshopOperatorInvalid = restored.workshopOperator == nil or nil
 		end
 		if saved.farmOperator ~= nil then
-			restored.farmOperator = FarmOperations.restore(saved.farmOperator)
+			restored.farmOperator = FarmOperations.restore(saved.farmOperator, D.Ports)
 			restored._farmOperatorInvalid = restored.farmOperator == nil or nil
+		end
+		if saved.potatoStudies ~= nil and D.PotatoCultivation then
+			restored.potatoStudies = D.PotatoCultivation.restore(D, saved.potatoStudies, s.discovered, s.day)
+			restored._potatoStudyInvalid = restored.potatoStudies == nil or nil
 		end
 		if D.Sites.BusanFarmStudy then
 			restored.farmScholarReports = D.Sites.BusanFarmStudy.restoreReport(
@@ -1335,7 +1339,8 @@ return function(D)
 			cargo = state.cargo,
 			basis = state.basis,
 			discovered = state.discovered,
-			farmOperator = FarmOperations.restore(state.farmOperator),
+			farmOperator = FarmOperations.restore(state.farmOperator, D.Ports),
+			potatoStudies = if D.PotatoCultivation then D.PotatoCultivation.restore(D, state.potatoStudies, state.discovered, state.day) else nil,
 			farmScholarReports = state.farmScholarReports, -- 부산 논 현지 보고와 실제 연구 출처만 보존
 			cardOrigins = state.cardOrigins, -- 개인 백과 최초 발견 이력을 기존 저장 경로로 보존
 			codexLevel = state.codexLevel,
