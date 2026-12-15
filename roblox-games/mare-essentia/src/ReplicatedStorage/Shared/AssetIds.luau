@@ -360,6 +360,7 @@ return {
 	["CardArt/industry_print_workshop"] = 126631076719726,
 	["CardArt/industry_watermill"] = 135509889897717,
 	["CardArt/lang_ledger"] = 118215337346038,
+	["CardArt/law_code_interpretation"] = 122378073083760,
 	["CardArt/leader_akbar"] = 115576788453212,
 	["CardArt/leader_caesar"] = 79818684618608,
 	["CardArt/leader_charlemagne"] = 104513083584617,
