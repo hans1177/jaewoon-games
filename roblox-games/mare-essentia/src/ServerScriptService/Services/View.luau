@@ -5,6 +5,7 @@
 return function(D, S)
 	local View = {}
 	local localStoryActions = require(script.Parent.PortStoryActivities).using(D,S)
+	local ExplorationEcosystem = require(script.Parent.ExplorationEcosystem)
 	local harborLeads=D.Quests.HarborStoryLeads or {}
 	-- Display-only first-discovery captions. No quest reward or save changes.
 	local DISCOVERY_PROFILES = {
@@ -2049,6 +2050,7 @@ return function(D, S)
 		end
 		view.seaBoss=state.seaBoss
 		if S.Boss and S.Boss.storyView then view.seaLegends=S.Boss.storyView(state) end
+		view.explorationEcosystem = ExplorationEcosystem.build(D, S, state, ctx, view)
 		-- 수동 항해에 반영되는 동료 효과: 항해 속도 보너스→고리 판정 확대, 의사 효과→충돌 후 멈춤 단축
 		local extra: any = {
 			crew = { speed = S.Perk.speedMult(state) - 1, heal = S.Perk.healReduction(state), rookie = D.Voyage.rookie(state.careers.adventure.level) },
