@@ -54,6 +54,8 @@ return {
 	["CardArt/am_macaw"] = 115733065794516,
 	["CardArt/am_manatee_carib"] = 93137362244953,
 	["CardArt/am_manowar_jelly"] = 116033097949250,
+	["CardArt/am_maya_stela"] = 140151715215303,
+	["CardArt/am_maya_venus_tables"] = 133848675948855,
 	["CardArt/am_moose"] = 128444105177088,
 	["CardArt/am_piranha"] = 99054393001424,
 	["CardArt/am_sloth"] = 74228196676201,
