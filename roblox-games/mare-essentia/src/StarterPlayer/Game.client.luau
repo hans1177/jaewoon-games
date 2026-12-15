@@ -13871,7 +13871,7 @@ function openYardHall()
 end
 H.yardHall = openYardHall
 
-function H.startField(s, acquisition, storyReturn, court)
+function H.startField(s, acquisition, storyReturn, court, resurvey)
 	local returnToStory = acquisition or storyReturn
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
@@ -13891,7 +13891,13 @@ function H.startField(s, acquisition, storyReturn, court)
 		and s.storyWarRescue.questId==storyReturn.id and not s.storyWarRescue.locked and not s.storyWarRescue.recordReady and s.storyWarRescue or nil
 	local explicitRoute=storyReturn and not storyReturn.clueStage and not acquisition
 		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady
-	if not acquisition and not court and not explicitRoute and (not s.unlocked or (s.left or 0) <= 0) then
+	local marketSurvey = resurvey == true and not acquisition and not court and not storyReturn and s.marketSurvey
+	if resurvey and (not marketSurvey or marketSurvey.locked) then
+		message, messageOk = (marketSurvey and marketSurvey.locked) or "현재 항구의 조사 가능한 산지를 다시 확인해 주세요", false
+		render()
+		return
+	end
+	if not acquisition and not court and not explicitRoute and not marketSurvey and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -13987,10 +13993,12 @@ function H.startField(s, acquisition, storyReturn, court)
 	end
 	local beginResult=if court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
 		elseif rescue then call("FieldPracticeBegin",{siteId=s.id,warRescueQuestId=rescue.questId})
+		elseif marketSurvey then call("FieldPracticeBegin",{siteId=s.id,marketSurvey=true})
 		else call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 		and (not rescue or (beginResult.fieldEncounter and beginResult.fieldEncounter.warRescue==rescue.routeId))
+		and (not marketSurvey or (beginResult.fieldEncounter and beginResult.fieldEncounter.marketObservation==marketSurvey.observation))
 	if not practiceAllowed then
 		inField = false
 		applyView()
@@ -14007,7 +14015,10 @@ function H.startField(s, acquisition, storyReturn, court)
 	if s.fieldCheckpoint and s.fieldCheckpoint.bossRoom~=(beginResult.fieldEncounter and beginResult.fieldEncounter.bossRoom) then
 		s=table.clone(s); s.fieldCheckpoint=nil
 	end
-	if rescue then
+	if marketSurvey then
+		s = table.clone(s)
+		s.observableCards, s.fieldStory, s.fieldCheckpoint = {beginResult.fieldEncounter.marketObservation}, nil, nil
+	elseif rescue then
 		s=table.clone(s);s.observableCards={};s.fieldStory=nil;s.fieldCheckpoint=nil
 	elseif exactClue then
 		local clue=exactClue.discoveryClue
@@ -14036,7 +14047,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not returnToStory and not court then
+		if index and not returnToStory and not court and not marketSurvey then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -14133,7 +14144,7 @@ function H.startField(s, acquisition, storyReturn, court)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = if court then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+				local settled = if court or marketSurvey then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
 					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if court then
 					openTab("harbor", nil, nil, "court", true)
@@ -14141,6 +14152,12 @@ function H.startField(s, acquisition, storyReturn, court)
 				end
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
+					return
+				end
+				if marketSurvey then
+					messageOk = settled ~= nil and settled.ok == true
+					if not messageOk then message = "산지 조사 기록을 확인하지 못했어요." end
+					render()
 					return
 				end
 				if linkedSiteId then
@@ -14183,6 +14200,7 @@ function H.startField(s, acquisition, storyReturn, court)
 				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
 				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
 				if court then message = "왕궁 의뢰는 완료하지 않았어요. 현장에 다시 입장해 주세요."
+				elseif marketSurvey then message = "산지 조사를 마치지 않았어요. 현장에 다시 입장해 주세요."
 				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
@@ -14529,11 +14547,17 @@ function RENDERERS.explore()
 				name="FieldEntry_"..site.id,text=if site.left==0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장",
 				color=COLORS.gold,enabled=site.unlocked and site.left>0,onClick=function() H.startField(site) end,
 			}}
+			local survey = site.marketSurvey
+			if survey then
+				table.insert(actions, { name = "MarketSurvey_" .. site.id, color = COLORS.gold,
+					text = if survey.locked then "산지 재조사 잠김" else "산지 다시 조사", enabled = survey.locked == nil,
+					onClick = function() H.startField(site, nil, nil, nil, true) end })
+			end
 			local field=site.fieldStory
 			if field and field.questId then
 				table.insert(actions,{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",field.questId) end})
 			end
-			local row=mkRow(content,site.name,reason.."\n"..metrics..discoveryText..observable..levelText..yearText..(if site.fieldQuest then "\n현장 의뢰: "..site.fieldQuest else ""),actions,136)
+			local row=mkRow(content,site.name,reason.."\n"..metrics..discoveryText..observable..levelText..yearText..(if survey and survey.locked then "\n산지 재조사: " .. survey.locked else "")..(if site.fieldQuest then "\n현장 의뢰: "..site.fieldQuest else ""),actions,136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
 			if box then

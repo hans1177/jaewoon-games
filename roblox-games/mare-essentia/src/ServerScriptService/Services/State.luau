@@ -811,6 +811,26 @@ return function(D)
 			D.Quests.Kit.sanitizeStats(saved.stats, s.stats, num)
 			-- 수동 항해의 기존 기록은 자동 항해 점수와 안내 완료 상태에 사용한다.
 			local restored: any = s.stats
+			-- Re-observations are tiny, exact and only from an era when that site was open.
+			local surveys = saved.stats.marketSourceSurveys
+			if type(surveys) == "table" then
+				local valid = {}
+				for siteId, site in D.Sites.MarketSources or {} do
+					local record = surveys[siteId]
+					local card = type(record) == "table" and type(record.cardId) == "string" and D.Cards.ById[record.cardId]
+					local day = card and record.day
+					if card and s.discovered[record.cardId] == true and table.find(site.marketSource.cardIds, record.cardId)
+						and table.find(site.pool, record.cardId) and type(day) == "number" and day == math.floor(day)
+						and day >= 0 and day <= s.day then
+						local year = s.startYear + math.floor(day / 365)
+						if D.PortEras.isOpen(site.portId, year) and (not site.fromYear or year >= site.fromYear)
+							and (not card.fromYear or year >= card.fromYear) then
+							valid[siteId] = { cardId = record.cardId, day = day }
+						end
+					end
+				end
+				if next(valid) then restored.marketSourceSurveys = valid end
+			end
 			if saved.stats.lostChartVersion==2 and s.story.lc_1==1 then restored.lostChartVersion=2 end
 			local oldScores = saved.stats.manualScores
 			if type(oldScores) == "table" then
