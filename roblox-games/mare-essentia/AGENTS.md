@@ -2,4 +2,4 @@
 
 작업 전에 **`docs/READ_FIRST.md`** 와 거기 적힌 해당 지시서를 전부 읽고 그대로 따른다. 저장소 루트 `AGENTS.md`가 우선한다.
 
-루트 `AGENTS.md`의 **마레 개발 PR — 검사와 Studio 점검 분리**를 적용한다. 타 게임·중복 검사 제외, 변경 범위의 기존 검사만 유지, 그 외 검사 추가 금지. Studio는 별도 점검이며 PR 병합 조건으로 추가하지 않는다.
+[루트 AGENTS.md의 현재 개발 정책](../../AGENTS.md#development-policy)을 적용한다.
