@@ -189,14 +189,14 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      const a=rows[i][k],b=rows[i+1][k];g.indices.push(a,b,a+1,a+1,b,b+1);
    }
  }
- function pipe(mat,bone,from,to,r0,r1,sides=10){
+ function pipe(mat,bone,from,to,r0,r1,sides=10,endBone=bone){
    const g=groups[mat],dir=norm(diff(to,from)),reference=Math.abs(dir[1])>.9?[0,0,1]:[0,1,0];
    const axis=norm(cross(dir,reference)),other=norm(cross(dir,axis)),rings=[];
    for(let j=0;j<3;j++){
      const t=j/2,r=r0*(1-t)+r1*t,center=add(from,mul(diff(to,from),t)),row=[];
      for(let k=0;k<=sides;k++){
        const v=k/sides*2*Math.PI,n=add(mul(axis,Math.cos(v)),mul(other,Math.sin(v)));
-       row.push(vertex(mat,bone,add(center,mul(n,r)),n,k/sides,t));
+       row.push(vertex(mat,bone,add(center,mul(n,r)),n,k/sides,t,endBone,t*t*(3-2*t)*.5));
      }rings.push(row);
    }
    for(let j=0;j<2;j++)for(let k=0;k<sides;k++){
@@ -445,8 +445,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
   if(id==='wolf')pipe(1,tail,world[tail],add(world[tail],[0,.18,.40]),.14,.05);
   if(id==='golem')ball(4,jaw,add(world[torso],[0,.10,-.33]),[.15,.18,.07]);
   for(const leg of legs){
-    pipe(0,leg.hip,world[leg.hip],world[leg.knee],id==='golem'?.24:.115,.07);
-    pipe(1,leg.knee,world[leg.knee],world[leg.foot],id==='golem'?.18:.08,.035);
+    pipe(0,leg.hip,world[leg.hip],world[leg.knee],id==='golem'?.24:.115,.07,10,id==='golem'?leg.hip:leg.knee);
+    pipe(1,leg.knee,world[leg.knee],world[leg.foot],id==='golem'?.18:.08,.035,10,id==='golem'?leg.knee:leg.foot);
     ball(2,leg.foot,world[leg.foot],id==='golem'?[.23,.10,.27]:[.075,.04,.11],10,6);
   }
   for(let i=0;i<extras.length;i++){
@@ -694,6 +694,65 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
    return angles;
  }
+ // 제작용 가동 범위: 실제 동물의 임상 수치가 아니라 현재 모델의 기준 자세에 대한 안전 범위.
+ // 접지 역산 관절은 아래의 길이 제약으로 따로 처리해 발 목표점을 훼손하지 않는다.
+ const limits=joints.map((j,b)=>{
+   const n=j.name;
+   if(b===0)return [0,0,0];
+   if(b===hips)return [1.25,.90,1.35];
+   if(b===jaw)return [crocodile?1.05:tortoise?.35:bird?.40:aquatic?.40:1.05,.20,.18];
+   if(b===head)return [bird?.95:.85,.90,.45];
+   if(/^Wing1_/.test(n))return [.35,1.30,1.05];
+   if(/^Wing2_/.test(n))return [.30,1.95,.55];
+   if(/^Wing3_/.test(n))return [.30,2.10,.45];
+   if(/^(Primary|Secondary|Tail_Feather)/.test(n))return [.30,.40,.30];
+   if(/Digit|Hallux|_Toe/.test(n))return [.75,.20,.20];
+   if(/^Fin_/.test(n))return [.45,.45,.45];
+   if(aquatic&&swimAxis.includes(b))return [cetacean?.65:.06,cetacean?.20:.65,.06];
+   if(serpentAxis.includes(b))return [.30,.40,.25];
+   if(reptileTail.includes(b))return [.30,crocodile?.80:.30,.25];
+   if(/^Neck/.test(n))return [.65,.55,.35];
+   if(/^Spine/.test(n))return tortoise?[0,0,0]:[.55,.55,.35];
+   const leg=legs.find(l=>[l.hip,l.knee,l.foot,l.ankle].includes(b));
+   if(leg){
+     if(b===leg.hip)return [1.00,arthropod?.65:.50,arthropod?.65:.55];
+     if(b===leg.knee)return [1.10,.25,.25];
+     return [.75,.35,.35];
+   }
+   return [1.15,.90,.75];
+ });
+ // 관절 중심의 여유 거리: 피부 전체 충돌 판정 대신 원본 자세에서 떨어진 말단끼리만 비교.
+ const clearancePairs=[],guardBones=new Set();
+ function pair(a,b,cap){
+   if(a===b)return;
+   const d=Math.hypot(...diff(world[a],world[b]));
+   if(d>1e-5)clearancePairs.push([a,b,Math.min(cap,d*.45)]);
+ }
+ for(let i=0;i<legs.length;i++)for(let j=i+1;j<legs.length;j++){
+   pair(legs[i].foot,legs[j].foot,id==='golem'?.32:.13);
+   pair(legs[i].knee,legs[j].knee,id==='golem'?.28:.10);
+ }
+ for(const l of legs)for(const b of [l.hip,l.knee,l.ankle,l.foot])guardBones.add(b);
+ if(id==='golem'){
+   const fists=extras.filter(b=>joints[b].name.startsWith('Fist'));
+   if(fists.length===2)pair(fists[0],fists[1],.38);
+   for(const b of extras)guardBones.add(b);
+ }
+ if(bird&&wings.length===2){
+   pair(wings[0].c,wings[1].c,.16);
+   pair(wings[0].primary.at(-1),wings[1].primary.at(-1),.12);
+   for(const w of wings)for(const b of [w.a,w.b,w.c,...w.primary,...w.secondary])guardBones.add(b);
+ }
+ if(aquatic&&fins.length===2){
+   pair(fins[0].tip,fins[1].tip,.13);pair(tailLobes[0].b,tailLobes[1].b,.10);
+   for(const f of fins)for(const b of [f.b,f.tip])guardBones.add(b);
+   for(const f of tailLobes)guardBones.add(f.b);
+ }
+ if(id==='serpent'){
+   const chain=[torso,tail,...serpentAxis];
+   for(let i=0;i<chain.length;i++)for(let j=i+1;j<chain.length;j++)if(Math.hypot(...diff(world[chain[i]],world[chain[j]]))>.65)pair(chain[i],chain[j],.28);
+   for(const b of [tail,...serpentAxis])guardBones.add(b);
+ }
  const doc={asset:{version:'2.0',generator:'Jaewoon shared GRAPHICS_PRODUCTION creature'},
    scene:0,scenes:[{nodes:[0,joints.length]}],
    nodes:joints.map(j=>({name:j.name,translation:j.position,children:[]})),
@@ -810,7 +869,24 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    }
    const samples=[],hipSamples=[];
    for(let i=0;i<frames;i++){
-     const t=i/(frames-1),angles=pose(clip,t),rot=joints.map((_,b)=>quaternion(...(angles[b]||[0,0,0])));
+     const t=i/(frames-1),angles=pose(clip,t);
+      const bounded=joints.map((_,b)=>(angles[b]||[0,0,0]).map((v,k)=>Math.max(-limits[b][k],Math.min(limits[b][k],v))));
+      const rot=bounded.map(a=>quaternion(...a));
+      // 비접지 자세에서 충돌 위험이 있으면 해당 말단 회전만 축소한다.
+      // 기존 역산 보행은 목표점을 유지하며 별도로 처리한다.
+      if(!groundIK&&clearancePairs.length){
+        for(let attempt=0;attempt<=8;attempt++){
+          if(attempt){const scale=attempt===8?0:Math.pow(.72,attempt);
+            for(const b of guardBones)rot[b]=quaternion(...mul(bounded[b],scale));}
+          const pos=[],ori=[];
+          for(let b=0;b<joints.length;b++){
+            const p=joints[b].parent,loc=joints[b].position;
+            pos[b]=p<0?loc:add(pos[p],rotate(ori[p],loc));
+            ori[b]=p<0?rot[b]:qmul(ori[p],rot[b]);
+          }
+          if(clearancePairs.every(([a,b,d])=>Math.hypot(...diff(pos[a],pos[b]))>=d-1e-8))break;
+        }
+      }
      if(groundIK){
        const hipLocal=add(joints[hips].position,[0,-drop,0]);hipSamples.push(...hipLocal);
        const positions=[],orient=[];
