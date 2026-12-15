@@ -51,10 +51,15 @@ PARSER.add_argument('--sprite-atlas', action='store_true')
 # Same CC0 Blender source-authoring lane; no remote model or separately trusted generator.
 PARSER.add_argument('--reconstruct-json', default='')
 PARSER.add_argument('--building-spec-json', default='')
+# 이전 비공개 제작 폴더의 실제 결과와 기존 검증 경험만 선택적으로 재사용.
+PARSER.add_argument('--building-learning-source', type=Path, default=None)
 ARGV = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 ARGS = PARSER.parse_args(ARGV)
 # 기존 제작기에서 마레 전용 자체 건축 후보만 허용. 공개·등록·런타임 승격과 분리한다.
 BUILDING_SPEC = None
+BUILDING_LEARNING = None
+if ARGS.building_learning_source is not None and not ARGS.building_spec_json:
+    raise RuntimeError('BUILDING_LEARNING_REQUIRES_BUILDING_SPEC')
 if ARGS.building_spec_json:
     if (len(ARGS.building_spec_json)>950 or ARGS.profile!='building'
             or ARGS.target!='roblox' or ARGS.module!='auto'
@@ -163,6 +168,97 @@ if RECONSTRUCTION is not None and (
     raise RuntimeError('RECONSTRUCTION_VERIFIED_CC0_PARENT_REQUIRED')
 ARGS.output.mkdir(parents=True, exist_ok=True)
 STYLE = json.loads(ARGS.style_json)
+# [건축 학습] 기존 커밋된 경험 장부를 읽기만 한다. 제작 증빙만으로 XP/승격을 만들지 않는다.
+if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
+    source=ARGS.building_learning_source.absolute()
+    if (source.resolve()!=source or not source.is_dir() or source==repo or repo in source.parents
+            or source==dst or source in dst.parents or dst in source.parents):
+        raise RuntimeError('BUILDING_LEARNING_PRIVATE_SOURCE_REQUIRED')
+    receipt_path=source/'evidence.json'
+    model_path=source/'asset.glb'
+    for file,limit in ((receipt_path,1024*1024),(model_path,40*1024*1024)):
+        if (file.resolve()!=file or not file.is_file() or file.is_symlink()
+                or not 0<file.stat().st_size<=limit):
+            raise RuntimeError('BUILDING_LEARNING_SOURCE_FILE_INVALID')
+    receipt_bytes=receipt_path.read_bytes()
+    model_bytes=model_path.read_bytes()
+    receipt_sha=hashlib.sha256(receipt_bytes).hexdigest()
+    asset_sha=hashlib.sha256(model_bytes).hexdigest()
+    receipt=json.loads(receipt_bytes)
+    previous=receipt.get('openSourceModule') or {}
+    prior_spec=previous.get('buildingSpec')
+    if (len(model_bytes)<20 or model_bytes[:4]!=b'glTF'
+            or receipt.get('artifactHash')!=asset_sha
+            or receipt.get('assetId')!=ARGS.asset_id or receipt.get('profile')!='building'
+            or receipt.get('targetPlatforms')!=['ROBLOX']
+            or receipt.get('license')!='project-original' or receipt.get('styleExpression')!=STYLE
+            or receipt.get('pbrMeshQa',{}).get('pass') is not True
+            or previous.get('kind')!='design' or previous.get('sourceRights')!='PROJECT_ORIGINAL_ART'
+            or previous.get('generatedGeometry') is not True or previous.get('externalInputs')!=[]
+            or not isinstance(prior_spec,dict)):
+        raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
+    # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
+    defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
+              'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR'}
+    for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose'):
+        if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
+            raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
+    prior_lod=prior_spec.get('detailLevel','NEAR')
+    prior_texture=previous.get('surfaceTextureSize')
+    if (prior_lod not in ('NEAR','MID','FAR')
+            or ('detailLevel' in BUILDING_SPEC and BUILDING_SPEC['detailLevel']!=prior_lod)
+            or type(prior_texture) is not int
+            or prior_texture not in {'NEAR':(256,512),'MID':(256,),'FAR':(128,)}[prior_lod]):
+        raise RuntimeError('BUILDING_LEARNING_DETAIL_MISMATCH')
+    revision=subprocess.check_output(['git','rev-parse','refs/heads/main'],cwd=repo,text=True,timeout=15).strip()
+    if not re.fullmatch(r'[0-9a-f]{40}',revision):
+        raise RuntimeError('BUILDING_LEARNING_MAIN_REVISION_INVALID')
+    memory=json.loads(subprocess.check_output(['git','show',revision+':.vibe2/experience.json'],cwd=repo,timeout=20))
+    matches=[];rejected=set()
+    for record in memory.get('records',[]):
+        if (not isinstance(record,dict) or record.get('verified') is not True
+                or record.get('reusable') is not True or record.get('retrievalEligible') is False
+                or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox'
+                or record.get('quarantineReason') or record.get('infrastructureFailure') is True):
+            continue
+        ident=record.get('id')
+        if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
+        proof={v for v in record.get('evidence',[]) if isinstance(v,str)}
+        if ('asset-sha256:'+asset_sha not in proof
+                or any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in proof)):
+            continue
+        outcome=str(record.get('outcome','')).upper()
+        if outcome=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):
+            rejected.add(ident);continue
+        if (outcome!='PASS' or 'asset-authoring-evidence-sha256:'+receipt_sha not in proof
+                or 'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS' not in proof
+                or 'roblox-open-cloud-runtime:PASS' not in proof
+                or not any(re.fullmatch(r'(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*',v) for v in proof)
+                or not any(re.fullmatch(r'(?:runtime-evidence-ref|qa-evidence-ref):\S+',v) for v in proof)):
+            continue
+        revisions=[v.split(':',1)[1] for v in proof if re.fullmatch(r'source-revision:[0-9a-f]{40}',v)]
+        if len(revisions)!=1:continue
+        old_revision=revisions[0]
+        if subprocess.run(['git','merge-base','--is-ancestor',old_revision,revision],cwd=repo,
+                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15).returncode!=0:continue
+        old_source=subprocess.check_output(['git','show',old_revision+':assets/native-authoring/build-game-visual.py'],cwd=repo,timeout=15)
+        if hashlib.sha256(old_source).hexdigest()!=receipt.get('sourceHash'):continue
+        matches.append((ident,old_revision))
+    if rejected:
+        raise RuntimeError('BUILDING_LEARNING_VERIFIED_FAILURE_REUSE_BLOCKED')
+    if matches:
+        ident,old_revision=sorted(matches)[0]
+        applied=[]
+        if 'detailLevel' not in BUILDING_SPEC:
+            BUILDING_SPEC['detailLevel']=prior_lod
+            applied.append('detailLevel')
+        BUILDING_LEARNING={'status':'VERIFIED_RECIPE_REUSED','experienceId':ident,
+            'memoryRevision':revision,'sourceRevision':old_revision,'sourceAssetSha256':asset_sha,
+            'sourceReceiptSha256':receipt_sha,'sourceTextureSize':prior_texture,'appliedKeys':applied,
+            'newExperienceAwarded':False,'runtimeVerified':False,'automaticPromotionAllowed':False}
+    else:
+        BUILDING_LEARNING={'status':'NO_VERIFIED_MATCH','memoryRevision':revision,
+            'newExperienceAwarded':False,'runtimeVerified':False,'automaticPromotionAllowed':False}
 AXES = STYLE.get('axes', {})
 FAMILY = str(STYLE.get('sourceStyleFamily', 'STYLIZED_FANTASY')).upper()
 SOFT = AXES.get('SHAPE_TEMPER') == 'ROUND' or any(v in FAMILY for v in ('COZY','CARTOON','CHIBI'))
@@ -1315,6 +1411,10 @@ def building_asset():
     # [건축 재질] 기존 제작기의 직물과 동일한 실제 이미지/PBR 내보내기 방식.
     # 원본 가공 경로에는 적용하지 않으며 외부 텍스처·유료 도구가 필요 없다.
     surface_size=min(256 if LOW_POLY else 512,{'NEAR':512,'MID':256,'FAR':128}[lod])
+    if BUILDING_LEARNING and BUILDING_LEARNING['status']=='VERIFIED_RECIPE_REUSED':
+        surface_size=min(surface_size,BUILDING_LEARNING['sourceTextureSize'])
+        BUILDING_LEARNING['appliedTextureSize']=surface_size
+        BUILDING_LEARNING['appliedKeys'].append('surfaceTextureSize')
     surfaces=((wall,'BRICK' if (north or ming) else 'CORAL' if swahili else 'LATERITE' if malabar else 'TIMBER' if malay else 'EARTH' if (omani or maghreb) else 'STONE' if ottoman else 'PLASTER',1.20,.89),
               (roof,'SLATE' if north else 'PLASTER' if (swahili or omani or maghreb) else 'TERRACOTTA',1.20,.86),
               (stone,'STONE',1.60,.91),(timber,'TIMBER',1.20,.82))
@@ -2018,6 +2118,7 @@ def building_asset():
         'stairFlights':storeys-1,'stepsPerFlight':stair_count,
         'stairWidthMeters':stair_width if stair_count else None,
         'detailLevel':lod,'surfaceTextureSize':surface_size,
+        'verifiedRecipeReuse':BUILDING_LEARNING,
         'detailSampling':{'roofHalfSegments':roof_steps,'archSegments':arch_steps,
                           'columnRadialSegments':column_sides},
         'authoredTriangleCount':sum(len(poly.vertices)-2 for obj in ASSET_OBJECTS for poly in obj.data.polygons),
@@ -3186,3 +3287,7 @@ evidence={
 print('VIBE_NATIVE_GAME_ASSET='+ARGS.asset_id)
 print('VIBE_NATIVE_GAME_ASSET_PROFILE='+ARGS.profile)
 print('VIBE_NATIVE_GAME_ASSET_TARGET='+ARGS.target)
+if BUILDING_SPEC is not None:
+    # 기존 독립 QA가 원본과 영수증을 연결할 때 사용할 후보 해시. PASS 표식이 아니다.
+    print('VIBE_BUILDING_CANDIDATE_ASSET_SHA256='+artifact_hash)
+    print('VIBE_BUILDING_CANDIDATE_RECEIPT_SHA256='+hashlib.sha256((ARGS.output/'evidence.json').read_bytes()).hexdigest())
