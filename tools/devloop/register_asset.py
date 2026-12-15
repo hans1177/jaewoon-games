@@ -359,6 +359,7 @@ def sha(p):
         return digest.hexdigest()
 # 등록 가능한 후보가 있을 때만 전체 기존 자산 중복 인덱스를 한 번 만든다.
 known = None
+mare_knowledge = None
 inbox = os.path.join(root, "assets", "inbox")
 done, bad = [], []
 for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(inbox, d))):
@@ -444,6 +445,31 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from asset_color_check import color_problem
             why = color_problem(p)
+            if not why and kind == "CardArt" and os.path.basename(os.path.normpath(root)) == "mare-essentia":
+                from dropbox_inbox import CONTINENT, MAX_IMAGE, existing_knowledge_original_hashes, knowledge_card_fields
+                from asset_color_check import opaque_knowledge_card_problem
+                if mare_knowledge is None:
+                    with open(os.path.join(root, "assets", "APPROVED_IMAGES.json"), encoding="utf-8") as f:
+                        card_approvals = json.load(f)
+                    with open(os.path.join(root, "assets-registered.json"), encoding="utf-8") as f:
+                        card_registry = json.load(f)["assets"]
+                    mare_knowledge = knowledge_card_fields(root), card_registry, card_approvals
+                fields, card_registry, card_approvals = mare_knowledge
+                stem = os.path.splitext(fn)[0]
+                if (stem in fields and not CONTINENT.match(fn)
+                        and h not in existing_knowledge_original_hashes("CardArt/" + stem, card_registry, card_approvals)):
+                    if not fn.endswith(".png") or os.path.getsize(p) > MAX_IMAGE:
+                        why = "백과 신규 원화는 규격 내 1400×2000 불투명 PNG 원본 필요"
+                    else:
+                        with open(p, "rb") as card_file:
+                            why = opaque_knowledge_card_problem(card_file.read(MAX_IMAGE + 1), already_color_checked=True)
+                    if not why:
+                        key = "CardArt/" + stem
+                        prior = card_approvals.get("approved", {}).get(key)
+                        if (card_registry.get(key, {}).get("assetId") or (prior and prior != h)
+                                or any(os.path.lexists(os.path.join(root, "assets", "cardart", stem + ext))
+                                       for ext in (".png", ".jpg", ".jpeg", ".png.license.json"))):
+                            why = "KNOWLEDGE_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED"
         if not why and scoped_derived:
             # [건축·식생 원본] 증빙·해시·GLB 실측을 대조하고 정확한 실패 단계를 기록한다.
             try:

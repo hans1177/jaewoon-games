@@ -5,7 +5,9 @@
 - 범위: 실제 등록 자산(assets-registered.json source) + 등록 대기열(assets/inbox). 미등록 보관본은 제외.
 - 이미 등록된 옛 256색 자산은 <게임폴더>/docs/assets/legacy_256color.txt 에 '교체 대상'으로만 남긴다.
   이 목록에 없는 256색 자산이 하나라도 있으면 실패(종료 코드 1). 목록은 줄이기만 하고 늘리지 않는다."""
-import glob, os, sys
+import glob, io, os, sys
+
+OPAQUE_KNOWLEDGE_CARD = "opaque_rgb_rgba_1400x2000_v1"
 
 EXT = (".png", ".jpg", ".jpeg")
 
@@ -19,6 +21,25 @@ def color_problem(path):
         if w * h >= 128 * 128 and im.convert("RGB").getcolors(maxcolors=256) is not None:
             return "실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체"
     return None
+
+def opaque_knowledge_card_problem(raw, *, already_color_checked=False):
+    """Exact new knowledge CardArt only: decode alpha (including RGB PNG tRNS), never rewrite."""
+    from PIL import Image
+    if (len(raw) < 33 or raw[:8] != b"\x89PNG\r\n\x1a\n"
+            or raw[12:16] != b"IHDR" or raw[24] != 8 or raw[25] not in (2, 6)):
+        return "백과 신규 원화는 8비트 RGB/RGBA PNG 원본만 허용"
+    if raw[16:24] != bytes.fromhex("00000578000007d0"):
+        return "백과 신규 원화는 세로 7:10, 정확히 1400×2000"
+    try:
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.format != "PNG" or im.size != (1400, 2000) or im.mode not in ("RGB", "RGBA"):
+                return "백과 신규 PNG 규격 불일치"
+            if im.convert("RGBA").getchannel("A").getextrema() != (255, 255):
+                return "백과 신규 원화는 실제 그림으로 채운 불투명 배경 필수"
+        return None if already_color_checked else color_problem(io.BytesIO(raw))
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return "IMAGE_DECODE_INVALID"
+
 
 def scan(root):
     """검사 범위 = 실제 등록된 이미지(assets-registered.json 의 source) + 등록 대기열(assets/inbox/).
