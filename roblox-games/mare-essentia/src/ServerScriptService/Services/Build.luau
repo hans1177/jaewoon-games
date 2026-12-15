@@ -100,7 +100,9 @@ return function(D, S)
 		sellBonus = function(state) return sum(state, "sell", state.portId) end,
 		speedBonus = function(state) return sum(state, "speed") end,
 		cannonBonus = function(state) return sum(state, "cannon") end,
-		researchBonus = function(state, portId) return sum(state, "research", portId) end,
+		researchBonus = function(state, portId)
+			return sum(state, "research", portId) + (if S.CityInvestment then S.CityInvestment.researchBonus(state, portId) else 0)
+		end,
 		stageOf = stageOf,
 	}
 end

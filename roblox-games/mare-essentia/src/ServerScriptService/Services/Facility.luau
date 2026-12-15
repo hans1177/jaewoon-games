@@ -137,9 +137,13 @@ return function(D, S)
 		return order, input, output
 	end
 
+	local function farmWorkFee(state, order)
+		return if S.CityInvestment then S.CityInvestment.workshopFee(state, order.fee) else order.fee
+	end
+
 	local function farmWorkBlock(state, order)
 		if (state.cargo[order.input] or 0) < order.inputQty then return "원료 화물을 먼저 확보해 주세요." end
-		if state.coins < order.fee then return "가공비가 부족해요." end
+		if state.coins < farmWorkFee(state, order) then return "가공비가 부족해요." end
 		if S.State.cargoUsed(state) - order.inputQty + 1 > S.State.cargoCapacity(state) then return "화물칸이 부족해요." end
 		return nil
 	end
@@ -148,7 +152,7 @@ return function(D, S)
 		local order, input, output = localFarmOrder(state)
 		if not order then return nil end
 		return { id = order.id, title = order.title, inputName = input.name, outputName = output.name,
-			inputQty = order.inputQty, have = state.cargo[order.input] or 0, fee = order.fee,
+			inputQty = order.inputQty, have = state.cargo[order.input] or 0, fee = farmWorkFee(state, order),
 			blocked = farmWorkBlock(state, order) }
 	end
 
@@ -162,12 +166,13 @@ return function(D, S)
 		-- All validation precedes a single non-yielding settlement. Do not call the market or grant a reward.
 		local owned = state.cargo[order.output] or 0
 		local oldCost = (state.basis[order.output] or 0) * owned
-		local workCost = (state.basis[order.input] or D.Ports.Goods[order.input].basePrice) * order.inputQty + order.fee
+		local fee = farmWorkFee(state, order)
+		local workCost = (state.basis[order.input] or D.Ports.Goods[order.input].basePrice) * order.inputQty + fee
 		S.State.removeCargo(state, order.input, order.inputQty)
-		state.coins -= order.fee
+		state.coins -= fee
 		state.cargo[order.output] = owned + 1
 		state.basis[order.output] = (oldCost + workCost) / (owned + 1)
-		return true, string.format("%s 1개를 화물칸에 실었어요. 가공비 %d코인.", output.name, order.fee)
+		return true, string.format("%s 1개를 화물칸에 실었어요. 가공비 %d코인.", output.name, fee)
 	end
 
 	-- Keep guild offers, indices and the early-guild gate independent of the public workshop.

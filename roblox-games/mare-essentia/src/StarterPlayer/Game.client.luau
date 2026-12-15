@@ -3677,6 +3677,22 @@ do
 				done.LayoutOrder = 5
 			end
 		end
+		-- [선택 안내] 필수 첫 항해가 끝난 뒤 현재 항구의 실제 투자 상태만 안내한다.
+		do
+			local investPanel = require(Shared:WaitForChild("CityInvestmentPresentation"))
+			local tip = investPanel.guide(view)
+			if tip then
+				local card = goal(tip.title, tip.detail, tip.progress, if tip.locked then COLORS.muted else COLORS.gold)
+				local go = mkButton(card, tip.action, COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+					local current = investPanel.guide(view)
+					if not current or current.portId ~= tip.portId then return end
+					close()
+					H.goAdvice("harbor", { page = "build", portId = current.portId })
+				end, true)
+				go.LayoutOrder = 4
+				todo += 1
+			end
+		end
 		if todo == 0 then
 			goal("할 일이 없어요", "항구를 둘러보고 새 의뢰를 찾아보세요.", nil)
 		end
@@ -9640,6 +9656,35 @@ function RENDERERS.harbor()
 	end)
 	end
 	if page == "build" then
+	if type(h.investmentSectors) == "table" and #h.investmentSectors > 0 then
+		add(function() return mkHeader(content, "도시 개발 투자") end)
+		require(Shared:WaitForChild("CityInvestmentPresentation")).render(content, h.investmentSectors, {
+			add = add,
+			row = mkRow,
+			gold = COLORS.gold,
+			coins = H.commas,
+			goodName = function(id)
+				local good = PortData.Goods[id]
+				return good and good.name
+			end,
+			onInvest = function(payload) call("Invest", payload) end,
+			visibleStage = function(sector, key)
+				local scene = workspace:FindFirstChild("PortScene")
+				if scene and scene:GetAttribute("PortSceneActive") == true
+					and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId
+					and scene:GetAttribute("CityInvestmentModel_" .. sector) == key then
+					return scene:GetAttribute("CityInvestmentStage_" .. sector)
+				end
+			end,
+			visibleCourtDetail = function(stage)
+				local scene = workspace:FindFirstChild("PortScene")
+				return stage == 1 and view.player.portId == "london" and scene
+					and scene:GetAttribute("PortSceneActive") == true
+					and scene:GetAttribute("CityPortVisualIdentity") == view.player.portId
+					and scene:GetAttribute("CityInvestmentGeometry_civic") == "Town/london-curved-stone-bench-source"
+			end,
+		})
+	end
 	add(function() return mkHeader(content, "교역소 투자") end)
 	H.statStrip({
 		{ "현재 발전", tostring(h.level) .. "단계", tone = "key" },
@@ -27019,6 +27064,7 @@ syncScene = function()
 	local eco = view.harbor and view.harbor.economy or {}
 	-- [실물경제·시대] 기존 항구 정적 경기가 아니라 공통 세계의 최신 기술·인구를 3D 장면에 연결한다.
 	local sim = view.harbor and view.harbor.sim
+	local investmentSectors = view.harbor and view.harbor.investmentSectors
 	local techStamp = sim and sim.technology and sim.technology.adopted or 0
 	local industryStamp = 0
 	for _, row in ipairs((sim and sim.industries) or {}) do industryStamp += row.stage end
@@ -27077,6 +27123,7 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshShipRefit then sceneCtl.refreshShipRefit(ship) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
+			if sceneCtl and sceneCtl.refreshInvestmentSectors then sceneCtl.refreshInvestmentSectors(investmentSectors) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
 			if sceneCtl and sceneCtl.refreshStreetPaving then sceneCtl.refreshStreetPaving(sim) end
 			if sceneCtl and sceneCtl.refreshStreetLanterns then sceneCtl.refreshStreetLanterns(sim) end
@@ -27147,6 +27194,7 @@ syncScene = function()
 		facilities = view.facilities,
 		palaceName = view.palace and view.palace.name,
 		development = view.village and view.village.here,
+		investmentSectors = investmentSectors,
 		builtLandmarks = view.harbor and view.harbor.builtLandmarks,
 		year = p.year,
 		day = p.day,
