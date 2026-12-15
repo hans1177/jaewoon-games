@@ -276,7 +276,8 @@ def cage_layout_hash(topology,loop_uv):
  raw=json.dumps([topology,loop_uv],separators=(',',':'),allow_nan=False).encode()
  return hashlib.sha256(raw).hexdigest()
 
-def fit_rest_vertices(inner,vertex_parts,bones):
+def fit_rest_vertices(inner,vertex_parts,bones,feedback=None,revision=None):
+ import hashlib
  import numpy as np
  def joint(name,tail=False):
   b=bones.get(name)
@@ -320,8 +321,19 @@ def fit_rest_vertices(inner,vertex_parts,bones):
  rhs=np.vstack([values,np.zeros((3,3))])
  gram=kernel(x,x)
  limit=float(np.ptp(targets,axis=0).max()*3)
+ # Identical measured landmarks and cage geometry may reuse only the
+ # numerical starting choice, not a previous fit result or runtime verdict.
+ identity=hashlib.sha256()
+ for values_array in (vertices,anchors,targets):
+  identity.update(str(values_array.shape).encode('ascii'))
+  identity.update(np.asarray(values_array,dtype='<f8').tobytes())
+ geometry=identity.hexdigest()
+ candidates=(1e-9,1e-8,1e-7,1e-6,1e-5)
+ prior=(feedback or {}).get(geometry)
+ preferred=prior.get('selectedRegularization') if isinstance(prior,dict) and prior.get('fitRevision')==revision else None
+ order=([preferred]+[v for v in candidates if v!=preferred]) if preferred in candidates else list(candidates)
  attempts=[]
- for regularization in (1e-9,1e-8,1e-7,1e-6,1e-5):
+ for regularization in order:
   system=np.block([[gram+np.eye(len(x))*regularization,poly],[poly.T,np.zeros((3,3))]])
   try:coeff=np.linalg.solve(system,rhs)
   except np.linalg.LinAlgError:
@@ -344,23 +356,52 @@ def fit_rest_vertices(inner,vertex_parts,bones):
   reason='LANDMARK_ERROR' if error>.002 else 'EXCESSIVE_BOUNDS' if extent>limit else 'REST_GEOMETRY_ACCEPTED'
   attempts.append({'regularization':regularization,'reason':reason,'landmarkError':error,'extent':extent})
   if reason=='REST_GEOMETRY_ACCEPTED':
-   return mapped.tolist(),error,{'selectedRegularization':regularization,'attempts':attempts}
+   result={'geometrySha256':geometry,'fitRevision':revision,'selectedRegularization':regularization,
+     'reusedMeasuredStrategy':preferred in candidates,'attempts':attempts}
+   if feedback is not None:feedback[geometry]=result
+   return mapped.tolist(),error,result
  raise ValueError('Unstable anatomical alignment: '+','.join(a['reason'] for a in attempts))
 
 def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
- import json,tempfile
+ import json,re,tempfile
  import numpy as np
  # No public derivative: all mapping files and editable models stay outside checkout.
  dest=out/'candidates';dest.mkdir(exist_ok=False)
  common_bones={b['name']:b for b in garments[0]['bones']}
  layout=cage_layout_hash(inner['topology'],inner['loopUv'])
  commands=[];rejected=[]
+ # Read recent existing private receipts, not a separate learning store.
+ # Only exact geometry + implementation can suggest a bounded starting choice.
+ revision=file_hash(Path(__file__))
+ feedback={}
+ previous=sorted((p for p in out.parent.iterdir() if p!=out and not p.is_symlink() and p.is_dir()
+   and re.fullmatch(r'[0-9]{5,15}-[0-9]{1,3}',p.name)),
+   key=lambda p:tuple(map(int,p.name.split('-'))),reverse=True)[:8]
+ for prior_run in previous:
+  report=prior_run/'cage-summary.json'
+  try:
+   if report.is_symlink() or not report.is_file() or report.stat().st_size>1024*1024:continue
+   prior=json.loads(report.read_text(encoding='utf-8'))
+   if prior.get('stage')!='PRIVATE_CAGE_CANDIDATES' or prior.get('registrationApproved') is not False:continue
+   for row in prior.get('rows',[]):
+    fit=row.get('restFitFeedback')
+    if not isinstance(fit,dict) or fit.get('fitRevision')!=revision:continue
+    geometry=fit.get('geometrySha256','')
+    if not isinstance(geometry,str) or not re.fullmatch(r'[a-f0-9]{64}',geometry):continue
+    chosen=fit.get('selectedRegularization')
+    if chosen not in (1e-9,1e-8,1e-7,1e-6,1e-5):continue
+    attempts=fit.get('attempts',[])
+    if not isinstance(attempts,list) or not attempts:continue
+    last=attempts[-1]
+    if not isinstance(last,dict) or last.get('reason')!='REST_GEOMETRY_ACCEPTED' or last.get('regularization')!=chosen:continue
+    feedback.setdefault(geometry,fit)
+  except (OSError,ValueError,TypeError,AttributeError):continue
  with tempfile.TemporaryDirectory(prefix='fit-',dir=out) as work:
   for src,row in zip(sources,garments):
    try:
     bones={b['name']:b for b in row['bones']}
     shoe=src.stem in ('outfit_korea_boot_left-fit-v1','outfit_korea_boot_right-fit-v1')
-    mapped,error,fit_feedback=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones)
+    mapped,error,fit_feedback=fit_rest_vertices(inner,vertex_parts,common_bones if shoe else bones,feedback,revision)
     plan={'method':'OFFICIAL_UV_SEAM_SOURCE_REST_CANDIDATE','sourceSha256':row['sha256'],
       'templateSha256':args.template_sha256,'layoutSha256':layout,'restVertices':mapped,'landmarkError':error,'fitFeedback':fit_feedback}
     if shoe:
@@ -393,7 +434,8 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
    row=json.loads(proof.read_text(encoding='utf-8'))
    if row.get('candidateSha256')!=file_hash(blendfile) or row.get('sourceSha256')!=file_hash(src) or row.get('registrationApproved') is not False:
     raise ValueError('Private candidate identity mismatch')
-   rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256']})
+   rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256'],
+     'restFitFeedback':row.get('restFitFeedback')})
  summary={'stage':'PRIVATE_CAGE_CANDIDATES','requested':len(sources),'completed':len(rows),'rows':rows,
    'rejected':rejected,'workerFailures':len(failed),'learningState':'PENDING_NATIVE_EVIDENCE',
    'nativeWearVerified':False,'registrationApproved':False}
