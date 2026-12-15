@@ -441,20 +441,26 @@ jobs:
               result=subprocess.run([blender,'--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--threads','2','--python',str(repo/script),'--',*map(str,args)],cwd=directory,env=safe_env,timeout=480,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
               if result.returncode: raise ValueError('MARE_ASSET_BLENDER_FAILED')
           # 기존 장부 대조를 단일 책임으로 통합한다. 이전 후보와 새 후보가 동일한 검증 기준을 사용한다.
-          def match_experience(row):
-            digest=row['candidateSha256']
+          def match_experience(row,recipe_only=False):
+            digest=row.get('candidateSha256')
             building=row.get('operation')=='BUILDING_VARIANTS'
+            if recipe_only and not building:raise ValueError('MARE_ASSET_BUILDING_FEEDBACK_SCOPE')
             verified=[];failed=[]
             for record in memory.get('records',[]):
               if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True or record.get('retrievalEligible') is False or record.get('quarantineReason') or record.get('infrastructureFailure') is True or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
               evidence={v for v in record.get('evidence',[]) if isinstance(v,str)}
-              if 'asset-source-sha256:'+row['sourceSha256'] not in evidence or 'asset-sha256:'+digest not in evidence:continue
+              if 'asset-source-sha256:'+row['sourceSha256'] not in evidence:continue
+              if recipe_only:
+                if {v for v in evidence if v.startswith('building-variant:')}!={'building-variant:v1:'+str(row['variantIndex'])}:continue
+                if not all(len([v for v in evidence if v.startswith(prefix)])==1 and any(re.fullmatch(pattern,v) for v in evidence) for prefix,pattern in (
+                    ('asset-source-sha256:',r'asset-source-sha256:[0-9a-f]{64}'),('asset-sha256:',r'asset-sha256:[0-9a-f]{64}'),('asset-authoring-evidence-sha256:',r'asset-authoring-evidence-sha256:[0-9a-f]{64}'))):continue
+              elif not digest or 'asset-sha256:'+digest not in evidence:continue
               if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in evidence):continue
               ident=record.get('id')
               if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
               required={'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS'}
               if building:
-                if 'asset-authoring-evidence-sha256:'+row['nativeEvidenceSha256'] not in evidence:continue
+                if not recipe_only and 'asset-authoring-evidence-sha256:'+row['nativeEvidenceSha256'] not in evidence:continue
                 if not all(any(re.fullmatch(pattern,v) for v in evidence) for pattern in (
                     r'source-revision:[0-9a-f]{40}',r'artifact-id:\S+',r'(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*',r'(?:runtime-evidence-ref|qa-evidence-ref):\S+')):continue
                 required|={'roblox-open-cloud-exact-candidate:PASS','provider:ROBLOX_OFFICIAL_CLOUD_API_ONLY','roblox-independent-qa:PASS','roblox-regression:PASS'}
@@ -462,7 +468,7 @@ jobs:
               if outcome=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):
                 if not building or (record.get('failureCause') and evidence&{'VERIFIED_BUILDING_GRAMMAR_FAILURE','verified-marker:VERIFIED_BUILDING_GRAMMAR_FAILURE'}):
                   failed.append(ident)
-              elif outcome=='PASS' and required<=evidence:verified.append(ident)
+              elif outcome=='PASS' and required<=evidence and (not building or not evidence&{'VERIFIED_BUILDING_GRAMMAR_FAILURE','verified-marker:VERIFIED_BUILDING_GRAMMAR_FAILURE'}):verified.append(ident)
             return {'learningRevision':revision,'matchingVerifiedExperienceIds':sorted(set(verified)),
               'matchingFailureExperienceIds':sorted(set(failed))}
           def prepare(row):
@@ -477,6 +483,7 @@ jobs:
             if time.monotonic()>=deadline:return {**row,'state':'DEFERRED','registrationApproved':False,'runtimeVerified':False,'outputs':[]}
             directory=root/('asset-%02d'%row['index']);src=directory/'source.glb';out=directory/'candidate.glb'
             result={**row,'state':'HELD','registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False,'outputs':[]}
+            if row.get('operation')=='BUILDING_VARIANTS':result['buildingRecipeFeedback']=recipe_feedback[row['index']]
             try:
               if hashlib.sha256(src.read_bytes()).hexdigest()!=row['sourceSha256']: raise ValueError('MARE_ASSET_ORIGINAL_CHANGED')
               if glb_tool.np is None: raise ValueError('MARE_ASSET_NUMPY_UNAVAILABLE')
@@ -506,6 +513,11 @@ jobs:
                     raise ValueError('MARE_ASSET_VARIANT_PROOF')
                 out.write_bytes(candidate)
                 result['nativeEvidenceSha256']=hashlib.sha256((native/'evidence.json').read_bytes()).hexdigest()
+                if op=='BUILDING_VARIANTS':
+                  # 독립 검토용 후보 식별자만 반환하며 검증 성공이나 경험 승격을 주장하지 않는다.
+                  result['buildingReviewCandidateEvidence']=['asset-source-sha256:'+row['sourceSha256'],
+                    'asset-sha256:'+hashlib.sha256(candidate).hexdigest(),
+                    'asset-authoring-evidence-sha256:'+result['nativeEvidenceSha256'],'building-variant:v1:'+str(row['variantIndex'])]
                 result['outputs'].append('native/evidence.json')
               else:
                 views=directory/'views';views.mkdir()
@@ -540,8 +552,14 @@ jobs:
               result['state']='HELD';result['outputs']=[]
             (directory/'candidate-receipt.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
             return result
+          # 검증된 동일 원본/변형 문법만 가공 순서에 반영. 실패는 후순위로 재시도하고 수치는 변경하지 않는다.
+          recipe_feedback={row['index']:match_experience(row,recipe_only=True) for row in source_rows
+                           if row.get('operation')=='BUILDING_VARIANTS' and 'sourceSha256' in row and row.get('state')!='ALREADY_PREPARED'}
+          def preparation_priority(row):
+            feedback=recipe_feedback.get(row['index'],{})
+            return (2 if feedback.get('matchingFailureExperienceIds') else 0 if feedback.get('matchingVerifiedExperienceIds') else 1,row['index'])
           with ThreadPoolExecutor(max_workers=workers) as pool:
-            results=list(pool.map(prepare,source_rows))
+            results=sorted(pool.map(prepare,sorted(source_rows,key=preparation_priority)),key=lambda row:row['index'])
           (root/'asset-prepare-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
           print('MARE_ASSET_PREPARE_CANDIDATES='+str(sum(row.get('state')=='PRIVATE_CANDIDATE' for row in results)),flush=True)
           '@ | python -I -B -
