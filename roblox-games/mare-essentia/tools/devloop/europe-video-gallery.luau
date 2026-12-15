@@ -11,6 +11,8 @@ local F = require(RS.Shared.Facilities)
 local D = require(RS.Shared.DevChecks)
 local PS = require(RS.Shared.PortScene)
 local IDs = require(RS.Shared.AssetIds)
+-- [원본 증거] 기존 촬영 생성기가 확인한 등록 원본. 시각 판정 자체는 아님.
+local registeredOrigins = {} -- MARE_REGISTERED_ORIGINS
 assert(Run:IsStudio() and player and not _G.MareEuropeVideo, "EUROPE_VIDEO_CLIENT_SCOPE")
 local cam = assert(workspace.CurrentCamera)
 local at = Vector3.new(0, 2500, 0)
@@ -85,7 +87,7 @@ local function jobs(m)
 		tostring(m:GetAttribute("NpcAssetProfile") or "none")
 end
 local function appearance(m, job, secondary, gender, fit)
-	local items, signature = {}, {job,secondary,gender,fit,tostring(m:GetAttribute("AppearanceCulture") or ""),
+	local items, origins, signature = {}, {}, {job,secondary,gender,fit,tostring(m:GetAttribute("AppearanceCulture") or ""),
 		tostring(m:GetAttribute("OutfitMissing") or "")}
 	for _, child in m:GetChildren() do
 		local worn = child.Name:match("^R15Asset_(.+)$")
@@ -93,7 +95,9 @@ local function appearance(m, job, secondary, gender, fit)
 		if worn or fallback or child:IsA("Accessory") or child:IsA("Shirt") or child:IsA("Pants") then
 			local key = tostring(worn or child.Name)
 			local identity = key
-			local mapped = worn and (IDs["People/" .. (worn:match("^(.*)_[^_]+$") or worn)] or "") or ""
+			local assetName = worn and worn:match("^(.*)_[^_]+$")
+			local assetKey = assetName and ("People/" .. assetName)
+			local mapped = assetKey and IDs[assetKey] or ""
 			if child:IsA("Shirt") then identity ..= "|shirt:" .. child.ShirtTemplate end
 			if child:IsA("Pants") then identity ..= "|pants:" .. child.PantsTemplate end
 			if mapped ~= "" then key ..= "#" .. tostring(mapped) end
@@ -110,6 +114,16 @@ local function appearance(m, job, secondary, gender, fit)
 			collect(child); for _, d in child:GetDescendants() do collect(d) end
 			table.sort(materials)
 			table.insert(items,key)
+			local registered = assetKey and registeredOrigins[assetKey]
+			if mapped ~= "" and body(child) then
+				local row = {slot=child.Name, assetKey=assetKey, assetId=tostring(mapped),
+					wearMode=tostring(child:GetAttribute("NpcNativeWearMode") or "MODEL"),
+					visualReview="PENDING_VISUAL_REVIEW"}
+				if registered and registered.assetId == tostring(mapped) then
+					row.registeredSourceSha256=registered.sha256
+				end
+				table.insert(origins,row)
+			end
 			table.insert(signature,identity .. "@" .. table.concat(materials,";"))
 		else
 			-- Outfits baked into the R15 torso/limbs can differ even with the same accessory list.
@@ -122,7 +136,8 @@ local function appearance(m, job, secondary, gender, fit)
 		end
 	end
 	table.sort(signature); table.sort(items)
-	return table.concat(signature,"\n"), items
+	table.sort(origins,function(a,b) return a.slot < b.slot end)
+	return table.concat(signature,"\n"), items, origins
 end
 local function joints(m)
 	local map = {}
@@ -142,8 +157,8 @@ local function residentRows(scene)
 			and (seen[m] or (m:GetAttribute("AppearanceProfession") and m:FindFirstChildOfClass("Humanoid"))) then
 			local root = m:FindFirstChild("HumanoidRootPart")
 			local job, sub, gender, fit = jobs(m)
-			local variant, assets = appearance(m,job,sub,gender,fit)
-			table.insert(roster, {model=m, job=job, secondary=sub, gender=gender, fit=fit, variant=variant, assets=assets,
+			local variant, assets, origins = appearance(m,job,sub,gender,fit)
+			table.insert(roster, {model=m, job=job, secondary=sub, gender=gender, fit=fit, variant=variant, assets=assets, origins=origins,
 				key=string.format("%s/%s/%s/%s/%s/%+.3f/%+.3f",job,sub,gender,fit,m.Name,
 					root and root.Position.X or 0,root and root.Position.Z or 0)})
 		end
@@ -231,6 +246,11 @@ function gallery.clothes(first, last)
 				m:GetAttribute("OutfitVisibleCount") or 0,m:GetAttribute("OutfitRequiredCount") or 0,status,c~=nil,c and #c.motors or 0,r.assets,r.observed}
 			table.insert(group,entry)
 			table.insert(evidence,entry)
+			if c and #r.origins > 0 then
+				-- 촬영 대상과 실제 복장 슬롯을 연결한다. 관통 판정이나 경험치 적립은 하지 않는다.
+				printRow("CLOTHING_ORIGINS",{port=active.port,tier=active.level,residentIndex=j,
+					role=r.job,secondary=r.secondary,profile=r.fit,assets=r.origins})
+			end
 			if c then portSeen[active.port][r.variant]=true end
 			if c then table.insert(cast,c) end
 		end
