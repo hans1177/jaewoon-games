@@ -668,6 +668,7 @@ return function(D, S)
 		military_science = { gov = 0.65, sea = 0.2 }, historiography = { gov = 0.65 },
 		anthropology = { gov = 0.4, commerce = 0.25 }, economics = { commerce = 0.9, gov = 0.25 },
 		painting = { craft = 0.4, commerce = 0.1 }, sculpture = { craft = 0.55 },
+		cooking = { agri = 0.3, craft = 0.5 },
 		brewing = { agri = 0.25, craft = 0.55 }, textiles = { craft = 0.75, commerce = 0.2 },
 		crafts = { craft = 0.9 }, sailing_craft = { sea = 0.9 },
 		trade_craft = { commerce = 0.9 }, forestry = { agri = 0.5, craft = 0.3 },
