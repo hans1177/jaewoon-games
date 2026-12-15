@@ -27938,6 +27938,12 @@ renderTitle = function()
 	end
 
 	-- ① 나라
+	if not H.buildTitleStartFlag then
+		H.buildTitleStartFlag = require(Shared:WaitForChild("StartFlags")).bindRenderer({
+			Instance = Instance, Color3 = Color3, UDim2 = UDim2, UDim = UDim, Vector2 = Vector2, Enum = Enum,
+			Flags = require(Shared:WaitForChild("Flags")),
+		})
+	end
 	local chooseNation = H.titleOriginReady ~= true
 	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
 	-- 길잡이 문구와 실제 고정 버튼이 같은 다음 행동을 가리키게 한다.
@@ -28034,7 +28040,7 @@ renderTitle = function()
             mark.ZIndex = 16
             mark.Parent = card
         end
-		local flag = require(Shared:WaitForChild("Flags")).build(card, n.id, 34, 24)
+		local flag = H.buildTitleStartFlag(card, n.id, chosenYear, 34, 24)
 		flag.Position = UDim2.fromOffset(8, 13)
 		flag.ZIndex = 14
 		for _, d in flag:GetDescendants() do
@@ -28082,7 +28088,7 @@ renderTitle = function()
 	flow.SortOrder = Enum.SortOrder.LayoutOrder
 	flow.Padding = UDim.new(0, 7)
 	flow.Parent = box
-	local flag = require(Shared:WaitForChild("Flags")).build(box, cur.id, 78, 48)
+	local flag = H.buildTitleStartFlag(box, cur.id, chosenYear, 78, 48)
 	flag.LayoutOrder = 1
 	flag.ZIndex = 13
 	for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
@@ -28205,7 +28211,7 @@ renderTitle = function()
 			return tLabel(summary, str, size, Color3.fromRGB(246, 232, 208), bold, order)
 		end
 		if cur2 then
-			local flag = require(Shared:WaitForChild("Flags")).build(summary, cur.id, 54, 34)
+			local flag = H.buildTitleStartFlag(summary, cur.id, chosenYear, 54, 34)
 			flag.LayoutOrder, flag.ZIndex = 1, 13
 			for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
 			info(cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name, 14, false, 2)
@@ -28261,7 +28267,7 @@ renderTitle = function()
 			return frame
 		end
 		local selection = panel("TitleDepartureSelection", Color3.fromRGB(250, 244, 231), 1)
-		local flag = require(Shared:WaitForChild("Flags")).build(selection, cur.id, 57, 36)
+		local flag = H.buildTitleStartFlag(selection, cur.id, chosenYear, 57, 36)
 		flag.LayoutOrder, flag.ZIndex = 1, 13
 		for _, node in flag:GetDescendants() do
 			if node:IsA("GuiObject") then node.ZIndex = 14 end
