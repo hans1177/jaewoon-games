@@ -3585,7 +3585,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			-- 실제 머리 방향에서 몸의 좌우축을 얻고, 다리 분류도 몸 기준 좌표로 한다.
 			local rigRight, rigForward, facingKnown
 			local biped = species == "chicken" or species == "duck"
-			local legHinges = {}
+			local legHinges, footAnchors = {}, {}
 			do
 				local front, rear, heads, tails = Vector3.zero, Vector3.zero, 0, 0
 				for _, node in m:GetDescendants() do
@@ -3667,6 +3667,21 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					-- [중복 관절 제거] 한 다리의 무릎·발목은 서로 다른 보행 다리로 집계하지 않는다.
 					local legGroup = if kind == "leg" then (if rear then "rear" else "front")
 						.. (if left then "_left" else "_right") else nil
+					-- 실제 발·발굽·발끝의 기준 위치 수집. 보행 대상에서 제외한 하위 본도 접지에는 사용한다.
+					if legGroup and legFrame and (name:find("foot", 1, true) or name:find("hoof", 1, true)
+						or name:find("paw", 1, true) or name:find("toe", 1, true)) then
+						local point = legFrame.Position
+						local footPart = if targetPart and targetPart:IsA("BasePart") then targetPart
+							elseif node:IsA("BasePart") then node else nil
+						if footPart then
+							local cf, half = footPart.CFrame, footPart.Size * 0.5
+							point = cf.Position - Vector3.yAxis * (math.abs(cf.RightVector.Y) * half.X
+								+ math.abs(cf.UpVector.Y) * half.Y + math.abs(cf.LookVector.Y) * half.Z)
+						end
+						if not footAnchors[legGroup] or point.Y < footAnchors[legGroup].Y then
+							footAnchors[legGroup] = point
+						end
+					end
 					if node:IsA("Bone") and legChild then
 						-- [관절 한도 낭비 제거] 무릎·발목 하위 뼈는 회전 0이라 움직임이 없다. 말·개가 다리 2개만 잡히던 원인(14개 한도).
 						continue
@@ -3753,6 +3768,15 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 			local requiredLegs = if biped then 2 else 4
 			local canWalk = facingKnown and legCount == requiredLegs
+			-- 완전한 다리 그룹만 실제 기준 발 위치를 피벗 좌표로 보관한다.
+			local groundFeet = {}
+			if canWalk then
+				for group in legGroups do
+					local point = footAnchors[group]
+					if point then table.insert(groundFeet, basePivot:PointToObjectSpace(Vector3.new(point.X, pos.Y, point.Z))) end
+				end
+				if #groundFeet ~= requiredLegs then table.clear(groundFeet) end
+			end
 			m:SetAttribute("AnimalFacing", if facingKnown then "ANATOMICAL_FORWARD" else "UNVERIFIED_STATIC")
 			m:SetAttribute("AnimalLegGroups", legCount)
 			m:SetAttribute("AnimalRequiredLegGroups", requiredLegs)
@@ -3764,7 +3788,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				stepSize = stepOf[species] or 2.5, hd = 0, animalType = species,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
-				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0 })
+				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
+				groundFeet = groundFeet, groundUp = Vector3.yAxis, groundUpTarget = Vector3.yAxis })
 		end
 		local lay = zoneLayout(info.portId, lvl, info.hasShipyard, info.sim and info.sim.buildings)
 		local has = {}
@@ -12434,18 +12459,52 @@ function PortScene.build(info, onFacility)
 					end
 					local destination = w.base.Position + w.forward * d
 					local close = not motionEye or (motionEye - destination).Magnitude < (65 + 90 * Pose.visualScale())
-					-- [지면 접촉] 타일·경사·부두 높이를 0.18초마다 확인하고 실제 높이로 지수 보간한다.
-					-- 원본 모델 발-몸통 간격과 축은 그대로 보존한다. 레이캐스트 실패 시 원래 높이를 따른다.
+					-- [다점 접지] 승인 바닥에서 중심과 기준 발 위치를 같은 기존 주기로 읽는다.
+					-- 렌더 높이·경사만 보정하고 이동 속도·거리·관절 원본은 유지한다.
+					local heading = CFrame.Angles(0, w.hd, 0) * w.base.Rotation
 					if close and now >= w.groundCheckAt then
 						w.groundCheckAt = now + 0.18 + (w.phase % 0.08)
 						local ground = workspace:Raycast(
 							Vector3.new(destination.X, w.homeFloor + 7, destination.Z),
 							Vector3.new(0, -14, 0), animalGround)
+						w.groundTarget = 0
+						w.groundUpTarget = Vector3.yAxis
 						if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.homeFloor) < 1.4 then
 							w.groundTarget = ground.Position.Y - w.homeFloor
 						end
+						if hasGait and #w.groundFeet > 0 then
+							local samples, normalSum = {}, Vector3.zero
+							for _, foot in w.groundFeet do
+								local at = destination + heading:VectorToWorldSpace(foot)
+								local hit = workspace:Raycast(Vector3.new(at.X, w.homeFloor + 7, at.Z),
+									Vector3.new(0, -14, 0), animalGround)
+								if hit and hit.Normal.Y > 0.7 and math.abs(hit.Position.Y - w.homeFloor) < 1.4 then
+									table.insert(samples, { foot = foot, y = hit.Position.Y })
+									normalSum += hit.Normal
+								end
+							end
+							-- 모든 발판이 유효할 때만 경사 적용. 12도 이상 기울이지 않는다.
+							if #samples == #w.groundFeet and normalSum.Magnitude > 0.001 then
+								local normal = normalSum.Unit
+								local axis = Vector3.yAxis:Cross(normal)
+								local tilt = if axis.Magnitude > 0.001 then CFrame.fromAxisAngle(axis.Unit,
+									math.min(math.acos(math.clamp(normal.Y, -1, 1)), math.rad(12))) else CFrame.identity
+								w.groundUpTarget = tilt.UpVector
+								local support = -math.huge
+								for _, sample in samples do
+									local soleY = destination.Y + (tilt * heading):VectorToWorldSpace(sample.foot).Y
+									support = math.max(support, sample.y - soleY)
+								end
+								w.groundTarget = math.clamp(support, -1.4, 1.4)
+							end
+						end
 					end
-					w.groundOffset += (w.groundTarget - w.groundOffset) * (1 - math.exp(-9 * dt))
+					local groundBlend = 1 - math.exp(-9 * dt)
+					w.groundOffset += (w.groundTarget - w.groundOffset) * groundBlend
+					w.groundUp = w.groundUp:Lerp(w.groundUpTarget, groundBlend).Unit
+					local groundAxis = Vector3.yAxis:Cross(w.groundUp)
+					local groundTilt = if groundAxis.Magnitude > 0.001 then CFrame.fromAxisAngle(groundAxis.Unit,
+						math.acos(math.clamp(w.groundUp.Y, -1, 1))) else CFrame.identity
 					-- [접지 보행] 몸 전체를 뒤집지 않고 실제 전진 거리로 작은 체중 이동만 준다.
 					local step = w.travelPhase
 					local bob = if not hasGait then 0
@@ -12454,7 +12513,7 @@ function PortScene.build(info, onFacility)
 						elseif action == "shake" then math.sin(t * 9) * 0.013
 						else math.sin(t * 1.3) * 0.009
 					local pivot = CFrame.new(destination + Vector3.new(0, w.groundOffset + bob, 0))
-						* CFrame.Angles(0, w.hd, 0) * w.base.Rotation
+						* groundTilt * heading
 					w.model:PivotTo(pivot)
 					if close then
 						-- [원본 관절] 다리·목·꼬리·귀·날개가 실제로 분리된 가축만 별도 움직임을 준다.
