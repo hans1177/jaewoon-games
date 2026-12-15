@@ -1,0 +1,93 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/farmanimal",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/animals/sheep.fbx",
+      "revision": "18d5bfec6ff9c8f7dcafe569248a27030683372e",
+      "gitBlobSha1": "4bad322e2884153f4d5b331b1b6d232885ff706b",
+      "gitLfsPointer": true,
+      "sha256": "4a3fc559cc9f37e3e3f216af1dab30cb411ec9b268eb98676f1d5c18a430d33e",
+      "bytes": 356796,
+      "exactArchiveMember": {
+        "path": "assets/external/simple-rpg/wildlife/farm-animals.zip",
+        "gitBlobSha1": "90b2f81ade667d08d9fa69e0744fa202f5800a08",
+        "member": "Farm Animals by @Quaternius/FBX/Sheep.fbx"
+      }
+    }
+  ],
+  "derivedFromAssetKey": "Animals/sheep",
+  "sourceRegisteredAssetId": "73921282007891",
+  "candidateTargetIds": [
+    "Animals/sheep_v2"
+  ],
+  "speciesIdentity": "Ovis aries (domestic sheep); no historic breed or placement assertion",
+  "sourceDerivedSha256": "4a3fc559cc9f37e3e3f216af1dab30cb411ec9b268eb98676f1d5c18a430d33e",
+  "sourceSha256": "1ea7793d763e7b6bdff4007b633acd73a1232616bc0f679211f608a0fc1ee3d3",
+  "derivedGitBlobSha1": "5c9064139dfdc60ef3f49fc8fbf3eb266143246a",
+  "bytes": 350244,
+  "originalTriangles": 612,
+  "triangles": 2528,
+  "skinCount": 1,
+  "boneCount": 35,
+  "originalAnimations": [
+    "Idle",
+    "Jump"
+  ],
+  "animations": [
+    "Idle",
+    "Jump",
+    "Graze",
+    "Walk"
+  ],
+  "modification": "Edited the exact approved CC0 sheep mesh; rounded wool and strengthened shoulder/flank silhouette, narrow tapered muzzle retained, V split relief modeled in four front hoof walls (36 edited vertices), three opaque roughness-separated materials. Preserved 35 bone names and full parent map, and existing named clips. Added 1.33 s in-place four-beat Walk with separate hoof lift/replant and 3.83 s Graze using existing shoulder/neck/head without translating hoof bones. No additional bones, breed switches, rig recast, new texture or Roblox asset ID.",
+  "localReview": {
+    "status": "BLENDER_REIMPORT_REVIEW_ONLY",
+    "tool": "Blender 4.3.2",
+    "evidenceScope": "Matched front/side/rear before and after, post-refinement toe profile and sampled skeletal motion; viewport material previews from the exact exported opaque glTF base color factors; no runtime or mobile proof.",
+    "boneParentsMatchExact": true,
+    "opaqueMaterials": 3,
+    "embeddedTextures": 0,
+    "quantitative": {
+      "grazeSamples": 8,
+      "walkSamples": 5,
+      "grazeHoofBoneCenterZ": [
+        0.1,
+        0.1
+      ],
+      "grazeHeadBoneZ": [
+        1.49864,
+        4.04377
+      ],
+      "walkHoofBoneCenterZ": [
+        0.1,
+        0.20922
+      ],
+      "minimumEvaluatedMeshSurfaceZ": 0.01239,
+      "coordinateSpace": "Blender imported source units; clips are in place; not a Roblox terrain contact assertion."
+    },
+    "frameSha256": {
+      "source-front.png": "8e8732b00c8af0151b9979ed77025775556d80e192d68804bc454dbbd409f511",
+      "source-side.png": "a9e7e8e783d8cb478745d070226712e1816e7b19f130357c41941169bb3bd35d",
+      "source-rear.png": "4d8d9f5b749f285fd8a1ec6cc754307a8a938a460f5a33ba479a91f0d7278a07",
+      "confirmed-front.png": "960d78a95e15f250346ddbcb13b5ee34d9e83cb32de959368e499e3f9e5b1200",
+      "confirmed-side.png": "f8cd5eabdf1b5883922aa91ae359fcdb3e6a2d254517459f01eef1b6ba598f35",
+      "confirmed-rear.png": "f09919d60abc855a0ecfd019fcd58a2b8bbedb7f804dab1d482cf244992a0fc9",
+      "confirmed-hoof.png": "79cd6b6c58d70c6d3cfd34982f1493e1ff20ad5fc85215cc82fb060482828301",
+      "confirmed-walk.png": "8da9b35fb31d5354f85b3aa8332029aba2de201f5d33b2e956e85a476ce9d588",
+      "confirmed-graze.png": "ab67108d0daab2448da2cbff61e47114d8b32e6b87717126153a690cdd40a575"
+    },
+    "reportSha256": "26857ffc745fd04b90aade0ba3598a44fa6932b1569c19fce738e317950589c6",
+    "limitations": [
+      "No jaw or ear independence added; no wool map, start/stop, terrain adaptation, herd timing, phase markers or breed certification.",
+      "Ground and hoof switching confirmed on sampled level preview frames only. Gameplay playback, exact mobile visuals and animated flank deformation under Roblox are not verified."
+    ]
+  },
+  "visualQualityApproved": false,
+  "registrationApproved": false,
+  "runtimeVerified": false,
+  "registration": "PENDING_SOURCE_AND_VISUAL_REVIEW"
+}
