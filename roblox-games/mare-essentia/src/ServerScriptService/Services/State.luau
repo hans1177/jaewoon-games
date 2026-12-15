@@ -3,6 +3,7 @@
 -- 사용: local State = require(State)(D)  (D = 공용 데이터 모듈 묶음)
 
 local InductionWorkshop = require(script.Parent.InductionWorkshop)
+local MarketOperator = require(script.Parent.MarketOperator)
 
 return function(D)
 	local State = {}
@@ -300,6 +301,10 @@ return function(D)
 		if saved.municipalSale ~= nil and D.FirstSupplyTransfer then
 			s.municipalSale = D.FirstSupplyTransfer.restore(saved.municipalSale, D.Ports)
 			s._firstSupplyInvalid = s.municipalSale == nil or nil -- 알 수 없는 예약은 저장하거나 환불하지 않는다.
+		end
+		if saved.marketOperator ~= nil then
+			s.marketOperator = MarketOperator.restore(saved.marketOperator, D.Ports)
+			s._marketOperatorInvalid = s.marketOperator == nil or nil -- Unknown escrow must never be silently dropped.
 		end
 		if type(saved.portId) == "string" and D.Ports.Ports[saved.portId] then
 			s.portId = saved.portId
@@ -1271,6 +1276,7 @@ return function(D)
 			campaignId = state.campaignId,
 			royalGrant = state.royalGrant,
 			municipalSale = state.municipalSale,
+			marketOperator = MarketOperator.restore(state.marketOperator, D.Ports),
 			researchFirst = if D.FirstTechnologyResearch then D.FirstTechnologyResearch.read(state) else nil,
 			fame = state.fame,
 			day = state.day,

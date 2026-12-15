@@ -201,6 +201,7 @@ return function(D, S)
 				end)(),
 			}
 		end
+		view.marketOperator = if S.MarketOperator then S.MarketOperator.view(state, ctx) else nil
 		view.goods = {}
 		view.worldExpo = if S.Econ and S.Econ.worldExpo then S.Econ.worldExpo(state, port.id) else nil
 		local shownAtExpo = {}
