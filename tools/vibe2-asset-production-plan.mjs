@@ -3479,9 +3479,10 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   if(garmentMeasurements!==undefined&&(!garmentMeasurements||typeof garmentMeasurements!=='object'||Array.isArray(garmentMeasurements)
     ||Object.keys(garmentMeasurements).length!==garmentKeys.length||garmentKeys.some(k=>!Object.hasOwn(garmentMeasurements,k)||typeof garmentMeasurements[k]!=='number'||!Number.isFinite(garmentMeasurements[k])||garmentMeasurements[k]<=0)))
     throw new Error('GARMENT_MEASUREMENTS_INVALID');
-  if(garmentPattern!==undefined&&!['SHIRT','TUNIC','FLARED_TUNIC'].includes(garmentPattern))throw new Error('GARMENT_PATTERN_INVALID');
+  if(garmentPattern!==undefined&&!['SHIRT','TUNIC','FLARED_TUNIC','COAT','CAPE','TROUSERS'].includes(garmentPattern))throw new Error('GARMENT_PATTERN_INVALID');
   if(garmentFabric!==undefined&&!['DEFAULT','LINEN','WOOL','SILK','LEATHER'].includes(garmentFabric))throw new Error('GARMENT_FABRIC_INVALID');
   if(garmentTrim!==undefined&&!['NONE','TAILORED','BELTED'].includes(garmentTrim))throw new Error('GARMENT_TRIM_INVALID');
+  if(['COAT','CAPE','TROUSERS'].includes(garmentPattern)&&garmentTrim&&garmentTrim!=='NONE')throw new Error('GARMENT_PATTERN_TRIM_NOT_SUPPORTED');
   const garmentInput=garmentMeasurements===undefined?null:Object.fromEntries(garmentKeys.map(k=>[k,garmentMeasurements[k]]));
   const garmentVariant=garmentRequested?'-garment-'+crypto.createHash('sha256').update(JSON.stringify([garmentInput,garmentPattern||'SHIRT',garmentFabric||'DEFAULT',...(garmentTrim&&garmentTrim!=='NONE'?[garmentTrim]:[])])).digest('hex').slice(0,16):'';
   // 선택한 원본과 역할을 기존 출력 경로의 식별자에 묶어 다른 충원 결과를 덮지 않는다.
