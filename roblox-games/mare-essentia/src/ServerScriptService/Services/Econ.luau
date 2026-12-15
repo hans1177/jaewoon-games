@@ -517,7 +517,7 @@ return function(D, S)
 				and type(stock) == "number" and stock >= 0 and stock < math.huge then
 				local deficit = math.max(0, E.TARGET_DAYS * demand - stock)
 				local units = math.floor(math.min(6, math.min(demand, deficit) * E.TRADE_SCALE))
-				goods[id] = { units = units }
+				goods[id] = { units = units, producing = (t.out[id] or 0) > 0 }
 			end
 		end
 		return { day = w.day, goods = goods }

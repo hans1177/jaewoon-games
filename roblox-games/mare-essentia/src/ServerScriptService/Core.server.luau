@@ -95,6 +95,7 @@ local ctx = {
 	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
 	practiceMatchId = function() return HttpService:GenerateGUID(false) end,
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
+	marketPermitId = function() return HttpService:GenerateGUID(false) end,
 	rng = function()
 		return random:NextNumber()
 	end,
@@ -1076,8 +1077,10 @@ local function processMarketOperator(player, session, name, payload)
 		return answer(false, "가판대 장부를 저장 중이에요. 잠시 뒤 다시 눌러 주세요.", name ~= nil)
 	end
 	local pending = session.pendingMarketOperator
-	if pending and name and pending.action ~= name then
-		return answer(false, "직전 거래를 확인 중이에요. 같은 버튼을 다시 눌러 주세요.", false)
+	if pending and name and (pending.action ~= name or payload.goodId ~= pending.goodId
+		or payload.quantity ~= pending.quantity or payload.price ~= pending.price) then
+		return answer(false, if pending.action then "직전 거래를 확인 중이에요. 같은 요청을 다시 확인해 주세요."
+			else "팔린 물건의 장부를 확인 중이에요. 확인이 끝나면 대금이 표시돼요.", false)
 	end
 	session.saving, session.marketOperatorBusy = true, true
 	local ok, stored, decision = pcall(function()
@@ -1088,7 +1091,8 @@ local function processMarketOperator(player, session, name, payload)
 			if name then changed, message = service.handlers[name](draft, payload, ctx)
 			else changed = service.settle(draft, ctx) end
 			if not changed then return nil, message or "" end
-			pending = { action = name, snapshot = S.State.serialize(draft), message = message or "" }
+			pending = { action = name, snapshot = S.State.serialize(draft), message = message or "",
+				goodId = payload and payload.goodId, quantity = payload and payload.quantity, price = payload and payload.price }
 			session.pendingMarketOperator = pending
 		end
 		session.lastMarketOperatorAttempt = now
@@ -1563,6 +1567,7 @@ task.spawn(function()
 			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)
 			local retryAt = techId and session.firstResearchRetry and session.firstResearchRetry[techId] or 0
 			if techId and store and S.Econ.worldFirstDiscovery and session.canSave and not session.saveSuperseded and not session.pendingRoyalGrant
+				and not session.pendingMarketOperator
 				and not state.pendingBattle and not session.saving and not session.closing
 				and (session.firstResearchActiveCalls or 0) == 0 and os.clock() >= retryAt then
 				task.spawn(function()
@@ -1572,8 +1577,7 @@ task.spawn(function()
 					end
 				end)
 			elseif state and not session.saving and not session.closing and (session.inFlight or 0) == 0
-				and (session.pendingMarketOperator or (state._marketOperatorReady and state.marketOperator
-					and state.marketOperator.portId == state.portId and next(state.marketOperator.offers))) then
+				and (session.pendingMarketOperator or (state._marketOperatorReady and S.MarketOperator.hasListings(state))) then
 				task.spawn(function()
 					processMarketOperator(player, session)
 					if session.dirty and not session.pendingMarketOperator then saveSession(player) end
