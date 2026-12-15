@@ -2,6 +2,8 @@
 -- Sites.luau · 탐험 지점의 기존 보상풀·모험 레벨 및 역사적 개장 연도
 -- 탐험 지점. 항구에서 탐험하면 pool 안의 카드를 발견할 수 있다 (이미 발견한 카드는 제외).
 
+local BusanFarmStudy = require(script.Parent.BusanFarmStudy)
+
 export type Site = {
 	id: string,
 	name: string,
@@ -10,6 +12,7 @@ export type Site = {
 	fromYear: number?, -- 해당 역사적 연구기관·시설이 존재하기 시작한 시기
 	days: number, -- 탐험에 걸리는 날
 	pool: { string }, -- 카드 id
+	supervisedFarm: boolean?, -- Existing port venue; not a combat/checkpoint route.
 	marketSource: { goodId: string, cardIds: { string } }?, -- 이 현장에서 실제로 확인할 수 있는 해당 항구의 상품 산지
 }
 
@@ -489,6 +492,8 @@ local Sites: { Site } = {
 	{ id = "edo_fuji", name = "후지 산 전망", portId = "edo", minLevel = 3, days = 2, pool = { "geo_fuji", "bot_cherry", "zoo_crane" } },
 	{ id = "edo_castle", name = "에도 성 해자", portId = "edo", minLevel = 2, days = 1, pool = { "relic_samurai_helm", "relic_woodblock", "zoo_koi" } },
 	{ id = "hakodate_bay", name = "하코다테 만", portId = "hakodate", minLevel = 2, days = 1, pool = { "zoo_seal", "zoo_squid_giant" } },
+	{ id = BusanFarmStudy.siteId, name = BusanFarmStudy.siteName, portId = BusanFarmStudy.portId,
+		minLevel = 1, days = 1, pool = { BusanFarmStudy.cardId }, supervisedFarm = true },
 	{ id = "busan_waegwan", name = "부산 왜관", portId = "busan", minLevel = 2, days = 1, pool = { "bot_ginseng_root", "relic_fan" } },
 	{ id = "incheon_flats", name = "서해 갯벌", portId = "incheon", minLevel = 1, days = 1, pool = { "zoo_crane", "zoo_cormorant" } },
 	{ id = "tainan_fort", name = "젤란디아 성", portId = "tainan", minLevel = 2, days = 1, pool = { "bot_bamboo", "min_obsidian_blade" } },
@@ -622,4 +627,6 @@ end
 return {
 	Sites = Sites,
 	MarketSources = MarketSources,
+	BusanFarmStudy = BusanFarmStudy,
+	FarmResearchRoutes = table.freeze({ [BusanFarmStudy.plotId] = BusanFarmStudy.route }),
 }

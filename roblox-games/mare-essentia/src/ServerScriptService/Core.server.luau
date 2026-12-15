@@ -756,6 +756,7 @@ local function loadSession(player)
 		local state = session.state
 		state._firstSupplyReady = store ~= nil and session.canSave == true and not session.saveSuperseded and not state._firstSupplyInvalid
 			and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
+		state._farmOperatorReady = store ~= nil and session.canSave == true and not state._farmOperatorInvalid
 		if session.canSave and not state._firstSupplyInvalid and not (state.municipalSale and state.municipalSale.stage == "reserved")
 			and S.Facility.courtInviteNew(state, {}) then session.dirty = true end
 	end
@@ -766,14 +767,20 @@ local function loadSession(player)
 end
 
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
-local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore)
+local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
 	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
+	if session.state and session.state._farmOperatorInvalid then return nil, "farm_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
 		decision = D.PlayerSnapshotGuard.decide(D, S.State, previous, session.savedCampaign, data, claim, research, reservation,
 			session.marketSaveStamp, marketAction)
 		if decision == "stale" then return nil end
+		if D.PlayerSnapshotGuard.farmDecision(S.State, S.FarmOperations, previous, session.savedCampaign, data,
+			session.marketSaveStamp, industryWrite, session.farmRestart) ~= "write" then
+			decision = "stale"
+			return nil
+		end
 		if decision == "replay" then return previous end
 		if tavernBefore then
 			local guarded, kitchenDecision = S.TavernKitchen.applyUpdate(previous, tavernBefore, data)
@@ -786,6 +793,7 @@ local function writePlayerSnapshot(player, session, data, claim, research, reser
 	end)
 	if stored then
 		session.savedCampaign = S.State.campaignKey(stored)
+		if session.farmRestart and session.savedCampaign == session.farmRestart.to then session.farmRestart = nil end
 		session.savedResearchFirst = D.FirstTechnologyResearch.read(stored)
 		session.marketSaveStamp = S.MarketOperator.stamp(stored)
 		if session.state then session.state._marketOperatorReady = session.marketSaveStamp ~= nil and not session.state._marketOperatorInvalid end
@@ -1264,6 +1272,37 @@ local function processTavernKitchen(player, session, state, action, payload)
 	return {ok=true,message=note,view=S.View.build(state,ctx)}
 end
 
+local processFarmOperations = require(ServicesFolder.FarmOperationTransaction)({
+	current = function(player) return sessions[player] end,
+	clock = os.clock,
+	prepare = S.FarmOperations.prepare,
+	serialize = S.State.serialize,
+	view = function(state) return S.View.build(state, ctx) end,
+	available = function(session, name)
+		local state = session.state
+		return store and session.canSave == true and not session.saveSuperseded and not session.closing and not session.saving
+			and not session.industryBusy and (session.inFlight or 0) <= (if name then 1 else 0)
+			and not (session.pendingRoyalGrant or session.pendingTavernKitchen or session.pendingMarketOperator
+				or session.marketOperatorBusy or session.firstResearchBusy or session.pendingFirstResearchSettlement
+				or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid or state._tavernKitchenInvalid
+				or state._marketOperatorInvalid or state.pendingBattle or state.voyageChoice or state._voyageSchool)
+			and not (state.municipalSale and state.municipalSale.stage == "reserved")
+			and not S.SeaLifeCapture.hasUnconfirmedSettlement(state)
+	end,
+	write = function(player, session, snapshot, industryWrite)
+		return writePlayerSnapshot(player, session, snapshot, nil, nil, nil, nil, nil, industryWrite)
+	end,
+	confirm = function(stored, prior)
+		return S.MarketOperator.stamp(stored) == S.MarketOperator.stamp(prior.snapshot)
+			and S.FarmOperations.matches(stored.farmOperator, prior.marker)
+	end,
+	apply = function(state, stored, action)
+		state.farmOperator = S.FarmOperations.restore(stored.farmOperator)
+		if action == "FarmTend" then state.ship.supplies = stored.ship.supplies end
+		if action == "FarmHarvest" then state.cargo, state.basis = stored.cargo, stored.basis end
+	end,
+})
+
 local function onInvoke(player, action, payload)
 	local session = sessions[player]
 	if session and session.closing then
@@ -1290,6 +1329,18 @@ local function onInvoke(player, action, payload)
 	end
 	if session.state and session.state._tavernKitchenInvalid then
 		return {ok=false,message="주방 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
+	end
+	if session.state and session.state._farmOperatorInvalid then
+		return { ok = false, message = "농장 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요." }
+	end
+	if session.industryBusy or session.pendingIndustry then
+		-- A lost farm acknowledgement leaves one immutable draft; never tick
+		-- unrelated world/quest writers while the same account is uncertain.
+		if not session.industryBusy and session.pendingIndustry and session.pendingIndustry.kind == "farm"
+			and S.FarmOperations.actions[action] then
+			return processFarmOperations(player, session, action, payload)
+		end
+		return { ok = false, message = "직전 농장 작업의 저장을 확인 중이에요." }
 	end
 	if session.pendingTavernKitchen and action~=session.pendingTavernKitchen.action then
 		return {ok=false,message="주방 장부 확인 중이에요. 같은 작업을 다시 확인해 주세요."}
@@ -1363,6 +1414,11 @@ local function onInvoke(player, action, payload)
 		end
 		newState._firstSupplyReady = store ~= nil and session.canSave == true and not session.saveSuperseded
 			and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
+		local old = session.state
+		if old and payload.restart == true and S.State.campaignKey(old) == session.savedCampaign then
+			session.farmRestart = { from = session.savedCampaign, to = S.State.campaignKey(newState) }
+		end
+		newState._farmOperatorReady = store ~= nil and session.canSave == true
 		session.state = newState
 		script:SetAttribute("MareAssetPort_" .. player.UserId, newState.portId)
 		queueCaptainAppearance(player, player.Character)
@@ -1479,6 +1535,7 @@ local function onInvoke(player, action, payload)
 		local ok, note = S.MarketOperator.handlers[action](state, payload, ctx)
 		return { ok = ok, message = note, view = S.View.build(state, ctx) }
 	end
+	if S.FarmOperations.actions[action] then return processFarmOperations(player, session, action, payload) end
 	if S.MarketOperator.handlers[action] then return processMarketOperator(player, session, action, payload) end
 	if action=="TavernCook" or action=="TavernServeGuest" or action=="TavernOpenKitchen" then
 		return processTavernKitchen(player,session,state,action,payload)
@@ -1768,7 +1825,11 @@ task.spawn(function()
 			local awaiting = session.pendingFirstResearchSettlement
 			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)
 			local retryAt = techId and session.firstResearchRetry and session.firstResearchRetry[techId] or 0
-			if techId and store and S.Econ.worldFirstDiscovery and session.canSave and not session.saveSuperseded and not session.pendingRoyalGrant
+			if session.pendingIndustry then
+				if session.pendingIndustry.kind == "farm" and not session.saving and not session.closing and (session.inFlight or 0) == 0 then
+					task.spawn(processFarmOperations, player, session)
+				end
+			elseif techId and store and S.Econ.worldFirstDiscovery and session.canSave and not session.saveSuperseded and not session.pendingRoyalGrant
 				and not (session.pendingMarketOperator or session.pendingTavernKitchen)
 				and not state.pendingBattle and not session.saving and not session.closing
 				and (session.firstResearchActiveCalls or 0) == 0 and os.clock() >= retryAt then
