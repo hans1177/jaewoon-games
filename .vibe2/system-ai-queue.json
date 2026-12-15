@@ -365717,6 +365717,58 @@
       "impactComponents": null,
       "createdAt": "2026-12-15T11:58:40.371Z",
       "updatedAt": "2026-12-15T11:58:40.371Z"
+    },
+    {
+      "id": "sys-qa-source-sync-d1efec5a32cc5ca6fc07794d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChapterOneQuestNarratives.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChapterTwoQuestNarratives.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EarlyCampaignWarNarratives.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EarlyRegionalQuestNarratives.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EastAsiaChapterNarrative.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareJournalMainChapter3Prose.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/QuestNarrative.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalScholarQuestNarratives.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
+        "qa-auto-source-head:9d1dcfcd49229286262e7b1ad5d16db4601e7751",
+        "qa-auto-source-blob:39a0e3a75d90ac33708728f7439099492635461b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChapterOneQuestNarratives.luau",
+        "qa-auto-source-blob:5f6dc74dc1e2d10fadcae564b4f31e73c2751045:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ChapterTwoQuestNarratives.luau",
+        "qa-auto-source-blob:a33bf650962990b64ded1dc8ee752803909ce67c:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EarlyCampaignWarNarratives.luau",
+        "qa-auto-source-blob:4dbc7480deb4dd4da8b7e1cbda4b67a8940a1c3e:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EarlyRegionalQuestNarratives.luau",
+        "qa-auto-source-blob:9c874fc94a437d3b704b4d983ad0e03e1c6db75d:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EastAsiaChapterNarrative.luau",
+        "qa-auto-source-blob:0602b8d5d6d31371329118f71876392b46480920:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareJournalMainChapter3Prose.luau",
+        "qa-auto-source-blob:29541ffc21e4e08b8efc6997bffd921966d25483:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/QuestNarrative.luau",
+        "qa-auto-source-blob:7d6b213a25e39d04c9969ddceccb8d25dcac76a9:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RegionalScholarQuestNarratives.luau",
+        "qa-auto-source-blob:fe62b487e17ec027a9cc44e62fb4eb2f190722bb:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -368806,6 +368858,11 @@
       "createdAt": "2026-12-15T06:21:12.000Z"
     },
     {
+      "runId": "49482237727",
+      "head": "c2f3e2c4406724d616ecfacedee4e1b521e1cbcf",
+      "createdAt": "2026-12-15T06:47:29.000Z"
+    },
+    {
       "runId": "49482751503",
       "head": "2eb13d469699f4934e17acd4f06fd11f86409e3e",
       "createdAt": "2026-12-15T06:51:04.000Z"
@@ -368824,6 +368881,11 @@
       "runId": "49486497565",
       "head": "e7597e61d2fc3988a0c3c00ebc611f249f7dcb16",
       "createdAt": "2026-12-15T07:16:26.000Z"
+    },
+    {
+      "runId": "49486992223",
+      "head": "9d1dcfcd49229286262e7b1ad5d16db4601e7751",
+      "createdAt": "2026-12-15T07:19:49.000Z"
     },
     {
       "runId": "49490392260",
