@@ -11850,8 +11850,10 @@ local function openTradeHall()
 				hg.Size = UDim2.new(1, -8, 0, 44)
 				hg.Position = UDim2.fromOffset(4, 222)
 			end
-			local sm = mkButton(right, "암시장 판매 · 압수 위험", COLORS.red, UDim2.new(1, -24, 0, 44), function() call("Smuggle", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
-			sm.Position = UDim2.fromOffset(12, infoTop + 316)
+			if not sel.workshopOnly then
+				local sm = mkButton(right, "암시장 판매 · 압수 위험", COLORS.red, UDim2.new(1, -24, 0, 44), function() call("Smuggle", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
+				sm.Position = UDim2.fromOffset(12, infoTop + 316)
+			end
 			local allB = mkButton(right, "보유분 최대 20개 판매", COLORS.grey, UDim2.new(1, -24, 0, 44), function() call("Sell", { goodId = sel.id, amount = maxSell }) end, maxSell > 0)
 			allB.Position = UDim2.fromOffset(12, infoTop + 364)
 			allB.TextSize = 18
@@ -14850,6 +14852,40 @@ function RENDERERS.explore()
 	if scholarPage == "paper" then
 		if not view.chron then add(function() return mkLabel(content, "현재 연구 논문 정보가 없어요.", 15, INK_SOFT, false) end) end
 		return
+	end
+	-- [안트베르펀 서재 작업대] 등록된 식물 표본 그림을 시연에 재사용한다. 화물 변환 결과는 서버만 판단한다.
+	local printWork = view.knowledge and view.knowledge.printWorkshop
+	if printWork and (scholarPage == "academy" or scholarPage == "all") then
+		add(function()
+			local parts = {}
+			for _, v in printWork.materials do table.insert(parts, string.format("%s %d/%d", v.name, math.min(v.have, v.need), v.need)) end
+			local line = table.concat(parts, " · ") .. "\n" .. (printWork.reason or "등록된 식물 표본을 참고해 1장을 찍어요")
+			local buttons = {}
+			if printWork.ready then
+				table.insert(buttons, { text = "1장 인쇄", color = COLORS.green, onClick = function() call("PrintTrialSheet") end })
+			elseif printWork.owned > 0 then
+				table.insert(buttons, { text = "교역소", color = COLORS.blue, onClick = function() H.goAdvice("trade", { goodId = printWork.goodId }) end })
+			elseif printWork.materials[2] and printWork.materials[2].have < 1 and printWork.supplierName then
+				table.insert(buttons, { text = printWork.supplierName .. " 위치", color = COLORS.blue,
+					onClick = function() H.goAdvice("map", { portId = printWork.supplierPort }) end })
+			end
+			local row = mkRow(content, "서재 작업대 · 목판 인쇄", line, buttons, 110)
+			row.Name = "AntwerpPrintWorkshop"
+			local box = row:FindFirstChild("RowText")
+			if box then
+				box.Position = UDim2.fromOffset(68, 4)
+				box.Size = UDim2.new(box.Size.X.Scale, box.Size.X.Offset - 60, box.Size.Y.Scale, box.Size.Y.Offset)
+			end
+			local sample = Instance.new("ImageLabel")
+			sample.Name = "RegisteredPrintSample"
+			sample.Size = UDim2.fromOffset(50, 74)
+			sample.Position = UDim2.fromOffset(12, 17)
+			sample.BackgroundTransparency = 1
+			sample.ScaleType = Enum.ScaleType.Fit
+			sample.Image = "rbxassetid://" .. tostring(printWork.asset)
+			sample.Parent = row
+			return row
+		end)
 	end
 	-- [세계 박람회] 개인 출품/상금과 별개. 실물 상품은 기존 교역소로만 이동한다.
 	local expo = view.worldExpo

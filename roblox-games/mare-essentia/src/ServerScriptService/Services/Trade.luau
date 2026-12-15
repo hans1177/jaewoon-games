@@ -519,8 +519,10 @@ return function(D: any, S: any)
 			end
 		end
 		-- Shop progression uses real post-tariff sale profit, not arrival, investments or gifts.
-		for _, threshold in D.Quests.BattleChest.creditTrade(state,D.Ports.Ports[state.portId].country,profit) do
-			table.insert(msgs,string.format("카드 상인: 누적 교역 순이익 %d코인 달성",threshold))
+		if not D.Ports.Goods[goodId].workshopOnly then
+			for _, threshold in D.Quests.BattleChest.creditTrade(state,D.Ports.Ports[state.portId].country,profit) do
+				table.insert(msgs,string.format("카드 상인: 누적 교역 순이익 %d코인 달성",threshold))
+			end
 		end
 		state.harborTrade = state.harborTrade or {}
 		state.harborTrade[state.portId] = (state.harborTrade[state.portId] or 0) + (tonumber(amount) or 0)
@@ -560,6 +562,7 @@ return function(D: any, S: any)
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] or not amount then
 			return false, "잘못된 요청"
 		end
+		if D.Ports.Goods[goodId].workshopOnly then return false, "시험인쇄본은 안트베르펀 정규 교역소에서만 거래해요" end
 		if (state.cargo[goodId] or 0) < amount then
 			return false, "가진 수량이 부족해요"
 		end

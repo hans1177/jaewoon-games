@@ -14,6 +14,8 @@ return function(D, S)
 		return K.goodsMult(state, goodId) * S.People.goodsBonus(state, goodId)
 	end
 	local handlers = {}
+	local printWorkshop = require(script.Parent.PrintWorkshop)(D, S)
+	handlers.PrintTrialSheet = printWorkshop.printTrial
 
 	local FAME = { Common = 3, Uncommon = 6, Rare = 12, Epic = 25, Legendary = 50 }
 
@@ -667,7 +669,8 @@ return function(D, S)
 
 	-- 화면용 요약
 	local function viewOf(state)
-		local out = { disciplines = {}, speedBonus = K.speedBonus(state), cannonBonus = K.cannonBonus(state), upgrades = {} }
+		local out = { disciplines = {}, speedBonus = K.speedBonus(state), cannonBonus = K.cannonBonus(state), upgrades = {},
+			printWorkshop = printWorkshop.viewOf(state) }
 		-- [보고 안내] 기존 서버 판정만 사용. 미발견 카드 및 저장 상태는 변경하지 않는다.
 		local guide = { localCount = 0, readyCount = 0, blockedCount = 0, ready = {}, blocked = {}, destinations = {} }
 		local readyByDisc, localSeen = {}, {}

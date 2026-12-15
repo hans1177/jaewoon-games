@@ -612,7 +612,7 @@ else
   echo "PIL 없음: 256색 검사 건너뜀"
 fi
 echo "== 타입 검사 =="
-"$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
+"$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/print_workshop.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
 # 독립 검사 18개를 CPU 수에 맞춘 최대 7개 슬롯에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
@@ -653,7 +653,7 @@ run_logic_case() {
     core) args=(logic.test.luau -a core);;
     nations) args=(logic.test.luau -a nations);;
     view-[1-4]) args=(logic.test.luau -a views "${name#view-}" 4);;
-    action_combat|weapons|save_compat|tts_budget|knowledge_battle|jobskills|resident_life|resident_sim|story_links|economy)
+    action_combat|weapons|save_compat|tts_budget|knowledge_battle|jobskills|resident_life|resident_sim|story_links|economy|print_workshop)
       args=("$name.test.luau");;
     economy_sim|naval_sim) args=("$name.luau");;
     *) echo "MARE_UNKNOWN_LOGIC_CASE=$name" >&2; return 1;;
@@ -689,7 +689,7 @@ run_logic_case() {
 
 # [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
-cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
+cases=(nations view-1 view-2 view-3 view-4 economy print_workshop core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
 if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata ]]; then
   cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"

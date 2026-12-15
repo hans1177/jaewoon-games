@@ -226,6 +226,8 @@ return function(D, S)
 				purpose = "증기선 연료 · 가공 산업 자원"
 			elseif goodId == "timber" then
 				purpose = "조선·건축 및 목재 가공"
+			elseif good.workshopOnly then
+				purpose = "안트베르펀 서재에서 실제 재료로 찍은 인쇄본 · 현지 교역소 판매"
 			elseif D.ProductionChains.BrandById[goodId] then
 				purpose = "원산지 명품 · 국제 수출 브랜드"
 			elseif D.ProductionChains.ByGood[goodId] then
@@ -247,7 +249,7 @@ return function(D, S)
 			local role = D.Harbor.role(port, rid0, yr0, lv0, goodId, S.Knowledge.disciplineOpens(state, port.id, goodId))
 			if role == "produce" then
 				tag = "특산"
-			elseif role == "demand" then
+			elseif role == "demand" or (good.workshopOnly and (stockLimit.absorb or 0) > 0 and lv0 >= D.ProductionChains.PrintWorkshop.minLevel) then
 				tag = "수요"
 			end
 			local expoOrigin = shownAtExpo[goodId]
@@ -258,6 +260,7 @@ return function(D, S)
 			table.insert(view.goods, {
 				id = goodId,
 				name = good.name,
+				workshopOnly = good.workshopOnly,
 				category = kindNames[good.resourceKind or ""] or "일반 교역품",
 				purpose = purpose, basePrice = good.basePrice, basis = state.basis[goodId] or 0,
 				tag = tag,
@@ -1422,7 +1425,8 @@ return function(D, S)
 				local subject = taxonomy and D.KnowledgeTree.DisciplineById[taxonomy.id]
 				-- [세계 산업 백과] 기존 상품 ID·지식카드·가공법으로 산업 경로를 조회한다.
 				-- 상품·보상은 새로 만들지 않고 지역 원산지와 기존 목표 수출 항구만 안내한다.
-				local originPortId = originIds[id]
+				local manual = D.ProductionChains.ManualByGood[id]
+				local originPortId = if manual then manual.portId else originIds[id]
 				local brand = D.ProductionChains.BrandById[id]
 				local recipe = if brand then D.ProductionChains.ById[brand.recipe] else D.ProductionChains.ByGood[id]
 				local chain = nil
@@ -1440,6 +1444,19 @@ return function(D, S)
 						processed = intermediate and intermediate.name or recipe.output,
 						port = origins and origins.name or brand.port, markets = markets,
 						research = D.KnowledgeTree.TaxonomyById[recipe.disc] and D.KnowledgeTree.TaxonomyById[recipe.disc].name or recipe.disc,
+					}
+				elseif manual then
+					-- The workbench is an actual origin, not a passive industry or a free market source.
+					local inputs = {}
+					for _, inputId in ipairs(manual.inputs) do
+						local input = D.Ports.Goods[inputId]
+						if input then table.insert(inputs, input.name) end
+					end
+					local origin = D.Ports.Ports[manual.portId]
+					chain = {
+						raw = table.concat(inputs, " · "), processed = good.name,
+						port = if origin then origin.name else manual.building, markets = if origin then { origin.name } else {},
+						research = card and card.name or manual.artReport,
 					}
 				elseif recipe then
 					local raw = D.Ports.Goods[recipe.inputs[1]]
