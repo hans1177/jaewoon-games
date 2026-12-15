@@ -968,7 +968,7 @@ return function(D, S)
 		if not (state.quests and state.quests.done.q_willow_notes) then
 			return true, "먼저 수도원 약초원에서 표본 대조 이야기를 마쳐 주세요."
 		end
-		if not D.PortEras.isOpen(state.portId, S.State.year(state))
+		if not D.Ports.Ports[state.portId] or not D.PortEras.isOpen(state.portId, S.State.year(state))
 			or not D.Facilities.has("scholar", state.portId, S.Harbor.level(state)) then
 			return true, "안트베르펜의 서재가 열리면 수도원 장부를 대조할 수 있어요."
 		end
