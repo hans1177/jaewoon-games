@@ -4,11 +4,11 @@
 -- settlement authority. The installed action fails closed rather than treating scenery as prey.
 local OFFER_SECONDS = 45
 local NETWORK_GRACE = 14
-local ACTIONS = {
+local ACTIONS = table.freeze({
 	begin = "SeaLifeCaptureBegin",
 	step = "SeaLifeCaptureStep",
 	finish = "SeaLifeCaptureFinish",
-}
+})
 
 local function finite(value)
 	return type(value) == "number" and value == value and math.abs(value) < math.huge
@@ -244,6 +244,6 @@ return function(D, S)
 		return record.finishOk, record.finishMessage, project(record, now)
 	end
 
-	service.actions = table.freeze(ACTIONS)
+	service.actions = ACTIONS
 	return service
 end
