@@ -4275,15 +4275,28 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
                     # 실제 아틀라스의 검은 미사용 영역만 예외. UV 범위와 여유 4픽셀까지 보수적으로 보호.
                     if not np.all(rgb[invalid] == 0):
                         raise ValueError("검은 여백 외 비정상 노멀 보류")
+                    from PIL import ImageDraw
                     width, height = base.size
+                    coverage = Image.new("1", base.size)
+                    draw = ImageDraw.Draw(coverage)
                     for target in targets:
                         uv = g.accessor(target["attributes"]["TEXCOORD_0"])
-                        if not np.isfinite(uv).all() or np.any(uv < 0) or np.any(uv > 1):
-                            raise ValueError("반복 UV가 있는 검은 노멀 여백 보류")
-                        low = np.maximum(np.floor(uv.min(axis=0) * [width-1, height-1]).astype(int) - 4, 0)
-                        high = np.minimum(np.ceil(uv.max(axis=0) * [width-1, height-1]).astype(int) + 5, [width, height])
-                        if invalid[low[1]:high[1], low[0]:high[0]].any():
-                            raise ValueError("사용 UV 또는 경계 여유에 비정상 노멀 존재")
+                        if not np.isfinite(uv).all() or np.any(uv < 0) or np.any(uv > 1) or target.get("mode", 4) != 4:
+                            raise ValueError("반복 UV 또는 비삼각형 노멀 여백 보류")
+                        indices = (g.accessor(target["indices"]).astype(np.int64).reshape(-1)
+                                   if "indices" in target else np.arange(len(uv)))
+                        if not len(indices) or len(indices) % 3 or indices.min() < 0 or indices.max() >= len(uv):
+                            raise ValueError("UV 삼각형 범위 오류")
+                        for face in uv[indices.reshape(-1, 3)]:
+                            draw.polygon([tuple(point * [width-1, height-1]) for point in face], fill=1)
+                    mask = np.asarray(coverage, dtype=bool)
+                    if not mask.any():
+                        raise ValueError("UV 사용 영역 없음")
+                    # 4픽셀 여유, 반복 경계까지 보수적으로 포함. 원본의 미사용 타일은 그대로 유지한다.
+                    wide = np.logical_or.reduce([np.roll(mask, i, axis=1) for i in range(-4, 5)])
+                    guarded = np.logical_or.reduce([np.roll(wide, i, axis=0) for i in range(-4, 5)])
+                    if (invalid & guarded).any():
+                        raise ValueError("사용 UV 또는 경계 여유에 비정상 노멀 존재")
                 valid = ~invalid
                 if not valid.any():
                     raise ValueError("유효 노멀 없음")
