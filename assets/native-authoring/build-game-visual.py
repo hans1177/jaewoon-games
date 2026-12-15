@@ -224,14 +224,16 @@ if ARGS.building_spec_json:
     compound=BUILDING_SPEC.get('fortCompound')
     if compound is not None:
         if (not isinstance(compound,dict) or not {'yardDepth','towerWidth'}<=set(compound)
-                or set(compound)-{'yardDepth','towerWidth','wallWalk','wallCircuit'}
+                or set(compound)-{'yardDepth','towerWidth','wallWalk','wallCircuit','towerRoofAccess'}
+                or type(compound.get('towerRoofAccess',False)) is not bool
+                or (compound.get('towerRoofAccess',False) and not compound.get('wallCircuit',False))
                 or type(compound.get('wallWalk',False)) is not bool
                 or type(compound.get('wallCircuit',False)) is not bool
                 or (compound.get('wallCircuit',False) and not compound.get('wallWalk',False))
                 or any(not isinstance(compound[k],(int,float)) or isinstance(compound[k],bool)
                        or not math.isfinite(compound[k]) for k in ('yardDepth','towerWidth'))
-                or purpose!='FORT_GATEHOUSE' or not 6.<=compound['yardDepth']<=12.
-                or not 2.4<=compound['towerWidth']<=3.4
+                or purpose!='FORT_GATEHOUSE' or not 6.<=compound['yardDepth']<=(16. if compound.get('towerRoofAccess',False) else 12.)
+                or not (4.95<=compound['towerWidth']<=5.0 if compound.get('towerRoofAccess',False) else 2.4<=compound['towerWidth']<=3.4)
                 or BUILDING_SPEC['width']-2*compound['towerWidth']<2.
                 or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')):
             raise RuntimeError('BUILDING_FORT_COMPOUND_UNSUPPORTED')
@@ -2854,6 +2856,7 @@ def building_asset():
         tt=.38
         walk=compound.get('wallWalk',False)
         circuit=compound.get('wallCircuit',False)
+        roof_access=compound.get('towerRoofAccess',False)
         if circuit:tower_h=curtain_h+2.35
         walk_evidence=None
         # 안뜰 바닥은 외부 지형과 독립된 기존 기초 높이로 유지.
@@ -2924,13 +2927,62 @@ def building_asset():
                 else:
                     prism('Architecture_FortTowerWall_'+side+'_'+edge,
                           [(ax,0.),(bx,0.),(bx,tower_h),(ax,tower_h)],ay,by,stone)
-            prism('Architecture_FortTowerRoof_'+side,
-                  [(x0,tower_h),(x1,tower_h),(x1,tower_h+.18),(x0,tower_h+.18)],tower_start,rear,stone)
+            if roof_access:
+                # 넓은 탑의 상층에서 지붕까지 두 직선 계단을 U자로 연결한다.
+                # 상층 바닥과 기존 성벽 통과 동선은 보존하고 지붕 개구부만 분할한다.
+                roof_z=tower_h+.18
+                a=x0+tt+.20
+                m=a+.94
+                b=m+.94
+                ya=tower_start+tt+1.05
+                yb=ya+2.08
+                yc=yb+1.05
+                for tag,xa,xb,ys,ye in (('West',x0,a,tower_start,rear),
+                        ('East',b,x1,tower_start,rear),
+                        ('Front',a,b,tower_start,ya),('Back',a,b,yc,rear)):
+                    prism('Architecture_FortTowerRoof_'+side+'_'+tag,
+                          [(xa,tower_h),(xb,tower_h),(xb,roof_z),(xa,roof_z)],ys,ye,stone)
+                rise_step=(roof_z-curtain_h)/15
+                mid_z=curtain_h+7*rise_step
+                # 첫 계단은 후면, 두 번째는 정면을 향해 올라간다.
+                for flight,xa,xb,begin,end,z0,steps in (
+                        ('Lower',a,m,ya,yb,curtain_h,7),
+                        ('Upper',m,b,yb,ya,mid_z,8)):
+                    profile=[(-begin,z0-.16),(-end,z0-.16),(-end,z0+steps*rise_step)]
+                    for k in range(steps,0,-1):
+                        y=begin+(end-begin)*(k-1)/steps
+                        profile.append((-y,z0+k*rise_step))
+                        if k>1:profile.append((-y,z0+(k-1)*rise_step))
+                    prism('Architecture_FortTowerStair_'+side+'_'+flight,profile,xa,xb,stone,True)
+                    # 양쪽 경사 난간은 착지 공간을 가로막지 않는다.
+                    for i,x in enumerate((xa,xb)):
+                        for k in (0,steps//2,steps-1):
+                            y=begin+(end-begin)*(k+.5)/steps
+                            z=z0+(k+1)*rise_step
+                            prism('Architecture_FortTowerRailPost_%s_%s_%d_%d'%(side,flight,i,k),
+                                  [(x-.025,z),(x+.025,z),(x+.025,z+.98),(x-.025,z+.98)],y-.025,y+.025,timber)
+                        prism('Architecture_FortTowerStairRail_%s_%s_%d'%(side,flight,i),
+                              [(-begin,z0+rise_step+.90),(-end,z0+steps*rise_step+.90),
+                               (-end,z0+steps*rise_step+.98),(-begin,z0+rise_step+.98)],x-.035,x+.035,timber,True)
+                prism('Architecture_FortTowerStairTurn_'+side,
+                      [(a,mid_z-.18),(b,mid_z-.18),(b,mid_z),(a,mid_z)],yb,yc,stone)
+                for tag,xa,xb,ys,ye in (('Left',a-.06,a,yb,yc),('Right',b,b+.06,yb,yc),
+                        ('Back',a,b,yc-.06,yc)):
+                    prism('Architecture_FortTowerTurnGuard_'+side+'_'+tag,
+                          [(xa,mid_z),(xb,mid_z),(xb,mid_z+.95),(xa,mid_z+.95)],ys,ye,timber)
+                # 지붕의 개구부 둘레 난간. 두 번째 계단의 정면 출구는 비워 둔다.
+                for tag,xa,xb,ys,ye in (('Left',a-.06,a,ya,yc),('Right',b,b+.06,ya,yc),
+                        ('Rear',a,b,yc,yc+.06),('Front',a,m,ya-.06,ya)):
+                    prism('Architecture_FortTowerRoofOpeningGuard_'+side+'_'+tag,
+                          [(xa,roof_z),(xb,roof_z),(xb,roof_z+.95),(xa,roof_z+.95)],ys,ye,stone)
+            else:
+                prism('Architecture_FortTowerRoof_'+side,
+                      [(x0,tower_h),(x1,tower_h),(x1,tower_h+.18),(x0,tower_h+.18)],tower_start,rear,stone)
             for edge,ax,bx,ay,by in (
                     ('Front',x0,x1,tower_start,tower_start+tt),('Back',x0,x1,rear-tt,rear),
                     ('Left',x0,x0+tt,tower_start+tt,rear-tt),('Right',x1-tt,x1,tower_start+tt,rear-tt)):
                 prism('Architecture_FortTowerParapet_'+side+'_'+edge,
-                      [(ax,tower_h+.18),(bx,tower_h+.18),(bx,tower_h+.58),(ax,tower_h+.58)],ay,by,stone)
+                      [(ax,tower_h+.18),(bx,tower_h+.18),(bx,tower_h+(.18+.95 if roof_access else .58)),(ax,tower_h+(.18+.95 if roof_access else .58))],ay,by,stone)
                 along_y=edge in ('Left','Right')
                 lo,hi=(ay,by) if along_y else (ax,bx)
                 n=max(2,math.floor((hi-lo)/.9))
@@ -2938,8 +2990,9 @@ def building_asset():
                     center=lo+(k+.5)*(hi-lo)/n
                     half=min(.22,(hi-lo)/n*.28)
                     xa,xb,ya,yb=(ax,bx,center-half,center+half) if along_y else (center-half,center+half,ay,by)
+                    top=tower_h+(.18+.95 if roof_access else .58)
                     prism('Architecture_FortTowerMerlon_%s_%s_%d'%(side,edge,k),
-                          [(xa,tower_h+.58),(xb,tower_h+.58),(xb,tower_h+.94),(xa,tower_h+.94)],ya,yb,stone)
+                          [(xa,top),(xb,top),(xb,top+.36),(xa,top+.36)],ya,yb,stone)
                     merlons+=1
         if walk:
             # 순환 모드에서 좌우 동일 계단을 생성한다. 기존 단일 성벽 기본값은 보존한다.
@@ -3006,7 +3059,10 @@ def building_asset():
             'courtyardDepthMeters':yd,'courtyardClearWidthMeters':w-2*tw,
             'towerClearWidthMeters':tw-2*tt,'towerDoorWidthMeters':.90,
             'towerDoorHeightMeters':2.10,'gatePassageWidthMeters':2*arch_radius,
-            'roofAccessProvided':False,'wallWalkEvidence':walk_evidence,'runtimeTraversalVerified':False,'loadCapacityVerified':False}
+            'roofAccessProvided':roof_access,'roofStairEvidence':({'towerCount':2,'risers':15,
+                'riserMeters':2.53/15,'flightTreadMeters':[2.08/7,2.08/8],
+                'stairWidthMeters':.94,'turnLandingMeters':1.05,'runtimeTraversalVerified':False}
+                if roof_access else None),'wallWalkEvidence':walk_evidence,'runtimeTraversalVerified':False,'loadCapacityVerified':False}
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
