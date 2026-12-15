@@ -2363,6 +2363,20 @@ def reconstruct_verified_source():
     if body_plan=='WORLD' and (ARGS.profile not in ('environment','building','prop','weapon') or ASSET_ARMATURES):
         raise RuntimeError('RECONSTRUCTION_WORLD_REQUIRES_STATIC_WORLD_SOURCE')
     architecture=recipe.get('architecture')
+    variant_plan=None
+    if isinstance(architecture,dict) and 'variantIndex' in architecture:
+        # 동일 원본의 12개 재현 가능한 구조 변형. 문화권/용도와 평면은 그대로 유지한다.
+        index=architecture['variantIndex']
+        if (set(architecture)!={'variantIndex'} or type(index) is not int or not 0<=index<12
+                or ARGS.profile!='building' or body_plan!='WORLD'):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_VARIANT_SPEC_INVALID')
+        wall_scale=(.94,1.,1.06)[index//4]
+        roof_scale=(.80,.90,1.12,1.25)[index%4]
+        variant_plan={'index':index,'family':'FIXED_FOOTPRINT_WALL_AND_ROOF',
+                      'sourceSha256':SOURCE_PROVENANCE['sourceSha256'],
+                      'wallHeightScaleRequested':wall_scale,'roofRiseScaleRequested':roof_scale,
+                      'footprintPreserved':True,'runtimeVerified':False}
+        architecture={'autoEave':True,'riseScale':roof_scale,'wallHeightScale':wall_scale,'scope':'COMPONENTS'}
     culture_plan=None
     if isinstance(architecture,dict) and 'culture' in architecture:
         # 기존 마레 제작기의 지역 양식 이름과 원본 지붕 재구축 경로를 재사용한다.
@@ -2427,7 +2441,7 @@ def reconstruct_verified_source():
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
         # 자동 처마는 단순 지붕 높이 가공 전용이며 다른 구조 변경과 혼합하지 않는다.
         if 'autoEave' in architecture and (architecture['autoEave'] is not True
-                or set(architecture)-{'autoEave','riseScale','scope'}):
+                or set(architecture)-({'autoEave','riseScale','scope','wallHeightScale'} if variant_plan is not None else {'autoEave','riseScale','scope'})):
             raise RuntimeError('BUILDING_AUTO_EAVE_SPEC_INVALID')
         for key,minimum,maximum in (('eaveRatio',.55,.98 if architecture.get('rebuildRoof') is True else .88),('riseScale',.75,1.30)):
             if key not in architecture:continue
@@ -2724,6 +2738,7 @@ def reconstruct_verified_source():
                 raise RuntimeError('BUILDING_RECONSTRUCTION_DYNAMIC_STRUCTURE_UNSUPPORTED')
         structural_evidence={'method':'CONNECTED_MESH_COMPONENTS_NAME_AND_BOUNDS',
             'autoEave':auto_eave_evidence,
+            'variant':variant_plan,
             'componentCount':total_components,'roleCounts':counts,'sampleComponents':samples,
             'sampleTruncated':total_components>len(samples),'eaveHeightSourceUnits':eave,
             'roofScope':scope,'roofVerticesAboveEave':high_roof,
@@ -3089,6 +3104,13 @@ def reconstruct_verified_source():
         structural_evidence['wallHeightScaleApplied']=1.+(architecture.get('wallHeightScale',1.)-1.)*selected_factor
         structural_evidence['roofRiseScaleApplied']=1.+(architecture['riseScale']-1.)*selected_factor
         structural_evidence['eaveDisplacementSourceUnits']=(architecture['eaveRatio']*size.z-foundation_top)*(structural_evidence['wallHeightScaleApplied']-1.)
+        if variant_plan is not None:
+            # 축소 재시도 결과는 요청한 변형과 동일하다고 기록하지 않는다.
+            variant_plan['wallHeightScaleApplied']=structural_evidence['wallHeightScaleApplied']
+            variant_plan['roofRiseScaleApplied']=structural_evidence['roofRiseScaleApplied']
+            variant_plan['requestedAmplitudeRetained']=abs(selected_factor-1.)<1e-9
+            if not variant_plan['requestedAmplitudeRetained']:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_VARIANT_AMPLITUDE_HELD')
     rig_adjusted=0
     if ASSET_ARMATURES and morph:
         for rig in ASSET_ARMATURES:
