@@ -2813,7 +2813,7 @@ def animal_source_practice():
 
     # 기존 sparse checkout에서 빠진 회사 공용 원본도 동일 체크아웃 HEAD에서만 읽는다.
     # 외부 코드를 실행하거나 압축을 풀지 않는다. 선택된 부족 목표만 요청한다.
-    def pinned_file(name, max_bytes):
+    def pinned_file(name, max_bytes, lfs_digest=None):
         size = int(subprocess.check_output(
             ["git", "cat-file", "-s", "HEAD:" + name], timeout=30, stderr=subprocess.DEVNULL))
         if not 0 < size <= max_bytes:
@@ -2822,6 +2822,14 @@ def animal_source_practice():
                                        timeout=45, stderr=subprocess.DEVNULL)
         if len(data) != size:
             raise ValueError("SOURCE_SIZE_MISMATCH")
+        if lfs_digest is not None:
+            pointer = ("version https://git-lfs.github.com/spec/v1\noid sha256:" + lfs_digest
+                       + "\nsize " + str(max_bytes) + "\n").encode("ascii")
+            if data == pointer:
+                data = subprocess.check_output(["git", "lfs", "smudge", "--", name], input=data,
+                    env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "0"}, timeout=90, stderr=subprocess.DEVNULL)
+            if len(data) != max_bytes or hashlib.sha256(data).hexdigest() != lfs_digest:
+                raise ValueError("SOURCE_LFS_BYTES_UNVERIFIED")
         return data
 
     try:
@@ -2941,9 +2949,11 @@ def animal_source_practice():
         print("MARE_SOURCE_ARCHIVE_INVENTORY_UNAVAILABLE")
     for pack in archives:
         file = pack.get("file", "")
-        if not re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:tar\.gz|zip)", file):
+        shared_blend = file in ("deer-male-rigged.blend", "deer-female-rigged.blend")
+        if not shared_blend and not re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:tar\.gz|zip)", file):
             continue
-        name = re.sub(r"\.(?:tar\.gz|zip)$", "", file).lower().replace("-", "_")
+        name = ("deer" if shared_blend else "wolf" if file == "wolf-eagle.zip"
+                else re.sub(r"\.(?:tar\.gz|zip)$", "", file).lower().replace("-", "_"))
         if name not in targets:
             continue
         source = pack.get("sourcePath", "")
@@ -2955,7 +2965,8 @@ def animal_source_practice():
                 or any(part in ("", ".", "..") for part in source.split("/"))
                 or os.path.basename(source) != file
                 or not re.fullmatch(r"[a-f0-9]{64}", digest)
-                or type(size) is not int or not 0 < size <= 5_000_000
+                or type(size) is not int or not 0 < size <= (8_000_000 if shared_blend else 5_000_000)
+                or (shared_blend and source != "assets/external/simple-rpg/priority-v1/" + file)
                 or not str(pack.get("licenseEvidenceUrl", "")).startswith("https://")
                 or not str(pack.get("sourceUrl", "")).startswith("https://")
                 or digest in blocked_hashes or source in blocked_paths):
@@ -2965,18 +2976,24 @@ def animal_source_practice():
             continue
         seen.add(digest)
         try:
-            data = pinned_file(source, size)
+            data = pinned_file(source, size, digest if shared_blend else None)
             if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
                 raise ValueError("SOURCE_HASH_MISMATCH")
-            if not (data.startswith(b"PK\x03\x04") if file.endswith(".zip") else data.startswith(b"\x1f\x8b")):
-                raise ValueError("SOURCE_ARCHIVE_HEADER_INVALID")
-            members = inspect_animal_archive(data, file, name)
+            if shared_blend:
+                if not data.startswith((b"BLENDER", b"\x1f\x8b", b"\x28\xb5\x2f\xfd")):
+                    raise ValueError("SOURCE_ARCHIVE_INVALID_BLEND")
+                members = [{"member": file, "format": "BLEND", "bytes": size, "sha256": digest}]
+            else:
+                if not (data.startswith(b"PK\x03\x04") if file.endswith(".zip") else data.startswith(b"\x1f\x8b")):
+                    raise ValueError("SOURCE_ARCHIVE_HEADER_INVALID")
+                members = inspect_animal_archive(data, file, name)
         except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError,
                 EOFError, zipfile.BadZipFile, tarfile.TarError):
             report["rejected"].append({"name": name, "state": "SOURCE_BYTES_OR_ARCHIVE_UNVERIFIED"})
             continue
         report["candidates"].append({
             "name": name, "targets": sorted(targets[name]), "source": source,
+            **({"sharedBlend": True} if shared_blend else {}),
             "sourceSha256": digest, "bytes": size, "license": pack["licenseDeclared"],
             "sourceUrl": pack["sourceUrl"], "licenseEvidenceUrl": pack["licenseEvidenceUrl"],
             "modelMembers": members,
@@ -4019,6 +4036,25 @@ def render_animal_review_candidates(report, out):
                     raise ValueError("SOURCE_PREVIEW_SIZE")
                 with open(row["source"], "rb") as handle:
                     data = handle.read(5_000_001)
+            elif row.get("sharedBlend") is True:
+                # 고정 공용 원본만 허용하고 LFS 포인터는 실제 파일로 읽은 뒤 다시 해시 대조한다.
+                name = os.path.basename(row["source"])
+                size = row["bytes"]
+                if (name not in ("deer-male-rigged.blend", "deer-female-rigged.blend")
+                        or row["source"] != "assets/external/simple-rpg/priority-v1/" + name
+                        or row["sourceSha256"] in blocked_hashes or row["name"] != "deer"
+                        or type(size) is not int or not 0 < size <= 8_000_000
+                        or member != {"member": name, "format": "BLEND", "bytes": size, "sha256": row["sourceSha256"]}):
+                    raise ValueError("SOURCE_PREVIEW_DIRECT_EVIDENCE")
+                data = subprocess.check_output(["git", "show", "HEAD:" + row["source"]],
+                                               timeout=45, stderr=subprocess.DEVNULL)
+                pointer = ("version https://git-lfs.github.com/spec/v1\noid sha256:" + row["sourceSha256"]
+                           + "\nsize " + str(size) + "\n").encode("ascii")
+                if data == pointer:
+                    data = subprocess.check_output(["git", "lfs", "smudge", "--", row["source"]], input=data,
+                        env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "0"}, timeout=90, stderr=subprocess.DEVNULL)
+                if not data.startswith((b"BLENDER", b"\x1f\x8b", b"\x28\xb5\x2f\xfd")):
+                    raise ValueError("SOURCE_PREVIEW_DIRECT_EVIDENCE")
             else:
                 size = int(subprocess.check_output(["git", "cat-file", "-s", "HEAD:" + row["source"]],
                                                   timeout=30, stderr=subprocess.DEVNULL))
@@ -4035,6 +4071,10 @@ def render_animal_review_candidates(report, out):
                         raise ValueError("SOURCE_PREVIEW_DIRECT_EVIDENCE")
                     inspect_held_animal_glb(data)
                     source = os.path.join(temp, "original.glb")
+                    with open(source, "xb") as handle:
+                        handle.write(data)
+                elif row.get("sharedBlend") is True:
+                    source = os.path.join(temp, "original.blend")
                     with open(source, "xb") as handle:
                         handle.write(data)
                 else:
