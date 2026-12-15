@@ -25794,6 +25794,7 @@ function RENDERERS.gwent()
 	local book = view.cardbook or {}
 	local ledger = book.routine or {}
 	local rewardReady = ledger.practiceCredit or (ledger.duelCredits or 0) > 0
+	local needsLoanReview = book.starterLoanReview == true and #(book.deck or {}) == 0
 	add(function()
 		local row = mkRow(content, "카드 대결", "대결 보상은 준비 중", {
 			{ text = "대결 시작", color = COLORS.gold, onClick = function()
@@ -25806,10 +25807,16 @@ function RENDERERS.gwent()
 		return row
 	end)
 	add(function()
-		local row = mkRow(content, "연습전", if ledger.practiceEarnedToday then "오늘 상자 획득 완료" else "오늘 첫 승리 · 카드 상자 1개", {
-			{ text = "연습 시작", color = COLORS.green, onClick = function()
+		local row = mkRow(content, "연습전", if needsLoanReview then "입문 의뢰 · 대여 덱 확인부터" elseif ledger.practiceEarnedToday then "오늘 상자 획득 완료" else "오늘 첫 승리 · 카드 상자 1개", {
+			{ text = if needsLoanReview then "대여 덱 확인" else "연습 시작", color = COLORS.green, onClick = function()
+				-- Keep the first loan review on the existing deck confirmation path.
+				-- A click into that screen does not itself acknowledge the loan or start a match.
+				local currentBook = view and view.cardbook
+				local reviewRequired = currentBook and currentBook.starterLoanReview == true and #(currentBook.deck or {}) == 0
 				H.openDeck(true, "battle")
-				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
+				if not reviewRequired then
+					task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
+				end
 			end },
 		}, 86)
 		withIcon(row, "Menu", "cc0_shield", nil, 44)
