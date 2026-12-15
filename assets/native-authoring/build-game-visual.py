@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound','palaceCompound'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound','palaceCompound','weathering'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -112,6 +112,10 @@ if ARGS.building_spec_json:
         raise RuntimeError('BUILDING_STYLE_RECTANGULAR_ENTRANCE_REQUIRED')
     if BUILDING_SPEC.get('detailLevel','NEAR') not in ('NEAR','MID','FAR'):
         raise RuntimeError('BUILDING_DETAIL_LEVEL_UNSUPPORTED')
+    weathering=BUILDING_SPEC.get('weathering',0.)
+    if (not isinstance(weathering,(int,float)) or isinstance(weathering,bool)
+            or not math.isfinite(weathering) or not 0.<=weathering<=1.):
+        raise RuntimeError('BUILDING_WEATHERING_INVALID')
     purpose=BUILDING_SPEC.get('purpose','HOUSE')
     if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE','VAULTED_HALL'):
         raise RuntimeError('BUILDING_PURPOSE_UNSUPPORTED')
@@ -149,7 +153,8 @@ if ARGS.building_spec_json:
     if terrain is not None:
         if (not isinstance(terrain,dict) or not {'frontDrop','backDrop'}<=set(terrain)
                 or set(terrain)-{'frontDrop','backDrop','crossGrade','sampleDrops','retainingWalls',
-                                  'terraceDrops','terraceBreaks','approachGrade','cliffArcade'}
+                                  'terraceDrops','terraceBreaks','approachGrade','cliffArcade',
+                                  'approachDrop','approachDistance'}
                 or any(not isinstance(terrain[key],(int,float)) or isinstance(terrain[key],bool)
                        or not math.isfinite(terrain[key])
                        for key in ('frontDrop','backDrop','crossGrade','approachGrade') if key in terrain)
@@ -190,8 +195,20 @@ if ARGS.building_spec_json:
                     or storeys!=1):
                 raise RuntimeError('BUILDING_CLIFF_ARCADE_UNSUPPORTED')
         samples=terrain.get('sampleDrops')
+        if any(key in terrain for key in ('approachDrop','approachDistance')):
+            # Footprint samples and the centerline of the measured apron are independent.
+            # Cross-slope/terraces keep their existing models; do not infer missing side measurements.
+            if samples is None or terraces is not None or terrain.get('crossGrade',0.)!=0.:
+                raise RuntimeError('BUILDING_TERRAIN_MEASURED_APPROACH_REQUIRES_GRID')
+            for key,low,high in (('approachDrop',.20,2.5),('approachDistance',1.5,6.)):
+                value=terrain.get(key)
+                if (not isinstance(value,(int,float)) or isinstance(value,bool)
+                        or not math.isfinite(value) or not low<=value<=high):
+                    raise RuntimeError('BUILDING_TERRAIN_MEASURED_APPROACH_INVALID')
+            if abs(terrain['approachDrop']-terrain['frontDrop'])/terrain['approachDistance']>.18:
+                raise RuntimeError('BUILDING_TERRAIN_MEASURED_APPROACH_GRADE_UNSUPPORTED')
         if samples is not None:
-            # 정면에서 후면 순서로 3행, 각 행은 좌→우. 출입 쪽은 기존 경사와 연결한다.
+            # 정면에서 후면 순서로 3행, 각 행은 좌→우. 출입 방향 실측은 별도 옵션이다.
             if (not isinstance(samples,list) or len(samples)!=9
                     or any(not isinstance(v,(int,float)) or isinstance(v,bool)
                            or not math.isfinite(v) or not .26<=v<=1.8 for v in samples)):
@@ -353,8 +370,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None,'annex':None,'fortCompound':None,'palaceCompound':None}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound','palaceCompound'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO','structuralBracing':False,'terrainFoundation':None,'annex':None,'fortCompound':None,'palaceCompound':None,'weathering':0.}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm','structuralBracing','terrainFoundation','annex','fortCompound','palaceCompound','weathering'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1537,6 +1554,14 @@ def object_asset():
 # 건축 재질 생성의 단일 책임: 자체 제작과 승인 원본 가공에서 동일한 PBR 표면 사용.
 def architecture_surface_maps(surfaces,surface_size,weathering=0.):
     for mat,kind,period,roughness in surfaces:
+        # One response table reused by authored buildings and existing material reconstruction.
+        crack_gain,erosion_gain,moss_gain,bleach_gain,stain_gain={
+            'BRICK':(.85,1.,.8,.55,.85),'STONE':(.72,1.,1.,.55,.8),
+            'CORAL':(.7,1.,.85,.4,.9),'LATERITE':(.65,1.,.75,.5,.8),
+            'EARTH':(1.,1.,0.,.85,.85),'PLASTER':(1.,.9,.75,.9,1.),
+            'TIMBER':(.8,.8,0.,1.,.75),'SLATE':(.5,.8,.85,.4,.7),
+            'TERRACOTTA':(.65,.8,.95,.55,.8),'AZULEJO':(.2,.35,0.,.2,.5)
+        }.get(kind,(1.,1.,1.,1.,1.))
         height=array('f');colors=array('f');rough=array('f');normals=array('f')
         base=tuple(mat.diffuse_color[:3])
         for iy in range(surface_size):
@@ -1618,15 +1643,23 @@ def architecture_surface_maps(surfaces,surface_size,weathering=0.):
                         erosion=weathering*max(0.,patch)*(.45+.55*joint)
                         if kind in ('STONE','CORAL','BRICK','PLASTER','LATERITE'):
                             moss=weathering*max(0.,min(1.,(patch-.20)*2.4))*(.30+.70*joint)
-                        relief-=.16*crack+.10*erosion
                     elif kind in ('TIMBER','SLATE','TERRACOTTA'):
                         erosion=weathering*max(0.,patch)*.65
                         crack=weathering*.6*max(0.,1.-abs(wave)/.045)*max(0.,patch)
-                        relief-=.09*crack+.08*erosion
-                        if kind in ('SLATE','TERRACOTTA'):
+                        if kind=='TIMBER':
+                            # Wood cracks follow the grain, not the diagonal masonry pattern.
+                            split=math.sin(math.tau*(u*5+.08*math.sin(math.tau*2*v)))
+                            crack=weathering*max(0.,1.-abs(split)/.08)*max(0.,patch)
+                        else:
                             moss=weathering*.55*max(0.,min(1.,(patch-.25)*2.))
-                    bleach=weathering*max(0.,-patch)*.28
-                    stain=weathering*max(0.,math.sin(math.tau*(7*u)+.18*math.sin(math.tau*v)))*max(0.,patch)*.22
+                    elif kind=='AZULEJO':
+                        # Tile wear lives on the grout, not on unbroken glaze.
+                        erosion=weathering*joint*max(0.,patch)
+                        crack=weathering*joint*max(0.,1.-abs(branch)/.065)
+                    crack*=crack_gain;erosion*=erosion_gain;moss*=moss_gain
+                    bleach=weathering*max(0.,-patch)*.28*bleach_gain
+                    stain=weathering*max(0.,math.sin(math.tau*(7*u)+.18*math.sin(math.tau*v)))*max(0.,patch)*.22*stain_gain
+                    relief-=(.16*crack+.10*erosion) if masonry else (.09*crack+.08*erosion)
                     relief=max(0.,min(1.,relief))
                 height.append(relief)
                 mortar=(.40,.36,.29) if kind=='STONE' else (.43,.37,.31)
@@ -1741,7 +1774,8 @@ def building_asset():
         iron=material('Architecture_WroughtIron',(.055,.063,.064),.65,0.)
         iron.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
         surface_periods[iron.name]=1.
-    architecture_surface_maps(surfaces,surface_size)
+    weathering=float(spec.get('weathering',0.))
+    architecture_surface_maps(surfaces,surface_size,weathering)
     thickness=.65 if fort else .30 if north else .38
     opening_h=min(2.75 if warehouse or fort else 2.45 if civic else 2.22,level_h-.42)
     arched=spec.get('entrance','RECTANGULAR')=='ROUND_ARCH'
@@ -1876,7 +1910,13 @@ def building_asset():
         front_drop=float(terrain['frontDrop'])
         back_drop=float(terrain['backDrop'])
         terraces=terrain.get('terraceDrops')
-        slope=float(terrain['approachGrade']) if terraces is not None else (front_drop-back_drop)/d
+        approach_distance=terrain.get('approachDistance')
+        if approach_distance is not None:
+            slope=(float(terrain['approachDrop'])-front_drop)/approach_distance
+        elif terraces is not None:
+            slope=float(terrain['approachGrade'])
+        else:
+            slope=(front_drop-back_drop)/d
         cross_grade=float(terrain.get('crossGrade',0.))
         embed=.12
         corners=[(-hw,-hd),(hw,-hd),(hw,hd),(-hw,hd)]
@@ -1966,6 +2006,8 @@ def building_asset():
         chosen=None
         for count in range(1,17):
             run=landing+count*tread
+            if approach_distance is not None and run>approach_distance:
+                break # do not extrapolate past the end of the measured apron
             approach_drop=front_drop+slope*run
             riser=approach_drop/(count+1)
             # 양쪽 최종 단높이와 모든 수평 디딤판의 가장 높은 지면을 확인한다.
@@ -2025,7 +2067,10 @@ def building_asset():
             'terraceBreakFractions':terrain.get('terraceBreaks'),'terraceStepCount':2 if terraces is not None else 0,
             'cliffArcadeEvidence':cliff_arcade_evidence,
             'stairSideWallCount':retaining_count,'stairSideWallGeometricOnly':True,
-            'approachTerrainModel':'SUPPLIED_APPROACH_GRADE' if terraces is not None else 'EXTRAPOLATED_FRONT_PLANE',
+            'approachTerrainModel':'SUPPLIED_MEASURED_APPROACH' if approach_distance is not None else
+                ('SUPPLIED_APPROACH_GRADE' if terraces is not None else 'EXTRAPOLATED_FRONT_PLANE'),
+            'approachMeasuredDistanceMeters':approach_distance,
+            'approachMeasuredEndDropMeters':terrain.get('approachDrop'),
             'soilPressureVerified':False,
             'floorElevationMeters':0.,'minimumTreadClearanceMeters':min_clearance,
             'approachRiserRangeMeters':[riser-cross_delta,riser+cross_delta],
@@ -3147,6 +3192,9 @@ def building_asset():
         'fortCompoundEvidence':compound_evidence,
         'palaceCompoundEvidence':palace_evidence,
         'terrainFoundationEvidence':terrain_evidence,
+        'weatheringIntensity':weathering,
+        'weatheringMode':'MATERIAL_SPECIFIC_COLOR_NORMAL_ROUGHNESS' if weathering>0. else 'NONE',
+        'weatheringGeometryChanged':False,
         'detailSilhouetteEvidence':silhouette_evidence,
         'openingGeometrySource':openings,
         'openingAndWallDimensionsIndependentOfDetail':True,
