@@ -5639,9 +5639,7 @@ function H.updateHud(p, ship)
 	local captain = view and view.captain
 	local tutorial = if not H.tutorialHidden and captain then captain.step else nil
 	local destination, cue
-	if tutorial == "companion" then
-		destination, cue = "board", "첫 동료"
-	elseif tutorial == "done" and day == 0 then
+	if tutorial == "done" and day == 0 then
 		if (ship.cargoUsed or 0) == 0 then
 			destination, cue = "trade", "첫 특산품"
 		else
@@ -18079,6 +18077,22 @@ do
 		end
 	end
 
+	-- Render and click use the same modal/scene gate and the same actual destination.
+	function H.canUseNextStep(gui)
+		local pg = gui.Parent
+		return gui.Enabled and view ~= nil and (main.Visible or hud.Visible) and not newGameMode and not inField and not sailingNow
+			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not H.openingPending and not sceneHold
+			and pg and not (pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal")
+				or pg:FindFirstChild("CardAcquisitionWindow") or pg:FindFirstChild("JournalWindow") or pg:FindFirstChild("DeckWindow"))
+	end
+
+	function H.guideDestinationKey(tab, step)
+		return table.concat({ tostring(tab), tostring(step.introStage or ""), tostring(step.quest and step.quest.id or ""),
+			tostring(step.page or ""), tostring(step.portId or ""), tostring(step.siteId or ""), tostring(step.goodId or ""),
+			tostring(step.techId or ""), tostring(step.cardId or ""), tostring(step.knowledgeCardId or ""), tostring(step.warId or ""),
+			if step.storyJournal then "journal" elseif step.deck then "deck" elseif step.cardBattle then "battle" else "" }, "|")
+	end
+
 	-- 화면 맨 위 가운데의 '다음 할 일' 띠
 	function H.refreshNextStep()
 		local gui = dock:FindFirstAncestorOfClass("ScreenGui")
@@ -18179,13 +18193,10 @@ do
 			why.Parent = chip
 			chip.Activated:Connect(function()
 				local step = H.currentStep
-				local pg = gui.Parent
-				if not step or not chip.Visible or not pg or H.openingPending or sceneHold
-					or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") or pg:FindFirstChild("CardAcquisitionWindow") then return end
+				if not step or not chip.Visible or not H.canUseNextStep(gui) then return end
 				local current = H.nextStep()
-				if not current or current.introStage ~= step.introStage or current.storyJournal ~= step.storyJournal
-					or current.tab ~= step.tab or current.text ~= step.text
-					or (current.quest and current.quest.id) ~= (step.quest and step.quest.id) then
+				if not current or current.text ~= step.text
+					or H.guideDestinationKey(current.tab, current) ~= H.guideDestinationKey(step.tab, step) then
 					H.refreshNextStep()
 					return
 				end
@@ -18196,10 +18207,7 @@ do
 			H.nextStepChip = chip
 		end
 		local inMenu = main.Visible and not newGameMode and not H.titleMenuOpen
-		local pg = gui.Parent
-		local show = gui.Enabled and view ~= nil and (inMenu or hud.Visible) and not newGameMode and not inField and not sailingNow
-			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not H.openingPending and not sceneHold
-			and pg and not (pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal") or pg:FindFirstChild("CardAcquisitionWindow"))
+		local show = H.canUseNextStep(gui)
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
 		local parent = if inMenu then mainInner else gui
@@ -18211,7 +18219,11 @@ do
 		chip:SetAttribute("HiddenReason", if step then "" elseif not show then string.format("gui=%s view=%s hud=%s main=%s new=%s field=%s sail=%s scene=%s",
 			tostring(gui.Enabled), tostring(view ~= nil), tostring(hud.Visible), tostring(main.Visible), tostring(newGameMode), tostring(inField), tostring(sailingNow), tostring(H.sceneBusy or H.questScenesPlaying)) else "no-step")
 		if not step then
-			if H.lastStepKey then H.markFacility(nil); H.lastStepKey = nil end
+			if H.lastStepKey then
+				H.markFacility(nil)
+				if H.setGuidePulse then H.setGuidePulse(nil) end
+				H.lastStepKey = nil
+			end
 			return
 		end
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
@@ -18237,17 +18249,21 @@ do
 			end
 			chip.Position = UDim2.fromOffset(center, chipTop)
 		end
-		chip.StepText.Text = step.text
-		local detail = step.block or step.progress or step.why
+		local direct = step.introStage ~= nil or step.storyJournal == true or (step.tab == "crew" and step.page == "station")
+		chip.StepText.Text = if direct and H.guideActionLabel then H.guideActionLabel(step) else step.text
+		local detail = step.block or (if direct and chip.StepText.Text ~= step.text then step.text else nil) or step.progress or step.why
 		chip.WhyText.Text = if step.block then "주의 · " .. step.block elseif detail then tostring(detail) else ""
 		chip.WhyText.TextColor3 = if step.block then Color3.fromRGB(255, 166, 135) else Color3.fromRGB(214, 196, 160)
 		chip.WhyText.Visible = detail ~= nil
 		chip.StepText.Position = UDim2.fromOffset(64, if detail then 4 else 13)
-		local key = tostring(step.tab) .. "|" .. tostring(step.text) .. "|" .. tostring(step.portId or "") .. "|" .. tostring(step.siteId or step.cardId or "")
+		local key = H.guideDestinationKey(step.tab, step) .. "|" .. step.text
 		if key ~= H.lastStepKey then
 			H.lastStepKey = key
-			H.markFacility(step.tab)
-			if H.setGuidePulse then H.setGuidePulse(step.tab) end
+			-- An intro modal opens here, not through the tavern/journal/collection shortcuts.
+			H.markFacility(if direct then nil else step.tab)
+			if H.setGuidePulse then
+				H.setGuidePulse(if step.storyJournal then "quest" elseif direct then nil else step.tab)
+			end
 			-- 새 목표가 생기면 띠가 한 번 톡 튀어나온다
 			if not game:GetService("GuiService").ReducedMotionEnabled then
 				local sc = chip:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
@@ -29747,13 +29763,12 @@ end
 
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
 function H.openGuideDestination(tab, step)
-	H.hideBubble()
-	-- 첫 항구의 길잡이는 기존 현재 단계 대화만 표출한다. 클릭만으로 응답·수락·저장을 하지 않는다.
+	-- 첫 항구의 길잡이는 기존 현재 단계 대화만 표출한다. 열기 실패 시 현재 HUD와 창도 보존한다.
 	if step and step.introStage then
-		menuToggle.Visible = false
-		if H.reopenIntroGuide then H.reopenIntroGuide(step.introStage) end
+		if H.reopenIntroGuide and H.reopenIntroGuide(step.introStage) then H.hideBubble() end
 		return
 	end
+	H.hideBubble()
 	-- 저널은 독립 전체 화면이다. 아래 항구 HUD나 시설 메뉴의 표시 상태를 바꾸지 않는다.
 	if step and step.storyJournal then
 		if not H.openStoryJournal(step.quest and step.quest.id) then H.openJournal() end
@@ -29851,16 +29866,14 @@ end
 
 function H.goAdvice(tab, step)
 	if not step then return H.openGuideDestination(tab, nil) end
-	local key = table.concat({tostring(tab), tostring(step.quest and step.quest.id or ""), tostring(step.page or ""),
-		tostring(step.siteId or step.portId or step.goodId or step.techId or step.cardId or step.knowledgeCardId or step.warId or ""),
-		if step.deck then "deck" elseif step.cardBattle then "battle" else ""}, ":")
+	local key = H.guideDestinationKey(tab, step)
 	if H.guideJumpBusy or (H.guideJumpKey == key and os.clock() - (H.guideJumpAt or 0) < 0.65) then return end
 	H.guideJumpBusy = true
 	local ok, err = pcall(H.openGuideDestination, tab, step)
 	H.guideJumpBusy = false
 	if not ok then warn("[Mare] 길잡이 화면 이동 실패:", err); return end
 	H.guideJumpKey, H.guideJumpAt = key, os.clock()
-	H.guideLanding(tab, step)
+	if not step.introStage and not step.storyJournal then H.guideLanding(tab, step) end
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop, enteredFacility)
