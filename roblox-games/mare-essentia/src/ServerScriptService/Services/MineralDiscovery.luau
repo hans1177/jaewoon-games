@@ -106,6 +106,15 @@ return function(D: any, S: any)
 	end
 
 	local A = {}
+	-- Same canonical records, readable from the Journal after leaving the harbor.
+	function A.episodeEvidence(state: any): {[string]: boolean}?
+		local d = deposits.stockholm_mine
+		if not validToken(state.campaignId) or not profile({portId=d.port}) then return nil end
+		local heard = state.storySeen[mark(d,"lead")] == true
+		local surveyed = found(state,d)
+		return {rumor=heard,survey=heard and surveyed,sample=heard and surveyed and state.storySeen[mark(d,"sample")] == true,
+			otherOrigin=state.discovered[d.card] == true and not surveyed}
+	end
 	function A.view(state: any, ctx: Context): {[string]: any}?
 		if not validToken(state.campaignId) or ctx.now == nil then return nil end
 		local d = profile(state)

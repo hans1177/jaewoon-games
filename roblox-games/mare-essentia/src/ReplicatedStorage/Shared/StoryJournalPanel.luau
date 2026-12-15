@@ -2,6 +2,7 @@
 -- One existing CardAcquisitionWindow body: filtered stories, registered world chart, known artwork/rewards.
 local Index=require(script.Parent.StoryJournalIndex)
 local StoryNarrative=require(script.Parent.QuestNarrative)
+local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local P={}
 function P.using(rt)
 	local Instance,Color3,Enum,UDim,UDim2,Vector2,task=rt.Instance,rt.Color3,rt.Enum,rt.UDim,rt.UDim2,rt.Vector2,rt.task
@@ -673,6 +674,30 @@ function P.using(rt)
 			end
 			if selectedVisible and chosen.id==row.next.id and row.status~="done" then
 				right("ActualNextObjective","지금 할 일 · "..(chosen.goal or chosen.title),25,15,false,PAPER_INK)
+				if row.openKind=="stockholmIron" and ctx.onStockholmIron then
+					if chosen.ironBlocked then right("IronActualBlock",chosen.ironBlocked,28,14,false,PAPER_META) end
+					local verb=chosen.ironAction
+					local navigation=({tavern="주점 단서 열기",field="스톡홀름 철광 보기",sample="철광 표본판 보기"})[verb]
+					if navigation then
+						rightButton("IronOpenNativeActivity",navigation,function() ctx.onStockholmIron(verb) end)
+					elseif verb=="review" or verb=="record" then
+						local feedback=right("IronServerFeedback","",18,14,false,PAPER_META)
+						local function submit(value)
+							local message=ctx.onStockholmIron(verb,value)
+							if feedback.Parent and message then feedback.Text=message end
+						end
+						if verb=="review" then
+							for _,find in IronEpisode.Findings do
+								rightButton("IronReview_"..find.id,find.label,function() submit(find.id) end)
+							end
+						else
+							for _,key in {"public","sealed"} do
+								local path=IronEpisode.Conclusions[key]
+								rightButton("IronRecord_"..key,path[3],function() submit(key) end)
+							end
+						end
+					end
+				end
 				local activity=chosen.questId and ctx.journalActivity and ctx.journalActivity(chosen.questId)
 				if activity and ctx.onOpenJournalActivity then
 					rightButton("OpenLinkedJournalActivity",activity,function() ctx.onOpenJournalActivity(chosen.questId) end)
@@ -715,7 +740,7 @@ function P.using(rt)
 				end
 			end
 			-- Opening a known existing path only changes this window's reading state, never an action remote.
-			if selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" then
+			if selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="stockholmIron" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			-- The current selected node and server-derived status are the only reading authority.

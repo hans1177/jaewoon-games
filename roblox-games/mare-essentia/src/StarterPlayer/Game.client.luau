@@ -4488,6 +4488,32 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
 		end,
+		onStockholmIron=function(verb,value)
+			local iron=view and view.stockholmIronEpisode
+			if not iron or iron.action~=verb or not view.player or view.player.portId~="stockholm"
+				or busy or inField or H.sceneBusy or sailingNow then return "스톡홀름의 현재 기록을 다시 열어 주세요." end
+			if verb=="tavern" then
+				close()
+				openTab("board",nil,nil,"visit",true)
+			elseif verb=="field" or verb=="sample" then
+				for _,s in view.sites or {} do
+					if s.id=="stockholm_mine" and s.portId==view.player.portId then
+						H.exploreSiteId,H.exploreArea,H.exploreReturnArea=s.id,"land","resource"
+						close()
+						openTab("explore",nil,nil,nil,true)
+						return
+					end
+				end
+				return "스톡홀름 철광은 지금 열 수 없어요."
+			elseif (verb=="review" or verb=="record") and type(value)=="string" then
+				local result=H.call("StockholmIronInput",{id=iron.id,step=verb,value=value})
+				if result and result.ok and layer.Parent then
+					close()
+					H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key=iron.id})
+				end
+				return result and result.message or "장부 응답을 확인할 수 없어요."
+			end
+		end,
 		onOpenJournalActivity=function(id)
 			if busy or inField or H.sceneBusy then return end
 			local label,mode=H.journalActivityFor(id)
@@ -5988,9 +6014,10 @@ local function call(action, payload, harborFieldSite)
 		return nil
 	end
 	if DEBUG_LOG then print("[Game] call", action, ok, type(result) == "table" and result.ok, type(result) == "table" and result.message or result) end
-	if action == "MineralDiscoveryInput" and result.mineralSync then
+	if ok and type(result)=="table" and action == "MineralDiscoveryInput" and result.mineralSync then
 		if view and view.player and view.player.portId == result.mineralPort then
 			view.mineralDiscovery = result.mineralDiscovery
+			view.stockholmIronEpisode = result.stockholmIronEpisode
 			message, messageOk = result.message, result.ok
 			local y = content.CanvasPosition.Y
 			render()

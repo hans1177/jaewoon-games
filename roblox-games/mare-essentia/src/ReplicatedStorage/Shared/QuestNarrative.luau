@@ -24,6 +24,7 @@ add(require(script.Parent.MareJournalMainChapter3Prose))
 add(require(script.Parent.EastAsiaChapterNarrative))
 add(require(script.Parent.EarlyCampaignWarNarratives))
 add(require(script.Parent.EarlyRegionalQuestNarratives))
+add(require(script.Parent.StockholmIronEpisode).Scenes)
 add(require(script.Parent.RegionalScholarQuestNarratives))
 
 local Narrative = {}

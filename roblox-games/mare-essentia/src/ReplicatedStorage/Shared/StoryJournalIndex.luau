@@ -1,6 +1,7 @@
 --!nonstrict
 -- Read-only journal projection of existing authored stories; never accepts, travels or awards.
 local J = {}
+local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
 local rank={active=1,available=2,clue=3,done=4}
 function J.project(lat,lon)
@@ -329,6 +330,26 @@ function J.collect(ctx,view)
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
+	local mineCase=view.stockholmIronEpisode
+	if mineCase and mineCase.id==IronEpisode.id and normalPort(ctx,IronEpisode.port) then
+		local nodes={}
+		for i,stage in IronEpisode.Stages do
+			local current=mineCase.stage==i
+			local n=node(stage[1],i,stage[2],IronEpisode.port,if mineCase.stage>i then "done" elseif current then "available" else "clue",stage[3])
+			n.questId,n.goal=stage[1],stage[3] -- only the native authored-narrative lookup, not a second quest.
+			if mineCase.stage>2 and i==2 then n.knowledge=IronEpisode.card end
+			if current then n.ironAction,n.ironBlocked=mineCase.action,mineCase.blocked end
+			table.insert(nodes,n)
+		end
+		local ending=mineCase.ending and IronEpisode.Conclusions[mineCase.ending]
+		local last=ending or {"iron_decision","증언을 남기는 법","항만청에 정정본을 접수할 방식을 골라 주세요."}
+		local finish=node(last[1],5,last[2],IronEpisode.port,if ending then "done" elseif mineCase.stage==5 then "available" else "clue",last[3])
+		finish.questId,finish.goal=last[1],last[3]
+		if mineCase.stage==5 then finish.ironAction,finish.ironBlocked=mineCase.action,mineCase.blocked end
+		table.insert(nodes,finish)
+		add({key=IronEpisode.id,name=IronEpisode.title,region="europe",category="research",nodes=nodes,
+			complete=ending~=nil,teaser=IronEpisode.teaser,openKind="stockholmIron"})
+	end
 	-- Some older local activities were only shown in an activity menu. Surface the same
 	-- live server quest in the journal once, without inventing quests or changing a state.
 	local indexed={}

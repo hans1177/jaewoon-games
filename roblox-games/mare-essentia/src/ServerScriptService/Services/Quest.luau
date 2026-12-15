@@ -2,8 +2,19 @@
 -- Quest.luau · 기존 퀘스트 진행 및 자동 보고, 카드 단일 발견 종류 확장
 -- 열림은 자격으로 계산한다. 진행 기록은 실제 첫 행동이나 이미 달성한 정본 증거에서만 생성한다.
 
+local StockholmIronStory=require(script.Parent.StockholmIronStory)
+
 return function(D, S)
 	local handlers = {}
+	function handlers.StockholmIronInput(state,p)
+		return StockholmIronStory.input(D,S,state,p)
+	end
+	local function stockholmIronView(state,ctx,sites)
+		return StockholmIronStory.view(D,S,state,ctx,sites)
+	end
+	local function stockholmIronLore(state,card,lore)
+		return StockholmIronStory.lore(S,state,card,lore)
+	end
 	-- Existing saves can retain any number of legitimately active quests.
 
 	-- 발견·방문·연구처럼 플레이어 상태만으로 진행도가 정해지는 퀘스트는 수락하지 않아도 자동으로 보고된다.
@@ -1008,7 +1019,7 @@ return function(D, S)
 		return D.Quests.CardAcquisition.recordStep(route,active,"Duel")
 	end
 
-	return { handlers = handlers, recordTavernGuest=recordTavernGuest, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
+	return { handlers = handlers, stockholmIronView=stockholmIronView, stockholmIronLore=stockholmIronLore, recordTavernGuest=recordTavernGuest, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
 		courtGround=courtGround,startCourtGround=startCourtGround,recordCourtGround=recordCourtGround,
 		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }

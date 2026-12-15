@@ -1382,7 +1382,7 @@ return function(D, S)
 				image = if found and art then art.image else nil,
 				credit = if found and art then art.credit else nil,
 				level = if found then (state.codexLevel[c.id] or 0) else nil,
-				lore = if found then D.Quests.Kit.loreFor(state, D.Quests.Kit.LORE, c.id) else nil, -- [이야기 카드] 완료한 이야기 단락
+				lore = if found then S.Quest.stockholmIronLore(state,c.id,D.Quests.Kit.loreFor(state, D.Quests.Kit.LORE, c.id)) else nil, -- [이야기 카드] 완료한 이야기 단락
 				quizDone = found and (state :: any).wikiQuiz ~= nil and (state :: any).wikiQuiz[c.id] == true, -- [백과 읽기 퀴즈] 보상 수령 여부
 				upCost = if found and (state.codexLevel[c.id] or 0) < S.Codex.MAX_LEVEL then S.Codex.upgradeCost(c, state.codexLevel[c.id] or 0) else nil,
 			})
@@ -2051,6 +2051,7 @@ return function(D, S)
 		view.seaBoss=state.seaBoss
 		if S.Boss and S.Boss.storyView then view.seaLegends=S.Boss.storyView(state) end
 		view.explorationEcosystem = ExplorationEcosystem.build(D, S, state, ctx, view)
+		view.stockholmIronEpisode = S.Quest.stockholmIronView(state,ctx,view.sites)
 		-- 수동 항해에 반영되는 동료 효과: 항해 속도 보너스→고리 판정 확대, 의사 효과→충돌 후 멈춤 단축
 		local extra: any = {
 			crew = { speed = S.Perk.speedMult(state) - 1, heal = S.Perk.healReduction(state), rookie = D.Voyage.rookie(state.careers.adventure.level) },
