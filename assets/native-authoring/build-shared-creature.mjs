@@ -209,14 +209,28 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
      const a=rings[j][k],b=rings[j+1][k];g.indices.push(a,b,a+1,a+1,b,b+1);
    }
  }
-   function loft(mat,sections,axis,sides=10){
+   function loft(mat,sections,axis,sides=10,camber=0){
      sides=radial(sides);
      const g=groups[mat],rows=[],u=norm(axis);
+     const frames=sections.map(([c,rx,ry],i)=>{
+       const dir=norm(diff(sections[Math.min(i+1,sections.length-1)][0],sections[Math.max(i-1,0)][0])),v=norm(cross(dir,u)),basis=norm(cross(v,dir));
+       return {c,rx,ry,v,basis};
+     });
+     // 곡률은 기존 단면 두께 안에서 깃대의 볼록한 중앙과 낮은 가장자리를 만든다.
+     const point=(i,theta)=>{
+       const {c,rx,ry,v,basis}=frames[i],cs=Math.cos(theta),sn=Math.sin(theta);
+       return add(c,add(mul(basis,rx*cs),mul(v,ry*sn+camber*rx*sn*sn)));
+     };
      for(let i=0;i<sections.length;i++){
-       const [c,rx,ry,a,b=a,w=0]=sections[i],dir=norm(diff(sections[Math.min(i+1,sections.length-1)][0],sections[Math.max(i-1,0)][0])),v=norm(cross(dir,u)),basis=norm(cross(v,dir)),row=[];
+       const [,, ,a,b=a,w=0]=sections[i],{rx,ry,v,basis}=frames[i],row=[];
        for(let k=0;k<=sides;k++){
          const theta=k===sides?0:k*2*Math.PI/sides,cs=Math.cos(theta),sn=Math.sin(theta);
-         row.push(vertex(mat,a,add(c,add(mul(basis,rx*cs),mul(v,ry*sn))),add(mul(basis,cs/rx),mul(v,sn/ry)),k/sides,i/(sections.length-1),b,w));
+         const tangent=diff(point(i,theta+.001),point(i,theta-.001));
+         const longitudinal=diff(point(Math.min(i+1,sections.length-1),theta),point(Math.max(i-1,0),theta));
+         const radialNormal=add(mul(basis,cs/rx),mul(v,sn/ry)),normal=cross(tangent,longitudinal);
+         const length=Math.hypot(...normal),alignment=normal.reduce((sum,x,j)=>sum+x*radialNormal[j],0);
+         const surfaceNormal=length>1e-12&&Math.abs(alignment)>1e-12?mul(normal,alignment<0?-1:1):radialNormal;
+         row.push(vertex(mat,a,point(i,theta),surfaceNormal,k/sides,i/(sections.length-1),b,w));
        }
        rows.push(row);
      }
@@ -240,7 +254,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    // 깃대 방향의 4단면과 6각 단면으로 두께 보존·모바일 경량화.
    function feather(mat,b,c,start,end,width){
      const d=diff(end,start);
-     loft(mat,[[start,width*.20,.012,b,c,.1],[add(start,mul(d,.35)),width,.019,b,c,.35],[add(start,mul(d,.78)),width*.72,.012,c],[end,width*.05,.003,c]],[0,1,0],6);
+     loft(mat,[[start,width*.20,.012,b,c,.1],[add(start,mul(d,.35)),width,.019,b,c,.35],[add(start,mul(d,.78)),width*.72,.012,c],[end,width*.05,.003,c]],[0,1,0],6,.06);
    }
    for(const wing of wings){
      const {side,a,b,c,primary,secondary}=wing,A=world[a],E=world[b],W=world[c];
@@ -392,7 +406,7 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    // 늑대: 몸통·목·주둥이·귀·다리·꼬리의 해부학 단면을 단일 표피로 합성.
    const parts=[];
    function ell(b,c,rad){parts.push({b,dist(p){const q=diff(p,c),k0=Math.hypot(...q.map((x,i)=>x/rad[i])),k1=Math.hypot(...q.map((x,i)=>x/(rad[i]*rad[i])));return k1>1e-10?k0*(k0-1)/k1:-Math.min(...rad);}});}
-   function limb(b,a,z,r0,r1){const v=diff(z,a),l=v.reduce((n,x)=>n+x*x,0);parts.push({b,dist(p){const q=diff(p,a),t=Math.max(0,Math.min(1,q.reduce((n,x,i)=>n+x*v[i],0)/l));return Math.hypot(...diff(q,mul(v,t)))-(r0+(r1-r0)*t);}});}
+   function limb(b,a,z,r0,r1,bulge=0){const v=diff(z,a),l=v.reduce((n,x)=>n+x*x,0);parts.push({b,dist(p){const q=diff(p,a),t=Math.max(0,Math.min(1,q.reduce((n,x,i)=>n+x*v[i],0)/l));const envelope=Math.sin(Math.PI*t)**2*(1-.45*t);return Math.hypot(...diff(q,mul(v,t)))-(r0+(r1-r0)*t+bulge*envelope);}});}
    const center=world[torso],h=world[head];
    ell(wolfChest,add(center,[0,.015,-.29]),[.30,.32,.36]);
    ell(torso,add(center,[0,-.025,.05]),[.24,.23,.38]);
@@ -405,8 +419,8 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    for(const sign of [-1,1])limb(head,add(h,[sign*.11,.12,.015]),add(h,[sign*.15,.32,.035]),.12,.042);
    for(const l of legs){
      const hip=world[l.hip],knee=world[l.knee],foot=world[l.foot];
-     limb(l.hip,add(hip,[0,.15,0]),knee,l.p===0?.145:.16,.105);
-     limb(l.knee,knee,world[l.ankle],.105,.082);
+     limb(l.hip,add(hip,[0,.15,0]),knee,l.p===0?.145:.16,.105,l.p===0?.020:.030);
+     limb(l.knee,knee,world[l.ankle],.105,.082,.009);
      limb(l.ankle,world[l.ankle],foot,.082,.075);
      ell(l.foot,add(foot,[0,-.01,-.043]),[.10,.075,.13]);
    }
@@ -423,7 +437,18 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
    const cache=new Map();
    function edge(a,b){
      const key=a<b?a+':'+b:b+':'+a;if(cache.has(key))return cache.get(key);
-     const t=values[a]/(values[a]-values[b]),p=add(points[a],mul(diff(points[b],points[a]),t)),eps=.002;
+     // 선형 교차점의 오차를 기존 등위면에서 줄인다. 정점 수·공유 교차점·격자 예산은 유지.
+     let left=0,right=1,lv=values[a],rv=values[b];
+     const delta=diff(points[b],points[a]),sample=t=>field(add(points[a],mul(delta,t)));
+     let t=lv/(lv-rv),error=Math.abs(sample(t));
+     for(let i=0;i<8;i++){
+       const mid=(left+right)/2,value=sample(mid);
+       if(Math.abs(value)<error){t=mid;error=Math.abs(value);}
+       if((value<0)===(lv<0)){left=mid;lv=value;}else{right=mid;rv=value;}
+     }
+     const secant=left+(right-left)*lv/(lv-rv);
+     if(Number.isFinite(secant)&&Math.abs(sample(secant))<error)t=secant;
+     const p=add(points[a],mul(delta,t)),eps=.002;
      const n=[0,1,2].map(axis=>{const d=[0,0,0];d[axis]=eps;return field(add(p,d))-field(diff(p,d));});
      const byBone=new Map();for(const q of parts){const d=q.dist(p);byBone.set(q.b,Math.min(byBone.get(q.b)??Infinity,d));}
      // 5번째 관절의 점수를 경계값으로 빼면 상위 네 관절의 교체 시 영향이 0에서 연속적으로 바뀐다.
