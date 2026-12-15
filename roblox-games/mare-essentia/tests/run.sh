@@ -89,7 +89,8 @@ PY
         "$wiki_changes" == 'tools/mare-essentia-upload-assets.mjs' ||
         "$wiki_changes" == $'qa/mare-dropbox-inbox.test.mjs\nroblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
         "$wiki_changes" == $'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
-        "$wiki_changes" == 'tools/devloop/dropbox_inbox.py' ]]; then
+        "$wiki_changes" == 'tools/devloop/dropbox_inbox.py' ||
+        "$wiki_changes" == 'tools/devloop/mybox_backdrop_intake.py' ]]; then
     qa_scope=asset_registration
   fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
