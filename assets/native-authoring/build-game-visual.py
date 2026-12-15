@@ -2332,7 +2332,7 @@ def reconstruct_verified_source():
     architecture=recipe.get('architecture')
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2360,10 +2360,12 @@ def reconstruct_verified_source():
         if rebuild_roof and (not shape_keys or architecture['targetRoof'] not in ('GABLE','HIP','FLAT','DOME','HIP_GABLE') or wall_scale!=1.):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_INVALID')
         storeys=architecture.get('storeys',1)
-        if (type(storeys) is not int or storeys not in (1,2)
-                or (storeys==2 and (architecture.get('scope')!='COMPONENTS' or rebuild_roof or shape_keys
+        if (type(storeys) is not int or storeys not in (1,2,3,4)
+                or (storeys>1 and (architecture.get('scope')!='COMPONENTS' or rebuild_roof or shape_keys
                                    or wall_scale!=1. or architecture['riseScale']!=1.))):
             raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_INVALID')
+        if architecture.get('interior','OPEN') not in ('OPEN','ROOMS') or (architecture.get('interior','OPEN')!='OPEN' and storeys==1):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_INTERIOR_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2543,7 +2545,7 @@ def reconstruct_verified_source():
             'otherVerticesAboveEave':high_unresolved,
             'logicalSegmentationOnly':True,'sourceTopologyPreserved':True,
             'runtimeVerified':False}
-    if architecture is not None and architecture.get('storeys',1)==2:
+    if architecture is not None and architecture.get('storeys',1)>1:
         # 기존 1층 외벽·창호·기초를 보존한다. 혼합 메시와 내부 장애물은 자동 확장하지 않는다.
         allowed={'ROOF','GABLE','WALL','WINDOW','DOOR','FOUNDATION','FLOOR'}
         if any(not roles or len(set(roles))!=1 or set(roles)-allowed or obj.data.shape_keys
@@ -2598,11 +2600,21 @@ def reconstruct_verified_source():
                         and max(p.y for p in pts)>sy0-1.10 and min(p.y for p in pts)<sy1+1.10
                         and max(p.z for p in pts)>ground+.025 and min(p.z for p in pts)<top+.025):
                     raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_INTERIOR_OBSTRUCTION')
+        for obj,roles in structural_roles.items():
+            if roles[0]=='FLOOR' and max((obj.matrix_world @ v.co).z for v in obj.data.vertices)>ground+.15:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_STOREYS_SOURCE_LEVEL_AMBIGUOUS')
+        interior=architecture.get('interior','OPEN')
+        corridor_width=1.25
+        partition_x=sx0-corridor_width
+        if interior=='ROOMS' and (partition_x-ix0<2.35 or (iy1-iy0)*.5<2.35):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_INTERIOR_ROOM_SPACE_INSUFFICIENT')
         storey_plan={'bounds':(xmin,xmax,ymin,ymax,ground,top),'wallThickness':thickness,
+                     'storeys':architecture['storeys'],'interior':interior,'partitionX':partition_x,
                      'inner':(ix0,ix1,iy0,iy1),'shaft':(sx0,sx1,sy0,sy1),
                      'steps':steps,'height':level_h,'wallMat':next(iter(wall_mats)),
                      'floorMat':next(iter(floor_mats))}
-        structural_evidence['storeyExpansion']={'sourceStoreys':1,'targetStoreys':2,
+        structural_evidence['storeyExpansion']={'sourceStoreys':1,'targetStoreys':storey_plan['storeys'],
+            'interiorLayout':interior,'corridorWidthSourceUnits':corridor_width if interior=='ROOMS' else None,
             'sourceStoreysAssumption':'SINGLE_LEVEL_APPROVED_RECTANGULAR_SOURCE',
             'levelHeightSourceUnits':level_h,'wallThicknessSourceUnits':thickness,
             'stairSteps':steps,'stairWidthSourceUnits':1.10,'stairRunSourceUnits':run,
@@ -2721,7 +2733,7 @@ def reconstruct_verified_source():
             height=1+(float(morph.get('height',1))-1)*intensity
             z=pos.z-lo.z
             if storey_plan is not None and role in ('ROOF','GABLE'):
-                return Vector((pos.x,pos.y,pos.z+storey_plan['height']))
+                return Vector((pos.x,pos.y,pos.z+storey_plan['height']*(storey_plan['storeys']-1)))
             if architecture is not None and roof_rebuild is None and (architecture.get('scope','HEIGHT')=='HEIGHT' or role in ('ROOF','GABLE')):
                 # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
                 eave=architecture['eaveRatio']*size.z
@@ -3091,8 +3103,40 @@ def reconstruct_verified_source():
             box=[(x-.04,sy0),(x+.04,sy0),(x+.04,sy1),(x-.04,sy1)]
             verts=[(a,b,z) for z in (top+.90,top+.98) for a,b in box]
             parts.append(('ExpandedLandingRail_'+side,verts,faces,floor_mat))
+        # 동일 계단 축을 층별로 정렬한다. 층간 바닥의 구멍과 시작·도착 착지 영역을 일치시킨다.
+        # 원본 1층은 손대지 않으며 다음 층은 완성된 첫 상층 구조를 그대로 수직 반복한다.
+        template=list(parts)
+        for level in range(2,storey_plan['storeys']):
+            dz=(level-1)*h
+            for name,verts,faces,material in template:
+                parts.append((name+'_'+str(level),[(x,y,z+dz) for x,y,z in verts],faces,material))
+        if storey_plan['interior']=='ROOMS':
+            # 복도는 계단 측면을 따라 연속 확보. 각 방의 출입구는 슬래브 위 2.05 높이로 개방한다.
+            px=storey_plan['partitionX']
+            cy=(iy0+iy1)*.5
+            door_centers=((iy0+cy)*.5,(cy+iy1)*.5)
+            door_half=.48
+            t=.12
+            for level in range(1,storey_plan['storeys']):
+                z0=top+(level-1)*h
+                z1=z0+h-.18
+                segments=[]
+                cursor=iy0
+                for door in door_centers:
+                    segments.extend(((px-t,px,cursor,door-door_half,z0,z1),
+                                     (px-t,px,door-door_half,door+door_half,z0+2.05,z1)))
+                    cursor=door+door_half
+                segments.extend(((px-t,px,cursor,iy1,z0,z1),
+                                 (ix0,px-t,cy-t*.5,cy+t*.5,z0,z1)))
+                for part,(a,b,c,d,e,f) in enumerate(segments):
+                    verts=[(x,y,z) for z in (e,f) for x,y in ((a,c),(b,c),(b,d),(a,d))]
+                    faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+                    parts.append(('ExpandedRoomPartition_%d_%d'%(level,part),verts,faces,mat))
         structural_evidence['storeyExpansion']['generatedPartCount']=len(parts)
-        structural_evidence['storeyExpansion']['upperWindowOpenings']=4
+        structural_evidence['storeyExpansion']['upperWindowOpenings']=4*(storey_plan['storeys']-1)
+        structural_evidence['storeyExpansion']['stairFlights']=storey_plan['storeys']-1
+        structural_evidence['storeyExpansion']['generatedRooms']=2*(storey_plan['storeys']-1) if storey_plan['interior']=='ROOMS' else 0
+        structural_evidence['storeyExpansion']['alignedShafts']=True
         structural_evidence['storeyExpansion']['stairHandrailRuntimeReviewed']=False
         structural_evidence['sourceTopologyPreserved']=False
     if parts:
