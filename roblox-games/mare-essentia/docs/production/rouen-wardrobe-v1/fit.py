@@ -291,12 +291,12 @@ def parallel_blender(arguments,requested=4,allow_partial=False):
  if failed and not allow_partial:raise RuntimeError('WARDROBE_WORKER_FAILED count='+str(len(failed))+' exit='+str(failed[0][1]))
  return failed
 
-def scene_measurement(file,include_cage_uv=False):
+def scene_measurement(file,include_cage_uv=False,measure_body_pattern=False):
  bpy.ops.wm.read_factory_settings(use_empty=True)
  if file.suffix.lower()=='.fbx':bpy.ops.import_scene.fbx(filepath=str(file),use_anim=False)
  else:bpy.ops.import_scene.gltf(filepath=str(file))
  bpy.context.view_layer.update()
- meshes=[]; bones=[]; cage_uv={}
+ meshes=[]; bones=[]; cage_uv={}; body_parts={}; ambiguous_parts=set()
  shapes={bone.custom_shape for arm in bpy.context.scene.objects if arm.type=='ARMATURE'
          for bone in arm.pose.bones if bone.custom_shape is not None}
  for obj in bpy.context.scene.objects:
@@ -305,6 +305,12 @@ def scene_measurement(file,include_cage_uv=False):
    meshes.append({'name':obj.name,'vertices':len(pts),'faces':len(obj.data.polygons),
      'uvLayers':len(obj.data.uv_layers),'min':[min(v[i] for v in pts) for i in range(3)],
      'max':[max(v[i] for v in pts) for i in range(3)]})
+   if measure_body_pattern:
+    # Only anatomical surface names, never cages, accessories or bone displays.
+    name=obj.name.lower().removesuffix('_geo')
+    if name in ('uppertorso','lowertorso','leftupperarm','rightupperarm','leftlowerarm','rightlowerarm'):
+     if name in body_parts:ambiguous_parts.add(name)
+     else:body_parts[name]=(pts,[tuple(p.vertices) for p in obj.data.polygons])
    if include_cage_uv and obj.name.lower().endswith(('_innercage','_outercage')) and obj.data.uv_layers:
     # Original UVs and coordinates are read-only and remain private.
     layer=obj.data.uv_layers.active
@@ -325,6 +331,80 @@ def scene_measurement(file,include_cage_uv=False):
  result={'name':file.name,'sha256':file_hash(file),'meshes':meshes,'bones':bones,
          'excludedBoneDisplayMeshes':sorted(o.name for o in shapes)}
  if include_cage_uv:result['_cageUv']=cage_uv
+ if measure_body_pattern:
+  # [실측 → 재봉 치수] 공식 신체 원본의 실제 표면 단면을 사용한다.
+  # 측정 실패는 기존 케이지 가공을 중단시키지 않고 치수 입력만 보류한다.
+  pattern={'state':'UNAVAILABLE','sourceSha256':result['sha256'],
+    'method':'BODY_SURFACE_SECTION_AND_ARM_REST_AXIS','nativeWearVerified':False,'registrationApproved':False}
+  try:
+   required={'uppertorso','lowertorso','leftupperarm','rightupperarm','leftlowerarm','rightlowerarm'}
+   if set(body_parts)!=required or ambiguous_parts:raise ValueError('BODY_SURFACE_IDENTITY_INCOMPLETE')
+   if any(not math.isfinite(float(c)) for pts,_ in body_parts.values() for point in pts for c in point):
+    raise ValueError('BODY_SURFACE_NONFINITE')
+   joints={}
+   for b in bones:
+    name=b['name'].lower()
+    if name in joints:raise ValueError('BODY_BONE_IDENTITY_AMBIGUOUS')
+    joints[name]=b
+   upper,lower=body_parts['uppertorso'],body_parts['lowertorso']
+   bottom=min(p.z for p in lower[0]);top=max(p.z for p in upper[0])
+   h=top-bottom
+   if not math.isfinite(h) or not .05<=h<=5:raise ValueError('BODY_TORSO_SCALE_UNSUPPORTED')
+   # Actual polygon edge intersection with a section plane, not a guessed
+   # bounding box of the entire character or a cage clearance measurement.
+   def section(part,axis,origin,level,u,v):
+    pts,faces=part;hits=[]
+    for f in faces:
+     for i,idx in enumerate(f):
+      a=pts[idx]-origin;b=pts[f[(i+1)%len(f)]]-origin
+      da=a.dot(axis)-level;db=b.dot(axis)-level
+      if abs(da)<=1e-8:hits.append(a)
+      if da*db<0:hits.append(a+(b-a)*(da/(da-db)))
+    if len(hits)<4:raise ValueError('BODY_SECTION_NOT_RESOLVED')
+    return tuple(max(p.dot(k) for p in hits)-min(p.dot(k) for p in hits) for k in (u,v))
+   z=Vector((0,0,1));x=Vector((1,0,0));y=Vector((0,1,0));origin=Vector((0,0,0))
+   def torso_section(part,fraction):
+    lo=min(p.z for p in part[0]);hi=max(p.z for p in part[0])
+    return section(part,z,origin,lo+(hi-lo)*fraction,x,y)
+   chest=torso_section(upper,.65);waist=torso_section(lower,.84)
+   hip=torso_section(lower,.20);neck=torso_section(upper,.96)
+   arms=[];cuffs=[];lengths=[]
+   for side in ('left','right'):
+    for limb,fraction,destination in (('upperarm',.40,arms),('lowerarm',.85,cuffs)):
+     name=side+limb
+     if name not in joints:raise ValueError('BODY_ARM_JOINT_MISSING')
+     a=Vector(joints[name]['head']);b=Vector(joints[name]['tail'])
+     length=(b-a).length
+     if not math.isfinite(length) or length<=1e-8:raise ValueError('BODY_ARM_AXIS_INVALID')
+     axis=(b-a).normalized();u=axis.cross(y)
+     if u.length<1e-6:u=axis.cross(x)
+     u.normalize();v=axis.cross(u).normalized()
+     # Bone heads/tails define the section direction. Use the actual surface
+     # extent along that axis, so an FBX tail outside the mesh is not a sample.
+     pts=body_parts[name][0];lo=min((p-a).dot(axis) for p in pts);hi=max((p-a).dot(axis) for p in pts)
+     widths=section(body_parts[name],axis,a,lo+(hi-lo)*fraction,u,v)
+     destination.append(max(widths))
+     if limb=='upperarm':lengths.append(length)
+     else:lengths[-1]+=length
+   dims={'torsoHeight':h,'chestWidth':chest[0],'chestDepth':chest[1],
+    'waistWidth':waist[0],'waistDepth':waist[1],'hipWidth':hip[0],'hipDepth':hip[1],
+    'neckWidth':neck[0],'neckDepth':neck[1],'sleeveLength':max(lengths),
+    'upperArmDiameter':max(arms),'cuffDiameter':max(cuffs),'ease':h*.027,'fabricThickness':h*.007}
+   # Same input contract as the existing clothing maker. Do not silently clamp
+   # anatomically incompatible dimensions or claim an actual wear result.
+   if any(not math.isfinite(v) or v<=0 for v in dims.values()) or not all(.08*h<=dims[k]<=1.2*h for k in
+    ('chestWidth','waistWidth','hipWidth','chestDepth','waistDepth','hipDepth','neckWidth','neckDepth','sleeveLength','upperArmDiameter','cuffDiameter')):
+    raise ValueError('BODY_PATTERN_PROPORTION_UNSUPPORTED')
+   if (dims['neckWidth']>=dims['chestWidth'] or dims['neckDepth']>=dims['chestDepth']
+    or dims['upperArmDiameter']>=min(dims['chestDepth'],h*.42)
+    or dims['cuffDiameter']>dims['upperArmDiameter']*1.2):
+    raise ValueError('BODY_PATTERN_SEAM_PROPORTION_UNSUPPORTED')
+   pattern.update({'state':'MEASURED_INPUT_ONLY','styleInput':{'garmentMeasurements':dims},
+    'allowanceMethod':'TORSO_RELATIVE_DESIGN_ALLOWANCES','coordinateFrame':'BLENDER_IMPORTED_BODY_REST',
+    'armPoseFitVerified':False})
+  except (ValueError,KeyError,ArithmeticError) as exc:
+   pattern['reason']=str(exc)
+  result['garmentPatternInput']=pattern
  return result
 
 # [Private cage alignment] Map official UV seam landmarks to the existing source rig.
@@ -643,7 +723,7 @@ def measure_reference(argv):
    print('MARE_WARDROBE_LEARNED_REWORK=0',flush=True)
    return
   print('MARE_WARDROBE_LEARNED_REWORK='+str(len(sources)),flush=True)
- body=scene_measurement(args.body_reference.resolve(),True);template=scene_measurement(args.cage_template.resolve(),True)
+ body=scene_measurement(args.body_reference.resolve(),True,measure_body_pattern=True);template=scene_measurement(args.cage_template.resolve(),True)
  body_uv=body.pop('_cageUv');template_uv=template.pop('_cageUv')
  inners=[v for k,v in template_uv.items() if k.lower().endswith('_innercage')]
  outers=[v for k,v in template_uv.items() if k.lower().endswith('_outercage')]
