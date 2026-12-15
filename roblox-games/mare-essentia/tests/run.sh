@@ -102,7 +102,9 @@ PY
 fi
 # [비공개 복장 제작] 실제 게임/등록/공용 학습 코드가 불변인 정확한 가공기 단독 수정.
 # 변경 범위가 불명확하거나 삭제·신규·혼합 변경이면 원래 검사 범위를 유지한다.
-if [[ "${GITHUB_EVENT_NAME:-}" == pull_request || "${GITHUB_EVENT_NAME:-}" == push ]] &&
+if [[ -n "$scope_file" && -s "$scope_file" ]] &&
+   [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py ]] &&
+   [[ "${GITHUB_EVENT_NAME:-}" == pull_request || "${GITHUB_EVENT_NAME:-}" == push ]] &&
    [[ -n "${GITHUB_EVENT_PATH:-}" && -f "$GITHUB_EVENT_PATH" ]] &&
    python3 - "$ROOT" <<'PY'
 import json, os, pathlib, re, subprocess, sys
