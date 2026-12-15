@@ -11,7 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MOBILE_VFX = game:GetService("UserInputService").TouchEnabled
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
-local CardArt = require(script.Parent:WaitForChild("CardArt")).Art
+local CardArtModule = require(script.Parent:WaitForChild("CardArt"))
+local CardArt = CardArtModule.Art
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
@@ -99,15 +100,13 @@ local CARD_STAGE = {
 
 -- [지역별 오브젝트 도판] 등록·승인된 개별 카드 그림을 우선하고, 없는 카드는 기존 도판을 보존한다.
 local function cardArtworkKey(card)
-	if type(card.id) == "string" then
-		-- [유럽 45장 원화] 규격·화풍 검수 미통과 그림은 손패·전투판·확대창에서 모두 감춘다.
-		-- 카드 자체와 능력·저장값은 유지하며, 다른 배경 이미지로 바꾸지 않는다.
-		local individualArt = "CardArt/" .. card.id
-		if string.match(card.id, "^eu_%d%d$") and not CardArt[card.id] then
-			return nil, if AssetIds[individualArt] then "held" else "missing"
-		end
-		if AssetIds[individualArt] then return individualArt end
-	end
+	return CardArtModule.battleKey(card and card.id)
+end
+
+-- The regular encounter may show a contextual illustration; a deck face may not.
+local function encounterArtworkKey(card)
+	local key, state = cardArtworkKey(card)
+	if key or state == "held" then return key, state end
 	local spec = CARD_STAGE[card.id] or card.stage
 	if not spec then return CARD_SEA end
 	if spec.newArt and AssetIds[spec.newArt] then return spec.newArt end
@@ -4351,29 +4350,50 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end)
 
 		-- 승인되어 연결된 그림과 아직 연결할 수 없는 그림을 구분한다. 다른 카드의 원화는 대신 쓰지 않는다.
+		local cardArtworkBindings = setmetatable({}, { __mode = "k" })
 		function duelLayout.bindArtwork(image, key, unavailable)
 			local id = key and AssetIds[key]
-			image.Image = if id then "rbxassetid://" .. tostring(id) else ""
+			local uri = if id then "rbxassetid://" .. tostring(id) else ""
+			local old = cardArtworkBindings[image]
+			if old and old.connection then old.connection:Disconnect() end
+			image.Image = uri
 			if not opts.cardOnly then return end
-			local notice = image:FindFirstChild("CardArtworkNotice")
-			local state = if id then "registered" else unavailable
-			image:SetAttribute("CardArtworkState", state)
+			local binding = {}
+			cardArtworkBindings[image] = binding
 			image:SetAttribute("CardArtworkKey", if id then key else nil)
-			if not unavailable or id then
-				if notice then notice.Visible = false end
-				return
+			local function showStatus(state)
+				image:SetAttribute("CardArtworkState", state)
+				local notice = image:FindFirstChild("CardArtworkNotice")
+				if state ~= "held" and state ~= "missing" and state ~= "load_unconfirmed" then
+					if notice then notice.Visible = false end
+					return
+				end
+				if not notice then
+					notice = label(image, "", 12, CardTheme.cream, true)
+					notice.Name = "CardArtworkNotice"
+					notice.Position, notice.Size = UDim2.fromScale(0.09, 0.36), UDim2.fromScale(0.82, 0.34)
+					notice.ZIndex, notice.TextScaled, notice.TextWrapped = image.ZIndex, true, true
+					notice.TextStrokeTransparency = 0.65
+					Instance.new("UITextSizeConstraint", notice).MaxTextSize = 13
+				end
+				notice.Text = if state == "held" then t("원화 보류", "Artwork on hold")
+					elseif state == "load_unconfirmed" then t("원화 불러오기 지연", "Artwork load delayed")
+					else t("원화 미등록", "Artwork unavailable")
+				notice.Visible = true
 			end
-			if not notice then
-				notice = label(image, "", 12, CardTheme.cream, true)
-				notice.Name = "CardArtworkNotice"
-				notice.Position, notice.Size = UDim2.fromScale(0.09, 0.36), UDim2.fromScale(0.82, 0.34)
-				notice.ZIndex, notice.TextScaled, notice.TextWrapped = image.ZIndex, true, true
-				notice.TextStrokeTransparency = 0.65
-				Instance.new("UITextSizeConstraint", notice).MaxTextSize = 13
-			end
-			notice.Text = if unavailable == "held" then t("원화 보류", "Artwork on hold")
-				else t("원화 미등록", "Artwork unavailable")
-			notice.Visible = true
+			if not id then showStatus(unavailable or "missing"); return end
+			if image.IsLoaded then showStatus("loaded"); return end
+			showStatus("loading")
+			binding.connection = image:GetPropertyChangedSignal("IsLoaded"):Connect(function()
+				if cardArtworkBindings[image] ~= binding or image.Image ~= uri or not image.IsLoaded then return end
+				binding.connection:Disconnect()
+				binding.connection = nil
+				showStatus("loaded")
+			end)
+			task.delay(5, function()
+				if not image.Parent or cardArtworkBindings[image] ~= binding or image.Image ~= uri then return end
+				showStatus(if image.IsLoaded then "loaded" else "load_unconfirmed")
+			end)
 		end
 
 		-- 불투명한 중립 공용 틀(256×256)은 장식 모서리 및 가장자리만 이용한다.
@@ -4448,7 +4468,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			painting.BackgroundTransparency = 1
 			painting.ScaleType = Enum.ScaleType.Fit
 			painting.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 211, 165)
-			local artKey, unavailable = cardArtworkKey(c)
+			local artKey, unavailable = (if opts.cardOnly then cardArtworkKey else encounterArtworkKey)(c)
 			duelLayout.bindArtwork(painting, artKey, unavailable)
 			painting.Parent = plate
 			local frameArtId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
@@ -4871,6 +4891,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				menu.Visible = not menu.Visible
 			end)
 			menuBtn.Name = "CardBattleMenu"
+			menuBtn.Active, menuBtn.Interactable = true, true
 			menuBtn.Position = UDim2.new(1, -47, 0, 2)
 			menuBtn.Size = UDim2.fromOffset(44, 44)
 			menuIcon:Destroy()
@@ -4880,6 +4901,20 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			menuBtn.ZIndex = 39
 			for _, child in menuBtn:GetDescendants() do
 				if child:IsA("GuiObject") then child.ZIndex = 40 end
+			end
+			-- The active opening-hand backdrop covers the whole board. Keep only the
+			-- existing menu, its controls (including Leave), and its log reachable above it.
+			do
+				local original = {}
+				for _, root in { menuBtn, menu, logBox } do
+					original[root] = root.ZIndex
+					for _, child in root:GetDescendants() do
+						if child:IsA("GuiObject") then original[child] = child.ZIndex end
+					end
+				end
+				duelLayout.openingMenuLayer = function(opening)
+					for item, z in original do item.ZIndex = z + (if opening then 100 else 0) end
+				end
 			end
 			autoBtn.Activated:Connect(function() menu.Visible = false end)
 			local logPad = Instance.new("UIPadding")
@@ -5365,7 +5400,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if leaderProfile then
 				artKey = NavalBattle.leaderArtworkKey(card.leaderId)
 			else
-				artKey, unavailable = cardArtworkKey(card)
+				artKey, unavailable = (if opts.cardOnly then cardArtworkKey else encounterArtworkKey)(card)
 			end
 			duelLayout.bindArtwork(focusImage, artKey, unavailable)
 			focusImage.ImageColor3 = if leaderProfile or (type(card.id) == "string" and AssetIds["CardArt/" .. card.id]) then Color3.new(1, 1, 1) else Color3.fromRGB(239, 214, 174)
@@ -6105,7 +6140,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				image.Size = UDim2.fromScale(0.92, 0.92)
 				image.BackgroundTransparency = 1
 				image.ScaleType = Enum.ScaleType.Fit
-				local artKey, unavailable = cardArtworkKey(c)
+				local artKey, unavailable = (if opts.cardOnly then cardArtworkKey else encounterArtworkKey)(c)
 				duelLayout.bindArtwork(image, artKey, unavailable)
 				image.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 214, 175)
 				image.Parent = art
@@ -6433,39 +6468,52 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		render()
 		if duelLayout.opening then
-			local opening = require(script.Parent:WaitForChild("CardBattleOpening"))
+			local function ready(visualOrder)
+				if finished or not g.Parent or not duelLayout.opening then return end
+				duelLayout.opening, duelLayout.handVisualOrder = false, visualOrder
+				duelLayout.openingMenuLayer(false)
+				g:SetAttribute("CardOpeningHand", nil)
+				render()
+			end
 			g:SetAttribute("CardOpeningHand", true)
-			opening.show({
-				platform = { TweenService = TweenService, TweenInfo = TweenInfo, Instance = Instance, Enum = Enum, task = task,
-					UDim = UDim, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3, ColorSequence = ColorSequence },
-				parent = g, viewport = cardViewport, assets = AssetIds, t = t, round = m.round,
-				hand = m.hand.me, cardName = cardName, reduced = reducedCardMotion,
-				makeCard = function(parent, card) return chip(parent, card, 100, card.power, false) end,
-				remaining = function() return (m.mulligan and m.mulligan.me) or 0 end,
-				canSwap = function() return not finished and not m.over and #m.deck.me > 0 and duelLayout.opening end,
-				deckCenter = function(overlay)
-					local pile = g:FindFirstChild("AlliedDrawPile")
-					return if pile then pile.AbsolutePosition + Vector2.new(duelLayout.pileW / 2, pile.AbsoluteSize.Y / 2) - overlay.AbsolutePosition
-						else Vector2.new(overlay.AbsoluteSize.X * 0.92, overlay.AbsoluteSize.Y * 0.83)
-				end,
-				swap = function(original)
-					if not duelLayout.opening or finished or not g.Parent then return nil end
-					local index = table.find(m.hand.me, original)
-					if not index then return nil end
-					local ok, _, _, action = BC.mulligan(m, "me", index)
-					if not ok or not action then return nil end
-					action[3] = "opening"
-					table.insert(actions, action)
-					Sfx.play("sfx_card_deal", 0.55, 0.98, "sfx_book_turn")
-					return m.hand.me[#m.hand.me]
-				end,
-				ready = function(visualOrder)
-					if finished or not g.Parent then return end
-					duelLayout.opening, duelLayout.handVisualOrder = false, visualOrder
-					g:SetAttribute("CardOpeningHand", nil)
-					render()
-				end,
-			})
+			duelLayout.openingMenuLayer(true)
+			local presented, why = pcall(function()
+				local source = script.Parent:FindFirstChild("CardBattleOpening")
+				if not source or not source:IsA("ModuleScript") then error("Opening hand presenter unavailable") end
+				local opening = require(source)
+				opening.show({
+					platform = { TweenService = TweenService, TweenInfo = TweenInfo, Instance = Instance, Enum = Enum, task = task,
+						UDim = UDim, UDim2 = UDim2, Vector2 = Vector2, Color3 = Color3, ColorSequence = ColorSequence },
+					parent = g, viewport = cardViewport, assets = AssetIds, t = t, round = m.round,
+					hand = m.hand.me, cardName = cardName, reduced = reducedCardMotion,
+					makeCard = function(parent, card) return chip(parent, card, 100, card.power, false) end,
+					remaining = function() return (m.mulligan and m.mulligan.me) or 0 end,
+					canSwap = function() return not finished and not m.over and #m.deck.me > 0 and duelLayout.opening end,
+					deckCenter = function(overlay)
+						local pile = g:FindFirstChild("AlliedDrawPile")
+						return if pile then pile.AbsolutePosition + Vector2.new(duelLayout.pileW / 2, pile.AbsoluteSize.Y / 2) - overlay.AbsolutePosition
+							else Vector2.new(overlay.AbsoluteSize.X * 0.92, overlay.AbsoluteSize.Y * 0.83)
+					end,
+					swap = function(original)
+						if not duelLayout.opening or finished or not g.Parent then return nil end
+						local index = table.find(m.hand.me, original)
+						if not index then return nil end
+						local ok, _, _, action = BC.mulligan(m, "me", index)
+						if not ok or not action then return nil end
+						action[3] = "opening"
+						table.insert(actions, action)
+						Sfx.play("sfx_card_deal", 0.55, 0.98, "sfx_book_turn")
+						return m.hand.me[#m.hand.me]
+					end,
+					ready = ready,
+				})
+			end)
+			if not presented then
+				warn("[MareEssentia] 카드 첫 손패 연출을 건너뜁니다", why)
+				local partial = g:FindFirstChild("MareOpeningHand")
+				if partial then partial:Destroy() end
+				ready(nil) -- Never submit or alter the match; the real hand and turn already exist.
+			end
 		end
 		info.Text = if english then string.format("Row advantage: Melee > Cannon > Ranged > Melee. Leader: %s",
 			englishLeaders[m.leader.me] or "Command")
