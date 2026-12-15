@@ -544,23 +544,23 @@ def measure_reference(argv):
     'strategy':'BOUNDED_OUTER_CLEARANCE','fitRevision':revision,'templateSha256':args.template_sha256}
  if args.learned_only:
   # 기존 비공개 후보 영수증에서 이미 전송된 같은 전략만 중복 제외한다.
-  completed=set();count=0
+  out.mkdir(parents=True,exist_ok=True)
+  completed=set()
   previous=sorted((p for p in out.parent.iterdir() if p!=out and not p.is_symlink() and p.is_dir()
     and re.fullmatch(r'[0-9]{5,15}-[0-9]{1,3}',p.name)),key=lambda p:tuple(map(int,p.name.split('-'))),reverse=True)
-  for prior_run in previous:
+  for prior_run in (previous if args.learning_rework else []):
    report=prior_run/'cage-summary.json'
    try:
     if report.is_symlink() or not report.is_file() or report.stat().st_size>1024*1024:continue
     prior=json.loads(report.read_text(encoding='utf-8'))
     if prior.get('stage')!='PRIVATE_CAGE_CANDIDATES' or prior.get('registrationApproved') is not False or not prior.get('dropboxFiles'):continue
-    count+=1
     uploaded={(item.get('file'),item.get('sha256')) for item in prior['dropboxFiles'] if isinstance(item,dict)}
     for row in prior.get('rows',[]):
      sha=row.get('sourceSha256')
      if sha not in args.learning_rework or row.get('learningRework')!=args.learning_rework[sha]:continue
      if (row.get('file'),row.get('sha256')) in uploaded and any(name==row.get('receipt') for name,_ in uploaded):
       completed.add(sha)
-    if count>=8:break
+    if completed==set(args.learning_rework):break
    except (OSError,ValueError,TypeError,AttributeError):continue
   reference_source=sources[0]
   sources=[src for src in sources if file_hash(src) in args.learning_rework and file_hash(src) not in completed]
