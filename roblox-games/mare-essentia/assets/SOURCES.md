@@ -3368,3 +3368,7 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | relic_gold_weights.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_gold_weights.png |
 | `cardart/` | site_cape_castle.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_cape_castle.png |
 | `cardart/` | af_ahmad_baba_1615.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_ahmad_baba_1615.png |
+| `cardart/` | relic_gamelan.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_gamelan.png |
+| `cardart/` | sa_borobudur_story_reliefs.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/sa_borobudur_story_reliefs.png |
+| `cardart/` | relic_fan.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_fan.png |
+| `cardart/` | ea_jikji_movable_type.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_jikji_movable_type.png |
