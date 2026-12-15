@@ -3732,6 +3732,21 @@ do
 				todo += 1
 			end
 		end
+		local stageProgram = view.academy and view.academy.theatrePrograms
+		if stageProgram and stageProgram.portId == view.player.portId then
+			local remaining = 0
+			for _, program in stageProgram.rows or {} do if program.step ~= "done" then remaining += 1 end end
+			if remaining>0 then
+				local card=goal("공연장 · 전문 공연",stageProgram.why or "기존 공연장에서 오페라와 기악 공연을 모두 올릴 수 있어요.",nil,COLORS.gold)
+				mkButton(card,"공연장 장부 열기",COLORS.paper,UDim2.new(1,0,0,46),function()
+					if not view or not view.player or view.player.portId ~= stageProgram.portId then return end
+					close()
+					H.scholarPage = "academy"
+					openTab("scholar",nil,nil,nil,true)
+				end,true).LayoutOrder=4
+				todo += 1
+			end
+		end
 		local kitchen = view.tavernKitchen
 		if kitchen and kitchen.portId == view.player.portId and kitchen.phase ~= "running" and kitchen.phase ~= "regional_done" then
 			local title = if kitchen.regional then "주점 · 현지 조리법" else "주점 · 요리와 운영권"
@@ -15596,6 +15611,23 @@ function RENDERERS.explore()
 							end
 							return mkRow(content, entry.title, entry.text, buttons, 76)
 						end)
+					end
+					if ac.theatrePrograms then
+						add(function() return mkHeader(content, "공연장 · 전문 공연") end)
+						local programs = ac.theatrePrograms
+						if programs.why then
+							add(function() return mkLabel(content, programs.why, 14, COLORS.muted, true) end)
+						end
+						for _, program in programs.rows do
+							add(function()
+								local buttons = {}
+								if program.action then
+									table.insert(buttons, { text = if program.step == "show" then "공연 올리기" else "리허설 시작",
+										color = COLORS.gold, onClick = function() call("TheatreExchange", { kind = program.action }) end })
+								end
+								return mkRow(content,program.title,program.text or (if program.action then "공연장 장부에 들어온 새 작품." else "공연장 발전 후 진행"),buttons,114)
+							end)
+						end
 					end
 					add(function() return mkHeader(content, "학회 발표 · 공동 연구") end)
 					local orderedPresent = table.clone(ac.present)
