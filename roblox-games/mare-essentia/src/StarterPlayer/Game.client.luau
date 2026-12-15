@@ -25805,6 +25805,7 @@ function RENDERERS.board()
 				H.tavernDishReveal = nil
 				return stage.build(kitchen,event,{Instance=Instance,Vector3=Vector3,Color3=Color3,CFrame=CFrame,
 					resident=guest,workspaceOwner=player.PlayerGui,tweens=game:GetService("TweenService"),
+					UDim2=UDim2,UDim=UDim,Enum=Enum,TweenInfo=TweenInfo,delay=task.delay,
 					reduced=game:GetService("GuiService").ReducedMotionEnabled})
 			end)
 		end

@@ -34,6 +34,7 @@ end
 
 function S.build(state, event, options)
 	local I,V,C,F = options.Instance,options.Vector3,options.Color3,options.CFrame
+	local UDim2,UDim,Enum,TweenInfo = options.UDim2,options.UDim,options.Enum,options.TweenInfo
 	local frame = I.new("Frame")
 	frame.Name = "TavernKitchenScene"
 	frame.Size = UDim2.new(1,-6,0,206)
@@ -163,7 +164,7 @@ function S.build(state, event, options)
 	if guest and event == "taste" and not options.reduced then
 		local start = guest:GetPivot()
 		guest:PivotTo(start * F.Angles(math.rad(7),0,0))
-		task.delay(.32,function()
+		options.delay(.32,function()
 			if guest.Parent and frame:IsDescendantOf(options.workspaceOwner) then guest:PivotTo(start) end
 		end)
 	end
