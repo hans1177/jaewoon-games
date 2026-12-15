@@ -80,7 +80,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -105,6 +105,8 @@ if ARGS.building_spec_json:
         raise RuntimeError('BUILDING_STYLE_SINGLE_STOREY_REQUIRED')
     if BUILDING_SPEC['style'] in ('JOSEON_HANOK','MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT') and BUILDING_SPEC.get('entrance','RECTANGULAR')!='RECTANGULAR':
         raise RuntimeError('BUILDING_STYLE_RECTANGULAR_ENTRANCE_REQUIRED')
+    if BUILDING_SPEC.get('detailLevel','NEAR') not in ('NEAR','MID','FAR'):
+        raise RuntimeError('BUILDING_DETAIL_LEVEL_UNSUPPORTED')
     purpose=BUILDING_SPEC.get('purpose','HOUSE')
     if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE'):
         raise RuntimeError('BUILDING_PURPOSE_UNSUPPORTED')
@@ -1275,6 +1277,12 @@ def building_asset():
     hw,hd=w/2,d/2
     style=spec['style']
     purpose=spec.get('purpose','HOUSE')
+    lod=spec.get('detailLevel','NEAR')
+    # 상세도별 동일 설계 입력을 별도 비공개 출력으로 제작한다. 기존 내보내기/검증 경로 유지.
+    arch_steps={'NEAR':24,'MID':16,'FAR':8}[lod]
+    arch_stones={'NEAR':12,'MID':8,'FAR':4}[lod]
+    column_sides={'NEAR':16,'MID':12,'FAR':8}[lod]
+    roof_steps={'NEAR':12,'MID':8,'FAR':4}[lod]
     shop=purpose=='SHOP'
     warehouse=purpose=='WAREHOUSE'
     civic=purpose=='CIVIC_HALL'
@@ -1306,7 +1314,7 @@ def building_asset():
     timber=material('Architecture_Timber',(.32,.09,.045) if ming else (.20,.12,.07),.82,0.)
     # [건축 재질] 기존 제작기의 직물과 동일한 실제 이미지/PBR 내보내기 방식.
     # 원본 가공 경로에는 적용하지 않으며 외부 텍스처·유료 도구가 필요 없다.
-    surface_size=256 if LOW_POLY else 512
+    surface_size=min(256 if LOW_POLY else 512,{'NEAR':512,'MID':256,'FAR':128}[lod])
     surfaces=((wall,'BRICK' if (north or ming) else 'CORAL' if swahili else 'LATERITE' if malabar else 'TIMBER' if malay else 'EARTH' if (omani or maghreb) else 'STONE' if ottoman else 'PLASTER',1.20,.89),
               (roof,'SLATE' if north else 'PLASTER' if (swahili or omani or maghreb) else 'TERRACOTTA',1.20,.86),
               (stone,'STONE',1.60,.91),(timber,'TIMBER',1.20,.82))
@@ -1475,6 +1483,20 @@ def building_asset():
         mesh=bpy.data.meshes.new(name+'Mesh')
         mesh.from_pydata(verts,[],polys)
         mesh.update()
+        if name=='Architecture_OpeningsWallShell' and lod!='NEAR':
+            # 같은 평면에 있는 벽체 셀의 내부 분할선만 제거한다. 모서리·출입구 경계는 유지.
+            import bmesh
+            bm=bmesh.new()
+            try:
+                bm.from_mesh(mesh)
+                bm.normal_update()
+                bmesh.ops.dissolve_limit(bm,angle_limit=1e-6,use_dissolve_boundaries=False,
+                                         verts=list(bm.verts),edges=list(bm.edges),
+                                         delimit={'NORMAL','MATERIAL'})
+                bm.to_mesh(mesh)
+            finally:
+                bm.free()
+            mesh.update()
         # 실제 미터 단위의 반복 UV. 인접 벽 셀의 줄눈과 재질 크기가 끊기지 않는다.
         uv=mesh.uv_layers.new(name='ArchitectureMetricUV')
         period=surface_periods[mat.name]
@@ -1616,7 +1638,7 @@ def building_asset():
         def roof_z(x):
             q=abs(x)/hw
             return h+rise*(max(0.,1-q)**curve)+eave_lift*(max(0.,q-1)*hw/overhang)**2
-        section=sorted(set([-outer,-hw,0.,hw,outer]+[outer*i/12 for i in range(-12,13)]))
+        section=sorted(set([-outer,-hw,0.,hw,outer]+[outer*i/roof_steps for i in range(-roof_steps,roof_steps+1)]))
         # 실제 지붕 두께를 유지하며 외측 처마 모서리만 위로 들어 올린다.
         rows=(-hd-overhang,-hd,0.,hd,hd+overhang)
         base=[(x,y,roof_z(x)+corner_lift*(max(0.,abs(y)-hd)/overhang)**2*(abs(x)/outer)**2)
@@ -1637,8 +1659,9 @@ def building_asset():
         for side,y0,y1 in (('Front',-hd,-hd+thickness),('Back',hd-thickness,hd)):
             prism('Architecture_HanokGable_'+side,gable,y0,y1,wall)
         # 처마 밑 서까래와 보: 실제 길이 및 위치, 문과 창 개구부 보존.
-        for i in range(max(4,math.ceil(d/.55))):
-            y=-hd+.20+(d-.40)*i/max(1,math.ceil(d/.55)-1)
+        rafter_count=max(4,math.ceil(d/{'NEAR':.55,'MID':.82,'FAR':1.10}[lod]))
+        for i in range(rafter_count):
+            y=-hd+.20+(d-.40)*i/(rafter_count-1)
             for sign in (-1,1):
                 a,b=sorted((sign*(hw-.24),sign*outer))
                 prism('Architecture_Rafter_%d_%s'%(i,'L' if sign<0 else 'R'),
@@ -1672,7 +1695,8 @@ def building_asset():
                 # 반타원 곡선으로 기둥 안쪽부터 연속된 아치 개구부.
                 a=half-.11
                 if a<=.04:continue
-                arc=[(x+a*math.cos(math.pi*(1-k/16)),spring+radius*math.sin(math.pi*(1-k/16))) for k in range(17)]
+                courtyard_steps={'NEAR':16,'MID':12,'FAR':8}[lod]
+                arc=[(x+a*math.cos(math.pi*(1-k/courtyard_steps)),spring+radius*math.sin(math.pi*(1-k/courtyard_steps))) for k in range(courtyard_steps+1)]
                 arc[0]=(x-a,spring);arc[-1]=(x+a,spring)
                 prism('Architecture_CourtyardArcade_%s_%d'%(sign,i),
                       [(x-half,spring)]+arc+[(x+half,spring),(x+half,h-.10),(x-half,h-.10)],y-.11,y+.11,stone)
@@ -1751,12 +1775,15 @@ def building_asset():
                 pieces.extend(((a,b,z0-.045,z0+.045),((a+b)/2-.026,(a+b)/2+.026,z0,z1)))
             if (hanok or ottoman or swahili or ming or edo or malabar or malay) and i not in balconies:
                 divisions=8 if edo else 6 if ming else 4
+                if lod=='MID':divisions=max(2,divisions-2)
+                elif lod=='FAR':divisions=2
                 for k in range(1,divisions):
                     if k==divisions//2:continue
                     x=a+(b-a)*k/divisions
                     pieces.append((x-.017,x+.017,z0,z1))
-                for k in range(1,2 if edo else 4):
-                    z=z0+(z1-z0)*k/(2 if edo else 4)
+                crossbars=2 if edo or lod=='FAR' else 3 if lod=='MID' else 4
+                for k in range(1,crossbars):
+                    z=z0+(z1-z0)*k/crossbars
                     pieces.append((a,b,z-.017,z+.017))
             for k,(x0,x1,lo,hi) in enumerate(pieces):
                 prism('Architecture_WindowFrame_%d_%d'%(i,k),
@@ -1882,16 +1909,16 @@ def building_asset():
     # 실제 공간을 비워둔 출입구 위의 보. 다른 창과 실내를 막지 않는다.
     if arched:
         # 실제 원호 개구부: 절개 상부만 벽과 동일 두께의 곡선 단면으로 채운다.
-        angles=[math.pi*(1-i/24) for i in range(25)]
+        angles=[math.pi*(1-i/arch_steps) for i in range(arch_steps+1)]
         arc=[(arch_radius*math.cos(a),arch_spring+arch_radius*math.sin(a)) for a in angles]
         arc[0],arc[-1]=(-arch_radius,arch_spring),(arch_radius,arch_spring)
         prism('Architecture_ArchSpandrel',arc+[(arch_radius,opening_cut_top),(-arch_radius,opening_cut_top)],
               -hd,-hd+thickness,wall)
         # 석재 아치 띠: 방사형 줄눈이 있는 쐐기석. 통로는 비워 둔다.
         outer_radius=.72
-        for i in range(12):
-            a0=math.pi*(1-i/12)-.006
-            a1=math.pi*(1-(i+1)/12)+.006
+        for i in range(arch_stones):
+            a0=math.pi*(1-i/arch_stones)-.006
+            a1=math.pi*(1-(i+1)/arch_stones)+.006
             profile=[(r*math.cos(a),arch_spring+r*math.sin(a))
                      for r,a in ((arch_radius,a0),(arch_radius,a1),(outer_radius,a1),(outer_radius,a0))]
             prism('Architecture_ArchVoussoir_%02d'%i,profile,-hd-.17,-hd+.005,stone)
@@ -1902,7 +1929,7 @@ def building_asset():
                    (arch_spring-.07,.16),(arch_spring,.17))
             for sign in (-1,1):
                 cx=sign*outer_radius; cy=-hd-.085
-                count=16
+                count=column_sides
                 verts=[(cx+r*math.cos(2*math.pi*i/count),cy+r*math.sin(2*math.pi*i/count),z)
                        for z,r in rings for i in range(count)]
                 polys=[tuple(reversed(range(count)))]
@@ -1990,11 +2017,16 @@ def building_asset():
         'storeys':storeys,'storeyHeightMeters':level_h,
         'stairFlights':storeys-1,'stepsPerFlight':stair_count,
         'stairWidthMeters':stair_width if stair_count else None,
-        'surfaceTextureSize':surface_size,
+        'detailLevel':lod,'surfaceTextureSize':surface_size,
+        'detailSampling':{'roofHalfSegments':roof_steps,'archSegments':arch_steps,
+                          'columnRadialSegments':column_sides},
+        'authoredTriangleCount':sum(len(poly.vertices)-2 for obj in ASSET_OBJECTS for poly in obj.data.polygons),
+        'authoredMeshCount':len(ASSET_OBJECTS),
+        'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
         'surfaceMaterials':[{'kind':kind,'repeatMeters':period,'maps':['BASE_COLOR','NORMAL','ROUGHNESS']}
                             for mat,kind,period,roughness in surfaces],
         'entrance':spec.get('entrance','RECTANGULAR'),
-        'archSegments':12 if arched else 0,'columnCount':2 if columns else 0,
+        'archSegments':arch_stones if arched else 0,'columnCount':2 if columns else 0,
         'generatedGeometry':True,'externalInputs':[],
         'sourceRights':'PROJECT_ORIGINAL_ART','visualQualityApproved':False,
         'registrationApproved':False,'runtimeVerified':False}
