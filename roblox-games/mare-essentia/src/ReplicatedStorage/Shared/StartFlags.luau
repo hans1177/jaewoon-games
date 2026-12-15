@@ -3,12 +3,18 @@
 local StartFlags = {}
 
 local verified = {
+	spain = {shape="saltire", kind="dynastic_emblem", label="부르고뉴 십자 · 왕가 문장 약식"},
 	england = {shape="legacy", kind="flag", label="성 조지 십자"},
 	denmark = {shape="legacy", kind="flag", label="단네브로그"},
 	france = {shape="fleurs", kind="royal_arms", label="프랑수아 1세 왕실 문장 · 약식"},
 	sweden = {shape="crowns", kind="heraldic_device", label="스웨덴 세 왕관 문장 · 약식"},
 	portugal = {shape="christ_cross", kind="maritime_emblem", label="마누엘 1세 시대 왕실·항해 문장 · 그리스도 기사단 십자"},
 }
+local identifiers = table.freeze({
+	england="잉글랜드", denmark="덴마크", france="프랑스", sweden="스웨덴", portugal="포르투갈",
+	spain="에스파냐", netherlands="네덜란드", venice="베네치아", ottoman="오스만",
+	swahili="스와힐리", malabar="말라바르", china="명", japan="일본", korea="조선", new_spain="베라크루스",
+})
 local newSpain = {shape="none", kind="not_established", label="누에바 에스파냐 부왕령 수립 이전"}
 local unavailable = {shape="none", kind="unverified", label="당대 표식 미확인"}
 for _, record in pairs(verified) do table.freeze(record) end
@@ -141,15 +147,34 @@ function StartFlags.bindRenderer(api)
 			polygon(cross, christ, math.clamp(math.floor(size), 14, 22), RED)
 			rect(cross, 0.445, 0.08, 0.11, 0.84, IVORY)
 			rect(cross, 0.10, 0.36, 0.80, 0.11, IVORY)
+		elseif mark.shape == "saltire" then
+			-- Spanish naval history records the red Burgundian device from 1506.
+			-- Ivory is the badge background, not a claim about a historical flag field.
+			local size = math.min(w, h) * 0.93
+			for _, angle in ipairs({-45,45}) do
+				local arm = square(root, 0.5, 0.5, size)
+				arm.Rotation = angle
+				rect(arm, 0, 0.44, 1, 0.12, RED)
+				for i = 1, 3 do
+					local x = i * 0.20
+					rect(arm, x, 0.28, 0.11, 0.23, RED).Rotation = -26
+					rect(arm, x + 0.08, 0.50, 0.11, 0.23, RED).Rotation = -26
+				end
+			end
 		else
 			local text = Instance.new("TextLabel")
 			text.Name = "HistoricalBadgeUnavailable"
-			text.Text = mark.kind == "not_established" and "수립 전" or "미확인"
+			text.Text = identifiers[nationId] or "지역"
 			text.TextColor3 = MARK
 			text.Font = Enum.Font.GothamSemibold
-			text.TextSize = w >= 52 and 12 or 9
+			text.TextScaled = true
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MinTextSize = 6
+			limit.MaxTextSize = w >= 52 and 14 or 11
+			limit.Parent = text
 			text.BackgroundTransparency = 1
-			text.Size = UDim2.fromScale(1, 1)
+			text.Position = UDim2.fromOffset(2, 1)
+			text.Size = UDim2.new(1, -4, 1, -2)
 			text.Parent = root
 		end
 		annotate(root, mark)
