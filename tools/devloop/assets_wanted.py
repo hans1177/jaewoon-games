@@ -3745,10 +3745,11 @@ def render_animal_review_candidates(report, out):
                 with open(proof_path, "rb") as handle:
                     raw = handle.read(MAX_PROOF + 1)
                 proof = json.loads(raw)
-                if (proof.get("refinementVersion") or proof.get("requiredSubjectDetailsMissing") is True
+                if (proof.get("refinementVersion")
                         or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED")
                         or proof.get("intakeMode") == "PRIVATE_ARCHIVE_ONLY"
-                        or re.match(r"^(?:HOLD|BLOCKED|PENDING|REJECTED)(?:_|$)", str(proof.get("registrationStatus", "")))):
+                        or (kind == "Naval" and (proof.get("requiredSubjectDetailsMissing") is True
+                            or re.match(r"^(?:HOLD|BLOCKED|PENDING|REJECTED)(?:_|$)", str(proof.get("registrationStatus", "")))))):
                     continue
                 # 보관/입고의 같은 이름 원본이 다르면 임의 선택 금지.
                 conflict = False
