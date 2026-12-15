@@ -1553,6 +1553,10 @@ def building_asset():
     arch_stones={'NEAR':12,'MID':8,'FAR':4}[lod]
     column_sides={'NEAR':16,'MID':12,'FAR':8}[lod]
     roof_steps={'NEAR':12,'MID':8,'FAR':4}[lod]
+    # 거리별 외곽 오차 허용값(미터). 개구부와 벽 두께는 상세도와 무관하다.
+    silhouette_limit={'NEAR':.005,'MID':.012,'FAR':.025}[lod]
+    silhouette_evidence={'limitMeters':silhouette_limit,'curvedRoofSectionErrorBoundMeters':None,
+                         'archInnerChordSagittaMeters':None,'columnChordSagittaMeters':None}
     shop=purpose=='SHOP'
     warehouse=purpose=='WAREHOUSE'
     civic=purpose=='CIVIC_HALL'
@@ -1806,8 +1810,29 @@ def building_asset():
             q=abs(x)/hw
             return h+rise*(max(0.,1-q)**curve)+eave_lift*(max(0.,q-1)*hw/overhang)**2
         section=sorted(set([-outer,-hw,0.,hw,outer]+[outer*i/roof_steps for i in range(-roof_steps,roof_steps+1)]))
+        # 각 구간은 볼록 곡선이다. 중점 현 오차의 두 배는 구간 최대 현 오차의 상한이다.
+        # 지붕 단면 및 처마 모서리 곡률에 각각 허용값 절반을 배정한다.
+        def section_error(a,b):
+            mid=(a+b)*.5
+            return 2.*max(abs((roof_z(a)+roof_z(b))*.5-roof_z(mid)),
+                          abs((roof_z(a)+roof_z(b))*.5-roof_z(mid)+corner_lift*(b-a)**2/(4*outer*outer)))
+        for _ in range(10):
+            refine=[(a+b)*.5 for a,b in zip(section,section[1:]) if section_error(a,b)>silhouette_limit*.5]
+            if not refine:break
+            section=sorted(set(section+refine))
+            if len(section)>257:raise RuntimeError('BUILDING_LOD_ROOF_SECTION_BUDGET')
+        x_error=max(section_error(a,b) for a,b in zip(section,section[1:]))
+        # 처마 연장부의 y 방향 이차 곡선도 같은 오차 한도로 분할한다.
+        edge_segments=max(1,math.ceil(math.sqrt(corner_lift/silhouette_limit)))
+        if edge_segments>32:raise RuntimeError('BUILDING_LOD_ROOF_EDGE_BUDGET')
+        rows=sorted(set([-hd-overhang*i/edge_segments for i in range(edge_segments+1)]+[0.]+
+                        [hd+overhang*i/edge_segments for i in range(edge_segments+1)]))
+        y_error=corner_lift/(4*edge_segments**2)
+        if x_error+y_error>silhouette_limit+1e-9:
+            raise RuntimeError('BUILDING_LOD_ROOF_SILHOUETTE_LIMIT')
+        silhouette_evidence.update(curvedRoofSectionErrorBoundMeters=x_error+y_error,
+            curvedRoofSectionSamples=len(section),curvedRoofRowSamples=len(rows))
         # 실제 지붕 두께를 유지하며 외측 처마 모서리만 위로 들어 올린다.
-        rows=(-hd-overhang,-hd,0.,hd,hd+overhang)
         base=[(x,y,roof_z(x)+corner_lift*(max(0.,abs(y)-hd)/overhang)**2*(abs(x)/outer)**2)
               for y in rows for x in section]
         m=len(section);n=len(base)
@@ -2076,6 +2101,12 @@ def building_asset():
     # 실제 공간을 비워둔 출입구 위의 보. 다른 창과 실내를 막지 않는다.
     if arched:
         # 실제 원호 개구부: 절개 상부만 벽과 동일 두께의 곡선 단면으로 채운다.
+        # 출입구 원호와 쐐기석의 안쪽 현이 통로에 과도하게 침범하지 않도록 한다.
+        arch_steps=max(arch_steps,math.ceil(math.pi/(2*math.acos(1-min(.5,silhouette_limit/arch_radius)))))
+        arch_stones=max(arch_stones,math.ceil(math.pi/(2*math.acos(1-min(.5,silhouette_limit/arch_radius)))))
+        silhouette_evidence['archInnerChordSagittaMeters']=max(
+            arch_radius*(1-math.cos(math.pi/(2*arch_steps))),
+            arch_radius*(1-math.cos(math.pi/(2*arch_stones))))
         angles=[math.pi*(1-i/arch_steps) for i in range(arch_steps+1)]
         arc=[(arch_radius*math.cos(a),arch_spring+arch_radius*math.sin(a)) for a in angles]
         arc[0],arc[-1]=(-arch_radius,arch_spring),(arch_radius,arch_spring)
@@ -2096,7 +2127,9 @@ def building_asset():
                    (arch_spring-.07,.16),(arch_spring,.17))
             for sign in (-1,1):
                 cx=sign*outer_radius; cy=-hd-.085
-                count=column_sides
+                count=max(column_sides,math.ceil(math.pi/math.acos(1-min(.5,silhouette_limit/.17))))
+                column_sides=count
+                silhouette_evidence['columnChordSagittaMeters']=.17*(1-math.cos(math.pi/count))
                 verts=[(cx+r*math.cos(2*math.pi*i/count),cy+r*math.sin(2*math.pi*i/count),z)
                        for z,r in rings for i in range(count)]
                 polys=[tuple(reversed(range(count)))]
@@ -2191,6 +2224,9 @@ def building_asset():
         'authoredTriangleCount':sum(len(poly.vertices)-2 for obj in ASSET_OBJECTS for poly in obj.data.polygons),
         'authoredMeshCount':len(ASSET_OBJECTS),
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
+        'detailSilhouetteEvidence':silhouette_evidence,
+        'openingGeometrySource':openings,
+        'openingAndWallDimensionsIndependentOfDetail':True,
         'surfaceMaterials':[{'kind':kind,'repeatMeters':period,'maps':['BASE_COLOR','NORMAL','ROUGHNESS']}
                             for mat,kind,period,roughness in surfaces],
         'entrance':spec.get('entrance','RECTANGULAR'),
