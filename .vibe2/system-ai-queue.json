@@ -361266,6 +361266,42 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/vibe2-controller-contract.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-c389806ecb3ae88a27e0f28b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-development-roblox-studio-local-play.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/company-nemotron-design-review.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-development-roblox-studio-local-play.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:33a11bbfd1d8b79bc9bc422b759bfb6667b16361",
+        "qa-auto-source-head:f6fbf63223cae3e8c74ead2d685e8e226b262a2e",
+        "qa-auto-source-blob:d08af8d96774492d4766ddd190e77da13ba30fce:tools/company-nemotron-design-review.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-development-roblox-studio-local-play.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -364195,9 +364231,19 @@
       "createdAt": "2026-12-15T02:15:50.000Z"
     },
     {
+      "runId": "49447535900",
+      "head": "c0bd6f1c082e0fd0b1d99d452cfe6169d8da1813",
+      "createdAt": "2026-12-15T02:32:05.000Z"
+    },
+    {
       "runId": "49448618536",
       "head": "33a11bbfd1d8b79bc9bc422b759bfb6667b16361",
       "createdAt": "2026-12-15T02:39:53.000Z"
+    },
+    {
+      "runId": "49448956511",
+      "head": "f6fbf63223cae3e8c74ead2d685e8e226b262a2e",
+      "createdAt": "2026-12-15T02:42:17.000Z"
     },
     {
       "runId": "49453082455",
