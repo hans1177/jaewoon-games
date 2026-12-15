@@ -93,6 +93,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  # Build an actual surface index in the garment's existing rest coordinates.
  bpy.context.view_layer.update()
  points=[garment.matrix_world@v.co for v in garment.data.vertices]
+ if not points or not all(math.isfinite(c) for p in points for c in p):raise ValueError('WARDROBE_EMPTY_OR_NONFINITE_SURFACE')
+ bounds_min=Vector(tuple(min(p[i] for p in points) for i in range(3)))
+ bounds_max=Vector(tuple(max(p[i] for p in points) for i in range(3)))
  faces=[tuple(p.vertices) for p in garment.data.polygons]
  surface=BVHTree.FromPolygons(points,faces,all_triangles=False)
  # Append/import only the reference cage; its topology and UVs remain intact.
@@ -144,6 +147,7 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  eps=max_offset*0.0001
  moved=0
  largest=0.0
+ eligible=0; missed=0; outside_budget=0; ray_limit=0; exhausted=0
  # Cast outward from each reference vertex; use the farthest cloth surface
  # along that ray, leaving unrelated body areas unchanged. This is a
  # first-pass sculpt candidate, not proof of full enclosure or native fit.
@@ -153,9 +157,26 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   normal=(normal_matrix@v.normal).normalized()
   if normal.length_squared<1e-12:continue
   origin=matrix@v.co
+  eligible+=1
+  # Measure the exact source bounds along the outward ray. A narrow
+  # garment should not spend the full distance budget on every vertex.
+  # Keep the owner-supplied cap; no unverified expansion of the cage.
+  near=0.0; far=float('inf')
+  for axis in range(3):
+   d=normal[axis]; lo=bounds_min[axis]-eps; hi=bounds_max[axis]+eps
+   if abs(d)<1e-12:
+    if origin[axis]<lo or origin[axis]>hi:far=-1.0;break
+   else:
+    a=(lo-origin[axis])/d; b=(hi-origin[axis])/d
+    near=max(near,min(a,b));far=min(far,max(a,b))
+  if far<near:
+   missed+=1;continue
+  if near>max_offset:
+   outside_budget+=1;continue
+  if far>max_offset:ray_limit+=1
   start=origin-normal*eps
   farthest=None
-  distance_left=max_offset+eps
+  distance_left=min(max_offset,far)+eps
   for _ in range(64):
    hit,_,_,distance=surface.ray_cast(start,normal,distance_left)
    if hit is None:break
@@ -165,12 +186,14 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
    distance_left-=advance
    if distance_left<=0:break
    start+=normal*advance
+  else:
+   exhausted+=1
   if farthest is not None:
    offset=min(max_offset,farthest+eps)
    v.co=inv@(origin+normal*offset)
    moved+=1
    largest=max(largest,offset)
- if moved==0:raise ValueError('No outward cloth intersections; check rest alignment')
+ if moved==0:raise ValueError('WARDROBE_NO_OUTWARD_INTERSECTIONS')
  outer.data.update()
  for cage in (inner,outer):
   cage.display_type='WIRE'
@@ -188,6 +211,10 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
   'officialTemplateSha256':template_sha,
   'cageVertices':len(inner.data.vertices),'cageFaces':len(inner.data.polygons),
   'outerMovedVertices':moved,'maxOuterOffset':largest,
+  'fitDiagnostics':{'method':'MEASURED_SOURCE_RAY_BOUNDS','eligibleVertices':eligible,
+   'raysOutsideSourceBounds':missed,'raysOutsideOffsetBudget':outside_budget,
+   'raysLimitedByOffsetBudget':ray_limit,'rayIterationLimitReached':exhausted,
+   'maxOffsetBudget':max_offset,'learningState':'PENDING_NATIVE_EVIDENCE'},
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
   'candidateSha256':file_hash(target),
@@ -226,9 +253,13 @@ def parallel_blender(arguments,requested=4,allow_partial=False):
    threads=max(1,cpu//len(batch))
    def launch(args):
     result=subprocess.run([bpy.app.binary_path,'--background','--factory-startup','--disable-autoexec','--threads',str(threads),'--python-exit-code','1','--python',str(D/'fit.py'),'--',*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace')
-    return args,result.returncode
-   for args,code in pool.map(launch,batch):
-    if code:failed.append((args[0],code))
+    # Retain only known causal codes and source identity, not raw logs.
+    known=('WARDROBE_EMPTY_OR_NONFINITE_SURFACE','WARDROBE_NO_OUTWARD_INTERSECTIONS')
+    reason=next((code for code in known if code in result.stdout),'WARDROBE_WORKER_EXIT')
+    source=args[args.index('--cage-source')+1] if '--cage-source' in args else args[args.index('--measure-one')+1] if '--measure-one' in args else args[0]
+    return Path(source).name,result.returncode,reason
+   for source,code,reason in pool.map(launch,batch):
+    if code:failed.append((source,code,reason))
  if failed and not allow_partial:raise RuntimeError('WARDROBE_WORKER_FAILED count='+str(len(failed))+' exit='+str(failed[0][1]))
  return failed
 
@@ -373,7 +404,9 @@ def prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources):
     raise ValueError('Private candidate identity mismatch')
    rows.append({'source':src.name,'file':blendfile.name,'receipt':proof.name,'sha256':row['candidateSha256']})
  summary={'stage':'PRIVATE_CAGE_CANDIDATES','requested':len(sources),'completed':len(rows),'rows':rows,
-   'rejected':rejected,'workerFailures':len(failed),'nativeWearVerified':False,'registrationApproved':False}
+   'rejected':rejected,'workerFailures':len(failed),
+   'failureEvidence':[{'source':source,'exitCode':code,'reason':reason} for source,code,reason in failed],
+   'learningState':'PENDING_NATIVE_EVIDENCE','nativeWearVerified':False,'registrationApproved':False}
  (out/'cage-summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
  print('MARE_WARDROBE_CANDIDATES='+str(len(rows))+'/'+str(len(sources)),flush=True)
 
