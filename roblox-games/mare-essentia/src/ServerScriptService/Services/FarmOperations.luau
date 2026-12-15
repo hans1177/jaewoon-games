@@ -21,14 +21,18 @@ plot("osaka_rice", "osaka", "오사카 논", "crops", "rice", "Terrain/veg_rice_
 plot("cochin_rice", "cochin", "코친 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
 plot("charleston_rice", "charleston", "찰스턴 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
 F.Plots = table.freeze(plots)
-local function plotById(id, portData)
+local function plotById(id, portData, programs)
 	local normal = plots[id]
 	if normal then return normal end
-	local imported = type(id) == "string" and id:match("^potato:([%w_]+)$")
+	if type(id) ~= "string" then return nil end
+	local product, imported = id:match("^([%w_]+):([%w_]+)$")
+	local rule = product and programs and programs[product]
 	local port = imported and portData and portData.Ports[imported]
-	if not port or not portData.Goods.potato then return nil end
-	return { id = id, port = imported, name = port.name .. " 감자 농장", specialty = "crops",
-		product = "potato", anchor = "farmland", count = 2, portable = true }
+	local good = product and portData and portData.Goods[product]
+	-- Archived potato snapshots remain readable for old non-production callers.
+	if not port or not good or (not rule and product ~= "potato") then return nil end
+	return { id = id, port = imported, name = port.name .. " " .. good.name .. " 농장", specialty = "crops",
+		product = product, anchor = "farmland", count = rule and rule.outputQty or 2, portable = true }
 end
 F.Specialties = table.freeze({ livestock = "목축", orchard = "과수", crops = "작물" })
 F.Actions = table.freeze({ FarmPermitStart = true, FarmStartBatch = true, FarmTend = true,
@@ -63,15 +67,15 @@ local function batch(raw)
 	return { start = raw.start, tended = raw.tended, seedCost = raw.seedCost }
 end
 
-function F.restore(raw, ports)
+function F.restore(raw, ports, programs)
 	if raw == nil then return nil end
 	if type(raw) ~= "table" or raw.version ~= 1 or not whole(raw.revision, 1, MAX)
 		or not whole(raw.xp, 0, MAX) or type(raw.parcels) ~= "table" then return nil end
 	local last = raw.last
 	if type(last) ~= "table" or not token(last.requestId) or type(last.action) ~= "string" or not F.Actions[last.action]
-		or type(last.siteId) ~= "string" or not plotById(last.siteId, ports) then return nil end
+		or type(last.siteId) ~= "string" or not plotById(last.siteId, ports, programs) then return nil end
 	local t = raw.permit
-	local trial = type(t) == "table" and plotById(t.siteId, ports)
+	local trial = type(t) == "table" and plotById(t.siteId, ports, programs)
 	if not trial or not phases[t.phase] or not whole(t.day, 0, MAX) then return nil end
 	local work
 	if t.phase == "growing" or t.phase == "tended" then
@@ -87,7 +91,7 @@ function F.restore(raw, ports)
 	local parcels, usedPorts = {}, {}
 	local count = 0
 	for id, row in pairs(raw.parcels) do
-		local spec = plotById(id, ports)
+		local spec = plotById(id, ports, programs)
 		if spec and usedPorts[spec.port] then return nil end
 		if spec then usedPorts[spec.port] = true end
 		if not spec or type(row) ~= "table" or t.phase ~= "licensed" or row.specialty ~= spec.specialty
@@ -119,15 +123,15 @@ local function sameValue(a, b)
 	return true
 end
 
-function F.matches(raw, marker, ports)
-	return type(marker) == "table" and sameMarker(F.restore(raw, ports), marker)
+function F.matches(raw, marker, ports, programs)
+	return type(marker) == "table" and sameMarker(F.restore(raw, ports, programs), marker)
 end
 
-function F.writeDecision(previous, proposed, marker, ports)
+function F.writeDecision(previous, proposed, marker, ports, programs)
 	if previous == nil and marker == nil and type(proposed) == "table" and proposed.farmOperator == nil then return "write" end
 	if type(previous) ~= "table" or type(proposed) ~= "table" then return "stale" end
-	local old = F.restore(previous.farmOperator, ports)
-	local new = F.restore(proposed.farmOperator, ports)
+	local old = F.restore(previous.farmOperator, ports, programs)
+	local new = F.restore(proposed.farmOperator, ports, programs)
 	if (previous.farmOperator ~= nil and not old) or (proposed.farmOperator ~= nil and not new) then return "stale" end
 	if not marker then
 		if previous.farmOperator == nil and proposed.farmOperator == nil then return "write" end
@@ -198,19 +202,25 @@ function F.restoreScholarReports(raw)
 end
 
 function F.bind(D, S)
-	local Potato = D.PotatoCultivation
+	local programs = D.FarmCultivationPrograms
+	local fields = { potato = D.PotatoCultivation, maize = D.MaizeCultivation }
 	local portData = D.Ports
-	local function restore(r) return F.restore(r, portData) end
+	local function restore(r) return F.restore(r, portData, programs) end
 	local A = {
 		actions = F.Actions, restore = restore,
-		matches = function(raw, marker) return F.matches(raw, marker, portData) end,
-		writeDecision = function(previous, nextData, marker) return F.writeDecision(previous, nextData, marker, portData) end,
-		studyPreserved = function(previous, nextData) return not Potato or Potato.canPreserve(D, previous, nextData) end,
+		matches = function(raw, marker) return F.matches(raw, marker, portData, programs) end,
+		writeDecision = function(previous, nextData, marker) return F.writeDecision(previous, nextData, marker, portData, programs) end,
+		studyPreserved = function(previous, nextData)
+			for _, study in fields do if not study.canPreserve(D, previous, nextData) then return false end end
+			return true
+		end,
 	}
 	local function lawfulPlot(state, portable)
 		if portable then
-			local spec = Potato and plotById("potato:" .. state.portId, portData)
-			local real = spec and Potato.activeFarm(D, S, state)
+			local goodId = if portable == true then "potato" else portable
+			local study = fields[goodId]
+			local spec = study and plotById(goodId .. ":" .. state.portId, portData, programs)
+			local real = spec and study.activeFarm(D, S, state)
 			if not real then return nil, "지금 머문 항구에 사용할 수 있는 농장과 서재가 필요해요." end
 			spec.anchor, spec.asset = real.scene, real.asset
 			return spec
@@ -237,9 +247,9 @@ function F.bind(D, S)
 
 	local function researchStatus(state, spec)
 		if spec.portable then
-			local research = Potato.view(D, S, state)
+			local research = fields[spec.product].view(D, S, state)
 			if research and research.phase == "ready" then return "ready" end
-			return "study", "현재 항구 서재에서 감자 재배 연구를 끝내세요."
+			return "study", "현재 항구 서재에서 " .. D.Ports.Goods[spec.product].name .. " 재배 연구를 끝내세요."
 		end
 		local r, site, card = researchRoute(D, spec)
 		if not r then return "held", "이 농산물의 현지 채집·보고·연구 경로가 아직 준비되지 않았어요." end
@@ -317,7 +327,7 @@ function F.bind(D, S)
 
 	local function occupiedAt(ledger, port)
 		for id in ledger.parcels do
-			local spec = plotById(id, portData)
+			local spec = plotById(id, portData, programs)
 			if spec and spec.port == port then return id end
 		end
 		return nil
@@ -338,7 +348,7 @@ function F.bind(D, S)
 		if spec then research, researchWhy, route = researchStatus(state, spec) end
 		local other = spec and occupiedAt(ledger, spec.port)
 		local blockedPort = other and other ~= spec.id
-		local seed = spec and spec.portable and math.max(0, tonumber(state.cargo.potato) or 0) or nil
+		local seed = spec and spec.portable and math.max(0, tonumber(state.cargo[spec.product]) or 0) or nil
 		local ready = not blockedPort and state._farmOperatorReady == true and not state.pendingBattle and spec ~= nil and research == "ready"
 		return { revision = ledger.revision, xp = ledger.xp, count = count, unlocked = avail, max = 5,
 			nextXp = thresholds[avail + 1], siteId = spec and spec.id, name = spec and spec.name,
@@ -346,7 +356,7 @@ function F.bind(D, S)
 			product = spec and spec.product, productName = spec and D.Ports.Goods[spec.product].name, anchor = spec and spec.anchor,
 			phase = if p then p.phase else "available",
 			quest = if p then { id = "q_farm_first_lease", title = "첫 농장의 운영 장부",
-				siteId = p.siteId, portId = plotById(p.siteId, portData).port, siteName = plotById(p.siteId, portData).name, phase = p.phase } else nil,
+				siteId = p.siteId, portId = plotById(p.siteId, portData, programs).port, siteName = plotById(p.siteId, portData, programs).name, phase = p.phase } else nil,
 			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start,
 			canPermit = ready and p == nil,
 			canOpen = ready and p ~= nil and p.phase == "licensed" and not row and count < avail,
@@ -356,7 +366,7 @@ function F.bind(D, S)
 			canReport = ready and supervised and p.phase == "in_escrow", actionReady = ready == true,
 			research = research, observationSite = route and route.siteId, observationCard = route and route.cardId,
 			studyCard = route and route.studyId, seed = seed, notice = why or researchWhy
-				or (if blockedPort then "이미 이 항구에 운영 중인 농장이 있어요." elseif seed ~= nil and seed < 1 then "감자 파종에는 실제 화물 1개가 필요해요." else nil) or (if state._farmOperatorReady ~= true then "저장이 연결된 뒤 농장을 시작할 수 있어요." else nil) }
+				or (if blockedPort then "이미 이 항구에 운영 중인 농장이 있어요." elseif seed ~= nil and seed < 1 then D.Ports.Goods[spec.product].name .. " 파종에는 실제 화물 1개가 필요해요." else nil) or (if state._farmOperatorReady ~= true then "저장이 연결된 뒤 농장을 시작할 수 있어요." else nil) }
 	end
 
 	function A.prepare(state, action, payload)
@@ -380,8 +390,8 @@ function F.bind(D, S)
 		if state._farmOperatorReady ~= true or state.pendingBattle or not whole(state.day, 0, MAX - 2) then
 			return nil, "현재는 농장 장부를 정산할 수 없어요."
 		end
-		local wantPotato = payload.siteId == "potato:" .. state.portId
-		local spec, why = lawfulPlot(state, wantPotato)
+		local requestedGood = payload.siteId:match("^([%w_]+):" .. state.portId .. "$")
+		local spec, why = lawfulPlot(state, requestedGood)
 		if not spec or spec.id ~= payload.siteId then return nil, why or "현재 항구의 농장을 확인해 주세요." end
 		local status, gate = researchStatus(state, spec)
 		if status ~= "ready" then return nil, gate end
@@ -413,7 +423,7 @@ function F.bind(D, S)
 		elseif action == "FarmStartBatch" then
 			local seed
 			if spec.portable then
-				local block = Potato.plantBlock(D, S, state)
+				local block = fields[spec.product].plantBlock(D, S, state)
 				if block then return nil, block end
 				seed = math.clamp(tonumber(draft.basis[spec.product]) or 0, 0, 100000000)
 				draft.stats = table.clone(state.stats)

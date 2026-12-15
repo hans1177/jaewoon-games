@@ -3754,25 +3754,30 @@ do
 			end
 			todo += 1
 		end
-		local potato = view.potatoStudy
-		if potato and potato.portId == view.player.portId and (potato.phase ~= "card" or potato.seed > 0) then
-			local ready = potato.phase == "ready"
-			local body = if potato.phase == "card" then "가져온 감자에서 지식카드를 만들고 같은 항구 학자에게 보고하세요."
-				elseif potato.phase == "report" then "감자 지식카드를 현지 학자에게 보고해 재배 연구를 시작하세요."
-				elseif potato.phase == "studying" then string.format("현지 재배 연구 진행 중 · 남은 게임 날 %d", potato.daysLeft)
-				elseif view.farmPotatoOperator and view.farmPotatoOperator.actionReady then "연구가 끝났어요. 농장에서 재배하거나 운영권 실습을 진행하세요."
-				else "연구 완료 · 실제 운영할 농장과 항구 상태를 확인하세요."
-			local card = goal("감자 재배 연구", body, nil, COLORS.gold)
-			if not ready or (view.farmPotatoOperator and view.farmPotatoOperator.actionReady) then
-				mkButton(card, if ready then "농장 운영 열기" else "현재 항구 서재", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
-					local now = view and view.potatoStudy
-					if not now or now.portId ~= potato.portId or ready ~= (now.phase == "ready") then return end
-					close()
-					H.goAdvice(if ready then "harbor" else "scholar",
-						{ page = if ready then "build" else "report", portId = now.portId, potatoStudy = true })
-				end, true).LayoutOrder = 4
+		for _, active in ipairs({
+			{ study = view.potatoStudy, farm = view.farmPotatoOperator },
+			{ study = view.maizeStudy, farm = view.farmMaizeOperator },
+		}) do
+			local study, farm = active.study, active.farm
+			if study and study.portId == view.player.portId and (study.phase ~= "card" or study.seed > 0) then
+				local ready = study.phase == "ready"
+				local body = if study.phase == "card" then "가져온 " .. study.title .. " 견본을 살펴 카드를 얻고 현지 학자에게 보고하세요."
+					elseif study.phase == "report" then study.title .. " 지식카드를 현지 학자에게 보고해 재배 연구를 시작하세요."
+					elseif study.phase == "studying" then string.format("현지 재배 연구 진행 중 · 남은 게임 날 %d", study.daysLeft)
+					elseif farm and farm.actionReady then "연구가 끝났어요. 농장에서 재배하거나 운영권 실습을 진행하세요."
+					else "연구 완료 · 실제 운영할 농장과 항구 상태를 확인하세요."
+				local card = goal(study.title .. " 재배 연구", body, nil, COLORS.gold)
+				if not ready or (farm and farm.actionReady) then
+					mkButton(card, if ready then "농장 운영 열기" else "현재 항구 서재", COLORS.paper, UDim2.new(1, 0, 0, 46), function()
+						local now = view and (if study.goodId == "maize" then view.maizeStudy else view.potatoStudy)
+						if not now or now.portId ~= study.portId or ready ~= (now.phase == "ready") then return end
+						close()
+						H.goAdvice(if ready then "harbor" else "scholar",
+							{ page = if ready then "build" else "report", portId = now.portId, potatoStudy = true })
+					end, true).LayoutOrder = 4
+				end
+				todo += 1
 			end
-			todo += 1
 		end
 		if todo == 0 then
 			goal("할 일이 없어요", "항구를 둘러보고 새 의뢰를 찾아보세요.", nil)
@@ -9194,31 +9199,31 @@ function H.renderBusanFarmCourse(role)
 	})
 end
 
-function H.renderPotatoStudy()
-	local study = view and view.potatoStudy
+function H.renderCropStudy(study)
 	if not study or study.portId ~= view.player.portId or (study.phase == "card" and study.seed < 1) then return end
 	local actions = {}
-	local text = if study.phase == "card" then "실제 감자 화물을 표본으로 관찰하세요. 상품은 소비하지 않아요."
-		elseif study.phase == "report" then "감자 카드를 현지 학자에게 보고하면 이 항구에서 재배 연구가 시작돼요. 카드는 도감에 남아요."
+	local text = if study.phase == "card" then "실제 " .. study.title .. " 화물을 표본으로 관찰하세요. 상품은 소비하지 않아요."
+		elseif study.phase == "report" then study.title .. " 카드를 현지 학자에게 보고하면 재배 연구가 시작돼요. 카드는 도감에 남아요."
 		elseif study.phase == "studying" then string.format("이 항구 재배 연구 · 남은 게임 날 %d", study.daysLeft)
-		else "이 항구 재배 연구 완료 · 실제 농장이 있으면 파종에 감자 화물 1개를 써요."
+		else "현지 재배 연구 완료 · 실제 농장 파종에 " .. study.title .. " 화물 1개를 써요."
 	if study.investmentDaysSaved > 0 then text ..= string.format("\n이 항구의 서재 투자 완공으로 %d일 단축", study.investmentDaysSaved) end
 	if study.phase == "card" or study.canReport then
-		table.insert(actions, { text = if study.phase == "card" then "감자 표본 관찰" else "감자 카드 보고", color = COLORS.gold, onClick = function()
-			local now = view and view.potatoStudy
+		table.insert(actions, { text = if study.phase == "card" then study.title .. " 표본 관찰" else study.title .. " 카드 보고", color = COLORS.gold, onClick = function()
+			local now = view and (if study.goodId == "maize" then view.maizeStudy else view.potatoStudy)
 			if not now or now.portId ~= study.portId or now.phase ~= study.phase then return end
 			if now.phase == "card" and now.seed >= 1 then
-				call("FarmInspectPotato", { goodId = "potato" })
+				call("FarmInspectCrop", { goodId = now.goodId })
 			elseif now.canReport then
-				call("ReportKnowledge", { scholarId = "port_report", cultivationGoodId = "potato", cardId = now.cardId })
+				call("ReportKnowledge", { scholarId = "port_report", cultivationGoodId = now.goodId, cardId = now.cardId })
 			end
 		end })
 	end
-	add(function() return mkRow(content, "감자 · 현지 재배 연구", text, actions, 100) end)
+	add(function() return mkRow(content, study.title .. " · 현지 재배 연구", text, actions, 100) end)
 end
 
 function H.submitFarmTask(action, revision, siteId)
-	local current = view and (if siteId:match("^potato:") then view.farmPotatoOperator else view.farmOperator)
+	local current = view and (if siteId:match("^potato:") then view.farmPotatoOperator
+		elseif siteId:match("^maize:") then view.farmMaizeOperator else view.farmOperator)
 	if not current or current.actionReady ~= true or current.siteId ~= siteId or current.revision ~= revision then return end
 	local key = action .. ":" .. siteId .. ":" .. tostring(revision)
 	local request = H.farmRequest
@@ -9815,6 +9820,11 @@ function RENDERERS.harbor()
 	end
 	if view.farmPotatoOperator and view.farmPotatoOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmPotatoOperator, {
+			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+		})
+	end
+	if view.farmMaizeOperator and view.farmMaizeOperator.research == "ready" then
+		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmMaizeOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
 		})
 	end
@@ -24544,7 +24554,8 @@ function RENDERERS.scholar()
 	H.addWorkshopNotice("scholar")
 	if H.scholarPage ~= "quiz" then
 		H.renderBusanFarmCourse("scholar")
-		H.renderPotatoStudy()
+		H.renderCropStudy(view.potatoStudy)
+		H.renderCropStudy(view.maizeStudy)
 		H.renderHarborOpeningLeads("scholar")
 	end
 	H.exploreScholarView = true
