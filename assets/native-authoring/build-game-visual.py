@@ -85,7 +85,7 @@ if ARGS.building_spec_json:
     BUILDING_SPEC=json.loads(ARGS.building_spec_json)
     if (not isinstance(BUILDING_SPEC,dict)
             or not {'style','width','depth','wallHeight'}<=set(BUILDING_SPEC)
-            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel'}):
+            or set(BUILDING_SPEC)-{'style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','detailLevel','interiorLayout','roofForm'}):
         raise RuntimeError('BUILDING_SPEC_FIELDS_INVALID')
     if BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','JOSEON_HANOK','OTTOMAN_TIMBER','SWAHILI_CORAL',
                                       'MING_BRICK','EDO_MACHIYA','MALABAR_LATERITE','MALAY_STILT',
@@ -113,9 +113,21 @@ if ARGS.building_spec_json:
     if BUILDING_SPEC.get('detailLevel','NEAR') not in ('NEAR','MID','FAR'):
         raise RuntimeError('BUILDING_DETAIL_LEVEL_UNSUPPORTED')
     purpose=BUILDING_SPEC.get('purpose','HOUSE')
-    if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE'):
+    if purpose not in ('HOUSE','SHOP','WAREHOUSE','CIVIC_HALL','FORT_GATEHOUSE','VAULTED_HALL'):
         raise RuntimeError('BUILDING_PURPOSE_UNSUPPORTED')
-    if purpose!='HOUSE':
+    roof_form=BUILDING_SPEC.get('roofForm','AUTO')
+    if roof_form not in ('AUTO','DOME','BARREL_VAULT'):
+        raise RuntimeError('BUILDING_ROOF_FORM_UNSUPPORTED')
+    if purpose=='VAULTED_HALL':
+        if (storeys!=1 or BUILDING_SPEC.get('interiorLayout','OPEN')!='OPEN'
+                or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','OTTOMAN_TIMBER')
+                or roof_form=='AUTO' or (roof_form=='DOME' and BUILDING_SPEC['style']!='OTTOMAN_TIMBER')
+                or BUILDING_SPEC['width']<7.2 or BUILDING_SPEC['depth']<6.0
+                or BUILDING_SPEC['wallHeight']<3.4):
+            raise RuntimeError('BUILDING_VAULTED_HALL_SPEC_UNSUPPORTED')
+    elif roof_form!='AUTO':
+        raise RuntimeError('BUILDING_CUSTOM_ROOF_REQUIRES_VAULTED_HALL')
+    if purpose not in ('HOUSE','VAULTED_HALL'):
         # 지원하지 않는 역사적 시설을 주거 모델로 대신 생성하지 않는다.
         allowed=('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OMANI_EARTH') if purpose=='FORT_GATEHOUSE' else ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK')
         if BUILDING_SPEC['style'] not in allowed or storeys!=1:
@@ -126,6 +138,13 @@ if ARGS.building_spec_json:
             raise RuntimeError('BUILDING_PURPOSE_WIDTH_INSUFFICIENT')
         if BUILDING_SPEC['wallHeight']< (3.4 if purpose in ('WAREHOUSE','FORT_GATEHOUSE') else 3.0):
             raise RuntimeError('BUILDING_PURPOSE_HEIGHT_INSUFFICIENT')
+    # 실내 평면은 기존 층수 규격을 만족하는 주거 양식에만 명시적으로 적용한다.
+    interior=BUILDING_SPEC.get('interiorLayout','OPEN')
+    if interior not in ('OPEN','TWO_ROOMS'):
+        raise RuntimeError('BUILDING_INTERIOR_LAYOUT_UNSUPPORTED')
+    if interior=='TWO_ROOMS' and (purpose!='HOUSE'
+            or BUILDING_SPEC['style'] not in ('IBERIAN_TERRACOTTA','NORTH_SEA_BRICK','OTTOMAN_TIMBER')):
+        raise RuntimeError('BUILDING_INTERIOR_STYLE_OR_STOREYS_UNSUPPORTED')
     if storeys>1:
         wall_t=.30 if BUILDING_SPEC['style']=='NORTH_SEA_BRICK' else .38
         step_count=math.ceil(BUILDING_SPEC['wallHeight']/.18)
@@ -216,8 +235,8 @@ if BUILDING_SPEC is not None and ARGS.building_learning_source is not None:
             raise RuntimeError('BUILDING_LEARNING_RECEIPT_MISMATCH')
         # 동일 자산·문화권·치수·용도·통행 구조만 허용하고 명시된 값을 덮지 않는다.
         defaults={'entrance':'RECTANGULAR','columns':False,'storeys':1,
-                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR'}
-        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose'):
+                  'regionalDetails':False,'purpose':'HOUSE','detailLevel':'NEAR','interiorLayout':'OPEN','roofForm':'AUTO'}
+        for key in ('style','width','depth','wallHeight','entrance','columns','storeys','regionalDetails','purpose','interiorLayout','roofForm'):
             if BUILDING_SPEC.get(key,defaults.get(key))!=prior_spec.get(key,defaults.get(key)):
                 raise RuntimeError('BUILDING_LEARNING_DESIGN_MISMATCH')
         prior_lod=prior_spec.get('detailLevel','NEAR')
@@ -1553,6 +1572,10 @@ def building_asset():
     arch_stones={'NEAR':12,'MID':8,'FAR':4}[lod]
     column_sides={'NEAR':16,'MID':12,'FAR':8}[lod]
     roof_steps={'NEAR':12,'MID':8,'FAR':4}[lod]
+    # 거리별 외곽 오차 허용값(미터). 개구부와 벽 두께는 상세도와 무관하다.
+    silhouette_limit={'NEAR':.005,'MID':.012,'FAR':.025}[lod]
+    silhouette_evidence={'limitMeters':silhouette_limit,'curvedRoofSectionErrorBoundMeters':None,
+                         'archInnerChordSagittaMeters':None,'columnChordSagittaMeters':None}
     shop=purpose=='SHOP'
     warehouse=purpose=='WAREHOUSE'
     civic=purpose=='CIVIC_HALL'
@@ -1713,8 +1736,57 @@ def building_asset():
         faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
         return mesh_object(name,verts,faces,mat)
     prism('Architecture_Foundation',[(-hw,-.26),(hw,-.26),(hw,0.),(-hw,0.)],-hd,hd,timber if malay else stone)
+    # [실내 평면] 앞쪽 공용 홀, 뒤쪽 독립 방 두 개와 실제 벽체 개구부.
+    # 동일한 닫힌 메시·미터 UV·재질을 모든 거리 단계에서 사용한다.
+    interior=spec.get('interiorLayout','OPEN')
+    interior_door_width=.96
+    interior_door_height=2.10
+    partition_half=.08
+    interior_stair_clearance=None
+    if interior=='TWO_ROOMS' and storeys==1:
+        ix=hw-thickness
+        iy=hd-thickness
+        centers=(-ix/2,ix/2)
+        # 두 출입구가 뚫린 하나의 연속 벽 단면(바닥까지 열린 문).
+        profile=[(-ix,0.)]
+        for center in centers:
+            a=center-interior_door_width/2
+            b=center+interior_door_width/2
+            profile.extend(((a,0.),(a,interior_door_height),
+                            (b,interior_door_height),(b,0.)))
+        profile.extend(((ix,0.),(ix,level_h),(-ix,level_h)))
+        prism('Architecture_InteriorDoorWall',profile,-partition_half,partition_half,wall)
+        # 회전 압출은 X/Z 단면의 X를 -Y로 변환한다. 기존 외벽 안쪽까지만 연결.
+        prism('Architecture_InteriorRoomDivider',
+              [(-iy,0.),(-partition_half,0.),(-partition_half,level_h),(-iy,level_h)],
+              -partition_half,partition_half,wall,True)
     stair_count=math.ceil(level_h/.18) if storeys>1 else 0
     stair_width=1.10
+    if interior=='TWO_ROOMS' and storeys>1:
+        # 계단은 기존 우측 위치를 그대로 사용. 좌측 두 방과 층별 공용 통로를 분리한다.
+        ix=hw-thickness
+        iy=hd-thickness
+        divider_x=-.75  # 정면 중앙 출입구와 우측 계단을 침범하지 않는다.
+        # 기존 계단 왼쪽 난간 바깥부터 칸막이까지의 유효 폭.
+        stair_left=ix-.12-stair_width
+        interior_stair_clearance=stair_left-(divider_x+partition_half)
+        for floor in range(storeys):
+            z=floor*level_h
+            top=z+level_h-(.18 if floor<storeys-1 else 0.)
+            # 회전 압출의 단면 X는 실제 -Y. 양쪽 방 문은 각 층 바닥에서 시작한다.
+            profile=[(-iy,z)]
+            for center in (-iy/2,iy/2):
+                a=center-interior_door_width/2
+                b=center+interior_door_width/2
+                profile.extend(((a,z),(a,z+interior_door_height),
+                                (b,z+interior_door_height),(b,z)))
+            profile.extend(((iy,z),(iy,top),(-iy,top)))
+            prism('Architecture_InteriorCorridorWall_%d'%floor,profile,
+                  divider_x-partition_half,divider_x+partition_half,wall,True)
+            prism('Architecture_InteriorRoomDivider_%d'%floor,
+                  [(-ix,z),(divider_x-partition_half,z),
+                   (divider_x-partition_half,top),(-ix,top)],
+                  -partition_half,partition_half,wall)
     if storeys>1:
         # 동일한 층고에서 계단 상하 공간을 연속 확보한다. 바닥은 실제 개구부가 있는 링 메시.
         step_run=.26
@@ -1775,7 +1847,75 @@ def building_asset():
     outer=hw+overhang
     edge=h-rise*overhang/hw
     t=.13 if north else .18
-    if fort:
+    roof_form=spec.get('roofForm','AUTO')
+    roof_type=roof_form if roof_form!='AUTO' else (
+        'GATEHOUSE_PARAPET' if fort else 'CURVED_GABLE' if (hanok or ming or edo)
+        else 'OPEN_COURTYARD' if maghreb else 'FLAT_PARAPET' if (swahili or omani) else 'HIP' if hip else 'GABLE')
+    if roof_form=='DOME':
+        # 복합 지붕: 직사각형 석조 슬래브의 원형 개구부와 속이 빈 돔을 정확히 연결.
+        # 실존 사원이나 특정 시설의 복제품으로 승인하지 않는다.
+        r=min(hw,hd)*.78
+        t=.18
+        ri=r-t
+        dome_h=r*.72
+        spring=h+t
+        rise=t+dome_h
+        count=roof_steps*4
+        # 꼭짓점 각도까지 포함하여 직사각 외곽이 거리 단계마다 잘리지 않도록 한다.
+        angles=sorted(set([2*math.pi*k/count for k in range(count)]+
+                          [math.atan2(y,x)%(2*math.pi) for x in (-hw,hw) for y in (-hd,hd)]))
+        # 정사각 또는 축 방향의 사실상 동일 각은 한 점으로 합친다.
+        angles=[a for i,a in enumerate(angles) if i==0 or a-angles[i-1]>1e-8]
+        n=len(angles)
+        rays=[(math.cos(a),math.sin(a)) for a in angles]
+        perimeter=[(u*min(hw/max(abs(u),1e-12),hd/max(abs(v),1e-12)),
+                    v*min(hw/max(abs(u),1e-12),hd/max(abs(v),1e-12))) for u,v in rays]
+        inner=[(ri*u,ri*v) for u,v in rays]
+        verts=[(x,y,z) for z in (h,spring) for x,y in perimeter+inner]
+        polys=[]
+        for i in range(n):
+            j=(i+1)%n
+            polys.extend(((i,i+n,j+n,j),(i+2*n,j+2*n,j+3*n,i+3*n),
+                          (i,j,j+2*n,i+2*n),(i+n,i+3*n,j+3*n,j+n)))
+        mesh_object('Architecture_DomeSupportRoof',verts,polys,stone)
+        # 양쪽 곡면과 하나씩의 꼭짓점, 하단 연결 띠로 닫힌 돔 셸을 만든다.
+        rings=roof_steps
+        verts=[];polys=[]
+        for radius,height in ((r,dome_h),(ri,dome_h-t)):
+            for k in range(rings):
+                a=math.pi*k/(2*rings)
+                verts.extend((radius*math.cos(a)*u,radius*math.cos(a)*v,
+                              spring+height*math.sin(a)) for u,v in rays)
+            verts.append((0.,0.,spring+height))
+        stride=rings*n+1
+        for layer in range(2):
+            off=layer*stride
+            for k in range(rings-1):
+                for i in range(n):
+                    j=(i+1)%n
+                    face=(off+k*n+i,off+k*n+j,off+(k+1)*n+j,off+(k+1)*n+i)
+                    polys.append(face if layer==0 else tuple(reversed(face)))
+            for i in range(n):
+                face=(off+(rings-1)*n+i,off+(rings-1)*n+(i+1)%n,off+stride-1)
+                polys.append(face if layer==0 else tuple(reversed(face)))
+        for i in range(n):
+            j=(i+1)%n
+            polys.append((i,stride+i,stride+j,j))
+        mesh_object('Architecture_HollowDomeRoof',verts,polys,stone)
+    elif roof_form=='BARREL_VAULT':
+        # 연속 아치 단면을 건물 깊이만큼 압출. 양쪽 끝벽과 내부 천장 공간을 유지.
+        t=.18
+        rise=hw*.65
+        steps=roof_steps*2
+        arc=[(hw*math.cos(math.pi*(1-k/steps)),
+              h+rise*math.sin(math.pi*(1-k/steps))) for k in range(steps+1)]
+        arc[0]=(-hw,h);arc[-1]=(hw,h)
+        profile=arc+[(x,z+t) for x,z in reversed(arc)]
+        prism('Architecture_BarrelVaultRoof',profile,-hd,hd,stone)
+        gable=[(-hw,h),(hw,h)]+list(reversed(arc[1:-1]))
+        for side,y0,y1 in (('Front',-hd,-hd+thickness),('Back',hd-thickness,hd)):
+            prism('Architecture_VaultEndWall_'+side,gable,y0,y1,wall)
+    elif fort:
         # 방어용 관문 건축의 두꺼운 외벽, 상부 석조 슬래브, 연속 흉벽과 개별 치형.
         rise=.18
         prism('Architecture_GatehouseRoof',[(-hw,h-.12),(hw,h-.12),(hw,h+.18),(-hw,h+.18)],-hd,hd,stone)
@@ -1806,8 +1946,29 @@ def building_asset():
             q=abs(x)/hw
             return h+rise*(max(0.,1-q)**curve)+eave_lift*(max(0.,q-1)*hw/overhang)**2
         section=sorted(set([-outer,-hw,0.,hw,outer]+[outer*i/roof_steps for i in range(-roof_steps,roof_steps+1)]))
+        # 각 구간은 볼록 곡선이다. 중점 현 오차의 두 배는 구간 최대 현 오차의 상한이다.
+        # 지붕 단면 및 처마 모서리 곡률에 각각 허용값 절반을 배정한다.
+        def section_error(a,b):
+            mid=(a+b)*.5
+            return 2.*max(abs((roof_z(a)+roof_z(b))*.5-roof_z(mid)),
+                          abs((roof_z(a)+roof_z(b))*.5-roof_z(mid)+corner_lift*(b-a)**2/(4*outer*outer)))
+        for _ in range(10):
+            refine=[(a+b)*.5 for a,b in zip(section,section[1:]) if section_error(a,b)>silhouette_limit*.5]
+            if not refine:break
+            section=sorted(set(section+refine))
+            if len(section)>257:raise RuntimeError('BUILDING_LOD_ROOF_SECTION_BUDGET')
+        x_error=max(section_error(a,b) for a,b in zip(section,section[1:]))
+        # 처마 연장부의 y 방향 이차 곡선도 같은 오차 한도로 분할한다.
+        edge_segments=max(1,math.ceil(math.sqrt(corner_lift/silhouette_limit)))
+        if edge_segments>32:raise RuntimeError('BUILDING_LOD_ROOF_EDGE_BUDGET')
+        rows=sorted(set([-hd-overhang*i/edge_segments for i in range(edge_segments+1)]+[0.]+
+                        [hd+overhang*i/edge_segments for i in range(edge_segments+1)]))
+        y_error=corner_lift/(4*edge_segments**2)
+        if x_error+y_error>silhouette_limit+1e-9:
+            raise RuntimeError('BUILDING_LOD_ROOF_SILHOUETTE_LIMIT')
+        silhouette_evidence.update(curvedRoofSectionErrorBoundMeters=x_error+y_error,
+            curvedRoofSectionSamples=len(section),curvedRoofRowSamples=len(rows))
         # 실제 지붕 두께를 유지하며 외측 처마 모서리만 위로 들어 올린다.
-        rows=(-hd-overhang,-hd,0.,hd,hd+overhang)
         base=[(x,y,roof_z(x)+corner_lift*(max(0.,abs(y)-hd)/overhang)**2*(abs(x)/outer)**2)
               for y in rows for x in section]
         m=len(section);n=len(base)
@@ -2076,6 +2237,12 @@ def building_asset():
     # 실제 공간을 비워둔 출입구 위의 보. 다른 창과 실내를 막지 않는다.
     if arched:
         # 실제 원호 개구부: 절개 상부만 벽과 동일 두께의 곡선 단면으로 채운다.
+        # 출입구 원호와 쐐기석의 안쪽 현이 통로에 과도하게 침범하지 않도록 한다.
+        arch_steps=max(arch_steps,math.ceil(math.pi/(2*math.acos(1-min(.5,silhouette_limit/arch_radius)))))
+        arch_stones=max(arch_stones,math.ceil(math.pi/(2*math.acos(1-min(.5,silhouette_limit/arch_radius)))))
+        silhouette_evidence['archInnerChordSagittaMeters']=max(
+            arch_radius*(1-math.cos(math.pi/(2*arch_steps))),
+            arch_radius*(1-math.cos(math.pi/(2*arch_stones))))
         angles=[math.pi*(1-i/arch_steps) for i in range(arch_steps+1)]
         arc=[(arch_radius*math.cos(a),arch_spring+arch_radius*math.sin(a)) for a in angles]
         arc[0],arc[-1]=(-arch_radius,arch_spring),(arch_radius,arch_spring)
@@ -2096,7 +2263,9 @@ def building_asset():
                    (arch_spring-.07,.16),(arch_spring,.17))
             for sign in (-1,1):
                 cx=sign*outer_radius; cy=-hd-.085
-                count=column_sides
+                count=max(column_sides,math.ceil(math.pi/math.acos(1-min(.5,silhouette_limit/.17))))
+                column_sides=count
+                silhouette_evidence['columnChordSagittaMeters']=.17*(1-math.cos(math.pi/count))
                 verts=[(cx+r*math.cos(2*math.pi*i/count),cy+r*math.sin(2*math.pi*i/count),z)
                        for z,r in rings for i in range(count)]
                 polys=[tuple(reversed(range(count)))]
@@ -2176,12 +2345,18 @@ def building_asset():
     MODULE_PROVENANCE={'kind':'design','source':OPEN_SOURCE_MODULES['design'],
         'method':'NATIVE_ARCHITECTURAL_WALL_OPENINGS_AND_ROOF_SECTION',
         'buildingSpec':spec,'openingCount':len(openings),'wallThicknessMeters':thickness,
-        'roofRiseMeters':rise,'roofType':'GATEHOUSE_PARAPET' if fort else 'CURVED_GABLE' if (hanok or ming or edo) else 'OPEN_COURTYARD' if maghreb else 'FLAT_PARAPET' if (swahili or omani) else 'HIP' if hip else 'GABLE',
+        'roofRiseMeters':rise,'roofType':roof_type,'roofForm':roof_form,
         'purpose':purpose,'entranceWidthMeters':2*arch_radius,
         'raisedFloorMeters':1.24 if malay else 0.,
         'courtyardOpenAreaM2':4*min(hw*.40,hw-thickness-1.05)*min(hd*.40,hd-thickness-1.05) if maghreb else 0.,
         'regionalDetails':regional,'balconyCount':len(balconies),
         'storeys':storeys,'storeyHeightMeters':level_h,
+        'interiorLayout':interior,'interiorRoomCount':2*storeys if interior=='TWO_ROOMS' else 0,
+        'interiorDoorCount':2*storeys if interior=='TWO_ROOMS' else 0,
+        'interiorCorridorCount':storeys if interior=='TWO_ROOMS' and storeys>1 else 0,
+        'interiorStairClearanceMeters':interior_stair_clearance,
+        'interiorDoorWidthMeters':interior_door_width if interior=='TWO_ROOMS' else None,
+        'interiorDoorHeightMeters':interior_door_height if interior=='TWO_ROOMS' else None,
         'stairFlights':storeys-1,'stepsPerFlight':stair_count,
         'stairWidthMeters':stair_width if stair_count else None,
         'detailLevel':lod,'surfaceTextureSize':surface_size,
@@ -2191,6 +2366,9 @@ def building_asset():
         'authoredTriangleCount':sum(len(poly.vertices)-2 for obj in ASSET_OBJECTS for poly in obj.data.polygons),
         'authoredMeshCount':len(ASSET_OBJECTS),
         'detailCollisionPolicy':'INDEPENDENT_COLLISION_AND_RUNTIME_REVIEW_REQUIRED',
+        'detailSilhouetteEvidence':silhouette_evidence,
+        'openingGeometrySource':openings,
+        'openingAndWallDimensionsIndependentOfDetail':True,
         'surfaceMaterials':[{'kind':kind,'repeatMeters':period,'maps':['BASE_COLOR','NORMAL','ROUGHNESS']}
                             for mat,kind,period,roughness in surfaces],
         'entrance':spec.get('entrance','RECTANGULAR'),
