@@ -100,7 +100,53 @@ PY
     qa_scope=asset_metadata
   fi
 fi
+# [비공개 복장 제작] 실제 게임/등록/공용 학습 코드가 불변인 정확한 가공기 단독 수정.
+# 변경 범위가 불명확하거나 삭제·신규·혼합 변경이면 원래 검사 범위를 유지한다.
+if [[ "${GITHUB_EVENT_NAME:-}" == pull_request || "${GITHUB_EVENT_NAME:-}" == push ]] &&
+   [[ -n "${GITHUB_EVENT_PATH:-}" && -f "$GITHUB_EVENT_PATH" ]] &&
+   python3 - "$ROOT" <<'PY'
+import json, os, pathlib, re, subprocess, sys
+root = pathlib.Path(sys.argv[1])
+file = 'roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py'
+def git(*args):
+    return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.DEVNULL).decode().strip()
+try:
+    event = json.loads(pathlib.Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+    if os.environ['GITHUB_EVENT_NAME'] == 'pull_request':
+        pr = event['pull_request']
+        base, head = pr['base']['sha'], pr['head']['sha']
+        if pr['base']['ref'] != 'main' or not all(re.fullmatch(r'[0-9a-f]{40}', x) for x in (base, head)):
+            raise ValueError('unknown PR scope')
+        if git('rev-parse', 'HEAD^1') != base or git('rev-parse', 'HEAD^2') != head:
+            raise ValueError('unverified merge parents')
+    else:
+        base, head = event['before'], event['after']
+        if event['ref'] != 'refs/heads/main' or not all(re.fullmatch(r'[0-9a-f]{40}', x) for x in (base, head)):
+            raise ValueError('unknown push scope')
+        if git('rev-parse', 'HEAD') != head or git('rev-parse', 'HEAD^1') != base:
+            raise ValueError('unverified push parents')
+    if git('diff', '--no-ext-diff', '--no-renames', '--name-status', base, 'HEAD', '--') != 'M\t' + file:
+        raise ValueError('not private wardrobe authoring only')
+except (KeyError, OSError, ValueError, TypeError, subprocess.CalledProcessError):
+    sys.exit(1)
+PY
+then
+  qa_scope=wardrobe_authoring
+fi
 if [[ "${1:-}" == scope ]]; then printf '%s\n' "$qa_scope"; exit 0; fi
+
+# 기존 로직 검사 단계에서 가공기 구문만 확인한다. 실제 가공·보안·권리·착용 검증은 기존 책임 실행기가 유지한다.
+if [[ "$qa_scope" == wardrobe_authoring && "${1:-}" == "" ]]; then
+  git -C "$ROOT" diff --check HEAD^1 HEAD --
+  python3 - "$ROOT/docs/production/rouen-wardrobe-v1/fit.py" <<'PY'
+import ast, pathlib, sys
+ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))
+PY
+  echo "MARE_DEVELOPMENT_QA_SCOPE=wardrobe_authoring"
+  echo "MARE_QA_DEFERRED=UNCHANGED_GAME_CODE_AND_ASSETS"
+  exit 0
+fi
+
 # 문서만 변경된 정확한 PR은 기존 보안/전체 공통 검사에 맡기고 Luau 시뮬레이션을 반복하지 않는다.
 if [[ "$qa_scope" == art_docs && "${1:-}" == "" ]]; then
   git -C "$ROOT" diff --check HEAD^1 HEAD --
