@@ -3372,3 +3372,9 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | sa_borobudur_story_reliefs.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/sa_borobudur_story_reliefs.png |
 | `cardart/` | relic_fan.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_fan.png |
 | `cardart/` | ea_jikji_movable_type.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_jikji_movable_type.png |
+| `cardart/` | ea_hunminjeongeum_haerye.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_hunminjeongeum_haerye.png |
+| `cardart/` | bot_ginseng_root.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_ginseng_root.png |
+| `cardart/` | ea_donguibogam_1613.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_donguibogam_1613.png |
+| `cardart/` | relic_astrolabe.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_astrolabe.png |
+| `cardart/` | geo_bosphorus.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_bosphorus.png |
+| `cardart/` | me_ibn_sina_canon.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_ibn_sina_canon.png |

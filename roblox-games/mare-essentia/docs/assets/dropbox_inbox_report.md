@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-15 14:27 UTC
+갱신: 2026-12-15 14:48 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,12 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/ea_hunminjeongeum_haerye.png` | 후보 반입 |  |
+| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/bot_ginseng_root.png` | 후보 반입 |  |
+| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/ea_donguibogam_1613.png` | 후보 반입 |  |
+| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/relic_astrolabe.png` | 후보 반입 |  |
+| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/geo_bosphorus.png` | 후보 반입 |  |
+| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/me_ibn_sina_canon.png` | 후보 반입 |  |
 | 2026-12-15T14:27Z | `/Vibe2Transfer/inbox/CardArt/relic_gamelan.png` | 후보 반입 |  |
 | 2026-12-15T14:27Z | `/Vibe2Transfer/inbox/CardArt/sa_borobudur_story_reliefs.png` | 후보 반입 |  |
 | 2026-12-15T14:27Z | `/Vibe2Transfer/inbox/CardArt/relic_fan.png` | 후보 반입 |  |
@@ -100,9 +106,3 @@
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_sloth.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/pac_kangaroo.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/pac_koala.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/pac_platypus.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_macaque.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_condor.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_flamingo_carib.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
