@@ -5,7 +5,7 @@ local R = {}
 type Choice = { id: string, text: string }
 type Stage = { cue: string, early: number, late: number, right: string, choices: { Choice } }
 export type Profile = {
-	id: string, name: string, assetKey: string, a: string, b: string, odds: number,
+	id: string, name: string, assetKey: string, odds: number,
 	size: number, approach: number, stages: { Stage }, observed: string, missed: string,
 }
 export type Run = { id: string, route: string, profile: Profile, stage: number, startAt: number, expires: number, result: string? }
@@ -14,7 +14,7 @@ export type Approval = { assetId: number, sourceSha256: string, usePermissionGra
 local profiles: { Profile } = {
 	{
 		id = "zoo_squid_giant", name = "대왕오징어", assetKey = "Animals/zoo_squid_giant",
-		a = "funchal", b = "ponta_delgada", odds = 0.025, size = 31, approach = -1,
+		odds = 0.025, size = 31, approach = -1,
 		stages = {
 			{ cue = "왼편에 긴 그림자가 떠올라요. 한가운데서 왼쪽으로 조금만 비켜요.",
 				early = 1, late = 9, right = "idle", choices = { { id = "idle", text = "속도를 낮춰 기다린다" }, { id = "cross", text = "그림자를 가로질러 간다" } } },
@@ -26,7 +26,7 @@ local profiles: { Profile } = {
 	},
 	{
 		id = "zoo_sperm_whale", name = "향유고래", assetKey = "Animals/zoo_sperm_whale",
-		a = "st_helena", b = "cape_town", odds = 0.035, size = 42, approach = 1,
+		odds = 0.035, size = 42, approach = 1,
 		stages = {
 			{ cue = "오른쪽에 비스듬한 물기둥! 선수를 왼쪽 가장자리로 비켜요.",
 				early = 1, late = 10, right = "parallel", choices = { { id = "parallel", text = "거리를 두고 나란히 간다" }, { id = "cross", text = "물기둥 앞을 가로지른다" } } },
@@ -38,7 +38,7 @@ local profiles: { Profile } = {
 	},
 	{
 		id = "zoo_orca", name = "범고래", assetKey = "Animals/zoo_orca",
-		a = "dublin", b = "st_johns", odds = 0.045, size = 27, approach = -1,
+		odds = 0.045, size = 27, approach = -1,
 		stages = {
 			{ cue = "범고래 무리가 선수 앞을 지나가요. 한가운데로 배를 바로잡고 기다려요.",
 				early = 1, late = 8, right = "yield", choices = { { id = "yield", text = "무리가 모두 지나가게 둔다" }, { id = "cross", text = "지느러미 사이로 지나간다" } } },
@@ -49,7 +49,9 @@ local profiles: { Profile } = {
 		missed = "무리가 넓은 물길로 방향을 바꿨다. 배는 원래 항로를 계속 간다.",
 	},
 }
+local byId: { [string]: Profile } = {}
 for _, row in profiles do
+	byId[row.id] = row
 	for _, stage in row.stages do
 		for _, choice in stage.choices do table.freeze(choice) end
 		table.freeze(stage.choices)
@@ -59,6 +61,31 @@ for _, row in profiles do
 	table.freeze(row)
 end
 table.freeze(profiles)
+table.freeze(byId)
+
+-- These are named existing native itineraries; reverse sailing shares the
+-- same observation population. There is no open-ocean/global fallback.
+-- Geography sources: North Atlantic islands doi:10.3389/fmars.2022.1021635;
+-- Smithsonian/DFO squid records and COSEWIC Newfoundland orca assessment;
+-- South Atlantic sperm whale ecology PMC7518163, doi:10.3389/fmars.2021.660152;
+-- Northeast Pacific orcas: COSEWIC 2023 and NOAA; Tasman squid: Australian Museum;
+-- Indian Ocean sperm whales: doi:10.4038/rjs.v14i1.134, PMC8074673.
+local pools: { [string]: { string } } = {
+	["funchal>ponta_delgada"] = { "zoo_squid_giant", "zoo_sperm_whale" },
+	["funchal>las_palmas"] = { "zoo_squid_giant", "zoo_sperm_whale" },
+	["las_palmas>ponta_delgada"] = { "zoo_squid_giant", "zoo_sperm_whale" },
+	["dublin>st_johns"] = { "zoo_orca", "zoo_squid_giant" },
+	["halifax>st_johns"] = { "zoo_orca", "zoo_squid_giant" },
+	["cape_town>st_helena"] = { "zoo_sperm_whale" },
+	["benguela>cape_town"] = { "zoo_sperm_whale" },
+	["sitka>vancouver"] = { "zoo_orca" },
+	["san_francisco>vancouver"] = { "zoo_orca" },
+	["auckland>sydney"] = { "zoo_squid_giant", "zoo_sperm_whale" },
+	["colombo>port_louis"] = { "zoo_sperm_whale" },
+	["cape_town>port_louis"] = { "zoo_sperm_whale" },
+}
+for _, items in pools do table.freeze(items) end
+table.freeze(pools)
 
 -- Empty intentionally. Activation requires the exact approved source / numerical
 -- Roblox ID and native verification for that very model. Registration by itself
@@ -73,31 +100,54 @@ function R.isId(id: string): boolean
 	return type(id) == "string" and #id == 36 and id:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$") ~= nil
 end
 
-function R.find(from: string, to: string): Profile?
-	for _, row in profiles do
-		if (row.a == from and row.b == to) or (row.a == to and row.b == from) then return row end
+local function routeKey(from: string, to: string): string
+	if from < to then return from .. ">" .. to end
+	return to .. ">" .. from
+end
+
+function R.pool(from: string, to: string): { string }?
+	return pools[routeKey(from, to)]
+end
+
+function R.profile(id: string): Profile?
+	return byId[id]
+end
+
+function R.pick(from: string, to: string, day: number, campaign: string): Profile?
+	local key = routeKey(from, to)
+	local items = pools[key]
+	if not items or not finite(day) or day < 0 or day % 1 ~= 0
+		or type(campaign) ~= "string" or #campaign == 0 or #campaign > 128 then return nil end
+	-- Exactly one draw per departure day/campaign/canonical route, separate from
+	-- the game's ordinary RNG. Unavailable species retain their slots; no reroll.
+	local hash = (day * 8191 + 31) % 2147483647
+	for i = 1, #campaign do hash = (hash * 131 + string.byte(campaign, i)) % 2147483647 end
+	for i = 1, #key do hash = (hash * 131 + string.byte(key, i)) % 2147483647 end
+	local draw = hash % 10000
+	for _, id in items do
+		local row = byId[id]
+		local width = math.floor(row.odds * 10000)
+		if draw < width then return row end
+		draw -= width
 	end
 	return nil
 end
 
-function R.canOffer(row: Profile, day: number, campaign: string, approval: Approval?, registered: number?, nativeReady: boolean): boolean
+function R.canOffer(approval: Approval?, registered: number?, nativeReady: boolean): boolean
 	if not approval or not registered or not finite(registered) or registered <= 0 or registered % 1 ~= 0
 		or approval.assetId ~= registered or approval.usePermissionGranted ~= true or approval.nativeObservationVerified ~= true
 		or type(approval.sourceSha256) ~= "string" or #approval.sourceSha256 ~= 64
-		or not approval.sourceSha256:match("^[a-f0-9]+$") or nativeReady ~= true
-		or not finite(day) or day < 0 or day % 1 ~= 0 or type(campaign) ~= "string" or #campaign == 0 or #campaign > 128 then
+		or not approval.sourceSha256:match("^[a-f0-9]+$") or nativeReady ~= true then
 		return false
 	end
-	-- Separate from the ordinary voyage RNG, same campaign/day retains the same roll.
-	local hash = (day * 8191 + 31) % 2147483647
-	for i = 1, #campaign do hash = (hash * 131 + string.byte(campaign, i)) % 2147483647 end
-	for i = 1, #row.id do hash = (hash * 131 + string.byte(row.id, i)) % 2147483647 end
-	return (hash % 10000) < math.floor(row.odds * 10000)
+	return true
 end
 
 function R.begin(row: Profile, id: string, route: string, now: number): Run?
-	if not R.isId(id) or not finite(now) or now <= 0
-		or (route ~= row.a .. ">" .. row.b and route ~= row.b .. ">" .. row.a) then return nil end
+	if not R.isId(id) or not finite(now) or now <= 0 or byId[row.id] ~= row then return nil end
+	local from, to = route:match("^([%w_]+)>([%w_]+)$")
+	local items = from and to and R.pool(from, to)
+	if not items or not table.find(items, row.id) then return nil end
 	return { id = id, route = route, profile = row, startAt = now, expires = now + 180, stage = 0 }
 end
 

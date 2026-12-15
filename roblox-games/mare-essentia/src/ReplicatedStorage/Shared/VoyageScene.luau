@@ -2843,14 +2843,25 @@ function VoyageScene.play(info)
 	-- Actual native animal only. Observe at the existing event point; keep the
 	-- camera/helm and route bookkeeping unchanged while the player sees the signs.
 	do
-		local rare = if ev.rareObservation and info.rareSeaSubmit and manual and not (ev.school or info.seaLifeCapture)
-			then require(script.Parent:WaitForChild("RareSeaObservationScene")).new(folder, hint, ev.rareObservation, info.rareSeaSubmit) else nil
+		local rare
+		if ev.rareObservation and info.rareSeaSubmit and manual and not (ev.school or info.seaLifeCapture) then
+			local guiService = game:GetService("GuiService")
+			rare = require(script.Parent:WaitForChild("RareSeaObservationScene")).new(folder, hint, ev.rareObservation, info.rareSeaSubmit, {
+				library = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets"),
+				assetIds = require(script.Parent:WaitForChild("AssetIds")),
+				spawn = task.spawn, now = function() return workspace:GetServerTimeNow() end,
+				reduced = function() return guiService.ReducedMotionEnabled end,
+				instance = Instance.new, v3 = Vector3.new, v2 = Vector2.new,
+				cframe = CFrame.new, angles = CFrame.Angles,
+				sequence = NumberSequence.new, range = NumberRange.new, emissionTop = Enum.NormalId.Top,
+			})
+		end
 		while not skipped and dist < total and gui.Parent do
 			local dt = RunService.Heartbeat:Wait()
 			if skipped or not gui.Parent then break end
 			applyVoyageFrame(dt)
 			if rare and not rare.done then
-				rare:step(dist / total >= EVENT_AT, autoRing or workspace:GetAttribute("DevAutoPlay") == true, ship:GetPivot(), yaw, waterline, lat, latV, dt)
+				rare:step(dist / total >= EVENT_AT, autoRing or workspace:GetAttribute("DevAutoPlay") == true, ship:GetPivot(), yaw, waterline, lat, latV, dt, speedNow)
 			end
 		end
 		if rare then rare.close(true) end

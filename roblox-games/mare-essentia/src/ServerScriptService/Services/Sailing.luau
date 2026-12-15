@@ -199,17 +199,17 @@ return function(D, S)
 		return ok and ready == true
 	end
 
-	local function offerRare(state, p, ctx, fromId, toId, events, weather)
+	local function offerRare(state, p, ctx, fromId, toId, events, weather, departureDay)
 		if not rareRules or not D.AssetIds or p.rareSeaObservation ~= true or p.fishSchool ~= true
 			or #events ~= 1 or state._voyageSchool or state.pendingBattle or state.seaBoss or state.war or state.voyageChoice
 			or (weather.id ~= "clear" and weather.id ~= "tail" and weather.id ~= "head" and weather.id ~= "calm")
 			or (events[1].kind ~= "none" and events[1].kind ~= "calm" and events[1].kind ~= "tailwind") then return end
-		local row = rareRules.find(fromId, toId)
+		local row = rareRules.pick(fromId, toId, departureDay, state.campaignId)
 		local approval = row and rareRules.approvals[row.id]
 		local card = row and D.Cards.ById[row.id]
 		if not (row and approval and card and card.field == "Zoology") then return end
 		local assetId = D.AssetIds[row.assetKey]
-		if not rareRules.canOffer(row, state.day, state.campaignId, approval, assetId, rareHostReady(ctx, row.assetKey, assetId)) then return end
+		if not rareRules.canOffer(approval, assetId, rareHostReady(ctx, row.assetKey, assetId)) then return end
 		local now = schoolClock(ctx)
 		if not now or type(ctx.rareSeaId) ~= "function" then return end
 		local ok, id = pcall(ctx.rareSeaId)
@@ -267,7 +267,8 @@ return function(D, S)
 		state.seaBoss = nil
 
 		local from = D.Ports.Ports[state.portId]
-		local weather = D.Voyage.weather(state.day, state.portId)
+		local departureDay = state.day
+		local weather = D.Voyage.weather(departureDay, state.portId)
 		local trait = def.trait or {}
 		local plan = preview(state, toId)
 		local dist = plan.distanceKm
@@ -648,7 +649,7 @@ return function(D, S)
 		S.Shipyard.payUpkeep(state, days, msgs)
 		S.Shipyard.autoTopUp(state, msgs)
 		S.Quest.autoDeliver(state, msgs)
-		offerRare(state, p, ctx, from.id, toId, events, weather)
+		offerRare(state, p, ctx, from.id, toId, events, weather, departureDay)
 		return true, table.concat(msgs, "\n")
 	end
 

@@ -1,10 +1,23 @@
 --!nonstrict
 -- Non-rewarding overlay for already approved and replicated exact animals.
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local GuiService = game:GetService("GuiService")
-local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+-- Roblox dependencies come only from the existing voyage renderer. This
+-- keeps the motion, timing and scene state analyzable in the plain Luau CLI.
 local Scene = {}
 local slots = { zoo_squid_giant = 1, zoo_sperm_whale = 1, zoo_orca = 3 }
+-- Distances are in the existing voyage's units. Animals cross the fixed
+-- encounter on independent paths, not welded to a turning or drifting ship.
+local motion = {
+	zoo_squid_giant = { ahead = 112, side = -26, along = 0.54, cross = -2.0, gap = 0 },
+	zoo_sperm_whale = { ahead = 137, side = 34, along = 0.69, cross = 1.9, gap = 0 },
+	zoo_orca = { ahead = 114, side = 30, along = 0.59, cross = -8.0, gap = 13 },
+}
+
+local function encounterPosition(frame, pattern, index, elapsed)
+	local stagger = index - 1
+	local along = pattern.ahead + stagger * pattern.gap + elapsed * frame.nominal * pattern.along
+	local across = pattern.side + stagger * pattern.gap * 0.55 + elapsed * pattern.cross
+	return frame.origin + frame.forward * along + frame.right * across
+end
 
 local routes = {
 	zoo_squid_giant = {
@@ -18,11 +31,11 @@ local routes = {
 	},
 }
 
-function Scene.new(folder, hint, offer, submit)
-	if type(offer) ~= "table" or type(submit) ~= "function" then return nil end
+function Scene.new(folder, hint, offer, submit, native)
+	if type(offer) ~= "table" or type(submit) ~= "function" or type(native) ~= "table" then return nil end
 	local count = slots[offer.cardId]
-	if not count or offer.assetKey ~= "Animals/" .. offer.cardId or not AssetIds[offer.assetKey] or offer.stage ~= 0 then return nil end
-	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	if not count or offer.assetKey ~= "Animals/" .. offer.cardId or not native.assetIds[offer.assetKey] or offer.stage ~= 0 then return nil end
+	local library = native.library
 	local animals = library and library:FindFirstChild("Animals")
 	local src = animals and animals:FindFirstChild(offer.cardId)
 	if not (src and src:IsA("Model") and src:FindFirstChildWhichIsA("MeshPart", true)
@@ -37,7 +50,7 @@ function Scene.new(folder, hint, offer, submit)
 		table.clear(scene.model)
 		if leave and not scene.status.result then
 			local row = scene.status
-			task.spawn(function() pcall(submit, row.id, "leave", row.stage) end)
+			native.spawn(function() pcall(submit, row.id, "leave", row.stage) end)
 		end
 	end
 	scene.close = close
@@ -47,7 +60,7 @@ function Scene.new(folder, hint, offer, submit)
 		scene.pending, scene.sentAt = true, os.clock()
 		scene.serial += 1
 		local serial, row = scene.serial, scene.status
-		task.spawn(function()
+		native.spawn(function()
 			local ok, response = pcall(submit, row.id, action, row.stage)
 			if scene.done or scene.serial ~= serial then return end
 			scene.pending = false
@@ -76,21 +89,21 @@ function Scene.new(folder, hint, offer, submit)
 				if p:IsA("BaseScript") then p:Destroy() end
 			end
 			model.Name = "RareSea_" .. offer.cardId
-			model:PivotTo(CFrame.new(ship.Position - Vector3.new(0, 300, 0)))
+			model:PivotTo(native.cframe(ship.Position - native.v3(0, 300, 0)))
 			model.Parent = folder
 			scene.model[i] = { model = model, center = offset, height = measured.Y, forwardX = measured.X > measured.Z }
 			if i == 1 and offer.cardId == "zoo_sperm_whale" then
-				local attachment = Instance.new("Attachment")
-				attachment.Position = Vector3.new(0, math.min(4, mesh.Size.Y * 0.38), 0)
-				attachment.Orientation = Vector3.new(0, 0, 24)
+				local attachment = native.instance("Attachment")
+				attachment.Position = native.v3(0, math.min(4, mesh.Size.Y * 0.38), 0)
+				attachment.Orientation = native.v3(0, 0, 24)
 				attachment.Parent = mesh
-				local spray = Instance.new("ParticleEmitter")
+				local spray = native.instance("ParticleEmitter")
 				spray.Texture = "rbxasset://textures/particles/smoke_main.dds"
-				spray.Rate, spray.Speed, spray.Lifetime = 0, NumberRange.new(7, 13), NumberRange.new(0.45, 0.78)
-				spray.SpreadAngle = Vector2.new(19, 14)
-				spray.EmissionDirection = Enum.NormalId.Top
-				spray.Size = NumberSequence.new(0.65, 2.2)
-				spray.Transparency = NumberSequence.new(0.18, 1)
+				spray.Rate, spray.Speed, spray.Lifetime = 0, native.range(7, 13), native.range(0.45, 0.78)
+				spray.SpreadAngle = native.v2(19, 14)
+				spray.EmissionDirection = native.emissionTop
+				spray.Size = native.sequence(0.65, 2.2)
+				spray.Transparency = native.sequence(0.18, 1)
 				spray.Parent = attachment
 				scene.spray = spray
 			end
@@ -99,11 +112,17 @@ function Scene.new(folder, hint, offer, submit)
 		request("start")
 	end
 
-	function scene:step(deploy, automatic, ship, yaw, waterline, lane, steer, dt)
+	function scene:step(deploy, automatic, ship, yaw, waterline, lane, steer, dt, travelRate)
 		if self.done then return end
 		if automatic or not (folder.Parent and hint.Parent) then close(automatic == true); return end
 		if not deploy then return end
 		if not self.began then
+			self.encounter = {
+				origin = ship.Position,
+				forward = native.v3(math.cos(yaw), 0, -math.sin(yaw)),
+				right = native.v3(math.sin(yaw), 0, math.cos(yaw)),
+				yaw = yaw, waterline = waterline, nominal = math.clamp(travelRate, 24, 128),
+			}
 			local ok = pcall(create, ship)
 			if not ok then close(false); return end
 			if self.done then return end
@@ -112,7 +131,7 @@ function Scene.new(folder, hint, offer, submit)
 		if (self.pending and time - self.sentAt > 4) or (self.endAt and time >= self.endAt)
 			or (self.began and time - self.began > 24) then close(not self.endAt); return end
 		local row = self.status
-		local now = workspace:GetServerTimeNow()
+		local now = native.now()
 		local laneRule = routes[row.cardId] and routes[row.cardId][row.stage]
 		if not row.result and not self.pending then
 			if row.untilAt and now >= row.untilAt then
@@ -134,16 +153,16 @@ function Scene.new(folder, hint, offer, submit)
 		end
 		if hint.Text ~= cue then hint.Text = cue end
 		local duration = time - self.began
-		local reduced = GuiService.ReducedMotionEnabled
-		local fwd, right = Vector3.new(math.cos(yaw), 0, -math.sin(yaw)), Vector3.new(math.sin(yaw), 0, math.cos(yaw))
+		local reduced = native.reduced()
+		local frame, pattern = self.encounter, motion[row.cardId]
+		local course = frame.yaw - math.atan2(pattern.cross, frame.nominal * pattern.along)
 		for i, actor in self.model do
-			local turn = if row.cardId == "zoo_orca" then 0.65 else 0.2
-			local horizontal = ship.Position + fwd * (58 + (i - 1) * 15) + right * (row.side * (21 + 7 * (i - 1)) + math.min(duration, 17) * turn * row.side)
+			local horizontal = encounterPosition(frame, pattern, i, duration)
 			local dive = if self.endAt then math.clamp((2 - (self.endAt - time)) * 0.8, 0, 1) else 0
 			local bob = if reduced then 0 else math.sin(duration * 2.2 - i * 0.65) * 0.45
-			local center = Vector3.new(horizontal.X, waterline - 0.06 * actor.height + bob - dive * (2 + actor.height), horizontal.Z)
-			local angle = yaw + (if actor.forwardX then 0 else math.pi / 2) + (if row.cardId == "zoo_orca" then 0.44 else 0.12)
-			actor.model:PivotTo(CFrame.new(center) * CFrame.Angles(0, angle, 0) * CFrame.new(-actor.center))
+			local center = native.v3(horizontal.X, frame.waterline - 0.06 * actor.height + bob - dive * (2 + actor.height), horizontal.Z)
+			local angle = course + (if actor.forwardX then 0 else math.pi / 2)
+			actor.model:PivotTo(native.cframe(center) * native.angles(0, angle, 0) * native.cframe(-actor.center))
 		end
 		if self.spray and not self.spouted and row.stage == 1 then
 			self.spouted = true
