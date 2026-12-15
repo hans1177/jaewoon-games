@@ -77,14 +77,28 @@ return function(D, S)
 		})
 	end
 
+	local function hostReady(host)
+		return rules ~= nil and catalog ~= nil and host ~= nil and type(host.now) == "function" and type(host.nonce) == "function"
+			and type(host.seed) == "function" and type(host.modelReady) == "function"
+			and type(host.resolveEncounter) == "function" and type(host.commitCatch) == "function"
+	end
+
+	-- Read-only capability for the guide. Do not ask the provider to create a
+	-- voyage encounter, do not emit an offer or touch a settlement.
+	function service.guideStatus(host)
+		if not hostReady(host) then return "provider" end
+		for cardId in D.SeaLifeCaptureApprovals or {} do
+			local ok, approved = pcall(resolveAsset, cardId, host, false)
+			if ok and approved then return "ready" end
+		end
+		return "model"
+	end
+
 	-- Only Core calls this after the existing server Sail handler has actually succeeded.
 	-- No inference from a previously discovered card, destination claim or client report.
 	function service.noteSail(state, host, manualVoyage)
 		records[state] = nil
-		if manualVoyage ~= true then return end
-		if not (rules and catalog and host and type(host.now) == "function" and type(host.nonce) == "function"
-			and type(host.seed) == "function" and type(host.modelReady) == "function"
-			and type(host.resolveEncounter) == "function" and type(host.commitCatch) == "function") then return end
+		if manualVoyage ~= true or not hostReady(host) then return end
 		local route, event = state.voyageRoute, state.voyageEvent
 		if type(route) ~= "string" or #route > 128 or type(event) ~= "table" or type(event.kind) ~= "string"
 			or event.kind == "school" or event.school ~= nil or state._voyageSchool

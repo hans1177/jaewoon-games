@@ -24,6 +24,49 @@ return function(D, S)
 	local T = {}
 	local active = setmetatable({}, { __mode = "k" })
 
+	local function rareGuideStatus(state, ctx, portId)
+		local rules = D.RareSeaObservation
+		if not rules or not D.AssetIds or type(ctx.rareSeaModelReady) ~= "function" then return "model" end
+		local models = {}
+		for id, approval in rules.approvals do
+			local profile = signals[id] and rules.profile(id)
+			local assetId = profile and D.AssetIds[profile.assetKey]
+			if assetId then
+				local ok, available = pcall(ctx.rareSeaModelReady, profile.assetKey, assetId)
+				if ok and rules.canOffer(approval, assetId, available == true) then models[id] = true end
+			end
+		end
+		if not next(models) then return "model" end
+		local year = S.State.year(state)
+		for to in D.Ports.Ports do
+			if to ~= portId and D.PortEras.isOpen(to, year) then
+				for _, id in rules.pool(portId, to) or {} do
+					if models[id] then return "ready" end
+				end
+			end
+		end
+		return "route"
+	end
+
+	-- Guide capability is not a receipt or a spawn forecast. It says only what
+	-- this port can attempt on a later voluntary manual voyage.
+	function T.guide(state, ctx, portId)
+		local fishery = S.Harbor.fishery(state, portId)
+		if not fishery or not fishery.open or not ctx or portId ~= state.portId then return fishery end
+		local schoolReady = false
+		if type(ctx.fisherySchoolReady) == "function" then
+			local ok, ready = pcall(ctx.fisherySchoolReady)
+			schoolReady = ok and ready == true
+		end
+		local capture = S.SeaLifeCapture
+		fishery.activities = {
+			shoal = if schoolReady then "ready" else "model",
+			capture = if capture and capture.guideStatus then capture.guideStatus(ctx.seaLifeCapture) else "provider",
+			rare = rareGuideStatus(state, ctx, portId),
+		}
+		return fishery
+	end
+
 	function T.prepare(state, p, ctx, portId)
 		if p.fisheryTracks ~= true or p.fishSchool ~= true then return nil end -- opt-in only
 		local plan = { origin = portId, open = false }
