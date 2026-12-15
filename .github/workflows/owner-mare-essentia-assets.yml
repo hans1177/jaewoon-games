@@ -82,7 +82,7 @@ on:
         required: false
         default: false
       asset_prepare:
-        description: '기존 Windows 비공개 가공: JSON 배열 최대 60개, key=Town/이름, operation=AUTO|MOBILE|PREVIEW|ROOF|ANIMAL_QUALITY'
+        description: '기존 Windows 비공개 가공: JSON 배열 최대 60개, key=Town/이름, operation=AUTO|MOBILE|PREVIEW|ROOF|BUILDING_VARIANTS|ANIMAL_QUALITY (건축 12종은 12개로 계산)'
         type: string
         required: false
         default: ''
@@ -290,14 +290,17 @@ jobs:
           else:
             req=json.loads(os.environ['MARE_ASSET_PREPARE'])
           if not isinstance(req,list) or not (0 if automatic else 1)<=len(req)<=60: raise ValueError('MARE_ASSET_BATCH_SIZE')
-          seen=set();jobs=[]
+          seen=set();jobs=[];expanded_count=0
           for item in req:
             allowed={'key','operation','eaveRatio','riseScale'}|({'_identity','_remote','_modelHash','_proofHash'} if automatic else set())
             if not isinstance(item,dict) or set(item)-allowed: raise ValueError('MARE_ASSET_REQUEST_FIELDS')
             key=item.get('key','');op=item.get('operation','AUTO')
             if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z]+/[a-z0-9][a-z0-9_-]{1,60}',key) or key in seen: raise ValueError('MARE_ASSET_KEY')
             kind,name=key.split('/')
-            if kind not in MODEL_KINDS or op not in ('AUTO','MOBILE','PREVIEW','ROOF','ANIMAL_QUALITY'): raise ValueError('MARE_ASSET_OPERATION')
+            if kind not in MODEL_KINDS or op not in ('AUTO','MOBILE','PREVIEW','ROOF','BUILDING_VARIANTS','ANIMAL_QUALITY'): raise ValueError('MARE_ASSET_OPERATION')
+            if op=='BUILDING_VARIANTS' and (automatic or kind not in ('Town','Castle','Interior')): raise ValueError('MARE_ASSET_BUILDING_VARIANTS_SCOPE')
+            expanded_count+=12 if op=='BUILDING_VARIANTS' else 1
+            if expanded_count>60: raise ValueError('MARE_ASSET_EXPANDED_BATCH_SIZE')
             if op=='ROOF':
               if kind not in ('Town','Castle','Interior') or type(item.get('riseScale')) not in (int,float) or not .75<=item['riseScale']<=1.30: raise ValueError('MARE_ASSET_ROOF_SPEC')
               if 'eaveRatio' in item and (type(item['eaveRatio']) not in (int,float) or not .55<=item['eaveRatio']<=.88): raise ValueError('MARE_ASSET_ROOF_SPEC')
@@ -310,8 +313,10 @@ jobs:
             raw,err,sha=read_listed_bytes(db,path,limit,meta.get('size'),meta.get('content_hash'),False)
             if err: raise ValueError('MARE_ASSET_SOURCE_CHANGED')
             return raw,sha
-          rows=[];total=0
-          for index,(item,kind,name,op) in enumerate(jobs):
+          rows=[];total=0;next_index=0
+          for item,kind,name,op in jobs:
+            index=next_index
+            next_index+=12 if op=='BUILDING_VARIANTS' else 1
             try:
               fn=name+'.glb'
               remote=item.get('_remote') or '/Vibe2Transfer/inbox/'+item['key']+'.glb'
@@ -321,7 +326,7 @@ jobs:
                 remote='/Vibe2Transfer/inbox/_done/'+item['key']+'.glb'
                 raw,sha=fetch(remote,MAX_MODEL)
               receipt,receipt_sha=fetch(remote+'.license.json',MAX_PROOF,item.get('_proofHash'))
-              total+=len(raw)
+              total+=len(raw)*(12 if op=='BUILDING_VARIANTS' else 1)
               if total>512*1024*1024: raise ValueError('MARE_ASSET_BATCH_BYTES')
               if model_container_problem(fn,raw): raise ValueError('MARE_ASSET_CONTAINER')
               doc=json.loads(raw[20:20+int.from_bytes(raw[12:16],'little')])
@@ -337,19 +342,65 @@ jobs:
               subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
               proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True)
               if reason or not proof: raise ValueError('MARE_ASSET_SOURCE_RIGHTS_HELD')
-              if op=='ROOF' and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
+              if op in ('ROOF','BUILDING_VARIANTS') and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
               actual=op
               if op=='AUTO':
                 if kind=='Animals' and doc.get('skins') and doc.get('animations'):
                   tris=sum(doc['accessors'][p['indices']]['count']//3 for m in doc.get('meshes',[]) for p in m.get('primitives',[]) if p.get('mode',4)==4 and 'indices' in p)
                   actual='ANIMAL_QUALITY' if 0<tris<1000 else 'ANIMAL_TEXTURE'
                 else:actual='PREVIEW' if doc.get('skins') or doc.get('animations') else 'MOBILE'
-              directory=root/('asset-%02d'%index);directory.mkdir()
-              (directory/'source.glb').write_bytes(raw)
-              (directory/'source.glb.license.json').write_bytes(receipt)
-              rows.append({'index':index,'key':item['key'],'operation':actual,'autoIdentity':item.get('_identity'),'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':bool(doc.get('skins')),'eaveRatio':item.get('eaveRatio'),'riseScale':item.get('riseScale')})
+              if op=='BUILDING_VARIANTS':
+                # 같은 원본/권리 증빙/변형 번호의 완료 영수증만 재사용한다. 실패는 다시 가공할 수 있다.
+                for variant in range(12):
+                  job_index=index+variant
+                  try:
+                    identity=hashlib.sha256(('BUILDING_VARIANTS-v1|'+item['key']+'|'+sha+'|'+receipt_sha+'|'+str(variant)).encode()).hexdigest()
+                    receipt_path='/Vibe2Transfer/unassigned/asset-prepare-'+identity+'-candidate-receipt.json'
+                    try:
+                      previous,_=fetch(receipt_path,MAX_PROOF)
+                    except RuntimeError as e:
+                      if str(e)!='DROPBOX_HTTP_409_PATH_NOT_FOUND':raise
+                    else:
+                      old=json.loads(previous)
+                      if (old.get('autoIdentity')!=identity or old.get('sourceSha256')!=sha or old.get('sourceReceiptSha256')!=receipt_sha
+                          or old.get('variantIndex')!=variant or old.get('key')!=item['key'] or old.get('state')!='PRIVATE_CANDIDATE'
+                          or old.get('registrationApproved') is not False or old.get('runtimeVerified') is not False
+                          or not re.fullmatch(r'[0-9a-f]{64}',str(old.get('candidateSha256','')))):
+                        raise ValueError('MARE_ASSET_VARIANT_RECEIPT_CONFLICT')
+                      # 영수증만으로 중복 처리하지 않는다. 기존 반환 파일의 실제 바이트와 제작 증빙을 다시 대조한다.
+                      digest=old['candidateSha256'];native_sha=old.get('nativeEvidenceSha256','')
+                      if not re.fullmatch(r'[0-9a-f]{64}',str(native_sha)):raise ValueError('MARE_ASSET_VARIANT_NATIVE_PROOF_MISSING')
+                      candidate,candidate_sha=fetch('/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-candidate.glb',MAX_MODEL)
+                      native,native_hash=fetch('/Vibe2Transfer/unassigned/asset-prepare-'+native_sha[:24]+'-evidence.json',MAX_PROOF)
+                      previous_proof=json.loads(native)
+                      variant_proof=previous_proof.get('meshReconstruction',{}).get('structuralRecognition',{}).get('variant',{})
+                      if (candidate_sha!=digest or native_hash!=native_sha or len(candidate)!=old.get('candidateBytes')
+                          or model_container_problem(fn,candidate) or previous_proof.get('artifactHash')!=digest
+                          or previous_proof.get('productionVerified') is not False or previous_proof.get('pbrMeshQa',{}).get('pass') is not True
+                          or variant_proof.get('sourceSha256')!=sha or variant_proof.get('index')!=variant
+                          or variant_proof.get('requestedAmplitudeRetained') is not True):
+                        raise ValueError('MARE_ASSET_VARIANT_RETURNED_PROOF_MISMATCH')
+                      rows.append({'index':job_index,'key':item['key'],'operation':op,'variantIndex':variant,
+                        'state':'ALREADY_PREPARED','autoIdentity':identity,'sourceSha256':sha,
+                        'sourceReceiptSha256':receipt_sha,'candidateSha256':digest,'nativeEvidenceSha256':native_sha,
+                        'registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False})
+                      continue
+                    directory=root/('asset-%02d'%job_index);directory.mkdir()
+                    (directory/'source.glb').write_bytes(raw)
+                    (directory/'source.glb.license.json').write_bytes(receipt)
+                    rows.append({'index':job_index,'key':item['key'],'operation':op,'autoIdentity':identity,'variantIndex':variant,
+                      'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':False})
+                  except Exception:
+                    rows.append({'index':job_index,'key':item['key'],'variantIndex':variant,'state':'SOURCE_HELD','registrationApproved':False})
+              else:
+                directory=root/('asset-%02d'%index);directory.mkdir()
+                (directory/'source.glb').write_bytes(raw)
+                (directory/'source.glb.license.json').write_bytes(receipt)
+                rows.append({'index':index,'key':item['key'],'operation':actual,'autoIdentity':item.get('_identity'),'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':bool(doc.get('skins')),'eaveRatio':item.get('eaveRatio'),'riseScale':item.get('riseScale')})
             except Exception:
-              rows.append({'index':index,'state':'SOURCE_HELD','registrationApproved':False})
+              if op=='BUILDING_VARIANTS':
+                rows.extend({'index':index+variant,'key':item['key'],'variantIndex':variant,'state':'SOURCE_HELD','registrationApproved':False} for variant in range(12))
+              else: rows.append({'index':index,'state':'SOURCE_HELD','registrationApproved':False})
           (root/'asset-prepare-input.json').write_text(json.dumps(rows),encoding='utf-8')
           print('MARE_ASSET_PREPARE_INPUT_COUNT='+str(sum('sourceSha256' in row for row in rows)),flush=True)
           '@ | python -I -B -
@@ -389,11 +440,50 @@ jobs:
               if time.monotonic()>=deadline:raise TimeoutError('MARE_ASSET_BATCH_TIME_LIMIT')
               result=subprocess.run([blender,'--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--threads','2','--python',str(repo/script),'--',*map(str,args)],cwd=directory,env=safe_env,timeout=480,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
               if result.returncode: raise ValueError('MARE_ASSET_BLENDER_FAILED')
+          # 기존 장부 대조를 단일 책임으로 통합한다. 이전 후보와 새 후보가 동일한 검증 기준을 사용한다.
+          def match_experience(row,recipe_only=False):
+            digest=row.get('candidateSha256')
+            building=row.get('operation')=='BUILDING_VARIANTS'
+            if recipe_only and not building:raise ValueError('MARE_ASSET_BUILDING_FEEDBACK_SCOPE')
+            verified=[];failed=[]
+            for record in memory.get('records',[]):
+              if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True or record.get('retrievalEligible') is False or record.get('quarantineReason') or record.get('infrastructureFailure') is True or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+              evidence={v for v in record.get('evidence',[]) if isinstance(v,str)}
+              if 'asset-source-sha256:'+row['sourceSha256'] not in evidence:continue
+              if recipe_only:
+                if {v for v in evidence if v.startswith('building-variant:')}!={'building-variant:v1:'+str(row['variantIndex'])}:continue
+                if not all(len([v for v in evidence if v.startswith(prefix)])==1 and any(re.fullmatch(pattern,v) for v in evidence) for prefix,pattern in (
+                    ('asset-source-sha256:',r'asset-source-sha256:[0-9a-f]{64}'),('asset-sha256:',r'asset-sha256:[0-9a-f]{64}'),('asset-authoring-evidence-sha256:',r'asset-authoring-evidence-sha256:[0-9a-f]{64}'))):continue
+              elif not digest or 'asset-sha256:'+digest not in evidence:continue
+              if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in evidence):continue
+              ident=record.get('id')
+              if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
+              required={'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS'}
+              if building:
+                if not recipe_only and 'asset-authoring-evidence-sha256:'+row['nativeEvidenceSha256'] not in evidence:continue
+                if not all(any(re.fullmatch(pattern,v) for v in evidence) for pattern in (
+                    r'source-revision:[0-9a-f]{40}',r'artifact-id:\S+',r'(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*',r'(?:runtime-evidence-ref|qa-evidence-ref):\S+')):continue
+                required|={'roblox-open-cloud-exact-candidate:PASS','provider:ROBLOX_OFFICIAL_CLOUD_API_ONLY','roblox-independent-qa:PASS','roblox-regression:PASS'}
+              outcome=str(record.get('outcome','')).upper()
+              if outcome=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):
+                if not building or (record.get('failureCause') and evidence&{'VERIFIED_BUILDING_GRAMMAR_FAILURE','verified-marker:VERIFIED_BUILDING_GRAMMAR_FAILURE'}):
+                  failed.append(ident)
+              elif outcome=='PASS' and required<=evidence and (not building or not evidence&{'VERIFIED_BUILDING_GRAMMAR_FAILURE','verified-marker:VERIFIED_BUILDING_GRAMMAR_FAILURE'}):verified.append(ident)
+            return {'learningRevision':revision,'matchingVerifiedExperienceIds':sorted(set(verified)),
+              'matchingFailureExperienceIds':sorted(set(failed))}
           def prepare(row):
             if 'sourceSha256' not in row: return row
+            if row.get('state')=='ALREADY_PREPARED':
+              # 실패가 성공보다 우선한다. 기존 영수증은 덮어쓰지 않고 현재 장부의 판정을 요약에 남긴다.
+              result={**row,**match_experience(row),'outputs':[]}
+              if result['matchingFailureExperienceIds']:result['state']='VERIFIED_VARIANT_REJECTED'
+              elif result['matchingVerifiedExperienceIds']:result['state']='VERIFIED_VARIANT_REUSE'
+              else:result['state']='ALREADY_PREPARED'
+              return result
             if time.monotonic()>=deadline:return {**row,'state':'DEFERRED','registrationApproved':False,'runtimeVerified':False,'outputs':[]}
             directory=root/('asset-%02d'%row['index']);src=directory/'source.glb';out=directory/'candidate.glb'
             result={**row,'state':'HELD','registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False,'outputs':[]}
+            if row.get('operation')=='BUILDING_VARIANTS':result['buildingRecipeFeedback']=recipe_feedback[row['index']]
             try:
               if hashlib.sha256(src.read_bytes()).hexdigest()!=row['sourceSha256']: raise ValueError('MARE_ASSET_ORIGINAL_CHANGED')
               if glb_tool.np is None: raise ValueError('MARE_ASSET_NUMPY_UNAVAILABLE')
@@ -405,18 +495,29 @@ jobs:
                 result['processingNotes']=glb_tool.mobile(str(src),str(out),.65,row['skinSafe'])
               elif op=='ANIMAL_TEXTURE':
                 result['processingNotes']=glb_tool.mobile(str(src),str(out),1.,True,512,learning_root)
-              elif op=='ROOF':
-                architecture={'riseScale':row['riseScale']}
-                if row.get('eaveRatio') is None:architecture['autoEave']=True
-                else:architecture['eaveRatio']=row['eaveRatio']
+              elif op in ('ROOF','BUILDING_VARIANTS'):
+                if op=='BUILDING_VARIANTS':architecture={'variantIndex':row['variantIndex']}
+                else:
+                  architecture={'riseScale':row['riseScale']}
+                  if row.get('eaveRatio') is None:architecture['autoEave']=True
+                  else:architecture['eaveRatio']=row['eaveRatio']
                 recipe={'bodyPlan':'WORLD','detail':'KEEP','architecture':architecture}
                 native=directory/'native'
                 run_blender('assets/native-authoring/build-game-visual.py',['--output',native,'--asset-id','mare-essentia-'+row['key'].split('/')[1],'--profile','building','--target','roblox','--source-model',src,'--source-license','CC0-1.0','--library-parent-id',row['key'].replace('/','-'),'--library-source-sha256',row['sourceSha256'],'--reconstruct-json',json.dumps(recipe,separators=(',',':'))],directory)
                 proof=json.loads((native/'evidence.json').read_text(encoding='utf-8'))
                 candidate=(native/'asset.glb').read_bytes()
                 if proof.get('artifactHash')!=hashlib.sha256(candidate).hexdigest() or proof.get('productionVerified') is not False or proof.get('pbrMeshQa',{}).get('pass') is not True: raise ValueError('MARE_ASSET_NATIVE_PROOF')
+                if op=='BUILDING_VARIANTS':
+                  variant=proof.get('meshReconstruction',{}).get('structuralRecognition',{}).get('variant',{})
+                  if variant.get('index')!=row['variantIndex'] or variant.get('sourceSha256')!=row['sourceSha256'] or variant.get('requestedAmplitudeRetained') is not True:
+                    raise ValueError('MARE_ASSET_VARIANT_PROOF')
                 out.write_bytes(candidate)
                 result['nativeEvidenceSha256']=hashlib.sha256((native/'evidence.json').read_bytes()).hexdigest()
+                if op=='BUILDING_VARIANTS':
+                  # 독립 검토용 후보 식별자만 반환하며 검증 성공이나 경험 승격을 주장하지 않는다.
+                  result['buildingReviewCandidateEvidence']=['asset-source-sha256:'+row['sourceSha256'],
+                    'asset-sha256:'+hashlib.sha256(candidate).hexdigest(),
+                    'asset-authoring-evidence-sha256:'+result['nativeEvidenceSha256'],'building-variant:v1:'+str(row['variantIndex'])]
                 result['outputs'].append('native/evidence.json')
               else:
                 views=directory/'views';views.mkdir()
@@ -439,20 +540,8 @@ jobs:
                 raw=out.read_bytes();digest=hashlib.sha256(raw).hexdigest()
                 if after['fail'] or not after['tris']: raise ValueError('MARE_ASSET_CANDIDATE_INSPECTION_FAILED')
                 result.update(trianglesAfter=after['tris'],candidateBytes=len(raw),candidateSha256=digest)
-                verified=[];failed=[]
-                for record in memory.get('records',[]):
-                  if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True or record.get('retrievalEligible') is False or record.get('quarantineReason') or record.get('infrastructureFailure') is True or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
-                  evidence={v for v in record.get('evidence',[]) if isinstance(v,str)}
-                  if 'asset-source-sha256:'+row['sourceSha256'] not in evidence or 'asset-sha256:'+digest not in evidence:continue
-                  if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in evidence):continue
-                  ident=record.get('id')
-                  if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
-                  if str(record.get('outcome','')).upper()=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):failed.append(ident)
-                  elif str(record.get('outcome','')).upper()=='PASS' and {'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS'}<=evidence:verified.append(ident)
-                result['learningRevision']=revision
-                result['matchingVerifiedExperienceIds']=sorted(set(verified))
-                result['matchingFailureExperienceIds']=sorted(set(failed))
-                if failed:raise ValueError('MARE_ASSET_VERIFIED_FAILURE_REUSE_BLOCKED')
+                result.update(match_experience(result))
+                if result['matchingFailureExperienceIds']:raise ValueError('MARE_ASSET_VERIFIED_FAILURE_REUSE_BLOCKED')
                 if digest!=row['sourceSha256']:
                   result['state']='PRIVATE_CANDIDATE';result['outputs'].append('candidate.glb')
                 else: result['state']='UNCHANGED'
@@ -463,8 +552,14 @@ jobs:
               result['state']='HELD';result['outputs']=[]
             (directory/'candidate-receipt.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
             return result
+          # 검증된 동일 원본/변형 문법만 가공 순서에 반영. 실패는 후순위로 재시도하고 수치는 변경하지 않는다.
+          recipe_feedback={row['index']:match_experience(row,recipe_only=True) for row in source_rows
+                           if row.get('operation')=='BUILDING_VARIANTS' and 'sourceSha256' in row and row.get('state')!='ALREADY_PREPARED'}
+          def preparation_priority(row):
+            feedback=recipe_feedback.get(row['index'],{})
+            return (2 if feedback.get('matchingFailureExperienceIds') else 0 if feedback.get('matchingVerifiedExperienceIds') else 1,row['index'])
           with ThreadPoolExecutor(max_workers=workers) as pool:
-            results=list(pool.map(prepare,source_rows))
+            results=sorted(pool.map(prepare,sorted(source_rows,key=preparation_priority)),key=lambda row:row['index'])
           (root/'asset-prepare-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
           print('MARE_ASSET_PREPARE_CANDIDATES='+str(sum(row.get('state')=='PRIVATE_CANDIDATE' for row in results)),flush=True)
           '@ | python -I -B -
@@ -515,7 +610,7 @@ jobs:
             summary=root/'asset-prepare-summary.json'
             rows=json.loads(summary.read_text(encoding='utf-8'))
             for row in rows:
-              if 'sourceSha256' not in row or row.get('state')=='DEFERRED': continue
+              if 'sourceSha256' not in row or row.get('state') in ('DEFERRED','ALREADY_PREPARED','VERIFIED_VARIANT_REJECTED','VERIFIED_VARIANT_REUSE'): continue
               directory=root/('asset-%02d'%row['index'])
               if row.get('registrationApproved') is not False or row.get('runtimeVerified') is not False: raise ValueError('MARE_ASSET_PRIVATE_ONLY')
               for relative in row.get('outputs',[])+['candidate-receipt.json']:
