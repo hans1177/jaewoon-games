@@ -129,13 +129,54 @@ return function(D, S)
 		return (h * (n + 3) + n * 7919) % 2147483647
 	end
 
-	-- 이 항구의 오늘 계약 제안 (날짜 10일 단위로 바뀌며, 같은 날엔 항상 같다)
+	local function localFarmOrder(state)
+		local order = D.ProductionChains.FarmOrders[state.portId]
+		if not order or not D.PortEras.isOpen(state.portId, S.State.year(state)) then return nil end
+		local input, output = D.Ports.Goods[order.input], D.Ports.Goods[order.output]
+		if not input or not output or order.input == order.output then return nil end
+		return order, input, output
+	end
+
+	local function farmWorkBlock(state, order)
+		if (state.cargo[order.input] or 0) < order.inputQty then return "원료 화물을 먼저 확보해 주세요." end
+		if state.coins < order.fee then return "가공비가 부족해요." end
+		if S.State.cargoUsed(state) - order.inputQty + 1 > S.State.cargoCapacity(state) then return "화물칸이 부족해요." end
+		return nil
+	end
+
+	local function farmWorkshopView(state)
+		local order, input, output = localFarmOrder(state)
+		if not order then return nil end
+		return { id = order.id, title = order.title, inputName = input.name, outputName = output.name,
+			inputQty = order.inputQty, have = state.cargo[order.input] or 0, fee = order.fee,
+			blocked = farmWorkBlock(state, order) }
+	end
+
+	function handlers.ProcessFarmWork(state, payload)
+		local order, _, output = localFarmOrder(state)
+		if not order or type(payload) ~= "table" or payload.workOrder ~= order.id then
+			return false, "이 항구에서 할 수 있는 공방 작업이 아니에요."
+		end
+		local blocked = farmWorkBlock(state, order)
+		if blocked then return false, blocked end
+		-- All validation precedes a single non-yielding settlement. Do not call the market or grant a reward.
+		local owned = state.cargo[order.output] or 0
+		local oldCost = (state.basis[order.output] or 0) * owned
+		local workCost = (state.basis[order.input] or D.Ports.Goods[order.input].basePrice) * order.inputQty + order.fee
+		S.State.removeCargo(state, order.input, order.inputQty)
+		state.coins -= order.fee
+		state.cargo[order.output] = owned + 1
+		state.basis[order.output] = (oldCost + workCost) / (owned + 1)
+		return true, string.format("%s 1개를 화물칸에 실었어요. 가공비 %d코인.", output.name, order.fee)
+	end
+
+	-- Existing guild contracts plus a local public workshop shipment at three authored ports.
 	local function offers(state)
 		local port = D.Ports.Ports[state.portId]
 		local list = {}
-		if not hasHere(state, "guild") then
-			return list
-		end
+		local public, _, output = localFarmOrder(state)
+		local guild = hasHere(state, "guild")
+		if not guild and not public then return list end
 		local slot = math.floor(state.day / F.GUILD.REFRESH_DAYS)
 		local targets = {}
 		local year = S.State.year(state)
@@ -146,7 +187,7 @@ return function(D, S)
 		end
 		if #targets == 0 or #port.produces == 0 then return list end
 		table.sort(targets)
-		for i = 1, F.GUILD.OFFERS do
+		for i = 1, (if guild then F.GUILD.OFFERS else 0) do
 			local h = hash(port.id .. slot, i)
 			local goodId = port.produces[h % #port.produces + 1]
 			-- 그 상품을 필요로 하는 항구를 우선 고른다
@@ -171,6 +212,12 @@ return function(D, S)
 				fame = math.ceil(amount / 5),
 			})
 		end
+		if public and output and table.find(targets, public.toPort) then
+			table.insert(list, { index = #list + 1, goodId = public.output, goodName = output.name, amount = 2,
+				toPortId = public.toPort, toPortName = D.Ports.Ports[public.toPort].name,
+				reward = math.floor(output.basePrice * 2 * 1.35), fame = 1,
+				workOrder = public.id, buyer = public.buyer })
+		end
 		return list
 	end
 
@@ -184,16 +231,17 @@ return function(D, S)
 	end
 
 	function handlers.AcceptContract(state, p)
-		if not hasHere(state, "guild") then
-			return false, "이 항구에는 길드가 없어요"
+		if not hasHere(state, "guild") and not localFarmOrder(state) then
+			return false, "이 항구에는 길드나 공방 주문이 없어요."
 		end
+		if type(p) ~= "table" then return false, "잘못된 요청" end
 		contractExpired(state)
 		if state.contract then
 			return false, "이미 진행 중인 계약이 있어요"
 		end
 		local o: any = type(p.index) == "number" and offers(state)[math.floor(p.index)]
-		if not o then
-			return false, "잘못된 요청"
+		if not o or o.workOrder ~= p.workOrder then
+			return false, "현재 항구에서 납품 주문을 다시 확인해 주세요."
 		end
 		state.contract = {
 			goodId = o.goodId, amount = o.amount, toPortId = o.toPortId, reward = o.reward, fame = o.fame,
@@ -427,6 +475,7 @@ return function(D, S)
 		accrue = accrue,
 		loanLimit = loanLimit,
 		offers = offers,
+		farmWorkshopView = farmWorkshopView,
 		contractExpired = contractExpired,
 		titleBonus = titleBonus,
 		courtTitle = courtTitle,

@@ -12011,7 +12011,7 @@ function RENDERERS.market()
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 116)
 		local sections = {{ "board", "상품", "trade" }, { "post", "내 판매", "cargo" }, { "news", "시세 소식", "coin" }, { "mail", "우편", "diplomacy" },
-			{ "guild", if hasGuild then "길드·의뢰" else "공개 의뢰", "recruit" }}
+			{ "guild", if view.guild and view.guild.workshop then "공방·의뢰" elseif hasGuild then "길드·의뢰" else "공개 의뢰", "recruit" }}
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.paper, UDim2.fromOffset(120, 54), function()
 				if page == spec[1] then return end
@@ -12024,9 +12024,22 @@ function RENDERERS.market()
 	end)
 	-- [시설 역할 분리] 상인 길드 계약을 별도 영역에 표시한다. 기존 서버 호출 유지.
 	if page == "guild" then
-		if hasGuild then
-		add(function() return mkHeader(content, "상인 길드 계약") end)
 		local g = view.guild
+		local workshop = g and g.workshop
+		if workshop then
+			add(function() return mkHeader(content, "지역 공방") end)
+			add(function()
+				local detail = string.format("%s %d개 → %s 1개 · 가공비 %d코인\n보유 %d/%d%s",
+					workshop.inputName, workshop.inputQty, workshop.outputName, workshop.fee, workshop.have, workshop.inputQty,
+					if workshop.blocked then " · " .. workshop.blocked else "")
+				return mkRow(content, workshop.title, detail, {
+					{ text = "1회 가공", color = COLORS.green, enabled = not workshop.blocked,
+						onClick = function() call("ProcessFarmWork", { workOrder = workshop.id }) end },
+				}, 82)
+			end)
+		end
+		if g and (hasGuild or g.contract or #g.offers > 0) then
+		add(function() return mkHeader(content, if hasGuild then "상인 길드 계약" else "공개 납품 계약") end)
 		if g.contract then
 			local c = g.contract
 			H.statStrip({ { "납품 준비", string.format("%d/%d", math.min(c.have, c.amount), c.amount), tone = if c.have >= c.amount then "good" else "key" }, { "남은 기간", tostring(c.daysLeft) .. "일", tone = if c.daysLeft <= 2 then "bad" else "key" }, { "계약 보상", H.commas(c.reward) .. "코인", tone = "good" } })
@@ -12039,8 +12052,11 @@ function RENDERERS.market()
 		end
 		for _, o in g.offers do
 			add(function()
-				return mkRow(content, string.format("%s %d개 → %s", o.goodName, o.amount, o.toPortName), string.format("보상 %d코인 · 명성 +%d", o.reward, o.fame), {
-					{ text = "계약", color = COLORS.blue, onClick = function() call("AcceptContract", { index = o.index }) end },
+				return mkRow(content, string.format("%s %d개 → %s", o.goodName, o.amount, o.toPortName),
+					string.format("%s보상 %d코인 · 명성 +%d", if o.buyer then o.buyer .. " · " else "", o.reward, o.fame), {
+					{ text = "계약", color = COLORS.blue, enabled = not g.contract, onClick = function()
+						call("AcceptContract", { index = o.index, workOrder = o.workOrder })
+					end },
 				}, 56)
 			end)
 		end

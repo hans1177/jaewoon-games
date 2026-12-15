@@ -39,6 +39,7 @@ local Goods: { [string]: Good } = {
 	wool = { id = "wool", name = "양모", basePrice = 40, resourceKind = "textile", knowledgeId = "goods_linen" },
 	coal = { id = "coal", name = "석탄", basePrice = 20, resourceKind = "energy", knowledgeId = "min_coal_seam" },
 	spice = { id = "spice", name = "향신료", basePrice = 120, resourceKind = "spice", knowledgeId = "geo_spice_islands" },
+	milk = { id = "milk", name = "우유", basePrice = 15, resourceKind = "food" },
 	cheese = { id = "cheese", name = "치즈", basePrice = 35, resourceKind = "food", knowledgeId = "good_cheese" },
 	wine = { id = "wine", name = "와인", basePrice = 80, resourceKind = "drink", knowledgeId = "good_wine" },
 	cloth = { id = "cloth", name = "직물", basePrice = 60, resourceKind = "textile", knowledgeId = "goods_linen" },
@@ -134,7 +135,7 @@ local Ports: { [string]: Port } = {
 	},
 	amsterdam = {
 		id = "amsterdam", name = "암스테르담", country = "netherlands", lat = 52.37, lon = 4.90,
-		produces = { "spice", "cheese", "tea", "porcelain" }, demands = { "wool", "timber", "iron", "whale_oil", "marble", "coral", "carpet", "dates", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
+		produces = { "spice", "cheese", "tea", "porcelain", "milk" }, demands = { "wool", "timber", "iron", "whale_oil", "marble", "coral", "carpet", "dates", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
 	},
 	rouen = {
 		id = "rouen", name = "루앙", country = "france", lat = 49.44, lon = 1.10,

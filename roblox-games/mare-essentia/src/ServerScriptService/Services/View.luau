@@ -1716,7 +1716,7 @@ return function(D, S)
 				name = D.Facilities.bankAt(S.Harbor.level(state)).name,
 				level = S.Harbor.level(state),
 			}
-			view.guild = { offers = S.Facility.offers(state), contract = nil }
+			view.guild = { offers = S.Facility.offers(state), contract = nil, workshop = S.Facility.farmWorkshopView(state) }
 			if state.contract then
 				local c = state.contract
 				view.guild.contract = {
