@@ -10123,83 +10123,101 @@ function RENDERERS.status()
 			preview.LightDirection = Vector3.new(-1, -1, -1)
 			preview.Parent = card
 			corner(preview, 8)
-			local character = player.Character
-			local model
-			if character then
-				local wasArchivable = character.Archivable
-				character.Archivable = true
-				local ok, clone = pcall(function() return character:Clone() end)
-				character.Archivable = wasArchivable
-				if ok and clone and clone:IsA("Model") then model = clone end
+			local approvedPortrait = Instance.new("ImageLabel")
+			approvedPortrait.Name = "CaptainApprovedPortrait"
+			approvedPortrait.Size, approvedPortrait.Position = preview.Size, preview.Position
+			approvedPortrait.BackgroundTransparency, approvedPortrait.ScaleType = 1, Enum.ScaleType.Fit
+			approvedPortrait.Visible, approvedPortrait.Parent = false, card
+			local pending = mkLabel(card, "복장 준비 중", 15, INK_SOFT, false)
+			pending.Name = "CaptainAppearancePending"
+			pending.AutomaticSize, pending.Size, pending.Position = Enum.AutomaticSize.None, preview.Size, preview.Position
+			pending.TextXAlignment = Enum.TextXAlignment.Center
+			local camera = Instance.new("Camera")
+			camera.FieldOfView, camera.Parent = 34, preview
+			preview.CurrentCamera, preview.Visible = camera, false
+			local world, boundsCf, boundsSize
+			local function fitCamera()
+				if not boundsCf or not boundsSize then return end
+				local ratio = if preview.AbsoluteSize.X > 0 then math.max(0.2, preview.AbsoluteSize.X / math.max(1, preview.AbsoluteSize.Y)) else 0.65
+				local distance = math.max(5, boundsSize.Y * 2.0, boundsSize.X * 2.6 / math.min(1, ratio), boundsSize.Z * 2.0)
+				camera.CFrame = CFrame.lookAt(boundsCf.Position + Vector3.new(distance * 0.22, boundsSize.Y * 0.05, -distance), boundsCf.Position)
 			end
-			-- Viewport clones keep live Motor6D transforms unless explicitly reset.
-			-- Drop the transient animation so opening the page while waving never freezes raised arms.
-			if model then
-				for _, joint in model:GetDescendants() do
-					if joint:IsA("Motor6D") then
-						joint.Transform = CFrame.identity
-						local parentPart, childPart = joint.Part0, joint.Part1
-						if parentPart and childPart and childPart:IsDescendantOf(model) then
-							local goal = parentPart.CFrame * joint.C0 * joint.C1:Inverse()
-							local moved = goal * childPart.CFrame:Inverse()
-							local clothing = model:FindFirstChild("CaptainOutfit")
-							if clothing then
-								for _, weld in clothing:GetDescendants() do
-									if weld:IsA("WeldConstraint") and weld.Part0 == childPart and weld.Part1
-										and weld.Part1:IsDescendantOf(clothing) then
-										weld.Part1.CFrame = moved * weld.Part1.CFrame
+			preview:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCamera)
+			local function showArtwork(portrait)
+				local atlas, offset, size
+				if H.capPortraitAsset then atlas, offset, size = H.capPortraitAsset(portrait) end
+				approvedPortrait.Image = if atlas then "rbxassetid://" .. tostring(atlas) else ""
+				approvedPortrait.ImageRectOffset, approvedPortrait.ImageRectSize = offset or Vector2.zero, size or Vector2.zero
+				approvedPortrait.Visible = atlas ~= nil
+				pending.Visible = not (atlas and approvedPortrait.IsLoaded)
+			end
+			approvedPortrait:GetPropertyChangedSignal("IsLoaded"):Connect(function()
+				pending.Visible = not preview.Visible and not (approvedPortrait.Visible and approvedPortrait.IsLoaded)
+			end)
+			local function redrawAppearance(character, portrait, copyReady)
+				if world then world:Destroy(); world = nil end
+				boundsCf, boundsSize = nil, nil
+				preview.Visible = false
+				if not character then showArtwork(portrait); return end
+				local model
+				if character then
+					local wasArchivable = character.Archivable
+					character.Archivable = true
+					local ok, clone = pcall(function() return character:Clone() end)
+					character.Archivable = wasArchivable
+					if ok and clone then
+						if clone:IsA("Model") and copyReady(clone) then model = clone else clone:Destroy() end
+					end
+				end
+				-- Viewport clones keep live Motor6D transforms unless explicitly reset.
+				-- Drop the transient animation so opening the page while waving never freezes raised arms.
+				if model then
+					for _, joint in model:GetDescendants() do
+						if joint:IsA("Motor6D") then
+							joint.Transform = CFrame.identity
+							local parentPart, childPart = joint.Part0, joint.Part1
+							if parentPart and childPart and childPart:IsDescendantOf(model) then
+								local goal = parentPart.CFrame * joint.C0 * joint.C1:Inverse()
+								local moved = goal * childPart.CFrame:Inverse()
+								local clothing = model:FindFirstChild("CaptainOutfit")
+								if clothing then
+									for _, weld in clothing:GetDescendants() do
+										if weld:IsA("WeldConstraint") and weld.Part0 == childPart and weld.Part1
+											and weld.Part1:IsDescendantOf(clothing) then
+											weld.Part1.CFrame = moved * weld.Part1.CFrame
+										end
 									end
 								end
+								childPart.CFrame = goal
 							end
-							childPart.CFrame = goal
 						end
 					end
 				end
-			end
-			if model then
-				for _, d in model:GetDescendants() do
-					if d:IsA("LuaSourceContainer") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") then
-						d:Destroy()
-					elseif d:IsA("BasePart") then
-						d.Anchored = true
-						d.CanCollide = false
-						d.LocalTransparencyModifier = 0
+				if model then
+					for _, d in model:GetDescendants() do
+						if d:IsA("LuaSourceContainer") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") then
+							d:Destroy()
+						elseif d:IsA("BasePart") then
+							d.Anchored = true
+							d.CanCollide = false
+							d.LocalTransparencyModifier = 0
+						end
 					end
-				end
-				local world = Instance.new("WorldModel")
-				world.Parent = preview
-				model.Parent = world
-				model:PivotTo(CFrame.new())
-				local cf, size = model:GetBoundingBox()
-				local cam = Instance.new("Camera")
-				cam.FieldOfView = 34
-				local aspect = if preview.AbsoluteSize.X > 0 then math.max(0.35, preview.AbsoluteSize.X / math.max(1, preview.AbsoluteSize.Y)) else 0.65
-				local function fitCamera()
-					local ratio = if preview.AbsoluteSize.X > 0 then math.max(0.2, preview.AbsoluteSize.X / math.max(1, preview.AbsoluteSize.Y)) else aspect
-					local distance = math.max(5, size.Y * 2.0, size.X * 2.6 / math.min(1, ratio), size.Z * 2.0)
-					cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(distance * 0.22, size.Y * 0.05, -distance), cf.Position)
-				end
-				cam.Parent = preview
-				preview.CurrentCamera = cam
-				preview:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCamera)
-				fitCamera()
-			else
-				-- 원본 모델을 복제할 수 없는 상태는 승인 선장 초상만 사용한다.
-				preview.Visible = false
-				local atlas, offset, size
-				if H.capPortraitAsset then atlas, offset, size = H.capPortraitAsset(captain.portrait) end
-				if atlas then
-					local portrait = Instance.new("ImageLabel")
-					portrait.Name = "CaptainApprovedPortrait"
-					portrait.Size, portrait.Position = preview.Size, preview.Position
-					portrait.BackgroundTransparency = 1
-					portrait.ScaleType = Enum.ScaleType.Fit
-					portrait.Image = "rbxassetid://" .. tostring(atlas)
-					portrait.ImageRectOffset = offset or Vector2.zero
-					portrait.ImageRectSize = size or Vector2.zero
-					portrait.Parent = card
+					world = Instance.new("WorldModel")
+					world.Name, world.Parent = "CaptainPreviewWorld", preview
+					model.Parent = world
+					model:PivotTo(CFrame.new())
+					boundsCf, boundsSize = model:GetBoundingBox()
+					fitCamera()
+					approvedPortrait.Visible, pending.Visible, preview.Visible = false, false, true
+				else
+					showArtwork(portrait)
 				end
 			end
+			require(Shared:WaitForChild("CaptainPreviewAppearance")).watch(player, card, AssetIds, function()
+				local current = view and view.captain
+				return current and current.portrait
+			end, redrawAppearance)
 			local textBox = Instance.new("Frame")
 			textBox.BackgroundTransparency = 1
 			textBox.Position = UDim2.new(0.42, 0, 0, 10)
