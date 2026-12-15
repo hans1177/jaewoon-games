@@ -2339,7 +2339,7 @@ def reconstruct_verified_source():
         # 기존 마레 제작기의 지역 양식 이름과 원본 지붕 재구축 경로를 재사용한다.
         # 시대/용도는 지원 가능한 대표형의 범위를 제한하며, 원본 용도 자체를 자동 변경하지 않는다.
         culture=architecture['culture']
-        if (not isinstance(culture,dict) or not {'style','year','purpose'}<=set(culture) or set(culture)-{'style','year','purpose','surfaces'}
+        if (not isinstance(culture,dict) or not {'style','year','purpose'}<=set(culture) or set(culture)-{'style','year','purpose','surfaces','facade'}
                 or type(culture['year']) is not int or not 1500<=culture['year']<=1800
                 or 'targetRoof' in architecture or 'rebuildRoof' in architecture):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SPEC_INVALID')
@@ -2354,7 +2354,7 @@ def reconstruct_verified_source():
             'MALABAR_LATERITE':('HIP',.39,1500,1800),
             'OMANI_EARTH':('FLAT',.015,1500,1800),
             'CARIBBEAN_COLONIAL':('HIP',.23,1500,1800)}
-        if type(culture.get('surfaces',False)) is not bool:
+        if any(type(culture.get(key,False)) is not bool for key in ('surfaces','facade')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_CULTURE_SURFACES_INVALID')
         style=culture['style']
         purpose=culture['purpose']
@@ -2375,7 +2375,7 @@ def reconstruct_verified_source():
             pitch*=1.08
         architecture=dict(architecture,targetRoof=target,rebuildRoof=True)
         culture_plan={'style':style,'year':culture['year'],'purpose':purpose,
-                      'roofTarget':target,'riseToShortSpan':pitch,'replaceSurfaces':culture.get('surfaces',False),
+                      'roofTarget':target,'riseToShortSpan':pitch,'replaceSurfaces':culture.get('surfaces',False),'facadeDetails':culture.get('facade',False),
                       'originalUseMustMatchRequestedUse':True,
                       'historicalVisualReviewRequired':True}
     if architecture is not None:
@@ -3252,6 +3252,94 @@ def reconstruct_verified_source():
         structural_evidence['storeyExpansion']['alignedShafts']=True
         structural_evidence['storeyExpansion']['stairHandrailRuntimeReviewed']=False
         structural_evidence['sourceTopologyPreserved']=False
+    if roof_rebuild is not None and culture_plan is not None and culture_plan['facadeDetails']:
+        # 실측된 창호 주변 외벽에만 장식을 붙인다. 기존 창호, 개구부, 출입 동선은 변경하지 않는다.
+        xmin,xmax,ymin,ymax,top=roof_rebuild['bounds']
+        style=culture_plan['style']
+        trim_specs={
+            'IBERIAN_TERRACOTTA':('STONE',(.62,.53,.39),.12,.065,'ARCH'),
+            'NORTH_SEA_BRICK':('STONE',(.49,.46,.40),.10,.055,'HEADER'),
+            'JOSEON_HANOK':('TIMBER',(.32,.15,.07),.085,.055,'BEAM'),
+            'OTTOMAN_TIMBER':('TIMBER',(.36,.20,.11),.09,.065,'BEAM'),
+            'SWAHILI_CORAL':('STONE',(.77,.72,.61),.12,.07,'ARCH'),
+            'MING_BRICK':('TIMBER',(.32,.09,.045),.09,.055,'BEAM'),
+            'EDO_MACHIYA':('TIMBER',(.32,.18,.09),.075,.05,'BEAM'),
+            'MALABAR_LATERITE':('TIMBER',(.35,.18,.075),.10,.065,'BEAM'),
+            'OMANI_EARTH':('EARTH',(.74,.57,.36),.11,.065,'HEADER'),
+            'CARIBBEAN_COLONIAL':('PLASTER',(.83,.77,.55),.105,.06,'HEADER')}
+        kind,color,trim,depth,form=trim_specs[style]
+        mat=material('Architecture_ConvertedFacade',color,.87,0.)
+        architecture_surface_maps([(mat,kind,1.20,.87)],256)
+        wall_planes=(('FRONT',1,ymin,-1,xmin,xmax),('BACK',1,ymax,1,xmin,xmax),
+                     ('LEFT',0,xmin,-1,ymin,ymax),('RIGHT',0,xmax,1,ymin,ymax))
+        openings=[]
+        for obj,roles in structural_roles.items():
+            if not roles or len(set(roles))!=1 or roles[0] not in ('WINDOW','DOOR'):
+                continue
+            points=[obj.matrix_world @ v.co for v in obj.data.vertices]
+            low=[min(p[i] for p in points) for i in range(3)]
+            high=[max(p[i] for p in points) for i in range(3)]
+            matches=[]
+            for side,axis,plane,sign,edge0,edge1 in wall_planes:
+                along=1-axis
+                a,b=low[along],high[along]
+                z0,z1=low[2],high[2]
+                if (low[axis]-.20<=plane<=high[axis]+.20 and high[axis]-low[axis]<=.75
+                        and .40<=b-a<=3. and .45<=z1-z0<=3.5
+                        and a>=edge0+2*trim and b<=edge1-2*trim and z1+trim<=top):
+                    matches.append((side,axis,plane,sign,a,b,z0,z1,roles[0]))
+            if len(matches)==1:
+                openings.append(matches[0])
+        accepted=0
+        skipped=0
+        start_count=len(parts)
+        for i,(side,axis,plane,sign,a,b,z0,z1,role) in enumerate(openings):
+            arch_r=min((b-a)*.5,.45) if form=='ARCH' else 0.
+            upper=z1+trim+arch_r+(trim*.5 if form=='ARCH' else trim if form=='BEAM' else 0.)
+            if upper>top or any(j!=i and other[0]==side and
+                    a-1.5*trim<other[5]+1.5*trim and b+1.5*trim>other[4]-1.5*trim and
+                    z0-trim<other[7]+trim and upper>other[6]-trim
+                    for j,other in enumerate(openings)):
+                skipped+=1
+                continue
+            # 장식은 창호 원본 범위의 바깥만 차지한다. 문 하단에는 문턱을 만들지 않는다.
+            profiles=[('JambL',[(a-trim,z0),(a,z0),(a,z1),(a-trim,z1)]),
+                      ('JambR',[(b,z0),(b+trim,z0),(b+trim,z1),(b,z1)]),
+                      ('Lintel',[(a-trim,z1),(b+trim,z1),(b+trim,z1+trim),(a-trim,z1+trim)])]
+            if role=='WINDOW':
+                profiles.append(('Sill',[(a-trim,z0-trim),(b+trim,z0-trim),(b+trim,z0),(a-trim,z0)]))
+            if form=='ARCH':
+                # 실제 개구부를 좁히지 않는 상부 장식 아치(반원 세그먼트).
+                center=(a+b)*.5
+                radius=(b-a)*.5
+                for k in range(8):
+                    angle0=math.pi*k/8
+                    angle1=math.pi*(k+1)/8
+                    profiles.append(('Arch'+str(k),[(center+radius*math.cos(angle0),z1+trim+arch_r*math.sin(angle0)),
+                        (center+(radius+trim)*math.cos(angle0),z1+trim+(arch_r+trim*.5)*math.sin(angle0)),
+                        (center+(radius+trim)*math.cos(angle1),z1+trim+(arch_r+trim*.5)*math.sin(angle1)),
+                        (center+radius*math.cos(angle1),z1+trim+arch_r*math.sin(angle1))]))
+            elif form=='BEAM':
+                if z1+2*trim<=top:
+                    profiles.append(('UpperBeam',[(a-trim*1.5,z1+trim),(b+trim*1.5,z1+trim),
+                        (b+trim*1.5,z1+2*trim),(a-trim*1.5,z1+2*trim)]))
+            for label,profile in profiles:
+                # 면별 좌표를 실제 외벽 면으로 매핑한다. 공통 출력의 축 교환을 상쇄한다.
+                n=len(profile)
+                verts=[]
+                for outward in (-.008,depth):
+                    for u,z in profile:
+                        normal=plane+sign*outward
+                        x,y=(u,normal) if axis==1 else (normal,u)
+                        verts.append((y,x,z) if swap else (x,y,z))
+                faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
+                faces.extend((k,k+n,(k+1)%n+n,(k+1)%n) for k in range(n))
+                parts.append(('Facade_%s_%d_%s'%(side,i,label),verts,faces,mat))
+            accepted+=1
+        culture_plan['facadeConversion']={'style':style,'trimKind':kind,'ornament':form,
+            'recognizedOpenings':len(openings),'decoratedOpenings':accepted,'overlapOrHeightSkipped':skipped,
+            'generatedPartCount':len(parts)-start_count,'originalOpeningGeometryPreserved':True,
+            'balconiesAndChimneysAdded':False,'runtimeVerified':False}
     if parts:
         for label,verts,faces,mat in parts:
             if swap:
@@ -3278,10 +3366,10 @@ def reconstruct_verified_source():
                 uv_axes=[axis for axis in range(3) if axis!=normal_axis]
                 for loop_id in poly.loop_indices:
                     p=mesh.vertices[mesh.loops[loop_id].vertex_index].co
-                    period=roof_rebuild.get('surfacePeriod',1.) if roof_rebuild is not None else 1.
+                    period=1.20 if label.startswith('Facade_') else roof_rebuild.get('surfacePeriod',1.) if roof_rebuild is not None else 1.
                     uv.data[loop_id].uv=(p[uv_axes[0]]/period,p[uv_axes[1]]/period)
             obj=bpy.data.objects.new(label,mesh)
-            if roof_rebuild is not None and 'surfacePeriod' in roof_rebuild:
+            if (roof_rebuild is not None and 'surfacePeriod' in roof_rebuild) or label.startswith('Facade_'):
                 obj['vibeUvMode']='GENERATED_ARCHITECTURE_METRIC_UV'
             bpy.context.collection.objects.link(obj)
             ASSET_OBJECTS.append(obj)
@@ -3293,7 +3381,7 @@ def reconstruct_verified_source():
             ASSET_OBJECTS.remove(obj)
             bpy.data.objects.remove(obj,do_unlink=True)
         structural_evidence['sourceTopologyPreserved']=False
-        structural_evidence['roofFormConversion']['rebuiltPartCount']=len(parts)
+        structural_evidence['roofFormConversion']['rebuiltPartCount']=sum(not name.startswith('Facade_') for name,_,_,_ in parts)
         structural_evidence['roofFormConversion']['newRiseSourceUnits']=rise
     for row in additions:
         kind=row['kind']
