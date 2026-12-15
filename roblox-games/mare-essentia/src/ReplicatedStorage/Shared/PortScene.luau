@@ -3823,6 +3823,25 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				strideLimit = math.min(strideLimit, chain.length * 0.55 / 0.6)
 			end
 			if chainCount == requiredLegs then stepSize = math.max(0.05, strideLimit) end
+			-- [척추] 발 접지가 가능한 실제 스킨 리그만 기존 관절 목록에 추가한다.
+			-- 다리·머리 관절 한도는 먼저 확보하고, 척추는 최대 세 개의 명시적인 본만 사용한다.
+			if canWalk and chainCount == requiredLegs and #animalParts == 0 then
+				local spineCount = 0
+				for _, node in m:GetDescendants() do
+					if spineCount >= 3 then break end
+					if not node:IsA("Bone") or not node.Parent:IsA("Bone") then continue end
+					local name = node.Name:lower():gsub("[%s_%-]", "")
+					if not (name:match("^spine%d*$") or name:match("^chest%d*$") or name:match("^thorax%d*$")) then continue end
+					local cf = node.TransformedWorldCFrame
+					table.insert(animalJoints, { joint = node, base = node.Transform, kind = "spine",
+						side = 1, phase = 0, pitchAxis = cf:VectorToObjectSpace(rigRight),
+						yawAxis = cf:VectorToObjectSpace(Vector3.yAxis), rollAxis = cf:VectorToObjectSpace(rigForward) })
+					spineCount += 1
+				end
+				for _, limb in animalJoints do
+					if limb.kind == "spine" then limb.spineShare = 1 / spineCount end
+				end
+			end
 			m:SetAttribute("AnimalFacing", if facingKnown then "ANATOMICAL_FORWARD" else "UNVERIFIED_STATIC")
 			m:SetAttribute("AnimalLegGroups", legCount)
 			m:SetAttribute("AnimalRequiredLegGroups", requiredLegs)
@@ -3833,6 +3852,13 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				akind = k[2], phase = rng:NextNumber(0, 10), gait = gaitOf[species] or 7,
 				stepSize = stepSize, hd = 0, animalType = species, biped = biped,
 				fastAt = fastOf[species], motionWeight = 0, fastWeight = 0,
+				-- 유연한 소형 사족, 대형 가축, 조류의 척추·무릎 움직임 차등.
+				spineFlex = (if species == "cat" or species == "dog" then 0.11
+					elseif species == "horse" or species == "donkey" then 0.065
+					elseif biped then 0.045 elseif species == "cow" or species == "elephant" then 0.025 else 0.04),
+				kneeFlex = (if biped then 0.28 elseif species == "cat" or species == "dog" then 0.24
+					elseif species == "horse" or species == "donkey" then 0.22 else 0.13),
+				loadSide = 0, loadFore = 0,
 				animalJoints = animalJoints, animalParts = animalParts, canWalk = canWalk, homeFloor = pos.Y,
 				forward = rigForward,
 				groundOffset = 0, groundTarget = 0, groundCheckAt = 0, travelPhase = 0,
@@ -12615,6 +12641,24 @@ function PortScene.build(info, onFacility)
 						local wag = if action == "wag" or action == "walk" then math.sin(t * (w.gait or 7)) * 0.30
 							else math.sin(t * 1.4) * 0.08
 						local blend = 1 - math.exp(-11 * dt)
+						-- [체중 이동] 같은 지지 위상으로 좌우·앞뒤 하중을 추정한다.
+						-- 모델 피벗과 충돌체는 추가로 이동시키지 않는다. 척추 자세에만 반영한다.
+						do
+							local sum, sideLoad, foreLoad = 0, 0, 0
+							for group, chain in w.groundChains do
+								local rear = group == "rear_left" or group == "rear_right"
+								local gait = ((step + chain.phase + (if rear then phaseShift else 0)) % (2 * math.pi)) / (2 * math.pi)
+								if gait < stance and w.groundHits[group] then
+									local load = math.sin(gait / stance * math.pi)
+									sum += load
+									sideLoad += chain.side * load
+									foreLoad += (if rear then -1 else 1) * load
+								end
+							end
+							local amount = if locomotion and sum > 0.001 then w.motionWeight / sum else 0
+							w.loadSide += (math.clamp(sideLoad * amount, -1, 1) - w.loadSide) * blend
+							w.loadFore += ((if w.biped then 0 else math.clamp(foreLoad * amount, -1, 1)) - w.loadFore) * blend
+						end
 						local legSwingScale = if w.animalType == "sheep" or w.animalType == "elephant" then 0.65
 							elseif w.animalType == "chicken" or w.animalType == "duck" then 0.80 else 0.75
 						for _, limb in w.animalJoints do
@@ -12636,6 +12680,12 @@ function PortScene.build(info, onFacility)
 								elseif action == "stretch" then
 									pitch = math.sin(t * 0.7 + limb.phase) * 0.095
 								end
+							elseif limb.kind == "spine" then
+								-- 척추 총 회전량을 실제 본 개수에 분배해 누적 굽힘을 제한한다.
+								local flex = w.spineFlex * limb.spineShare
+								pitch = (w.loadFore * 0.35 + math.sin(step * 2) * w.motionWeight * w.fastWeight * 0.65) * flex
+								roll = w.loadSide * flex * 0.55
+								yaw = math.clamp(turn, -1, 1) * flex * w.motionWeight * 0.35
 							elseif limb.kind == "head" then pitch, yaw = nod, headYaw
 							elseif limb.kind == "tail" then yaw = wag * limb.side
 							elseif limb.kind == "trunk" then
@@ -12675,10 +12725,25 @@ function PortScene.build(info, onFacility)
 								local support = if gait < stance then math.min(1, gait / 0.08, (stance - gait) / 0.08) else 0
 								weight = 1 + (support - 1) * w.motionWeight
 							elseif action == "scratch" or action == "stretch" then weight = 0 end
-							if not hit then chain.planted = nil; continue end
 							local u = upper.TransformedWorldCFrame
 							local kl, fl = knee.CFrame * chain.kneeBase, foot.CFrame * chain.footBase
 							local k, f = u * kl, u * kl * fl
+							-- [무릎 굽힘] 발을 들어 올리는 동안 원래 해부학적 굽힘 평면으로만 회전한다.
+							-- 위치·뼈 길이는 그대로 두고 착지 시 원본 회전으로 연속 복귀한다.
+							if locomotion and gait >= stance then
+								local axis = (k.Position-u.Position):Cross(f.Position-k.Position)
+								if axis.Magnitude > 0.0001 then
+									local lift = math.sin((gait - stance) / (1 - stance) * math.pi)
+									local flex = lift * w.kneeFlex * w.motionWeight * (0.65 + 0.35 * w.fastWeight)
+									knee.Transform = chain.kneeBase * CFrame.fromAxisAngle(k:VectorToObjectSpace(axis.Unit), flex)
+									kl = knee.CFrame * knee.Transform
+									local lifted = u * kl * fl
+									foot.Transform = chain.footBase * CFrame.identity:Lerp(lifted.Rotation:ToObjectSpace(f.Rotation), 0.65)
+									fl = foot.CFrame * foot.Transform
+									k, f = u * kl, u * kl * fl
+								end
+							end
+							if not hit then chain.planted = nil; continue end
 							local a, b, c = u.Position, k.Position, f.Position
 							local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
 							if math.min(l1, l2) < 0.015 then continue end
@@ -12730,8 +12795,8 @@ function PortScene.build(info, onFacility)
 							local newFoot = ku * kr * fl
 							local ankle = newFoot.Rotation:ToObjectSpace(f.Rotation)
 							upper.Transform = upper.Transform * ur
-							knee.Transform = chain.kneeBase * kr
-							foot.Transform = chain.footBase * CFrame.identity:Lerp(ankle, 0.85)
+							knee.Transform = knee.Transform * kr
+							foot.Transform = foot.Transform * CFrame.identity:Lerp(ankle, 0.85)
 						end
 						for _, limb in w.animalParts do
 							local pitch, yaw, roll, footLift = 0, 0, 0, 0
