@@ -10,6 +10,7 @@ export type Site = {
 	fromYear: number?, -- 해당 역사적 연구기관·시설이 존재하기 시작한 시기
 	days: number, -- 탐험에 걸리는 날
 	pool: { string }, -- 카드 id
+	marketSource: { goodId: string, cardIds: { string } }?, -- 이 현장에서 실제로 확인할 수 있는 해당 항구의 상품 산지
 }
 
 local Sites: { Site } = {
@@ -272,7 +273,7 @@ local Sites: { Site } = {
 	{ id = "lisbon_apothecary", name = "리스본 약재상", portId = "lisbon", minLevel = 2, days = 1, pool = { "med_cinchona" } },
 	{ id = "hamburg_docks", name = "함부르크 항구 도서관", portId = "hamburg", minLevel = 2, days = 1, pool = { "phy_pendulum" } },
 	{ id = "edinburgh_highlands", name = "스코틀랜드 고지", portId = "edinburgh", minLevel = 1, days = 1, pool = { "bot_heather", "min_peat", "zoo_gannet" } },
-	{ id = "edinburgh_colliery", name = "로디언 탄광", portId = "edinburgh", minLevel = 2, days = 1, pool = { "min_coal_seam" } },
+	{ id = "edinburgh_colliery", name = "로디언 탄광", portId = "edinburgh", minLevel = 2, days = 1, marketSource = { goodId = "coal", cardIds = { "min_coal_seam" } }, pool = { "min_coal_seam" } },
 	{ id = "orkney_brodgar", name = "오크니 환상열석", portId = "edinburgh", minLevel = 4, days = 3, pool = { "site_brodgar" } },
 	{ id = "london_tower", name = "런던탑과 템스 강변", portId = "london", minLevel = 2, days = 1, pool = { "site_tower_london" } },
 	{ id = "bergen_maelstrom", name = "말스트룀 해역", portId = "bergen", minLevel = 3, days = 2, pool = { "geo_maelstrom", "zoo_orca" } },
@@ -416,7 +417,7 @@ local Sites: { Site } = {
 	{ id = "bissau_mangrove", name = "비사고스 맹그로브", portId = "bissau", minLevel = 2, days = 2, pool = { "bot_mangrove", "zoo_manatee", "zoo_parrot" } },
 	{ id = "freetown_peninsula", name = "시에라 산맥", portId = "freetown", minLevel = 3, days = 2, pool = { "zoo_chameleon", "bot_kola", "min_laterite" } },
 	{ id = "elmina_castle", name = "엘미나 성 탐방", portId = "elmina", minLevel = 3, days = 1, pool = { "site_elmina_castle", "relic_gold_weights", "relic_slave_fort_key" } },
-	{ id = "elmina_goldfields", name = "황금 해안 사금터", portId = "elmina", minLevel = 3, days = 2, pool = { "min_gold_nugget", "relic_gold_weights", "bot_oil_palm" } },
+	{ id = "elmina_goldfields", name = "황금 해안 사금터", portId = "elmina", minLevel = 3, days = 2, marketSource = { goodId = "gold", cardIds = { "min_gold_nugget" } }, pool = { "min_gold_nugget", "relic_gold_weights", "bot_oil_palm" } },
 	{ id = "ouidah_forest", name = "신성한 숲", portId = "ouidah", minLevel = 2, days = 1, pool = { "relic_mask", "bot_oil_palm" } },
 	{ id = "lagos_lagoon", name = "라고스 석호", portId = "lagos", minLevel = 2, days = 1, pool = { "zoo_manatee", "bot_mangrove", "relic_kente" } },
 	{ id = "lagos_benin_road", name = "베닌 왕국 가는 길", portId = "lagos", minLevel = 4, days = 3, pool = { "relic_kente", "zoo_elephant" } },
@@ -460,7 +461,7 @@ local Sites: { Site } = {
 	{ id = "cochin_nets", name = "코친 중국식 어망", portId = "cochin", minLevel = 1, days = 1, pool = { "site_cochin_nets", "bot_coconut" } },
 	{ id = "cochin_backwaters", name = "케랄라 수로", portId = "cochin", minLevel = 2, days = 2, pool = { "bot_lotus", "zoo_indian_elephant", "bot_cinnamon_tree" } },
 	{ id = "colombo_cinnamon", name = "실론 계피 숲", portId = "colombo", minLevel = 2, days = 1, pool = { "bot_cinnamon_tree", "min_sapphire" } },
-	{ id = "colombo_gems", name = "라트나푸라 보석 광산", portId = "colombo", minLevel = 3, days = 2, pool = { "min_ruby", "min_sapphire", "zoo_indian_elephant" } },
+	{ id = "colombo_gems", name = "라트나푸라 보석 광산", portId = "colombo", minLevel = 3, days = 2, marketSource = { goodId = "gems", cardIds = { "min_ruby", "min_sapphire" } }, pool = { "min_ruby", "min_sapphire", "zoo_indian_elephant" } },
 	{ id = "maldives_atoll", name = "몰디브 환초", portId = "colombo", minLevel = 3, days = 2, pool = { "geo_maldives_atoll", "zoo_whale_shark", "zoo_sea_turtle" } },
 	{ id = "madras_coast", name = "코로만델 해안", portId = "madras", minLevel = 1, days = 1, pool = { "geo_coromandel_coast", "relic_brahma_statue" } },
 	{ id = "madras_temple", name = "마말라푸람 해안 사원", portId = "madras", minLevel = 3, days = 2, pool = { "relic_brahma_statue", "relic_prayer_beads", "bot_banyan" } },
@@ -506,7 +507,7 @@ local Sites: { Site } = {
 	{ id = "brunei_water", name = "수상 마을", portId = "brunei", minLevel = 2, days = 1, pool = { "bot_orchid", "zoo_orangutan" } },
 	{ id = "borneo_rainforest", name = "보르네오 열대우림", portId = "brunei", minLevel = 4, days = 3, pool = { "zoo_orangutan", "bot_rafflesia", "bot_sandalwood_tree" } },
 	{ id = "typhoon_sea", name = "태풍 해역", portId = "macau", minLevel = 4, days = 3, pool = { "geo_typhoon", "zoo_squid_giant", "geo_south_china_sea" } },
-	{ id = "silver_mine", name = "은광 산지", portId = "nagasaki", minLevel = 3, days = 2, pool = { "min_silver_ore", "min_copper_ingot", "min_jade_raw" } },
+	{ id = "silver_mine", name = "은광 산지", portId = "nagasaki", minLevel = 3, days = 2, marketSource = { goodId = "silver", cardIds = { "min_silver_ore" } }, pool = { "min_silver_ore", "min_copper_ingot", "min_jade_raw" } },
 	{ id = "jade_market", name = "옥 시장", portId = "tianjin", minLevel = 3, days = 1, pool = { "min_jade_raw", "relic_buddha_head" } },
 	{ id = "survey_00", name = "런던 일대 조사 1", portId = "london", minLevel = 1, days = 1, pool = { "zoo_herring", "min_coal_seam", "relic_logbook", "relic_quadrant", "geo_aurora" } },
 	{ id = "survey_01", name = "암스테르담 일대 조사 2", portId = "amsterdam", minLevel = 2, days = 2, pool = { "zoo_lobster_blue", "min_iron_ore", "relic_message_bottle", "site_lighthouse_eddy", "geo_midnight_sun" } },
@@ -612,6 +613,13 @@ local Sites: { Site } = {
 	{ id = "mombasa_fort_records", name = "몸바사 요새 기록", portId = "mombasa", minLevel = 2, days = 2, pool = { "mil_nubian_archer", "mil_ethiopian_spear", "mil_stone_thrower", "mil_songhai_cavalry", "mil_ashanti_musket", "mil_berber_raider", "mil_mali_horse", "mil_hannibal_elephants", "mil_scout_party", "mil_marine", "mil_naval_gunner", "mil_army_surgeon" } },
 }
 
+-- Reuse the same exact source identity in exploration, the market and saved-state restore.
+local MarketSources: { [string]: Site } = {}
+for _, site in Sites do
+	if site.marketSource then MarketSources[site.id] = site end
+end
+
 return {
 	Sites = Sites,
+	MarketSources = MarketSources,
 }

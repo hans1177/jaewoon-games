@@ -241,6 +241,7 @@ local TABS = {
 	{ id = "route", name = "항해" },
 	{ id = "trade", name = "교역" },
 	{ id = "market", name = "거래소·우편" },
+	{ id = "marketOperator", name = "운영" },
 	{ id = "status", name = "선장실" },
 	{ id = "harbor", name = "항구 정보" },
 	{ id = "crew", name = "동료 관리" },
@@ -10997,6 +10998,10 @@ local function openTradeHall()
 			c:Destroy()
 		end
 		local goods = view.goods or {}
+		local guidedGood = H.guideTradeGood
+		local function listedGood(g)
+			return not g.marketRosterHidden or (H.hallFilter == "owned" and g.owned > 0)
+		end
 		if H.guideTradeGood then
 			hallGood = H.guideTradeGood
 			H.guideTradeGood = nil
@@ -11004,8 +11009,12 @@ local function openTradeHall()
 			query = ""
 			lastScroll, detailScroll = 0, 0
 		end
-		if not hallGood or not (function() for _, g in goods do if g.id == hallGood then return true end end return false end)() then
-			hallGood = goods[1] and goods[1].id
+		if not hallGood or not (function()
+			for _, g in goods do if g.id == hallGood and (listedGood(g) or g.id == guidedGood) then return true end end
+			return false
+		end)() then
+			hallGood = nil
+			for _, g in goods do if listedGood(g) then hallGood = g.id; break end end
 		end
 		local sel
 		for _, g in goods do
@@ -11391,7 +11400,7 @@ local function openTradeHall()
 		local indexed = {}
 		for i, g in (if list.Visible then sortedGoods else {}) do
 			local show = H.hallFilter == "all" or (H.hallFilter == "specialty" and g.tag == "특산") or (H.hallFilter == "demand" and g.tag == "수요") or (H.hallFilter == "owned" and g.owned > 0)
-			if not show then
+			if not show or not listedGood(g) then
 				continue
 			end
 			local row = Instance.new("TextButton")
@@ -12064,6 +12073,26 @@ function H.renderHarborOpeningLeads(facility)
 			return row
 		end)
 	end
+end
+
+function RENDERERS.marketOperator()
+	local data = view and view.marketOperator
+	if not data then
+		add(function() return mkLabel(content, "이 항구에서는 교역소를 운영할 수 없어요.", 16, INK_SOFT, false) end)
+		return
+	end
+	H.marketOperatorState = H.marketOperatorState or {}
+	add(function()
+		return require(Shared.MarketOperatorPanel).build(content, data, {
+			makeButton = mkButton, colors = COLORS, corner = corner, formatCoins = H.commas,
+			env = { Instance = Instance, Enum = Enum, UDim2 = UDim2, UDim = UDim, Vector2 = Vector2, task = task },
+			goodArt = H.tradeGoodArtId, onAction = call, state = H.marketOperatorState, portId = view.player.portId, walletCoins = view.player.coins,
+			onInvest = if data.portId == view.player.portId and view.harbor and type(view.harbor.options) == "table"
+				and #view.harbor.options > 0 then function() openTab("harbor", nil, nil, "build", true) end else nil,
+			permitStory = require(Shared.MarketOperatorStories).forPort(PortData.Ports, view.player.portId,
+				require(Shared.CultureRegions), require(Shared.Regions)),
+		})
+	end)
 end
 
 function RENDERERS.market()
@@ -13984,7 +14013,7 @@ function openYardHall()
 end
 H.yardHall = openYardHall
 
-function H.startField(s, acquisition, storyReturn, court)
+function H.startField(s, acquisition, storyReturn, court, resurvey)
 	local returnToStory = acquisition or storyReturn
 	-- [입장 추적] 입력 전달 여부와 실제 지상맵 생성 단계를 별도로 검증한다(저장/보상과 무관).
 	workspace:SetAttribute("FieldEntryAttempt", tostring(s.id))
@@ -14004,7 +14033,13 @@ function H.startField(s, acquisition, storyReturn, court)
 		and s.storyWarRescue.questId==storyReturn.id and not s.storyWarRescue.locked and not s.storyWarRescue.recordReady and s.storyWarRescue or nil
 	local explicitRoute=storyReturn and not storyReturn.clueStage and not acquisition
 		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady
-	if not acquisition and not court and not explicitRoute and (not s.unlocked or (s.left or 0) <= 0) then
+	local marketSurvey = resurvey == true and not acquisition and not court and not storyReturn and s.marketSurvey
+	if resurvey and (not marketSurvey or marketSurvey.locked) then
+		message, messageOk = (marketSurvey and marketSurvey.locked) or "현재 항구의 조사 가능한 산지를 다시 확인해 주세요", false
+		render()
+		return
+	end
+	if not acquisition and not court and not explicitRoute and not marketSurvey and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -14101,10 +14136,12 @@ function H.startField(s, acquisition, storyReturn, court)
 	end
 	local beginResult=if court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
 		elseif rescue then call("FieldPracticeBegin",{siteId=s.id,warRescueQuestId=rescue.questId})
+		elseif marketSurvey then call("FieldPracticeBegin",{siteId=s.id,marketSurvey=true})
 		else call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 		and (not rescue or (beginResult.fieldEncounter and beginResult.fieldEncounter.warRescue==rescue.routeId))
+		and (not marketSurvey or (beginResult.fieldEncounter and beginResult.fieldEncounter.marketObservation==marketSurvey.observation))
 	if not practiceAllowed then
 		inField = false
 		applyView()
@@ -14121,7 +14158,10 @@ function H.startField(s, acquisition, storyReturn, court)
 	if s.fieldCheckpoint and s.fieldCheckpoint.bossRoom~=(beginResult.fieldEncounter and beginResult.fieldEncounter.bossRoom) then
 		s=table.clone(s); s.fieldCheckpoint=nil
 	end
-	if rescue then
+	if marketSurvey then
+		s = table.clone(s)
+		s.observableCards, s.fieldStory, s.fieldCheckpoint = {beginResult.fieldEncounter.marketObservation}, nil, nil
+	elseif rescue then
 		s=table.clone(s);s.observableCards={};s.fieldStory=nil;s.fieldCheckpoint=nil
 	elseif exactClue then
 		local clue=exactClue.discoveryClue
@@ -14150,7 +14190,7 @@ function H.startField(s, acquisition, storyReturn, court)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not returnToStory and not court then
+		if index and not returnToStory and not court and not marketSurvey then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -14255,7 +14295,7 @@ function H.startField(s, acquisition, storyReturn, court)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = if court then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+				local settled = if court or marketSurvey then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
 					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if court then
 					openTab("harbor", nil, nil, "court", true)
@@ -14263,6 +14303,12 @@ function H.startField(s, acquisition, storyReturn, court)
 				end
 				if returnToStory then
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
+					return
+				end
+				if marketSurvey then
+					messageOk = settled ~= nil and settled.ok == true
+					if not messageOk then message = "산지 조사 기록을 확인하지 못했어요." end
+					render()
 					return
 				end
 				if linkedSiteId then
@@ -14305,6 +14351,7 @@ function H.startField(s, acquisition, storyReturn, court)
 				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
 				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
 				if court then message = "왕궁 의뢰는 완료하지 않았어요. 현장에 다시 입장해 주세요."
+				elseif marketSurvey then message = "산지 조사를 마치지 않았어요. 현장에 다시 입장해 주세요."
 				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
@@ -14651,11 +14698,17 @@ function RENDERERS.explore()
 				name="FieldEntry_"..site.id,text=if site.left==0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장",
 				color=COLORS.gold,enabled=site.unlocked and site.left>0,onClick=function() H.startField(site) end,
 			}}
+			local survey = site.marketSurvey
+			if survey then
+				table.insert(actions, { name = "MarketSurvey_" .. site.id, color = COLORS.gold,
+					text = if survey.locked then "산지 재조사 잠김" else "산지 다시 조사", enabled = survey.locked == nil,
+					onClick = function() H.startField(site, nil, nil, nil, true) end })
+			end
 			local field=site.fieldStory
 			if field and field.questId then
 				table.insert(actions,{text="이야기 보기",color=COLORS.blue,onClick=function() H.openStoryLink("quest",field.questId) end})
 			end
-			local row=mkRow(content,site.name,reason.."\n"..metrics..discoveryText..observable..levelText..yearText..(if site.fieldQuest then "\n현장 의뢰: "..site.fieldQuest else ""),actions,136)
+			local row=mkRow(content,site.name,reason.."\n"..metrics..discoveryText..observable..levelText..yearText..(if survey and survey.locked then "\n산지 재조사: " .. survey.locked else "")..(if site.fieldQuest then "\n현장 의뢰: "..site.fieldQuest else ""),actions,136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
 			if box then
@@ -18149,6 +18202,26 @@ do
 			if pick then return journalStep(pick, false, step.block or step.why) end
 			if step.tab == "battle" or step.tab == "war" or step.tab == "explore" or step.tab == "gwent" then return journalStep(nil, false) end
 			return step
+		end
+		-- 운영권 안내는 첫 항해·진행 중 의뢰보다 낮은 선택 목표다.
+		local operation = view.marketOperator
+		local eligibility = operation and operation.eligibility
+		if not questId and operation and not operation.isOpen and type(eligibility) == "table"
+			and type(eligibility.tradeUnits) == "number" and type(eligibility.trust) == "number"
+			and type(eligibility.requiredTradeUnits) == "number" and type(eligibility.requiredTrust) == "number"
+			and (operation.portId == nil or operation.portId == here)
+			and not (eligibility.requireHomeNation == true and eligibility.homeNation == false)
+			and (eligibility.tradeUnits > 0 or operation.canOpen == true) then
+			return {
+				text = if operation.permitStage == "audience" then "운영권 의뢰 이어가기"
+					elseif operation.permitStage == "invited" then "교역소 운영권 의뢰 시작"
+					elseif operation.permitStage == "licensed" and operation.canOpen == true then "이 항구 교역소 지점 열기"
+					else "교역소 운영권 준비",
+				progress = if eligibility.requireContribution == true and type(eligibility.contribution) == "number" and type(eligibility.requiredContribution) == "number"
+					then string.format("거래 %d/%d · 투자 %d/%d", eligibility.tradeUnits, eligibility.requiredTradeUnits, eligibility.contribution, eligibility.requiredContribution)
+					else string.format("거래 %d/%d · 신뢰 %d/%d", eligibility.tradeUnits, eligibility.requiredTradeUnits, eligibility.trust, eligibility.requiredTrust),
+				tab = "marketOperator", portId = here,
+			}
 		end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab == "quest" then return journalStep(nil, false, tostring(counsel.text)) end
@@ -26604,7 +26677,7 @@ H.TAB_ICON = {
 	-- [의미 통일] 등록된 투명 황동 원화 우선. 별도 원화가 없는 메뉴만 기존 렌더러의 황동 도형을 쓴다.
 	-- 주점: 의뢰판/퀘스트/동료, 전투: 전투/탐험/함대전/카드, 서재: 보고/백과/연구.
 	board = { "FacilityArt", "board" }, quest = { "Menu", "quest" }, recruit = { "FacilityArt", "recruit" }, explore = { "Menu", "explore" },
-	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "Menu", "trade" }, harbor = { "Menu", "harbor" },
+	route = { "Menu", "route" }, map = { "Menu", "map" }, trade = { "Menu", "trade" }, market = { "Menu", "trade" }, marketOperator = { "Menu", "trade" }, harbor = { "Menu", "harbor" },
 	yard = { "Menu", "yard" }, battle = { "Menu", "battle" }, war = { "FacilityArt", "war" }, gwent = { "FacilityArt", "gwent" },
 	scholar = { "FacilityArt", "scholar" }, codex = { "Menu", "codex" }, encyclopedia = { "Menu", "codex" }, tech = { "FacilityArt", "tech" },
 	status = { "FacilityArt", "status" }, crew = { "FacilityArt", "crew" },
@@ -28748,6 +28821,21 @@ function H.applyMainScreenFit()
 end
 
 function render()
+	-- The operator is a fourth functional tab inside the existing trade window only when the server provides it.
+	local showOperator = view ~= nil and not newGameMode and view.marketOperator ~= nil
+	if H.operatorTabShown ~= showOperator then
+		H.operatorTabShown = showOperator
+		for _, tabs in { groupOf("trade").tabs, H.facilityOf("trade").tabs } do
+			local index = table.find(tabs, "marketOperator")
+			if showOperator and not index then table.insert(tabs, 3, "marketOperator")
+			elseif not showOperator and index then table.remove(tabs, index) end
+		end
+		H.renderedTabGroup = nil
+	end
+	if not showOperator then
+		if currentTab == "marketOperator" then currentTab = "trade" end
+		if H.recentTab == "marketOperator" then H.recentTab = nil end
+	end
 	H.applyMainScreenFit()
 	-- [시설 메뉴 스크롤] 서버 응답으로 같은 탭을 다시 그릴 때 읽던 위치를 유지한다.
 	-- 탭을 바꾸거나 새 게임을 열면 기존처럼 첫 줄부터 시작한다.
@@ -28837,7 +28925,9 @@ function render()
 	-- 기능별 실제 목록과 버튼을 첫 화면에 배치한다. 중복 공통 요약/스크롤 유도 버튼은 제거한다.
 	-- [시설별 기존 콘텐츠] 교역·조선은 기존 상세 렌더러를 탭 본문에 바로 표시한다.
 	-- 서재의 보고·도감·연구·백과는 기존 탭 렌더러를 그대로 사용한다.
-	if currentTab == "trade" then
+	if currentTab == "marketOperator" then
+		RENDERERS.marketOperator()
+	elseif currentTab == "trade" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.tradeHall() end
 	elseif currentTab == "yard" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end

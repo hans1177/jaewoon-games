@@ -281,7 +281,7 @@ jobs:
               size=v.get('size',0)
               if key in keys or not proof_meta or type(size) is not int or not 20<=size<=MAX_MODEL:continue
               if not all(re.fullmatch(r'[a-f0-9]{64}',str(x.get('content_hash',''))) for x in (v,proof_meta)):continue
-              identity=hashlib.sha256(('AUTO-v2|'+key+'|'+v['content_hash']+'|'+proof_meta['content_hash']).encode()).hexdigest()
+              identity=hashlib.sha256((('AUTO-v3-animal-review|' if m[1]=='Animals' else 'AUTO-v2|')+key+'|'+v['content_hash']+'|'+proof_meta['content_hash']).encode()).hexdigest()
               if 'asset-prepare-'+identity+'-candidate-receipt.json' in receipts:continue
               if total_listed+size>512*1024*1024:continue
               keys.add(key);total_listed+=size
@@ -495,6 +495,14 @@ jobs:
               if op=='MOBILE':
                 result['processingNotes']=glb_tool.mobile(str(src),str(out),.65,row['skinSafe'])
               elif op=='ANIMAL_TEXTURE':
+                # 동일 원본/후보를 기존 무료 Blender 렌더로 비교할 수 있도록 실제 입력 증빙을 보존한다.
+                views=directory/'views';views.mkdir()
+                audit=directory/'audit.json'
+                run_blender('tools/vibe_mesh_audit.py',['--input',src,'--output',audit,'--source-preview-dir',views],directory)
+                measured=json.loads(audit.read_text(encoding='utf-8'))
+                if measured.get('sourcePreview',{}).get('sourceSha256')!=row['sourceSha256']:raise ValueError('MARE_ASSET_PREVIEW_IDENTITY')
+                result['outputs'].append('audit.json')
+                result['outputs']+=['views/'+p.name for p in sorted(views.glob('*.png'))]
                 result['processingNotes']=glb_tool.mobile(str(src),str(out),1.,True,512,learning_root)
               elif op in ('ROOF','BUILDING_VARIANTS'):
                 if op=='BUILDING_VARIANTS':architecture={'variantIndex':row['variantIndex']}
@@ -541,6 +549,22 @@ jobs:
                 raw=out.read_bytes();digest=hashlib.sha256(raw).hexdigest()
                 if after['fail'] or not after['tris']: raise ValueError('MARE_ASSET_CANDIDATE_INSPECTION_FAILED')
                 result.update(trianglesAfter=after['tris'],candidateBytes=len(raw),candidateSha256=digest)
+                if op in ('ANIMAL_TEXTURE','ANIMAL_QUALITY'):
+                  # 실제 강화본 자체의 세 방향 렌더. 원본 사진을 후보 사진으로 재사용하지 않는다.
+                  candidate_views=directory/'candidate-views';candidate_views.mkdir()
+                  candidate_audit=directory/'candidate-audit.json'
+                  run_blender('tools/vibe_mesh_audit.py',['--input',out,'--output',candidate_audit,'--source-preview-dir',candidate_views],directory)
+                  preview=json.loads(candidate_audit.read_text(encoding='utf-8')).get('sourcePreview',{})
+                  if preview.get('sourceSha256')!=digest:raise ValueError('MARE_ASSET_CANDIDATE_PREVIEW_IDENTITY')
+                  frames=preview.get('frames',[])
+                  if [f.get('name') for f in frames]!=['front.png','rear.png','side.png']:raise ValueError('MARE_ASSET_CANDIDATE_PREVIEW_FRAMES')
+                  result['candidatePreview']={'sourceSha256':digest,'frames':[],'registrationApproved':False,'visualQualityApproved':False}
+                  for f in frames:
+                    p=candidate_views/f['name'];image=p.read_bytes()
+                    if len(image)!=f['bytes'] or hashlib.sha256(image).hexdigest()!=f['sha256']:raise ValueError('MARE_ASSET_CANDIDATE_PREVIEW_HASH')
+                    name='candidate-'+f['name'];(views/name).write_bytes(image)
+                    result['candidatePreview']['frames'].append({**f,'name':name})
+                    result['outputs'].append('views/'+name)
                 result.update(match_experience(result))
                 if result['matchingFailureExperienceIds']:raise ValueError('MARE_ASSET_VERIFIED_FAILURE_REUSE_BLOCKED')
                 if digest!=row['sourceSha256']:
@@ -549,8 +573,9 @@ jobs:
               if hashlib.sha256(src.read_bytes()).hexdigest()!=row['sourceSha256']: raise ValueError('MARE_ASSET_ORIGINAL_CHANGED')
             except TimeoutError:
               result['state']='DEFERRED';result['outputs']=[]
-            except Exception:
+            except Exception as exc:
               result['state']='HELD';result['outputs']=[]
+              result['reason']=str(exc) if isinstance(exc,ValueError) and re.fullmatch(r'(?:MARE_ASSET_|SOURCE_PREVIEW_)[A-Z0-9_]+',str(exc)) else 'MARE_ASSET_PREPARE_FAILED'
             (directory/'candidate-receipt.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
             return result
           # 검증된 동일 원본/변형 문법만 가공 순서에 반영. 실패는 후순위로 재시도하고 수치는 변경하지 않는다.
