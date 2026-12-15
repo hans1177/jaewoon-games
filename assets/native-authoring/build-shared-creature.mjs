@@ -68,10 +68,11 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
    [.75,.69,.41,1],[.10,.12,.14,1],[.38,.62,.70,1]
  ];
  const groups=colors.map(()=>({p:[],n:[],uv:[],bones:[],weights:[],indices:[]}));
- function vertex(mat,bone,pos,normal,u,v){
+ function vertex(mat,bone,pos,normal,u,v,nextBone=bone,blend=0){
    const g=groups[mat],index=g.p.length/3;
    g.p.push(...pos);g.n.push(...norm(normal));g.uv.push(u,v);
-   g.bones.push(bone,0,0,0);g.weights.push(1,0,0,0);
+   if(nextBone===bone||blend<=0){g.bones.push(bone,0,0,0);g.weights.push(1,0,0,0);}
+   else {g.bones.push(bone,nextBone,0,0);g.weights.push(1-blend,blend,0,0);}
    return index;
  }
  function ball(mat,bone,center,radii,sides=14,rings=9){
@@ -101,23 +102,82 @@ export function buildSharedCreature(species='wolf',{extended=false}={}){
      const a=rings[j][k],b=rings[j+1][k];g.indices.push(a,b,a+1,a+1,b,b+1);
    }
  }
- ball(0,torso,world[torso],id==='golem'?[.55,.64,.37]:id==='serpent'?[.31,.25,.54]:[.35,.28,.54],18,10);
- ball(1,head,world[head],id==='golem'?[.33,.33,.30]:[.26,.22,.29]);
- ball(id==='golem'?4:2,jaw,world[jaw],[.13,.08,.15],10,7);
- if(id==='spider'||id==='beetle')ball(1,tail,world[tail],[.37,.32,.42],17,10);
- if(id==='wolf')pipe(1,tail,world[tail],add(world[tail],[0,.18,.40]),.14,.05);
- if(id==='golem')ball(4,jaw,add(world[torso],[0,.10,-.33]),[.15,.18,.07]);
- for(const leg of legs){
-   pipe(0,leg.hip,world[leg.hip],world[leg.knee],id==='golem'?.24:.115,.07);
-   pipe(1,leg.knee,world[leg.knee],world[leg.foot],id==='golem'?.18:.08,.035);
-   ball(2,leg.foot,world[leg.foot],id==='golem'?[.23,.10,.27]:[.075,.04,.11],10,6);
- }
- for(let i=0;i<extras.length;i++){
-   const k=extras[i],center=world[k],parent=joints[k].parent;
-   if(id==='golem'){
-     if(joints[k].name.startsWith('Arm'))pipe(0,k,world[parent],center,.20,.14);
-     else ball(1,k,center,[.23,.25,.24]);
-   }else pipe(i%2?1:0,k,center,add(center,[0,0,.31]),Math.max(.04,.29-i*.017),Math.max(.03,.27-i*.018),12);
+ // 뱀: 해부학 단면을 연결한 단일 표피. 조각별 강체 메시 대신 연속 가중치 사용.
+ if(id==='serpent'){
+   const chain=[head,torso,tail,...extras];
+   const sections=[
+     [world[head][2]-.29,world[head][1]-.045,.055,.045],
+     [world[head][2]-.18,world[head][1]-.018,.135,.09],
+     [world[head][2],world[head][1],.215,.135],
+     [world[head][2]+.24,world[head][1]-.025,.175,.13],
+     [world[torso][2],world[torso][1],.255,.235],
+     [world[tail][2],world[tail][1],.27,.25],
+     ...extras.map((k,i)=>{
+       const t=(i+1)/extras.length;
+       return [world[k][2],world[k][1]-.16*t,.27*(1-t)**.85+.027,.25*(1-t)**.85+.023];
+     }),
+     [world[extras.at(-1)][2]+.21,world[extras.at(-1)][1]-.18,.009,.008]
+   ];
+   const lo=sections[0][0],hi=sections.at(-1)[0],sides=20,rings=56;
+   // 형태 제어점 사이 매끄러운 보간. 폐곡면의 단면 너비는 항상 양수.
+   function section(z){
+     let j=0;while(j<sections.length-2&&z>sections[j+1][0])j++;
+     const a=sections[j],b=sections[j+1],t=Math.max(0,Math.min(1,(z-a[0])/(b[0]-a[0]))),w=t*t*(3-2*t);
+     return [a[1]+(b[1]-a[1])*w,a[2]+(b[2]-a[2])*w,a[3]+(b[3]-a[3])*w];
+   }
+   function point(z,theta){
+     const [cy,rx,ry]=section(z);
+     return [rx*Math.cos(theta),cy+ry*Math.sin(theta),z];
+   }
+   function binding(z){
+     let j=0;while(j<chain.length-2&&z>world[chain[j+1]][2])j++;
+     const a=chain[j],b=chain[j+1];
+     const t=Math.max(0,Math.min(1,(z-world[a][2])/(world[b][2]-world[a][2])));
+     return [a,b,t*t*(3-2*t)];
+   }
+   const rows=[],g=groups[0];
+   for(let i=0;i<=rings;i++){
+     const z=lo+(hi-lo)*i/rings,row=[],[a,b,w]=binding(z);
+     for(let k=0;k<=sides;k++){
+       const theta=k===sides?0:k/sides*2*Math.PI;
+       const tangent=diff(point(z,theta+.001),point(z,theta-.001));
+       const longitudinal=diff(point(Math.min(hi,z+.001),theta),point(Math.max(lo,z-.001),theta));
+       // 앞쪽 아래턱에만 턱 가중치를 섞어 기존 턱 모션을 유지한다.
+       const jawWeight=z<world[head][2]&&Math.sin(theta)<0?Math.min(.8,-Math.sin(theta)*.8*(world[head][2]-z)/.29):0;
+       row.push(jawWeight>0?vertex(0,head,point(z,theta),cross(tangent,longitudinal),k/sides,i/rings,jaw,jawWeight):
+         vertex(0,a,point(z,theta),cross(tangent,longitudinal),k/sides,i/rings,b,w));
+     }
+     rows.push(row);
+   }
+   for(let i=0;i<rings;i++)for(let k=0;k<sides;k++){
+     const a=rows[i][k],b=rows[i+1][k];
+     g.indices.push(a,a+1,b,a+1,b+1,b);
+   }
+   // 양 끝은 별도 중심점과 올바른 면 방향으로 닫는다.
+   for(const rear of [false,true]){
+     const z=rear?hi:lo,cy=section(z)[0],row=rows[rear?rings:0],bone=rear?chain.at(-1):head;
+     const center=vertex(0,bone,[0,cy,z],[0,0,rear?1:-1],.5,rear?1:0);
+     for(let k=0;k<sides;k++)if(rear)g.indices.push(center,row[k],row[k+1]);else g.indices.push(center,row[k+1],row[k]);
+   }
+ }else{
+  ball(0,torso,world[torso],id==='golem'?[.55,.64,.37]:id==='serpent'?[.31,.25,.54]:[.35,.28,.54],18,10);
+  ball(1,head,world[head],id==='golem'?[.33,.33,.30]:[.26,.22,.29]);
+  ball(id==='golem'?4:2,jaw,world[jaw],[.13,.08,.15],10,7);
+  if(id==='spider'||id==='beetle')ball(1,tail,world[tail],[.37,.32,.42],17,10);
+  if(id==='wolf')pipe(1,tail,world[tail],add(world[tail],[0,.18,.40]),.14,.05);
+  if(id==='golem')ball(4,jaw,add(world[torso],[0,.10,-.33]),[.15,.18,.07]);
+  for(const leg of legs){
+    pipe(0,leg.hip,world[leg.hip],world[leg.knee],id==='golem'?.24:.115,.07);
+    pipe(1,leg.knee,world[leg.knee],world[leg.foot],id==='golem'?.18:.08,.035);
+    ball(2,leg.foot,world[leg.foot],id==='golem'?[.23,.10,.27]:[.075,.04,.11],10,6);
+  }
+  for(let i=0;i<extras.length;i++){
+    const k=extras[i],center=world[k],parent=joints[k].parent;
+    if(id==='golem'){
+      if(joints[k].name.startsWith('Arm'))pipe(0,k,world[parent],center,.20,.14);
+      else ball(1,k,center,[.23,.25,.24]);
+    }else pipe(i%2?1:0,k,center,add(center,[0,0,.31]),Math.max(.04,.29-i*.017),Math.max(.03,.27-i*.018),12);
+  }
  }
  const extraClips=extended?SHARED_CREATURE_ACTION_LIBRARY[id]:[];
  const clips=['IDLE_BREATH','WALK','RUN','TURN','ATTACK_A','ATTACK_B','SKILL_PREPARE','SKILL_RELEASE','HIT_FRONT','DEATH',cfg.signature,...extraClips];
