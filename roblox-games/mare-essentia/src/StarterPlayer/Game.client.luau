@@ -3536,7 +3536,9 @@ do
 			if featured.block then mkLabel(left, "먼저 해결 · " .. featured.block, 15, H.TONE.bad, true, 4) end
 			local caption = H.guideActionLabel(featured)
 			local go = mkButton(left, caption, COLORS.green, UDim2.new(1, 0, 0, 46),
-				function() close(); H.goAdvice(featured.tab, featured) end, true)
+				function()
+					if H.goAdvice(featured.tab, featured) then close() end
+				end, true)
 			go.LayoutOrder = 5
 			if q then
 				local rewards = {}
@@ -3603,13 +3605,17 @@ do
 			local ratio = if q and (q.amount or 0) > 0 then math.clamp((q.progress or 0) / q.amount, 0, 1) else nil
 			local details = (nextStep.progress or "") .. (if nextStep.block then "\n막힌 조건 · " .. nextStep.block else "")
 			local card = goal(nextStep.text, if details ~= "" then details else nextStep.why, ratio, if nextStep.block then COLORS.red else COLORS.green)
-			local go = mkButton(card, H.guideActionLabel(nextStep), COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(nextStep.tab, nextStep) end, true)
+			local go = mkButton(card, H.guideActionLabel(nextStep), COLORS.green, UDim2.new(1, 0, 0, 48), function()
+				if H.goAdvice(nextStep.tab, nextStep) then close() end
+			end, true)
 			go.LayoutOrder = 4
 			todo += 1
 			local alt = nextStep.alternative
 			if alt then
 				local other = goal("대체 의뢰 · " .. alt.text, alt.progress, nil, COLORS.green)
-				local otherGo = mkButton(other, "대체 의뢰로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(alt.tab, alt) end, true)
+				local otherGo = mkButton(other, "대체 의뢰로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function()
+					if H.goAdvice(alt.tab, alt) then close() end
+				end, true)
 				otherGo.LayoutOrder = 4
 				todo += 1
 			end
@@ -3830,7 +3836,11 @@ do
 			end
 			if step then
 				local action = mkButton(card, if progress >= amount and amount > 0 then "수령 화면 보기" else H.guideActionLabel(step),
-					COLORS.green, UDim2.new(1, 0, 0, 46), function() close(); H.goAdvice(step.tab, step) end, true)
+					COLORS.green, UDim2.new(1, 0, 0, 46), function()
+						local current = H.nextStep(a.id)
+						if current and H.guideDestinationKey(current.tab, current) == H.guideDestinationKey(step.tab, step)
+							and H.goAdvice(current.tab, current) then close() end
+					end, true)
 				action.LayoutOrder = 4
 			end
 		end
@@ -30832,15 +30842,17 @@ end
 function H.openGuideDestination(tab, step)
 	-- 첫 항구의 길잡이는 기존 현재 단계 대화만 표출한다. 열기 실패 시 현재 HUD와 창도 보존한다.
 	if step and step.introStage then
-		if H.reopenIntroGuide and H.reopenIntroGuide(step.introStage) then H.hideBubble() end
-		return
+		if not (H.reopenIntroGuide and H.reopenIntroGuide(step.introStage)) then return false end
+		H.hideBubble()
+		return true
+	end
+	-- 지정 의뢰가 열리지 않았으면 기존 길잡이를 남긴다. 일반 요약을 대신 열지 않는다.
+	if step and step.storyJournal then
+		if not H.openStoryJournal(step.quest and step.quest.id) then return false end
+		H.hideBubble()
+		return true
 	end
 	H.hideBubble()
-	-- 저널은 독립 전체 화면이다. 아래 항구 HUD나 시설 메뉴의 표시 상태를 바꾸지 않는다.
-	if step and step.storyJournal then
-		if not H.openStoryJournal(step.quest and step.quest.id) then H.openJournal() end
-		return
-	end
 	menuToggle.Visible = false
 	if step and (step.busanFarmStudy or step.potatoStudy) and view and view.player.portId == step.portId then
 		if tab == "scholar" and (step.page == "report" or step.page == "paper") then
@@ -30952,9 +30964,11 @@ function H.goAdvice(tab, step)
 	H.guideJumpBusy = true
 	local ok, err = pcall(H.openGuideDestination, tab, step)
 	H.guideJumpBusy = false
-	if not ok then warn("[Mare] 길잡이 화면 이동 실패:", err); return end
+	if not ok then warn("[Mare] 길잡이 화면 이동 실패:", err); return false end
+	if err == false then return false end
 	H.guideJumpKey, H.guideJumpAt = key, os.clock()
 	if not step.introStage and not step.storyJournal then H.guideLanding(tab, step) end
+	return true
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop, enteredFacility)
