@@ -35,16 +35,17 @@ local lines={
 		story="상관장은 잔금을 다음 배가 올 때까지 늦추자고 했다. 마테오는 닳은 매듭만 만지작거렸다. 오늘 배에 빈손으로 돌아가면 배 삯부터 밀린다.\n이네스는 사본을 서재에 봉인해 두면 나중에 누가 무게를 고치더라도 증언을 지킬 수 있다고 했다. 선장이 실제 은 한 단위를 내서 인부에게 맡기는 길도 있다. 사정을 덮는 대가가 아니라, 품삯부터 메우겠다는 별도의 기록을 붙이는 일이다.",
 		result="이네스는 고른 길 옆에 선장의 이름을 온전히 적었다. 지금 한 약속은 아직 실행한 일이 아니었다.",
 		choices={
-			{value="archive",label="서재에 사본을 봉인한다",result="장부 지식의 보고를 확인할 차례다. 화물을 내지 않는다."},
+			{value="archive",label="서재에 사본을 봉인한다",result="서재에서 두 무게를 직접 대조해 사본을 봉인할 차례다. 화물을 내지 않는다."},
 			{value="supply",label="내 화물에서 은 1개를 낸다",result="교역소의 실제 은을 구하거나 이미 실은 은을 납품한다. 선택만으로는 은이 지급되거나 차감되지 않는다."},
 		},
 	},
 	{
-		id=E.archive, name="이름을 남기는 장부", kind="understand_card", cardId=E.ledger,
+		id=E.archive, name="이름을 남기는 장부", kind="choice", choiceKey="portobelo_silver_archive",
 		after=E.choose, needChoice=E.choice.."=archive", speaker="서재 기록관",
-		summary="포르토벨로 서재에서 ‘장부 기록’을 보고한다. 이미 보고했다면 같은 장부의 기록을 대조한다.",
-		story="기록관은 두 장을 겹치지 않고 각각 읽었다. 은의 숫자보다 먼저 사공의 이름을 소리 내어 불렀다. 마테오는 이야기 내내 가만히 앉아 있었다. 자기 이름이 증거로 쓰이는 것은 처음이라는 얼굴이었다.",
-		result="기록관은 무게를 쓴 손과 인수한 사람이 다를 수 있다고 적었다. 사본에는 누가 상자를 옮겼는지 남았다. 항구 시세와 화물에는 아무 변화도 없었다.",
+		summary="포르토벨로 서재에서 두 인수표를 직접 대조하고 증언을 넣은 사본을 봉인한다.",
+		story="기록관은 두 장을 겹치지 않고 각각 읽었다. 은의 숫자보다 먼저 사공의 이름을 소리 내어 불렀다. 마테오는 이야기 내내 가만히 앉아 있었다. 자기 이름이 증거로 쓰이는 것은 처음이라는 얼굴이었다.\n빈칸이 세 개 남았다. 선장은 상자째 무게, 은만의 무게, 짐을 넘긴 사람을 각자의 칸에 적었다. 확인하지 않은 산지는 비워 두었다.",
+		result="기록관은 무게를 쓴 손과 인수한 사람이 다를 수 있다고 적었다. 사본에는 누가 상자를 옮겼는지 남았다. 이 현지 기록은 범용 학문 보고나 새 화물을 대신하지 않는다.",
+		choices={{value="seal",label="두 무게를 각각 기록하고 사본 봉인",result="포장 포함과 제외를 구별했다. 서재에 증언 사본을 봉인했다."}},
 	},
 	{
 		id=E.supply, name="한 단위의 품삯", kind="deliver", goodId=E.good,
@@ -99,8 +100,6 @@ function E.actions(qId, view)
 		local out={}
 		for _,pick in q.choices do table.insert(out,{kind="StoryChoose",value=pick.value,label=pick.label}) end
 		return out
-	elseif q.kind=="understand_card" then
-		return {{kind="ReportKnowledge",label="서재에 장부 기록 보고"}}
 	elseif q.kind=="deliver" then
 		for _,r in view.goods or {} do
 			if r.id==E.good and (r.owned or 0)>=q.amount then return {{kind="TurnIn",label="내 은 1개 납품"}} end

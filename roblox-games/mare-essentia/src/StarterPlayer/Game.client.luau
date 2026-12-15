@@ -4588,11 +4588,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				if step.kind~=action or step.value~=value then continue end
 				close();closeDeck()
 				if action=="Trade" then openTab("trade",nil,nil,nil,true);return end
-				if action=="ReportKnowledge" then
-					H.call("ReportKnowledge",{scholarId="port_report",cardId=silver.ledger})
-				else
-					H.call(action,{questId=id,value=value})
-				end
+				H.call(action,{questId=id,value=value})
 				H.openStoryJournal(id)
 				return
 			end
