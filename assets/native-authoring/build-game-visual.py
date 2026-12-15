@@ -2420,7 +2420,7 @@ def reconstruct_verified_source():
                       'historicalVisualReviewRequired':True}
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','damage'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof','storeys','interior','culture','repairHoles','damage','fortification'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2471,6 +2471,20 @@ def reconstruct_verified_source():
                     or culture_plan is not None or rebuild_roof or shape_keys or storeys!=1
                     or repair_names or wall_scale!=1. or architecture['riseScale']!=1.):
                 raise RuntimeError('BUILDING_RECONSTRUCTION_DAMAGE_SPEC_INVALID')
+        fortification=architecture.get('fortification')
+        if fortification is not None:
+            if (not isinstance(fortification,dict)
+                    or set(fortification)!={'purpose','wall','tower','direction','segments'}
+                    or fortification['purpose']!='FORT_GATEHOUSE'
+                    or any(not isinstance(fortification[key],str) or not fortification[key]
+                           or len(fortification[key])>128 for key in ('wall','tower'))
+                    or fortification['wall']==fortification['tower']
+                    or fortification['direction'] not in ('X+','X-','Y+','Y-')
+                    or type(fortification['segments']) is not int or not 1<=fortification['segments']<=3
+                    or culture_plan is not None or rebuild_roof or shape_keys or storeys!=1
+                    or repair_names or damage is not None or wall_scale!=1. or architecture['riseScale']!=1.
+                    or architecture.get('scope','HEIGHT')!='HEIGHT'):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_FORTIFICATION_SPEC_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2485,7 +2499,7 @@ def reconstruct_verified_source():
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if architecture is not None and (architecture.get('rebuildRoof') or architecture.get('storeys',1)>1) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_REQUIRES_FIXED_WALLS')
-    if architecture is not None and (architecture.get('repairHoles') or architecture.get('damage')) and any(value!=1. for value in morph.values()):
+    if architecture is not None and (architecture.get('repairHoles') or architecture.get('damage') or architecture.get('fortification')) and any(value!=1. for value in morph.values()):
         raise RuntimeError('BUILDING_RECONSTRUCTION_REPAIR_REQUIRES_FIXED_SOURCE')
     detail=recipe.get('detail','KEEP')
     if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
@@ -3089,6 +3103,105 @@ def reconstruct_verified_source():
             'remainingObjectCount':len(remaining),'foundationRetained':True,'remainingGeometryRetained':True,
             'mode':'REVIEWED_SEPARATE_PART_REMOVAL','physicsSimulated':False,
             'debrisGenerated':False,'runtimeVerified':False}
+        structural_evidence['sourceTopologyPreserved']=False
+    if architecture is not None and architecture.get('fortification'):
+        # 승인된 성곽의 독립 성벽·망루 모듈을 원본 형상 그대로 연장한다.
+        # 민간 건축을 성곽으로 추정하거나 임의 기본 도형으로 망루를 대체하지 않는다.
+        plan=architecture['fortification']
+        source_by_name={obj.name:obj for obj in original_meshes}
+        wall=source_by_name.get(plan['wall'])
+        tower=source_by_name.get(plan['tower'])
+        if wall is None or tower is None or not foundation_bounds:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_FORTIFICATION_MODULES_REQUIRED')
+        if (not structural_roles.get(wall) or set(structural_roles[wall])!={'WALL'}
+                or not structural_roles.get(tower) or set(structural_roles[tower])!={'EXTENSION'}
+                or not re.search(r'(?i)(?:tower|watchtower|bastion)',tower.name)
+                or any(obj.data.shape_keys or obj.modifiers for obj in (wall,tower))):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_FORTIFICATION_MODULE_AMBIGUOUS')
+        for obj in (wall,tower):
+            bm=bmesh.new()
+            try:
+                bm.from_mesh(obj.data)
+                if not bm.faces or any(not edge.is_manifold for edge in bm.edges):
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_FORTIFICATION_MODULE_OPEN')
+            finally:
+                bm.free()
+        bounds={}
+        for obj in original_meshes:
+            pts=[obj.matrix_world @ v.co for v in obj.data.vertices]
+            bounds[obj]=([min(p[i] for p in pts) for i in range(3)],
+                         [max(p[i] for p in pts) for i in range(3)])
+        a,b=bounds[wall];ta,tb=bounds[tower]
+        axis=0 if plan['direction'][0]=='X' else 1
+        across=1-axis
+        sign=1 if plan['direction'][1]=='+' else -1
+        length=b[axis]-a[axis]
+        thickness=b[across]-a[across]
+        height=b[2]-a[2]
+        tower_width=tb[across]-ta[across]
+        ground=lo.z
+        if (not 2.<=length<=20. or not .3<=thickness<=3. or length<2.5*thickness
+                or not 1.8<=height<=12. or tower_width<thickness
+                or tb[2]<b[2]+.30 or abs(a[2]-ground)>.15 or abs(ta[2]-ground)>.15):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_FORTIFICATION_DIMENSIONS_UNSUPPORTED')
+        # 원본 벽 반대쪽 끝에 실제 망루 접합 증거가 있어야 한다.
+        near=a[axis] if sign>0 else b[axis]
+        far=b[axis] if sign>0 else a[axis]
+        tower_face=tb[axis] if sign>0 else ta[axis]
+        gap=sign*(near-tower_face)
+        if (not -.18<=gap<=.06 or ta[across]>a[across]+.04 or tb[across]<b[across]-.04):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_FORTIFICATION_SOURCE_JOINT_AMBIGUOUS')
+        # 벽 모듈에 원래 출입구/창호가 부착되어 있으면 독립 복제하지 않는다.
+        for obj,(p,q) in bounds.items():
+            if obj in (wall,tower):
+                continue
+            roles=structural_roles.get(obj,[])
+            if any(role in ('WINDOW','DOOR','STAIRS','UNKNOWN') for role in roles) and all(
+                    min(b[i]+.06,q[i])-max(a[i]-.06,p[i])>0. for i in range(3)):
+                raise RuntimeError('BUILDING_RECONSTRUCTION_FORTIFICATION_ATTACHED_PARTS_AMBIGUOUS')
+        planned=[]
+        for index in range(1,plan['segments']+1):
+            offset=sign*length*index
+            delta=Vector(tuple(offset if i==axis else 0. for i in range(3)))
+            planned.append((wall,'ExtendedWall_'+str(index),delta))
+        new_end=far+sign*length*plan['segments']
+        # 원본의 벽-망루 접합 간격을 연장 끝에 재사용한다.
+        target_face=new_end+sign*gap
+        source_face=ta[axis] if sign>0 else tb[axis]
+        delta=Vector(tuple(target_face-source_face if i==axis else 0. for i in range(3)))
+        planned.append((tower,'ExtendedWatchtower',delta))
+        occupied=list(bounds.values())
+        new_bounds=[]
+        for obj,label,delta in planned:
+            p,q=bounds[obj]
+            low=[p[i]+delta[i] for i in range(3)]
+            high=[q[i]+delta[i] for i in range(3)]
+            # 원본 또는 먼저 생성한 모듈의 부피 침범 금지. 모듈 접합선만 허용.
+            for k,(other_low,other_high) in enumerate(occupied+new_bounds):
+                overlap=[min(high[i],other_high[i])-max(low[i],other_low[i]) for i in range(3)]
+                allowance=.18 if obj==tower and k==len(occupied)+len(new_bounds)-1 else .025
+                if overlap[axis]>allowance and all(overlap[i]>.025 for i in range(3)):
+                    raise RuntimeError('BUILDING_RECONSTRUCTION_FORTIFICATION_OCCUPIED_SPACE')
+            new_bounds.append((low,high))
+        for obj,label,delta in planned:
+            duplicate=obj.copy()
+            duplicate.data=obj.data.copy()
+            duplicate.parent=None
+            matrix=obj.matrix_world.copy()
+            matrix.translation+=delta
+            duplicate.matrix_world=matrix
+            duplicate.name=label
+            bpy.context.collection.objects.link(duplicate)
+            ASSET_OBJECTS.append(duplicate)
+            derived.append({'kind':label,'mode':'VERIFIED_FORTIFICATION_MODULE_REPEAT',
+                            'sourceMesh':obj.name,'sourceAssetId':ARGS.library_parent_id,
+                            'translationSourceUnits':list(delta),'runtimeVerified':False})
+        structural_evidence['fortificationExpansion']={'purpose':plan['purpose'],
+            'direction':plan['direction'],'wallSegments':plan['segments'],'watchtowers':1,
+            'sourceWall':wall.name,'sourceTower':tower.name,'wallLengthSourceUnits':length,
+            'originalJointGapSourceUnits':gap,'sourceMaterialsAndUvRetained':True,
+            'sourcePartsRetained':True,'sourceTopologyPreserved':True,
+            'terrainSupportVerified':False,'towerTraversalVerified':False,'runtimeVerified':False}
         structural_evidence['sourceTopologyPreserved']=False
     if roof_rebuild is not None:
         xmin,xmax,ymin,ymax,top=roof_rebuild['bounds']
