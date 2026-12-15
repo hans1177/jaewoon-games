@@ -2332,7 +2332,7 @@ def reconstruct_verified_source():
     architecture=recipe.get('architecture')
     if architecture is not None:
         if (ARGS.profile!='building' or body_plan!='WORLD' or not isinstance(architecture,dict)
-                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis'}
+                or not {'eaveRatio','riseScale'}<=set(architecture) or set(architecture)-{'eaveRatio','riseScale','scope','wallHeightScale','sourceRoof','targetRoof','ridgeAxis','rebuildRoof'}
                 or architecture.get('scope','HEIGHT') not in ('HEIGHT','COMPONENTS')
                 or recipe.get('detail','KEEP')!='KEEP' or recipe.get('add') or recipe.get('remove')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SPEC_INVALID')
@@ -2345,7 +2345,10 @@ def reconstruct_verified_source():
                 or not math.isfinite(wall_scale) or not .85<=wall_scale<=1.15
                 or (wall_scale!=1. and architecture.get('scope','HEIGHT')!='COMPONENTS')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_WALL_HEIGHT_INVALID')
-        roof_types=('GABLE','HIP','CURVED_GABLE','CURVED_HIP','LOW_SLOPE_HIP')
+        rebuild_roof=architecture.get('rebuildRoof',False)
+        if type(rebuild_roof) is not bool:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_INVALID')
+        roof_types=('GABLE','HIP','CURVED_GABLE','CURVED_HIP','LOW_SLOPE_HIP')+ (('FLAT',) if rebuild_roof else ())
         shape_keys={'sourceRoof','targetRoof','ridgeAxis'} & set(architecture)
         if shape_keys and (shape_keys!={'sourceRoof','targetRoof','ridgeAxis'}
                 or architecture.get('scope')!='COMPONENTS'
@@ -2354,6 +2357,8 @@ def reconstruct_verified_source():
                 or architecture['sourceRoof']==architecture['targetRoof']
                 or architecture['ridgeAxis'] not in ('X','Y')):
             raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_SHAPE_INVALID')
+        if rebuild_roof and (not shape_keys or architecture['targetRoof'] not in ('GABLE','HIP','FLAT') or wall_scale!=1.):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_INVALID')
     morph=recipe.get('morph',{})
     allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
     if not isinstance(morph,dict) or set(morph)-allowed_morph:
@@ -2366,6 +2371,8 @@ def reconstruct_verified_source():
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if any(not 0<=float(morph[key])<=1 for key in ('muscle','monster') if key in morph):
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
+    if architecture is not None and architecture.get('rebuildRoof') and any(value!=1. for value in morph.values()):
+        raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_REQUIRES_FIXED_WALLS')
     detail=recipe.get('detail','KEEP')
     if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
         raise RuntimeError('RECONSTRUCTION_DETAIL_UNSUPPORTED')
@@ -2405,6 +2412,7 @@ def reconstruct_verified_source():
     structural_roles={}
     foundation_top=0.
     roof_shape=None
+    roof_rebuild=None
     if body_plan=='WORLD' and ARGS.profile=='building':
         eave=(architecture['eaveRatio'] if architecture is not None else .72)*size.z
         label_patterns={
@@ -2545,7 +2553,52 @@ def reconstruct_verified_source():
         if kind=='LOW_SLOPE_HIP':
             return .18*min(across,2.*along)
         raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_PROFILE_INVALID')
-    if architecture is not None and 'targetRoof' in architecture:
+    if architecture is not None and architecture.get('rebuildRoof'):
+        # 승인 원본의 벽체·창호·기초를 그대로 사용하고 분리된 지붕/박공만 재구축한다.
+        # 혼합 메시, 다중 재질 지붕, 비직사각 지지 구조는 자동 대체하지 않는다.
+        roof_objects=[obj for obj,roles in structural_roles.items() if roles and set(roles)=={'ROOF'}]
+        gable_objects=[obj for obj,roles in structural_roles.items() if roles and set(roles)=={'GABLE'}]
+        wall_objects=[obj for obj,roles in structural_roles.items() if roles and set(roles)=={'WALL'}]
+        if len(roof_objects)!=1 or not wall_objects or any(obj.data.shape_keys for obj in original_meshes):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_PARTS_UNSUPPORTED')
+        old_roof=roof_objects[0]
+        roof_mats={slot.material for slot in old_roof.material_slots if slot.material}
+        wall_mats={slot.material for obj in wall_objects+gable_objects for slot in obj.material_slots if slot.material}
+        if len(roof_mats)!=1 or len(wall_mats)!=1:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_MATERIAL_AMBIGUOUS')
+        wall_points=[obj.matrix_world @ v.co for obj in wall_objects for v in obj.data.vertices]
+        top=max(p.z for p in wall_points)
+        xmin,xmax=min(p.x for p in wall_points),max(p.x for p in wall_points)
+        ymin,ymax=min(p.y for p in wall_points),max(p.y for p in wall_points)
+        w,d=xmax-xmin,ymax-ymin
+        tol=.018*min(w,d)
+        if min(w,d)<=1e-6 or abs(top-lo.z-eave)>.035*size.z:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_EAVE_MISMATCH')
+        corners=[(xmin,ymin),(xmax,ymin),(xmax,ymax),(xmin,ymax)]
+        if any(not any(abs(p.x-x)<=tol and abs(p.y-y)<=tol and abs(p.z-top)<=tol
+                       for p in wall_points) for x,y in corners):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_RECTANGULAR_SUPPORT_REQUIRED')
+        roof_min=[min(p[i] for p in roof_points) for i in range(3)]
+        roof_max=[max(p[i] for p in roof_points) for i in range(3)]
+        if (roof_min[0]>xmin+tol or roof_max[0]<xmax-tol or roof_min[1]>ymin+tol or roof_max[1]<ymax-tol
+                or abs(roof_min[2]-top)>.12*size.z):
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_SOURCE_FOOTPRINT_MISMATCH')
+        source_peak=roof_max[2]-top
+        if source_peak<=1e-6:
+            raise RuntimeError('BUILDING_RECONSTRUCTION_ROOF_REBUILD_SOURCE_RISE_INVALID')
+        target=architecture['targetRoof']
+        rise=min(.65*min(w,d),max(.18*min(w,d),source_peak*architecture['riseScale']))
+        if target=='FLAT':
+            rise=.015*min(w,d)
+        thick=.025*min(w,d)
+        roof_rebuild={'objects':roof_objects+gable_objects,'roofMat':next(iter(roof_mats)),
+                      'wallMat':next(iter(wall_mats)),'bounds':(xmin,xmax,ymin,ymax,top),
+                      'rise':rise,'thickness':thick,'target':target,'axis':architecture['ridgeAxis']}
+        structural_evidence['roofFormConversion']={'source':architecture['sourceRoof'],'target':target,
+            'ridgeAxis':architecture['ridgeAxis'],'topologyRebuild':True,'rectangularSupportCorners':4,
+            'roofMaterialReused':True,'wallMaterialReused':True,'originalRoofUvPreserved':False,
+            'newRoofUvMode':'PLANAR_WORLD','supportBoundaryPreservedByProfile':True}
+    elif architecture is not None and 'targetRoof' in architecture:
         source_kind,target_kind=architecture['sourceRoof'],architecture['targetRoof']
         gable_types=('GABLE','CURVED_GABLE')
         if (source_kind in gable_types)!=(target_kind in gable_types):
@@ -2594,7 +2647,7 @@ def reconstruct_verified_source():
             depth=1+(float(morph.get('depth',1))-1)*intensity
             height=1+(float(morph.get('height',1))-1)*intensity
             z=pos.z-lo.z
-            if architecture is not None and (architecture.get('scope','HEIGHT')=='HEIGHT' or role in ('ROOF','GABLE')):
+            if architecture is not None and roof_rebuild is None and (architecture.get('scope','HEIGHT')=='HEIGHT' or role in ('ROOF','GABLE')):
                 # 연속 단조 높이 변형: 처마 아래는 그대로, 지붕과 박공을 함께 변형한다.
                 eave=architecture['eaveRatio']*size.z
                 roof_delta=max(0.,z-eave)*(architecture['riseScale']-1)*intensity
@@ -2657,7 +2710,7 @@ def reconstruct_verified_source():
     max_face_count=450000
     selected_factor=None
     trials=[]
-    for factor in ((1.,) if roof_shape is not None else (1.,.8,.6)):
+    for factor in ((1.,) if roof_shape is not None or roof_rebuild is not None else (1.,.8,.6)):
         for obj,positions,shape_coords in original_coords:
             inv=obj.matrix_world.inverted_safe()
             for vert,point in zip(obj.data.vertices,positions):
@@ -2725,6 +2778,85 @@ def reconstruct_verified_source():
             bpy.data.objects.remove(obj,do_unlink=True)
             removed.append({'kind':kind,'sourceMesh':source_name})
     derived=[]
+    if roof_rebuild is not None:
+        xmin,xmax,ymin,ymax,top=roof_rebuild['bounds']
+        rise,thick=roof_rebuild['rise'],roof_rebuild['thickness']
+        target=roof_rebuild['target']
+        # 로컬 지붕 좌표 X=경사 방향, Y=용마루 방향. 기존 지지 사각형에 정확히 맞춘다.
+        swap=roof_rebuild['axis']=='X'
+        ax,bx,ay,by=(ymin,ymax,xmin,xmax) if swap else (xmin,xmax,ymin,ymax)
+        cx,cy=(ax+bx)*.5,(ay+by)*.5
+        hx,hy=(bx-ax)*.5,(by-ay)*.5
+        base=[(ax,ay,top),(bx,ay,top),(bx,by,top),(ax,by,top)]
+        if target=='FLAT':
+            # 배수 경사를 가진 낮은 상부 슬래브; 하부는 벽 상단과 완전히 맞닿는다.
+            verts=base+[(x,y,z+thick+(rise if y==ay else 0.)) for x,y,z in base]
+            faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
+        else:
+            if target=='GABLE':
+                base.extend(((cx,ay,top+rise),(cx,by,top+rise)))
+                slopes=[(0,4,5,3),(4,1,2,5)]
+                rim=[0,4,1,2,5,3]
+            elif hy>=hx:
+                offset=hy-hx
+                if offset<=1e-7:
+                    base.append((cx,cy,top+rise))
+                    slopes=[(0,1,4),(1,2,4),(2,3,4),(3,0,4)]
+                else:
+                    base.extend(((cx,cy-offset,top+rise),(cx,cy+offset,top+rise)))
+                    slopes=[(0,1,4),(1,2,5,4),(2,3,5),(3,0,4,5)]
+                rim=[0,1,2,3]
+            else:
+                raise RuntimeError('BUILDING_RECONSTRUCTION_HIP_RIDGE_AXIS_MISMATCH')
+            n=len(base)
+            verts=base+[(x,y,z+thick) for x,y,z in base]
+            faces=[tuple(reversed(face)) for face in slopes]+[tuple(i+n for i in face) for face in slopes]
+            faces.extend((a,b,b+n,a+n) for a,b in zip(rim,rim[1:]+rim[:1]))
+        parts=[('RebuiltRoof',verts,faces,roof_rebuild['roofMat'])]
+        if target=='GABLE':
+            # 양쪽 박공 벽을 삼각 프리즘으로 닫고, 안쪽 공간은 그대로 유지한다.
+            wall_t=min(.045*min(hx*2,hy*2),hy*.15)
+            for label,y0,y1 in (('Front',ay,ay+wall_t),('Back',by-wall_t,by)):
+                gv=[(ax,y0,top),(bx,y0,top),(cx,y0,top+rise),
+                    (ax,y1,top),(bx,y1,top),(cx,y1,top+rise)]
+                gf=[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)]
+                parts.append(('RebuiltGable_'+label,gv,gf,roof_rebuild['wallMat']))
+        for label,verts,faces,mat in parts:
+            if swap:
+                verts=[(y,x,z) for x,y,z in verts]
+                faces=[tuple(reversed(face)) for face in faces]
+            mesh=bpy.data.meshes.new(label)
+            mesh.from_pydata(verts,[],faces)
+            mesh.update()
+            # 각 폐곡면의 법선을 일관되게 정리하고 UV는 새 표면 좌표로 작성한다.
+            bm=bmesh.new()
+            try:
+                bm.from_mesh(mesh)
+                bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+                bm.to_mesh(mesh)
+            finally:
+                bm.free()
+            mesh.update()
+            mesh.materials.append(mat)
+            uv=mesh.uv_layers.new(name='RebuiltRoofUV')
+            for poly in mesh.polygons:
+                normal_axis=max(range(3),key=lambda axis:abs(poly.normal[axis]))
+                uv_axes=[axis for axis in range(3) if axis!=normal_axis]
+                for loop_id in poly.loop_indices:
+                    p=mesh.vertices[mesh.loops[loop_id].vertex_index].co
+                    uv.data[loop_id].uv=(p[uv_axes[0]],p[uv_axes[1]])
+            obj=bpy.data.objects.new(label,mesh)
+            bpy.context.collection.objects.link(obj)
+            ASSET_OBJECTS.append(obj)
+            derived.append({'kind':label,'mode':'VERIFIED_BUILDING_SUPPORT_REBUILD',
+                            'sourceAssetId':ARGS.library_parent_id,'runtimeVerified':False})
+        for obj in roof_rebuild['objects']:
+            removed.append({'kind':'REPLACED_ROOF_OR_GABLE','sourceMesh':obj.name})
+            ASSET_OBJECTS.remove(obj)
+            bpy.data.objects.remove(obj,do_unlink=True)
+        structural_evidence['sourceTopologyPreserved']=False
+        structural_evidence['roofFormConversion']['rebuiltPartCount']=len(parts)
+        structural_evidence['roofFormConversion']['newRiseSourceUnits']=rise
     for row in additions:
         kind=row['kind']
         if row['mode']=='CC0_PART':
