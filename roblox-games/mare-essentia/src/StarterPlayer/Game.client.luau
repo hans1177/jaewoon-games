@@ -12294,11 +12294,64 @@ function RENDERERS.marketOperator()
 	end)
 end
 
+function H.addWorkshopRecipeCatalog(section, workshop)
+	local recipes = workshop.recipes or {}
+	if section == "market" and (workshop.ownsHere or workshop.openRecipe) then
+		add(function()
+			local buttons = {}
+			if workshop.openRecipe then
+				table.insert(buttons, { text = "이 항구 공방 열기", color = COLORS.blue, onClick = function()
+					call("WorkshopOpen", { recipeId = workshop.openRecipe })
+				end })
+			end
+			table.insert(buttons, { text = "가공 연구", color = COLORS.blue, onClick = function() openTab("scholar") end })
+			return mkRow(content, "내 공방", string.format("지점 %d/%d · 가공 실적 %d · 가공법 %d종",
+				workshop.opened, workshop.slotLimit, workshop.xp, workshop.catalogSize), buttons, 100)
+		end)
+	end
+	H.workshopVariants = H.workshopVariants or {}
+	for _, recipe in recipes do
+		if section == "scholar" and not recipe.researchAction then continue end
+		if section == "market" and not workshop.ownsHere then continue end
+		add(function()
+			local line = recipe.group .. " · " .. recipe.inputLabel
+			local buttons = {}
+			if section == "scholar" then
+				line ..= " · 보유 지식: " .. recipe.cardName
+				table.insert(buttons, { text = if recipe.researchAction == "WorkshopResearchReport" then "연구 보고" else "연구 시작",
+					color = COLORS.blue, onClick = function() call(recipe.researchAction, { recipeId = recipe.id }) end })
+			elseif recipe.learned then
+				local variants = recipe.variants or {}
+				if #variants > 0 then
+					local pick = math.clamp(H.workshopVariants[recipe.id] or 1, 1, #variants)
+					local selected = variants[pick]
+					line = recipe.group .. " · " .. selected.label .. " → 1개 · " .. tostring(recipe.fee) .. "코인"
+					if #variants > 1 then
+						table.insert(buttons, { text = "재료 변경", color = COLORS.blue, onClick = function()
+							H.workshopVariants[recipe.id] = pick % #variants + 1
+							render()
+						end })
+					end
+					table.insert(buttons, { text = "가공", color = COLORS.blue, onClick = function()
+						call("WorkshopProcess", { recipeId = recipe.id, inputId = selected.inputId, extraId = selected.extraId })
+					end })
+				else line ..= " · 화물 재료 부족" end
+			elseif recipe.researchAction then
+				line ..= " · 이 항구 연구 필요"
+			else
+				line ..= " · 지식 필요: " .. recipe.cardName
+			end
+			return mkRow(content, recipe.name, line, buttons, 100)
+		end)
+	end
+end
+
 function H.addWorkshopNotice(section)
 	local workshop = view and view.workshopOperator
 	local quest = workshop and workshop.quest
 	local research = workshop and workshop.initialResearch
 	if not quest or not research or not view.player then return end
+	if quest.stage == "licensed" then H.addWorkshopRecipeCatalog(section, workshop); return end
 	local here = view.player.portId
 	local action, label, payload
 	local text = quest.text
@@ -12315,17 +12368,7 @@ function H.addWorkshopNotice(section)
 		elseif action == "WorkshopProcess" then label = "견본 직물 짜기"
 		elseif action == "WorkshopDeliver" then label = "견본 납품" end
 		if quest.stage == "order" then text ..= string.format(" · 양모 %d/4", workshop.trialWool or 0) end
-		if quest.stage == "licensed" then
-			local recipe = workshop.personalRecipe
-			text = "공방 " .. tostring(workshop.opened) .. "/" .. tostring(workshop.slotLimit) .. "곳 · 가공 실적 " .. tostring(workshop.xp)
-			if recipe then
-				local input = PortData.Goods[recipe.input]
-				local output = PortData.Goods[recipe.output]
-				text ..= string.format(" · %s %d개 → %s 1개 · %d코인", input and input.name or recipe.input,
-					recipe.inputQty, output and output.name or recipe.output, recipe.fee)
-				action, label = recipe.action, "가공"
-			end
-		end
+
 	end
 	add(function()
 		local buttons = {}
