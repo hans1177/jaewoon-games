@@ -435,7 +435,13 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 			local fitted = {}
 			-- Do not distort an unexpectedly rotated import. All original nodes
 			-- are root-aligned, but require that alignment from the imported parts.
-			local aligned = x <= 1.65 and z <= 1.65
+			-- The exact official 52-joint block body measured 1.424 studs at the
+			-- chest and 1.326 at the waist in Studio. The approved Spain original
+			-- requires ~1.70 depth at the observed 2.13 scale, not the generic 1.65.
+			local officialBlock = character:GetAttribute("MareOfficialRigJoints") == 52
+				and character:GetAttribute("MareOfficialRigSource") == D.OfficialAdvancedRig.blockModelName
+			local maxDepth = if officialBlock then 1.75 else 1.65
+			local aligned = x <= 1.65 and z <= maxDepth
 			local function axisFactor(axis)
 				if math.abs(axis.X) >= 0.999 then return x end
 				if math.abs(axis.Y) >= 0.999 then return 1 end
