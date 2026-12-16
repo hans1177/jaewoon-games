@@ -525,6 +525,7 @@ return {
 	["CardArt/relic_gamelan"] = 130874452411743,
 	["CardArt/relic_gold_weights"] = 80105581480724,
 	["CardArt/relic_ife_head"] = 97178384418090,
+	["CardArt/relic_kilwa_coins"] = 90466816979519,
 	["CardArt/relic_mansa_musa"] = 125837098020567,
 	["CardArt/relic_runestone"] = 118257011217239,
 	["CardArt/relic_ship_log"] = 137697805315471,
