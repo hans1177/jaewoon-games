@@ -31993,8 +31993,11 @@ end
 		chipSub2.Text = if c.origin then c.origin.name else ""
 		local atlas, offset, rectSize = H.capPortraitAsset(c.portrait)
 		local face = Instance.new("ImageButton")
-		face.Name, face.Size = "ChipFace", UDim2.fromScale(1, 1)
-		face.BackgroundTransparency, face.BorderSizePixel = 1, 0
+		face.Name = "ChipFace"
+		face.Size = UDim2.fromScale(1, 1)
+		chip.BackgroundTransparency = 1
+		face.BackgroundTransparency = 1
+		face.BorderSizePixel = 0
 		face.AutoButtonColor, face.Selectable = false, false
 		face.ScaleType, face.ZIndex = Enum.ScaleType.Fit, 6
 		face.Parent = chip
