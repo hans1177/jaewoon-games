@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 04:05 UTC
+갱신: 2026-12-16 07:14 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T07:14Z | `/Vibe2Transfer/inbox/CardArt/phy_pendulum.png` | 후보 반입 |  |
 | 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/chem_glass.png` | 후보 반입 |  |
 | 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/bot_cork_oak.png` | 후보 반입 |  |
 | 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/geo_canary_current.png` | 후보 반입 |  |
@@ -105,4 +106,3 @@
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_jaguar.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/hyena.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/deer.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/wolf.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
