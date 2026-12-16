@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 10:55 UTC
+갱신: 2026-12-16 11:14 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,8 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T11:14Z | `/Vibe2Transfer/inbox/CardArt/relic_ife_head.png` | 후보 반입 |  |
+| 2026-12-16T11:14Z | `/Vibe2Transfer/inbox/CardArt/site_timbuktu.png` | 후보 반입 |  |
 | 2026-12-16T10:55Z | `/Vibe2Transfer/inbox/CardArt/site_pyramid.png` | 후보 반입 |  |
 | 2026-12-16T10:55Z | `/Vibe2Transfer/inbox/CardArt/site_stonehenge.png` | 후보 반입 |  |
 | 2026-12-16T10:38Z | `/Vibe2Transfer/inbox/CardArt/site_sphinx.png` | 후보 반입 |  |
@@ -104,5 +106,3 @@
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/sa_melaka_shared_market.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/bot_lotus.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/me_mesopotamian_marsh_habitat.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/relic_swahili_door.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/af_kilwa_mosque_vaults.png` | 후보 반입 |  |
