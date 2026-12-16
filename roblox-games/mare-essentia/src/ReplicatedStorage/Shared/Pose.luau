@@ -3055,7 +3055,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				skin:PivotTo(targetFrame * sourceFrame:ToObjectSpace(skin:GetPivot()))
 			elseif residentHeadFit then
 				local offset = Pose.ResidentHeadwear.offset(residentHeadFit, target.Size, ext)
-				skin:PivotTo(target.CFrame * CFrame.new(offset) * bounds:ToObjectSpace(skin:GetPivot()))
+				local headFrame = target.CFrame
+				-- This registered bonnet imports with its face frill and ties pointing back.
+				-- Turn the entire fit around the measured head, not around the mesh center.
+				if citizenResident and assetName == "acc_europe_bonnet" and registeredId == 91633656701305
+					and model:GetAttribute("AppearancePortId") == "seville" then
+					headFrame *= CFrame.Angles(0, math.pi, 0)
+				end
+				skin:PivotTo(headFrame * CFrame.new(offset) * bounds:ToObjectSpace(skin:GetPivot()))
 			elseif foot and boot and assetName ~= "outfit_boot" then
 				-- 좌우 전용 신발은 종아리가 아닌 실제 발의 회전축에 맞춘다.
 				skin:PivotTo(foot.CFrame * bounds:ToObjectSpace(skin:GetPivot()))
