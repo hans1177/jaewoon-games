@@ -1,8 +1,8 @@
 {
  "round": 3,
- "checked": 1532,
- "total": 2002,
- "average": 98.0,
+ "checked": 1545,
+ "total": 2049,
+ "average": 98.1,
  "byCategory": {
   "cardart": {
    "n": 636,
@@ -25,7 +25,7 @@
    "avg": 100.0
   },
   "portraits": {
-   "n": 569,
+   "n": 582,
    "avg": 100.0
   }
  },
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797320925,
+ "updated": 1797390952,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -67,6 +67,20 @@
     }
    },
    "at": 1797320925,
+   "state": "RETRY_REQUIRED",
+   "failure": "SOURCE_PROOF_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/borneo-rainforest": {
+   "revision": "97b00ab0b692ae01a306588b35b6dcec7a459f27",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_borneo_rainforest.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797390954,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797390953,
    "state": "RETRY_REQUIRED",
    "failure": "SOURCE_PROOF_REQUIRED"
   }
