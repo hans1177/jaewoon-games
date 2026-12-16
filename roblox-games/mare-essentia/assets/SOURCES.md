@@ -3386,3 +3386,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | af_sahel_justice_manuscript.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_sahel_justice_manuscript.png |
 | `cardart/` | phi_scientific_method.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/phi_scientific_method.png |
 | `cardart/` | law_code_interpretation.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/law_code_interpretation.png |
+| `cardart/` | geo_sound_survey.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_sound_survey.png |
