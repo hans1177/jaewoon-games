@@ -3,12 +3,12 @@
     "id": "studio-unreachable",
     "kind": "infra",
     "task": "health",
-    "text": "Studio 점검이 중간에 멈춤: step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandE",
+    "text": "Studio 점검이 중간에 멈춤: step38:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:studio-unreachable",
     "firstAt": 1795860213035,
-    "lastAt": 1797429187868,
-    "seen": 67
+    "lastAt": 1797452854783,
+    "seen": 68
   },
   {
     "id": "no-mobs",
@@ -69,12 +69,12 @@
     "id": "card-ui-issues",
     "kind": "ui",
     "task": "cards",
-    "text": "카드 화면 글자 잘림/겹침: deck(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | practice(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | tactics(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
+    "text": "카드 화면 글자 잘림/겹침: deck(1332x588): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1332x588): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1332x588): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:card-ui-issues",
     "firstAt": 1795899298506,
-    "lastAt": 1797247733655,
-    "seen": 5
+    "lastAt": 1797452854783,
+    "seen": 6
   },
   {
     "id": "directive-gap-intro-runtime-state-pass",
