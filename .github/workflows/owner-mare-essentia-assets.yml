@@ -33,7 +33,7 @@ on:
   schedule:
     - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
     # 기존 비공개 복장 작업: 검증된 새 실패만 4시간마다 재가공한다.
-    - cron: '23 */4 * * *'
+    - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
       universe_id:
@@ -100,7 +100,7 @@ permissions:
 # [정체 복구] 평소에는 중단 없이 순차 등록한다. 저장소 체크아웃이 멈춘 경우만
 # 명시된 복구 커밋에서 기존 실행을 종료하고 최신 메인의 동일 정식 등록기로 재개한다.
 concurrency:
-  group: ${{ ((github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') || inputs.wardrobe_prepare == true || inputs.asset_prepare != '' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
+  group: ${{ ((github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') || inputs.wardrobe_prepare == true || inputs.asset_prepare != '' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
   cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-recover-stalled-run]') }}
 
 jobs:
@@ -116,11 +116,11 @@ jobs:
         inputs.animal_preview != true && inputs.scheduled_recovery != true &&
         inputs.publish_after_register != true) ||
        (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) ||
-       (github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *'))
+       (github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *'))
     env:
-      WARDROBE_LEARNED_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *' }}
+      WARDROBE_LEARNED_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *' }}
       MARE_ASSET_PREPARE: ${{ inputs.asset_prepare }}
-      MARE_ASSET_AUTO: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *' }}
+      MARE_ASSET_AUTO: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *' }}
     permissions:
       contents: read
     # Headless Blender does not need an authenticated Studio or the owner's N: drive.
@@ -720,7 +720,7 @@ jobs:
           '@ | python3 -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_RECEIPT_FAILED' }
   register:
-    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
