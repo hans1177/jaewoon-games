@@ -143,9 +143,9 @@
       "lastSha": "70088f8a78d6b6d9b325cfb3c22e2ddc3e090601"
     },
     "mare-essentia:cards": {
-      "lastAt": 1797244059195,
-      "pending": false,
-      "lastSha": "6009df90cf30385b0eb6956e3c76db2d18ccc323",
+      "lastAt": 1797452854784,
+      "pending": true,
+      "lastSha": "dafb78ba0979ad95fec4dafc5162f9523da3d444",
       "runs": 2,
       "ema": 0.755,
       "failStreak": 2,
@@ -171,11 +171,11 @@
     },
     "mare-essentia:facilities": {
       "lastAt": 1797429187869,
-      "pending": true,
+      "pending": false,
       "lastSha": "f58af1bcf5620d2c7f78588e53b0ca5940f4e617",
-      "runs": 1,
-      "ema": 0.65,
-      "failStreak": 1,
+      "runs": 2,
+      "ema": 0.755,
+      "failStreak": 2,
       "lastResult": "FAILED"
     },
     "mare-essentia:ships": {
@@ -208,7 +208,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:49811021209:5a3be10b2cb1292792c9271eca62486c3dc19c24"
+    "mare-essentia": "studio:49812694817:f58af1bcf5620d2c7f78588e53b0ca5940f4e617"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -325,23 +325,23 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandE",
+      "text": "Studio 점검이 중간에 멈춤: step38:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797429187868,
-      "seen": 67
+      "lastAt": 1797452854783,
+      "seen": 68
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
       "kind": "ui",
       "task": "cards",
-      "text": "카드 화면 글자 잘림/겹침: deck(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | practice(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | tactics(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
+      "text": "카드 화면 글자 잘림/겹침: deck(1332x588): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1332x588): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1332x588): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:card-ui-issues",
       "firstAt": 1795899298506,
-      "lastAt": 1797247733655,
-      "seen": 5
+      "lastAt": 1797452854783,
+      "seen": 6
     },
     "mare-essentia:directive-gap-intro-runtime-state-pass": {
       "id": "directive-gap-intro-runtime-state-pass",
@@ -672,7 +672,6 @@
     }
   },
   "history": [
-    "mare-essentia:combat",
     "mare-essentia:cards",
     "mare-essentia:holes",
     "mare-essentia:health",
@@ -683,10 +682,11 @@
     "mare-essentia:weapons",
     "mare-essentia:health",
     "mare-essentia:town",
-    "mare-essentia:facilities"
+    "mare-essentia:facilities",
+    "mare-essentia:cards"
   ],
-  "lastDispatchAt": 1797429187869,
-  "lastDecisionAt": 1797429187869,
+  "lastDispatchAt": 1797452854784,
+  "lastDecisionAt": 1797452854784,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
