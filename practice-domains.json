@@ -1,7 +1,7 @@
 {
  "version": 1,
- "sessions": 8448,
- "lastSessionAt": "2026-12-16T22:09:40.477Z",
+ "sessions": 8449,
+ "lastSessionAt": "2026-12-16T22:16:33.239Z",
  "registryAssets": 160,
  "cataloguedAssets": 6767,
  "eligible3dAssets": 78,
@@ -9,8 +9,8 @@
   "MESH": {
    "catalogued": 3346,
    "eligible3d": 78,
-   "trials": 3,
-   "staticMeasured": 3,
+   "trials": 4,
+   "staticMeasured": 4,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -59,8 +59,8 @@
   "MATERIAL": {
    "catalogued": 3661,
    "eligible3d": 78,
-   "trials": 3,
-   "staticMeasured": 3,
+   "trials": 4,
+   "staticMeasured": 4,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -69,18 +69,18 @@
   "ENVIRONMENT": {
    "catalogued": 787,
    "eligible3d": 25,
-   "trials": 0,
-   "staticMeasured": 0,
+   "trials": 4,
+   "staticMeasured": 4,
    "unverifiedOrFailed": 0,
-   "state": "NOT_PRACTICED",
+   "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
    "gameApplied": false
   },
   "OBJECT": {
    "catalogued": 3313,
    "eligible3d": 68,
-   "trials": 3,
-   "staticMeasured": 3,
+   "trials": 4,
+   "staticMeasured": 4,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -109,9 +109,9 @@
   "ICON": {
    "catalogued": 130,
    "eligible3d": 20,
-   "trials": 3,
-   "staticMeasured": 2,
-   "unverifiedOrFailed": 1,
+   "trials": 1,
+   "staticMeasured": 1,
+   "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
    "gameApplied": false
@@ -169,58 +169,58 @@
  },
  "cumulative": {
   "MESH": {
-   "trials": 29613,
-   "staticMeasured": 29321,
+   "trials": 29617,
+   "staticMeasured": 29325,
    "unverifiedOrFailed": 292
   },
   "RIG": {
-   "trials": 8440,
-   "staticMeasured": 8425,
+   "trials": 8441,
+   "staticMeasured": 8426,
    "unverifiedOrFailed": 15
   },
   "JOINT": {
-   "trials": 8440,
-   "staticMeasured": 8425,
+   "trials": 8441,
+   "staticMeasured": 8426,
    "unverifiedOrFailed": 15
   },
   "MOTION": {
-   "trials": 8440,
-   "staticMeasured": 8437,
+   "trials": 8441,
+   "staticMeasured": 8438,
    "unverifiedOrFailed": 3
   },
   "ACTION": {
-   "trials": 8440,
-   "staticMeasured": 8437,
+   "trials": 8441,
+   "staticMeasured": 8438,
    "unverifiedOrFailed": 3
   },
   "MATERIAL": {
-   "trials": 30317,
-   "staticMeasured": 30018,
+   "trials": 30321,
+   "staticMeasured": 30022,
    "unverifiedOrFailed": 297
   },
   "ENVIRONMENT": {
-   "trials": 20895,
-   "staticMeasured": 20644,
+   "trials": 20899,
+   "staticMeasured": 20648,
    "unverifiedOrFailed": 251
   },
   "OBJECT": {
-   "trials": 29637,
-   "staticMeasured": 29344,
+   "trials": 29641,
+   "staticMeasured": 29348,
    "unverifiedOrFailed": 293
   },
   "UI": {
-   "trials": 921878,
-   "staticMeasured": 921859,
+   "trials": 921986,
+   "staticMeasured": 921967,
    "unverifiedOrFailed": 19
   },
   "BUTTON": {
-   "trials": 921878,
-   "staticMeasured": 921859,
+   "trials": 921986,
+   "staticMeasured": 921967,
    "unverifiedOrFailed": 19
   },
   "ICON": {
-   "trials": 26186,
-   "staticMeasured": 22197,
+   "trials": 26187,
+   "staticMeasured": 22198,
    "unverifiedOrFailed": 3989
   },
   "VFX": {
@@ -239,8 +239,8 @@
    "unverifiedOrFailed": 0
   },
   "LIGHTING": {
-   "trials": 8448,
-   "staticMeasured": 8448,
+   "trials": 8449,
+   "staticMeasured": 8449,
    "unverifiedOrFailed": 0
   },
   "CAMERA": {
@@ -266,8 +266,8 @@
  },
  "rig": {
   "latest": {
-   "id": "external-actor-skeleton-mage",
-   "sourceSha256": "0bc67a2346251675710c65a62e382614eaa4684f22b795a392a7dc846c4850b0",
+   "id": "external-actor-skeleton-minion",
+   "sourceSha256": "b7f7fbd4b96af09b3aece2e1650d03fde9b471af32af2eb22ecf84267aebfa3b",
    "measured": true,
    "rigPass": true,
    "bones": 41,
@@ -308,9 +308,9 @@
     "productionPromotionAllowed": false
    },
    "groundEvidence": {
-    "lowestMesh": "Skeleton_Mage_LegLeft",
+    "lowestMesh": "Skeleton_Minion_LegLeft",
     "lowestMeshMinZ": -0.00003,
-    "lowestBoundMesh": "Skeleton_Mage_LegLeft",
+    "lowestBoundMesh": "Skeleton_Minion_LegLeft",
     "boundGroundOffsetRatio": 0,
     "orphansBelowBound": []
    },
@@ -319,6 +319,23 @@
    "gameApplied": false
   },
   "history": {
+   "external-actor-skeleton-minion": {
+    "sourceSha256": "b7f7fbd4b96af09b3aece2e1650d03fde9b471af32af2eb22ecf84267aebfa3b",
+    "attempts": 710,
+    "passed": 709,
+    "failed": 1,
+    "measured": 710,
+    "bones": 41,
+    "meshParts": 9,
+    "clipNamesObserved": 95,
+    "curveInspectedClips": 95,
+    "validMovingClips": 85,
+    "movingBoneCurves": 8358,
+    "lastLowestMesh": "Skeleton_Minion_LegLeft",
+    "lastBoundGroundOffsetRatio": 0,
+    "lastFailures": [],
+    "lastSession": "2026-12-16T22:16:33.239Z"
+   },
    "external-actor-skeleton-mage": {
     "sourceSha256": "0bc67a2346251675710c65a62e382614eaa4684f22b795a392a7dc846c4850b0",
     "attempts": 710,
@@ -455,23 +472,6 @@
     "lastFailures": [],
     "lastSession": "2026-12-16T20:51:20.053Z"
    },
-   "external-actor-skeleton-minion": {
-    "sourceSha256": "b7f7fbd4b96af09b3aece2e1650d03fde9b471af32af2eb22ecf84267aebfa3b",
-    "attempts": 709,
-    "passed": 708,
-    "failed": 1,
-    "measured": 709,
-    "bones": 41,
-    "meshParts": 9,
-    "clipNamesObserved": 95,
-    "curveInspectedClips": 95,
-    "validMovingClips": 85,
-    "movingBoneCurves": 8358,
-    "lastLowestMesh": "Skeleton_Minion_LegLeft",
-    "lastBoundGroundOffsetRatio": 0,
-    "lastFailures": [],
-    "lastSession": "2026-12-16T20:44:04.293Z"
-   },
    "external-actor-barbarian": {
     "sourceSha256": "e01657fd65025192001a8f0770789a784a2679a18fa7ee14e41910e74702ec19",
     "attempts": 2051,
@@ -493,17 +493,27 @@
  },
  "icon": {
   "latest": {
-   "id": "tycoon-iconCross_blue",
-   "sourceSha256": "f98c873b1d464b135c7c73ade89a11db7a22b5dcb044e3cec4505837c249869a",
+   "id": "tycoon-arrowBlue_right",
+   "sourceSha256": "8a720d8318c368505fa89b901f3f84a839b5fb27b134fed064ee5415d4739f19",
    "measured": true,
-   "legible": false,
-   "pixels64": 132,
-   "contrast64": 0.008,
-   "reason": "SMALL_ICON_UNREADABLE",
+   "legible": true,
+   "pixels64": 299,
+   "contrast64": 0.165,
+   "reason": "",
    "nativeRuntimeVerified": false,
    "gameApplied": false
   },
   "history": {
+   "tycoon-arrowBlue_right": {
+    "sourceSha256": "8a720d8318c368505fa89b901f3f84a839b5fb27b134fed064ee5415d4739f19",
+    "attempts": 1952,
+    "measured": 1952,
+    "passed": 1952,
+    "rejected": 0,
+    "pixels64": 299,
+    "contrast64": 0.165,
+    "lastSession": "2026-12-16T22:16:33.239Z"
+   },
    "tycoon-iconCross_blue": {
     "sourceSha256": "f98c873b1d464b135c7c73ade89a11db7a22b5dcb044e3cec4505837c249869a",
     "attempts": 1951,
@@ -523,16 +533,6 @@
     "pixels64": 102,
     "contrast64": 0.008,
     "lastSession": "2026-12-16T22:02:18.192Z"
-   },
-   "tycoon-arrowBlue_right": {
-    "sourceSha256": "8a720d8318c368505fa89b901f3f84a839b5fb27b134fed064ee5415d4739f19",
-    "attempts": 1951,
-    "measured": 1951,
-    "passed": 1951,
-    "rejected": 0,
-    "pixels64": 299,
-    "contrast64": 0.165,
-    "lastSession": "2026-12-16T21:56:14.974Z"
    },
    "tycoon-arrowBlue_left": {
     "sourceSha256": "c31a3563b46295da4deafd0eb08882092492bc9b702df1c47555482de9e9a35e",
