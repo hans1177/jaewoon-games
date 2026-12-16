@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_house_2.glb",
+      "sha256": "eb108ef1971575bbbf886d13138eb8e8f36c3b1f483ce67f039799d90187267e",
+      "gitBlobSha1": "cb40472644dce310f8b7484d1eb9b1181722c0df",
+      "assetId": "86528204371449",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Istanbul two-storey shop-house candidate from registered house and roof. Ground shop, yard, canopy, entrance retained. Upper front projected and side walls extended; replaced iron balcony rails with timber lattice, 18 cross members and 4 frame members; pitched tile roof and chimney adapted. Three separately tintable material groups (stone, upper finish, timber), not tested as engine variants. Original texture and geometry buffers retained; zero-area source faces removed from active indices. Static bounds and roof deck coverage checked. Historical fit, enclosed upper-floor seams, materials, collision and actual visual quality still unverified.",
+  "sha256": "a27ee28fe2b4883eee16240ae0f19ec2885ba53b7a7faa951169288021c6b79f",
+  "sourceSha256": "a27ee28fe2b4883eee16240ae0f19ec2885ba53b7a7faa951169288021c6b79f",
+  "sourceGitBlobSha1": "671cfc51e1e098860aa5697bda30b57fb283abcb",
+  "bytes": 145996,
+  "sourceSizeBytes": 145996,
+  "triangles": 3708,
+  "sceneTriangles": 3708,
+  "portId": "istanbul",
+  "modelRole": "house_2",
+  "stage": 3,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "1bf16cd0e5ed2ac51a7cc84126e0167924327d68",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Ottoman regional historical fit, upper projection seam and window lattice appearance, actual three tint variants, roof junction and chimney, PBR and Studio/mobile visual collision/runtime review."
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -8,
+      0,
+      -7.000000000000001
+    ],
+    "max": [
+      8,
+      19.848,
+      7.000000000110732
+    ]
+  },
+  "validation": "GLB_SOURCE_SHA256_INDEXED_GEOMETRY_ROOF_COVERAGE_BOUNDS_NO_ZERO_AREA_VERIFIED",
+  "removedDegenerateSourceTriangles": 16
+}
