@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "derivativesAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_school.glb",
+      "sha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+      "gitBlobSha1": "bbbe751656db10dec57287e4c2ec2d4fcaccf887",
+      "assetId": "107525386782263",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Quaternius; Jaewoon Games (assembly)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-wood.glb",
+      "sha256": "4369244b46fcf70382def5c2686e85c521bf692c0dfe94aadd8376da6389d06e",
+      "gitBlobSha1": "575995b610f527e10d54e3a0e9f647d9ceb268ed",
+      "assetId": "73028461865672",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Istanbul school candidate from registered courtyard school. Original classroom walls, open door leaves and bronze bell preserved. Replaced terrace parapets with four separately adapted pitched roof sections; retained terrace decks, added two projecting timber sills and fourteen lattice pieces using registered wood geometry. Compacted unused source buffers while preserving referenced geometry, UVs and texture bytes. Static roof-to-deck contact, bell canopy separation, facade placement and triangle budget checked. Regional historical appearance, roof seams, timber lattice fit and actual runtime still unverified.",
+  "sha256": "263d42c9829f7bc8987f714b42e88292efabe00428dac412072bf87a31ee3076",
+  "sourceSha256": "263d42c9829f7bc8987f714b42e88292efabe00428dac412072bf87a31ee3076",
+  "sourceGitBlobSha1": "5872d8aa052ebde062d8687294580412396ef68d",
+  "bytes": 160852,
+  "sourceSizeBytes": 160852,
+  "triangles": 6891,
+  "sceneTriangles": 6891,
+  "portId": "istanbul",
+  "modelRole": "school",
+  "stage": 3,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "ebf62d93912bc6bde394ffba0a469cb36f255899",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Ottoman historical upper-story construction, red tile and lattice visual fit, roof seam closure, school bell clearance and motion, PBR finish and native Studio/mobile visual collision and runtime review."
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -9.400000203739513,
+      0,
+      -7.400000101869758
+    ],
+    "max": [
+      9.400000203739513,
+      11.725000000033239,
+      8.37500000006897
+    ]
+  },
+  "validation": "GLB_SOURCE_SHA256_INDEXED_GEOMETRY_ROOF_DECK_BELL_FACADE_NO_ZERO_AREA_VERIFIED",
+  "removedDegenerateSourceTriangles": 10
+}
