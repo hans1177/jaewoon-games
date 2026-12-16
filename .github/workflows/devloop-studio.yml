@@ -137,6 +137,11 @@ jobs:
           sparse-checkout: |
             tools/devloop/mybox_backdrop_intake.py
             tools/devloop/mybox_n_origin_inventory.py
+            tools/devloop/mare_dropbox_mybox_bridge.py
+            tools/devloop/dropbox_inbox.py
+            tools/devloop/asset_color_check.py
+            roblox-games/mare-essentia/assets/dropbox-imported.json
+            roblox-games/mare-essentia/assets-registered.json
             company-learning/platform-release-roadmap.json
           sparse-checkout-cone-mode: false
       - name: Archive private productions and already-public staging into N drive only
@@ -151,6 +156,15 @@ jobs:
           MYBOX_N_ORIGIN_INVENTORY: '1'
         shell: powershell
         run: python -I -B .\mybox-intake-control\tools\devloop\mybox_n_origin_inventory.py
+      - name: Archive registered Dropbox copies privately to MYBOX
+        if: ${{ !cancelled() && steps.mybox_control_checkout.outcome == 'success' && github.actor == 'hans1177' && github.triggering_actor == 'hans1177' }}
+        env:
+          MARE_DROPBOX_MYBOX_BRIDGE: '1'
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        shell: powershell
+        run: python -I -B .\mybox-intake-control\tools\devloop\mare_dropbox_mybox_bridge.py
   capture:
     if: github.event_name != 'schedule' && inputs.mybox_intake == '' && github.repository == 'hans1177/jaewoon-games' && (github.event_name == 'push' || inputs.game == 'mare-essentia') && (!inputs.backup_only || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.candidate_ref == '' && inputs.motion_atom == '' && !inputs.video_only && inputs.script == '' && (inputs.port_batch == '0' || inputs.port_batch == '')))
     runs-on: [self-hosted, Windows, X64, "${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true' && 'roblox-mybox-dedicated' || 'roblox-studio-authenticated' }}"]
