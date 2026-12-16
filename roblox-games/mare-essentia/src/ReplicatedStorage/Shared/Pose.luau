@@ -2069,6 +2069,21 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local year = model:GetAttribute("AppearanceYear")
 	local culture = model:GetAttribute("AppearanceCulture")
 	local citizenResident = npcOutfit and string.find(tostring(profile), "citizen_", 1, true) == 1
+	-- Preserve the fallback through the ordinary fit/LOD pass; suppress only after
+	-- the exact replacement layers have been confirmed below.
+	local sevilleTorso = if citizenResident and model:GetAttribute("AppearancePortId") == "seville"
+		then model:FindFirstChild("UpperTorso") else nil
+	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
+	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild("Female_Peasant_Body", true)
+	for _, part in { sevilleTorso, sevilleShirt } do
+		if part and part:IsA("BasePart") then
+			local original = part:GetAttribute("MareBeforeSevilleVest")
+			if type(original) == "number" then
+				part.LocalTransparencyModifier = original
+				part:SetAttribute("MareBeforeSevilleVest", nil)
+			end
+		end
+	end
 	local eastResident = citizenResident and (culture == "korea" or culture == "china" or culture == "japan")
 	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
 	local suppressHeadwear = npcOutfit and model:GetAttribute("NpcSuppressHeadwear") == true
@@ -3943,6 +3958,43 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 	elseif top then
 		top:Destroy()
+	end
+	-- This exact vest has a full front and back; in Seville both the rig torso
+	-- and the separate peasant shirt break through it. Keep the animated
+	-- sleeves, and leave both fallback surfaces visible if anything is missing.
+	if sevilleTorso and sevilleTorso:IsA("BasePart") and sevilleShirt and sevilleShirt:IsA("MeshPart")
+		and AssetIds["People/outfit_iberia_vest_female"] == 90708610127473
+		and AssetIds["People/female_peasant_body"] == 75668482035149
+		and AssetIds["People/female_peasant_arms"] == 119141427587574 then
+		local vest = model:FindFirstChild("R15Asset_outfit_iberia_vest_female_UpperTorso")
+		local arms = model:FindFirstChild("R15Asset_female_peasant_arms_UpperTorso")
+		local covered = {}
+		for _, row in (arms and residentSkinBones[arms]) or {} do
+			local limb, surface = row[2], row[7]
+			if limb.Parent == model and surface and surface:IsA("MeshPart") and surface:IsDescendantOf(arms)
+				and surface.MeshId ~= "" and surface.Transparency < 0.95 and surface.LocalTransparencyModifier < 0.95 then
+				covered[limb.Name] = true
+			end
+		end
+		local cleanVest = vest ~= nil and covered.LeftUpperArm == true and covered.RightUpperArm == true
+		if cleanVest and vest then
+			for _, name in { "Undyed linen", "Wine wool bodice", "Black embroidered lace", "Gold woven braid", "Aged brass" } do
+				local part = vest:FindFirstChild(name, true)
+				local joint = part and part:FindFirstChildWhichIsA("WeldConstraint")
+				if not part or not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95
+					or part.LocalTransparencyModifier >= 0.95 or not joint or not joint.Enabled
+					or joint.Part0 ~= sevilleTorso or joint.Part1 ~= part then
+					cleanVest = false
+					break
+				end
+			end
+		end
+		if cleanVest then
+			for _, part in { sevilleTorso, sevilleShirt } do
+				part:SetAttribute("MareBeforeSevilleVest", part.LocalTransparencyModifier)
+				part.LocalTransparencyModifier = 1
+			end
+		end
 	end
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
 	-- [실제 장착 판단] R15 기본 리그나 숨겨진 옷을 실물 의상으로 오보고하지 않는다.
