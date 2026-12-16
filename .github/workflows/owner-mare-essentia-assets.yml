@@ -77,12 +77,12 @@ on:
         required: false
         default: false
       wardrobe_prepare:
-        description: '기존 Windows Blender로 공식 신체·의상 케이지와 기존 19종의 비공개 정렬 측정 (등록·게시 없음)'
+        description: 'GitHub 제공 실행기의 Blender로 공식 신체·의상 케이지와 기존 19종의 비공개 정렬 측정 (등록·게시 없음)'
         type: boolean
         required: false
         default: false
       asset_prepare:
-        description: '기존 Windows 비공개 가공: JSON 배열 최대 60개, key=Town/이름, operation=AUTO|MOBILE|PREVIEW|ROOF|BUILDING_VARIANTS|ANIMAL_QUALITY (건축 12종은 12개로 계산)'
+        description: 'GitHub 제공 실행기의 비공개 가공: JSON 배열 최대 60개, key=Town/이름, operation=AUTO|MOBILE|PREVIEW|ROOF|BUILDING_VARIANTS|ANIMAL_QUALITY (건축 12종은 12개로 계산)'
         type: string
         required: false
         default: ''
@@ -123,11 +123,12 @@ jobs:
       MARE_ASSET_AUTO: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *' }}
     permissions:
       contents: read
-    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
+    # Headless Blender does not need an authenticated Studio or the owner's N: drive.
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
         working-directory: wardrobe-control
     steps:
       - uses: actions/checkout@v4
@@ -158,31 +159,37 @@ jobs:
             roblox-games/mare-essentia/assets/inbox/People
             roblox-games/mare-essentia/assets/inbox-hold/People
           sparse-checkout-cone-mode: false
-      - name: Load existing central context and locate installed Blender
+      - name: Load existing central context and allocate private cloud workspace
         env:
           WARDROBE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           $ErrorActionPreference = 'Stop'
           node tools/company-shared-context.mjs
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_CONTEXT_FAILED' }
-          # [입고 복구] 동일 정식 작업의 비공개 산출물만 다시 전송한다.
+          # Old Windows-only recovery directories are not copied or recreated.
           if ($env:WARDROBE_COMMIT_MESSAGE -match '\[mare-wardrobe-recover:([0-9]{5,15}-[0-9]{1,3})\]') {
-            $private = Join-Path $env:LOCALAPPDATA ("Vibe\mare-wardrobe\" + $Matches[1])
-            $item = Get-Item -LiteralPath $private -ErrorAction Stop
-            if (!$item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'WARDROBE_RECOVERY_DIRECTORY_INVALID' }
-            if (!(Test-Path -LiteralPath (Join-Path $private 'cage-summary.json') -PathType Leaf) -or !(Test-Path -LiteralPath (Join-Path $private 'rest-measurements.json') -PathType Leaf)) { throw 'WARDROBE_RECOVERY_OUTPUT_MISSING' }
-            "WARDROBE_PRIVATE=$private" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-            "WARDROBE_UPLOAD_ONLY=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-            Write-Host "MARE_WARDROBE_UPLOAD_ONLY=YES"
-            exit 0
+            throw 'WARDROBE_LEGACY_LOCAL_RECOVERY_NO_HOSTED_ACCESS'
           }
-          $bl = node --input-type=module -e "import {findBlender} from './tools/vibe-python.mjs'; const p=findBlender(); if(!p) process.exit(1); console.log(p)"
-          if ($LASTEXITCODE -ne 0 -or -not $bl) { throw 'WARDROBE_BLENDER_UNAVAILABLE' }
-          $private = Join-Path $env:LOCALAPPDATA ("Vibe\mare-wardrobe\" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+          $private = Join-Path $env:RUNNER_TEMP ("mare-wardrobe-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
           New-Item -ItemType Directory -Path $private -ErrorAction Stop | Out-Null
+          chmod 700 -- $private
+          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_DIRECTORY_FAILED' }
           "WARDROBE_PRIVATE=$private" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          "VIBE2_BLENDER_BINARY=$bl" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           if ($env:WARDROBE_COMMIT_MESSAGE -match '\[mare-wardrobe-inventory\]') { "WARDROBE_INVENTORY=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+      - name: Install Blender on the hosted runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do
+            if [[ -f "$source" ]]; then
+              sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+            fi
+          done
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+          bl="$(command -v blender)"
+          "$bl" --version
+          printf 'VIBE2_BLENDER_BINARY=%s\n' "$bl" >> "$GITHUB_ENV"
       # 정식 학습 엔진이 적립한 장부만 읽기 전용으로 재사용한다. 해당 가지의 코드는 실행하지 않는다.
       - name: Read existing verified learning memory
         if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' }}
@@ -223,7 +230,7 @@ jobs:
             if len(payload)!=member_size or hashlib.sha256(payload).hexdigest()!=member_sha: raise ValueError('OFFICIAL_FBX_IDENTITY_MISMATCH')
             with (root/Path(member).name).open('xb') as f: f.write(payload)
           print('MARE_WARDROBE_PRIVATE_REFERENCES=2')
-          '@ | python -I -B -
+          '@ | python3 -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_REFERENCE_FAILED' }
       - name: Measure and sculpt all existing private garment cage candidates
         if: ${{ env.MARE_ASSET_PREPARE == '' && env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
@@ -241,17 +248,18 @@ jobs:
           $ErrorActionPreference = 'Stop'
           & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --resident-inventory --private-output $env:WARDROBE_PRIVATE --learning-root (Join-Path $env:GITHUB_WORKSPACE 'wardrobe-learning')
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_INVENTORY_FAILED' }
-      # 같은 Windows 작업의 제작 모드. 원본은 읽기 전용이고 실제 결과만 비공개 보관한다.
+      # 같은 GitHub 호스팅 작업의 제작 모드. 원본은 읽기 전용이고 실제 결과만 비공개 보관한다.
       - name: Fetch selected existing assets with their original receipts
         if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
         env:
+          WARDROBE_GITHUB_READ_TOKEN: ${{ github.token }}
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
           @'
-          import hashlib,json,os,re,subprocess,sys
+          import base64,hashlib,json,os,re,subprocess,sys
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
           from dropbox_inbox import Dropbox,MODEL_KINDS,MAX_MODEL,MAX_PROOF,read_listed_bytes,model_container_problem,check_model_proof
@@ -339,7 +347,16 @@ jobs:
                 if not re.fullmatch(r'roblox-games/mare-essentia/assets/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.glb',parent): raise ValueError('MARE_ASSET_PARENT_PATH')
                 paths.append(parent)
               if len(paths)>33: raise ValueError('MARE_ASSET_PARENT_LIMIT')
-              subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              # Checkout never persists credentials. Allow just this repo's lazy
+              # blob fetch to use the job's existing contents:read token.
+              git_env={k:v for k,v in os.environ.items() if k in ('PATH','HOME','LANG','LC_ALL')}
+              origin=subprocess.check_output(['git','remote','get-url','origin'],env=git_env,text=True,timeout=15).strip()
+              if origin not in ('https://github.com/hans1177/jaewoon-games','https://github.com/hans1177/jaewoon-games.git'):
+                raise ValueError('MARE_ASSET_CHECKOUT_ORIGIN')
+              raw_auth='x-access-token:'+os.environ['WARDROBE_GITHUB_READ_TOKEN']
+              git_env.update(GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.'+origin+'.extraheader',
+                GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+base64.b64encode(raw_auth.encode()).decode())
+              subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],env=git_env,check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
               proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True,private_processing=True)
               if reason or not proof: raise ValueError(reason or 'MARE_ASSET_SOURCE_RIGHTS_HELD')
               if op in ('ROOF','BUILDING_VARIANTS') and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
@@ -404,14 +421,14 @@ jobs:
               else: rows.append({'index':index,'key':item['key'],'state':'SOURCE_HELD','reason':reason,'registrationApproved':False})
           (root/'asset-prepare-input.json').write_text(json.dumps(rows),encoding='utf-8')
           print('MARE_ASSET_PREPARE_INPUT_COUNT='+str(sum('sourceSha256' in row for row in rows)),flush=True)
-          '@ | python -I -B -
+          '@ | python3 -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_INPUT_FAILED' }
       - name: Prepare existing models with native tools or Blender
         if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
         run: |
           $ErrorActionPreference = 'Stop'
           @'
-          import hashlib,json,os,subprocess,sys,ctypes,re,threading,time
+          import hashlib,json,os,subprocess,sys,re,threading,time
           from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
@@ -424,10 +441,15 @@ jobs:
           revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True,timeout=20).strip()
           if not re.fullmatch(r'[0-9a-f]{40}',revision):raise ValueError('MARE_ASSET_LEARNING_REVISION')
           memory=json.loads(subprocess.check_output(['git','show',revision+':.vibe2/experience.json'],cwd=learning_root,timeout=20))
-          class Memory(ctypes.Structure):
-            _fields_=[('length',ctypes.c_ulong),('load',ctypes.c_ulong)]+[(k,ctypes.c_ulonglong) for k in ('total','available','pageTotal','pageAvailable','virtualTotal','virtualAvailable','extended')]
-          mem=Memory();mem.length=ctypes.sizeof(mem)
-          available=mem.available if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(mem)) else 0
+          # Bound parallel Blender work to available memory on this Linux VM.
+          meminfo=Path('/proc/meminfo').read_text(encoding='ascii')
+          available_line=re.search(r'^MemAvailable:\s+(\d+)\s+kB$',meminfo,re.M)
+          available=int(available_line.group(1))*1024 if available_line else 0
+          maximum=Path('/sys/fs/cgroup/memory.max')
+          current=Path('/sys/fs/cgroup/memory.current')
+          if maximum.is_file() and current.is_file():
+            limit=maximum.read_text(encoding='ascii').strip()
+            if limit.isdecimal(): available=min(available,max(0,int(limit)-int(current.read_text(encoding='ascii').strip())))
           cores=os.cpu_count() or 1
           workers=max(1,min(60,cores-2,max(1,int((available-3*1024**3)//(512*1024**2)))))
           blender_workers=max(1,min(workers,cores//2,max(1,int((available-3*1024**3)//(2*1024**3)))))
@@ -435,7 +457,10 @@ jobs:
           # 제한 시간 전 새 제작 시작을 멈추고 실제 완료 파일만 반환한다.
           deadline=time.monotonic()+55*60
           print('MARE_ASSET_WORKERS='+str(workers)+' BLENDER='+str(blender_workers),flush=True)
-          safe_env={k:v for k,v in os.environ.items() if k.upper() in ('SYSTEMROOT','WINDIR','PATH','PATHEXT','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','SYSTEMDRIVE','PROGRAMFILES','PROGRAMFILES(X86)','COMMONPROGRAMFILES','COMSPEC','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE')}
+          safe_env={k:v for k,v in os.environ.items() if k in ('PATH','LANG','LC_ALL')}
+          scratch=root/'blender-home'
+          scratch.mkdir(mode=0o700)
+          safe_env.update(HOME=str(scratch),TMPDIR=str(scratch),XDG_CACHE_HOME=str(scratch/'cache'))
           def run_blender(script,args,directory):
             with blender_slots:
               if time.monotonic()>=deadline:raise TimeoutError('MARE_ASSET_BATCH_TIME_LIMIT')
@@ -588,7 +613,7 @@ jobs:
             results=sorted(pool.map(prepare,sorted(source_rows,key=preparation_priority)),key=lambda row:row['index'])
           (root/'asset-prepare-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
           print('MARE_ASSET_PREPARE_CANDIDATES='+str(sum(row.get('state')=='PRIVATE_CANDIDATE' for row in results)),flush=True)
-          '@ | python -I -B -
+          '@ | python3 -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_FAILED' }
       - name: Return private measurement and cage candidates to Dropbox
         if: ${{ !cancelled() && (success() || (env.WARDROBE_INVENTORY == 'true' && steps.resident_measure.outcome == 'failure')) }}
@@ -692,7 +717,7 @@ jobs:
           save(report)
           print('MARE_WARDROBE_PRIVATE_CANDIDATES='+str(summary['completed'])+'/'+str(summary['requested']))
           if summary['completed']!=summary['requested']: raise ValueError('WARDROBE_PARTIAL_CANDIDATES_RETAINED')
-          '@ | python -I -B -
+          '@ | python3 -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_RECEIPT_FAILED' }
   register:
     if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */4 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
