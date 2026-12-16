@@ -822,7 +822,7 @@ jobs:
             event_head="$(jq -r '.workflow_run.head_sha // empty' "$GITHUB_EVENT_PATH")"
             [[ "$event_head" =~ ^[a-f0-9]{40}$ ]] || exit 1
           fi
-          open_prs="$(gh api --paginate "repos/$repo/pulls?state=open&base=main&per_page=100" | jq -r --arg repo "$repo" --arg event_head "$event_head" '.[] | select(.head.repo.full_name == $repo and (.head.ref | test("^mare-dropbox-inbox-[0-9]+$")) and ($event_head == "" or .head.sha == $event_head)) | "\(.number) \(.head.sha)"')"
+          open_prs="$(gh api --paginate "repos/$repo/pulls?state=open&base=main&per_page=100" | jq -r --arg repo "$repo" --arg event_head "$event_head" '.[] | select(.draft == false and .head.repo.full_name == $repo and (.head.ref | test("^mare-dropbox-inbox-[0-9]+$")) and ($event_head == "" or .head.sha == $event_head)) | "\(.number) \(.head.sha)"')"
           candidate_waiting=false
           if [[ -n "$open_prs" ]]; then
             while read -r num sha; do
@@ -837,7 +837,7 @@ jobs:
                 candidate="$(gh api "repos/$repo/pulls/$num")"
               done
               if ! jq -e --arg repo "$repo" --arg sha "$sha" '
-                .state == "open" and .head.repo.full_name == $repo and .head.sha == $sha
+                .state == "open" and .draft == false and .head.repo.full_name == $repo and .head.sha == $sha
                 and .base.ref == "main"
               ' <<< "$candidate" >/dev/null; then
                 echo "DROPBOX_INBOX_CANDIDATE_CHANGED $num $sha"
@@ -2324,7 +2324,7 @@ jobs:
           preview_args=()
           if [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
             # push/정기 등록 경로 모두 기존 자체검수 이미지 라이브러리를 확인한다.
-            if [[ "$MARE_BLENDER_PREFLIGHT_OK" == "true" ]] && ! python3 -c 'from PIL import Image, ImageStat'; then
+            if [[ "$MARE_BLENDER_PREFLIGHT_OK" == "true" ]] && ! python3 -c 'from PIL import Image, ImageStat' 2>/dev/null; then
               timeout --kill-after=5s 45s python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0 || echo "MARE_NATIVE_IMAGE_DEPENDENCY_RETRY"
             fi
             preview_args+=("--animal-preview-dir=$RUNNER_TEMP/mare-animal-source-preview")
