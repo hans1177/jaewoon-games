@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 09:15 UTC
+갱신: 2026-12-16 09:35 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T09:35Z | `/Vibe2Transfer/inbox/CardArt/site_giants_causeway.png` | 후보 반입 |  |
 | 2026-12-16T09:15Z | `/Vibe2Transfer/inbox/CardArt/site_rouen_cathedral.png` | 후보 반입 |  |
 | 2026-12-16T08:53Z | `/Vibe2Transfer/inbox/CardArt/site_carnac.png` | 후보 반입 |  |
 | 2026-12-16T08:28Z | `/Vibe2Transfer/inbox/CardArt/art_masterpiece.png` | 후보 반입 |  |
@@ -105,4 +106,3 @@
 | 2026-12-15T12:19Z | `/Vibe2Transfer/inbox/CardArt/lang_ledger.png` | 후보 반입 |  |
 | 2026-12-15T12:19Z | `/Vibe2Transfer/inbox/CardArt/bot_willow.png` | 후보 반입 |  |
 | 2026-12-15T11:46Z | `/Vibe2Transfer/inbox/CardArt/bot_busan_paddy_specimen.png` | 후보 반입 |  |
-| 2026-12-15T09:11Z | `/Vibe2Transfer/inbox/Terrain/field_calicut_pepper.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
