@@ -504,6 +504,7 @@ return {
 	["CardArt/phy_lens_grinding"] = 73199501286316,
 	["CardArt/phy_microscope"] = 134042386631978,
 	["CardArt/phy_papin_digester"] = 106055556409677,
+	["CardArt/phy_pendulum"] = 82870217273739,
 	["CardArt/phy_refraction"] = 100986209797694,
 	["CardArt/phy_safety_valve"] = 118976008141564,
 	["CardArt/relic_arsenal"] = 96089482632511,
