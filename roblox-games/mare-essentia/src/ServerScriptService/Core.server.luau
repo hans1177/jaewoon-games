@@ -256,10 +256,11 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	copy.Name = name
 	copy:SetAttribute("RegisteredAssetId", id)
 	copy:SetAttribute("CaptainSourceKey", key)
+	local nativeSkin = if not bodyName and not wardrobeSpec then CaptainSpawnAppearance.edoSkin(copy, key, id) else nil
 	local parts = {}
 	for _, child in copy:GetDescendants() do
 		if child:IsA("LuaSourceContainer") or child:IsA("JointInstance") or child:IsA("Constraint")
-			or child:IsA("Humanoid") or child:IsA("Animator") or child:IsA("Bone")
+			or child:IsA("Humanoid") or child:IsA("Animator") or (child:IsA("Bone") and not nativeSkin)
 			or child:IsA("WrapLayer") or child:IsA("WrapTarget") then child:Destroy()
 		elseif child:IsA("BasePart") and child.Transparency < 0.99 then table.insert(parts, child) end
 	end
@@ -423,6 +424,17 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	local modelFrame = copy:GetPivot()
 	-- Imported GLBs preserve their relative rotations. Use world-aligned bounds centre to avoid a rotated primary-part offset.
 	copy:PivotTo(dest * CFrame.new(modelFrame.Position - bounds.Position) * modelFrame.Rotation)
+	if nativeSkin then
+		if CaptainSpawnAppearance.bindEdoSkin(nativeSkin, character, root, rest) then
+			copy:SetAttribute("MareCaptainSkinCount", #nativeSkin)
+		else
+			-- A missing live neutral joint must keep the already working rigid path.
+			for _, binding in nativeSkin do
+				if binding.bone.Parent then binding.bone:Destroy() end
+			end
+			nativeSkin = nil
+		end
+	end
 	for _, part in parts do
 		if not part.Parent then continue end
 		if not part:IsA("MeshPart") then part.Transparency = 1 end
@@ -442,7 +454,7 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 				part.Material = if rgb[4] then Enum.Material.Metal else Enum.Material.Fabric
 				part.Reflectance = if rgb[4] then 0.025 else 0
 			end
-		elseif not bodyName then
+		elseif not bodyName and not nativeSkin then
 			local rel = root.CFrame:PointToObjectSpace(part.Position)
 			local word = part.Name:lower()
 			local limb
