@@ -2783,6 +2783,15 @@ H.hudName = hudText(card, UDim2.fromOffset(70, 8), UDim2.new(1, -78, 0, 20), 16,
 H.hudCoin = hudText(card, UDim2.fromOffset(70, 76), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(91, 49, 20))
 H.hudPort = hudText(card, UDim2.fromOffset(99, 25), UDim2.new(1, -104, 0, 20), 15, Color3.fromRGB(56, 40, 27))
 H.hudCoin.Name = "CaptainHudCoins"
+do
+	if H.hasIconArt("coin") then
+		local icon = modelIcon(card, "FacilityArt", "coin", nil, 18, "")
+		icon.Name, icon.Position = "CaptainHudCoinIcon", UDim2.fromOffset(70, 77)
+		icon.Active, icon.Selectable = false, false
+		H.hudCoin.Position = UDim2.fromOffset(92, 76)
+		H.hudCoin.Size = UDim2.new(1, -100, 0, 20)
+	end
+end
 local hullFill, hullText
 -- [HUD] 외부 렌더러가 쓰는 두 값만 남기고 장식 구성 변수는 여기서 해제한다.
 do
@@ -31936,7 +31945,6 @@ end
 	chip.BorderSizePixel = 0
 	chip.Visible = false
 	chip.Parent = H.hudCard
-	corner(chip, 3)
 	local chipKey = nil
 	local chipName = mkLabel(chip, "", 13, Color3.fromRGB(246, 208, 130), true)
 	chipName.AnchorPoint = Vector2.new(0.5, 0)
@@ -31983,43 +31991,33 @@ end
 		chipName.Text = c.name or "선장"
 		chipSub.Text = "🏳 " .. tostring(view.player.nation)
 		chipSub2.Text = if c.origin then c.origin.name else ""
-		local face = portraitImg(chip, c.portrait, H.captainPortraitSize.X, H.captainPortraitSize.Y, true)
-		if not face then
-			local nid = nil
-			for id, n in PortData.Nations do
-				if n.name == view.player.nation then
-					nid = id
-				end
-			end
-			face = require(Shared:WaitForChild("Flags")).build(chip, nid, 52, 34)
-			face.Position = UDim2.fromOffset(2, 6)
-		else
-			face.Position = UDim2.fromOffset(0, 0)
-		end
+		local atlas, offset, rectSize = H.capPortraitAsset(c.portrait)
+		local face = Instance.new("ImageButton")
 		face.Name = "ChipFace"
-		local hit = chip:FindFirstChild("CaptainDetails")
-		if not hit then
-			hit = Instance.new("TextButton")
-			hit.Name, hit.Text = "CaptainDetails", ""
-			hit.Size = UDim2.fromScale(1, 1)
-			hit.BackgroundTransparency, hit.AutoButtonColor, hit.ZIndex = 1, false, 7
-			hit.BorderSizePixel, hit.Selectable = 0, false
-			hit.Parent = chip
-			hit.Activated:Connect(function()
-				if not H.openingPending and not H.titleMenuOpen and view and view.captain and view.captain.step == "done" then openTab("status") end
-			end)
-		end
-		-- [주인공 초상] 별도 회색 사각 배경 없이 원본 얼굴과 기존 금색 테두리만 표시한다.
+		face.Size = UDim2.fromScale(1, 1)
 		chip.BackgroundTransparency = 1
 		face.BackgroundTransparency = 1
 		face.BorderSizePixel = 0
-		if not face:FindFirstChildOfClass("UIStroke") then
-			local gold = Instance.new("UIStroke")
-			gold.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			gold.Color = BRASS
-			gold.Thickness = 2
-			gold.Parent = face
+		face.AutoButtonColor, face.Selectable = false, false
+		face.ScaleType, face.ZIndex = Enum.ScaleType.Fit, 6
+		face.Parent = chip
+		if atlas then
+			face.Image = "rbxassetid://" .. tostring(atlas)
+			face.ImageRectOffset, face.ImageRectSize = offset, rectSize
+			corner(face, 2)
+			hudStroke(face, 2)
+		else
+			local nid
+			for id, nation in PortData.Nations do
+				if nation.name == view.player.nation then nid = id; break end
+			end
+			local flag = require(Shared:WaitForChild("Flags")).build(face, nid, 52, 34)
+			flag.Position = UDim2.fromOffset(2, 6)
+			flag.Active, flag.Selectable = false, false
 		end
+		face.Activated:Connect(function()
+			if not H.openingPending and not H.titleMenuOpen and view and view.captain and view.captain.step == "done" then openTab("status") end
+		end)
 	end
 
 	-- 화가가 완성한 초상을 크게 보여 준 뒤 칩으로 줄어든다
