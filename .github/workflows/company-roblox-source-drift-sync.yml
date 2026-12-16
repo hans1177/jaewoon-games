@@ -23,6 +23,10 @@ on:
         description: Optional exact game id to revalidate from current main
         required: false
         type: string
+      merged_pr_number:
+        description: Exact merged main PR number for automatic post-merge source discovery
+        required: false
+        type: string
       restart_from_f0:
         description: Force current main as canonical source and restart package/preflight/F0 even when source files are unchanged
         required: false
@@ -77,7 +81,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before || '' }}
           CURRENT_SHA: ${{ github.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.merged_pr_number || '' }}
           GH_TOKEN: ${{ github.token }}
           REQUESTED_GAME_ID: ${{ inputs.game_id || '' }}
         shell: bash
@@ -86,7 +90,21 @@ jobs:
           changed=""
           if [[ -n "$REQUESTED_GAME_ID" ]]; then
             changed="$REQUESTED_GAME_ID"
-          elif [[ "$EVENT_NAME" == "pull_request" && "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+          elif [[ "$EVENT_NAME" == "pull_request" || ( "$EVENT_NAME" == "workflow_dispatch" && -n "$PR_NUMBER" ) ]]; then
+            if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+              echo "ROBLOX_MERGED_PR_ID_INVALID" >&2
+              exit 2
+            fi
+            if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+              # 자동 병합기의 입력은 실제 같은 저장소 main 병합 기록으로 재확인한다.
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
+                jq -e --arg repo "$GITHUB_REPOSITORY" --arg number "$PR_NUMBER" '
+                  .merged == true and .state == "closed" and (.number|tostring) == $number
+                  and .base.ref == "main" and .base.repo.full_name == $repo
+                  and (.merge_commit_sha|type == "string" and test("^[0-9a-f]{40}$"))
+                ' >/dev/null
+              echo "ROBLOX_MERGED_PR_DISPATCH_VERIFIED=$PR_NUMBER"
+            fi
             gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename' > /tmp/roblox-merged-pr-files.txt
             changed="$(node tools/company-roblox-source-drift-sync.mjs --resolve-files=/tmp/roblox-merged-pr-files.txt)"
             echo "ROBLOX_MERGED_PR_SOURCE_FILES=$(paste -sd, /tmp/roblox-merged-pr-files.txt)"

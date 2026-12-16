@@ -1,0 +1,53 @@
+{
+  "license": "CC0-1.0",
+  "author": "Phelippeau Rudy (STKRudy85)",
+  "source": "https://opengameart.org/content/white-bear-low-poly",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "assets/external/simple-rpg/priority-v1/polar-bear.7z",
+      "sha256": "e5f36a5382b1d157d1cb524afac4b3ab16b588f2547ca42a64076539a3be21e0",
+      "gitBlobSha1": "e20758c7690725daa260d86a914b25ab056368f3",
+      "archiveEntries": [
+        "Bear.blend",
+        "Ours.png",
+        "License.txt.txt"
+      ]
+    }
+  ],
+  "modification": "Preserved maker mesh and UV; restored bundled 512 px RGB albedo; new 31-bone QUAD skeleton and 14 independent animation clips, pose grounding on death keys.",
+  "sourceSha256": "ca58464448d8508f310218b8f2de2a78ab599c73e7fd561bc9ff37792f4f7bcb",
+  "sourceGitBlobSha1": "014140848992229d50946c1f7553dc2ec2ce7bad",
+  "bytes": 923004,
+  "triangles": 929,
+  "visualQualityApproved": false,
+  "registrationApproved": false,
+  "productionVerified": false,
+  "registration": "PENDING_STUDIO_GAIT_AND_IMPORT_MARKERS",
+  "rigBones": 31,
+  "animationCount": 14,
+  "markers": {
+    "Walk": {
+      "Step": 0.8999999999999999
+    },
+    "Run": {
+      "Step": 0.5475
+    },
+    "Gallop": {
+      "Step": 0.5025000000000001
+    },
+    "Threat": {
+      "Roar": 0.37
+    },
+    "Attack": {
+      "Hit": 0.62
+    },
+    "Attack_Heavy": {
+      "Hit": 0.97
+    },
+    "Enrage": {
+      "Roar": 0.74
+    }
+  },
+  "notes": "Markers in seconds, transfer to native animation asset in Roblox Studio. Blender GLB import + idle/attack/death visuals reviewed; gait contact, native playback and deployment not verified."
+}

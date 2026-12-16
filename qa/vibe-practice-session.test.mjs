@@ -222,7 +222,7 @@ test('클라우드 연습은 cron 에만 기대지 않고 회차가 끝날 때 �
   assert.equal(mainQueuePreserved,true,'main 연습 동시 실행 큐가 유지되어야 한다');
   assert.match(y,/cancel-in-progress: false/);
   assert.match(y,/practice-cloud:\n    if: .*github.event_name != 'pull_request'/);
-  assert.match(y,/practice-local:\n    if: .*github.event_name != 'pull_request'/);
+  assert.match(y, /practice-local:\n    if: .*github\.event_name == 'workflow_dispatch' && inputs\.local_source != '' && vars\.VIBE_GYM_LOCAL == 'true'/);
   assert.ok(y.indexOf('Publish stats to vibe-gym-data')<y.indexOf('Chain the next run'));  // 학습 저장 뒤에 예약
 });
 

@@ -57,6 +57,8 @@
 - 자세한 정본: `docs/MENU_UI_BRIEF.md`.
 
 ## 3-2. 드롭박스 분류 (자산 올리는 곳 · 2026-11-28 오너 지시)
+> 지상·해상 배경을 Roblox 등록 없이 N드라이브에 보관하려면 [MYBOX 원본 입고 절차](ASSET_MANAGEMENT.md#mybox-intake)를 사용한다.
+
 모든 그림·모델은 `/Vibe2Transfer/inbox/<종류>/<이름>` 으로 올리면 자동 검사 → 등록 → 배치된다. 이름은 소문자·숫자·`_`·`-`.
 
 | 만드는 것 | 드롭박스 폴더 | 파일 이름 |
@@ -80,6 +82,5 @@
 - 결과·거부 이유: `docs/assets/dropbox_inbox_report.md`.
 
 ## 4. 끝내기 전에
-- **"중앙 검증기 실행 환경에 연결 못 해서 수정 보류"로 멈추지 않는다.** 사전점검은 중앙문서 4종을 읽고 main SHA를 적는 것이고, 검증은 PR의 기존 검사가 한다. 자세히: 루트 `AGENTS.md` '중앙 사전점검이 뜻하는 것'.
-- `roblox-games/mare-essentia/tests/run.sh` 통과(최상위 local 여유 검사 포함).
-- Studio 촬영으로 확인하기 전에는 "완료"라고 보고하지 않는다. 병합·배포·Studio 확인은 따로 보고한다.
+- [루트 AGENTS.md의 현재 개발 정책](../../../AGENTS.md#development-policy)을 적용한다.
+- 제작 순서와 정본 선택은 [제작 지시서 지도](BRIEF_MAP.md)를 따른다. 제작 지시서는 결과물·규격·용도를 적는 문서이며, 별도 검사나 승인 조건을 정의하지 않는다.

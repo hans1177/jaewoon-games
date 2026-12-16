@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Dimitrios Savva; Rico Cilliers; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://poly.pizza/m/ux44tbeQvj",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/bell-tower.glb",
+      "sha256": "50fe46695378d8e233ac8e8b02044e0f21927f331be17dcf638e8681336dc558",
+      "gitBlobSha1": "cb21c1134c157428b6e6289db3d1af6e623cdaf9",
+      "assetId": "87124330677335",
+      "originalUrl": "https://poly.pizza/m/ux44tbeQvj",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "assetId": "127447931729796",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "author": "Dimitrios Savva; Rico Cilliers",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Stockholm stage four copper-spired tower option. Extend original upper silhouette by 90 percent above roof base with continuous piecewise vertex deformation and corresponding normal correction; retain all original indices, stone base, wooden frame, bronze bell, windows. Copper roof material and natural stone colors. Embed approved weathered wood color map on UV-checked materials Wood, Wood_Side, Wood_Light; remaining wood primitives retain solid material colors due to projection degeneracies. No historical replica claim.",
+  "sha256": "f954cbed05869fa0ee1f4d98f0e93fd402328b7c3109f374f30fcbc1f89c20be",
+  "sourceSha256": "f954cbed05869fa0ee1f4d98f0e93fd402328b7c3109f374f30fcbc1f89c20be",
+  "bytes": 830592,
+  "sourceSizeBytes": 830592,
+  "triangles": 11799,
+  "sceneTriangles": 11799,
+  "staticBounds": {
+    "min": [
+      -8.231975650414824,
+      0,
+      -9.471204341389239
+    ],
+    "max": [
+      8.231975650414824,
+      55.49009928109854,
+      9.471204341389239
+    ]
+  },
+  "portId": "stockholm",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "bf0728b93df62f78f76525681e1e759b82a71b6a",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "validation": "SOURCE_SHA256_REGISTRY_PERMISSION_FINITE_POSITIONS_INDEX_RANGE_GROUND_CENTER_UV_TRIANGLE_AREA_CHECKED",
+  "missingRequiredDetails": [
+    "Stockholm period-specific silhouette and entrance orientation, roof/wood detail and remaining wood UV seams, full PBR normal/roughness textures, collision and bell animation, native/mobile visual QA and registration."
+  ],
+  "sourceGitBlobSha1": "f88d10071f526f3364e34b78aac2862360ebb00d"
+}

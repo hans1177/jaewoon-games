@@ -127,7 +127,11 @@ test('Studio 완료와 System AI 완료로 10분 예약 누락을 복구하고 5
   assert.match(y, /if: env\.AUTOPILOT_SKIP != 'true'/);
   assert.match(fs.readFileSync('tools/vibe-autopilot.mjs', 'utf8'), /ledger\.lastDecisionAt = decisionAt/);
   const b = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
-  assert.match(b, /workflows: \['Vibe Autopilot', 'Devloop Studio Capture'\]/);
+  // [완료 이벤트] 기존 분석 신호와 병합 열차의 완료 신호를 모두 보호한다.
+  const completed = b.match(/workflow_run:\s*\n\s*workflows: \[([^\n]+)\]\s*\n\s*types: \[completed\]/);
+  assert.ok(completed, '기존 완료 이벤트 목록');
+  const names = completed[1].split(',').map(s => s.trim().replace(/^'|'$/g, ''));
+  assert.deepEqual(names, ['Vibe Autopilot', 'Devloop Studio Capture', 'All Games Development Sync', 'Vibe QA', 'Vibe Integrated Regression', 'Devloop Gates (Mare Essentia)', 'Owner Roblox Dedicated Private Experiences', 'Company Security Immune System', 'Main Write Guard', 'Vibe Variation Practice']);
   const now = Date.now();
   let L = emptyLedger();
   L = markDispatched(L, { game: 'fantasy-survival', kind: 'health' }, now - 2 * 60000, 'a');
@@ -579,3 +583,27 @@ test('central registered asset review runs at the end of canonical full QA in on
   assert.ok(source.includes('REVIEW_REGISTERED_MODEL_MISSING'));
   assert.ok(!JSON.stringify(review).includes('APPROVED_SOURCE_VISUAL_FIT'));
 });
+
+test('36척 Studio 검사는 기기 유형 대신 실측 품질을 사용하고 일반·경량 모델을 모두 검증한다', () => {
+  const steps = JSON.parse(fs.readFileSync(GAMES['mare-essentia'].scripts.ships, 'utf8'));
+  const groups = steps.filter(s => s.code?.includes('SHIP_V5_RENDER_FALLBACK'));
+  const portScene = fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau', 'utf8');
+  assert.match(portScene, /\(visualQuality or Pose\.visualTier\(\)\) <= 2/);
+  assert.equal(steps.length, 24);
+  assert.equal(groups.length, 7);
+  assert.equal(steps.filter(s => s.type === 'capture').length, 7);
+  for (const {code} of groups) {
+    assert.match(code, /local tier=Pose\.visualTier\(\)/);
+    assert.match(code, /local expected=if tier<=2 then mobile else full/);
+    assert.doesNotMatch(code, /TouchEnabled/);
+    assert.match(code, /PS\.makeShip\(folder,bp\.id,pos\)/);
+    assert.match(code, /local otherTier=if tier<=2 then 3 else 2/);
+    assert.match(code, /PS\.makeShip\(folder,bp\.id,pos,nil,otherTier,true\)/);
+    assert.ok(code.includes('SHIP_EXACT_VARIANT_MISMATCH'));
+    assert.ok(code.includes('SHIP_EXACT_VARIANT_LENGTH'));
+    assert.ok(code.includes('other:Destroy()'));
+    assert.ok(code.includes('SHIP_MODEL_NOT_A_REAL_MESH'));
+    assert.ok(code.includes('SHIP_V5_RENDER_FALLBACK'));
+  }
+});
+

@@ -1,0 +1,77 @@
+--!nonstrict
+-- The existing harbor/guide view supplies only authenticated FarmOperations data.
+-- Opening this panel or its guide does not invoke an operation.
+local Panel = {}
+local steps = {
+	assigned = "농장지기: 이름부터 올리진 않아요. 실습을 시작하고 밭이나 가축을 직접 돌본 기록을 남겨 주세요.",
+	growing = "다음 게임 날에 다시 와서 한 번 돌보세요. 조급해도 생물이 자라는 시간을 건너뛸 수는 없어요.",
+	tended = "돌봄을 끝냈어요. 수확 가능일에 돌아오면 실습 몫 1개가 농장 장부에 남아요.",
+	in_escrow = "농장지기: 장부에 실습 몫이 들었네요. 여기에 반납하면 네 이름으로 농장을 열 수 있어요.",
+}
+local function phaseNote(data)
+	local phase = data.quest.phase
+	if data.orchard and phase == "growing" then
+		return "관리 시작 후 게임 날 이틀이 지나면 보급품 1개로 한 번 돌볼 수 있어요."
+	end
+	return steps[phase]
+end
+local function label(data)
+	if data.specialty == "livestock" then return "먹이 주기 (보급품 1개)" end
+	return if data.orchard then "과수원 돌보기 (보급품 1개)" else "작물 돌보기 (보급품 1개)"
+end
+
+function Panel.guide(data)
+	if type(data) ~= "table" or not data.siteId then return nil end
+	if data.research and data.research ~= "ready" then
+		-- Expose the real prerequisite as info only; this has no ownership or claim CTA.
+		return if data.observationCard and data.studyCard and data.notice
+			then { title = "농장 지식을 얻는 법", detail = data.notice, readOnly = true } else nil
+	end
+	if data.actionReady ~= true then return nil end
+	if data.canPermit then return { title = "농장 운영권 의뢰", detail = "현지 농장지기의 실습을 끝내 첫 운영권을 받으세요." } end
+	if data.quest and data.quest.siteId == data.siteId then
+		return { title = "농장 운영권 의뢰", detail = phaseNote(data) or "현재 농장 장부를 확인하세요." }
+	end
+	if data.canOpen then return { title = "농장 운영", detail = "운영권을 사용해 현재 농장에 자리를 열 수 있어요." } end
+	if data.owned and data.canGather then return { title = "농장 운영", detail = "수확할 때가 됐어요. 실제 화물칸을 확인하세요." } end
+	return nil
+end
+
+function Panel.render(parent, data, ui)
+	if type(data) ~= "table" then return end
+	if not data.name then
+		if data.notice and data.quest then
+			ui.add(function() return ui.row(parent, data.quest.title, data.notice .. " 지정 농장: " .. data.quest.siteName, {}, 78) end)
+		end
+		return
+	end
+	local title = if data.quest and data.quest.siteId == data.siteId then data.quest.title else data.name
+	local text = { data.name .. " · " .. tostring(data.specialtyName) .. " · " .. tostring(data.productName),
+		string.format("운영 자리 %d/%d · 농장 경험 %d", data.count, data.unlocked, data.xp) }
+	if data.nextXp then table.insert(text, "다음 자리 필요 경험 " .. tostring(data.nextXp)) end
+	if data.quest then
+		if data.quest.siteId == data.siteId and phaseNote(data) then table.insert(text, phaseNote(data))
+		elseif data.quest.siteId ~= data.siteId then table.insert(text, "실습 농장: " .. data.quest.siteName) end
+	end
+	if data.notice then table.insert(text, data.notice) end
+	if data.readyDay and not data.canGather then table.insert(text, "수확 가능 게임 날: " .. tostring(data.readyDay)) end
+	local options = {}
+	local function add(enabled, action, word)
+		if enabled ~= true then return end
+		table.insert(options, { text = word, color = ui.gold, onClick = function()
+			-- Renderer never supplies yield, inventory balance, world date or crop identity.
+			ui.submit(action, data.revision, data.siteId)
+		end })
+	end
+	if data.actionReady == true then
+		add(data.canPermit, "FarmPermitStart", "운영권 실습 맡기")
+		add(data.canOpen, "FarmOpen", "이 농장 열기")
+		add(data.canPlant, "FarmStartBatch", if data.specialty == "livestock" then "돌봄 시작" elseif data.orchard then "기존 과수원 관리 시작" else "재배 시작")
+		add(data.canTend, "FarmTend", label(data))
+		add(data.canGather, "FarmHarvest", if data.specialty == "livestock" then "생산물 거두기" else "수확")
+		add(data.canReport, "FarmPermitReport", "실습 몫 제출")
+	end
+	ui.add(function() return ui.row(parent, title, table.concat(text, "\n"), options, 56 + #text * 21) end)
+end
+
+return Panel

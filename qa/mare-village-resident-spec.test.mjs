@@ -71,3 +71,24 @@ test('모바일 주민 실제 3/4/99 단계에 맞는 거리·프레임 전환 �
   assert.equal(tier(99,25,47),4);
   assert.equal(tier(3,100,20,true),99);
 });
+
+test('동아시아 주택은 기단·기와 준비 후 배치하고 실패하면 서양식 집 대신 재시도한다', () => {
+  const start = scene.indexOf('if style.kit == "eastasia" then');
+  const kit = scene.slice(start, scene.indexOf('-- [대륙 실루엣]', start));
+  assert.ok(kit.includes('FindFirstChild("eastasia-base")'));
+  assert.ok(kit.includes('FindFirstChild("eastasia-roof")'));
+  assert.ok(kit.includes('for _, component in kitParts do component:Destroy() end'));
+  assert.ok(kit.includes('return nil -- 동아시아 원본 로드 실패'));
+  assert.ok(!kit.includes('"Town", "house"'));
+  assert.ok(scene.includes('entry.attempted = false; homeRefresh.pending = true'));
+});
+
+test('동아시아 등록 복장과 건축 부재는 기존 장착·로딩 경로에서 우선한다', () => {
+  const loader = fs.readFileSync(`${root}/src/ServerScriptService/AssetLoader.server.luau`, 'utf8');
+  assert.ok(loader.includes('["Town/eastasia-base"] = true, ["Town/eastasia-roof"] = true'));
+  assert.ok(loader.includes('elseif item.culture and activeCultures[item.culture] then 1'));
+  assert.ok(pose.includes('culture == "korea" or culture == "china" or culture == "japan"'));
+  assert.ok(pose.includes('cultureSlots[alt] = "outfit_vest"'));
+  assert.ok(pose.includes('mobileEssentials[cultureSlots[spec[1]]] = true'));
+  assert.ok(pose.includes('table.insert(missing, "regional_upper_" .. culture .. ":pending")'));
+});

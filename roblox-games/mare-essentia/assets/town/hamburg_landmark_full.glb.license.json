@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius; Jaewoon Games (architectural adaptation)",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "sourcePage": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "derived": true,
+  "assetType": "Model",
+  "targetAssetKey": "Town/hamburg_landmark_full",
+  "gridStage": 4,
+  "sourceRevision": "3fc67a2ae3178e0a4b01ee634fb774fe2312036e",
+  "sourceModelingMethod": "Approved Quaternius CC0 mesh parts reshaped, assembled, UV/material adapted in Blender; not an AI-generated source mesh.",
+  "originalFiles": [
+    {
+      "name": "quaternius_wall_entrance_bricks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_entrance_bricks.glb",
+      "sha256": "0ce7b82bf50efa6dc324ba0ad1c3b076099973452cca7ecb6b0d685ced2c44bd",
+      "bytes": 11068,
+      "gitBlobSha1": "5e8216e3bd5ab6d1e508930db47367dd8d73545d",
+      "assetId": "130336326154995",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "quaternius_wall_bricks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_bricks.glb",
+      "sha256": "d3839af65dcca6e457da620998cfc80ea0d5b3d690045f3d27cf60bcdda11d7b",
+      "bytes": 9764,
+      "gitBlobSha1": "03dc442cdc6a109611d1252265690a929af83efd",
+      "assetId": "87968906388569",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "quaternius_pointy_tower.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_pointy_tower.glb",
+      "sha256": "ff1228e36fe2f437bb1cfc7d06728f46512615670f53c346e7fab74d07ba7873",
+      "bytes": 31852,
+      "gitBlobSha1": "5ae33ada5b55486736f30adf7d1af2d17c9ad8d9",
+      "assetId": "104240272337514",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "quaternius_window_gothic.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_window_gothic.glb",
+      "sha256": "683be6ce1152f6d306ae8c4d8570e295e7ace73c954635795ab140b09546328f",
+      "bytes": 4960,
+      "gitBlobSha1": "5714d83e6a293a2f10ae7399d66ad8e3a4b368cd",
+      "assetId": "76022908682395",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Twin cylindrical red-brick towers, separate dark slate cones, tapered stepped gable, Gothic windows seated against tower surfaces, and a walking void under the central arch. Three procedural brick PBR maps baked into the GLB.",
+  "sourceSha256": "1e20ca21e121aa45437104348b8c75c43fa779d1853f0782fe7f30125d3eab7f",
+  "sha256": "1e20ca21e121aa45437104348b8c75c43fa779d1853f0782fe7f30125d3eab7f",
+  "sourceGitBlobSha1": "afed3e7291c17d1321a5b398f997c632b873b4d1",
+  "bytes": 214460,
+  "sourceSizeBytes": 214460,
+  "triangles": 4068,
+  "meshBatches": 30,
+  "modelUnits": "Roblox studs",
+  "facing": "glTF -Z (court facade)",
+  "pivotBlender": [
+    0,
+    0,
+    0
+  ],
+  "productionVerified": true,
+  "registrationApproved": false,
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "robloxPublishedVerified": false,
+  "registrationStatus": "PENDING_CANONICAL_VISUAL_REVIEW_AND_REGISTRATION",
+  "historicalReferences": [
+    "https://museum-holstentor.de/about-holstentor"
+  ],
+  "historicalScope": "Fictional Hamburg Hanseatic gate inspired by Lübeck's Holstentor, not a Hamburg historical monument reconstruction.",
+  "localEvidence": {
+    "canonicalAssetSlot": "roblox-games/mare-essentia/docs/ports/hamburg.md#hamburg_landmark_full",
+    "dimensionsGltfXYZ": [
+      38.2,
+      34,
+      15
+    ],
+    "triangleLimit": 25000,
+    "roundTrip": "Blender reimport",
+    "renderMode": "Blender Workbench (not Roblox Studio)",
+    "passageRays": {
+      "sampled": 20,
+      "blocked": 0
+    },
+    "pbrMaps": [
+      "baseColor",
+      "normal",
+      "roughness"
+    ],
+    "renders": {
+      "street": "ee4f2d513bc14e39f52602548f802452cf75cbac749447eed58d885ceae2c48f",
+      "oblique": "94e6141e5b88a9eacd50eab358206b65a65949f8bf861f89bfdc530c6bbc6fd2",
+      "court": "23e7bcb4f890819952c7b7e2ec14f7db0ef3aac2c83ea36611b7f04264f8c119"
+    }
+  },
+  "reviewedSha256": "1e20ca21e121aa45437104348b8c75c43fa779d1853f0782fe7f30125d3eab7f",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/hamburg_landmark_full",
+    "sourceSha256": "1e20ca21e121aa45437104348b8c75c43fa779d1853f0782fe7f30125d3eab7f",
+    "sourceRevision": "b060e93d13b19b5e96b7807bf35f14d452695712",
+    "sourceProofSha256": "2e04776a33c69ed6200e235597f6b192948f754a6ca020a46ef360cad2f48e3c",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/hamburg.md",
+    "portBriefSha256": "82f82359f6a62517f8118edd090eb00a5587f016ee75e7b702754f02ecab25e2",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "65a9c1566ec7bbae4efd8c98b144bff5d10488d19048ff11bcfcc3ab588c8102",
+      "f3aed4643f09567d6c790622a8ad7aad80d19cccc6252296cee8b10426b9ca9e",
+      "5af25dcfe9e64dbfa7a0f0ebd83d352393fca071b7b79a4cda1c6ba839eeeb13"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

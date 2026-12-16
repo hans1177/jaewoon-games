@@ -1,0 +1,3 @@
+# East Asian wardrobe: six regional fit candidates
+
+Three men's and three women's variants, using the existing game rig layout. The Joseon costumes use the existing Joseon Port Residents front/back art; Edo cuts reference Met objects 61837, 901856, and 905611; Ming styles are game interpretations, with skirt layering inspired by Met 44090 and no Qing standing collar. No historical-replica claim. The previous three style-v3 candidates are superseded for this visual comparison. No native wrap cages, Roblox IDs, native animation validation, or live bindings. Build with Blender from this directory; expects sibling skinned source folder.

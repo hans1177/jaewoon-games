@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "sourcePage": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "derived": true,
+  "assetType": "Model",
+  "targetAssetKey": "Town/venice_landmark_full",
+  "gridStage": 4,
+  "sourceRevision": "21aa12eb42806ae741132fd6c044d074f507eacf",
+  "sourceModelingMethod": "Blender derivation from two verified registered CC0 donors",
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_entrance_bricks.glb",
+      "sha256": "0ce7b82bf50efa6dc324ba0ad1c3b076099973452cca7ecb6b0d685ced2c44bd",
+      "gitBlobSha1": "5e8216e3bd5ab6d1e508930db47367dd8d73545d",
+      "assetId": "130336326154995",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_window_square.glb",
+      "sha256": "102b569d5d57823551f5c9fb92a9d2a2ad1f71518f2400f2441d6c14e5970839",
+      "gitBlobSha1": "82f223c907652456726082f7952f5adc75504e61",
+      "assetId": "79955552022470",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Adapted two approved CC0 donors into the three loggia arches and narrow tower inserts. Modeled an open arched belfry, five structurally hung bells, brick shaft and stone cornices, pyramidal spire and tiled plaza. Embedded original brick PBR maps.",
+  "sourceSha256": "6b4a924e07fbddcb6c338bbed7bc9d559e6b5134328a7860010ed5821c231914",
+  "sha256": "6b4a924e07fbddcb6c338bbed7bc9d559e6b5134328a7860010ed5821c231914",
+  "sourceGitBlobSha1": "8652b6b16f98e50acd8e43e8158d70539826d124",
+  "bytes": 1068724,
+  "sourceSizeBytes": 1068724,
+  "triangles": 11686,
+  "meshBatches": 48,
+  "modelUnits": "Roblox studs",
+  "facing": "glTF -Z",
+  "pivotBlender": [
+    0,
+    0,
+    0
+  ],
+  "productionVerified": true,
+  "registrationApproved": false,
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "robloxPublishedVerified": false,
+  "registrationStatus": "PENDING_CANONICAL_VISUAL_REVIEW_AND_REGISTRATION",
+  "historicalReferences": [
+    "https://www.basilicasanmarco.it/en/bell-tower/",
+    "https://www.basilicasanmarco.it/en/bell-tower/the-loggia/",
+    "https://www.basilicasanmarco.it/en/bell-tower/the-bells/"
+  ],
+  "historicalScope": "Game-scale 16th–17th century interpretation of the San Marco campanile and Sansovino loggia, not a measured reconstruction.",
+  "localEvidence": {
+    "canonicalAssetSlot": "roblox-games/mare-essentia/docs/ports/venice.md#L659-L663",
+    "dimensionsGltfXYZ": [
+      37.6,
+      66.9,
+      36.8
+    ],
+    "triangleLimit": 25000,
+    "roundTrip": "Blender reimport",
+    "renderMode": "Blender Workbench textured",
+    "belfryRays": {
+      "sampled": 72,
+      "blocked": 0
+    },
+    "pbrMaps": [
+      "baseColor",
+      "normal",
+      "roughness"
+    ],
+    "renders": {
+      "street": "6e81e8a7ccc8536403e898cc72e1c4c39e0ae10d56da7f82e8aa7ca0e8f6e23d",
+      "oblique": "7ebd83297c7ab6decb9f49684b91b1017b891c98a5aa55b8e5fa535a0b3031fd",
+      "rear": "e71ecad3cca57f10a8d4ae4e18e44ed44e428506c5779556f5b09306da0be822",
+      "belfry": "056ebf195bd6f8cd5c7afbd49991486e3bb7cd18d20e14900cb0ce7a552eaa6d"
+    }
+  },
+  "reviewedSha256": "6b4a924e07fbddcb6c338bbed7bc9d559e6b5134328a7860010ed5821c231914",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/venice_landmark_full",
+    "sourceSha256": "6b4a924e07fbddcb6c338bbed7bc9d559e6b5134328a7860010ed5821c231914",
+    "sourceRevision": "243a76c0404972ce2e19a1d44d5c098e6d8828c7",
+    "sourceProofSha256": "08ca9e1ee13eb919739f9d94957322ede95be82989cd51504f3d9534bde137d0",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/venice.md",
+    "portBriefSha256": "ab0a60b8251082450b310b1ba6f06f44bd648e34209e6cbf30a3dbb53077d7b7",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "fae65090ec1fa0f91388bbb15e15844ff668006d1feca2302d29504f66cf62ed",
+      "e565e540ab312536ea7039f3726aa1a02188e6f4986c289955a8e814810edfa3",
+      "f29027d901e7a6d40b158b9006b3e1ba185f3078f2fe85293952bddd344949f3"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

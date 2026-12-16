@@ -216,7 +216,7 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
     'STUDIO_ASSET_AUDIT_FAILED','STUDIO_FEATURE_AUDIT_FAILED','STUDIO_FULL_AUDIT_INCOMPLETE',
     'STUDIO_SCREENSHOTS_INCOMPLETE','STUDIO_SCREENSHOT_INVALID_IMAGE',
     'STUDIO_MCP_PLAYCLIENT_UNREACHABLE','STUDIO_CAPTURE_STEP_MISSING',
-    'STUDIO_RUNNER_DISK_EXHAUSTED','STUDIO_ARCHIVE_REPORT_FAILED'].includes(studioValue('FAILURE_SIGNATURE'))?studioValue('FAILURE_SIGNATURE'):'';
+    'STUDIO_RUNNER_DISK_EXHAUSTED','STUDIO_ARCHIVE_REPORT_FAILED','STUDIO_GRAPHICS_DEVICE_LOST'].includes(studioValue('FAILURE_SIGNATURE'))?studioValue('FAILURE_SIGNATURE'):'';
   const tasks=Array.isArray(gameQueueInput.tasks)?gameQueueInput.tasks:[];
   const failedJobs=(Array.isArray(jobsInput.jobs)?jobsInput.jobs:[]).filter(job=>clean(job?.conclusion)==='failure');
   const failedStep=failedJobs.flatMap(job=>(Array.isArray(job.steps)?job.steps:[])

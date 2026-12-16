@@ -1,0 +1,49 @@
+{
+  "license": "CC0-1.0",
+  "author": "Grab3D",
+  "source": "https://grab3d.com/models/animals/low-poly-octopus/",
+  "downloadUrl": "https://grab3d.com/dl/low-poly-octopus/low-poly-octopus.glb",
+  "sourceProcessDisclosure": "https://grab3d.com/how-we-make-models/",
+  "sourceProcess": "Publisher discloses AI-assisted or scripted workflows but does not label individual assets with production route; exact asset technique unverified.",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "bytes": 1115352,
+  "sourceSha256": "4d123817f733573615c6457253bb508b7c52e45833e8c4d3949d15adcbf6a90d",
+  "sourceGitBlobSha1": "15b5e070007093a0ff682fceff3df45fb84a974e",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/grab3d-octopus-cc0.glb",
+      "sha256": "90c03c6f7c05170fba0fc9980a4688ccbc5b086cee691211ae1db1a760aa4fbb",
+      "gitBlobSha1": "75565c771b3c0cb5cf87630a9d418e79fbe79dc7"
+    }
+  ],
+  "modification": "Original eight-arm mesh welded and decimated 3999 to 2919 triangles; 512px true color atlas from source tones with new UVs; eight five-segment articulated tentacles, mantle and head. Edge-distance skin binding and reduced distal motion for stable silhouettes.",
+  "triangles": 2919,
+  "rigBones": 44,
+  "animationCount": 12,
+  "animationMarkersSeconds": {
+    "Attack": {
+      "Hit": 0.69
+    },
+    "Attack_Heavy": {
+      "Hit": 0.93
+    },
+    "Grapple": {
+      "Hit": 1.1
+    },
+    "InkBurst": {
+      "Hit": 0.88
+    },
+    "Dive": {
+      "Splash": 1.12
+    },
+    "Surface": {
+      "Splash": 0.72
+    }
+  },
+  "registration": "PENDING_STUDIO_AND_SOURCE_PROCESS_REVIEW",
+  "productionVerified": false
+}

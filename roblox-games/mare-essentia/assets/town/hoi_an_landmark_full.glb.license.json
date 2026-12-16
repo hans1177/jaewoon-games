@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "license": "CC0-1.0",
+  "author": "Polygonal Mind / ToxSam; Kenney",
+  "source": "https://github.com/ToxSam/cc0-models-Polygonal-Mind/blob/main/projects/lunar-year/RoomRoof.glb",
+  "sourcePage": "https://github.com/ToxSam/cc0-models-Polygonal-Mind/blob/main/projects/lunar-year/RoomRoof.glb",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "derived": true,
+  "assetType": "Model",
+  "targetAssetKey": "Town/hoi_an_landmark_full",
+  "gridStage": 4,
+  "sourceRevision": "bf0728b93df62f78f76525681e1e759b82a71b6a",
+  "sourceModelingMethod": "Blender derivation from two registered CC0 model donors",
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/eastasia-roof.glb",
+      "sha256": "02e3b7676aaefc82c2c318647aedea31d83e845e5c966c040b864118bf1834c7",
+      "gitBlobSha1": "a5e7cdd973e12e6fedef75ed5aee73baa73fa50f",
+      "assetId": "134912582514163",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://github.com/ToxSam/cc0-models-Polygonal-Mind/blob/main/projects/lunar-year/RoomRoof.glb",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Polygonal Mind / ToxSam",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_wood_arch_01.glb",
+      "sha256": "27e1d70b7aa45a20c34a9b18f2fa896a90795ca3f2f01246bc9edcf7a4e54d9b",
+      "gitBlobSha1": "0c297cde965609aa60b4cd1dc23a6d0ef3134884",
+      "assetId": "112358953641323",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Wide timber assembly hall, separately modeled curved red two-tier tile shell with raised corners, jade ridge, open three-bay vestibule and courtyard, ochre limewash and hanging lanterns. Adapted donor roof fascia and timber arch; procedural tile PBR.",
+  "sourceSha256": "44aab585269fdd6e161d4517b36afff2f8df5eb989c39d7649f382f6b8f9271e",
+  "sha256": "44aab585269fdd6e161d4517b36afff2f8df5eb989c39d7649f382f6b8f9271e",
+  "sourceGitBlobSha1": "2b16a667c86c323070edc9909364e85db7a97303",
+  "bytes": 1675476,
+  "sourceSizeBytes": 1675476,
+  "triangles": 21620,
+  "meshBatches": 52,
+  "modelUnits": "Roblox studs",
+  "facing": "glTF -Z",
+  "pivotBlender": [
+    0,
+    0,
+    0
+  ],
+  "productionVerified": true,
+  "registrationApproved": false,
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "robloxPublishedVerified": false,
+  "registrationStatus": "PENDING_CANONICAL_VISUAL_REVIEW_AND_REGISTRATION",
+  "historicalReferences": [
+    "https://www.hoianworldheritage.org.vn/en/news/Hoi-An-Travel/fujian-assembly-hall-an-outstanding-tourist-attraction-in-hoi-an-737.hwh",
+    "https://whc.unesco.org/en/list/948/"
+  ],
+  "historicalScope": "Game-scale 18th-century trading hall inspired by the Fujian assembly hall timber-and-tile tradition, not a measured reconstruction; does not reproduce the present ceremonial gateway.",
+  "localEvidence": {
+    "canonicalAssetSlot": "roblox-games/mare-essentia/docs/ports/hoi_an.md#L602-L606",
+    "dimensionsGltfXYZ": [
+      37.2,
+      16.0099,
+      37.53
+    ],
+    "triangleLimit": 25000,
+    "roundTrip": "Blender reimport",
+    "renderMode": "Blender Workbench textured",
+    "passageRays": {
+      "sampled": 21,
+      "blocked": 0
+    },
+    "pbrMaps": [
+      "baseColor",
+      "normal",
+      "roughness"
+    ],
+    "renders": {
+      "street": "36903d35204a4f304f15200de8b74b0180b247d502782e0e304cacebd200919d",
+      "oblique": "7c918445d0338df475774b7d2dc3478854d0206e4304ffdef63e41c6c51b6c59",
+      "courtyard": "5421d0e18ac62d357a7f1f0d44a8ee1645bb29cb73e8af9c38c333a1d93b0c81",
+      "rear": "131c07cc303a9ef43628b28ff80b80469d6e5d5de64bfbf439cd2dbd9a064e8d"
+    }
+  },
+  "reviewedSha256": "44aab585269fdd6e161d4517b36afff2f8df5eb989c39d7649f382f6b8f9271e",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/hoi_an_landmark_full",
+    "sourceSha256": "44aab585269fdd6e161d4517b36afff2f8df5eb989c39d7649f382f6b8f9271e",
+    "sourceRevision": "243a76c0404972ce2e19a1d44d5c098e6d8828c7",
+    "sourceProofSha256": "fba13bc6ae8b46bcf8789dce04640bd5a8b8be3cfcf3d14bf9236286cb61510a",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/hoi_an.md",
+    "portBriefSha256": "bdfe677937093a22558c1b3dcc08d46ee81bcd7bb71c6e76a726bc0c96ea53d1",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "16e887472001f443a639646486aade5a113c5c2d88f8e7ce12fcf34f2133d302",
+      "422f0e3d515016e3dd5c1647e2222a9e9c9a078914bee0dc0e09e16a10161f40",
+      "7fc9f1143be92a6540b536458e0bf2d28f9f2ece85fcc6576d9351c1260186c4"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

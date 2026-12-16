@@ -9,20 +9,113 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
 
 const git=(args,cwd)=>spawnSync('git',['-c','user.name=vibe-gym','-c','user.email=vibe-gym@users.noreply.github.com',...args],{cwd,encoding:'utf8'});
 const must=(r,what)=>{if(r.status!==0)throw new Error(`${what} 실패: ${String(r.stderr||r.stdout).trim().slice(0,300)}`);return r};
 export const guardBranch=b=>{if(!/^vibe-gym-data(?:[-/][\w./-]*)?$/.test(String(b||'')))throw new Error('BRANCH_NOT_ALLOWED: '+b);return b};
 
-const remoteHas=(remote,branch,cwd)=>git(['fetch','--quiet',remote,`+refs/heads/${branch}:refs/remotes/${remote}/${branch}`],cwd).status===0;
+// [원격 확인] 네트워크 장애를 빈 브랜치로 간주하지 않는다.
+const remoteHas=(remote,branch,cwd)=>{
+  const fetch=git(['fetch','--quiet',remote,`+refs/heads/${branch}:refs/remotes/${remote}/${branch}`],cwd);
+  if(fetch.status===0)return true;
+  const probe=git(['ls-remote','--exit-code','--heads',remote,`refs/heads/${branch}`],cwd);
+  if(probe.status===2)return false;
+  must(fetch,'fetch');
+};
+const readJson=file=>fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
+const writeJson=(file,value)=>fs.writeFileSync(file,JSON.stringify(value,null,1)+'\n');
+// 기준본은 로컬 성적 파일 옆에만 둔다. 원격에는 기존 숫자형 파일만 쓴다.
+const basePath=file=>file+'.publish-base.json';
+const saveBase=(file,value,remote,branch)=>writeJson(basePath(file),{remote,branch,value});
+const loadBase=(file,remote,branch,local,current)=>{
+  if(fs.existsSync(basePath(file))){
+    const b=readJson(basePath(file));
+    if(b.remote!==remote||b.branch!==branch)throw new Error('PUBLISH_BASE_MISMATCH');
+    return b.value;
+  }
+  if(!Object.keys(current).length)return {};
+  if(JSON.stringify(local)===JSON.stringify(current))return current;
+  throw new Error('PUBLISH_BASE_MISSING: pull before practice; preserve unpublished results');
+};
+// UI 디자인 점수의 기존 이행 규칙을 기준본과 원격에도 동일하게 적용한다.
+function normalizeStats(value){
+  const out=structuredClone(value);
+  for(const row of Object.values(out.UI||{})){
+    if(!Number.isSafeInteger(row.designSamples)||row.designSamples<0){
+      const prior=Number(row.designScoreSum||0);
+      if(Number.isSafeInteger(prior)&&prior>=0&&prior<=row.n*100&&prior%100===0)row.designSamples=prior/100;
+      else{row.designLegacyScoreSum=prior;row.designScoreSum=0;row.designSamples=0;}
+    }
+  }
+  return out;
+}
+// [성적 병합] 누계 전체가 아니라 이번 작업의 증분만 최신 원격에 더한다.
+function mergeStats(remote,baseline,local){
+  const out=normalizeStats(remote),base=normalizeStats(baseline),next=normalizeStats(local);
+  const fields=['n','gainSum','keep','improved','broken','qualityTrials','qualityGainSum','designSamples','designScoreSum','fontIssues','bindingIssues','touchSpacingIssues'];
+  for(const [family,arms] of Object.entries(base)){
+    for(const key of Object.keys(arms))if(!next[family]?.[key])throw new Error('PUBLISH_STATS_RESET');
+  }
+  for(const [family,arms] of Object.entries(next)){
+    out[family]??={};
+    for(const [key,row] of Object.entries(arms)){
+      const prior=base[family]?.[key]||{},target=out[family][key]??={};
+      for(const field of fields){
+        if(!(field in row)&&!(field in prior))continue;
+        const a=Number(row[field]??0),b=Number(prior[field]??0),c=Number(target[field]??0);
+        const delta=a-b;
+        if(![a,b,c,delta].every(Number.isFinite)||(!['gainSum','qualityGainSum'].includes(field)&&delta<0))throw new Error('PUBLISH_STATS_INVALID:'+field);
+        target[field]=+(c+delta).toFixed(3);
+      }
+      if(row.designLegacyScoreSum!==undefined&&target.designLegacyScoreSum===undefined)target.designLegacyScoreSum=row.designLegacyScoreSum;
+      for(const [why,count] of Object.entries(row.fail||{})){
+        const delta=count-(prior.fail?.[why]||0);
+        if(!Number.isSafeInteger(delta)||delta<0)throw new Error('PUBLISH_FAILURE_COUNT_INVALID');
+        target.fail??={};target.fail[why]=(target.fail[why]||0)+delta;
+      }
+    }
+  }
+  return out;
+}
+function mergeLights(remote,baseline,local){
+  const out=structuredClone(remote);
+  for(const [family,row] of Object.entries(local)){
+    const delta=(row.runs||0)-(baseline[family]?.runs||0);
+    if(!Number.isSafeInteger(delta)||delta<0)throw new Error('PUBLISH_LIGHT_COUNT_INVALID');
+    if(!delta)continue;
+    const target=out[family]??={runs:0,top:[]};
+    const seen=new Set();
+    target.top=[...(target.top||[]),...(row.top||[])].sort((a,b)=>b.score-a.score).filter(x=>{
+      const key=JSON.stringify(x.params);if(seen.has(key))return false;seen.add(key);return true;
+    }).slice(0,5);
+    target.runs=(target.runs||0)+delta;target.meanLastRun=row.meanLastRun;
+  }
+  return out;
+}
 
 export function pull({stats,file='op-stats.json',branch='vibe-gym-data',remote='origin',cwd=process.cwd()}){
   guardBranch(branch);
-  if(!remoteHas(remote,branch,cwd))return {found:false};
-  const r=git(['show',`${remote}/${branch}:${file}`],cwd);
-  if(r.status!==0)return {found:false};
-  fs.mkdirSync(path.dirname(path.resolve(cwd,stats)),{recursive:true});
-  fs.writeFileSync(path.resolve(cwd,stats),r.stdout);
+  const dest=path.resolve(cwd,stats);
+  fs.mkdirSync(path.dirname(dest),{recursive:true});
+  const tracked=file==='op-stats.json'||file==='learned-lights.json';
+  const exists=remoteHas(remote,branch,cwd);
+  const r=exists?git(['show',`${remote}/${branch}:${file}`],cwd):null;
+  if(!r||r.status!==0){
+    if(exists){
+      const listing=must(git(['ls-tree',`${remote}/${branch}`,'--',file],cwd),'ls-tree');
+      if(listing.stdout.trim())must(r,'show');
+    }
+    if(tracked){
+      // 이전 로컬 누계를 원격의 빈 기준으로 잘못 누적하지 않는다.
+      if(fs.existsSync(dest))throw new Error('PUBLISH_REMOTE_FILE_MISSING_LOCAL_EXISTS');
+      saveBase(dest,{},remote,branch);
+    }
+    return {found:false};
+  }
+  const value=JSON.parse(r.stdout);
+  fs.writeFileSync(dest,r.stdout);
+  if(tracked)saveBase(dest,value,remote,branch);
   return {found:true};
 }
 
@@ -47,20 +140,46 @@ export function summarize(ledger){
 
 export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote='origin',cwd=process.cwd(),push=true}){
   guardBranch(branch);
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gym-publish-'));
-  const wt=path.join(tmp,'wt');
-  try{
-    if(remoteHas(remote,branch,cwd))must(git(['worktree','add','--quiet','-B',branch,wt,`${remote}/${branch}`],cwd),'worktree');
-    else{
-      must(git(['worktree','add','--quiet','--detach',wt],cwd),'worktree');
-      must(git(['checkout','--quiet','--orphan',branch],wt),'orphan');
-      git(['rm','-rf','--quiet','.'],wt);
-    }
-    fs.copyFileSync(path.resolve(cwd,stats),path.join(wt,'op-stats.json'));
-    const led=JSON.parse(fs.readFileSync(path.resolve(cwd,ledger),'utf8')).ledger||[];
-    fs.appendFileSync(path.join(wt,'ledger-summary.jsonl'),summarize(led));
-    const add=['op-stats.json','ledger-summary.jsonl'];
-    if(lights&&fs.existsSync(path.resolve(cwd,lights))){fs.copyFileSync(path.resolve(cwd,lights),path.join(wt,'learned-lights.json'));add.push('learned-lights.json')}
+  const statsFile=path.resolve(cwd,stats),localStats=readJson(statsFile);
+  if(!fs.existsSync(statsFile))throw new Error('PUBLISH_STATS_MISSING');
+  const ledgerFile=path.resolve(cwd,ledger),ledgerRaw=fs.readFileSync(ledgerFile,'utf8');
+  const led=JSON.parse(ledgerRaw).ledger||[];
+  const sessionPath=path.resolve(path.dirname(ledgerFile),'..','session.json');
+  const sessionRaw=sessionPath.startsWith(path.resolve(cwd)+path.sep)&&fs.existsSync(sessionPath)?fs.readFileSync(sessionPath,'utf8'):'';
+  const lightFile=lights&&fs.existsSync(path.resolve(cwd,lights))?path.resolve(cwd,lights):null;
+  const localLights=lightFile?readJson(lightFile):null;
+  // 같은 회차의 재전송은 기존 커밋의 증거로 차단한다(새 원격 장부 불필요).
+  const publishId=createHash('sha256').update(JSON.stringify([ledgerRaw,sessionRaw])).digest('hex');
+  const marker='Gym-Publish-Id: '+publishId;
+  let statsBase,lightsBase;
+  for(let attempt=0;attempt<3;attempt++){
+    const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gym-publish-')),wt=path.join(tmp,'wt');
+    const orphan='gym-publish-'+path.basename(tmp);
+    try{
+      const exists=remoteHas(remote,branch,cwd);
+      if(exists)must(git(['worktree','add','--quiet','--detach',wt,`${remote}/${branch}`],cwd),'worktree');
+      else{
+        must(git(['worktree','add','--quiet','--detach',wt],cwd),'worktree');
+        must(git(['checkout','--quiet','--orphan',orphan],wt),'orphan');
+        must(git(['rm','-rf','--quiet','.'],wt),'rm');
+      }
+      const currentStats=readJson(path.join(wt,'op-stats.json'));
+      const currentLights=lightFile?readJson(path.join(wt,'learned-lights.json')):null;
+      const syncLocal=()=>{
+        writeJson(statsFile,readJson(path.join(wt,'op-stats.json')));
+        saveBase(statsFile,readJson(statsFile),remote,branch);
+        if(lightFile){writeJson(lightFile,readJson(path.join(wt,'learned-lights.json')));saveBase(lightFile,readJson(lightFile),remote,branch);}
+      };
+      if(exists&&must(git(['log','-1','--format=%H','--fixed-strings','--grep='+marker],wt),'dedupe').stdout.trim()){
+        if(push)syncLocal();
+        return {published:false,reason:'ALREADY_PUBLISHED'};
+      }
+      statsBase??=loadBase(statsFile,remote,branch,localStats,currentStats);
+      if(lightFile)lightsBase??=loadBase(lightFile,remote,branch,localLights,currentLights);
+      writeJson(path.join(wt,'op-stats.json'),mergeStats(currentStats,statsBase,localStats));
+      fs.appendFileSync(path.join(wt,'ledger-summary.jsonl'),summarize(led));
+      const add=['op-stats.json','ledger-summary.jsonl'];
+      if(lightFile){writeJson(path.join(wt,'learned-lights.json'),mergeLights(currentLights,lightsBase,localLights));add.push('learned-lights.json')}
     // [분류 연습 보관] 기존 전용 데이터 브랜치에 숫자형 분야 성적만 스냅샷으로 남긴다.
     // 연습 세션이 없는 외부 호출은 기존 동작 그대로 유지한다. 파일/GLB·미검증 자산은 저장하지 않는다.
     const root=path.resolve(cwd),ledgerDir=path.dirname(path.resolve(root,ledger));
@@ -80,7 +199,7 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
       if(Object.keys(domains).length){
         const previousPath=path.join(wt,'practice-domains.json');
         let previous={};try{previous=JSON.parse(fs.readFileSync(previousPath,'utf8'))}catch{}
-        const cumulative={};
+        const cumulative=structuredClone(previous.cumulative||{});
         for(const [name,record] of Object.entries(domains)){
           const prior=previous.cumulative?.[name]||{};
           cumulative[name]={
@@ -297,13 +416,23 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
     must(git(['add',...add],wt),'add');
     const st=git(['status','--porcelain'],wt).stdout.trim();
     if(!st)return {published:false,reason:'NO_CHANGE'};
-    must(git(['commit','--quiet','-m',`vibe-gym: ${led.length} variations`],wt),'commit');
-    if(push)must(git(['push','--quiet',remote,`HEAD:refs/heads/${branch}`],wt),'push');
+    must(git(['commit','--quiet','-m',`vibe-gym: ${led.length} variations`,'-m',marker],wt),'commit');
+    if(push){
+      const result=git(['push','--quiet',remote,`HEAD:refs/heads/${branch}`],wt);
+      if(result.status!==0){
+        if(attempt<2&&/fetch first|non-fast-forward|cannot lock ref|stale info/i.test(String(result.stderr||result.stdout)))continue;
+        must(result,'push');
+      }
+      syncLocal();
+    }
     return {published:true,entries:led.length};
-  }finally{
-    git(['worktree','remove','--force',wt],cwd);
-    fs.rmSync(tmp,{recursive:true,force:true});
+    }finally{
+      git(['worktree','remove','--force',wt],cwd);
+      git(['branch','-D',orphan],cwd);
+      fs.rmSync(tmp,{recursive:true,force:true});
+    }
   }
+  throw new Error('PUBLISH_RETRY_EXHAUSTED');
 }
 
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
