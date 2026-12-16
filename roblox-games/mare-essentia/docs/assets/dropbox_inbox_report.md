@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 12:01 UTC
+갱신: 2026-12-16 12:21 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T12:21Z | `/Vibe2Transfer/inbox/CardArt/site_cape_table.png` | 후보 반입 |  |
 | 2026-12-16T12:01Z | `/Vibe2Transfer/inbox/CardArt/relic_kilwa_coins.png` | 후보 반입 |  |
 | 2026-12-16T11:30Z | `/Vibe2Transfer/inbox/CardArt/relic_benin_bronzes.png` | 후보 반입 |  |
 | 2026-12-16T11:30Z | `/Vibe2Transfer/inbox/CardArt/relic_mansa_musa.png` | 후보 반입 |  |
@@ -105,4 +106,3 @@
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/arch_arsenal.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/relic_arsenal.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/site_basra_canals.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/me_al_jazari_elephant_clock.png` | 후보 반입 |  |
