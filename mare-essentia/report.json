@@ -1,6 +1,6 @@
 {
  "round": 3,
- "checked": 1562,
+ "checked": 1622,
  "total": 2092,
  "average": 98.1,
  "byCategory": {
@@ -25,7 +25,7 @@
    "avg": 100.0
   },
   "portraits": {
-   "n": 599,
+   "n": 659,
    "avg": 100.0
   }
  },
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797431423,
+ "updated": 1797459491,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -83,6 +83,20 @@
    "at": 1797390953,
    "state": "RETRY_REQUIRED",
    "failure": "SOURCE_PROOF_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/calicut-vasco": {
+   "revision": "44a688a7400263930f110c9aa52839853f53fd5d",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_vasco.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797459493,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797459492,
+   "state": "RETRY_REQUIRED",
+   "failure": "CalledProcessError"
   }
  }
 }
