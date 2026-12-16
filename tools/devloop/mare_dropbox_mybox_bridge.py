@@ -5,7 +5,6 @@ Read-only Dropbox API; no delete or move API, no uploads, no registration.
 The local receipts are evidence for the existing owner deletion review only.
 """
 from collections import Counter
-from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -82,13 +81,13 @@ def archive_one(db, target, row, info):
     if fingerprint(before) != ident or before.get("path_lower") != row.get("path_lower"):
         raise ValueError("Dropbox revision changed")
     dest = folder(target, kind)
-    path = dest / (digest + "-" + filename)
+    path = dest / (digest[:16] + "-" + filename)
     verified_path(path, allow_missing=True)
     if path.exists():
         raw = path.read_bytes() if path.stat().st_size == size else b""
         state = "already"
     else:
-        raw = db.download("rev:" + rev, size)
+        raw = db.download(file_id, size)
         state = "copied"
     if len(raw) != size or sha256(raw) != digest or dropbox_hash(raw) != dbhash:
         raise ValueError("identity mismatch")
@@ -108,7 +107,7 @@ def archive_one(db, target, row, info):
     }
     # One immutable receipt per exact Dropbox revision, only after local readback.
     suffix = sha256((file_id + ":" + rev).encode())
-    receipt = path.with_name(path.name + "." + suffix + ".receipt.json")
+    receipt = path.with_name(suffix + ".receipt.json")
     if verified_path(receipt, allow_missing=True) is None:
         save_no_replace(receipt, (json.dumps(content, sort_keys=True) + "\n").encode())
     else:
@@ -156,10 +155,10 @@ def main():
             # specific Dropbox revision and N bytes in the private deletion review.
             sub = target / data[0]
             verified_path(sub, want_directory=True, allow_missing=True)
-            filename = data[2] + "-" + data[1]
+            filename = data[2][:16] + "-" + data[1]
             marker = sha256((row["id"] + ":" + row["rev"]).encode())
             archived = sub / filename
-            if (verified_path(sub / (filename + "." + marker + ".receipt.json"), allow_missing=True)
+            if (verified_path(sub / (marker + ".receipt.json"), allow_missing=True)
                     and verified_path(archived, allow_missing=True)
                     and archived.stat().st_size == size
                     and sha256(archived.read_bytes()) == data[2]):
