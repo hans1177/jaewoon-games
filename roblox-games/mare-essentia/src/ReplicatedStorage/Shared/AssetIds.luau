@@ -345,6 +345,7 @@ return {
 	["CardArt/geo_sandbar"] = 129669428751685,
 	["CardArt/geo_sargasso"] = 128194290375451,
 	["CardArt/geo_sea_fog"] = 122699431742628,
+	["CardArt/geo_sound_survey"] = 139629859458464,
 	["CardArt/geo_southern_cross"] = 130201254456311,
 	["CardArt/geo_spice_islands"] = 109920406400738,
 	["CardArt/geo_straits_magellan"] = 82164515507629,
