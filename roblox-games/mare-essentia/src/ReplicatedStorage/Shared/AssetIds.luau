@@ -540,6 +540,7 @@ return {
 	["CardArt/site_cape_castle"] = 87229528152749,
 	["CardArt/site_carnac"] = 128082675350484,
 	["CardArt/site_copenhagen_castle"] = 113207832710731,
+	["CardArt/site_giants_causeway"] = 72584883334882,
 	["CardArt/site_goree"] = 133616050971511,
 	["CardArt/site_hadrian_wall"] = 102642126217035,
 	["CardArt/site_machu_picchu"] = 82480007730460,
