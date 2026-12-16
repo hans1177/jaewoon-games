@@ -175,8 +175,11 @@ function Pose.visualScale()
 end
 if RunService:IsClient() then
 	local fpsTime, fpsFrames = 0, 0
+	local captainAppearance = require(script.Parent.CaptainSpawnAppearance)
+	local captainPlayers = game:GetService("Players")
 	RunService.RenderStepped:Connect(function(dt)
 		if dt <= 0 then return end
+		captainAppearance.updateEdoSkin(dt, captainPlayers, workspace.CurrentCamera)
 		-- 기존 표시 프레임에서 실제 관절 위치와 방향을 맞춘다. 원본 가중치와 R15 모션은 보존한다.
 		for skin, bindings in residentSkinBones do
 			if not skin.Parent then
