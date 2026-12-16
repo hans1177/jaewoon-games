@@ -1,46 +1,42 @@
 {
-  "runId": "49897097092",
+  "runId": "49915414824",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
-  "scriptSha256": "b1b6c23c936d16f1fb3a593572d34772cb6accbd7e6b9670cef2ca0385bb0b7d",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+  "scriptSha256": "f17a8e43f2a50f056ac7fa02a36c6c26d7fcf7b907af27e399d3d1e4cfc46d2f",
   "portBatch": null,
-  "sourceRevision": "dafb78ba0979ad95fec4dafc5162f9523da3d444",
-  "result": "FAIL",
+  "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-49897097092",
+    "name": "studio-frames-49915414824",
     "retentionDays": 1,
-    "runId": "49897097092"
+    "runId": "49915414824"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "4c840692e36da1576e278ae4b57c8eefcfa8a73d",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 24,
+    "plannedSteps": 10,
+    "completedSteps": 10,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 3,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
-  "errors": [
-    "STUDIO_VIDEO_CAPTURE_FAILED"
-  ],
+  "errors": [],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
     "consoleErrors": [],
-    "otherErrors": [
-      "STUDIO_VIDEO_CAPTURE_FAILED"
-    ]
+    "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "dafb78ba0979ad95fec4dafc5162f9523da3d444",
+    "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -406,37 +402,37 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 4,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
+      "step": 4,
       "type": "capture",
-      "name": "k0_deck",
+      "name": "holes_lisbon_port",
       "status": "PASS",
       "screenshots": [
-        "k0_deck-0.jpg"
+        "holes_lisbon_port-0.jpg"
       ]
     },
     {
-      "step": 6,
+      "step": 5,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -450,115 +446,15 @@
     },
     {
       "step": 8,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "holes_ground_scan",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "holes_ground_scan-0.jpg"
+      ]
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "k1_practice",
-      "status": "PASS",
-      "screenshots": [
-        "k1_practice-0.jpg"
-      ]
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "capture",
-      "name": "k2_tactics_hand",
-      "status": "PASS",
-      "screenshots": [
-        "k2_tactics_hand-0.jpg"
-      ]
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
       "type": "luau",
       "name": "",
       "status": "PASS",
@@ -567,74 +463,45 @@
   ],
   "screenshotComparison": [
     {
-      "name": "k0_deck-0.jpg",
-      "sha256": "c783bbc198383687c1042676e6a86854346c8de940dd92b66db30189fd0d9cc0",
+      "name": "holes_ground_scan-0.jpg",
+      "sha256": "12803d3786d37e56ebad617f841432a184635404ec009355b6b24a0fbae450be",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 735,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49897097092"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49915414824"
     },
     {
-      "name": "k1_practice-0.jpg",
-      "sha256": "c783bbc198383687c1042676e6a86854346c8de940dd92b66db30189fd0d9cc0",
+      "name": "holes_lisbon_port-0.jpg",
+      "sha256": "ed1f5228c7988ab27ffd57a7b0b2bc42120cfbfd07ff3be5310b64fb66f0f99c",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 735,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49897097092"
-    },
-    {
-      "name": "k2_tactics_hand-0.jpg",
-      "sha256": "c783bbc198383687c1042676e6a86854346c8de940dd92b66db30189fd0d9cc0",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 735,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49897097092"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49915414824"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [
-      {
-        "sha256": "c783bbc198383687c1042676e6a86854346c8de940dd92b66db30189fd0d9cc0",
-        "names": [
-          "k0_deck-0.jpg",
-          "k1_practice-0.jpg",
-          "k2_tactics_hand-0.jpg"
-        ],
-        "scenes": [],
-        "conflicting": false
-      }
-    ],
+    "duplicateGroups": [],
     "images": [
       {
-        "name": "k0_deck-0.jpg",
-        "bytes": 360970,
+        "name": "holes_ground_scan-0.jpg",
+        "bytes": 307939,
         "width": 1666,
         "height": 735,
         "status": "PASS"
       },
       {
-        "name": "k1_practice-0.jpg",
-        "bytes": 360970,
-        "width": 1666,
-        "height": 735,
-        "status": "PASS"
-      },
-      {
-        "name": "k2_tactics_hand-0.jpg",
-        "bytes": 360970,
+        "name": "holes_lisbon_port-0.jpg",
+        "bytes": 449053,
         "width": 1666,
         "height": 735,
         "status": "PASS"
@@ -643,5 +510,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "49701379685"
 }

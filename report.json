@@ -1,216 +1,94 @@
 {
- "sourceRevision": "dafb78ba0979ad95fec4dafc5162f9523da3d444",
+ "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "NEWGAME ok=true\ntext"
+   "out": "HOLES_ASSETS_SETTLED Animals:17,Cargo:168,Castle:31,Interior:17,Monsters:19,Naval:248,People:337,Relics:51,Ships:0,Terrain:290,Town:425\ntext"
   },
   {
-   "step": 3,
+   "step": 2,
    "ctx": "Client",
-   "out": "DEV Deck\ntext"
+   "out": "build ok=true nil\ntext"
   },
   {
-   "step": 5,
-   "capture": "k0_deck",
+   "step": 4,
+   "capture": "holes_lisbon_port",
    "files": 1
   },
   {
-   "step": 6,
+   "step": 5,
    "ctx": "Client",
-   "out": "CHK deck view=1332x588 texts=141 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+   "out": "HOLEMAP x=-130..24 step4 (X=nohit S=safetyfloor L=low T=transparent W=water H=high .=ground)\n -70 ..................................H...T\n -66 ......................................T\n -62 ......................................T\n -58 ......................................T\n -54 HHHHH........HHHHH.H.H...HHHHHHH...HHHT\n -50 HHHHH........HHHHH.......HHHHHHH...HHHT\n -46 HHHHH........................HHH...HHHT\n -42 HHHHH........HHHHH.......HHHHHHHH..HHHT\n -38 HHHHH........HHHHH.......HHHHHHH......T\n -34 HHHHHH.......HH.HH.......HH.........H.T\n -30 ......................................T\n -26 ............H.........................T\n -22 ......................................T\n -18 ......................................T\n -14 ...HH........HH.......................T\n -10 ...HH....HH..HH.....H.................T\n  -6 .....................H................T\n  -2 .....................................HH\n   2 .....................................HH\n   6 .......HH............H...............HT\n  10 ..H....HH.....HH...HH.................T\n  14 ..H.H...H.............................T\n  18 ......................................T\n  22 ......................................T\n  26 ..................................H...T\n  30 .H.....HH.........................H.H.T\n  34 HH.HH.........HHH.................H...T\n  38 HHHHH........HHHHH..........TH........T\n  42 HHHHH.......HHHHHH.........HHH.....H..T\n  46 ...........................HHHHH.H.H..T\n  50 HHHHH........HHHHH.........HHHHH......T\n  54 HHHHH........HHHHH....................T\n  58 ............H.H.H.....................T\n  62 ......................................T\n  66 ......................................T\n  70 ..................................H...T\nBAD 35\nTRANSP 22,-70 Part\nTRANSP 22,-66 Part\nTRANSP 22,-62 Part\nTRANSP 22,-58 Part\nTRANSP 22,-54 Part\nTRANSP 22,-50 Part\nTRANSP 22,-46 Part\nTRANSP 22,-42 Part\nTRANSP 22,-38 Part\nTRANSP 22,-34 Part\nTRANSP 22,-30 Part\nTRANSP 22,-26 Part\nTRANSP 22,-22 Part\nTRANSP 22,-18 Part\nTRANSP 22,-14 Part\nTRANSP 22,-10 Part\nTRANSP 22,-6 Part\nTRANSP 22,6 HarborPierSafetyWall\nTRANSP 22,10 HarborPierSafetyWall\nTRANSP 22,14 HarborPierSafetyWall\nTRANSP 22,18 HarborPierSafetyWall\nTRANSP 22,22 HarborPierSafetyWall\nTRANSP 22,26 HarborPierSafetyWall\nTRANSP 22,30 HarborPierSafetyWall\nTRANSP 22,34 HarborPierSafetyWall\nTRANSP -18,38 Part\nTRANSP 22,38 HarborPierSafetyWall\nTRANSP 22,42 HarborPierSafetyWall\nTRANSP 22,46 HarborPierSafetyWall\nTRANSP 22,50 HarborPierSafetyWall\nTRANSP 22,54 HarborPierSafetyWall\nTRANSP 22,58 HarborPierSafetyWall\nTRANSP 22,62 HarborPierSafetyWall\nTRANSP 22,66 HarborPierSafetyWall\nTRANSP 22,70 HarborPierSafetyWall\nHOLES_ARCHITECTURE_EVIDENCE models=376 parts=599 neutral_candidates=15 map_only=0 unreadable=0 candidate_assets=5 VISUAL_REVIEW_REQUIRED\nTown/village-well-cc0 models=1 parts=5 neutral=5 map_only=0 unknown=0 restored=0 examples=Well,Well2,Well3\nTown/house models=2 parts=6 neutral=3 map_only=0 unknown=0 restored=2 examples=sugar,sugar2,sugar3\nTown/tree_large models=3 parts=3 neutral=3 map_only=0 unknown=0 restored=0 examples=tree_large,tree_large,tree_large\nTown/tree_tiny models=3 parts=3 neutral=3 map_only=0 unknown=0 restored=0 examples=tree,tree,tree\nTown/observatory-dome-source models=1 parts=1 neutral=1 map_only=0 unknown=0 restored=0 examples=dome\ntext"
   },
   {
    "step": 7,
    "ctx": "Client",
-   "out": "DEV Practice\ntext"
+   "out": "HOLES_GROUND_CAMERA_PASS\ntext"
+  },
+  {
+   "step": 8,
+   "capture": "holes_ground_scan",
+   "files": 1
   },
   {
    "step": 9,
-   "capture": "k1_practice",
-   "files": 1
-  },
-  {
-   "step": 10,
    "ctx": "Client",
-   "out": "CHK practice view=1332x588 texts=141 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
-  },
-  {
-   "step": 11,
-   "ctx": "Client",
-   "out": "DEVRESULT Practice false Players.Anyanguy1980.PlayerScripts.Client.Game:32941: attempt to index nil with 'practice'\ntext"
-  },
-  {
-   "step": 12,
-   "ctx": "Client",
-   "out": "ERR Client count=0\ntext"
-  },
-  {
-   "step": 13,
-   "ctx": "Server",
-   "out": "TAC_START ok=false\ntext"
-  },
-  {
-   "step": 14,
-   "ctx": "Client",
-   "out": "x\ntext"
-  },
-  {
-   "step": 16,
-   "ctx": "Client",
-   "out": "DEV Tactics\ntext"
-  },
-  {
-   "step": 18,
-   "capture": "k2_tactics_hand",
-   "files": 1
-  },
-  {
-   "step": 19,
-   "ctx": "Client",
-   "out": "CHK tactics view=1332x588 texts=141 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
-  },
-  {
-   "step": 20,
-   "ctx": "Client",
-   "out": "HAND none\ntext"
-  },
-  {
-   "step": 22,
-   "ctx": "Client",
-   "out": "ERR Client count=0\ntext"
-  },
-  {
-   "step": 23,
-   "ctx": "Server",
-   "out": "ERR Server count=11 ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \"\ntext"
+   "out": "HOLES_CAMERA_RELEASED\ntext"
   }
  ],
- "errors": [
-  "STUDIO_VIDEO_CAPTURE_FAILED"
- ],
+ "errors": [],
  "stepFailures": [],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35008
+   "elapsedMs": 35011
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 5452
+   "elapsedMs": 42049
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 4008
+   "type": "luau",
+   "elapsedMs": 10193
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 684
+   "type": "wait",
+   "elapsedMs": 8004
   },
   {
    "step": 4,
-   "type": "wait",
-   "elapsedMs": 3011
+   "type": "capture",
+   "elapsedMs": 2218
   },
   {
    "step": 5,
-   "type": "capture",
-   "elapsedMs": 1753
+   "type": "luau",
+   "elapsedMs": 802
   },
   {
    "step": 6,
-   "type": "luau",
-   "elapsedMs": 1060
+   "type": "wait",
+   "elapsedMs": 1000
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 1334
+   "elapsedMs": 732
   },
   {
    "step": 8,
-   "type": "wait",
-   "elapsedMs": 9001
+   "type": "capture",
+   "elapsedMs": 2201
   },
   {
    "step": 9,
-   "type": "capture",
-   "elapsedMs": 2610
-  },
-  {
-   "step": 10,
    "type": "luau",
-   "elapsedMs": 1260
-  },
-  {
-   "step": 11,
-   "type": "luau",
-   "elapsedMs": 1284
-  },
-  {
-   "step": 12,
-   "type": "luau",
-   "elapsedMs": 1250
-  },
-  {
-   "step": 13,
-   "type": "luau",
-   "elapsedMs": 3905
-  },
-  {
-   "step": 14,
-   "type": "luau",
-   "elapsedMs": 3305
-  },
-  {
-   "step": 15,
-   "type": "wait",
-   "elapsedMs": 3510
-  },
-  {
-   "step": 16,
-   "type": "luau",
-   "elapsedMs": 1441
-  },
-  {
-   "step": 17,
-   "type": "wait",
-   "elapsedMs": 3512
-  },
-  {
-   "step": 18,
-   "type": "capture",
-   "elapsedMs": 3652
-  },
-  {
-   "step": 19,
-   "type": "luau",
-   "elapsedMs": 1555
-  },
-  {
-   "step": 20,
-   "type": "luau",
-   "elapsedMs": 3663
-  },
-  {
-   "step": 21,
-   "type": "wait",
-   "elapsedMs": 1507
-  },
-  {
-   "step": 22,
-   "type": "luau",
-   "elapsedMs": 1008
-  },
-  {
-   "step": 23,
-   "type": "luau",
-   "elapsedMs": 1921
+   "elapsedMs": 728
   }
  ],
  "consoleCapture": {
@@ -220,18 +98,93 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 24,
-  "completedSteps": 24,
+  "plannedSteps": 10,
+  "completedSteps": 10,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 3,
-  "capturedFrames": 3,
+  "plannedFrames": 2,
+  "capturedFrames": 2,
   "abortedEarly": false
  },
  "video": {
-  "status": "FAILED",
-  "error": "STUDIO_VIDEO_COVERAGE_INCOMPLETE"
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-10156",
+  "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
+  "startedAt": "2026-12-16T22:02:08.971Z",
+  "endedAt": "2026-12-16T22:03:52.637Z",
+  "durationSeconds": 103.65,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "13800/691",
+  "bytes": 8720624,
+  "sha256": "214553031aa4d30978d075baa70e92de113e1deacc512375b36d8987818ac855",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.725
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.736
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 77.785
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 87.978
+   },
+   {
+    "step": 4,
+    "type": "capture",
+    "name": "holes_lisbon_port",
+    "seconds": 95.982
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 98.2
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.002
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 100.002
+   },
+   {
+    "step": 8,
+    "type": "capture",
+    "name": "holes_ground_scan",
+    "seconds": 100.736
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.937
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
  },
  "assetDemandObservations": [],
  "compositeErrors": {
@@ -240,8 +193,6 @@
   "continuedFailures": 0,
   "remainingSteps": 0,
   "consoleErrors": [],
-  "otherErrors": [
-   "STUDIO_VIDEO_CAPTURE_FAILED"
-  ]
+  "otherErrors": []
  }
 }

@@ -1,29 +1,29 @@
 {
-  "runId": "49678292403",
+  "runId": "49915414824",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
-  "scriptSha256": "9af25e3db28c5de95a022422826b922c5196749f3195fda7e9b88ac8a4d1cef0",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+  "scriptSha256": "f17a8e43f2a50f056ac7fa02a36c6c26d7fcf7b907af27e399d3d1e4cfc46d2f",
   "portBatch": null,
-  "sourceRevision": "71ac5baea65629ce3c1c4f9b68bed917d86dd5d4",
+  "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-49678292403",
+    "name": "studio-frames-49915414824",
     "retentionDays": 1,
-    "runId": "49678292403"
+    "runId": "49915414824"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "5a9b89ad07aa457167f7b56f0ebe985e10542b36",
+  "mainShaAtArchive": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 42,
-    "completedSteps": 42,
+    "plannedSteps": 10,
+    "completedSteps": 10,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "71ac5baea65629ce3c1c4f9b68bed917d86dd5d4",
+    "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -402,24 +402,26 @@
     },
     {
       "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "capture",
+      "name": "holes_lisbon_port",
+      "status": "PASS",
+      "screenshots": [
+        "holes_lisbon_port-0.jpg"
+      ]
     },
     {
       "step": 5,
@@ -430,14 +432,14 @@
     },
     {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -445,10 +447,10 @@
     {
       "step": 8,
       "type": "capture",
-      "name": "f_trade",
+      "name": "holes_ground_scan",
       "status": "PASS",
       "screenshots": [
-        "f_trade-0.jpg"
+        "holes_ground_scan-0.jpg"
       ]
     },
     {
@@ -457,362 +459,56 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "capture",
-      "name": "f_route",
-      "status": "PASS",
-      "screenshots": [
-        "f_route-0.jpg"
-      ]
-    },
-    {
-      "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "f_yard",
-      "status": "PASS",
-      "screenshots": [
-        "f_yard-0.jpg"
-      ]
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "capture",
-      "name": "f_quest",
-      "status": "PASS",
-      "screenshots": [
-        "f_quest-0.jpg"
-      ]
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "capture",
-      "name": "f_codex",
-      "status": "PASS",
-      "screenshots": [
-        "f_codex-0.jpg"
-      ]
-    },
-    {
-      "step": 33,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "capture",
-      "name": "f_status",
-      "status": "PASS",
-      "screenshots": [
-        "f_status-0.jpg"
-      ]
-    },
-    {
-      "step": 39,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "f_codex-0.jpg",
-      "sha256": "f56135431d833dcd4c50f43b9c4be4554e8d29d66753cda1226649175d1cc689",
+      "name": "holes_ground_scan-0.jpg",
+      "sha256": "12803d3786d37e56ebad617f841432a184635404ec009355b6b24a0fbae450be",
       "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
+      "width": 1666,
+      "height": 735,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49915414824"
     },
     {
-      "name": "f_quest-0.jpg",
-      "sha256": "71d443338277b63b98f4dee1b58ea0a613a2fa54dae983f98efea6990c814708",
+      "name": "holes_lisbon_port-0.jpg",
+      "sha256": "ed1f5228c7988ab27ffd57a7b0b2bc42120cfbfd07ff3be5310b64fb66f0f99c",
       "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
+      "width": 1666,
+      "height": 735,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-    },
-    {
-      "name": "f_route-0.jpg",
-      "sha256": "2abff0c6afffc9855c63fe1ec2a513a2f40d021ee1811df4fc1ef55fa4363945",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-    },
-    {
-      "name": "f_status-0.jpg",
-      "sha256": "64c0021a7081404d643359c9cc27c9b4b3b2b37aa5adb6c73c73f1460557f33b",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-    },
-    {
-      "name": "f_trade-0.jpg",
-      "sha256": "1f0bb817c8a60beaf479bb37a740a45ea6a6cc5fa5b4fd5110a65a0f47986b38",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-    },
-    {
-      "name": "f_yard-0.jpg",
-      "sha256": "5e7d3c50ab74eba2582a24bd85b135dbd3ed762e9a4dd3d6daf57d0cee884200",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49915414824"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "f_codex-0.jpg",
-        "bytes": 172350,
-        "width": 1311,
-        "height": 490,
+        "name": "holes_ground_scan-0.jpg",
+        "bytes": 307939,
+        "width": 1666,
+        "height": 735,
         "status": "PASS"
       },
       {
-        "name": "f_quest-0.jpg",
-        "bytes": 196952,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "f_route-0.jpg",
-        "bytes": 162421,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "f_status-0.jpg",
-        "bytes": 114671,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "f_trade-0.jpg",
-        "bytes": 114697,
-        "width": 1311,
-        "height": 490,
-        "status": "PASS"
-      },
-      {
-        "name": "f_yard-0.jpg",
-        "bytes": 158367,
-        "width": 1311,
-        "height": 490,
+        "name": "holes_lisbon_port-0.jpg",
+        "bytes": 449053,
+        "width": 1666,
+        "height": 735,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "49701379685"
 }
