@@ -75,8 +75,12 @@
     },
     "mare-essentia:town": {
       "lastAt": 1797428677785,
-      "pending": true,
-      "lastSha": "5a3be10b2cb1292792c9271eca62486c3dc19c24"
+      "pending": false,
+      "lastSha": "5a3be10b2cb1292792c9271eca62486c3dc19c24",
+      "runs": 1,
+      "ema": 0.65,
+      "failStreak": 1,
+      "lastResult": "FAILED"
     },
     "fantasy-survival:mobrig": {
       "lastAt": 1794393718896,
@@ -166,9 +170,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:facilities": {
-      "lastAt": 1797378858271,
+      "lastAt": 1797429187869,
       "pending": true,
-      "lastSha": "71ac5baea65629ce3c1c4f9b68bed917d86dd5d4",
+      "lastSha": "f58af1bcf5620d2c7f78588e53b0ca5940f4e617",
       "runs": 1,
       "ema": 0.65,
       "failStreak": 1,
@@ -204,7 +208,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:49788768705:05b0a8d44d77daa8a69ea9327264e14826e71f0b"
+    "mare-essentia": "studio:49811021209:5a3be10b2cb1292792c9271eca62486c3dc19c24"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -321,12 +325,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index",
+      "text": "Studio 점검이 중간에 멈춤: step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandE",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797389728223,
-      "seen": 66
+      "lastAt": 1797429187868,
+      "seen": 67
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -668,7 +672,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:combat",
     "mare-essentia:cards",
     "mare-essentia:holes",
@@ -679,10 +682,11 @@
     "mare-essentia:holes",
     "mare-essentia:weapons",
     "mare-essentia:health",
-    "mare-essentia:town"
+    "mare-essentia:town",
+    "mare-essentia:facilities"
   ],
-  "lastDispatchAt": 1797428677785,
-  "lastDecisionAt": 1797428677785,
+  "lastDispatchAt": 1797429187869,
+  "lastDecisionAt": 1797429187869,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
