@@ -552,6 +552,7 @@ return {
 	["CardArt/site_pont_du_gard"] = 138699166941422,
 	["CardArt/site_rouen_cathedral"] = 87583800356136,
 	["CardArt/site_skara_brae"] = 87174837459264,
+	["CardArt/site_sphinx"] = 80346015700402,
 	["CardArt/story_h_england_1"] = 118411904113736,
 	["CardArt/story_h_france_1"] = 140571397995892,
 	["CardArt/story_h_netherlands_1"] = 122340596789270,
