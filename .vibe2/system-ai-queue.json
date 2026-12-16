@@ -370505,6 +370505,78 @@
       "impactComponents": null,
       "createdAt": "2026-12-16T02:54:18.040Z",
       "updatedAt": "2026-12-16T02:54:18.040Z"
+    },
+    {
+      "id": "sys-qa-source-sync-9ac8ff104e661f0cc2d22940",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/dropbox_inbox.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:be0cf44299633f53ac80e833f61c32fdd1c223e4",
+        "qa-auto-source-head:7c1d569eb7a5c8d7723d9f5530c4ffd518314f91",
+        "qa-auto-source-blob:f9a494f316caeb42f389bab29d356efb87828cd9:tools/devloop/dropbox_inbox.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-roblox-dedicated-experience.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-9a117c6cfd28babe07c51792",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/tools/gen_card_prompts.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8dcf90360337d1a4dde1245f256a671d98a3d655",
+        "qa-auto-source-head:82e47480af519c05b5958cceb3c5c5ff6ee6c575",
+        "qa-auto-source-blob:f46d87506c6618caec3401b61a0540649c1a29bc:roblox-games/mare-essentia/tools/gen_card_prompts.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -373957,6 +374029,16 @@
       "runId": "49699058562",
       "head": "47f34a92406a32ef8372a50dfd450b43e73d0207",
       "createdAt": "2026-12-16T02:09:57.000Z"
+    },
+    {
+      "runId": "49708004482",
+      "head": "7c1d569eb7a5c8d7723d9f5530c4ffd518314f91",
+      "createdAt": "2026-12-16T03:12:22.000Z"
+    },
+    {
+      "runId": "49708208458",
+      "head": "82e47480af519c05b5958cceb3c5c5ff6ee6c575",
+      "createdAt": "2026-12-16T03:13:47.000Z"
     }
   ]
 }

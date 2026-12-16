@@ -240899,7 +240899,10 @@
         "system-ai-handoff-to-reservation:system-ai:49668152018:1",
         "system-ai-handoff-from-reservation:system-ai:49668152018:1",
         "system-ai-handoff-to-reservation:system-ai:49698300869:1",
-        "actions-run:49698300869"
+        "actions-run:49698300869",
+        "system-ai-blocked-task-count:245",
+        "system-ai-handoff-to-reservation:system-ai:49703530216:1",
+        "actions-run:49703530216"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -240917,7 +240920,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:08:00.673Z",
-      "updatedAt": "2026-12-16T02:25:03.695Z"
+      "updatedAt": "2026-12-16T03:20:44.743Z"
     },
     {
       "id": "recovery-f9f51b7f66eb42e3d75b",
@@ -249467,7 +249470,9 @@
         "system-ai-handoff-to-reservation:system-ai:49668152018:1",
         "system-ai-handoff-from-reservation:system-ai:49668152018:1",
         "system-ai-handoff-to-reservation:system-ai:49698300869:1",
-        "actions-run:49698300869"
+        "actions-run:49698300869",
+        "system-ai-handoff-to-reservation:system-ai:49703530216:1",
+        "actions-run:49703530216"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -249485,7 +249490,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:17:42.330Z",
-      "updatedAt": "2026-12-16T02:25:03.492Z"
+      "updatedAt": "2026-12-16T03:20:44.511Z"
     },
     {
       "id": "recovery-51642fb27b4ee133c75b",
@@ -258018,7 +258023,9 @@
         "system-ai-handoff-to-reservation:system-ai:49668152018:1",
         "system-ai-handoff-from-reservation:system-ai:49668152018:1",
         "system-ai-handoff-to-reservation:system-ai:49698300869:1",
-        "actions-run:49698300869"
+        "actions-run:49698300869",
+        "system-ai-handoff-to-reservation:system-ai:49703530216:1",
+        "actions-run:49703530216"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -258036,7 +258043,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T10:41:46.057Z",
-      "updatedAt": "2026-12-16T02:25:03.430Z"
+      "updatedAt": "2026-12-16T03:20:44.417Z"
     },
     {
       "id": "recovery-88a76c5b49488f41e4c8",
@@ -268911,7 +268918,9 @@
         "system-ai-handoff-from-reservation:system-ai:49668152018:1",
         "system-ai-blocked-task-count:65",
         "system-ai-handoff-to-reservation:system-ai:49698300869:1",
-        "actions-run:49698300869"
+        "actions-run:49698300869",
+        "system-ai-handoff-to-reservation:system-ai:49703530216:1",
+        "actions-run:49703530216"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -268929,7 +268938,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-22T00:59:59.005Z",
-      "updatedAt": "2026-12-16T02:25:03.640Z"
+      "updatedAt": "2026-12-16T03:20:44.673Z"
     },
     {
       "id": "recovery-34fb833f2e9882081cb9",
@@ -298311,7 +298320,9 @@
         "system-ai-handoff-to-reservation:system-ai:49668152018:1",
         "system-ai-handoff-from-reservation:system-ai:49668152018:1",
         "system-ai-handoff-to-reservation:system-ai:49698300869:1",
-        "actions-run:49698300869"
+        "actions-run:49698300869",
+        "system-ai-handoff-to-reservation:system-ai:49703530216:1",
+        "actions-run:49703530216"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -298329,7 +298340,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-11-18T05:48:40.335Z",
-      "updatedAt": "2026-12-16T02:25:03.818Z"
+      "updatedAt": "2026-12-16T03:20:44.911Z"
     },
     {
       "id": "recovery-000fe4cf648e182f3ac1",
@@ -345569,7 +345580,18 @@
         "failed-strategy-fingerprint:53ef424b3e56e0e23315dcc4fec23e1c81058638a2e878f9622c5012b8498508",
         "model-output-sha256:2cdd2e3a90b1286e97cadf03cb33f3bb8e0c9fff6c08fe50765cf0debe3899eb",
         "system-ai-handoff-to-reservation:system-ai:49664209486:1",
-        "actions-run:49664209486"
+        "actions-run:49664209486",
+        "system-ai-handoff-to-reservation:system-ai:49668152018:1",
+        "system-ai-handoff-from-reservation:system-ai:49668152018:1",
+        "system-ai-handoff-to-reservation:system-ai:49698300869:1",
+        "actions-run:49698300869",
+        "system-ai-handoff-to-reservation:system-ai:49703530216:1",
+        "actions-run:49703530216",
+        "external-ai-raw-output-sha256:649997e132ab267e46ad49f205e279b5eec2a5edaa7d474113d2050564424210",
+        "system-ai-applied-answer-sha256:649997e132ab267e46ad49f205e279b5eec2a5edaa7d474113d2050564424210",
+        "repair-strategy-fingerprint:161a3b37cbb90adeaaabf07bc540b525c93d54fdea40c201accac7c22608f4b5",
+        "failed-strategy-fingerprint:161a3b37cbb90adeaaabf07bc540b525c93d54fdea40c201accac7c22608f4b5",
+        "model-output-sha256:649997e132ab267e46ad49f205e279b5eec2a5edaa7d474113d2050564424210"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -345587,7 +345609,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-12-02T14:51:00.710Z",
-      "updatedAt": "2026-12-15T23:02:09.053Z"
+      "updatedAt": "2026-12-16T03:20:45.027Z"
     },
     {
       "id": "recovery-b605d61fcfc3c7ec9357",
