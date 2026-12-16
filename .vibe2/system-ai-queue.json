@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "company-system-ai-queue",
-  "policy": "FULL_PROCESS_EXTERNAL_AI_VIBE_COLLABORATION_WITH_VIBE_CAUSAL_LEARNING",
+  "policy": "PRIMARY_AI_SUPERVISED_FREE_EXTERNAL_AI_SYSTEM_WORK",
   "worker": "tools/company-system-ai-worker.mjs",
   "tasks": [
     {
@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:49691358775:1",
+      "reservedAt": "2026-12-16T01:27:00.370Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -3505,7 +3505,8 @@
         "system-ai-handoff-to-reservation:system-ai:49664209486:1",
         "actions-run:49664209486",
         "system-ai-handoff-to-reservation:system-ai:49668152018:1",
-        "system-ai-handoff-from-reservation:system-ai:49668152018:1"
+        "system-ai-handoff-from-reservation:system-ai:49668152018:1",
+        "system-ai-handoff-to-reservation:system-ai:49691358775:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -3521,7 +3522,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-16T00:19:01.637Z"
+      "updatedAt": "2026-12-16T01:27:00.370Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -117097,7 +117098,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117140,12 +117141,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:49691358775:1",
+      "reservedAt": "2026-12-16T01:27:00.370Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -125054,7 +125055,8 @@
         "system-ai-handoff-to-reservation:system-ai:48526652871:1",
         "actions-run:48526652871",
         "system-ai-handoff-to-reservation:system-ai:49469658715:1",
-        "actions-run:49469658715"
+        "actions-run:49469658715",
+        "system-ai-handoff-to-reservation:system-ai:49691358775:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2030,
@@ -125070,7 +125072,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-15T05:31:30.459Z"
+      "updatedAt": "2026-12-16T01:27:00.370Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
@@ -373206,6 +373208,5 @@
       "head": "af77af7177aeeb2958463221cd2b5e270690cdd2",
       "createdAt": "2026-12-15T17:26:27.000Z"
     }
-  ],
-  "updatedAt": "2026-12-16T01:19:22.677Z"
+  ]
 }
