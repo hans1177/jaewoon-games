@@ -211,4 +211,160 @@ function Appearance.newQueue(defer,delay,isCurrent,tryAppearance)
 	end
 	return {request=request,cancel=cancel}
 end
+
+-- The approved Edo men's source is already weighted. Other source models retain
+-- their existing rigid fit until an exact native skin is verified.
+local edoTargets = {
+	Root = "HumanoidRootPart", LowerTorso = "LowerTorso", UpperTorso = "UpperTorso", Head = "Head",
+	LeftUpperArm = "LeftUpperArm", LeftLowerArm = "LeftLowerArm", RightUpperArm = "RightUpperArm", RightLowerArm = "RightLowerArm",
+	LeftUpperLeg = "LeftUpperLeg", LeftLowerLeg = "LeftLowerLeg", RightUpperLeg = "RightUpperLeg", RightLowerLeg = "RightLowerLeg",
+}
+local edoKey, edoId = "captain_source_edo_m", 114182035150475
+
+local function edoPiece(name)
+	local stem = name:lower():gsub("%.%d+$", "")
+	if stem == "hakama divided pleats" then
+		return { "LowerTorso", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" }
+	end
+	if stem == "cut sleeve -1" then return { "UpperTorso", "RightUpperArm", "RightLowerArm" } end
+	if stem == "cut sleeve 1" then return { "UpperTorso", "LeftUpperArm", "LeftLowerArm" } end
+	if stem == "sleeve facing -1" then return { "RightLowerArm" } end
+	if stem == "sleeve facing 1" then return { "LeftLowerArm" } end
+	if stem == "narrow kosode waist sash" then return { "LowerTorso" } end
+	if stem == "cut garment body edo-m" or stem == "cloth collar line" or stem == "inner collar" then
+		return { "UpperTorso" }
+	end
+	return nil
+end
+
+function Appearance.edoSkin(model, key, id)
+	if key ~= edoKey or id ~= edoId then return nil end
+	local all = model:GetDescendants()
+	local byMesh, bindings = {}, {}
+	local meshCount, hakamaCount = 0, 0
+	for _, item in all do
+		if item:IsA("MeshPart") and item.MeshId ~= "" and item.Transparency < 0.95 then
+			local required = edoPiece(item.Name)
+			if not required then return nil end
+			local width = #required
+			byMesh[item] = { required = required, names = {} }
+			meshCount += 1
+			if width == 5 then hakamaCount += 1 end
+		end
+	end
+	if meshCount ~= 10 or hakamaCount ~= 2 then return nil end
+	for _, bone in all do
+		if not bone:IsA("Bone") then continue end
+		local joint = edoTargets[bone.Name]
+		if not joint then return nil end
+		local parent = bone.Parent
+		while parent and parent:IsA("Bone") do parent = parent.Parent end
+		local map = parent and byMesh[parent]
+		if not map or map.names[bone.Name] then return nil end
+		map.names[bone.Name] = true
+		table.insert(bindings, { bone = bone, joint = joint })
+	end
+	for _, map in byMesh do
+		for _, name in map.required do
+			if not map.names[name] then return nil end
+		end
+	end
+	return bindings
+end
+
+-- Capture bind offsets before any animation. Do not use TransformedWorldCFrame
+-- for an unparented source or add the motion twice through limb welds.
+function Appearance.bindEdoSkin(bindings, character, root, neutral)
+	for _, binding in bindings do
+		local part = character:FindFirstChild(binding.joint)
+		if not part or not part:IsA("BasePart") or not neutral[part] then return false end
+	end
+	for _, binding in bindings do
+		local bone = binding.bone
+		local f, parent = bone.CFrame, bone.Parent
+		while parent and parent:IsA("Bone") do
+			f = parent.CFrame * f
+			parent = parent.Parent
+		end
+		local part = character:FindFirstChild(binding.joint)
+		local inRoot = root.CFrame:ToObjectSpace(parent.CFrame * f)
+		bone:SetAttribute("MareCaptainBindOffset", neutral[part]:ToObjectSpace(inRoot))
+		bone.Transform = f:ToObjectSpace(f)
+	end
+	return true
+end
+
+local playerCache = setmetatable({}, { __mode = "k" })
+local sweep, elapsed = 0, 0
+local visibleSkins = {}
+
+local function collectLiveSkin(character, garment)
+	local expected = garment:GetAttribute("MareCaptainSkinCount")
+	if garment:GetAttribute("RegisteredAssetId") ~= edoId or garment:GetAttribute("CaptainSourceKey") ~= edoKey
+		or type(expected) ~= "number" or expected < 10 or expected > 120 then return nil end
+	local list, boneMap = {}, {}
+	for _, bone in garment:GetDescendants() do
+		if not bone:IsA("Bone") then continue end
+		local joint = edoTargets[bone.Name]
+		local target = joint and character:FindFirstChild(joint)
+		local offset = bone:GetAttribute("MareCaptainBindOffset")
+		if not target or not target:IsA("BasePart") or typeof(offset) ~= typeof(bone.CFrame) then return nil end
+		local depth, parent = 0, bone.Parent
+		while parent and parent:IsA("Bone") do depth += 1; parent = parent.Parent end
+		local row = { bone = bone, part = target, offset = offset, depth = depth }
+		boneMap[bone] = row
+		table.insert(list, row)
+	end
+	if #list ~= expected then return nil end
+	table.sort(list, function(a, b) return a.depth < b.depth end)
+	for _, row in list do row.parent = boneMap[row.bone.Parent] end
+	return { garment = garment, list = list }
+end
+
+-- Bone.Transform does not replicate. Piggyback on the existing client visual
+-- update after the body animation; never modify the avatar rig itself.
+function Appearance.updateEdoSkin(dt, players, camera)
+	if dt > 1 then sweep = 0; elapsed = 0 end
+	sweep += dt
+	elapsed += dt
+	if sweep >= 0.25 then
+		sweep = 0
+		table.clear(visibleSkins)
+		for _, player in players:GetPlayers() do
+			local character = player.Character
+			local garment = character and character:FindFirstChild("CaptainOutfit")
+			if garment and garment:IsA("Model") and garment:GetAttribute("MareCaptainSkinCount") then
+				local root = character:FindFirstChild("HumanoidRootPart")
+				local localPlayer = player == players.LocalPlayer
+				if localPlayer or (camera and root and root:IsA("BasePart") and (camera.CFrame.Position - root.Position).Magnitude < 60) then
+					local cached = playerCache[player]
+					if not cached or cached.garment ~= garment then
+						cached = collectLiveSkin(character, garment)
+						playerCache[player] = cached
+					end
+					if cached then table.insert(visibleSkins, cached) end
+				end
+			else
+				playerCache[player] = nil
+			end
+		end
+	end
+	if elapsed < 1 / 30 then return end
+	elapsed = 0
+	for _, cached in visibleSkins do
+		if not cached.garment.Parent then continue end
+		for _, row in cached.list do
+			local bone, part = row.bone, row.part
+			local parent = bone.Parent
+			row.live = nil
+			if not parent or not part.Parent then continue end
+			local parentLive = if row.parent then row.parent.live elseif parent:IsA("BasePart") then parent.CFrame else nil
+			if parentLive then
+				row.live = part.CFrame * row.offset
+				bone.Transform = (parentLive * bone.CFrame):ToObjectSpace(row.live)
+			end
+		end
+	end
+end
+
 return Appearance
