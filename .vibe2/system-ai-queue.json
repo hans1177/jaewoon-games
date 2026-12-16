@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -1995,7 +1995,7 @@
       "failureSignature": "FAIL",
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 21,
-      "previousReservationId": "system-ai:49863773294:1",
+      "previousReservationId": "system-ai:49912938990:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:49912938990:1",
-      "reservedAt": "2026-12-16T21:55:01.220Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "source-mutation-required-before-revalidation",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -3579,7 +3579,8 @@
         "model-output-sha256:50eea4a86bc87ef6850432bf97c9d07659ef0317b0cd9ee86b3a2465f1866aba",
         "system-ai-handoff-to-reservation:system-ai:49863773294:1",
         "system-ai-handoff-from-reservation:system-ai:49863773294:1",
-        "system-ai-handoff-to-reservation:system-ai:49912938990:1"
+        "system-ai-handoff-to-reservation:system-ai:49912938990:1",
+        "actions-run:49912938990"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -3595,7 +3596,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-16T21:55:01.220Z"
+      "updatedAt": "2026-12-16T22:04:20.470Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -117171,7 +117172,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117206,7 +117207,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 121,
-      "previousReservationId": "system-ai:49691358775:1",
+      "previousReservationId": "system-ai:49912938990:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -117214,12 +117215,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:49912938990:1",
-      "reservedAt": "2026-12-16T21:55:01.220Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -125131,7 +125132,8 @@
         "actions-run:49469658715",
         "system-ai-handoff-to-reservation:system-ai:49691358775:1",
         "actions-run:49691358775",
-        "system-ai-handoff-to-reservation:system-ai:49912938990:1"
+        "system-ai-handoff-to-reservation:system-ai:49912938990:1",
+        "actions-run:49912938990"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2030,
@@ -125147,7 +125149,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-16T21:55:01.220Z"
+      "updatedAt": "2026-12-16T22:04:20.470Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
