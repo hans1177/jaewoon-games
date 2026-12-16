@@ -1,58 +1,46 @@
 {
-  "runId": "49812694817",
+  "runId": "49897097092",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
-  "scriptSha256": "9af25e3db28c5de95a022422826b922c5196749f3195fda7e9b88ac8a4d1cef0",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
+  "scriptSha256": "b1b6c23c936d16f1fb3a593572d34772cb6accbd7e6b9670cef2ca0385bb0b7d",
   "portBatch": null,
-  "sourceRevision": "f58af1bcf5620d2c7f78588e53b0ca5940f4e617",
+  "sourceRevision": "dafb78ba0979ad95fec4dafc5162f9523da3d444",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49812694817",
+    "name": "studio-frames-49897097092",
     "retentionDays": 1,
-    "runId": "49812694817"
+    "runId": "49897097092"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "72f68fea8f258d98b65d6213659ea2198a9842f2",
+  "mainShaAtArchive": "4c840692e36da1576e278ae4b57c8eefcfa8a73d",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 42,
-    "completedSteps": 39,
+    "plannedSteps": 24,
+    "completedSteps": 24,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 5,
-    "abortedEarly": true
+    "plannedFrames": 3,
+    "capturedFrames": 3,
+    "abortedEarly": false
   },
   "errors": [
-    "step38:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD_FOCUSED). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
-    "stop:MCP timeout: tools/call"
+    "STUDIO_VIDEO_CAPTURE_FAILED"
   ],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          38
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 3,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": [
-      "stop:MCP timeout: tools/call"
+      "STUDIO_VIDEO_CAPTURE_FAILED"
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "f58af1bcf5620d2c7f78588e53b0ca5940f4e617",
+    "sourceRevision": "dafb78ba0979ad95fec4dafc5162f9523da3d444",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -439,10 +427,12 @@
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "k0_deck",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "k0_deck-0.jpg"
+      ]
     },
     {
       "step": 6,
@@ -453,26 +443,26 @@
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "capture",
-      "name": "f_trade",
-      "status": "PASS",
-      "screenshots": [
-        "f_trade-0.jpg"
-      ]
-    },
-    {
-      "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "capture",
+      "name": "k1_practice",
+      "status": "PASS",
+      "screenshots": [
+        "k1_practice-0.jpg"
+      ]
     },
     {
       "step": 10,
@@ -497,23 +487,21 @@
     },
     {
       "step": 13,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "capture",
-      "name": "f_route",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "f_route-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 15,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -527,37 +515,37 @@
     },
     {
       "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 20,
+      "step": 18,
       "type": "capture",
-      "name": "f_yard",
+      "name": "k2_tactics_hand",
       "status": "PASS",
       "screenshots": [
-        "f_yard-0.jpg"
+        "k2_tactics_hand-0.jpg"
       ]
     },
     {
-      "step": 21,
+      "step": 19,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -575,271 +563,78 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "capture",
-      "name": "f_quest",
-      "status": "PASS",
-      "screenshots": [
-        "f_quest-0.jpg"
-      ]
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "capture",
-      "name": "f_codex",
-      "status": "PASS",
-      "screenshots": [
-        "f_codex-0.jpg"
-      ]
-    },
-    {
-      "step": 33,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "capture",
-      "name": "f_status",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
-    },
-    {
-      "step": 39,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "f_codex-0.jpg",
-      "sha256": "cc181d2209ca1e7d3c6dc8fef3d3243f819153ba4968b8f20f1fe708f8b57c41",
-      "comparison": "DIMENSIONS_CHANGED",
+      "name": "k0_deck-0.jpg",
+      "sha256": "c783bbc198383687c1042676e6a86854346c8de940dd92b66db30189fd0d9cc0",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 735,
-      "baseline": {
-        "runId": "49678292403",
-        "name": "f_codex-0.jpg",
-        "sha256": "f56135431d833dcd4c50f43b9c4be4554e8d29d66753cda1226649175d1cc689",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49897097092"
     },
     {
-      "name": "f_quest-0.jpg",
-      "sha256": "7932c2380db0ab3cc66a8c051eabe94e31dabde54ba6f79bf8943112a279d9b2",
-      "comparison": "DIMENSIONS_CHANGED",
+      "name": "k1_practice-0.jpg",
+      "sha256": "c783bbc198383687c1042676e6a86854346c8de940dd92b66db30189fd0d9cc0",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 735,
-      "baseline": {
-        "runId": "49678292403",
-        "name": "f_quest-0.jpg",
-        "sha256": "71d443338277b63b98f4dee1b58ea0a613a2fa54dae983f98efea6990c814708",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49897097092"
     },
     {
-      "name": "f_route-0.jpg",
-      "sha256": "b85bf6a5642b526e22583c673310bcfeb68831029948cfdb4de310156562fd1e",
-      "comparison": "DIMENSIONS_CHANGED",
+      "name": "k2_tactics_hand-0.jpg",
+      "sha256": "c783bbc198383687c1042676e6a86854346c8de940dd92b66db30189fd0d9cc0",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 735,
-      "baseline": {
-        "runId": "49678292403",
-        "name": "f_route-0.jpg",
-        "sha256": "2abff0c6afffc9855c63fe1ec2a513a2f40d021ee1811df4fc1ef55fa4363945",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
-    },
-    {
-      "name": "f_trade-0.jpg",
-      "sha256": "e14e7cbba38e73e7b12f09b47506dab1518dc2138044528c90c2e6d7502db850",
-      "comparison": "DIMENSIONS_CHANGED",
-      "width": 1666,
-      "height": 735,
-      "baseline": {
-        "runId": "49678292403",
-        "name": "f_trade-0.jpg",
-        "sha256": "1f0bb817c8a60beaf479bb37a740a45ea6a6cc5fa5b4fd5110a65a0f47986b38",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
-    },
-    {
-      "name": "f_yard-0.jpg",
-      "sha256": "154933c7306e3dc8fdd99a22457ddc90f5364fbd806b74d4fec921a2aeaaa067",
-      "comparison": "DIMENSIONS_CHANGED",
-      "width": 1666,
-      "height": 735,
-      "baseline": {
-        "runId": "49678292403",
-        "name": "f_yard-0.jpg",
-        "sha256": "5e7d3c50ab74eba2582a24bd85b135dbd3ed762e9a4dd3d6daf57d0cee884200",
-        "width": 1311,
-        "height": 490,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49897097092"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 5,
+    "checked": 3,
     "invalid": 0,
-    "uniqueImages": 5,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [],
+    "duplicateGroups": [
+      {
+        "sha256": "c783bbc198383687c1042676e6a86854346c8de940dd92b66db30189fd0d9cc0",
+        "names": [
+          "k0_deck-0.jpg",
+          "k1_practice-0.jpg",
+          "k2_tactics_hand-0.jpg"
+        ],
+        "scenes": [],
+        "conflicting": false
+      }
+    ],
     "images": [
       {
-        "name": "f_codex-0.jpg",
-        "bytes": 337861,
+        "name": "k0_deck-0.jpg",
+        "bytes": 360970,
         "width": 1666,
         "height": 735,
         "status": "PASS"
       },
       {
-        "name": "f_quest-0.jpg",
-        "bytes": 361103,
+        "name": "k1_practice-0.jpg",
+        "bytes": 360970,
         "width": 1666,
         "height": 735,
         "status": "PASS"
       },
       {
-        "name": "f_route-0.jpg",
-        "bytes": 264209,
-        "width": 1666,
-        "height": 735,
-        "status": "PASS"
-      },
-      {
-        "name": "f_trade-0.jpg",
-        "bytes": 205955,
-        "width": 1666,
-        "height": 735,
-        "status": "PASS"
-      },
-      {
-        "name": "f_yard-0.jpg",
-        "bytes": 254216,
+        "name": "k2_tactics_hand-0.jpg",
+        "bytes": 360970,
         "width": 1666,
         "height": 735,
         "status": "PASS"
@@ -848,5 +643,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "49678292403"
+  "previousRunId": null
 }

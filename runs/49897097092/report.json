@@ -1,0 +1,247 @@
+{
+ "sourceRevision": "dafb78ba0979ad95fec4dafc5162f9523da3d444",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "DEV Deck\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "k0_deck",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CHK deck view=1332x588 texts=141 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "DEV Practice\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "k1_practice",
+   "files": 1
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "CHK practice view=1332x588 texts=141 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "DEVRESULT Practice false Players.Anyanguy1980.PlayerScripts.Client.Game:32941: attempt to index nil with 'practice'\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "ERR Client count=0\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Server",
+   "out": "TAC_START ok=false\ntext"
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "x\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "DEV Tactics\ntext"
+  },
+  {
+   "step": 18,
+   "capture": "k2_tactics_hand",
+   "files": 1
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "CHK tactics view=1332x588 texts=141 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "HAND none\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "ERR Client count=0\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Server",
+   "out": "ERR Server count=11 ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \" ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\n  \"code\": \"\ntext"
+  }
+ ],
+ "errors": [
+  "STUDIO_VIDEO_CAPTURE_FAILED"
+ ],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35008
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 5452
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 4008
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 684
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 3011
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 1753
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 1060
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 1334
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 9001
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 2610
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 1260
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 1284
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 1250
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 3905
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 3305
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 3510
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 1441
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 3512
+  },
+  {
+   "step": 18,
+   "type": "capture",
+   "elapsedMs": 3652
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 1555
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 3663
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 1507
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 1008
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 1921
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 24,
+  "completedSteps": 24,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 3,
+  "capturedFrames": 3,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "FAILED",
+  "error": "STUDIO_VIDEO_COVERAGE_INCOMPLETE"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": [
+   "STUDIO_VIDEO_CAPTURE_FAILED"
+  ]
+ }
+}
