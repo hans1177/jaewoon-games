@@ -289,7 +289,7 @@ function Appearance.bindEdoSkin(bindings, character, root, neutral)
 		local part = character:FindFirstChild(binding.joint)
 		local inRoot = root.CFrame:ToObjectSpace(parent.CFrame * f)
 		bone:SetAttribute("MareCaptainBindOffset", neutral[part]:ToObjectSpace(inRoot))
-		bone.Transform = CFrame.identity
+		bone.Transform = f:ToObjectSpace(f)
 	end
 	return true
 end
@@ -308,7 +308,7 @@ local function collectLiveSkin(character, garment)
 		local joint = edoTargets[bone.Name]
 		local target = joint and character:FindFirstChild(joint)
 		local offset = bone:GetAttribute("MareCaptainBindOffset")
-		if not target or not target:IsA("BasePart") or typeof(offset) ~= "CFrame" then return nil end
+		if not target or not target:IsA("BasePart") or typeof(offset) ~= typeof(bone.CFrame) then return nil end
 		local depth, parent = 0, bone.Parent
 		while parent and parent:IsA("Bone") do depth += 1; parent = parent.Parent end
 		local row = { bone = bone, part = target, offset = offset, depth = depth }
