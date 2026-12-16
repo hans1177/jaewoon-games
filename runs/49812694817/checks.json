@@ -1,41 +1,42 @@
 {
-  "runId": "49597208397",
+  "runId": "49812694817",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
+  "scriptSha256": "9af25e3db28c5de95a022422826b922c5196749f3195fda7e9b88ac8a4d1cef0",
   "portBatch": null,
-  "sourceRevision": "b0a06db4df12011bf322d6e6ff09728c5ee925c1",
+  "sourceRevision": "f58af1bcf5620d2c7f78588e53b0ca5940f4e617",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49597208397",
+    "name": "studio-frames-49812694817",
     "retentionDays": 1,
-    "runId": "49597208397"
+    "runId": "49812694817"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "a6326cbe5c54fc3930ff982f302b2958a6cc661d",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "72f68fea8f258d98b65d6213659ea2198a9842f2",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
   "summary": {
-    "plannedSteps": 102,
-    "completedSteps": 12,
+    "plannedSteps": 42,
+    "completedSteps": 39,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 24,
-    "capturedFrames": 1,
+    "plannedFrames": 6,
+    "capturedFrames": 5,
     "abortedEarly": true
   },
   "errors": [
-    "step11:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:78: NPC_GROUND_MOVEMENT_EVIDENCE_MISSING | text"
+    "step38:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD_FOCUSED). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
+    "stop:MCP timeout: tools/call"
   ],
   "compositeErrors": {
     "groups": [
       {
-        "signature": "NPC_GROUND_MOVEMENT_EVIDENCE_MISSING",
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
         "count": 1,
         "steps": [
-          11
+          38
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,12 +45,14 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 90,
+    "remainingSteps": 3,
     "consoleErrors": [],
-    "otherErrors": []
+    "otherErrors": [
+      "stop:MCP timeout: tools/call"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "b0a06db4df12011bf322d6e6ff09728c5ee925c1",
+    "sourceRevision": "f58af1bcf5620d2c7f78588e53b0ca5940f4e617",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -415,28 +418,28 @@
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 4,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
+      "step": 4,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -457,225 +460,233 @@
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "f_trade",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "f_trade-0.jpg"
+      ]
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "life_london_over",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "life_london_over-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 11,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 12,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
       "type": "capture",
-      "name": "life_london_close1",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "f_route",
+      "status": "PASS",
+      "screenshots": [
+        "f_route-0.jpg"
+      ]
     },
     {
       "step": 15,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "capture",
-      "name": "life_london_lod_near",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "f_yard",
+      "status": "PASS",
+      "screenshots": [
+        "f_yard-0.jpg"
+      ]
     },
     {
       "step": 21,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
-      "type": "capture",
-      "name": "life_london_lod_mid",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "f_quest",
+      "status": "PASS",
+      "screenshots": [
+        "f_quest-0.jpg"
+      ]
     },
     {
       "step": 27,
-      "type": "capture",
-      "name": "life_london_lod_far",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 29,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 30,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 31,
-      "type": "capture",
-      "name": "life_london_lod_return",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 32,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "f_codex",
+      "status": "PASS",
+      "screenshots": [
+        "f_codex-0.jpg"
+      ]
     },
     {
       "step": 33,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 34,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 35,
-      "type": "capture",
-      "name": "life_london_close2",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 36,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 37,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 38,
       "type": "capture",
-      "name": "life_london_close3",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "f_status",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 39,
@@ -686,433 +697,13 @@
     },
     {
       "step": 40,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 41,
-      "type": "capture",
-      "name": "life_london_close4",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 44,
-      "type": "capture",
-      "name": "life_london_close5",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 45,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 46,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 47,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 48,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 49,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 50,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 51,
-      "type": "capture",
-      "name": "life_london_later",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 52,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 53,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 54,
-      "type": "capture",
-      "name": "life_london_later1",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 55,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 56,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 57,
-      "type": "capture",
-      "name": "life_london_later2",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 58,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 59,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 60,
-      "type": "capture",
-      "name": "life_london_later3",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 61,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 62,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 63,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 64,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 65,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 66,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 67,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 68,
-      "type": "capture",
-      "name": "life_nagasaki_over",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 69,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 70,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 71,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 72,
-      "type": "capture",
-      "name": "life_nagasaki_close1",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 73,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 74,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 75,
-      "type": "capture",
-      "name": "life_nagasaki_close2",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 76,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 77,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 78,
-      "type": "capture",
-      "name": "life_nagasaki_close3",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 79,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 80,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 81,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 82,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 83,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 84,
-      "type": "capture",
-      "name": "resident_trial_outfit_italy_vest_female_front",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 85,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 86,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 87,
-      "type": "capture",
-      "name": "resident_trial_outfit_italy_vest_female_side",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 88,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 89,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 90,
-      "type": "capture",
-      "name": "resident_trial_outfit_italy_vest_female_back",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 91,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 92,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 93,
-      "type": "capture",
-      "name": "resident_trial_outfit_italy_vest_male_front",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 94,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 95,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 96,
-      "type": "capture",
-      "name": "resident_trial_outfit_italy_vest_male_side",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 97,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 98,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 99,
-      "type": "capture",
-      "name": "resident_trial_outfit_italy_vest_male_back",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 100,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 101,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
@@ -1121,34 +712,141 @@
   ],
   "screenshotComparison": [
     {
-      "name": "life_london_over-0.jpg",
-      "sha256": "c00c8869798717b397ff8f55703d046a0f01e594044ce4dd77e368f6200cc50d",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 490,
-      "baseline": null,
+      "name": "f_codex-0.jpg",
+      "sha256": "cc181d2209ca1e7d3c6dc8fef3d3243f819153ba4968b8f20f1fe708f8b57c41",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 1666,
+      "height": 735,
+      "baseline": {
+        "runId": "49678292403",
+        "name": "f_codex-0.jpg",
+        "sha256": "f56135431d833dcd4c50f43b9c4be4554e8d29d66753cda1226649175d1cc689",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49597208397"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
+    },
+    {
+      "name": "f_quest-0.jpg",
+      "sha256": "7932c2380db0ab3cc66a8c051eabe94e31dabde54ba6f79bf8943112a279d9b2",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 1666,
+      "height": 735,
+      "baseline": {
+        "runId": "49678292403",
+        "name": "f_quest-0.jpg",
+        "sha256": "71d443338277b63b98f4dee1b58ea0a613a2fa54dae983f98efea6990c814708",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
+    },
+    {
+      "name": "f_route-0.jpg",
+      "sha256": "b85bf6a5642b526e22583c673310bcfeb68831029948cfdb4de310156562fd1e",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 1666,
+      "height": 735,
+      "baseline": {
+        "runId": "49678292403",
+        "name": "f_route-0.jpg",
+        "sha256": "2abff0c6afffc9855c63fe1ec2a513a2f40d021ee1811df4fc1ef55fa4363945",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
+    },
+    {
+      "name": "f_trade-0.jpg",
+      "sha256": "e14e7cbba38e73e7b12f09b47506dab1518dc2138044528c90c2e6d7502db850",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 1666,
+      "height": 735,
+      "baseline": {
+        "runId": "49678292403",
+        "name": "f_trade-0.jpg",
+        "sha256": "1f0bb817c8a60beaf479bb37a740a45ea6a6cc5fa5b4fd5110a65a0f47986b38",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
+    },
+    {
+      "name": "f_yard-0.jpg",
+      "sha256": "154933c7306e3dc8fdd99a22457ddc90f5364fbd806b74d4fec921a2aeaaa067",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 1666,
+      "height": 735,
+      "baseline": {
+        "runId": "49678292403",
+        "name": "f_yard-0.jpg",
+        "sha256": "5e7d3c50ab74eba2582a24bd85b135dbd3ed762e9a4dd3d6daf57d0cee884200",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49678292403"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49812694817"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 5,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 5,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "life_london_over-0.jpg",
-        "bytes": 198864,
-        "width": 1311,
-        "height": 490,
+        "name": "f_codex-0.jpg",
+        "bytes": 337861,
+        "width": 1666,
+        "height": 735,
+        "status": "PASS"
+      },
+      {
+        "name": "f_quest-0.jpg",
+        "bytes": 361103,
+        "width": 1666,
+        "height": 735,
+        "status": "PASS"
+      },
+      {
+        "name": "f_route-0.jpg",
+        "bytes": 264209,
+        "width": 1666,
+        "height": 735,
+        "status": "PASS"
+      },
+      {
+        "name": "f_trade-0.jpg",
+        "bytes": 205955,
+        "width": 1666,
+        "height": 735,
+        "status": "PASS"
+      },
+      {
+        "name": "f_yard-0.jpg",
+        "bytes": 254216,
+        "width": 1666,
+        "height": 735,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "49678292403"
 }

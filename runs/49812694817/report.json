@@ -1,0 +1,683 @@
+{
+ "sourceRevision": "f58af1bcf5620d2c7f78588e53b0ca5940f4e617",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext",
+   "recoveredAfterPlayClientUnreachable": true
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "INTRO name=true comp=true\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "DEV Tab trade\ntext"
+  },
+  {
+   "step": 8,
+   "capture": "f_trade",
+   "files": 1
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "CHK deck view=1332x588 texts=185 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:trade true nil\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "killed=true\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "DEV Tab route\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "f_route",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "CHK deck view=1332x588 texts=326 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:route true nil\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "DEV Tab yard\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "f_yard",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "CHK deck view=1332x588 texts=56 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:yard true nil\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "DEV Tab quest\ntext"
+  },
+  {
+   "step": 26,
+   "capture": "f_quest",
+   "files": 1
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "CHK deck view=1332x588 texts=62 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:quest true nil\ntext"
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "DEV Tab codex\ntext"
+  },
+  {
+   "step": 32,
+   "capture": "f_codex",
+   "files": 1
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "CHK deck view=1332x588 texts=850 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:codex true nil\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "DEV Tab status\ntext"
+  }
+ ],
+ "errors": [
+  "step38:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD_FOCUSED). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
+  "stop:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 38,
+   "type": "capture",
+   "context": null,
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD_FOCUSED). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35013
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 14269
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 4010
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 3706
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 2008
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 1224
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 3007
+  },
+  {
+   "step": 8,
+   "type": "capture",
+   "elapsedMs": 3100
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 1909
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 1360
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 1898
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 2082
+  },
+  {
+   "step": 13,
+   "type": "wait",
+   "elapsedMs": 3006
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 3526
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 1435
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 1787
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 1330
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 1858
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 3005
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 2371
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 1569
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 1568
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 1259
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 2294
+  },
+  {
+   "step": 25,
+   "type": "wait",
+   "elapsedMs": 3006
+  },
+  {
+   "step": 26,
+   "type": "capture",
+   "elapsedMs": 2405
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 1277
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 1358
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 2518
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 2104
+  },
+  {
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 3013
+  },
+  {
+   "step": 32,
+   "type": "capture",
+   "elapsedMs": 3733
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 2390
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 1693
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 4419
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 6810
+  },
+  {
+   "step": 37,
+   "type": "wait",
+   "elapsedMs": 3009
+  },
+  {
+   "step": 38,
+   "type": "capture",
+   "elapsedMs": 19627
+  }
+ ],
+ "consoleCapture": {
+  "captured": false,
+  "contexts": [],
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 42,
+  "completedSteps": 39,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 5,
+  "abortedEarly": true
+ },
+ "recoveries": [
+  {
+   "step": 1,
+   "kind": "STUDIO_MCP_PLAYCLIENT_UNREACHABLE",
+   "reconnected": true,
+   "retry": "PASS",
+   "waitedMs": 5162
+  }
+ ],
+ "abortDiagnostics": {
+  "step": 38,
+  "type": "capture",
+  "elapsedMs": 9603,
+  "context": null,
+  "lastScreenshot": "f_codex",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": false,
+    "error": "MCP timeout: tools/call"
+   },
+   "Server": {
+    "reachable": false,
+    "error": "MCP timeout: tools/call"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-8736",
+  "sourceRevision": "f58af1bcf5620d2c7f78588e53b0ca5940f4e617",
+  "startedAt": "2026-12-16T13:55:44.948Z",
+  "endedAt": "2026-12-16T13:58:24.134Z",
+  "durationSeconds": 159.25,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "12736/637",
+  "bytes": 2531956,
+  "sha256": "ed566bcd546362db28ad098841c3360c32a3790fcb4aff02b5cdd7bee649b0c3",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.725
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.738
+   },
+   {
+    "step": 2,
+    "type": "wait",
+    "name": "",
+    "seconds": 50.007
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 54.017
+   },
+   {
+    "step": 4,
+    "type": "wait",
+    "name": "",
+    "seconds": 57.723
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 59.731
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 60.955
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 63.457
+   },
+   {
+    "step": 8,
+    "type": "capture",
+    "name": "f_trade",
+    "seconds": 66.466
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 69.566
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 71.475
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 72.835
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 74.733
+   },
+   {
+    "step": 13,
+    "type": "wait",
+    "name": "",
+    "seconds": 76.815
+   },
+   {
+    "step": 14,
+    "type": "capture",
+    "name": "f_route",
+    "seconds": 79.821
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 83.347
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 84.782
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 86.569
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.899
+   },
+   {
+    "step": 19,
+    "type": "wait",
+    "name": "",
+    "seconds": 89.757
+   },
+   {
+    "step": 20,
+    "type": "capture",
+    "name": "f_yard",
+    "seconds": 92.762
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.133
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.702
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 98.27
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.529
+   },
+   {
+    "step": 25,
+    "type": "wait",
+    "name": "",
+    "seconds": 101.823
+   },
+   {
+    "step": 26,
+    "type": "capture",
+    "name": "f_quest",
+    "seconds": 104.829
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 107.234
+   },
+   {
+    "step": 28,
+    "type": "luau",
+    "name": "",
+    "seconds": 108.511
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.869
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.387
+   },
+   {
+    "step": 31,
+    "type": "wait",
+    "name": "",
+    "seconds": 114.491
+   },
+   {
+    "step": 32,
+    "type": "capture",
+    "name": "f_codex",
+    "seconds": 117.504
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.237
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.627
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 125.32
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 129.739
+   },
+   {
+    "step": 37,
+    "type": "wait",
+    "name": "",
+    "seconds": 136.549
+   },
+   {
+    "step": 38,
+    "type": "capture",
+    "name": "f_status",
+    "seconds": 139.558
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     38
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 3,
+  "consoleErrors": [],
+  "otherErrors": [
+   "stop:MCP timeout: tools/call"
+  ]
+ }
+}
