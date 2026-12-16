@@ -3389,3 +3389,11 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | geo_sound_survey.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_sound_survey.png |
 | `cardart/` | site_copenhagen_castle.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_copenhagen_castle.png |
 | `cardart/` | geo_skerries.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_skerries.png |
+| `cardart/` | geo_gulf_finland.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_gulf_finland.png |
+| `cardart/` | bot_juniper.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_juniper.png |
+| `cardart/` | min_amber_raw.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/min_amber_raw.png |
+| `cardart/` | zoo_eider.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_eider.png |
+| `cardart/` | zoo_puffin.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_puffin.png |
+| `cardart/` | zoo_elk.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_elk.png |
+| `cardart/` | geo_fjord.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_fjord.png |
+| `cardart/` | site_bryggen.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_bryggen.png |

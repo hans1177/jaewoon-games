@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 02:40 UTC
+갱신: 2026-12-16 03:08 UTC
 
 ## 전체 대기·재검사
 
@@ -10,7 +10,7 @@
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 11 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 59 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 62 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
@@ -26,6 +26,14 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T03:08Z | `/Vibe2Transfer/inbox/CardArt/geo_gulf_finland.png` | 후보 반입 |  |
+| 2026-12-16T03:08Z | `/Vibe2Transfer/inbox/CardArt/bot_juniper.png` | 후보 반입 |  |
+| 2026-12-16T03:08Z | `/Vibe2Transfer/inbox/CardArt/min_amber_raw.png` | 후보 반입 |  |
+| 2026-12-16T03:08Z | `/Vibe2Transfer/inbox/CardArt/zoo_eider.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-16T03:08Z | `/Vibe2Transfer/inbox/CardArt/zoo_puffin.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-16T03:08Z | `/Vibe2Transfer/inbox/CardArt/zoo_elk.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-16T03:08Z | `/Vibe2Transfer/inbox/CardArt/geo_fjord.png` | 후보 반입 |  |
+| 2026-12-16T03:08Z | `/Vibe2Transfer/inbox/CardArt/site_bryggen.png` | 후보 반입 |  |
 | 2026-12-16T02:40Z | `/Vibe2Transfer/inbox/CardArt/site_copenhagen_castle.png` | 후보 반입 |  |
 | 2026-12-16T02:40Z | `/Vibe2Transfer/inbox/CardArt/geo_skerries.png` | 후보 반입 |  |
 | 2026-12-16T02:24Z | `/Vibe2Transfer/inbox/CardArt/geo_sound_survey.png` | 후보 반입 |  |
@@ -98,11 +106,3 @@
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_salmon.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_cod.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_orca.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_arctic_fox.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_walrus.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_narwhal.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_whale_shark.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_dugong.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_penguin.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_komodo.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
