@@ -31314,6 +31314,7 @@ end
 	local function closeDlg()
 		if dlg then introTrace("close:" .. tostring(H.introDlgStep) .. ":" .. string.sub(debug.traceback("", 2):gsub("%s+", " "), 1, 120)) end
 		H.introDlgStep = nil
+		H.introDlgCompanionFull = nil
 		if dlg then
 			dlg:Destroy()
 			dlg = nil
@@ -32131,7 +32132,11 @@ end
 	local runStepBody
 	local function runStep(step)
 		runStepBody(step)
-		if dlg then H.introDlgStep = step end
+		if dlg then
+			H.introDlgStep = step
+			local companion = view and view.captain and view.captain.companion
+			H.introDlgCompanionFull = if step == "companion" then companion ~= nil and companion.full == true else nil
+		end
 	end
 	function runStepBody(step)
 		-- [안내창 단계 기록] 지연(task.defer) 기록은 다음 단계 창이 열린 뒤에 옛 단계 이름을 덮어써
@@ -32273,8 +32278,10 @@ end
 				openingShown = false
 			end
 			local c = view and view.captain
-			-- 서버에서 이미 다음 단계로 넘어갔는데 옛 안내창이 남아 있으면 닫는다 (화면에 갇히지 않게)
-			if dlg and c and H.introDlgStep and c.step ~= H.introDlgStep and not H.openingPending then
+			-- 단계가 같아도 서버가 확인한 정원이 바뀌면 현재 선택 버튼을 다시 만든다.
+			local companionFullChanged = c and c.step == "companion" and H.introDlgStep == "companion"
+				and c.companion and (c.companion.full == true) ~= H.introDlgCompanionFull
+			if dlg and c and H.introDlgStep and (c.step ~= H.introDlgStep or companionFullChanged) and not H.openingPending then
 				if game:GetService("RunService"):IsStudio() then
 					workspace:SetAttribute("IntroQAStaleClose", tostring(H.introDlgStep) .. ">" .. tostring(c.step))
 				end
