@@ -105,22 +105,18 @@ concurrency:
 
 jobs:
   wardrobe_prepare:
-    # Owner requested a hold until the replacement candidate store is connected.
-    # This deliberately gates manual, marker, and scheduled preparation alike.
+    # Only eligible candidate derivatives go to public Actions storage. No source/reference upload or Roblox registration.
     if: >-
-      false &&
       github.repository == 'hans1177/jaewoon-games' &&
       github.ref == 'refs/heads/main' &&
       github.actor == 'hans1177' && github.triggering_actor == 'hans1177' &&
-      ((github.event_name == 'workflow_dispatch' && (inputs.wardrobe_prepare == true || inputs.asset_prepare != '') && !(inputs.wardrobe_prepare == true && inputs.asset_prepare != '') &&
+      ((github.event_name == 'workflow_dispatch' && inputs.asset_prepare != '' && inputs.wardrobe_prepare != true &&
         inputs.studio_regrant != true && inputs.studio_reregister != true &&
         inputs.register_v5 != true && inputs.upgrade_cargo_quality != true &&
         inputs.animal_preview != true && inputs.scheduled_recovery != true &&
         inputs.publish_after_register != true) ||
-       (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) ||
        (github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *'))
     env:
-      WARDROBE_LEARNED_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *' }}
       MARE_ASSET_PREPARE: ${{ inputs.asset_prepare }}
       MARE_ASSET_AUTO: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *' }}
     permissions:
@@ -177,7 +173,16 @@ jobs:
           chmod 700 -- $private
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_DIRECTORY_FAILED' }
           "WARDROBE_PRIVATE=$private" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          if ($env:WARDROBE_COMMIT_MESSAGE -match '\[mare-wardrobe-inventory\]') { "WARDROBE_INVENTORY=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+      - name: Create storage readiness marker without asset data
+        shell: bash
+        run: printf 'mare-vibe-artifact-storage-v1\n' > "$RUNNER_TEMP/mare-vibe-storage-ready.txt"
+      - name: Connect candidate storage before any preparation
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-vibe-storage-ready
+          path: ${{ runner.temp }}/mare-vibe-storage-ready.txt
+          if-no-files-found: error
+          retention-days: 1
       - name: Install Blender on the hosted runner
         shell: bash
         run: |
@@ -205,52 +210,7 @@ jobs:
           sparse-checkout: |
             .vibe2/experience.json
           sparse-checkout-cone-mode: false
-      - name: Fetch exact owner supplied references privately
-        if: ${{ env.MARE_ASSET_PREPARE == '' && env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
-        env:
-          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
-          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
-          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          @'
-          import hashlib,io,os,sys,zipfile
-          from pathlib import Path
-          sys.path.insert(0,str(Path('tools/devloop').resolve()))
-          from dropbox_inbox import Dropbox
-          db=Dropbox()
-          root=Path(os.environ['WARDROBE_PRIVATE'])
-          refs=[
-            ('HipToBeSquare-HigherFidelity-2.zip',961265,'659373d72d4ef2486daaee4b0ebdda4421b57acf0fd3134b0ec65ab00a61a25f','HiptToBeSquare/HipToBeSquare.fbx',2356864,'66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf'),
-            ('Clothing_Cage_Templates.zip',5770539,'7a23dc3dbbfa4a2fe72383a4f59a6abd1f701aabcecad0072e91809ac6742e4b','Clothing_Cage_Templates/Clothing_Cage_Template.fbx',193324,'607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f')]
-          for name,size,sha,member,member_size,member_sha in refs:
-            raw=db.download('/Vibe2Transfer/unassigned/'+name,size)
-            if len(raw)!=size or hashlib.sha256(raw).hexdigest()!=sha: raise ValueError('OFFICIAL_ARCHIVE_IDENTITY_MISMATCH')
-            with zipfile.ZipFile(io.BytesIO(raw)) as z:
-              if z.getinfo(member).file_size!=member_size: raise ValueError('OFFICIAL_MEMBER_SIZE_MISMATCH')
-              payload=z.read(member)
-            if len(payload)!=member_size or hashlib.sha256(payload).hexdigest()!=member_sha: raise ValueError('OFFICIAL_FBX_IDENTITY_MISMATCH')
-            with (root/Path(member).name).open('xb') as f: f.write(payload)
-          print('MARE_WARDROBE_PRIVATE_REFERENCES=2')
-          '@ | python3 -I -B -
-          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_REFERENCE_FAILED' }
-      - name: Measure and sculpt all existing private garment cage candidates
-        if: ${{ env.MARE_ASSET_PREPARE == '' && env.WARDROBE_UPLOAD_ONLY != 'true' && env.WARDROBE_INVENTORY != 'true' }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $root = $env:WARDROBE_PRIVATE
-          $learningArgs = @('--learning-root', (Join-Path $env:GITHUB_WORKSPACE 'wardrobe-learning'))
-          if ($env:WARDROBE_LEARNED_ONLY -eq 'true') { $learningArgs += '--learned-only' }
-          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --measure-reference --prepare-candidates --body-reference (Join-Path $root 'HipToBeSquare.fbx') --body-sha256 66d38448021469d9bd2b0e8e8ac0d20423b18c00058b555a314f79ca1f548cdf --cage-template (Join-Path $root 'Clothing_Cage_Template.fbx') --template-sha256 607b9f630555e89ee0403623b397cf5ab0f4089244253c6481f9bd7d6ecd260f --private-output $root @learningArgs
-          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_MEASUREMENT_FAILED' }
-      - name: Measure and classify unprocessed resident source assets
-        id: resident_measure
-        if: ${{ env.MARE_ASSET_PREPARE == '' && env.WARDROBE_INVENTORY == 'true' }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          & $env:VIBE2_BLENDER_BINARY --background --factory-startup --disable-autoexec --python-exit-code 1 --python "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py" -- --resident-inventory --private-output $env:WARDROBE_PRIVATE --learning-root (Join-Path $env:GITHUB_WORKSPACE 'wardrobe-learning')
-          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_INVENTORY_FAILED' }
-      # 같은 GitHub 호스팅 작업의 제작 모드. 원본은 읽기 전용이고 실제 결과만 비공개 보관한다.
+      # Official-reference cage mode stays on hold; its source/derivative redistribution is separate.
       - name: Fetch selected existing assets with their original receipts
         if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
         env:
@@ -261,7 +221,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           @'
-          import base64,hashlib,json,os,re,subprocess,sys
+          import base64,hashlib,json,os,re,subprocess,sys,time
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
           from dropbox_inbox import Dropbox,MODEL_KINDS,MAX_MODEL,MAX_PROOF,read_listed_bytes,model_container_problem,check_model_proof
@@ -269,6 +229,13 @@ jobs:
           automatic=os.environ.get('MARE_ASSET_AUTO')=='true' and not os.environ.get('MARE_ASSET_PREPARE')
           db=Dropbox()
           receipts={}
+          public_root='roblox-games/mare-essentia/assets'
+          tree=subprocess.check_output(['git','ls-tree','-r','--name-only','HEAD','--',public_root],text=True,timeout=40)
+          public_paths=set(tree.splitlines())
+          def public_pairs(kind,fn):
+            for center in ('inbox/'+kind,'inbox-hold/'+kind,kind.lower()):
+              model=public_root+'/'+center+'/'+fn
+              if {model,model+'.license.json'}<=public_paths:yield model
           if automatic:
             listing={v['path_display'].lower():v for v in db.list() if isinstance(v.get('path_display'),str)}
             # 기존 비공개 반환 영수증을 그대로 활용한다. 새 큐/장부를 만들지 않는다.
@@ -287,11 +254,12 @@ jobs:
               m=re.fullmatch(r'/Vibe2Transfer/inbox/(?:_done/)?([A-Za-z]+)/([a-z0-9][a-z0-9_-]{1,60})\.glb',v['path_display'])
               if not m or m[1] not in MODEL_KINDS:continue
               key=m[1]+'/'+m[2]
+              if not any(public_pairs(m[1],m[2]+'.glb')):continue
               proof_meta=listing.get(path+'.license.json')
               size=v.get('size',0)
               if key in keys or not proof_meta or type(size) is not int or not 20<=size<=MAX_MODEL:continue
               if not all(re.fullmatch(r'[a-f0-9]{64}',str(x.get('content_hash',''))) for x in (v,proof_meta)):continue
-              identity=hashlib.sha256((('AUTO-v3-animal-review|' if m[1]=='Animals' else 'AUTO-v2|')+key+'|'+v['content_hash']+'|'+proof_meta['content_hash']).encode()).hexdigest()
+              identity=hashlib.sha256(('PUBLIC-ACTIONS-v1|'+key+'|'+v['content_hash']+'|'+proof_meta['content_hash']).encode()).hexdigest()
               if 'asset-prepare-'+identity+'-candidate-receipt.json' in receipts:continue
               if total_listed+size>512*1024*1024:continue
               keys.add(key);total_listed+=size
@@ -359,8 +327,18 @@ jobs:
               git_env.update(GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.'+origin+'.extraheader',
                 GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+base64.b64encode(raw_auth.encode()).decode())
               subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],env=git_env,check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-              proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True,private_processing=True)
+              proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True,private_processing=False)
               if reason or not proof: raise ValueError(reason or 'MARE_ASSET_SOURCE_RIGHTS_HELD')
+              if proof.get('license')!='CC0-1.0' or proof.get('redistributionAllowed') is False:
+                raise ValueError('MARE_ASSET_PUBLIC_CC0_REQUIRED')
+              # Untrusted Dropbox declarations alone cannot permit a public upload.
+              # Require the exact model and its exact licensing record already tracked on public main.
+              expected_blob=hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()
+              expected_proof=hashlib.sha1(('blob '+str(len(receipt))+'\0').encode()+receipt).hexdigest()
+              def git_blob(path):
+                return subprocess.check_output(['git','rev-parse','HEAD:'+path],env=git_env,text=True,timeout=15).strip()
+              if not any(git_blob(p)==expected_blob and git_blob(p+'.license.json')==expected_proof for p in public_pairs(kind,fn)):
+                raise ValueError('MARE_ASSET_PUBLIC_PROVENANCE_REQUIRED')
               if op in ('ROOF','BUILDING_VARIANTS') and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
               actual=op
               if op=='AUTO':
@@ -374,36 +352,6 @@ jobs:
                   job_index=index+variant
                   try:
                     identity=hashlib.sha256(('BUILDING_VARIANTS-v1|'+item['key']+'|'+sha+'|'+receipt_sha+'|'+str(variant)).encode()).hexdigest()
-                    receipt_path='/Vibe2Transfer/unassigned/asset-prepare-'+identity+'-candidate-receipt.json'
-                    try:
-                      previous,_=fetch(receipt_path,MAX_PROOF)
-                    except RuntimeError as e:
-                      if str(e)!='DROPBOX_HTTP_409_PATH_NOT_FOUND':raise
-                    else:
-                      old=json.loads(previous)
-                      if (old.get('autoIdentity')!=identity or old.get('sourceSha256')!=sha or old.get('sourceReceiptSha256')!=receipt_sha
-                          or old.get('variantIndex')!=variant or old.get('key')!=item['key'] or old.get('state')!='PRIVATE_CANDIDATE'
-                          or old.get('registrationApproved') is not False or old.get('runtimeVerified') is not False
-                          or not re.fullmatch(r'[0-9a-f]{64}',str(old.get('candidateSha256','')))):
-                        raise ValueError('MARE_ASSET_VARIANT_RECEIPT_CONFLICT')
-                      # 영수증만으로 중복 처리하지 않는다. 기존 반환 파일의 실제 바이트와 제작 증빙을 다시 대조한다.
-                      digest=old['candidateSha256'];native_sha=old.get('nativeEvidenceSha256','')
-                      if not re.fullmatch(r'[0-9a-f]{64}',str(native_sha)):raise ValueError('MARE_ASSET_VARIANT_NATIVE_PROOF_MISSING')
-                      candidate,candidate_sha=fetch('/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-candidate.glb',MAX_MODEL)
-                      native,native_hash=fetch('/Vibe2Transfer/unassigned/asset-prepare-'+native_sha[:24]+'-evidence.json',MAX_PROOF)
-                      previous_proof=json.loads(native)
-                      variant_proof=previous_proof.get('meshReconstruction',{}).get('structuralRecognition',{}).get('variant',{})
-                      if (candidate_sha!=digest or native_hash!=native_sha or len(candidate)!=old.get('candidateBytes')
-                          or model_container_problem(fn,candidate) or previous_proof.get('artifactHash')!=digest
-                          or previous_proof.get('productionVerified') is not False or previous_proof.get('pbrMeshQa',{}).get('pass') is not True
-                          or variant_proof.get('sourceSha256')!=sha or variant_proof.get('index')!=variant
-                          or variant_proof.get('requestedAmplitudeRetained') is not True):
-                        raise ValueError('MARE_ASSET_VARIANT_RETURNED_PROOF_MISMATCH')
-                      rows.append({'index':job_index,'key':item['key'],'operation':op,'variantIndex':variant,
-                        'state':'ALREADY_PREPARED','autoIdentity':identity,'sourceSha256':sha,
-                        'sourceReceiptSha256':receipt_sha,'candidateSha256':digest,'nativeEvidenceSha256':native_sha,
-                        'registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False})
-                      continue
                     directory=root/('asset-%02d'%job_index);directory.mkdir()
                     (directory/'source.glb').write_bytes(raw)
                     (directory/'source.glb.license.json').write_bytes(receipt)
@@ -617,110 +565,88 @@ jobs:
           print('MARE_ASSET_PREPARE_CANDIDATES='+str(sum(row.get('state')=='PRIVATE_CANDIDATE' for row in results)),flush=True)
           '@ | python3 -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_FAILED' }
-      - name: Return private measurement and cage candidates to Dropbox
-        if: ${{ !cancelled() && (success() || (env.WARDROBE_INVENTORY == 'true' && steps.resident_measure.outcome == 'failure')) }}
+      - name: Stage only permitted candidate models and a minimal public summary
+        id: stage_public_candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          root=Path(os.environ['WARDROBE_PRIVATE'])
+          release=Path(os.environ['RUNNER_TEMP'])/'mare-vibe-public-candidates'
+          release.mkdir(mode=0o700)
+          rows=json.loads((root/'asset-prepare-summary.json').read_text(encoding='utf-8'))
+          out=[]
+          for row in rows:
+            if row.get('state')!='PRIVATE_CANDIDATE':continue
+            if (row.get('sourceLicense')!='CC0-1.0' or row.get('registrationApproved') is not False
+                or row.get('runtimeVerified') is not False or 'candidate.glb' not in row.get('outputs',[])
+                or not re.fullmatch(r'[A-Za-z]+/[a-z0-9][a-z0-9_-]{1,60}',row['key'])):
+              raise ValueError('MARE_PUBLIC_CANDIDATE_SCOPE')
+            path=root/('asset-%02d'%row['index'])/'candidate.glb'
+            if path.resolve()!=path or not path.is_file():raise ValueError('MARE_PUBLIC_CANDIDATE_PATH')
+            payload=path.read_bytes()
+            digest=hashlib.sha256(payload).hexdigest()
+            if digest!=row['candidateSha256'] or not 20<len(payload)<=50*1024*1024 or len(payload)!=row['candidateBytes']:
+              raise ValueError('MARE_PUBLIC_CANDIDATE_BYTES')
+            json_end=20+int.from_bytes(payload[12:16],'little')
+            if payload[:8]!=b'glTF\x02\x00\x00\x00' or int.from_bytes(payload[8:12],'little')!=len(payload) or not 20<json_end<len(payload):
+              raise ValueError('MARE_PUBLIC_CANDIDATE_GLB')
+            doc=json.loads(payload[20:json_end])
+            if len(doc.get('buffers',[]))!=1 or any('uri' in v for k in ('buffers','images') for v in doc.get(k,[])):
+              raise ValueError('MARE_PUBLIC_CANDIDATE_EXTERNAL_REFERENCE')
+            name=row['key'].replace('/','-')+'-'+digest[:16]+'.glb'
+            target=release/name
+            if target.exists():
+              if hashlib.sha256(target.read_bytes()).hexdigest()!=digest:raise ValueError('MARE_PUBLIC_CANDIDATE_NAME_CONFLICT')
+            else:target.write_bytes(payload)
+            out.append({'model':name,'sha256':digest,'bytes':len(payload),'sourceLicense':'CC0-1.0','runtimeVerified':False,'registrationApproved':False})
+          summary={'stage':'PUBLIC_REVIEW_ONLY','models':out,'considered':len(rows),'held':sum(r.get('state') in ('HELD','SOURCE_HELD') for r in rows)}
+          (release/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
+          print('MARE_PUBLIC_CANDIDATES='+str(len(out)),flush=True)
+          PY
+      - name: Store public review candidates in GitHub Actions
+        id: store_public_candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-vibe-public-candidates
+          path: ${{ runner.temp }}/mare-vibe-public-candidates/
+          if-no-files-found: error
+          retention-days: 7
+      # Only tiny private deduplication records remain in Dropbox. No binary, render or summary is written there.
+      - name: Record completed public storage for scheduled deduplication
+        if: ${{ env.MARE_ASSET_AUTO == 'true' && steps.store_public_candidate.outcome == 'success' }}
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          PUBLIC_ARTIFACT_ID: ${{ steps.store_public_candidate.outputs.artifact-id }}
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          @'
-          import hashlib,json,os,re,sys,time,threading
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import json,os,re,sys,time
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
-          from dropbox_inbox import Dropbox,dropbox_hash
-          from concurrent.futures import ThreadPoolExecutor
-          root=Path(os.environ['WARDROBE_PRIVATE'])
+          from dropbox_inbox import Dropbox
+          artifact=os.environ.get('PUBLIC_ARTIFACT_ID','')
+          if not re.fullmatch(r'[1-9][0-9]*',artifact):raise ValueError('MARE_PUBLIC_ARTIFACT_ID')
+          rows=json.loads((Path(os.environ['WARDROBE_PRIVATE'])/'asset-prepare-summary.json').read_text(encoding='utf-8'))
           db=Dropbox()
-          write_lock=threading.Lock()
-          def save(path, destination=None):
-            if path.stat().st_size>50*1024*1024: raise ValueError('WARDROBE_PRIVATE_FILE_TOO_LARGE')
-            raw=path.read_bytes()
-            digest=hashlib.sha256(raw).hexdigest()
-            dst=destination or '/Vibe2Transfer/unassigned/wardrobe-'+path.stem+'-'+digest[:16]+path.suffix
-            expected=dropbox_hash(raw)
-            for attempt in range(8):
+          for row in rows:
+            identity=row.get('autoIdentity') or ''
+            if row.get('state') not in ('PRIVATE_CANDIDATE','MEASURED_ONLY','UNCHANGED') or not re.fullmatch(r'[0-9a-f]{64}',identity):continue
+            dst='/Vibe2Transfer/unassigned/asset-prepare-'+identity+'-candidate-receipt.json'
+            record={'autoIdentity':identity,'artifactId':artifact,'runId':os.environ['GITHUB_RUN_ID'],'state':row['state'],'registrationApproved':False}
+            for attempt in range(5):
               try:
-                try:
-                  old=db.rpc('files/get_metadata',{'path':dst})
-                except RuntimeError as e:
-                  if str(e)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
-                  # Parallel reads/hashing; serialize writes to the same Dropbox namespace.
-                  with write_lock:
-                    db.upload(dst,raw)
-                    time.sleep(1)
-                else:
-                  if old.get('content_hash')!=expected: raise ValueError('WARDROBE_PRIVATE_CONFLICT')
+                db.upload(dst,json.dumps(record,separators=(',',':')).encode())
                 break
-              except RuntimeError as e:
-                if str(e) not in ('DROPBOX_HTTP_429','DROPBOX_HTTP_409_PATH_TOO_MANY_WRITE_OPERATIONS','DROPBOX_HTTP_409_PATH_CONFLICT_FILE') or attempt==7: raise
-                delay=min(60,2**(attempt+1))
-                print('MARE_WARDROBE_UPLOAD_RETRY='+str(attempt+1)+' delay='+str(delay),flush=True)
-                time.sleep(delay)
-            return {'file':path.name,'dropboxPath':dst,'sha256':digest}
-          if os.environ.get('MARE_ASSET_PREPARE') or os.environ.get('MARE_ASSET_AUTO')=='true':
-            summary=root/'asset-prepare-summary.json'
-            rows=json.loads(summary.read_text(encoding='utf-8'))
-            for row in rows:
-              if 'sourceSha256' not in row or row.get('state') in ('DEFERRED','ALREADY_PREPARED','VERIFIED_VARIANT_REJECTED','VERIFIED_VARIANT_REUSE'): continue
-              directory=root/('asset-%02d'%row['index'])
-              if row.get('registrationApproved') is not False or row.get('runtimeVerified') is not False: raise ValueError('MARE_ASSET_PRIVATE_ONLY')
-              for relative in row.get('outputs',[])+['candidate-receipt.json']:
-                if relative not in ('candidate.glb','candidate-receipt.json','audit.json','native/evidence.json') and not re.fullmatch(r'views/[a-zA-Z0-9_-]+\.png',relative): raise ValueError('MARE_ASSET_OUTPUT_SCOPE')
-                file=directory/relative
-                if file.resolve()!=file or not file.is_file(): raise ValueError('MARE_ASSET_OUTPUT_PATH')
-                digest=hashlib.sha256(file.read_bytes()).hexdigest()
-                if relative=='candidate.glb' and digest!=row['candidateSha256']: raise ValueError('MARE_ASSET_OUTPUT_HASH')
-                identity=row.get('autoIdentity')
-                dest=('/Vibe2Transfer/unassigned/asset-prepare-'+identity+'-candidate-receipt.json') if relative=='candidate-receipt.json' and identity and row['state'] in ('PRIVATE_CANDIDATE','UNCHANGED','MEASURED_ONLY') else '/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-'+file.name
-                save(file,dest)
-            digest=hashlib.sha256(summary.read_bytes()).hexdigest()
-            save(summary,'/Vibe2Transfer/unassigned/asset-prepare-'+digest[:24]+'-summary.json')
-            print('MARE_ASSET_PREPARE_PRIVATE_RETURN='+str(len(rows)),flush=True)
-            if os.environ.get('MARE_ASSET_PREPARE'):sys.exit(0)
-          if os.environ.get('WARDROBE_INVENTORY')=='true':
-            report=root/'resident-fit-inventory.json'
-            inventory=json.loads(report.read_text(encoding='utf-8'))
-            if inventory['stage']!='RESIDENT_FIT_INVENTORY' or inventory['registrationApproved'] is not False or inventory['nativeWearVerified'] is not False:
-              raise ValueError('WARDROBE_INVENTORY_INVALID')
-            save(report)
-            print('MARE_WARDROBE_INVENTORY_UPLOADED='+str(len(inventory['rows'])))
-            sys.exit(0)
-          if os.environ.get('WARDROBE_LEARNED_ONLY')=='true':
-            summary=json.loads((root/'cage-summary.json').read_text(encoding='utf-8'))
-            if summary.get('learningState')=='NO_NEW_VERIFIED_REWORK' and summary.get('requested')==0 and summary.get('registrationApproved') is False and summary.get('nativeWearVerified') is False:
-              print('MARE_WARDROBE_REWORK_NO_NEW_FAILURE')
-              sys.exit(0)
-          raw=(root/'rest-measurements.json').read_bytes()
-          row=json.loads(raw)
-          if row['stage']!='REST_MEASUREMENTS_ONLY' or not row['garments'] or row['registrationApproved'] is not False: raise ValueError('WARDROBE_RECEIPT_INVALID')
-          sha=hashlib.sha256(raw).hexdigest()
-          dest='/Vibe2Transfer/unassigned/wardrobe-rest-'+sha[:16]+'.json'
-          summary=json.loads((root/'cage-summary.json').read_text(encoding='utf-8'))
-          if summary['stage']!='PRIVATE_CAGE_CANDIDATES' or summary['registrationApproved'] is not False or summary['requested']!=len(row['garments']):
-            raise ValueError('WARDROBE_CANDIDATE_SUMMARY_INVALID')
-          files=[]
-          for item in summary['rows']:
-            name=item['file']; receipt=item['receipt']
-            if Path(name).name!=name or Path(receipt).name!=receipt or not name.endswith('-cage-candidate.blend') or receipt!=Path(name).with_suffix('.json').name:
-              raise ValueError('WARDROBE_CANDIDATE_PATH_INVALID')
-            blend=root/'candidates'/name
-            proof=root/'candidates'/receipt
-            if hashlib.sha256(blend.read_bytes()).hexdigest()!=item['sha256'] or json.loads(proof.read_text(encoding='utf-8'))['registrationApproved'] is not False:
-              raise ValueError('WARDROBE_CANDIDATE_IDENTITY_MISMATCH')
-            files.extend((blend,proof))
-          save(root/'rest-measurements.json',dest)
-          print('MARE_WARDROBE_PRIVATE_MEASUREMENT='+sha)
-          with ThreadPoolExecutor(max_workers=4) as pool:
-            summary['dropboxFiles']=list(pool.map(save,files))
-          report=root/'cage-summary.json'
-          report.write_text(json.dumps(summary,indent=2),encoding='utf-8')
-          save(report)
-          print('MARE_WARDROBE_PRIVATE_CANDIDATES='+str(summary['completed'])+'/'+str(summary['requested']))
-          if summary['completed']!=summary['requested']: raise ValueError('WARDROBE_PARTIAL_CANDIDATES_RETAINED')
-          '@ | python3 -I -B -
-          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_RECEIPT_FAILED' }
+              except RuntimeError as exc:
+                if str(exc) not in ('DROPBOX_HTTP_429','DROPBOX_HTTP_409_PATH_TOO_MANY_WRITE_OPERATIONS') or attempt==4:raise
+                time.sleep(2**(attempt+1))
+          PY
   register:
     if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
