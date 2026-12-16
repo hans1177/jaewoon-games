@@ -423,6 +423,45 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	local modelFrame = copy:GetPivot()
 	-- Imported GLBs preserve their relative rotations. Use world-aligned bounds centre to avoid a rotated primary-part offset.
 	copy:PivotTo(dest * CFrame.new(modelFrame.Position - bounds.Position) * modelFrame.Rotation)
+	if not bodyName and not wardrobeSpec and key == "captain_source_spain" and id == 70900542964633 then
+		-- Match the actual torso cross-section, not just neck-to-shin height.
+		-- Reference cross-sections from the exact approved Spain GLB:
+		-- chest Y 1.15: .7077 wide / .4226 deep; waist Y .90: .6288 / .3800.
+		local chest = character:FindFirstChild("UpperTorso")
+		local waist = character:FindFirstChild("LowerTorso")
+		if chest and chest:IsA("BasePart") and waist and waist:IsA("BasePart") and rest[chest] and rest[waist] then
+			local x = math.max(1, 1.035 * math.max(chest.Size.X / 0.7077, waist.Size.X / 0.6288) / scale)
+			local z = math.max(1, 1.035 * math.max(chest.Size.Z / 0.4226, waist.Size.Z / 0.3800) / scale)
+			local fitted = {}
+			-- Do not distort an unexpectedly rotated import. All original nodes
+			-- are root-aligned, but require that alignment from the imported parts.
+			local aligned = x <= 1.65 and z <= 1.65
+			local function axisFactor(axis)
+				if math.abs(axis.X) >= 0.999 then return x end
+				if math.abs(axis.Y) >= 0.999 then return 1 end
+				if math.abs(axis.Z) >= 0.999 then return z end
+				return nil
+			end
+			if aligned and (x > 1.001 or z > 1.001) then
+				for _, fabric in parts do
+					if not fabric:IsA("MeshPart") or fabric.MeshId == "" then continue end
+					local localFrame = root.CFrame:ToObjectSpace(fabric.CFrame)
+					local sx, sy, sz = axisFactor(localFrame.RightVector), axisFactor(localFrame.UpVector), axisFactor(localFrame.LookVector)
+					if not sx or not sy or not sz then aligned = false; break end
+					local p = localFrame.Position
+					fitted[fabric] = {
+						frame = root.CFrame * CFrame.new(p.X * x, p.Y, p.Z * z) * localFrame.Rotation,
+						size = fabric.Size * Vector3.new(sx, sy, sz),
+					}
+				end
+				if aligned and next(fitted) then
+					for fabric, fit in fitted do fabric.Size = fit.size; fabric.CFrame = fit.frame end
+					copy:SetAttribute("MareSpainClothWidthScale", x)
+					copy:SetAttribute("MareSpainClothDepthScale", z)
+				end
+			end
+		end
+	end
 	for _, part in parts do
 		if not part.Parent then continue end
 		if not part:IsA("MeshPart") then part.Transparency = 1 end
