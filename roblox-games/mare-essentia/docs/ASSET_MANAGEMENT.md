@@ -69,6 +69,18 @@
 
 <a id="mybox-intake"></a>
 
+### 로컬 Vibe: 등록 완료 Dropbox 원본 → MYBOX
+
+Windows에서 Dropbox 인증이 이미 구성된 Vibe와 N드라이브가 같은 사용자 세션에서 보일 때 사용한다. 별도 GitHub 예약 작업·검사·권한은 만들지 않는다. 최신 정본과 동기화된 깨끗한 `main`에서:
+
+```powershell
+node tools/vibe2-continuous-runner.mjs --mare-dropbox-mybox --watch
+```
+
+`--watch`를 빼면 한 번만 실행한다. 5분 간격으로 기존 Dropbox 인입 장부의 승인 기록, Roblox 등록 ID·체험 사용권, 정확한 등록 원본 SHA와 현재 Dropbox 파일 버전을 대조한다. 미등록·보류·거부·증빙 파일은 옮기지 않는다. 실행당 최대 16개·96MiB를 기존 N드라이브의 `cleanup-review-private/dropbox-registered/` 아래에 덮어쓰기 없이 저장한다. 다시 읽어 SHA를 맞춘 뒤 비공개 영수증을 남긴다. 이 영수증은 N드라이브 로컬 읽기만 뜻하며 MYBOX 클라우드 동기화를 주장하지 않는다.
+
+Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 않는다. 삭제는 이 명령으로 실행하지 않는다. 기존 파일별 검토·승인, 공유 의존성 확인 및 직전 ID·판본·해시·N드라이브 사본 재확인이 필요하다. 영수증·파일 이름·비밀값은 공개 로그, Git 또는 Dropbox로 보내지 않는다.
+
 ### 개인 MYBOX N드라이브 원본 입고 (Linux → 기존 Windows 러너)
 
 이 경로는 **이미 공개 승인된 지상·해상 배경 원본 한 쌍을 보관**하는 절차다. Linux에서 파일과 해시를 준비하면 기존 Windows 러너가 `N:\개인\Jaewoon3D\mare-essentia\` 아래 `terrain/` 또는 `naval/`에 저장한다. Linux에 N드라이브를 직접 연결하거나 Studio를 켤 필요가 없다. **공개 승인은 Roblox 등록 승인이 아니다.** 비공개 첨부나 권리 제한 자료를 이 공개 저장소에 올리지 않는다.
