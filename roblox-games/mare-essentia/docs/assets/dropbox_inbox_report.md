@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 09:53 UTC
+갱신: 2026-12-16 10:21 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,8 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T10:21Z | `/Vibe2Transfer/inbox/CardArt/site_petra.png` | 후보 반입 |  |
+| 2026-12-16T10:21Z | `/Vibe2Transfer/inbox/CardArt/site_pharos.png` | 후보 반입 |  |
 | 2026-12-16T09:53Z | `/Vibe2Transfer/inbox/CardArt/site_hagia_sophia.png` | 후보 반입 |  |
 | 2026-12-16T09:53Z | `/Vibe2Transfer/inbox/CardArt/site_parthenon.png` | 후보 반입 |  |
 | 2026-12-16T09:35Z | `/Vibe2Transfer/inbox/CardArt/site_giants_causeway.png` | 후보 반입 |  |
@@ -104,5 +106,3 @@
 | 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/relic_ship_log.png` | 후보 반입 |  |
 | 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/bot_herbarium.png` | 후보 반입 |  |
 | 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/bot_willow_notes.png` | 후보 반입 |  |
-| 2026-12-15T12:34Z | `/Vibe2Transfer/inbox/CardArt/med_willow_bark.png` | 후보 반입 |  |
-| 2026-12-15T12:19Z | `/Vibe2Transfer/inbox/CardArt/lang_ledger.png` | 후보 반입 |  |
