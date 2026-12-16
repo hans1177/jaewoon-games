@@ -468,6 +468,30 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 			end
 		end
 	end
+	-- Isolate the existing Spain original and the measured 52-joint block body.
+	-- Keep the live body, animation, shoes and other nations unchanged.
+	local spainBlockFit = not bodyName and not wardrobeSpec and key == "captain_source_spain"
+		and id == 70900542964633 and copy:GetAttribute("MareSpainClothDepthScale") ~= nil
+		and character:GetAttribute("MareOfficialRigJoints") == 52
+		and character:GetAttribute("MareOfficialRigSource") == D.OfficialAdvancedRig.blockModelName
+	local sleeveOffsets = {}
+	local chestOffsetY = 0
+	if spainBlockFit then
+		local torso = character:FindFirstChild("UpperTorso")
+		local left, right = character:FindFirstChild("LeftUpperArm"), character:FindFirstChild("RightUpperArm")
+		if torso and rest[torso] and left and right and rest[left] and rest[right] then
+			for _, fabric in parts do
+				local localPoint = root.CFrame:PointToObjectSpace(fabric.Position)
+				local label = fabric.Name:lower()
+				if label == "tailored linen front" then
+					chestOffsetY = math.clamp(rest[torso].Position.Y - localPoint.Y, -0.18, 0.18)
+				elseif label == "cut sleeve 1" or label == "cut sleeve -1" then
+					local arm = if math.abs(localPoint.X - rest[left].Position.X) <= math.abs(localPoint.X - rest[right].Position.X) then left else right
+					sleeveOffsets[arm] = math.clamp(rest[arm].Position.X - localPoint.X, -0.34, 0.34)
+				end
+			end
+		end
+	end
 	for _, part in parts do
 		if not part.Parent then continue end
 		if not part:IsA("MeshPart") then part.Transparency = 1 end
@@ -515,6 +539,28 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 				target = character:FindFirstChild(limb)
 			end
 			if not target or not rest[target] then copy:Destroy(); return nil end
+			if spainBlockFit and part:IsA("MeshPart") then
+				local offset = Vector3.zero
+				if target.Name == "UpperTorso" then
+					-- The mounted chest piece was below the torso and undersized in all three axes.
+					if word == "tailored linen front" then
+						part.Size = Vector3.new(math.max(part.Size.X, target.Size.X * 1.055),
+							math.max(part.Size.Y, target.Size.Y * 1.03), math.max(part.Size.Z, target.Size.Z * 1.06))
+					end
+					offset = Vector3.new(0, chestOffsetY, 0)
+				elseif segment == "UpperArm" and sleeveOffsets[target] ~= nil then
+					-- Move the sleeve and its shoulder trim together, without moving either cuff.
+					offset = Vector3.new(sleeveOffsets[target], 0, 0)
+					if word == "cut sleeve 1" or word == "cut sleeve -1" then
+						part.Size = Vector3.new(part.Size.X, part.Size.Y, math.max(part.Size.Z, target.Size.Z * 1.08))
+					end
+				elseif segment == "UpperLeg" and (word == "mariner breeches1" or word == "mariner breeches-1") then
+					offset = Vector3.new(math.clamp(rest[target].Position.X - rel.X, -0.12, 0.12), 0, 0)
+					part.Size = Vector3.new(math.max(part.Size.X, target.Size.X * 1.08), part.Size.Y,
+						math.max(part.Size.Z, target.Size.Z * 1.08))
+				end
+				part.CFrame = part.CFrame + root.CFrame:VectorToWorldSpace(offset)
+			end
 			-- 중립 착용 위치에서 현재 실제 관절 자세로 옮겨 움직이는 중에도 어긋나지 않게 한다.
 			part.CFrame = target.CFrame * (root.CFrame * rest[target]):ToObjectSpace(part.CFrame)
 		end
