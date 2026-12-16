@@ -547,6 +547,8 @@ return {
 	["CardArt/site_machu_picchu"] = 82480007730460,
 	["CardArt/site_newgrange"] = 139251134438066,
 	["CardArt/site_parthenon"] = 90560115445012,
+	["CardArt/site_petra"] = 84222618587858,
+	["CardArt/site_pharos"] = 126152447753465,
 	["CardArt/site_pont_du_gard"] = 138699166941422,
 	["CardArt/site_rouen_cathedral"] = 87583800356136,
 	["CardArt/site_skara_brae"] = 87174837459264,
