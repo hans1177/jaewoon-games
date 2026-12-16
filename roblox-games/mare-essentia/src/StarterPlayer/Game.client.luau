@@ -200,7 +200,10 @@ function H.placeCharacterOnSpawn(character)
 			end
 		end
 		-- groundedSpawn describes the root, not any authored offset of the model pivot.
-		character:PivotTo(if officialR15 then groundedSpawn * root.CFrame:ToObjectSpace(character:GetPivot()) else groundedSpawn)
+		if officialR15 then
+			groundedSpawn = groundedSpawn * root.CFrame:ToObjectSpace(character:GetPivot())
+		end
+		character:PivotTo(groundedSpawn)
 	end
 	for _, part in character:GetDescendants() do
 		if part:IsA("BasePart") then
