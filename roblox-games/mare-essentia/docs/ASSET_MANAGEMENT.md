@@ -77,7 +77,7 @@ Windows에서 Dropbox 인증이 이미 구성된 Vibe와 N드라이브가 같은
 node tools/vibe2-continuous-runner.mjs --mare-dropbox-mybox --watch
 ```
 
-`--watch`를 빼면 한 번만 실행한다. 5분 간격으로 기존 Dropbox 인입 장부의 승인 기록, Roblox 등록 ID·체험 사용권, 정확한 등록 원본 SHA와 현재 Dropbox 파일 버전을 대조한다. 미등록·보류·거부·증빙 파일은 옮기지 않는다. 실행당 최대 16개·96MiB를 기존 N드라이브의 `cleanup-review-private/dropbox-registered/` 아래에 덮어쓰기 없이 저장한다. 다시 읽어 SHA를 맞춘 뒤 비공개 영수증을 남긴다. 이 영수증은 N드라이브 로컬 읽기만 뜻하며 MYBOX 클라우드 동기화를 주장하지 않는다.
+`--watch`를 빼면 한 번만 실행한다. 5분 간격으로 기존 Dropbox 인입 장부의 승인 기록, Roblox 등록 ID·체험 사용권, 등록용 SHA와 등록대장 연결을 확인한다. Dropbox 원본은 인입 장부와 현재 Dropbox 콘텐츠 해시 및 바이트 길이로 대조한다. Roblox 등록용 변환본과 Dropbox 원본의 SHA가 달라도, Dropbox 원본 자체를 확인해 복사하고 N드라이브에서 별도의 원본 SHA를 다시 검증한다. 미등록·보류·거부·증빙 파일은 옮기지 않는다. 실행당 최대 16개·96MiB를 기존 N드라이브의 `cleanup-review-private/dropbox-registered/` 아래에 덮어쓰기 없이 저장한다. 다시 읽어 SHA를 맞춘 뒤 비공개 영수증을 남긴다. 이 영수증은 N드라이브 로컬 읽기만 뜻하며 MYBOX 클라우드 동기화를 주장하지 않는다.
 
 Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 않는다. 삭제는 이 명령으로 실행하지 않는다. 기존 파일별 검토·승인, 공유 의존성 확인 및 직전 ID·판본·해시·N드라이브 사본 재확인이 필요하다. 영수증·파일 이름·비밀값은 공개 로그, Git 또는 Dropbox로 보내지 않는다.
 
