@@ -2132,6 +2132,55 @@ function Pose.resumeSevilleSleeveSkin(model, equipped, source)
 	end
 end
 
+-- Fit the back of the exact Seville bonnet while preserving the face opening.
+function Pose.fitSevilleBonnetRear(skin, head)
+	local cap = skin:FindFirstChild("bonnet_gathered_linen_cap", true)
+	if not cap or not cap:IsA("MeshPart") or cap.MeshId == "" then return end
+	local frame = head.CFrame:ToObjectSpace(cap.CFrame)
+	local axes = { frame.RightVector, frame.UpVector, frame.LookVector }
+	local dimensions = { cap.Size.X, cap.Size.Y, cap.Size.Z }
+	local depth, width
+	for axis, basis in axes do
+		if math.abs(basis.Z) > 0.999 then depth = axis end
+		if math.abs(basis.X) > 0.999 then width = axis end
+	end
+	if not depth or not width or depth == width then return end
+	local extension = head.Size.Z * 0.50
+	dimensions[depth] += extension
+	dimensions[width] *= 1.11
+	cap.Size = Vector3.new(dimensions[1], dimensions[2], dimensions[3])
+	cap.CFrame += head.CFrame:VectorToWorldSpace(Vector3.new(0, 0, extension * 0.5))
+	cap:SetAttribute("MareSevilleBonnetRearFit", true)
+end
+
+function Pose.coverSevilleBonnetHair(model, covered)
+	local hair = model:FindFirstChild("R15Asset_hair_iberia_female_Head")
+	local fiber = hair and hair:FindFirstChild("hair_fiber_0_hair_iberia_female", true)
+	if not fiber or not fiber:IsA("MeshPart") then return end
+	local previous = fiber:GetAttribute("MareBeforeBonnet")
+	if not covered then
+		if type(previous) == "number" then
+			fiber.LocalTransparencyModifier = previous
+			fiber:SetAttribute("MareBeforeBonnet", nil)
+		end
+		return
+	end
+	local bonnet = model:FindFirstChild("R15Asset_acc_europe_bonnet_Head")
+	local cap = bonnet and bonnet:FindFirstChild("bonnet_gathered_linen_cap", true)
+	local head = model:FindFirstChild("Head")
+	local weld = cap and cap:FindFirstChildWhichIsA("WeldConstraint")
+	if not head or not weld or not weld.Enabled or weld.Part0 ~= head or weld.Part1 ~= cap or not cap or cap:GetAttribute("MareSevilleBonnetRearFit") ~= true
+		or not Pose.ResidentHeadwear.visibleGeometry(cap) or not Pose.ResidentHeadwear.visibleGeometry(fiber) then return end
+	for _, name in { "bonnet_pleated_face_frill", "bonnet_tie_-1", "bonnet_tie_1" } do
+		local part = bonnet:FindFirstChild(name, true)
+		if not part or not Pose.ResidentHeadwear.visibleGeometry(part) then return end
+	end
+	-- The fitted linen covers this particular outer hair shell; keep the
+	-- head, hair ornament, source mesh and unbonneted hairstyle intact.
+	fiber:SetAttribute("MareBeforeBonnet", fiber.LocalTransparencyModifier)
+	fiber.LocalTransparencyModifier = 1
+end
+
 function Pose.applyRegisteredMobOutfit(model, throttled)
 	if not model or not model.Parent or model:GetAttribute("RigType") ~= "R15" then return false end
 	-- [기존 모션 루프 재사용] 모바일의 거리별 복식 갱신은 인물마다 2초 이상 간격을 둔다.
@@ -2154,6 +2203,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- the exact replacement layers have been confirmed below.
 	local sevilleTorso = if citizenResident and model:GetAttribute("AppearancePortId") == "seville"
 		then model:FindFirstChild("UpperTorso") else nil
+	if sevilleTorso then Pose.coverSevilleBonnetHair(model, false) end
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
 	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild("Female_Peasant_Body", true)
 	for _, part in { sevilleTorso, sevilleShirt } do
@@ -3159,11 +3209,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				local headFrame = target.CFrame
 				-- This registered bonnet imports with its face frill and ties pointing back.
 				-- Turn the entire fit around the measured head, not around the mesh center.
-				if citizenResident and assetName == "acc_europe_bonnet" and registeredId == 91633656701305
-					and model:GetAttribute("AppearancePortId") == "seville" then
-					headFrame *= CFrame.Angles(0, math.pi, 0)
-				end
+				local sevilleBonnet = sevilleTorso and assetName == "acc_europe_bonnet" and registeredId == 91633656701305
+				if sevilleBonnet then headFrame *= CFrame.Angles(0, math.pi, 0) end
 				skin:PivotTo(headFrame * CFrame.new(offset) * bounds:ToObjectSpace(skin:GetPivot()))
+				if sevilleBonnet and cultureHair == "hair_iberia_female" then Pose.fitSevilleBonnetRear(skin, target) end
 			elseif foot and boot and assetName ~= "outfit_boot" then
 				-- 좌우 전용 신발은 종아리가 아닌 실제 발의 회전축에 맞춘다.
 				skin:PivotTo(foot.CFrame * bounds:ToObjectSpace(skin:GetPivot()))
@@ -4070,6 +4119,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			model:SetAttribute("NpcCultureOutfit", culture)
 		end
 	end
+	if sevilleTorso then Pose.coverSevilleBonnetHair(model, true) end
 	model:SetAttribute("OutfitMissing", if #missing > 0 then table.concat(missing, ",") else nil)
 	-- [착용 상태] 거리/시대 때문에 숨긴 부품은 제외하고 실제 표시해야 하는 부품만 판정한다.
 	-- 예전 ready 상태가 에셋 지연 로드를 가리는 일을 막고, 원거리 생략은 기존 LOD로 유지한다.
