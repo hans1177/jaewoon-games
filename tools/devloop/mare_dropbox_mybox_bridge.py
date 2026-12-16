@@ -11,11 +11,12 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import subprocess
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dropbox_inbox import Dropbox, IMAGE_KINDS, MODEL_KINDS, dropbox_hash
-from mybox_backdrop_intake import REPOSITORY, existing, save_no_replace, sha256, verified_path
+from mybox_backdrop_intake import existing, save_no_replace, sha256, verified_path
 
 INBOX = "/Vibe2Transfer/inbox"
 DONE = INBOX + "/_done"
@@ -73,7 +74,7 @@ def folder(parent, name):
     return child
 
 
-def archive_one(db, target, row, info):
+def archive_one(db, target, row, info, source_commit):
     kind, filename, digest, asset_id = info
     ident = fingerprint(row)
     file_id, rev, dbhash, size = ident
@@ -99,7 +100,7 @@ def archive_one(db, target, row, info):
     if fingerprint(after) != ident or after.get("path_lower") != row.get("path_lower"):
         raise ValueError("Dropbox revision changed during copy")
     content = {
-        "schema": "mare-dropbox-mybox-receipt/v1", "sourceCommit": os.environ["GITHUB_SHA"],
+        "schema": "mare-dropbox-mybox-receipt/v1", "sourceCommit": source_commit,
         "dropboxPath": after.get("path_display"), "dropboxFileId": file_id, "revision": rev,
         "dropboxContentHash": dbhash, "sha256": digest, "bytes": size, "assetId": asset_id,
         "myboxFile": path.name, "readback": "VERIFIED", "dropboxDeletion": "NOT_REQUESTED",
@@ -119,19 +120,28 @@ def archive_one(db, target, row, info):
 
 
 def main():
-    if (os.name != "nt" or os.environ.get("GITHUB_REPOSITORY") != REPOSITORY
-            or os.environ.get("GITHUB_REF") != "refs/heads/main"
-            or os.environ.get("GITHUB_EVENT_NAME") != "schedule"
-            or os.environ.get("MARE_DROPBOX_MYBOX_BRIDGE") != "1"
-            or not re.fullmatch(r"[a-f0-9]{40}", os.environ.get("GITHUB_SHA", ""))):
-        raise ValueError("untrusted runtime")
+    if os.name != "nt" or os.environ.get("GITHUB_ACTIONS") == "true":
+        raise ValueError("local Windows only")
+    checkout = Path(__file__).resolve().parents[2]
+    def git(*args):
+        return subprocess.run(["git", "-C", str(checkout), *args], capture_output=True,
+                              text=True, check=True, timeout=15).stdout.strip()
+    origin = git("remote", "get-url", "origin")
+    if not re.fullmatch(r"(?:https://github\.com/|git@github\.com:)hans1177/jaewoon-games(?:\.git)?", origin):
+        raise ValueError("wrong repository")
+    source_commit = git("rev-parse", "HEAD")
+    if (git("branch", "--show-current") != "main"
+            or source_commit != git("rev-parse", "refs/remotes/origin/main")
+            or git("status", "--porcelain", "--untracked-files=no", "--", "tools/devloop",
+                   "tools/vibe2-continuous-runner.mjs", "roblox-games/mare-essentia/assets-registered.json",
+                   "roblox-games/mare-essentia/assets/dropbox-imported.json")):
+        raise ValueError("clean canonical main required")
     drive = Path("N:/")
     root = drive / "개인" / "Jaewoon3D" / "mare-essentia"
     for part in (*reversed(root.parents), root):
         verified_path(part, want_directory=True)
     if shutil.disk_usage(drive).free < 2 * 1024 * MIB + 96 * MIB:
         raise ValueError("N drive space low")
-    checkout = Path(__file__).resolve().parents[2]
     ledger = json.loads((checkout / MARE / "assets/dropbox-imported.json").read_bytes())["files"]
     registry = json.loads((checkout / MARE / "assets-registered.json").read_bytes())
     if str(registry["universeId"]) != "10775310508":
@@ -166,15 +176,23 @@ def main():
                 continue
             results["attempted"] += 1
             results["bytes"] += size
-            results[archive_one(db, target, row, data)] += 1
+            results[archive_one(db, target, row, data, source_commit)] += 1
         except (ValueError, OSError, RuntimeError):
             results["held"] += 1
     print("MARE_DROPBOX_MYBOX_BRIDGE " + json.dumps(dict(results), sort_keys=True) + " deleted:0")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (ValueError, OSError, RuntimeError, KeyError, TypeError, SystemExit):
-        print("MARE_DROPBOX_MYBOX_BRIDGE_UNAVAILABLE deleted:0")
-        raise SystemExit(1) from None
+    if sys.argv[1:] not in ([], ["--watch"]):
+        raise SystemExit("Use --watch or no arguments")
+    watch = sys.argv[1:] == ["--watch"]
+    while True:
+        try:
+            main()
+        except (ValueError, OSError, RuntimeError, KeyError, TypeError, SystemExit, subprocess.SubprocessError):
+            print("MARE_DROPBOX_MYBOX_BRIDGE_UNAVAILABLE deleted:0", flush=True)
+            if not watch:
+                raise SystemExit(1) from None
+        if not watch:
+            break
+        time.sleep(300)
