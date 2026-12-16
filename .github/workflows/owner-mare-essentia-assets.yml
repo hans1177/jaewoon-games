@@ -822,7 +822,7 @@ jobs:
             event_head="$(jq -r '.workflow_run.head_sha // empty' "$GITHUB_EVENT_PATH")"
             [[ "$event_head" =~ ^[a-f0-9]{40}$ ]] || exit 1
           fi
-          open_prs="$(gh api --paginate "repos/$repo/pulls?state=open&base=main&per_page=100" | jq -r --arg repo "$repo" --arg event_head "$event_head" '.[] | select(.head.repo.full_name == $repo and (.head.ref | test("^mare-dropbox-inbox-[0-9]+$")) and ($event_head == "" or .head.sha == $event_head)) | "\(.number) \(.head.sha)"')"
+          open_prs="$(gh api --paginate "repos/$repo/pulls?state=open&base=main&per_page=100" | jq -r --arg repo "$repo" --arg event_head "$event_head" '.[] | select(.draft == false and .head.repo.full_name == $repo and (.head.ref | test("^mare-dropbox-inbox-[0-9]+$")) and ($event_head == "" or .head.sha == $event_head)) | "\(.number) \(.head.sha)"')"
           candidate_waiting=false
           if [[ -n "$open_prs" ]]; then
             while read -r num sha; do
@@ -837,7 +837,7 @@ jobs:
                 candidate="$(gh api "repos/$repo/pulls/$num")"
               done
               if ! jq -e --arg repo "$repo" --arg sha "$sha" '
-                .state == "open" and .head.repo.full_name == $repo and .head.sha == $sha
+                .state == "open" and .draft == false and .head.repo.full_name == $repo and .head.sha == $sha
                 and .base.ref == "main"
               ' <<< "$candidate" >/dev/null; then
                 echo "DROPBOX_INBOX_CANDIDATE_CHANGED $num $sha"
