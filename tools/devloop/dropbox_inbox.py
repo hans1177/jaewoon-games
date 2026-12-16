@@ -235,10 +235,15 @@ def check_image(kind, fn, raw, knowledge_card=False):
         if len(raw) < 33 or raw[24] != 8 or raw[25] not in (2, 6):
             return None, "대륙 카드는 8비트 RGB/RGBA PNG 원본만 허용"
     elif kind == "CardArt" and fn.endswith(".png") and not fn.startswith("ui_"):
-        # 오너 2026-12-12: 백과 개별 신규 원화는 세로 7:10, 투명 RGBA 원본 그대로 유지.
-        # 정확한 기존 백과 카드 ID만 적용하며 기존 JPG 및 다른 종류의 원화는 보존한다.
+        # 2026-12-16 오너 지시: 배경을 채운 백과 카드도 정본 RGBA PNG로 인입한다.
+        # 이미 제출된 투명 원본은 기존 인입 규격 그대로 처리한다.
+        card_size = w >= 1049 and h >= 1499 and abs(w * 10 - h * 7) <= h * 0.05
+        if knowledge_card and im.mode == "RGBA":
+            alpha = im.getchannel("A").getextrema()
+            if card_size and len(raw) >= 33 and raw[24:26] == b"\x08\x06" and alpha == (255, 255):
+                return (fn, raw), None
         if knowledge_card and im.mode == "RGBA" and im.getchannel("A").getextrema()[0] == 0:
-            if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
+            if not card_size:
                 return None, f"백과 신규 투명 원화는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
             if len(raw) < 33 or raw[24:26] != b"\x08\x06" or im.getchannel("A").getextrema()[1] != 255:
                 return None, "백과 신규 투명 원화는 8비트 RGBA 및 실제 그림·투명 배경 필수"
@@ -1285,7 +1290,7 @@ def main():
         if result and not why:
             out_name, data = result
             if zoo_key:
-                # check_image already validates the canonical 7:10 RGBA original with live alpha.
+                # check_image preserves the canonical 7:10 RGBA original.
                 # A JPEG conversion must never stand in for a submitted animal PNG.
                 if out_name != fn or not data.startswith(b"\x89PNG\r\n\x1a\n") or data[24:26] != b"\x08\x06":
                     why = "ZOOLOGY_ORIGINAL_RGBA_REQUIRED"
