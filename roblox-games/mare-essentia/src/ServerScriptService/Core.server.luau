@@ -297,6 +297,21 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	local rest = { [root] = CFrame.identity }
 	if not bodyName then
 		local motors = {}
+		local function neutralAttachment(attachment)
+			if not attachment then return nil, nil end
+			local frame = attachment.CFrame
+			local parent = attachment.Parent
+			-- Native R15 endpoints can be inside Spine/Chest bones. CFrame is the
+			-- authored rest offset; Transform would bake the current animation into the fit.
+			while parent and parent:IsA("Bone") do
+				frame = parent.CFrame * frame
+				parent = parent.Parent
+			end
+			if parent and parent:IsA("BasePart") and parent.Parent == character then
+				return parent, frame
+			end
+			return nil, nil
+		end
 		for _, joint in character:GetDescendants() do
 			if joint:IsA("Motor6D") and joint.Part0 and joint.Part1
 				and joint.Part0.Parent == character and joint.Part1.Parent == character then
@@ -304,11 +319,10 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 			-- The enabled avatar joint upgrade also applies to default national outfits.
 			-- Use the actual neutral attachments for either garment path.
 			elseif joint:IsA("AnimationConstraint") then
-				local a, b = joint.Attachment0, joint.Attachment1
-				local p0, p1 = a and a.Parent, b and b.Parent
-				if p0 and p1 and p0:IsA("BasePart") and p1:IsA("BasePart")
-					and p0.Parent == character and p1.Parent == character then
-					table.insert(motors, { Part0 = p0, Part1 = p1, C0 = a.CFrame, C1 = b.CFrame })
+				local p0, c0 = neutralAttachment(joint.Attachment0)
+				local p1, c1 = neutralAttachment(joint.Attachment1)
+				if p0 and p1 and p0 ~= p1 then
+					table.insert(motors, { Part0 = p0, Part1 = p1, C0 = c0, C1 = c1 })
 				end
 			end
 		end
