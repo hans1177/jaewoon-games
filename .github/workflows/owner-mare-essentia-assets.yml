@@ -105,8 +105,10 @@ concurrency:
 
 jobs:
   wardrobe_prepare:
-    # Same owner production workflow; separate private authoring mode, no registration or publication.
+    # Owner requested a hold until the replacement candidate store is connected.
+    # This deliberately gates manual, marker, and scheduled preparation alike.
     if: >-
+      false &&
       github.repository == 'hans1177/jaewoon-games' &&
       github.ref == 'refs/heads/main' &&
       github.actor == 'hans1177' && github.triggering_actor == 'hans1177' &&
