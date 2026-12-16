@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 03:34 UTC
+갱신: 2026-12-16 04:05 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,11 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/chem_glass.png` | 후보 반입 |  |
+| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/bot_cork_oak.png` | 후보 반입 |  |
+| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/geo_canary_current.png` | 후보 반입 |  |
+| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/geo_mistral.png` | 후보 반입 |  |
+| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/bot_citrus.png` | 후보 반입 |  |
 | 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/geo_sound_survey.png` | 후보 반입 |  |
 | 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/site_copenhagen_castle.png` | 후보 반입 |  |
 | 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/geo_skerries.png` | 후보 반입 |  |
@@ -101,8 +106,3 @@
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/hyena.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/deer.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/wolf.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/brown_bear.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_polar_bear.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_salmon.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_cod.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
