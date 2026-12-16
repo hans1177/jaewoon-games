@@ -94,11 +94,74 @@ task.spawn(function()
     end
 end)
 
+-- Official advanced R15 bodies can have a generic HipHeight even when their
+-- authored ankle/foot depth differs. Read the neutral chain, never the walking pose.
+function H.portNeutralFootDepth(character, root)
+	local names = {
+		HumanoidRootPart = true, LowerTorso = true,
+		LeftUpperLeg = true, LeftLowerLeg = true, LeftFoot = true,
+		RightUpperLeg = true, RightLowerLeg = true, RightFoot = true,
+	}
+	local function bodyPart(part)
+		return part and part:IsA("BasePart") and part.Parent == character and names[part.Name]
+			and part == character:FindFirstChild(part.Name)
+	end
+	local function endpoint(attachment)
+		if not attachment then return nil, nil end
+		local parent, frame = attachment.Parent, attachment.CFrame
+		while parent and parent:IsA("Bone") do
+			frame = parent.CFrame * frame
+			parent = parent.Parent
+		end
+		if bodyPart(parent) then return parent, frame end
+		return nil, nil
+	end
+	local edges = {}
+	for _, item in character:GetDescendants() do
+		local a, b, c0, c1
+		if item:IsA("Motor6D") then
+			a, b, c0, c1 = item.Part0, item.Part1, item.C0, item.C1
+		elseif item:IsA("AnimationConstraint") then
+			a, c0 = endpoint(item.Attachment0)
+			b, c1 = endpoint(item.Attachment1)
+		end
+		if bodyPart(a) and bodyPart(b) and a ~= b then
+			edges[#edges + 1] = { a = a, b = b, neutral = c0 * c1:Inverse() }
+		end
+	end
+	local rest = { [root] = CFrame.identity }
+	for _ = 1, #edges do
+		local changed = false
+		for _, edge in edges do
+			if rest[edge.a] and not rest[edge.b] then
+				rest[edge.b] = rest[edge.a] * edge.neutral
+				changed = true
+			elseif rest[edge.b] and not rest[edge.a] then
+				rest[edge.a] = rest[edge.b] * edge.neutral:Inverse()
+				changed = true
+			end
+		end
+		if not changed then break end
+	end
+	local function soleDepth(name)
+		local foot = character:FindFirstChild(name)
+		local frame = foot and rest[foot]
+		if not frame then return nil end
+		local half = foot.Size * 0.5
+		local extent = math.abs(frame.RightVector.Y) * half.X + math.abs(frame.UpVector.Y) * half.Y
+			+ math.abs(frame.LookVector.Y) * half.Z
+		return extent - frame.Position.Y
+	end
+	local left, right = soleDepth("LeftFoot"), soleDepth("RightFoot")
+	if not left or not right or math.abs(left - right) > 0.75 then return nil end
+	return math.max(left, right)
+end
+
 -- [캐릭터 스폰] 항구가 클라이언트에 만들어지기 전에는 바닥이 없으므로 추락을 막는다.
 -- 실제 걸어 다니는 시점에는 아래 applyView에서 고정을 해제한다.
 function H.placeCharacterOnSpawn(character)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
-	if not root then return end
+	if not root or player.Character ~= character then return end
 	-- [탐험·항해 보호] 다른 실제 장면이 캐릭터를 관리할 때는 항구로 돌려놓지 않는다.
 	if workspace:FindFirstChild("FieldScene") or workspace:GetAttribute("VoyageActive")
 		or (H.facilityRoom and H.facilityRoom.character == character) then return end
@@ -107,22 +170,38 @@ function H.placeCharacterOnSpawn(character)
 	if sceneSpawn then
 		local groundedSpawn = sceneSpawn
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		local officialR15 = humanoid and humanoid.RigType == Enum.HumanoidRigType.R15
+			and character:GetAttribute("MareOfficialRigJoints") == 52
 		if humanoid then
 			-- [지면 고정] 항구 실제 바닥과 R6/R15 발 높이를 맞춘다.
 			local params = RaycastParams.new()
 			params.FilterType = Enum.RaycastFilterType.Exclude
 			params.FilterDescendantsInstances = { character }
+			if officialR15 then params.RespectCanCollide = true end
 			local ground = workspace:Raycast(sceneSpawn.Position + Vector3.new(0, 16, 0), Vector3.new(0, -48, 0), params)
-			if ground then
+			if ground and (not officialR15 or ground.Normal.Y >= 0.7) then
 				-- [높이 계산] R6는 다리 높이를 더해야 하고, R15는 HipHeight만 사용한다.
 				local rootHeight = root.Size.Y * 0.5 + humanoid.HipHeight
 				if humanoid.RigType == Enum.HumanoidRigType.R6 then
 					local leg = character:FindFirstChild("Left Leg")
 					if leg and leg:IsA("BasePart") then rootHeight += leg.Size.Y end
 				end
+				if officialR15 then
+					local depth = H.portNeutralFootDepth(character, root)
+					-- Ignore partial/ill-scaled rigs; only correct a bounded sole sink.
+					if depth and depth > rootHeight + 0.03 and depth <= rootHeight + 1.5
+						and depth >= root.Size.Y * 0.5 then
+						humanoid.HipHeight = depth - root.Size.Y * 0.5
+						rootHeight = depth
+					end
+				end
 				local targetY = ground.Position.Y + rootHeight + 0.05
 				groundedSpawn = sceneSpawn + Vector3.new(0, targetY - sceneSpawn.Position.Y, 0)
 			end
+		end
+		-- groundedSpawn describes the root, not any authored offset of the model pivot.
+		if officialR15 then
+			groundedSpawn = groundedSpawn * root.CFrame:ToObjectSpace(character:GetPivot())
 		end
 		character:PivotTo(groundedSpawn)
 	end
