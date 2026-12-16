@@ -1,384 +1,408 @@
 {
- "sourceRevision": "71ac5baea65629ce3c1c4f9b68bed917d86dd5d4",
+ "sourceRevision": "682074f8100e9a09e7037555c3210ff47daf6925",
  "log": [
   {
    "step": 1,
+   "capture": "c00_start",
+   "files": 1
+  },
+  {
+   "step": 2,
    "ctx": "Client",
-   "out": "NEWGAME ok=true\ntext"
+   "out": "QAAutoIntro on\ntext"
   },
   {
    "step": 3,
    "ctx": "Client",
-   "out": "INTRO name=true comp=true\ntext"
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
   },
   {
-   "step": 5,
+   "step": 4,
    "ctx": "Client",
-   "out": "killed=false\ntext"
+   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
   },
   {
    "step": 6,
    "ctx": "Client",
-   "out": "DEV Tab trade\ntext"
+   "out": "QA_TITLE_NATION_GRID_READY\ntext"
   },
   {
    "step": 8,
-   "capture": "f_trade",
+   "capture": "t01",
    "files": 1
   },
   {
    "step": 9,
-   "ctx": "Client",
-   "out": "CHK deck view=1048x392 texts=117 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
-  },
-  {
-   "step": 10,
-   "ctx": "Client",
-   "out": "DEVRESULT Tab:trade true nil\ntext"
+   "click": "titleNationNext",
+   "at": "604,93",
+   "out": "604,93 CLICK=프랑스\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 604,
+      "y": 93
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 11,
-   "ctx": "Client",
-   "out": "killed=true\ntext"
+   "click": "title02",
+   "at": "191,121",
+   "out": "191,121 CLICK=상인 집안\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 191,
+      "y": 121
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
-   "step": 12,
-   "ctx": "Client",
-   "out": "DEV Tab route\ntext"
+   "step": 13,
+   "capture": "t02",
+   "files": 1
   },
   {
    "step": 14,
-   "capture": "f_route",
-   "files": 1
-  },
-  {
-   "step": 15,
-   "ctx": "Client",
-   "out": "CHK deck view=1048x392 texts=326 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+   "click": "titleOriginNext",
+   "at": "524,295",
+   "out": "524,295 CLICK=다음 · 출항 확인\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 295
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 16,
-   "ctx": "Client",
-   "out": "DEVRESULT Tab:route true nil\ntext"
-  },
-  {
-   "step": 17,
-   "ctx": "Client",
-   "out": "killed=false\ntext"
+   "click": "title03",
+   "at": "524,295",
+   "out": "524,295 CLICK=출항하기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 524,
+      "y": 295
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 18,
-   "ctx": "Client",
-   "out": "DEV Tab yard\ntext"
+   "capture": "intro_center_early",
+   "files": 1
   },
   {
    "step": 20,
-   "capture": "f_yard",
+   "capture": "intro_center_next",
    "files": 1
-  },
-  {
-   "step": 21,
-   "ctx": "Client",
-   "out": "CHK deck view=1048x392 texts=56 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
   },
   {
    "step": 22,
-   "ctx": "Client",
-   "out": "DEVRESULT Tab:yard true nil\ntext"
-  },
-  {
-   "step": 23,
-   "ctx": "Client",
-   "out": "killed=false\ntext"
-  },
-  {
-   "step": 24,
-   "ctx": "Client",
-   "out": "DEV Tab quest\ntext"
-  },
-  {
-   "step": 26,
-   "capture": "f_quest",
+   "capture": "intro_center_late",
    "files": 1
   },
   {
-   "step": 27,
+   "step": 24,
+   "capture": "t03",
+   "files": 1
+  },
+  {
+   "step": 25,
    "ctx": "Client",
-   "out": "CHK deck view=1048x392 texts=62 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+   "out": "INTRO_OK\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_SIZE_UNIFIED_PASS stages=3 |길드 서기|대상 상인 카심|떠돌이 화가\ntext"
   },
   {
    "step": 28,
-   "ctx": "Client",
-   "out": "DEVRESULT Tab:quest true nil\ntext"
+   "capture": "intro_done",
+   "files": 1
   },
   {
    "step": 29,
    "ctx": "Client",
-   "out": "killed=false\ntext"
+   "out": "INTRO_RUNTIME_STATE_PASS:INTRO_RUNTIME_STATE_PASS_NO_DECK_POPUP\ntext"
   },
   {
    "step": 30,
    "ctx": "Client",
-   "out": "DEV Tab codex\ntext"
+   "out": "TEXTS: 선장실 | 999998088 | 999,998,088 | 19/19 | ← 최근 메뉴 | 선장실 | 동료 | 초상화가 완성되었다 | 새 선장 | 오스만 제국 · 1517년\ntext"
   },
   {
-   "step": 32,
-   "capture": "f_codex",
-   "files": 1
+   "step": 31,
+   "ctx": "Client",
+   "out": "tab harbor\ntext"
   },
   {
    "step": 33,
    "ctx": "Client",
-   "out": "CHK deck view=1048x392 texts=850 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+   "out": "FACILITY_TAB_RUNTIME_PASS:harbor\ntext"
   },
   {
    "step": 34,
-   "ctx": "Client",
-   "out": "DEVRESULT Tab:codex true nil\ntext"
+   "capture": "tab_harbor",
+   "files": 1
   },
   {
    "step": 35,
    "ctx": "Client",
-   "out": "killed=false\ntext"
+   "out": "TEXTS: 교역 | 999998088 | 999,998,088 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 운영 | 항구 정보 | 항구 시설 지도 · 시설 선택\ntext"
   },
   {
    "step": 36,
    "ctx": "Client",
-   "out": "DEV Tab status\ntext"
+   "out": "tab trade\ntext"
   },
   {
    "step": 38,
-   "capture": "f_status",
-   "files": 1
-  },
-  {
-   "step": 39,
    "ctx": "Client",
-   "out": "CHK deck view=1048x392 texts=79 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
-  },
-  {
-   "step": 40,
-   "ctx": "Client",
-   "out": "DEVRESULT Tab:status true nil\ntext"
-  },
-  {
-   "step": 41,
-   "ctx": "Client",
-   "out": "ERR Client count=0\ntext"
+   "out": "FACILITY_TAB_RUNTIME_PASS:trade\ntext"
   }
  ],
- "errors": [],
- "stepFailures": [],
+ "errors": [
+  "step39:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:19: TRADE_NO_VISIBLE_GOOD_ON_OPEN | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 39,
+   "type": "luau",
+   "context": "Client",
+   "signature": "TRADE_NO_VISIBLE_GOOD_ON_OPEN",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:19: TRADE_NO_VISIBLE_GOOD_ON_OPEN | text",
+   "nextScreenshot": "tab_trade",
+   "continuation": "ABORT_REQUIRED",
+   "sessionProbeError": "MCP timeout: tools/call"
+  }
+ ],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35003
+   "elapsedMs": 28008
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 3732
+   "type": "capture",
+   "elapsedMs": 5745
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 4003
+   "type": "luau",
+   "elapsedMs": 1106
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 3363
+   "elapsedMs": 1399
   },
   {
    "step": 4,
-   "type": "wait",
-   "elapsedMs": 2014
+   "type": "luau",
+   "elapsedMs": 1152
   },
   {
    "step": 5,
-   "type": "luau",
-   "elapsedMs": 1607
+   "type": "wait",
+   "elapsedMs": 414
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 1373
+   "elapsedMs": 800
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 3006
+   "elapsedMs": 2013
   },
   {
    "step": 8,
    "type": "capture",
-   "elapsedMs": 4320
+   "elapsedMs": 1968
   },
   {
    "step": 9,
-   "type": "luau",
-   "elapsedMs": 1554
+   "type": "click_from_luau",
+   "elapsedMs": 1708
   },
   {
    "step": 10,
-   "type": "luau",
-   "elapsedMs": 1220
+   "type": "wait",
+   "elapsedMs": 413
   },
   {
    "step": 11,
-   "type": "luau",
-   "elapsedMs": 1215
+   "type": "click_from_luau",
+   "elapsedMs": 1739
   },
   {
    "step": 12,
-   "type": "luau",
-   "elapsedMs": 1237
+   "type": "wait",
+   "elapsedMs": 2004
   },
   {
    "step": 13,
-   "type": "wait",
-   "elapsedMs": 3003
+   "type": "capture",
+   "elapsedMs": 484
   },
   {
    "step": 14,
-   "type": "capture",
-   "elapsedMs": 3455
+   "type": "click_from_luau",
+   "elapsedMs": 1653
   },
   {
    "step": 15,
-   "type": "luau",
-   "elapsedMs": 1712
+   "type": "wait",
+   "elapsedMs": 409
   },
   {
    "step": 16,
-   "type": "luau",
-   "elapsedMs": 1385
+   "type": "click_from_luau",
+   "elapsedMs": 1139
   },
   {
    "step": 17,
-   "type": "luau",
-   "elapsedMs": 1659
+   "type": "wait",
+   "elapsedMs": 1705
   },
   {
    "step": 18,
-   "type": "luau",
-   "elapsedMs": 1343
+   "type": "capture",
+   "elapsedMs": 996
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 3007
+   "elapsedMs": 1810
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 4889
+   "elapsedMs": 1442
   },
   {
    "step": 21,
-   "type": "luau",
-   "elapsedMs": 2335
+   "type": "wait",
+   "elapsedMs": 1813
   },
   {
    "step": 22,
-   "type": "luau",
-   "elapsedMs": 2254
+   "type": "capture",
+   "elapsedMs": 2610
   },
   {
    "step": 23,
-   "type": "luau",
-   "elapsedMs": 1854
+   "type": "wait",
+   "elapsedMs": 3701
   },
   {
    "step": 24,
-   "type": "luau",
-   "elapsedMs": 2399
+   "type": "capture",
+   "elapsedMs": 3240
   },
   {
    "step": 25,
-   "type": "wait",
-   "elapsedMs": 3011
+   "type": "luau",
+   "elapsedMs": 3916
   },
   {
    "step": 26,
-   "type": "capture",
-   "elapsedMs": 5895
+   "type": "luau",
+   "elapsedMs": 2064
   },
   {
    "step": 27,
-   "type": "luau",
-   "elapsedMs": 2200
+   "type": "wait",
+   "elapsedMs": 2513
   },
   {
    "step": 28,
-   "type": "luau",
-   "elapsedMs": 1615
+   "type": "capture",
+   "elapsedMs": 1813
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 1582
+   "elapsedMs": 4335
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 1390
+   "elapsedMs": 2360
   },
   {
    "step": 31,
-   "type": "wait",
-   "elapsedMs": 3011
+   "type": "luau",
+   "elapsedMs": 2132
   },
   {
    "step": 32,
-   "type": "capture",
-   "elapsedMs": 5002
+   "type": "wait",
+   "elapsedMs": 2513
   },
   {
    "step": 33,
    "type": "luau",
-   "elapsedMs": 2234
+   "elapsedMs": 1682
   },
   {
    "step": 34,
-   "type": "luau",
-   "elapsedMs": 2401
+   "type": "capture",
+   "elapsedMs": 2683
   },
   {
    "step": 35,
    "type": "luau",
-   "elapsedMs": 1541
+   "elapsedMs": 1982
   },
   {
    "step": 36,
    "type": "luau",
-   "elapsedMs": 1943
+   "elapsedMs": 1567
   },
   {
    "step": 37,
    "type": "wait",
-   "elapsedMs": 3008
+   "elapsedMs": 2515
   },
   {
    "step": 38,
-   "type": "capture",
-   "elapsedMs": 3970
+   "type": "luau",
+   "elapsedMs": 1583
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 1697
-  },
-  {
-   "step": 40,
-   "type": "luau",
-   "elapsedMs": 1375
-  },
-  {
-   "step": 41,
-   "type": "luau",
-   "elapsedMs": 1690
+   "elapsedMs": 14845
   }
  ],
  "consoleCapture": {
@@ -388,292 +412,507 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 42,
-  "completedSteps": 42,
-  "plannedClicks": 0,
-  "successfulClicks": 0,
+  "plannedSteps": 1304,
+  "completedSteps": 40,
+  "plannedClicks": 15,
+  "successfulClicks": 4,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 6,
-  "capturedFrames": 6,
-  "abortedEarly": false
+  "plannedFrames": 184,
+  "capturedFrames": 9,
+  "abortedEarly": true
+ },
+ "visualSamples": [
+  {
+   "name": "c00_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 189450,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t01",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 189450,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t02",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 137250,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "상인 집안"
+  },
+  {
+   "name": "intro_center_early",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 87485,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_next",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 133021,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_late",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 102790,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t03",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 94283,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_done",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 110007,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  },
+  {
+   "name": "tab_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 119364,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "출항하기"
+  }
+ ],
+ "abortDiagnostics": {
+  "step": 39,
+  "type": "luau",
+  "elapsedMs": 7788,
+  "context": "Client",
+  "lastScreenshot": "tab_harbor",
+  "lastClick": "title03",
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": false,
+    "error": "MCP timeout: tools/call"
+   }
+  },
+  "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-2484",
-  "sourceRevision": "71ac5baea65629ce3c1c4f9b68bed917d86dd5d4",
-  "startedAt": "2026-12-15T23:57:08.617Z",
-  "endedAt": "2026-12-15T23:59:26.420Z",
-  "durationSeconds": 137.55,
+  "recordingId": "studio-window-12336",
+  "sourceRevision": "682074f8100e9a09e7037555c3210ff47daf6925",
+  "startedAt": "2026-12-16T02:04:14.318Z",
+  "endedAt": "2026-12-16T02:06:14.131Z",
+  "durationSeconds": 118.85,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 4815467,
-  "sha256": "59af8c0354a44f4c2c0736c1c83da158de46c39942febb179970d72e0f56b52d",
+  "frameRate": "47480/2377",
+  "bytes": 2250414,
+  "sha256": "2c6966701be4cee1fca3ded276f51fc5c59e49d013cd8d4d6b96ff8a09e810b6",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 1.294
+    "seconds": 1.835
    },
    {
     "step": 1,
-    "type": "luau",
-    "name": "",
-    "seconds": 36.297
+    "type": "capture",
+    "name": "c00_start",
+    "seconds": 29.843
    },
    {
     "step": 2,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 40.029
+    "seconds": 35.588
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 44.032
+    "seconds": 36.694
    },
    {
     "step": 4,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 47.395
+    "seconds": 38.093
    },
    {
     "step": 5,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 49.409
+    "seconds": 39.245
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 51.016
+    "seconds": 39.659
    },
    {
     "step": 7,
     "type": "wait",
     "name": "",
-    "seconds": 52.389
+    "seconds": 40.459
    },
    {
     "step": 8,
     "type": "capture",
-    "name": "f_trade",
-    "seconds": 55.397
+    "name": "t01",
+    "seconds": 42.474
    },
    {
     "step": 9,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 59.717
+    "seconds": 44.442
    },
    {
     "step": 10,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 61.271
+    "seconds": 46.15
    },
    {
     "step": 11,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 62.491
+    "seconds": 46.563
    },
    {
     "step": 12,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 63.706
+    "seconds": 48.302
    },
    {
     "step": 13,
-    "type": "wait",
-    "name": "",
-    "seconds": 64.943
+    "type": "capture",
+    "name": "t02",
+    "seconds": 50.306
    },
    {
     "step": 14,
-    "type": "capture",
-    "name": "f_route",
-    "seconds": 67.946
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 50.791
    },
    {
     "step": 15,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 71.401
+    "seconds": 52.444
    },
    {
     "step": 16,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 73.113
+    "seconds": 52.853
    },
    {
     "step": 17,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 74.498
+    "seconds": 53.992
    },
    {
     "step": 18,
-    "type": "luau",
-    "name": "",
-    "seconds": 76.157
+    "type": "capture",
+    "name": "intro_center_early",
+    "seconds": 55.697
    },
    {
     "step": 19,
     "type": "wait",
     "name": "",
-    "seconds": 77.5
+    "seconds": 56.693
    },
    {
     "step": 20,
     "type": "capture",
-    "name": "f_yard",
-    "seconds": 80.507
+    "name": "intro_center_next",
+    "seconds": 58.503
    },
    {
     "step": 21,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 85.396
+    "seconds": 59.945
    },
    {
     "step": 22,
-    "type": "luau",
-    "name": "",
-    "seconds": 87.731
+    "type": "capture",
+    "name": "intro_center_late",
+    "seconds": 61.758
    },
    {
     "step": 23,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 89.985
+    "seconds": 64.368
    },
    {
     "step": 24,
-    "type": "luau",
-    "name": "",
-    "seconds": 91.839
+    "type": "capture",
+    "name": "t03",
+    "seconds": 68.069
    },
    {
     "step": 25,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 94.238
+    "seconds": 71.309
    },
    {
     "step": 26,
-    "type": "capture",
-    "name": "f_quest",
-    "seconds": 97.249
+    "type": "luau",
+    "name": "",
+    "seconds": 75.225
    },
    {
     "step": 27,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 103.144
+    "seconds": 77.289
    },
    {
     "step": 28,
-    "type": "luau",
-    "name": "",
-    "seconds": 105.344
+    "type": "capture",
+    "name": "intro_done",
+    "seconds": 79.802
    },
    {
     "step": 29,
     "type": "luau",
     "name": "",
-    "seconds": 106.959
+    "seconds": 81.615
    },
    {
     "step": 30,
     "type": "luau",
     "name": "",
-    "seconds": 108.541
+    "seconds": 85.95
    },
    {
     "step": 31,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 109.931
+    "seconds": 88.31
    },
    {
     "step": 32,
-    "type": "capture",
-    "name": "f_codex",
-    "seconds": 112.942
+    "type": "wait",
+    "name": "",
+    "seconds": 90.442
    },
    {
     "step": 33,
     "type": "luau",
     "name": "",
-    "seconds": 117.944
+    "seconds": 92.955
    },
    {
     "step": 34,
-    "type": "luau",
-    "name": "",
-    "seconds": 120.178
+    "type": "capture",
+    "name": "tab_harbor",
+    "seconds": 94.637
    },
    {
     "step": 35,
     "type": "luau",
     "name": "",
-    "seconds": 122.579
+    "seconds": 97.32
    },
    {
     "step": 36,
     "type": "luau",
     "name": "",
-    "seconds": 124.12
+    "seconds": 99.302
    },
    {
     "step": 37,
     "type": "wait",
     "name": "",
-    "seconds": 126.063
+    "seconds": 100.869
    },
    {
     "step": 38,
-    "type": "capture",
-    "name": "f_status",
-    "seconds": 129.071
+    "type": "luau",
+    "name": "",
+    "seconds": 103.384
    },
    {
     "step": 39,
     "type": "luau",
     "name": "",
-    "seconds": 133.041
-   },
-   {
-    "step": 40,
-    "type": "luau",
-    "name": "",
-    "seconds": 134.738
-   },
-   {
-    "step": 41,
-    "type": "luau",
-    "name": "",
-    "seconds": 136.113
+    "seconds": 104.967
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
  "assetDemandObservations": [],
+ "visualEvidence": {
+  "framesChecked": 9,
+  "framesWithInvalidSize": 0,
+  "voyageSceneObserved": false,
+  "departureObserved": false,
+  "voyageDiagnostics": [],
+  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
+ },
  "compositeErrors": {
-  "groups": [],
-  "failedSteps": 0,
+  "groups": [
+   {
+    "signature": "TRADE_NO_VISIBLE_GOOD_ON_OPEN",
+    "count": 1,
+    "steps": [
+     39
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 0,
+  "remainingSteps": 1264,
   "consoleErrors": [],
   "otherErrors": []
  }

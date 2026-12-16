@@ -1,5 +1,5 @@
 {
- "sourceRevision": "b05732a08030d87be5d4acb719e40a175d0f8af2",
+ "sourceRevision": "682074f8100e9a09e7037555c3210ff47daf6925",
  "log": [
   {
    "step": 1,
@@ -155,7 +155,7 @@
   {
    "step": 30,
    "ctx": "Client",
-   "out": "TEXTS: 선장실 | 999998085 | 999,998,085 | 19/19 | ← 최근 메뉴 | 선장실 | 동료 | 초상화가 완성되었다 | 새 선장 | 오스만 제국 · 1517년\ntext"
+   "out": "TEXTS: 선장실 | 999998088 | 999,998,088 | 19/19 | ← 최근 메뉴 | 선장실 | 동료 | 초상화가 완성되었다 | 새 선장 | 오스만 제국 · 1517년\ntext"
   },
   {
    "step": 31,
@@ -175,7 +175,7 @@
   {
    "step": 35,
    "ctx": "Client",
-   "out": "TEXTS: 교역 | 999998085 | 999,998,085 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 운영 | 항구 정보 | 항구 시설 지도 · 시설 선택\ntext"
+   "out": "TEXTS: 교역 | 999998088 | 999,998,088 | 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 운영 | 항구 정보 | 항구 시설 지도 · 시설 선택\ntext"
   },
   {
    "step": 36,
@@ -189,7 +189,7 @@
   }
  ],
  "errors": [
-  "step39:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:19: TRADE_NO_VISIBLE_GOOD_ON_OPEN | text"
+  "step39:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:19: TRADE_NO_VISIBLE_GOOD_ON_OPEN | text"
  ],
  "stepFailures": [
   {
@@ -197,7 +197,7 @@
    "type": "luau",
    "context": "Client",
    "signature": "TRADE_NO_VISIBLE_GOOD_ON_OPEN",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:19: TRADE_NO_VISIBLE_GOOD_ON_OPEN | text",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:19: TRADE_NO_VISIBLE_GOOD_ON_OPEN | text",
    "nextScreenshot": "tab_trade",
    "continuation": "ABORT_REQUIRED",
    "sessionProbeError": "MCP timeout: tools/call"
@@ -207,52 +207,52 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28003
+   "elapsedMs": 28008
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 5334
+   "elapsedMs": 5745
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 2326
+   "elapsedMs": 1106
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 1141
+   "elapsedMs": 1399
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 1132
+   "elapsedMs": 1152
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 402
+   "elapsedMs": 414
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 1923
+   "elapsedMs": 800
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 2000
+   "elapsedMs": 2013
   },
   {
    "step": 8,
    "type": "capture",
-   "elapsedMs": 2322
+   "elapsedMs": 1968
   },
   {
    "step": 9,
    "type": "click_from_luau",
-   "elapsedMs": 2484
+   "elapsedMs": 1708
   },
   {
    "step": 10,
@@ -262,147 +262,147 @@
   {
    "step": 11,
    "type": "click_from_luau",
-   "elapsedMs": 1953
+   "elapsedMs": 1739
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 2006
+   "elapsedMs": 2004
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1283
+   "elapsedMs": 484
   },
   {
    "step": 14,
    "type": "click_from_luau",
-   "elapsedMs": 2144
+   "elapsedMs": 1653
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 407
+   "elapsedMs": 409
   },
   {
    "step": 16,
    "type": "click_from_luau",
-   "elapsedMs": 1709
+   "elapsedMs": 1139
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 1711
+   "elapsedMs": 1705
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 1624
+   "elapsedMs": 996
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 1815
+   "elapsedMs": 1810
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 2487
+   "elapsedMs": 1442
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1809
+   "elapsedMs": 1813
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 4345
+   "elapsedMs": 2610
   },
   {
    "step": 23,
    "type": "wait",
-   "elapsedMs": 3699
+   "elapsedMs": 3701
   },
   {
    "step": 24,
    "type": "capture",
-   "elapsedMs": 5305
+   "elapsedMs": 3240
   },
   {
    "step": 25,
    "type": "luau",
-   "elapsedMs": 5161
+   "elapsedMs": 3916
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 1327
+   "elapsedMs": 2064
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 2505
+   "elapsedMs": 2513
   },
   {
    "step": 28,
    "type": "capture",
-   "elapsedMs": 5399
+   "elapsedMs": 1813
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 4750
+   "elapsedMs": 4335
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 2293
+   "elapsedMs": 2360
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 2658
+   "elapsedMs": 2132
   },
   {
    "step": 32,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2513
   },
   {
    "step": 33,
    "type": "luau",
-   "elapsedMs": 2321
+   "elapsedMs": 1682
   },
   {
    "step": 34,
    "type": "capture",
-   "elapsedMs": 6876
+   "elapsedMs": 2683
   },
   {
    "step": 35,
    "type": "luau",
-   "elapsedMs": 2154
+   "elapsedMs": 1982
   },
   {
    "step": 36,
    "type": "luau",
-   "elapsedMs": 1798
+   "elapsedMs": 1567
   },
   {
    "step": 37,
    "type": "wait",
-   "elapsedMs": 2505
+   "elapsedMs": 2515
   },
   {
    "step": 38,
    "type": "luau",
-   "elapsedMs": 2285
+   "elapsedMs": 1583
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 16602
+   "elapsedMs": 14845
   }
  ],
  "consoleCapture": {
@@ -428,7 +428,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 187134,
+      "bytes": 189450,
       "width": 0,
       "height": 0,
       "pass": true
@@ -451,7 +451,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 187134,
+      "bytes": 189450,
       "width": 0,
       "height": 0,
       "pass": true
@@ -474,7 +474,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 134790,
+      "bytes": 137250,
       "width": 0,
       "height": 0,
       "pass": true
@@ -489,7 +489,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 113568,
+      "bytes": 87485,
       "width": 0,
       "height": 0,
       "pass": true
@@ -513,7 +513,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 114461,
+      "bytes": 133021,
       "width": 0,
       "height": 0,
       "pass": true
@@ -537,7 +537,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 100153,
+      "bytes": 102790,
       "width": 0,
       "height": 0,
       "pass": true
@@ -561,7 +561,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 91947,
+      "bytes": 94283,
       "width": 0,
       "height": 0,
       "pass": true
@@ -574,7 +574,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0363516807556152,
+    "brightness": 1,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -585,7 +585,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 113423,
+      "bytes": 110007,
       "width": 0,
       "height": 0,
       "pass": true
@@ -600,7 +600,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 122784,
+      "bytes": 119364,
       "width": 0,
       "height": 0,
       "pass": true
@@ -613,7 +613,7 @@
  "abortDiagnostics": {
   "step": 39,
   "type": "luau",
-  "elapsedMs": 9523,
+  "elapsedMs": 7788,
   "context": "Client",
   "lastScreenshot": "tab_harbor",
   "lastClick": "title03",
@@ -631,258 +631,258 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-8028",
-  "sourceRevision": "b05732a08030d87be5d4acb719e40a175d0f8af2",
-  "startedAt": "2026-12-15T16:45:19.343Z",
-  "endedAt": "2026-12-15T16:47:40.988Z",
-  "durationSeconds": 141.55,
+  "recordingId": "studio-window-12336",
+  "sourceRevision": "682074f8100e9a09e7037555c3210ff47daf6925",
+  "startedAt": "2026-12-16T02:04:14.318Z",
+  "endedAt": "2026-12-16T02:06:14.131Z",
+  "durationSeconds": 118.85,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "56600/2831",
-  "bytes": 3953944,
-  "sha256": "65d14569ac510c5a03a5ccd347e379ec7515ad214ba0274489c2cb0c7e4c88ac",
+  "frameRate": "47480/2377",
+  "bytes": 2250414,
+  "sha256": "2c6966701be4cee1fca3ded276f51fc5c59e49d013cd8d4d6b96ff8a09e810b6",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.725
+    "seconds": 1.835
    },
    {
     "step": 1,
     "type": "capture",
     "name": "c00_start",
-    "seconds": 28.728
+    "seconds": 29.843
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 34.062
+    "seconds": 35.588
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 36.388
+    "seconds": 36.694
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 37.529
+    "seconds": 38.093
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 38.661
+    "seconds": 39.245
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 39.063
+    "seconds": 39.659
    },
    {
     "step": 7,
     "type": "wait",
     "name": "",
-    "seconds": 40.986
+    "seconds": 40.459
    },
    {
     "step": 8,
     "type": "capture",
     "name": "t01",
-    "seconds": 42.989
+    "seconds": 42.474
    },
    {
     "step": 9,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 45.311
+    "seconds": 44.442
    },
    {
     "step": 10,
     "type": "wait",
     "name": "",
-    "seconds": 47.795
+    "seconds": 46.15
    },
    {
     "step": 11,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 48.208
+    "seconds": 46.563
    },
    {
     "step": 12,
     "type": "wait",
     "name": "",
-    "seconds": 50.161
+    "seconds": 48.302
    },
    {
     "step": 13,
     "type": "capture",
     "name": "t02",
-    "seconds": 52.167
+    "seconds": 50.306
    },
    {
     "step": 14,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 53.45
+    "seconds": 50.791
    },
    {
     "step": 15,
     "type": "wait",
     "name": "",
-    "seconds": 55.594
+    "seconds": 52.444
    },
    {
     "step": 16,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 56.001
+    "seconds": 52.853
    },
    {
     "step": 17,
     "type": "wait",
     "name": "",
-    "seconds": 57.71
+    "seconds": 53.992
    },
    {
     "step": 18,
     "type": "capture",
     "name": "intro_center_early",
-    "seconds": 59.421
+    "seconds": 55.697
    },
    {
     "step": 19,
     "type": "wait",
     "name": "",
-    "seconds": 61.045
+    "seconds": 56.693
    },
    {
     "step": 20,
     "type": "capture",
     "name": "intro_center_next",
-    "seconds": 62.86
+    "seconds": 58.503
    },
    {
     "step": 21,
     "type": "wait",
     "name": "",
-    "seconds": 65.347
+    "seconds": 59.945
    },
    {
     "step": 22,
     "type": "capture",
     "name": "intro_center_late",
-    "seconds": 67.156
+    "seconds": 61.758
    },
    {
     "step": 23,
     "type": "wait",
     "name": "",
-    "seconds": 71.501
+    "seconds": 64.368
    },
    {
     "step": 24,
     "type": "capture",
     "name": "t03",
-    "seconds": 75.2
+    "seconds": 68.069
    },
    {
     "step": 25,
     "type": "luau",
     "name": "",
-    "seconds": 80.505
+    "seconds": 71.309
    },
    {
     "step": 26,
     "type": "luau",
     "name": "",
-    "seconds": 85.666
+    "seconds": 75.225
    },
    {
     "step": 27,
     "type": "wait",
     "name": "",
-    "seconds": 86.993
+    "seconds": 77.289
    },
    {
     "step": 28,
     "type": "capture",
     "name": "intro_done",
-    "seconds": 89.498
+    "seconds": 79.802
    },
    {
     "step": 29,
     "type": "luau",
     "name": "",
-    "seconds": 94.897
+    "seconds": 81.615
    },
    {
     "step": 30,
     "type": "luau",
     "name": "",
-    "seconds": 99.647
+    "seconds": 85.95
    },
    {
     "step": 31,
     "type": "luau",
     "name": "",
-    "seconds": 101.94
+    "seconds": 88.31
    },
    {
     "step": 32,
     "type": "wait",
     "name": "",
-    "seconds": 104.598
+    "seconds": 90.442
    },
    {
     "step": 33,
     "type": "luau",
     "name": "",
-    "seconds": 107.102
+    "seconds": 92.955
    },
    {
     "step": 34,
     "type": "capture",
     "name": "tab_harbor",
-    "seconds": 109.423
+    "seconds": 94.637
    },
    {
     "step": 35,
     "type": "luau",
     "name": "",
-    "seconds": 116.299
+    "seconds": 97.32
    },
    {
     "step": 36,
     "type": "luau",
     "name": "",
-    "seconds": 118.453
+    "seconds": 99.302
    },
    {
     "step": 37,
     "type": "wait",
     "name": "",
-    "seconds": 120.251
+    "seconds": 100.869
    },
    {
     "step": 38,
     "type": "luau",
     "name": "",
-    "seconds": 122.757
+    "seconds": 103.384
    },
    {
     "step": 39,
     "type": "luau",
     "name": "",
-    "seconds": 125.042
+    "seconds": 104.967
    }
   ],
   "backend": "studio-window-only",
