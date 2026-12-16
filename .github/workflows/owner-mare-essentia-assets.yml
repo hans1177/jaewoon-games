@@ -1799,6 +1799,28 @@ jobs:
               with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('pending=true\n')
               print('CARD_APPROVED_REGISTRATION_RECOVERY',card,digest)
               break
+          # 버전별 검수 영수증은 승인표를 직접 갱신하지 않으므로 정기 복구에서도 찾는다.
+          # 여기서는 기존 전체 등록기로 보낼 대상만 선택하고, 승인과 해시 검증은 등록기가 한다.
+          for card,candidate in doc.get('dropboxPending',{}).items():
+              match=re.fullmatch(r'CardArt/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))',card)
+              if not match or not isinstance(candidate,dict):
+                  continue
+              name=match.group(1)
+              review=candidate.get('review')
+              digest=review.get('sourceSha256') if isinstance(review,dict) else None
+              if not re.fullmatch(r'[a-f0-9]{64}',str(digest)) or name in sealed or card in excluded or digest in excluded_hashes:
+                  continue
+              old=registry.get(card,{})
+              if old.get('assetId') and old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True:
+                  continue
+              source=root/'assets/cardart/src/reviewed-dropbox'/name/(digest+'.png')
+              receipt=source.with_suffix('.png.review.json')
+              if any(file.is_symlink() or not file.is_file() for file in (source,receipt)):
+                  continue
+              with open(os.environ['GITHUB_ENV'],'a') as out: out.write('MARE_MODELS_ONLY=false\n')
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('pending=true\n')
+              print('CARD_DROPBOX_RECEIPT_REGISTRATION_RECOVERY',card,digest)
+              break
           PYRECOVERY
 
       # [풀컬러 원본 인입] 큰 PNG 전송 실패 시 동일 원본의 Base64 분할 파일을 정식 등록 직전에 복원한다.
