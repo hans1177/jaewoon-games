@@ -14,6 +14,103 @@ local leather, welt, braid = {140,103,74}, {173,129,93}, {185,138,100}
 -- sRGB conversions of the actual approved GLB baseColorFactor. Both exact node and mesh names
 -- are accepted; there is no fuzzy matching or replacing existing texture/SurfaceAppearance data.
 local sources={
+	captain_source_edo_f={id=74602038251488,colors=palette({
+		{{153,115,144},{"cut sleeve -1","cut sleeve -1.002","cut sleeve 1","cut sleeve 1.002","cut garment body edo-f","straight overlapping kosode"}},
+		{{130,97,122},{"sleeve facing -1","sleeve facing -1.002","sleeve facing 1","sleeve facing 1.002"}},
+		{{202,172,126},{"woven obi broad sash"}},
+		{{197,168,126},{"obi back knot"}},
+		{{115,85,108},{"kosode front overlap"}},
+		{{227,215,192},{"cloth collar line","cloth collar line.001","inner collar","inner collar.001"}},
+	})},
+	captain_source_edo_m={id=114182035150475,colors=palette({
+		{{101,132,149},{"cut sleeve -1","cut sleeve -1.011","cut sleeve 1","cut sleeve 1.011","cut garment body edo-m"}},
+		{{85,112,126},{"sleeve facing -1","sleeve facing -1.011","sleeve facing 1","sleeve facing 1.011"}},
+		{{111,124,134},{"hakama divided pleats","hakama divided pleats.001"}},
+		{{75,99,112},{"narrow kosode waist sash"}},
+		{{227,215,192},{"cloth collar line","inner collar"}},
+	})},
+	captain_source_joseon_f={id=78009114964556,colors=palette({
+		{{164,105,82},{"cut sleeve -1","cut sleeve -1.001","cut sleeve 1","cut sleeve 1.001","cut garment body joseon-f"}},
+		{{139,88,69},{"sleeve facing -1","sleeve facing -1.001","sleeve facing 1","sleeve facing 1.001"}},
+		{{132,149,124},{"high gathered chima"}},
+		{{227,215,192},{"jeogori folded collar","jeogori folded collar.001"}},
+		{{123,78,60},{"goreum ribbon","goreum ribbon.001","goreum second tail","goreum second tail.001"}},
+	})},
+	captain_source_joseon_m={id=88493660844325,colors=palette({
+		{{192,170,147},{"cut sleeve -1","cut sleeve -1.013","cut sleeve 1","cut sleeve 1.013","cut garment body joseon-m"}},
+		{{164,144,124},{"sleeve facing -1","sleeve facing -1.013","sleeve facing 1","sleeve facing 1.013"}},
+		{{181,158,132},{"roomy baji leg","roomy baji leg.001"}},
+		{{211,191,160},{"daenim ankle tie","daenim ankle tie.001"}},
+		{{227,215,192},{"jeogori folded collar"}},
+		{{146,128,110},{"goreum ribbon","goreum second tail"}},
+	})},
+	captain_source_ming_f={id=82842833478468,colors=palette({
+		{{184,134,111},{"cut sleeve -1","cut sleeve -1.003","cut sleeve 1","cut sleeve 1.003","cut garment body ming-f"}},
+		{{157,114,94},{"sleeve facing -1","sleeve facing -1.003","sleeve facing 1","sleeve facing 1.003"}},
+		{{129,155,166},{"flat-front pleated skirt"}},
+		{{227,215,192},{"skirt flat panel edge","skirt flat panel edge.001","cloth collar line","cloth collar line.002","inner collar","inner collar.002"}},
+	})},
+	captain_source_ming_m={id=70807694306079,colors=palette({
+		{{121,147,166},{"cut sleeve -1","cut sleeve -1.012","cut sleeve 1","cut sleeve 1.012","cut garment body ming-m","long robe hem and side flare"}},
+		{{102,124,141},{"sleeve facing -1","sleeve facing -1.012","sleeve facing 1","sleeve facing 1.012"}},
+		{{90,110,125},{"narrow woven belt","discreet wrap seam"}},
+		{{227,215,192},{"round-collar yuanlingpao"}},
+	})},
+	captain_source_denmark={id=95614580750458,colors=palette({
+		{{75,106,93},{"denmark silhouette","cut sleeve -1","cut sleeve -1.003","cut sleeve 1","cut sleeve 1.003","mariner breeches-1","mariner breeches-1.003","mariner breeches1","mariner breeches1.003"}},
+		{{223,208,179},{"tailored linen front","tailored linen front.003"}},
+		{{166,139,105},{"finished facing","finished facing.006","finished facing.001","finished facing.007","sleeve facing -1","sleeve facing -1.003","sleeve facing 1","sleeve facing 1.003","standing collar","standing collar.002","sphere","sphere.011","sphere.001","sphere.012","sphere.002","sphere.013","sphere.003","sphere.014","deep winter shoulder mantle"}},
+	})},
+	captain_source_england={id=124989100497093,colors=palette({
+		{{60,89,129},{"england silhouette","cut sleeve -1","cut sleeve 1"}},
+		{{223,208,179},{"tailored linen front","mariner breeches-1","mariner breeches1"}},
+		{{221,188,105},{"finished facing","finished facing.001","sleeve facing -1","sleeve facing 1","standing collar","sphere","sphere.001","sphere.002","sphere.003","welt pocket seam","welt pocket seam.001"}},
+	})},
+	captain_source_france={id=113423509095571,colors=palette({
+		{{60,97,129},{"france silhouette","cut sleeve -1","cut sleeve -1.002","cut sleeve 1","cut sleeve 1.002"}},
+		{{223,208,179},{"tailored linen front","tailored linen front.002","mariner breeches-1","mariner breeches-1.002","mariner breeches1","mariner breeches1.002"}},
+		{{205,173,97},{"finished facing","finished facing.004","finished facing.001","finished facing.005","sleeve facing -1","sleeve facing -1.002","sleeve facing 1","sleeve facing 1.002","standing collar","standing collar.001","sphere","sphere.007","sphere.001","sphere.008","sphere.002","sphere.009","sphere.003","sphere.010","braided jacket closure","braided jacket closure.001","braided jacket closure.002","braided jacket closure.003","braided jacket closure.004","braided jacket closure.005"}},
+	})},
+	captain_source_malabar={id=136289980268980,colors=palette({
+		{{230,214,180},{"malabar silhouette","cut sleeve -1","cut sleeve -1.010","cut sleeve 1","cut sleeve 1.010","overlapping lower wrap"}},
+		{{209,168,111},{"crossed cloth opening","crossed cloth opening.002","woven closure","woven closure.002","sleeve facing -1","sleeve facing -1.010","sleeve facing 1","sleeve facing 1.010","woven lower wrap border"}},
+		{{223,208,179},{"wide pleated trouser-1","wide pleated trouser1"}},
+	})},
+	captain_source_netherlands={id=79745783159794,colors=palette({
+		{{89,93,101},{"netherlands silhouette","cut sleeve -1","cut sleeve -1.001","cut sleeve 1","cut sleeve 1.001","mariner breeches-1","mariner breeches-1.001","mariner breeches1","mariner breeches1.001"}},
+		{{223,208,179},{"tailored linen front","tailored linen front.001","pleated linen ruff"}},
+		{{219,212,194},{"finished facing","finished facing.002","finished facing.001","finished facing.003","sleeve facing -1","sleeve facing -1.001","sleeve facing 1","sleeve facing 1.001","sphere","sphere.004","sphere.001","sphere.005","sphere.002","sphere.006"}},
+	})},
+	captain_source_new_spain={id=135721709295514,colors=palette({
+		{{155,113,88},{"new_spain silhouette","cut sleeve -1","cut sleeve -1.011","cut sleeve 1","cut sleeve 1.011","mariner breeches-1","mariner breeches-1.010","mariner breeches1","mariner breeches1.010"}},
+		{{223,208,179},{"tailored linen front","tailored linen front.008"}},
+		{{69,103,129},{"finished facing","finished facing.016","finished facing.001","finished facing.017","sleeve facing -1","sleeve facing -1.011","sleeve facing 1","sleeve facing 1.011","sphere","sphere.034","sphere.001","sphere.035","sphere.002","sphere.036","separate doublet shoulder wing","separate doublet shoulder wing.002","separate doublet shoulder wing.001","separate doublet shoulder wing.003"}},
+	})},
+	captain_source_ottoman={id=86241351649144,colors=palette({
+		{{61,127,111},{"ottoman silhouette","cut sleeve -1","cut sleeve -1.008","cut sleeve 1","cut sleeve 1.008"}},
+		{{205,153,101},{"crossed cloth opening","woven closure","sleeve facing -1","sleeve facing -1.008","sleeve facing 1","sleeve facing 1.008","sphere","sphere.030","sphere.001","sphere.031","sphere.002","sphere.032","sphere.003","sphere.033","kaftan loop closure","kaftan loop closure.001","kaftan loop closure.002","kaftan loop closure.003","kaftan loop closure.004"}},
+		{{223,208,179},{"mariner breeches-1","mariner breeches-1.008","mariner breeches1","mariner breeches1.008"}},
+	})},
+	captain_source_portugal={id=75242179806235,colors=palette({
+		{{56,110,107},{"portugal silhouette","cut sleeve -1","cut sleeve -1.007","cut sleeve 1","cut sleeve 1.007"}},
+		{{223,208,179},{"tailored linen front","tailored linen front.007","mariner breeches-1","mariner breeches-1.007","mariner breeches1","mariner breeches1.007"}},
+		{{211,189,126},{"finished facing","finished facing.014","finished facing.001","finished facing.015","sleeve facing -1","sleeve facing -1.007","sleeve facing 1","sleeve facing 1.007","standing collar","standing collar.005","sphere","sphere.026","sphere.001","sphere.027","sphere.002","sphere.028","sphere.003","sphere.029","welt pocket seam","welt pocket seam.002","welt pocket seam.001","welt pocket seam.003"}},
+	})},
+	captain_source_swahili={id=83079663312087,colors=palette({
+		{{209,194,166},{"swahili silhouette","cut sleeve -1","cut sleeve -1.009","cut sleeve 1","cut sleeve 1.009"}},
+		{{82,115,139},{"crossed cloth opening","crossed cloth opening.001","woven closure","woven closure.001","sleeve facing -1","sleeve facing -1.009","sleeve facing 1","sleeve facing 1.009","tunic lower woven stripe","tunic lower woven stripe.001","tunic lower woven stripe.002"}},
+		{{223,208,179},{"mariner breeches-1","mariner breeches-1.009","mariner breeches1","mariner breeches1.009"}},
+	})},
+	captain_source_sweden={id=121531811419632,colors=palette({
+		{{93,111,129},{"sweden silhouette","cut sleeve -1","cut sleeve -1.004","cut sleeve 1","cut sleeve 1.004","mariner breeches-1","mariner breeches-1.004","mariner breeches1","mariner breeches1.004"}},
+		{{223,208,179},{"tailored linen front","tailored linen front.004"}},
+		{{199,151,111},{"finished facing","finished facing.008","finished facing.001","finished facing.009","sleeve facing -1","sleeve facing -1.004","sleeve facing 1","sleeve facing 1.004","standing collar","standing collar.003","sphere","sphere.015","sphere.001","sphere.016","sphere.002","sphere.017","sphere.003","sphere.018","wool panels topstitch","wool panels topstitch.001"}},
+	})},
+	captain_source_venice={id=109472626052479,colors=palette({
+		{{113,62,97},{"venice silhouette","cut sleeve -1","cut sleeve -1.005","cut sleeve 1","cut sleeve 1.005","mariner breeches-1","mariner breeches-1.005","mariner breeches1","mariner breeches1.005"}},
+		{{223,208,179},{"tailored linen front","tailored linen front.005"}},
+		{{221,170,132},{"finished facing","finished facing.010","finished facing.001","finished facing.011","sleeve facing -1","sleeve facing -1.005","sleeve facing 1","sleeve facing 1.005","standing collar","standing collar.004","sphere","sphere.019","sphere.001","sphere.020","sphere.002","sphere.021","sphere.003","sphere.022","deep coat facing","deep coat facing.001"}},
+	})},
 	-- 8f7eda1b16921cc431de9f055176ad7b640df099ebd558dfa9dadaceb8d9775b
 	captain_source_spain={id=70900542964633,colors=palette({
 		{fabric,{"spain silhouette","cut sleeve -1","cut sleeve -1.006","cut sleeve 1","cut sleeve 1.006","mariner breeches-1","mariner breeches-1.006","mariner breeches1","mariner breeches1.006"}},
