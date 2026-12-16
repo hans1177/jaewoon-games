@@ -2113,14 +2113,16 @@ function Pose.bindResidentSkin(skin, model, parts, section, sectionFit, rigFit, 
 	if #bindings > 0 then residentSkinBones[skin] = bindings end
 end
 
-function Pose.resumeSevilleSleeveSkin(model, equipped)
+function Pose.resumeSevilleSleeveSkin(model, equipped, source)
 	local id = AssetIds["People/female_peasant_arms"]
 	if id ~= 119141427587574 or not RunService:IsClient() or not equipped:IsA("Model")
 		or residentSkinBones[equipped] then return end
 	local mesh = equipped:FindFirstChild("Female_Peasant_Arms", true)
+	local registeredMesh = source and source:FindFirstChild("Female_Peasant_Arms", true)
 	local torso = model:FindFirstChild("UpperTorso")
 	local weld = mesh and mesh:FindFirstChildWhichIsA("WeldConstraint")
-	if not mesh or not mesh:IsA("MeshPart") or mesh.MeshId ~= "rbxassetid://133201268682719"
+	if not registeredMesh or not registeredMesh:IsA("MeshPart") or registeredMesh.MeshId == ""
+		or not mesh or not mesh:IsA("MeshPart") or mesh.MeshId ~= registeredMesh.MeshId
 		or not torso or not weld or not weld.Enabled or weld.Part0 ~= torso or weld.Part1 ~= mesh then return end
 	local sectionFit = Pose.residentSectionFit(equipped, model, "arms", id)
 	if sectionFit then
@@ -2888,7 +2890,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- An already-mounted slot can arrive without this client's
 			-- non-replicated skin bindings. Restore just the proven Seville sleeve.
 			if citizenResident and sevilleTorso and assetName == "female_peasant_arms" and boneName == "UpperTorso" then
-				Pose.resumeSevilleSleeveSkin(model, equipped)
+				Pose.resumeSevilleSleeveSkin(model, equipped, people and people:FindFirstChild(assetName))
 			end
 			if cultureSlots[assetName] and cultureSlots[assetName] ~= assetName then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
