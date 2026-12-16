@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 08:29 UTC
+갱신: 2026-12-16 08:53 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T08:53Z | `/Vibe2Transfer/inbox/CardArt/site_carnac.png` | 후보 반입 |  |
 | 2026-12-16T08:28Z | `/Vibe2Transfer/inbox/CardArt/art_masterpiece.png` | 후보 반입 |  |
 | 2026-12-16T08:28Z | `/Vibe2Transfer/inbox/CardArt/site_brodgar.png` | 후보 반입 |  |
 | 2026-12-16T08:08Z | `/Vibe2Transfer/inbox/CardArt/bot_binomial.png` | 후보 반입 |  |
@@ -105,4 +106,3 @@
 | 2026-12-15T11:46Z | `/Vibe2Transfer/inbox/CardArt/bot_busan_paddy_specimen.png` | 후보 반입 |  |
 | 2026-12-15T09:11Z | `/Vibe2Transfer/inbox/Terrain/field_calicut_pepper.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
 | 2026-12-15T09:11Z | `/Vibe2Transfer/inbox/Terrain/field_venice_murano.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
-| 2026-12-15T08:18Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 62개; 뒤집힌 면 의심 861변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
