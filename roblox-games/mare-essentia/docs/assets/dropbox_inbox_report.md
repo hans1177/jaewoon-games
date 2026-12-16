@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 07:14 UTC
+갱신: 2026-12-16 07:33 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,14 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/arch_harbor_crane.png` | 후보 반입 |  |
+| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/phi_rationalism.png` | 후보 반입 |  |
+| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/phi_social_contract.png` | 후보 반입 |  |
+| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/phi_enlightenment.png` | 후보 반입 |  |
+| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/nav_longitude_problem.png` | 후보 반입 |  |
+| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/geo_cape_good_hope.png` | 후보 반입 |  |
+| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/geo_monsoon.png` | 후보 반입 |  |
+| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/phy_boyle_law.png` | 후보 반입 |  |
 | 2026-12-16T07:14Z | `/Vibe2Transfer/inbox/CardArt/phy_pendulum.png` | 후보 반입 |  |
 | 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/chem_glass.png` | 후보 반입 |  |
 | 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/bot_cork_oak.png` | 후보 반입 |  |
@@ -98,11 +106,3 @@
 | 2026-12-15T07:57Z | `/Vibe2Transfer/inbox/Naval/sea_baltic_far.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 189개; 겹친 점 많음 16318; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-15T07:57Z | `/Vibe2Transfer/inbox/Naval/sea_baltic_mid.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 180개; 겹친 점 많음 7535 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-15T07:57Z | `/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 29개; 뒤집힌 면 의심 1124변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-15T07:34Z | `/Vibe2Transfer/inbox/Naval/sea_arabian_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 151개; 겹친 점 많음 5062 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-15T07:34Z | `/Vibe2Transfer/inbox/Naval/sea_arabian_mid.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 79개; 겹친 점 많음 10282 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/duck_v2.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/leopard.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/cheetah.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/am_jaguar.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/hyena.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-15T02:52Z | `/Vibe2Transfer/inbox/Animals/deer.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
