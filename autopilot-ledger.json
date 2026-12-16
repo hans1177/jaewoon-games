@@ -12,11 +12,11 @@
     },
     "mare-essentia:health": {
       "lastAt": 1797421457463,
-      "pending": true,
+      "pending": false,
       "lastSha": "05b0a8d44d77daa8a69ea9327264e14826e71f0b",
-      "runs": 19,
+      "runs": 20,
       "ema": 0.999,
-      "failStreak": 3,
+      "failStreak": 4,
       "lastResult": "FAILED"
     },
     "fantasy-survival:ui": {
@@ -74,9 +74,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:town": {
-      "lastAt": 1797295770887,
+      "lastAt": 1797428677785,
       "pending": true,
-      "lastSha": "335791794bd5c54b87766d29b60dd711b4701abb"
+      "lastSha": "5a3be10b2cb1292792c9271eca62486c3dc19c24"
     },
     "fantasy-survival:mobrig": {
       "lastAt": 1794393718896,
@@ -204,7 +204,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:49701379685:3a17e79d0af754fc17f8f25b89af4552d3246047"
+    "mare-essentia": "studio:49788768705:05b0a8d44d77daa8a69ea9327264e14826e71f0b"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -227,8 +227,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:no-mobs",
       "firstAt": 1794371928830,
-      "lastAt": 1797295770886,
-      "seen": 24
+      "lastAt": 1797428677784,
+      "seen": 25
     },
     "mare-essentia:sky-missing": {
       "id": "sky-missing",
@@ -238,8 +238,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sky-missing",
       "firstAt": 1794371928830,
-      "lastAt": 1797295770886,
-      "seen": 24
+      "lastAt": 1797428677784,
+      "seen": 25
     },
     "mare-essentia:sparse-world": {
       "id": "sparse-world",
@@ -249,8 +249,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sparse-world",
       "firstAt": 1794371928830,
-      "lastAt": 1797295770886,
-      "seen": 24
+      "lastAt": 1797428677784,
+      "seen": 25
     },
     "fantasy-survival:asset-fail": {
       "id": "asset-fail",
@@ -299,12 +299,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 1건. 첫 오류: Failed to load sound rbxassetid://138956805378843: User is moderated",
+      "text": "콘솔 오류 1건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a ",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1797295770886,
-      "seen": 9
+      "lastAt": 1797428677784,
+      "seen": 10
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -314,8 +314,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:ui-missing",
       "firstAt": 1794456463187,
-      "lastAt": 1797295770886,
-      "seen": 19
+      "lastAt": 1797428677784,
+      "seen": 20
     },
     "mare-essentia:studio-unreachable": {
       "id": "studio-unreachable",
@@ -668,7 +668,6 @@
     }
   },
   "history": [
-    "mare-essentia:weapons",
     "mare-essentia:health",
     "mare-essentia:combat",
     "mare-essentia:cards",
@@ -679,10 +678,11 @@
     "mare-essentia:facilities",
     "mare-essentia:holes",
     "mare-essentia:weapons",
-    "mare-essentia:health"
+    "mare-essentia:health",
+    "mare-essentia:town"
   ],
-  "lastDispatchAt": 1797421457463,
-  "lastDecisionAt": 1797421457463,
+  "lastDispatchAt": 1797428677785,
+  "lastDecisionAt": 1797428677785,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
