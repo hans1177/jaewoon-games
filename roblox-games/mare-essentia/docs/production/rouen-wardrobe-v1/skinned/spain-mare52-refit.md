@@ -1,9 +1,8 @@
 # Seville native rig fitting
 
-Draft artwork only. Do not ingest via the automatic registration pipeline.
+Working artwork and local binding only. Nothing in this directory should be automatically imported or enabled for player spawning.
 
-The original 15 Spain clothing meshes are preserved with adjusted silhouettes and a 12-bone clothing armature. Original dye colors are embedded as three opaque sRGB swatches.
-
-Local Roblox Studio inspection against the fixed neutral 52-joint Mare body: the fourth fit closes the large shoulder and chest penetrations and the visible gray strip under the linen front. Front coverage was checked after local textures finished loading. The right to use production asset IDs, live character binding, actual gait, and deployment are not validated by this preview.
-
-Next: bind to the live character and view an actual walk including side and back angles. Do not hide or replace the official body as a workaround.
+- The 15 original clothing pieces and original colors are preserved, with an opaque three-swatch texture set and a 12-bone garment armature matched to the 52-joint Mare rig.
+- The Studio-local fixture matched all 12 garment bones (including both elbows and knees) to the true neutral Mare body. The same synthetic walk-like pose sequence made both sleeves and trousers visibly follow. It exposed a small triangular gray patch on the bent knee and a waist seam; the revised trousers removed both gray spots in the observed front bent pose.
+- `SevilleSkinBinding.luau` is the capture/apply logic used in the local preview. It accepts a BasePart skeleton carrier (not just MeshPart), takes an unchanged root-relative neutral map, and applies parent-to-child. Client-side live usage is required because [Bone.Transform does not replicate](https://create.roblox.com/docs/reference/engine/classes/Bone#Transform). Do not weld weighted sleeves or trousers separately to limbs.
+- Not established: authorized published asset ID, runtime hookup in the Seville spawn path, production walk animation, full camera-angle pass, other outfits or live deployment.
