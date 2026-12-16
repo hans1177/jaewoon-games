@@ -653,7 +653,9 @@ jobs:
     timeout-minutes: 330
     env:
       MARE_STUDIO_REREGISTER: ${{ inputs.studio_reregister || false }}
-      MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}
+      # Dropbox notifications use the same backlog recovery as the periodic scan.
+      # The approved-image recovery step below enables image registration when work is ready.
+      MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || inputs.scheduled_recovery == true }}
       # 일반 main 등록 재호출도 기존 무료 원본 수집을 계속한다. 명시적 Studio/선박/교역품/게시 작업은 제외한다.
       MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-animal-preview]')) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true) }}
     steps:
@@ -769,6 +771,7 @@ jobs:
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
+          echo "DROPBOX_INBOX_TRIGGER $GITHUB_EVENT_NAME"
           # 1) 검사를 통과한 이전 후보 PR 병합 → 등록기 재개
           event_head=""
           if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
@@ -1795,6 +1798,28 @@ jobs:
               with open(os.environ['GITHUB_ENV'],'a') as out: out.write('MARE_MODELS_ONLY=false\n')
               with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('pending=true\n')
               print('CARD_APPROVED_REGISTRATION_RECOVERY',card,digest)
+              break
+          # 버전별 검수 영수증은 승인표를 직접 갱신하지 않으므로 정기 복구에서도 찾는다.
+          # 여기서는 기존 전체 등록기로 보낼 대상만 선택하고, 승인과 해시 검증은 등록기가 한다.
+          for card,candidate in doc.get('dropboxPending',{}).items():
+              match=re.fullmatch(r'CardArt/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))',card)
+              if not match or not isinstance(candidate,dict):
+                  continue
+              name=match.group(1)
+              review=candidate.get('review')
+              digest=review.get('sourceSha256') if isinstance(review,dict) else None
+              if not re.fullmatch(r'[a-f0-9]{64}',str(digest)) or name in sealed or card in excluded or digest in excluded_hashes:
+                  continue
+              old=registry.get(card,{})
+              if old.get('assetId') and old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True:
+                  continue
+              source=root/'assets/cardart/src/reviewed-dropbox'/name/(digest+'.png')
+              receipt=source.with_suffix('.png.review.json')
+              if any(file.is_symlink() or not file.is_file() for file in (source,receipt)):
+                  continue
+              with open(os.environ['GITHUB_ENV'],'a') as out: out.write('MARE_MODELS_ONLY=false\n')
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('pending=true\n')
+              print('CARD_DROPBOX_RECEIPT_REGISTRATION_RECOVERY',card,digest)
               break
           PYRECOVERY
 
