@@ -3431,3 +3431,6 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | site_stonehenge.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_stonehenge.png |
 | `cardart/` | relic_ife_head.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_ife_head.png |
 | `cardart/` | site_timbuktu.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_timbuktu.png |
+| `cardart/` | relic_benin_bronzes.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_benin_bronzes.png |
+| `cardart/` | relic_mansa_musa.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_mansa_musa.png |
+| `cardart/` | site_kilwa.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_kilwa.png |

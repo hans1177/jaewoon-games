@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 11:14 UTC
+갱신: 2026-12-16 11:30 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,9 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-16T11:30Z | `/Vibe2Transfer/inbox/CardArt/relic_benin_bronzes.png` | 후보 반입 |  |
+| 2026-12-16T11:30Z | `/Vibe2Transfer/inbox/CardArt/relic_mansa_musa.png` | 후보 반입 |  |
+| 2026-12-16T11:30Z | `/Vibe2Transfer/inbox/CardArt/site_kilwa.png` | 후보 반입 |  |
 | 2026-12-16T11:14Z | `/Vibe2Transfer/inbox/CardArt/relic_ife_head.png` | 후보 반입 |  |
 | 2026-12-16T11:14Z | `/Vibe2Transfer/inbox/CardArt/site_timbuktu.png` | 후보 반입 |  |
 | 2026-12-16T10:55Z | `/Vibe2Transfer/inbox/CardArt/site_pyramid.png` | 후보 반입 |  |
@@ -103,6 +106,3 @@
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/site_basra_canals.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/me_al_jazari_elephant_clock.png` | 후보 반입 |  |
 | 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/geo_malacca_strait.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/sa_melaka_shared_market.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/bot_lotus.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/me_mesopotamian_marsh_habitat.png` | 후보 반입 |  |
