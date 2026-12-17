@@ -62,6 +62,12 @@
         "AvatarJointUpgrade": "Enabled"
       }
     },
+    "StarterGui": {
+      "$className": "StarterGui",
+      "CaptainEdoWearStatus": {
+        "$path": "src/StarterGui/CaptainEdoWearStatus.client.luau"
+      }
+    },
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
