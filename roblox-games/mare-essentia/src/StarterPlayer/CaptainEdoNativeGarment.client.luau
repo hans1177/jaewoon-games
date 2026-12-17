@@ -189,10 +189,10 @@ local function prepare(char, old, source)
    m:PivotTo(root.CFrame * CFrame.new(bodyTorso) * relative)
    local candidate = Skin.capture(m, char, neutral, true)
    if not candidate or #candidate ~= 11 then close(); return end
-   weld = Skin.attachNativeImport(m, root, 10)
+   weld = Skin.attachNativeImport(m, root, 10, Instance.new)
    if not weld then close(); return end
    base = weld.C0
-   Skin.apply(candidate)
+   Skin.apply(candidate, CFrame.new)
    rows = candidate
    m.Parent = char
    for _, node in old:GetDescendants() do
@@ -205,7 +205,7 @@ local function prepare(char, old, source)
   end
   local delta = root.CFrame:PointToObjectSpace(upper.Position) - bodyTorso
   weld.C0 = CFrame.new(math.clamp(delta.X,-0.75,0.75),math.clamp(delta.Y,-0.75,0.75),math.clamp(delta.Z,-0.75,0.75)) * base
-  Skin.apply(rows)
+  Skin.apply(rows, CFrame.new)
  end
  conn = RunService.PostSimulation:Connect(update)
  return close
