@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797521233,
+ "updated": 1797537214,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -171,6 +171,20 @@
     }
    },
    "at": 1797521233,
+   "state": "RETRY_REQUIRED",
+   "failure": "SOURCE_PROOF_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/copenhagen-harbor-legend": {
+   "revision": "05f09652863bb340c11299551c516e6af9eee0ba",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_copenhagen_mid.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797537216,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797537214,
    "state": "RETRY_REQUIRED",
    "failure": "SOURCE_PROOF_REQUIRED"
   }
