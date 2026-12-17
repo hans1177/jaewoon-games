@@ -515,7 +515,16 @@ for _ = 1, 12 do
 			if cursor > #queue then break end
 			local item = queue[cursor]
 			cursor += 1
+			local captainLoadFinished = false
+			if item.captainGarment then
+				task.delay(12, function()
+					if not captainLoadFinished then
+						warn("[CaptainWear][Server] LOAD_DELAY", game.PlaceVersion, item.key, item.id, "LoadAsset pending")
+					end
+				end)
+			end
 			local good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
+			captainLoadFinished = true
 			if good and container then
 				local model = container:FindFirstChildWhichIsA("Model") or container
 				local group = library:FindFirstChild(item.kind)
@@ -758,6 +767,9 @@ for _ = 1, 12 do
 						if not okRig then warn("[MareEssentia] official R15+ validation error", complete) end
 					end
 					model.Parent = group
+					if item.captainGarment then
+						print("[CaptainWear][Server] LOAD_OK", game.PlaceVersion, item.key, item.id, model.Name)
+					end
 					if item.kind == "People" and item.name == OfficialAdvancedRig.blockModelName then
 						-- 기존 등록 블록형 원본만 사용한다. 일반 FBX 모델을 완성된 R15+로 오인하지 않는다.
 						-- The registered source and the player's installed StarterCharacter have separate lifecycles.
@@ -782,7 +794,11 @@ for _ = 1, 12 do
 			else
 				failed += 1
 				if #failedKeys < 24 then table.insert(failedKeys, item.key .. ":LOAD_FAILED") end
-				warn("[MareEssentia] 모델 불러오기 실패", item.key, item.id, container)
+				if item.captainGarment then
+					warn("[CaptainWear][Server] LOAD_FAILED", game.PlaceVersion, item.key, item.id, tostring(container))
+				else
+					warn("[MareEssentia] 모델 불러오기 실패", item.key, item.id, container)
+				end
 			end
 			pending -= 1
 			if item.startup then priorityPending -= 1 end
