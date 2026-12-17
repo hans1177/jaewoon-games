@@ -1687,6 +1687,7 @@ return {
 	["People/captain_source_ottoman"] = 86241351649144,
 	["People/captain_source_portugal"] = 75242179806235,
 	["People/captain_source_spain"] = 70900542964633,
+	["People/captain_source_spain_v33"] = 136988155518314,
 	["People/captain_source_swahili"] = 83079663312087,
 	["People/captain_source_sweden"] = 121531811419632,
 	["People/captain_source_venice"] = 109472626052479,
