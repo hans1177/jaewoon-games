@@ -677,6 +677,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		captainWearLog(character,"SAVE_UNAVAILABLE",nil,nil,nil,nil,"no loaded captain state")
 		return
 	end
+	-- The owning client can diagnose its own authoritative selection before any garment arrives.
+	character:SetAttribute("CaptainDesiredPortrait", if type(portrait) == "string" then portrait else nil)
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
 		if old then old:Destroy() end
@@ -686,6 +688,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		end
 		character:SetAttribute("CaptainSevilleV33Pilot", nil)
 		character:SetAttribute("CaptainPortraitLook", nil)
+		character:SetAttribute("CaptainDesiredSource", nil)
+		character:SetAttribute("CaptainDesiredAsset", nil)
 		character:SetAttribute("CaptainWearableStatus", nil)
 		character:SetAttribute("MareWardrobeEquipped", nil)
 		character:SetAttribute("MareHiddenBundledAccessory", nil)
@@ -720,6 +724,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
 	local sourceId = D.AssetIds["People/" .. sourceKey]
+	character:SetAttribute("CaptainDesiredSource", sourceKey)
+	character:SetAttribute("CaptainDesiredAsset", sourceId)
 	local chosenWardrobe = D.MareWardrobe.selected(state.wardrobe)
 	-- Only the verified Seville starter appearance; other portraits, places and equipped outfits keep their existing flow.
 	character:SetAttribute("CaptainSevilleV33Pilot", if sevilleV37RuntimePlace()
@@ -900,6 +906,10 @@ local function loadSession(player)
 	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
 	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
+	local captain = session.state and session.state.captain
+	if session.state and session.state.nationId == "japan" then
+		print("[CaptainWear][Server] PORTRAIT_FROM_SAVE", "version", game.PlaceVersion, "portraitKey", captain and captain.portrait)
+	end
 	if player.Character then queueCaptainAppearance(player, player.Character) end
 end
 
@@ -1674,6 +1684,18 @@ local function onInvoke(player, action, payload)
 			return { ok = false, message = "포획 요청을 확인하지 못했어요." }
 		end
 		return { ok = success, message = message or "", seaLifeCapture = capture }
+	end
+	if action == "CaptainPortraitChange" then
+		local ok, message, changed = S.Intro.changePortrait(state, payload)
+		if changed then
+			session.dirty = true -- use the same protected snapshot/autosave as the original selection
+			queueCaptainAppearance(player, player.Character)
+		end
+		if state.nationId == "japan" then
+			print("[CaptainWear][Server] PORTRAIT_SELECTION", "version", game.PlaceVersion,
+				"accepted", ok, "changed", changed == true, "portraitKey", state.captain.portrait)
+		end
+		return reply(state, ok, message)
 	end
 	if action == "SetBundledAccessoryVisible" then
 		-- This sets visibility for the one existing accessory, not a new equip grant.
