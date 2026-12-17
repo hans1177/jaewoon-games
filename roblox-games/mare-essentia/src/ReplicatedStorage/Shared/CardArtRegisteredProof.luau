@@ -69,4 +69,5 @@ return {
 	["zoo_sea_snake"] = { assetId = 82009874844571, kind = "zoologyOriginal" },
 	["zoo_swordfish"] = { assetId = 82492125894473, kind = "zoologyOriginal" },
 	["zoo_tern"] = { assetId = 81839369245072, kind = "zoologyOriginal" },
+	["zoo_whale_shark"] = { assetId = 102085861181808, kind = "zoologyOriginal" },
 }
