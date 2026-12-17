@@ -222,7 +222,8 @@ local function mount(character, old, source)
    Skin.apply(rows)
   end
  end
- live = {garment = garment, hidden = hidden, frame = RunService.PreSimulation:Connect(update)}
+ -- Read the solved AnimationConstraint body poses, not the previous positions.
+ live = {garment = garment, hidden = hidden, frame = RunService.PostSimulation:Connect(update)}
 end
 
 while script.Parent do
