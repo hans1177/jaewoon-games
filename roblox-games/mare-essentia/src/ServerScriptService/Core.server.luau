@@ -669,11 +669,16 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
 	local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, nationId)
 	character:SetAttribute("MareHiddenBundledAccessory", if bundled and bundled.hidden then bundled.slotKey else nil)
-	-- v2 제작 순서는 여성 01~03, 남성 04~06. 저장 스키마를 변경하지 않는다.
+	-- Keep the stored portrait key. Japan’s verified artwork order differs from the original batch convention.
 	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
 	local gender = state.captain.gender or character:GetAttribute("AppearanceGender")
 	if v2Nation == nationId and v2Index then
-		gender = if tonumber(v2Index) <= 3 then "female" else "male"
+		if v2Nation == "japan" then
+			-- Match the six shipped portrait images rather than their position in the picker.
+			gender = if v2Index == "01" or v2Index == "03" or v2Index == "05" then "female" else "male"
+		else
+			gender = if tonumber(v2Index) <= 3 then "female" else "male"
+		end
 	end
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
