@@ -889,6 +889,7 @@ return {
 	["CardArt/zoo_surinam_insects"] = 92365234022302,
 	["CardArt/zoo_swordfish"] = 82492125894473,
 	["CardArt/zoo_tern"] = 81839369245072,
+	["CardArt/zoo_whale_shark"] = 102085861181808,
 	["Cargo/amber"] = 139917927956022,
 	["Cargo/ambergris"] = 106581713200658,
 	["Cargo/apple"] = 87948687343452,
