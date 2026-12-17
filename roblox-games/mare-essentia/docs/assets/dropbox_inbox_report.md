@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-16 12:01 UTC
+갱신: 2026-12-17 00:15 UTC
 
 ## 전체 대기·재검사
 
@@ -10,7 +10,7 @@
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 11 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 62 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 80 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
@@ -26,83 +26,83 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-16T12:01Z | `/Vibe2Transfer/inbox/CardArt/relic_kilwa_coins.png` | 후보 반입 |  |
-| 2026-12-16T11:30Z | `/Vibe2Transfer/inbox/CardArt/relic_benin_bronzes.png` | 후보 반입 |  |
-| 2026-12-16T11:30Z | `/Vibe2Transfer/inbox/CardArt/relic_mansa_musa.png` | 후보 반입 |  |
-| 2026-12-16T11:30Z | `/Vibe2Transfer/inbox/CardArt/site_kilwa.png` | 후보 반입 |  |
-| 2026-12-16T11:14Z | `/Vibe2Transfer/inbox/CardArt/relic_ife_head.png` | 후보 반입 |  |
-| 2026-12-16T11:14Z | `/Vibe2Transfer/inbox/CardArt/site_timbuktu.png` | 후보 반입 |  |
-| 2026-12-16T10:55Z | `/Vibe2Transfer/inbox/CardArt/site_pyramid.png` | 후보 반입 |  |
-| 2026-12-16T10:55Z | `/Vibe2Transfer/inbox/CardArt/site_stonehenge.png` | 후보 반입 |  |
-| 2026-12-16T10:38Z | `/Vibe2Transfer/inbox/CardArt/site_sphinx.png` | 후보 반입 |  |
-| 2026-12-16T10:21Z | `/Vibe2Transfer/inbox/CardArt/site_petra.png` | 후보 반입 |  |
-| 2026-12-16T10:21Z | `/Vibe2Transfer/inbox/CardArt/site_pharos.png` | 후보 반입 |  |
-| 2026-12-16T09:53Z | `/Vibe2Transfer/inbox/CardArt/site_hagia_sophia.png` | 후보 반입 |  |
-| 2026-12-16T09:53Z | `/Vibe2Transfer/inbox/CardArt/site_parthenon.png` | 후보 반입 |  |
-| 2026-12-16T09:35Z | `/Vibe2Transfer/inbox/CardArt/site_giants_causeway.png` | 후보 반입 |  |
-| 2026-12-16T09:15Z | `/Vibe2Transfer/inbox/CardArt/site_rouen_cathedral.png` | 후보 반입 |  |
-| 2026-12-16T08:53Z | `/Vibe2Transfer/inbox/CardArt/site_carnac.png` | 후보 반입 |  |
-| 2026-12-16T08:28Z | `/Vibe2Transfer/inbox/CardArt/art_masterpiece.png` | 후보 반입 |  |
-| 2026-12-16T08:28Z | `/Vibe2Transfer/inbox/CardArt/site_brodgar.png` | 후보 반입 |  |
-| 2026-12-16T08:08Z | `/Vibe2Transfer/inbox/CardArt/bot_binomial.png` | 후보 반입 |  |
-| 2026-12-16T07:52Z | `/Vibe2Transfer/inbox/CardArt/phy_gravity.png` | 후보 반입 |  |
-| 2026-12-16T07:52Z | `/Vibe2Transfer/inbox/CardArt/phy_newcomen_engine.png` | 후보 반입 |  |
-| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/arch_harbor_crane.png` | 후보 반입 |  |
-| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/phi_rationalism.png` | 후보 반입 |  |
-| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/phi_social_contract.png` | 후보 반입 |  |
-| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/phi_enlightenment.png` | 후보 반입 |  |
-| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/nav_longitude_problem.png` | 후보 반입 |  |
-| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/geo_cape_good_hope.png` | 후보 반입 |  |
-| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/geo_monsoon.png` | 후보 반입 |  |
-| 2026-12-16T07:33Z | `/Vibe2Transfer/inbox/CardArt/phy_boyle_law.png` | 후보 반입 |  |
-| 2026-12-16T07:14Z | `/Vibe2Transfer/inbox/CardArt/phy_pendulum.png` | 후보 반입 |  |
-| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/chem_glass.png` | 후보 반입 |  |
-| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/bot_cork_oak.png` | 후보 반입 |  |
-| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/geo_canary_current.png` | 후보 반입 |  |
-| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/geo_mistral.png` | 후보 반입 |  |
-| 2026-12-16T04:05Z | `/Vibe2Transfer/inbox/CardArt/bot_citrus.png` | 후보 반입 |  |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/geo_sound_survey.png` | 후보 반입 |  |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/site_copenhagen_castle.png` | 후보 반입 |  |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/geo_skerries.png` | 후보 반입 |  |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/geo_fjord.png` | 후보 반입 |  |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/site_bryggen.png` | 후보 반입 |  |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/geo_gulf_finland.png` | 후보 반입 |  |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/zoo_eider.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/min_amber_raw.png` | 후보 반입 |  |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/zoo_elk.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/zoo_puffin.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-16T03:34Z | `/Vibe2Transfer/inbox/CardArt/bot_juniper.png` | 후보 반입 |  |
-| 2026-12-15T16:07Z | `/Vibe2Transfer/inbox/CardArt/phi_scientific_method.png` | 후보 반입 |  |
-| 2026-12-15T16:07Z | `/Vibe2Transfer/inbox/CardArt/law_code_interpretation.png` | 후보 반입 |  |
-| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/site_ayutthaya.png` | 후보 반입 |  |
-| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/bot_orchid.png` | 후보 반입 |  |
-| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/sa_angkor_water_network.png` | 후보 반입 |  |
-| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/site_goree.png` | 후보 반입 |  |
-| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/af_timbuktu_important_stars.png` | 후보 반입 |  |
-| 2026-12-15T15:04Z | `/Vibe2Transfer/inbox/CardArt/af_sahel_justice_manuscript.png` | 후보 반입 |  |
-| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/ea_hunminjeongeum_haerye.png` | 후보 반입 |  |
-| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/bot_ginseng_root.png` | 후보 반입 |  |
-| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/ea_donguibogam_1613.png` | 후보 반입 |  |
-| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/relic_astrolabe.png` | 후보 반입 |  |
-| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/geo_bosphorus.png` | 후보 반입 |  |
-| 2026-12-15T14:47Z | `/Vibe2Transfer/inbox/CardArt/me_ibn_sina_canon.png` | 후보 반입 |  |
-| 2026-12-15T14:27Z | `/Vibe2Transfer/inbox/CardArt/relic_gamelan.png` | 후보 반입 |  |
-| 2026-12-15T14:27Z | `/Vibe2Transfer/inbox/CardArt/sa_borobudur_story_reliefs.png` | 후보 반입 |  |
-| 2026-12-15T14:27Z | `/Vibe2Transfer/inbox/CardArt/relic_fan.png` | 후보 반입 |  |
-| 2026-12-15T14:27Z | `/Vibe2Transfer/inbox/CardArt/ea_jikji_movable_type.png` | 후보 반입 |  |
-| 2026-12-15T14:06Z | `/Vibe2Transfer/inbox/CardArt/relic_gold_weights.png` | 후보 반입 |  |
-| 2026-12-15T14:06Z | `/Vibe2Transfer/inbox/CardArt/site_cape_castle.png` | 후보 반입 |  |
-| 2026-12-15T14:06Z | `/Vibe2Transfer/inbox/CardArt/af_ahmad_baba_1615.png` | 후보 반입 |  |
-| 2026-12-15T13:48Z | `/Vibe2Transfer/inbox/CardArt/am_obsidian_aztec.png` | 후보 반입 |  |
-| 2026-12-15T13:48Z | `/Vibe2Transfer/inbox/CardArt/am_chinampa_raised_fields.png` | 후보 반입 |  |
-| 2026-12-15T13:48Z | `/Vibe2Transfer/inbox/CardArt/am_inca_quipu.png` | 후보 반입 |  |
-| 2026-12-15T13:48Z | `/Vibe2Transfer/inbox/CardArt/site_machu_picchu.png` | 후보 반입 |  |
-| 2026-12-15T13:48Z | `/Vibe2Transfer/inbox/CardArt/am_qhapaq_nan_engineering.png` | 후보 반입 |  |
-| 2026-12-15T13:32Z | `/Vibe2Transfer/inbox/CardArt/am_maya_stela.png` | 후보 반입 |  |
-| 2026-12-15T13:32Z | `/Vibe2Transfer/inbox/CardArt/am_maya_venus_tables.png` | 후보 반입 |  |
-| 2026-12-15T13:13Z | `/Vibe2Transfer/inbox/CardArt/geo_persian_gulf.png` | 후보 반입 |  |
-| 2026-12-15T13:13Z | `/Vibe2Transfer/inbox/CardArt/me_persian_qanat.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/arch_arsenal.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/relic_arsenal.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/site_basra_canals.png` | 후보 반입 |  |
-| 2026-12-15T12:56Z | `/Vibe2Transfer/inbox/CardArt/me_al_jazari_elephant_clock.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_reindeer.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_arctic_fox.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_albatross.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_hippo.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_bengal_tiger.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo_lake.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_camel.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_octopus.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_elephant.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_manta.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_sea_turtle.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_whale_shark.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_seahorse.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_skate.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_crane.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_cuttlefish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_crab_hermit.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_great_zimbabwe.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_taj_agra.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_hampi.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_sanchi.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_iron_pillar.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_borobudur.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_bagan.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_malacca_fort.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_angkor.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_himeji.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_zheng_he_fleet.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_scroll_painting.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_forbidden_city.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_tenochtitlan.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_chichen_itza.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_teotihuacan.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_tides.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_sextant.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_viking_ship.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_swedish_iron.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_dejima.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_woodblock.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_garnet.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_agate.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_zanzibar_stone.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_copper_native.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_limestone_cenote.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_pepper_vine.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_silver_ore.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_banyan.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_clove_tree.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_aztec_calendar.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_copper_ingot.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_coconut.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_mangrove.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_falun_copper.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_cochin_nets.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_harmattan.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_quartz.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_amber.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/lang_flag_signals.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_birch.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/ast_orion.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/ship_planks.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/lang_runes.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/phy_buoyancy.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/med_plague_quarantine.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_cacao_pod.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_protea.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_fuji.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_typhoon.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/pac_taro.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/pac_hibiscus.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/pac_kauri_tree.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_carthage_coin.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_red_sea.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_persepolis.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_brahma_statue.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_sapphire.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_manila_intramuros.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_lacquer_box.png` | 후보 반입 |  |
+| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_shwedagon.png` | 후보 반입 |  |
