@@ -100,10 +100,38 @@ permissions:
 # [정체 복구] 평소에는 중단 없이 순차 등록한다. 저장소 체크아웃이 멈춘 경우만
 # 명시된 복구 커밋에서 기존 실행을 종료하고 최신 메인의 동일 정식 등록기로 재개한다.
 concurrency:
-  group: ${{ ((github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') || inputs.wardrobe_prepare == true || inputs.asset_prepare != '' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
+  group: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-edo-mesh-122792366216769]')) && 'mare-edo-single-mesh-repair' || ((github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') || inputs.wardrobe_prepare == true || inputs.asset_prepare != '' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
   cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-recover-stalled-run]') }}
 
 jobs:
+  # Owner-approved repair for one already registered Edo mesh. This is an operation, not a merge check.
+  edo_mesh_permission_repair:
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'push' &&
+      github.actor == 'hans1177' && github.triggering_actor == 'hans1177' &&
+      github.run_attempt == 1 &&
+      contains(github.event.head_commit.message, '[mare-edo-mesh-122792366216769]')
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            tools/mare-edo-mesh-permission-repair.mjs
+            tools/company-roblox-dedicated-experience.mjs
+            company-learning/platform-release-roadmap.json
+          sparse-checkout-cone-mode: false
+      - name: Confirm owner and moderation, repair only approved Edo mesh access
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
+        run: node tools/mare-edo-mesh-permission-repair.mjs
   wardrobe_prepare:
     # Only eligible candidate derivatives go to public Actions storage. No source/reference upload or Roblox registration.
     if: >-
@@ -648,7 +676,7 @@ jobs:
                 time.sleep(2**(attempt+1))
           PY
   register:
-    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-edo-mesh-122792366216769]')) && !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
