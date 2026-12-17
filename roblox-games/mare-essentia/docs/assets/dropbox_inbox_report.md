@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-17 03:14 UTC
+갱신: 2026-12-17 03:36 UTC
 
 ## 전체 대기·재검사
 
@@ -15,7 +15,7 @@
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
-| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 35 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 33 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
 | Town | MODEL_PROOF_INVALID | 1 |
@@ -26,6 +26,8 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-17T03:35Z | `/Vibe2Transfer/inbox/Naval/sea_iberian_atlantic_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 43개; 겹친 점 많음 1459 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-17T03:35Z | `/Vibe2Transfer/inbox/Naval/sea_north_sea_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 55개; 뒤집힌 면 의심 213변; 겹친 점 많음 5511 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T03:13Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 355개; 뒤집힌 면 의심 718변; 겹친 점 많음 29442 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T03:13Z | `/Vibe2Transfer/inbox/Naval/sea_pacific_south_america_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 77개; 뒤집힌 면 의심 226변; 겹친 점 많음 6042 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T02:51Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 185개; 겹친 점 많음 4493 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -104,5 +106,3 @@
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_quartz.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_amber.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/lang_flag_signals.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_birch.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/ast_orion.png` | 후보 반입 |  |
