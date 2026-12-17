@@ -153,7 +153,20 @@ local function mount(character, old, source)
  end)
  if not ok or failed or loaded == 0 or not eligible(character, old) then garment:Destroy(); return end
  garment:ScaleTo(garment:GetScale() * 0.9927473900224172)
- garment:PivotTo(root.CFrame)
+ -- The shelf may wrap the Model. Align by the shared skeleton base, not the container pivot.
+ local skeleton, silhouette
+ for _, node in garment:GetDescendants() do
+  if node:IsA("Bone") and node.Name == "Root" and node.Parent:IsA("BasePart") then
+   if skeleton then garment:Destroy(); return end
+   skeleton = node.Parent
+  elseif node:IsA("MeshPart") and node.Name:lower() == "spain silhouette" then
+   silhouette = node
+  end
+ end
+ if not skeleton or not silhouette then garment:Destroy(); return end
+ local rootOffset = garment:GetPivot():ToObjectSpace(skeleton.CFrame)
+ local function align() garment:PivotTo(root.CFrame * rootOffset:Inverse()) end
+ align()
  local rows = Skin.capture(garment, character, neutral)
  if not rows or #rows ~= 11 then garment:Destroy(); return end
  local enteredAt, resetAt
@@ -174,10 +187,16 @@ local function mount(character, old, source)
   local now = os.clock()
   enteredAt = enteredAt or now
   if now - enteredAt < 0.5 then return end
-  garment:PivotTo(root.CFrame)
+  align()
   if not resetAt then
    resetAt = now
    for _, row in rows do row.bone.Transform = CFrame.identity end
+   local torso = character:FindFirstChild("UpperTorso")
+   if not torso or (torso.Position - silhouette.Position).Magnitude > 1.5 then
+    warn("CaptainSevilleV33Preview: registered torso is not aligned")
+    release()
+    return
+   end
    garment.Parent = workspace
    for _, part in old:GetDescendants() do
     if part:IsA("MeshPart") then
