@@ -3532,3 +3532,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | culture_oral_history.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/culture_oral_history.png |
 | `cardart/` | bot_rice_paddy.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_rice_paddy.png |
 | `naval/` | sea_biscay_far.glb | Kenney; Quaternius · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `naval/` | sea_gulf_mexico_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_biscay_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
