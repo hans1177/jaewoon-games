@@ -1,4 +1,4 @@
--- The exact registered Edo men's costume; retain the existing outfit until ready.
+-- Exact registered Edo costumes; retain the existing outfit until ready.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local rs = game:GetService("ReplicatedStorage")
@@ -6,9 +6,10 @@ local shared = rs:WaitForChild("Shared")
 local Skin = require(shared:WaitForChild("CaptainGarmentSkin"))
 local Appearance = require(shared:WaitForChild("CaptainSpawnAppearance"))
 local AssetIds = require(shared:WaitForChild("AssetIds"))
-local sourceKey = "captain_source_edo_m"
-local registeredId = 114182035150475
-if AssetIds["People/" .. sourceKey] ~= registeredId then return end
+local profiles = {
+ captain_source_edo_m = { id = 114182035150475, meshes = 10, torso = "cut garment body edo-m" },
+ captain_source_edo_f = { id = 74602038251488, meshes = 11, torso = "cut garment body edo-f", kosode = true },
+}
 local people = rs:WaitForChild("MareAssets"):WaitForChild("People")
 local player = Players.LocalPlayer
 
@@ -33,10 +34,11 @@ local rest = {
 
 local coverage = {"UpperTorso","LowerTorso","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm",
  "LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg"}
-local function eligible(char, old)
+local function eligible(char, old, sourceKey, profile)
  return char and player.Character == char and char.Parent and char:GetAttribute("MareOfficialRigJoints") == 52
   and old and old.Parent == char and old.Name == "CaptainOutfit"
-  and old:GetAttribute("CaptainSourceKey") == sourceKey and old:GetAttribute("RegisteredAssetId") == registeredId
+  and profile and old:GetAttribute("CaptainSourceKey") == sourceKey
+  and old:GetAttribute("RegisteredAssetId") == profile.id and AssetIds["People/" .. sourceKey] == profile.id
 end
 
 local function bodyReady(char)
@@ -48,7 +50,8 @@ local function bodyReady(char)
  return true
 end
 
-local function prepare(char, old, source)
+local function prepare(char, old, source, sourceKey, profile)
+ local registeredId = profile.id
  local neutral = {}
  for name, frame in rest do
   local body = char:FindFirstChild(name)
@@ -90,7 +93,7 @@ local function prepare(char, old, source)
    end
   end
  end
- if not carrier or #cloth ~= 10 then m:Destroy(); return end
+ if not carrier or #cloth ~= profile.meshes then m:Destroy(); return end
  m.PrimaryPart = carrier
 
  local function bounds(selected)
@@ -110,9 +113,9 @@ local function prepare(char, old, source)
  local ok=pcall(game.ContentProvider.PreloadAsync,game.ContentProvider,cloth,function(_,s)
   if s==Enum.AssetFetchStatus.Success then n+=1 else failed=true end
  end)
- if #cloth~=10 or not ok or failed or n==0 then warn("[CaptainEdoNativeGarment] meshes unavailable", #cloth, n) m:Destroy() return end
+ if #cloth~=profile.meshes or not ok or failed or n==0 then warn("[CaptainEdoNativeGarment] meshes unavailable", #cloth, n) m:Destroy() return end
  local neutralTorso
- for _,p in cloth do if p.Name:lower()=="cut garment body edo-m" then neutralTorso=p break end end
+ for _,p in cloth do if p.Name:lower()==profile.torso then neutralTorso=p break end end
  if not neutralTorso then warn("[CaptainEdoNativeGarment] missing authored torso"); m:Destroy(); return end
  local _,baseChest=bounds({neutralTorso})
  local scale=1.647110104560852/baseChest.X
@@ -143,13 +146,55 @@ local function prepare(char, old, source)
   a.Size=a.Size*Vector3.new(sx,sy,sz)
   a.CFrame=CFrame.new(pos)*cf.Rotation
  end
+ local robe
+ if profile.kosode then
+ local overlap
+ for _, piece in cloth do
+  local name=piece.Name:lower()
+  if name=="straight overlapping kosode" then robe=piece
+  elseif name=="kosode front overlap" then overlap=piece
+  elseif name:find("sleeve facing",1,true) then
+   local cf=piece.CFrame
+   local function across(v)
+    return 1 + 0.13*(math.abs(v.X)^2 + math.abs(v.Z)^2)
+   end
+   piece.Size=piece.Size*Vector3.new(across(cf.RightVector),across(cf.UpVector),across(cf.LookVector))
+  end
+ end
+ if not robe or not overlap then m:Destroy(); return end
+ -- Give the lower shell clearance across the legs, keeping authored height and separation.
+ local robeCenter=bounds({robe})
+ for _,piece in {robe, overlap} do
+  local cf=piece.CFrame
+  local function factor(v)
+   return 1+0.15*math.abs(v.X)^2+0.13*math.abs(v.Z)^2
+  end
+  local offset=cf.Position-robeCenter
+  piece.Size=piece.Size*Vector3.new(factor(cf.RightVector),factor(cf.UpVector),factor(cf.LookVector))
+  piece.CFrame=CFrame.new(robeCenter+offset*Vector3.new(1.15,1,1.13))*cf.Rotation
+ end
+ end
  local postCenter=bounds({torso})
  local targetAnchor=Vector3.new(postCenter.X,garmentAnchor.Y,postCenter.Z)
  local relative=CFrame.new(pvt.Position-targetAnchor)*pvt.Rotation
 
 
- if not eligible(char, old) or source.Parent ~= people then m:Destroy(); return end
+ if not eligible(char, old, sourceKey, profile) or source.Parent ~= people then m:Destroy(); return end
  local bodyTorso = rest.UpperTorso.Position
+ local selectedCoverage = coverage
+ if profile.kosode then
+ local actualRobeCenter, robeSize=bounds({robe})
+ local hemAtRest=bodyTorso.Y+actualRobeCenter.Y-robeSize.Y*0.5-garmentAnchor.Y
+ local calfLowerAtRest=math.min(rest.LeftLowerLeg.Y-char.LeftLowerLeg.Size.Y*0.5,
+  rest.RightLowerLeg.Y-char.RightLowerLeg.Size.Y*0.5)
+ -- Never hide feet or hands; calves are hidden only when the measured hem actually covers them.
+ local coversCalves=hemAtRest <= calfLowerAtRest-0.04
+ if not coversCalves then
+  selectedCoverage = table.clone(coverage)
+  table.remove(selectedCoverage)
+  table.remove(selectedCoverage)
+ end
+ end
  local hidden, covered = {}, {}
  local weld, base, rows, conn
  local function restore()
@@ -176,8 +221,44 @@ local function prepare(char, old, source)
   restore()
   m:Destroy()
  end
+ local function pairOpenings(candidate)
+  local cuffs={}
+  for _,piece in cloth do
+   if piece.Name:lower():find("sleeve facing",1,true) then table.insert(cuffs,piece) end
+  end
+  if #cuffs~=2 then return 0 end
+  local left,right
+  for _,row in candidate do
+   if row.body.Name=="LeftLowerArm" then left=row
+   elseif row.body.Name=="RightLowerArm" then right=row end
+  end
+  if not left or not right then return 0 end
+  local function worldBind(row)
+   local frame=row.bone.CFrame
+   local parent=row.bone.Parent
+   while parent and parent:IsA("Bone") do
+    frame=parent.CFrame*frame
+    parent=parent.Parent
+   end
+   return row.mesh.CFrame*frame
+  end
+  local lw=left.body:FindFirstChild("LeftWristRigAttachment")
+  local rw=right.body:FindFirstChild("RightWristRigAttachment")
+  if not lw or not lw:IsA("Attachment") or not rw or not rw:IsA("Attachment") then return 0 end
+  local lRest=root.CFrame*neutral[left.body]*lw.CFrame
+  local rRest=root.CFrame*neutral[right.body]*rw.CFrame
+  local function cost(a,b)
+   return (lRest.Position-a.Position).Magnitude+(rRest.Position-b.Position).Magnitude
+  end
+  local a,b=cuffs[1],cuffs[2]
+  if cost(b,a)<cost(a,b) then a,b=b,a end
+  left.cuffLocal=worldBind(left):PointToObjectSpace(a.Position)
+  right.cuffLocal=worldBind(right):PointToObjectSpace(b.Position)
+  left.wrist,right.wrist=lw,rw
+  return 2
+ end
  local function update()
-  if not eligible(char, old) or source.Parent ~= people or root.Parent ~= char or human.Parent ~= char
+  if not eligible(char, old, sourceKey, profile) or source.Parent ~= people or root.Parent ~= char or human.Parent ~= char
    or upper.Parent ~= char or (rows and m.Parent ~= char) then close(); return end
   local cam = workspace.CurrentCamera
   local wearing = cam and cam.CameraType == Enum.CameraType.Custom and cam.CameraSubject == human and not root.Anchored
@@ -189,7 +270,8 @@ local function prepare(char, old, source)
    m:PivotTo(root.CFrame * CFrame.new(bodyTorso) * relative)
    local candidate = Skin.capture(m, char, neutral, true)
    if not candidate or #candidate ~= 11 then close(); return end
-   weld = Skin.attachNativeImport(m, root, 10, Instance.new)
+   if profile.kosode and pairOpenings(candidate) ~= 2 then close(); return end
+   weld = Skin.attachNativeImport(m, root, profile.meshes, Instance.new)
    if not weld then close(); return end
    base = weld.C0
    Skin.apply(candidate, CFrame.new)
@@ -198,7 +280,7 @@ local function prepare(char, old, source)
    for _, node in old:GetDescendants() do
     if node:IsA("MeshPart") then hidden[node] = node.Transparency; node.Transparency = 1 end
    end
-   for _, name in coverage do
+   for _, name in selectedCoverage do
     local body = char:FindFirstChild(name)
     if body and neutral[body] then covered[body] = body.Transparency; body.Transparency = 1 end
    end
@@ -215,14 +297,16 @@ local attemptedOutfit, attemptedSource, release
 while script.Parent do
  local char = player.Character
  local old = char and char:FindFirstChild("CaptainOutfit")
- local source = people:FindFirstChild(sourceKey)
- if old ~= attemptedOutfit or source ~= attemptedSource or not eligible(char, old) then
+ local sourceKey = old and old:GetAttribute("CaptainSourceKey")
+ local profile = type(sourceKey) == "string" and profiles[sourceKey]
+ local source = profile and people:FindFirstChild(sourceKey)
+ if old ~= attemptedOutfit or source ~= attemptedSource or not eligible(char, old, sourceKey, profile) then
   if release then release(); release = nil end
   attemptedOutfit, attemptedSource = nil, nil
-  if eligible(char, old) and source and source:IsA("Model")
+  if eligible(char, old, sourceKey, profile) and source and source:IsA("Model")
    and bodyReady(char) then
    attemptedOutfit, attemptedSource = old, source
-   release = prepare(char, old, source)
+   release = prepare(char, old, source, sourceKey, profile)
   end
  end
  task.wait(0.5)
