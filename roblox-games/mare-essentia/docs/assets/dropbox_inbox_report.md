@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-17 00:15 UTC
+갱신: 2026-12-17 00:39 UTC
 
 ## 전체 대기·재검사
 
@@ -26,6 +26,17 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/wx_great_storm.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/goods_linen.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_cheese.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_wine.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/lang_manuscript_reading.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_salt_trade.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_pepper.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/ast_solar_eclipse.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_coffee.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/culture_oral_history.png` | 후보 반입 |  |
+| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/bot_rice_paddy.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_reindeer.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_arctic_fox.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
@@ -95,14 +106,3 @@
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_protea.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_fuji.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_typhoon.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/pac_taro.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/pac_hibiscus.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/pac_kauri_tree.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_carthage_coin.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_red_sea.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_persepolis.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_brahma_statue.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_sapphire.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_manila_intramuros.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_lacquer_box.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_shwedagon.png` | 후보 반입 |  |

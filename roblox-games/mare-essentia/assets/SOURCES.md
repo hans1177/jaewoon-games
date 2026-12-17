@@ -3520,3 +3520,14 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | site_elmina_castle.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_elmina_castle.png |
 | `cardart/` | mys_bermuda.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/mys_bermuda.png |
 | `cardart/` | mys_sargasso.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/mys_sargasso.png |
+| `cardart/` | wx_great_storm.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/wx_great_storm.png |
+| `cardart/` | goods_linen.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/goods_linen.png |
+| `cardart/` | good_cheese.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/good_cheese.png |
+| `cardart/` | good_wine.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/good_wine.png |
+| `cardart/` | lang_manuscript_reading.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lang_manuscript_reading.png |
+| `cardart/` | good_salt_trade.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/good_salt_trade.png |
+| `cardart/` | good_pepper.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/good_pepper.png |
+| `cardart/` | ast_solar_eclipse.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ast_solar_eclipse.png |
+| `cardart/` | good_coffee.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/good_coffee.png |
+| `cardart/` | culture_oral_history.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/culture_oral_history.png |
+| `cardart/` | bot_rice_paddy.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_rice_paddy.png |
