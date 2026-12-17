@@ -10763,6 +10763,15 @@ function RENDERERS.status()
 		end)
 	end
 	if page == "captain" then
+		if view.captain and view.captain.step == "done" and view.captain.portrait then
+			add(function()
+				return mkRow(content, "선장 초상화", "현재 선택: " .. (view.captain.portrait:match("([^:]+)$") or "-"), {
+					{ text = "초상화 변경", color = COLORS.blue, onClick = function()
+						if H.openCaptainPortraitChange then H.openCaptainPortraitChange() end
+					end },
+				}, 70)
+			end)
+		end
 	H.counselRows(1)
 	if H.visualStatus then H.visualStatus() end
 	add(function() return mkHeader(content, "선박") end)
@@ -31857,6 +31866,13 @@ end
 		end
 		go.Position = UDim2.new(if guildEntry then 1 else 0, 0, 0, 29)
 		go.TextSize = 20
+		if spec.explicitPortrait then
+			go.Size = UDim2.new(0.65, -6, 0, 45)
+			local cancel = mkButton(footer, "취소", COLORS.paper, UDim2.new(0.35, -6, 0, 45), function()
+				if dlg == layer then closeDlg() end
+			end, true)
+			cancel.Position = UDim2.new(0.65, 6, 0, 29)
+		end
 		if opening then
 			go.AnchorPoint = Vector2.new(0.5, 0)
 			go.Position = UDim2.new(0.5, 0, 0, 29)
@@ -31872,7 +31888,7 @@ end
 				end
 			elseif spec.portraits then
 				value = picked
-				if not value and game:GetService("RunService"):IsStudio() and spec.portraits[1] then
+				if not value and not spec.explicitPortrait and game:GetService("RunService"):IsStudio() and spec.portraits[1] then
 					value = spec.portraits[1] -- Studio 자동 점검은 초상을 고를 수 없어 첫 초상으로 진행
 				end
 				if not value then
@@ -31885,7 +31901,7 @@ end
 				-- 서버에는 이미 반영됐을 수 있으니 화면이 멈추지 않게 다음 단계로 넘어갈 수 있게 한다
 				warn("[Game] 시작 안내 대화 오류:", ok)
 				note.Text = "화면 처리 중 문제가 생겼어요. 다시 눌러 주세요."
-				if view and view.captain and view.captain.portrait and spec.portraits then
+				if not spec.explicitPortrait and view and view.captain and view.captain.portrait and spec.portraits then
 					closeDlg()
 				end
 			elseif ok == nil then
@@ -31901,7 +31917,7 @@ end
 				end
 			end
 		end
-		if not spec.tavern and workspace:GetAttribute("QAAutoIntro") then
+		if not spec.tavern and not spec.explicitPortrait and workspace:GetAttribute("QAAutoIntro") then
 			-- Studio 자동 점검: 클릭 좌표가 어긋나도 안내 대화가 스스로 넘어가게 한다
 			task.spawn(function()
 				for _ = 1, 4 do
@@ -31992,6 +32008,12 @@ end
 		chipSub.Text = "🏳 " .. tostring(view.player.nation)
 		chipSub2.Text = if c.origin then c.origin.name else ""
 		local atlas, offset, rectSize = H.capPortraitAsset(c.portrait)
+		if type(c.portrait) == "string" and c.portrait:match("^hv2:japan:") then
+			local copy = script.Parent:FindFirstChild("CaptainEdoNativeGarment")
+			print("[CaptainWear][Client] HUD_PORTRAIT", c.portrait, "imageAsset", atlas,
+				"scriptCopy", copy and copy.ClassName or "MISSING",
+				"enabled", copy and copy:IsA("LocalScript") and not copy.Disabled or false)
+		end
 		local face = Instance.new("ImageButton")
 		face.Name = "ChipFace"
 		face.Size = UDim2.fromScale(1, 1)
@@ -32174,6 +32196,31 @@ end
 			if n.name == view.player.nation then return H.captainPortraitChoices(id) end
 		end
 		return {}
+	end
+
+	function H.openCaptainPortraitChange()
+		local c = view and view.captain
+		if dlg or not c or c.step ~= "done" or type(c.portrait) ~= "string" then return end
+		local options = nationPortraits()
+		if #options ~= 6 then return end
+		local previous = c.portrait
+		local submitting = false
+		openDlg({ speaker = "떠돌이 화가", role = "선장 초상화", portraits = options, explicitPortrait = true,
+			text = "현재 초상화: " .. tostring(previous:match("([^:]+)$")) .. "번. 바꿀 초상화를 골라 주세요. 항해 기록은 그대로 유지돼요.",
+			button = "초상화 변경" }, function(selected)
+			local mine = dlg
+			if submitting then return false, "초상화를 적용하는 중이에요" end
+			submitting = true
+			local called, result = pcall(call,"CaptainPortraitChange", { previous = previous, portrait = selected })
+			submitting = false
+			if not called then warn("[CaptainWear][Client] PORTRAIT_REQUEST_FAILED", tostring(result)); return false, "초상화 요청을 확인하지 못했어요" end
+			local accepted = result and result.view and result.view.captain and result.view.captain.portrait
+			if previous:match("^hv2:japan:") then
+				print("[CaptainWear][Client] PORTRAIT_SELECTION", "picked", selected, "accepted", accepted, "ok", result and result.ok)
+			end
+			if result and result.ok and accepted == selected and dlg == mine then closeDlg() end
+			return result and result.ok and accepted == selected, result and result.message
+		end)
 	end
 
 	-- 실제 첫 동료 ID별로 동기를 묘사한다. 지역 동료의 별도 의뢰는 도입에서 수락·해금하지 않는다.
