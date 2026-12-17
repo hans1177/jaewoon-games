@@ -5344,17 +5344,54 @@
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "b3fa625a1890912a40ae05496462a51717ac4c9d",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "c724f77879135d547e11865f46f55dfd2880b665",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "7c9cd6173faac7043a77d4672b0537c424bcd7eb09e2bf490d61db8c37f8a02c",
+      "d2f0af1be27be0f700edb4cd3bf450d89150e55cabbae98d7ec6a60713f94eda",
+      "22c7a693eaa1aea71a85c347f3c392348826d8a663f6ec3ef1c10ff88ca5d06e"
+     ],
+     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "72fed180b8a909ee-72fed180b8a909ee",
+     "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
+     "triangles": 660,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "7c9cd6173faac7043a77d4672b0537c424bcd7eb09e2bf490d61db8c37f8a02c",
+       "bytes": 235575
+      },
+      {
+       "name": "rear.png",
+       "sha256": "d2f0af1be27be0f700edb4cd3bf450d89150e55cabbae98d7ec6a60713f94eda",
+       "bytes": 244280
+      },
+      {
+       "name": "side.png",
+       "sha256": "22c7a693eaa1aea71a85c347f3c392348826d8a663f6ec3ef1c10ff88ca5d06e",
+       "bytes": 238485
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    }
    },
    {
     "name": "flamingo",
@@ -5620,22 +5657,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5ac59b30fad2f3f2cdb90b720e4d268ae3a79f251b8f81d79ab2693f2752dc6d",
+       "sha256": "3b14efd2dcf462c0ddc72437ad4a18410624cde8d73b5117992584afe3254c31",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "bf2aa0fe402ab86c3c342f0c793d61042e45e4fea808839764b8e166c365432e",
+       "sha256": "fa7fad02e438aebde931c62eda91d6f215b64eaeeaa384ff5981750c58f82b00",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "29ab6c66e177f8d371946ae4508f1dbccd2e6c8a94fe94dbe3ff12f580da1292",
+       "sha256": "e0340f36019007ddabedffc839e88282839ce5ebc464125031924859e585f06c",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "49986496512",
+     "runId": "49988419845",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5651,22 +5688,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "428266233f901286c4b280c16f351bcfb8f3c603645734f891cd18a3c3af90b4",
+       "sha256": "bdee06dbadacde9367d79b9f9a61a9e225776db62012ba55dff7a848cdf7c4c1",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "39e127ce08891d79f809b520bc84b907fc46fcda6d484bae805c670326cd1412",
+       "sha256": "c12dc86ebd77d38d435636ea9ddfad2d6e24d47f733b78e524417a5453a6c9e0",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "15676e0dce9c1c1faa10e2fdf80386d83001689428ac8bc77d9b7c33c3765130",
+       "sha256": "0e058afdb019adec9f6f2729d3fa40c9c5a2392224679b1bd74e6c75af3c3a5d",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "49986496512",
+     "runId": "49988419845",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5674,16 +5711,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "583e4db783e3faa57df406a84827750dba675609",
+     "sourceRevision": "c724f77879135d547e11865f46f55dfd2880b665",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "model": "gemini-3.8-flash",
-     "provider": "gemini:gemini-3.8-flash",
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "3b14efd2dcf462c0ddc72437ad4a18410624cde8d73b5117992584afe3254c31",
-      "fa7fad02e438aebde931c62eda91d6f215b64eaeeaa384ff5981750c58f82b00",
-      "e0340f36019007ddabedffc839e88282839ce5ebc464125031924859e585f06c"
+      "47024e7a826484a8ecbe9507f54cec9c78bf91d8b10a58caaa37e861ac8b60dc",
+      "42ab6d3b5f5e8f2c8bc3d70681baf19044f2cbd98ab86d1d5f3819cd9d652adf",
+      "6306050097b419ed0bdbfe602ce1231751263e389a27e008d6f6aa699cc7961c"
      ],
      "responseSha256": "dba6ebcf4315e0370c04091555aa48ca2510dcf41e5b58237759d6af3af180dc",
      "contentSafe": true,
@@ -5693,18 +5730,31 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "2e64207417d4a669bb02bad4c129a52cd55641d7",
+     "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
+     "sourceRevision": "583e4db783e3faa57df406a84827750dba675609",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429,
-      503
-     ]
+     "provider": "gemini:gemini-3.8-flash",
+     "sourceFrameSha256": [
+      "3b14efd2dcf462c0ddc72437ad4a18410624cde8d73b5117992584afe3254c31",
+      "fa7fad02e438aebde931c62eda91d6f215b64eaeeaa384ff5981750c58f82b00",
+      "e0340f36019007ddabedffc839e88282839ce5ebc464125031924859e585f06c"
+     ],
+     "candidateFrameSha256": [
+      "bdee06dbadacde9367d79b9f9a61a9e225776db62012ba55dff7a848cdf7c4c1",
+      "c12dc86ebd77d38d435636ea9ddfad2d6e24d47f733b78e524417a5453a6c9e0",
+      "0e058afdb019adec9f6f2729d3fa40c9c5a2392224679b1bd74e6c75af3c3a5d"
+     ],
+     "responseSha256": "dba6ebcf4315e0370c04091555aa48ca2510dcf41e5b58237759d6af3af180dc",
+     "speciesPreserved": true,
+     "silhouettePreserved": false,
+     "materialsPreserved": false,
+     "visibleQualityImproved": false,
+     "contentSafe": true,
+     "uncertain": false
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
     "sourcePreview": {
@@ -5715,17 +5765,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "3b14efd2dcf462c0ddc72437ad4a18410624cde8d73b5117992584afe3254c31",
+       "sha256": "47024e7a826484a8ecbe9507f54cec9c78bf91d8b10a58caaa37e861ac8b60dc",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "fa7fad02e438aebde931c62eda91d6f215b64eaeeaa384ff5981750c58f82b00",
+       "sha256": "42ab6d3b5f5e8f2c8bc3d70681baf19044f2cbd98ab86d1d5f3819cd9d652adf",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "e0340f36019007ddabedffc839e88282839ce5ebc464125031924859e585f06c",
+       "sha256": "6306050097b419ed0bdbfe602ce1231751263e389a27e008d6f6aa699cc7961c",
        "bytes": 239532
       }
      ],
@@ -5753,38 +5803,38 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "bdee06dbadacde9367d79b9f9a61a9e225776db62012ba55dff7a848cdf7c4c1",
+       "sha256": "6e91ff583b49669832cc928837a1cc100b32fa587d5c821fe3e66661077732e4",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "c12dc86ebd77d38d435636ea9ddfad2d6e24d47f733b78e524417a5453a6c9e0",
+       "sha256": "0daf2c447941125814b8b1934a41f2ef11ab628754a7920a6d5cbe1c9ccc88ee",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "0e058afdb019adec9f6f2729d3fa40c9c5a2392224679b1bd74e6c75af3c3a5d",
+       "sha256": "183ccdf0d8e8fe2b398009d86b8024ccd587dbbf363e5e933809b0368c6cd83c",
        "bytes": 249441
       }
      ],
      "comparison": {
       "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
-      "sourceRevision": "583e4db783e3faa57df406a84827750dba675609",
+      "sourceRevision": "c724f77879135d547e11865f46f55dfd2880b665",
       "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
       "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
       "registrationApproved": false,
       "visualQualityApproved": false,
       "nativeRuntimeVerified": false,
-      "provider": "gemini:gemini-3.8-flash",
+      "provider": "gemini:gemini-3.6-flash",
       "sourceFrameSha256": [
-       "3b14efd2dcf462c0ddc72437ad4a18410624cde8d73b5117992584afe3254c31",
-       "fa7fad02e438aebde931c62eda91d6f215b64eaeeaa384ff5981750c58f82b00",
-       "e0340f36019007ddabedffc839e88282839ce5ebc464125031924859e585f06c"
+       "47024e7a826484a8ecbe9507f54cec9c78bf91d8b10a58caaa37e861ac8b60dc",
+       "42ab6d3b5f5e8f2c8bc3d70681baf19044f2cbd98ab86d1d5f3819cd9d652adf",
+       "6306050097b419ed0bdbfe602ce1231751263e389a27e008d6f6aa699cc7961c"
       ],
       "candidateFrameSha256": [
-       "bdee06dbadacde9367d79b9f9a61a9e225776db62012ba55dff7a848cdf7c4c1",
-       "c12dc86ebd77d38d435636ea9ddfad2d6e24d47f733b78e524417a5453a6c9e0",
-       "0e058afdb019adec9f6f2729d3fa40c9c5a2392224679b1bd74e6c75af3c3a5d"
+       "6e91ff583b49669832cc928837a1cc100b32fa587d5c821fe3e66661077732e4",
+       "0daf2c447941125814b8b1934a41f2ef11ab628754a7920a6d5cbe1c9ccc88ee",
+       "183ccdf0d8e8fe2b398009d86b8024ccd587dbbf363e5e933809b0368c6cd83c"
       ],
       "responseSha256": "dba6ebcf4315e0370c04091555aa48ca2510dcf41e5b58237759d6af3af180dc",
       "speciesPreserved": true,
@@ -125524,94 +125574,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "ec69fb203e6e0ff8f4b8131582f47529663c29aa43e7946cf5c4164f011c18bf",
-       "bytes": 218818
-      },
-      {
-       "name": "rear.png",
-       "sha256": "9befbd92304a9c378b0991472b2acdf29b4775aa7f5563b8c10085984195a309",
-       "bytes": 217781
-      },
-      {
-       "name": "side.png",
-       "sha256": "a6d73430dbc12325586348aa16a81c0fe038e8775afe72a776dadf55f7f2cc37",
-       "bytes": 215525
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "ec69fb203e6e0ff8f4b8131582f47529663c29aa43e7946cf5c4164f011c18bf",
-        "mean": 109.88,
-        "contrast": 7.429,
-        "flat": 0.8889,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000101020202f303010000000000000000000000000000000000000000000101000101010202f203020000000000000000000000000000000000000001010100010001020201f1050000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716a3b51696f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b5f6e6d6a554a58706f7070706f6e6c6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b6675796441365b716f645a5e69575e666f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6b55475e70706152546b65676a6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71706f6f6f7071706f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "9befbd92304a9c378b0991472b2acdf29b4775aa7f5563b8c10085984195a309",
-        "mean": 109.095,
-        "contrast": 10.067,
-        "flat": 0.8958,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000101010102020102f004000000000000000000000000000000000000000000000101020101010101f004000000000000000000000000000000000000000001010102020101010101ef040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f70706f6f6f6c606f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f69686d71525a6b6f705c3c5f6a64726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d483c405a5b4d5770705a4045432e506d706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f696062687170706f7158473b403a324664706f6f6f6f6f6f6f6f6f6f6f6f6f6f707170706f6f6f6f6f6f6c66676864646c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "a6d73430dbc12325586348aa16a81c0fe038e8775afe72a776dadf55f7f2cc37",
-        "mean": 109.637,
-        "contrast": 9.477,
-        "flat": 0.9167,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000001010101010102f403000000000000000000000000000000000000000000010101010101010101f304010000000000000000000000000000000000000101010101000100010101f3040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6742596a706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71463c52675d5b4658726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b362a3a46647259556f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6a696c495a766c3f45706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f7170717166686f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [
-       {
-        "sourceSha256": "66effe72cba359ec6fb12b3c146fea15f4dfd5277c8e8161efa393c5ad732836",
-        "target": "Naval/sea_south_china_mid",
-        "basis": "SAME_ORIGINAL",
-        "similarity": 1
-       },
-       {
-        "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-        "target": "Naval/sea_arabian_far",
-        "basis": "APPROVED_REFERENCE",
-        "similarity": 0.7328
-       },
-       {
-        "sourceSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
-        "target": "Naval/sea_atlantic_islands_far",
-        "basis": "APPROVED_REFERENCE",
-        "similarity": 0.7138
-       }
-      ],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "49898055149",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "66effe72cba359ec-66effe72cba359ec",
-     "sourceMemberSha256": "66effe72cba359ec6fb12b3c146fea15f4dfd5277c8e8161efa393c5ad732836",
-     "triangles": 8186,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "a7ffb4f8169924966407bfc5ce87cd3763af3fb2c021cae20b4abe4b59ddf0bd",
        "bytes": 218818
       },
@@ -125627,10 +125589,6 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
      "nativeImageCheck": {
       "state": "MEASURED_NOT_SEMANTIC",
       "frames": [
@@ -125688,7 +125646,12 @@
        }
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
-     }
+     },
+     "runId": "49988419845",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -125745,7 +125708,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
     "name": "sea_south_pacific_mid",
@@ -126055,7 +126019,149 @@
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "6ecbfdd85872713f-6ecbfdd85872713f",
+     "sourceMemberSha256": "6ecbfdd85872713fb5e42b11087323106a2a12d603fda545bad6b57a6c3833d5",
+     "triangles": 26582,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "65f2b7e3a77ef0974baf2a2d9b5f55f3b4a728d794c848e44605de64de901068",
+       "bytes": 223159
+      },
+      {
+       "name": "rear.png",
+       "sha256": "18d7230194fe8af4d0cb73b0ecee94ee298b3303943d60c1f8e4863ebe989391",
+       "bytes": 216546
+      },
+      {
+       "name": "side.png",
+       "sha256": "69e56a6cf3766f0f4c3769e4fa5b1513923cdf72d2a6349a7f565f368ec8e5e5",
+       "bytes": 210888
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "65f2b7e3a77ef0974baf2a2d9b5f55f3b4a728d794c848e44605de64de901068",
+        "mean": 109.641,
+        "contrast": 7.963,
+        "flat": 0.9028,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000001010202010101010101ef04000000000000000000000000000000000000000000000000000101010102f204010000000000000000000000000000000000000000000001020202020101f0040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e635b575e706e6b605d6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e5d4e5a5e4454635b5549596f6d655c6a6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f574d555965514859575d4752716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71716f6e6c696c6f6d6f6c6c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "18d7230194fe8af4d0cb73b0ecee94ee298b3303943d60c1f8e4863ebe989391",
+        "mean": 109.229,
+        "contrast": 9.309,
+        "flat": 0.8889,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000102020101010101010001ef04000000000000000000000000000000000000000000000001000102030202f103000000000000000000000000000000000000000000000102020101020101ef040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f6f6d6870706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d54516a706d4f3e606b72716f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705d4535455b4c3f3b544548544d6870706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b66656c6d666260685e4d40474e425d6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f7070717071716c67665f6b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "69e56a6cf3766f0f4c3769e4fa5b1513923cdf72d2a6349a7f565f368ec8e5e5",
+        "mean": 110.188,
+        "contrast": 6.723,
+        "flat": 0.9375,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000101010001000100f702000000000000000000000000000000000000000000000000000001000101f802010000000000000000000000000000000000000000000000010101010101f7020000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716c6b45466d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c5f556145396a706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7069515a5f535a596c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706e68656c656c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "6ecbfdd85872713fb5e42b11087323106a2a12d603fda545bad6b57a6c3833d5",
+        "target": "Naval/sea_spice_islands_far",
+        "basis": "SAME_ORIGINAL",
+        "similarity": 1
+       },
+       {
+        "sourceSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
+        "target": "Naval/sea_atlantic_islands_far",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.8711
+       },
+       {
+        "sourceSha256": "e0956bddff26ec6f7dc12db451cefd4f0573b9e6f1aad7cf38516c36a8d6a7e1",
+        "target": "Naval/sea_spice_islands_mid",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.8335
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     }
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "c724f77879135d547e11865f46f55dfd2880b665",
+     "sourceMemberSha256": "6ecbfdd85872713fb5e42b11087323106a2a12d603fda545bad6b57a6c3833d5",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "65f2b7e3a77ef0974baf2a2d9b5f55f3b4a728d794c848e44605de64de901068",
+      "18d7230194fe8af4d0cb73b0ecee94ee298b3303943d60c1f8e4863ebe989391",
+      "69e56a6cf3766f0f4c3769e4fa5b1513923cdf72d2a6349a7f565f368ec8e5e5"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Naval/sea_spice_islands_far",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "f0913b3f8d6fc5ed2c3d282b75478493d09b2a8968bf5c02a1b0ad168bb241a2",
+     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Naval/sea_spice_islands_far",
+     "sourceSha256": "6ecbfdd85872713fb5e42b11087323106a2a12d603fda545bad6b57a6c3833d5",
+     "sourceRevision": "c724f77879135d547e11865f46f55dfd2880b665",
+     "sourceProofSha256": "f0913b3f8d6fc5ed2c3d282b75478493d09b2a8968bf5c02a1b0ad168bb241a2",
+     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
+     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "65f2b7e3a77ef0974baf2a2d9b5f55f3b4a728d794c848e44605de64de901068",
+      "18d7230194fe8af4d0cb73b0ecee94ee298b3303943d60c1f8e4863ebe989391",
+      "69e56a6cf3766f0f4c3769e4fa5b1513923cdf72d2a6349a7f565f368ec8e5e5"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "sea_spice_islands_mid",
@@ -126779,94 +126885,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "06569b17cc780fcfc676730c6f18eea473f0c88dfe0871419d98e2f06bae3187",
-       "bytes": 220466
-      },
-      {
-       "name": "rear.png",
-       "sha256": "3aae70887c2f031aa5feea6fc21a1726f061c6ca8f663e0459248df1076205d3",
-       "bytes": 216165
-      },
-      {
-       "name": "side.png",
-       "sha256": "fe3f6fd5ee5776412cf00b8a65b2d36330b42b51c74b5141366e2d3dda8c8eba",
-       "bytes": 211325
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "06569b17cc780fcfc676730c6f18eea473f0c88dfe0871419d98e2f06bae3187",
-        "mean": 110.413,
-        "contrast": 5.331,
-        "flat": 0.9028,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000000000101f105040101000000000000000000000000000000000000000000000001010402f105010000000000000000000000000000000000000000000000010302020102f1030000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6e70716d6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c615d6c5e66706762736d6a6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6b66666c6965676b6b69575358586b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707071716f6b6e6f6d6a6669686267696f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f70707170706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "3aae70887c2f031aa5feea6fc21a1726f061c6ca8f663e0459248df1076205d3",
-        "mean": 109.816,
-        "contrast": 7.001,
-        "flat": 0.9028,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000101010203f303010000000000000000000000000000000000000000000000010101020303f203000000000000000000000000000000000000000000000001010201020201f1030000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f707070706f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b6359606167606a6e6a6f707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d644f4b58554e5e5b4c635f535a666d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b6a6c6b6461595461524b4b58626d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f707070706e6f7070706e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "fe3f6fd5ee5776412cf00b8a65b2d36330b42b51c74b5141366e2d3dda8c8eba",
-        "mean": 110.492,
-        "contrast": 4.78,
-        "flat": 0.9444,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000000010001f803010000000000000000000000000000000000000000000000000001010101f702000000000000000000000000000000000000000000000000010101000101f7020000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f696c656a766b6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6a586164516b5c5e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6a636157565663706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070716f7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [
-       {
-        "sourceSha256": "73f37eaeb796076ff2a1e9dba34b9ee5dd3d62b21320a054f7e74992df11e485",
-        "target": "Naval/sea_west_africa_mid",
-        "basis": "SAME_ORIGINAL",
-        "similarity": 1
-       },
-       {
-        "sourceSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
-        "target": "Naval/sea_atlantic_islands_far",
-        "basis": "APPROVED_REFERENCE",
-        "similarity": 0.8301
-       },
-       {
-        "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-        "target": "Naval/sea_arabian_far",
-        "basis": "APPROVED_REFERENCE",
-        "similarity": 0.8288
-       }
-      ],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "49860600190",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "73f37eaeb796076f-73f37eaeb796076f",
-     "sourceMemberSha256": "73f37eaeb796076ff2a1e9dba34b9ee5dd3d62b21320a054f7e74992df11e485",
-     "triangles": 7962,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "53fcaf4b0c119a0508cc5311aebad6965752bde8b3a66a1d12bdd1e51c704dc0",
        "bytes": 220525
       },
@@ -126882,10 +126900,6 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
      "nativeImageCheck": {
       "state": "MEASURED_NOT_SEMANTIC",
       "frames": [
@@ -126943,7 +126957,12 @@
        }
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
-     }
+     },
+     "runId": "49988419845",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -127000,7 +127019,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
     "name": "batavia_landmark_full",
@@ -128965,15 +128985,15 @@
    "knownSourceHashes": 2107
   },
   "sceneDatasetSources": {
-   "seasia_house_1": "NO_CC0_DATASET_MATCH",
-   "desert_house_1": "NO_CC0_DATASET_MATCH",
-   "pacific_house_1": "NO_CC0_DATASET_MATCH"
+   "colonial_house_1": "NO_CC0_DATASET_MATCH",
+   "creole_house_2": "NO_CC0_DATASET_MATCH",
+   "japan_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "49988419845",
+   "runId": "49990489834",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "49951982668",
@@ -128984,9 +129004,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "seasia_house_1": "NO_CC0_DATASET_MATCH",
-    "desert_house_1": "NO_CC0_DATASET_MATCH",
-    "pacific_house_1": "NO_CC0_DATASET_MATCH"
+    "colonial_house_1": "NO_CC0_DATASET_MATCH",
+    "creole_house_2": "NO_CC0_DATASET_MATCH",
+    "japan_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
@@ -128994,8 +129014,8 @@
    "downloadAttempts": 2,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-   "sceneRenderedCount": 2,
-   "renderedCount": 1,
+   "sceneRenderedCount": 1,
+   "renderedCount": 2,
    "renderFailures": [],
    "deferredTextureOriginals": [
     {
@@ -129007,7 +129027,7 @@
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
    "visualObservationCount": 3,
-   "sceneVisualObservationCount": 2,
+   "sceneVisualObservationCount": 1,
    "visionRoute": "VERIFIED_FREE",
    "localVisionState": "MODEL_NOT_CONFIGURED",
    "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
