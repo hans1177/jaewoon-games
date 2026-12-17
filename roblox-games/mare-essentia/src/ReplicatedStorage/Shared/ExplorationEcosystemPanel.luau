@@ -62,7 +62,7 @@ local function destination(view, area, row)
 		if not fishery or fishery.portId ~= a.portId then return nil end
 		if a.tab == "harbor" and fishery.open == false then return { kind = "fishery", label = "수산업 조건" } end
 		local requested = a.routeId or row.routeId
-		if a.tab == "route" and row.state == "available" and fishery.open == true and legalRoute(view, requested) then
+		if a.tab == "route" and row.state == "available" and (fishery.basicOpen == true or fishery.open == true) and legalRoute(view, requested) then
 			return { kind = "route", routeId = requested, label = "항로 보기" }
 		end
 	end
