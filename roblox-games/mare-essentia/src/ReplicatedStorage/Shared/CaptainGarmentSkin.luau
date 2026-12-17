@@ -84,6 +84,15 @@ function Skin.apply(rows, frameAt)
     local delta = row.joint.WorldPosition - bindWorld.Position
     if delta.Magnitude > 1.25 then delta = delta.Unit * 1.25 end
     goal = frameAt(bindWorld.Position + delta) * row.world.Rotation
+    if row.cuffLocal and row.wrist and row.wrist.Parent and row.joint.Parent then
+     local axis = row.wrist.WorldPosition - row.joint.WorldPosition
+     if axis.Magnitude > 0.05 then
+      local target = row.wrist.WorldPosition - axis.Unit * 0.18
+      local gap = target - goal:PointToWorldSpace(row.cuffLocal)
+      if gap.Magnitude > 0.55 then gap = gap.Unit * 0.55 end
+      goal = frameAt(goal.Position + gap) * goal.Rotation
+     end
+    end
     bone.Transform = bindWorld:ToObjectSpace(goal)
    else
     bone.Transform = bindWorld:ToObjectSpace(row.world).Rotation
