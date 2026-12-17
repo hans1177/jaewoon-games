@@ -10,10 +10,16 @@ local targets = {
 local elbows = {LeftElbowCorrective = "LeftUpperArm", RightElbowCorrective = "RightUpperArm"}
 targets.LeftElbowCorrective = "LeftLowerArm"
 targets.RightElbowCorrective = "RightLowerArm"
+local nativePivot={
+ LeftUpperArm="LeftShoulderRigAttachment", RightUpperArm="RightShoulderRigAttachment",
+ LeftLowerArm="LeftElbowRigAttachment", RightLowerArm="RightElbowRigAttachment",
+ LeftUpperLeg="LeftHipRigAttachment", RightUpperLeg="RightHipRigAttachment",
+ LeftLowerLeg="LeftKneeRigAttachment", RightLowerLeg="RightKneeRigAttachment",
+}
 local motionTargets = {LeftLowerArm=true, RightLowerArm=true, LeftLowerLeg=true, RightLowerLeg=true}
 -- The garment is already aligned and root-welded; do not weld individual sleeves to limbs as well.
 -- neutral maps body parts to their rest frames relative to HumanoidRootPart.
-function Skin.capture(garment, character, neutral)
+function Skin.capture(garment, character, neutral, useNativePivots)
  local root = character:FindFirstChild("HumanoidRootPart")
  if not root or not root:IsA("BasePart") then return nil, "missing root" end
  local rows, byBone, seen = {}, {}, {}
@@ -37,6 +43,15 @@ function Skin.capture(garment, character, neutral)
    if not upper or typeof(neutral[upper]) ~= "CFrame" then return nil, "missing elbow corrective upper arm" end
    row.upper = upper
    row.upperOffset = neutral[upper]:ToObjectSpace(root.CFrame:ToObjectSpace(parent.CFrame * frame))
+  end
+  if useNativePivots then
+   local pivotName = nativePivot[name]
+   if pivotName then
+    local joint = body:FindFirstChild(pivotName)
+    if not joint or not joint:IsA("Attachment") then return nil, "missing official pivot " .. pivotName end
+    row.joint = joint
+   end
+   row.useNativePivots = true
   end
   byBone[bone] = row
   seen[name] = true
@@ -62,7 +77,21 @@ function Skin.apply(rows)
   if row.upper and row.upper.Parent then
    row.world = (row.upper.CFrame * row.upperOffset):Lerp(row.world, 0.5)
   end
-  bone.Transform = (frame * bone.CFrame):ToObjectSpace(row.world)
+  local bindWorld = frame * bone.CFrame
+  if row.useNativePivots then
+   local goal = bindWorld
+   if row.joint then
+    local delta = row.joint.WorldPosition - bindWorld.Position
+    if delta.Magnitude > 1.25 then delta = delta.Unit * 1.25 end
+    goal = CFrame.new(bindWorld.Position + delta) * row.world.Rotation
+    bone.Transform = bindWorld:ToObjectSpace(goal)
+   else
+    bone.Transform = bindWorld:ToObjectSpace(row.world).Rotation
+   end
+   row.world = bindWorld * bone.Transform
+  else
+   bone.Transform = bindWorld:ToObjectSpace(row.world)
+  end
  end
 end
 -- The caller supplies an already approved, aligned clone, not an AssetId sent by a player.
