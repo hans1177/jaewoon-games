@@ -1,7 +1,7 @@
 {
  "round": 3,
  "checked": 1622,
- "total": 2092,
+ "total": 2188,
  "average": 98.1,
  "byCategory": {
   "cardart": {
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797459491,
+ "updated": 1797474818,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -97,6 +97,54 @@
    "at": 1797459492,
    "state": "RETRY_REQUIRED",
    "failure": "CalledProcessError"
+  },
+  "refs/heads/mare/mybox-stage/calicut-vasco-node-repair": {
+   "revision": "713f4f4df376ab267ca71b082a07a887e71fcad2",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_vasco.glb": {
+     "state": "RENDERED",
+     "at": 1797474820,
+     "visualQualityApproved": false,
+     "registrationApproved": false,
+     "sourceSha256": "a1e7589021f87d52a1cba286480060a4b66638d6ded75e0f5421473c2758a1c6",
+     "sourceProofSha256": "9216b0f5c41dc5991daf88bcc8322d9fa3906b020ea1dfccf8a902d8ae612eb3",
+     "triangles": 2268,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "eb56c8e5d6fa9595dbf0a199454577567feff185ba282d7113a0c1bc9f79951f",
+       "bytes": 224934,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 300.6,
+       "contrast": 6.9
+      },
+      {
+       "name": "rear.png",
+       "sha256": "300b7806a3ca778b5129a2be3f9d36bde494899877b85b15fb8727fcfe137b01",
+       "bytes": 223149,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 316.6,
+       "contrast": 8.8
+      },
+      {
+       "name": "side.png",
+       "sha256": "40ff2570a504a831b957d5907319fd3e4a25c12063909e814a06d8c07b5b6d04",
+       "bytes": 217094,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 304.7,
+       "contrast": 7.3
+      }
+     ],
+     "numericObservation": "NO_NUMERIC_ANOMALY",
+     "semanticReview": "UNVERIFIED",
+     "nativeRuntimeVerified": false
+    }
+   },
+   "at": 1797474818,
+   "state": "RENDERED"
   }
  }
 }
