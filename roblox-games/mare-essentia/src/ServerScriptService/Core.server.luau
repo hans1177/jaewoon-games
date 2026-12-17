@@ -677,6 +677,9 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		captainWearLog(character,"SAVE_UNAVAILABLE",nil,nil,nil,nil,"no loaded captain state")
 		return
 	end
+	-- The owning client can diagnose its own authoritative selection before any garment arrives.
+	character:SetAttribute("CaptainDesiredPortrait", if type(portrait) == "string" then portrait else nil)
+	character:SetAttribute("CaptainLoadedPortrait", if state and state.nationId == "japan" then session.loadedPortraitKey else nil)
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
 		if old then old:Destroy() end
@@ -686,6 +689,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		end
 		character:SetAttribute("CaptainSevilleV33Pilot", nil)
 		character:SetAttribute("CaptainPortraitLook", nil)
+		character:SetAttribute("CaptainDesiredSource", nil)
+		character:SetAttribute("CaptainDesiredAsset", nil)
 		character:SetAttribute("CaptainWearableStatus", nil)
 		character:SetAttribute("MareWardrobeEquipped", nil)
 		character:SetAttribute("MareHiddenBundledAccessory", nil)
@@ -720,7 +725,20 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
 	local sourceId = D.AssetIds["People/" .. sourceKey]
+	character:SetAttribute("CaptainDesiredSource", sourceKey)
+	character:SetAttribute("CaptainDesiredAsset", sourceId)
 	local chosenWardrobe = D.MareWardrobe.selected(state.wardrobe)
+	if nationId == "japan" then
+		local reason = if chosenWardrobe then "WARDROBE_SELECTION"
+			elseif v2Nation == "japan" and v2Index then "EXACT_SAVED_V2"
+			elseif v2Nation then "V2_NATION_MISMATCH" else "LEGACY_OR_NON_V2_GENDER" 
+		local stamp = table.concat({tostring(portrait), tostring(sourceId), reason, tostring(chosenWardrobe and chosenWardrobe.id)}, "|")
+		if character:GetAttribute("CaptainWearRoute") ~= stamp then
+			character:SetAttribute("CaptainWearRoute",stamp)
+			print("[CaptainWear][Server] PORTRAIT_ROUTE", "version",game.PlaceVersion,"rawSavedPortrait",session.loadedPortraitKey,
+				"activePortrait",portrait,"gender",gender,"sourceKey",sourceKey,"assetId",sourceId,"reason",reason)
+		end
+	end
 	-- Only the verified Seville starter appearance; other portraits, places and equipped outfits keep their existing flow.
 	character:SetAttribute("CaptainSevilleV33Pilot", if sevilleV37RuntimePlace()
 		and D.AssetIds["People/captain_source_spain_v37"] == 87425917944754
@@ -865,7 +883,15 @@ local function loadSession(player)
 			task.wait(attempt)
 		end
 		if ok then
+			session.loadedPortraitKey = if saved == nil then "NO_SAVE" else "NO_PORTRAIT"
 			if saved ~= nil then
+				local rawCaptain = type(saved) == "table" and saved.captain
+				local rawPortrait = type(rawCaptain) == "table" and rawCaptain.portrait or nil
+				if rawPortrait ~= nil then
+					-- Capture the stored identifier before sanitizing; do not log arbitrary saved text.
+					session.loadedPortraitKey = if type(rawPortrait) == "string" and #rawPortrait <= 40 and rawPortrait:match("^[%w_:]+$")
+						then rawPortrait else "INVALID_KEY"
+				end
 				local okS, st = pcall(S.State.sanitize, saved)
 				if okS and st ~= nil then
 					session.state = st
@@ -900,6 +926,11 @@ local function loadSession(player)
 	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
 	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
+	local captain = session.state and session.state.captain
+	if session.state and session.state.nationId == "japan" then
+		print("[CaptainWear][Server] PORTRAIT_FROM_SAVE", "version", game.PlaceVersion, "rawSavedPortrait", session.loadedPortraitKey,
+			"activePortrait", captain and captain.portrait)
+	end
 	if player.Character then queueCaptainAppearance(player, player.Character) end
 end
 
@@ -1674,6 +1705,18 @@ local function onInvoke(player, action, payload)
 			return { ok = false, message = "포획 요청을 확인하지 못했어요." }
 		end
 		return { ok = success, message = message or "", seaLifeCapture = capture }
+	end
+	if action == "CaptainPortraitChange" then
+		local ok, message, changed = S.Intro.changePortrait(state, payload)
+		if changed then
+			session.dirty = true -- use the same protected snapshot/autosave as the original selection
+			queueCaptainAppearance(player, player.Character)
+		end
+		if state.nationId == "japan" then
+			print("[CaptainWear][Server] PORTRAIT_SELECTION", "version", game.PlaceVersion,
+				"accepted", ok, "changed", changed == true, "portraitKey", state.captain.portrait)
+		end
+		return reply(state, ok, message)
 	end
 	if action == "SetBundledAccessoryVisible" then
 		-- This sets visibility for the one existing accessory, not a new equip grant.
