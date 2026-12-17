@@ -122,7 +122,7 @@ local function mount(character, old, source)
  if not root or not root:IsA("BasePart") or not human then return end
  local garment = source:Clone()
  garment.Name = "CaptainSevilleV33Preview"
- local pieces, hidden, neutral = {}, {}, {}
+ local pieces, parts, hidden, neutral, welds = {}, {}, {}, {}, {}
  for name, restFrame in rest do
   local part = character:FindFirstChild(name)
   if not part or not part:IsA("BasePart") then garment:Destroy(); return end
@@ -134,6 +134,8 @@ local function mount(character, old, source)
    node:Destroy()
   elseif node:IsA("BasePart") then
    node.Anchored = true
+   node.Massless = true
+   table.insert(parts, node)
    node.CanCollide, node.CanTouch, node.CanQuery = false, false, false
    if node:IsA("MeshPart") and node.MeshId ~= "" then
     local name = node.Name:lower()
@@ -179,6 +181,9 @@ local function mount(character, old, source)
    enteredAt, resetAt = nil, nil
    if garment.Parent then
     garment.Parent = nil
+    for _, weld in welds do weld:Destroy() end
+    table.clear(welds)
+    for _, part in parts do part.Anchored = true end
     for part, transparency in hidden do if part.Parent then part.LocalTransparencyModifier = transparency end end
     table.clear(hidden)
    end
@@ -187,8 +192,8 @@ local function mount(character, old, source)
   local now = os.clock()
   enteredAt = enteredAt or now
   if now - enteredAt < 0.5 then return end
-  align()
   if not resetAt then
+   align()
    resetAt = now
    for _, row in rows do row.bone.Transform = CFrame.identity end
    local torso = character:FindFirstChild("UpperTorso")
@@ -197,7 +202,16 @@ local function mount(character, old, source)
     release()
     return
    end
-   garment.Parent = workspace
+   -- One rigid connection to the avatar root for positioning; bones deform the cloth locally.
+   -- Do not independently weld sleeves to moving limbs or reposition the model each frame.
+   for _, part in parts do
+    local weld = Instance.new("WeldConstraint")
+    weld.Part0, weld.Part1 = root, part
+    weld.Parent = part
+    table.insert(welds, weld)
+    part.Anchored = false
+   end
+   garment.Parent = character
    for _, part in old:GetDescendants() do
     if part:IsA("MeshPart") then
      hidden[part] = part.LocalTransparencyModifier
@@ -208,7 +222,7 @@ local function mount(character, old, source)
    Skin.apply(rows)
   end
  end
- live = {garment = garment, hidden = hidden, frame = RunService.PreRender:Connect(update)}
+ live = {garment = garment, hidden = hidden, frame = RunService.PreSimulation:Connect(update)}
 end
 
 while script.Parent do
