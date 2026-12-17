@@ -140,15 +140,15 @@ function E.build(D, S, state, ctx, view)
 			if not route.locked and type(route.supplies) == "number" and route.supplies <= state.ship.supplies
 				and (route.coal or 0) <= (state.cargo.coal or 0) then hasRoute = true; break end
 		end
-		local ready = not blocked and fishery.open == true and fishery.activities and fishery.activities.shoal == "ready" and hasRoute
+		local ready = not blocked and (fishery.basicOpen == true or fishery.open == true) and fishery.activities and fishery.activities.shoal == "ready" and hasRoute
 		local detail = if blocked then "진행 중인 해상 사건을 먼저 마치세요."
-			elseif fishery.open ~= true then string.format("현지 생선 생산과 항구 발전이 필요해요. 발전 %d/%d단계.", fishery.level, fishery.requiredLevel)
+			elseif fishery.basicOpen ~= true and fishery.open ~= true then string.format("항구 발전 %d/%d단계.", fishery.level, fishery.requiredLevel)
 			elseif not (fishery.activities and fishery.activities.shoal == "ready") then "현재 필요한 실제 어군 장면을 확인할 수 없어요."
 			elseif not hasRoute then "지금 출항할 수 있는 항로와 보급품을 확인하세요."
-			else "조건을 맞춘 수동 항해 중 실제 흔적이 나올 수 있어요. 발견이나 어획은 보장되지 않아요."
+			else "출항 준비에서 생계 조업 항해를 선택하세요. 안전한 항로에서 어군 흔적을 직접 찾을 수 있어요. 대규모 적재는 현지 생선 생산과 항구 발전 후 가능해요."
 		local entry = row("fishery:" .. port.id, "수산업 · 어군 추적", detail, "ordinary", if ready then "available" else "locked")
 		if ready then entry.action = { kind = "fishery", tab = "route", portId = port.id }
-		elseif not blocked and fishery.open ~= true then entry.action = { kind = "fishery", tab = "harbor", portId = port.id } end
+		elseif not blocked and fishery.basicOpen ~= true and fishery.open ~= true then entry.action = { kind = "fishery", tab = "harbor", portId = port.id } end
 		table.insert(out.sea, entry)
 	end
 
