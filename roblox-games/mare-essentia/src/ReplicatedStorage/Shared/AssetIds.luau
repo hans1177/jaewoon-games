@@ -1492,6 +1492,7 @@ return {
 	["Naval/sea_gulf_mexico_mid"] = 77419485176639,
 	["Naval/sea_gulf_mexico_near"] = 84841575124412,
 	["Naval/sea_iberian_atlantic_far"] = 111319894995829,
+	["Naval/sea_iberian_atlantic_mid"] = 99793729980480,
 	["Naval/sea_iberian_atlantic_near"] = 70545046268724,
 	["Naval/sea_japan_sea_near"] = 101939540439825,
 	["Naval/sea_malabar_near"] = 86963405924366,
