@@ -3430,50 +3430,56 @@ do
 		back.Position = UDim2.new(0, 12, 1, -54)
 	end
 
-	function H.openJournal()
-		if open then
-			open:Destroy()
-			open = nil
-			return
-		end
+	function H.closeJournalFallback()
+		if open then open:Destroy(); open = nil end
+	end
+	-- After onboarding the activities live inside the canonical journal, not another ScreenGui.
+	function H.openJournal(host, parentLayer, closeHost)
+		if not host and H.openStoryJournal and H.openStoryJournal() then return end
+		if not host and open then H.closeJournalFallback(); return end
 		if not view then return end
-		local layer = overlayGui("JournalWindow", 57)
-		layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
-		open = layer
+		local layer = parentLayer
 		local function close()
-			if open then open:Destroy() open = nil end
+			if host then closeHost() else H.closeJournalFallback() end
 		end
-		local dim = Instance.new("TextButton")
-		dim.Size = UDim2.fromScale(1, 1)
-		dim.BackgroundColor3 = Color3.new(0, 0, 0)
-		dim.BackgroundTransparency = 0.5
-		dim.Text = ""
-		dim.AutoButtonColor = false
-		dim.Activated:Connect(close)
-		dim.Parent = layer
-		local win = Instance.new("Frame")
-		win.AnchorPoint = Vector2.new(0.5, 0.5)
-		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.fromScale(1, 1)
-		win.BackgroundColor3 = COLORS.paper
-		win.BorderSizePixel = 0
-		win.Active = true
-		corner(win, 12)
-		win.Parent = layer
-		local ws = Instance.new("UIStroke")
-		ws.Color = COLORS.brown
-		ws.Thickness = 3
-		ws.Parent = win
-		local title = mkLabel(win, "내 저널", 26, COLORS.ink, true)
-		title.AutomaticSize = Enum.AutomaticSize.None
-		title.Position = UDim2.fromOffset(16, 8)
-		title.Size = UDim2.new(1, -120, 0, 36)
-		local x = mkButton(win, "닫기", COLORS.gold, UDim2.fromOffset(84, 40), close, true)
-		x.AnchorPoint = Vector2.new(1, 0)
-		x.Position = UDim2.new(1, -12, 0, 8)
+		local win = host
+		if not host then
+			layer = overlayGui("JournalWindow", 57)
+			layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+			open = layer
+			local dim = Instance.new("TextButton")
+			dim.Size = UDim2.fromScale(1, 1)
+			dim.BackgroundColor3 = Color3.new(0, 0, 0)
+			dim.BackgroundTransparency = 0.5
+			dim.Text = ""
+			dim.AutoButtonColor = false
+			dim.Activated:Connect(close)
+			dim.Parent = layer
+			win = Instance.new("Frame")
+			win.AnchorPoint = Vector2.new(0.5, 0.5)
+			win.Position = UDim2.fromScale(0.5, 0.5)
+			win.Size = UDim2.fromScale(1, 1)
+			win.BackgroundColor3 = COLORS.paper
+			win.BorderSizePixel = 0
+			win.Active = true
+			corner(win, 12)
+			win.Parent = layer
+			local ws = Instance.new("UIStroke")
+			ws.Color = COLORS.brown
+			ws.Thickness = 3
+			ws.Parent = win
+			local title = mkLabel(win, "내 저널", 26, COLORS.ink, true)
+			title.AutomaticSize = Enum.AutomaticSize.None
+			title.Position = UDim2.fromOffset(16, 8)
+			title.Size = UDim2.new(1, -120, 0, 36)
+			local x = mkButton(win, "닫기", COLORS.gold, UDim2.fromOffset(84, 40), close, true)
+			x.AnchorPoint = Vector2.new(1, 0)
+			x.Position = UDim2.new(1, -12, 0, 8)
+		end
 		local body = Instance.new("ScrollingFrame")
-		body.Position = UDim2.fromOffset(12, 54)
-		body.Size = UDim2.new(1, -24, 1, -64)
+		body.Name = "JournalActivities"
+		body.Position = UDim2.fromOffset(12, if host then 4 else 54)
+		body.Size = UDim2.new(1, -24, 1, if host then -14 else -64)
 		body.BackgroundTransparency = 1
 		body.BorderSizePixel = 0
 		body.CanvasSize = UDim2.new()
@@ -3534,16 +3540,18 @@ do
 			strip.Size = UDim2.new(1, -8, 0, 48)
 			strip.BackgroundTransparency = 1
 			strip.Parent = body
-			local objectives = mkButton(strip, "열린 이야기", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
-				if H.openStoryJournal and H.openStoryJournal() then close()
-				else close(); openTab("quest", nil, nil, "active") end
-			end, true)
-			objectives.Position = UDim2.fromScale(0, 0)
-			local story = mkButton(strip, "내 이야기", COLORS.brown, UDim2.new(0.5, -4, 1, 0), function()
+			if not host then
+				local objectives = mkButton(strip, "열린 이야기", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
+					if H.openStoryJournal and H.openStoryJournal() then close()
+					else close(); openTab("quest", nil, nil, "active") end
+				end, true)
+				objectives.Position = UDim2.fromScale(0, 0)
+			end
+			local story = mkButton(strip, "내 이야기", COLORS.brown, if host then UDim2.fromScale(1, 1) else UDim2.new(0.5, -4, 1, 0), function()
 				close()
 				if H.openStoryBook then H.openStoryBook() end
 			end, true)
-			story.Position = UDim2.new(0.5, 4, 0, 0)
+			story.Position = if host then UDim2.new() else UDim2.new(0.5, 4, 0, 0)
 		end
 		do
 			local case = view.courtroomBooks
@@ -3987,7 +3995,7 @@ do
 	jBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
 		-- The HUD and the guide enter the same playable story journal. Keep the summary for onboarding.
-		if not H.openStoryJournal or not H.openStoryJournal() then H.openJournal() end
+		H.openJournal()
 	end)
 
 	-- [이야기책] 끝낸 의뢰의 사연·내 선택·결말을 장별로 묶어 한 편의 소설처럼 보여 준다.
@@ -4546,6 +4554,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		if not exactLink then return end
 		existing:Destroy()
 	end
+	if H.closeJournalFallback then H.closeJournalFallback() end
 	if pg:FindFirstChild("DeckWindow") and H.openDeck then H.openDeck() end
 	H.cardAcquisitionMap = nil
 	local layer = overlayGui("CardAcquisitionWindow", 63)
@@ -4604,9 +4613,8 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 	H.companionStoryCue=nil
 	win.mount(layer, {
 		initialJournalFocus=journalFocus,
-		onJournalSummary=function()
-			close()
-			H.openJournal()
+		mountJournalActivities=function(parent)
+			H.openJournal(parent, layer, close)
 		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
@@ -8917,7 +8925,7 @@ function H.openCourtroomBooksScene(id)
 	task.defer(function()
 		local ok, err = pcall(playStory,exact)
 		if not ok then warn("[Mare] 법정 장부 장면:",err) end
-		H.openJournal()
+		if not H.openStoryJournal or not H.openStoryJournal(nil, true) then H.openJournal() end
 	end)
 	return true
 end
@@ -30944,8 +30952,16 @@ function H.guideActionLabel(step)
 	return "목표로 이동"
 end
 
-function H.openStoryJournal(questId)
-	return H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil, { questId = questId }) == true
+function H.openStoryJournal(questId, activities)
+	local opened = H.openCardAcquisition(nil, nil, "quests", nil, nil, nil, true, nil, nil, nil, nil,
+		{ questId = questId, activities = activities == true }) == true
+	if opened and main.Visible then
+		main.Visible = false
+		H.facilityFullscreenGroup = nil
+		if H.applyMainScreenFit then H.applyMainScreenFit() end
+		menuToggle.Visible = true
+	end
+	return opened
 end
 
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
@@ -31082,6 +31098,9 @@ function H.goAdvice(tab, step)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop, enteredFacility)
+	-- Ordinary quest navigation opens the one journal; explicit activity/claim destinations stay intact.
+	if tabId == "quest" and not mapPage and not facility and not sectionPage and not enteredFacility
+		and H.openStoryJournal and H.openStoryJournal() then return end
 	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
 	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
 	-- 기존 항구 교역 소식 바로가기는 거래소의 통합 탭을 연다.
