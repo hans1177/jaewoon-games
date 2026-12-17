@@ -515,8 +515,32 @@ for _ = 1, 12 do
 			if cursor > #queue then break end
 			local item = queue[cursor]
 			cursor += 1
+			local captainLoadFinished = false
+			if item.captainGarment then
+				task.delay(12, function()
+					if not captainLoadFinished then
+						warn("[CaptainWear][Server] LOAD_DELAY", game.PlaceVersion, item.key, item.id, "LoadAsset pending")
+					end
+				end)
+			end
 			local good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
-			if good and container then
+			if item.captainGarment and (not good or container == nil) then
+				local errorText = string.lower(tostring(container))
+				local denied = errorText:find("permission",1,true) or errorText:find("forbidden",1,true)
+					or errorText:find("not authorized",1,true) or errorText:find("not allowed",1,true)
+					or errorText:find("not approved",1,true) or errorText:match("%f[%d]40[13]%f[%D]")
+				local transient = container == nil or errorText:find("timeout",1,true)
+					or errorText:find("timed out",1,true) or errorText:find("temporar",1,true)
+					or errorText:find("throttl",1,true) or errorText:find("connection reset",1,true)
+					or errorText:match("%f[%d]429%f[%D]") or errorText:match("%f[%d]50[234]%f[%D]")
+				if transient and not denied then
+					warn("[CaptainWear][Server] LOAD_RETRY", game.PlaceVersion, item.key, item.id, tostring(container))
+					task.wait(0.75)
+					good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
+				end
+			end
+			captainLoadFinished = true
+			if good and typeof(container) == "Instance" then
 				local model = container:FindFirstChildWhichIsA("Model") or container
 				local group = library:FindFirstChild(item.kind)
 				if model:IsA("Model") and model:FindFirstChildWhichIsA("BasePart", true) and group then
@@ -758,6 +782,9 @@ for _ = 1, 12 do
 						if not okRig then warn("[MareEssentia] official R15+ validation error", complete) end
 					end
 					model.Parent = group
+					if item.captainGarment then
+						print("[CaptainWear][Server] LOAD_OK", game.PlaceVersion, item.key, item.id, model.Name)
+					end
 					if item.kind == "People" and item.name == OfficialAdvancedRig.blockModelName then
 						-- 기존 등록 블록형 원본만 사용한다. 일반 FBX 모델을 완성된 R15+로 오인하지 않는다.
 						-- The registered source and the player's installed StarterCharacter have separate lifecycles.
@@ -782,7 +809,11 @@ for _ = 1, 12 do
 			else
 				failed += 1
 				if #failedKeys < 24 then table.insert(failedKeys, item.key .. ":LOAD_FAILED") end
-				warn("[MareEssentia] 모델 불러오기 실패", item.key, item.id, container)
+				if item.captainGarment then
+					warn("[CaptainWear][Server] LOAD_FAILED", game.PlaceVersion, item.key, item.id, tostring(container))
+				else
+					warn("[MareEssentia] 모델 불러오기 실패", item.key, item.id, container)
+				end
 			end
 			pending -= 1
 			if item.startup then priorityPending -= 1 end

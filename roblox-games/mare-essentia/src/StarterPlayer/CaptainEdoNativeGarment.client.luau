@@ -1,6 +1,7 @@
 -- Exact registered Edo costumes; retain the existing outfit until ready.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local ContentProvider = game:GetService("ContentProvider")
 local rs = game:GetService("ReplicatedStorage")
 local shared = rs:WaitForChild("Shared")
 local Skin = require(shared:WaitForChild("CaptainGarmentSkin"))
@@ -50,7 +51,16 @@ local function bodyReady(char)
  return true
 end
 
+local function wearLog(phase, old, profile, source, detail)
+ local log = if phase == "FALLBACK" then warn else print
+ log("[CaptainWear][Client]", phase, "version", game.PlaceVersion, "portraitKey", old:GetAttribute("PortraitId"),
+  "assetId", profile.id, "model", source and source.Name, "detail", detail)
+end
+
 local function prepare(char, old, source, sourceKey, profile)
+ local function fallback(stage)
+  wearLog("FALLBACK",old,profile,source,stage)
+ end
  local registeredId = profile.id
  local neutral = {}
  for name, frame in rest do
@@ -66,12 +76,14 @@ local function prepare(char, old, source, sourceKey, profile)
  local originalCarrier
  for _, node in source:GetDescendants() do
   if node:IsA("Bone") and node.Name == "Root" and node.Parent:IsA("BasePart") then
-   if originalCarrier then return end
+   if originalCarrier then fallback("GRAPH: duplicate Root Bone"); return end
    originalCarrier = node.Parent
   end
  end
  local owner = originalCarrier and originalCarrier:FindFirstAncestorOfClass("Model")
- if not owner or (owner ~= source and not owner:IsDescendantOf(source)) or originalCarrier.Name ~= "RootPart" then return end
+ if not owner or (owner ~= source and not owner:IsDescendantOf(source)) or originalCarrier.Name ~= "RootPart" then
+  fallback("GRAPH: missing RootPart/Root Bone"); return
+ end
  local m = owner:Clone()
  if not m then return end
  m.Name = "CaptainEdoNativeGarment"
@@ -84,7 +96,7 @@ local function prepare(char, old, source, sourceKey, profile)
    table.insert(parts, node)
    node.Anchored = true
    node.CanCollide, node.CanTouch, node.CanQuery, node.Massless = false, false, false, true
-   if node:IsA("MeshPart") and node.MeshId ~= "" and node.HasSkinnedMesh and node.Transparency < 0.99 then
+   if node:IsA("MeshPart") and node.MeshId ~= "" and node.Transparency < 0.99 then
     Appearance.restoreFlatColor(node, sourceKey, registeredId, Color3.fromRGB)
     table.insert(cloth, node)
    elseif node.Name == "RootPart" and not node:IsA("MeshPart") then
@@ -93,7 +105,7 @@ local function prepare(char, old, source, sourceKey, profile)
    end
   end
  end
- if not carrier or #cloth ~= profile.meshes then m:Destroy(); return end
+ if not carrier or #cloth ~= profile.meshes then fallback("MESH_COUNT: " .. #cloth); m:Destroy(); return end
  m.PrimaryPart = carrier
 
  local function bounds(selected)
@@ -108,12 +120,35 @@ local function prepare(char, old, source, sourceKey, profile)
   end
   return (mn+mx)*0.5,mx-mn
  end
- local n=0
- local failed=false
- local ok=pcall(game.ContentProvider.PreloadAsync,game.ContentProvider,cloth,function(_,s)
-  if s==Enum.AssetFetchStatus.Success then n+=1 else failed=true end
+ -- A successful pcall is not evidence that every mesh downloaded. The candidate remains detached.
+ local ids, seen = {}, {}
+ for _, mesh in cloth do
+  for _, id in {mesh.MeshId,mesh.TextureID} do
+   if id ~= "" and not seen[id] then seen[id]=true; table.insert(ids,id) end
+  end
+ end
+ local done, ok, loadError = false, false, nil
+ task.spawn(function()
+  ok,loadError = pcall(ContentProvider.PreloadAsync,ContentProvider,ids)
+  done=true
  end)
- if #cloth~=profile.meshes or not ok or failed or n==0 then warn("[CaptainEdoNativeGarment] meshes unavailable", #cloth, n) m:Destroy() return end
+ local deadline = os.clock()+8
+ while not done and os.clock()<deadline do
+  if not eligible(char,old,sourceKey,profile) or source.Parent~=people then m:Destroy(); return end
+  task.wait(0.1)
+ end
+ if not done then fallback("CONTENT_TIMEOUT"); m:Destroy(); return nil,true end
+ if not ok then fallback("CONTENT_ERROR: " .. tostring(loadError)); m:Destroy(); return nil,true end
+ for _, id in ids do
+  local got,status = pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,id)
+  if not got or status~=Enum.AssetFetchStatus.Success then
+   fallback("CONTENT_UNAVAILABLE: " .. id .. " " .. tostring(status)); m:Destroy(); return nil,true
+  end
+ end
+ for _,piece in cloth do
+  if not piece.HasSkinnedMesh then fallback("SKIN_DATA: " .. piece.Name); m:Destroy(); return nil,true end
+ end
+ wearLog("CONTENT_OK",old,profile,source,#ids)
  local neutralTorso
  for _,p in cloth do if p.Name:lower()==profile.torso then neutralTorso=p break end end
  if not neutralTorso then warn("[CaptainEdoNativeGarment] missing authored torso"); m:Destroy(); return end
@@ -196,7 +231,8 @@ local function prepare(char, old, source, sourceKey, profile)
  end
  end
  local hidden, covered = {}, {}
- local weld, base, rows, conn
+ local weld, base, rows, conn, renderConn
+ local frames, swapped = 0, false
  local function restore()
   for part, prior in hidden do
    if part.Parent and part.Transparency == 1 then part.Transparency = prior end
@@ -212,14 +248,17 @@ local function prepare(char, old, source, sourceKey, profile)
    if part:IsDescendantOf(m) then part.Anchored = true end
   end
   rows = nil
+  frames,swapped=0,false
  end
  local closed = false
- local function close()
+ local function close(reason)
   if closed then return end
   closed = true
   if conn then conn:Disconnect() end
+  if renderConn then renderConn:Disconnect() end
   restore()
   m:Destroy()
+  if reason then fallback(reason) end
  end
  local function pairOpenings(candidate)
   local cuffs={}
@@ -268,45 +307,98 @@ local function prepare(char, old, source, sourceKey, profile)
   end
   if not rows then
    m:PivotTo(root.CFrame * CFrame.new(bodyTorso) * relative)
-   local candidate = Skin.capture(m, char, neutral, true)
-   if not candidate or #candidate ~= 11 then close(); return end
-   if profile.kosode and pairOpenings(candidate) ~= 2 then close(); return end
-   weld = Skin.attachNativeImport(m, root, profile.meshes, Instance.new)
-   if not weld then close(); return end
+   local candidate,mapError = Skin.capture(m, char, neutral, true)
+   if not candidate or #candidate ~= 11 then close("BONE_MAP: " .. tostring(mapError or #candidate)); return end
+   if profile.kosode and pairOpenings(candidate) ~= 2 then close("BONE_MAP: cuffs"); return end
+   local weldError
+   weld,weldError = Skin.attachNativeImport(m, root, profile.meshes, Instance.new)
+   if not weld then close("WELD: " .. tostring(weldError)); return end
    base = weld.C0
    Skin.apply(candidate, CFrame.new)
    rows = candidate
    m.Parent = char
-   for _, node in old:GetDescendants() do
-    if node:IsA("MeshPart") then hidden[node] = node.Transparency; node.Transparency = 1 end
-   end
-   for _, name in selectedCoverage do
-    local body = char:FindFirstChild(name)
-    if body and neutral[body] then covered[body] = body.Transparency; body.Transparency = 1 end
-   end
+  end
+  if not weld or weld.Parent~=carrier or weld.Part0~=root or weld.Part1~=carrier then close("WELD: endpoints changed"); return end
+  for _,row in rows do
+   if row.body.Parent~=char or not row.bone:IsDescendantOf(m) or not row.mesh:IsDescendantOf(m)
+    or (row.joint and not row.joint:IsDescendantOf(row.body))
+    or (row.upper and row.upper.Parent~=char) then close("BONE_MAP: graph changed"); return end
   end
   local delta = root.CFrame:PointToObjectSpace(upper.Position) - bodyTorso
   weld.C0 = CFrame.new(math.clamp(delta.X,-0.75,0.75),math.clamp(delta.Y,-0.75,0.75),math.clamp(delta.Z,-0.75,0.75)) * base
   Skin.apply(rows, CFrame.new)
  end
- conn = RunService.PostSimulation:Connect(update)
+ conn = RunService.PostSimulation:Connect(function()
+  local valid,err=pcall(update)
+  if not valid then close("POSE_ERROR: " .. tostring(err)) end
+ end)
+ renderConn = RunService.PreRender:Connect(function()
+  if closed or not rows or not m:IsDescendantOf(workspace) then return end
+  if not eligible(char,old,sourceKey,profile) then close(); return end
+  local camera=workspace.CurrentCamera
+  if not camera or camera.CameraType~=Enum.CameraType.Custom or camera.CameraSubject~=human or root.Anchored then restore(); return end
+  if not ((torso.Position-upper.Position).Magnitude<2.5) then close("POSITION: torso misaligned"); return end
+  for _,piece in cloth do
+   if not piece:IsDescendantOf(m) or piece.Anchored or piece.Transparency>=0.95
+    or not ((piece.Position-root.Position).Magnitude<12) then close("GEOMETRY: " .. piece.Name); return end
+  end
+  for _,row in rows do
+   if not row.world or not ((row.world.Position-root.Position).Magnitude<12) then close("POSE: outside rig bounds"); return end
+  end
+  if swapped then return end
+  frames+=1
+  -- Leave the old outfit visible through a full render interval. This checks readiness, not final pixels or PBR maps.
+  if frames<2 then return end
+  for _,piece in cloth do
+   if piece.LocalTransparencyModifier>=0.95 then close("GEOMETRY: local transparency " .. piece.Name); return end
+  end
+  for _,node in old:GetDescendants() do
+   if node:IsA("MeshPart") then hidden[node]=node.Transparency; node.Transparency=1 end
+  end
+  for _,name in selectedCoverage do
+   local body=char:FindFirstChild(name)
+   if body and neutral[body] then covered[body]=body.Transparency; body.Transparency=1 end
+  end
+  swapped=true
+  wearLog("SWAP_READY",old,profile,source,#cloth)
+ end)
  return close
 end
 
 local attemptedOutfit, attemptedSource, release
+local attempts, retryAt = 0, 0
+local pendingOutfit, pendingSince, pendingWarned
 while script.Parent do
  local char = player.Character
  local old = char and char:FindFirstChild("CaptainOutfit")
  local sourceKey = old and old:GetAttribute("CaptainSourceKey")
  local profile = type(sourceKey) == "string" and profiles[sourceKey]
  local source = profile and people:FindFirstChild(sourceKey)
- if old ~= attemptedOutfit or source ~= attemptedSource or not eligible(char, old, sourceKey, profile) then
-  if release then release(); release = nil end
-  attemptedOutfit, attemptedSource = nil, nil
-  if eligible(char, old, sourceKey, profile) and source and source:IsA("Model")
-   and bodyReady(char) then
-   attemptedOutfit, attemptedSource = old, source
-   release = prepare(char, old, source, sourceKey, profile)
+ if old ~= attemptedOutfit or source ~= attemptedSource then
+  if release then release(); release=nil end
+  attemptedOutfit,attemptedSource,attempts,retryAt=old,source,0,0
+ end
+ if pendingOutfit~=old then pendingOutfit,pendingSince,pendingWarned=old,os.clock(),false end
+ if profile and old then
+  local ready=eligible(char,old,sourceKey,profile) and source and source:IsA("Model") and bodyReady(char)
+  if not ready then
+   if release then release(); release=nil; attempts,retryAt=0,0 end
+   if not pendingWarned and os.clock()-pendingSince>=8 then
+    pendingWarned=true
+    wearLog("FALLBACK",old,profile,source,if not source then "SOURCE_NOT_REPLICATED"
+     else "RIG_NOT_READY: joints=" .. tostring(char:GetAttribute("MareOfficialRigJoints")))
+   end
+  elseif not release and attempts<2 and os.clock()>=retryAt then
+   attempts+=1
+   local ok,result,retryable=pcall(prepare,char,old,source,sourceKey,profile)
+   if ok then
+    release=result
+    if not retryable then attempts=2 end
+   else
+    wearLog("FALLBACK",old,profile,source,"PREPARE_ERROR: " .. tostring(result))
+    attempts=2
+   end
+   retryAt=os.clock()+2
   end
  end
  task.wait(0.5)
