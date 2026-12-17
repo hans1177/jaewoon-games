@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-17 00:39 UTC
+갱신: 2026-12-17 01:20 UTC
 
 ## 전체 대기·재검사
 
@@ -15,7 +15,7 @@
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
-| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 43 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 42 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
 | Town | MODEL_PROOF_INVALID | 1 |
@@ -26,6 +26,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-17T01:19Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_far.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1026개; 겹친 점 많음 17123; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/wx_great_storm.png` | 후보 반입 |  |
 | 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/goods_linen.png` | 후보 반입 |  |
 | 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_cheese.png` | 후보 반입 |  |
@@ -105,4 +106,3 @@
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_cacao_pod.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_protea.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_fuji.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_typhoon.png` | 후보 반입 |  |

@@ -6156,15 +6156,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_biscay_far.glb": {
       "content_hash": "fbaa10d4c57153289ae6406102cb3853c915d5e3e58a006ce1272197492a702d",
-      "at": "2026-12-04T07:04Z",
+      "at": "2026-12-17T01:19Z",
       "kind": "Naval",
       "proof_hash": [
         "99a3bced1b65b9daed76a573d9356779d3b36ed1c97ece0c8698554fe91e42c0"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_biscay_far.glb",
       "sha256": "fad9a2c0478639043b1db88a9b0fe97ee8947efd5b8f3e5b7286897b4811cb21",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 1026개; 겹친 점 많음 17123; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/CardArt/ui_cardback_africa.png": {
       "content_hash": "a53e08c4536cb2dbf96b0e5f218bf12c65d798fb96536ac4ba5d95ada322de76",
