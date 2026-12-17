@@ -1,4 +1,5 @@
 -- Exact registered Edo costumes; retain the existing outfit until ready.
+script:SetAttribute("MareEdoBoot", "STARTED")
 print("[CaptainWear][Client] BOOT",script:GetFullName())
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -7,6 +8,7 @@ local rs = game:GetService("ReplicatedStorage")
 local function child(parent, name)
  local item=parent:WaitForChild(name,8)
  if not item then
+  script:SetAttribute("MareEdoBoot", "WAIT: " .. name)
   warn("[CaptainWear][Client] BOOT_WAIT",name,parent:GetFullName())
   item=parent:WaitForChild(name)
  end
@@ -16,7 +18,10 @@ end
 local shared=child(rs,"Shared")
 local function module(name)
  local ok,result=pcall(require,child(shared,name))
- if not ok then warn("[CaptainWear][Client] BOOT_FAILED",name,tostring(result)); return nil end
+ if not ok then
+  script:SetAttribute("MareEdoBootError", name)
+  warn("[CaptainWear][Client] BOOT_FAILED",name,tostring(result)); return nil
+ end
  return result
 end
 local Skin=module("CaptainGarmentSkin")
@@ -29,6 +34,7 @@ local profiles = {
 }
 local people=child(child(rs,"MareAssets"),"People")
 local player=Players.LocalPlayer
+script:SetAttribute("MareEdoBoot", "READY")
 print("[CaptainWear][Client] BOOT_READY")
 
 local rest = {
@@ -69,7 +75,16 @@ local function bodyReady(char)
  return true
 end
 
+local function traceSwap(char, stage, detail)
+ if char and player.Character == char then
+  local label = stage .. " | " .. tostring(detail):sub(1, 90)
+  if char:GetAttribute("MareEdoSwap") ~= label then char:SetAttribute("MareEdoSwap", label) end
+ end
+end
+
 local function wearLog(phase, old, profile, source, detail)
+ local stage = if phase == "FALLBACK" then "SWAP_FAIL" elseif phase == "SWAP_READY" then "SWAP_DONE" else "SWAP_PENDING"
+ traceSwap(old.Parent, stage, if phase == "FALLBACK" then detail else phase .. ": " .. tostring(detail))
  local log = if phase == "FALLBACK" then warn else print
  log("[CaptainWear][Client]", phase, "version", game.PlaceVersion, "portraitKey", old:GetAttribute("PortraitId"),
   "assetId", profile.id, "model", source and source.Name, "detail", detail)
@@ -276,7 +291,7 @@ local function prepare(char, old, source, sourceKey, profile)
   if renderConn then renderConn:Disconnect() end
   restore()
   m:Destroy()
-  if reason then fallback(reason) end
+  if reason then fallback(reason) else traceSwap(char, "SWAP_PENDING", "PREVIOUS_SWAP_CLEARED") end
  end
  local function pairOpenings(candidate)
   local cuffs={}
@@ -425,6 +440,9 @@ while script.Parent do
    elseif joints~=52 then "RIG_NOT_READY" elseif not bodyReady(char) then "BODY_NOT_READY" else "READY_TO_PREPARE"
   local key=table.concat({status,tostring(loaded),tostring(desired),tostring(desiredId),tostring(mounted),tostring(sourceKey)},"|")
   if key~=lastTrace then
+   if status~="READY_TO_PREPARE" then
+    traceSwap(char, "SWAP_PENDING", status .. " / joints=" .. tostring(joints))
+   end
    lastTrace=key
    print("[CaptainWear][Client] OUTFIT_STATE",status,"rawSavedPortrait",loaded,"activePortrait",desired,"assetId",desiredId,
     "mountedPortrait",mounted,"sourceKey",sourceKey,"joints",joints)
@@ -441,11 +459,14 @@ while script.Parent do
    if release then release(); release=nil; attempts,retryAt=0,0 end
    if not pendingWarned and os.clock()-pendingSince>=8 then
     pendingWarned=true
-    wearLog("FALLBACK",old,profile,source,if not source then "SOURCE_NOT_REPLICATED"
-     else "RIG_NOT_READY: joints=" .. tostring(char:GetAttribute("MareOfficialRigJoints")))
+    local reason=if not source then "SOURCE_NOT_REPLICATED" elseif not source:IsA("Model") then "SOURCE_NOT_MODEL"
+      elseif char:GetAttribute("MareOfficialRigJoints")~=52 then "RIG_NOT_READY: joints=" .. tostring(char:GetAttribute("MareOfficialRigJoints"))
+      elseif not bodyReady(char) then "BODY_NOT_READY" else "MOUNT_ATTRIBUTES_NOT_READY"
+     wearLog("FALLBACK",old,profile,source,reason)
    end
   elseif not release and attempts<2 and os.clock()>=retryAt then
    attempts+=1
+   traceSwap(char, "SWAP_PENDING", "PREPARE " .. attempts)
    local ok,result,retryable=pcall(prepare,char,old,source,sourceKey,profile)
    if ok then
     release=result
