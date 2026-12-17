@@ -7433,22 +7433,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "a508e0f0557ff906b6664b3628d102ae03e14e7416aa5ed75dd14d1c80687266",
+       "sha256": "94fadfe47bb699eb4624961f71869715c3bd9c48bfbee0e06a803075e5b0d73b",
        "bytes": 230809
       },
       {
        "name": "rear.png",
-       "sha256": "7a7d89caa15442396a9d5a2381f405926782eda5fc3df9f143aacf1a89168ef4",
+       "sha256": "423742956b2f403b30986ec66b4647ce60a33576c356ad303d57faaf15027fab",
        "bytes": 234826
       },
       {
        "name": "side.png",
-       "sha256": "5a304a1269a3777166e5d08e8622561a0375b0d2d85ae80820fb673f49952f99",
+       "sha256": "c31411e943990905291d3722fba532c88ebb5bfda1ea5128524e23683ab5cabf",
        "bytes": 234527
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "49959636235",
+     "runId": "49968034886",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7459,7 +7459,7 @@
      "sourceMemberSha256": "e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "49959636235",
+     "runId": "49968034886",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7485,44 +7485,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "e02ec4e264812692-e02ec4e264812692",
-     "sourceMemberSha256": "e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a",
-     "triangles": 606,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "94fadfe47bb699eb4624961f71869715c3bd9c48bfbee0e06a803075e5b0d73b",
-       "bytes": 230809
-      },
-      {
-       "name": "rear.png",
-       "sha256": "423742956b2f403b30986ec66b4647ce60a33576c356ad303d57faaf15027fab",
-       "bytes": 234826
-      },
-      {
-       "name": "side.png",
-       "sha256": "c31411e943990905291d3722fba532c88ebb5bfda1ea5128524e23683ab5cabf",
-       "bytes": 234527
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "penguin",
@@ -7629,22 +7592,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "966622819f034a335065c1bbde18607216c475c0e4a3182d7d2443807c478170",
+       "sha256": "8a1e2d8daf9db8cd30039795b7f13112a8720548197c76a201bcfa89edd0f3d6",
        "bytes": 350803
       },
       {
        "name": "rear.png",
-       "sha256": "1c02d3edcf4eeec32d737926fcff98a574057af85843578d247d3db7116807cc",
+       "sha256": "5d6343efa6100017f19fff65450fdfb618d0ca1f39f5cad3c594f35957f02f23",
        "bytes": 337493
       },
       {
        "name": "side.png",
-       "sha256": "11e108b26e3b40064f3963ec4fb305f19aad3b012f8385d8cd1a615a8c695467",
+       "sha256": "360d7b3805531418f7547d0e6093a3a0b8e0b39d6315fd8f7af6b8fccbe58e08",
        "bytes": 313362
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "49959636235",
+     "runId": "49968034886",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7669,36 +7632,7 @@
      "uncertain": false,
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
-    },
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "729f47b10f29e13d-729f47b10f29e13d",
-     "sourceMemberSha256": "729f47b10f29e13d128aa2e0a2a5ba47be40cb6593e1e86ac31e236e93bef003",
-     "triangles": 4926,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "8a1e2d8daf9db8cd30039795b7f13112a8720548197c76a201bcfa89edd0f3d6",
-       "bytes": 350803
-      },
-      {
-       "name": "rear.png",
-       "sha256": "5d6343efa6100017f19fff65450fdfb618d0ca1f39f5cad3c594f35957f02f23",
-       "bytes": 337493
-      },
-      {
-       "name": "side.png",
-       "sha256": "360d7b3805531418f7547d0e6093a3a0b8e0b39d6315fd8f7af6b8fccbe58e08",
-       "bytes": 313362
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    }
    },
    {
     "name": "deer",
@@ -7860,14 +7794,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -8052,8 +7979,8 @@
   "archiveInventoryState": "AVAILABLE",
   "restoredOriginals": [],
   "newOriginals": [],
-  "downloadAttempts": 2,
-  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+  "downloadAttempts": 0,
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -115801,8 +115728,8 @@
    "siteCount": 593,
    "questBriefCount": 37,
    "planned": 674,
-   "registeredModelRights": 103,
-   "heldUnverified": 66,
+   "registeredModelRights": 105,
+   "heldUnverified": 64,
    "missingOriginal": 505,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
@@ -116043,10 +115970,10 @@
       },
       "mid": {
        "assetKey": "Naval/sea_east_china_mid",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 3: 떠 있는 작은 조각 355개; 뒤집힌 면 의심 718변; 겹친 점 많음 29442 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "far": {
        "assetKey": "Naval/sea_east_china_far",
@@ -116318,10 +116245,10 @@
       },
       "mid": {
        "assetKey": "Naval/sea_pacific_south_america_mid",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 3: 떠 있는 작은 조각 77개; 뒤집힌 면 의심 226변; 겹친 점 많음 6042 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "far": {
        "assetKey": "Naval/sea_pacific_south_america_far",
@@ -120932,15 +120859,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "49951982668",
-   "sourceRevision": "76b7d512e2f4df9c81d248705ef8ebe8755e361b",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -124042,94 +123961,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b6fd53ec2d78bf50aaac8b8dbde4877d2a9bbddf4421f9fa6ead0ddeaa32b0dc",
-       "bytes": 213863
-      },
-      {
-       "name": "rear.png",
-       "sha256": "f782b8d29e8db3324dfe6c6162a2e7acad5b8c88707e99b695d5080151337e8b",
-       "bytes": 213723
-      },
-      {
-       "name": "side.png",
-       "sha256": "9f04864b4a8d301ce253c042d4a0452c98950cdde5d4cbfb89136af5dde74c04",
-       "bytes": 207845
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "b6fd53ec2d78bf50aaac8b8dbde4877d2a9bbddf4421f9fa6ead0ddeaa32b0dc",
-        "mean": 110.489,
-        "contrast": 4.695,
-        "flat": 0.9097,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000000000002f503020101000000000000000000000000000000000000000000000000010202f304010000000000000000000000000000000000000000000000000202010202f1040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6e6e6d6f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6a686d6c5f595a6d706d706f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c737575665d5568645e696b6a6763686f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6d6d6f6e5d656b706962666e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "f782b8d29e8db3324dfe6c6162a2e7acad5b8c88707e99b695d5080151337e8b",
-        "mean": 109.785,
-        "contrast": 6.931,
-        "flat": 0.9097,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000001010203f403000000000000000000000000000000000000000000000000010102020202f203000000000000000000000000000000000000000000000102010201010102f0040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070706f706d6d6c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e646061686c6a5957506165717070716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6053545461645d585748586263645e6c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707170706f70706f6d5e5c4d434d435f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71706c6a6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "9f04864b4a8d301ce253c042d4a0452c98950cdde5d4cbfb89136af5dde74c04",
-        "mean": 110.446,
-        "contrast": 5.782,
-        "flat": 0.9514,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000000010101f703010000000000000000000000000000000000000000000000000101010101f802000000000000000000000000000000000000000000000000010101000101f7020000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7072706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d70655a584760706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d686e4e4b545469706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6e6b70785658726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071726e6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [
-       {
-        "sourceSha256": "b8e760bcbd19d873188a0063058a443d8b9f9b522b352afcd358166422041bc6",
-        "target": "Naval/sea_iberian_atlantic_mid",
-        "basis": "SAME_ORIGINAL",
-        "similarity": 1
-       },
-       {
-        "sourceSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
-        "target": "Naval/sea_atlantic_islands_far",
-        "basis": "APPROVED_REFERENCE",
-        "similarity": 0.7879
-       },
-       {
-        "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-        "target": "Naval/sea_arabian_far",
-        "basis": "APPROVED_REFERENCE",
-        "similarity": 0.7686
-       }
-      ],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "49932721223",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b8e760bcbd19d873-b8e760bcbd19d873",
-     "sourceMemberSha256": "b8e760bcbd19d873188a0063058a443d8b9f9b522b352afcd358166422041bc6",
-     "triangles": 6714,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "6f07ea23715aa853161efaddbe7cdf17e6a00910766ec0b591a0d374562261da",
        "bytes": 213817
       },
@@ -124145,10 +123976,6 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
      "nativeImageCheck": {
       "state": "MEASURED_NOT_SEMANTIC",
       "frames": [
@@ -124206,7 +124033,12 @@
        }
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
-     }
+     },
+     "runId": "49968034886",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -124263,7 +124095,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
     "name": "sea_japan_sea_far",
@@ -128433,253 +128266,6 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    }
   ],
-  "officialSceneSources": {
-   "kenney_fantasy-town-kit_2.0.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip",
-    "sourceSha256": "1a7530c09f4d2fa2cdee259876f089334f8b1f27fa86a0c4f54ef86cdd8676ef",
-    "bytes": 3854691,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "licenseEvidenceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "modelMemberCount": 501,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_plaza_center",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_house_3"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "kenney-castles.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/kenney-castles.zip",
-    "sourceSha256": "921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df",
-    "bytes": 2232589,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/kenney_castle-kit.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/castle-kit",
-    "modelMemberCount": 228,
-    "candidateTargetIds": [
-     "Town/amsterdam_landmark_base",
-     "Town/amsterdam_landmark_full",
-     "Town/calicut_landmark_base",
-     "Town/calicut_landmark_full",
-     "Town/canton_landmark_base",
-     "Town/copenhagen_landmark_base",
-     "Town/gothenburg_landmark_base",
-     "Town/gothenburg_landmark_full",
-     "Town/istanbul_landmark_base",
-     "Town/istanbul_landmark_full",
-     "Town/lisbon_landmark_base",
-     "Town/nagasaki_landmark_base"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "medieval-village-modular.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/medieval-village-modular.zip",
-    "sourceSha256": "cb1141480a79a6f5a58cb356667c976235542a40087ac5453a849d486702ad95",
-    "bytes": 648523,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/modular_village_collection.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/modular-village",
-    "modelMemberCount": 142,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_house_3",
-     "Town/busan_signature_1"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "3dassets-balance-scale": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-balance-scale.glb",
-    "sourceSha256": "04f3e049f59c170c3cb38e5600c6e10fadec43834f975cb2479e15a5d6e5f61e",
-    "candidateTargetIds": [
-     "Town/veracruz_trade_1",
-     "Town/veracruz_workshop_silver"
-    ],
-    "registrationApproved": false
-   },
-   "3dassets-prickly-pear": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-prickly-pear.glb",
-    "sourceSha256": "ce2ac21db5e39c7e4b004449168cdc79e2f48210d7036fdd6e80185ff0f876e5",
-    "candidateTargetIds": [
-     "Town/veracruz_workshop_cochineal"
-    ],
-    "registrationApproved": false
-   },
-   "ambientCG": {
-    "state": "EXISTING_SOURCE_MAPS_VERIFIED",
-    "id": "Wood062",
-    "maps": {
-     "color": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Color.png",
-      "sha256": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
-      "bytes": 2297414,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "SRGB",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Color.png"
-     },
-     "normal": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_NormalGL.png",
-      "sha256": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
-      "bytes": 5971402,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_NormalGL.png"
-     },
-     "roughness": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Roughness.png",
-      "sha256": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4",
-      "bytes": 642709,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "L",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Roughness.png"
-     }
-    },
-    "candidateTargetIds": [
-     "Town/acapulco_bld_warehouse",
-     "Town/acre_bld_warehouse",
-     "Town/aden_bld_warehouse",
-     "Town/agadir_bld_warehouse",
-     "Town/ajaccio_bld_warehouse",
-     "Town/alexandria_bld_market_stalls",
-     "Town/alexandria_bld_warehouse",
-     "Town/algiers_bld_warehouse",
-     "Town/ambon_bld_warehouse",
-     "Town/amoy_bld_warehouse",
-     "Town/amsterdam_bld_market_stalls",
-     "Town/amsterdam_bld_warehouse"
-    ],
-    "registrationApproved": false,
-    "nativeRuntimeVerified": false
-   },
-   "desert_castle": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-desert_castle.zip",
-    "sourceSha256": "5b61de6221357e75656772f91d078dfea9d9bc3a3cad19673ce8f1dbe2f34355",
-    "candidateTargetIds": [
-     "Town/aden_bld_fort_wall",
-     "Town/aden_bld_watchtower",
-     "Town/algiers_bld_fort_wall",
-     "Town/algiers_bld_watchtower",
-     "Town/basra_bld_fort_wall",
-     "Town/basra_bld_watchtower",
-     "Town/jeddah_bld_fort_wall",
-     "Town/jeddah_bld_watchtower",
-     "Town/mocha_bld_fort_wall",
-     "Town/mocha_bld_watchtower",
-     "Town/muscat_bld_fort_wall",
-     "Town/muscat_bld_watchtower",
-     "Town/tripoli_bld_fort_wall",
-     "Town/tripoli_bld_watchtower",
-     "Town/tunis_bld_fort_wall",
-     "Town/tunis_bld_watchtower"
-    ],
-    "registrationApproved": false
-   },
-   "lowpoly_desert_props": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-lowpoly_desert_props.zip",
-    "sourceSha256": "c8f03ca611e7c4c69205688eb50a2df60601d4acb4132d11398f5dbeffe268f7",
-    "candidateTargetIds": [
-     "Town/desert_house_1",
-     "Town/desert_house_2",
-     "Town/desert_house_3"
-    ],
-    "registrationApproved": false
-   },
-   "medieval_village_pack": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-medieval_village_pack.zip",
-    "sourceSha256": "c38d8632c3c883043809a5db9b2f47b7033e298ab4bd073bb5c29ad323df60fc",
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/france_house_1",
-     "Town/france_house_2",
-     "Town/france_house_3",
-     "Town/hanse_house_1",
-     "Town/hanse_house_2",
-     "Town/hanse_house_3",
-     "Town/rouen_house_1",
-     "Town/rouen_house_2",
-     "Town/rouen_house_3"
-    ],
-    "registrationApproved": false
-   },
-   "viking_home": {
-    "state": "SOURCE_RETRY_OR_UNVERIFIED",
-    "registrationApproved": false
-   },
-   "modular_temple": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-modular_temple.zip",
-    "sourceSha256": "93abe0df8d11aa7d5d230817dbc9ab7aea543b1a27c5024389cb7bb90f8db85a",
-    "candidateTargetIds": [
-     "Terrain/field_bangkok_temples",
-     "Terrain/field_madras_temple",
-     "Terrain/field_ningbo_temple"
-    ],
-    "registrationApproved": false
-   },
-   "harbour_pack": {
-    "state": "SOURCE_RETRY_OR_UNVERIFIED",
-    "registrationApproved": false
-   }
-  },
-  "officialSourceDedupe": {
-   "knownSourceUrls": 77,
-   "knownSourceHashes": 2099
-  },
-  "sceneDatasetSources": {
-   "china_house_1": "NO_CC0_DATASET_MATCH",
-   "colonial_house_1": "NO_CC0_DATASET_MATCH",
-   "creole_house_2": "NO_CC0_DATASET_MATCH"
-  },
-  "publisherExactNameCandidates": 0,
-  "scenePublisherExactNameCandidates": 0,
-  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
    "runId": "49968034886",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
@@ -128720,7 +128306,6 @@
    "localVisionState": "MODEL_NOT_CONFIGURED",
    "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
