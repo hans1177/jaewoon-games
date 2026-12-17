@@ -290,7 +290,7 @@ return function(D, S)
 
 	local function offerRare(state, p, ctx, fromId, toId, events, weather, departureDay, insight, pursuit)
 		if not rareRules or not D.AssetIds or p.rareSeaObservation ~= true or p.fishSchool ~= true
-			or (pursuit and not pursuit.open)
+			or (pursuit and (not pursuit.open or not pursuit.advanced))
 			or #events ~= 1 or state._voyageSchool or state.pendingBattle or state.seaBoss or state.war or state.voyageChoice
 			or (weather.id ~= "clear" and weather.id ~= "tail" and weather.id ~= "head" and weather.id ~= "calm")
 			or (events[1].kind ~= "none" and events[1].kind ~= "calm" and events[1].kind ~= "tailwind") then return end
@@ -340,12 +340,12 @@ return function(D, S)
 		return ok and ready == true
 	end
 
-	local function activateTrackedSchool(state, ctx, now)
+	local function activateTrackedSchool(state, ctx, now, advanced)
 		local run = state._voyageSchool
 		if not run or not run.hidden or run.stage ~= "offer" or state.portId ~= run.destination or now >= run.expiry
 			or not state.voyageEvent or state.voyageEvent.kind ~= "school" or not trackedSchoolAssets(ctx) then return nil end
 		-- Only a discovered and explicitly selected developed-port track enables cargo.
-		run.cargoChoice = schoolCargoRoom(state) > 0
+		run.cargoChoice = advanced == true and schoolCargoRoom(state) > 0
 		run.hidden, run.expiry = false, now + 180
 		schoolView(state, run)
 		return state.voyageEvent.school
@@ -408,6 +408,12 @@ return function(D, S)
 			krakenRoute = ready and available == true
 		end
 		local event = D.Voyage.rollEvent(ctx.rng, plan.days, weather.id, krakenRoute)
+		-- Voluntary livelihood fishing only turns an otherwise uneventful voyage into
+		-- an ordinary supply shoal. No combat, storm or story event is replaced.
+		if p.basicFishery == true and pursuit and pursuit.open and not p.storyQuestId
+			and trackedSchoolAssets(ctx) and (event.kind == "none" or event.kind == "calm") then
+			event = { kind = "school", amount = 10 }
+		end
 
 		local msgs = {}
 		local days = plan.days
