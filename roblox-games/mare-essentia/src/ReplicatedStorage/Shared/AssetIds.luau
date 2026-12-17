@@ -1479,6 +1479,7 @@ return {
 	["Naval/sea_cape_mid"] = 126944326648230,
 	["Naval/sea_cape_near"] = 116433652841382,
 	["Naval/sea_caribbean_far"] = 100974618021548,
+	["Naval/sea_caribbean_mid"] = 81364912758836,
 	["Naval/sea_caribbean_near"] = 102714510302465,
 	["Naval/sea_channel_far"] = 140677449402681,
 	["Naval/sea_channel_near"] = 90377017433403,
