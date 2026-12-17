@@ -1463,6 +1463,7 @@ return {
 	["Naval/sea_bengal_far"] = 125810143559296,
 	["Naval/sea_bengal_mid"] = 73982088459715,
 	["Naval/sea_bengal_near"] = 79321253861171,
+	["Naval/sea_biscay_far"] = 86440988678930,
 	["Naval/sea_biscay_near"] = 74313030312251,
 	["Naval/sea_brazil_far"] = 133280617274485,
 	["Naval/sea_brazil_mid"] = 92404681058034,
