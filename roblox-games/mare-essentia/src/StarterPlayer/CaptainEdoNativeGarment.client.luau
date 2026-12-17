@@ -399,6 +399,7 @@ while script.Parent do
  local char = player.Character
  if char~=lastCharacter then lastCharacter,lastTrace=char,nil end
  local desired = char and char:GetAttribute("CaptainDesiredPortrait")
+ local loaded = char and char:GetAttribute("CaptainLoadedPortrait")
  local desiredSource = char and char:GetAttribute("CaptainDesiredSource")
  local desiredId = char and char:GetAttribute("CaptainDesiredAsset")
  local old = char and char:FindFirstChild("CaptainOutfit")
@@ -422,10 +423,10 @@ while script.Parent do
   local status = if not old then "OUTFIT_MISSING" elseif not profile then "PROFILE_MISSING"
    elseif desired and desired~=mounted then "OUTFIT_PENDING" elseif not source then "SOURCE_NOT_REPLICATED"
    elseif joints~=52 then "RIG_NOT_READY" elseif not bodyReady(char) then "BODY_NOT_READY" else "READY_TO_PREPARE"
-  local key=table.concat({status,tostring(desired),tostring(desiredId),tostring(mounted),tostring(sourceKey)},"|")
+  local key=table.concat({status,tostring(loaded),tostring(desired),tostring(desiredId),tostring(mounted),tostring(sourceKey)},"|")
   if key~=lastTrace then
    lastTrace=key
-   print("[CaptainWear][Client] OUTFIT_STATE",status,"savedPortrait",desired,"assetId",desiredId,
+   print("[CaptainWear][Client] OUTFIT_STATE",status,"rawSavedPortrait",loaded,"activePortrait",desired,"assetId",desiredId,
     "mountedPortrait",mounted,"sourceKey",sourceKey,"joints",joints)
   end
  end
