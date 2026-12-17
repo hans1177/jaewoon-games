@@ -70,16 +70,18 @@ while script.Parent do
  local mounted = outfit and outfit:GetAttribute("PortraitId")
  local isEdo = type(portrait) == "string" and portrait:match("^hv2:japan:")
   or type(mounted) == "string" and mounted:match("^hv2:japan:")
- if isEdo then
+ local commonGender = char and char:GetAttribute("MareCommonCaptainGender")
+ local isCommon = commonGender == "male" or commonGender == "female"
+ if isEdo or isCommon then
   if not gui then createPanel() end
   if not entered then entered = os.clock() end
   gui.Enabled = true
   local scripts = player:FindFirstChild("PlayerScripts")
   local folder = scripts and scripts:FindFirstChild("Client")
-  local wear = folder and folder:FindFirstChild("CaptainEdoNativeGarment")
+  local wear = folder and folder:FindFirstChild(if isCommon then "CaptainCommonWardrobe" else "CaptainEdoNativeGarment")
   local limit = os.clock() - entered >= 10
   local cloned = if wear then "CLONED" elseif limit then "NOT_CLONED" else "CLONE_PENDING"
-  local boot = wear and wear:GetAttribute("MareEdoBoot")
+  local boot = wear and wear:GetAttribute(if isCommon then "MareCommonBoot" else "MareEdoBoot")
   local bootError = wear and wear:GetAttribute("MareEdoBootError")
   local started = if wear and not wear:IsA("LocalScript") then "WRONG_CLASS"
    elseif wear and wear.Disabled then "DISABLED"
@@ -87,9 +89,9 @@ while script.Parent do
    elseif boot == "READY" then "STARTED / BOOT_READY"
    elseif boot then "STARTED / " .. boot
    elseif wear and limit then "NOT_STARTED" else "BOOT_PENDING"
-  local swap = char:GetAttribute("MareEdoSwap")
+  local swap = char:GetAttribute(if isCommon then "MareCommonCaptainStatus" else "MareEdoSwap")
   local serverAsset = outfit and outfit:GetAttribute("RegisteredAssetId")
-  summary.Text = "복장 진단 · v" .. game.PlaceVersion .. " · " .. tostring(portrait or mounted)
+  summary.Text = (if isCommon then "공용복장 " .. (if commonGender == "male" then "남" else "여") else "복장 진단") .. " · v" .. game.PlaceVersion .. " · " .. tostring(portrait or mounted)
   cloneRow.Text = "1  " .. cloned
   bootRow.Text = "2  " .. started
   swapRow.Text = "3  " .. (if not wear or not boot or bootError or not swap then
