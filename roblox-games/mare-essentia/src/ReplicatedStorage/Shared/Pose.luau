@@ -3702,6 +3702,26 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				elseif residentHeadFit and defaultImportGray then
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end
+				-- The common pilot deliberately uses a plain cloth palette only when the
+				-- imported peasant fabric has no material maps and is engine-default gray.
+				-- Preserve any authored color/texture and never tint skin, hands or metal.
+				if captainGender and not textured and defaultImportGray
+					and assetName:match("^" .. captainGender .. "_peasant_") then
+					local piece = part.Name:lower()
+					if not piece:find("skin", 1, true) and not piece:find("regular", 1, true)
+						and not piece:find("hand", 1, true) and not piece:find("metal", 1, true)
+						and not piece:find("leather", 1, true) and (not assetName:match("_arms$") or piece:find("peasant", 1, true)) then
+						part.Material = Enum.Material.Fabric
+						part.Color = if assetName:match("_legs$") then Color3.fromRGB(100, 78, 58)
+							elseif captainGender == "female" then Color3.fromRGB(173, 145, 113) else Color3.fromRGB(190, 166, 131)
+						part.Reflectance = 0
+					end
+				end
+				if captainGender and assetName == "captain_source_captain_spain_hat" and not textured and defaultImportGray then
+					part.Color = Color3.fromRGB(93, 70, 49)
+					part.Material = Enum.Material.Fabric
+					part.Reflectance = 0
+				end
 				-- 원본 재질과 기본 회색을 먼저 판별한 뒤 천에만 지역·개인별 색을 섞는다.
 				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
 					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
