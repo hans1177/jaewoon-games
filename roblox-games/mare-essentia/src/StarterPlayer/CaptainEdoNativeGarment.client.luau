@@ -1,18 +1,35 @@
 -- Exact registered Edo costumes; retain the existing outfit until ready.
+print("[CaptainWear][Client] BOOT",script:GetFullName())
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ContentProvider = game:GetService("ContentProvider")
 local rs = game:GetService("ReplicatedStorage")
-local shared = rs:WaitForChild("Shared")
-local Skin = require(shared:WaitForChild("CaptainGarmentSkin"))
-local Appearance = require(shared:WaitForChild("CaptainSpawnAppearance"))
-local AssetIds = require(shared:WaitForChild("AssetIds"))
+local function child(parent, name)
+ local item=parent:WaitForChild(name,8)
+ if not item then
+  warn("[CaptainWear][Client] BOOT_WAIT",name,parent:GetFullName())
+  item=parent:WaitForChild(name)
+ end
+ return item
+end
+
+local shared=child(rs,"Shared")
+local function module(name)
+ local ok,result=pcall(require,child(shared,name))
+ if not ok then warn("[CaptainWear][Client] BOOT_FAILED",name,tostring(result)); return nil end
+ return result
+end
+local Skin=module("CaptainGarmentSkin")
+local Appearance=module("CaptainSpawnAppearance")
+local AssetIds=module("AssetIds")
+if not Skin or not Appearance or not AssetIds then return end
 local profiles = {
  captain_source_edo_m = { id = 114182035150475, meshes = 10, torso = "cut garment body edo-m" },
  captain_source_edo_f = { id = 74602038251488, meshes = 11, torso = "cut garment body edo-f", kosode = true },
 }
-local people = rs:WaitForChild("MareAssets"):WaitForChild("People")
-local player = Players.LocalPlayer
+local people=child(child(rs,"MareAssets"),"People")
+local player=Players.LocalPlayer
+print("[CaptainWear][Client] BOOT_READY")
 
 local rest = {
  Head = CFrame.new(-4.294514670429428e-05, 1.5612288748999998, -0.015792727500000003),
@@ -39,6 +56,7 @@ local function eligible(char, old, sourceKey, profile)
  return char and player.Character == char and char.Parent and char:GetAttribute("MareOfficialRigJoints") == 52
   and old and old.Parent == char and old.Name == "CaptainOutfit"
   and profile and old:GetAttribute("CaptainSourceKey") == sourceKey
+  and (not char:GetAttribute("CaptainDesiredPortrait") or old:GetAttribute("PortraitId") == char:GetAttribute("CaptainDesiredPortrait"))
   and old:GetAttribute("RegisteredAssetId") == profile.id and AssetIds["People/" .. sourceKey] == profile.id
 end
 
@@ -296,6 +314,7 @@ local function prepare(char, old, source, sourceKey, profile)
   left.wrist,right.wrist=lw,rw
   return 2
  end
+ local lastCameraBlock
  local function update()
   if not eligible(char, old, sourceKey, profile) or source.Parent ~= people or root.Parent ~= char or human.Parent ~= char
    or upper.Parent ~= char or (rows and m.Parent ~= char) then close(); return end
@@ -303,8 +322,15 @@ local function prepare(char, old, source, sourceKey, profile)
   local wearing = cam and cam.CameraType == Enum.CameraType.Custom and cam.CameraSubject == human and not root.Anchored
   if not wearing then
    if rows then restore() end
+   local reason = if not cam then "NO_CAMERA" elseif cam.CameraType ~= Enum.CameraType.Custom then "CAMERA_" .. cam.CameraType.Name
+    elseif cam.CameraSubject ~= human then "CAMERA_SUBJECT" else "ROOT_ANCHORED"
+   if lastCameraBlock ~= reason then
+    lastCameraBlock=reason
+    wearLog("WAIT_VIEW",old,profile,source,reason)
+   end
    return
   end
+  lastCameraBlock=nil
   if not rows then
    m:PivotTo(root.CFrame * CFrame.new(bodyTorso) * relative)
    local candidate,mapError = Skin.capture(m, char, neutral, true)
@@ -368,12 +394,41 @@ end
 local attemptedOutfit, attemptedSource, release
 local attempts, retryAt = 0, 0
 local pendingOutfit, pendingSince, pendingWarned
+local lastCharacter, lastTrace
 while script.Parent do
  local char = player.Character
+ if char~=lastCharacter then lastCharacter,lastTrace=char,nil end
+ local desired = char and char:GetAttribute("CaptainDesiredPortrait")
+ local desiredSource = char and char:GetAttribute("CaptainDesiredSource")
+ local desiredId = char and char:GetAttribute("CaptainDesiredAsset")
  local old = char and char:FindFirstChild("CaptainOutfit")
+ -- A former fallback can briefly coexist during replacement. Prefer the exact current
+ -- registered model rather than whichever instance arrived first on the client.
+ if char and profiles[desiredSource] then
+  for _, childModel in char:GetChildren() do
+   if childModel.Name=="CaptainOutfit" and childModel:GetAttribute("PortraitId")==desired
+    and childModel:GetAttribute("CaptainSourceKey")==desiredSource and childModel:GetAttribute("RegisteredAssetId")==desiredId then
+    old=childModel
+    break
+   end
+  end
+ end
  local sourceKey = old and old:GetAttribute("CaptainSourceKey")
  local profile = type(sourceKey) == "string" and profiles[sourceKey]
  local source = profile and people:FindFirstChild(sourceKey)
+ if char and (profile or (type(desired)=="string" and desired:match("^hv2:japan:"))) then
+  local mounted = old and old:GetAttribute("PortraitId")
+  local joints = char:GetAttribute("MareOfficialRigJoints")
+  local status = if not old then "OUTFIT_MISSING" elseif not profile then "PROFILE_MISSING"
+   elseif desired and desired~=mounted then "OUTFIT_PENDING" elseif not source then "SOURCE_NOT_REPLICATED"
+   elseif joints~=52 then "RIG_NOT_READY" elseif not bodyReady(char) then "BODY_NOT_READY" else "READY_TO_PREPARE"
+  local key=table.concat({status,tostring(desired),tostring(desiredId),tostring(mounted),tostring(sourceKey)},"|")
+  if key~=lastTrace then
+   lastTrace=key
+   print("[CaptainWear][Client] OUTFIT_STATE",status,"savedPortrait",desired,"assetId",desiredId,
+    "mountedPortrait",mounted,"sourceKey",sourceKey,"joints",joints)
+  end
+ end
  if old ~= attemptedOutfit or source ~= attemptedSource then
   if release then release(); release=nil end
   attemptedOutfit,attemptedSource,attempts,retryAt=old,source,0,0
