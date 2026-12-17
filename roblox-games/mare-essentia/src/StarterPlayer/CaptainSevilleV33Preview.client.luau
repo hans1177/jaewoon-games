@@ -1,4 +1,4 @@
--- Studio pilot for the registered Seville garment. Existing game apparel is the fallback.
+-- Studio pilot for the registrar-approved Seville V37 garment. Existing game apparel is the fallback.
 local RunService = game:GetService("RunService")
 if not RunService:IsStudio() then return end
 local Skin = (function()
@@ -94,8 +94,47 @@ local rs = game:GetService("ReplicatedStorage")
 local provider = game:GetService("ContentProvider")
 local assets = rs:WaitForChild("MareAssets")
 local people = assets:WaitForChild("People")
-local registeredId = require(rs.Shared.AssetIds)["People/captain_source_spain_v33"]
-if registeredId ~= 136988155518314 then return end
+local assetIds = require(rs.Shared.AssetIds)
+local sourceKey = "captain_source_spain_v37"
+local registeredId = assetIds["People/" .. sourceKey]
+-- The V37 fit is opt-in only when the registrar put its model ID on this build.
+if type(registeredId) ~= "number" or registeredId <= 0 then return end
+local coveredBodyParts = {
+ "UpperTorso", "LowerTorso",
+ "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
+ "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg",
+ "LeftFoot", "RightFoot",
+}
+local shoeDefinitions = {
+ {name = "CaptainLeftShoe", key = "captain_spain_shoe_left", id = 123382888297287},
+ {name = "CaptainRightShoe", key = "captain_spain_shoe_right", id = 119558713041527},
+}
+local requiredShoePieces = {["Footwear upper"] = true, ["Footwear sole"] = true, ["Woven instep binding"] = true}
+local function readShoes(character)
+ local instances, meshes = {}, {}
+ for i, spec in ipairs(shoeDefinitions) do
+  local shoe = character:FindFirstChild(spec.name)
+  if not shoe or shoe:GetAttribute("CaptainSlotKey") ~= spec.key
+   or shoe:GetAttribute("RegisteredAssetId") ~= spec.id then return nil end
+  local found = {}
+  for _, piece in ipairs(shoe:GetDescendants()) do
+   if piece:IsA("MeshPart") and piece.MeshId ~= "" and piece.Transparency < 1 and requiredShoePieces[piece.Name] then
+    if found[piece.Name] then return nil end
+    found[piece.Name] = true
+    table.insert(meshes, piece)
+   end
+  end
+  for name in requiredShoePieces do if not found[name] then return nil end end
+  instances[i] = shoe
+ end
+ return instances, meshes
+end
+local function restoreCoverage(under)
+ for part, previous in under do
+  if part.Parent and part.Transparency == 1 then part.Transparency = previous end
+ end
+ table.clear(under)
+end
 local live, pending, lastAttempt
 
 local function eligible(character, old)
@@ -109,6 +148,7 @@ end
 local function release()
  if not live then return end
  live.frame:Disconnect()
+ restoreCoverage(live.under)
  for part, transparency in live.hidden do
   if part.Parent and part.LocalTransparencyModifier == 1 then part.LocalTransparencyModifier = transparency end
  end
@@ -122,7 +162,13 @@ local function mount(character, old, source)
  if not root or not root:IsA("BasePart") or not human then return end
  local garment = source:Clone()
  garment.Name = "CaptainSevilleV33Preview"
- local pieces, parts, hidden, neutral, welds = {}, {}, {}, {}, {}
+ local pieces, parts, hidden, neutral, welds, under = {}, {}, {}, {}, {}, {}
+ local covered = {}
+ for _, name in ipairs(coveredBodyParts) do
+  local body = character:FindFirstChild(name)
+  if not body or not body:IsA("BasePart") then garment:Destroy(); return end
+  table.insert(covered, body)
+ end
  for name, restFrame in rest do
   local part = character:FindFirstChild(name)
   if not part or not part:IsA("BasePart") then garment:Destroy(); return end
@@ -149,11 +195,18 @@ local function mount(character, old, source)
   end
  end
  if #pieces ~= 15 then garment:Destroy(); return end
+ local shoes, shoeMeshes = readShoes(character)
+ if not shoes or not shoeMeshes then garment:Destroy(); return end
+ local preload = table.clone(pieces)
+ for _, shoeMesh in ipairs(shoeMeshes) do table.insert(preload, shoeMesh) end
+ local function hasSameShoes()
+  return shoes[1].Parent == character and shoes[2].Parent == character
+ end
  local failed, loaded = false, 0
- local ok = pcall(provider.PreloadAsync, provider, pieces, function(_, status)
+ local ok = pcall(provider.PreloadAsync, provider, preload, function(_, status)
   if status == Enum.AssetFetchStatus.Success then loaded += 1 else failed = true end
  end)
- if not ok or failed or loaded == 0 or not eligible(character, old) then garment:Destroy(); return end
+ if not ok or failed or loaded == 0 or not eligible(character, old) or not hasSameShoes() then garment:Destroy(); return end
  garment:ScaleTo(garment:GetScale() * 0.9927473900224172)
  -- The shelf may wrap the Model. Align by the shared skeleton base, not the container pivot.
  local skeleton, silhouette
@@ -173,13 +226,18 @@ local function mount(character, old, source)
  if not rows or #rows ~= 11 then garment:Destroy(); return end
  local enteredAt, resetAt
  local function update()
-  if not eligible(character, old) or not root.Parent then release(); return end
+  if not eligible(character, old) or not root.Parent or not hasSameShoes() then
+   release()
+   lastAttempt = nil
+   return
+  end
   local camera = workspace.CurrentCamera
   local walking = camera and camera.CameraType == Enum.CameraType.Custom
    and camera.CameraSubject == human and not root.Anchored
   if not walking then
    enteredAt, resetAt = nil, nil
    if garment.Parent then
+    restoreCoverage(under)
     garment.Parent = nil
     for _, weld in welds do weld:Destroy() end
     table.clear(welds)
@@ -212,6 +270,12 @@ local function mount(character, old, source)
     part.Anchored = false
    end
    garment.Parent = character
+   -- Leave hands, face, accessories, joints, and collision unchanged.
+   -- Mask only redundant visible body surfaces covered in this specific V37 outfit.
+   for _, body in ipairs(covered) do
+    under[body] = body.Transparency
+    body.Transparency = 1
+   end
    for _, part in old:GetDescendants() do
     if part:IsA("MeshPart") then
      hidden[part] = part.LocalTransparencyModifier
@@ -223,15 +287,15 @@ local function mount(character, old, source)
   end
  end
  -- Read the solved AnimationConstraint body poses, not the previous positions.
- live = {garment = garment, hidden = hidden, frame = RunService.PostSimulation:Connect(update)}
+ live = {garment = garment, hidden = hidden, under = under, frame = RunService.PostSimulation:Connect(update)}
 end
 
 while script.Parent do
  local character = player.Character
  local old = character and character:FindFirstChild("CaptainOutfit")
- local source = people:FindFirstChild("captain_source_spain_v33")
+ local source = people:FindFirstChild(sourceKey)
  if not eligible(character, old) then lastAttempt = nil end
- if not live and not pending and old ~= lastAttempt and eligible(character, old) and source and source:IsA("Model") then
+ if not live and not pending and old ~= lastAttempt and eligible(character, old) and source and source:IsA("Model") and readShoes(character) then
   lastAttempt, pending = old, true
   task.spawn(function()
    local ok, problem = pcall(mount, character, old, source)
