@@ -65,4 +65,61 @@ function Skin.apply(rows)
   bone.Transform = (frame * bone.CFrame):ToObjectSpace(row.world)
  end
 end
+-- The caller supplies an already approved, aligned clone, not an AssetId sent by a player.
+-- A native import must keep the single carrier and its original piece-to-carrier Motor6Ds.
+-- The caller owns preload, Skin.capture, parenting, playback and fallback visibility.
+function Skin.attachNativeImport(garment, avatarRoot, expectedMeshCount)
+ if not garment:IsA("Model") or garment.Parent or not avatarRoot:IsA("BasePart") or not avatarRoot.Parent then
+  return nil, "missing detached garment or avatar root"
+ end
+ local carrier = garment.PrimaryPart
+ if not carrier or carrier.Name ~= "RootPart" or carrier:IsA("MeshPart") or carrier.Transparency < 0.99 then
+  return nil, "missing invisible native carrier"
+ end
+ local rootBone = carrier:FindFirstChild("Root")
+ if not rootBone or not rootBone:IsA("Bone") then return nil, "missing native root bone" end
+
+ local pieces, links, pieceCount = {}, {}, 0
+ for _, node in garment:GetDescendants() do
+  if node:IsA("MeshPart") then
+   if not node.HasSkinnedMesh or node.MeshId == "" or node.Transparency >= 0.99 then
+    return nil, "missing active skinned geometry"
+   end
+   pieces[node] = true
+   pieceCount += 1
+  elseif node:IsA("Motor6D") then
+   local part = node.Part1
+   if node.Part0 ~= carrier or not part or not part:IsA("MeshPart") or not part:IsDescendantOf(garment) or links[part] then
+    return nil, "invalid native garment joint"
+   end
+   links[part] = node
+  elseif node:IsA("BasePart") and node ~= carrier
+   or node:IsA("LuaSourceContainer") or node:IsA("JointInstance") or node:IsA("Constraint")
+   or node:IsA("WeldConstraint") or node:IsA("Humanoid") or node:IsA("Animator") then
+   return nil, "unexpected garment object"
+  end
+ end
+ if pieceCount == 0 or pieceCount ~= expectedMeshCount then return nil, "unexpected skinned piece count" end
+ for piece in pieces do
+  if not links[piece] then return nil, "missing imported garment joint" end
+ end
+
+ -- Preserve the imported joint graph and C1. Rebase C0 after the caller's fit adjustment.
+ for piece, joint in links do
+  joint.C0 = carrier.CFrame:ToObjectSpace(piece.CFrame) * joint.C1
+ end
+ local weld = Instance.new("Weld")
+ weld.Part0, weld.Part1 = avatarRoot, carrier
+ weld.C0 = avatarRoot.CFrame:ToObjectSpace(carrier.CFrame)
+ weld.Parent = carrier
+ local function prepare(part)
+  part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+  part.Massless = true
+  part.Anchored = false
+ end
+ prepare(carrier)
+ for piece in pieces do prepare(piece) end
+ return weld
+end
+
 return Skin
