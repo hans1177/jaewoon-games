@@ -198,17 +198,17 @@
     },
     "mare-essentia:weapons": {
       "lastAt": 1797471352610,
-      "pending": true,
+      "pending": false,
       "lastSha": "76b7d512e2f4df9c81d248705ef8ebe8755e361b",
-      "runs": 1,
-      "ema": 0.65,
-      "failStreak": 1,
+      "runs": 2,
+      "ema": 0.755,
+      "failStreak": 2,
       "lastResult": "FAILED"
     }
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:49915414824:a00c7e11a1d8234e6b1e7232aad91da556bec149"
+    "mare-essentia": "studio:49951982668:76b7d512e2f4df9c81d248705ef8ebe8755e361b"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -325,12 +325,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step38:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_RSRVD_FOCUSED failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_RSRVD",
+      "text": "Studio 점검이 중간에 멈춤: ROBLOX_STUDIO_MCP_AMBIGUOUS_STUDIO:[{\"studioId\":\"b88febc2-43c5-45e0-bd9b-62cbc6b29533\",\"name\":\"\",\"placeId\":\"\"},{\"studioId\":\"eb999618-0de5-4470-a2c1-1ce76264de9d\",\"name\":\"\",\"placeId\":\"\"}]",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797452854783,
-      "seen": 68
+      "lastAt": 1797473844996,
+      "seen": 69
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -686,7 +686,7 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1797471352610,
-  "lastDecisionAt": 1797471352610,
+  "lastDecisionAt": 1797473844997,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
