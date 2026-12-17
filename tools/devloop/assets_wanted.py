@@ -584,6 +584,62 @@ def gobkit_animal_sources(manifest, targets, scene=False, excluded_urls=()):
     return selected
 
 
+def resident_refinement_handoff(root, policy, pending, active_ids):
+    """Describe existing private wardrobe receipts; never authorize or enqueue anything."""
+    block_rig_key = "People/official_hip_to_be_square_hiptobesquare_211e9bb3"
+    origin = os.path.join(root, "assets", "inbox-hold", "People", "resident-trial-review.json")
+    trial = (policy.get("assetProductionParallelContract", {}).get("companyGraphicsLibrary24h", {})
+             .get("promotionRules", {}).get("refinedModelPrivateRegistration", {}))
+    scope = trial.get("residentOriginalTrial", {})
+    result = {"kind": "READ_ONLY_STATUS", "activeR15RigTarget": block_rig_key,
+              "targetJointCount": 52, "nativeFitVerified": False, "state": "NO_EXISTING_SCOPE", "assets": []}
+    if (trial.get("automaticPrivateCandidateRegistrationAllowed") is not True or scope.get("authorized") is not True
+            or scope.get("gameId") != "mare-essentia" or scope.get("registrationPurpose") != "UNBOUND_PLATFORM_VALIDATION_ONLY"):
+        return result
+    result["state"] = "EXISTING_PRIVATE_SCOPE"
+    try:
+        receipt = read_json(origin) if os.path.isfile(origin) and not os.path.islink(origin) else {}
+        ready = (receipt.get("scope") == "LOCAL_SOURCE_RENDER_ONLY" and receipt.get("nativeRuntimeVerified") is False
+                 and all(type(receipt.get(k)) is int and receipt[k] > 0 for k in ("sourceRun", "sourcePr", "artifactId"))
+                 and re.fullmatch(r"[0-9a-f]{40}", str(receipt.get("sourceHead", ""))))
+        candidates = {row["name"]: row for row in receipt.get("candidates", [])} if ready else {}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        candidates = {}
+    hex64 = lambda x: isinstance(x, str) and re.fullmatch(r"[0-9a-f]{64}", x) is not None
+    for key in sorted(set(scope.get("allowedAssetKeys", []))):
+        if not re.fullmatch(r"People/(?:outfit_|hair_|acc_)[a-z0-9_]+", key):
+            continue
+        row = pending.get(key, {})
+        candidate = candidates.get(key.split("/", 1)[1], {})
+        proof = all(hex64(candidate.get(k)) for k in ("sha256", "qualitySha256", "licenseSha256", "sheetSha256"))
+        same = proof and row.get("assetType") == "Model" and all(row.get(k) == candidate.get(v)
+                  for k, v in (("sourceSha256", "sha256"), ("qualityReportSha256", "qualitySha256"), ("sheetSha256", "sheetSha256")))
+        ident = str(row.get("assetId") or "")
+        id_with_rights = bool(same and row.get("usePermissionGranted") is True and re.fullmatch(r"[1-9][0-9]*", ident))
+        if id_with_rights and row.get("activeBinding") is False and row.get("registrationStatus") == "REGISTERED_PRIVATE_RUNTIME_QA_PENDING":
+            if active_ids.get(key) == ident:
+                state = "BOUND_REFERENCE_REVIEW_REQUIRED"
+            else:
+                state = "REGISTERED_PRIVATE_NO_DUPLICATE"
+            next_action = "EXISTING_STUDIO_R15_FIT_AND_MOBILE_QA"
+        elif same and row.get("registrationStatus") in ("UPLOAD_REQUEST_RESERVED", "UPLOAD_OPERATION_PENDING",
+                                                        "ASSET_ID_ISSUED_PERMISSION_PENDING"):
+            state = "IN_FLIGHT_REUSE_OPERATION"
+            next_action = "EXISTING_REGISTRAR_RECONCILE"
+        elif proof:
+            state = "LOCAL_REVIEW_RECEIPT_ONLY"
+            next_action = "EXISTING_REGISTRAR_VERIFY_SOURCE_AND_REVIEW"
+        else:
+            state = "NO_MATCHING_TRUSTED_REVIEW_RECEIPT"
+            next_action = "COLLECT_REAL_BEFORE_AFTER_EVIDENCE"
+        result["assets"].append({"assetKey": key, "state": state, "nextAction": next_action,
+                                 "matchingLocalReviewReceipt": bool(proof), "idAndPermissionReceipt": id_with_rights,
+                                 "assetId": ident if id_with_rights else None,
+                                 "sourceSha256": row.get("sourceSha256") if same else None,
+                                 "activeBindingVerified": False, "nativeFitVerified": False})
+    return result
+
+
 # [항구·전투 원본] 제작 지시서의 정확한 자산 키만 확보 대상으로 사용한다.
 def scene_source_targets(registry, progress=None, battle_progress=None):
     docs = os.path.join(root, "docs")
@@ -934,7 +990,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         }
         # [인입 주민 미연결] 논리 착용 슬롯과 별도로 실제 원본 전종을 대조한다.
         # 수염·장신구와 비공개 시험 등록도 누락 없이 구분한다.
-        imported_rows = []
+        imported_rows, trial, static_ids = [], {}, {}
         scan_state = "NO_IMPORT_LEDGER"
         ledger_path = os.path.join(root, "assets", "dropbox-imported.json")
         if os.path.lexists(ledger_path):
@@ -1051,6 +1107,8 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                             for action in sorted({row["nextAction"] for row in imported_rows})},
             "nativeRuntimeVerified": False, "assets": imported_rows,
         }
+        progress["residentAppearance"]["privateRefinementHandoff"] = resident_refinement_handoff(
+            root, read_json("company-learning/platform-release-roadmap.json"), trial, static_ids)
         print("MARE_RESIDENT_IMPORTED_BINDING", json.dumps({
             "scanState": scan_state, "sourceCount": len(states),
             "states": progress["residentAppearance"]["importedOriginalBinding"]["states"],
@@ -2813,7 +2871,7 @@ def animal_source_practice():
 
     # 기존 sparse checkout에서 빠진 회사 공용 원본도 동일 체크아웃 HEAD에서만 읽는다.
     # 외부 코드를 실행하거나 압축을 풀지 않는다. 선택된 부족 목표만 요청한다.
-    def pinned_file(name, max_bytes):
+    def pinned_file(name, max_bytes, lfs_digest=None):
         size = int(subprocess.check_output(
             ["git", "cat-file", "-s", "HEAD:" + name], timeout=30, stderr=subprocess.DEVNULL))
         if not 0 < size <= max_bytes:
@@ -2822,6 +2880,14 @@ def animal_source_practice():
                                        timeout=45, stderr=subprocess.DEVNULL)
         if len(data) != size:
             raise ValueError("SOURCE_SIZE_MISMATCH")
+        if lfs_digest is not None:
+            pointer = ("version https://git-lfs.github.com/spec/v1\noid sha256:" + lfs_digest
+                       + "\nsize " + str(max_bytes) + "\n").encode("ascii")
+            if data == pointer:
+                data = subprocess.check_output(["git", "lfs", "smudge", "--", name], input=data,
+                    env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "0"}, timeout=90, stderr=subprocess.DEVNULL)
+            if len(data) != max_bytes or hashlib.sha256(data).hexdigest() != lfs_digest:
+                raise ValueError("SOURCE_LFS_BYTES_UNVERIFIED")
         return data
 
     try:
@@ -2941,9 +3007,11 @@ def animal_source_practice():
         print("MARE_SOURCE_ARCHIVE_INVENTORY_UNAVAILABLE")
     for pack in archives:
         file = pack.get("file", "")
-        if not re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:tar\.gz|zip)", file):
+        shared_blend = file in ("deer-male-rigged.blend", "deer-female-rigged.blend")
+        if not shared_blend and not re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:tar\.gz|zip)", file):
             continue
-        name = re.sub(r"\.(?:tar\.gz|zip)$", "", file).lower().replace("-", "_")
+        name = ("deer" if shared_blend else "wolf" if file == "wolf-eagle.zip"
+                else re.sub(r"\.(?:tar\.gz|zip)$", "", file).lower().replace("-", "_"))
         if name not in targets:
             continue
         source = pack.get("sourcePath", "")
@@ -2955,7 +3023,8 @@ def animal_source_practice():
                 or any(part in ("", ".", "..") for part in source.split("/"))
                 or os.path.basename(source) != file
                 or not re.fullmatch(r"[a-f0-9]{64}", digest)
-                or type(size) is not int or not 0 < size <= 5_000_000
+                or type(size) is not int or not 0 < size <= (8_000_000 if shared_blend else 5_000_000)
+                or (shared_blend and source != "assets/external/simple-rpg/priority-v1/" + file)
                 or not str(pack.get("licenseEvidenceUrl", "")).startswith("https://")
                 or not str(pack.get("sourceUrl", "")).startswith("https://")
                 or digest in blocked_hashes or source in blocked_paths):
@@ -2965,18 +3034,24 @@ def animal_source_practice():
             continue
         seen.add(digest)
         try:
-            data = pinned_file(source, size)
+            data = pinned_file(source, size, digest if shared_blend else None)
             if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
                 raise ValueError("SOURCE_HASH_MISMATCH")
-            if not (data.startswith(b"PK\x03\x04") if file.endswith(".zip") else data.startswith(b"\x1f\x8b")):
-                raise ValueError("SOURCE_ARCHIVE_HEADER_INVALID")
-            members = inspect_animal_archive(data, file, name)
+            if shared_blend:
+                if not data.startswith((b"BLENDER", b"\x1f\x8b", b"\x28\xb5\x2f\xfd")):
+                    raise ValueError("SOURCE_ARCHIVE_INVALID_BLEND")
+                members = [{"member": file, "format": "BLEND", "bytes": size, "sha256": digest}]
+            else:
+                if not (data.startswith(b"PK\x03\x04") if file.endswith(".zip") else data.startswith(b"\x1f\x8b")):
+                    raise ValueError("SOURCE_ARCHIVE_HEADER_INVALID")
+                members = inspect_animal_archive(data, file, name)
         except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError,
                 EOFError, zipfile.BadZipFile, tarfile.TarError):
             report["rejected"].append({"name": name, "state": "SOURCE_BYTES_OR_ARCHIVE_UNVERIFIED"})
             continue
         report["candidates"].append({
             "name": name, "targets": sorted(targets[name]), "source": source,
+            **({"sharedBlend": True} if shared_blend else {}),
             "sourceSha256": digest, "bytes": size, "license": pack["licenseDeclared"],
             "sourceUrl": pack["sourceUrl"], "licenseEvidenceUrl": pack["licenseEvidenceUrl"],
             "modelMembers": members,
@@ -3680,30 +3755,42 @@ def render_animal_review_candidates(report, out):
         with open(culture_brief, encoding="utf-8") as handle:
             town_slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M))
         culture_names = {culture + "_" + slot for culture in cultures for slot in town_slots}
+        # 기존 derivedPortModel 장부는 항구뿐 아니라 정확한 해양 배경 슬롯에도 재사용한다.
+        naval_brief = os.path.join(root, "docs", "battle_backdrops", "backdrop_prompts.csv")
+        with open(naval_brief, encoding="utf-8-sig", newline="") as handle:
+            naval_names = {row["asset_id"] for row in csv.DictReader(handle)
+                           if row["category"] in ("naval-near", "naval-mid", "naval-far")
+                           and re.fullmatch(r"sea_[a-z0-9_]+_" + row["category"][6:], row["asset_id"])}
         groups = {}
-        for folder in ("inbox-hold", "inbox"):
-            directory = os.path.join(root, "assets", folder, "Town")
-            if not os.path.isdir(directory) or os.path.realpath(directory) != os.path.abspath(directory):
-                continue
-            for fn in sorted(os.listdir(directory)):
-                if re.fullmatch(r"[a-z0-9_]+\.glb", fn):
-                    groups.setdefault(fn, []).append(os.path.join(directory, fn))
+        for kind in ("Town", "Naval"):
+            for folder in ("inbox-hold", "inbox"):
+                directory = os.path.join(root, "assets", folder, kind)
+                if not os.path.isdir(directory) or os.path.realpath(directory) != os.path.abspath(directory):
+                    continue
+                for fn in sorted(os.listdir(directory)):
+                    if re.fullmatch(r"[a-z0-9_]+\.glb", fn):
+                        groups.setdefault((kind, fn), []).append(os.path.join(directory, fn))
         scenes = report.setdefault("sceneCandidates", [])
         scenes[:] = [row for row in scenes if row.get("derivedPortModel") is not True]
-        for fn, sources in sorted(groups.items()):
+        for (kind, fn), sources in sorted(groups.items()):
             name = fn[:-4]
-            key = "Town/" + name
+            key = kind + "/" + name
             if registry.get(key, {}).get("assetId"):
                 continue
             port = next((v for v in port_docs if name.startswith(v + "_")), None)
             common = name in culture_names
-            if not port and not common:
-                continue
-            brief_path = culture_brief if common else os.path.join(ports, port + ".md")
+            if kind == "Naval":
+                if name not in naval_names:
+                    continue
+                brief_path = naval_brief
+            else:
+                if not port and not common:
+                    continue
+                brief_path = culture_brief if common else os.path.join(ports, port + ".md")
             try:
                 with open(brief_path, "rb") as handle:
                     brief = handle.read()
-                if not common and not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
+                if kind == "Town" and not common and not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
                     continue
                 source = sources[0]
                 proof_path = source + ".license.json"
@@ -3716,8 +3803,11 @@ def render_animal_review_candidates(report, out):
                 with open(proof_path, "rb") as handle:
                     raw = handle.read(MAX_PROOF + 1)
                 proof = json.loads(raw)
-                if (proof.get("derived") is not True or proof.get("refinementVersion")
-                        or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED")):
+                if (proof.get("refinementVersion")
+                        or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED")
+                        or proof.get("intakeMode") == "PRIVATE_ARCHIVE_ONLY"
+                        or (kind == "Naval" and (proof.get("requiredSubjectDetailsMissing") is True
+                            or re.match(r"^(?:HOLD|BLOCKED|PENDING|REJECTED)(?:_|$)", str(proof.get("registrationStatus", "")))))):
                     continue
                 # 보관/입고의 같은 이름 원본이 다르면 임의 선택 금지.
                 conflict = False
@@ -3734,8 +3824,8 @@ def render_animal_review_candidates(report, out):
                                                text=True, timeout=20, stderr=subprocess.DEVNULL).strip() != blob_sha(payload)
                        for file, payload in ((source, data), (proof_path, raw), (brief_path, brief))):
                     continue
-                checked, reason = check_model_proof("Town", fn, data, raw, transfer_only=True)
-                if not checked or reason:
+                checked, reason = check_model_proof(kind, fn, data, raw, transfer_only=True)
+                if not checked or reason or checked.get("derived") is not True:
                     continue
                 digest = hashlib.sha256(data).hexdigest()
                 if any(v.get("sourceSha256") == digest and k != key for k, v in registry.items()):
@@ -3743,7 +3833,7 @@ def render_animal_review_candidates(report, out):
                 geometry = inspect_held_animal_glb(data)
             except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error, subprocess.SubprocessError):
                 continue
-            scenes.append({"name": name, "sceneKind": "Town", "targets": [key], "source": source,
+            scenes.append({"name": name, "sceneKind": kind, "targets": [key], "source": source,
                            "directModel": True, "derivedPortModel": True,
                            "requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True,
                            "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
@@ -3972,7 +4062,7 @@ def render_animal_review_candidates(report, out):
             and os.environ.get("MARE_DERIVED_PORT_VISION_MODEL") == "qwen3-vl:2b-instruct"
             and pending_scene is not None and pending_scene.get("derivedPortModel") is True):
         eligible = [row for row in pending_scenes if row not in selected and row not in deferred
-                    and row.get("sceneKind") == "Town" and row.get("derivedPortModel") is True
+                    and row.get("sceneKind") in ("Town", "Naval") and row.get("derivedPortModel") is True
                     and row.get("sourceProvenanceVerified") is True
                     and row.get("regionalAdaptationRequired") is not True]
         # 신규·오래 기다린 원본부터. 이전 렌더 기록은 순서에만 사용하고 승인으로 쓰지 않는다.
@@ -4019,6 +4109,25 @@ def render_animal_review_candidates(report, out):
                     raise ValueError("SOURCE_PREVIEW_SIZE")
                 with open(row["source"], "rb") as handle:
                     data = handle.read(5_000_001)
+            elif row.get("sharedBlend") is True:
+                # 고정 공용 원본만 허용하고 LFS 포인터는 실제 파일로 읽은 뒤 다시 해시 대조한다.
+                name = os.path.basename(row["source"])
+                size = row["bytes"]
+                if (name not in ("deer-male-rigged.blend", "deer-female-rigged.blend")
+                        or row["source"] != "assets/external/simple-rpg/priority-v1/" + name
+                        or row["sourceSha256"] in blocked_hashes or row["name"] != "deer"
+                        or type(size) is not int or not 0 < size <= 8_000_000
+                        or member != {"member": name, "format": "BLEND", "bytes": size, "sha256": row["sourceSha256"]}):
+                    raise ValueError("SOURCE_PREVIEW_DIRECT_EVIDENCE")
+                data = subprocess.check_output(["git", "show", "HEAD:" + row["source"]],
+                                               timeout=45, stderr=subprocess.DEVNULL)
+                pointer = ("version https://git-lfs.github.com/spec/v1\noid sha256:" + row["sourceSha256"]
+                           + "\nsize " + str(size) + "\n").encode("ascii")
+                if data == pointer:
+                    data = subprocess.check_output(["git", "lfs", "smudge", "--", row["source"]], input=data,
+                        env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "0"}, timeout=90, stderr=subprocess.DEVNULL)
+                if not data.startswith((b"BLENDER", b"\x1f\x8b", b"\x28\xb5\x2f\xfd")):
+                    raise ValueError("SOURCE_PREVIEW_DIRECT_EVIDENCE")
             else:
                 size = int(subprocess.check_output(["git", "cat-file", "-s", "HEAD:" + row["source"]],
                                                   timeout=30, stderr=subprocess.DEVNULL))
@@ -4035,6 +4144,10 @@ def render_animal_review_candidates(report, out):
                         raise ValueError("SOURCE_PREVIEW_DIRECT_EVIDENCE")
                     inspect_held_animal_glb(data)
                     source = os.path.join(temp, "original.glb")
+                    with open(source, "xb") as handle:
+                        handle.write(data)
+                elif row.get("sharedBlend") is True:
+                    source = os.path.join(temp, "original.blend")
                     with open(source, "xb") as handle:
                         handle.write(data)
                 else:

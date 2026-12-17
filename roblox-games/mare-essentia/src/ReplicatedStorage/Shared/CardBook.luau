@@ -3,6 +3,7 @@
 -- 순수 데이터와 규칙만 다룬다 (서버가 저장하고, 클라이언트는 같은 규칙으로 덱을 다시 짠다).
 local BC = (require(script.Parent.BoardingCards) :: any)
 local KB = (require(script.Parent.KnowledgeBattle) :: any)
+local Military = (require(script.Parent.MilitaryCards) :: any)
 
 local CB = {}
 
@@ -10,11 +11,13 @@ CB.TIER_NAME = { "동", "은", "금" }
 CB.MIN_DECK, CB.MAX_DECK = 25, 40
 CB.MAX_HEROES, CB.MAX_SPECIALS = 4, 6
 CB.MAX_COPIES = 3 -- 같은 카드는 덱에 세 장까지
-CB.LOST_MAX = 10 -- 미지의 땅 카드는 덱에 열 장까지 (내 대륙 카드가 중심이어야 한다)
+CB.NEUTRAL_MAX = 10 -- 지역 혼합 한도는 종전과 동일. 기존 중립 편성도 그대로 유효.
+CB.LOST_MAX = CB.NEUTRAL_MAX -- 기존 도구와 과거 회귀 데이터용 숫자 별칭
 CB.PROVISION_BASE = 150 -- 보급 한도 (지도자가 조금 더해 준다)
 -- 카드 id 앞 두 글자 → 대륙. 접두사가 없는 카드(기본 병종·지식 카드)는 어느 덱에서나 쓴다.
 CB.CONTINENT_PREFIX = { eu = "europe", ea = "east_asia", me = "middle_east", nw = "new_world", af = "africa", sa = "southeast_asia", lo = "lost" }
 function CB.continentOf(id: string): string?
+	if BC.isNeutralCard(id) then return "neutral" end
 	local pre = BC.cardRegionPrefix(id)
 	return pre and CB.CONTINENT_PREFIX[pre] or nil
 end
@@ -43,7 +46,9 @@ CB.POOLS = pools
 CB.STARTER = KB.starter()
 -- 획득처마다 나오는 등급 가중치
 CB.SOURCES = {
-	discover = { common = 70, rare = 28, hero = 2 },
+	discover = { common = 100, rare = 0, hero = 0 }, -- 자동 추가 발견 보상
+	practice = { common = 100, rare = 0, hero = 0 },
+	starter_quest = { common = 100, rare = 0, hero = 0 },
 	explore = { common = 60, rare = 35, hero = 5 },
 	quest = { common = 30, rare = 55, hero = 15 },
 	chest = { common = 20, rare = 55, hero = 25 },
@@ -51,7 +56,7 @@ CB.SOURCES = {
 	naval = { common = 45, rare = 45, hero = 10 }, -- 해전 승리
 	ground = { common = 50, rare = 42, hero = 8 }, -- 지상 전술 승리
 }
-CB.SOURCE_NAME = { discover = "발견", explore = "탐험", quest = "퀘스트", chest = "보물상자", boss = "두목 격파", naval = "해전 승리", ground = "지상 전술" }
+CB.SOURCE_NAME = { discover = "발견", practice = "연습전", starter_quest = "입문 의뢰", explore = "탐험", quest = "퀘스트", chest = "보물상자", boss = "두목 격파", naval = "해전 승리", ground = "지상 전술" }
 
 local function def(id: string): any
 	return BC.Units[id] or BC.Specials[id]
@@ -67,21 +72,119 @@ function CB.isSpecial(id: string): boolean
 	return d ~= nil
 end
 
--- 시작 수집: 문화권 기본 덱을 그대로 가진다
-function CB.new(factionId: string?): any
-	local book = { owned = {}, tier = {}, deck = nil, faction = factionId }
-	for _, id in CB.STARTER do
-		book.owned[id] = 1
-	end
-	for _, id in KB.regionStarter(factionId) do
-		book.owned[id] = 1
-	end
-	-- 내 대륙의 카드는 모두 가지고 시작한다
+-- 지급 경로만 제한한다. 이미 얻은 카드나 조건을 충족해 받은 카드는 회수하지 않는다.
+function CB.isBasicReward(id: string): boolean
+	local d = def(id)
+	return d ~= nil and d.hero ~= true and string.sub(id, 1, 5) ~= "boss_"
+		and (d.rarity == nil or d.rarity == "Common" or d.rarity == "Uncommon")
+end
+
+-- 연습전 상자, 기존 대결 미수령분, 구매 상자는 전리품 pick과 별개 장부다.
+CB.TAVERN_CARD_PRICE = 180
+CB.DUEL_ROUNDS_PER_CARD = 3
+CB.DUEL_DAILY_LIMIT = 3
+local ROUTINE = { practice = true, duel = true, tavern = true }
+
+local function routineCard(id: string, factionId: string?): boolean
+	local d = BC.Units[id]
+	-- 실제 지역 덱 목록/현행 군사학의 '일반'만. 옛 병종, 도감 전용, 고급 이상은 들어오지 않는다.
+	if not d or BC.isNeutralCard(id) or d.journey or not d.row or d.rarity ~= "Common" or not CB.isBasicReward(id) then return false end
 	local fac = BC.Factions[factionId or ""]
-	for _, id in fac and fac.roster or {} do
-		book.owned[id] = math.min(3, (book.owned[id] or 0) + 1)
+	if not fac or not fac.roster or factionId == "lost" then return false end
+	local mil = Military.ById[id]
+	return if mil then mil.region == "any" or mil.region == factionId else table.find(fac.roster, id) ~= nil
+end
+
+local function routineCap(id: string): number
+	return if BC.Units[id].maxCopies == 1 then 1 else 9
+end
+
+function CB.routineEligible(book: any, id: string, reserved: number?): boolean
+	return routineCard(id, book.faction) and (book.owned[id] or 0) + (reserved or 0) < routineCap(id)
+end
+
+-- 일일 상자는 등급이 확정된 현재 지역·중립 배틀카드만 허용한다. 옛 연습전 선택권과 구분한다.
+local function practiceRewardCard(id: string, factionId: string?): boolean
+	local d, fac = def(id), BC.Factions[factionId or ""]
+	if not d or d.knowledge or d.journey or not fac or factionId == "lost" or not BC.collectionRarity then return false end
+	if not BC.isNeutralCard(id) and not table.find(fac.roster, id) then return false end
+	local grade = BC.collectionRarity(id)
+	return grade == "Common" or grade == "Uncommon" or grade == "Rare"
+end
+function CB.practiceRewardEligible(book: any, id: string, reserved: number?): boolean
+	if not practiceRewardCard(id, book.faction) then return false end
+	local cap = if def(id).maxCopies == 1 then 1 else 9
+	return (book.owned[id] or 0) + (reserved or 0) < cap
+end
+
+function CB.routineState(book: any): any
+	if not book.routine then
+		book.routine = { sequence = 0, tavernOrder = 0, duelOrder = 0, duelCredits = 0, rounds = 0, issued = 0, practiceChests = 0 }
 	end
-	return book
+	return book.routine
+end
+
+function CB.routineDaily(book: any, day: number): (number, number)
+	local r = CB.routineState(book)
+	if r.day == day then return r.rounds, r.issued end
+	-- 과거 대결 승수로 새 라운드 보상을 만들지 않는다. 오늘 이미 자동 지급한 횟수만 보존한다.
+	return 0, if book.duelDay == day then math.min(CB.DUEL_DAILY_LIMIT, book.duelWins or 0) else 0
+end
+
+function CB.routineOffer(book: any, source: string, rng: () -> number, externalReservations: { [string]: number }?): any?
+	if source == "practice" or not ROUTINE[source] then return nil end
+	local r = CB.routineState(book)
+	if r[source] then return r[source] end
+	local fresh, owned = {}, {}
+	local reserved = if externalReservations then table.clone(externalReservations) else {}
+	-- 동시에 열려 있는 다른 보상의 후보가 한도를 써서 결제한 상자를 막지 않게 한다.
+	for path in ROUTINE do
+		local existing = r[path]
+		if existing then
+			for _, id in existing.ids do reserved[id] = (reserved[id] or 0) + 1 end
+		end
+	end
+	for id in BC.Units do
+		if CB.routineEligible(book, id, reserved[id]) then
+			table.insert(if (book.owned[id] or 0) == 0 then fresh else owned, id)
+		end
+	end
+	table.sort(fresh)
+	table.sort(owned)
+	local ids = {}
+	while #ids < 3 do
+		local pool = if #fresh > 0 then fresh else owned
+		if #pool == 0 then break end
+		local at = math.clamp(math.floor(rng() * #pool) + 1, 1, #pool)
+		table.insert(ids, table.remove(pool, at))
+	end
+	if #ids == 0 then return nil end
+	r.sequence += 1
+	r[source] = { token = r.sequence, ids = ids, faction = book.faction }
+	return r[source]
+end
+
+local BASIC_SOURCE = { discover = true, practice = true, starter_quest = true }
+
+local function starterCards(factionId: string?, receive: (string, boolean) -> ())
+	for _, id in CB.STARTER do receive(id, false) end
+	for _, id in KB.regionStarter(factionId) do receive(id, false) end
+	local fac = BC.Factions[factionId or ""]
+	for _, id in fac and fac.roster or {} do receive(id, true) end
+end
+
+function CB.new(factionId: string?): any
+	return { owned = {}, tier = {}, deck = nil, faction = factionId }
+end
+
+-- 연습전의 확정 덱은 대여 전용. 이 임시 책은 저장하거나 지급하지 않는다.
+function CB.practiceDeckIds(factionId: string?): { string }
+	local loan = { owned = {}, tier = {}, deck = nil, faction = factionId }
+	starterCards(factionId, function(id, regional)
+		loan.owned[id] = if regional then math.min(3, (loan.owned[id] or 0) + 1) else 1
+	end)
+	local ids = CB.deckIds(loan, factionId, false)
+	return if #ids > 0 then ids else table.clone(CB.STARTER)
 end
 
 function CB.grant(book: any, id: string, n: number?)
@@ -94,26 +197,9 @@ function CB.tierOf(book: any, id: string): number
 	return math.clamp(book.tier[id] or 1, 1, 3)
 end
 
--- 가중치에 따라 등급을 고른 뒤 그 등급에서 한 장 (이미 가진 카드는 되도록 피한다)
--- 미지의 땅 카드는 탐험·퀘스트·상자·두목에서 가끔 나온다 (전설 생물·잃어버린 문명). 영웅급은 더 드물다.
-CB.LOST_CHANCE = { discover = 0.04, explore = 0.12, quest = 0.15, chest = 0.30, boss = 0.40 }
-local LOST_IDS = BC.Factions.lost.roster
-local function lostPick(book: any?, rng: () -> number): string?
-	for _ = 1, 20 do
-		local id = LOST_IDS[math.min(#LOST_IDS, math.floor(rng() * #LOST_IDS) + 1)]
-		local d = def(id)
-		if d and (not d.hero or rng() < 0.35) and not (book and (book.owned[id] or 0) >= 3) then
-			return id
-		end
-	end
-	return nil
-end
-
+-- 중립 전투 카드 획득은 확인된 이야기 경로만. 기존 지식 보상 등급 풀은 유지한다.
 function CB.roll(source: string, rng: () -> number, book: any?, field: string?): string
-	if rng() < (CB.LOST_CHANCE[source] or 0) then
-		local lost = lostPick(book, rng)
-		if lost then return lost end
-	end
+	rng() -- 과거 일반 보상 경로의 RNG 순서를 유지하되 잠긴 진영 후보를 더 이상 읽지 않는다.
 	local w = CB.SOURCES[source] or CB.SOURCES.discover
 	local total = w.common + w.rare + w.hero
 	local r = rng() * total
@@ -129,25 +215,25 @@ end
 
 -- 새 카드 받기. 반환: 카드 id, 안내 문구
 -- 발견한 분야의 지식 카드가 절반쯤 나온다 (천문을 발견하면 천문 카드)
-local function fieldPick(book: any, field: string?, rng: () -> number): string?
+local function fieldPick(book: any, field: string?, rng: () -> number, basicOnly: boolean?): string?
 	local list = field and CB.BYFIELD[field]
 	if not list then return nil end
 	local pick = list[math.min(#list, math.floor(rng() * #list) + 1)]
 	for _ = 1, 12 do
-		if (book.owned[pick] or 0) == 0 then return pick end
+		if (book.owned[pick] or 0) == 0 and (not basicOnly or CB.isBasicReward(pick)) then return pick end
 		pick = list[math.min(#list, math.floor(rng() * #list) + 1)]
 	end
 	return nil
 end
 
 -- 지역(해역) → 카드 대륙 접두어. 전투 보상이 싸운 바다의 지역 카드로 나오게 한다.
-CB.REGION_CONT = { europe = "eu", w_africa = "af", new_world = "nw", indian = "sa", far_east = "ea", pacific = "lo" }
+CB.REGION_CONT = { europe = "eu", w_africa = "af", new_world = "nw", indian = "sa", far_east = "ea" }
 function CB.regionalPick(regionId: string?, book: any, rng: () -> number): string?
 	local cont = regionId and CB.REGION_CONT[regionId]
 	if not cont then return nil end
 	local list = {}
 	for id, d in BC.Units do
-		if BC.cardRegionPrefix(id) == cont and not d.hero and (book.owned[id] or 0) == 0 then table.insert(list, id) end
+		if not BC.isNeutralCard(id) and BC.cardRegionPrefix(id) == cont and not d.hero and (book.owned[id] or 0) == 0 then table.insert(list, id) end
 	end
 	table.sort(list) -- 순서를 고정해 같은 난수에서 같은 결과가 나오게 한다
 	if #list == 0 then return nil end
@@ -155,12 +241,12 @@ function CB.regionalPick(regionId: string?, book: any, rng: () -> number): strin
 end
 
 function CB.drop(book: any, source: string, rng: () -> number, field: string?): (string, string)
-	local flavored = if rng() < 0.5 then fieldPick(book, field, rng) else nil
+	local flavored = if rng() < 0.5 then fieldPick(book, field, rng, BASIC_SOURCE[source]) else nil
 	local id = flavored or CB.roll(source, rng, book)
 	CB.grant(book, id, 1)
 	book.lastGranted = id
 	local d = def(id)
-	return id, string.format("%s에서 %s 「%s」를 얻었다", CB.SOURCE_NAME[source] or "보상", if CB.continentOf(id) == "lost" then "미지의 땅 카드" else "지식 카드", d.name)
+	return id, string.format("%s에서 %s 「%s」를 얻었다", CB.SOURCE_NAME[source] or "보상", if BC.isNeutralCard(id) then "중립 카드" else "지식 카드", d.name)
 end
 
 -- 승리 보상 후보 생성: 기존 3장 생성 규칙 및 저장 호환을 유지한다. 서버가 첫 후보를 즉시 지급한다.
@@ -168,11 +254,11 @@ CB.BOSS_CARD = { kraken = "boss_kraken", sea_serpent = "boss_serpent", siren = "
 
 function CB.offer(book: any, source: string, rng: () -> number, field: string?, extra: string?): { string }
 	local ids = {}
-	if extra and def(extra) then table.insert(ids, extra) end
+	if extra and def(extra) and (not BASIC_SOURCE[source] or CB.isBasicReward(extra)) then table.insert(ids, extra) end
 	local tries = 0
 	while #ids < 3 and tries < 60 do
 		tries += 1
-		local flavored = if #ids <= 1 and rng() < 0.5 then fieldPick(book, field, rng) else nil
+		local flavored = if #ids <= 1 and rng() < 0.5 then fieldPick(book, field, rng, BASIC_SOURCE[source]) else nil
 		local id = flavored or CB.roll(source, rng, book)
 		if not table.find(ids, id) then table.insert(ids, id) end
 	end
@@ -226,7 +312,7 @@ function CB.validateDeck(book: any, ids: { string }): (boolean, string)
 		local copies = def(id).maxCopies or CB.MAX_COPIES
 		if used[id] > copies then return false, string.format("%s은(는) %d장까지예요", def(id).name, copies) end
 		local cont = CB.continentOf(id)
-		if cont == "lost" then
+		if cont == "neutral" then
 			lost += 1
 		elseif cont and own and cont ~= own then
 			return false, "다른 대륙의 카드는 쓸 수 없어요"
@@ -236,7 +322,7 @@ function CB.validateDeck(book: any, ids: { string }): (boolean, string)
 	end
 	if heroes > CB.MAX_HEROES then return false, string.format("영웅은 %d장까지예요", CB.MAX_HEROES) end
 	if specials > CB.MAX_SPECIALS then return false, string.format("특수 카드는 %d장까지예요", CB.MAX_SPECIALS) end
-	if lost > CB.LOST_MAX then return false, string.format("미지의 땅 카드는 %d장까지예요", CB.LOST_MAX) end
+	if lost > CB.NEUTRAL_MAX then return false, string.format("중립 카드는 %d장까지예요", CB.NEUTRAL_MAX) end
 	local limit = CB.provisionLimit(book.faction, book.leader)
 	local cost = CB.deckCost(ids)
 	if cost > limit then return false, string.format("보급이 모자라요 (%d / %d)", cost, limit) end
@@ -342,8 +428,8 @@ function CB.autoDeck(book: any, preferStory: boolean?): { string }
 	local starter = STARTER_DECKS[book.faction]
 	if starter and CB.validateDeck(book, starter) then return table.clone(starter) end
 	local ids = CB.recommend(book, "balance")
-	if ids then return ids end
-	return table.clone(CB.STARTER)
+	if ids and CB.validateDeck(book, ids) then return ids end
+	return {}
 end
 
 -- 편집 중인 덱의 전장 배치, 중립 편입과 대표 조합을 같은 규칙으로 읽는다.
@@ -361,7 +447,7 @@ function CB.deckOverview(ids: { string }, factionId: string?)
 			summary[lane] += 1
 		end
 		if card.hero then summary.heroes += 1 end
-		if CB.continentOf(id) == "lost" then summary.neutral += 1 end
+		if BC.isNeutralCard(id) then summary.neutral += 1 end
 	end
 	for _, id in (BC.PracticeOpening[factionId or ""] or {}) do
 		summary.comboTotal += 1
@@ -373,28 +459,18 @@ end
 -- 저장 데이터 정리 (불러올 때): 모르는 카드·이상한 값은 버린다
 function CB.sanitize(saved: any, factionId: string?): any
 	local book = CB.new(factionId)
-	local own = CB.continentOf((BC.Factions[factionId or ""] and BC.Factions[factionId].roster[1]) or "")
 	if type(saved) ~= "table" then return book end
 	if type(saved.owned) == "table" then
 		book.owned = {}
 		for id, n in saved.owned do
 			local d = type(id) == "string" and def(id)
 			local cont = type(id) == "string" and CB.continentOf(id) or nil
-			local continentOk = cont ~= nil and (cont == "lost" or cont == own)
+			-- 소장 기록은 진영을 넘어도 보존한다. 현재 덱 편입 조건은 validateDeck에서 따로 적용한다.
+			local continentOk = cont ~= nil
 			if d and (d.knowledge or string.sub(id, 1, 5) == "boss_" or continentOk) and type(n) == "number" and n >= 0 then
 				book.owned[id] = math.min(9, math.floor(n))
 			end
 		end
-	end
-	for _, id in CB.STARTER do
-		book.owned[id] = math.max(1, book.owned[id] or 0)
-	end
-	for _, id in KB.regionStarter(factionId) do
-		book.owned[id] = math.max(1, book.owned[id] or 0)
-	end
-	local ownFac = BC.Factions[factionId or ""]
-	for _, id in ownFac and ownFac.roster or {} do
-		book.owned[id] = math.max(1, book.owned[id] or 0)
 	end
 	if type(saved.tier) == "table" then
 		for id, t in saved.tier do
@@ -418,6 +494,47 @@ function CB.sanitize(saved: any, factionId: string?): any
 	if saved.practiceDone == true then book.practiceDone = true end
 	if type(saved.duelDay) == "number" then book.duelDay = math.floor(saved.duelDay) end
 	if type(saved.duelWins) == "number" then book.duelWins = math.clamp(math.floor(saved.duelWins), 0, 999) end
+	if type(saved.routine) == "table" then
+		local old, r = saved.routine, CB.routineState(book)
+		local function integer(v, max)
+			return if type(v) == "number" and v == v and v >= 0 and v < math.huge then math.min(max, math.floor(v)) else 0
+		end
+		r.sequence = integer(old.sequence, 1000000000)
+		r.tavernOrder = integer(old.tavernOrder, 1000000000)
+		r.duelOrder = integer(old.duelOrder, 1000000000)
+		r.duelCredits = integer(old.duelCredits, 1000000)
+		r.practiceDay = integer(old.practiceDay, 1000000000)
+		r.practiceChests = integer(old.practiceChests, 1000000)
+		if old.practiceCredit == true and book.practiceDone == true then r.practiceChests = math.max(1, r.practiceChests) end
+		r.day = integer(old.day, 1000000000)
+		r.rounds = integer(old.rounds, CB.DUEL_ROUNDS_PER_CARD - 1)
+		r.issued = integer(old.issued, CB.DUEL_DAILY_LIMIT)
+		for source in ROUTINE do
+			local offer = old[source]
+			if type(offer) == "table" and type(offer.ids) == "table" and offer.faction == factionId then
+				local token, ids, seen = integer(offer.token, 1000000000), {}, {}
+				local battleBox = source == "practice" and offer.battleBox == true
+				for _, id in offer.ids do
+					if #ids >= 3 then break end
+					if type(id) == "string" and not seen[id]
+						and ((battleBox and practiceRewardCard(id, factionId)) or (not battleBox and routineCard(id, factionId))) then
+						seen[id] = true
+						table.insert(ids, id)
+					end
+				end
+				if token > 0 and #ids > 0 and (not battleBox or #ids == 3)
+					and (source ~= "tavern" or integer(offer.order, 1000000000) == r.tavernOrder) then
+					r.sequence = math.max(r.sequence, token)
+					r[source] = { token = token, ids = ids, faction = factionId, battleBox = battleBox or nil,
+						order = if source == "tavern" then r.tavernOrder else nil }
+				end
+			end
+		end
+		if r.practice then
+			r.practiceChests, book.practiceDone = math.max(1, r.practiceChests), true
+		end
+		if r.duel then r.duelCredits = math.max(1, r.duelCredits) end
+	end
 	if type(saved.deck) == "table" then
 		local ids = {}
 		for _, id in saved.deck do
@@ -478,7 +595,7 @@ function CB.recommend(book: any, style: string): { string }?
 		local d = def(c.id)
 		local cost = BC.cost(d)
 		local left = CB.MIN_DECK - #ids - 1
-		local okCont = cont == nil or cont == own or (cont == "lost" and lost < 3) -- 자동 덱은 미지의 땅 카드를 세 장까지만 섞는다
+		local okCont = cont == nil or cont == own or (cont == "neutral" and lost < 3) -- 자동 덱은 소장 중립 카드를 세 장까지만 섞는다
 		if okCont and (copies[c.id] or 0) < (def(c.id).maxCopies or CB.MAX_COPIES) and spent + cost + left * 4 <= limit then
 			if CB.isHero(c.id) then
 				if heroes < 2 then heroes += 1 table.insert(ids, c.id) spent += cost copies[c.id] = (copies[c.id] or 0) + 1 end
@@ -488,7 +605,7 @@ function CB.recommend(book: any, style: string): { string }?
 				table.insert(ids, c.id)
 				spent += cost
 				copies[c.id] = (copies[c.id] or 0) + 1
-				if cont == "lost" then lost += 1 end
+				if cont == "neutral" then lost += 1 end
 			end
 		end
 	end

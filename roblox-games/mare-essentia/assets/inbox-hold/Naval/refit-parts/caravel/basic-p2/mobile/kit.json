@@ -1,0 +1,79 @@
+{
+  "ship": "caravel",
+  "variant": "mobile",
+  "sourceSHA256": "be5933add46afa258bf4ce9e158bdbb5e0ae51c1a36a64a02833d7df4a7dbc4b",
+  "baseSHA256": "c5510c69fb1bd4b5020e1cc268914fab68c69d2d87bf246e836414fecf5425c3",
+  "sourceLicense": "PROJECT_ORIGINAL_ART",
+  "cannon": "basic",
+  "plating": 2,
+  "anchor": "source-ship-origin",
+  "robloxRegistered": false,
+  "runtimeVerified": false,
+  "parts": [
+    {
+      "slot": "armor",
+      "file": "armor.glb",
+      "sha256": "9b2e9fe228e4e32ba02bcb91d6a1922f328cc57da074e9f16ebfa655952bb7ea",
+      "triangles": 2304,
+      "roles": [
+        "armor"
+      ]
+    },
+    {
+      "slot": "cannon_visual",
+      "file": "cannon_visual.glb",
+      "sha256": "151ea160b92abd8ca4cb90b64c81507301202164c5e27ee6ebb0d11d15386504",
+      "triangles": 208,
+      "roles": [
+        "cannons"
+      ]
+    },
+    {
+      "slot": "deck",
+      "file": "deck.glb",
+      "sha256": "593b592282dd1b7d6e2f6e205ad2858ae8a1f6684baa3943b8938f751c29752f",
+      "triangles": 7040,
+      "roles": [
+        "fittings",
+        "railings"
+      ]
+    },
+    {
+      "slot": "flags",
+      "file": "flags.glb",
+      "sha256": "61c411bdc108c25bdbba2e62c1912e9d8936a048d694f6309a4daf0ca6faaf74",
+      "triangles": 34,
+      "roles": [
+        "flags"
+      ]
+    },
+    {
+      "slot": "hull",
+      "file": "hull.glb",
+      "sha256": "ffe4bb03766839513b57c66c171a98c7c2d305eabf36e96cc8b18d16d16addb3",
+      "triangles": 12596,
+      "roles": [
+        "hull"
+      ]
+    },
+    {
+      "slot": "rigging",
+      "file": "rigging.glb",
+      "sha256": "7397030abffc6dea1c8cd28fdb70e178727ab36d28be8b97013e2f38ad502317",
+      "triangles": 1704,
+      "roles": [
+        "masts",
+        "rigging"
+      ]
+    },
+    {
+      "slot": "sails",
+      "file": "sails.glb",
+      "sha256": "2986eb42822c89c9e297af1249922e55f738f8348e91719fd6558be4b87c779b",
+      "triangles": 432,
+      "roles": [
+        "sails"
+      ]
+    }
+  ]
+}

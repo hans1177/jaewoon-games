@@ -1,5 +1,5 @@
 {
-  "version": 616,
+  "version": 619,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -7853,6 +7853,21 @@
     }
   },
   "changeRecord": {
+    "ownerRobloxOfficialBuildingScope20261214": {
+      "authority": "OWNER_DIRECTIVE_2026-12-14",
+      "policyPath": "ownerCanonicalRules.rule5.ownerRobloxOfficialSourceException",
+      "scope": "EXTEND_OFFICIAL_FREE_ROBLOX_SOURCE_EXCEPTION_TO_BUILDINGS_PROPS_ENVIRONMENT_AND_MATERIALS",
+      "existingExactLicensePublisherFreePricePublicBinaryRestrictionAndRuntimeGatesPreserved": true,
+      "implementationOrRuntimePassClaimed": false
+    },
+    "ownerRobloxOfficialSource20261214": {
+      "authority": "OWNER_DIRECTIVE_2026-12-14",
+      "policyPath": "ownerCanonicalRules.rule5.ownerRobloxOfficialSourceException",
+      "scope": "FREE_OFFICIAL_ROBLOX_AVATAR_RIG_MOTION_AND_ACCESSORY_SOURCES_PLATFORM_ONLY",
+      "publicRepositoryRestrictedBinaryCopyForbidden": true,
+      "existingCC0RuleOutsideScopeAndLicenseSecurityRuntimePromotionGatesPreserved": true,
+      "implementationOrRuntimePassClaimed": false
+    },
     "ownerMareResidentTrial20261203": {
       "authority": "OWNER_DIRECTIVE_2026-12-03",
       "policyPath": "assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial",
@@ -23313,6 +23328,94 @@
           "NATIVE_AUDIO_RUNTIME_QA"
         ],
         "otherMusicAndAssetsRemainCc0Only": true,
+        "outsideScopeRule5Unchanged": true
+      },
+      "ownerMareOriginalProductionException": {
+        "authority": "OWNER_DIRECTIVE_2026-12-14",
+        "enabled": true,
+        "scope": {
+          "gameId": "mare-essentia",
+          "platform": "ROBLOX",
+          "assetFamilies": "ALL_GAME_PRODUCTION_ASSET_FAMILIES"
+        },
+        "reason": "OWNER_AUTHORIZED_ALL_MARE_GAME_PRODUCTION_ORIGINALS_FOR_CREATION_REGISTRATION_AND_USE",
+        "overridesRule5Cc0OnlyForVerifiedProjectOriginals": true,
+        "license": "PROJECT_ORIGINAL_ART",
+        "individualOwnerApprovalRequired": false,
+        "productionAssetsOnly": true,
+        "practiceArtifactPromotionForbidden": true,
+        "freeOnly": true,
+        "requiredEvidence": [
+          "ACTUAL_PROJECT_ORIGINAL_BYTES_AND_AUTHORING_PROVENANCE",
+          "PROJECT_RIGHTS_AND_EXTERNAL_INPUT_LICENSES",
+          "EXACT_SOURCE_SHA256_AND_GIT_BLOB",
+          "EXISTING_FORMAT_GEOMETRY_CONTENT_SAFETY_AND_DUPLICATE_CHECKS",
+          "EXISTING_GAME_SPECIFIC_VISUAL_AND_MOBILE_QUALITY_REQUIREMENTS",
+          "ACTUAL_ROBLOX_ASSET_ID_AND_UNIVERSE_PERMISSION_BEFORE_USE"
+        ],
+        "registrationAndRuntimeVerificationSeparate": true,
+        "placeholderPrimitiveSubstitutionForbidden": true,
+        "blockedAndPreviouslySanctionedAssetsRemainExcluded": true,
+        "existingPipelineOnly": true,
+        "existingSecurityAndPromotionGatesPreserved": true,
+        "outsideScopeRule5Unchanged": true,
+        "implementationStatus": "POLICY_AUTHORIZED_EXISTING_REGISTRAR_CATEGORY_SUPPORT_MUST_BE_VERIFIED_AND_UPDATED"
+      },
+      "ownerRobloxOfficialSourceException": {
+        "authority": "OWNER_DIRECTIVE_2026-12-14",
+        "enabled": true,
+        "scope": {
+          "platform": "ROBLOX",
+          "assetFamilies": [
+            "CHARACTER",
+            "RIG",
+            "MOTION",
+            "ANIMATION",
+            "AVATAR_ACCESSORY",
+            "AVATAR_CLOTHING",
+            "BUILDING",
+            "PROP",
+            "ENVIRONMENT",
+            "MATERIAL"
+          ],
+          "officialPublisher": "Roblox Corporation",
+          "officialDistributionSources": [
+            "https://create.roblox.com/docs/avatar/resources",
+            "https://create.roblox.com/docs/animation/using",
+            "https://create.roblox.com/docs/art/characters/export-avatar-animations-from-maya",
+            "https://github.com/Roblox/creator-docs",
+            "https://github.com/Roblox/avatar",
+            "https://create.roblox.com/docs/resources/templates",
+            "https://create.roblox.com/docs/art/overview-studio",
+            "https://create.roblox.com/docs/tutorials/use-case-tutorials/modeling/assemble-modular-environments",
+            "https://create.roblox.com/store"
+          ]
+        },
+        "reason": "OWNER_AUTHORIZED_FREE_OFFICIAL_ROBLOX_SOURCE_REUSE_AND_ADAPTATION",
+        "licensePolicy": "EXACT_OFFICIAL_ASSET_LICENSE_AND_PERMITTED_ROBLOX_USE_MUST_BE_VERIFIED_BEFORE_ACQUISITION_OR_ADAPTATION",
+        "freeOnly": true,
+        "creatorStoreListingAloneDoesNotProveOfficialPublisherOrPermission": true,
+        "thirdPartyStoreAssetsRemainOutsideException": true,
+        "authorizedPrivateAcquisition": true,
+        "authorizedRobloxRuntimeReference": true,
+        "modificationAllowedOnlyWhenExactSourceLicensePermits": true,
+        "publicGitHubRestrictedSourceOrDerivativeBinaryForbidden": true,
+        "publicGitHubSourceMetadataAndAssetIdReferencesOnly": true,
+        "privateSourceStorageRequiresAuthorizedAccess": true,
+        "crossPlatformReuseForbidden": true,
+        "marketplaceRedistributionNotAuthorized": true,
+        "requiredEvidence": [
+          "OFFICIAL_PUBLISHER_AND_EXACT_SOURCE",
+          "EXACT_SOURCE_LICENSE_AND_TERMS",
+          "ORIGINAL_SHA256_AND_MODIFICATION_LINEAGE",
+          "ROBLOX_NATIVE_COMPATIBILITY",
+          "ACTUAL_ASSET_ID_AND_UNIVERSE_USE_PERMISSION_WHEN_REQUIRED",
+          "NATIVE_RUNTIME_MOBILE_AND_VISUAL_VERIFICATION_BEFORE_PROMOTION"
+        ],
+        "existingAcquisitionRegistrationAndVerificationPipelineOnly": true,
+        "sourceMetadataDoesNotProveAcquisition": true,
+        "unverifiedOrAmbiguousRightsBlockUse": true,
+        "existingSecurityAndPromotionGatesPreserved": true,
         "outsideScopeRule5Unchanged": true
       }
     },

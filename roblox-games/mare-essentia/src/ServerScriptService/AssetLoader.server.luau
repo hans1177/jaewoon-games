@@ -22,6 +22,10 @@ if not ok or type(ids) ~= "table" then
 	return
 end
 
+local OfficialAdvancedRig = require(ReplicatedStorage.Shared.OfficialAdvancedRig)
+ReplicatedStorage:SetAttribute("MareOfficialRigState", "PENDING")
+ReplicatedStorage:SetAttribute("MareBlockRigState", "PENDING")
+
 -- [승인된 무료 PBR 원본] 등록 Image ID가 모두 확인된 경우에만 원본 UV 메시의 표면을 보강한다.
 -- 원래 TextureID/SurfaceAppearance/MaterialVariant가 있는 메시, 복식 UV 없는 GLB는 손대지 않는다.
 -- 모델을 기존 MareAssets에 넣기 전 1회 적용하므로 클론·NPC 거리 갱신 비용은 증가하지 않는다.
@@ -94,6 +98,26 @@ local SHIP_V5_MATERIALS = {
 	lightgold = Enum.Material.Metal, silver = Enum.Material.Metal,
 	window = Enum.Material.Glass,
 }
+-- 원본 GLB의 재질값과 일치하는 두 등록 버전만 적용한다. 기존 72개 V5 팔레트는 유지한다.
+local SHIP_SILHOUETTE = {
+	["galleon-silhouette-v1"] = {
+		id = "galleon", meshCount = 44,
+		tints = {
+			darkwood = Color3.fromRGB(69, 43, 28), hull = Color3.fromRGB(130, 89, 56),
+			hull2 = Color3.fromRGB(148, 99, 61), bronze = Color3.fromRGB(163, 115, 59),
+			sail = Color3.fromRGB(232, 212, 168), sailshade = Color3.fromRGB(171, 143, 99),
+		},
+	},
+	["manila_galleon-silhouette-v1"] = {
+		id = "manila_galleon", meshCount = 42,
+		tints = {
+			darkwood = Color3.fromRGB(61, 48, 31), red = Color3.fromRGB(128, 82, 46),
+			hull2 = Color3.fromRGB(150, 115, 66), bronze = Color3.fromRGB(135, 107, 61),
+			sail = Color3.fromRGB(219, 209, 181), sailshade = Color3.fromRGB(171, 161, 135),
+		},
+	},
+}
+
 -- [게임 스크립트 권한] SurfaceAppearance.ColorMap은 플러그인 권한에서만 읽힌다. 읽기 실패 시 원본 PBR로 보고 보존한다.
 local function surfaceHasColorMap(sa: Instance?): boolean
 	if not sa then return false end
@@ -102,9 +126,10 @@ local function surfaceHasColorMap(sa: Instance?): boolean
 end
 
 local function restoreShipV5Materials(model, assetName)
-	-- [72척 원본·경량판만] 기존 선박·교역품·항구·인물·건물 재질은 건드리지 않는다.
-	if not (assetName:match("%-v5$") or assetName:match("%-v5%-mobile$")) then return 0, 0 end
+	local silhouette = SHIP_SILHOUETTE[assetName]
+	if not silhouette and not (assetName:match("%-v5$") or assetName:match("%-v5%-mobile$")) then return 0, 0 end
 	local restored, unrecognized = 0, 0
+	local roles = if silhouette then {} else nil
 	for _, piece in model:GetDescendants() do
 		if piece:IsA("MeshPart") then
 			-- 원본 제작기는 '선박ID_역할_재질'로 모든 개별 메시의 이름을 지정한다.
@@ -112,11 +137,19 @@ local function restoreShipV5Materials(model, assetName)
 			if not SHIP_V5_COLORS[material] and piece.Parent then
 				material = piece.Parent.Name:lower():match("_([%w]+)$")
 			end
-			local color = SHIP_V5_COLORS[material]
+			local role
+			if silhouette then
+				local prefix = silhouette.id .. "_"
+				local label = piece.Name:lower()
+				if label:sub(1, #prefix) ~= prefix and piece.Parent then label = piece.Parent.Name:lower() end
+				if label:sub(1, #prefix) == prefix then role, material = label:sub(#prefix + 1):match("^(%w+)_(%w+)$") end
+			end
+			local color = (silhouette and silhouette.tints[material]) or SHIP_V5_COLORS[material]
 			if color then
 				piece.Color = color
 				local surface = piece:FindFirstChildOfClass("SurfaceAppearance")
 				local textured = piece.TextureID ~= "" or (surface and surfaceHasColorMap(surface))
+					or (silhouette and piece.MaterialVariant ~= "")
 				-- [질감 보존] 승인된 PBR ColorMap은 제거하거나 새로 덮지 않는다.
 				-- 맵 없는 모델은 목재·천·금속의 기본 재질로 구분해 회색 평면처럼 보이지 않게 한다.
 				if not textured then
@@ -128,14 +161,22 @@ local function restoreShipV5Materials(model, assetName)
 						finish = if n:find("_flags_", 1, true) or n:find("_rigging_", 1, true) then Enum.Material.Fabric
 							else Enum.Material.WoodPlanks
 					end
+					if silhouette and (role == "sails" or role == "flags" or role == "rigging" and material == "rope") then
+						finish = Enum.Material.Fabric
+					end
 					if finish then piece.Material = finish end
 					if surface then surface.Color = color end
 				end
+				if roles and role then roles[role] = true end
 				restored += 1
 			else
 				unrecognized += 1
 			end
 		end
+	end
+	if silhouette then
+		model:SetAttribute("MareShipSilhouetteReady", restored >= silhouette.meshCount and unrecognized == 0
+			and roles.hull == true and roles.sails == true and roles.masts == true)
 	end
 	return restored, unrecognized
 end
@@ -220,6 +261,20 @@ local earlyMobParts = {
 	["People/outfit_cuff"] = true,
 	["People/outfit_boot"] = true,
 	["People/outfit_stole"] = true,
+	-- Existing resident models which are shared across multiple region prefixes.
+	["People/hair_mustache"] = true,
+	["People/hair_goatee"] = true,
+	["People/hair_beard_long"] = true,
+	["People/hair_beard_split"] = true,
+	["People/hair_beard_curly"] = true,
+	["People/hair_beard_coiled"] = true,
+	["People/acc_europe_bonnet"] = true,
+	["People/acc_europe_tricorn"] = true,
+}
+-- [등록 탐험 원본] 기존 대기열 순서만 조정한다. 프롤로그 대기 대상에는 넣지 않는다.
+local encounterOriginals = {
+	["Monsters/giant_chief"] = true, ["Monsters/ruin_guardian"] = true, ["Monsters/jungle_beast"] = true,
+	["Monsters/boss_g16"] = true, ["Monsters/boss_g42"] = true, ["Monsters/boss_g27"] = true, ["Monsters/boss_g32"] = true,
 }
 -- [R15 장착 실사] 실제 InsertService 로드 결과로 복식/액세서리 준비 상태를 분리한다.
 -- 등록번호의 존재와 실제 3D 모델 장착 가능 상태를 혼동하지 않는다.
@@ -233,7 +288,34 @@ for key, assetId in ids do
 	local kind, name = string.match(key, "^(%w+)/(.+)$")
 	-- UI 이미지(메뉴·교역품·초상화·도감/이벤트 원화)는 모델이 아니므로 InsertService에서 제외한다.
 	if kind and name and kind ~= "Menu" and kind ~= "Goods" and kind ~= "Portraits" and kind ~= "CardArt" and kind ~= "Materials" and type(assetId) == "number" and assetId > 0 then
-		table.insert(queue, { kind = kind, name = name, id = assetId, key = key, startup = startupModels[key] == true or earlyScenery[key] == true })
+		-- 등록된 선장 본체 의상은 일반 장식보다 먼저 로드한다. 시작 필수 모델 예산은 유지한다.
+		local captainNation, captainGarment
+		if kind == "People" then
+			captainNation = name:match("^outfit_captain_(.+)$")
+			if captainNation then
+				captainGarment = true
+			else
+				local sourceName = name:match("^captain_source_(.+)$")
+				local slotName = name:match("^captain_source_captain_(.+)$")
+					or (not sourceName and name:match("^captain_(.+)$"))
+				if slotName then
+					for _, suffix in { "_shoe_left", "_shoe_right", "_accessory", "_hat" } do
+						if slotName:sub(-#suffix) == suffix then
+							captainNation = slotName:sub(1, #slotName - #suffix)
+							break
+						end
+					end
+				elseif sourceName then
+					local east = { joseon = "korea", ming = "china", edo = "japan" }
+					local family = sourceName:match("^([a-z]+)_[mf]$")
+					captainNation = east[family] or sourceName
+					captainGarment = true
+				end
+			end
+		end
+		table.insert(queue, { kind = kind, name = name, id = assetId, key = key,
+			startup = startupModels[key] == true or earlyScenery[key] == true or name == OfficialAdvancedRig.modelName or name == OfficialAdvancedRig.blockModelName,
+			captainNation = captainNation, captainGarment = captainGarment })
 		if kind == "People" and string.sub(name, 1, 7) == "outfit_" then r15GarmentExpected += 1 end
 		if kind == "People" and string.sub(name, 1, 4) == "acc_" then r15AccessoryExpected += 1 end
 		if kind == "People" and string.sub(name, 1, 4) == "cc0_" then externalExpected += 1 end
@@ -243,12 +325,14 @@ end
 -- 최초 대기 대상과 실제 수입 순서를 일치시킨다. 기존 전체 큐·동시성은 유지한다.
 table.sort(queue, function(a, b)
 	if a.startup ~= b.startup then return a.startup end
-	local ap = if a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
+	local ap = if a.name == OfficialAdvancedRig.blockModelName then -3 elseif a.name == OfficialAdvancedRig.modelName then -2
+		elseif a.kind == "People" and (a.name == OfficialAdvancedRig.woodlandTop or a.name == OfficialAdvancedRig.workBoots) then -1.5 elseif a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
 		elseif a.kind == "Relics" and string.match(a.name, "^weapon%-") then 0.75
-		elseif earlyMobParts[a.key] then 0.8 else order[a.kind] or 99
-	local bp = if b.key == "Naval/ship-large" then -1 elseif b.key == "Naval/ship-medium" then 0 elseif earlyScenery[b.key] then 0.5
+		elseif earlyMobParts[a.key] then 0.8 elseif encounterOriginals[a.key] then 0.87 elseif a.captainGarment then 0.9 else order[a.kind] or 99
+	local bp = if b.name == OfficialAdvancedRig.blockModelName then -3 elseif b.name == OfficialAdvancedRig.modelName then -2
+		elseif b.kind == "People" and (b.name == OfficialAdvancedRig.woodlandTop or b.name == OfficialAdvancedRig.workBoots) then -1.5 elseif b.key == "Naval/ship-large" then -1 elseif b.key == "Naval/ship-medium" then 0 elseif earlyScenery[b.key] then 0.5
 		elseif b.kind == "Relics" and string.match(b.name, "^weapon%-") then 0.75
-		elseif earlyMobParts[b.key] then 0.8 else order[b.kind] or 99
+		elseif earlyMobParts[b.key] then 0.8 elseif encounterOriginals[b.key] then 0.87 elseif b.captainGarment then 0.9 else order[b.kind] or 99
 	if ap ~= bp then return ap < bp end
 	return a.key < b.key
 end)
@@ -273,11 +357,33 @@ if core and #queue > 0 then
 		-- 실제 항해 장면에서 사용하는 등록 소품만 공용 해상 우선 대상으로 삼는다.
 		local seaModels = {
 			["Naval/ship-medium"] = true, ["Naval/ship-large"] = true, ["Naval/boat-sail-a"] = true,
+			["Naval/cannon-ball"] = true,
 			["Naval/buoy"] = true, ["Naval/boat-row-small"] = true, ["Naval/palm-detailed-straight"] = true,
 			["Naval/ship-ghost"] = true, ["Naval/flag-high"] = true, ["Town/rock-wide"] = true,
+			["Naval/barrel"] = true, ["Naval/ship-wreck"] = true,
 			["Terrain/cliff-rock"] = true, ["Terrain/campfire-stones"] = true,
 			["Terrain/log-stack"] = true, ["Terrain/canoe"] = true,
 			["People/Worker_Male"] = true, ["Cargo/fish-large"] = true,
+			["Animals/discovery_seagull"] = true, ["Animals/discovery_whale"] = true,
+		}
+		-- Keep the approved pieces of the same facade kit close together for the
+		-- active port. This reorders the existing tail; it never extends startup waiting.
+		local facadeModules = {
+			["Town/kenney_grey_wall_01"] = true,
+			["Town/kenney_grey_window_square_01"] = true,
+			["Town/kenney_grey_window_round_01"] = true,
+			["Town/kenney_grey_window_narrow_01"] = true,
+			["Town/kenney_grey_door_round_01"] = true,
+			["Town/kenney_grey_arch_01"] = true,
+			["Town/kenney_wood_wall_01"] = true,
+			["Town/kenney_wood_window_square_01"] = true,
+			["Town/kenney_wood_door_01"] = true,
+			["Town/kenney_roof_straight_green_01"] = true,
+			["Town/kenney_roof_straight_red_01"] = true,
+			["Town/kenney_grey_door_square_01"] = true,
+			["Town/kenney_wood_door_round_01"] = true,
+			["Town/wall-window-shutters"] = true,
+			["Town/roof-gable-end"] = true,
 		}
 		for index, item in queue do
 			item.originalOrder = index
@@ -296,23 +402,44 @@ if core and #queue > 0 then
 		end
 		local function reorderPending()
 			if cursor > #queue then return end
-			local activePorts, activeTiers, activeCultures = {}, {}, {}
+			local activePorts, activeTiers, activeCultures, activeNations = {}, {}, {}, {}
 			for key, portId in core:GetAttributes() do
 				if string.sub(key, 1, 14) == "MareAssetPort_" and type(portId) == "string" and portTiers[portId] then
 					activePorts[portId] = true
 					activeTiers[portTiers[portId]] = true
+					local nation = portData.Ports[portId].country
+					if nation then activeNations[nation] = true end
 					local culture = cultures.REGION[portId]
 					if culture then activeCultures[culture] = true end
 				end
 			end
 			local active = next(activePorts) ~= nil
+			-- 현재 항구가 공용 원본을 쓰는 문화권이면 해당 헤어도 같은 우선순위로 로드한다.
+			-- Pose의 기존 공유 문화권 선택과 동일한 등록 원본만 사용한다.
+			local sharedHair = {
+				hair_swahili_male = activeCultures.creole, hair_swahili_female = activeCultures.creole,
+				hair_hanse_male = activeCultures.pacific or activeCultures.stone,
+				hair_colonial_female = activeCultures.stone,
+				hair_seasia_male = activeCultures.tropic, hair_med_female = activeCultures.tropic,
+			}
+			local europeHeadwear = activeCultures.britain or activeCultures.france or activeCultures.iberia
+				or activeCultures.italy or activeCultures.brick or activeCultures.hanse or activeCultures.med
+				or activeCultures.north or activeCultures.nordic or activeCultures.stone or activeCultures.england
+				or activeCultures.portugal or activeCultures.spain or activeCultures.netherlands
 			local tail = {}
 			for index = cursor, #queue do
 				local item = queue[index]
 				item.priority = if item.startup then 0
+					elseif item.kind == "People" and (item.name == OfficialAdvancedRig.woodlandTop or item.name == OfficialAdvancedRig.workBoots) then 0.45
 					elseif not active then 1
+					elseif item.captainNation and activeNations[item.captainNation] and item.captainGarment then 0.5
+					elseif item.captainNation and activeNations[item.captainNation] then 1
 					elseif item.portId and activePorts[item.portId] then 1
 					elseif item.culture and activeCultures[item.culture] then 1
+					elseif item.kind == "People" and (sharedHair[item.name] or (europeHeadwear and
+						(item.name == "acc_europe_bonnet" or item.name == "acc_europe_tricorn"))) then 1
+					elseif facadeModules[item.key] then 1.5
+					elseif item.captainGarment then 2
 					elseif seaModels[item.key] then 2
 					elseif item.portId and activeTiers[portTiers[item.portId]] then 3
 					elseif not item.portId then 4
@@ -388,8 +515,32 @@ for _ = 1, 12 do
 			if cursor > #queue then break end
 			local item = queue[cursor]
 			cursor += 1
+			local captainLoadFinished = false
+			if item.captainGarment then
+				task.delay(12, function()
+					if not captainLoadFinished then
+						warn("[CaptainWear][Server] LOAD_DELAY", game.PlaceVersion, item.key, item.id, "LoadAsset pending")
+					end
+				end)
+			end
 			local good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
-			if good and container then
+			if item.captainGarment and (not good or container == nil) then
+				local errorText = string.lower(tostring(container))
+				local denied = errorText:find("permission",1,true) or errorText:find("forbidden",1,true)
+					or errorText:find("not authorized",1,true) or errorText:find("not allowed",1,true)
+					or errorText:find("not approved",1,true) or errorText:match("%f[%d]40[13]%f[%D]")
+				local transient = container == nil or errorText:find("timeout",1,true)
+					or errorText:find("timed out",1,true) or errorText:find("temporar",1,true)
+					or errorText:find("throttl",1,true) or errorText:find("connection reset",1,true)
+					or errorText:match("%f[%d]429%f[%D]") or errorText:match("%f[%d]50[234]%f[%D]")
+				if transient and not denied then
+					warn("[CaptainWear][Server] LOAD_RETRY", game.PlaceVersion, item.key, item.id, tostring(container))
+					task.wait(0.75)
+					good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
+				end
+			end
+			captainLoadFinished = true
+			if good and typeof(container) == "Instance" then
 				local model = container:FindFirstChildWhichIsA("Model") or container
 				local group = library:FindFirstChild(item.kind)
 				if model:IsA("Model") and model:FindFirstChildWhichIsA("BasePart", true) and group then
@@ -540,6 +691,10 @@ for _ = 1, 12 do
 						if colored > 0 then shipColorModels += 1 end
 						shipColorParts += colored
 						shipUnknownParts += unknown
+					elseif item.kind == "Naval" and SHIP_SILHOUETTE[item.name] then
+						local colored, unknown = restoreShipV5Materials(model, item.name)
+						if studioAudit then print("[MareEssentia] ship silhouette " .. item.key .. " restored=" .. colored
+							.. " unnamed=" .. unknown .. " ready=" .. tostring(model:GetAttribute("MareShipSilhouetteReady"))) end
 					end
 					-- [실제 수입 재질 감사] GLB 9종이 Roblox에 들어온 상태 그대로 판별한다.
 					-- Runtime 모델에 임의 색을 칠하지 않으며 오직 Studio 진단값만 수집한다.
@@ -601,7 +756,45 @@ for _ = 1, 12 do
 						end
 					end
 					model.Name = item.name
+					-- This exact registrar-approved model uses native skinned pieces and Motor6Ds,
+					-- not an accessory cage. Keep the authored graph on the existing asset shelf.
+					local nativeEdo = item.key == "People/captain_source_edo_m" and item.id == 114182035150475
+						or (item.key == "People/captain_source_edo_f" and item.id == 74602038251488)
+					if item.kind == "People" and not nativeEdo then
+						-- 동일 등록번호의 실제 원본에 부착점·케이지가 있을 때만 공용 착용 구조로 정규화한다.
+						-- 기존 Model 선반 이름은 유지해 주민/선장/몬스터가 같은 원본을 참조한다.
+						local convertedOk, converted = pcall(OfficialAdvancedRig.convertWearable, model, item.name, nil, nil, Instance.new, Enum.AccessoryType)
+						if convertedOk and converted then
+							model.PrimaryPart = nil
+							for _, child in model:GetChildren() do child:Destroy() end
+							converted.Parent = model
+							model:SetAttribute("MareWearableConversion", converted:GetAttribute("MareWearableConversion"))
+						end
+					end
+					if item.kind == "People" and item.name == OfficialAdvancedRig.modelName then
+						-- The official sample is an asset-library reference, not Mare's player appearance.
+						-- Never install it as StarterCharacter; retain the existing spawn and outfit pipeline.
+						local okRig, complete = pcall(OfficialAdvancedRig.isComplete, model)
+						if okRig and complete then model:SetAttribute("MareOfficialRigJoints", 52) end
+						ReplicatedStorage:SetAttribute("MareOfficialRigState",
+							if not okRig then "VALIDATION_ERROR" elseif complete then "READY_52" else "INCOMPLETE_ORIGINAL")
+						ReplicatedStorage:SetAttribute("MareOfficialRigScope", "LIBRARY_ONLY")
+						if not okRig then warn("[MareEssentia] official R15+ validation error", complete) end
+					end
 					model.Parent = group
+					if item.captainGarment then
+						print("[CaptainWear][Server] LOAD_OK", game.PlaceVersion, item.key, item.id, model.Name)
+					end
+					if item.kind == "People" and item.name == OfficialAdvancedRig.blockModelName then
+						-- 기존 등록 블록형 원본만 사용한다. 일반 FBX 모델을 완성된 R15+로 오인하지 않는다.
+						-- The registered source and the player's installed StarterCharacter have separate lifecycles.
+						-- An existing StarterCharacter must stay intact, but must not disqualify the verified NPC source.
+						local validOk, complete = pcall(OfficialAdvancedRig.isComplete, model)
+						if validOk and complete then model:SetAttribute("MareOfficialRigJoints", 52) end
+						local blockOk, status = pcall(OfficialAdvancedRig.installStarter, model, game:GetService("StarterPlayer"), CFrame.identity)
+						ReplicatedStorage:SetAttribute("MareBlockRigState", if blockOk then status else "VALIDATION_ERROR")
+						if not blockOk or status ~= "READY_52" then warn("[MareEssentia] 블록형 R15+ 신체 미적용", status) end
+					end
 					if item.kind == "People" and string.sub(item.name, 1, 7) == "outfit_" then r15GarmentLoaded += 1 end
 					if item.kind == "People" and string.sub(item.name, 1, 4) == "acc_" then r15AccessoryLoaded += 1 end
 					if item.kind == "People" and string.sub(item.name, 1, 4) == "cc0_" then externalLoaded += 1 end
@@ -616,10 +809,22 @@ for _ = 1, 12 do
 			else
 				failed += 1
 				if #failedKeys < 24 then table.insert(failedKeys, item.key .. ":LOAD_FAILED") end
-				warn("[MareEssentia] 모델 불러오기 실패", item.key, item.id, container)
+				if item.captainGarment then
+					warn("[CaptainWear][Server] LOAD_FAILED", game.PlaceVersion, item.key, item.id, tostring(container))
+				else
+					warn("[MareEssentia] 모델 불러오기 실패", item.key, item.id, container)
+				end
 			end
 			pending -= 1
 			if item.startup then priorityPending -= 1 end
+			if item.kind == "People" and item.name == OfficialAdvancedRig.modelName
+				and ReplicatedStorage:GetAttribute("MareOfficialRigState") == "PENDING" then
+				ReplicatedStorage:SetAttribute("MareOfficialRigState", "LOAD_FAILED")
+			end
+			if item.kind == "People" and item.name == OfficialAdvancedRig.blockModelName
+				and ReplicatedStorage:GetAttribute("MareBlockRigState") == "PENDING" then
+				ReplicatedStorage:SetAttribute("MareBlockRigState", "LOAD_FAILED")
+			end
 			if item.kind == "People" and (string.sub(item.name, 1, 7) == "outfit_"
 				or string.sub(item.name, 1, 4) == "acc_") then
 				ReplicatedStorage:SetAttribute("MareR15GarmentsLoaded", r15GarmentLoaded)

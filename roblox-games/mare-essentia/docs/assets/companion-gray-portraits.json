@@ -1,0 +1,396 @@
+{
+  "tile": {
+    "w": 240,
+    "h": 315
+  },
+  "atlasPages": {
+    "01": {
+      "w": 1024,
+      "h": 1024
+    },
+    "02": {
+      "w": 1024,
+      "h": 1024
+    },
+    "03": {
+      "w": 1024,
+      "h": 1024
+    },
+    "04": {
+      "w": 256,
+      "h": 340
+    }
+  },
+  "cells": {
+    "c_banks": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 8,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_banks",
+      "sourceAssetId": "115080028316820",
+      "sourceSha256": "19beb5df3c0ab38221cbe73619714596b6d2f030cd02d8d404c14d696fbba9bf"
+    },
+    "c_boyle": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 264,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_boyle",
+      "sourceAssetId": "88544075880573",
+      "sourceSha256": "2d56108b3e7318f207399142e91a5105237e5b3b8dd78777f87d1f06f2b8aaa2"
+    },
+    "c_franklin": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 520,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_franklin",
+      "sourceAssetId": "94755281500371",
+      "sourceSha256": "d89041c6396fe494889d0862817807775396b8b291103e9755258bf7b4c68791"
+    },
+    "c_galileo": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 776,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_galileo",
+      "sourceAssetId": "76718156493978",
+      "sourceSha256": "121c3b0c4fd7b8a4f442c4d756f7c6cc72ced8e01ff02f77c12019241272192c"
+    },
+    "c_halley": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 8,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_halley",
+      "sourceAssetId": "75232707114965",
+      "sourceSha256": "751362eb909012e9d525a68af86a7fe699885b2316c6794c7a075ecfe294fe87"
+    },
+    "c_harrison": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 264,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_harrison",
+      "sourceAssetId": "134960968485860",
+      "sourceSha256": "15e4e9f53599678ca26e2ae4088dd635b0d6818e71226cbc113f11744aea0254"
+    },
+    "c_huygens": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 520,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_huygens",
+      "sourceAssetId": "84332682636259",
+      "sourceSha256": "832e71211a6976ec76bd7c57568bc3934f6992281eb47182c68eea90f469a58d"
+    },
+    "c_leeuwenhoek": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 776,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_leeuwenhoek",
+      "sourceAssetId": "117106529396739",
+      "sourceSha256": "20c2e33164b2eda7c9940f52efa5f317feb933640fa3c33d1917cf7e6fa948f7"
+    },
+    "c_lind": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 8,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_lind",
+      "sourceAssetId": "96173954913177",
+      "sourceSha256": "7c2858ee4eaf1c4aa3872ab8554402b0ca3a5102767fbec69b8c9c0889f4d902"
+    },
+    "c_linnaeus": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 264,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_linnaeus",
+      "sourceAssetId": "132400679490207",
+      "sourceSha256": "dd71dae437b4c498f7ed1e2e27368e049ab37c6c2e5a9ee468b5e40975fadb34"
+    },
+    "c_merian": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 520,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_merian",
+      "sourceAssetId": "111258441615500",
+      "sourceSha256": "ec06356dec7a6f2e6e61f08558700ee6bf3c17a312d8186671cd5d567ad86e4e"
+    },
+    "c_newton": {
+      "asset": "CardArt/ui_mare_companion_gray_01",
+      "x": 776,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_newton",
+      "sourceAssetId": "72327856748254",
+      "sourceSha256": "5ebcaeecc43ebf4e603a1e00301dc9fc7f97f40be8123774dc9553af4855c4c5"
+    },
+    "c_papin": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 8,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_papin",
+      "sourceAssetId": "95161305861207",
+      "sourceSha256": "14e011c3cdff126934a001f33f0891ae155f1472f5b683e70ad0db328e2b83b3"
+    },
+    "c_wren": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 264,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_c_wren",
+      "sourceAssetId": "108556667980084",
+      "sourceSha256": "36076be040af53df46d5706f0dd1382907c917e563770f20d1d1418452368914"
+    },
+    "h_england": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 520,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_england",
+      "sourceAssetId": "138338788742403",
+      "sourceSha256": "acc9b28889cb60dc39188209548aa3d40c9bf25d807cd32a297cf5cc3a6376f7"
+    },
+    "h_france": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 776,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_france",
+      "sourceAssetId": "90303686538529",
+      "sourceSha256": "e0298e2ab86d109ca58cbbdf09e8fc5d282b8ddd355664b608af7ad65bc1412b"
+    },
+    "h_japan": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 8,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_japan",
+      "sourceAssetId": "85257912407887",
+      "sourceSha256": "8d7b73ea675567a43a82b1b4fa1f984f904d0c262a88afdcf36fef4250d23f74"
+    },
+    "h_malabar": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 264,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_malabar",
+      "sourceAssetId": "109406407032132",
+      "sourceSha256": "09068d82ec9d0085bb4ed152f15e79af030e40898549499777ebe43b85573d9f"
+    },
+    "h_netherlands": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 520,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_netherlands",
+      "sourceAssetId": "80803963889762",
+      "sourceSha256": "db42e07bf1c554142449997b5218addf260d009619984a91ae25af050b1bbf41"
+    },
+    "h_new_spain": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 776,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_new_spain",
+      "sourceAssetId": "71761250817276",
+      "sourceSha256": "18f13a334f951ffac5c2093e89596707fc54f69921b6d13aa46383cc03d9c8d1"
+    },
+    "h_ottoman": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 8,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_ottoman",
+      "sourceAssetId": "134353550183542",
+      "sourceSha256": "b0482fe62dbe5f77b0d19ebe6d51455e60b48da8652411ed2b034cfaebcc87b6"
+    },
+    "h_portugal": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 264,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_portugal",
+      "sourceAssetId": "78006421704605",
+      "sourceSha256": "dda0a1aafcc2d89cd8ac6a8579670070afddf3a5ff0cb4c177c515dc85bd9367"
+    },
+    "h_swahili": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 520,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_h_swahili",
+      "sourceAssetId": "85076102757205",
+      "sourceSha256": "5fa5ad9d71501f33f5d77e8a4ee7e3552133c153d5d6fa60cdbaaba162be7af2"
+    },
+    "t_bhikkhuni": {
+      "asset": "CardArt/ui_mare_companion_gray_02",
+      "x": 776,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_bhikkhuni",
+      "sourceAssetId": "71096337920064",
+      "sourceSha256": "e46fa8de4db8b060ebf482516c49bab23d1f44ad809717e4f11c97833da136d4"
+    },
+    "t_boatswain": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 8,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_boatswain",
+      "sourceAssetId": "112476136708527",
+      "sourceSha256": "bdcbc9e1c74f098e1e73edf60bd87a0eff73fa7a1b628a60d153b2aa826c2f8c"
+    },
+    "t_gunner": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 264,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_gunner",
+      "sourceAssetId": "76631446011177",
+      "sourceSha256": "98d0a7ffcb8ca3ff616c24bbf4c4bfffcaca3c0c3750bce1b005dae8d228c69e"
+    },
+    "t_helmsman": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 520,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_helmsman",
+      "sourceAssetId": "124228337881992",
+      "sourceSha256": "4cf91593fa984fe3c2ab7a9e67bd8aa41a81263583ef06a93c563d0eda24c553"
+    },
+    "t_master_gunner": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 776,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_master_gunner",
+      "sourceAssetId": "140447449792348",
+      "sourceSha256": "7fae649d051671b54509f7707777080eb41f78e2bfff2ee9eddd2037b637af79"
+    },
+    "t_mate": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 8,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_mate",
+      "sourceAssetId": "122574121330531",
+      "sourceSha256": "e0ea51e5ad3fb6390ef5ba4f704e99b8ecb5716e31450320170b2b742d9777b9"
+    },
+    "t_monk": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 264,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_monk",
+      "sourceAssetId": "94103361622744",
+      "sourceSha256": "66d96f0cd555f00e80acf54c0615391e85ff14b78b78b9848b15f4fb5c15be5b"
+    },
+    "t_navigator": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 520,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_navigator",
+      "sourceAssetId": "71041509626494",
+      "sourceSha256": "9039a7119a764817e3aae1fecc1179bc2cb6c517221281b4708f3e6016fadef1"
+    },
+    "t_nun": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 776,
+      "y": 352,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_nun",
+      "sourceAssetId": "122889004419217",
+      "sourceSha256": "35ced25b60a556f49e13a76c667af2033f45caf2306b665b325e0cf38e2981d2"
+    },
+    "t_pilgrim": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 8,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_pilgrim",
+      "sourceAssetId": "127875996720711",
+      "sourceSha256": "48f3eb9680d884e68126ba5ef5e849a8bd92e07dd14d2bcb2fa87bbce8c932f1"
+    },
+    "t_priest": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 264,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_priest",
+      "sourceAssetId": "73448899591286",
+      "sourceSha256": "4658386a2becbf24523647f015a2903cb8e0d47bfd69c1453dbff70371b11153"
+    },
+    "t_purser": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 520,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_purser",
+      "sourceAssetId": "92326144459584",
+      "sourceSha256": "ac05438bf1419188963a98f79b6f4af6ef0b25db0a80f689feda0fcff5d69885"
+    },
+    "t_scribe": {
+      "asset": "CardArt/ui_mare_companion_gray_03",
+      "x": 776,
+      "y": 692,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_scribe",
+      "sourceAssetId": "78893615616334",
+      "sourceSha256": "7e504350ca5970509f71acbada213d08c82c5df9a1d87e96dbb42a797d6db3b8"
+    },
+    "t_surgeon": {
+      "asset": "CardArt/ui_mare_companion_gray_04",
+      "x": 8,
+      "y": 12,
+      "w": 240,
+      "h": 315,
+      "source": "Portraits/comp_t_surgeon",
+      "sourceAssetId": "87232843122968",
+      "sourceSha256": "becef17ca84c6c96462223f55d2cb2f3f30b59c14ca479ce9c8e0dccb1018fc5"
+    }
+  }
+}

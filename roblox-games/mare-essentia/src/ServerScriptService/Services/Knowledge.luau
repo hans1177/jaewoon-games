@@ -3,8 +3,13 @@
 -- 지식 트리 서비스: 발견한 카드를 학자에게 보고해 "이해"로 바꾼다. 따로 수락할 필요는 없다.
 -- 선행 지식을 이해해야 다음 지식을 보고할 수 있고, 이해한 지식은 항해·화력·교역품 값에 효과를 준다.
 
+local TheatreExchange = require(script.Parent.TheatreExchange)
+local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
+
 return function(D, S)
+	local busanFarm = D.Sites and D.Sites.BusanFarmStudy
 	local K = D.KnowledgeTree
+	local theatre = TheatreExchange.create(D, S)
 
 	-- 교역품 값 보너스: 지식(최대 +40%)에 기록한 인물의 인연(최대 +8%)을 곱한다
 	local function goodsMult(state, goodId)
@@ -101,8 +106,42 @@ return function(D, S)
 				return false, string.format("지금(%d년)은 만날 수 없어요", year)
 			end
 		end
+		if p.cultivationGoodId ~= nil then
+			local cultivation = if p.cultivationGoodId == "potato" then D.PotatoCultivation
+				elseif p.cultivationGoodId == "maize" then D.MaizeCultivation elseif p.cultivationGoodId == "apple" then D.AppleOrchardStudy else nil
+			if cultivation then return cultivation.report(D, S, state, p) end
+			return false, "현재 재배 연구 안내를 열 수 없어요."
+		end
 		local reporter = if general then "항구 서재" else scholar.name
 		local discs = if general then {} else scholarDisciplines(scholar)
+		state.reported=state.reported or {}
+		local exact = if type(p.cardId)=="string" then K.ById[p.cardId] else nil
+		if p.cardId~=nil and not exact then return false,"보고할 지식을 확인할 수 없어요" end
+		local workshopReportBlock = exact and WorkshopResearchProof.reportBlock(D, S, state, exact.id)
+		if workshopReportBlock then return false, workshopReportBlock end
+		if exact and busanFarm and exact.id == busanFarm.cardId then
+			if not general then return false, "부산 서재의 현지 재배 연구 안내에서 보고해 주세요." end
+			local why = busanFarm.reportBlock(D, S, state, exact.id)
+			if why then return false, why end
+			if busanFarm.localReport(state) then return false, "부산 논벼 관찰은 이미 서재에 보고했어요." end
+			if not busanFarm.recordReport(state) then return false, "부산의 현지 보고 기록을 남기지 못했어요." end
+			return true, "부산 학자가 논벼 기록을 검토했어요. 같은 서재에서 직파와 물길을 연구할 수 있어요."
+		end
+		if exact and busanFarm and exact.id == busanFarm.studyId then
+			return false, "이 문헌은 부산 농장의 현지 연구 기록으로 남아요."
+		end
+		if exact and (K.status(state,exact)~="ready" or (not general and not table.find(discs,exact.disc))) then
+			return false,"이 지식은 아직 보고할 수 없어요"
+		end
+		if exact and WorkshopResearchProof.isOptional(exact.id) then
+			if not general then return false, "암스테르담 서재의 유가공 연구 안내에서 직접 보고해 주세요." end
+			state.reported[exact.id] = true
+			if not WorkshopResearchProof.onReport(D, S, state, exact.id) then
+				state.reported[exact.id] = nil
+				return false, "현지의 유가공 연구 보고를 기록하지 못했어요."
+			end
+			return true, "암스테르담 서재에 유가공 기록을 보고했어요. 같은 항구 공방에서 기존 치즈 가공법에 사용할 수 있어요."
+		end
 		if not general and #discs == 0 then
 			return false, "이 학자는 보고를 받지 않아요"
 		end
@@ -115,15 +154,17 @@ return function(D, S)
 		for _ = 1, #K.Nodes do
 			local progressed = false
 			for _, node in K.Nodes do
-				if not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready" then
-					state.reported[node.id] = true
-					progressed = true
-					if S.Econ and S.Econ.teach then
+				local localCourse = busanFarm and (node.id == busanFarm.cardId or node.id == busanFarm.studyId)
+				if not localCourse and not WorkshopResearchProof.isOptional(node.id) and (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready"
+					and not WorkshopResearchProof.reportBlock(D, S, state, node.id) then
+					state.reported[node.id]=true
+					progressed=true
+					if node.id ~= WorkshopResearchProof.cardId and S.Econ and S.Econ.teach then
 						S.Econ.teach(state, state.portId, node.disc, S.Pace.RARITY_DAYS[D.Cards.ById[node.id] and D.Cards.ById[node.id].rarity or "Common"] or 1)
 					end
 					paceDays += S.Pace.RARITY_DAYS[D.Cards.ById[node.id] and D.Cards.ById[node.id].rarity or "Common"] or 1
 					local card = D.Cards.ById[node.id]
-					local fame = FAME[card and card.rarity or "Common"] or 3
+					local fame = if node.id == WorkshopResearchProof.cardId then 0 else (FAME[card and card.rarity or "Common"] or 3)
 					local coins = fame * 8
 					state.fame += fame
 					state.coins += coins
@@ -134,6 +175,7 @@ return function(D, S)
 						line ..= " — " .. node.fx.label
 					end
 					table.insert(msgs, line)
+					if node.id == WorkshopResearchProof.cardId then WorkshopResearchProof.onReport(D, S, state, node.id) end
 				end
 			end
 			if not progressed then break end
@@ -652,6 +694,10 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
+	function handlers.TheatreExchange(state, payload)
+		return theatre.play(state, payload)
+	end
+
 	-- 화면용 요약
 	local function viewOf(state)
 		local out = { disciplines = {}, speedBonus = K.speedBonus(state), cannonBonus = K.cannonBonus(state), upgrades = {} }
@@ -685,6 +731,8 @@ return function(D, S)
 		end
 		guide.localTargets = {}
 		for _, node in K.Nodes do
+			local course = D.Sites and D.Sites.BusanFarmStudy
+			if course and (node.id == course.cardId or node.id == course.studyId) then continue end
 			if state.discovered[node.id] and not K.understood(state, node.id) then
 				local status, missing = K.status(state, node)
 				if status == "ready" then
@@ -750,10 +798,13 @@ return function(D, S)
 		out.reportGuide = guide
 		for _, d in K.Disciplines do
 			local nodes, done, total, hidden = {}, 0, 0, 0
+			local primaryReady = false
+			local teaching = S.Econ and S.Econ.DISC_TECH and S.Econ.DISC_TECH[d.id]
 			for _, node in K.Nodes do
 				if K.belongsToDiscipline(node, d.id) then
 					total += 1
 					local st, missing = K.status(state, node)
+					if node.disc == d.id and st == "ready" then primaryReady = true end
 					if st == "done" then
 						done += 1
 					end
@@ -787,6 +838,7 @@ return function(D, S)
 			local parent = d.parent and K.DisciplineById[d.parent]
 			table.insert(out.disciplines, {
 				id = d.id, name = d.name, summary = d.summary, done = done, total = total, nodes = nodes, hidden = hidden,
+				governanceReportReady = primaryReady and teaching ~= nil and (teaching.gov or 0) > 0,
 				era = d.era, parentName = parent and parent.name or nil, open = isOpen, openAt = d.openAt, parentDone = parentDone or 0,
 				mastery = mastery,
 			})
@@ -877,6 +929,7 @@ return function(D, S)
 			end
 			local lastExpo = a.last["expo:" .. state.portId]
 			out.academy = {
+				theatre = theatre.view(state), theatrePrograms = theatre.programs(state),
 				research = math.floor(r * 100 + 0.5), harborLevel = lvl, disciplines = names, present = pres,
 				presentMin = PRESENT_MIN, presented = a.presented, expos = a.expos, joint = a.joint or 0,
 			buildings = (function()

@@ -529,7 +529,9 @@ export function validateReview(value, frameNames, contract, availableAnchors = n
       row.evidence.trim().length < 12 || row.evidence.length > 500)
       throw Error('ISSUE_EVIDENCE_INVALID');
     return {category: row.category, severity: row.severity, screenshot: row.screenshot,
-      evidenceSha256: digest(row.evidence.trim())};
+      evidenceSha256: digest(row.evidence.trim()),
+      ...(row.category === 'npc-clothing' && ['CLIPPING_SUSPECTED','ATTACHMENT_SUSPECTED','OTHER'].includes(row.observation)
+        ? {observation: row.observation, verificationStatus: 'PENDING_INDEPENDENT_REVIEW'} : {})};
   });
   const files = new Set(), usedAnchors = new Set();
   const edits = response.edits.map(row => {
@@ -722,6 +724,7 @@ export async function reviewNemotron({fetchImpl = globalThis.fetch} = {}) {
     'materials, lighting, HUD, menus, portraits, motion, trade goods previews, shipyard, ' +
     'cargo, inventory, quests, codex, research and facility-menu composition where visually justified. ' +
     'For visible trade cargo, check whether the item is recognizable, correctly scaled, grounded without clipping, and has believable materials. Flag weak models as issues tied to the actual frame for source review. Skip cargo that is not shown. ' +
+    'For npc-clothing issues only, include observation CLIPPING_SUSPECTED for apparent body penetration, ATTACHMENT_SUSPECTED for displaced or detached clothing, or OTHER. Do not infer an asset ID or source hash from a screenshot. A suspected visual issue is not a verified failure. Retain such issues even if no source edit is justified. ' +
     'Exclude standalone card battles, card decks, card art, and card-specific UI from all review and edits. ' +
     'Never create primitives, placeholder models, new art assets, URLs or unlicensed assets. ' +
     'Only change visual constants on EXISTING exact source lines shown in anchors. ' +
@@ -746,6 +749,8 @@ export async function reviewNemotron({fetchImpl = globalThis.fetch} = {}) {
   // [메인] 가장 적합한 무료 전문가부터 시도하고 한도/출력 오류면 다른 무료 전문가에게 넘긴다.
   // 유료/안전 거부가 발견되면 중단. 동일 모델에 재시도 폭증·유료 전환 없음.
   const routeLimit = policy.directVisualDesign.freeSpecialistPool.maxCallsPerCapture;
+  // [복장 관찰 보존] 소스 수정이 없어도 검토 후보는 기존 보고서에 남긴다.
+  const clothingObservations = new Map();
   for (const model of freeModels.slice(0, routeLimit)) {
     const previousCount = designRuntime.usageWindow.calls[model.provider] || 0;
     if (previousCount >= DAILY_LIMIT[model.provider]) continue;
@@ -773,6 +778,14 @@ export async function reviewNemotron({fetchImpl = globalThis.fetch} = {}) {
       designRuntime.cooldowns[model.id] = new Date(Date.now() + 1800000).toISOString();
       continue;
     }
+    for (const issue of reviewed.issues) {
+      if (issue.category !== 'npc-clothing' || !issue.observation || issue.observation === 'OTHER') continue;
+      const key = [issue.screenshot,issue.observation,model.provider].join('|');
+      if (clothingObservations.has(key) || clothingObservations.size >= 16) continue;
+      clothingObservations.set(key,{...issue,provider:model.provider,model:model.model,
+        frameSha256:proofs.find(photo=>photo.name===issue.screenshot)?.sha256,
+        responseSha256:digest(result.text),verified:false,reusable:false});
+    }
     const originals = Object.fromEntries([...new Set(reviewed.edits.map(edit => edit.path))]
       .map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')]));
     let candidate;
@@ -788,6 +801,7 @@ export async function reviewNemotron({fetchImpl = globalThis.fetch} = {}) {
       selectedRole: designRoleForFrames(photos.map(photo => photo.name)),
       rawResponseSha256: digest(result.text),
       issues: reviewed.issues, edits: candidate.changes,
+      clothingObservations: [...clothingObservations.values()],
       sourceHashes: [...candidate.files].map(([file, content]) =>
         ({path: file, beforeSha256: digest(originals[file]), afterSha256: digest(content)})),
       candidateOnly: true, independentQaPassed: false, afterStudioPassed: false,
@@ -801,6 +815,7 @@ export async function reviewNemotron({fetchImpl = globalThis.fetch} = {}) {
     return record('CANDIDATE_EDITED', evidence);
   }
   return record('REVIEWED_NO_VERIFIED_EDIT', {frames: proofs,
+    clothingObservations: [...clothingObservations.values()],
     independentQaPassed: false, afterStudioPassed: false, releasePassed: false});
 }
 

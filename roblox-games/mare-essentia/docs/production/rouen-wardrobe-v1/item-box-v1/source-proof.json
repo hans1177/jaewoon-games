@@ -1,0 +1,181 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "styleSource": "Owner-approved Mare item-box concept, 2026-12-12",
+  "robloxWrapLayerVerified": false,
+  "robloxNativeClothingSku": false,
+  "notes": "Original in-game R15 garments with mesh segments anchored to the named part; do not treat Model registrations, concept art or garment authoring as native Roblox Marketplace clothing. Paid listings stay disabled.",
+  "assets": [
+    {
+      "id": "admiral_dress",
+      "donor": "france",
+      "donorId": "113423509095571",
+      "kind": "People",
+      "name": "captain_source_itembox_admiral_dress",
+      "path": "national-v2/garments/itembox-admiral-dress.glb",
+      "blob": "822116975484ea2c6adaa3c30adfe365b5a5ee7d",
+      "meta": {
+        "triangles": 8360,
+        "meshes": 17,
+        "anchors": [
+          "LowerTorso",
+          "UpperTorso",
+          "RightLowerArm",
+          "RightUpperArm",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "RightLowerLeg",
+          "RightUpperLeg",
+          "LeftLowerLeg",
+          "LeftUpperLeg"
+        ],
+        "bounds": [
+          [
+            -0.634076,
+            -0.431713,
+            -0.257118
+          ],
+          [
+            0.63066,
+            1.6,
+            0.239722
+          ]
+        ],
+        "frame": {
+          "bodyBottom": -0.28,
+          "bodyTop": 1.54
+        },
+        "usedMaterials": [
+          "ink_navy_wool",
+          "dark_lapis_facing",
+          "aged_gold_thread",
+          "dark_coal_breeches"
+        ]
+      },
+      "donorSha256": "ca17c487538a04ae4cb8ff07fc96da07984c01885a9a00bc8e31751bcc2bfde1"
+    },
+    {
+      "id": "harbor_evening",
+      "donor": "venice",
+      "donorId": "109472626052479",
+      "kind": "People",
+      "name": "captain_source_itembox_harbor_evening",
+      "path": "national-v2/garments/itembox-harbor-evening.glb",
+      "blob": "9bb6f3dea8dce6d2b8aebfe63edccbe47a970f68",
+      "meta": {
+        "triangles": 6624,
+        "meshes": 17,
+        "anchors": [
+          "LowerTorso",
+          "UpperTorso",
+          "RightLowerArm",
+          "RightUpperArm",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "RightLowerLeg",
+          "RightUpperLeg",
+          "LeftLowerLeg",
+          "LeftUpperLeg"
+        ],
+        "bounds": [
+          [
+            -0.645038,
+            -0.28,
+            -0.265854
+          ],
+          [
+            0.641362,
+            1.6,
+            0.264012
+          ]
+        ],
+        "frame": {
+          "bodyBottom": -0.28,
+          "bodyTop": 1.54
+        },
+        "usedMaterials": [
+          "forest_wool",
+          "old_ivory_brocade",
+          "olive_brocade",
+          "dark_coal_breeches",
+          "parchment_cravat",
+          "pale_linen"
+        ]
+      },
+      "donorSha256": "4dc4b6efa8a618965dfe3c83e6d2a73a5658a9cd3b505cd10b1f3a8f90f215fe"
+    },
+    {
+      "id": "explorer_cloak",
+      "donor": "denmark",
+      "donorId": "95614580750458",
+      "kind": "People",
+      "name": "captain_source_itembox_explorer_cloak",
+      "path": "national-v2/garments/itembox-explorer-cloak.glb",
+      "blob": "c6dcfd92c713ecf6e0cccaff62c1014f87e3ab1b",
+      "meta": {
+        "triangles": 10668,
+        "meshes": 19,
+        "anchors": [
+          "LowerTorso",
+          "UpperTorso",
+          "RightLowerArm",
+          "RightUpperArm",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "RightLowerLeg",
+          "RightUpperLeg",
+          "LeftLowerLeg",
+          "LeftUpperLeg",
+          "Head"
+        ],
+        "bounds": [
+          [
+            -0.684255,
+            -0.28,
+            -0.26256
+          ],
+          [
+            0.679649,
+            2.049158,
+            0.508731
+          ]
+        ],
+        "frame": {
+          "bodyBottom": -0.28,
+          "bodyTop": 1.54
+        },
+        "usedMaterials": [
+          "rust_wool_outside",
+          "moss_under_tunic",
+          "warm_black_lining",
+          "dark_rust_lining",
+          "worn_rust_seams",
+          "antiqued_bronze_clasp"
+        ]
+      },
+      "donorSha256": "c35b3e0cd0f8df837a1b0a8993f9b5183a35a0361f4e3d9523ac005a7714678a"
+    }
+  ],
+  "geometryReadback": {
+    "admiral_dress": {
+      "bad": 0,
+      "degenerate": 0,
+      "tris": 8360,
+      "validNames": true,
+      "newPbr": 4
+    },
+    "harbor_evening": {
+      "bad": 0,
+      "degenerate": 0,
+      "tris": 6624,
+      "validNames": true,
+      "newPbr": 6
+    },
+    "explorer_cloak": {
+      "bad": 0,
+      "degenerate": 0,
+      "tris": 10668,
+      "validNames": true,
+      "newPbr": 6
+    }
+  }
+}
