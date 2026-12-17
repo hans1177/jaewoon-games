@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "company-system-ai-queue",
-  "policy": "FULL_PROCESS_EXTERNAL_AI_VIBE_COLLABORATION_WITH_VIBE_CAUSAL_LEARNING",
+  "policy": "PRIMARY_AI_SUPERVISED_FREE_EXTERNAL_AI_SYSTEM_WORK",
   "worker": "tools/company-system-ai-worker.mjs",
   "tasks": [
     {
@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50159704500:1",
+      "reservedAt": "2026-12-17T21:27:28.103Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -3687,7 +3687,8 @@
         "system-ai-handoff-to-reservation:system-ai:50141050007:1",
         "actions-run:50141050007",
         "system-ai-handoff-to-reservation:system-ai:50147784585:1",
-        "system-ai-handoff-from-reservation:system-ai:50147784585:1"
+        "system-ai-handoff-from-reservation:system-ai:50147784585:1",
+        "system-ai-handoff-to-reservation:system-ai:50159704500:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -3703,7 +3704,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-17T21:03:03.415Z"
+      "updatedAt": "2026-12-17T21:27:28.103Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -117330,7 +117331,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117373,12 +117374,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50159704500:1",
+      "reservedAt": "2026-12-17T21:27:28.103Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -125306,15 +125307,18 @@
         "system-ai-handoff-to-reservation:system-ai:50026130140:1",
         "actions-run:50026130140",
         "system-ai-handoff-to-reservation:system-ai:50103569426:1",
-        "system-ai-handoff-from-reservation:system-ai:50103569426:1"
+        "system-ai-handoff-from-reservation:system-ai:50103569426:1",
+        "system-ai-impact-score:2142",
+        "system-ai-blocked-task-count:93",
+        "system-ai-handoff-to-reservation:system-ai:50159704500:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 2030,
+      "impactScore": 2142,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 46,
-        "recurrenceCount": 46,
+        "blockedTaskCount": 93,
+        "recurrenceCount": 93,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -125322,11 +125326,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-17T17:21:23.557Z"
+      "updatedAt": "2026-12-17T21:27:28.103Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -125368,12 +125372,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50159704500:1",
+      "reservedAt": "2026-12-17T21:27:28.103Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130182,15 +130186,16 @@
         "system-ai-handoff-to-reservation:system-ai:46898816178:1",
         "actions-run:46898816178",
         "system-ai-handoff-to-reservation:system-ai:46901095777:1",
-        "actions-run:46901095777"
+        "actions-run:46901095777",
+        "system-ai-handoff-to-reservation:system-ai:50159704500:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 1890,
+      "impactScore": 2002,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 41,
-        "recurrenceCount": 41,
+        "blockedTaskCount": 45,
+        "recurrenceCount": 45,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -130198,7 +130203,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-02T14:43:33.748Z"
+      "updatedAt": "2026-12-17T21:27:28.103Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
@@ -381474,6 +381479,5 @@
       "head": "55a79e83507848e76a038cdb37409a3483c4de82",
       "createdAt": "2026-12-17T15:38:00.000Z"
     }
-  ],
-  "updatedAt": "2026-12-17T21:19:22.866Z"
+  ]
 }
