@@ -7424,15 +7424,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_gulf_mexico_mid.glb": {
       "content_hash": "c8b80f7a22fc3d4d8e516ac3b2697234d3fbf325eb1df0d24388e85ab0fb08d8",
-      "at": "2026-12-04T15:35Z",
+      "at": "2026-12-17T01:39Z",
       "kind": "Naval",
       "proof_hash": [
         "90c3364069c3c0580f62d921fb3653ea40f1c449b2e720a79f18136059bd361b"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_gulf_mexico_mid.glb",
       "sha256": "295341a74d89e0a41c43ccd0afd40df9cfcd7e0d6aefbb15aebe2f97ba0cc62a",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 99개; 뒤집힌 면 의심 823변; 겹친 점 많음 10179 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_mid.glb": {
       "content_hash": "4bd0226534979082ff66ebc0c70fa7cea2d870f5b6efa69cb446dd6320e0f2fc",
@@ -7556,15 +7556,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_biscay_mid.glb": {
       "content_hash": "e89867038ebeb0e591163889384b39937db71610e5984b5f64cb39db34a39e4c",
-      "at": "2026-12-04T15:35Z",
+      "at": "2026-12-17T01:39Z",
       "kind": "Naval",
       "proof_hash": [
         "fdb13ddeb03f1266e3f4470f06694e7f63e5058490ad204710baeeb3c87d0507"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "sea_biscay_mid.glb",
       "sha256": "2118dd02dab4756cf44929e9cc6aae1433f285262ee44f346e94fe1f4bbf382c",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 22개; 뒤집힌 면 의심 897변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Naval/sea_brazil_mid.glb": {
       "content_hash": "546cc9900e78b45ab07e78c1a32cb3758cdfef583bf20dfa3b8314404b643b81",
