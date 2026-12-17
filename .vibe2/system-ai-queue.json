@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "company-system-ai-queue",
-  "policy": "FULL_PROCESS_EXTERNAL_AI_VIBE_COLLABORATION_WITH_VIBE_CAUSAL_LEARNING",
+  "policy": "PRIMARY_AI_SUPERVISED_FREE_EXTERNAL_AI_SYSTEM_WORK",
   "worker": "tools/company-system-ai-worker.mjs",
   "tasks": [
     {
@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50026130140:1",
+      "reservedAt": "2026-12-17T10:07:27.244Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -3634,7 +3634,8 @@
         "system-ai-handoff-to-reservation:system-ai:50012153073:1",
         "actions-run:50012153073",
         "system-ai-handoff-to-reservation:system-ai:50014739428:1",
-        "actions-run:50014739428"
+        "actions-run:50014739428",
+        "system-ai-handoff-to-reservation:system-ai:50026130140:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -3650,7 +3651,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-17T09:11:13.234Z"
+      "updatedAt": "2026-12-17T10:07:27.244Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -117275,7 +117276,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117318,12 +117319,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50026130140:1",
+      "reservedAt": "2026-12-17T10:07:27.244Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -125247,15 +125248,16 @@
         "failed-strategy-fingerprint:1a3d5cf8856eadb7e0208c339e903a82c45e338305bc7aa2e5ebaa435d661724",
         "model-output-sha256:21b2a3ad04960d9015ca47cbaf4467ec9ae36bd0a9fe5cc2017204a11f656ab4",
         "system-ai-handoff-to-reservation:system-ai:49962651891:1",
-        "actions-run:49962651891"
+        "actions-run:49962651891",
+        "system-ai-handoff-to-reservation:system-ai:50026130140:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 302,
+      "impactScore": 2030,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 0,
-        "recurrenceCount": 0,
+        "blockedTaskCount": 46,
+        "recurrenceCount": 46,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -125263,7 +125265,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-17T03:04:35.998Z"
+      "updatedAt": "2026-12-17T10:07:27.244Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
@@ -376250,11 +376252,6 @@
   ],
   "qaAssignmentReceipts": [
     {
-      "runId": "48518724918",
-      "head": "901b944934fd9c5ded0446ccbb334f153dccc565",
-      "createdAt": "2026-12-10T09:50:31.000Z"
-    },
-    {
       "runId": "48537245465",
       "head": "394fdb0865c12774856c92505dd62c5bc46d5bea",
       "createdAt": "2026-12-10T11:37:24.000Z"
@@ -379384,6 +379381,5 @@
       "head": "b22eb71adac364b34c92865864c9363849e2f348",
       "createdAt": "2026-12-17T07:40:30.000Z"
     }
-  ],
-  "updatedAt": "2026-12-17T10:00:24.504Z"
+  ]
 }
