@@ -92,6 +92,12 @@ PY
         "$wiki_changes" == 'tools/devloop/dropbox_inbox.py' ]]; then
     qa_scope=asset_registration
   fi
+  # 카드 원화와 기존 입고 장부만 변경되면 기존 자산 검사만 실행한다.
+  if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
+     grep -Eq '^roblox-games/mare-essentia/assets/cardart/[a-zA-Z0-9_-]+\.(png|jpe?g)$' "$scope_file" &&
+     ! grep -Evq '^roblox-games/mare-essentia/(assets/(cardart/[a-zA-Z0-9_-]+\.(png|jpe?g)(\.license\.json)?|APPROVED_IMAGES\.json|SOURCES\.md|dropbox-imported\.json)|docs/assets/dropbox_inbox_report\.md)$' "$scope_file"; then
+    qa_scope=asset_registration
+  fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
   # 등록 회귀·색상·저장·타입·전투·주민·항구 스모크 검사는 유지한다.
   if [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/assets-wanted.json ]]; then
