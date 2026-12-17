@@ -766,7 +766,6 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if completeGarment then completeGarment:Destroy() end
 	local reason = if completeGarment then "INVALID_MOUNT" else character:GetAttribute("CaptainGarmentFitStage")
 	local fallback = if oldMounted then old else nil
-	if not oldMounted and old then old:Destroy() end
 	captainWearLog(character,if fallback then "FALLBACK" else "PENDING",portrait,sourceKey,sourceId,fallback,reason)
 	applyCaptainSeparateSlots(character, human, nationId, nil, fallback)
 	character:SetAttribute("CaptainPortraitLook", fallback and fallback:GetAttribute("PortraitId") or nil)
