@@ -153,30 +153,67 @@ local function prepare(char, old, source, sourceKey, profile)
   end
   return (mn+mx)*0.5,mx-mn
  end
- -- A successful pcall is not evidence that every mesh downloaded. The candidate remains detached.
- local ids, seen = {}, {}
+ -- Request actual garment instances, not standalone MeshId strings. Roblox resolves each
+ -- Instance's linked content and reports the final fetch result in the callback.
+ -- This is still fail-closed: do not hide the old outfit or the body on failed/unknown content.
+ local ids, expected, callbackStatus, callbackRaw = {}, {}, {}, {}
+ local function contentKey(id)
+  local raw=tostring(id)
+  return raw:match("^rbxassetid://(%d+)$") or raw:match("[?&][iI][dD]=(%d+)") or raw
+ end
  for _, mesh in cloth do
-  for _, id in {mesh.MeshId,mesh.TextureID} do
-   if id ~= "" and not seen[id] then seen[id]=true; table.insert(ids,id) end
+  for _, field in {"MeshId","TextureID"} do
+   local id=mesh[field]
+   if id~="" then
+    local key=contentKey(id)
+    if not expected[key] then
+     expected[key]={id=id,part=mesh.Name,field=field}
+     table.insert(ids,key)
+    end
+   end
   end
  end
  local done, ok, loadError = false, false, nil
  task.spawn(function()
-  ok,loadError = pcall(ContentProvider.PreloadAsync,ContentProvider,ids)
+  ok,loadError = pcall(ContentProvider.PreloadAsync,ContentProvider,cloth,function(id,status)
+   local key=contentKey(id)
+   callbackRaw[key]=tostring(id)
+   callbackStatus[key]=status
+  end)
   done=true
  end)
- local deadline = os.clock()+8
+ local deadline=os.clock()+15
  while not done and os.clock()<deadline do
   if not eligible(char,old,sourceKey,profile) or source.Parent~=people then m:Destroy(); return end
   task.wait(0.1)
  end
- if not done then fallback("CONTENT_TIMEOUT"); m:Destroy(); return nil,true end
+ if not done then fallback("CONTENT_TIMEOUT (instance)"); m:Destroy(); return nil,true end
  if not ok then fallback("CONTENT_ERROR: " .. tostring(loadError)); m:Destroy(); return nil,true end
- for _, id in ids do
-  local got,status = pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,id)
-  if not got or status~=Enum.AssetFetchStatus.Success then
-   fallback("CONTENT_UNAVAILABLE: " .. id .. " " .. tostring(status)); m:Destroy(); return nil,true
+ local failed, firstFailure = 0, nil
+ for _, key in ids do
+  local item=expected[key]
+  local status=callbackStatus[key]
+  if not status then
+   local got,query = pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,item.id)
+   if got then status=query end
   end
+  if status~=Enum.AssetFetchStatus.Success then
+   failed+=1
+   firstFailure=firstFailure or (item.id .. " " .. item.part)
+   warn("[CaptainWear][Client] INSTANCE_FETCH_FAIL",item.id,item.part,item.field,tostring(status),callbackStatus[key] and "callback" or "query")
+  end
+ end
+ -- Any additional linked content explicitly reported as failed is also a blocker.
+ for key,status in callbackStatus do
+  if not expected[key] and status~=Enum.AssetFetchStatus.Success then
+   failed+=1
+   firstFailure=firstFailure or callbackRaw[key]
+   warn("[CaptainWear][Client] INSTANCE_EXTRA_FETCH_FAIL",callbackRaw[key],tostring(status))
+  end
+ end
+ if failed>0 then
+  fallback("INSTANCE_FETCH_FAIL " .. failed .. "/" .. #ids .. ": " .. tostring(firstFailure))
+  m:Destroy(); return nil,true
  end
  for _,piece in cloth do
   if not piece.HasSkinnedMesh then fallback("SKIN_DATA: " .. piece.Name); m:Destroy(); return nil,true end
