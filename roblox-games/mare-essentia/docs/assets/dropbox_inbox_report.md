@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-17 01:40 UTC
+갱신: 2026-12-17 02:13 UTC
 
 ## 전체 대기·재검사
 
@@ -15,7 +15,7 @@
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
-| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 40 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 39 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
 | Town | MODEL_PROOF_INVALID | 1 |
@@ -26,6 +26,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-17T02:12Z | `/Vibe2Transfer/inbox/Naval/sea_caribbean_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 227개; 뒤집힌 면 의심 220변; 겹친 점 많음 11905 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T01:39Z | `/Vibe2Transfer/inbox/Naval/sea_gulf_mexico_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 99개; 뒤집힌 면 의심 823변; 겹친 점 많음 10179 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T01:39Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 22개; 뒤집힌 면 의심 897변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T01:19Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_far.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1026개; 겹친 점 많음 17123; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -105,4 +106,3 @@
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/lang_runes.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/phy_buoyancy.png` | 후보 반입 |  |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/med_plague_quarantine.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_cacao_pod.png` | 후보 반입 |  |
