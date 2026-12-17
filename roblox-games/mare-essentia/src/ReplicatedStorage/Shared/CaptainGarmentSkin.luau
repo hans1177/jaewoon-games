@@ -27,7 +27,7 @@ function Skin.capture(garment, character, neutral, useNativePivots)
   if not bone:IsA("Bone") then continue end
   local name = targets[bone.Name]
   local body = name and character:FindFirstChild(name)
-  if not body or not body:IsA("BasePart") or typeof(neutral[body]) ~= "CFrame" then return nil, "missing rest target " .. bone.Name end
+  if not body or not body:IsA("BasePart") or neutral[body] == nil then return nil, "missing rest target " .. bone.Name end
   local parent, frame, depth = bone.Parent, bone.CFrame, 0
   while parent and parent:IsA("Bone") do
    frame = parent.CFrame * frame
@@ -40,7 +40,7 @@ function Skin.capture(garment, character, neutral, useNativePivots)
   local upperName = elbows[bone.Name]
   if upperName then
    local upper = character:FindFirstChild(upperName)
-   if not upper or typeof(neutral[upper]) ~= "CFrame" then return nil, "missing elbow corrective upper arm" end
+   if not upper or neutral[upper] == nil then return nil, "missing elbow corrective upper arm" end
    row.upper = upper
    row.upperOffset = neutral[upper]:ToObjectSpace(root.CFrame:ToObjectSpace(parent.CFrame * frame))
   end
@@ -66,7 +66,7 @@ function Skin.capture(garment, character, neutral, useNativePivots)
  return rows
 end
 -- Invoke on each viewing client after body animation. Roblox does not replicate Bone.Transform.
-function Skin.apply(rows)
+function Skin.apply(rows, frameAt)
  for _, row in rows do
   row.world = nil
   local bone = row.bone
@@ -83,7 +83,7 @@ function Skin.apply(rows)
    if row.joint then
     local delta = row.joint.WorldPosition - bindWorld.Position
     if delta.Magnitude > 1.25 then delta = delta.Unit * 1.25 end
-    goal = CFrame.new(bindWorld.Position + delta) * row.world.Rotation
+    goal = frameAt(bindWorld.Position + delta) * row.world.Rotation
     bone.Transform = bindWorld:ToObjectSpace(goal)
    else
     bone.Transform = bindWorld:ToObjectSpace(row.world).Rotation
@@ -97,7 +97,7 @@ end
 -- The caller supplies an already approved, aligned clone, not an AssetId sent by a player.
 -- A native import must keep the single carrier and its original piece-to-carrier Motor6Ds.
 -- The caller owns preload, Skin.capture, parenting, playback and fallback visibility.
-function Skin.attachNativeImport(garment, avatarRoot, expectedMeshCount)
+function Skin.attachNativeImport(garment, avatarRoot, expectedMeshCount, create)
  if not garment:IsA("Model") or garment.Parent or not avatarRoot:IsA("BasePart") or not avatarRoot.Parent then
   return nil, "missing detached garment or avatar root"
  end
@@ -137,7 +137,7 @@ function Skin.attachNativeImport(garment, avatarRoot, expectedMeshCount)
  for piece, joint in links do
   joint.C0 = carrier.CFrame:ToObjectSpace(piece.CFrame) * joint.C1
  end
- local weld = Instance.new("Weld")
+ local weld = create("Weld")
  weld.Part0, weld.Part1 = avatarRoot, carrier
  weld.C0 = avatarRoot.CFrame:ToObjectSpace(carrier.CFrame)
  weld.Parent = carrier
