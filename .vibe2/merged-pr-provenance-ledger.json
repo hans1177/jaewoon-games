@@ -602534,11 +602534,130 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_27d18462d5ec967cc814d301",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-19983",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "9012e7030096fc299f99e2a8782712aeb1cf3d17",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 19983,
+        "baseBranch": "main",
+        "headBranch": "codex/mare-seville-v37-registration",
+        "baseSha": "9012e7030096fc299f99e2a8782712aeb1cf3d17",
+        "headSha": "bdbc3bb9cd462da8f0ddef41b8596f24c46dbcb6",
+        "mergeCommitSha": "c07b08f3d09341e93affe02b109a13b598c8bf06",
+        "mergedAt": "2026-12-17T07:05:04Z",
+        "authorLogin": "hans1177",
+        "titleHash": "77ffe791a6798d048270ad74e8cecd26bf408a8f4900d082f0dbffa42e54f1c1",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "codex/mare-seville-v37-registration",
+        "candidateSha": "bdbc3bb9cd462da8f0ddef41b8596f24c46dbcb6"
+      },
+      "changeStats": {
+        "changedFileCount": 3,
+        "codingRelevantFileCount": 2,
+        "addedLineCount": 29,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/garments/spain-v37.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/garments/spain-v37.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/registration-sources.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/garments/spain-v37.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/registration-sources.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:19983",
+        "merge-commit:c07b08f3d09341e93affe02b109a13b598c8bf06",
+        "base-main:9012e7030096fc299f99e2a8782712aeb1cf3d17"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4420
+    "total": 4421
   }
 }
