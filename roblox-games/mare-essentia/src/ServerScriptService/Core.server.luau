@@ -635,6 +635,11 @@ local function tryWardrobe(character, human, item, old)
 	return fitted
 end
 
+local function sevilleV37RuntimePlace()
+ return game:GetService("RunService"):IsStudio()
+  or (game.GameId == 10775310508 and game.PlaceId == 73607605986189)
+end
+
 local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local session = sessions[player]
 	local state = session and session.state
@@ -680,8 +685,9 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
 	local chosenWardrobe = D.MareWardrobe.selected(state.wardrobe)
-	-- Registered V33 visual pilot: only the starting Seville look, only in Studio.
-	character:SetAttribute("CaptainSevilleV33Pilot", if game:GetService("RunService"):IsStudio()
+	-- Only the verified Seville starter appearance; other portraits, places and equipped outfits keep their existing flow.
+	character:SetAttribute("CaptainSevilleV33Pilot", if sevilleV37RuntimePlace()
+		and D.AssetIds["People/captain_source_spain_v37"] == 87425917944754
 		and nationId == "spain" and nation and state.portId == nation.startPort
 		and portrait == "hv2:spain:01" and not chosenWardrobe then true else nil)
 	if chosenWardrobe then
@@ -1836,7 +1842,7 @@ local function onInvoke(player, action, payload)
 		if script:GetAttribute(portAttribute) ~= state.portId then
 			state._marketOperatorAudience = nil
 			script:SetAttribute(portAttribute, state.portId)
-			if game:GetService("RunService"):IsStudio() and state.nationId == "spain" and player.Character then
+			if sevilleV37RuntimePlace() and state.nationId == "spain" and player.Character then
 				queueCaptainAppearance(player, player.Character)
 			end
 		end

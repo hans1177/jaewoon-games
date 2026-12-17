@@ -1,6 +1,6 @@
--- Studio pilot for the registrar-approved Seville V37 garment. Existing game apparel is the fallback.
+-- Scoped Seville V37 starter outfit for the verified Roblox experience. Existing game apparel is the fallback.
 local RunService = game:GetService("RunService")
-if not RunService:IsStudio() then return end
+if not RunService:IsStudio() and not (game.GameId == 10775310508 and game.PlaceId == 73607605986189) then return end
 local Skin = (function()
 local Skin = {}
 local targets = {
@@ -97,8 +97,8 @@ local people = assets:WaitForChild("People")
 local assetIds = require(rs.Shared.AssetIds)
 local sourceKey = "captain_source_spain_v37"
 local registeredId = assetIds["People/" .. sourceKey]
--- The V37 fit is opt-in only when the registrar put its model ID on this build.
-if type(registeredId) ~= "number" or registeredId <= 0 then return end
+-- Coverage is valid only for this exact garment and matching registered footwear.
+if registeredId ~= 87425917944754 then return end
 local coveredBodyParts = {
  "UpperTorso", "LowerTorso",
  "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
