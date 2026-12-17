@@ -10,6 +10,16 @@ local posts = {
 	surgeon = { 0.72, 0.78, "치료칸" },
 	scholar = { 0.59, 0.57, "기록대" },
 }
+-- CardArt/ui_cabin_broadside: measured in the 1024×576 art itself, not the scroll viewport.
+-- Keep the cards in their distinct compartments instead of looking for a nearby space in the water.
+local cutawayPosts = {
+	helm = { 0.685, 0.405, "선미 조타대" },
+	mate = { 0.865, 0.527, "선미 지휘실" },
+	boatswain = { 0.43, 0.485, "주돛대 옆" },
+	gunner = { 0.22, 0.535, "포갑판" },
+	surgeon = { 0.667, 0.716, "선실 치료 자리" },
+	scholar = { 0.435, 0.735, "기록대" },
+}
 local zones = {
 	watch = { "상갑판", 0.20, 0.34 },
 	repair = { "수리대", 0.19, 0.61 },
@@ -29,7 +39,14 @@ for zone, names in rolesByZone do
 	for _, role in names do roleZone[role] = zone end
 end
 
-function CabinStations.posts(ship: { class: number?, steam: boolean?, rowed: boolean? })
+function CabinStations.posts(ship: { class: number?, steam: boolean?, rowed: boolean? }, cutaway: boolean?)
+	if cutaway then
+		local result = table.clone(cutawayPosts)
+		if (ship.class or 1) <= 1 then
+			result.gunner = { 0.22, 0.535, "상갑판 포좌" }
+		end
+		return result
+	end
 	local result = table.clone(posts)
 	if (ship.class or 1) <= 1 or ship.rowed then
 		result.gunner = { 0.61, 0.44, "상갑판 포좌" }

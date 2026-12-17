@@ -16,7 +16,7 @@ return function(D, S)
 		local i = intro(state)
 		if not i.name then
 			return "name"
-		elseif not i.companion then
+		elseif not i.companion and not i.companionDeferred then
 			return "companion"
 		elseif not i.portrait then
 			return "portrait"
@@ -75,35 +75,32 @@ return function(D, S)
 		return true, string.format("거래 장부에 '%s' 선장이 올랐다", name)
 	end
 
-	function handlers.IntroCompanion(state)
-		local i = intro(state)
-		if not i.name then
-			return false, "먼저 교역소에서 이름을 올려요"
+	local function originRoom(state)
+		return #state.companions < D.Specialties.slotsFor(S.State.shipDef(state).class)
+	end
+	function handlers.IntroCompanion(state,p)
+		local i=intro(state)
+		if not i.name then return false,"먼저 교역소에서 이름을 올려요" end
+		if i.companion or i.companionDeferred then return false,"이미 동료 단계를 마쳤어요" end
+		local ally=D.Specialties.OriginCompanionByNation[state.nationId]
+		if not ally then return false,"고향 동료 정보가 준비되지 않았어요" end
+		if table.find(state.companions,ally.id) then
+			state.allyJoined=true
+			i.companion=true
+			return true,"동료가 이미 곁에 있다"
 		end
-		if i.companion then
-			return false, "이미 동료가 있어요"
+		if type(p)=="table" and p.deferCompanion==true then
+			if originRoom(state) then return false,"배에 자리가 있어 지금 고향 동료와 함께할 수 있어요" end
+			i.companionDeferred=true
+			return true,"배에 자리를 만든 뒤 주점에서 고향 동료를 무료로 만날 수 있어요"
 		end
-		local id = "n_" .. state.nationId
-		if not D.Specialties.CompanionById[id] then
-			return false, "고향 동료 정보가 준비되지 않았어요"
-		end
-		if not table.find(state.companions, id) then
-			local ok, msg = S.Perk.handlers.Recruit(state, { companionId = id })
-			if not ok then
-				-- 시작 안내가 여기서 영영 막히면 안 된다: 자리가 가득 찬 경우 등은 사유만 알리고 다음 단계로 넘어간다
-				i.companion = true
-				return true, string.format("%s (동료는 나중에 주점에서 만날 수 있어요)", tostring(msg))
-			end
-			i.companion = true
-			return true, msg
-		end
-		i.companion = true
-		return true, "동료가 곁에 있다"
+		-- No scene completion unless this exact ally really joins the roster.
+		return S.Perk.handlers.Recruit(state,{companionId=ally.id})
 	end
 
 	function handlers.IntroPortrait(state, p)
 		local i = intro(state)
-		if not i.companion then
+		if not i.companion and not i.companionDeferred then
 			return false, "아직 때가 아니에요"
 		end
 		if i.portrait and not i.portraitDeferred then
@@ -126,12 +123,13 @@ return function(D, S)
 
 	local function viewOf(state)
 		local i = intro(state)
-		local c = D.Specialties.CompanionById["n_" .. state.nationId]
+		local c = D.Specialties.OriginCompanionByNation[state.nationId]
 		return {
 			name = state.captain.name,
 			portrait = state.captain.portrait,
 			step = step(state),
-			companion = c and { id = c.id, name = c.name, role = c.role } or nil,
+			companion = c and { id = c.id, name = c.name, role = c.role,
+				full=not table.find(state.companions,c.id) and not originRoom(state) } or nil,
 		}
 	end
 

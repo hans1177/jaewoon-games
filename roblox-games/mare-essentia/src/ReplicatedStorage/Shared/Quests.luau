@@ -25,6 +25,18 @@ export type Quest = {
 	after: string?, -- 이 퀘스트를 먼저 끝내야 보인다 (연속 퀘스트)
 	afterAny: { string }?, -- 앞 장의 선택 분기 중 하나의 결말을 완료하면 열린다
 	rewardCardId: string?, -- 완료 보상으로 받는 도감 카드
+	battleCardRewardId: string?, -- 실제 전투 카드 정액 보상 (대륙 도전 전용)
+	cardAcquisitionRegion: string?,
+	cardAcquisitionGoal: boolean?,
+	cardAcquisitionLegacy: boolean?, -- 기존 목표를 저장만 하며 새 획득·수락·정산하지 않는다
+	cardAcquisitionPaused: boolean?, -- 기존 목표를 저장만 하며 새 획득·수락·정산하지 않는다
+	discoveryClue: {cardId: string, siteId: string}?,
+	courtLetter: { legacyId: string, fame: number, investment: number, observation: string }?, -- real sealed letter and first field action
+	storyEventAfter: string?, -- 실제 도시 장면 선택 기록에서 열리는 의뢰
+	fieldGuard: string?, -- 해당 이야기에서만 사용되는 기존 현장 두목 외형
+	fieldWarRescue: { siteId: string, routeId: string }?, -- 선택 지상 구조, 함대전과 별도
+	fieldBossRoom: string?, -- 이 이야기 현장에서만 열리는 별도 전투 공간
+	storyAfter: string?, -- 추가로 연결한 장; 이미 받은 기존 의뢰는 소급 잠그지 않음
 	strand: string?, -- 스토리 갈래: main(서막) | companion(동료) | history(역사) | person(인물)
 	story: string?, -- 왜 이 일을 하는가 (이야기)
 	routeId: string?, -- 10대 이야기 항로의 안정된 식별자
@@ -62,14 +74,23 @@ local Quests: { Quest } = {
 	-- [버드나무 연속 연구] 16세기 현장 관찰 → 수도원 기록 비교 → 약방 검증 및 의학 보고.
 	-- 기존 연구·퀘스트의 저장 키와 보상 구조를 그대로 사용한다.
 	{ id = "q_willow_field", name = "강변의 버드나무", summary = "안트베르펜 강변에서 버드나무 표본을 채집", kind = "discover_card", cardId = "bot_willow",
-		amount = 1, strand = "person", story = "강변에서 잎과 껍질을 함께 채집하고 다른 나무와 구별해 본다. 직업과 무관하게 누구나 시작하는 식물 조사다.",
+		portId="antwerp",exploreSite="antwerp_willow_river",
+		amount = 1, strand = "person", story = "물에 번진 장부로는 나무를 구분할 수 없었다. 강변에서 잎의 배열과 껍질을 보고, 약초원 기록에 남은 나무가 무엇인지 대조하자.",
 		rewardCoins = 90, rewardFame = 4, rewardCareer = "adventure", rewardXp = 25 },
 	{ id = "q_willow_notes", name = "수도원 약초원 기록", summary = "버드나무 표본을 비교해 기록", kind = "discover_card", cardId = "bot_willow_notes", after = "q_willow_field",
-		amount = 1, strand = "person", story = "수도원 약초원에서 표본을 말리고 잎과 껍질을 비교한다. 약방에서 쓰기 전에 식물 기록을 먼저 완성하자.",
+		portId="antwerp",exploreSite="antwerp_monastery_herbs",
+		amount = 1, strand = "person", story = "수도원에서 표본을 말려 잎과 껍질을 나란히 놓았다. 기록 담당자는 물에 남은 한 글자만으로 약용 효과까지 옮기려 했다. 무엇을 실제로 본 건지부터 다시 적자.",
 		rewardCoins = 140, rewardFame = 7, rewardCareer = "adventure", rewardXp = 40 },
 	{ id = "q_willow_medicine", name = "약방의 의학 검증", summary = "버드나무 껍질 의학 연구 기록을 확보", kind = "discover_card", cardId = "med_willow_bark", after = "q_willow_notes",
-		amount = 1, strand = "person", story = "의학에 밝은 동료나 약초원 지식을 바탕으로 약방의 기록을 완성한다. 카드에 적힌 전통적 사용은 현대 의학적 효과와 구별하고, 추후 학자에게 보고해 지식을 발전시킨다.",
+		portId="antwerp",exploreSite="antwerp_apothecary",
+		amount = 1, strand = "person", story = "약방 주인이 오래된 기록과 문의자의 말을 한 장에 쓰려 했다. 의학에 밝은 동료나 실제 보고한 약초원 지식과 대조해, 전통 기록과 확인된 효과 사이에 선을 긋자.",
+		result="약방 주인은 확인하지 못한 문장을 작은 글씨로 남기고, 버드나무의 관찰 기록과 분리해 묶었다.",
 		rewardCoins = 450, rewardFame = 20, rewardCareer = "adventure", rewardXp = 90 },
+	{ id = "q_lost_chart_house", name = "재 아래 집의 서재", kind = "discover_card", portId = "naples", exploreSite = "pompeii_ruins",
+		cardId = "site_pompeii", discoveryClue = {cardId="min_vesuvius",siteId="vesuvius_slopes"}, storyEventAfter="lc_3", fieldGuard="boss_g16", fieldBossRoom="pompeii_ash_archive",
+		summary="잃어버린 해도 · 폼페이 발굴지의 서재를 확인", story="비탈에서 주운 돌과 같은 색 재가 서재 입구에 흩어져 있었다. 화산재 거상이 발굴대장을 가로막고 있다. 배보다 먼저 세 조각의 주인이 누구였는지 묻고 싶어졌다.",
+		problem="화산재 거상이 지도 조각이 나온 집 서재의 기록을 막는다.", result="발굴대장과 벽화를 대조한다. 조각이 나온 집을 발굴 책임자 앞에서 가리킬 수 있게 된다.",
+		speaker="발굴 책임자", strand="history", amount=1, rewardCoins=0, rewardFame=0, rewardXp=0 },
 	{ id = "q_first_trade", name = "첫 납품", summary = "양모 5개를 암스테르담에 납품", kind = "deliver",
 		goodId = "wool", portId = "amsterdam", amount = 5, rewardCoins = 150, rewardFame = 5, rewardCareer = "trade", rewardXp = 40 },
 	{ id = "q_spices", name = "향신료 주문", summary = "향신료 5개를 런던에 납품", kind = "deliver",
@@ -552,14 +573,14 @@ local RegionalFieldQuests: { { any } } = {
 		{ "바이킹의 뱃머리", "viking_harbor", "bergen", "relic_viking_ship", "옛 바이킹 항구", "바이킹 배", "호박 운송 이야기를 따라간 선원이 오래된 북쪽 항구의 배를 증언한다. 베르겐에서 선박 구조와 역사 기록을 비교해." },
 		{ "철의 가격표", "stockholm_mine", "stockholm", "min_swedish_iron", "스톡홀름 철광", "스웨덴 철", "선박 장인의 증언은 철 공급과 연결된다. 스톡홀름 광산을 조사해 무역의 변화가 실제 기술에 미친 영향을 기록해." },
 		{ "북쪽 밤의 별", "auto_astronomy_copenhagen_low", "copenhagen", "ast_orion", "코펜하겐 천문 관측", "오리온자리", "장거리 항로를 설명하려면 광산과 바닷길뿐 아니라 밤하늘의 기준이 필요하다. 별을 관측하고 이전 항해 일지를 대조해." },
-		{ "붉은 광산의 증거", "falun_mine", "stockholm", "min_falun_copper", "팔룬 광산", "팔룬 구리", "상인에게서 오래된 광산 장부가 도착한다. 팔룬에서 구리의 흔적을 확인하고 북쪽 세계의 교역·자원·항해 기록을 완성해." },
+		{ "붉은 광산의 증거", "falun_mine", "stockholm", "min_falun_copper", "팔룬 광산", "팔룬 구리", "팔룬에서 오래 일한 광부는 바위가 노래하는 날엔 곡괭이를 내려놓는다고 했다. 에리크는 그 말이 우습다면서도 아버지가 쓰던 낡은 도구를 품에서 꺼냈다. 광산의 구리 흔적을 살펴보고, 아버지가 손님에게 보이지 않게 남겨 둔 수리 자국과 대조하자." },
 	} },
 		{ "red_sea", "홍해·북아프리카", {
 		{ "절벽의 홍학", "oran_cliffs", "oran", "zoo_flamingo", "오랑 해안 절벽", "홍학", "오랑 해안에서 물새 무리의 이동과 먹이활동을 조사해." },
 		{ "카르타고 항구의 동전", "tunis_ruins2", "tunis", "relic_carthage_coin", "카르타고 항구 터", "카르타고 동전", "카르타고 옛 항구에 남은 동전의 무늬와 거래 흔적을 기록해." },
 		{ "홍해의 물길", "aden_crater", "aden", "geo_red_sea", "아덴 분화구 저수지", "홍해", "아덴의 화산 지형을 따라 인도양과 이어지는 바닷길을 확인해." },
 		{ "산호초의 거인", "jeddah_reef", "jeddah", "zoo_whale_shark", "홍해 산호초", "고래상어", "제다 앞 산호초에서 고래상어의 이동을 관찰해." },
-		{ "페르세폴리스 원정", "muscat_persepolis", "muscat", "site_persepolis", "페르시아 내륙 원정 (페르세폴리스)", "페르세폴리스", "무스카트에서 내륙으로 떠나 고대 왕궁의 기둥과 터를 답사해." },
+		{ "페르세폴리스 원정", "muscat_persepolis", "muscat", "site_persepolis", "페르시아 내륙 원정 (페르세폴리스)", "페르세폴리스", "사라는 다리우스의 왕궁 터에 오르면 옛 왕에게 무슨 질문을 할지 줄곧 생각했다. 그런데 돌계단 앞에 선 안내인이 물었다. ‘왕의 이름은 다들 아는데, 이 돌을 메고 올라온 사람은 누가 기억합니까?’ 사라는 내륙에 온 이유를 고쳐 쓰기 전에 페르세폴리스의 기둥과 돌에 새긴 사람들을 기록한다." },
 	} },
 	{ "west_africa", "서아프리카", {
 		{ "세네갈의 마른 바람", "saint_louis_river", "saint_louis", "geo_harmattan", "세네갈 강 어귀", "하르마탄", "세네갈 강 어귀에서 하르마탄 바람과 항해 조건을 관측해." },
@@ -570,7 +591,7 @@ local RegionalFieldQuests: { { any } } = {
 	} },
 	{ "east_africa", "동아프리카·희망봉", {
 		{ "몸바사 산호초", "mombasa_reef", "mombasa", "zoo_sea_snake", "산호초 해안", "바다뱀", "동아프리카 산호초를 지나는 바다뱀의 움직임을 관찰해." },
-		{ "스톤 타운의 골목", "zanzibar_stone", "zanzibar", "site_zanzibar_stone", "스톤 타운", "스톤 타운", "잔지바르의 옛 항구와 교역의 흔적을 조사해." },
+		{ "스톤 타운의 골목", "zanzibar_stone", "zanzibar", "site_zanzibar_stone", "스톤 타운", "스톤 타운", "스톤 타운에서 하산은 아버지 화첩에 그려진 문 앞을 찾아냈다. 장인은 집을 찾았다는 말에 웃었다. ‘젊은이, 문짝은 옮겨 달 수 있어도 골목의 굽이까지 옮기진 못하네.’ 하산과 함께 돌담의 모퉁이와 문이 놓인 자리를 기록해, 화첩에서 빠진 골목을 찾아보자." },
 		{ "킬와의 조각 문", "kilwa_ruins", "kilwa", "relic_swahili_door", "킬와 옛 궁전 터", "조각된 문", "킬와의 장인은 문에서 떨어진 무늬를 복원하려 하지만 남의 집 문양으로 빈칸을 채울 수는 없다고 한다. ‘문을 가져올 필요는 없어. 아직 그 자리에 남아 있는 것을 기록해 주게.’ 옛 궁전 터에서 조각 문을 조사해 기록하자." },
 		{ "테이블 산의 꽃", "cape_table_mountain", "cape_town", "bot_protea", "테이블 산", "프로테아", "테이블 산의 독특한 프로테아 식물을 관찰해." },
 		{ "희망봉 측량", "cape_good_hope", "cape_town", "geo_cape_good_hope", "희망봉", "희망봉", "두 바다가 만나는 희망봉의 바람과 해안을 기록해." },
@@ -585,7 +606,7 @@ local RegionalFieldQuests: { { any } } = {
 	{ "southeast_asia", "동남아시아", {
 		{ "마닐라의 성벽", "manila_walls", "manila", "site_manila_intramuros", "인트라무로스", "인트라무로스", "마닐라의 옛 성벽과 항구의 흔적을 답사해." },
 		{ "호이안의 칠기", "hoi_an_lanterns", "hoi_an", "relic_lacquer_box", "호이안 옛 거리", "칠기 상자", "호이안에서 칠기 상자의 제작 기법을 조사해." },
-		{ "양곤의 파고다", "rangoon_shwedagon", "rangoon", "site_shwedagon", "쉐다곤 파고다", "쉐다곤 파고다", "쉐다곤 파고다의 역사와 건축을 기록해." },
+		{ "양곤의 파고다", "rangoon_shwedagon", "rangoon", "site_shwedagon", "쉐다곤 파고다", "쉐다곤 파고다", "쉐다곤에서 마리아는 안내인의 할머니가 새벽이면 어디에 서서 불탑을 바라봤는지 묻는다. 안내인은 가장 넓은 계단이 아닌, 볕이 처음 닿는 쪽을 가리킨다. 마리아가 빛나는 꼭대기만 그리려다 붓을 내린다. 그 자리에 서서 층과 기단, 사람들이 오르는 길을 기록하자." },
 		{ "반다의 육두구", "banda_nutmeg", "banda", "bot_nutmeg_tree", "반다 육두구 숲", "육두구나무", "항구 장부의 육두구 한 자루가 어느 밭에서 왔는지 빠져 있다. 재배자는 상인의 표식만으로는 나무를 알 수 없다고 한다. 반다의 숲에서 육두구 열매를 관찰해, 거래 기록에 빠진 생산지의 이야기를 남기자." },
 		{ "코모도 섬 탐사", "komodo_island", "makassar", "zoo_komodo", "코모도 섬", "코모도왕도마뱀", "먼 섬에서 코모도왕도마뱀을 안전하게 관찰해." },
 	} },
@@ -593,13 +614,13 @@ local RegionalFieldQuests: { { any } } = {
 		{ "서해 갯벌의 두루미", "incheon_flats", "incheon", "zoo_crane", "서해 갯벌", "두루미", "인천 갯벌에서 두루미의 이동과 먹이활동을 관찰해." },
 		{ "광저우의 차밭", "canton_tea", "canton", "bot_tea_plant", "차밭 언덕", "차나무", "광저우 언덕에서 차나무와 재배 방식을 조사해." },
 		{ "데지마의 항해 기록", "nagasaki_dejima", "nagasaki", "site_dejima", "데지마", "데지마", "나가사키 데지마의 교류 흔적을 답사해." },
-		{ "후지 산의 지형", "edo_fuji", "edo", "geo_fuji", "후지 산 전망", "후지 산", "에도에서 후지 산의 지형을 기록해." },
+		{ "후지 산의 지형", "edo_fuji", "edo", "geo_fuji", "후지 산 전망", "후지 산", "에도의 그림 장수는 후지 산의 눈을 실제보다 길게 그려 주겠다고 했다. ‘어머니는 순례를 다녀온 날에도 저만큼은 못 봤다고 하셨는데요.’ 윤호는 형에게 보낼 그림에 무엇을 남길지 망설였다. 전망에서 산의 윤곽과 눈이 끊기는 선을 관찰해, 직접 본 후지 산을 기록하자." },
 		{ "동아시아 태풍 관측", "typhoon_sea", "macau", "geo_typhoon", "태풍 해역", "태풍", "마카오 앞바다에서 태풍과 거친 파도를 관측해." },
 	} },
 	{ "americas", "아메리카", {
 		{ "헤시피의 바다거북", "recife_reef", "recife", "am_turtle_green", "헤시피 암초", "푸른바다거북", "헤시피의 암초에서 푸른바다거북을 관찰해." },
 		{ "카카오 해안", "laguaira_coast", "la_guaira", "am_cacao_pod", "베네수엘라 해안", "카카오 꼬투리", "베네수엘라 해안의 카카오 열매를 기록해." },
-		{ "마야의 석비", "campeche_maya", "campeche", "am_maya_stela", "마야 해안 유적", "마야 석비", "캄페체 해안 유적의 마야 석비를 조사해." },
+		{ "마야의 석비", "campeche_maya", "campeche", "am_maya_stela", "마야 해안 유적", "마야 석비", "캄페체의 여행자는 글을 못 읽으니 저 석비는 장식이라고 말했다. 루시아는 닳은 부분과 깊이 새긴 부분을 손가락으로 가리켰다. ‘못 읽는 것하고 아무 말도 안 하는 건 다르잖아요.’ 돌에 남은 마야 글자와 인물의 윤곽을 함께 기록하자." },
 		{ "아마존 하구", "belem_amazon", "belem", "geo_amazon_mouth", "아마존 하구", "아마존 강 어귀", "벨렝에서 거대한 강과 바다가 만나는 지형을 측량해." },
 		{ "안데스 횡단", "andes_route", "buenos_aires", "geo_andes", "안데스 횡단", "안데스 산맥", "남미 산줄기를 넘어 안데스의 지형을 기록해." },
 	} },
@@ -631,11 +652,39 @@ for _, route in RegionalFieldQuests do
 	end
 end
 
+-- 시작 지역에서 만나는 독립 에피소드. 시작 국적이 아니라 실제 현장과 선행 행동으로 검증한다.
+table.insert(Quests, { id="q_side_korea_1", name="부채가 가리킨 쪽", routeName="부채에 그린 낮은 길", leadSource="학자 아리의 메모", difficulty=1, kind="discover_card", portId="busan", exploreSite="busan_waegwan", cardId="relic_fan", amount=1, strand="history", summary="부산 왜관 현장 조사", story="아리가 왜관 필사자의 부채를 펴 보인다. 찻잔 받침에 가마 표식처럼 새겨진 선이 부채에도 있었다. 필사자 어머니는 그 선을 따라 집에 간다고 했지만, 그의 기억에서 그곳은 모두 물 아래다. 그림과 접힌 방향을 확인하자.", result="새 그림이라 생각한 자리에 접힌 자국이 있었다. 부채를 반만 펴면 두루미의 두 다리가 같은 방향을 가리킨다. 필사자는 어머니가 자기에게 지도를 남겼을지도 모른다고 말한다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30 } :: Quest)
+table.insert(Quests, { id="q_side_korea_2", name="두루미가 기다린 때", routeName="부채에 그린 낮은 길", leadSource="왜관 필사자의 제보", difficulty=2, kind="discover_card", portId="incheon", exploreSite="incheon_flats", cardId="zoo_crane", amount=1, strand="history", summary="서해 갯벌 현장 조사", story="갯벌에서 두루미가 어디에 내려서는지 살피자. 필사자가 혼자 들어가는 건 겁난다고 솔직하게 말한다. 어머니는 기다릴 줄 모르는 사람에게 부채를 맡기지 않았다고 한다.", result="두루미는 부채에 그려진 돌 쪽에 섰다. 다만 길의 다른 쪽은 여전히 물에 잠겨 있다. 필사자는 어머니가 그린 부채가 잘못된 건지, 자기가 펼치는 순서를 모르는 건지 궁금해한다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_korea_1" } :: Quest)
+table.insert(Quests, { id="q_side_korea_3", name="마지막 부채살", routeName="부채에 그린 낮은 길", leadSource="왜관 필사자의 제보", difficulty=3, kind="discover_card", portId="incheon", exploreSite="incheon_flats", cardId="zoo_cormorant", amount=1, strand="history", summary="서해 갯벌 현장 조사", story="같은 갯벌에서 가마우지가 머무는 깊은 물과 두루미가 딛는 얕은 쪽을 비교하자. 새 한 마리를 더 보면 어느 선이 길이고 어느 선이 물인지 구분할 수 있다.", result="필사자는 부채를 끝까지 펼치지 않았다. 반만 펼친 그림이 아이를 업고 쉬어 가던 길이었다. 그는 모래에서 주운 돌에 줄 하나를 그어 다음 사람에게 쉬어 갈 곳을 남겼다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_korea_2" } :: Quest)
+table.insert(Quests, { id="q_side_japan_1", name="뒤집힌 이름", routeName="산에서 내려온 글자", leadSource="은광 기록", difficulty=1, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="relic_woodblock", amount=1, strand="history", summary="데지마 현장 조사", story="목판공이 손님에게 읽어 준 지명이 찍힌 종이에선 거꾸로였다. 어느 쪽이 틀렸는지 쫓아온 광부는 글씨를 못 읽는 게 아니라, 자기 고향이 지도에서 지워졌다고 화를 낸다. 목판과 찍힌 글의 방향을 확인하자.", result="목판이 거꾸로인 건 실수가 아니었다. 다만 종이에 찍힌 지명은 실제로 두 군데에서 쓰이고 있었다. 잉크 자국만으로 어느 이름을 없앨 수는 없었다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30, discoveryClue={siteId="nagasaki_dejima",cardId="site_dejima"} } :: Quest)
+table.insert(Quests, { id="q_side_japan_2", name="은빛 아닌 표본", routeName="산에서 내려온 글자", leadSource="은광 기록", difficulty=2, kind="discover_card", portId="nagasaki", exploreSite="silver_mine", cardId="min_silver_ore", amount=1, strand="history", summary="은광 산지 현장 조사", story="광부가 자기 고향의 돌 한 조각을 내민다. 지명이 다른 두 표본의 광석을 살펴 지도에 덧붙일 근거를 찾자.", result="쓸 은이 없는 것처럼 보인다는 이유로 인쇄공이 한 마을을 축약하려 했음을 알았다. 광부는 웃었다. ‘은이 안 난다고 우리가 인쇄비까지 안 낸 줄 아쇼?’", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_japan_1" } :: Quest)
+table.insert(Quests, { id="q_side_japan_3", name="두 마을의 글자", routeName="산에서 내려온 글자", leadSource="은광 기록", difficulty=3, kind="discover_card", portId="nagasaki", exploreSite="silver_mine", cardId="min_copper_ingot", amount=1, strand="history", summary="은광 산지 현장 조사", story="같은 산에서 은뿐 아니라 구리 생산의 흔적을 확인한다. 한 지도를 쓰면서도 두 마을을 헷갈리지 않게 해 줄 다른 표식을 찾아보자.", result="새 지도에서는 어느 쪽도 이름을 빼지 않았다. 한쪽에 은 표시를, 다른 쪽에 구리 표시를 더했다. 처음 산길을 가던 심부름꾼은 다시 묻지 않고 두 곳 다 찾아갔다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_japan_2" } :: Quest)
+table.insert(Quests, { id="q_side_malabar_1", name="돌을 사는 상인", routeName="시장의 붉은 추", leadSource="길드의 감정 의뢰", difficulty=1, kind="discover_card", portId="calicut", exploreSite="survey_25", cardId="min_agate", amount=1, strand="history", summary="캘리컷 일대 조사 현장 조사", story="길드 저울의 추가 깨졌다. 한 상인은 값비싼 붉은 돌로 바꾸자고 한다. 다른 상인은 그가 추를 팔려고 자기 저울의 흠을 숨긴다고 의심한다. 두 돌의 결을 기록하자.", result="붉은 색만으로는 어느 돌인지조차 알 수 없었다. 장부에는 저울 값만 쓰여 있고 누가 무게를 재는지는 비어 있었다. 그 칸부터 확인하기로 했다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30, discoveryClue={siteId="survey_25",cardId="min_garnet"} } :: Quest)
+table.insert(Quests, { id="q_side_malabar_2", name="그늘에 놓인 저울", routeName="시장의 붉은 추", leadSource="길드의 감정 의뢰", difficulty=2, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_banyan", amount=1, strand="history", summary="캘리컷 후추밭 현장 조사", story="농부들은 반얀나무 그늘에서 수확 자루를 먼저 달았다고 한다. 나무의 위치와 밭의 경계를 확인해 길드가 무시한 첫 계량 장소를 찾아보자.", result="길드 추를 파는 상인은 시장의 저울만 맞으면 된다고 했다. 농부들은 그늘에서 달던 첫 기록도 증거로 써 달라고 했다. 둘의 숫자를 같은 장부에서 비교할 수 있게 됐다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_malabar_1" } :: Quest)
+table.insert(Quests, { id="q_side_malabar_3", name="후추보다 무거운 것", routeName="시장의 붉은 추", leadSource="길드의 감정 의뢰", difficulty=3, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_pepper_vine", amount=1, strand="history", summary="캘리컷 후추밭 현장 조사", story="후추가 익는 곳과 수확 뒤 말리는 곳을 차례로 살핀다. 물기가 빠지는 걸 저울의 속임수라고 생각했던 사람에게도 현장을 보여 주고 싶다.", result="마지막 장부에는 ‘밭에서 잰 값’과 ‘말린 뒤 잰 값’을 따로 적었다. 깨진 추를 팔려던 상인은 붉은 돌을 도로 주머니에 넣었다. 농부가 먼저 자기 이름을 쓰겠다고 펜을 들었다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_malabar_2" } :: Quest)
+table.insert(Quests, { id="q_side_swahili_1", name="정향 냄새 나는 문", routeName="손님을 기다리는 문", leadSource="스톤 타운 장인의 이야기", difficulty=1, kind="discover_card", portId="zanzibar", exploreSite="zanzibar_spice", cardId="relic_swahili_door", amount=1, strand="history", summary="정향 농장 현장 조사", story="스톤 타운의 장인은 밤마다 집 앞에서 누군가 문 무늬를 따라 두드린다고 했다. 할머니는 자리가 빈 집을 지키는 손님이라고 했다. 정향 농장에 옮겨 보관한 같은 문짝의 조각을 조사해 두드리는 순서와 비교하자.", result="무늬의 크기는 달라도 두드린 횟수는 같았다. 문을 만든 사람이 정한 표식이 아니라, 오래전에 아이들이 서로 찾아올 때 쓰던 박자라는 기억이 나왔다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30, discoveryClue={siteId="zanzibar_stone",cardId="site_zanzibar_stone"} } :: Quest)
+table.insert(Quests, { id="q_side_swahili_2", name="첫 손님의 정향", routeName="손님을 기다리는 문", leadSource="스톤 타운 장인의 이야기", difficulty=2, kind="discover_card", portId="zanzibar", exploreSite="zanzibar_stone", cardId="bot_clove_tree", amount=1, strand="history", summary="스톤 타운 현장 조사", story="주민들은 정향 냄새가 마르면 손님이 다시 떠난다는 말을 한다. 마당과 시장에서 실제로 정향을 말리는 자리를 살펴, 냄새가 돌아오는 때를 기록하자.", result="냄새는 마당에서 새로 말리는 시간마다 돌아왔다. 장인은 그 시간에 문을 열어 두고, 어릴 적 같이 놀던 사람에게 보낼 쪽지를 한 장 적었다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_swahili_1" } :: Quest)
+table.insert(Quests, { id="q_side_swahili_3", name="물가에 비치는 사람", routeName="손님을 기다리는 문", leadSource="스톤 타운 장인의 이야기", difficulty=3, kind="discover_card", portId="zanzibar", exploreSite="zanzibar_mangrove", cardId="bot_mangrove", amount=1, strand="history", summary="맹그로브 물길 현장 조사", story="옛 놀이의 마지막 장소라는 맹그로브 물길에 간다. 뿌리와 물이 드나드는 곳을 관찰하고, 밀물에 건널 수 없는 시간도 표시하자.", result="장인은 빈집을 확인하고 돌아와 문 앞에 작은 자리를 내놓았다. 두드린 사람이 누구였는지는 끝내 모르지만, 다음 사람이 오면 먼저 앉힐 수는 있다고 했다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_swahili_2" } :: Quest)
+table.insert(Quests, { id="q_side_new_spain_1", name="아래로 떨어지지 않는 소리", routeName="탕 소리가 두 번 나는 우물", leadSource="광산 감독의 기록", difficulty=1, kind="discover_card", portId="veracruz", exploreSite="survey_am_c", cardId="am_limestone_cenote", amount=1, strand="history", summary="베라크루스 내륙 광산 현장 조사", story="광부들은 물이 드나드는 돌구멍에서 두 번째 소리가 나면 따라가지 말라고 한다. 광산 감독은 겁쟁이 이야기라고 웃지만 자기 동생도 그날 거기 있었다. 내륙 석회암 물구멍의 입구와 물 흔적을 살피자.", result="소리는 두 군데에서 돌아왔다. 같은 소리라고 생각했던 광부들이 서로 다른 벽을 짚었다. 돌아오는 길에 감독은 동생이 거짓말한 게 아닐 수도 있다고 처음 말했다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30, discoveryClue={siteId="survey_am_c",cardId="am_copper_native"} } :: Quest)
+table.insert(Quests, { id="q_side_new_spain_2", name="돌의 달력", routeName="탕 소리가 두 번 나는 우물", leadSource="광산 감독의 기록", difficulty=2, kind="discover_card", portId="veracruz", exploreSite="veracruz_road", cardId="am_aztec_calendar", amount=1, strand="history", summary="멕시코시티 가는 길 현장 조사", story="사라지는 물을 기록한 날짜가 장부마다 다르다. 석공이 보여 준 옛 달력의 표기를 조사해, 서로 다른 글에서 같은 날을 일컫고 있었는지 확인하자.", result="적어 둔 날이 다르다고 한쪽이 없는 일을 쓴 건 아니었다. 감독은 동생이 그날을 가리킨 방식을 자기가 몰랐다고 장부 구석에 적었다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_new_spain_1" } :: Quest)
+table.insert(Quests, { id="q_side_new_spain_3", name="돌이 기억한 방향", routeName="탕 소리가 두 번 나는 우물", leadSource="광산 감독의 기록", difficulty=3, kind="discover_card", portId="veracruz", exploreSite="veracruz_road", cardId="am_obsidian_aztec", amount=1, strand="history", summary="멕시코시티 가는 길 현장 조사", story="다른 지역으로 흘러간 물건의 길을 단정하기 전에 검은 돌의 산지 기록을 확인하자. 감독은 물가에 놓인 돌을 가져가는 대신 어느 쪽에서 왔는지 배우려 한다.", result="감독은 예전 장부의 동생 이름을 지우지 않고 옆에 자기 이름을 더했다. 물 아래 괴물이 있었는지는 여전히 사람마다 다르게 말했다. 다만 그 뒤로는 목소리를 두 번 들었다는 아이를 아무도 혼내지 않았다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_new_spain_2" } :: Quest)
+
+local ElminaGoldEpisode = require(script.Parent.ElminaGoldEpisode)
+for _, row in ElminaGoldEpisode.rows do
+	-- Copy the stable metadata before the default lore pass augments each quest.
+	table.insert(Quests, table.clone(row) :: Quest)
+end
+
+-- 독립 서브퀘: 실제 데지마 교역·목판 인쇄에서 영감을 받은 창작 사건.
+table.insert(Quests, { id="q_side_dejima_interpreter_1", name="인수표의 낯선 이름", routeName="거꾸로 찍힌 이름", leadSource="필사공의 인수표", difficulty=1, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="site_dejima", amount=1, strand="history", summary="데지마 교역소에서 두 인수표가 쓰인 장소를 확인", story="나가사키의 필사공 치요가 구리 창고의 같은 짐에 붙었다는 인수표 두 장을 가져왔다. 한 장은 통역인 이름이, 다른 장은 화주 이름이 적힌 자리라며 서로 다른 사람을 부른다. 창고와 문서가 오가는 곳을 조사해서, 두 종이가 정말 같은 일을 기록한 건지 살피자.", result="창고에서 적은 인수표는 짐을 받은 사람을, 바깥에 보낸 사본은 통역을 거쳐 신고한 화주를 적었다. 이름이 다르다고 짐을 바꿨다는 뜻은 아니다. 치요는 혼자 베껴 썼던 기록을 다시 펴고, 종이보다 구리 자체를 먼저 보자고 한다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30 } :: Quest)
+table.insert(Quests, { id="q_side_dejima_interpreter_2", name="구리 위의 반쪽 표식", routeName="거꾸로 찍힌 이름", leadSource="필사공의 인수표", difficulty=2, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="min_copper_ingot", amount=1, strand="history", summary="구리 창고에서 인수표에 찍힌 표식과 구리 포장을 대조", story="두 서류는 한 모서리가 깎인 같은 표식을 썼지만 한쪽은 반대 방향이다. 구리 묶음에 남은 표식을 살펴서, 이게 서로 다른 창고의 물건인지 한 표식을 다르게 옮긴 것인지 구별하자.", result="구리 묶음의 표식은 한 방향뿐이었다. 치요는 인수표 한 장을 목판에서 본 대로 베꼈다고 인정한다. 누가 도장을 바꾼 게 아니라 찍기 전과 찍은 뒤를 섞어 적었을 가능성이 생겼다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_dejima_interpreter_1" } :: Quest)
+table.insert(Quests, { id="q_side_dejima_interpreter_3", name="판이 아니라 종이에", routeName="거꾸로 찍힌 이름", leadSource="필사공의 인수표", difficulty=3, kind="discover_card", portId="nagasaki", exploreSite="nagasaki_dejima", cardId="relic_woodblock", amount=1, strand="history", summary="목판과 찍힌 종이를 나란히 보고 뒤집힌 표식을 설명", story="목판에 새긴 표시와 찍힌 종이의 왼쪽·오른쪽을 비교한다. 통역인은 자기 이름만 지워 달라고 했지만, 치요는 다음 필사공도 같은 실수를 안 하려면 이유까지 남겨야 한다고 한다.", result="새 인수표에는 ‘받은 사람’과 ‘신고한 사람’을 따로 쓰고, 표식은 찍힌 종이를 기준으로 옮겼다. 통역인은 이름을 지우지 않았다. 치요는 정정 사유 옆에 무엇을 거꾸로 봤는지도 자기 이름으로 적었다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_dejima_interpreter_2" } :: Quest)
+
 -- 지역 이야기: 카드는 의뢰 보상으로 중복 지급하지 않고 지정 현장에서 직접 기록한다.
 table.insert(Quests, { id = "q_story_banks", name = "안개 속의 귀항", kind = "discover_card", portId = "st_johns", exploreSite = "stjohns_banks", cardId = "geo_newfoundland_banks", summary = "안개 속의 귀항 · 지정 현장 조사", story = "항구의 어부가 안개에 가려진 어장 기록을 내민다. “물고기가 어디에 있는지보다, 배가 어디로 돌아와야 하는지가 먼저요.” 그랜드뱅크에서 어장의 위치를 확인해 귀항 기록을 남기자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 table.insert(Quests, { id = "q_story_ternate", name = "같은 자루, 다른 섬", kind = "discover_card", portId = "ternate", exploreSite = "ternate_volcano", cardId = "geo_spice_islands", summary = "같은 자루, 다른 섬 · 지정 현장 조사", story = "재배자는 항구 장부가 정향과 육두구를 한 산지로 묶은 것을 보고 고개를 젓는다. “섬 이름 하나가 틀리면 우리가 키운 나무도 사라지지.” 테르나테 현장에서 향신료 제도의 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
-table.insert(Quests, { id = "q_story_stars", name = "별이 가려진 밤", kind = "discover_card", portId = "auckland", exploreSite = "auckland_star_wayfinding", cardId = "nav_star_compass", summary = "별이 가려진 밤 · 지정 현장 조사", story = "현지 항해사는 별이 가려져도 항로의 단서는 남는다고 한다. “별과 바람, 너울은 따로 읽고 끝에 함께 맞춰 보게.” 오클랜드의 항해 기록 현장에서 별 나침반을 조사하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
-table.insert(Quests, { id = "q_story_arsenal", name = "도장을 찍기 전에", kind = "discover_card", portId = "venice", exploreSite = "venice_arsenal", cardId = "relic_arsenal", summary = "도장을 찍기 전에 · 지정 현장 조사", story = "서기는 같은 표식이 두 번 찍힌 장부 탓에 어느 배의 부품인지 확신하지 못한다. “도장을 찍기 전에 조선소 쪽 장부를 보시오.” 자료실에서 조선소 작업 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+table.insert(Quests, { id = "q_story_stars", name = "별이 가려진 밤", kind = "discover_card", storyAfter = "q_field_pacific_5", portId = "auckland", exploreSite = "auckland_star_wayfinding", cardId = "nav_star_compass", summary = "별이 가려진 밤 · 지정 현장 조사", story = "현지 항해사는 별이 가려져도 항로의 단서는 남는다고 한다. “별과 바람, 너울은 따로 읽고 끝에 함께 맞춰 보게.” 오클랜드의 항해 기록 현장에서 별 나침반을 조사하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+table.insert(Quests, { id = "q_story_arsenal", name = "도장을 찍기 전에", kind = "discover_card", portId = "venice", exploreSite = "venice_arsenal", cardId = "relic_arsenal", discoveryClue = {cardId="arch_arsenal",siteId="auto_architecture_venice_low"}, summary = "도장을 찍기 전에 · 지정 현장 조사", story = "“배 이름은 둘인데 인장이 같소.” 서기는 줄을 지우려다 멈췄다. 조선소 자료실의 부품 장부를 대조하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
 
 -- 증권거래소: 주식을 거래하고 배당을 받는 연속 퀘스트
 table.insert(Quests, { id = "q_stock_1", name = "첫 주주", summary = "증권거래소에서 주식 거래 3번 하기 (암스테르담·런던)", kind = "stock", amount = 3, rewardCoins = 600, rewardFame = 20, rewardCareer = "trade", rewardXp = 90 } :: Quest)
@@ -757,15 +806,15 @@ table.insert(Quests, { id = "intro_guild_2", name = "첫 교역 이익", summary
 
 table.insert(Quests, { id = "intro_yard_1", name = "전투 뒤의 정비", summary = "기함 선체를 최대 내구도로 정비하기", kind = "starter_repair", amount = 1, difficulty = 1, starterGiver = "harbor", starterTab = "yard", speaker = "조선공", speakerRole = "입문 의뢰", line = "제독의 전투 보고를 받았다. 손상된 선체를 수리하고, 손상되지 않았다면 정비 상태를 확인하게.", problem = "제독의 전투 보고를 받았다. 손상된 선체를 수리하고, 손상되지 않았다면 정비 상태를 확인하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "선체 상태를 확인했다. 다음 항해를 위해 보급품도 챙기게.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_admiral_2" })
 table.insert(Quests, { id = "intro_yard_2", name = "다음 항해의 보급", summary = "보급품을 5개 이상 확보하기", kind = "starter_supply", amount = 5, difficulty = 1, starterGiver = "harbor", starterTab = "yard", speaker = "조선공", speakerRole = "입문 의뢰", line = "탐험을 떠나기 전에 식량과 물을 확보하게.", problem = "탐험을 떠나기 전에 식량과 물을 확보하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "보급 상태를 확인했다. 학자의 탐험 의뢰를 수행할 준비가 됐다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_yard_1" })
-table.insert(Quests, { id = "intro_card_1", name = "선원들의 카드판", summary = "직접 구성한 덱 저장하기", kind = "starter_deck", amount = 1, difficulty = 1, starterGiver = "gwent", starterTab = "gwent", speaker = "카드 교관", speakerRole = "입문 의뢰", line = "주점의 동료들이 항해 전에 카드 대결을 권한다. 근접·사격·포·특수 카드를 골라 덱을 저장하게.", problem = "주점의 동료들이 항해 전에 카드 대결을 권한다. 근접·사격·포·특수 카드를 골라 덱을 저장하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "덱을 확인했다. 연습전으로 규칙을 익히자.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_tavern_2" })
+table.insert(Quests, { id = "intro_card_1", name = "선원들의 카드판", summary = "연습용 대여 덱 확인하기", kind = "starter_deck", amount = 1, difficulty = 1, starterGiver = "gwent", starterTab = "gwent", speaker = "카드 교관", speakerRole = "입문 의뢰", line = "교관이 빌려 준 덱으로 근접·사격·특수 카드의 자리를 확인하자. 내 카드로 저장되지는 않는다.", problem = "교관이 빌려 준 연습용 덱을 확인해 보자.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "덱을 확인했다. 연습전으로 규칙을 익히자.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_tavern_2" })
 table.insert(Quests, { id = "intro_card_2", name = "세 판의 승부", summary = "카드 연습전에서 승리하기", kind = "starter_practice", amount = 1, difficulty = 1, starterGiver = "gwent", starterTab = "gwent", speaker = "카드 교관", speakerRole = "입문 의뢰", line = "세 판 중 두 판을 이기는 연습전에서 카드 배분을 익히게.", problem = "세 판 중 두 판을 이기는 연습전에서 카드 배분을 익히게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "연습전 승리가 확인됐다. 실전 상대가 기다린다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_card_1" })
-table.insert(Quests, { id = "intro_card_3", name = "첫 실전 카드 대결", summary = "일반 카드 대결 한 번 승리하기", kind = "starter_event", amount = 1, difficulty = 1, starterGiver = "gwent", starterTab = "gwent", speaker = "카드 교관", speakerRole = "입문 의뢰", line = "직접 편성한 덱으로 일반 카드 대결에 나서게.", problem = "직접 편성한 덱으로 일반 카드 대결에 나서게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "실제 대결 승리를 확인했다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_card_2" })
+table.insert(Quests, { id = "intro_card_3", name = "첫 실전 카드 대결", summary = "입문 대결 한 번 승리하기", kind = "starter_event", amount = 1, difficulty = 1, starterGiver = "gwent", starterTab = "gwent", speaker = "카드 교관", speakerRole = "입문 의뢰", line = "내 덱이 준비되면 그대로, 아니면 교관의 대여 덱으로 이번 입문 대결에 나서자.", problem = "대여 덱은 이 의뢰에서만 쓰며 내 카드로 지급되지 않는다.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "실제 대결 승리를 확인했다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_card_2" })
 table.insert(Quests, { id = "intro_haggle_1", name = "상인의 저울", summary = "흥정 미니게임 한 번 성공하기", kind = "starter_event", amount = 1, difficulty = 1, starterGiver = "harbor", starterTab = "trade", speaker = "길드 서기", speakerRole = "입문 의뢰", line = "첫 화물을 산 선장이라면 다음 주문은 흥정으로 가격을 낮춰 보게.", problem = "첫 화물을 산 선장이라면 다음 주문은 흥정으로 가격을 낮춰 보게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "흥정 성공을 기록했다. 다음 교역에 활용하게.", loreCardId = "lang_ledger", rewardCoins = 60, rewardFame = 2, rewardCareer = "trade", rewardXp = 10, after = "intro_guild_1" })
 table.insert(Quests, { id = "intro_contract_1", name = "신뢰의 운송 계약", summary = "정식 길드 운송 계약 한 건 납품하기", kind = "starter_event", amount = 1, difficulty = 1, starterGiver = "market", starterTab = "market", speaker = "길드 서기", speakerRole = "입문 의뢰", line = "교역 이익을 확인했다. 길드가 있는 항구에서 정식 계약을 받아 기한 안에 납품하게.", problem = "교역 이익을 확인했다. 길드가 있는 항구에서 정식 계약을 받아 기한 안에 납품하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "정식 납품 기록을 확인했다.", loreCardId = "finance_bill_exchange", rewardCoins = 60, rewardFame = 2, rewardCareer = "trade", rewardXp = 10, after = "intro_guild_2" })
 table.insert(Quests, { id = "intro_land_1", name = "검술의 첫걸음", summary = "지상 전투 최고 연타 2회 달성하기", kind = "starter_streak", amount = 2, difficulty = 1, starterGiver = "explore", starterTab = "explore", speaker = "탐험 교관", speakerRole = "입문 의뢰", line = "현장 탐험에서 위험한 적을 만나면 공격을 피하고 빈틈을 노려 연타를 이어 가게.", problem = "현장 탐험에서 위험한 적을 만나면 공격을 피하고 빈틈을 노려 연타를 이어 가게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "실제 연타 기록을 확인했다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_scholar_1" })
 table.insert(Quests, { id = "intro_research_1", name = "지식을 기술로", summary = "기술 하나 연구 완료하기", kind = "starter_research", amount = 1, difficulty = 1, starterGiver = "tech", starterTab = "tech", speaker = "학자", speakerRole = "입문 의뢰", line = "보고한 지식이 실제 기술의 바탕이 된다. 조건과 비용을 살펴 연구하게.", problem = "보고한 지식이 실제 기술의 바탕이 된다. 조건과 비용을 살펴 연구하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "연구 기록을 확인했다.", loreCardId = "phi_scientific_method", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_scholar_2" })
 table.insert(Quests, { id = "intro_bank_1", name = "첫 예금 장부", summary = "은행에 10코인 이상 예금하기", kind = "starter_deposit", amount = 10, difficulty = 1, starterGiver = "harbor", starterTab = "harbor", starterPage = "finance", speaker = "은행원", speakerRole = "입문 의뢰", line = "교역에서 얻은 돈의 일부를 은행이 있는 항구에 맡겨 보게.", problem = "교역에서 얻은 돈의 일부를 은행이 있는 항구에 맡겨 보게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "예금 잔액을 확인했다. 필요할 때 인출하고 대출 이자도 비교하게.", loreCardId = "finance_bill_exchange", rewardCoins = 60, rewardFame = 2, rewardCareer = "trade", rewardXp = 10, after = "intro_guild_2" })
-table.insert(Quests, { id = "intro_title_1", name = "첫 작위", summary = "기존 왕궁 알현으로 첫 작위 받기", kind = "starter_title", amount = 1, difficulty = 1, starterGiver = "diplomacy", starterTab = "harbor", speaker = "왕궁 서기관", speakerRole = "입문 의뢰", line = "명성과 비용 조건을 갖춰 왕궁에서 알현하게.", problem = "명성과 비용 조건을 갖춰 왕궁에서 알현하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "정식 작위 기록을 확인했다.", loreCardId = "law_code_interpretation", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_palace_2" })
+table.insert(Quests, { id = "intro_title_1", name = "첫 작위", summary = "기존 왕궁 알현으로 첫 작위 받기", kind = "starter_title", amount = 1, difficulty = 1, starterGiver = "diplomacy", starterTab = "harbor", speaker = "왕궁 서기관", speakerRole = "입문 의뢰", line = "명성이나 그 나라의 실제 공헌 기록이 충분한지 확인한 뒤 알현하게.", problem = "명성 기준 또는 실제 현지 공헌 중 하나를 충족해야 한다.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "정식 작위 기록을 확인했다.", loreCardId = "law_code_interpretation", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_palace_2" })
 table.insert(Quests, { id = "intro_war_1", name = "함대와 함께", summary = "함대전 한 번 완수하기", kind = "starter_war", amount = 1, difficulty = 1, starterGiver = "war", starterTab = "war", speaker = "제독", speakerRole = "입문 의뢰", line = "선단과 전투 직업 수준을 갖췄다면 해역의 추천 작전에 참가하게.", problem = "선단과 전투 직업 수준을 갖췄다면 해역의 추천 작전에 참가하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "함대전 완수 기록을 확인했다.", loreCardId = "geo_pirate_waters", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_admiral_2" })
 table.insert(Quests, { id = "intro_codex_1", name = "나의 발견 장부", summary = "지식카드 3장 발견하기", kind = "discover", amount = 3, difficulty = 1, starterGiver = "scholar", starterTab = "encyclopedia", speaker = "학자", speakerRole = "입문 의뢰", line = "발견 기록을 백과에서 분야별로 비교하고 다음 탐험을 계획하게.", problem = "발견 기록을 백과에서 분야별로 비교하고 다음 탐험을 계획하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "발견 카드 세 장을 확인했다.", loreCardId = "bot_herbarium", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_scholar_1" })
 
@@ -824,10 +873,83 @@ do
 	end
 end
 
+-- [대륙 카드 획득] 일반 퀘스트·서막 자동 지급에 섞지 않는 현지 도전.
+local CardAcquisition = require(script.Parent.CardAcquisition) :: any
+for _, arc in CardAcquisition.CompanionStories do
+	local join=arc.join
+	table.insert(Quests,{
+		id=arc.joinQuest,name=join.name,portId=arc.home,storyEventAfter=arc.scene,story=join.beat,result=join.ending,
+		kind=if join.site then "discover_card" else "deliver",
+		exploreSite=join.site,cardId=join.card,goodId=join.good,amount=join.amount or 1,summary=join.hint,strand="companion",
+		rewardCoins=0,rewardFame=0,rewardXp=0,
+	} :: Quest)
+end
+for _, route in CardAcquisition.Challenges do
+	local region = route.region
+	table.insert(Quests, {
+		id = route.id, name = route.name, summary = route.summary or "항해 · 교역 · 지상 탐험 · 해전 · 진영 대결",
+		story = CardAcquisition.routeOpening(route), result = CardAcquisition.routeEnding(route),
+		kind = "duel_leader", amount = #CardAcquisition.steps(route), portId = route.port, leaderId = route.leader, duelFaction = route.duelFaction or region,
+		cardAcquisitionRegion = region, battleCardRewardId = route.reward, cardAcquisitionPaused = route.proofPending==true, afterPrologue = true, difficulty = route.difficulty or 4,
+		rewardCoins = 0, rewardFame = 0, rewardXp = 0,
+	} :: Quest)
+end
+
+-- [왕궁 밀서] 왕궁의 옛 대사 보상과 중복되지 않는 서신→첫 현장 행동→귀환→보고 의뢰.
+-- 실제 외레순과 코펜하겐을 배경으로 한 게임 창작 의뢰이며 특정 왕령을 재현하지 않는다.
+table.insert(Quests, {
+	id = "q_royal_sound_survey", name = "봉인된 외레순 측량", summary = "외레순 해협에서 최종 구역을 마치고 코펜하겐 왕궁에 보고",
+	kind = "court_survey", portId = "copenhagen", exploreSite = "copenhagen_sound", difficulty = 2, amount = 1, strand = "person",
+	courtLetter = { legacyId = "royal_1", fame = 60, investment = 1800, observation = "site_copenhagen_castle" },
+	leadSource = "왕궁 비공개 서신", guide = "왕실 서기관",
+	story = "왕실 서기관의 봉인 서신. 서로 다른 해협 기록 때문에 선박들이 같은 여울 앞에서 멈춥니다. 크론보르 성 앞 해협에서 기준 지점을 확인한 뒤 그 기록을 궁정에 전하십시오.",
+	cause = "외레순 해협은 실제 지명입니다. 서신과 갈등은 이 게임의 창작 이야기입니다.",
+	result = "왕실 서기관과 귀환 기록을 대조해 외레순 해협 측량도를 왕궁 장부에 남겼다.",
+	rewardCoins = 300, rewardFame = 10, rewardXp = 0, rewardCardId = "geo_sound_survey", loreCardId = "geo_sound_survey",
+})
+
+-- Portobelo is an independent early episode, not the historical Potosi discovery.
+local PortobeloSilver = require(script.Parent.PortobeloSilverEpisode)
+for _, quest in PortobeloSilver.Quests do table.insert(Quests, quest :: Quest) end
+
+-- 독립 현장 이야기. 보상은 기존 지식 발견과 경험치·코인, 배틀 카드 직접 지급 없음.
+table.insert(Quests, { id="q_side_calicut_drain_1", name="뿌리까지 젖은 덩굴", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=1, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_pepper_vine", amount=1, strand="history", summary="캘리컷 후추밭에서 덩굴의 뿌리와 지지대를 확인", story="비가 그쳤는데 아미나의 후추밭 아래쪽만 계속 물에 잠겨 있다. 밭 주인은 늙은 지지나무가 물길을 눌렀다며 베자고 한다. 아미나의 일거리가 걸렸다. 후추 덩굴이 타고 오른 지지대와 줄기가 땅에 닿는 자리를 나란히 살피자.", result="덩굴은 나무에 기대어 올라갔고, 물에 잠긴 쪽에서도 나무에 묶인 줄은 그대로였다. 뿌리 주변 흙만 오랫동안 젖어 있다. 나무를 베기 전에 물이 어디서 오는지 확인하는 게 먼저다.", rewardCoins=100, rewardFame=5, rewardCareer="adventure", rewardXp=30 } :: Quest)
+table.insert(Quests, { id="q_side_calicut_drain_2", name="같은 비를 맞은 두 밭", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=2, kind="discover_card", portId="calicut", exploreSite="calicut_vasco", cardId="geo_monsoon", amount=1, strand="history", summary="캘리컷 해안에서 몬순을 확인하고 물이 오래 남은 이유를 비교", story="아미나는 위아래 밭이 같은 비를 맞았다고 한다. 캘리컷 해안에서 몬순 바람과 우기 기록을 확인하자. 비만 원인이라면 바람을 맞은 두 밭에서 왜 물이 빠지는 시각이 달랐을까?", result="계절풍은 비가 오는 때를 설명하지만 아래 밭만 젖은 것까지 설명하지 못한다. 해안 기록을 들고 돌아온 아미나가 옛 배수로가 짐길 아래로 이어졌던 걸 떠올렸다. 길을 넓히면서 돌로 막은 자리를 찾을 차례다.", rewardCoins=180, rewardFame=8, rewardCareer="adventure", rewardXp=45, after="q_side_calicut_drain_1" } :: Quest)
+table.insert(Quests, { id="q_side_calicut_drain_3", name="베지 않고 남겨 둔 나무", routeName="비가 그친 뒤의 젖은 밭", leadSource="캘리컷 학자의 현장 메모", difficulty=3, kind="discover_card", portId="calicut", exploreSite="calicut_pepper", cardId="bot_coconut", amount=1, strand="history", summary="후추밭에서 코코넛나무의 역할과 막힌 배수로를 확인", story="코코넛나무 아래로 이어진 젖은 자국을 따라간다. 덩굴이 나무에 기대 자라는 자리와 물이 고이기 시작하는 자리를 구분해 기록하자. 막힌 곳은 나무뿌리 쪽인지, 새 짐길을 받치는 돌 아래인지 확인해야 한다.", result="물은 새로 놓은 짐길의 돌턱에서 멈췄다. 밭 주인은 나무에 친 벌목 표시를 지우고, 일꾼들과 돌턱 옆으로 물이 빠질 틈을 냈다. 아미나는 빈 바구니를 어깨에 걸고 웃었다. 아직 익지 않았는데 팔라고 재촉하는 사람이 오늘은 없었다.", rewardCoins=300, rewardFame=12, rewardCareer="adventure", rewardXp=60, after="q_side_calicut_drain_2" } :: Quest)
+
+for _, quest in require(script.Parent.TavernKitchenQuests) do table.insert(Quests, quest :: Quest) end
+local PortugalFishery = require(script.Parent.PortugalFisheryQuests)
+for _, quest in PortugalFishery.Quests do table.insert(Quests, quest :: Quest) end
+
 local ById: { [string]: Quest } = {}
 for _, q in Quests do
 	ById[q.id] = q
 end
+-- Card-centre goals reuse the persisted ById contract without flooding the ordinary journal, offers or auto payouts.
+local NativeBoard = require(script.Parent.BoardingCards) :: any
+local NativeBook = require(script.Parent.CardBook) :: any
+local targetRoutes: { [string]: any } = CardAcquisition.buildTargets(NativeBoard,NativeBook)
+local function registerCardTarget(raw: any,paused: boolean,legacy: boolean?)
+	local route: any = raw
+	local id: string = route.id
+	local name: string = route.name
+	local port: string = route.port
+	local leader: string = route.leader
+	local region: string = route.region
+	local duelFaction: string = route.duelFaction or region
+	local reward: string = route.reward
+	local steps: {string} = CardAcquisition.steps(route)
+	local goal: Quest = {
+		id=id,name=name,summary="카드 획득 목표 항로",kind="duel_leader",amount=#steps,portId=port,
+		story=CardAcquisition.routeOpening(route),
+		leaderId=leader,duelFaction=duelFaction,cardAcquisitionRegion=region,cardAcquisitionGoal=true,cardAcquisitionPaused=paused or nil,cardAcquisitionLegacy=legacy or nil,battleCardRewardId=reward,
+		afterPrologue=true,rewardCoins=0,rewardFame=0,rewardXp=0,
+	}
+	ById[id]=goal
+end
+for _, route in targetRoutes do registerCardTarget(route,false) end
+for _,route in CardAcquisition.PausedTargets do registerCardTarget(route,true) end
+for _,route in CardAcquisition.LegacyTargets do registerCardTarget(route,false,true) end
 
 -- [퀘스트 난이도 1~5단] 기존 완료 조건·보상·저장 키를 바꾸지 않고 실제 목표 규모를 기준으로 분류한다.
 -- 종류별 단위가 달라 납품량·방문 항구 수·전투 승수·발견 수를 각각 판정한다.
@@ -890,9 +1012,9 @@ HAND["intro_guild_1"] = { "빈 화물칸으로 항구를 떠나면 뱃삯만 날
 HAND["intro_guild_2"] = { "장부에 큰 매출이 찍혀도 원가와 관세를 빼면 손해일 수 있소. 항로별 이익을 비교해 상품을 팔고, 실제로 남은 돈을 가져오시오.", "이제야 상인의 장부에 이익이 적혔군요. 이 돈을 밑천으로 삼으시오. 제독의 해전 의뢰도 확인해 보시고, 길드 계약이나 은행 업무도 살펴보시오." }
 HAND["intro_yard_1"] = { "선장, 포탄을 맞은 곳보다 그 충격으로 벌어진 이음새가 더 골칫거리일 때도 있소. 조선소에서 선체를 살펴보고 손상된 곳을 수리하시오.", "이 정도면 다시 바다에 나설 만하겠소. 선창에 물과 식량을 채우는 일도 잊지 마시오." }
 HAND["intro_yard_2"] = { "선체가 멀쩡해도 물통이 비면 항해는 끝이오. 탐험에 나서기 전에 보급품을 다섯 개 이상 확보하시오.", "보급도 갖췄군요. 이제 학자를 찾아가 어떤 곳을 조사할지 물어보시오." }
-HAND["intro_card_1"] = { "카드판에도 항로가 있네. 첫 장이 길을 열고 마지막 장이 값을 치르지. 자네 이야기를 담은 덱을 짜서 저장해 보게.", "덱을 확인했네. 이제 승부에서 그 순서가 통하는지 보세." }
+HAND["intro_card_1"] = { "카드판에도 항로가 있네. 첫 장이 길을 열고 마지막 장이 값을 치르지. 우선 내가 빌려 준 덱의 구성을 확인해 보게.", "덱을 확인했네. 이제 승부에서 그 순서가 통하는지 보세." }
 HAND["intro_card_2"] = { "한 판을 다 이기려 들면 세 번째 판에 낼 게 없어. 연습전에서 어느 순간에 물러설지 골라 보게.", "패스도 수라는 걸 알겠지? 이제 정해진 연습 상대가 아닌 선원과 겨뤄 보게." }
-HAND["intro_card_3"] = { "상대는 자네가 고른 첫 장을 보고 다음 수를 읽을 걸세. 직접 짠 덱으로 일반 대결에서 한 번 이겨 보게.", "승리를 확인했네. 오늘 자네가 내린 선택도 배의 항해일지에 적어 두지." }
+HAND["intro_card_3"] = { "상대는 자네가 고른 첫 장을 보고 다음 수를 읽을 걸세. 내 덱이 있으면 쓰고 아니면 이번엔 교관의 덱을 빌려 이겨 보게.", "승리를 확인했네. 오늘 자네가 내린 선택도 배의 항해일지에 적어 두지." }
 HAND["q_field_americas_5"] = { "안내인: 안개가 내리면 길이 끊겼다는 이야기가 돌아요. 소문은 일지 한쪽에만 적고, 먼저 안데스 현장에서 길과 고개를 확인해 주세요.", "학자: 조사에서 확인한 건 산줄기와 길입니다. 길 위에서 어떻게 소식을 남겼는지는 키푸 이야기로 이어서 살펴보지요." }
 HAND["q_field_south_asia_2"] = { "후추밭 안내인: 캘리컷 부두에서는 유령선이 후추를 가져갔다고들 해요. 나는 선창에 서 있지도 않았으니 본 것만 말할게요. 밭에 올라가 덩굴과 수확 흔적부터 조사해 주세요.", "학자: 이 기록은 후추가 이곳에서 자란다는 현장 증거입니다. 실종선의 짐이 이 밭에서 나왔다는 뜻은 아니지요. 그 배는 항구 장부와 호송 보고를 따로 대조해야 해요." }
 HAND["q_war_indian"] = { "선장의 딸: 아버지가 늘 옳았다고는 못 해요. 그런데 장부엔 배가 떠나기도 전에 후추를 받은 사람이 있어요. 부두에선 유령선 소문까지 돌아요. 인도양 호송을 마치고, 선원들이 직접 본 일을 들려주세요.", "길드 서기: 호송 완료는 확인했소. 인수 날짜가 틀렸다는 이유만으로 선장에게 죄를 물을 순 없겠군. 오늘 확인한 항해 기록과 아직 풀리지 않은 장부 이야기는 나눠 적겠소." }
@@ -909,7 +1031,7 @@ HAND["intro_contract_1"] = { "길드의 계약서에는 돈만큼이나 기한�
 HAND["intro_land_1"] = { "검은 크게 휘두르는 것보다 상대의 빈틈을 보는 눈이 중요하네. 현장에서 공격을 피하고 두 번의 연속 타격을 이어 보게.", "동작이 조금씩 이어지는군. 다음에도 무리하게 달려들기보다는 빈틈을 살피게." }
 HAND["intro_research_1"] = { "관찰 기록은 종이 위에서 끝나지 않습니다. 이해한 지식을 바탕으로 연구 조건과 비용을 살피고 기술 하나를 완성해 보십시오.", "연구가 결실을 맺었군요. 지식이 실제 항해에 어떻게 쓰일지 다음 기록에서 살펴봅시다." }
 HAND["intro_bank_1"] = { "항해 중에는 돈주머니가 무거운 게 반드시 좋은 일은 아니지요. 은행에서 교역으로 번 돈 중 열 코인 이상을 예금해 보시오.", "예금 장부에 기입했소. 필요할 때 인출하는 방법과 대출 이자도 함께 살펴두시오." }
-HAND["intro_title_1"] = { "왕궁에 이름을 올리려면 명성과 비용을 갖추어야 하오. 조건을 확인하고 정식 알현을 청하시오.", "첫 작위를 얻었군요. 이제 그 이름에 걸맞은 행동을 보여 주시오." }
+HAND["intro_title_1"] = { "왕궁은 자네의 명성이나 이 나라에 남긴 실제 공헌을 보오. 둘 중 하나의 조건을 충족한 뒤 정식 알현을 청하시오.", "첫 작위를 얻었군요. 이제 그 이름에 걸맞은 행동을 보여 주시오." }
 HAND["intro_war_1"] = { "기함 한 척의 용맹만으로 함대가 움직이지는 않네. 선단과 전투 직업의 준비를 갖추고 추천 해역의 함대전에 참가하게.", "작전 보고를 받았네. 선단의 상태와 각 배의 역할을 돌아보고 다음 출격을 준비하게." }
 HAND["intro_codex_1"] = { "새로운 발견은 이름만 적고 덮어두기에는 아깝습니다. 탐험을 통해 지식 카드 세 장을 찾아 분야별로 기록해 보십시오.", "세 가지 발견이 모였군요. 서로 다른 기록을 비교하면 다음에 살펴볼 곳도 보일 겁니다." }
 HAND["intro_yard_3"] = { "거친 파도를 오래 맞을 배라면 수리만으로는 부족할 때가 있소. 조선소에서 선체 보강의 값과 화물칸 변화를 비교하고 한 단계 보강해 보시오.", "보강이 끝났소. 튼튼함에는 무게라는 대가가 있으니 항해 전에 적재 상태도 살펴보시오." }
@@ -934,7 +1056,7 @@ end
 HAND.q_story_banks = { "", "나는 그랜드뱅크의 위치를 기록해 어부에게 내밀었다. 어부는 다음 배도 같은 장부를 볼 수 있도록 항구에 사본을 남겼다." }
 HAND.q_story_ternate = { "", "나는 테르나테의 정향과 반다의 육두구를 한 이름으로 묶지 않았다. 재배자는 장부에 섬과 재배자의 이름을 적을 자리를 남겨 두었다." }
 HAND.q_story_stars = { "", "나는 혼자 길을 알아냈다고 쓰지 않았다. 별과 너울을 읽는 방법을 전해 준 사람들의 지식으로 항해 기록을 정리했다." }
-HAND.q_story_arsenal = { "", "나는 선적 표식이 반복됐다는 사실만으로 같은 화물이라고 결론 내리지 않았다. 서기는 조선소 기록을 장부 옆에 두고 다시 확인하기로 했다." }
+HAND.q_story_arsenal = { "", "“같은 배가 아니라 같은 규격이었군.” 서기는 두 이름을 남겼다. 표준 부품의 표식을 조선소 기록에 덧붙였다." }
 
 -- 퀘스트 이야기: 단순한 모으기가 아니라 "누가, 왜, 무엇이 걸렸나"가 있는 사연으로 보여 준다.
 -- 직접 쓴 story 가 있으면 그것을 쓰고, 없으면 종류별 사연 틀에서 퀘스트 id 로 정해 고른다 (같은 퀘스트는 늘 같은 사연).
@@ -943,6 +1065,7 @@ local NEXT_OF: { [string]: string } = {}
 local FOLLOWUPS: { [string]: { string } } = {}
 for _, qq in Quests do
 	local parents: { string } = if qq.after then { qq.after } else {}
+	if qq.storyAfter and not table.find(parents,qq.storyAfter) then table.insert(parents,qq.storyAfter) end
 	for _, parent in qq.afterAny or {} do
 		if not table.find(parents, parent) then table.insert(parents, parent) end
 	end
@@ -1142,12 +1265,18 @@ Kit.LORE = Kit.loreIndex(Quests, require(script.Parent.Story).Events, require(sc
 
 return {
 	Quests = Quests,
+	PortugalFishery = PortugalFishery,
 	ById = ById,
+	CardAcquisition = CardAcquisition,
+	ElminaGoldEpisode = ElminaGoldEpisode,
+	HarborStoryLeads = require(script.Parent.HarborStoryLeads),
+	PortobeloSilver = PortobeloSilver,
 	Grade = Grade,
 	Story = Story,
 	NextOf = NEXT_OF, -- 기존 단일 후속 참조 호환
 	Followups = FOLLOWUPS, -- 분기 및 합류 포함 전체 후속 관계
 	ChapterEnd = CHAPTER_END,
 	Chapters = Chapters.Chapters,
+	BattleChest = require(script.Parent.StoryBattleChest),
 	Kit = Kit, -- [이야기 퀘스트 시스템] 선택 분기·지도자 대결·이야기 함대전·카드 이야기·인물 말풍선
 }

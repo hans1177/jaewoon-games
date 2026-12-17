@@ -6,11 +6,13 @@
 --  · 국가는 군사·해군·무역·과학·학문·문화·행정 7분야에 힘을 나눠 쏟고, 지도자 능력과 체제가 방향을 정한다.
 --  · 문화 투자 → 품질 → 특산품 → 브랜드 사슬이 국가 단위로 쌓인다.
 --  · 국가끼리 관계도·동맹·경쟁·전쟁이 있고, 속국은 본국이 약하면 독립한다.
--- 이 모듈은 기존 경제 난수(w.seed)를 쓰지 않고 자체 해시 난수만 쓴다. 지금 단계에서는 경제 수치에 영향을 주지 않는다
--- (판단과 기록만 남긴다). 저장은 w.nations 한 곳에만 하며 기존 저장 키와 필드는 바꾸지 않는다.
+-- 기존 경제 난수(w.seed)와 역사 일정은 바꾸지 않는다. 거래에 연결된 관세 정책은 기존 Trade에서 읽는다.
+-- 국가 상태는 w.nations에 저장하며 플레이어 저장과 기존 스키마는 바꾸지 않는다.
 -- 인물·연도는 게임용 값이며 시작 시점 이후는 실제 역사와 달라진다. 이름 없는 나라의 지도자는 가상 인물이다.
 
 local Chains = require(script.Parent.ProductionChains)
+local PortEras = require(script.Parent.PortEras)
+local PoliticalLayers = require(script.Parent.CivicPoliticalLayers)
 
 local N = {}
 
@@ -695,10 +697,27 @@ local function seedForces(st, w)
 	end
 end
 
+-- 정밀 해도 채택을 한 번만 관찰한다. 기존 스냅샷 복원 전 채택은 새 사건이 아니다.
+local function initialTradeCharts(w, towns)
+	local out = {}
+	for _, portId in ipairs(w.order) do
+		local row = towns and towns[portId]
+		if type(row) == "table" and type(row.civTech) == "table" and row.civTech.navigation_charts == true then
+			out[portId] = true
+		end
+	end
+	return out
+end
+
+function N.seedTradeCharts(w, savedTowns)
+	if w.nations then w.nations.tradeChartSeen = initialTradeCharts(w, savedTowns or w.towns) end
+end
+
 -- ───────── 초기화 ─────────
 function N.init(w)
 	local st = { schema = N.SCHEMA, seed = math.floor(w.seed or 1), day = w.day or 0, startYear = w.startYear or 1650,
-		states = {}, liege = {}, log = {}, ranks = {}, adjacency = {}, owner = {}, ports = {}, firsts = {} }
+		states = {}, liege = {}, log = {}, ranks = {}, adjacency = {}, owner = {}, ports = {}, firsts = {},
+		tradeChartSeen = initialTradeCharts(w, w.towns), marketResponses = {} }
 	local seen = {}
 	for _, id in ipairs(w.order) do seen[w.towns[id].country] = true end
 	local ids = {}
@@ -1156,11 +1175,11 @@ end
 
 -- 조약: 무역 협정(관세 인하)·통과권. 어기면 신용(honor)이 떨어지고 신용이 낮으면 동맹을 맺기 어렵다.
 N.PACT_NAMES = { trade = "무역 협정", passage = "통과권 협정" }
-local function formPact(st, a, b, kind)
-	local untilDay = st.day + 365 * (3 + math.floor(hash01(a.id .. b.id .. tostring(st.day)) * 3))
+local function formPact(st, a, b, kind, days, reason)
+	local untilDay = st.day + (days or 365 * (3 + math.floor(hash01(a.id .. b.id .. tostring(st.day)) * 3)))
 	a.pacts[b.id] = { kind = kind, untilDay = untilDay }
 	b.pacts[a.id] = { kind = kind, untilDay = untilDay }
-	logEvent(st, a.id, "pact", string.format("%s ↔ %s %s 체결", a.id, b.id, N.PACT_NAMES[kind]))
+	logEvent(st, a.id, "pact", reason or string.format("%s ↔ %s %s 체결", a.id, b.id, N.PACT_NAMES[kind]))
 end
 local function breakPact(st, breaker, other)
 	if not breaker.pacts[other.id] then return end
@@ -1189,6 +1208,92 @@ local function stepPacts(st, S)
 			and S.honor > 0.4 and O.honor > 0.4 and roll(st, S.id .. other .. ":pact") < 0.01 then
 			local kind = if st.adjacency[S.id] and st.adjacency[S.id][other] then "passage" else "trade"
 			formPact(st, S, O, kind)
+		end
+	end
+end
+
+-- 도시의 정밀 해도 신규 채택에 대한 제한된 경제 경쟁. 가격·소유권·관계도·전쟁을 바꾸지 않는다.
+local MARKET_DAYS = 120
+local MARKET_COOLDOWN = 180
+local MARKET_ROUTE_KM = 1200
+local MARKET_MULT = { tariff = 0.80, pact = 0.75 }
+
+local function marketTown(st, w, portId)
+	local t = w.towns[portId]
+	if not t or st.owner[portId] or not PortEras.isOpen(portId, year(st)) then return nil end
+	local owner = ownerOf(st, portId, t)
+	if owner ~= t.country then return nil end -- 독립한 도시 주권자의 관세만 다룬다.
+	return t, st.states[owner]
+end
+
+local function marketAvailable(st, S)
+	return S and not S.war and S.stab >= 0.4 and (S.marketResponseUntil or 0) <= st.day
+end
+
+local function marketNeighbors(st, w, town)
+	local out = {}
+	for _, nb in ipairs(town.neighbors or {}) do
+		if nb.d <= MARKET_ROUTE_KM then
+			local t, S = marketTown(st, w, nb.id)
+			if S and t.stage >= 2 then table.insert(out, { port = nb.id, town = t, state = S, distance = nb.d }) end
+		end
+	end
+	table.sort(out, function(a, b)
+		if a.distance ~= b.distance then return a.distance < b.distance end
+		return a.port < b.port
+	end)
+	return out
+end
+
+local function marketAlternative(st, w, rival, source)
+	local R = rival.state
+	for _, other in ipairs(marketNeighbors(st, w, rival.town)) do
+		local P = other.state
+		-- 기존 조약이 요구하는 상호 관계/신용을 만족하며 제3국이어야 한다. 기존 조약은 덮지 않는다.
+		if P ~= R and P ~= source and marketAvailable(st, P)
+			and R.honor > 0.4 and P.honor > 0.4 and (R.rel[P.id] or 0) > 25 and (P.rel[R.id] or 0) > 10
+			and not R.pacts[P.id] and not P.pacts[R.id] then
+			return other
+		end
+	end
+	return nil
+end
+
+local function stepMarketCompetition(st, w)
+	for id, row in pairs(st.marketResponses) do
+		if st.day >= row.untilDay then st.marketResponses[id] = nil end
+	end
+	for _, originPort in ipairs(w.order) do
+		local adopted = w.towns[originPort]
+		if not (adopted.civTech and adopted.civTech.navigation_charts == true) or st.tradeChartSeen[originPort] then continue end
+		st.tradeChartSeen[originPort] = true -- 반응할 근거가 없어도 동일 채택을 이후에 재생하지 않는다.
+		local origin, source = marketTown(st, w, originPort)
+		if not source or source.war or origin.stage < 2 then continue end
+		for _, rival in ipairs(marketNeighbors(st, w, origin)) do
+			local R = rival.state
+			local toward, back = R.rel[source.id] or 0, source.rel[R.id] or 0
+			if R == source or not marketAvailable(st, R) or R.allies[source.id] or source.allies[R.id]
+				or toward < -40 or toward > 35 or back < -40 or back > 35 or (R.focus.trade or 0) < 0.11
+				or (rival.town.civTech and rival.town.civTech.navigation_charts == true) then continue end
+			local political = R.regime ~= "merchant_republic" and (R.focus.trade or 0) < 0.18
+			local other = if political then marketAlternative(st, w, rival, source) else nil
+			if political and not other then continue end
+			local untilDay = st.day + MARKET_DAYS
+			local message = string.format("%s 정밀 해도 채택에 대응", origin.name or originPort)
+			local response = { kind = if other then "pact" else "tariff", origin = originPort,
+				port = rival.port, since = st.day, untilDay = untilDay }
+			if other then
+				local P = other.state
+				response.partner, response.partnerPort = P.id, other.port
+				P.marketResponseUntil = st.day + MARKET_COOLDOWN
+				formPact(st, R, P, "trade", MARKET_DAYS, string.format("%s: %s ↔ %s 한시 무역 협정", message,
+					rival.town.name or rival.port, other.town.name or other.port))
+			else
+				logEvent(st, R.id, "market_tariff", string.format("%s: %s 판매 관세 한시 인하", message, rival.town.name or rival.port))
+			end
+			R.marketResponseUntil = st.day + MARKET_COOLDOWN
+			st.marketResponses[R.id] = response
+			break
 		end
 	end
 end
@@ -1397,6 +1502,7 @@ function N.step(w)
 		end
 	end
 	stepPorts(st, w)
+	stepMarketCompetition(st, w)
 	N.rank(st)
 end
 
@@ -1410,6 +1516,7 @@ function N.view(st, id)
 	for _, k in ipairs(N.FIELDS) do focus[k] = S.focus[k] end
 	return {
 		id = owner, vassal = st.liege[id] ~= nil, ruler = S.ruler, regime = reg.name, regimeId = S.regime,
+		politics = PoliticalLayers.describe(S.regime, reg.name, reg.succ),
 		pros = reg.pros, cons = reg.cons, legit = S.legit, stab = S.stab, focus = focus, dev = S.dev,
 		cultureLevel = S.culture.level, cultureName = N.BRAND_NAMES[S.culture.level], war = S.war and S.war.foe or nil,
 		rank = st.ranks[owner], regent = st.day < S.regentUntil, civilWar = st.day < S.civilUntil,
@@ -1421,7 +1528,7 @@ end
 -- ───────── 항구 조회·입장·관세 ─────────
 -- 입장(stance): 플레이어의 본국(homeNation) 기준으로 항구 주인이 동맹/중립/적대/자국인지 가른다.
 -- 관세: 체제 기본세 × 입장 보정 + 식민지 독점 가산. 적대 + 관계 악화면 금수(closed).
--- ※ 조회 전용: 실제 거래 수치(Trade)에는 아직 연결하지 않았다.
+-- 체제상의 추정치이며 실제 판매에는 아래 tariffPolicy 배율을 사용한다.
 function N.portOwner(st, w, portId)
 	local t = w.towns[portId]
 	if not t then return nil end
@@ -1471,10 +1578,36 @@ end
 -- 배율은 입장(자국 0 · 동맹 0.5 · 우호 0.75 · 중립 1 · 적대 1.8)에 식민지 독점(×1.25)을 곱한다. 상한 2.2배.
 -- 금수(closed)는 "플레이어 본국과 전쟁 중 + 관계 -60 이하"인 항구만이며, 암시장은 그대로 쓸 수 있다.
 local STANCE_MULT = { home = 0, ally = 0.5, friendly = 0.75, neutral = 1, hostile = 1.8 }
+local function activeMarketResponse(st, w, actor, row)
+	if not row or st.day >= row.untilDay then return false end
+	local _, R = marketTown(st, w, row.port)
+	if not R or R.id ~= actor or R.war then return false end
+	if row.kind == "tariff" then return true end
+	local _, P = marketTown(st, w, row.partnerPort)
+	if not P or P.id ~= row.partner or P.war then return false end
+	local rp, pr = R.pacts[P.id], P.pacts[R.id]
+	return rp and pr and rp.kind == "trade" and pr.kind == "trade" and rp.untilDay == row.untilDay and pr.untilDay == row.untilDay
+end
+
 function N.tariffPolicy(st, w, portId, homeNation)
 	local tf = N.tariff(st, w, portId, homeNation)
 	local mult = (STANCE_MULT[tf.stance] or 1) * (if tf.colony and tf.stance ~= "home" then 1.25 else 1)
-	return { mult = clamp(mult, 0, 2.2), closed = tf.closed == true, stance = tf.stance, colony = tf.colony }
+	local home = st.liege[homeNation] or homeNation
+	local market
+	if not tf.closed and not tf.colony and tf.stance ~= "home" and tf.stance ~= "hostile" and st.states[home] then
+		local responses = st.marketResponses or {}
+		local own = responses[tf.owner]
+		local reciprocal = responses[home]
+		if own and own.port == portId and (own.kind == "tariff" or own.partner == home)
+			and activeMarketResponse(st, w, tf.owner, own) then
+			market = own
+		elseif reciprocal and reciprocal.kind == "pact" and reciprocal.partner == tf.owner and reciprocal.partnerPort == portId
+			and activeMarketResponse(st, w, home, reciprocal) then
+			market = reciprocal
+		end
+	end
+	return { mult = clamp(mult * (market and MARKET_MULT[market.kind] or 1), 0, 2.2), closed = tf.closed == true,
+		stance = tf.stance, colony = tf.colony, market = market }
 end
 
 function N.portView(st, w, portId)
@@ -1509,6 +1642,7 @@ function N.summary(st, w, portId, homeNation)
 	local lines = {}
 	table.insert(lines, string.format("%s · %s%s", N.leaderLine(st, ownerId) or ownerId, "국력 " .. tostring(v.rank) .. "위", if st.hegemon == ownerId then " · 패권국" else ""))
 	table.insert(lines, string.format("체제: %s — 강점 %s / 약점 %s", v.regime, v.pros or "-", v.cons or "-"))
+	table.insert(lines, PoliticalLayers.summary(v.regimeId, v.regime, N.REGIMES[v.regimeId].succ))
 	local F = S.forces
 	table.insert(lines, string.format("육군 보병 %s·기병 %s·포병 %s·민병 %s (천 명) · 교리 %s", fmt1(F.inf), fmt1(F.cav), fmt1(F.art), fmt1(F.militia), v.doctrine))
 	table.insert(lines, string.format("해군 전열함 %s·프리깃 %s·소형 %s·수송 %s (척)", fmt1(F.line), fmt1(F.frigate), fmt1(F.small), fmt1(F.transport)))
@@ -1539,7 +1673,16 @@ function N.summary(st, w, portId, homeNation)
 		if pv.colony then " · 식민지" else "", math.floor(pv.assimilation * 100 + 0.5), math.floor(pv.unrest * 100 + 0.5)))
 	if homeNation and st.states[st.liege[homeNation] or homeNation] then
 		local tf = N.tariff(st, w, portId, homeNation)
-		table.insert(lines, string.format("입장: %s · 관세 %d%%%s", STANCE_NAME[tf.stance] or tf.stance, math.floor(tf.rate * 100 + 0.5), if tf.closed then " · 금수" else ""))
+		local response = N.tariffPolicy(st, w, portId, homeNation).market
+		if response then
+			table.insert(lines, "입장: " .. (STANCE_NAME[tf.stance] or tf.stance))
+			local origin = w.towns[response.origin]
+			table.insert(lines, string.format("%s 정밀 해도 채택 대응 · %s: 판매 관세를 평소의 %d%%만 적용 (%d일 남음)",
+				origin and origin.name or response.origin, if response.kind == "pact" then "한시 무역 협정" else "임시 관세 인하",
+				math.floor(MARKET_MULT[response.kind] * 100), response.untilDay - st.day))
+		else
+			table.insert(lines, string.format("입장: %s · 관세 %d%%%s", STANCE_NAME[tf.stance] or tf.stance, math.floor(tf.rate * 100 + 0.5), if tf.closed then " · 금수" else ""))
+		end
 	end
 	return { owner = ownerId, lines = lines }
 end
@@ -1601,6 +1744,7 @@ function N.snapshot(st)
 	return clean({
 		schema = st.schema, seed = st.seed, day = st.day, startYear = st.startYear,
 		states = st.states, liege = st.liege, log = st.log, owner = st.owner, ports = st.ports, firsts = st.firsts, hegemon = st.hegemon,
+		tradeChartSeen = st.tradeChartSeen, marketResponses = st.marketResponses,
 	}, 0)
 end
 
@@ -1631,6 +1775,7 @@ local function repair(st, S)
 	S.prestige = math.max(0, tonumber(S.prestige) or 0)
 	S.honor = clamp(tonumber(S.honor) or 0.7, 0, 1)
 	S.colonyUntil = tonumber(S.colonyUntil) or 0
+	S.marketResponseUntil = if finite(S.marketResponseUntil) then clamp(S.marketResponseUntil, 0, st.day + MARKET_COOLDOWN) else nil
 	S.ship = type(S.ship) == "table" and S.ship or {}
 	for _, k in ipairs({ "fleet", "lossFrac", "lost", "danger", "prizes" }) do S.ship[k] = math.max(0, tonumber(S.ship[k]) or (if k == "fleet" then 10 else 0)) end
 	S.ship.lossFrac, S.ship.danger = clamp(S.ship.lossFrac, 0, 1), clamp(S.ship.danger, 0, 1)
@@ -1696,7 +1841,7 @@ local function repair(st, S)
 	S.metrics = type(S.metrics) == "table" and S.metrics or { pop = 0, gdp = 0, trade = 0, towns = 0, stab = 0.5, tech = 1, treasury = 0, stage = 1 }
 end
 
-function N.restore(w, snap)
+function N.restore(w, snap, savedTowns)
 	if type(snap) ~= "table" or snap.schema ~= N.SCHEMA or type(snap.states) ~= "table" then return false end
 	local st = w.nations
 	if not st then return false end
@@ -1739,6 +1884,28 @@ function N.restore(w, snap)
 	for id, S in pairs(st.states) do
 		if S.id == nil then S.id = id end
 		repair(st, S)
+	end
+	-- 구버전에서 이미 채택된 도시는 복원 데이터로 기준선을 삼아 새 반응을 소급해 만들지 않는다.
+	st.tradeChartSeen = {}
+	if type(data.tradeChartSeen) == "table" then
+		for portId, seen in pairs(data.tradeChartSeen) do
+			if w.towns[portId] and seen == true then st.tradeChartSeen[portId] = true end
+		end
+	else
+		st.tradeChartSeen = initialTradeCharts(w, savedTowns or w.towns)
+	end
+	st.marketResponses = {}
+	if type(data.marketResponses) == "table" then
+		for actor, row in pairs(data.marketResponses) do
+			if st.states[actor] and type(row) == "table" and MARKET_MULT[row.kind] and w.towns[row.origin] and st.tradeChartSeen[row.origin]
+				and w.towns[row.port] and finite(row.since) and finite(row.untilDay) and row.since <= st.day and row.untilDay > st.day
+				and row.untilDay == row.since + MARKET_DAYS
+				and (row.kind == "tariff" or (row.partner ~= actor and st.states[row.partner] and w.towns[row.partnerPort])) then
+				st.marketResponses[actor] = { kind = row.kind, origin = row.origin, port = row.port, since = row.since,
+					untilDay = row.untilDay, partner = if row.kind == "pact" then row.partner else nil,
+					partnerPort = if row.kind == "pact" then row.partnerPort else nil }
+			end
+		end
 	end
 	if type(data.log) == "table" then
 		st.log = {}

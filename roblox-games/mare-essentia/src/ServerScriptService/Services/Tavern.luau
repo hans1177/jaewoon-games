@@ -277,20 +277,28 @@ return function(D, S)
 		end
 	end
 
-	-- 그 지역·그 연도의 큰 사건은 항구에 들어서면 자동으로 맡는다
-	local function autoGrand(state)
-		local q = tq(state)
-		if q.active then
-			return
-		end
+	-- A historical lead is read-only. Visiting a port or opening the ledger starts no deadline.
+	local function grandLead(state, q)
+		if q.active then return nil end
 		for _, j in JOBS do
 			if j.grand and here(state, j) and active(state, j) and not state.tavernJobs[j.id] and q.grandSeen ~= j.id .. ":" .. state.portId then
-				q.grandSeen = j.id .. ":" .. state.portId
-				q.active = { id = j.id, src = "grand", due = state.day + (j.days or 60) }
-				q.note = string.format("큰 사건: '%s' — 항구가 술렁인다. 일지에 올렸다.", j.name)
-				return
+				return j
 			end
 		end
+		return nil
+	end
+
+	local function matchingOffer(state, q, j)
+		local offer = q.offer
+		if not offer or offer.port ~= state.portId or not table.find(offer.ids, j.id) then return nil end
+		if j.shady then return if offer.kind == "shady" then offer else nil end
+		if j.legend then return if offer.kind == "legend" then offer else nil end
+		return if offer.kind ~= "shady" and offer.kind ~= "legend" then offer else nil
+	end
+
+	local function useLead(state, q, j, offer)
+		if offer and q.offer == offer then q.offer = nil end
+		if j.grand then q.grandSeen = j.id .. ":" .. state.portId end
 	end
 
 	local function describe(state, j)
@@ -312,7 +320,6 @@ return function(D, S)
 	-- 주점 화면: 맡은 의뢰 · 제안 · 수상한 손님 · 소문 이벤트
 	local function questView(state)
 		expire(state)
-		autoGrand(state)
 		local q = tq(state)
 		local out = { drinkCost = DRINK_COST, stranger = strangerHere(state), note = q.note, offer = {} }
 		q.note = nil
@@ -323,14 +330,21 @@ return function(D, S)
 				out.active.src = q.active.src
 				out.active.left = math.max(0, q.active.due - state.day)
 				out.active.here = here(state, j)
+				if not out.active.here or not active(state, j) then
+					out.active.blocked = "이 의뢰를 진행할 수 있는 항구와 시기를 확인하세요"
+				end
 			end
 		end
+		local grand = grandLead(state, q)
+		if grand then out.grandOffer = describe(state, grand) end
 		if q.offer and q.offer.port == state.portId then
 			out.offerKind = q.offer.kind
 			for _, id in q.offer.ids do
 				local j = JOB_BY_ID[id]
-				if j then
-					table.insert(out.offer, describe(state, j))
+				if j and here(state, j) and active(state, j) and not state.tavernJobs[id] and matchingOffer(state, q, j) then
+					local row = describe(state, j)
+					if q.active and q.active.id ~= j.id then row.blocked = "진행 중인 주점 일을 먼저 마무리하세요" end
+					table.insert(out.offer, row)
 				end
 			end
 		end
@@ -352,8 +366,16 @@ return function(D, S)
 		local expired = q.active and q.active.id == j.id and state.day > q.active.due
 		expire(state)
 		if expired then return false, "의뢰 기한이 지났어요" end
-		if (j.shady or j.legend) and not (q.active and q.active.id == j.id) then
-			return false, "먼저 이 의뢰를 맡아 주세요"
+		local continuing = q.active and q.active.id == j.id
+		local offer = matchingOffer(state, q, j)
+		if not continuing and (j.shady or j.legend) and not offer then
+			return false, "이 항구 주점에서 들은 유효한 제안이 없어요"
+		end
+		if not continuing and j.grand and not offer and grandLead(state, q) ~= j then
+			return false, "지금 진행할 수 있는 항구 사건이 아니에요"
+		end
+		if not continuing and q.active and (offer or j.kind == "hunt") then
+			return false, "진행 중인 주점 일을 먼저 마무리하세요"
 		end
 		local block = blockReason(state, j)
 		if block then
@@ -364,10 +386,8 @@ return function(D, S)
 			state.coins += j.coins
 			state.fame += j.fame
 			state.tavernJobs[j.id] = state.day
-			local q = tq(state)
-			if q.active and q.active.id == j.id then
-				q.active = nil
-			end
+			if continuing then q.active = nil end
+			useLead(state, q, j, offer)
 			return true, string.format("'%s' 완수! 보상 %d코인, 명성 +%d", j.name, j.coins, j.fame)
 		elseif j.kind == "event" then
 			local c = j.choices[type(p.choice) == "number" and math.floor(p.choice) or 0]
@@ -378,10 +398,8 @@ return function(D, S)
 				return false, "코인이 모자라요"
 			end
 			state.tavernJobs[j.id] = state.day
-			local q = tq(state)
-			if q.active and q.active.id == j.id then
-				q.active = nil
-			end
+			if continuing then q.active = nil end
+			useLead(state, q, j, offer)
 			if q.rumorEvent == j.id then
 				q.rumorEvent = nil
 			end
@@ -405,11 +423,21 @@ return function(D, S)
 				table.insert(msgs, string.format("%s%s", if coins ~= 0 then string.format("코인 %+d", coins) else "", if fame ~= 0 then string.format("%s명성 %+d", if coins ~= 0 then " · " else "", fame) else ""))
 			end
 			return true, table.concat(msgs, "\n")
-		else -- hunt: 실시간 해전으로 이어진다
+		else -- hunt: only an actual server-created battle starts the work and deadline.
 			state.war = nil
-			local msgs = { string.format("의뢰 '%s' 수락", j.name) }
+			local day = state.day
+			local msgs = { string.format("'%s' 출격", j.name) }
 			S.State.advanceDays(state, 1)
 			S.Battle.encounter(state, ctx, msgs, true, { lvOffset = j.lvOffset, name = j.enemy, job = j.id })
+			if not state.pendingBattle or state.pendingBattle.job ~= j.id then
+				return false, "해전을 시작하지 못했어요"
+			end
+			if not continuing then
+				local src = if j.shady then "shady" elseif j.legend then "legend" elseif j.grand then "grand" else "job"
+				local days = j.days or (if j.legend then 40 elseif j.grand then 60 else 25)
+				q.active = { id = j.id, src = src, due = day + days }
+			end
+			useLead(state, q, j, offer)
 			return true, table.concat(msgs, "\n")
 		end
 	end
@@ -420,9 +448,10 @@ return function(D, S)
 
 	-- 술을 사 주면 주인이 일감 두 개를 보여 준다. 아주 가끔은 전설급 의뢰를 먼저 건넨다.
 	function handlers.TavernDrink(state, _p, ctx)
+		expire(state)
 		local q = tq(state)
 		if q.active then
-			return false, "이미 맡은 의뢰가 있어요. 끝내거나 포기한 뒤 오세요"
+			return false, "진행 중인 주점 일을 먼저 마무리하세요"
 		end
 		if state.coins < DRINK_COST then
 			return false, "술값이 모자라요"
@@ -438,9 +467,8 @@ return function(D, S)
 			end
 			if #legends > 0 then
 				local j = legends[math.floor(ctx.rng() * #legends) + 1]
-				q.active = { id = j.id, src = "legend", due = state.day + (j.days or 40) }
-				q.offer = nil
-				return true, string.format("주인이 잔을 닦다 말고 목소리를 낮춘다.\n전설 의뢰: '%s'\n%s", j.name, j.text)
+				setOffer(state, "legend", { j })
+				return true, string.format("주인이 잔을 닦다 말고 목소리를 낮춘다.\n전설의 단서: '%s'\n%s", j.name, j.text)
 			end
 		end
 		local picks = draw(easyPool(state), 2, ctx.rng)
@@ -448,10 +476,12 @@ return function(D, S)
 			return true, "주인이 어깨를 으쓱한다. '오늘은 마땅한 일이 없소. 다른 때에 다시 오시오.'"
 		end
 		setOffer(state, "job", picks)
-		return true, "주인이 잔을 채우며 일감을 꺼낸다. '둘 중에 고르시오.' (맡지 않아도 돼요)"
+		return true, "주인이 잔을 채우며 일감을 꺼낸다. '할 수 있는 일이 있다면 나서 주시오.'"
 	end
 
 	function handlers.TavernStranger(state, _p, ctx)
+		expire(state)
+		if tq(state).active then return false, "진행 중인 주점 일을 먼저 마무리하세요" end
 		if not strangerHere(state) then
 			return false, "구석 자리가 비어 있어요"
 		end
@@ -460,28 +490,12 @@ return function(D, S)
 			return false, "손님이 고개를 젓고 일어선다"
 		end
 		setOffer(state, "shady", picks)
-		return true, "수상한 손님이 맞은편 의자를 가리킨다. '둘 중 하나요. 실패하면 소문이 따라다닐 거요.'"
+		return true, "수상한 손님이 맞은편 의자를 가리킨다. '직접 나선 뒤 실패하면 소문이 따라다닐 거요.'"
 	end
 
-	function handlers.TavernPick(state, p, ctx)
-		expire(state)
-		local q = tq(state)
-		local offer = q.offer
-		if not offer or offer.port ~= state.portId then
-			return false, "제안이 사라졌어요"
-		end
-		if q.active then
-			return false, "이미 맡은 의뢰가 있어요"
-		end
-		local id = type(p) == "table" and offer.ids[math.floor(tonumber(p.index) or 0)]
-		local j = id and JOB_BY_ID[id]
-		if not j or not here(state, j) or not active(state, j) or state.tavernJobs[j.id] then
-			return false, "고를 수 있는 의뢰가 아니에요"
-		end
-		q.active = { id = j.id, src = if j.shady then "shady" else "job", due = state.day + (j.days or 25) }
-		q.offer = nil
-		local tail = if j.shady then " (실패·포기하면 명성 -" .. tostring(j.failFame or 20) .. ")" else " (실패해도 명성은 그대로예요)"
-		return true, string.format("'%s' 의뢰를 맡았다%s", j.name, tail)
+	-- Compatibility for a stale client: selecting a row never starts a job.
+	function handlers.TavernPick()
+		return false, "제안에 맞는 실제 행동으로 진행하세요"
 	end
 
 	function handlers.TavernDecline(state)
@@ -494,6 +508,9 @@ return function(D, S)
 		local q = tq(state)
 		if not q.active then
 			return false, "맡은 의뢰가 없어요"
+		end
+		if state.pendingBattle and state.pendingBattle.job == q.active.id then
+			return false, "진행 중인 해전을 먼저 마무리하세요"
 		end
 		local j = JOB_BY_ID[q.active.id]
 		q.active = nil

@@ -71,17 +71,27 @@ return function(D, S)
 		return true, string.format("%s님에게 우편을 보냈다%s", toName, if coins > 0 then string.format(" (-%d코인)", coins) else "")
 	end
 
+	local function mailDocuments(state)
+		return if S.MailDocuments then S.MailDocuments(state) else {}
+	end
+
 	function social.MailInbox(player, state)
+		local mail = mailDocuments(state)
 		if not mailStore then
+			if #mail > 0 then return true, "게임 서신은 볼 수 있어요. 플레이어 우편은 지금 연결되지 않아요.", { mail = mail } end
 			return false, "우편을 쓸 수 없어요"
 		end
 		local ok, list = pcall(function()
 			return mailStore:GetAsync(mailKey(player.UserId))
 		end)
 		if not ok then
+			if #mail > 0 then return true, "게임 서신은 볼 수 있어요. 플레이어 우편은 다시 열어 주세요.", { mail = mail } end
 			return false, "우편함을 열지 못했어요"
 		end
-		return true, "", { mail = if type(list) == "table" then list else {} }
+		for _, item in (if type(list) == "table" then list else {}) do
+			if type(item) == "table" and item.system ~= true then table.insert(mail, item) end
+		end
+		return true, "", { mail = mail }
 	end
 
 	function social.MailClaim(player, state)
@@ -100,7 +110,7 @@ return function(D, S)
 		end
 		local total, count, texts = 0, 0, {}
 		for _, m in taken do
-			if type(m) == "table" then
+			if type(m) == "table" and m.system ~= true then
 				count += 1
 				total += math.clamp(math.floor(tonumber(m.coins) or 0), 0, 1e6)
 				if type(m.text) == "string" and m.text ~= "" then
@@ -110,9 +120,9 @@ return function(D, S)
 		end
 		state.coins += total
 		if count == 0 then
-			return true, "받을 우편이 없어요", { mail = {} }
+			return true, "받을 우편이 없어요", { mail = mailDocuments(state) }
 		end
-		return true, string.format("우편 %d통을 받았다 (+%d코인)\\n%s", count, total, table.concat(texts, "\\n")), { mail = {} }
+		return true, string.format("우편 %d통을 받았다 (+%d코인)\\n%s", count, total, table.concat(texts, "\\n")), { mail = mailDocuments(state) }
 	end
 
 	-- 거래소 게시판 -----------------------------------------------------------

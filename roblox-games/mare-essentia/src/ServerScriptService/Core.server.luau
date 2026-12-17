@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 
 -- [초기화 진단] 서버가 어느 기존 초기화 단계에서 대기하는지 확인한다.
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-shared")
@@ -12,20 +13,32 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ServicesFolder = script.Parent:WaitForChild("Services")
 
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-game-data")
+local CropStudy = require(Shared:WaitForChild("PotatoCultivation"))
 local D = {
 	Ports = require(Shared:WaitForChild("Ports")),
+	PortCultures = require(Shared:WaitForChild("PortCultures")),
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
+	RareSeaObservation = require(Shared:WaitForChild("RareSeaObservation")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
+	SeaLifeCaptureCatalog = require(Shared:WaitForChild("SeaLifeCaptureCatalog")),
+	SeaLifeCaptureRules = require(Shared:WaitForChild("SeaLifeCaptureRules")),
+	-- No exact species has a verified capture-ready model + Universe grant yet.
+	SeaLifeCaptureApprovals = table.freeze({}),
 	Ships = require(Shared:WaitForChild("Ships")),
 	CultureRegions = require(Shared:WaitForChild("CultureRegions")),
 	Tech = require(Shared:WaitForChild("Tech")),
 	Skills = require(Shared:WaitForChild("Skills")),
 	Cards = require(Shared:WaitForChild("KnowledgeCards")),
 	Sites = require(Shared:WaitForChild("Sites")),
+	PotatoCultivation = CropStudy,
+	MaizeCultivation = CropStudy.forGood("maize"),
+	AppleOrchardStudy = CropStudy.forGood("apple"),
+	FarmCultivationPrograms = require(Shared:WaitForChild("FarmCultivationPrograms")).operations,
 	Weapons = require(Shared:WaitForChild("Weapons")),
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
+	StockholmIronEpisode = require(Shared:WaitForChild("StockholmIronEpisode")),
 	TradeMath = require(Shared:WaitForChild("TradeMath")),
 	Careers = require(Shared:WaitForChild("Careers")),
 	Voyage = require(Shared:WaitForChild("Voyage")),
@@ -38,6 +51,8 @@ local D = {
 	CompanionTalk = require(Shared:WaitForChild("CompanionTalk")),
 	Narrative = require(Shared:WaitForChild("Narrative")),
 	Gear = require(Shared:WaitForChild("Gear")),
+	MareWardrobe = require(Shared:WaitForChild("MareWardrobe")),
+	OfficialAdvancedRig = require(Shared:WaitForChild("OfficialAdvancedRig")),
 	Bounties = require(Shared:WaitForChild("Bounties")),
 	Fields = require(Shared:WaitForChild("Fields")),
 	Collection = require(Shared:WaitForChild("Collection")),
@@ -64,6 +79,9 @@ local D = {
 	PortBuildings = require(Shared:WaitForChild("PortBuildings")),
 	TradeFun = require(Shared:WaitForChild("TradeFun")),
 	Economy = require(Shared:WaitForChild("Economy")),
+	FirstTechnologyResearch = require(Shared:WaitForChild("FirstTechnologyResearch")),
+	FirstSupplyTransfer = require(Shared:WaitForChild("FirstSupplyTransfer")),
+	PlayerSnapshotGuard = require(ServicesFolder:WaitForChild("PlayerSnapshotGuard")),
 }
 
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-services")
@@ -83,8 +101,72 @@ local START_YEARS = { [1517] = true, [1600] = true, [1625] = true, [1650] = true
 local random = Random.new()
 local market = S.MarketClass.new()
 local ctx = {
+	localRecipeResearchEvidence = require(ServicesFolder:WaitForChild("WorkshopResearchProof")).read,
+	mineralRoundId = function() return HttpService:GenerateGUID(false) end,
+	mineralIndex = (function()
+		local mineralRandom = Random.new() -- Tile patterns never advance the existing world RNG.
+		return function(count) return mineralRandom:NextInteger(1, count) end
+	end)(),
+	mineralSiteReady = function(name, id)
+		if D.AssetIds["Terrain/" .. name] ~= id then return false end
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local terrain = library and library:FindFirstChild("Terrain")
+		local model = terrain and terrain:FindFirstChild(name)
+		local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
+		return not not (mesh and mesh.MeshId ~= "")
+	end,
 	-- 흥정 시간: 실제 서버 시계는 서버 진입점에서 주입해 서비스의 CLI 검사를 유지한다.
 	now = function() return workspace:GetServerTimeNow() end,
+	-- Daily practice tokens originate here; clients only receive the one issued to their own session.
+	practiceMatchId = function() return HttpService:GenerateGUID(false) end,
+	seaLifeCapture = {
+		now = os.clock,
+		nonce = function() return HttpService:GenerateGUID(false) end,
+		seed = function() return random:NextInteger(0, 2147483647) end,
+		modelReady = function(key, id)
+			if D.AssetIds[key] ~= id then return false end
+			local name = key:match("^Animals/([%w_%-]+)$")
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local animals = library and library:FindFirstChild("Animals")
+			local model = name and animals and animals:FindFirstChild(name)
+			return not not (model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true))
+		end,
+		-- Leave resolveEncounter, canShoot and commitCatch absent until there is real
+		-- encounter evidence, approved game equipment and a durable capture receipt owner.
+	},
+	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
+	fisheryTrackId = function() return HttpService:GenerateGUID(false) end,
+	fisherySchoolReady = function()
+		if not D.AssetIds["Cargo/fish-large"] or not D.AssetIds["Animals/discovery_whale"] then return false end
+		local models = ReplicatedStorage:FindFirstChild("MareAssets")
+		local cargo, animals = models and models:FindFirstChild("Cargo"), models and models:FindFirstChild("Animals")
+		local fish, whale = cargo and cargo:FindFirstChild("fish-large"), animals and animals:FindFirstChild("discovery_whale")
+		return fish ~= nil and fish:IsA("Model") and fish:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+			and whale ~= nil and whale:IsA("Model") and whale:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+	end,
+	-- A random Kraken must not become the generic ship when the exact source is absent.
+	-- The explicit legacy journal challenge and the real wildlife lane are separate.
+	krakenModelReady = function()
+		local assetId = D.AssetIds["Monsters/kraken"]
+		if type(assetId) ~= "number" or assetId <= 0 then return false end
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local monsters = library and library:FindFirstChild("Monsters")
+		local model = monsters and monsters:FindFirstChild("kraken")
+		local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
+		return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true))
+	end,
+	rareSeaId = function() return HttpService:GenerateGUID(false) end,
+	rareSeaModelReady = function(key, assetId)
+		if not D.AssetIds[key] or D.AssetIds[key] ~= assetId then return false end
+		local name = key:match("^Animals/([%w_]+)$")
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local animals = library and library:FindFirstChild("Animals")
+		local model = name and animals and animals:FindFirstChild(name)
+		return model ~= nil and model:IsA("Model")
+			and model:FindFirstChildWhichIsA("MeshPart", true) ~= nil
+			and model:FindFirstChildWhichIsA("Bone", true) ~= nil
+	end,
+	marketPermitId = function() return HttpService:GenerateGUID(false) end,
 	rng = function()
 		return random:NextNumber()
 	end,
@@ -105,6 +187,7 @@ local CAPTAIN_WEARABLE_NATIONS = {
 	china = true, korea = true, new_spain = true,
 }
 local CAPTAIN_SEPARATE_SLOTS = {
+	{ suffix = "hair", name = "CaptainHair", attachments = { HairAttachment = true } },
 	{ suffix = "hat", name = "CaptainHat", attachments = { HatAttachment = true, HairAttachment = true } },
 	{ suffix = "accessory", name = "CaptainAccessory", attachments = { NeckAttachment = true, BodyFrontAttachment = true, WaistFrontAttachment = true, WaistCenterAttachment = true, LeftCollarAttachment = true, RightCollarAttachment = true } },
 	{ suffix = "shoe_left", name = "CaptainLeftShoe", attachments = { LeftFootAttachment = true }, shoe = true },
@@ -117,20 +200,58 @@ local function findCaptainWearable(key)
 	local source = registered and people and people:FindFirstChild(key)
 	local wearable = source and (if source:IsA("Accessory") then source else source:FindFirstChildWhichIsA("Accessory", true))
 	local handle = wearable and wearable:FindFirstChild("Handle")
-	if not handle or not handle:IsA("MeshPart") then return nil end
+	if not handle or not handle:IsA("MeshPart") or handle.MeshId == "" or handle.Transparency >= 0.95 then return nil end
 	return wearable, handle, registered
 end
 
+-- The original accessory set contains distinct rigid waist pouches and chest charms.
+local CAPTAIN_CHEST_CHARMS = { china = true, japan = true, malabar = true, ottoman = true, swahili = true }
+
+-- The raw garment pieces are welded to the body, not queryable by physics.
+-- Find their visible front bounds on the same moving joint at the accessory seat.
+local function captainSourceFront(anchor, garment, x, y, front)
+	if not garment or not garment:IsA("Model") then return front end
+	local limit = front + anchor.Size.Z * 0.45
+	local origin = anchor.CFrame:PointToWorldSpace(Vector3.new(x, y, 0))
+	for _, part in garment:GetDescendants() do
+		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 then continue end
+		local weld = part:FindFirstChildOfClass("WeldConstraint")
+		if not weld or weld.Part0 ~= anchor or weld.Part1 ~= part then continue end
+		local p = part.CFrame:PointToObjectSpace(origin)
+		local direction = part.CFrame:VectorToObjectSpace(anchor.CFrame.LookVector)
+		local half = part.Size * 0.5
+		local near, far = 0, math.huge
+		for _, axis in { "X", "Y", "Z" } do
+			local d, o, h = direction[axis], p[axis], half[axis]
+			if math.abs(d) < 1e-5 then
+				if math.abs(o) > h then far = -1; break end
+			else
+				local a, b = (-h - o) / d, (h - o) / d
+				near, far = math.max(near, math.min(a, b)), math.min(far, math.max(a, b))
+				if near > far then break end
+			end
+		end
+		if near <= far and near <= limit then front = math.max(front, math.min(far, limit)) end
+	end
+	return front
+end
+
+local CaptainSpawnAppearance = require(ReplicatedStorage.Shared.CaptainSpawnAppearance)
+
 -- Game-only alternative to layered clothing: put the original mesh sections on the live R15 body.
 -- The native Accessory path still takes precedence. These models are never represented as Roblox wearables.
-local function fitCaptainSource(character, key, name, bodyName)
+local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, garment)
 	local id = D.AssetIds["People/" .. key]
 	local library = ReplicatedStorage:FindFirstChild("MareAssets")
 	local shelf = library and library:FindFirstChild("People")
 	local source = id and shelf and shelf:FindFirstChild(key)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	local head = character:FindFirstChild("Head")
-	if not (source and source:IsA("Model") and root and root:IsA("BasePart") and head and head:IsA("BasePart")) then return nil end
+	local function recordWholeFit(stage)
+		if not bodyName then character:SetAttribute("CaptainGarmentFitStage", stage) end
+	end
+	if not source or not source:IsA("Model") then recordWholeFit("SOURCE_NOT_READY"); return nil end
+	if not (root and root:IsA("BasePart") and head and head:IsA("BasePart")) then recordWholeFit("BODY_NOT_READY"); return nil end
 	local copy = source:Clone()
 	copy.Name = name
 	copy:SetAttribute("RegisteredAssetId", id)
@@ -144,9 +265,27 @@ local function fitCaptainSource(character, key, name, bodyName)
 	end
 	local hasMesh = false
 	for _, part in parts do
-		if part:IsA("MeshPart") then hasMesh = true; break end
+		if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < 0.95 then hasMesh = true; break end
 	end
-	if not hasMesh then copy:Destroy(); return nil end
+	if not hasMesh then recordWholeFit("SOURCE_WITHOUT_VISIBLE_MESH"); copy:Destroy(); return nil end
+	for _,part in parts do
+		CaptainSpawnAppearance.restoreFlatColor(part,key,id,Color3.fromRGB)
+	end
+	-- New item-box sources have exact named mesh pieces, not arbitrary CFrames from the client.
+	local wardrobePieces = {}
+	if wardrobeSpec then
+		if #parts < 8 or #parts > 45 then copy:Destroy(); return nil end
+		local chest, waist, hood
+		for _, part in parts do
+			local joint, rgb = D.MareWardrobe.resolvePiece(part.Name)
+			if not joint or not part:IsA("MeshPart") then copy:Destroy(); return nil end
+			wardrobePieces[part] = { joint = joint, rgb = rgb }
+			chest = chest or joint == "UpperTorso"
+			waist = waist or joint == "LowerTorso"
+			hood = hood or joint == "Head"
+		end
+		if not chest or not waist or (wardrobeSpec.hideHat and not hood) then copy:Destroy(); return nil end
+	end
 	local bounds, size = copy:GetBoundingBox()
 	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 then copy:Destroy(); return nil end
 	local anchor = bodyName and character:FindFirstChild(bodyName) or root
@@ -158,26 +297,82 @@ local function fitCaptainSource(character, key, name, bodyName)
 	local rest = { [root] = CFrame.identity }
 	if not bodyName then
 		local motors = {}
+		local function neutralAttachment(attachment)
+			if not attachment then return nil, nil end
+			local frame = attachment.CFrame
+			local parent = attachment.Parent
+			-- Native R15 endpoints can be inside Spine/Chest bones. CFrame is the
+			-- authored rest offset; Transform would bake the current animation into the fit.
+			while parent and parent:IsA("Bone") do
+				frame = parent.CFrame * frame
+				parent = parent.Parent
+			end
+			if parent and parent:IsA("BasePart") and parent.Parent == character then
+				return parent, frame
+			end
+			return nil, nil
+		end
 		for _, joint in character:GetDescendants() do
 			if joint:IsA("Motor6D") and joint.Part0 and joint.Part1
 				and joint.Part0.Parent == character and joint.Part1.Parent == character then
 				table.insert(motors, joint)
-			end
-		end
-		for _ = 1, #motors do
-			local changed = false
-			for _, joint in motors do
-				if rest[joint.Part0] and not rest[joint.Part1] then
-					rest[joint.Part1] = rest[joint.Part0] * joint.C0 * joint.C1:Inverse()
-					changed = true
-				elseif rest[joint.Part1] and not rest[joint.Part0] then
-					rest[joint.Part0] = rest[joint.Part1] * joint.C1 * joint.C0:Inverse()
-					changed = true
+			-- The enabled avatar joint upgrade also applies to default national outfits.
+			-- Use the actual neutral attachments for either garment path.
+			elseif joint:IsA("AnimationConstraint") then
+				local p0, c0 = neutralAttachment(joint.Attachment0)
+				local p1, c1 = neutralAttachment(joint.Attachment1)
+				if p0 and p1 and p0 ~= p1 then
+					table.insert(motors, { Part0 = p0, Part1 = p1, C0 = c0, C1 = c1 })
 				end
 			end
-			if not changed then break end
 		end
-		if not rest[head] then copy:Destroy(); return nil end
+		local function resolveNeutral()
+			for _ = 1, #motors do
+				local changed = false
+				for _, joint in motors do
+					if rest[joint.Part0] and not rest[joint.Part1] then
+						rest[joint.Part1] = rest[joint.Part0] * joint.C0 * joint.C1:Inverse()
+						changed = true
+					elseif rest[joint.Part1] and not rest[joint.Part0] then
+						rest[joint.Part0] = rest[joint.Part1] * joint.C1 * joint.C0:Inverse()
+						changed = true
+					end
+				end
+				if not changed then break end
+			end
+		end
+		resolveNeutral()
+		-- Missing live joint objects must not discard a complete national outfit
+		-- when the same real R15 body still has the exact paired neutral attachments.
+		-- This reads existing anchors only; it never edits the character or uses its animated pose as rest.
+		if not rest[head] or not rest[character:FindFirstChild("LeftLowerLeg")]
+			or not rest[character:FindFirstChild("RightLowerLeg")] or not rest[character:FindFirstChild("RightLowerArm")]
+			or not rest[character:FindFirstChild("LeftLowerArm")] then
+			for _, pair in {
+				{ "HumanoidRootPart", "LowerTorso", "Root" },
+				{ "LowerTorso", "UpperTorso", "Waist" },
+				{ "UpperTorso", "Head", "Neck" },
+				{ "UpperTorso", "LeftUpperArm", "LeftShoulder" },
+				{ "UpperTorso", "RightUpperArm", "RightShoulder" },
+				{ "LeftUpperArm", "LeftLowerArm", "LeftElbow" },
+				{ "RightUpperArm", "RightLowerArm", "RightElbow" },
+				{ "LowerTorso", "LeftUpperLeg", "LeftHip" },
+				{ "LowerTorso", "RightUpperLeg", "RightHip" },
+				{ "LeftUpperLeg", "LeftLowerLeg", "LeftKnee" },
+				{ "RightUpperLeg", "RightLowerLeg", "RightKnee" },
+			} do
+				local p0, p1 = character:FindFirstChild(pair[1]), character:FindFirstChild(pair[2])
+				local key = pair[3] .. "RigAttachment"
+				if p0 and p0:IsA("BasePart") and p1 and p1:IsA("BasePart") and not (rest[p0] and rest[p1]) then
+					local a0, a1 = p0:FindFirstChild(key), p1:FindFirstChild(key)
+					if a0 and a0.ClassName == "Attachment" and a1 and a1.ClassName == "Attachment" then
+						table.insert(motors, { Part0 = p0, Part1 = p1, C0 = a0.CFrame, C1 = a1.CFrame })
+					end
+				end
+			end
+			resolveNeutral()
+		end
+		if not rest[head] then recordWholeFit("R15_NECK_NEUTRAL_NOT_READY"); copy:Destroy(); return nil end
 	end
 	if bodyName == "Head" then
 		scale = head.Size.X * 1.38 / size.X
@@ -185,19 +380,42 @@ local function fitCaptainSource(character, key, name, bodyName)
 	elseif bodyName == "LeftFoot" or bodyName == "RightFoot" then
 		scale = math.min(anchor.Size.X * 1.15 / size.X, anchor.Size.Z * 1.20 / size.Z)
 		dest = anchor.CFrame * CFrame.new(0, (size.Y * scale - anchor.Size.Y) * 0.5, -anchor.Size.Z * 0.06)
-	elseif bodyName == "UpperTorso" then
+	elseif bodyName == "UpperTorso" or bodyName == "LowerTorso" then
+		local waist = bodyName == "LowerTorso"
+		local point = anchor:FindFirstChild(if waist then "WaistFrontAttachment" else "BodyFrontAttachment")
+		local seat = if point and point:IsA("Attachment") then point.Position else Vector3.zero
 		scale = anchor.Size.X * 0.29 / size.X
-		dest = anchor.CFrame * CFrame.new(anchor.Size.X * 0.22, -anchor.Size.Y * 0.35, -anchor.Size.Z * 0.58)
+		local x = seat.X + (if waist then anchor.Size.X * 0.22 else 0)
+		local y = seat.Y - (if waist then size.Y * scale * 0.25 else 0)
+		local front = captainSourceFront(anchor, garment, x, y, math.max(-seat.Z, anchor.Size.Z * 0.5))
+		-- Seat the back of the original prop, rather than its centre, on the cloth.
+		dest = anchor.CFrame * CFrame.new(x, y, -front - size.Z * scale * 0.5)
 	else
 		-- 신발은 별도 슬롯이므로 옷자락의 끝은 실제 중립 자세의 종아리 하단으로 맞춘다.
 		local left = character:FindFirstChild("LeftLowerLeg")
 		local right = character:FindFirstChild("RightLowerLeg")
-		if not left or not right or not rest[left] or not rest[right] then copy:Destroy(); return nil end
+		if not left or not right or not rest[left] or not rest[right] then
+			recordWholeFit("R15_LEG_NEUTRAL_NOT_READY"); copy:Destroy(); return nil
+		end
 		local bottom = math.min(rest[left].Position.Y - left.Size.Y * 0.5, rest[right].Position.Y - right.Size.Y * 0.5)
 		local top = rest[head].Position.Y - head.Size.Y * 0.36
 		if top <= bottom then copy:Destroy(); return nil end
-		scale = (top - bottom) / size.Y
-		dest = root.CFrame * CFrame.new(0, (top + bottom) * 0.5, 0)
+		if wardrobeSpec then
+			-- A high hood/low coat hem is not the body height. Fit the documented
+			-- real collar-to-shin coordinates, then keep that extra drape/space.
+			local frame = wardrobeSpec.frame
+			local lo, hi = frame.lo, frame.hi
+			local sx, sy, sz = hi[1] - lo[1], hi[2] - lo[2], hi[3] - lo[3]
+			local body = frame.bodyTop - frame.bodyBottom
+			scale = (top - bottom) * sy / (size.Y * body)
+			local offX = (lo[1] + hi[1]) * 0.5 * size.X * scale / sx
+			local offY = bottom + ((lo[2] + hi[2]) * 0.5 - frame.bodyBottom) * (top - bottom) / body
+			local offZ = (lo[3] + hi[3]) * 0.5 * size.Z * scale / sz
+			dest = root.CFrame * CFrame.new(offX, offY, offZ)
+		else
+			scale = (top - bottom) / size.Y
+			dest = root.CFrame * CFrame.new(0, (top + bottom) * 0.5, 0)
+		end
 	end
 	if scale ~= scale or scale <= 0 or scale == math.huge then copy:Destroy(); return nil end
 	copy:ScaleTo(copy:GetScale() * scale)
@@ -209,7 +427,22 @@ local function fitCaptainSource(character, key, name, bodyName)
 		if not part.Parent then continue end
 		if not part:IsA("MeshPart") then part.Transparency = 1 end
 		local target = anchor
-		if not bodyName then
+		if wardrobeSpec then
+			local slot = wardrobePieces[part]
+			target = slot and character:FindFirstChild(slot.joint)
+			if not (target and target:IsA("BasePart") and rest[target]) then copy:Destroy(); return nil end
+			part.CFrame = target.CFrame * (root.CFrame * rest[target]):ToObjectSpace(part.CFrame)
+			local rgb = slot.rgb
+			local raw = part.Color
+			if rgb and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
+				and part.TextureID == "" and part.MaterialVariant == "" and not part:FindFirstChildOfClass("SurfaceAppearance") then
+				if math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255 then
+					part.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+				end
+				part.Material = if rgb[4] then Enum.Material.Metal else Enum.Material.Fabric
+				part.Reflectance = if rgb[4] then 0.025 else 0
+			end
+		elseif not bodyName then
 			local rel = root.CFrame:PointToObjectSpace(part.Position)
 			local word = part.Name:lower()
 			local limb
@@ -247,14 +480,35 @@ local function fitCaptainSource(character, key, name, bodyName)
 		end
 	end
 	copy.Parent = character
+	recordWholeFit("REGISTERED_MODEL_MOUNTED")
+	-- 이미 맞춘 단일 고정형 원본은 주민과 같은 공식 Accessory 구조로 전환한다.
+	if bodyName then
+		local wearableKey = key:gsub("^captain_source_", "")
+		local converted = D.OfficialAdvancedRig.convertWearable(copy, wearableKey, anchor, character, Instance.new, Enum.AccessoryType)
+		if converted then copy:Destroy(); return converted end
+	end
 	return copy
 end
 
-local function applyCaptainSeparateSlots(character, human, nationId)
+local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly)
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
+		if accessoryOnly and slot.suffix ~= "accessory" then continue end
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
-		local key = "captain_" .. (nationId or "none") .. "_" .. slot.suffix
+		if suppressHat and slot.suffix == "hat" then
+			if old then old:Destroy() end
+			continue
+		end
+		local isHair = slot.suffix == "hair"
+		local key = if isHair then character:GetAttribute("MareSharedHairKey") else "captain_" .. (nationId or "none") .. "_" .. slot.suffix
+		if not key then
+			if isHair and old then old:Destroy() end
+			continue
+		end
+		if slot.suffix == "accessory" and character:GetAttribute("MareHiddenBundledAccessory") == key then
+			if old and old:GetAttribute("CaptainSlotKey") == key then old:Destroy() end
+			continue
+		end
 		local template, handle, registered
 		if CAPTAIN_WEARABLE_NATIONS[nationId] then
 			template, handle, registered = findCaptainWearable(key)
@@ -274,29 +528,47 @@ local function applyCaptainSeparateSlots(character, human, nationId)
 				end
 				if valid then break end
 			end
-			if slot.shoe and handle:FindFirstChildWhichIsA("WrapLayer") then
-				local shoeType = if slot.suffix == "shoe_left" then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
-				valid = template.AccessoryType == shoeType
+			if slot.shoe then
+				local left = slot.suffix == "shoe_left"
+				local shoeType = if left then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
+				local foot = character:FindFirstChild(if left then "LeftFoot" else "RightFoot")
+				local footPoint = if left then "LeftFootAttachment" else "RightFootAttachment"
+				local target = foot and foot:FindFirstChild(footPoint)
+				local layer = handle:FindFirstChildOfClass("WrapLayer")
+				valid = valid and template.AccessoryType == shoeType and target ~= nil and target:IsA("Attachment")
+				if layer then
+					valid = valid and layer.Enabled and layer.CageMeshId ~= "" and layer.ReferenceMeshId ~= ""
+						and foot:FindFirstChildOfClass("WrapTarget") ~= nil
+				end
 			end
 		end
-		local visualKey = "captain_source_" .. key
-		local visualId = D.AssetIds["People/" .. visualKey]
+		-- 공유 헤어는 실제 HairAttachment가 있는 원본만 착용한다. 모자 피팅으로 머리를 대체하지 않는다.
+		local visualKey = if isHair then nil else "captain_source_" .. key
+		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
 		local activeId = if valid then registered else visualId
-		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId then continue end
+		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
+			and garment:GetAttribute("RegisteredAssetId") or 0) else nil
+		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId
+			and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
+			and (valid or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId) then continue end
 		local fitted
 		if valid then
 			local copy = template:Clone()
 			copy.Name = slot.name
 			copy:SetAttribute("RegisteredAssetId", registered)
 			local added = pcall(human.AddAccessory, human, copy)
-			if added and copy.Parent == character then fitted = copy else copy:Destroy() end
+			if added and CaptainSpawnAppearance.isAttached(copy,character) then fitted = copy else copy:Destroy() end
 		end
 		-- 등록된 네이티브 소품이 아직 준비되지 않았으면 같은 국가의 승인 실물만 사용한다.
-		if not fitted then
-			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId then continue end
+		if not fitted and not isHair then
+			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId
+				and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
+				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then continue end
 			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
-				elseif slot.suffix == "shoe_right" then "RightFoot" else "UpperTorso"
-			fitted = fitCaptainSource(character, visualKey, slot.name, target)
+				elseif slot.suffix == "shoe_right" then "RightFoot"
+				elseif CAPTAIN_CHEST_CHARMS[nationId] then "UpperTorso" else "LowerTorso"
+			fitted = fitCaptainSource(character, visualKey, slot.name, target, nil, garment)
+			if fitted and fitGarmentId ~= nil then fitted:SetAttribute("CaptainAccessoryOverGarment", fitGarmentId) end
 		end
 		if fitted then
 			fitted:SetAttribute("MareCaptainSlot", true)
@@ -321,7 +593,7 @@ local function fitCompleteCaptainGarment(character, human, nationId, portrait, s
 		copy:SetAttribute("CaptainWholeGarment", key)
 		copy:SetAttribute("RegisteredAssetId", registered)
 		local added = pcall(human.AddAccessory, human, copy)
-		if added and copy.Parent == character then return copy end
+		if added and CaptainSpawnAppearance.isAttached(copy,character) then return copy end
 		copy:Destroy()
 	end
 	-- 네이티브 착용 실패/미등록 시에도 같은 국가의 등록된 실물 원본만 사용한다.
@@ -333,11 +605,42 @@ local function fitCompleteCaptainGarment(character, human, nationId, portrait, s
 	return model
 end
 
-local function applyCaptainAppearance(player, character)
+local function tryWardrobe(character, human, item, old)
+	local sourceId = D.AssetIds["People/" .. item.source]
+	local template, handle, nativeId = findCaptainWearable(item.native)
+	local nativeReady = template and handle and handle:FindFirstChildWhichIsA("WrapLayer")
+		and template.AccessoryType == Enum.AccessoryType.Jacket
+	if old and old:GetAttribute("MareWardrobeId") == item.id then
+		local appliedId = old:GetAttribute("RegisteredAssetId")
+		if (nativeReady and old:IsA("Accessory") and appliedId == nativeId and CaptainSpawnAppearance.isAttached(old,character))
+			or (not nativeReady and old:IsA("Model") and appliedId == sourceId) then return old end
+	end
+	local fitted
+	if nativeReady then
+		local copy = template:Clone()
+		copy.Name = "CaptainOutfit"
+		copy:SetAttribute("RegisteredAssetId", nativeId)
+		local ok = pcall(human.AddAccessory, human, copy)
+		if ok and CaptainSpawnAppearance.isAttached(copy,character) then fitted = copy else copy:Destroy() end
+	end
+	if not fitted and old and old:GetAttribute("MareWardrobeId") == item.id
+		and old:IsA("Model") and old:GetAttribute("RegisteredAssetId") == sourceId then
+		return old
+	end
+	if not fitted then fitted = fitCaptainSource(character, item.source, "CaptainOutfit", nil, item) end
+	if fitted then
+		fitted:SetAttribute("MareWardrobeId", item.id)
+		if old and old ~= fitted then old:Destroy() end
+	end
+	return fitted
+end
+
+local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local session = sessions[player]
 	local state = session and session.state
 	local portrait = state and state.captain and state.captain.portrait
-	if not character or character ~= player.Character or not character.Parent then return end
+	if not character or character ~= player.Character or not session or not session.ready then return end
+	if not character.Parent then return "RIG_PENDING" end
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
 		if old then old:Destroy() end
@@ -347,34 +650,62 @@ local function applyCaptainAppearance(player, character)
 		end
 		character:SetAttribute("CaptainPortraitLook", nil)
 		character:SetAttribute("CaptainWearableStatus", nil)
+		character:SetAttribute("MareWardrobeEquipped", nil)
+		character:SetAttribute("MareHiddenBundledAccessory", nil)
+		character:SetAttribute("MareSharedHairKey", nil)
 		return
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
-	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
+	if not human or not chest or not waist or not head then return "RIG_PENDING" end
+	if human.RigType ~= Enum.HumanoidRigType.R15 then return end
 	local nationId = state.nationId
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
+	local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, nationId)
+	character:SetAttribute("MareHiddenBundledAccessory", if bundled and bundled.hidden then bundled.slotKey else nil)
 	-- v2 제작 순서는 여성 01~03, 남성 04~06. 저장 스키마를 변경하지 않는다.
 	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
 	local gender = state.captain.gender or character:GetAttribute("AppearanceGender")
 	if v2Nation == nationId and v2Index then
 		gender = if tonumber(v2Index) <= 3 then "female" else "male"
 	end
+	local nation = D.Ports.Nations[nationId]
+	local culture = nation and D.PortCultures.REGION[nation.startPort]
+	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
+		then "hair_" .. culture .. "_" .. gender else nil
+	character:SetAttribute("MareSharedHairKey", if sharedHair and D.AssetIds["People/" .. sharedHair] then sharedHair else nil)
 	local east = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
 	local sourceName = if east then east .. (if gender == "female" then "_f" else "_m") else nationId
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
-	applyCaptainSeparateSlots(character, human, nationId)
+	local chosenWardrobe = D.MareWardrobe.selected(state.wardrobe)
+	if chosenWardrobe then
+		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
+		if fitted then
+			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted)
+			character:SetAttribute("CaptainPortraitLook", portrait)
+			character:SetAttribute("CaptainWearableStatus", if fitted:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
+			character:SetAttribute("MareWardrobeEquipped", chosenWardrobe.id)
+			return
+		end
+		if preserveOnFailure then return end
+	end
+	character:SetAttribute("MareWardrobeEquipped", nil)
 	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") == garmentKey then
 		local native, nativeHandle = findCaptainWearable(garmentKey)
 		local nativeReady = native and nativeHandle and nativeHandle:FindFirstChildWhichIsA("WrapLayer")
-		if old:IsA("Accessory") and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. garmentKey] then return end
-		if not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
-			and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. sourceKey] then return end
+		if (old:IsA("Accessory") and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. garmentKey]
+			and CaptainSpawnAppearance.isAttached(old,character))
+			or (not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
+				and old:GetAttribute("RegisteredAssetId") == D.AssetIds["People/" .. sourceKey]) then
+			applyCaptainSeparateSlots(character, human, nationId, nil, old)
+			return
+		end
 	end
 	local completeGarment = fitCompleteCaptainGarment(character, human, nationId, portrait, sourceName)
 	if completeGarment then
 		if old then old:Destroy() end
+		applyCaptainSeparateSlots(character, human, nationId, nil, completeGarment)
 		character:SetAttribute("CaptainPortraitLook", portrait)
 		character:SetAttribute("CaptainWearableStatus", if completeGarment:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 		return
@@ -384,8 +715,17 @@ local function applyCaptainAppearance(player, character)
 		or (old:IsA("Model") and old:GetAttribute("CaptainSourceKey") ~= sourceKey)) then
 		old:Destroy()
 	end
+	applyCaptainSeparateSlots(character, human, nationId)
 	character:SetAttribute("CaptainPortraitLook", nil)
 	character:SetAttribute("CaptainWearableStatus", "whole_garment_pending")
+	return "OUTFIT_PENDING"
+end
+
+local captainAppearanceQueue = CaptainSpawnAppearance.newQueue(task.defer,task.delay,function(player,character)
+	return player.Parent==Players and player.Character==character
+end,applyCaptainAppearance)
+local function queueCaptainAppearance(player,character)
+	captainAppearanceQueue.request(player,character)
 end
 
 local store = nil
@@ -477,6 +817,10 @@ local function loadSession(player)
 				local okS, st = pcall(S.State.sanitize, saved)
 				if okS and st ~= nil then
 					session.state = st
+					session.savedCampaign = st.campaignId
+					session.marketSaveStamp = S.MarketOperator.stamp(saved)
+					st._marketOperatorReady = session.marketSaveStamp ~= nil and not st._marketOperatorInvalid
+					session.savedResearchFirst = D.FirstTechnologyResearch.read(st)
 				else
 					session.canSave = false
 					warn("[Core] sanitize failed:", st)
@@ -492,25 +836,72 @@ local function loadSession(player)
 	end
 	if sessions[player] ~= session or session.closing or player.Parent ~= Players then return end
 	session.ready = true
+	-- 기존 자격을 가진 선장도 재접속 첫 우편함에서 서버 발신 서신을 볼 수 있게 한다.
+	if session.state then
+		local state = session.state
+		state._firstSupplyReady = store ~= nil and session.canSave == true and not session.saveSuperseded and not state._firstSupplyInvalid
+			and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
+		state._farmOperatorReady = store ~= nil and session.canSave == true and not state._farmOperatorInvalid
+		if session.canSave and not state._firstSupplyInvalid and not (state.municipalSale and state.municipalSale.stage == "reserved")
+			and S.Facility.courtInviteNew(state, {}) then session.dirty = true end
+	end
 	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
 	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
-	if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
+	if player.Character then queueCaptainAppearance(player, player.Character) end
+end
+
+-- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
+local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
+	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
+	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid or session.state._appleOrchardStudyInvalid) then return nil, "farm_invalid" end
+	local decision
+	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
+	local stored = store:UpdateAsync(keyFor(player), function(previous)
+		decision = D.PlayerSnapshotGuard.decide(D, S.State, previous, session.savedCampaign, data, claim, research, reservation,
+			session.marketSaveStamp, marketAction)
+		decision = D.PlayerSnapshotGuard.industryDecision(S.State, S, previous, session.savedCampaign,
+			data, session.marketSaveStamp, industryWrite, decision, session.farmRestart)
+		if decision == "stale" then return nil end
+		if decision == "replay" then return previous end
+		if tavernBefore then
+			local guarded, kitchenDecision = S.TavernKitchen.applyUpdate(previous, tavernBefore, data)
+			if not guarded then decision="tavern_wait"; return nil end
+			if kitchenDecision=="ALREADY" then return previous end
+			guarded.marketSaveStamp=data.marketSaveStamp
+			return guarded
+		end
+		return data
+	end)
+	if stored then
+		session.savedCampaign = S.State.campaignKey(stored)
+		if session.farmRestart and session.savedCampaign == session.farmRestart.to then session.farmRestart = nil end
+		session.savedResearchFirst = D.FirstTechnologyResearch.read(stored)
+		session.marketSaveStamp = S.MarketOperator.stamp(stored)
+		if session.state then session.state._marketOperatorReady = session.marketSaveStamp ~= nil and not session.state._marketOperatorInvalid end
+	end
+	return stored, decision
 end
 
 -- [자동저장·종료 저장] 같은 플레이어의 저장 요청은 한 번에 하나만 실행한다.
 -- 이전 스냅샷의 지연 완료가 더 최신 탐험 진행을 덮어쓰지 못하도록 기존 저장 함수에서 직렬화한다.
 local function saveSession(player, final)
 	local session = sessions[player]
-	if not session or not session.state or not session.canSave or not store then
+	if not session or not session.state or not session.canSave or not store or session.saveSuperseded then
 		return
 	end
+	if S.SeaLifeCapture.hasUnconfirmedSettlement(session.state) or session.pendingWorkshopOperator
+		or session.state._workshopOperatorInvalid then return end
+	if not final and (session.pendingRoyalGrant or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)) then return end
 	if final then
 		session.closing = true
 		while session.saving and sessions[player] == session do
 			task.wait()
 		end
-		if sessions[player] ~= session or (session.finalSaved and not session.dirty) then return end
+		-- 진행 중인 저장이 멈춘 뒤 재확인한다. 확답이 없는 영수증에 이전 잔액을 쓰지 않는다.
+		if sessions[player] ~= session or session.saveSuperseded or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)
+			or S.SeaLifeCapture.hasUnconfirmedSettlement(session.state)
+			or (session.finalSaved and not session.dirty) then return end
 	elseif session.saving or session.closing or session.state.pendingBattle then
 		return -- 진행 중인 해전을 확정하지 않고 dirty를 유지한다. 기존 주기에 다시 저장한다.
 	end
@@ -523,15 +914,21 @@ local function saveSession(player, final)
 			local settled, reason = S.Battle.resolve(session.state, ctx, false)
 			if not settled then error(reason or "해전 정산 실패") end
 		end
+		session.state._scholarMailDirty = nil
+		session.state._cityInvestmentDirty = nil
 		local data = S.State.serialize(session.state)
 		fame = math.max(0, math.floor(session.state.fame))
 		-- 종료 저장 실패만 같은 스냅샷으로 한 번 재시도한다. 전투 정산을 반복하지 않는다.
-		local written, writeError = pcall(function() store:SetAsync(keyFor(player), data) end)
+		local written, stored = pcall(writePlayerSnapshot, player, session, data)
 		if not written and final then
 			task.wait(1)
-			written, writeError = pcall(function() store:SetAsync(keyFor(player), data) end)
+			written, stored = pcall(writePlayerSnapshot, player, session, data)
 		end
-		if not written then error(writeError) end
+		if not written then error(stored) end
+		if not stored then
+			session.saveSuperseded = true
+			fame = nil -- 다른 세션의 최신 장부와 랭킹을 이 스냅샷으로 덮지 않는다.
+		end
 	end)
 	if ok and rankStore and fame ~= nil then
 		pcall(function()
@@ -553,7 +950,11 @@ local function reply(state, ok, message)
 		S.History.tick(state)
 		S.Stock.tick(state)
 		S.Econ.advance(state)
+		if S.CityInvestment.advance(state) then state._cityInvestmentDirty = true end
 		local news = S.World.tick(state)
+		local scholarMail = S.ScholarMail.tick(state)
+		if scholarMail then table.insert(news, scholarMail) end
+		S.ScholarMail.queueScenes(state)
 		for _, m in S.Diplomacy.tick(state) do
 			table.insert(news, m)
 		end
@@ -568,9 +969,512 @@ local function reply(state, ok, message)
 			state.pendingScene = nil
 		end
 		result.view = S.View.build(state, ctx)
+		result.view.seaLifeCapture = if S.FisheryTracks.allowsOrdinary(state) then S.SeaLifeCapture.view(state) else nil
+		result.view.fisheryTracks = S.FisheryTracks.view(state)
 	end
 	return result
 end
+
+local function claimRoyalGrant(player, session, state, expectedYear)
+	if not store or not session.canSave then return { ok = false, message = "저장 연결이 확인된 서버에서만 후원금을 받을 수 있어요." } end
+	if session.saving then return { ok = false, message = "장부 저장 중이에요. 잠시 뒤 다시 눌러 주세요." } end
+	local pending = session.pendingRoyalGrant
+	if not pending then
+		local offer, reason = S.Facility.prepareRoyalGrant(state, expectedYear)
+		if not offer then return { ok = false, message = reason, view = S.View.build(state, ctx) } end
+		local record = {
+			receipt = HttpService:GenerateGUID(false), year = offer.year,
+			amount = offer.amount, meritAmount = offer.meritAmount, investedThrough = offer.investedThrough,
+		}
+		local snapshot = S.State.serialize(state)
+		snapshot.coins += record.amount
+		snapshot.royalGrant = record
+		pending = {
+			snapshot = snapshot, receipt = record.receipt,
+			previousReceipt = state.royalGrant and state.royalGrant.receipt,
+		}
+		session.pendingRoyalGrant = pending
+	end
+	-- 네트워크 응답이 모호하면 같은 증서로만 재요청한다. 중간에 다른 지갑 변경은 받아들이지 않는다.
+	session.saving = true
+	local ok, stored, decision = pcall(writePlayerSnapshot, player, session, pending.snapshot, pending)
+	session.saving = false
+	if not ok then
+		warn("[Core] royal grant save failed:", stored)
+		return { ok = false, message = "아직 입금이 확인되지 않았어요. 같은 후원금 받기 버튼으로 다시 확인해 주세요." }
+	end
+	session.pendingRoyalGrant = nil
+	local record = S.State.royalClaimRecord(stored)
+	if not record or record.receipt ~= pending.receipt then
+		session.saveSuperseded = true
+		return { ok = false, message = "다른 접속에서 장부가 바뀌었어요. 재접속해 수령 내역을 확인해 주세요." }
+	end
+	if decision == "replay" then
+		-- 첫 저장은 성공했지만 응답을 못 받은 경우: 이후 저장된 진행이 있으면 보존한다.
+		local resumed = S.State.sanitize(stored)
+		if resumed then state = resumed; session.state = resumed end
+	else
+		state.coins = stored.coins
+		state.royalGrant = record
+	end
+	session.dirty = false
+	return {
+		ok = true, message = string.format("%d년 왕실 후원금 %d코인을 받았어요.", record.year, record.amount),
+		royalGrant = { year = record.year, amount = record.amount, titleAmount = record.titleAmount, meritAmount = record.meritAmount },
+		view = S.View.build(state, ctx),
+	}
+end
+
+-- 최소 두 저장소를 지나므로 서버가 연구 증거를 먼저 개인 장부에 기록한다.
+-- 세계 최초권을 받았더라도 코인과 지급 영수증의 같은 UpdateAsync가 확인되기 전에는 입금하지 않는다.
+local function settleFirstTechnologyResearch(player, session, state, preferred, insideAction)
+	local R = D.FirstTechnologyResearch
+	local awaiting = session.pendingFirstResearchSettlement
+	local techId, receipt = R.pending(state, awaiting and awaiting.techId or preferred)
+	if not techId then return state, "" end
+	local queued = if preferred or awaiting then "연구는 완료됐어요. 최초 기록과 후원금은 장부에서 확인 중이에요." else ""
+	if not store or not session.canSave or not S.Econ.worldFirstDiscovery or session.saving or session.closing
+		or session.pendingRoyalGrant or session.firstResearchBusy or session.saveSuperseded or state.pendingBattle
+		or session.pendingMarketOperator or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid
+		or (state.municipalSale and state.municipalSale.stage == "reserved")
+		or (session.firstResearchActiveCalls or 0) > (if insideAction then 1 else 0) then return state, queued end
+	local now = os.clock()
+	session.firstResearchRetry = session.firstResearchRetry or {}
+	if now < (session.firstResearchRetry[techId] or 0) then return state, queued end
+	session.firstResearchRetry[techId] = now + AUTOSAVE_INTERVAL
+	session.firstResearchBusy, session.saving = true, true
+	local ok, nextState, result = pcall(function()
+		if not S.State.campaignKey(state) then state.campaignId = HttpService:GenerateGUID(false) end
+		if not awaiting then
+			local durable = session.savedCampaign == state.campaignId and session.savedResearchFirst and session.savedResearchFirst[techId]
+			if not (durable and durable.status == "pending" and R.sameEvidence(durable, receipt)) then
+				local stored = writePlayerSnapshot(player, session, S.State.serialize(state))
+				if not stored then session.saveSuperseded = true; return state, "다른 접속에서 장부가 바뀌었어요. 재접속해 확인해 주세요." end
+				durable = session.savedResearchFirst and session.savedResearchFirst[techId]
+				if not (durable and durable.status == "pending" and R.sameEvidence(durable, receipt)) then return state, queued end
+			end
+			local outcome = S.Econ.worldFirstDiscovery(state, receipt.studyId, techId, player.UserId, state.campaignId)
+			if outcome ~= "owned" and outcome ~= "other" then return state, queued end
+			local amount = if outcome == "owned" then R.ByTech[techId].coins else 0
+			if state.coins + amount > 1e9 then return state, queued end -- 지갑 제한 때문에 확인된 후원금을 버리지 않는다.
+			local status = if outcome == "owned" then "paid" else "other"
+			local snapshot = S.State.serialize(state)
+			snapshot.researchFirst[techId].status = status
+			snapshot.coins += amount
+			-- 응답이 사라지면 이미 지불됐을 수 있다. 같은 영수증/스냅샷으로만 재시도한다.
+			awaiting = { techId = techId, status = status, amount = amount, snapshot = snapshot }
+			session.pendingFirstResearchSettlement = awaiting
+		end
+		local stored, decision = writePlayerSnapshot(player, session, awaiting.snapshot, nil, awaiting)
+		local written = session.savedResearchFirst and session.savedResearchFirst[techId]
+		if not stored or not (written and written.status == awaiting.status and R.sameEvidence(written, receipt)) then
+			session.saveSuperseded = true
+			session.pendingFirstResearchSettlement = nil
+			return state, "다른 접속에서 장부가 바뀌었어요. 재접속해 확인해 주세요."
+		end
+		if decision == "replay" then
+			local recovered = S.State.sanitize(stored)
+			if recovered then state = recovered; session.state = recovered else error("research receipt recovery failed") end
+		else
+			state.coins = stored.coins
+			state.researchFirst = session.savedResearchFirst
+		end
+		session.pendingFirstResearchSettlement = nil
+		session.dirty = false
+		if awaiting.amount == 0 then return state, if preferred then "이 기술의 최초 연구는 이미 세계 연대기에 기록됐어요." else "" end
+		local technology = D.Economy.CIVIL_TECH_BY_ID[techId]
+		return state, string.format("%s 최초 연구 · 후원금 +%d코인을 받았어요.", technology.name, awaiting.amount)
+	end)
+	session.firstResearchBusy, session.saving = false, false
+	if not ok then
+		session.dirty = true
+		warn("[Core] first technology research save pending")
+		return state, queued
+	end
+	return nextState, result
+end
+
+local function firstResearchNotice(session, message)
+	local notice = session.firstResearchNotice
+	session.firstResearchNotice = nil
+	if not notice then return message end
+	return (if type(message) == "string" and message ~= "" then message .. "\n" else "") .. notice
+end
+
+-- 같은 플레이어의 화물 예약과 최종 지급/반환은 기존 개인 저장 키를 쓴다.
+-- 세계 원장과 개인 저장 결과 중 하나라도 불확실하면 같은 증서로만 재개한다.
+local function settleMunicipalSupply(player, session, payload)
+	local state = session.state
+	local transfer = D.FirstSupplyTransfer
+	if not state or state._firstSupplyInvalid or not store or not session.canSave or session.saveSuperseded
+		or not (S.Econ and S.Econ.settleFirstSupply and S.Econ.firstSupplyLimit) then
+		return { ok = false, message = "조달 계약의 저장 장부를 확인할 수 없어요." }
+	end
+	if session.saving or session.supplyBusy or (session.inFlight or 1) > 1 then
+		return { ok = false, message = "조달 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요." }
+	end
+	local pending = session.pendingSupplyStart
+	local current = state.municipalSale
+	if not pending and not (current and current.stage == "reserved") then
+		if not transfer.isId(payload.firstSupplyRequestId) or state.pendingBattle then
+			return { ok = false, message = "현재 이 조달 계약을 진행할 수 없어요." }
+		end
+		if current and current.stage == "refunded" and current.requestId == payload.firstSupplyRequestId then
+			return { ok = false, supplyTerminal = true, message = "그 계약의 예약 화물은 이미 반환됐어요.", view = S.View.build(state, ctx) }
+		end
+		local old = current and current.paidRequests[payload.firstSupplyRequestId]
+		if old then
+			local match = transfer.matchesRequest(old, payload)
+			return { ok = match == true, message = if match then "이미 정산한 조달 거래예요."
+				else "이미 사용한 조달 확인 번호예요.", view = S.View.build(state, ctx) }
+		end
+		local quote, why = S.Trade.firstSupplyQuote(state, payload, ctx)
+		if not quote then return { ok = false, supplyTerminal = true, message = why, view = S.View.build(state, ctx) } end
+		local snapshot, reason = transfer.reserve(S.State.serialize(state), quote, payload.firstSupplyRequestId, HttpService:GenerateGUID(false))
+		if not snapshot then
+			return { ok = false, message = if reason == "cargo" then "예약할 일반 화물 또는 받을 수 있는 잔고가 부족해요."
+				else "조달 화물 예약을 확인할 수 없어요.", view = S.View.build(state, ctx) }
+		end
+		pending = { snapshot = snapshot, expected = current }
+		session.pendingSupplyStart = pending
+	end
+
+	session.supplyBusy, session.saving = true, true
+	local function stop(ok, message, include)
+		session.supplyBusy, session.saving = false, false
+		return { ok = ok, message = message, view = if include and sessions[player] == session and not session.closing
+			then S.View.build(state, ctx) else nil }
+	end
+	local function install(stored, replaceState)
+		local rec = transfer.restore(stored and stored.municipalSale, D.Ports)
+		if not rec then return nil end
+		if replaceState then
+			local restored = S.State.sanitize(stored)
+			if not restored then return nil end
+			restored._firstSupplyReady = true
+			state, session.state = restored, restored
+		else
+			state.cargo, state.basis = table.clone(stored.cargo), table.clone(stored.basis)
+			state.coins, state.municipalSale = stored.coins, rec
+		end
+		session.savedCampaign = S.State.campaignKey(stored)
+		session.dirty = false
+		return rec
+	end
+	local function complete(rec)
+		local reply = stop(rec.stage == "paid", if rec.stage == "paid"
+			then string.format("도시 조달 납품 %d개 정산 (+%d코인)", rec.amount, rec.paid)
+			else "조달 계약이 닫혀 예약한 화물을 돌려드렸어요.", true)
+		reply.supplyTerminal = true
+		return reply
+	end
+	if pending then
+		local ok, stored, decision = pcall(writePlayerSnapshot, player, session, pending.snapshot, nil, nil, pending)
+		if not ok then return stop(false, "화물 예약 확인 중이에요. 다시 눌러 같은 거래를 확인해 주세요.", false) end
+		local rec = type(stored) == "table" and transfer.restore(stored.municipalSale, D.Ports)
+		if not rec or rec.opId ~= pending.snapshot.municipalSale.opId then
+			session.saveSuperseded = true
+			return stop(false, "다른 접속에서 장부가 바뀌었어요. 재접속해 주세요.", false)
+		end
+		current = install(stored, decision == "replay")
+		if not current then return stop(false, "조달 예약을 불러오지 못했어요. 재접속해 주세요.", false) end
+		session.pendingSupplyStart = nil
+		if current.stage ~= "reserved" then return complete(current) end
+	end
+	if session.closing or sessions[player] ~= session then return stop(false, "화물은 예약됐어요. 재접속하면 정산을 이어가요.", false) end
+
+	-- UpdateAsync 내부에서만 세계의 실제 화물·기한·남은 수량과 도시 재정을 확정한다.
+	local success, outcome, receipt = pcall(S.Econ.settleFirstSupply, state, current)
+	if not success or (outcome ~= "settled" and outcome ~= "replay" and outcome ~= "denied") then
+		return stop(false, "도시 장부의 정산을 확인 중이에요. 잠시 뒤 같은 거래를 확인해 주세요.", false)
+	end
+	local changed
+	local finishStamp = HttpService:GenerateGUID(false)
+	local savedOk, stored = pcall(function()
+		return store:UpdateAsync(keyFor(player), function(previous)
+			if S.State.campaignKey(previous) ~= session.savedCampaign then return nil end
+			local nextSnapshot, finalStatus
+			nextSnapshot, finalStatus, changed = transfer.finish(previous, current.opId, outcome, receipt, D.Ports)
+			if finalStatus ~= "paid" and finalStatus ~= "refunded" then return nil end
+			if not changed then return previous end
+			local nextData = table.clone(nextSnapshot)
+			nextData.marketSaveStamp = finishStamp
+			return nextData
+		end)
+	end)
+	if not savedOk or not stored then
+		return stop(false, "화물과 대금의 최종 확인을 기다리고 있어요. 같은 증서로 다시 확인해 주세요.", false)
+	end
+	local rec = transfer.restore(stored.municipalSale, D.Ports)
+	if not rec or rec.opId ~= current.opId or rec.stage == "reserved" then
+		session.saveSuperseded = true
+		return stop(false, "다른 접속에서 장부가 바뀌었어요. 재접속해 주세요.", false)
+	end
+	-- Same transaction may have been finalized by a reconnected session before this reply.
+	local restored = install(stored, not changed)
+	session.marketSaveStamp = S.MarketOperator.stamp(stored)
+	state._marketOperatorReady = session.marketSaveStamp ~= nil and not state._marketOperatorInvalid
+	if not restored then return stop(false, "지급 결과를 불러오지 못했어요. 재접속해 주세요.", false) end
+	return complete(restored)
+end
+
+-- The entire retail transition is committed by the existing private player save.
+-- A timed-out write keeps this exact snapshot/request until the same marker is recovered.
+local function processMarketOperator(player, session, name, payload)
+	local state = session.state
+	local service = S.MarketOperator
+	if session.pendingTavernKitchen then return {ok=false, message="주방 장부 확인 중이에요."} end
+	local function answer(ok, message, include)
+		return { ok = ok, message = message or "",
+			view = if include and state and sessions[player] == session and not session.closing then S.View.build(state, ctx) else nil }
+	end
+	if not (state and store and session.canSave and session.marketSaveStamp and not state._marketOperatorInvalid)
+		or session.saveSuperseded or session.closing or session.saving or session.pendingRoyalGrant
+		or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid
+		or (state.municipalSale and state.municipalSale.stage == "reserved")
+		or session.firstResearchBusy or session.pendingFirstResearchSettlement or state.pendingBattle
+		or S.SeaLifeCapture.hasUnconfirmedSettlement(state)
+		or (session.inFlight or 0) > (if name then 1 else 0) then
+		return answer(false, "저장 가능한 가판대 장부를 잠시 뒤 다시 확인해 주세요.", false)
+	end
+	local now = os.clock()
+	if now - (session.lastMarketOperatorAttempt or -math.huge) < 6 then
+		return answer(false, "가판대 장부를 저장 중이에요. 잠시 뒤 다시 눌러 주세요.", name ~= nil)
+	end
+	local pending = session.pendingMarketOperator
+	if pending and name and (pending.action ~= name or payload.goodId ~= pending.goodId
+		or payload.quantity ~= pending.quantity or payload.price ~= pending.price) then
+		return answer(false, if pending.action then "직전 거래를 확인 중이에요. 같은 요청을 다시 확인해 주세요."
+			else "팔린 물건의 장부를 확인 중이에요. 확인이 끝나면 대금이 표시돼요.", false)
+	end
+	session.saving, session.marketOperatorBusy = true, true
+	local ok, stored, decision = pcall(function()
+		if not pending then
+			local draft = table.clone(state)
+			draft.cargo, draft.basis = table.clone(state.cargo), table.clone(state.basis)
+			local changed, message
+			if name then changed, message = service.handlers[name](draft, payload, ctx)
+			else changed = service.settle(draft, ctx) end
+			if not changed then return nil, message or "" end
+			pending = { action = name, snapshot = S.State.serialize(draft), message = message or "",
+				goodId = payload and payload.goodId, quantity = payload and payload.quantity, price = payload and payload.price }
+			session.pendingMarketOperator = pending
+		end
+		session.lastMarketOperatorAttempt = now
+		return writePlayerSnapshot(player, session, pending.snapshot, nil, nil, nil, true)
+	end)
+	session.saving, session.marketOperatorBusy = false, false
+	if not ok then
+		return answer(false, "가판대 장부 결과가 아직 확인되지 않았어요. 잠시 뒤 다시 확인해 주세요.", false)
+	end
+	if not pending then return answer(false, decision, name ~= nil) end
+	if not stored or service.stamp(stored) ~= service.stamp(pending.snapshot) then
+		session.saveSuperseded = true
+		session.pendingMarketOperator = nil
+		return answer(false, "다른 접속에서 장부가 바뀌었어요. 재접속해 주세요.", false)
+	end
+	if sessions[player] ~= session then return answer(false, "", false) end
+	state.marketOperator = pending.snapshot.marketOperator
+	if pending.action == "MarketOperatorOpen" then state._marketOperatorAudience = nil end
+	state.coins, state.cargo, state.basis = stored.coins, table.clone(stored.cargo), table.clone(stored.basis)
+	session.pendingMarketOperator = nil
+	session.dirty = false
+	return answer(true, pending.message, name ~= nil)
+end
+
+local function processTavernKitchen(player, session, state, action, payload)
+	local service = S.TavernKitchen
+	local pending = session.pendingTavernKitchen
+	if not store or not session.canSave or not session.marketSaveStamp or session.closing or session.saving
+		or session.pendingRoyalGrant or session.pendingMarketOperator or session.firstResearchBusy
+		or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
+		or state._firstSupplyInvalid or state._tavernKitchenInvalid or state.pendingBattle
+		or (state.municipalSale and state.municipalSale.stage=="reserved") or (session.inFlight or 0)>1
+		or S.SeaLifeCapture.hasUnconfirmedSettlement(state) then
+		return {ok=false,message="저장할 수 있는 항구 상태에서 다시 확인해 주세요."}
+	end
+	if type(payload.revision)~="number" then return {ok=false,message="주방 기록을 먼저 다시 열어 주세요."} end
+	for key in payload do if key~="revision" then return {ok=false,message="잘못된 주방 요청이에요."} end end
+	if pending and (pending.action~=action or pending.revision~=payload.revision) then
+		return {ok=false,message="확인 중인 같은 주방 작업을 다시 눌러 주세요."}
+	end
+	local now=os.clock()
+	if now-(session.lastTavernAttempt or -math.huge)<6 then return {ok=false,message="주방 장부 저장 후 잠시 뒤 다시 눌러 주세요."} end
+	local before, draft
+	if not pending then
+		before=S.State.serialize(state)
+		local status
+		draft,status=service.prepare(before,{action=action,revision=payload.revision,id=HttpService:GenerateGUID(false)},{
+			validQuest=function(id,port,kind,goodId)
+				local q=D.Quests.ById[id]
+				return q~=nil and q.portId==port and q.kind==kind and (not goodId or (q.goodId==goodId and q.amount==1))
+			end,
+			canVisit=function(_,port)
+				return state.portId==port and D.PortEras.isOpen(port,S.State.year(state)) and not state.pendingBattle
+					and not state._voyageSchool and state.voyageChoice==nil
+					and (port=="amsterdam" or D.Facilities.has("tavern",port,S.Harbor.level(state)))
+			end,
+			validGood=function(id)
+				local good=D.Ports.Goods[id]
+				return good~=nil and good.id==id
+			end,
+			quote=function(_,port,id)
+				local good=D.Ports.Goods[id]
+				if not good or port~=state.portId then return nil end
+				local ev=ctx.market:eventMult(port,id)*S.History.mult(state,port,id)*S.Econ.marketFactor(state,port,id)
+				return D.TradeMath.getPrice(port,id,ctx.market:get(port,id),ev*S.Knowledge.supplyMult(state,port,id))
+			end,
+			removeCargo=S.State.removeCargo,
+		})
+		if not draft or status~="READY" then
+			local reasons={RECIPE_QUEST_REQUIRED="주점 레시피 의뢰를 먼저 완료해 주세요.",PERMIT_QUEST_REQUIRED="첫 손님 의뢰를 완료해야 운영권이 열려요.",
+				MISSING_INGREDIENTS_OR_QUOTE="치즈와 우유 또는 현재 현지 시세를 확인해 주세요.",CAPACITY_OR_MARKET="주방에 완성된 요리를 먼저 확인해 주세요.",
+				MISSING_REGIONAL_INGREDIENTS="현지 조리법에 필요한 화물을 먼저 준비해 주세요.",
+				REGIONAL_LESSON_ONLY="이 주점은 조리법과 첫 무료 시식만 열려 있어요.",REGIONAL_SAMPLE_LIMIT="이 조리법의 첫 시식을 이미 준비했어요."}
+			return {ok=false,message=reasons[status] or "주방 기록이나 현재 조건을 다시 확인해 주세요.",view=S.View.build(state,ctx)}
+		end
+		pending={action=action,revision=payload.revision,before=before,snapshot=draft}
+		session.pendingTavernKitchen=pending
+	end
+	session.saving,session.lastTavernAttempt=true,now
+	local ok,stored,decision=pcall(writePlayerSnapshot,player,session,pending.snapshot,nil,nil,nil,nil,pending.before)
+	session.saving=false
+	if not ok then return {ok=false,message="저장 결과를 확인 중이에요. 같은 주방 버튼으로 다시 확인해 주세요."} end
+	if not stored then
+		session.pendingTavernKitchen=nil
+		return {ok=false,message=if decision=="tavern_wait" then "이전 화물·퀘스트 기록이 저장되면 다시 눌러 주세요." else "다른 저장 이후 주방 기록을 다시 열어 주세요."}
+	end
+	local confirmed=stored.tavernKitchen
+	if sessions[player]~=session or not confirmed or confirmed.lastRequest~=pending.snapshot.tavernKitchen.lastRequest then
+		session.saveSuperseded=true
+		return {ok=false,message="주방 기록이 현재 접속과 달라요. 다시 접속해 주세요."}
+	end
+	session.pendingTavernKitchen=nil
+	state.tavernKitchen=confirmed
+	if action=="TavernCook" then state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats end
+	local recipe=service.recipeForPort(state.portId)
+	if recipe then
+		local beforeKitchen=pending.before.tavernKitchen
+		local gained=confirmed.xp-(beforeKitchen and beforeKitchen.xp or 0)
+		local regionalNote=if action=="TavernCook" then recipe.dishName.." 한 그릇 완성"..(if gained>0 then " · 요리 경험치 +"..tostring(gained) else "")
+			else "첫 손님에게 무료로 대접했어요. 운영권이나 매출은 추가되지 않아요."
+		return {ok=true,message=regionalNote,view=S.View.build(state,ctx)}
+	end
+	if action=="TavernServeGuest" then
+		-- Loading/Claim may reconstruct this one progress marker from the same persisted receipt.
+		if S.Quest.recordTavernGuest(state) then session.dirty=true end
+	end
+	local note=if action=="TavernCook" then "치즈 우유 수프 한 그릇 완성 · 요리 경험치 +1"
+		elseif action=="TavernServeGuest" then "손님에게 한 그릇을 대접했어요. 주점에서 운영권 의뢰를 완료하세요."
+		else "암스테르담 주방 운영권 등록 · 유료 주문은 아직 열리지 않았어요."
+	return {ok=true,message=note,view=S.View.build(state,ctx)}
+end
+
+-- Independent private workshop transition: no world stock, commerce or reward writes.
+-- On timeout retry the same snapshot/operation on the same original player key.
+local function processWorkshopOperator(player, session, action, payload)
+	local state = session.state
+	local service = S.WorkshopOperator
+	local pending = session.pendingWorkshopOperator
+	local selection = {}
+	if action and type(payload) == "table" then
+		for _, name in { "recipeId", "inputId", "extraId" } do
+			local supplied = payload[name]
+			if supplied ~= nil then
+				if type(supplied) ~= "string" or #supplied > 64 or not string.match(supplied, "^[a-z][a-z0-9_]*$") then
+					return { ok = false, message = "공방 가공품 또는 원료 선택을 확인해 주세요." }
+				end
+				selection[name] = supplied
+			end
+		end
+	end
+	local function answer(ok, message, include)
+		return { ok = ok, message = message or "",
+			view = if include and sessions[player] == session and not session.closing then S.View.build(state, ctx) else nil }
+	end
+	if not (state and store and session.canSave) or state._workshopOperatorInvalid or session.saveSuperseded
+		or session.closing or session.saving or session.pendingRoyalGrant or D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)
+		or session.firstResearchBusy or state.pendingBattle or state.voyageChoice or state._voyageSchool
+		or S.SeaLifeCapture.hasUnconfirmedSettlement(state)
+		or (session.inFlight or 0) > (if action then 1 else 0) then
+		return answer(false, "공방 장부를 지금 저장할 수 없어요. 잠시 뒤 다시 확인해 주세요.", false)
+	end
+	if pending and action and (pending.action ~= action or pending.recipeId ~= selection.recipeId
+		or pending.inputId ~= selection.inputId or pending.extraId ~= selection.extraId) then
+		return answer(false, "직전 공방 장부를 확인하는 중이에요. 같은 작업을 다시 눌러 주세요.", false)
+	end
+	if not action and not pending then return answer(false, "", false) end
+	local now = os.clock()
+	if pending and now - (session.lastWorkshopAttempt or -math.huge) < 6 then
+		return answer(false, "공방 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요.", false)
+	end
+	session.saving, session.workshopOperatorBusy = true, true
+	local ok, stored, decision = pcall(function()
+		if not pending then
+			local draft = table.clone(state)
+			draft.cargo, draft.basis = table.clone(state.cargo), table.clone(state.basis)
+			local context = table.clone(ctx)
+			context.operationId = HttpService:GenerateGUID(false)
+			local changed, note = service.apply(draft, action, context, selection)
+			if not changed then return nil, note end
+			pending = { action = action, snapshot = S.State.serialize(draft), message = note,
+				expected = service.stamp(state), operation = context.operationId,
+				recipeId = selection.recipeId, inputId = selection.inputId, extraId = selection.extraId }
+			session.pendingWorkshopOperator = pending
+		end
+		session.lastWorkshopAttempt = now
+		return writePlayerSnapshot(player, session, pending.snapshot, nil, nil, nil, nil, nil, { workshopAction = pending })
+	end)
+	session.saving, session.workshopOperatorBusy = false, false
+	if not ok then return answer(false, "공방 저장 결과를 확인 중이에요. 같은 작업을 다시 눌러 주세요.", false) end
+	if not pending then return answer(false, decision, action ~= nil) end
+	if not stored or service.stamp(stored) ~= service.stamp(pending.snapshot) then
+		session.saveSuperseded = true
+		session.pendingWorkshopOperator = nil
+		return answer(false, "다른 접속에서 공방 장부가 바뀌었어요. 다시 접속해 주세요.", false)
+	end
+	if sessions[player] ~= session then return answer(false, "", false) end
+	state.workshopOperator = stored.workshopOperator
+	state.coins, state.cargo, state.basis = stored.coins, table.clone(stored.cargo), table.clone(stored.basis)
+	session.pendingWorkshopOperator = nil
+	session.dirty = false
+	return answer(true, pending.message, action ~= nil)
+end
+
+local processFarmOperations = require(ServicesFolder.FarmOperationTransaction)({
+	current = function(player) return sessions[player] end,
+	clock = os.clock,
+	prepare = S.FarmOperations.prepare,
+	serialize = S.State.serialize,
+	view = function(state) return S.View.build(state, ctx) end,
+	available = function(session, name)
+		local state = session.state
+		return store and session.canSave == true and not session.saveSuperseded and not session.closing and not session.saving
+			and not session.industryBusy and (session.inFlight or 0) <= (if name then 1 else 0)
+			and not (session.pendingRoyalGrant or session.pendingTavernKitchen or session.pendingMarketOperator
+				or session.marketOperatorBusy or session.workshopOperatorBusy or session.pendingWorkshopOperator
+				or session.firstResearchBusy or session.pendingFirstResearchSettlement
+				or session.supplyBusy or session.pendingSupplyStart or state._firstSupplyInvalid or state._tavernKitchenInvalid
+				or state._marketOperatorInvalid or state._workshopOperatorInvalid or state.pendingBattle or state.voyageChoice or state._voyageSchool)
+			and not (state.municipalSale and state.municipalSale.stage == "reserved")
+			and not S.SeaLifeCapture.hasUnconfirmedSettlement(state)
+	end,
+	write = function(player, session, snapshot, industryWrite)
+		return writePlayerSnapshot(player, session, snapshot, nil, nil, nil, nil, nil, industryWrite)
+	end,
+	confirm = function(stored, prior)
+		return S.MarketOperator.stamp(stored) == S.MarketOperator.stamp(prior.snapshot)
+			and S.FarmOperations.matches(stored.farmOperator, prior.marker)
+	end,
+	apply = function(state, stored, action, siteId)
+		state.farmOperator = S.FarmOperations.restore(stored.farmOperator)
+		if action == "FarmTend" then state.ship.supplies = stored.ship.supplies end
+		if action == "FarmHarvest" or (action == "FarmStartBatch" and siteId:match("^[%w_]+:[%w_]+$")) then
+			state.cargo, state.basis = stored.cargo, stored.basis
+			if action == "FarmStartBatch" then state.stats = stored.stats end
+		end
+	end,
+})
 
 local function onInvoke(player, action, payload)
 	local session = sessions[player]
@@ -587,8 +1491,54 @@ local function onInvoke(player, action, payload)
 	if type(action) ~= "string" then
 		return { ok = false, message = "잘못된 요청" }
 	end
+	local captureHandler = S.SeaLifeCapture.handlers[action]
 	if type(payload) ~= "table" then
+		if captureHandler then return { ok = false, message = "잘못된 포획 요청" } end
 		payload = {}
+	end
+
+	if session.saveSuperseded then
+		return { ok = false, message = "다른 접속에서 저장이 갱신됐어요. 다시 접속해 주세요." }
+	end
+	if session.state and session.state._tavernKitchenInvalid then
+		return {ok=false,message="주방 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
+	end
+	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid or session.state._appleOrchardStudyInvalid) then
+		return { ok = false, message = "농장 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요." }
+	end
+	if session.industryBusy or session.pendingIndustry then
+		-- A lost farm acknowledgement leaves one immutable draft; never tick
+		-- unrelated world/quest writers while the same account is uncertain.
+		if not session.industryBusy and session.pendingIndustry and session.pendingIndustry.kind == "farm"
+			and S.FarmOperations.actions[action] then
+			return processFarmOperations(player, session, action, payload)
+		end
+		return { ok = false, message = "직전 농장 작업의 저장을 확인 중이에요." }
+	end
+	if session.pendingTavernKitchen and action~=session.pendingTavernKitchen.action then
+		return {ok=false,message="주방 장부 확인 중이에요. 같은 작업을 다시 확인해 주세요."}
+	end
+	if session.state and session.state._marketOperatorInvalid then
+		return { ok = false, message = "예약한 시장 화물을 안전하게 읽지 못했어요. 기존 장부는 수정하지 않았어요." }
+	end
+	if session.state and session.state._workshopOperatorInvalid then
+		return { ok = false, message = "공방 화물 기록을 확인하지 못했어요. 기존 장부를 변경하지 않았어요." }
+	end
+	if session.workshopOperatorBusy or (session.pendingWorkshopOperator and not S.WorkshopOperator.handlers[action]) then
+		return { ok = false, message = "공방 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요." }
+	end
+	if session.pendingRoyalGrant and action ~= "RoyalGrantClaim" then
+		return { ok = false, message = "왕실 장부 정산 중이에요. 후원금 받기를 다시 누르면 확인할 수 있어요." }
+	end
+	if session.supplyBusy then return { ok = false, message = "조달 장부 정산 중이에요." } end
+	if session.marketOperatorBusy or (session.pendingMarketOperator and not S.MarketOperator.handlers[action]) then
+		return { ok = false, message = "가판대 장부를 확인 중이에요. 잠시 뒤 다시 눌러 주세요." }
+	end
+	if action ~= "SeaLifeCaptureFinish" and S.SeaLifeCapture.hasUnconfirmedSettlement(session.state) then
+		return { ok = false, message = "포획품 장부 정산 중이에요. 같은 포획 기록으로 확인해 주세요." }
+	end
+	if session.firstResearchBusy or (session.pendingFirstResearchSettlement and action ~= "State") then
+		return { ok = false, message = "연구 후원 장부를 확인 중이에요. 입금이 확인되면 이어서 플레이할 수 있어요." }
 	end
 
 	local now = os.clock()
@@ -596,10 +1546,24 @@ local function onInvoke(player, action, payload)
 	-- 시작 안내(Intro*)는 한 번만 되는 검증된 동작이라 제한에서 뺀다: 다른 요청과 겹쳐도 막히지 않게
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
+			if captureHandler then return { ok = false, message = "잠시 뒤 다시 눌러 주세요." } end
 			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" or action == "HaggleBoardInput" then return { ok = false, message = "너무 빨라요" } end
+			if action == "RoyalGrantClaim" or session.pendingMarketOperator or session.pendingSupplyStart or (session.state and (session.state._firstSupplyInvalid
+				or (session.state.municipalSale and session.state.municipalSale.stage == "reserved"))) then
+				return { ok = false, message = "잠시 뒤 다시 눌러 주세요." }
+			end
 			return reply(session.state, false, "너무 빨라요")
 		end
 		session.lastAction = now
+	end
+
+	local supplyState = session.state
+	if supplyState and supplyState._firstSupplyInvalid then
+		return { ok = false, message = "조달 예약 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요." }
+	end
+	if session.supplyBusy or session.pendingSupplyStart or (supplyState and supplyState.municipalSale
+		and supplyState.municipalSale.stage == "reserved") or (action == "Sell" and payload.firstSupplyId ~= nil) then
+		return settleMunicipalSupply(player, session, payload)
 	end
 
 	-- 새 게임: 나라와 시작 연도 선택
@@ -615,6 +1579,7 @@ local function onInvoke(player, action, payload)
 		end
 		local originId = if type(payload.origin) == "string" and D.Specialties.OriginById[payload.origin] then payload.origin else "merchant"
 		local newState = S.State.new(nationId, year, originId)
+		newState.campaignId = HttpService:GenerateGUID(false)
 		if D.Specialties.OriginById[originId].supplies then
 			newState.ship.supplies += D.Specialties.OriginById[originId].supplies
 		end
@@ -626,9 +1591,16 @@ local function onInvoke(player, action, payload)
 			end
 			S.Room.join(newState)
 		end
+		newState._firstSupplyReady = store ~= nil and session.canSave == true and not session.saveSuperseded
+			and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
+		local old = session.state
+		if old and payload.restart == true and S.State.campaignKey(old) == session.savedCampaign then
+			session.farmRestart = { from = session.savedCampaign, to = S.State.campaignKey(newState) }
+		end
+		newState._farmOperatorReady = store ~= nil and session.canSave == true
 		session.state = newState
 		script:SetAttribute("MareAssetPort_" .. player.UserId, newState.portId)
-		task.defer(applyCaptainAppearance, player, player.Character)
+		queueCaptainAppearance(player, player.Character)
 		session.dirty = true
 		return reply(session.state, true, string.format("%d년, %s에서 항해를 시작합니다!%s", S.State.year(newState), D.Ports.Ports[newState.portId].name, if newState.room then " (같이 하기: 시대가 현실 시간으로 흘러요)" else ""))
 	end
@@ -637,10 +1609,134 @@ local function onInvoke(player, action, payload)
 	if not state then
 		return { ok = false, message = "먼저 나라를 선택하세요", needsNewGame = true, room = S.Room.publicInfo() }
 	end
-	S.Room.sync(state)
+	state._firstSupplyReady = store ~= nil and session.canSave == true and not session.saveSuperseded and not state._firstSupplyInvalid
+		and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
+	if captureHandler then
+		local canWrite = store ~= nil and session.canSave and not session.saving and not session.closing and session.inFlight == 1
+		if not S.FisheryTracks.allowsOrdinary(state) then
+			return { ok = false, message = "이 항로의 포획 흔적을 발견한 뒤 조업을 골라 주세요." }
+		end
+		local ok, success, message, capture = pcall(captureHandler, state, payload, ctx, canWrite)
+		if not ok then
+			warn("[Core] sea life capture error:", action, success)
+			return { ok = false, message = "포획 요청을 확인하지 못했어요." }
+		end
+		return { ok = success, message = message or "", seaLifeCapture = capture }
+	end
+	if action == "SetBundledAccessoryVisible" then
+		-- This sets visibility for the one existing accessory, not a new equip grant.
+		local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId)
+		local function accessoryReply(success, message)
+			return { ok = success, message = message,
+				wardrobeAccessory = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId) }
+		end
+		if not bundled or type(payload.visible) ~= "boolean" then return accessoryReply(false, "선택할 수 있는 기본 장신구가 없어요.") end
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not humanoid or not character.Parent or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+			return accessoryReply(false, "선장이 나타난 뒤 다시 선택해 주세요.")
+		end
+		local function mounted()
+			local slot = character:FindFirstChild("CaptainAccessory")
+			local sourceId = D.AssetIds[bundled.assetKey]
+			local nativeId = D.AssetIds["People/" .. bundled.slotKey]
+			local liveId = slot and slot:GetAttribute("RegisteredAssetId")
+			return if slot and slot:GetAttribute("MareCaptainSlot") == true and slot:GetAttribute("CaptainSlotKey") == bundled.slotKey
+				and liveId and (liveId == sourceId or liveId == nativeId) then slot else nil
+		end
+		if payload.visible and not bundled.hidden and mounted() then return accessoryReply(true, "기본 장신구가 표시 중이에요.") end
+		if not payload.visible and bundled.hidden then return accessoryReply(true, "기본 장신구가 숨겨져 있어요.") end
+		local live = mounted()
+		if not payload.visible and not live then return accessoryReply(false, "등록 장신구의 장착을 확인한 뒤 다시 선택해 주세요.") end
+		state.wardrobe = state.wardrobe or { owned = {} }
+		if payload.visible then
+			local portrait = state.captain and state.captain.portrait
+			if type(portrait) ~= "string" or portrait == "" or not character:FindFirstChild("UpperTorso")
+				or not character:FindFirstChild("LowerTorso") or not character:FindFirstChild("Head") then
+				return accessoryReply(false, "선장이 나타난 뒤 다시 선택해 주세요.")
+			end
+			local previous = state.wardrobe.hiddenBundledNation
+			state.wardrobe.hiddenBundledNation = nil
+			character:SetAttribute("MareHiddenBundledAccessory", nil)
+			-- The current registered accessory can be ready before the chosen coat.
+			-- Fit only that slot over what is actually worn; do not replace other clothes.
+			local ok = pcall(applyCaptainSeparateSlots, character, humanoid, state.nationId, nil,
+				character:FindFirstChild("CaptainOutfit"), true)
+			if not ok or player.Character ~= character or not mounted() then
+				state.wardrobe.hiddenBundledNation = previous
+				if character.Parent then
+					character:SetAttribute("MareHiddenBundledAccessory", if previous == state.nationId then bundled.slotKey else nil)
+				end
+				return accessoryReply(false, "장신구가 아직 이 선장에게 장착되지 않았어요.")
+			end
+		else
+			state.wardrobe.hiddenBundledNation = state.nationId
+			character:SetAttribute("MareHiddenBundledAccessory", bundled.slotKey)
+			live:Destroy()
+		end
+		session.dirty = true
+		return accessoryReply(true, if payload.visible then "기본 장신구를 표시했어요." else "기본 장신구를 숨겼어요.")
+	end
 
+	if action == "EquipWardrobe" then
+		-- Own cosmetics only. Never call the normal action reward hook, the
+		-- market, gear, checkout or any entitlement grant from this route.
+		local function wardrobeReply(success, message)
+			-- The general reply() advances markets, diplomacy and pending scenes.
+			-- A wearable operation returns only the owner-safe cosmetic snapshot.
+			return { ok = success, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) }
+		end
+		local id = type(payload) == "table" and payload.id or nil
+		local ok, reason = D.MareWardrobe.requireOwned(state.wardrobe, id, D.AssetIds)
+		if not ok then return wardrobeReply(false, reason) end
+		local before = state.wardrobe and state.wardrobe.equipped or nil
+		local desired = if id == "default" then nil else id
+		if desired and not player.Character then return wardrobeReply(false, "선장이 나타난 뒤 다시 입어 주세요.") end
+		state.wardrobe = state.wardrobe or { owned = {} }
+		state.wardrobe.equipped = desired
+		local fitted = pcall(applyCaptainAppearance, player, player.Character, true)
+		if desired and (not fitted or not player.Character or player.Character:GetAttribute("MareWardrobeEquipped") ~= desired) then
+			state.wardrobe.equipped = before
+			if player.Character then queueCaptainAppearance(player, player.Character) end
+			return wardrobeReply(false, "등록 의상이 아직 이 선장에게 준비되지 않았어요.")
+		end
+		if before ~= desired then session.dirty = true end
+		return wardrobeReply(true, if desired then "의상을 입었어요." else "기본 선장 의상으로 돌아갔어요.")
+	end
+	-- Compact optional field game: no standard quest/economy/reward pipeline per tile.
+	if action == "MineralDiscoveryInput" then
+		local ok, success, note, changed = pcall(S.MineralDiscovery.input, state, payload, ctx)
+		if ok and changed then session.dirty = true end
+		return { ok = ok and success == true, message = if ok then note else "발굴을 이어가지 못했어요.",
+			mineralSync = true, mineralPort = state.portId, mineralDiscovery = S.MineralDiscovery.view(state, ctx),
+			stockholmIronEpisode = S.Quest.stockholmIronView(state,ctx) }
+	end
+	S.Room.sync(state)
+	state._marketOperatorReady = store ~= nil and session.canSave == true and session.marketSaveStamp ~= nil
+		and not state._marketOperatorInvalid
+	if S.WorkshopOperator.handlers[action] then return processWorkshopOperator(player, session, action, payload) end
+	if action == "MarketOperatorPermitStart" then
+		-- Permit audience is session-only; the Open choice below is the durable grant.
+		if session.saving or session.pendingMarketOperator or state.pendingBattle or (session.inFlight or 0) > 1 then
+			return { ok = false, message = "현재 거래소 심사를 받을 수 없어요." }
+		end
+		local ok, note = S.MarketOperator.handlers[action](state, payload, ctx)
+		return { ok = ok, message = note, view = S.View.build(state, ctx) }
+	end
+	if S.FarmOperations.actions[action] then return processFarmOperations(player, session, action, payload) end
+	if S.MarketOperator.handlers[action] then return processMarketOperator(player, session, action, payload) end
+	if action=="TavernCook" or action=="TavernServeGuest" or action=="TavernOpenKitchen" then
+		return processTavernKitchen(player,session,state,action,payload)
+	end
+	if action=="Claim" and payload.questId=="q_tavern_amsterdam_first_order" then S.Quest.recordTavernGuest(state) end
+
+	if action == "RoyalGrantClaim" then
+		return claimRoyalGrant(player, session, state, payload.year)
+	end
 	if action == "State" then
-		return reply(state, true, "")
+		local updated, note = settleFirstTechnologyResearch(player, session, state, nil, true)
+		if session.pendingFirstResearchSettlement then return { ok = true, message = note } end
+		return reply(updated, true, firstResearchNotice(session, note))
 	end
 
 	if Social[action] then
@@ -667,16 +1763,48 @@ local function onInvoke(player, action, payload)
 		return result
 	end
 
+	if action == "VoyageFisheryTrack" then
+		local ok, success, message, tracks, entry, changed = pcall(S.FisheryTracks.input, state, payload, ctx)
+		if ok and changed then session.dirty = true end
+		return { ok = ok and success == true, message = if ok then message or "" else "흔적을 확인하지 못했어요.",
+			fisheryTracks = if ok then tracks else nil, entry = if ok then entry else nil }
+	end
+	-- Optional land tracks do not run the generic quest/economy/save action loop.
+	if action == "FieldWildlifeDecision" then
+		local ok, success, message, selected = pcall(S.FieldWildlifeTracks.decide, state, payload, ctx)
+		return { ok = ok and success == true, message = if ok then message or "" else "지상 흔적을 확인하지 못했어요.",
+			fieldWildlifeTrack = if ok then selected else nil }
+	end
 	local handler = handlers[action]
 	if not handler then
 		return reply(state, false, "알 수 없는 요청")
 	end
 
+	-- Observation is transient, has no reward and does not run quest/market/save on each input.
+	if action == "VoyageRareObservation" then
+		local ok, success, message, observation = pcall(handler, state, payload, ctx)
+		return { ok = ok and success == true, message = if ok then message or "" else "관찰을 이어가지 못했어요.", observation = if ok then observation else nil }
+	end
 	local previousCheckpoint = if action == "FieldCheckpoint" then state.stats.fieldCheckpoint else nil
+	local questEvidence=S.Quest.actionEvidence(state,action)
 	local ok, success, message, fieldRunId, fieldEncounter = pcall(handler, state, payload, ctx)
 	if not ok then
 		warn("[Core] handler error:", action, success)
 		return reply(state, false, "오류가 발생했어요")
+	end
+	if action == "Sail" and success then
+		local quietObservation = state.voyageEvent and state.voyageEvent.rareObservation ~= nil
+		local canPrepare = payload.fishSchool == true and not quietObservation and S.FisheryTracks.allowOrdinaryPreparation(state)
+		local captureOk, captureError = pcall(S.SeaLifeCapture.noteSail, state, ctx.seaLifeCapture, canPrepare)
+		if captureOk then S.FisheryTracks.includeOrdinary(state, ctx)
+		else warn("[Core] sea life offer skipped:", captureError) end
+	end
+	if action == "VoyageFishSchool" then
+		-- Small scene input receipt only: do not rerender the harbor or run world
+		-- ticks every time a player clears a lead, cast or recall stage.
+		if success then session.dirty = true end
+		local school = state.voyageEvent and state.voyageEvent.school
+		return { ok = success, message = message or "", school = if school and school.id == payload.id then school else nil }
 	end
 	if action == "HaggleBoardInput" then
 		return { ok = success, message = message or "", board = fieldRunId }
@@ -694,38 +1822,69 @@ local function onInvoke(player, action, payload)
 	if action == "FieldCheckpoint" then
 		-- 같은 단계의 재전송은 기존 서버 기록을 확인할 뿐, 추가 저장을 예약하지 않는다.
 		if success and state.stats.fieldCheckpoint ~= previousCheckpoint then session.dirty = true end
+		if success and fieldRunId == true then session.dirty = true end -- 왕궁 의뢰는 검증된 첫 현장 행동에서만 일지에 생성한다.
 		return { ok = success, message = message or "" } -- 기존 자동저장만 사용, 보상/세계 틱을 단계마다 실행하지 않음
 	end
 	if success then
 		-- [자산 우선순위] 서버가 확정한 항구 이동만 반영한다. 저장·원격 요청 계약은 그대로다.
 		local portAttribute = "MareAssetPort_" .. player.UserId
 		if script:GetAttribute(portAttribute) ~= state.portId then
+			state._marketOperatorAudience = nil
 			script:SetAttribute(portAttribute, state.portId)
 		end
 		-- [숙련 입장] 임시 입장 확인은 영구 상태를 바꾸지 않아 저장하지 않는다.
 		if action ~= "FieldPracticeBegin" then
 			session.dirty = true -- 저장은 자동저장 루프가 모아서 한다 (응답을 막지 않는다)
 		end
-		if action == "IntroPortrait" then task.defer(applyCaptainAppearance, player, player.Character) end
+		if action == "IntroPortrait" then queueCaptainAppearance(player, player.Character) end
 		-- 탐험·전투·연구 등으로 퀘스트 조건을 채우면 바로 알려 준다
 		local extra = {}
 		if QUEST_WATCH[action] then
 			S.Quest.autoDeliver(state, extra)
 		end
-		-- 도감 발견·항구 방문·연구는 퀘스트를 수락하지 않아도 자동으로 보고하고 보상을 준다
-		S.Quest.autoReport(state, extra)
+		-- A genuine successful action may complete eligible progress; requests
+		-- that only display content do not create quest state or rewards.
+		S.Quest.autoReport(state,extra,action,questEvidence)
+		if action ~= "FieldPracticeBegin" then S.Facility.courtInviteNew(state, extra) end -- eligibility notice, not a reward or an accepted quest
+		if action == "StudyKnowledgeCard" then
+			local link = D.FirstTechnologyResearch.ByStudy[payload.cardId]
+			if link then
+				local note
+				state, note = settleFirstTechnologyResearch(player, session, state, link.techId, true)
+				if note ~= "" then table.insert(extra, note) end
+			end
+		end
 		if #extra > 0 then
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end
 	end
-	local response = reply(state, success, message)
+	-- 저장 응답이 모호할 때는 다음 장부 확인 전까지 틱이 지갑/진도를 바꾸지 않는다.
+	local response = if session.pendingFirstResearchSettlement then { ok = success, message = message or "" }
+		else reply(state, success, firstResearchNotice(session, message))
 	if action == "FieldPracticeBegin" and success then
 		response.fieldRunId = fieldRunId
 		response.fieldEncounter = fieldEncounter
+	elseif action == "CardTavern" and success and fieldRunId then
+		-- 새 결제 응답에만 토큰이 있다. 저장된 상자 다시 열기/중복 주문에는 연출하지 않는다.
+		response.cardBoxOpenedToken = fieldRunId
+	elseif action == "GearBoxOpen" and success and fieldRunId then
+		response.itemBoxOpenedToken = fieldRunId
 	end
 	return response
 end
-remote.OnServerInvoke = onInvoke
+-- 이미 시작된 액션이 진행 중일 때 후원 저장 스냅샷을 고정하지 않는다.
+local function invokeTracked(player, action, payload)
+	local session = sessions[player]
+	if not session then return onInvoke(player, action, payload) end
+	session.firstResearchActiveCalls = (session.firstResearchActiveCalls or 0) + 1
+	session.inFlight = (session.inFlight or 0) + 1
+	local ok, result = pcall(onInvoke, player, action, payload)
+	session.inFlight -= 1
+	session.firstResearchActiveCalls -= 1
+	if not ok then error(result, 0) end
+	return result
+end
+remote.OnServerInvoke = invokeTracked
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "remote-ready")
 
 -- Studio 전용: 자동 점검(StudioQA)이 같은 서버 함수를 호출할 수 있게 하는 통로. 라이브 서버에는 만들지 않는다.
@@ -761,24 +1920,27 @@ if game:GetService("RunService"):IsStudio() then
 				return { ok = true, message = "granted" }
 			end
 		end
-		return onInvoke(player, action, payload)
+		return invokeTracked(player, action, payload)
 	end
 	qa.Parent = game:GetService("ServerStorage")
 end
 
-Players.PlayerAdded:Connect(function(player)
-	-- 기본 로블록스 아바타 로딩 이후 기존 초상 ID 외형을 다시 적용한다.
-	player.CharacterAppearanceLoaded:Connect(function(character)
-		task.defer(applyCaptainAppearance, player, character)
+local function startPlayerSession(player)
+	-- Custom StarterCharacter may not fire CharacterAppearanceLoaded. Use CharacterAdded for both,
+	-- then wait a bounded time for the current R15 joints/approved originals, regardless of attribute timing.
+	player.CharacterAdded:Connect(function(character)
+		queueCaptainAppearance(player,character)
 	end)
-	task.spawn(loadSession, player)
-end)
-for _, player in Players:GetPlayers() do
 	player.CharacterAppearanceLoaded:Connect(function(character)
-		task.defer(applyCaptainAppearance, player, character)
+		queueCaptainAppearance(player,character)
+	end)
+	player.CharacterRemoving:Connect(function(character)
+		captainAppearanceQueue.cancel(player,character)
 	end)
 	task.spawn(loadSession, player)
 end
+Players.PlayerAdded:Connect(startPlayerSession)
+for _, player in Players:GetPlayers() do startPlayerSession(player) end
 
 -- 선장 의상은 전체 항구/선박 로딩 종료까지 기다리지 않고 기존 People 선반에 입고되는 순간 적용한다.
 do
@@ -786,17 +1948,19 @@ do
 	people.ChildAdded:Connect(function(asset)
 		local assetName = asset.Name
 		if not D.AssetIds["People/" .. assetName] then return end
-		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_")) then return end
+		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_") or assetName:match("^hair_")) then return end
 		for player, session in sessions do
 			local state = session.state
 			local nation = state and state.nationId
 			if not nation or not player.Character then continue end
 			local family = ({ korea = "joseon", china = "ming", japan = "edo" })[nation]
-			if assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
+			if player.Character:GetAttribute("MareSharedHairKey") == assetName
+				or D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
+				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
 				or assetName:find("captain_" .. nation .. "_", 1, true) == 1
 				or assetName:find("captain_source_captain_" .. nation .. "_", 1, true) == 1 then
-				task.defer(applyCaptainAppearance, player, player.Character)
+				queueCaptainAppearance(player, player.Character)
 			end
 		end
 	end)
@@ -805,12 +1969,13 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(function()
 	if ReplicatedStorage:GetAttribute("MareAssetsSettled") then
 		for _, player in Players:GetPlayers() do
-			if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
+			if player.Character then queueCaptainAppearance(player, player.Character) end
 		end
 	end
 end)
 
 Players.PlayerRemoving:Connect(function(player)
+	captainAppearanceQueue.cancel(player)
 	-- 마지막 이용자가 나가면 빈 서버가 종료되기 전에 세계경제 기록을 확정한다.
 	local lastPlayer = true
 	for other in sessions do
@@ -843,7 +2008,34 @@ task.spawn(function()
 	while true do
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
-			if session.dirty and not session.saving and not session.closing then
+			local state = session.state
+			if state and (state._scholarMailDirty or state._cityInvestmentDirty) then session.dirty = true end
+			local awaiting = session.pendingFirstResearchSettlement
+			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)
+			local retryAt = techId and session.firstResearchRetry and session.firstResearchRetry[techId] or 0
+			if session.pendingIndustry then
+				if session.pendingIndustry.kind == "farm" and not session.saving and not session.closing and (session.inFlight or 0) == 0 then
+					task.spawn(processFarmOperations, player, session)
+				end
+			elseif state and session.pendingWorkshopOperator and not session.saving and not session.closing and (session.inFlight or 0) == 0 then
+				task.spawn(processWorkshopOperator, player, session)
+			elseif techId and store and S.Econ.worldFirstDiscovery and session.canSave and not session.saveSuperseded and not session.pendingRoyalGrant
+				and not (session.pendingMarketOperator or session.pendingTavernKitchen)
+				and not state.pendingBattle and not session.saving and not session.closing
+				and (session.firstResearchActiveCalls or 0) == 0 and os.clock() >= retryAt then
+				task.spawn(function()
+					local updated, note = settleFirstTechnologyResearch(player, session, state)
+					if note ~= "" and not D.FirstTechnologyResearch.pending(updated, techId) and not session.saveSuperseded then
+						session.firstResearchNotice = note
+					end
+				end)
+			elseif state and not session.saving and not session.closing and (session.inFlight or 0) == 0
+				and (session.pendingMarketOperator or (state._marketOperatorReady and S.MarketOperator.hasListings(state))) then
+				task.spawn(function()
+					processMarketOperator(player, session)
+					if session.dirty and not session.pendingMarketOperator then saveSession(player) end
+				end)
+			elseif session.dirty and not session.saving and not session.closing then
 				task.spawn(saveSession, player)
 			end
 		end

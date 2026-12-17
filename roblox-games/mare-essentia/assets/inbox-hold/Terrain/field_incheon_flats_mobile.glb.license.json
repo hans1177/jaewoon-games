@@ -1,0 +1,47 @@
+{
+  "author": "Mare Essentia project · LOD derivative of the exact Incheon project original",
+  "source": "owner-directed-original-field-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_incheon_flats.glb",
+      "sha256": "f6b1c4b5f123c1695977a580ff40f36b04b6346d5cbc3b5bde35e67f7ad6fa9e",
+      "gitBlobSha1": "4840dc1c3fc1bf084573b0a66ce0bda094b6549e",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "archiveRole": "MOBILE_FAR_BACKDROP_REVIEW_ONLY",
+  "targetAssetKey": "Terrain/field_incheon_flats",
+  "sourceFormat": "glTF 2.0 binary (GLB)",
+  "sourceSha256": "86879e0433f85b97dfad30ced241439f07277d0c1b701969d6833f94fd9c06a5",
+  "sourceGitBlobSha1": "75a8eb6f9086e7210ad17d0b59a6983ec0b7c24e",
+  "bytes": 106968,
+  "modification": "Adaptive retopology guided by the exact source waterline; a low-tide water plane replaces minute water-surface undulations but keeps their original albedo, three original islands keep their silhouette, and 162 reduced reed blades retain both original marsh margins. Three embedded original albedos are byte-identical. Intended only for the existing distant visual backdrop; no collision, ground, quest or scene changes.",
+  "regionalReferences": [
+    "https://www.incheon.go.kr/en/EN020401/3070343",
+    "https://www.incheon.go.kr/en/EN010703/2177795",
+    "https://www.incheon.go.kr/en/EN030115/view?contentid=1550497&curPage=11"
+  ],
+  "reviewState": "LOCAL_BLENDER_REIMPORT_RENDER_ONLY",
+  "registrationStatus": "HOLD_PENDING_REGISTRATION_REVIEW",
+  "registrationApproved": false,
+  "nativeRuntimeVerified": false,
+  "sourceMetrics": {
+    "meshObjects": 7,
+    "triangles": 2492,
+    "materials": 3,
+    "embeddedColorMaps": 3,
+    "exactParentEmbeddedImageBytes": true,
+    "width": 158,
+    "depth": 110,
+    "height": 6.723251521587372,
+    "reimportedWaterFootprintIoU": 0.9726435536294691,
+    "sourceComparisonAngles": [
+      "frontal",
+      "oblique",
+      "approximate_distant_blender"
+    ]
+  }
+}

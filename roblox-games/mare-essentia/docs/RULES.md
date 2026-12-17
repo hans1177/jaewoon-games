@@ -25,12 +25,19 @@
 - 기존 후보: 앙코르와트와 파르테논. 신규 우선 후보: 베라크루스 저울·노팔 선인장(개별 권리와 형상 검증 필요). 추가 후보 목록: https://mint.gg/free-3d-models/collection/landmarks (개별 권리·실제 슬롯 및 중복 확인 후 연결).
 
 ### 원본 가공 허용 (오너 지시 2026-11-23)
+- **2026-12-14 오너 명시 지시 — 공식 고급 R15 원형 한정:** 오너가 제공한 Roblox Corporation의 공식 `Mannequin-HigherFidelity.zip` 중 원본 `Mannequin/R15+_Mannequin.rbxm`만 `People/rig_r15_advanced`로 기존 무료 Open Cloud 모델 등록기에 연결한다. ZIP SHA-256 `f7f339bb46d8a5a373efd62ad659fc650a392992af1e828836ab7599c00775e8`, RBXM SHA-256 `5ece02d801e41f9bc4ad080ed4a6fec6cb88077faf79c98a9e0cf5f94ab8f4bd`의 정확한 원본에 한하며 `ROBLOX_PLATFORM_TEMPLATE`로 기록한다. CC0·자체 창작으로 표시하지 않고 Roblox 서비스 내에서만 사용한다. 원본 관절·스킨·얼굴·레이어드 의상 케이지를 보존하며, 공개 재배포나 유료 전환, 다른 외부 자산에 대한 예외 확대는 금지한다. 등록번호·사용권·실제 실행 성공은 기존 결과가 확인될 때만 기록한다. 신규 검사·워크플로는 추가하지 않는다.
+- **2026-12-14 오너 추가 지시 — 공식 원본 14팩:** 기존 MYBOX 입고 기록 49169095372의 고정 해시 원본 14팩을 기존 무료 등록기로 연결한다. Combined Templates 및 Fitting Maps는 제작용 원본 참조 전용이며 직접 임포트하지 않는다. 나머지 실제 공식 FBX/RBXM/RBXMX 모델은 원본 해시 및 실제 번호·Universe 사용권 확인 후 기록한다. 공식 문서 https://create.roblox.com/docs/avatar/resources 및 약관 https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use 에 따른 로블록스 내 사용만 허용. 원본 바이너리 공개 Git 저장·Marketplace 재배포 금지. 모션·복장 장착·게임 실행 및 기존 보안/승격은 별도 증거 필요.
+
 - **승인된 원본 에셋(CC0·등록 완료)을 가공해 쓰는 것은 허용**한다. 도구는 상관없다(ChatGPT 등 AI 도구 포함): 재질·색·텍스처 변경, 부품 조합, 형태 수정, 크기·단계별 변형.
 - 가공품은 `<asset_id>.license.json` 에 **원본 에셋 이름·원본 URL·라이선스와 "가공(derived)" 표시, 가공 내용**을 기록한다. 원본 해시와 가공품 해시를 함께 남긴다.
 - 외부 공개 AI 생성 원본은 위 공통 기준으로 허용한다. 작업자가 원본 없이 처음부터 자체 생성하는 모델은 아래 명시된 오너 예외 외에는 보류한다.
 
-### 주민 복장·헤어·장신구 자체 원본 제작 예외 (오너 지시 2026-11-30)
-- Mare Essentia의 주민 의상 `People/outfit_*.glb`, 헤어 `People/hair_*.glb`, 착용 장신구 `People/acc_*.glb`에만 ChatGPT 등 AI 도구를 이용한 독립 3D 원본 제작을 허용한다. 외부 CC0 메시가 없어도 제작 가능하다. 인체·건물·동물·선박·무기 등 다른 모델은 예외가 아니다.
+### 마레 자체 제작물 전체 허용 (오너 지시 2026-12-14)
+- **2026-12-14 오너 지시 — 마레 자체 제작물 전체 허용:** 마레 에센시아의 모든 게임용 제작 자산(동물·캐릭터·몬스터·건축·지형·배·무기·소품·재질·모션·원화·UI·음향 등)은 실제 프로젝트 자체 원본이면 제작·기존 무료 등록·게임 사용 대상이다. 개별 오너 재승인은 요구하지 않는다. 중앙 `ownerCanonicalRules.rule5.ownerMareOriginalProductionException` 범위에 한하며, 연습용·기본 도형 대용품·차단 자산은 제외한다. 실제 파일·제작 출처·권리·해시·기존 시각/형상/모바일/안전 검사와 Roblox 번호·Universe 사용권은 유지한다. 등록 허용은 실제 등록 또는 게임 적용 성공을 뜻하지 않는다.
+- 자체 제작 원본은 `PROJECT_ORIGINAL_ART`로 기록하며 외부 CC0나 외부 수작업 원본으로 위장하지 않는다. 실제 제작자·도구·날짜·출처·원본 SHA-256·Git blob SHA-1·크기와 종류별 증빙을 보존한다. 기존 등록기가 아직 지원하지 않는 종류는 동일 책임 함수를 수정하고 기존 경로를 사용한다. 승인·검수 결과는 실제 증거가 있을 때만 기록한다.
+
+### 주민 복장·헤어·장신구 기존 전용 규격 (오너 지시 2026-11-30)
+- Mare Essentia의 주민 의상 `People/outfit_*.glb`, 헤어 `People/hair_*.glb`, 착용 장신구 `People/acc_*.glb`에만 ChatGPT 등 AI 도구를 이용한 독립 3D 원본 제작을 허용한다. 외부 CC0 메시가 없어도 제작 가능하다. 이 문단의 주민 전용 착용 규격은 다른 종류에 적용하지 않으며, 다른 종류의 자체 원본은 위 2026-12-14 전체 허용 규칙을 따른다.
 - 자체 제작 파일은 외부 CC0 원본이나 수작업 작가 원본으로 위장하지 않는다. 기존 `PROJECT_ORIGINAL_ART` 출처 분류를 이용하되 `source: owner-directed-original-resident-appearance`, `tool`, `date`, `ownerDirective: 2026-11-30`, `projectOriginal: true`, `sourceSha256`, `sourceGitBlobSha1`, `bytes`, `triangles` 및 실제 검수 결과를 기록한다. `visualQualityApproved`, `r15FitQa: PASS`, `historicalFitVerified` 및 검수 대상 해시 `reviewedSha256`은 실제 증거가 있을 때만 기록한다. 외부 재질을 쓸 경우 별도 CC0 증빙을 남긴다.
 - 문화권·시대·성별 고증, R15 부위·피벗·관절 적합성, 풀컬러 텍스처와 UV/PBR, 중복 및 모바일 예산을 기존 주민 외형 규격대로 검사한다. 단순 도형 대용품 및 색만 바꾼 복제는 금지한다.
 - 제작 허용과 업로드 승인·실제 착용 성공은 별개다. 검수 전 `assets/inbox-hold/People/`에 보관하고 등록기는 기존 증빙 검사와 경로를 유지하며 자체 주민 외형 출처만 제한적으로 허용한다. 미검증 결과를 승인으로 기록하지 않는다.
@@ -41,7 +48,7 @@
 - 금지 그대로: 실존 인물의 얼굴 사진·사진처럼 보이는 실존 인물 묘사, 기존 작품·캐릭터·로고·브랜드 복제, 글자 워터마크.
 - 규격: 카드 원화 세로 7:10, 1400×2000 PNG 권장(`docs/CARD_SIZE_UI_GUIDE.md`). 파일 이름 = 카드 id.
 - 전달 방법: 채팅 첨부·구글 드라이브 폴더·GitHub `assets/inbox/CardArt/` 업로드 중 아무거나. 받은 쪽이 라이선스 파일 작성 → `register_asset.py` → 업로드 워크플로.
-- 작업자가 3D 모델을 처음부터 자체 생성하는 것은 명시된 오너 예외 외에는 보류한다. 검증된 외부 공개 AI 생성 원본의 수집·가공·사용은 위 공통 규칙에 따른다.
+- 마레의 게임용 자체 제작 3D는 위 2026-12-14 예외의 기존 검증 조건을 충족하면 등록 대상이다. 검증된 외부 공개 AI 생성 원본의 수집·가공·사용은 위 공통 규칙에 따른다.
 
 ## 코드 한도 (자동 검사)
 - `src/StarterPlayer/Game.client.luau` 는 **최상위 local 이 Luau 레지스터 200개 한도**에 걸려 있다. 넘으면 컴파일이 실패해 게임 화면이 아예 안 뜬다(2026-11-23 실제 발생, #14561).
@@ -190,3 +197,37 @@
 ### 몬스터 자체 원본 직접 등록 (2026-12-11 오너 지시)
 - **2026-12-11 오너 명시 등록 승인 — Mare Essentia 직접 제작 몬스터 6종:** `Monsters/boss_g27.glb`, `boss_g32.glb`, `giant_chief.glb`, `jungle_beast.glb`, `ruin_guardian.glb`, `siren.glb`의 승인된 실제 원본 해시에 한해 `PROJECT_ORIGINAL_ART` 및 기존 무료 입고·등록 경로를 사용한다. 제작·등록 승인과 Studio 시각·실제 게임 검증은 구분한다. 자체 제작이라는 이유로 다시 승인 대기로 돌리지 않는다. 기존 해시·차단 목록·GLB·사용권한 검사를 유지하며 다른 자산으로 예외를 확대하지 않는다.
 - 출처 `owner-directed-original-monster`, `ownerDirective: 2026-12-11-monster-registration`, 실제 원본 SHA-256·Git blob SHA-1·바이트 수·삼각형 수·뼈대 수·등록 승인 증빙을 기록한다. 미실시한 Studio 검증을 통과로 기록하지 않는다.
+
+### 부족 지상 배경 파생 원본 직접 등록 (2026-12-12 오너 지시)
+- 부족 배경 제작·자산등록·게임 적용 요청에 따라 `field_brittany_stones.glb`, `field_london_chalk.glb`, `field_salisbury_plain.glb`, `field_giants_causeway.glb`, `field_boyne_valley.glb`, `field_gibraltar_rock.glb`, `field_dublin_potatoes.glb`, `field_seville_groves.glb`, `field_seville_cathedral.glb`, `field_dublin_stones.glb`, `field_seville_alhambra.glb`, `field_dublin_cranberry.glb`, `field_amsterdam_polder.glb`, `field_amsterdam_gardens.glb`, `field_amsterdam_flats.glb`, `field_amsterdam_telescope.glb`, `field_amsterdam_herring_quay.glb`, `field_amsterdam_canals.glb`, `field_amsterdam_dogger.glb`, `field_amsterdam_garden.glb`, `field_stockholm_skerries.glb`, `field_bergen_fjord.glb`, `field_bergen_cliffs.glb`, `field_bergen_ice_edge.glb`, `field_uppsala_mounds.glb`, `field_stockholm_woods.glb`의 실제 파생 GLB와 기존 등록 원본 해시에 한해 기존 무료 등록기에 연결한다. 복수 원본을 사용한 암스테르담 및 북유럽 배경은 등록된 원본 각각의 경로·SHA-256·Git blob·라이선스를 정확히 고정하고 모두 대조한다. `derived:true` 및 원본 증빙을 유지한다. 기존 2,500 삼각면, GLB·출처·차단 목록·공식 사용권 검사는 유지한다. 등록 지시와 실제 Studio 확인은 별개이며 미검증 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_stockholm_mine.glb`, `field_falun_mine.glb`의 등록된 지형·암석·수레 파생 GLB를 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지한다. 실제 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_gothenburg_forest.glb`의 등록된 스톡홀름 숲 파생 GLB를 기존 무료 등록기에 연결한다. 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_gothenburg_eider.glb`의 등록된 스톡홀름 군도 파생 GLB를 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_gothenburg_beaver_lake.glb`의 등록된 지형·수면·침엽수 파생 GLB를 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_gdansk_amber_beach.glb`의 등록된 지형·수면·발트해 암석·유목 파생 GLB를 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_gdansk_harbor.glb`의 등록된 부두·어망·해안 파생 GLB를 기존 무료 등록기에 연결한다. 역사적 크레인 원본은 별도 부족 자산이며 대체하지 않는다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_norman_orchards.glb`의 등록된 지형·사과나무·과실 파생 GLB를 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+- 부족 지상 배경 연속 제작 지시에 따라 `field_antwerp_flax_fields.glb`의 등록 농지·아마 재배지 파생 원본을 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+- 부족 지상 배경 연속 제작 지시에 따라 `field_rouen_mont_saint_michel.glb` 및 `field_rouen_powder.glb`의 등록 갯벌·초지 파생 원본을 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+- 부족 지상 배경 연속 제작 지시에 따라 `field_amsterdam_fog.glb`의 등록된 운하·도거뱅크 파생 원본을 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_rouen_coast.glb`의 등록된 백악 절벽·해안 지형 파생 GLB를 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_antwerp_monastery_herbs.glb`의 등록 정원·약초 화단 파생 원본을 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+### 해전 근경 18종 경량 원본 등록 (2026-12-12 오너 지시)
+- 기존 #18607의 실물 경량 GLB 18종을 원래 해역별 near 슬롯으로 등록한다. 기존 원본은 inbox-hold에 보존하고 파생 해시와 원본 해시·blob을 고정한다. 2,500 삼각면 한도 및 기존 무료 등록·권한·차단 검사를 유지하며, 실제 화면 검증 상태는 변경하지 않는다.
+
+- 부족 지상 배경 연속 제작 지시에 따라 `field_dunkirk_flats.glb` 및 `field_rouen_cathedral.glb`의 등록 갯벌·고딕 유적 파생 원본을 기존 무료 등록기에 연결한다. 기존 원본 해시·출처·2,500 삼각면·사용권·차단 검사는 유지하며 실제 시각·실행 상태는 변경하지 않는다.
+
+### 지상·항구 배경 제작 및 접지 원칙 (2026-12-13 오너 지시)
+- 배경 제작 시 지형 높낮이·침식면·물길·흙길·암석층과 식생 경계를 실제 메시의 형태로 표현한다. 단순 색상 변경으로 완성 처리하지 않는다. 지역별 지형에 맞춰 필요한 요소만 적용하고 기존 등록 원본·재질·무료 등록 경로를 보존한다.
+- 기존 전투 중앙 동선과 입구를 확보하고 독립 건축물의 벽·기초와 지면 접지를 맞춘다. 실제 접근 가능한 건축물은 충돌과 쿼리를 사용하고, 원경·식생·수면의 비충돌 역할은 유지한다. 고정 지형·바닥·건축물은 타격 효과로 이동시키거나 파괴하지 않는다. 원본 상자 파괴 등 기존 상호작용은 유지한다.
+- 지면과 접지 오브젝트의 틈, 겹침, 공중 부양 및 관통은 실제 배치 기준으로 보정한다. 기존 모바일 예산과 기존 검사만 사용하며 미확인 화면을 완료로 기록하지 않는다.

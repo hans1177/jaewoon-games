@@ -21,11 +21,11 @@ P.ClassOf = {
 	coal = "mineral", iron = "mineral", tin = "mineral", copper = "mineral", silver = "mineral", gold = "mineral",
 	salt = "mineral", marble = "mineral", nitrate = "mineral", guano = "mineral",
 	gems = "gem", jade = "gem", amber = "gem", pearls = "gem", coral = "gem", pearl_shell = "gem", ambergris = "gem",
-	wool = "animal", fur = "animal", leather = "animal", ivory = "animal", whale_oil = "animal", sealskin = "animal",
+	wool = "animal", milk = "animal", fur = "animal", leather = "animal", ivory = "animal", whale_oil = "animal", sealskin = "animal",
 	feathers = "animal", fish = "animal",
 	spice = "farm", pepper = "farm", cloves = "farm", nutmeg = "farm", cinnamon = "farm", saffron = "farm", sugar = "farm",
 	tea = "farm", coffee = "farm", cocoa = "farm", vanilla = "farm", rice = "farm", maize = "farm", dates = "farm",
-	raisins = "farm", ginseng = "farm", palm_oil = "farm",
+	raisins = "farm", ginseng = "farm", palm_oil = "farm", apple = "farm",
 	timber = "forest", ebony = "forest", mahogany = "forest", sandalwood = "forest", sandalwood_hi = "forest", camphor = "forest",
 	kauri = "forest", brazilwood = "forest", logwood = "forest", gum_arabic = "forest", incense = "forest",
 	cotton = "fiber", indigo = "fiber", cochineal = "fiber",
@@ -114,6 +114,19 @@ end
 -- 고유 교역 ID는 항구와 레시피로 고정해 저장 호환성과 도감/시장 가격 ID를 보존한다.
 P.ByGood = {}
 for _, recipe in ipairs(P.Recipes) do P.ByGood[P.goodId(recipe)] = recipe end
+
+-- Player-run local work orders. City-stock production rules stay unchanged.
+P.FarmOrders = table.freeze({
+	london = table.freeze({ id = "farm_wool_cloth", title = "양모 직조", input = "wool", inputQty = 2, output = P.goodId(P.ById.r_cloth_wool), fee = 4, toPort = "amsterdam", buyer = "직물 길드" }),
+	amsterdam = table.freeze({ id = "farm_milk_cheese", title = "우유로 치즈 만들기", input = "milk", inputQty = 2, output = "cheese", fee = 6, toPort = "london", buyer = "식료품 조합" }),
+	busan = table.freeze({ id = "farm_ginseng_apothecary", title = "납품용 인삼 약재 가공", input = "ginseng", inputQty = 2, output = P.goodId(P.ById.r_ginseng_medicine), fee = 8, toPort = "osaka", buyer = "약방" }),
+})
+
+P.FarmDeliveryAmount = 2
+P.FarmOrdersById = {}
+for _, order in P.FarmOrders do P.FarmOrdersById[order.id] = order end
+table.freeze(P.FarmOrdersById)
+
 P.Brands = {
 	{ port = "london", recipe = "r_cloth_wool", source = "wool", name = "런던 왕립 모직", destinations = { "amsterdam", "lisbon", "venice", "goa" } },
 	{ port = "amsterdam", recipe = "r_aged_cheese", source = "cheese", name = "암스테르담 숙성 치즈", destinations = { "london", "lisbon", "venice", "batavia" } },
