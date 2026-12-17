@@ -524,8 +524,23 @@ for _ = 1, 12 do
 				end)
 			end
 			local good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
+			if item.captainGarment and (not good or container == nil) then
+				local errorText = string.lower(tostring(container))
+				local denied = errorText:find("permission",1,true) or errorText:find("forbidden",1,true)
+					or errorText:find("not authorized",1,true) or errorText:find("not allowed",1,true)
+					or errorText:find("not approved",1,true) or errorText:match("%f[%d]40[13]%f[%D]")
+				local transient = container == nil or errorText:find("timeout",1,true)
+					or errorText:find("timed out",1,true) or errorText:find("temporar",1,true)
+					or errorText:find("throttl",1,true) or errorText:find("connection reset",1,true)
+					or errorText:match("%f[%d]429%f[%D]") or errorText:match("%f[%d]50[234]%f[%D]")
+				if transient and not denied then
+					warn("[CaptainWear][Server] LOAD_RETRY", game.PlaceVersion, item.key, item.id, tostring(container))
+					task.wait(0.75)
+					good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
+				end
+			end
 			captainLoadFinished = true
-			if good and container then
+			if good and typeof(container) == "Instance" then
 				local model = container:FindFirstChildWhichIsA("Model") or container
 				local group = library:FindFirstChild(item.kind)
 				if model:IsA("Model") and model:FindFirstChildWhichIsA("BasePart", true) and group then
