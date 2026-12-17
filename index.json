@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "49915414824",
+    "runId": "49951982668",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-weapons.json",
     "portBatch": null,
-    "at": "2026-12-16T22:04:17.891Z",
-    "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
+    "at": "2026-12-17T01:42:14.518Z",
+    "sourceRevision": "76b7d512e2f4df9c81d248705ef8ebe8755e361b",
     "captureArtifact": {
-      "name": "studio-frames-49915414824",
+      "name": "studio-frames-49951982668",
       "retentionDays": 1,
-      "runId": "49915414824"
+      "runId": "49951982668"
     },
-    "result": "PASS",
-    "frames": 2,
+    "result": "FAIL",
+    "frames": 0,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 10,
-      "completedSteps": 10,
+      "plannedSteps": 138,
+      "completedSteps": 0,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 2,
-      "capturedFrames": 2,
+      "plannedFrames": 27,
+      "capturedFrames": 0,
       "abortedEarly": false
     },
-    "path": "runs/49915414824"
+    "path": "runs/49951982668"
   },
   "lastDeepAt": "2026-12-16T03:56:39.484Z",
   "runs": [
+    {
+      "runId": "49951982668",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-weapons.json",
+      "portBatch": null,
+      "at": "2026-12-17T01:42:14.518Z",
+      "sourceRevision": "76b7d512e2f4df9c81d248705ef8ebe8755e361b",
+      "captureArtifact": {
+        "name": "studio-frames-49951982668",
+        "retentionDays": 1,
+        "runId": "49951982668"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 138,
+        "completedSteps": 0,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 27,
+        "capturedFrames": 0,
+        "abortedEarly": false
+      },
+      "path": "runs/49951982668"
+    },
     {
       "runId": "49915414824",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/49788768705"
-    },
-    {
-      "runId": "49701379685",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
-      "portBatch": null,
-      "at": "2026-12-16T02:32:11.046Z",
-      "sourceRevision": "3a17e79d0af754fc17f8f25b89af4552d3246047",
-      "captureArtifact": {
-        "name": "studio-frames-49701379685",
-        "retentionDays": 1,
-        "runId": "49701379685"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 10,
-        "completedSteps": 2,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/49701379685"
     },
     {
       "runId": "49709476403",
