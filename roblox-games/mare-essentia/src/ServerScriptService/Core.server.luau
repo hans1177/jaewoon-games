@@ -648,6 +648,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 			local piece = character:FindFirstChild(slot.name)
 			if piece and piece:GetAttribute("MareCaptainSlot") == true then piece:Destroy() end
 		end
+		character:SetAttribute("CaptainSevilleV33Pilot", nil)
 		character:SetAttribute("CaptainPortraitLook", nil)
 		character:SetAttribute("CaptainWearableStatus", nil)
 		character:SetAttribute("MareWardrobeEquipped", nil)
@@ -679,6 +680,10 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
 	local chosenWardrobe = D.MareWardrobe.selected(state.wardrobe)
+	-- Registered V33 visual pilot: only the starting Seville look, only in Studio.
+	character:SetAttribute("CaptainSevilleV33Pilot", if game:GetService("RunService"):IsStudio()
+		and nationId == "spain" and nation and state.portId == nation.startPort
+		and portrait == "hv2:spain:01" and not chosenWardrobe then true else nil)
 	if chosenWardrobe then
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
@@ -1831,6 +1836,9 @@ local function onInvoke(player, action, payload)
 		if script:GetAttribute(portAttribute) ~= state.portId then
 			state._marketOperatorAudience = nil
 			script:SetAttribute(portAttribute, state.portId)
+			if game:GetService("RunService"):IsStudio() and state.nationId == "spain" and player.Character then
+				queueCaptainAppearance(player, player.Character)
+			end
 		end
 		-- [숙련 입장] 임시 입장 확인은 영구 상태를 바꾸지 않아 저장하지 않는다.
 		if action ~= "FieldPracticeBegin" then
