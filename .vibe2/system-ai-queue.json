@@ -378715,6 +378715,42 @@
       "impactComponents": null,
       "createdAt": "2026-12-17T15:54:12.815Z",
       "updatedAt": "2026-12-17T15:54:12.815Z"
+    },
+    {
+      "id": "sys-qa-source-sync-d8b864e444e734fa441bc90f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/StarterPlayer/CaptainEdoNativeGarment.client.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:055752c9e6723a2de7b7a754eea3f2a9654dc1f0",
+        "qa-auto-source-head:ab722e841a6f5c318f3d88b51b842019cfcd2db0",
+        "qa-auto-source-blob:87974f29809125cb7ed96942476ba58c00b872d6:roblox-games/mare-essentia/src/StarterPlayer/CaptainEdoNativeGarment.client.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -381862,6 +381898,11 @@
       "runId": "50090796952",
       "head": "55a79e83507848e76a038cdb37409a3483c4de82",
       "createdAt": "2026-12-17T15:38:00.000Z"
+    },
+    {
+      "runId": "50184249018",
+      "head": "ab722e841a6f5c318f3d88b51b842019cfcd2db0",
+      "createdAt": "2026-12-17T23:34:02.000Z"
     }
   ]
 }
