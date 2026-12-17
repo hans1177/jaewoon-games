@@ -1,8 +1,8 @@
 {
  "round": 3,
- "checked": 1622,
+ "checked": 1646,
  "total": 2188,
- "average": 98.1,
+ "average": 98.2,
  "byCategory": {
   "cardart": {
    "n": 636,
@@ -25,7 +25,7 @@
    "avg": 100.0
   },
   "portraits": {
-   "n": 659,
+   "n": 683,
    "avg": 100.0
   }
  },
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797474818,
+ "updated": 1797497308,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -145,6 +145,20 @@
    },
    "at": 1797474818,
    "state": "RENDERED"
+  },
+  "refs/heads/mare/mybox-stage/copenhagen-birch": {
+   "revision": "fe2760ad03bfbc360bf1743bf864aceee15809eb",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_copenhagen_birch.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797497310,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797497308,
+   "state": "RETRY_REQUIRED",
+   "failure": "SOURCE_PROOF_REQUIRED"
   }
  }
 }
