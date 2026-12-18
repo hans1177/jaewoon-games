@@ -4,6 +4,38 @@ local Players = game:GetService("Players")
 local StarterPlayer = game:GetService("StarterPlayer")
 local rs = game:GetService("ReplicatedStorage")
 local states = {}
+-- The resident renderer explicitly colors its official block body before fitting
+-- any mesh clothing. Mirror that fallback on the captain; never hide geometry,
+-- alter the rig, overwrite authored texture maps, or report a 3D mount here.
+local bodyGroups = {
+ Head = "skin", LeftHand = "skin", RightHand = "skin",
+ UpperTorso = "top", LowerTorso = "waist",
+ LeftUpperArm = "sleeve", LeftLowerArm = "sleeve", RightUpperArm = "sleeve", RightLowerArm = "sleeve",
+ LeftUpperLeg = "trousers", LeftLowerLeg = "trousers", RightUpperLeg = "trousers", RightLowerLeg = "trousers",
+ LeftFoot = "boots", RightFoot = "boots",
+}
+local palettes = {
+ male = {top=Color3.fromRGB(108,81,56),sleeve=Color3.fromRGB(190,166,131),waist=Color3.fromRGB(70,48,31),trousers=Color3.fromRGB(75,61,48),boots=Color3.fromRGB(48,34,27)},
+ female = {top=Color3.fromRGB(112,79,54),sleeve=Color3.fromRGB(173,145,113),waist=Color3.fromRGB(70,48,31),trousers=Color3.fromRGB(83,65,51),boots=Color3.fromRGB(48,34,27)},
+}
+local function paintCommonBase(char)
+ if char:GetAttribute("MareOfficialRigJoints") ~= 52 then return end
+ local g=char:GetAttribute("MareCommonCaptainGender")
+ local palette=palettes[g]
+ if not palette then return end
+ for name,group in bodyGroups do
+  local part=char:FindFirstChild(name)
+  if not part or not part:IsA("BasePart") then continue end
+  -- Maps are authored surface data, not the official sample's blank gray material.
+  if part:IsA("MeshPart") and (part.TextureID ~= "" or part:FindFirstChildOfClass("SurfaceAppearance")) then continue end
+  local color=if group=="skin" then Color3.fromRGB(214,165,125) else palette[group]
+  local material=if group=="skin" then Enum.Material.SmoothPlastic
+   elseif group=="boots" or group=="waist" then Enum.Material.Leather else Enum.Material.Fabric
+  part.Color=color
+  part.Material=material
+ end
+ char:SetAttribute("MareCommonBaseColor",g)
+end
 local function spawn(player, state)
  if states[player] ~= state or state.loading or player.Parent ~= Players then return end
  state.loading = true
@@ -36,6 +68,10 @@ local function setup(player)
  local function characterAdded(char)
   local human = char:FindFirstChildOfClass("Humanoid") or char:WaitForChild("Humanoid", 10)
   if not human or states[player] ~= state or player.Character ~= char then return end
+  char:GetAttributeChangedSignal("MareCommonCaptainGender"):Connect(function()
+   if player.Character == char then paintCommonBase(char) end
+  end)
+  paintCommonBase(char)
   local scheduled = false
   local function died()
    if scheduled then return end
