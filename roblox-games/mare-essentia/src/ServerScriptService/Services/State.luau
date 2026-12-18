@@ -8,6 +8,7 @@ local WorkshopOperator = require(script.Parent.WorkshopOperator)
 local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
 local FarmOperations = require(script.Parent.FarmOperations)
 local TavernKitchen = require(script.Parent.TavernKitchen)
+local LandHuntMaterials = require(script.Parent.LandHuntMaterials)
 
 return function(D)
 	local State = {}
@@ -834,6 +835,10 @@ return function(D)
 			q.grandSeen = if type(t.grandSeen) == "string" and #t.grandSeen < 80 then t.grandSeen else nil
 		end
 		if type(saved.stats) == "table" then
+			if saved.stats.landHuntReceipts ~= nil then
+				local receipts = LandHuntMaterials.restore(D, saved.stats.landHuntReceipts, s.campaignId)
+				if receipts then s.stats.landHuntReceipts = receipts else s._landHuntReceiptsInvalid = true end
+			end
 			s.stats.battlesWon = math.floor(num(saved.stats.battlesWon, 0, 0, 1e9))
 			s.stats.battlesLost = math.floor(num(saved.stats.battlesLost, 0, 0, 1e9))
 			s.stats.explored = math.floor(num(saved.stats.explored, 0, 0, 1e9))
@@ -1310,6 +1315,7 @@ return function(D)
 		-- The existing DataStore call can yield before writing. Keep the
 		-- captured coin balance, charged receipt, choices, order and ownership together.
 		local stats = table.clone(state.stats)
+		if stats.landHuntReceipts then stats.landHuntReceipts = LandHuntMaterials.restore(D, stats.landHuntReceipts, state.campaignId) end
 		stats.workshopResearchReceipts = WorkshopResearchProof.restore(state, stats.workshopResearchReceipts)
 		if stats.buildProjects then stats.buildProjects = D.PortBuildings.Projects.sanitize(stats.buildProjects) end
 		local portStages = {}
