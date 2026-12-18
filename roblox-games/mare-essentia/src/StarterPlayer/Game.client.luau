@@ -4656,11 +4656,11 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			return H.journalActivityFor(id)
 		end,
 		journalQuestGoal=function(id)
-			local step=H.nextStep and H.nextStep(id)
+			local step=H.nextStep and H.nextStep(id, true)
 			if step and not step.storyJournal then return H.guideActionLabel(step) end
 		end,
 		onJournalQuestGoal=function(id)
-			local step=H.nextStep and H.nextStep(id)
+			local step=H.nextStep and H.nextStep(id, true)
 			if step and not step.storyJournal and H.goAdvice(step.tab,step) then close() end
 		end,
 		onRouenOrchard=function(id,action)
@@ -18642,7 +18642,7 @@ do
 	}
 
 	-- 지금 해야 할 단 하나: { text, why, tab, portId }
-	function H.nextStep(questId)
+	function H.nextStep(questId, directJournalGoal)
 		if not view or not view.player then return nil end
 		local p, ship = view.player, view.ship or {}
 		local here = p.portId
@@ -19143,6 +19143,11 @@ do
 					end
 				end
 			end
+			end
+			-- 내 저널의 현재 입문 목표 버튼만 실제 시설로 연결한다. 다른 길잡이는 계속 저널을 연다.
+			if directJournalGoal == true and questId and pick and pick.id == questId and pick.starterGiver
+				and step.quest == pick and step.tab and step.tab ~= "quest" and not step.block then
+				return step
 			end
 			if pick then return journalStep(pick, false, step.block or step.why) end
 			if step.tab == "battle" or step.tab == "war" or step.tab == "explore" or step.tab == "gwent" then return journalStep(nil, false) end
