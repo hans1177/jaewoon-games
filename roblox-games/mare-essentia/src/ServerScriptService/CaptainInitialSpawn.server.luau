@@ -26,13 +26,15 @@ local function paintCommonBase(char)
  for name,group in bodyGroups do
   local part=char:FindFirstChild(name)
   if not part or not part:IsA("BasePart") then continue end
-  -- Maps are authored surface data, not the official sample's blank gray material.
-  if part:IsA("MeshPart") and (part.TextureID ~= "" or part:FindFirstChildOfClass("SurfaceAppearance")) then continue end
+  -- The known official sample Head/Hands keep their authored maps/decals.
+  -- Like the resident renderer, tint only those exact body parts; the original
+  -- arms are also the temporary sleeve surfaces while the unsafe meshes are excluded.
+  if group~="skin" and group~="sleeve" and part:IsA("MeshPart") and
+   (part.TextureID ~= "" or part:FindFirstChildOfClass("SurfaceAppearance")) then continue end
   local color=if group=="skin" then Color3.fromRGB(214,165,125) else palette[group]
-  local material=if group=="skin" then Enum.Material.SmoothPlastic
-   elseif group=="boots" or group=="waist" then Enum.Material.Leather else Enum.Material.Fabric
+  local material=if group=="boots" or group=="waist" then Enum.Material.Leather else Enum.Material.SmoothPlastic
   part.Color=color
-  part.Material=material
+  if part.MaterialVariant=="" then part.Material=material; part.Reflectance=0 end
  end
  char:SetAttribute("MareCommonBaseColor",g)
 end
