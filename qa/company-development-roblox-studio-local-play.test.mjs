@@ -4129,7 +4129,10 @@ test('Mare solo field enemies have grounded speed responsive R15 locomotion',()=
     'melee attacks must include leg load and landing');
   assert.ok(motion.includes('bend("Spine", 0, -lag * 0.16'),
     'turns must follow through hips and torso');
-  assert.ok(field.includes('e.attackStep = lunge.Magnitude') &&
+  assert.ok(field.includes('e.attackStep = 0') &&
+    field.includes('local floor = FieldScene.enemyDriveGround(e, char, groundRay, arenaOrigin, arenaHalf, pv, delta)') &&
+    field.includes('e.attackStep = math.clamp(delta.Magnitude / math.max(enemyDt * e.ac.def.speed * 1.8, 0.01) * 0.275, 0, 0.275)') &&
+    field.includes('if strikingStep then e.attackCovered += delta.Magnitude end') &&
     field.includes('e.attackStep)') &&
     motion.includes('attackAdvance: number?') &&
     motion.includes('local advance = math.clamp((attackAdvance or 0) * 2'),
@@ -4492,6 +4495,44 @@ test('Mare active port priority reorders only pending registered models using se
   assert.match(model,/portPriorityConnection:Disconnect\(\)/);
 });
 
+function assertVerifiedCardArtSource(key,asset,approval,actualSha){
+  const originals=approval.approved;
+  // Uploader promotes trusted Dropbox receipts in memory, never rewriting the shared approval ledger.
+  // Accept those receipts only when the registered source, immutable receipt, versioned PNG and visual checks all agree.
+  if(originals[key]===undefined){
+    const pending=approval.dropboxPending?.[key];
+    const review=pending?.review;
+    const name=key.match(/^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/)?.[1];
+    assert.ok(name&&review,'CardArt must have explicit approval or exact reviewed Dropbox receipt: '+key);
+    assert.match(review.sourceSha256,/^[a-f0-9]{64}$/);
+    assert.equal(asset.source,'roblox-games/mare-essentia/assets/cardart/'+name+'.png');
+    assert.equal(asset.sourceSha256,review.sourceSha256);
+    assert.equal(review.sourceFile,'assets/cardart/src/'+name+'-original.png');
+    assert.equal(review.sourceType,'IMAGE_GENERATION_MODEL');
+    assert.equal(review.reviewer,'VIBE_AGENT_VISUAL_REVIEW');
+    assert.equal(review.license,'PROJECT_ORIGINAL_ART');
+    assert.equal(asset.license,review.license);
+    assert.match(review.reviewedAt,/^\d{4}-\d{2}-\d{2}$/);
+    for(const check of ['subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights'])assert.equal(review[check],true,key+':'+check);
+    const versioned='roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/'+name+'/'+review.sourceSha256+'.png';
+    const proofFile=versioned+'.review.json';
+    const proofStat=fs.lstatSync(proofFile),sourceStat=fs.lstatSync(versioned),activeStat=fs.lstatSync(asset.source);
+    assert.ok(proofStat.isFile()&&!proofStat.isSymbolicLink()&&proofStat.size<=32768);
+    assert.ok(sourceStat.isFile()&&!sourceStat.isSymbolicLink()&&sourceStat.size===pending.bytes&&sourceStat.size>=50000&&sourceStat.size<=20*1024*1024);
+    assert.ok(activeStat.isFile()&&!activeStat.isSymbolicLink()&&activeStat.size===sourceStat.size);
+    assert.deepEqual(JSON.parse(fs.readFileSync(proofFile,'utf8')),{card:key,bytes:pending.bytes,width:pending.width,height:pending.height,review});
+    const png=fs.readFileSync(versioned);
+    assert.equal(crypto.createHash('sha256').update(png).digest('hex'),review.sourceSha256);
+    assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+    assert.ok(png.toString('ascii',12,16)==='IHDR'&&png[24]===8&&[2,6].includes(png[25]));
+    const w=png.readUInt32BE(16),h=png.readUInt32BE(20);
+    assert.ok(w===pending.width&&h===pending.height&&w>=1049&&h>=1499&&w<=4096&&h<=4096&&Math.abs(w*10-h*7)<=h*0.05);
+    assert.equal(actualSha,review.sourceSha256,'CardArt must match the approved reviewed source: '+key);
+  }else{
+    assert.equal(actualSha,originals[key],'CardArt must match the approved source: '+key);
+  }
+}
+
 test('Mare official Studio QA records complete registered media, model loading and feature verification',()=>{
   const model=fs.readFileSync('roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau','utf8');
   const qa=fs.readFileSync('roblox-games/mare-essentia/src/ServerScriptService/StudioQA.server.luau','utf8');
@@ -4607,7 +4648,7 @@ test('Mare official Studio QA records complete registered media, model loading a
   assert.ok(qa.includes('string.find(key, "Materials/", 1, true)'));
   assert.ok(qa.includes('string.find(it.key, ".Materials/", 1, true)'));
   assert.ok(script.includes('Goods|Menu|Portraits|CardArt|Materials'),'client media audit must include registered materials');
-  const originals=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8')).approved;
+  const approval=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8'));
   const cardKeys=Object.keys(registered).filter(key=>key.startsWith('CardArt/'));
   assert.ok(cardKeys.length>=17,'Mare approved discovery/event illustrations must be registered');
   for(const [key,row] of Object.entries(registered)){
@@ -4617,7 +4658,7 @@ test('Mare official Studio QA records complete registered media, model loading a
     if(kind==='CardArt'){
       assert.equal(row.usePermissionGranted,true,'CardArt usage permission missing: '+key);
       const actualSha=crypto.createHash('sha256').update(fs.readFileSync(row.source)).digest('hex');
-      assert.equal(actualSha,originals[key],'CardArt original differs from approved SHA256: '+key);
+      assertVerifiedCardArtSource(key,row,approval,actualSha);
     }
   }
   for(const [key,row] of Object.entries(registered)){
@@ -4763,7 +4804,6 @@ test('Mare server media timeout requires full official Client image and sound Is
   assert.ok(script.includes('Goods|Menu|Portraits|CardArt'),'CardArt must receive the same real Client image proof');
   const registry=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets;
   const approval=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8'));
-  const originals=approval.approved;
   const cards=Object.entries(registry).filter(([key])=>key.startsWith('CardArt/'));
   assert.ok(cards.length>=19,'registered discovery/event images required');
   for(const [key,asset] of cards){
@@ -4771,40 +4811,7 @@ test('Mare server media timeout requires full official Client image and sound Is
     assert.equal(asset.usePermissionGranted,true,'CardArt requires verified usage grant: '+key);
     assert.match(String(asset.assetId),/^[1-9][0-9]*$/);
     const actualSha=crypto.createHash('sha256').update(fs.readFileSync(asset.source)).digest('hex');
-    // Uploader promotes trusted Dropbox receipts in memory, never rewriting the shared approval ledger.
-    // Accept those receipts only when the registered source, immutable receipt, versioned PNG and visual checks all agree.
-    if(originals[key]===undefined){
-      const pending=approval.dropboxPending?.[key];
-      const review=pending?.review;
-      const name=key.match(/^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/)?.[1];
-      assert.ok(name&&review,'CardArt must have explicit approval or exact reviewed Dropbox receipt: '+key);
-      assert.match(review.sourceSha256,/^[a-f0-9]{64}$/);
-      assert.equal(asset.source,'roblox-games/mare-essentia/assets/cardart/'+name+'.png');
-      assert.equal(asset.sourceSha256,review.sourceSha256);
-      assert.equal(review.sourceFile,'assets/cardart/src/'+name+'-original.png');
-      assert.equal(review.sourceType,'IMAGE_GENERATION_MODEL');
-      assert.equal(review.reviewer,'VIBE_AGENT_VISUAL_REVIEW');
-      assert.equal(review.license,'PROJECT_ORIGINAL_ART');
-      assert.equal(asset.license,review.license);
-      assert.match(review.reviewedAt,/^\d{4}-\d{2}-\d{2}$/);
-      for(const check of ['subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights'])assert.equal(review[check],true,key+':'+check);
-      const versioned='roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/'+name+'/'+review.sourceSha256+'.png';
-      const proofFile=versioned+'.review.json';
-      const proofStat=fs.lstatSync(proofFile),sourceStat=fs.lstatSync(versioned),activeStat=fs.lstatSync(asset.source);
-      assert.ok(proofStat.isFile()&&!proofStat.isSymbolicLink()&&proofStat.size<=32768);
-      assert.ok(sourceStat.isFile()&&!sourceStat.isSymbolicLink()&&sourceStat.size===pending.bytes&&sourceStat.size>=50000&&sourceStat.size<=20*1024*1024);
-      assert.ok(activeStat.isFile()&&!activeStat.isSymbolicLink()&&activeStat.size===sourceStat.size);
-      assert.deepEqual(JSON.parse(fs.readFileSync(proofFile,'utf8')),{card:key,bytes:pending.bytes,width:pending.width,height:pending.height,review});
-      const png=fs.readFileSync(versioned);
-      assert.equal(crypto.createHash('sha256').update(png).digest('hex'),review.sourceSha256);
-      assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
-      assert.ok(png.toString('ascii',12,16)==='IHDR'&&png[24]===8&&[2,6].includes(png[25]));
-      const w=png.readUInt32BE(16),h=png.readUInt32BE(20);
-      assert.ok(w===pending.width&&h===pending.height&&w>=1049&&h>=1499&&w<=4096&&h<=4096&&Math.abs(w*10-h*7)<=h*0.05);
-      assert.equal(actualSha,review.sourceSha256,'CardArt must match the approved reviewed source: '+key);
-    }else{
-      assert.equal(actualSha,originals[key],'CardArt must match the approved source: '+key);
-    }
+    assertVerifiedCardArtSource(key,asset,approval,actualSha);
   }
   // [원본 계약] 이미지 전 종류는 승인·등록·사용권한을 확인하고, 음원도 기존 AudioIds 전체를 검사한다.
   assert.match(script,/const failed=media\.failedMedia/);
