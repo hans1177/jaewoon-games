@@ -169,7 +169,7 @@ function J.collect(ctx,view)
 			elseif nationId=="malabar" then "southeast_asia" elseif nationId=="new_spain" then "new_world" else "europe"
 		local name=string.match(first.summary,"^서막 · (.-) —") or first.name
 		local passage=ctx.Quests.AuthoredStory and ctx.Quests.AuthoredStory(first.id,false)
-		local hint=if type(passage)=="string" then (string.match(passage,"^[^%.!?]+[%.!?]") or passage) else first.summary
+		local hint=if type(passage)=="string" then (string.match(tostring(passage),"^[^%.!?]+[%.!?]") or passage) else first.summary
 		add({key="opening:"..nationId,name=name,region=region,category="main",nodes=ns,
 			teaser=hint,openKind="prologueQuest"})
 	end
