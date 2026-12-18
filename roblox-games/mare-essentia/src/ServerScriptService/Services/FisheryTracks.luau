@@ -69,7 +69,7 @@ return function(D, S)
 
 	function T.prepare(state, p, ctx, portId)
 		if p.fisheryTracks ~= true or p.fishSchool ~= true then return nil end -- opt-in only
-		local plan = { origin = portId, open = false }
+		local plan = { origin = portId, open = false, basic = p.basicFishery == true }
 		if not S.Harbor or type(S.Harbor.fishery) ~= "function" or type(ctx.fisheryTrackId) ~= "function"
 			or state.portId ~= portId or type(state.campaignId) ~= "string"
 			or state.pendingBattle or state.war then return plan end
@@ -88,8 +88,10 @@ return function(D, S)
 		return rec
 	end
 
-	local function clearRoute(state)
-		return state.pendingBattle == nil and state.seaBoss == nil and state.war == nil and state.voyageChoice == nil
+	local function clearRoute(state, merchantChoice)
+		return state.pendingBattle == nil and state.seaBoss == nil and state.war == nil
+			and ((merchantChoice == nil and state.voyageChoice == nil) or (merchantChoice ~= nil
+				and state.voyageChoice == merchantChoice and merchantChoice.kind == "merchant"))
 	end
 
 	local function put(rec, cue)
@@ -105,10 +107,14 @@ return function(D, S)
 		local route = state.voyageRoute
 		local from, to
 		if type(route) == "string" then from, to = route:match("^([%w_%-]+)>([%w_%-]+)$") end
-		local open = plan.open == true and now ~= nil and clearRoute(state) and from == plan.origin
+		-- Only the explicit basic shoal can coexist with the exact original safe merchant choice.
+		-- Do not open rare/ordinary capture or allow a changed choice, blockade, war or battle.
+		local merchantChoice = if plan.basic and (schoolSide == -1 or schoolSide == 1)
+			and state.voyageChoice and state.voyageChoice.kind == "merchant" then state.voyageChoice else nil
+		local open = plan.open == true and now ~= nil and clearRoute(state, merchantChoice) and from == plan.origin
 			and to == state.portId and state.voyageEvent ~= nil and type(state.campaignId) == "string"
 		local rec = { id = plan.id, event = state.voyageEvent, route = route, campaign = state.campaignId, to = state.portId,
-			ctx = ctx, advanced = plan.advanced == true, state = if open then "search" else "closed", at = now,
+			ctx = ctx, advanced = plan.advanced == true, merchantChoice = merchantChoice, state = if open then "search" else "closed", at = now,
 			expires = if now then now + LIFETIME else 0, cues = {}, cuesById = {} }
 		active[state] = rec -- opted-in closed receipt suppresses native auto-entry too
 		if not open then S.Sailing.closeTrackedSchool(state); return end
@@ -186,7 +192,7 @@ return function(D, S)
 			if key ~= "id" and key ~= "action" and key ~= "cueId" then return false, "잘못된 조업 요청이에요." end
 		end
 		local rec, now = current(state), clock(ctx)
-		if not rec or not now or rec.id ~= payload.id or not clearRoute(state) or not rec.at or now < rec.at then
+		if not rec or not now or rec.id ~= payload.id or not clearRoute(state, rec.merchantChoice) or not rec.at or now < rec.at then
 			return false, "이 항로에 유효한 조업 흔적이 없어요."
 		end
 		if rec.state == "selected" then

@@ -1872,7 +1872,9 @@ function VoyageScene.play(info)
 		addProp("Naval", "ship-large", 20, -50, 0.45, math.pi, 0)
 		addProp("Naval", "ship-medium", 16, 55, 0.45, math.pi, 0)
 		addProp("Naval", "flag-high", 6, -50, 0.45, 0, 4)
-	elseif ev.kind == "school" and info.place then
+	end
+	-- An intentional safe-route shoal is independent of the original voyage event's props.
+	if (ev.kind == "school" or ev.fisherySchool == true) and info.place then
 		for i = 1, 8 do
 			local m = info.place(folder, "Cargo", "fish-large", ORIGIN, 4)
 			if m then
@@ -1881,7 +1883,7 @@ function VoyageScene.play(info)
 		end
 	end
 
-	if manual and ev.kind == "school" and info.fishSchoolAction and #fish == 8 then
+	if manual and (ev.kind == "school" or ev.fisherySchool == true) and info.fishSchoolAction and #fish == 8 then
 		info.mountFishSchool = function(offer)
 			if school or type(offer) ~= "table" or offer.stage ~= "offer" then return end
 			local whale, plume, mist = addVoyageWhale()

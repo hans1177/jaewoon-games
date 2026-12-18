@@ -106,7 +106,8 @@ return function(D, S)
 	end
 
 	local function schoolView(state, run)
-		if run.hidden or not state.voyageEvent or state.voyageEvent.kind ~= "school" then return end
+		if run.hidden or not state.voyageEvent
+			or (state.voyageEvent.kind ~= "school" and state.voyageEvent.fisherySchool ~= true) then return end
 		state.voyageEvent.school = {
 			id = run.id, stage = run.stage, largeSide = run.largeSide, saved = run.saved,
 			spout = run.spout, dive = run.dive, recover = run.recover, untilTime = run.untilTime,
@@ -345,7 +346,8 @@ return function(D, S)
 	local function activateTrackedSchool(state, ctx, now, advanced)
 		local run = state._voyageSchool
 		if not run or not run.hidden or run.stage ~= "offer" or state.portId ~= run.destination or now >= run.expiry
-			or not state.voyageEvent or state.voyageEvent.kind ~= "school" or not trackedSchoolAssets(ctx) then return nil end
+			or not state.voyageEvent or (state.voyageEvent.kind ~= "school" and state.voyageEvent.fisherySchool ~= true)
+			or not trackedSchoolAssets(ctx) then return nil end
 		-- Only a discovered and explicitly selected developed-port track enables cargo.
 		run.cargoChoice = advanced == true and schoolCargoRoom(state) > 0
 		run.hidden, run.expiry = false, now + 180
@@ -410,14 +412,9 @@ return function(D, S)
 			krakenRoute = ready and available == true
 		end
 		local event = D.Voyage.rollEvent(ctx.rng, plan.days, weather.id, krakenRoute)
-		-- Voluntary livelihood fishing only turns an otherwise uneventful voyage into
-		-- an ordinary supply shoal. No combat, storm or story event is replaced.
+		-- A deliberate livelihood voyage reserves a separate manual opportunity on a safe route.
+		-- The actual random event, days, rewards and merchant choice are never replaced.
 		local manualLivelihood = p.basicFishery == true and pursuit and pursuit.open and not p.storyQuestId
-		local ordinaryEvent
-		if manualLivelihood and trackedSchoolAssets(ctx) and (event.kind == "none" or event.kind == "calm") then
-			ordinaryEvent = event
-			event = { kind = "school", amount = 10 }
-		end
 
 		local msgs = {}
 		local days = plan.days
@@ -484,33 +481,38 @@ return function(D, S)
 				table.insert(events, extra)
 			end
 		end
-		-- Potentially conflicting secondary encounters (including ship damage,
-		-- supply theft and battles) keep their exact old event ordering.
+		-- Do not combine a deliberate school with dangerous, rare, or plot-specific events.
+		-- Merchant is safe: its original choice remains pending for arrival.
+		local safe = { none = true, calm = true, school = true, tailwind = true, current = true,
+			merchant = true, drift = true, rescue = true, rainbow = true, pigeon = true, bottle = true, meteor = true }
+		local safeLivelihood = manualLivelihood == true
 		local manualSchool = p.fishSchool == true and event.kind == "school"
 			and (not pursuit or (pursuit.open and trackedSchoolAssets(ctx)))
-		for i = 2, #events do
-			if events[i].kind ~= "school" then manualSchool = false end
+		for i, rolled in events do
+			if not safe[rolled.kind] then safeLivelihood = false end
+			if i > 1 and rolled.kind ~= "school" then manualSchool = false end
 		end
+		if safeLivelihood then manualSchool = trackedSchoolAssets(ctx) end
 		local schoolRun
+		local schoolAmount = if event.kind == "school" then event.amount else 10
 		if manualSchool and type(ctx.fishSchoolId) == "function" then
 			local now = schoolClock(ctx)
 			local issued, id = pcall(ctx.fishSchoolId)
 			if now and issued and type(id) == "string" and #id == 36 and string.match(tostring(id), "^[%x%-]+$")
-				and event.amount >= 10 and event.amount <= 25 then
-				local amount = math.max(0, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies))
+				and schoolAmount >= 10 and schoolAmount <= 25 then
+				local amount = math.max(0, math.min(schoolAmount, S.State.maxSupplies() - state.ship.supplies))
 				if amount >= 2 then
 					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0, hidden = pursuit ~= nil,
 						manualOnly = manualLivelihood == true,
 						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
-						largeSide = if (state.day + event.amount) % 2 == 0 then -1 else 1 }
+						largeSide = if (state.day + schoolAmount) % 2 == 0 then -1 else 1 }
 				end
 			end
 		end
-		-- A synthetic livelihood school must not become an automatic supply reward if
-		-- the manual scene cannot be offered (assets, capacity, competing encounter).
-		if ordinaryEvent and not schoolRun then
-			events[1], event = ordinaryEvent, ordinaryEvent
-			ordinaryEvent = nil
+		if p.basicFishery == true and not schoolRun then
+			table.insert(msgs, if p.storyQuestId then "이번에는 지정 이야기 항해를 먼저 진행해요. 생계 조업은 다른 안전한 항로에서 시작하세요."
+				elseif manualLivelihood and not safeLivelihood then "다른 해상 사건으로 이번 항해의 생계 조업을 건너뛰어요."
+				else "이번 생계 조업의 실제 어군을 준비하지 못했어요. 보급품 공간과 항구 조업 조건을 확인하세요.")
 		end
 		for i, ev in events do
 			local event = ev
@@ -536,13 +538,13 @@ return function(D, S)
 			elseif event.kind == "school" then
 				if i == 1 and schoolRun then
 					if not schoolRun.hidden then table.insert(msgs, "물고기떼 발견 · 직접 조업하거나 선원들에게 맡길 수 있어요") end
-				else
+				elseif not manualLivelihood then
 					-- Preserve primary reservation priority when both rolls are schools.
 					local reserved = if schoolRun then schoolRun.amount else 0
 					local n = schoolSupplies(state, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies - reserved))
 					table.insert(msgs, string.format("물고기떼를 만나 그물을 던졌다! 보급품 +%d", n))
 				end
-				if i ~= 1 or not ordinaryEvent then moraleAdd(6) end
+				moraleAdd(6) -- only an actual randomly rolled school; the separate manual reservation gives none
 			elseif event.kind == "merchant" then
 				-- 상선 조우: 도착 후 어떻게 대할지 고른다 (VoyageChoice)
 				state.voyageChoice = { kind = "merchant", amount = event.amount }
@@ -722,6 +724,7 @@ return function(D, S)
 		-- 연출용 기록(저장 안 함): 3D 항해 장면이 사건을 그린다
 		state.voyageEvent = { kind = event.kind, all = (function() local k = {} for _, e in events do table.insert(k, e.kind) end return k end)(), won = event.kind == "pirates" and not avoidedPirates and state.lastBattle ~= nil and state.lastBattle.winner == "a" or nil }
 		if schoolRun then
+			state.voyageEvent.fisherySchool = event.kind ~= "school" and schoolRun.manualOnly == true or nil
 			state._voyageSchool = schoolRun
 			schoolView(state, schoolRun)
 		end
@@ -740,7 +743,7 @@ return function(D, S)
 		do
 			-- A voluntary synthetic school is not an observed wildlife card. Preserve the
 			-- normal voyage roll's category until actual fishing interaction settles.
-			local seaCard = D.SeaCards.roll(from.lat, from.lon, to.lat, to.lon, (ordinaryEvent or event).kind, days, ctx.rng, state.discovered)
+			local seaCard = D.SeaCards.roll(from.lat, from.lon, to.lat, to.lon, event.kind, days, ctx.rng, state.discovered)
 			-- 실제 유령선 전투가 시작될 경우 같은 항해에서 먼저 도감을 주지 않는다.
 			-- 싸우지 않은 기존 안개 조사 및 다른 해상 발견 확률은 그대로다.
 			if seaCard and not (state.seaBoss == "ghost_ship" and seaCard == D.Bosses.ById.ghost_ship.cardId) then
