@@ -28,6 +28,8 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.SeaLifeCapture = require(script.Parent.SeaLifeCapture)(D, S)
 	S.FisheryTracks = require(script.Parent.FisheryTracks)(D, S)
 	S.FieldWildlifeTracks = require(script.Parent.FieldWildlifeTracks)(D)
+	S.LandHuntOperations = require(script.Parent.LandHuntOperations).new(D, S.State.year)
+	S.LandHuntMaterials = require(script.Parent.LandHuntMaterials)
 	S.MineralDiscovery = require(script.Parent.MineralDiscovery)(D, S)
 	S.Discovery = require(script.Parent.Discovery)(D, S)
 	S.Facility = require(script.Parent.Facility)(D, S)
