@@ -3836,7 +3836,8 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   const runner=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   assert.ok(runner.includes("inputs.game == 'mare-essentia'"));
   assert.ok(runner.includes('runs-on: [self-hosted, Windows, X64, "${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == \'true\' && \'roblox-mybox-dedicated\' || \'roblox-studio-authenticated\' }}"]'));
-  assert.ok(runner.includes('group: roblox-studio-shared-host'));
+  assert.ok(runner.includes("group: ${{ (github.event_name == 'schedule' || (inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == 'true')) && 'roblox-mybox-archive-host' || 'roblox-studio-shared-host' }}"));
+  assert.ok(runner.includes('queue: max'));
   assert.ok(runner.includes('cancel-in-progress: false'));
 });
 
