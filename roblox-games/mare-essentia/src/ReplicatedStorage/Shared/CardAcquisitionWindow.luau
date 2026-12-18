@@ -1125,12 +1125,13 @@ function Window.mount(root: any, ctx: any)
 	end
 	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
-	local compactJournalChrome
+	local compactJournalChrome,verticalTabs
 	local function layoutJournalChrome(isStoryJournal)
 		local size=shell.AbsoluteSize
+		local vertical=size.X>=780 and size.X>size.Y and size.Y>=250
 		local compact=isStoryJournal and size.X>=480 and size.X>size.Y
-		if compact==compactJournalChrome then return end
-		compactJournalChrome=compact
+		if compact==compactJournalChrome and vertical==verticalTabs then return false end
+		compactJournalChrome,verticalTabs=compact,vertical
 		-- Close/activities sit beside the existing tabs on the device-safe story surface, never in a reserved header row.
 		header.Visible=not compact
 		local buttonHost=if compact then shell else header
@@ -1141,9 +1142,26 @@ function Window.mount(root: any, ctx: any)
 			activityButton.Position=UDim2.new(1,-174,0,if compact then 4 else 6)
 		end
 		tabs.Position=UDim2.fromOffset(8,if compact then 4 else 58)
-		tabs.Size=UDim2.new(1,if compact then (if activityButton then -184 else -98) else -16,0,if compact then 44 else 43)
+		tabs.Size=UDim2.new(1,if compact then (if activityButton then -184 else -98) else -16,0,44)
 		pane.Position=UDim2.fromOffset(8,if compact then 52 else 105)
 		pane.Size=UDim2.new(1,-16,1,if compact then -60 else -112)
+		if vertical then
+			header.Visible=false
+			closeButton.Parent=shell
+			closeButton.Position=UDim2.new(0,8,1,-52)
+			closeButton.Size=UDim2.fromOffset(108,44)
+			if activityButton then
+				activityButton.Parent=shell
+				activityButton.Position=UDim2.fromOffset(8,152)
+				activityButton.Size=UDim2.fromOffset(108,44)
+			end
+			tabs.Position,tabs.Size=UDim2.fromOffset(8,4),UDim2.fromOffset(108,144)
+			pane.Position,pane.Size=UDim2.fromOffset(124,4),UDim2.new(1,-132,1,-12)
+		else
+			closeButton.Size=UDim2.fromOffset(78,44)
+			if activityButton then activityButton.Size=UDim2.fromOffset(80,44) end
+		end
+		return true
 	end
 	local function readExistingPath(row, selected)
 		-- This changes only the current reading view. No navigation, acceptance or advance is performed.
@@ -1171,23 +1189,27 @@ function Window.mount(root: any, ctx: any)
 	end
 	local function drawTabs()
 		clear(tabs)
-		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.32, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
+		local function tabPosition(index)
+			return if verticalTabs then UDim2.fromOffset(0,(index-1)*48) else UDim2.fromScale((index-1)*.34,0)
+		end
+		local size=if verticalTabs then UDim2.fromOffset(108,44) else UDim2.fromScale(.32,1)
+		button(tabs, "QuestTab", "내 저널", tabPosition(1), size, if tab == "quests" then GOLD else PANEL, function()
 			if tab ~= "quests" or not journal or activities then tab,journal,activities = "quests",true,false; draw() end
 		end)
-		button(tabs, "KnowledgeCollectionTab", "지식 수집 보상", UDim2.fromScale(0.34, 0), UDim2.fromScale(0.32, 1), if tab=="knowledge" then GOLD else PANEL, function()
+		button(tabs, "KnowledgeCollectionTab", "지식 수집 보상", tabPosition(2), size, if tab=="knowledge" then GOLD else PANEL, function()
 			if tab~="knowledge" then tab="knowledge"; draw() end
 		end)
-		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(0.68, 0), UDim2.new(0.32, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
+		button(tabs, "CardBoxTab", "물품 상자", tabPosition(3), size, if tab == "box" then GOLD else PANEL, function()
 			if tab ~= "box" then tab = "box"; draw() end
 		end)
 	end
 	draw = function()
 		if not root.Parent then return end
+		local isStoryJournal=tab=="quests" and journal
+		layoutJournalChrome(isStoryJournal)
 		drawTabs()
 		clear(pane)
 		pane.BackgroundColor3 = BACK
-		local isStoryJournal=tab=="quests" and journal
-		layoutJournalChrome(isStoryJournal)
 		headerTitle.Text=if isStoryJournal then "내 저널 · 이야기" else "이야기와 물품 상자"
 		headerTitle.TextTransparency=if isStoryJournal then 1 else 0
 		if activityButton then
@@ -1456,7 +1478,7 @@ function Window.mount(root: any, ctx: any)
 	end
 	task.defer(draw)
 	shell:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if root.Parent then layoutJournalChrome(tab=="quests" and journal) end
+		if root.Parent and layoutJournalChrome(tab=="quests" and journal) then drawTabs() end
 	end)
 	local lastCompact
 	pane:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
