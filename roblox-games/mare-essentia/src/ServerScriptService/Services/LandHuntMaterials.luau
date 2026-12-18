@@ -105,8 +105,12 @@ function M.deferredCargo(D, saved)
 		local qty = saved.cargo[goodId]
 		if not D.Ports.Goods[goodId] and type(qty) == "number" and qty == qty and qty >= 1 and qty < math.huge then
 			cargo[goodId] = math.floor(qty)
-			local paid = type(saved.basis) == "table" and saved.basis[goodId]
-			basis[goodId] = if type(paid) == "number" and paid == paid then math.clamp(paid, 0, 1e6) else 0
+			local paid: number = 0
+			if type(saved.basis) == "table" then
+				local rawPaid = saved.basis[goodId]
+				if type(rawPaid) == "number" then paid = rawPaid end
+			end
+			basis[goodId] = if paid == paid then math.clamp(paid, 0, 1e6) else 0
 		end
 	end
 	return cargo, basis
