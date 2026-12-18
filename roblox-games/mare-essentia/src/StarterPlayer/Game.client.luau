@@ -15419,7 +15419,7 @@ function RENDERERS.explore()
 		if rendered then return end
 	end
 	H.addCompanionStoryBreadcrumb()
-	if H.exploreScholarView then H.walletBar("tavern") end
+	-- The scholar uses its own report/research tabs; tavern resupply and delivery belong to the tavern.
 	if not H.exploreScholarView and not H.exploreSiteId then H.renderLocalStoryActions("explore") end
 	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
@@ -18758,7 +18758,7 @@ do
 				end
 			end
 			if not isDiscoveryQuest and guide and guide.localCount > 0 and (not targetCard or (guide.localTargets and guide.localTargets[targetCard])) then
-				knowledgeStep = { text = "서재에서 발견 보고하기", progress = tostring(guide.localCount) .. "건 보고 가능", tab = "scholar" }
+				knowledgeStep = { text = "서재에서 발견 보고하기", progress = tostring(guide.localCount) .. "건 보고 가능", tab = "scholar", page = "report" }
 			elseif study then
 				knowledgeStep = { text = "해금된 문헌 연구 시작", why = study.source, tab = "scholar", cardId = study.id }
 			elseif not isDiscoveryQuest and destination then
@@ -18781,9 +18781,9 @@ do
 					knowledgeStep = { text = clue.name .. " 발견 장소로 출항하기", tab = "route", portId = clue.portId, why = "목표 또는 선행 지식의 실제 탐험 장소" }
 				end
 			elseif isReportQuest and targetCard then
-				knowledgeStep = { text = "대상 지식의 보고 조건 확인", tab = "scholar", why = pick.summary }
+				knowledgeStep = { text = "대상 지식의 보고 조건 확인", tab = "scholar", page = "report", why = pick.summary }
 			elseif not targetCard and guide and guide.blockedCount > 0 then
-				knowledgeStep = { text = "선행 지식 조건 해결하기", tab = "scholar", block = guide.blocked[1] and guide.blocked[1].reason or "학문 해금 조건 확인" }
+				knowledgeStep = { text = "선행 지식 조건 해결하기", tab = "scholar", page = "report", block = guide.blocked[1] and guide.blocked[1].reason or "학문 해금 조건 확인" }
 			elseif blockedSite then
 				knowledgeStep = { text = blockedSite.name .. " 탐험 조건 확인", tab = "explore", siteId = blockedSite.id, block = blockedSite.locked }
 			end
@@ -25269,9 +25269,17 @@ function H.renderScholarQuiz()
 end
 
 function RENDERERS.scholar()
-	H.addWorkshopNotice("scholar")
-	if H.scholarPage ~= "quiz" then
-		H.renderBusanFarmCourse("scholar")
+	local scholarPage = H.scholarPage or "all"
+	-- Only render facility actions in the tabs that can actually use them. Quiz and
+	-- academy stay focused rather than inheriting the workshop/crop reporting controls.
+	if scholarPage == "all" or scholarPage == "report" or scholarPage == "paper" then
+		H.addWorkshopNotice("scholar")
+		local busan = view.busanFarmStudy
+		if scholarPage == "all" or (busan and ((scholarPage == "report" and busan.phase == "report") or (scholarPage == "paper" and busan.phase == "study"))) then
+			H.renderBusanFarmCourse("scholar")
+		end
+	end
+	if scholarPage == "all" or scholarPage == "report" then
 		H.renderCropStudy(view.potatoStudy)
 		H.renderCropStudy(view.maizeStudy)
 		H.renderCropStudy(view.appleOrchardStudy)
@@ -31351,6 +31359,9 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop, enteredFacil
 	elseif tabId == "crew" and (sectionPage == "recruit" or sectionPage == "roster" or sectionPage == "station") then
 		H.crewPage = sectionPage
 		H.crewDetailId = nil
+		content.CanvasPosition = Vector2.zero
+	elseif tabId == "scholar" and table.find({"all", "quiz", "report", "paper", "academy"}, sectionPage) then
+		H.scholarPage = sectionPage
 		content.CanvasPosition = Vector2.zero
 	elseif tabId == "codex" and (sectionPage == "book" or sectionPage == "knowledge-index") then
 		codexField = "book"
