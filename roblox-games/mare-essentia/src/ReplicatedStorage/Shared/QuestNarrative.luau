@@ -1,7 +1,8 @@
 --!strict
 -- Existing approved Journal: selected opened/completed text only, no quest state mutation.
 export type SpeakerLine = {speaker: string, text: string}
-export type Scene = {prose: {string}, lines: {SpeakerLine}, goal: string?}
+export type Scene = {prose: {string}, lines: {SpeakerLine}, goal: string?, visual: {painting:string,caption:string,subject:string?}?}
+local Early=require(script.Parent.EarlyQuestScenes)
 type Entry = {opened: Scene, completed: Scene}
 
 local entries: {[string]: Entry} = {}
@@ -30,6 +31,7 @@ add(require(script.Parent.RegionalScholarQuestNarratives))
 
 add(require(script.Parent.RouenOrchardJournal).narrative)
 add(require(script.Parent.ElminaGoldEpisode).narrative)
+add(require(script.Parent.PrologueQuestScenes))
 
 local Narrative = {}
 function Narrative.forStage(questId: unknown, nodeId: unknown, status: unknown): Scene?
@@ -49,7 +51,7 @@ function Narrative.forQuest(quests: any, id: unknown, status: unknown): Scene?
 	local writer: (string, boolean) -> string? = quests.AuthoredStory
 	local passage=writer(id :: string,status=="done")
 	if type(passage)~="string" or passage=="" then return nil end
-	return {prose={passage},lines={}}
+	return Early.quest(quests.ById[id],status=="done",passage) or {prose={passage},lines={}}
 end
 -- Presentation retains every authored paragraph/dialogue and identifies speakers; never mutates state.
 function Narrative.presentation(scene: Scene?): ({string}, {string})
