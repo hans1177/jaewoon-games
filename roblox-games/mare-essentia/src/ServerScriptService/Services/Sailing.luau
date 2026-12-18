@@ -165,7 +165,13 @@ return function(D, S)
 				if schoolCargoRoom(state) <= 0 then return false, "화물칸이 가득 찼어요" end
 			end
 			run.use, run.stage = p.use or "supply", "active"
-			run.spout, run.dive, run.recover, run.untilTime = now + 4.5, now + 9, now + 10.2, now + 17
+			-- The explicitly requested livelihood tutorial leaves time for touch controls
+			-- and several server acknowledgements. Spontaneous/advanced encounters remain unchanged.
+			if run.manualOnly then
+				run.spout, run.dive, run.recover, run.untilTime = now + 12, now + 24, now + 26, now + 45
+			else
+				run.spout, run.dive, run.recover, run.untilTime = now + 4.5, now + 9, now + 10.2, now + 17
+			end
 			schoolView(state, run)
 			return true, "어군이 갈라집니다. 지나갈 길목을 먼저 잡으세요"
 		end

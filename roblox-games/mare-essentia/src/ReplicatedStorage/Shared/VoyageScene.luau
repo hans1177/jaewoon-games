@@ -134,12 +134,12 @@ local function schoolControls(gui, offer, send)
 	panel.Name = "VoyageSchoolControls"
 	panel.AnchorPoint = Vector2.new(0.5, 0)
 	panel.Position = UDim2.fromScale(0.5, 0.32)
-	panel.Size = UDim2.new(0.88, 0, 0, 79)
+	panel.Size = UDim2.new(0.88, 0, 0, 108)
 	panel.BackgroundTransparency = 1
 	panel.Visible = false
 	panel.Parent = gui
 	local bound = Instance.new("UISizeConstraint", panel)
-	bound.MaxSize = Vector2.new(450, 79)
+	bound.MaxSize = Vector2.new(450, 108)
 	local cap = Instance.new("TextLabel")
 	cap.Name = "SchoolSignal"
 	cap.BackgroundTransparency = 1
@@ -151,6 +151,19 @@ local function schoolControls(gui, offer, send)
 	cap.TextSize = 14
 	cap.ZIndex = 12
 	cap.Parent = panel
+	-- Keep server acknowledgements visible even while the next action is available.
+	local receipt = Instance.new("TextLabel")
+	receipt.Name = "SchoolReceipt"
+	receipt.Position = UDim2.new(0, 0, 0, 81)
+	receipt.Size = UDim2.new(1, 0, 0, 27)
+	receipt.BackgroundTransparency = 1
+	receipt.TextColor3 = Color3.fromRGB(255, 232, 167)
+	receipt.TextStrokeTransparency = 0.15
+	receipt.Font = Enum.Font.GothamBold
+	receipt.TextSize = 12
+	receipt.TextWrapped = true
+	receipt.ZIndex = 12
+	receipt.Parent = panel
 	local function button(name, x, w)
 		local b = Instance.new("TextButton")
 		b.Name, b.Position, b.Size = name, UDim2.new(x, 0, 0, 35), UDim2.new(w, -4, 0, 44)
@@ -167,16 +180,22 @@ local function schoolControls(gui, offer, send)
 	if cargo then cargo.Text, cargo.Visible = "생선 적재", false end
 	local control = { status = offer, busy = false, stopped = false }
 	local lane, intent, side, pace
+	local function finish(confirmed, message)
+		if not offer.manualOnly or control.silent then control.stopped = true; return end
+		control.finishUntil = os.clock() + 3.5
+		control.finishConfirmed, control.finishMessage = confirmed, message
+	end
 	local function request(verb, chosen, speed, use, netId)
-		if control.busy or control.stopped or not gui.Parent then return end
+		if control.busy or control.stopped or control.finishUntil or not gui.Parent
+			or os.clock() < (control.retryAt or 0) then return end
 		control.busy = true
 		control.sent = (control.sent or 0) + 1
 		local sent = control.sent
 		task.delay(3, function()
 			if not gui.Parent or sent ~= control.sent or not control.busy then return end
 			control.busy = false
-			control.note, control.noteUntil = "응답이 늦어요. 기존 그물을 다시 확인할 수 있어요.", os.clock() + 2
-			if verb == "leave" then control.stopped = true end
+			control.note, control.noteUntil = "응답이 늦어요. 기존 그물을 다시 확인할 수 있어요.", os.clock() + 3
+			if verb == "leave" then finish(false, "종료 응답 미확인") end
 		end)
 		task.spawn(function()
 			local ok, result = pcall(send, offer.id, verb, chosen, speed, use, netId)
@@ -186,12 +205,24 @@ local function schoolControls(gui, offer, send)
 				local fresh = result.school
 				if fresh and fresh.id == offer.id then control.status = fresh end
 				control.note = result.message
-				control.noteUntil = os.clock() + 1.7
-				if control.status.stage == "done" or verb == "leave" then control.stopped = true end
+				control.noteUntil = os.clock() + 3
+				if fresh and fresh.id == offer.id and fresh.stage == "done" then
+					finish(true, result.message)
+				elseif verb == "leave" and not offer.manualOnly then
+					control.stopped = true
+				elseif result.ok ~= true then
+					if verb == "leave" then
+						finish(false, result.message or "종료 응답 미확인")
+					else
+						control.retryAt = os.clock() + 0.6
+					end
+				elseif verb == "leave" then
+					finish(false, "최종 회수 상태 미확인")
+				end
 			elseif verb == "leave" then
-				control.stopped = true -- normal sail exit retries the same bound offer
+				finish(false, "종료 응답 미확인") -- normal sail exit retries the same bound offer
 			else
-				control.note, control.noteUntil = "응답이 늦어요. 다시 시도하거나 조업을 끝낼 수 있어요.", os.clock() + 2
+				control.note, control.noteUntil = "응답이 늦어요. 다시 시도하거나 조업을 끝낼 수 있어요.", os.clock() + 3
 			end
 		end)
 	end
@@ -211,9 +242,23 @@ local function schoolControls(gui, offer, send)
 	function control:step(active, automatic, steer)
 		if self.stopped then panel.Visible = false; return false end
 		if automatic then
+			self.silent = true
 			panel.Visible = false
 			request("leave")
 			return false
+		end
+		if self.finishUntil then
+			if os.clock() >= self.finishUntil then self.stopped = true; panel.Visible = false; return false end
+			local kind = if self.status.use == "cargo" then "적재 생선" else "확보 보급품"
+			cap.Text = if self.finishConfirmed then
+				(if self.status.saved > 0 then "조업 완료" elseif self.timedOut then "시간 종료 · 회수한 그물 없음" else "조업 종료 · 회수한 그물 없음")
+				else "조업 종료 · 최종 결과 확인 못함"
+			receipt.Text = if self.finishConfirmed then string.format("%s %d", kind, self.status.saved or 0)
+				else string.format("%s · 마지막 확인 %s %d", self.finishMessage or "최종 응답 미확인", kind, self.status.saved or 0)
+			action.Text, action.Interactable, leave.Interactable = "항로 복귀 중", false, false
+			if cargo then cargo.Visible = false end
+			panel.Visible = true
+			return true
 		end
 		if active and not self.seenAt then self.seenAt = os.clock() end
 		local r = self.status
@@ -221,8 +266,17 @@ local function schoolControls(gui, offer, send)
 		if not self.seenAt then return false end
 		if r.stage == "done" or (r.stage == "active" and now >= r.untilTime)
 			or (r.stage == "offer" and os.clock() - self.seenAt > (if r.manualOnly then 20 else 8)) then
-			panel.Visible = false
+			if r.manualOnly then self.timedOut = r.stage ~= "done" end
 			request("leave")
+			if r.manualOnly then
+				cap.Text = "조업 시간 종료 · 실제 회수 기록 확인 중"
+				receipt.Text = if self.note and os.clock() < (self.noteUntil or 0) then self.note else "서버 응답 대기"
+				action.Interactable, leave.Interactable = false, false
+				if cargo then cargo.Interactable = false end
+				panel.Visible = true
+				return true
+			end
+			panel.Visible = false
 			return false
 		end
 		lane = if steer < -0.42 then -1 elseif steer > 0.42 then 1 else nil
@@ -249,7 +303,7 @@ local function schoolControls(gui, offer, send)
 			signal = (if target < 0 then "왼쪽" else "오른쪽") .. " · 살아남은 떼에 그물을 한 번 더 던질 수 있어요"
 			if r.survivorUsed or (r.use == "cargo" and r.cargoRemaining == 0) then
 				signal = string.format("조업 완료 · %s %d", storage, r.saved)
-				action.Text = "길을 계속 갑니다"
+				intent, action.Text = "leave", "길을 계속 갑니다"
 			else
 				intent, side, action.Text = if lane == target then "cast" else nil, target, "남은 떼에 그물"
 			end
@@ -263,13 +317,19 @@ local function schoolControls(gui, offer, send)
 		else
 			local big = if r.largeSide < 0 then "왼쪽" else "오른쪽"
 			local small = if r.largeSide > 0 then "왼쪽" else "오른쪽"
-			signal = big .. " 큰 떼: 가속 · " .. small .. " 작은 떼: 서행. 먼저 원하는 쪽으로 조타하세요."
+			signal = if r.manualOnly then big .. " 큰 떼 / " .. small .. " 작은 떼 · 좌우 버튼을 길게 누르거나 조타 막대를 끌어요."
+				else big .. " 큰 떼: 가속 · " .. small .. " 작은 떼: 서행. 먼저 원하는 쪽으로 조타하세요."
 			local large = lane == r.largeSide
 			if lane then intent, side, pace = "lead", lane, if large then "fast" else "steady" end
 			action.Text = if lane then (if large then "가속해 큰 떼 앞막기" else "서행해 작은 떼 앞막기") else "양쪽 중 한 곳으로 조타"
 			if now >= r.spout then signal = "고래 물기둥! " .. signal end
 		end
-		cap.Text = if self.note and (not intent or r.stage == "offer") and os.clock() < (self.noteUntil or 0) then self.note else signal
+		cap.Text = signal
+		local remaining = if r.stage == "active" then math.max(0, math.ceil(r.untilTime - now)) else nil
+		local countdown = if remaining then string.format("남은 %d초 · ", remaining) else ""
+		local ack = if self.busy then "서버 확인 중" elseif self.note and os.clock() < (self.noteUntil or 0) then self.note
+			else string.format("%s %d", storage, r.saved or 0)
+		receipt.Text = countdown .. ack
 		action.Interactable = not self.busy and intent ~= nil
 		action.TextTransparency = if action.Interactable then 0 else 0.38
 		leave.Interactable = not self.busy
