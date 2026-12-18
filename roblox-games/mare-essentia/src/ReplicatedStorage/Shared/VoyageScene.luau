@@ -220,14 +220,14 @@ local function schoolControls(gui, offer, send)
 		local now = workspace:GetServerTimeNow()
 		if not self.seenAt then return false end
 		if r.stage == "done" or (r.stage == "active" and now >= r.untilTime)
-			or (r.stage == "offer" and os.clock() - self.seenAt > 8) then
+			or (r.stage == "offer" and os.clock() - self.seenAt > (if r.manualOnly then 20 else 8)) then
 			panel.Visible = false
 			request("leave")
 			return false
 		end
 		lane = if steer < -0.42 then -1 elseif steer > 0.42 then 1 else nil
 		intent, side, pace = nil, nil, nil
-		leave.Text = if r.stage == "offer" then "선원에게 맡기기" else "조업 끝내기"
+		leave.Text = if r.stage == "offer" then (if r.manualOnly then "보상 없이 건너뛰기" else "선원에게 맡기기") else "조업 끝내기"
 		local signal
 		local storage = if r.use == "cargo" then "적재 생선" else "확보 보급품"
 		if cargo then
@@ -236,7 +236,7 @@ local function schoolControls(gui, offer, send)
 			action.Size = UDim2.new(if cargo.Visible then 0.33 else 0.66, -4, 0, 44)
 		end
 		if r.stage == "offer" then
-			signal = if cargo then "어군 발견 · 회수한 그물은 한 가지 용도로만 써요" else "어군 발견 · 앞질러 두 갈래로 몰아 보세요"
+			signal = if r.manualOnly then "생계 조업 · 직접 그물을 회수해야 보급품을 얻어요" elseif cargo then "어군 발견 · 회수한 그물은 한 가지 용도로만 써요" else "어군 발견 · 앞질러 두 갈래로 몰아 보세요"
 			intent, action.Text = "begin", if cargo then "보급 조업" else "직접 조업"
 		elseif now >= r.dive and now < r.recover then
 			signal = if r.tookLarge then "고래가 물속으로 잠겼어요. 회수한 그물은 안전해요." else "고래가 회수하지 못한 큰 떼를 삼켰어요!"
