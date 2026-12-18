@@ -4622,25 +4622,35 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		mountJournalActivities=function(parent)
 			H.openJournal(parent, layer, close)
 		end,
-		onReadJournalScene=function(key,variant,nodeId,status,title,portId,scene)
+		onReadJournalScene=function(key,variant,nodeId,status,title,portId,scene,feedback)
 			if busy or inField or sceneHold or H.sceneBusy or H.questScenesPlaying
-				or pg:FindFirstChild("StoryScene",true) or not layer.Parent then return end
-			if status~="active" and status~="available" and status~="done" then return end
+				or pg:FindFirstChild("StoryScene",true) or not layer.Parent then
+				return false,"다른 장면이 끝난 뒤 다시 눌러 주세요"
+			end
+			if status~="active" and status~="available" and status~="done" then return false,"아직 열리지 않은 장면이에요" end
 			local lines,speakers=require(Shared:WaitForChild("QuestNarrative")).presentation(scene)
-			if #lines==0 then return end
+			if #lines==0 or not H.playJournalReadingScene then return false,"읽을 장면을 준비하지 못했어요" end
 			-- The current journal remains mounted. This is a reading scene, not PlayStory/Accept/Claim.
 			layer.Enabled=false
 			H.sceneBusy=true
 			task.spawn(function()
-				local ok,err=pcall(playStory,{
+				local ok,err=pcall(H.playJournalReadingScene,{
 					id="journal_"..nodeId..":"..status,title=title,chapter="내 저널 · "..(if status=="done" then "마무리 기록" else "이야기"),
 					portId=portId,npc="이야기",art="library",lines=lines,lineSpeakers=speakers,readOnly=true,sceneVisual=scene.visual,scenePhase=if status=="done" then "end" else "start",
 					choices={{text="저널로 돌아가기",index=1}},
 				})
+				if not ok then
+					local failed=pg:FindFirstChild("JournalReadingScene")
+					if failed then failed:Destroy() end
+					warn("[Mare] 읽기 연출:",nodeId,err)
+				end
 				H.sceneBusy=false
-				if layer.Parent then layer.Enabled=true end
-				if not ok then warn("[Mare] 읽기 연출:",nodeId,err) end
+				if layer.Parent then
+					layer.Enabled=true
+					if not ok and feedback then feedback("읽기 실패 · 다시 시도") end
+				end
 			end)
+			return true
 		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
@@ -8415,7 +8425,7 @@ function playStory(ev)
 	overlay.BackgroundColor3 = Color3.new(0, 0, 0)
 	overlay.BorderSizePixel = 0
 	overlay.ZIndex = 60
-	local layer = overlayGui("Overlay", 20)
+	local layer = if ev.readOnly then overlayGui("JournalReadingScene", 64) else overlayGui("Overlay", 20)
 	overlay.Parent = layer
 	-- 스토리 성격에 맞춰 기존 오디오 제어기에서 BGM·시작 효과음을 선택한다.
 	local prevStoryMusic = Sfx.currentName()
@@ -8977,12 +8987,19 @@ function playStory(ev)
 	while not done and overlay.Parent do
 		task.wait(0.2)
 	end
-	if epilogueMessage then
+	if not ev.readOnly and epilogueMessage then
 		local m = epilogueMessage
 		epilogueMessage = nil
 		task.wait(0.3)
 		playEpilogue(m)
 	end
+end
+
+-- Bind the actual local story player only after its definition; the earlier journal callback
+-- must not resolve playStory as an unset global. This path is always read-only.
+function H.playJournalReadingScene(ev)
+	ev.readOnly=true
+	return playStory(ev)
 end
 
 function H.openCompanionScene(id)
@@ -10710,6 +10727,8 @@ function RENDERERS.status()
 			metric.Size = UDim2.new(1, -12, 0, 20)
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
+			-- Keep the vertical index compact; the selected tab already exposes its live value.
+			metric.Visible = page == item[2]
 		end
 		return H.attachSectionTabs(bar)
 	end)
@@ -10873,6 +10892,8 @@ function RENDERERS.status()
 		end)
 	end
 	if page == "captain" then
+		-- Show the real current advice before optional appearance management.
+		H.counselRows(1)
 		if view.captain and view.captain.step == "done" and view.captain.portrait then
 			add(function()
 				return mkRow(content, "선장 초상화", "현재 선택: " .. (view.captain.portrait:match("([^:]+)$") or "-"), {
@@ -10882,14 +10903,17 @@ function RENDERERS.status()
 				}, 70)
 			end)
 		end
-	H.counselRows(1)
-	if H.visualStatus then H.visualStatus() end
-	add(function() return mkHeader(content, "선박") end)
-	H.statStrip({
-		{ "선체", string.format("%d/%d", ship.hull, ship.maxHull), tone = if ship.hull < ship.maxHull * 0.5 then "bad" else "good" },
-		{ "화물", string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity), tone = "key" },
-		{ "보급품", tostring(ship.supplies), tone = if ship.supplies <= 0 then "bad" else "key" },
-	})
+	-- The four clickable status bars already show hull, crew, supplies and cargo.
+	-- Retain the old numeric strip only as a fallback when the richer renderer is unavailable.
+	if H.visualStatus then
+		H.visualStatus()
+	else
+		H.statStrip({
+			{ "선체", string.format("%d/%d", ship.hull, ship.maxHull), tone = if ship.hull < ship.maxHull * 0.5 then "bad" else "good" },
+			{ "화물", string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity), tone = "key" },
+			{ "보급품", tostring(ship.supplies), tone = if ship.supplies <= 0 then "bad" else "key" },
+		})
+	end
 	-- [선장 현황] 현재 배의 역할·갑판 대포·개조 효과를 숫자와 설명으로 연결한다.
 	add(function()
 		local kind = if ship.steam then "증기선 · 석탄 " .. tostring(ship.fuelPerDay) .. "개/일"
@@ -10900,40 +10924,52 @@ function RENDERERS.status()
 				{ text = "조선소 비교", color = COLORS.blue, onClick = function() openTab("yard", nil, nil, "compare") end },
 			}, 110)
 	end)
-	add(function() return mkHeader(content, "해전 카드 지원 (자동)") end)
 	add(function()
 		local lines = view.navalSupport or {}
 		local text = if #lines > 0 then table.concat(lines, "\n") else "덱에 근접·사격·포 카드를 넣으면 해전에서 자동으로 거들어요."
-		return mkRow(content, "내 덱이 해전을 돕는 효과", text .. "\n해전에서는 카드를 직접 내지 않아요. 카드 배틀은 전투 본부에서 해요.", {
+		return mkRow(content, "해전 카드 지원 (자동)", text .. "\n해전에서는 카드를 직접 내지 않아요. 카드 배틀은 전투 본부에서 해요.", {
 			{ text = "덱 짜기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck() end end },
 		}, 110)
 	end)
 	end
 	if page == "cards" then
+		local book = view.cardbook or {}
+		local reward = book.routine or {}
+		local pending = reward.practiceCredit or (reward.duelCredits or 0) > 0 or reward.tavern ~= nil
+			or (type(book.pick) == "table" and #book.pick > 0)
+		if pending then
+			add(function()
+				local claimRow = mkRow(content, "미수령 카드 보상 있음", "카드 상자에서 한 장을 선택해요.", {
+					{ text = "카드 상자", color = COLORS.gold, onClick = function() H.openCardAcquisition(nil, nil, "box") end },
+				}, 76)
+				claimRow.Name = "CaptainPendingCardReward"
+				return claimRow
+			end)
+		end
 		add(function()
-			local book = view.cardbook or {}
-			local reward = book.routine or {}
-			local pending = reward.practiceCredit or (reward.duelCredits or 0) > 0 or reward.tavern ~= nil
-				or (type(book.pick) == "table" and #book.pick > 0)
-			local row = mkRow(content, "내 카드 · 선장실",
-				string.format("현재 편성 %d장 · 보유 카드와 강화를 관리해요.", #(book.deck or {}))
-					.. (if pending then "\n미수령 카드 보상 있음 · 카드 상자에서 한 장 선택" else "\n기본 카드 상자 · 180코인"),
+			local row = mkRow(content, "보유 카드 · 덱 " .. tostring(#(book.deck or {})) .. "장",
+				"보유 카드와 강화를 관리하고 전투에 사용할 덱을 편성해요.",
 				{
 					{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
 					{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
-					{ text = "이야기", color = COLORS.green, onClick = function() H.openCardAcquisition() end },
-					{ text = "물품 상자", color = COLORS.paper, onClick = function() H.openShipShop("gear") end },
-				}, 100)
+				}, 86)
 			row.Name = "CaptainCardEntry"
 			return row
 		end)
 		-- 카드전에서 분리한 수집·작전실 기능은 기존 선장실 카드 구역에 둔다.
 		add(function()
-			return mkRow(content, "카드 기록과 보급", "지도자와 덱 현황 · 소장 원화 · 기본 카드 상자", {
+			return mkRow(content, "카드 기록", "지도자와 덱 현황 · 소장 원화", {
 				{ text = "작전실", color = COLORS.blue, onClick = function() H.openDeck(true, "hub") end },
 				{ text = "원화 도감", color = COLORS.paper, onClick = function() openTab("encyclopedia") end },
-				{ text = "카드 상자", color = COLORS.gold, onClick = function() H.openCardAcquisition(nil,nil,"box") end },
-			}, 86)
+			}, 76)
+		end)
+		add(function()
+			local actions = {
+				{ text = "이야기", color = COLORS.green, onClick = function() H.openCardAcquisition() end },
+				{ text = "물품 상자", color = COLORS.paper, onClick = function() H.openShipShop("gear") end },
+			}
+			if not pending then table.insert(actions, 1, { text = "카드 상자", color = COLORS.gold, onClick = function() H.openCardAcquisition(nil, nil, "box") end }) end
+			return mkRow(content, "카드 획득 · 보급", "기본 카드 상자 · 180코인", actions, 86)
 		end)
 	end
 	if page == "fleet" then
@@ -13859,97 +13895,7 @@ local function renderYard(page)
 		end
 	end
 	if not page or page == "refit" then
-		-- [돛 디자인 공방] 기존 개조 장부 안에서 편집·미리보기·저장을 처리한다.
-		if ShipsData.SailShips[sh.id] then
-			local savedKey = sh.id .. "|" .. ShipsData.sailDesignKey(sh.sailDesign)
-			if not H.yardSailDraft or H.yardSailDraft.key ~= savedKey then
-				H.yardSailDraft = {key = savedKey, design = ShipsData.sanitizeSailDesign(sh.sailDesign) or {base = "original", layers = {}}}
-			end
-			local draft = H.yardSailDraft.design
-			local previewTarget = H.yardSailDraft.previewTarget or "all"
-			local function redraw()
-				if tradeHallRefresh then tradeHallRefresh() else render() end
-			end
-			local function nextOf(order, value)
-				return order[(table.find(order, value) or 0) % #order + 1]
-			end
-			local function cycle(value, low, high, step)
-				return if value + step > high then low else value + step
-			end
-			add(function()
-				local header = mkHeader(content, "돛 디자인 공방")
-				header.Name = "YardSailDesign"
-				return header
-			end)
-			add(function()
-				local row = mkRow(content, "문장 미리보기 · " .. ShipsData.SailTargetNames[previewTarget], "최대 5겹 · 무료 외형 설정\n재질별 문양은 해당 메시가 있는 선박에만 적용해요. 곡면 돛은 원본을 보존해요.", {
-					{ text = "미리보기 전환", color = COLORS.paper, onClick = function() H.yardSailDraft.previewTarget = nextOf(ShipsData.SailTargetOrder, previewTarget); redraw() end },
-				}, 220)
-				local box = row:FindFirstChild("RowText")
-				if box then
-					local canvas = Instance.new("Frame")
-					canvas.Name = "YardSailPreview"
-					canvas.Size = UDim2.new(1, -8, 0, 144)
-					canvas.BackgroundTransparency = 1
-					canvas.Parent = box
-					require(Shared.Flags).drawSailDesign(canvas, draft, ShipsData, AssetIds, true, previewTarget)
-				end
-				return row
-			end)
-			add(function()
-				return mkRow(content, "돛 바탕 · " .. ShipsData.SailColorNames[draft.base], "등록 원본의 재질 지도는 그대로 유지해요.", {
-					{ text = "바탕색 변경", color = COLORS.blue, onClick = function() draft.base = nextOf(ShipsData.SailColorOrder, draft.base); redraw() end },
-					{ text = "문양 추가", color = COLORS.green, enabled = #draft.layers < 5, onClick = function()
-						if #draft.layers < 5 then table.insert(draft.layers, {pattern="anchor",color="navy",x=50,y=50,size=35,rotation=0,target=if previewTarget == "all" then nil else previewTarget}); redraw() end
-					end },
-				}, 86)
-			end)
-			for i, layer in draft.layers do
-				add(function()
-					return mkRow(content, string.format("%d번 문양 · %s", i, ShipsData.SailPatterns[layer.pattern]), ShipsData.SailColorNames[layer.color] .. " · " .. ShipsData.SailTargetNames[layer.target or "all"], {
-						{ text = "문양 변경", color = COLORS.blue, onClick = function() layer.pattern = nextOf(ShipsData.SailPatternOrder, layer.pattern); redraw() end },
-						{ text = "색 변경", color = COLORS.blue, onClick = function()
-							layer.color = nextOf(ShipsData.SailColorOrder, layer.color)
-							if layer.color == "original" then layer.color = nextOf(ShipsData.SailColorOrder, layer.color) end
-							redraw()
-						end },
-						{ text = "삭제", color = COLORS.red, onClick = function() table.remove(draft.layers, i); redraw() end },
-					}, 80)
-				end)
-				add(function()
-					return mkRow(content, string.format("%d번 돛 재질 대상", i), ShipsData.SailTargetNames[layer.target or "all"] .. " · 해당 재질 메시가 있을 때만 적용", {
-						{ text = "대상 변경", color = COLORS.paper, onClick = function()
-							local target = nextOf(ShipsData.SailTargetOrder, layer.target or "all")
-							layer.target = if target == "all" then nil else target
-							H.yardSailDraft.previewTarget = target; redraw()
-						end },
-					}, 76)
-				end)
-				add(function()
-					return mkRow(content, string.format("%d번 문양 배치", i), string.format("가로 %d%% · 세로 %d%% · 크기 %d%% · 회전 %d도", layer.x, layer.y, layer.size, layer.rotation), {
-						{ text = "가로 이동", color = COLORS.paper, onClick = function() layer.x = cycle(layer.x,25,75,5); redraw() end },
-						{ text = "세로 이동", color = COLORS.paper, onClick = function() layer.y = cycle(layer.y,25,75,5); redraw() end },
-						{ text = "크기 변경", color = COLORS.paper, onClick = function() layer.size = cycle(layer.size,15,45,5); redraw() end },
-						{ text = "회전", color = COLORS.paper, onClick = function() layer.rotation = cycle(layer.rotation,-180,180,15); redraw() end },
-					}, 100)
-				end)
-			end
-			add(function()
-				return mkRow(content, "돛 문장 저장", "기함만 또는 현재 보유한 지원 선단 전체에 복사할 수 있어요.", {
-					{ text = "기함 적용", color = COLORS.green, enabled = yard.available, onClick = function()
-						H.yardSailDraft = nil; call("SetSailDesign", {shipId=sh.id, design=draft})
-					end },
-					{ text = "선단 적용", color = COLORS.blue, enabled = yard.available, onClick = function()
-						H.yardSailDraft = nil; call("SetSailDesign", {shipId=sh.id, design=draft, all=true})
-					end },
-					{ text = "초기화", color = COLORS.paper, onClick = function()
-						H.yardSailDraft.design = {base="original",layers={}}; redraw()
-					end },
-				}, 96)
-			end)
-		else
-			add(function() return mkLabel(content, "이 선박은 아직 돛 문장 적용 대상이 아니에요.", 14, COLORS.muted, false) end)
-		end
+
 		local rf = view.refit
 		local selectedRefit = H.yardRefitPreview
 		if not selectedRefit or selectedRefit.id ~= sh.id or selectedRefit.baseCannon ~= sh.cannonId or selectedRefit.basePlating ~= sh.plating then
@@ -14097,6 +14043,105 @@ local function renderYard(page)
 			end)
 		else
 			add(function() return mkLabel(content, "선체 보강: 최고 단계 · 추가 개조 없음", 14, COLORS.green, true) end)
+		end
+		-- [돛 디자인 공방] 기존 개조 장부 안에서 편집·미리보기·저장을 처리한다.
+		if ShipsData.SailShips[sh.id] then
+			local open=H.yardSailOpen==sh.id
+			add(function()
+				local row=mkRow(content,"돛 디자인 공방","함선 성능과 개조 비용에는 영향을 주지 않는 기존 외형 설정",{
+					{text=if open then "접기" else "꾸미기",color=COLORS.paper,onClick=function()
+						H.yardSailOpen=if open then nil else sh.id
+						if tradeHallRefresh then tradeHallRefresh() else render() end
+					end},
+				},72)
+				row.Name="YardSailDesign"
+				return row
+			end)
+			if open then
+				local savedKey = sh.id .. "|" .. ShipsData.sailDesignKey(sh.sailDesign)
+				if not H.yardSailDraft or H.yardSailDraft.key ~= savedKey then
+					H.yardSailDraft = {key = savedKey, design = ShipsData.sanitizeSailDesign(sh.sailDesign) or {base = "original", layers = {}}}
+				end
+				local draft = H.yardSailDraft.design
+				local previewTarget = H.yardSailDraft.previewTarget or "all"
+				local function redraw()
+					if tradeHallRefresh then tradeHallRefresh() else render() end
+				end
+				local function nextOf(order, value)
+					return order[(table.find(order, value) or 0) % #order + 1]
+				end
+				local function cycle(value, low, high, step)
+					return if value + step > high then low else value + step
+				end
+				add(function()
+					local row = mkRow(content, "문장 미리보기 · " .. ShipsData.SailTargetNames[previewTarget], "최대 5겹 · 무료 외형 설정\n재질별 문양은 해당 메시가 있는 선박에만 적용해요. 곡면 돛은 원본을 보존해요.", {
+						{ text = "미리보기 전환", color = COLORS.paper, onClick = function() H.yardSailDraft.previewTarget = nextOf(ShipsData.SailTargetOrder, previewTarget); redraw() end },
+					}, 220)
+					local box = row:FindFirstChild("RowText")
+					if box then
+						local canvas = Instance.new("Frame")
+						canvas.Name = "YardSailPreview"
+						canvas.Size = UDim2.new(1, -8, 0, 144)
+						canvas.BackgroundTransparency = 1
+						canvas.Parent = box
+						require(Shared.Flags).drawSailDesign(canvas, draft, ShipsData, AssetIds, true, previewTarget)
+					end
+					return row
+				end)
+				add(function()
+					return mkRow(content, "돛 바탕 · " .. ShipsData.SailColorNames[draft.base], "등록 원본의 재질 지도는 그대로 유지해요.", {
+						{ text = "바탕색 변경", color = COLORS.blue, onClick = function() draft.base = nextOf(ShipsData.SailColorOrder, draft.base); redraw() end },
+						{ text = "문양 추가", color = COLORS.green, enabled = #draft.layers < 5, onClick = function()
+							if #draft.layers < 5 then table.insert(draft.layers, {pattern="anchor",color="navy",x=50,y=50,size=35,rotation=0,target=if previewTarget == "all" then nil else previewTarget}); redraw() end
+						end },
+					}, 86)
+				end)
+				for i, layer in draft.layers do
+					add(function()
+						return mkRow(content, string.format("%d번 문양 · %s", i, ShipsData.SailPatterns[layer.pattern]), ShipsData.SailColorNames[layer.color] .. " · " .. ShipsData.SailTargetNames[layer.target or "all"], {
+							{ text = "문양 변경", color = COLORS.blue, onClick = function() layer.pattern = nextOf(ShipsData.SailPatternOrder, layer.pattern); redraw() end },
+							{ text = "색 변경", color = COLORS.blue, onClick = function()
+								layer.color = nextOf(ShipsData.SailColorOrder, layer.color)
+								if layer.color == "original" then layer.color = nextOf(ShipsData.SailColorOrder, layer.color) end
+								redraw()
+							end },
+							{ text = "삭제", color = COLORS.red, onClick = function() table.remove(draft.layers, i); redraw() end },
+						}, 80)
+					end)
+					add(function()
+						return mkRow(content, string.format("%d번 돛 재질 대상", i), ShipsData.SailTargetNames[layer.target or "all"] .. " · 해당 재질 메시가 있을 때만 적용", {
+							{ text = "대상 변경", color = COLORS.paper, onClick = function()
+								local target = nextOf(ShipsData.SailTargetOrder, layer.target or "all")
+								layer.target = if target == "all" then nil else target
+								H.yardSailDraft.previewTarget = target; redraw()
+							end },
+						}, 76)
+					end)
+					add(function()
+						return mkRow(content, string.format("%d번 문양 배치", i), string.format("가로 %d%% · 세로 %d%% · 크기 %d%% · 회전 %d도", layer.x, layer.y, layer.size, layer.rotation), {
+							{ text = "가로 이동", color = COLORS.paper, onClick = function() layer.x = cycle(layer.x,25,75,5); redraw() end },
+							{ text = "세로 이동", color = COLORS.paper, onClick = function() layer.y = cycle(layer.y,25,75,5); redraw() end },
+							{ text = "크기 변경", color = COLORS.paper, onClick = function() layer.size = cycle(layer.size,15,45,5); redraw() end },
+							{ text = "회전", color = COLORS.paper, onClick = function() layer.rotation = cycle(layer.rotation,-180,180,15); redraw() end },
+						}, 100)
+					end)
+				end
+				add(function()
+					return mkRow(content, "돛 문장 저장", "기함만 또는 현재 보유한 지원 선단 전체에 복사할 수 있어요.", {
+						{ text = "기함 적용", color = COLORS.green, enabled = yard.available, onClick = function()
+							H.yardSailDraft = nil; call("SetSailDesign", {shipId=sh.id, design=draft})
+						end },
+						{ text = "선단 적용", color = COLORS.blue, enabled = yard.available, onClick = function()
+							H.yardSailDraft = nil; call("SetSailDesign", {shipId=sh.id, design=draft, all=true})
+						end },
+						{ text = "초기화", color = COLORS.paper, onClick = function()
+							H.yardSailDraft.design = {base="original",layers={}}; redraw()
+						end },
+					}, 96)
+				end)
+			end
+		else
+			add(function() return mkLabel(content, "이 선박은 아직 돛 문장 적용 대상이 아니에요.", 14, COLORS.muted, false) end)
 		end
 	end
 	if not page or page == "blueprints" then
@@ -17735,6 +17780,15 @@ workspace:GetAttributeChangedSignal("DevSail"):Connect(function()
 	end
 end)
 
+-- 필수 입문 안내가 화면의 소유권을 가진다. 서버 단계 사이에 대화창이 잠시 없어도 연출을 시작하지 않는다.
+function H.introPresentationBlocked(pg)
+	local captain = view and view.captain
+	return newGameMode or H.titleMenuOpen or H.openingPending or H.startupIntroLock
+		or (captain and captain.step ~= "done") or H.introPortraitSubmitting
+		or pg:FindFirstChild("IntroDialog", true) or pg:FindFirstChild("IntroWindow", true)
+		or pg:FindFirstChild("PortraitReveal", true)
+end
+
 -- 퀘스트 이야기: 새 의뢰가 일지에 적히거나 끝났을 때, 그 이야기를 대화창 이벤트 씬으로 들려준다 (여러 개면 차례로).
 do
 	local playing = false
@@ -17768,10 +17822,8 @@ do
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
-						or (pending[1].scholarMail and (newGameMode or H.titleMenuOpen or H.openingPending or H.startupIntroLock
-							or H.questResultQueueRunning or player.PlayerGui:FindFirstChild("IntroDialog", true)
-							or player.PlayerGui:FindFirstChild("IntroWindow", true)
-							or player.PlayerGui:FindFirstChild("DeckBuilder") or player.PlayerGui:FindFirstChild("CardBattle")))
+						or H.introPresentationBlocked(player.PlayerGui)
+						or (pending[1].scholarMail and (player.PlayerGui:FindFirstChild("DeckBuilder") or player.PlayerGui:FindFirstChild("CardBattle")))
 						or H.sceneBusy or player.PlayerGui:FindFirstChild("StoryScene", true)
 						or player.PlayerGui:FindFirstChild("WonderScene", true)
 						or player.PlayerGui:FindFirstChild("QuestResult") or player.PlayerGui:FindFirstChild("QuestTalk")
@@ -18534,7 +18586,7 @@ do
 			local pg = player:WaitForChild("PlayerGui")
 			while #H.worldEventQueue > 0 and player.Parent do
 				local a = table.remove(H.worldEventQueue, 1)
-				while player.Parent and (newGameMode or sceneHold or H.sceneBusy or H.questScenesPlaying
+				while player.Parent and (H.introPresentationBlocked(pg) or sceneHold or H.sceneBusy or H.questScenesPlaying
 					or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true)
 					or pg:FindFirstChild("HistoryEvent", true) or pg:FindFirstChild("CardGain") or pg:FindFirstChild("CardFan")
 					or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene") or inField) do
@@ -20168,9 +20220,9 @@ do
 			while #H.questResultQueue > 0 and player.Parent do
 				local d = table.remove(H.questResultQueue, 1)
 				while player.Parent and H.startRewardsWaitingForHarbor(pg) do task.wait(0.2) end
-				while player.Parent and (inField or newGameMode or sceneHold or H.sceneBusy or H.questScenesPlaying
+				while player.Parent and (inField or H.introPresentationBlocked(pg) or sceneHold or H.sceneBusy or H.questScenesPlaying
 					or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("CardGain")
-					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("WorldEventScene") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("IntroDialog")) do
+					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("WorldEventScene") or pg:FindFirstChild("QuestTalk")) do
 					task.wait(0.3)
 				end
 				if not player.Parent then break end
@@ -21888,9 +21940,9 @@ do
 			local pg = player:WaitForChild("PlayerGui")
 			for i, q in fresh do
 				if i > 2 then break end -- 한꺼번에 여러 개 받으면 앞의 둘만(나머지는 일지에)
-				while player.Parent and (newGameMode or sceneHold or H.sceneBusy or H.questScenesPlaying
+				while player.Parent and (H.introPresentationBlocked(pg) or sceneHold or H.sceneBusy or H.questScenesPlaying
 					or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("CardGain")
-					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("WorldEventScene") or inField) do
+					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene") or inField) do
 					task.wait(0.3)
 				end
 				if not player.Parent then return end
@@ -22087,51 +22139,28 @@ end
 
 local function renderCodexOverview()
 	local cx = view.codex
+	-- Compact actual collection status; the single primary action opens the existing book directly.
 	add(function()
-		local cover = Instance.new("Frame")
-		cover.Size = UDim2.new(1, -6, 0, 126)
-		cover.BackgroundColor3 = COLORS.paper
-		cover.BorderSizePixel = 0
-		cover.ClipsDescendants = true
-		corner(cover, 8)
-		local illustration = Instance.new("ImageLabel")
-		illustration.BackgroundTransparency = 1
-		illustration.Size = UDim2.fromScale(0.35, 1)
-		illustration.Image = "rbxassetid://" .. AssetIds["CardArt/event_calm_seas"]
-		illustration.ScaleType = Enum.ScaleType.Crop
-		illustration.Parent = cover
-		pageRule(cover, UDim2.fromScale(0.35, 0), UDim2.new(0, 2, 1, 0))
-		local title = mkLabel(cover, "세계 백과", 23, COLORS.ink, true)
-		title.Position = UDim2.new(0.35, 13, 0, 13)
-		title.Size = UDim2.new(0.65, -22, 0, 30)
-		title.AutomaticSize = Enum.AutomaticSize.None
-		local status = mkLabel(cover, string.format("발견 %d / %d", cx.found, cx.total), 15, COLORS.brown, true)
-		status.Position = UDim2.new(0.35, 13, 0, 51)
-		status.Size = UDim2.new(0.65, -22, 0, 22)
-		status.AutomaticSize = Enum.AutomaticSize.None
-		local track = pageRule(cover, UDim2.new(0.35, 13, 0, 81), UDim2.new(0.65, -26, 0, 4))
-		local fill = pageRule(track, UDim2.fromOffset(0, 0), UDim2.fromScale(math.clamp(cx.found / math.max(1, cx.total), 0, 1), 1))
-		fill.BackgroundColor3 = COLORS.brown
-		fill.BackgroundTransparency = 0
-		if cx.rank then
-			local rank = mkLabel(cover, cx.rank, 12, COLORS.ink, false)
-			rank.Position = UDim2.new(0.35, 13, 0, 93)
-			rank.Size = UDim2.new(0.65, -22, 0, 22)
-			rank.AutomaticSize = Enum.AutomaticSize.None
+		local detail=string.format("발견 %d / %d",cx.found,cx.total)
+		if cx.rank then detail ..= " · "..cx.rank end
+		local row=mkRow(content,"세계 백과",detail,{
+			{text="책 펼치기",color=COLORS.gold,onClick=function()
+				codexField="book"
+				content.CanvasPosition=Vector2.zero
+				render()
+			end},
+		},76)
+		row.Name="CodexCollectionOpenBook"
+		local textArea=row:FindFirstChild("RowText")
+		if textArea and cx.total>0 then
+			local track=mkBox(textArea,UDim2.new(),UDim2.new(1,-8,0,8),Color3.fromRGB(199,181,151))
+			corner(track,3)
+			local fill=mkBox(track,UDim2.new(),UDim2.fromScale(math.clamp(cx.found/cx.total,0,1),1),COLORS.brown)
+			corner(fill,3)
 		end
-		return cover
+		return row
 	end)
 
-	-- [지식 백과] 기존 도감에서 백과사전 양장본으로 연결한다.
-	add(function()
-		return mkRow(content, "대항해 지식 대백과", "대표 삽화 1장 · 역사 해설 · 관련 지식 · 책갈피", {
-			{ text = "책 펼치기", color = COLORS.gold, onClick = function()
-				codexField = "book"
-				content.CanvasPosition = Vector2.zero
-				render()
-			end },
-		}, 76)
-	end)
 	-- [서재 빠른 길] 긴 설명 카드 대신 네 가지 목적지를 손가락 두 번 이내에 연다.
 	add(function()
 		local quick = Instance.new("Frame")
@@ -22164,7 +22193,7 @@ local function renderCodexOverview()
 	end)
 	for _, group in cx.worldGroups or {} do
 		add(function()
-			return mkRow(content, group.name .. " · " .. tostring(cx.worldCounts[group.id] or 0) .. "장", "지형·생명·원자재·건축·기술·학문·인류의 기록", {
+			return mkRow(content, group.name .. " · " .. tostring(cx.worldCounts[group.id] or 0) .. "장", "", {
 				{ text = "보기", color = COLORS.blue, onClick = function() codexField = "w:" .. group.id; render() end },
 			}, 52)
 		end)
@@ -32474,12 +32503,21 @@ end
 				function(v)
 					local name = c.name or "선장"
 					local mine = dlg
+					H.introPortraitSubmitting = true
 					local r = call("IntroPortrait", { portrait = v })
 					if r and r.ok then
 						if dlg == mine then closeDlg() end
 						task.spawn(function()
-							reveal(v, name)
+							local ok, err = pcall(reveal, v, name)
+							H.introPortraitSubmitting = false
+							if not ok then
+								local failed = player.PlayerGui:FindFirstChild("PortraitReveal")
+								if failed then failed:Destroy() end
+								warn("[Game] 초상화 연출 오류:", err)
+							end
 						end)
+					else
+						H.introPortraitSubmitting = false
 					end
 					return r and r.ok, r and r.message
 				end)
@@ -32536,7 +32574,7 @@ end
 				pcall(H.showRecap)
 			end
 			-- 중요 인물이 항구에서 찾아오면 일러스트 연출 장면이 저절로 열린다
-			if view and view.autoStory and view.autoStory ~= H.autoStoryShown and not newGameMode and not sailingNow and not H.questScenesPlaying and not H.sceneBusy and not sceneHold and not dlg and not H.openingPending and main.Visible and not workspace:FindFirstChild("StoryScene", true) then
+			if view and view.autoStory and view.autoStory ~= H.autoStoryShown and not sailingNow and not H.questScenesPlaying and not H.sceneBusy and not sceneHold and not dlg and not H.introPresentationBlocked(player.PlayerGui) and main.Visible and not workspace:FindFirstChild("StoryScene", true) then
 				for _, ev in view.story or {} do
 					if ev.id == view.autoStory then
 						H.autoStoryShown = ev.id
