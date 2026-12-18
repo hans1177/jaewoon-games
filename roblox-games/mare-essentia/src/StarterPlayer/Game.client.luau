@@ -4622,8 +4622,36 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		mountJournalActivities=function(parent)
 			H.openJournal(parent, layer, close)
 		end,
+		onReadJournalScene=function(key,variant,nodeId,status,title,portId,scene)
+			if busy or inField or sceneHold or H.sceneBusy or H.questScenesPlaying
+				or pg:FindFirstChild("StoryScene",true) or not layer.Parent then return end
+			if status~="active" and status~="available" and status~="done" then return end
+			local lines,speakers=require(Shared:WaitForChild("QuestNarrative")).presentation(scene)
+			if #lines==0 then return end
+			-- The current journal remains mounted. This is a reading scene, not PlayStory/Accept/Claim.
+			layer.Enabled=false
+			H.sceneBusy=true
+			task.spawn(function()
+				local ok,err=pcall(playStory,{
+					id="journal_"..nodeId..":"..status,title=title,chapter="내 저널 · "..(if status=="done" then "마무리 기록" else "이야기"),
+					portId=portId,npc="이야기",art="library",lines=lines,lineSpeakers=speakers,readOnly=true,
+					choices={{text="저널로 돌아가기",index=1}},
+				})
+				H.sceneBusy=false
+				if layer.Parent then layer.Enabled=true end
+				if not ok then warn("[Mare] 읽기 연출:",nodeId,err) end
+			end)
+		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
+		end,
+		journalQuestGoal=function(id)
+			local step=H.nextStep and H.nextStep(id)
+			if step and not step.storyJournal then return H.guideActionLabel(step) end
+		end,
+		onJournalQuestGoal=function(id)
+			local step=H.nextStep and H.nextStep(id)
+			if step and not step.storyJournal and H.goAdvice(step.tab,step) then close() end
 		end,
 		onRouenOrchard=function(id,action)
 			if busy or inField or H.sceneBusy or not view or not view.player or view.player.portId~="rouen" then return end
@@ -6374,7 +6402,7 @@ local function call(action, payload, harborFieldSite)
 				local completed = false
 				if sc.kind == "end" then
 					for _, d in (view.quests and view.quests.done or {}) do
-						if d.name == sc.name and H.seenDoneQuests and H.seenDoneQuests[tostring(d.id or d.name)] then completed = true; break end
+						if (sc.questId==d.id or (not sc.questId and d.name==sc.name)) and H.seenDoneQuests and H.seenDoneQuests[tostring(d.id or d.name)] then completed = true; break end
 					end
 				end
 				if not completed then table.insert(scenes, sc) end
@@ -8401,14 +8429,32 @@ function playStory(ev)
 	picture.ClipsDescendants = true
 	-- [연출씬 · 2026-11-24 오너] 퀘스트 장면은 일러스트 없이 실제 3D 세계를 카메라가 훑고,
 	-- 목적지 항로·분위기 효과·수락 도장으로 연출한다. 그 밖의 사건은 기존 해도 연출.
-	local liveScene = string.sub(tostring(ev.id or ""), 1, 6) == "quest_" and H.questCinematic ~= nil
+	-- A scene at a different port must not present the current harbor as that location.
+	local samePort = ev.portId == nil or (view and view.player and view.player.portId == ev.portId)
+	local liveScene = not ev.readOnly and samePort and string.sub(tostring(ev.id or ""), 1, 6) == "quest_" and H.questCinematic ~= nil
 	if liveScene then
 		overlay.BackgroundTransparency = 1
 		picture.BackgroundTransparency = 1
 	end
 	local contextual = if liveScene and ev.questId == "q_card_continent_europe_quixote" then
 		require(Shared:WaitForChild("ContextualEventScenes")).quest(ev.questId, ev.scenePhase) else nil
-	local recordHistory = if liveScene then H.questCinematic(picture, ev, overlay, contextual) else H.historyCinematic(picture, ev)
+	local recordHistory
+	if ev.readOnly or (ev.lineSpeakers and not samePort) then
+		-- Reuse the existing journal chart and known place label, never fabricate a remote 3D scene.
+		local place=ev.portId and PortData.Ports[ev.portId]
+		local mapId=AssetIds["CardArt/event_chart_world"]
+		if mapId then
+			local map = Instance.new("ImageLabel")
+			map.Name,map.Image,map.BackgroundTransparency="StoryLocationMap","rbxassetid://"..tostring(mapId),1
+			map.Size,map.ScaleType,map.Parent=UDim2.fromScale(1,1),Enum.ScaleType.Fit,picture
+		end
+		local placeLabel=mkLabel(picture,place and place.name or "이야기 기록",20,Color3.fromRGB(255,230,183),true)
+		placeLabel.Position,placeLabel.Size=UDim2.new(0,12,1,-38),UDim2.new(1,-24,0,32)
+		placeLabel.ZIndex=61
+		recordHistory=function() end
+	else
+		recordHistory = if liveScene then H.questCinematic(picture, ev, overlay, contextual) else H.historyCinematic(picture, ev)
+	end
 
 	-- [초상 원본 화질] 256폭 지역 아틀라스를 330px로 확장하지 않고 원본 이하로 표시한다.
 	local narration = ev.npc == nil or ev.npc == "" or ev.npc == "일지" or ev.npc == "이야기"
@@ -8747,6 +8793,19 @@ function playStory(ev)
 	hint.Text = ""
 	hint.Parent = box
 
+	local function showSpeaker(index)
+		if not ev.lineSpeakers then return end
+		local speaker=ev.lineSpeakers[index] or "이야기"
+		nameTag.Text=speaker
+		-- Only the exact original speaker can reuse its existing approved portrait.
+		local showPortrait=not narration and speaker==npcName
+		portraitSlot.Visible=showPortrait
+		left=if showPortrait then portraitWidth+18 else 12
+		nameTag.Position,nameTag.Size=UDim2.fromOffset(left,6),UDim2.new(1,-left-48,0,28)
+		nameRule.Position,nameRule.Size=UDim2.fromOffset(left,35),UDim2.new(1,-left-48,0,1)
+		dialogue.Position,dialogue.Size=UDim2.fromOffset(left,38),UDim2.new(1,-left-textRight,1,-52)
+		hint.Position,hint.Size=UDim2.new(0,left,1,-22),UDim2.new(1,-left-textRight,0,20)
+	end
 	local function typeLine(line)
 		dialogue.CanvasPosition = Vector2.zero
 		text.Text = line
@@ -8771,6 +8830,7 @@ function playStory(ev)
 	local idx = 1
 	local advancing = false
 	local function showChoices()
+		showSpeaker(#ev.lines)
 		next:Destroy()
 		hint.Text = ""
 		hint.Size = UDim2.new(1, -left - 12, 0, 20)
@@ -8799,6 +8859,7 @@ function playStory(ev)
 		for _, ch in ev.choices do
 			local label = ch.text
 			local b = mkButton(list, label, COLORS.blue, UDim2.new(1, 0, 0, 46), function()
+				if ev.readOnly then close(); return end
 				local result = if ev.submit then ev.submit(ch.index) else call("PlayStory", { eventId = ev.id, choice = ch.index })
 				if not result then
 					hint.Text = "잠시 후 다시 눌러 주세요"
@@ -8852,6 +8913,7 @@ function playStory(ev)
 		if idx > #ev.lines then
 			showChoices()
 		else
+			showSpeaker(idx)
 			task.spawn(typeLine, ev.lines[idx])
 		end
 		advancing = false
@@ -8885,6 +8947,7 @@ function playStory(ev)
 		H.seenScenes = H.seenScenes or {}
 		H.seenScenes[tostring(ev.id)] = true
 	end
+	showSpeaker(1)
 	task.spawn(function()
 		typeLine(ev.lines[1])
 	end)
@@ -17697,14 +17760,20 @@ do
 					local firstStation = isStart and sc.questId == "intro_tavern_2"
 					local isChron = sc.kind == "chronicle"
 					local isTurning = sc.kind == "turning" and sc.questId == "q_card_continent_europe_quixote"
+					local narrative = require(Shared:WaitForChild("QuestNarrative"))
+					local stage = if sc.kind=="start" then "active" elseif sc.kind=="end" then "done" else nil
+					local scene = stage and narrative.forQuest(require(Shared:WaitForChild("Quests")),sc.questId,stage)
+					local authoredLines, speakers = narrative.presentation(scene)
+					local authored = #authoredLines>0 and not sc.scholarMail and not isChron and not firstStation
 					local ok, err = pcall(playStory, {
-						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
+						id = "quest_" .. tostring(sc.questId or sc.name) .. ":" .. tostring(sc.kind), title = tostring(sc.name),
 						questId = sc.questId, scenePhase = sc.kind,
 						chapter = if sc.scholarMail then "학자 연구 의뢰" elseif isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" elseif isTurning then "이야기의 전환점" else "이야기의 끝",
-						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if sc.scholarMail then "library" elseif isChron then tostring(sc.art or "library") else "tavern",
+						npc = if authored then "이야기" elseif sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if sc.scholarMail then "library" elseif isChron then tostring(sc.art or "library") else "tavern",
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
-						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
+						lines = if authored then authoredLines elseif isChron then sc.lines else sentences(tostring(sc.text or "")),
+						lineSpeakers = if authored then speakers else nil,
 						choices = { { text = if sc.scholarMail then "이야기 확인" elseif firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "기록 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
 							if sc.scholarMail then
@@ -20048,7 +20117,19 @@ do
 			local key = tostring(d.id or d.name)
 			if not H.seenDoneQuests[key] then
 				H.seenDoneQuests[key] = true
-				if not first and d.id ~= "q_first_discovery" and (not d.receipt or d.receipt.showScene or d.result or d.chapter or d.strand == "main") then table.insert(fresh, d) end
+				if not first and d.id ~= "q_first_discovery" then
+					local narrative = require(Shared:WaitForChild("QuestNarrative"))
+					local ending = narrative.forQuest(require(Shared:WaitForChild("Quests")),d.id,"done")
+					if ending and H.playQuestScenes and (not d.receipt or d.receipt.showScene) then
+						-- Honor the server's existing per-port scene suppression and exact completion event.
+						local event
+						for _,sc in view.scenes or {} do
+							if sc.kind=="end" and sc.questId==d.id then event=sc; break end
+						end
+						if event then H.playQuestScenes({event}) end
+					end
+					if not d.receipt or d.receipt.showScene or d.result or d.chapter or d.strand == "main" then table.insert(fresh,d) end
+				end
 			end
 		end
 		if #fresh == 0 then return end
@@ -21761,14 +21842,21 @@ do
 		local first = H.seenActiveQuests == nil
 		H.seenActiveQuests = H.seenActiveQuests or {}
 		local fresh = {}
+		local authoredFresh=0
 		for _, q in active do
 			if not H.seenActiveQuests[q.id] then
 				H.seenActiveQuests[q.id] = true
 				local hasCinematic = false
 				for _, sc in view.scenes or {} do
-					if sc.kind == "start" and sc.name == q.name then hasCinematic = true; break end
+					if sc.kind == "start" and (sc.questId==q.id or (not sc.questId and sc.name==q.name)) then hasCinematic = true; break end
 				end
-				if not first and not hasCinematic and q.story and #tostring(q.story) > 0 then table.insert(fresh, q) end
+				if not first and not hasCinematic then
+					local narrative=require(Shared:WaitForChild("QuestNarrative"))
+					if H.playQuestScenes and authoredFresh<2 and narrative.forQuest(require(Shared:WaitForChild("Quests")),q.id,"active") then
+						authoredFresh+=1
+						H.playQuestScenes({{kind="start",questId=q.id,name=q.name,portId=q.portId,summary=q.summary,text=q.story}})
+					elseif q.story and #tostring(q.story)>0 then table.insert(fresh,q) end
+				end
 			end
 		end
 		if #fresh == 0 then return end

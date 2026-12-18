@@ -711,6 +711,9 @@ function P.using(rt)
 					rightButton("OpenEarlyTavernKitchen","요리 개발 열기",function() ctx.onTavernRecipe(chosen.portId) end)
 				elseif activity and ctx.onOpenJournalActivity then
 					rightButton("OpenLinkedJournalActivity",activity,function() ctx.onOpenJournalActivity(chosen.questId) end)
+				elseif row.openKind=="prologueQuest" and ctx.journalQuestGoal and ctx.onJournalQuestGoal then
+					local action=ctx.journalQuestGoal(chosen.questId)
+					if action then rightButton("OpenActualPrologueGoal",action,function() ctx.onJournalQuestGoal(chosen.questId) end) end
 				end
 			end
 			if row.elminaGold then
@@ -770,7 +773,7 @@ function P.using(rt)
 				rightButton("OpenRouenOrchardDestination",chosen.journalButton,function()
 					ctx.onRouenOrchard(chosen.id,chosen.journalDestination)
 				end)
-			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" then
+			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			if row.openKind=="portugalFishery" then
@@ -799,6 +802,16 @@ function P.using(rt)
 			-- Keep actionable goals, artwork and buttons above the long text, on mobile and wide layouts.
 			local scene=chosen.recipeNarrative or StoryNarrative.forStage(chosen.questId,chosen.id,chosen.status)
 				or (row.openKind=="portobeloSilver" and ctx.Quests.PortobeloSilver and ctx.Quests.PortobeloSilver.scene(chosen.questId,chosen.status))
+			-- Pure read-only scene from the selected, already-visible record. No hidden choices or future rewards.
+			local cinematic = scene or chosen.recordedNarrative
+			if not cinematic and chosen.questId == chosen.id then
+				cinematic=StoryNarrative.forQuest(ctx.Quests,chosen.questId,chosen.status)
+			end
+			if cinematic and ctx.onReadJournalScene then
+				rightButton("ReadJournalAuthoredScene","장면 보기",function()
+					ctx.onReadJournalScene(host.key,row.key,chosen.id,chosen.status,chosen.title,chosen.portId,cinematic)
+				end)
+			end
 			if scene then
 				right("StoryNarrativeHeading",if chosen.status=="done" then "마무리 기록" else "이야기 본문",25,18,true,PAPER_META)
 				for i,paragraph in scene.prose do
