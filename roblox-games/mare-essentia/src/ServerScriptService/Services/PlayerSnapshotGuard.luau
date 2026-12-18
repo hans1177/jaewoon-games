@@ -47,6 +47,13 @@ end
 function Guard.industryDecision(stateService: any, services: any, previous: any, savedCampaign: string?, data: any,
 	saveStamp: string?, industryWrite: any?, decision: string, farmRestart: any?): string
 	if decision == "stale" then return "stale" end
+	-- Land hunt uses the same player key and preserves old exact capture receipts.
+	-- Keep the original Core snapshot transaction order intact.
+	if services.landHuntWrite then
+		local huntDecision = services.landHuntWrite(previous, data, saveStamp, industryWrite and industryWrite.landHunt, farmRestart)
+		if huntDecision == "stale" then return "stale" end
+		if huntDecision == "replay" then return "replay" end
+	end
 	local workshopAction = industryWrite and industryWrite.workshopAction
 	if workshopAction and (industryWrite.farmAction or industryWrite.farmBaseline) then return "stale" end
 	local oldStudy = type(previous) == "table" and (previous.potatoStudies ~= nil or previous.maizeStudies ~= nil or previous.appleOrchardStudies ~= nil)
