@@ -12,13 +12,14 @@ script:SetAttribute("MareCommonBoot", "READY")
 local oldSlots = {"CaptainOutfit","CaptainHat","CaptainLeftShoe","CaptainRightShoe","CaptainAccessory"}
 local function assetsFor(gender)
  local prefix = gender .. "_peasant"
- return {prefix .. "_body",prefix .. "_arms",prefix .. "_legs","outfit_boot",
+ -- The four combined arm sources include duplicate hands. Never preload/fit them.
+ return {prefix .. "_body",prefix .. "_legs","outfit_boot",
   if gender == "female" then "acc_europe_bonnet" else "captain_source_captain_spain_hat"}
 end
 local function slotsFor(gender)
  local a=assetsFor(gender)
- return {"R15Asset_"..a[1].."_UpperTorso","R15Asset_"..a[2].."_UpperTorso","R15Asset_"..a[3].."_UpperTorso",
-  "R15Asset_outfit_boot_LeftLowerLeg","R15Asset_outfit_boot_RightLowerLeg","R15Asset_"..a[5].."_Head"}
+ return {"R15Asset_"..a[1].."_UpperTorso","R15Asset_"..a[2].."_UpperTorso",
+  "R15Asset_outfit_boot_LeftLowerLeg","R15Asset_outfit_boot_RightLowerLeg","R15Asset_"..a[4].."_Head"}
 end
 local function report(char, status)
  char:SetAttribute("MareCommonCaptainStatus",status)
@@ -96,7 +97,10 @@ local function worn(char,g)
  return true
 end
 local function clear(char,g)
- if char and g then for _,name in slotsFor(g) do local item=char:FindFirstChild(name); if item then item:Destroy() end end end
+ if char and g then
+  Pose.suppressUnsafeCommonSleeves(char)
+  for _,name in slotsFor(g) do local item=char:FindFirstChild(name); if item then item:Destroy() end end
+ end
 end
 local tracked,gender=nil,nil
 local hidden={}
@@ -113,12 +117,13 @@ while true do
     report(char,"COMMON_RIG_FALLBACK")
     continue
    end
+   Pose.suppressUnsafeCommonSleeves(char)
    report(char,"COMMON_PENDING")
    local ok,reason=preload(char,g)
    if valid(char,g) and ok then
     local fitted,result=pcall(Pose.applyRegisteredMobOutfit,char,false,g)
     if fitted and result and worn(char,g) then
-     mounted=true; hideOld(char,hidden); report(char,"COMMON_MOUNTED")
+     mounted=true; hideOld(char,hidden); report(char,"COMMON_MOUNTED_BASE_SLEEVES")
     else
      clear(char,g)
      report(char,"COMMON_FIT_FAIL "..tostring(if fitted then char:GetAttribute("OutfitMissing") else result))
@@ -126,6 +131,7 @@ while true do
    elseif valid(char,g) then report(char,"COMMON_"..tostring(reason)) end
   end
  elseif mounted and char and g then
+  Pose.suppressUnsafeCommonSleeves(char)
   if worn(char,g) then hideOld(char,hidden)
   else restore(hidden); clear(char,g); mounted=false; report(char,"COMMON_LOST") end
  end
