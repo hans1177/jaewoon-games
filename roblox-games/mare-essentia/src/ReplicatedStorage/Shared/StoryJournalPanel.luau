@@ -572,6 +572,7 @@ function P.using(rt)
 			local function rightButton(name,copy,command)
 				idx+=1
 				local b=btn(sc,name,copy,UDim2.new(),UDim2.new(1,-6,0,44),true,command);b.LayoutOrder=idx
+				return b
 			end
 			local statusText=STATUS_LABEL[row.status] or "단서"
 			if not selectedVisible then
@@ -807,9 +808,20 @@ function P.using(rt)
 			if not cinematic and chosen.questId == chosen.id then
 				cinematic=StoryNarrative.forQuest(ctx.Quests,chosen.questId,chosen.status)
 			end
-			if cinematic and ctx.onReadJournalScene then
-				rightButton("ReadJournalAuthoredScene","장면 보기",function()
-					ctx.onReadJournalScene(host.key,row.key,chosen.id,chosen.status,chosen.title,chosen.portId,cinematic)
+			local presentationLines=StoryNarrative.presentation(cinematic)
+			if #presentationLines>0 and ctx.onReadJournalScene then
+				local readButton
+				local function feedback(message)
+					if not readButton or not readButton.Parent then return end
+					local caption=readButton:FindFirstChild("SharedJournalCaption") or readButton
+					caption.Text=message
+					task.delay(2.5,function()
+						if caption.Parent and caption.Text==message then caption.Text="장면 보기" end
+					end)
+				end
+				readButton=rightButton("ReadJournalAuthoredScene","장면 보기",function()
+					local ok,message=ctx.onReadJournalScene(host.key,row.key,chosen.id,chosen.status,chosen.title,chosen.portId,cinematic,feedback)
+					if ok==false then feedback(message or "잠시 후 다시 시도") end
 				end)
 			end
 			if scene then
