@@ -1,12 +1,12 @@
 {
  "round": 4,
- "checked": 1692,
+ "checked": 1731,
  "total": 2188,
  "average": 98.2,
  "byCategory": {
   "cardart": {
-   "n": 640,
-   "avg": 96.8
+   "n": 679,
+   "avg": 96.9
   },
   "goods": {
    "n": 105,
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797560307,
+ "updated": 1797582514,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -213,6 +213,20 @@
     }
    },
    "at": 1797560307,
+   "state": "RETRY_REQUIRED",
+   "failure": "SOURCE_PROOF_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/copenhagen-harbor-legend-port": {
+   "revision": "6eb1f86305fd1f377fae4e06096f4aa0b41c3aef",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_copenhagen_mid.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797582516,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797582514,
    "state": "RETRY_REQUIRED",
    "failure": "SOURCE_PROOF_REQUIRED"
   }
