@@ -519,7 +519,9 @@ for _, rc in RegionalChains do
 		local title = rname .. " 대장정 " .. i .. "/6 — "
 		if st[2] == "deliver" then
 			q.kind, q.goodId, q.portId, q.amount = "deliver", st[3], st[4], st[5]
-			q.summary = title .. "교역품을 " .. tostring(st[4]) .. "에 납품"
+			local catalog = require(script.Parent.Ports)
+			local good, port = catalog.Goods[q.goodId], catalog.Ports[q.portId]
+			q.summary = string.format("%s%s %d개를 %s에 납품", title, if good then good.name else "지정 교역품", q.amount, if port then port.name else "지정 항구")
 			q.rewardCardId = st[6]
 		elseif st[2] == "field" then
 			q.kind, q.fieldId, q.amount = "field", st[3], st[4]
