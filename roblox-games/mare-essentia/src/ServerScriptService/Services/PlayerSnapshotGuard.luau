@@ -77,8 +77,8 @@ end
 
 function Guard.hasUnfinishedReceipt(session: any): boolean
 	local state = session.state
-	return not not (session.pendingIndustry or session.pendingTavernKitchen or session.pendingMarketOperator or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
-		or (state and (state._farmOperatorInvalid or state._potatoStudyInvalid or state._maizeStudyInvalid or state._appleOrchardStudyInvalid or state._tavernKitchenInvalid or state._firstSupplyInvalid or (state.municipalSale and state.municipalSale.stage == "reserved"))))
+	return not not (session.pendingLandHuntSettlement or session.pendingIndustry or session.pendingTavernKitchen or session.pendingMarketOperator or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
+		or (state and (state._landHuntReceiptsInvalid or state._farmOperatorInvalid or state._potatoStudyInvalid or state._maizeStudyInvalid or state._appleOrchardStudyInvalid or state._tavernKitchenInvalid or state._firstSupplyInvalid or (state.municipalSale and state.municipalSale.stage == "reserved"))))
 end
 
 return Guard
