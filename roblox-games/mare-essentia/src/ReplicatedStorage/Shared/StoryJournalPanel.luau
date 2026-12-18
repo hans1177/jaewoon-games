@@ -402,12 +402,14 @@ function P.using(rt)
 			for _, child in mounted:GetChildren() do child:Destroy() end
 			local view=ctx.view()
 			local gathered=Index.collect(ctx,view)
+			local focusKey=if entering and state.key and state.node and not oldList then state.key else nil
 			if state.questId then
 				local focus=Index.focusQuest(gathered,state.questId)
 				state.questId=nil
 				if focus then
 					state.key,state.variant,state.node,state.showMap=focus.key,focus.variant,focus.node,false
 					state.expanded=focus.key
+					focusKey=focus.key
 				end
 			end
 			if entering and state.key and state.node then state.expanded=state.key end
@@ -469,9 +471,23 @@ function P.using(rt)
 				shelf.BackgroundColor3=SHELF
 				txt(shelf,"StoryListHeader","이야기 "..tostring(#rows).."개",17,true,INK,UDim2.fromOffset(9,2),UDim2.new(1,-18,0,26))
 				local sc=list(shelf,"StoryRows",UDim2.fromOffset(5,30),UDim2.new(1,-10,1,-34),"y")
-				restore(sc,oldList)
+				local listPosition=oldList
+				-- An explicit guide/journal deep link must reveal the selected row, not only its detail.
+				-- Normal redraws and reading-scene returns retain the player's current scroll.
+				if focusKey then
+					for i,item in rows do
+						if item.key==focusKey then
+							local canvasHeight=math.max(0,#rows*68-6)
+							-- Fixed 62px rows + 6px gaps: seed the actual canvas before the deferred scroll.
+							sc.CanvasSize=UDim2.fromOffset(0,canvasHeight)
+							local windowHeight=if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-89)
+							listPosition=Vector2.new(0,math.clamp((i-1)*68,0,math.max(0,canvasHeight-windowHeight)))
+							break
+						end
+					end
+				end
 				-- Bounded to the visible list around the retained scroll, not every recorded story.
-				local firstRow=math.floor((oldList and oldList.Y or 0)/68)+1
+				local firstRow=math.floor((listPosition and listPosition.Y or 0)/68)+1
 				local visibleRows=math.ceil((if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-100))/68)+1
 				local endRow=math.min(#rows,math.max(1,firstRow)+visibleRows-1)
 				if firstRow>endRow then firstRow=math.max(1,endRow-visibleRows+1) end
@@ -504,6 +520,7 @@ function P.using(rt)
 					end
 
 				end
+				restore(sc,listPosition)
 			end
 			if showMap then
 			local map=area("StoryJournalMap",if tall then UDim2.fromOffset(0,shelfHeight+6) else UDim2.fromScale(LEFT,0),if tall then UDim2.new(1,-6,1,-shelfHeight-6) else UDim2.new(1-LEFT,-1,1,-1),2)
