@@ -3762,17 +3762,19 @@ test('Mare first-click QA verifies actual selection screen and never confirms de
 });
 
 // [실행 환경 복구] 동일 소스 최초 시간 초과·시작 실패만 기존 회차로 재시도한다.
-test('Studio watchdog retries only the latest exact first infrastructure failure',()=>{
+test('Studio watchdog advances independent checks without rerunning failed captures',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
-  const begin=workflow.indexOf('retry_run=$(printf');
-  const end=workflow.indexOf('            checked=',begin);
+  const begin=workflow.indexOf('if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then');
+  const end=workflow.indexOf('          elif [ "$pending" -ge 1 ]; then',begin);
   assert.ok(begin>=0&&end>begin);
   const section=workflow.slice(begin,end);
-  for(const token of ['.head_sha == $head','.head_branch == "main"','.event == "workflow_dispatch"','("Devloop Studio Capture · " + $game + " · " + $head)','sort_by(.id) | last','.status == "completed"','.run_attempt == 1','.conclusion == "timed_out" or .conclusion == "startup_failure"','gh run rerun "$retry_run" --failed','STUDIO_WATCHDOG_SKIP=MAIN_CHANGED'])assert.ok(section.includes(token),token);
-  assert.ok(!section.includes('.conclusion == "failure"'));
-  assert.ok(!section.includes('.conclusion == "cancelled"'));
-  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<begin);
-  assert.ok(section.indexOf('current_head=')<section.indexOf('gh run rerun'));
+  for(const token of ['head_sha=$head&per_page=100','--paginate','.head_branch == "main"','.event == "workflow_dispatch"','.status == "completed"','Devloop Studio Capture · $game · $head','STUDIO_WATCHDOG_SKIP=RUNNER_BUSY','STUDIO_WATCHDOG_HISTORY_INVALID','STUDIO_WATCHDOG_ROTATION_CURSOR'])assert.ok(section.includes(token),token);
+  // 완료 이력은 순환 위치에만 쓰이며 실패한 회차를 성공으로 판정하거나 재시도하지 않는다.
+  assert.doesNotMatch(workflow,/gh run rerun|retry_run=|STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED/);
+  assert.ok(section.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<section.indexOf('checked=$(gh api'));
+  assert.ok(workflow.includes('STUDIO_WATCHDOG_SKIP=MAIN_CHANGED'));
+  const dispatch=workflow.indexOf('gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script"');
+  assert.ok(dispatch>0&&workflow.indexOf('STUDIO_WATCHDOG_SKIP=MAIN_CHANGED')<dispatch);
 });
 
 test('Studio queue recognizes exact script-qualified ordinary captures without matching candidate or batch titles',()=>{
@@ -3786,7 +3788,7 @@ test('Studio queue recognizes exact script-qualified ordinary captures without m
   if(result.error?.code==='ENOENT')return;
   assert.equal(result.status,0,result.stderr);
   assert.deepEqual(JSON.parse(result.stdout),titles.slice(0,3));
-  assert.equal(source.split('as $prefix |').length-1,3);
+  assert.equal(source.split('as $prefix |').length-1,2); // stale-queue and active-queue; completed history uses AWK
   assert.ok(source.includes('index($0,title " · ") == 1'));
 });
 
@@ -3804,7 +3806,10 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.ok(workflow.includes('default: mare-essentia'));
   // 현재 버전 중복 요청 및 구버전 대기 작업 보호를 함께 검증한다.
   assert.ok(workflow.includes('select(.head_sha == $head or .status != "in_progress")'));
-  assert.ok(workflow.includes('select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('select(.head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('select(.head_branch == "main" and .head_sha != $head and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('STUDIO_SHARED_QUEUE_RETAINED='));
+  assert.ok(workflow.indexOf('STUDIO_SHARED_QUEUE_RETAINED=')<workflow.indexOf('pending=$(printf'));
   assert.ok(workflow.includes('STUDIO_STALE_QUEUED_CANCEL_REQUESTED='));
   // 오래된 게임 소스만으로는 대기 순서를 잃지 않는다. 실행기 버전 확인 실패도 보존한다.
   const replacement=workflow.slice(workflow.indexOf('current_capture_blob='),workflow.indexOf('done <<< "$stale_mare"'));
@@ -3818,7 +3823,9 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
 
   assert.ok(workflow.includes('contains(" · fantasy-survival ·")'));
   assert.ok(workflow.includes('gh run cancel'));
-  assert.equal(workflow.split('gh workflow run devloop-studio.yml').length-1,1);
+  assert.equal(workflow.split('gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script"').length-1,1);
+  assert.equal(workflow.split('gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f backup_only=true').length-1,1);
+  assert.ok(workflow.includes('if [ "$MYBOX_DEDICATED" = true ]; then'));
   assert.ok(workflow.includes('group: studio-autoqa-dispatch-mare-essentia'));
   assert.ok(workflow.includes('STUDIO_PUSH_DEVELOPMENT_SCOPE=$scope'));
   assert.ok(workflow.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
@@ -3828,7 +3835,7 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.doesNotMatch(workflow,/scripts\+=\(/);
   const runner=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   assert.ok(runner.includes("inputs.game == 'mare-essentia'"));
-  assert.ok(runner.includes('runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]'));
+  assert.ok(runner.includes('runs-on: [self-hosted, Windows, X64, "${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == \'true\' && \'roblox-mybox-dedicated\' || \'roblox-studio-authenticated\' }}"]'));
   assert.ok(runner.includes('group: roblox-studio-shared-host'));
   assert.ok(runner.includes('cancel-in-progress: false'));
 });
@@ -3876,7 +3883,7 @@ test('Existing Devloop Studio workflow rechecks Mare text sampling after main up
   assert.match(workflow,/tools\/company-development-roblox-studio-local-play\.mjs/);
   assert.match(workflow,/github\.event_name == 'push' && 'mare-essentia' \|\| inputs\.game/);
   assert.match(workflow,/github\.event_name == 'push' && 'roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-qa-click\.json'/);
-  assert.match(workflow,/runs-on: \[self-hosted, Windows, X64, roblox-studio-authenticated\]/);
+  assert.ok(workflow.includes('runs-on: [self-hosted, Windows, X64, "${{ inputs.backup_only && vars.MYBOX_DEDICATED_RUNNER == \'true\' && \'roblox-mybox-dedicated\' || \'roblox-studio-authenticated\' }}"]'));
 });
 
 // [현행 대항해시대 검사] 실제 카드 대결·항해·함대전을 유지하고 존재하지 않는 전술 훅은 제외한다.
@@ -4032,7 +4039,8 @@ test('Mare Studio expedition suite covers all 22 cultural regions without silent
   assert.ok(runner.includes('      script:')&&runner.includes('|| inputs.script }}'),'dedicated region suite must remain directly executable');
   assert.ok(auto.includes('gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script"'));
   assert.doesNotMatch(auto,/for script in|scripts\+=\(/);
-  assert.equal(auto.split('gh workflow run devloop-studio.yml').length-1,1);
+  assert.equal(auto.split('gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script"').length-1,1);
+  assert.equal(auto.split('gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f backup_only=true').length-1,1);
 });
 
 // [실제 무기별 평타·스킬] 데이터, 공용 원본 R15 클립, 기존 동료 자동스킬 및 공식 Studio 입력을 함께 확인한다.
@@ -5502,10 +5510,11 @@ test('Studio watchdog rotates existing independent checks without treating prior
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<workflow.indexOf('STUDIO_WATCHDOG_ROTATION_CURSOR'));
   assert.ok(workflow.includes('qa-log/STOP'));
   assert.ok(workflow.includes('STUDIO_WATCHDOG_CURSOR_RESTORED'));
-  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((')>workflow.indexOf('gh workflow run devloop-studio.yml'));
-  assert.ok(workflow.includes('mare-essentia/docs/**'));
+  const captureDispatch=workflow.indexOf('gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script"');
+  assert.ok(captureDispatch>0&&workflow.indexOf('STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((')>captureDispatch);
+  assert.ok(!workflow.includes('mare-essentia/docs/**')); // 문서 전용 변경은 촬영을 강제하지 않는다.
   assert.ok(workflow.includes('GUIDE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-nextstep-top.json'));
-  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<captureDispatch);
 });
 
 // [지상전 1차] 적중 표시와 투사체가 동일한 실물 접촉점을 사용하며 죽은 적/회피는 중복 정산하지 않는다.
