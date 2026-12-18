@@ -100,6 +100,18 @@ local r15ActionBlends = setmetatable({}, { __mode = "k" })
 -- 공식 고급 R15 손가락 매핑과 입체 얼굴만 구동한다. 메시나 뼈가 없는 모델에 임의 관절을 추가하지 않는다.
 local articulation = setmetatable({}, { __mode = "k" })
 local digitNames = { "Thumb", "Index", "Middle", "Ring", "Pinky" }
+-- The original mapped joint chain can be present without usable native solver metadata.
+-- Roblox uses Size for chain/contact scale and Range for motion; zero or non-finite
+-- values cannot drive this solver. Preserve the existing Animator/rest-pose fallback.
+local function finiteDigitNumber(value)
+	return type(value) == "number" and value == value and math.abs(value) < math.huge
+end
+local function usableNativeDigit(rig, digit)
+	local size, range = rig[digit .. "Size"], rig[digit .. "Range"]
+	return finiteDigitNumber(size) and size > 0 and typeof(range) == "Vector3"
+		and finiteDigitNumber(range.X) and finiteDigitNumber(range.Y) and finiteDigitNumber(range.Z)
+		and (range.X ~= 0 or range.Y ~= 0 or range.Z ~= 0)
+end
 local function articulate(model, state, t)
 	local data = articulation[model]
 	if not data then return end
@@ -143,6 +155,8 @@ local function articulate(model, state, t)
 				model:SetAttribute("NpcFingerRigReady", false)
 				model:SetAttribute("NpcFingerControlFailed", true)
 				model:SetAttribute("NpcAdvanced52Ready", false)
+				model:SetAttribute("NpcFingerNativeSolverReady", false)
+				model:SetAttribute("NpcFingerNativeSolverCount", math.max(0, (model:GetAttribute("NpcFingerNativeSolverCount") or 0) - 1))
 			end
 		end
 	end
@@ -984,6 +998,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	model:SetAttribute("NpcExtraBodyJointCount", extraBodyJoints)
 	model:SetAttribute("NpcMappedBodyJointCount", mappedBodyJoints)
 	local hands, fingerCount, fingerJoints = {}, 0, 0
+	local nativeSolverCount, missingNativeMetadata = 0, 0
 	local seenSides = {}
 	for _, rig in model:GetDescendants() do
 		if rig:IsA("DigitsRigDescription") and rig.Side ~= Enum.DigitsRigDescriptionSide.None and not seenSides[rig.Side] then
@@ -998,7 +1013,17 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 					end
 				end
 				fingerJoints += count
-				if count == 3 then complete[index] = true; fingerCount += 1 end
+				if count == 3 then
+					fingerCount += 1
+					-- A call may return successfully while the engine logs "missing some data".
+					-- Decide once at actual rig mapping, not on every PreSimulation frame.
+					if usableNativeDigit(rig, digit) then
+						complete[index] = true
+						nativeSolverCount += 1
+					else
+						missingNativeMetadata += 1
+					end
+				end
 			end
 			seenSides[rig.Side] = true
 			table.insert(hands, { rig = rig, complete = complete })
@@ -1011,9 +1036,15 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	model:SetAttribute("NpcFingerJointCount", fingerJoints)
 	model:SetAttribute("NpcArticulatedFingerCount", fingerCount)
 	model:SetAttribute("NpcFingerRigReady", fingerCount == 10)
+	-- Mapping/52-joint readiness is distinct from the optional native finger solver.
+	model:SetAttribute("NpcFingerNativeSolverCount", nativeSolverCount)
+	model:SetAttribute("NpcFingerNativeSolverReady", nativeSolverCount == 10)
+	model:SetAttribute("NpcFingerNativeMetadataMissingCount", missingNativeMetadata)
 	model:SetAttribute("NpcDynamicFaceReady", face ~= nil)
-	if fingerCount > 0 or face then
+	if nativeSolverCount > 0 or face then
 		articulation[model] = { hands = hands, face = face, phase = personality * 1.3 }
+	else
+		articulation[model] = nil
 	end
 	-- [실제 R15 관절 보정] 몸의 전방(-Z)과 실제 어깨/골반/무릎의 부착 축을 비교해
 	-- 주민마다 회전 방향을 한 번만 결정한다. 기존 C0/C1/Attachment는 수정하지 않는다.
