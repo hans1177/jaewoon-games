@@ -10624,6 +10624,8 @@ function RENDERERS.status()
 			metric.Size = UDim2.new(1, -12, 0, 20)
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
+			-- Keep the vertical index compact; the selected tab already exposes its live value.
+			metric.Visible = page == item[2]
 		end
 		return H.attachSectionTabs(bar)
 	end)
@@ -10787,6 +10789,8 @@ function RENDERERS.status()
 		end)
 	end
 	if page == "captain" then
+		-- Show the real current advice before optional appearance management.
+		H.counselRows(1)
 		if view.captain and view.captain.step == "done" and view.captain.portrait then
 			add(function()
 				return mkRow(content, "선장 초상화", "현재 선택: " .. (view.captain.portrait:match("([^:]+)$") or "-"), {
@@ -10796,14 +10800,17 @@ function RENDERERS.status()
 				}, 70)
 			end)
 		end
-	H.counselRows(1)
-	if H.visualStatus then H.visualStatus() end
-	add(function() return mkHeader(content, "선박") end)
-	H.statStrip({
-		{ "선체", string.format("%d/%d", ship.hull, ship.maxHull), tone = if ship.hull < ship.maxHull * 0.5 then "bad" else "good" },
-		{ "화물", string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity), tone = "key" },
-		{ "보급품", tostring(ship.supplies), tone = if ship.supplies <= 0 then "bad" else "key" },
-	})
+	-- The four clickable status bars already show hull, crew, supplies and cargo.
+	-- Retain the old numeric strip only as a fallback when the richer renderer is unavailable.
+	if H.visualStatus then
+		H.visualStatus()
+	else
+		H.statStrip({
+			{ "선체", string.format("%d/%d", ship.hull, ship.maxHull), tone = if ship.hull < ship.maxHull * 0.5 then "bad" else "good" },
+			{ "화물", string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity), tone = "key" },
+			{ "보급품", tostring(ship.supplies), tone = if ship.supplies <= 0 then "bad" else "key" },
+		})
+	end
 	-- [선장 현황] 현재 배의 역할·갑판 대포·개조 효과를 숫자와 설명으로 연결한다.
 	add(function()
 		local kind = if ship.steam then "증기선 · 석탄 " .. tostring(ship.fuelPerDay) .. "개/일"
@@ -10814,40 +10821,52 @@ function RENDERERS.status()
 				{ text = "조선소 비교", color = COLORS.blue, onClick = function() openTab("yard", nil, nil, "compare") end },
 			}, 110)
 	end)
-	add(function() return mkHeader(content, "해전 카드 지원 (자동)") end)
 	add(function()
 		local lines = view.navalSupport or {}
 		local text = if #lines > 0 then table.concat(lines, "\n") else "덱에 근접·사격·포 카드를 넣으면 해전에서 자동으로 거들어요."
-		return mkRow(content, "내 덱이 해전을 돕는 효과", text .. "\n해전에서는 카드를 직접 내지 않아요. 카드 배틀은 전투 본부에서 해요.", {
+		return mkRow(content, "해전 카드 지원 (자동)", text .. "\n해전에서는 카드를 직접 내지 않아요. 카드 배틀은 전투 본부에서 해요.", {
 			{ text = "덱 짜기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck() end end },
 		}, 110)
 	end)
 	end
 	if page == "cards" then
+		local book = view.cardbook or {}
+		local reward = book.routine or {}
+		local pending = reward.practiceCredit or (reward.duelCredits or 0) > 0 or reward.tavern ~= nil
+			or (type(book.pick) == "table" and #book.pick > 0)
+		if pending then
+			add(function()
+				local claimRow = mkRow(content, "미수령 카드 보상", "카드 상자에서 한 장을 선택해요.", {
+					{ text = "카드 상자", color = COLORS.gold, onClick = function() H.openCardAcquisition(nil, nil, "box") end },
+				}, 76)
+				claimRow.Name = "CaptainPendingCardReward"
+				return claimRow
+			end)
+		end
 		add(function()
-			local book = view.cardbook or {}
-			local reward = book.routine or {}
-			local pending = reward.practiceCredit or (reward.duelCredits or 0) > 0 or reward.tavern ~= nil
-				or (type(book.pick) == "table" and #book.pick > 0)
-			local row = mkRow(content, "내 카드 · 선장실",
-				string.format("현재 편성 %d장 · 보유 카드와 강화를 관리해요.", #(book.deck or {}))
-					.. (if pending then "\n미수령 카드 보상 있음 · 카드 상자에서 한 장 선택" else "\n기본 카드 상자 · 180코인"),
+			local row = mkRow(content, "보유 카드 · 덱 " .. tostring(#(book.deck or {})) .. "장",
+				"보유 카드와 강화를 관리하고 전투에 사용할 덱을 편성해요.",
 				{
 					{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
 					{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
-					{ text = "이야기", color = COLORS.green, onClick = function() H.openCardAcquisition() end },
-					{ text = "물품 상자", color = COLORS.paper, onClick = function() H.openShipShop("gear") end },
-				}, 100)
+				}, 86)
 			row.Name = "CaptainCardEntry"
 			return row
 		end)
 		-- 카드전에서 분리한 수집·작전실 기능은 기존 선장실 카드 구역에 둔다.
 		add(function()
-			return mkRow(content, "카드 기록과 보급", "지도자와 덱 현황 · 소장 원화 · 기본 카드 상자", {
+			return mkRow(content, "카드 기록", "지도자와 덱 현황 · 소장 원화", {
 				{ text = "작전실", color = COLORS.blue, onClick = function() H.openDeck(true, "hub") end },
 				{ text = "원화 도감", color = COLORS.paper, onClick = function() openTab("encyclopedia") end },
-				{ text = "카드 상자", color = COLORS.gold, onClick = function() H.openCardAcquisition(nil,nil,"box") end },
-			}, 86)
+			}, 76)
+		end)
+		add(function()
+			local actions = {
+				{ text = "이야기", color = COLORS.green, onClick = function() H.openCardAcquisition() end },
+				{ text = "물품 상자", color = COLORS.paper, onClick = function() H.openShipShop("gear") end },
+			}
+			if not pending then table.insert(actions, 1, { text = "카드 상자", color = COLORS.gold, onClick = function() H.openCardAcquisition(nil, nil, "box") end }) end
+			return mkRow(content, "카드 획득 · 보급", "기본 카드 상자 · 180코인", actions, 86)
 		end)
 	end
 	if page == "fleet" then
