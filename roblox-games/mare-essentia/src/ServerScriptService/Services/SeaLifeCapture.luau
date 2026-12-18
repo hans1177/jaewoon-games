@@ -58,7 +58,7 @@ return function(D, S)
 		elseif entry.captureClass ~= "large" or not entry.behavior or entry.requiredLifeStage ~= "adult" then
 			return nil
 		end
-		local key = entry.modelAssetKey
+		local key = entry.modelAssetKey or entry.candidateModelAssetKey
 		local assetId = key and D.AssetIds[key]
 		local digest = approval.sourceSha256
 		if type(key) ~= "string" or not key:match("^Animals/[%w_%-]+$") or key == entry.ambientModelAssetKey
