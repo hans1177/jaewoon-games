@@ -18,6 +18,24 @@ local scholar={
 	["seville-festival"]={"인쇄공","두 집의 후렴이 다르니 어느 하나만 책에 실으면 될까요?","두 노래는 각각 누가 어디에서 불렀는지 적었습니다.","같은 축제를 누구에게서 배웠는지도 물어보겠습니다.","옛 필사본과 광장의 두 후렴을 나란히 기록했어요.","다른 항구의 노래를 틀린 판본이라 단정하지 않겠습니다.","어느 쪽도 지우지 않았어요. 두 후렴을 각각의 이름과 함께 남겼습니다."},
 }
 
+local independent={
+	q_side_korea_2={"왜관 필사자","혼자 갯벌에 들어가기는 두렵소. 두루미가 내려서는 돌을 먼저 확인해 줍시다.","두루미가 부채의 돌 쪽에 섰지만 다른 길은 여전히 물 아래요. 펼치는 순서를 다시 봅시다."},
+	q_side_korea_3={"왜관 필사자","가마우지가 머무는 물과 두루미가 딛는 자리를 비교하시오.","부채를 반만 펼치니 어머니가 아이를 업고 쉬어 가던 길이 보였소. 돌에 표시를 남기겠소."},
+	q_side_japan_1={"목판공","같은 지명이 거꾸로 찍혔소. 판과 종이를 나란히 보시오.","판이 거꾸로인 건 인쇄 과정이오. 문제는 서로 다른 두 곳이 같은 이름을 쓴다는 것이었소."},
+	q_side_japan_2={"광부","이 돌이 우리 마을에서 나왔소. 은이 없다고 지도에서 빼는 건 옳지 않지.","은이 안 난다고 우리가 인쇄비까지 안 낸 줄 아쇼? 우리 마을도 표에 적어 주시오."},
+	q_side_japan_3={"광부","두 마을에서 나온 은과 구리의 표식을 나눠 볼 수 있겠소?","새 지도에는 두 이름이 모두 남았소. 이제 길을 묻지 않고 두 곳을 찾아갈 수 있겠군."},
+	q_side_malabar_1={"길드 상인","저울추가 깨졌소. 붉은 돌 두 개의 결부터 비교합시다.","색이 같다고 같은 돌이라는 보장은 없소. 무게를 잰 사람의 이름부터 적읍시다."},
+	q_side_malabar_2={"후추 농부","우리 자루는 반얀나무 그늘에서 먼저 달았소. 밭과 계량 자리도 살펴보시오.","시장 저울뿐 아니라 그늘의 첫 기록도 증거로 남겨 주시오."},
+	q_side_malabar_3={"후추 농부","밭에서 잰 값과 말린 뒤의 값이 달라지는 이유를 직접 봐 주시오.","두 무게를 따로 적었소. 장부에 이제 우리 이름도 쓰겠소."},
+	q_side_swahili_2={"스톤 타운 장인","마당에서 정향을 말릴 때 냄새가 돌아오오. 그 시간을 확인해 보시오.","그때를 맞춰 문을 열어 두고 어릴 적 친구에게 쪽지를 보내겠소."},
+	q_side_swahili_3={"스톤 타운 장인","옛 놀이 끝자리였던 맹그로브 물길에서 밀물이 닿는 때를 적어 보시오.","누가 문을 두드렸는지는 아직 모르오. 다음 손님이 오면 이 작은 자리에 앉히리다."},
+	q_side_new_spain_2={"광산 감독","장부마다 물이 사라진 날짜가 다르오. 석공의 달력을 조사해 주시오.","다른 표기라고 그날이 없었던 것은 아니었군. 동생이 쓰던 날짜를 내가 몰랐소."},
+	q_side_new_spain_3={"광산 감독","검은 돌을 가져가기 전에 어디서 왔는지 알아봅시다.","동생 이름을 지우지 않고 내 이름을 옆에 적겠소. 아이들의 말도 혼내지 않으리다."},
+	q_side_dejima_interpreter_1={"치요","두 인수표가 같은 짐인데 다른 이름을 불러요. 창고와 문서가 오간 자리를 봐 주세요.","창고의 수령인과 신고 화주가 달랐어요. 서류보다 구리 자체를 함께 살펴보죠."},
+	q_side_dejima_interpreter_2={"치요","한 표식이 두 방향으로 적혀 있어요. 구리 묶음의 실제 표식을 대조해 주세요.","제가 판에서 본 모양을 그대로 옮겼군요. 도장을 바꾼 증거는 아직 없습니다."},
+	q_side_dejima_interpreter_3={"치요","찍기 전과 찍은 뒤 왼쪽·오른쪽을 확인하고 다음 필사공에게 이유를 남기고 싶어요.","받은 사람과 신고한 사람을 따로 써 둡니다. 제가 거꾸로 본 이유도 이름과 함께 적을게요."},
+}
+
 local function packet(passage,speaker,line,caption)
 	if type(passage)~="string" or passage=="" or not line then return nil end
 	return {prose=if passage==line then {} else {passage},lines={{speaker=speaker,text=line}},
@@ -40,6 +58,8 @@ function E.scholar(id,index,complete,passage,title)
 end
 function E.quest(q,complete,passage)
 	if not q then return nil end
+	local authored=independent[q.id]
+	if authored then return packet(passage,authored[1],authored[if complete then 3 else 2],q.name) end
 	if q.starterGiver and q.speaker and q.line and q.result then
 		-- The real quest giver's own authored opening and result lines are already in Quests.
 		return packet(passage,q.speaker,if complete then q.result else q.line,q.name)
