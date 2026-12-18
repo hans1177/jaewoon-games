@@ -30,6 +30,9 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.FieldWildlifeTracks = require(script.Parent.FieldWildlifeTracks)(D)
 	S.LandHuntOperations = require(script.Parent.LandHuntOperations).new(D, S.State.year)
 	S.LandHuntMaterials = require(script.Parent.LandHuntMaterials)
+	S.landHuntWrite = function(previous, data, stamp, entry, reset)
+		return S.LandHuntMaterials.writeDecision(D, previous, data, stamp, entry, reset)
+	end
 	S.MineralDiscovery = require(script.Parent.MineralDiscovery)(D, S)
 	S.Discovery = require(script.Parent.Discovery)(D, S)
 	S.Facility = require(script.Parent.Facility)(D, S)
