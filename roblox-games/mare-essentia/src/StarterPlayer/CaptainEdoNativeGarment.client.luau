@@ -60,6 +60,7 @@ local coverage = {"UpperTorso","LowerTorso","LeftUpperArm","RightUpperArm","Left
  "LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg"}
 local function eligible(char, old, sourceKey, profile)
  return char and player.Character == char and char.Parent and char:GetAttribute("MareOfficialRigJoints") == 52
+  and not char:GetAttribute("MareCommonCaptainGender")
   and old and old.Parent == char and old.Name == "CaptainOutfit"
   and profile and old:GetAttribute("CaptainSourceKey") == sourceKey
   and (not char:GetAttribute("CaptainDesiredPortrait") or old:GetAttribute("PortraitId") == char:GetAttribute("CaptainDesiredPortrait"))

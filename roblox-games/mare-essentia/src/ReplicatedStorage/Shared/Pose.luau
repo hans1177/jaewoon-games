@@ -2181,8 +2181,14 @@ function Pose.coverSevilleBonnetHair(model, covered)
 	fiber.LocalTransparencyModifier = 1
 end
 
-function Pose.applyRegisteredMobOutfit(model, throttled)
-	if not model or not model.Parent or model:GetAttribute("RigType") ~= "R15" then return false end
+function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
+	-- Common captain trial uses the existing resident fitter, not a second garment solver.
+	if captainGender ~= "male" and captainGender ~= "female" then captainGender = nil end
+	if not model or not model.Parent then return false end
+	if captainGender then
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then return false end
+	elseif model:GetAttribute("RigType") ~= "R15" then return false end
 	-- [기존 모션 루프 재사용] 모바일의 거리별 복식 갱신은 인물마다 2초 이상 간격을 둔다.
 	-- 최초 장착·자산 도착 이벤트는 throttled=false라서 기다리지 않고 바로 갱신된다.
 	if throttled then
@@ -2192,16 +2198,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		model:SetAttribute("NpcOutfitNextCheckAt", now + 2.4 + (tonumber(model:GetAttribute("MotionPersonality")) or 1) * 0.17
 			+ (math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 8) * 0.07)
 	end
-	local npcProfile = model:GetAttribute("NpcAssetProfile")
-	local profile = model:GetAttribute("MobAssetProfile") or npcProfile
-	local npcOutfit = npcProfile ~= nil and model:GetAttribute("MobAssetProfile") == nil
+	local npcProfile = if captainGender then "citizen_" .. captainGender else model:GetAttribute("NpcAssetProfile")
+	local profile = if captainGender then npcProfile else model:GetAttribute("MobAssetProfile") or npcProfile
+	local npcOutfit = captainGender ~= nil or (npcProfile ~= nil and model:GetAttribute("MobAssetProfile") == nil)
 	-- [시대·문화권 보존] 기존 근세 서유럽만 상세 재단복을 착용한다.
-	local year = model:GetAttribute("AppearanceYear")
-	local culture = model:GetAttribute("AppearanceCulture")
+	local year = if captainGender then nil else model:GetAttribute("AppearanceYear")
+	local culture = if captainGender then nil else model:GetAttribute("AppearanceCulture")
 	local citizenResident = npcOutfit and string.find(tostring(profile), "citizen_", 1, true) == 1
 	-- Preserve the fallback through the ordinary fit/LOD pass; suppress only after
 	-- the exact replacement layers have been confirmed below.
-	local sevilleTorso = if citizenResident and model:GetAttribute("AppearancePortId") == "seville"
+	local sevilleTorso = if not captainGender and citizenResident and model:GetAttribute("AppearancePortId") == "seville"
 		then model:FindFirstChild("UpperTorso") else nil
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, false) end
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
@@ -2216,8 +2222,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 	end
 	local eastResident = citizenResident and (culture == "korea" or culture == "china" or culture == "japan")
-	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
-	local suppressHeadwear = npcOutfit and model:GetAttribute("NpcSuppressHeadwear") == true
+	local profession = not captainGender and npcOutfit and model:GetAttribute("AppearanceProfession")
+	local suppressHeadwear = not captainGender and npcOutfit and model:GetAttribute("NpcSuppressHeadwear") == true
 	-- 식민지 전체가 아니라 베라크루스의 네 공사 직군에만 기존 근세 작업복을 사용한다.
 	local detailAllowed = npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
 		and (EUROPEAN_DETAIL_CULTURES[culture] == true
@@ -2235,6 +2241,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local bossRole = not npcOutfit and model:GetAttribute("FieldBossRole")
 	local bossSpecs = if type(bossRole) == "string" then MOB_OUTFIT_PARTS["boss_" .. bossRole] else nil
 	local specs = bossSpecs or MOB_OUTFIT_PARTS[profile]
+	if captainGender then
+		-- Plain existing peasant body + matching modular arms and legs (added below).
+		-- The existing boot fitter supplies one pair, hair remains the captain hair slot.
+		specs = if captainGender == "female" then {
+			{ "female_peasant_body", "UpperTorso", 1.16, 1.50, 1.22, -0.08 },
+			{ "acc_europe_bonnet", "Head", 1.65, 1.35, 1.65, 0.35 },
+		} else {
+			{ "male_peasant_body", "UpperTorso", 1.18, 1.52, 1.25, -0.08 },
+			{ "captain_source_captain_spain_hat", "Head", 1.38, 1.10, 1.38, 0.25 },
+		}
+	end
 	if not specs then return false end
 	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
 	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
@@ -2307,7 +2324,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local cultureHair = nil
 	local missing = {}
 	-- 복장과 머리쓰개는 같은 주민 성별을 사용한다.
-	local gender = npcOutfit and model:GetAttribute("AppearanceGender")
+	local gender = captainGender or (npcOutfit and model:GetAttribute("AppearanceGender"))
 	if npcOutfit and gender ~= "male" and gender ~= "female" then
 		gender = string.match(tostring(npcProfile), "_(%a+)$")
 	end
@@ -3685,6 +3702,26 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				elseif residentHeadFit and defaultImportGray then
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end
+				-- The common pilot deliberately uses a plain cloth palette only when the
+				-- imported peasant fabric has no material maps and is engine-default gray.
+				-- Preserve any authored color/texture and never tint skin, hands or metal.
+				if captainGender and not textured and defaultImportGray
+					and assetName:match("^" .. captainGender .. "_peasant_") then
+					local piece = part.Name:lower()
+					if not piece:find("skin", 1, true) and not piece:find("regular", 1, true)
+						and not piece:find("hand", 1, true) and not piece:find("metal", 1, true)
+						and not piece:find("leather", 1, true) and (not assetName:match("_arms$") or piece:find("peasant", 1, true)) then
+						part.Material = Enum.Material.Fabric
+						part.Color = if assetName:match("_legs$") then Color3.fromRGB(100, 78, 58)
+							elseif captainGender == "female" then Color3.fromRGB(173, 145, 113) else Color3.fromRGB(190, 166, 131)
+						part.Reflectance = 0
+					end
+				end
+				if captainGender and assetName == "captain_source_captain_spain_hat" and not textured and defaultImportGray then
+					part.Color = Color3.fromRGB(93, 70, 49)
+					part.Material = Enum.Material.Fabric
+					part.Reflectance = 0
+				end
 				-- 원본 재질과 기본 회색을 먼저 판별한 뒤 천에만 지역·개인별 색을 섞는다.
 				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
 					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
@@ -3795,6 +3832,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			table.insert(missing, assetName .. ":fit_failed:" .. string.sub(reason, 1, 72))
 			skin:Destroy()
 		end
+	end
+	if captainGender then
+		-- Return before any resident accessory cleanup / fallback-body visibility changes.
+		model:SetAttribute("OutfitMissing", if #missing > 0 then table.concat(missing, ",") else nil)
+		return attached == #specs and #missing == 0
 	end
 	if npcOutfit then
 		if cultureVisible then model:SetAttribute("NpcCultureOutfit", culture)

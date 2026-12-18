@@ -695,6 +695,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		character:SetAttribute("MareWardrobeEquipped", nil)
 		character:SetAttribute("MareHiddenBundledAccessory", nil)
 		character:SetAttribute("MareSharedHairKey", nil)
+		character:SetAttribute("MareCommonCaptainGender", nil)
 		return
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
@@ -715,6 +716,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 			gender = if tonumber(v2Index) <= 3 then "female" else "male"
 		end
 	end
+	-- A reversible common outfit pilot, independent of saved portrait/wardrobe choices.
+	character:SetAttribute("MareCommonCaptainGender", if gender == "male" or gender == "female" then gender else nil)
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
 	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
@@ -740,7 +743,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		end
 	end
 	-- Only the verified Seville starter appearance; other portraits, places and equipped outfits keep their existing flow.
-	character:SetAttribute("CaptainSevilleV33Pilot", if sevilleV37RuntimePlace()
+	character:SetAttribute("CaptainSevilleV33Pilot", if not character:GetAttribute("MareCommonCaptainGender") and sevilleV37RuntimePlace()
 		and D.AssetIds["People/captain_source_spain_v37"] == 87425917944754
 		and nationId == "spain" and nation and state.portId == nation.startPort
 		and portrait == "hv2:spain:01" and not chosenWardrobe then true else nil)
