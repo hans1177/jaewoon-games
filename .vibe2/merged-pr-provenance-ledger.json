@@ -603765,11 +603765,150 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_9290bd60c2e731b861e897c3",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20017",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "24e3cf494f6753c7cf093a03e06808beb8319dc9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20017,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-animal-exact-runtime-link-251218",
+        "baseSha": "24e3cf494f6753c7cf093a03e06808beb8319dc9",
+        "headSha": "e5b3b0faca0c13b9363e8ff2252deae34ae26181",
+        "mergeCommitSha": "edad35659120335f5f070be0f2c8af39b8aa2b5e",
+        "mergedAt": "2026-12-18T01:20:10Z",
+        "authorLogin": "hans1177",
+        "titleHash": "dfeb005fdb45505c640a97b4c9bd98abda025f4d91cea47dd0a5f2c22df3be6a",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-animal-exact-runtime-link-251218",
+        "candidateSha": "e5b3b0faca0c13b9363e8ff2252deae34ae26181"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 207,
+        "deletedLineCount": 60,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/default.project.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureCatalog.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/CaptainInitialSpawn.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/FieldWildlifeTracks.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/SeaLifeCapture.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainCommonWardrobe.client.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/default.project.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/SeaLifeCaptureCatalog.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/CaptainInitialSpawn.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/FieldWildlifeTracks.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/SeaLifeCapture.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainCommonWardrobe.client.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20017",
+        "merge-commit:edad35659120335f5f070be0f2c8af39b8aa2b5e",
+        "base-main:24e3cf494f6753c7cf093a03e06808beb8319dc9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4430
+    "total": 4431
   }
 }
