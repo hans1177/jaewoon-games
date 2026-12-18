@@ -303,7 +303,7 @@ local function schoolControls(gui, offer, send)
 			signal = (if target < 0 then "왼쪽" else "오른쪽") .. " · 살아남은 떼에 그물을 한 번 더 던질 수 있어요"
 			if r.survivorUsed or (r.use == "cargo" and r.cargoRemaining == 0) then
 				signal = string.format("조업 완료 · %s %d", storage, r.saved)
-				action.Text = "길을 계속 갑니다"
+				intent, action.Text = "leave", "길을 계속 갑니다"
 			else
 				intent, side, action.Text = if lane == target then "cast" else nil, target, "남은 떼에 그물"
 			end
