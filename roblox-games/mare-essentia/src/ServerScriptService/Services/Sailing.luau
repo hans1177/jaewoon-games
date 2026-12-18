@@ -112,14 +112,16 @@ return function(D, S)
 			spout = run.spout, dive = run.dive, recover = run.recover, untilTime = run.untilTime,
 			target = run.target, readyAt = run.readyAt, primaryUsed = run.primaryUsed, net = run.net and run.net.kind,
 			netReady = run.net and run.net.ready, tookLarge = run.tookLarge, survivorUsed = run.survivorUsed,
-			cargoChoice = run.cargoChoice, use = run.use,
+			cargoChoice = run.cargoChoice, use = run.use, manualOnly = run.manualOnly == true,
 			netId = run.net and run.net.ordinal,
 			cargoRemaining = if run.use == "cargo" then math.min(MAX_SCHOOL_CARGO - run.saved, schoolCargoRoom(state)) else nil,
 		}
 	end
 
 	local function closeSchool(state, run)
-		if run.stage == "offer" then
+		-- The new voluntary livelihood track earns supplies only through actual net retrieval.
+		-- The old spontaneous voyage event still supports delegating to the crew.
+		if run.stage == "offer" and not run.manualOnly then
 			run.saved = schoolSupplies(state, run.amount)
 		end
 		run.stage, run.net = "done", nil
@@ -410,8 +412,10 @@ return function(D, S)
 		local event = D.Voyage.rollEvent(ctx.rng, plan.days, weather.id, krakenRoute)
 		-- Voluntary livelihood fishing only turns an otherwise uneventful voyage into
 		-- an ordinary supply shoal. No combat, storm or story event is replaced.
-		if p.basicFishery == true and pursuit and pursuit.open and not p.storyQuestId
-			and trackedSchoolAssets(ctx) and (event.kind == "none" or event.kind == "calm") then
+		local manualLivelihood = p.basicFishery == true and pursuit and pursuit.open and not p.storyQuestId
+		local ordinaryEvent
+		if manualLivelihood and trackedSchoolAssets(ctx) and (event.kind == "none" or event.kind == "calm") then
+			ordinaryEvent = event
 			event = { kind = "school", amount = 10 }
 		end
 
@@ -496,10 +500,17 @@ return function(D, S)
 				local amount = math.max(0, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies))
 				if amount >= 2 then
 					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0, hidden = pursuit ~= nil,
+						manualOnly = manualLivelihood == true,
 						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
 						largeSide = if (state.day + event.amount) % 2 == 0 then -1 else 1 }
 				end
 			end
+		end
+		-- A synthetic livelihood school must not become an automatic supply reward if
+		-- the manual scene cannot be offered (assets, capacity, competing encounter).
+		if ordinaryEvent and not schoolRun then
+			events[1], event = ordinaryEvent, ordinaryEvent
+			ordinaryEvent = nil
 		end
 		for i, ev in events do
 			local event = ev
@@ -531,7 +542,7 @@ return function(D, S)
 					local n = schoolSupplies(state, math.min(event.amount, S.State.maxSupplies() - state.ship.supplies - reserved))
 					table.insert(msgs, string.format("물고기떼를 만나 그물을 던졌다! 보급품 +%d", n))
 				end
-				moraleAdd(6)
+				if i ~= 1 or not ordinaryEvent then moraleAdd(6) end
 			elseif event.kind == "merchant" then
 				-- 상선 조우: 도착 후 어떻게 대할지 고른다 (VoyageChoice)
 				state.voyageChoice = { kind = "merchant", amount = event.amount }
@@ -727,7 +738,9 @@ return function(D, S)
 
 		-- 바다에서 만난 생물·현상·전설 (해상 도감 카드)
 		do
-			local seaCard = D.SeaCards.roll(from.lat, from.lon, to.lat, to.lon, event.kind, days, ctx.rng, state.discovered)
+			-- A voluntary synthetic school is not an observed wildlife card. Preserve the
+			-- normal voyage roll's category until actual fishing interaction settles.
+			local seaCard = D.SeaCards.roll(from.lat, from.lon, to.lat, to.lon, (ordinaryEvent or event).kind, days, ctx.rng, state.discovered)
 			-- 실제 유령선 전투가 시작될 경우 같은 항해에서 먼저 도감을 주지 않는다.
 			-- 싸우지 않은 기존 안개 조사 및 다른 해상 발견 확률은 그대로다.
 			if seaCard and not (state.seaBoss == "ghost_ship" and seaCard == D.Bosses.ById.ghost_ship.cardId) then

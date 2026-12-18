@@ -46,8 +46,20 @@ function Panel.render(parent, data, ui)
 		return
 	end
 	local title = if data.quest and data.quest.siteId == data.siteId then data.quest.title else data.name
-	local text = { data.name .. " · " .. tostring(data.specialtyName) .. " · " .. tostring(data.productName),
-		string.format("운영 자리 %d/%d · 농장 경험 %d", data.count, data.unlocked, data.xp) }
+	local text = {}
+	-- The current real task comes first; storage and progression counts remain secondary.
+	local actionText
+	if data.actionReady then
+		if data.canReport then actionText="실습 몫 제출"
+		elseif data.canGather then actionText=if data.specialty=="livestock" then "생산물 거두기" else "수확"
+		elseif data.canTend then actionText=label(data)
+		elseif data.canPlant then actionText=if data.specialty=="livestock" then "돌봄 시작" elseif data.orchard then "과수원 관리 시작" else "재배 시작"
+		elseif data.canOpen then actionText="농장 열기"
+		elseif data.canPermit then actionText="운영권 실습" end
+	end
+	if actionText then table.insert(text,"지금 할 일 · "..actionText) end
+	table.insert(text,data.name .. " · " .. tostring(data.specialtyName) .. " · " .. tostring(data.productName))
+	table.insert(text,string.format("운영 자리 %d/%d · 농장 경험 %d", data.count, data.unlocked, data.xp))
 	if data.nextXp then table.insert(text, "다음 자리 필요 경험 " .. tostring(data.nextXp)) end
 	if data.quest then
 		if data.quest.siteId == data.siteId and phaseNote(data) then table.insert(text, phaseNote(data))

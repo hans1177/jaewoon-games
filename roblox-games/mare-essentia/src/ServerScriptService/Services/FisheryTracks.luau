@@ -199,7 +199,7 @@ return function(D, S)
 		if rec.state ~= "search" then return false, "진행 중인 추적이 없어요.", project(rec) end
 		if action == "skip" or now >= rec.expires then
 			rec.state = "skipped"
-			local gained = S.Sailing.closeTrackedSchool(state) -- existing passive fallback, never a new reward
+			local gained = S.Sailing.closeTrackedSchool(state) -- only legacy passive voyage fallback; voluntary livelihood requires net retrieval
 			return action == "skip", if action == "skip" then "" else "조업 흔적을 놓쳤어요.", project(rec), nil, gained > 0
 		end
 		local cue = rec.cuesById[payload.cueId]
