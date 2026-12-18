@@ -1022,6 +1022,14 @@ function datamodelEnumValue(def={},desired='Client'){
   const partial=values.find(v=>clean(v).toLowerCase().includes(wanted));
   return partial!==undefined?partial:desired;
 }
+// [MCP 캡처] Play는 Client 데이터모델로 시작한다. screen_capture가 Edit로 해석돼 실패할 때만, 스키마가 선언한 데이터모델 항목을 Client로 바꾼 인자를 돌려준다. 항목이 없으면 null.
+function screenCaptureClientArgs(args,schema){
+  const props=schemaProps(schema||{});
+  const key=Object.keys(props).find(k=>/data.?model|datamodel/i.test(k));
+  if(!key)return null;
+  const def=props[key]||{};
+  return {...args,[key]:Array.isArray(def.enum)?datamodelEnumValue(def,'Client'):'Client'};
+}
 function executeLuauArgs(schema,studioId,code,datamodelType='Client'){
   const args={};setStudioId(args,schema,studioId);
   const props=schemaProps(schema);
@@ -2184,7 +2192,11 @@ export class McpStdioClient{
     return t;
   }
   async call(name,args={}){
-    const result=await this.request('tools/call',{name,arguments:args});
+    let result=await this.request('tools/call',{name,arguments:args});
+    if(name==='screen_capture'&&result?.isError===true&&/Edit datamodel is not available in Play mode/i.test(flattenText(result).join(' '))){
+      const clientArgs=screenCaptureClientArgs(args,this.tools.get(name)?.inputSchema);
+      if(clientArgs)result=await this.request('tools/call',{name,arguments:clientArgs});
+    }
     if(result?.isError===true)throw new Error(`ROBLOX_STUDIO_MCP_TOOL_ERROR:${name}:${flattenText(result).join(' | ').slice(0,1000)}`);
     return result;
   }
