@@ -1,12 +1,12 @@
 {
  "round": 4,
- "checked": 1765,
+ "checked": 1774,
  "total": 2188,
  "average": 98.2,
  "byCategory": {
   "cardart": {
-   "n": 713,
-   "avg": 97.0
+   "n": 722,
+   "avg": 96.8
   },
   "goods": {
    "n": 105,
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797607112,
+ "updated": 1797623265,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -241,6 +241,20 @@
     }
    },
    "at": 1797607113,
+   "state": "RETRY_REQUIRED",
+   "failure": "SOURCE_PROOF_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/copenhagen-ruins": {
+   "revision": "50e3a7592d3a22d86e89b7a802bc555062c65f47",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_site_copenhagen_mid.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797623267,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797623266,
    "state": "RETRY_REQUIRED",
    "failure": "SOURCE_PROOF_REQUIRED"
   }
