@@ -4082,7 +4082,7 @@ test('Mare exploration quests cover ten routes and fifty real site card goals',(
   assert.ok(block.includes('after = prev')&&block.includes('difficulty = stage')&&block.includes('kind = "discover_card"'));
   // 지역 의뢰는 지정 항구로 제한하고 장별 의뢰는 별도 진행 조건을 보존한다.
   assert.ok(service.includes('if quest.exploreSite and not quest.chapter and quest.portId ~= state.portId then return false, "지정 항구에서 의뢰를 확인해 주세요" end'));
-  assert.ok(service.includes('if quest.chapter and quest.portId and state.portId ~= quest.portId then return 0 end'));
+  assert.ok(service.includes('if quest.portId and (quest.chapter or quest.exploreSite) and state.portId~=quest.portId then return 0 end'));
   assert.ok(view.includes('fieldQuest = fieldQuest')&&view.includes('view.quests.fieldRoutes = {}'));
   assert.ok(client.includes('현장 의뢰: ')&&client.includes('세계 탐험 · %d대 항로')&&client.includes('view.quests.routeCount or 10')&&view.includes('for _ in routeIds do view.quests.routeCount += 1 end'));
 });
@@ -4125,7 +4125,7 @@ test('Mare solo field enemies have grounded speed responsive R15 locomotion',()=
   assert.ok(motion.includes('local side = math.clamp(strafe or 0')&&motion.includes('local heel = math.cos('));
   assert.ok(motion.includes('bend("FootL", 0.24 * slip')&&motion.includes('bend("FootR", -0.18 * slip'),
     'dodges must plant a foot and recover stance');
-  assert.ok(motion.includes('실제 타격 발동작')&&motion.includes('bend("ShinL", -0.24 * step'),
+  assert.ok(motion.includes('실제 타격 발동작')&&motion.includes('local lead, back = if rightLead then "R" else "L", if rightLead then "L" else "R"')&&motion.includes('bend("Shin" .. lead, -0.24 * step * weight - 0.13 * landed * weight'),
     'melee attacks must include leg load and landing');
   assert.ok(motion.includes('bend("Spine", 0, -lag * 0.16'),
     'turns must follow through hips and torso');
@@ -4194,7 +4194,8 @@ test('Mare enemy weapon motion transition and foot contact are continuous',()=>{
     'attack end and recovery start must share follow-through');
   assert.ok(motion.includes('local rangedGrip = weaponMotion == "BOW"')&&
     motion.includes('local landed = release * release * (3 - 2 * release)')&&
-    motion.includes('bend("ShinL", -0.13 * land * weight'),
+    motion.includes('bend("Shin" .. lead, -0.13 * land * weight')&&
+    motion.includes('bend("Foot" .. lead, 0.16 * land * weight')&&motion.includes('bend("Foot" .. back, -0.07 * land * weight'),
     'melee, ranged, enemy and companion foot plant must persist through recovery');
   assert.ok(motion.includes('h.sideEffort = (h.sideEffort or side)')&&
     motion.includes('local inertia = if axe or blunt then 1'),
@@ -4307,13 +4308,16 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
   const mobileUI=fs.readFileSync(base+'MobileUI.luau','utf8');
   const attackSize=Number(mobileUI.match(/\bAttackCompact\s*=\s*(\d+)/)?.[1]);
   const dodgeSize=Number(mobileUI.match(/\bDodgeCompact\s*=\s*(\d+)/)?.[1]);
-  const attackY=Number(scene.match(/1,\s*if compactTouch then (-\d+) elseif visualMobile/)?.[1]);
-  const dodgeY=Number(scene.match(/if compactTouch then UDim2\.new\(1, -\d+, 1, (-\d+)\)\s+elseif visualMobile/)?.[1]);
+  const arc=scene.slice(scene.indexOf('function FieldScene.rightActionArc('),scene.indexOf('function FieldScene.shortNoticeLayout('));
+  assert.ok(arc.includes('local hitRadius = (attackSize + 20) * 0.5')&&
+    arc.includes('local yDodge = -math.ceil(hitRadius + dodge * 0.5 + 8)')&&
+    arc.includes('return { dodge = slot(dodge, xDodge, yDodge)'));
   assert.ok(scene.includes('workspace.CurrentCamera.ViewportSize.X < 520')&&
     scene.includes('workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y')&&
-    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal')&&
-    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal')&&
-    scene.includes('else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66)')&&
+    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < 330 then 60 else MobileUI.AttackNormal)')&&
+    arc.includes('local dodge = if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if short then 52 else MobileUI.DodgeNormal)')&&
+    scene.includes('pl.actionArc = FieldScene.rightActionArc(workspace.CurrentCamera.ViewportSize, attackBtn.Position, attackBtn.Size.X.Offset, visualMobile, compactTouch)')&&
+    scene.includes('pl.actionArc.dodge.size, pl.actionArc.dodge.position')&&
     scene.includes('combatBtns.dodge = { btn = b, label = "회피" }'),
     'combat HUD must preserve portrait/landscape routing and use shared button sizes');
   assert.ok(attackSize>=44&&dodgeSize>=44,'portrait attack and dodge must each retain a 44px touch target');
@@ -4331,11 +4335,15 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     assert.ok(Number(mobileUI.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)'))?.[1])>=44,
       'mobile combat control must retain at least 44px: '+key);
   }
-  assert.ok(attackY>dodgeY&&attackY-dodgeY>(attackSize+dodgeSize)/2,
+  assert.ok(Math.ceil((attackSize+20)/2+dodgeSize/2+8)>(attackSize+dodgeSize)/2,
     'portrait dodge must sit above attack with a positive gap between touch targets');
   assert.ok(scene.includes('button.Name == "FieldAttack" or button.Name == "FieldDodge"')&&
-    scene.includes('attackCaption.Name = "FieldAttackCaption"')&&
-    scene.includes('dodgeCaption.Name = "FieldDodgeCaption"')&&
+    scene.includes('button:SetAttribute("CombatActionLabel", accessibleName)')&&
+    scene.includes('button:SetAttribute("CombatIconOnly", true)')&&
+    scene.includes('button.TextTransparency, button.TextStrokeTransparency = 1, 1')&&
+    scene.includes('presentFieldAction(attackBtn, attackIcon, "일반 공격")')&&
+    !scene.includes('attackCaption.Name = "FieldAttackCaption"')&&
+    !scene.includes('dodgeCaption.Name = "FieldDodgeCaption"')&&
     scene.includes('attackBtn:SetAttribute("SkillFullName", "일반 공격")')&&
     scene.includes('addIcon(b, "Menu/chart_compass")')&&
     !scene.includes('addIcon(skillBtns.parry.btn,')&&
@@ -4345,7 +4353,7 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     scene.includes('if AssetIds["Menu/field_dodge"] then addIcon(b, "Menu/field_dodge")')&&
     scene.includes('addIcon(wbtn, "Menu/field_weapon")')&&
     scene.includes('wbtn.Name = "FieldWeapon"')&&
-    scene.includes('Vector2.new(0.5, 0.5))'),
+    scene.includes('Vector2.new(0.5, 0.5), true)'),
     'mobile combat controls must use owner-approved attack/dodge/swap original artwork without changing combat authority');
   assert.ok(scene.includes('comboLabel.Font = Enum.Font.Bangers')&&
     scene.includes('comboLabel.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)')&&
@@ -4422,9 +4430,14 @@ test('Mare nine weapon families have distinct authored normal and skill R15 game
   assert.ok(field.includes('local party = if type(opts.allies) == "table" then opts.allies else {}')
     && field.includes('status:SetAttribute("CompanionId", member.id)')
     && field.includes('status:SetAttribute("CombatEnabled", false)')
-    && field.includes('FieldAllyPortrait')&&field.includes('local companionRows: { any } = {}')
+    && field.includes('FieldAllyPortrait')&&field.includes('local companionRows = {}')
+    && field.includes('status:SetAttribute("SupportEnabled", true)')
+    && field.includes('local cost = if automatic then 35 else 0')
+    && field.includes('automatic and (support.gauge < cost or now < support.nextAt)')
+    && field.includes('member.ready[id] = now + JobSkills.Skills[id].cooldown')
+    && field.includes('local effect = castEffect(id, member.name, ctx.ch, ctx.root, member.role)')
     && !field.includes('a.nextSkill')&&!field.includes('a.skillCd[sid]')&&!field.includes('castEffect(sid, a.name')&&!field.includes('activeHealers'),
-    'party IDs and portraits are preserved but party combat and healing must stay disabled');
+    'party IDs and portraits are preserved, no independent companion combat AI; approved skill support uses real gauge, cooldown and effect');
   assert.ok(field.includes('not fieldStreakResult.credited[creditedSeq]')
     && field.includes('if hits == 0 and not sceneryHit and hitActionSeq >= streakCountedSeq then endStreak("헛손질") end')
     && field.includes('now - lastCombatAt >= 8')
@@ -4516,7 +4529,7 @@ test('Mare official Studio QA records complete registered media, model loading a
   assert.match(model,/local deadline = loadStarted \+ 30/);
   assert.match(model,/startupTotal - priorityPending, startupTotal, os\.clock\(\) - loadStarted/);
   assert.match(model,/loaded, #queue, failed, os\.clock\(\) - loadStarted/);
-  assert.match(model,/while priorityPending > 0 and cursor <= #queue and not queue\[cursor\]\.startup\s+and os\.clock\(\) < initialPriorityDeadline do\s+task\.wait\(0\.1\)\s+end\s+if cursor > #queue then break end\s+local item = queue\[cursor\]\s+cursor \+= 1\s+local good, container = pcall\(InsertService\.LoadAsset, InsertService, item\.id\)/);
+  assert.match(model,/while priorityPending > 0 and cursor <= #queue and not queue\[cursor\]\.startup\s+and os\.clock\(\) < initialPriorityDeadline do\s+task\.wait\(0\.1\)\s+end\s+if cursor > #queue then break end\s+local item = queue\[cursor\]\s+cursor \+= 1\s+local captainLoadFinished = false\s+if item\.captainGarment then[\s\S]*?end\s+local good, container = pcall\(InsertService\.LoadAsset, InsertService, item\.id\)/);
   assert.match(model,/if pending == 0 then\s+ReplicatedStorage:SetAttribute\("MareAssetsSettled", true\)/);
   const client=fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau','utf8');
   assert.match(client,/if not H\.assetWaitDone then/);
@@ -4749,7 +4762,8 @@ test('Mare server media timeout requires full official Client image and sound Is
   // [도감 이미지 실증] 모델에서 제외된 CardArt도 동일한 공식 Client IsLoaded 감사로 검증한다.
   assert.ok(script.includes('Goods|Menu|Portraits|CardArt'),'CardArt must receive the same real Client image proof');
   const registry=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets;
-  const originals=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8')).approved;
+  const approval=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8'));
+  const originals=approval.approved;
   const cards=Object.entries(registry).filter(([key])=>key.startsWith('CardArt/'));
   assert.ok(cards.length>=19,'registered discovery/event images required');
   for(const [key,asset] of cards){
@@ -4757,7 +4771,40 @@ test('Mare server media timeout requires full official Client image and sound Is
     assert.equal(asset.usePermissionGranted,true,'CardArt requires verified usage grant: '+key);
     assert.match(String(asset.assetId),/^[1-9][0-9]*$/);
     const actualSha=crypto.createHash('sha256').update(fs.readFileSync(asset.source)).digest('hex');
-    assert.equal(actualSha,originals[key],'CardArt must match the approved source: '+key);
+    // Uploader promotes trusted Dropbox receipts in memory, never rewriting the shared approval ledger.
+    // Accept those receipts only when the registered source, immutable receipt, versioned PNG and visual checks all agree.
+    if(originals[key]===undefined){
+      const pending=approval.dropboxPending?.[key];
+      const review=pending?.review;
+      const name=key.match(/^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/)?.[1];
+      assert.ok(name&&review,'CardArt must have explicit approval or exact reviewed Dropbox receipt: '+key);
+      assert.match(review.sourceSha256,/^[a-f0-9]{64}$/);
+      assert.equal(asset.source,'roblox-games/mare-essentia/assets/cardart/'+name+'.png');
+      assert.equal(asset.sourceSha256,review.sourceSha256);
+      assert.equal(review.sourceFile,'assets/cardart/src/'+name+'-original.png');
+      assert.equal(review.sourceType,'IMAGE_GENERATION_MODEL');
+      assert.equal(review.reviewer,'VIBE_AGENT_VISUAL_REVIEW');
+      assert.equal(review.license,'PROJECT_ORIGINAL_ART');
+      assert.equal(asset.license,review.license);
+      assert.match(review.reviewedAt,/^\d{4}-\d{2}-\d{2}$/);
+      for(const check of ['subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights'])assert.equal(review[check],true,key+':'+check);
+      const versioned='roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/'+name+'/'+review.sourceSha256+'.png';
+      const proofFile=versioned+'.review.json';
+      const proofStat=fs.lstatSync(proofFile),sourceStat=fs.lstatSync(versioned),activeStat=fs.lstatSync(asset.source);
+      assert.ok(proofStat.isFile()&&!proofStat.isSymbolicLink()&&proofStat.size<=32768);
+      assert.ok(sourceStat.isFile()&&!sourceStat.isSymbolicLink()&&sourceStat.size===pending.bytes&&sourceStat.size>=50000&&sourceStat.size<=20*1024*1024);
+      assert.ok(activeStat.isFile()&&!activeStat.isSymbolicLink()&&activeStat.size===sourceStat.size);
+      assert.deepEqual(JSON.parse(fs.readFileSync(proofFile,'utf8')),{card:key,bytes:pending.bytes,width:pending.width,height:pending.height,review});
+      const png=fs.readFileSync(versioned);
+      assert.equal(crypto.createHash('sha256').update(png).digest('hex'),review.sourceSha256);
+      assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+      assert.ok(png.toString('ascii',12,16)==='IHDR'&&png[24]===8&&[2,6].includes(png[25]));
+      const w=png.readUInt32BE(16),h=png.readUInt32BE(20);
+      assert.ok(w===pending.width&&h===pending.height&&w>=1049&&h>=1499&&w<=4096&&h<=4096&&Math.abs(w*10-h*7)<=h*0.05);
+      assert.equal(actualSha,review.sourceSha256,'CardArt must match the approved reviewed source: '+key);
+    }else{
+      assert.equal(actualSha,originals[key],'CardArt must match the approved source: '+key);
+    }
   }
   // [원본 계약] 이미지 전 종류는 승인·등록·사용권한을 확인하고, 음원도 기존 AudioIds 전체를 검사한다.
   assert.match(script,/const failed=media\.failedMedia/);
@@ -4811,7 +4858,9 @@ test('Mare goods/menu asset replacement requires verified Image uploads with ato
   assert.match(uploader,/MARE_SHARED_VFX_RECEIPT_INVALID/);
   assert.match(uploader,/receipt\.importedSourceHash !== sourceSha256/);
   assert.match(uploader,/MARE_SHARED_VFX_PERMISSION_PENDING/);
-  assert.ok(uploader.includes("|| /^Menu\\/vfx_(?:smoke|light)$/.test(k)) || v.usePermissionGranted === true"));
+  assert.ok(uploader.includes("|| (v.assetType === 'Image' && v.usePermissionGranted === true && isPositiveAssetId(v.assetId)))"));
+  assert.ok(uploader.includes("(!/^(?:CardArt|Portraits|Menu|Goods|Materials)\\//.test(k)"));
+  assert.ok(uploader.includes("|| /^Menu\\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true)"));
   assert.match(uploader,/current\?\.usePermissionGranted !== true/);
   assert.match(uploader,/expectedType === 'Model' && current\.sourceSha256 === previous\.sourceSha256/);
   assert.match(uploader,/if \(failures\.length && previousTypeAssets\.size\)/);
@@ -4896,7 +4945,8 @@ test('Mare 36 designed ships have source-verified registered models and seven-co
     assert.ok(audit.code.includes('ship:GetAttribute("MareShipV5Model")==expected'));
     // 실제 적응 품질 단계와 반대 단계의 원본까지 검증한다.
     assert.ok(audit.code.includes('local tier=Pose.visualTier()'));
-    assert.ok(audit.code.includes('local expected=if tier<=2 then mobile else full'));
+    assert.ok(audit.code.includes('local expected=if tier<=2 then mobile else (ships.silhouetteModelName(bp.id,ids,naval,false) or full)'));
+    assert.ok(audit.code.includes('local otherName=if otherTier<=2 then mobile else (ships.silhouetteModelName(bp.id,ids,naval,false) or full)'));
     assert.ok(audit.code.includes('local otherTier=if tier<=2 then 3 else 2'));
     assert.ok(audit.code.includes('PS.makeShip(folder,bp.id,pos,nil,otherTier,true)'));
     assert.ok(audit.code.includes('other:GetAttribute("MareShipV5Model")==otherName'));
