@@ -1114,9 +1114,14 @@ function Window.mount(root: any, ctx: any)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
 	local headerTitle = label(header, "이야기와 물품 상자", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
 	local closeButton = button(header, "CloseCardAcquisition", "닫기", UDim2.new(1, -88, 0, 6), UDim2.fromOffset(78, 44), EDGE, ctx.close)
-	local summaryButton
-	if ctx.onJournalSummary then
-		summaryButton = button(header, "JournalSummaryButton", "저널 요약", UDim2.new(1, -174, 0, 6), UDim2.fromOffset(80, 44), EDGE, ctx.onJournalSummary)
+	local activities = ctx.initialJournalFocus and ctx.initialJournalFocus.activities == true or false
+	local draw
+	local activityButton
+	if ctx.mountJournalActivities then
+		activityButton = button(header, "JournalActivitiesButton", "활동 안내", UDim2.new(1, -174, 0, 6), UDim2.fromOffset(80, 44), EDGE, function()
+			activities = not activities
+			draw()
+		end)
 	end
 	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
@@ -1126,21 +1131,20 @@ function Window.mount(root: any, ctx: any)
 		local compact=isStoryJournal and size.X>=480 and size.X>size.Y
 		if compact==compactJournalChrome then return end
 		compactJournalChrome=compact
-		-- Close/summary sit beside the existing tabs on the device-safe story surface, never in a reserved header row.
+		-- Close/activities sit beside the existing tabs on the device-safe story surface, never in a reserved header row.
 		header.Visible=not compact
 		local buttonHost=if compact then shell else header
 		closeButton.Parent=buttonHost
 		closeButton.Position=UDim2.new(1,-88,0,if compact then 4 else 6)
-		if summaryButton then
-			summaryButton.Parent=buttonHost
-			summaryButton.Position=UDim2.new(1,-174,0,if compact then 4 else 6)
+		if activityButton then
+			activityButton.Parent=buttonHost
+			activityButton.Position=UDim2.new(1,-174,0,if compact then 4 else 6)
 		end
 		tabs.Position=UDim2.fromOffset(8,if compact then 4 else 58)
-		tabs.Size=UDim2.new(1,if compact then (if summaryButton then -184 else -98) else -16,0,if compact then 44 else 43)
+		tabs.Size=UDim2.new(1,if compact then (if activityButton then -184 else -98) else -16,0,if compact then 44 else 43)
 		pane.Position=UDim2.fromOffset(8,if compact then 52 else 105)
 		pane.Size=UDim2.new(1,-16,1,if compact then -60 else -112)
 	end
-	local draw
 	local function readExistingPath(row, selected)
 		-- This changes only the current reading view. No navigation, acceptance or advance is performed.
 		journal, page, targetQuest = false, 1, nil
@@ -1168,7 +1172,7 @@ function Window.mount(root: any, ctx: any)
 	local function drawTabs()
 		clear(tabs)
 		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.32, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
-			if tab ~= "quests" or not journal then tab,journal = "quests",true; draw() end
+			if tab ~= "quests" or not journal or activities then tab,journal,activities = "quests",true,false; draw() end
 		end)
 		button(tabs, "KnowledgeCollectionTab", "지식 수집 보상", UDim2.fromScale(0.34, 0), UDim2.fromScale(0.32, 1), if tab=="knowledge" then GOLD else PANEL, function()
 			if tab~="knowledge" then tab="knowledge"; draw() end
@@ -1181,13 +1185,15 @@ function Window.mount(root: any, ctx: any)
 		if not root.Parent then return end
 		drawTabs()
 		clear(pane)
+		pane.BackgroundColor3 = BACK
 		local isStoryJournal=tab=="quests" and journal
 		layoutJournalChrome(isStoryJournal)
 		headerTitle.Text=if isStoryJournal then "내 저널 · 이야기" else "이야기와 물품 상자"
 		headerTitle.TextTransparency=if isStoryJournal then 1 else 0
-		if summaryButton then
-			summaryButton.Visible = isStoryJournal
-			headerTitle.Size = UDim2.new(1, if summaryButton.Visible then -190 else -104, 1, 0)
+		if activityButton then
+			activityButton.Visible = isStoryJournal
+			activityButton.Text = if activities then "활동 닫기" else "활동 안내"
+			headerTitle.Size = UDim2.new(1, if activityButton.Visible then -190 else -104, 1, 0)
 		end
 		if tab == "box" then
 			label(pane, "카드 · 개인물품 · 의상", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
@@ -1233,6 +1239,12 @@ function Window.mount(root: any, ctx: any)
 			return
 		end
 		if journal then
+			if activities and ctx.mountJournalActivities then
+				pane.BackgroundColor3 = Color3.fromRGB(237, 220, 179)
+				ctx.mountJournalActivities(pane)
+				return
+			end
+			pane.BackgroundColor3 = BACK
 			mountJournal(pane,ctx,journalState,readExistingPath,{connect=connect})
 			return
 		end
