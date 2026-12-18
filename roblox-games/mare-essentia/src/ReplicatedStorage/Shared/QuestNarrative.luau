@@ -40,4 +40,33 @@ function Narrative.forStage(questId: unknown, nodeId: unknown, status: unknown):
 	if status == "active" or status == "available" then return e.opened end
 	return nil
 end
+-- A second source is the existing exact quest writer's opening/ending (never generated fallback).
+function Narrative.forQuest(quests: any, id: unknown, status: unknown): Scene?
+	local structured=Narrative.forStage(id,id,status)
+	if structured then return structured end
+	if type(id)~="string" or (status~="done" and status~="active" and status~="available") then return nil end
+	if type(quests.AuthoredStory)~="function" then return nil end
+	local writer: (string, boolean) -> string? = quests.AuthoredStory
+	local passage=writer(id :: string,status=="done")
+	if type(passage)~="string" or passage=="" then return nil end
+	return {prose={passage},lines={}}
+end
+-- Presentation retains every authored paragraph/dialogue and identifies speakers; never mutates state.
+function Narrative.presentation(scene: Scene?): ({string}, {string})
+	local lines: {string}, speakers: {string} = {}, {}
+	if not scene then return lines, speakers end
+	for _, paragraph in scene.prose or {} do
+		if type(paragraph) == "string" and paragraph ~= "" then
+			table.insert(lines, paragraph)
+			table.insert(speakers, "이야기")
+		end
+	end
+	for _, line in scene.lines or {} do
+		if type(line.text) == "string" and line.text ~= "" and type(line.speaker) == "string" then
+			table.insert(lines, line.text)
+			table.insert(speakers, line.speaker)
+		end
+	end
+	return lines, speakers
+end
 return Narrative
