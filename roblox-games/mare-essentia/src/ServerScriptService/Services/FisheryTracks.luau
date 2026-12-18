@@ -52,7 +52,7 @@ return function(D, S)
 	-- this port can attempt on a later voluntary manual voyage.
 	function T.guide(state, ctx, portId)
 		local fishery = S.Harbor.fishery(state, portId)
-		if not fishery or not fishery.open or not ctx or portId ~= state.portId then return fishery end
+		if not fishery or (not fishery.basicOpen and not fishery.open) or not ctx or portId ~= state.portId then return fishery end
 		local schoolReady = false
 		if type(ctx.fisherySchoolReady) == "function" then
 			local ok, ready = pcall(ctx.fisherySchoolReady)
@@ -61,8 +61,8 @@ return function(D, S)
 		local capture = S.SeaLifeCapture
 		fishery.activities = {
 			shoal = if schoolReady then "ready" else "model",
-			capture = if capture and capture.guideStatus then capture.guideStatus(ctx.seaLifeCapture) else "provider",
-			rare = rareGuideStatus(state, ctx, portId),
+			capture = if not fishery.open then "development" elseif capture and capture.guideStatus then capture.guideStatus(ctx.seaLifeCapture) else "provider",
+			rare = if not fishery.open then "development" else rareGuideStatus(state, ctx, portId),
 		}
 		return fishery
 	end
@@ -74,10 +74,10 @@ return function(D, S)
 			or state.portId ~= portId or type(state.campaignId) ~= "string"
 			or state.pendingBattle or state.war then return plan end
 		local ok, fishery = pcall(S.Harbor.fishery, state, portId)
-		if not ok or type(fishery) ~= "table" or fishery.portId ~= portId or fishery.open ~= true then return plan end
+		if not ok or type(fishery) ~= "table" or fishery.portId ~= portId or (fishery.basicOpen ~= true and fishery.open ~= true) then return plan end
 		local issued, id = pcall(ctx.fisheryTrackId)
 		if not issued or not idOK(id) then return plan end
-		plan.open, plan.id = true, id
+		plan.open, plan.id, plan.advanced = true, id, fishery.open == true and p.basicFishery ~= true
 		return plan
 	end
 
@@ -108,14 +108,14 @@ return function(D, S)
 		local open = plan.open == true and now ~= nil and clearRoute(state) and from == plan.origin
 			and to == state.portId and state.voyageEvent ~= nil and type(state.campaignId) == "string"
 		local rec = { id = plan.id, event = state.voyageEvent, route = route, campaign = state.campaignId, to = state.portId,
-			ctx = ctx, state = if open then "search" else "closed", at = now,
+			ctx = ctx, advanced = plan.advanced == true, state = if open then "search" else "closed", at = now,
 			expires = if now then now + LIFETIME else 0, cues = {}, cuesById = {} }
 		active[state] = rec -- opted-in closed receipt suppresses native auto-entry too
 		if not open then S.Sailing.closeTrackedSchool(state); return end
 		if schoolSide == -1 or schoolSide == 1 then
 			put(rec, { id = "shoal", kind = "shoal", side = schoolSide, signal = "split" })
 		end
-		local signal = rare and signals[rare.cardId]
+		local signal = rec.advanced and rare and signals[rare.cardId]
 		if signal and (rare.side == -1 or rare.side == 1) then
 			put(rec, { id = "rare", kind = "rare", side = rare.side, signal = signal.first,
 				signal2 = signal.second, hintSide = if rare.lookout == true then rare.side else nil })
@@ -124,7 +124,7 @@ return function(D, S)
 
 	function T.allowOrdinaryPreparation(state)
 		local rec = current(state)
-		return active[state] == nil or (rec ~= nil and rec.state == "search")
+		return active[state] == nil or (rec ~= nil and rec.advanced and rec.state == "search")
 	end
 
 	local function ordinaryEntry(state, ctx)
@@ -141,7 +141,7 @@ return function(D, S)
 
 	function T.includeOrdinary(state, ctx)
 		local rec = current(state)
-		if not rec or rec.state ~= "search" or not ordinaryEntry(state, ctx) then return end
+		if not rec or not rec.advanced or rec.state ~= "search" or not ordinaryEntry(state, ctx) then return end
 		local side = if string.byte(rec.id, 1) % 2 == 0 then -1 else 1
 		put(rec, { id = "capture", kind = "ordinary", side = side, signal = "v_wake" })
 	end
@@ -218,7 +218,7 @@ return function(D, S)
 
 		local entry
 		if cue.kind == "shoal" then
-			local school = S.Sailing.activateTrackedSchool(state, ctx, now)
+			local school = S.Sailing.activateTrackedSchool(state, ctx, now, rec.advanced)
 			if school then entry = { kind = "shoal", school = school } end
 		elseif cue.kind == "rare" then
 			local rare = S.Sailing.activateTrackedRare(state, ctx, now)

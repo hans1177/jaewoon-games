@@ -3724,12 +3724,18 @@ do
 				goal("항구 생활 · 교역·투자·조업", table.concat({
 					"교역: 항구마다 시세가 달라요. 현지 상품을 사고 다른 항구의 판매가를 비교해 보세요.",
 					"투자: 건설·행정에서 교역소에 투자하면 항구가 발전해요.",
-					"조업: 생선을 생산하는 항구가 발전하면 직접 항해 중 수면 흔적을 따라가 조업할 수 있어요.",
+					"조업: 첫 해안 항구부터 직접 항해 중 어군을 찾아 보급품을 얻어요. 생선 적재·대형 조업은 항구 발전 후 열려요.",
 				}, "\n"), nil, COLORS.gold)
 				todo += 1
 			elseif localFishery then
 				if not fishery.open then
 					local card = goal("수산업 · 항해 추적", H.harborFisheryText(fishery), nil, COLORS.gold)
+					if fishery.basicOpen and fishery.activities and fishery.activities.shoal == "ready" then
+						mkButton(card, "생계 조업 항로 보기", COLORS.blue, UDim2.new(1, 0, 0, 44), function()
+							close()
+							H.goAdvice("route")
+						end, true).LayoutOrder = 5
+					end
 					-- The city's own guide already points to this exact build page when relevant.
 					if not cityInvestmentTip or cityInvestmentTip.portId ~= view.player.portId then
 						mkButton(card, "건설·행정 열기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
@@ -6805,7 +6811,7 @@ local playStory
 local renderTitle
 local epilogueMessage = nil
 
-local function sail(portId)
+local function sail(portId, basicFishery)
 	if sailingNow or sceneHold or inField or not (view and view.player and view.ship) then return end
 	if H.facilityRoom then H.facilityRoom.leave("transition") end
 	-- 항구 모델이 준비되기 전에는 서버의 출항 판정을 발생시키지 않는다.
@@ -6861,7 +6867,8 @@ local function sail(portId)
 	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
 	local manualVoyage = player:GetAttribute("ManualHelm") ~= false or firstVisit
 	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage,
-		fisheryTracks=manualVoyage and view.harbor and view.harbor.fishery and view.harbor.fishery.open==true or nil}
+		fisheryTracks=manualVoyage and view.harbor and view.harbor.fishery and (view.harbor.fishery.basicOpen==true or view.harbor.fishery.open==true) or nil,
+		basicFishery=manualVoyage and basicFishery==true or nil}
 	local result=call("Sail",departure)
 	-- 서버 속도 제한("너무 빨라요")에 걸리면 출항이 조용히 사라지던 문제: 잠깐 뒤 몇 번 다시 시도한다
 	for _ = 1, 5 do
@@ -7182,6 +7189,15 @@ local function confirmSail(r)
 	end, true)
 	modeBtn.LayoutOrder = 6
 	paintMode()
+	local localFishery = view.harbor and view.harbor.fishery
+	if localFishery and localFishery.basicOpen and localFishery.activities and localFishery.activities.shoal == "ready" then
+		local fishBtn = mkButton(info, "생계 조업 항해 · 어군 찾기", COLORS.green, UDim2.new(1, -10, 0, 48), function()
+			player:SetAttribute("ManualHelm", true)
+			layer:Destroy()
+			sail(r.id, true)
+		end, true)
+		fishBtn.LayoutOrder = 7
+	end
 	local go = mkButton(card, "닻 올리기", COLORS.gold, UDim2.new(0.58, -16, 0, 50), function()
 		layer:Destroy()
 		sail(r.id)
@@ -10129,7 +10145,7 @@ function RENDERERS.harbor()
 	local fishery = h.fishery
 	if fishery and fishery.portId == view.player.portId then
 		add(function()
-			local actions = if fishery.open then {
+			local actions = if fishery.basicOpen or fishery.open then {
 				{ text = "항로 보기", color = COLORS.blue, onClick = function() openTab("route", nil, nil, nil, true) end },
 			} else {}
 			return mkRow(content, "수산업 · 현지 생선 생산", H.harborFisheryText(fishery), actions, 120)
@@ -30903,6 +30919,7 @@ function H.marineCaptureGuideText(activities)
 		ready = "항해 중 흔적을 만나면 참여 가능",
 		model = "잠김 · 승인된 실물 또는 로딩 확인 전",
 		provider = "잠김 · 검증된 포획 연결 전",
+		development = "잠김 · 생선 생산 항구 발전 후",
 		route = "잠김 · 이 항구에서 이어지는 확인된 항로 없음",
 	}
 	local locked = "잠김 · 아직 확인 전"
@@ -30919,10 +30936,13 @@ function H.harborFisheryText(fishery)
 	if fishery.open then
 		return "수산업 개방 · 항해 중 추적 단서를 만나면 참가 여부를 선택할 수 있어요."
 	end
+	local basic = if fishery.basicOpen and fishery.activities and fishery.activities.shoal == "ready" then "생계 조업 개방 · 출항 준비에서 생계 조업 항해를 선택하세요.\n"
+		elseif fishery.basicOpen then "생계 조업 · 어군 모델 로딩 확인 대기\n" else ""
+	if fishery.advancedEligible == false then return basic .. "대규모 조업은 현지 생선 생산 항구에서 열려요." end
 	local stock = if fishery.productionActive then "현지 생선 생산 중" else "현지 생선 생산 해금 전"
 	local gap = math.max(0, (fishery.nextAt or 0) - (fishery.invested or 0))
 	local investment = if gap > 0 then " · 일반 발전 " .. H.commas(gap) .. "코인 상당 남음" else ""
-	return string.format("수산업 미개방 · 항구 발전 %d/%d단계\n%s%s", fishery.level, fishery.requiredLevel, stock, investment)
+	return basic .. string.format("대규모 조업 미개방 · 항구 발전 %d/%d단계\n%s%s", fishery.level, fishery.requiredLevel, stock, investment)
 end
 
 function H.guideActionLabel(step)
