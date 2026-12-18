@@ -8,7 +8,8 @@ local LIFETIME = 180
 local profiles = table.freeze({
 	stockholm_woods = table.freeze({
 		portId = "stockholm", siteId = "stockholm_woods", cardId = "zoo_elk",
-		species = "alces_alces", animalKey = "Animals/zoo_elk", sceneId = "stockholm_woods_elk",
+		-- The similarly named zoo_elk source is Cervus canadensis; only exact Alces alces is eligible.
+		species = "alces_alces", animalKey = "Animals/am_moose", sceneId = "stockholm_woods_elk",
 		arena = "stockholm_woods_elk_rare",
 		terrainKey = "Terrain/field_stockholm_woods", terrainId = 140008174830480,
 		adventure = 1, investmentLevel = 2,

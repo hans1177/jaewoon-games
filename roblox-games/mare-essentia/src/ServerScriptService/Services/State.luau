@@ -238,6 +238,8 @@ return function(D)
 		for _, qty in state.cargo do
 			total += qty
 		end
+		-- Any legacy draft-only raw stock stays reserved until a real commodity route exists.
+		for _, qty in state._landHuntDeferredCargo or {} do total += qty end
 		return total
 	end
 
@@ -349,6 +351,13 @@ return function(D)
 					s.basis[goodId] = num(type(saved.basis) == "table" and saved.basis[goodId], 0, 0, 1e6)
 				end
 			end
+		end
+
+		-- Preserve earlier draft-only raw names in the original cargo/basis save fields,
+		-- but do not expose unknown goods or turn them into unrelated rewards.
+		do
+			local cargo, basis = LandHuntMaterials.deferredCargo(D, saved)
+			if next(cargo) then s._landHuntDeferredCargo, s._landHuntDeferredBasis = cargo, basis end
 		end
 
 		if type(saved.discovered) == "table" then
@@ -1335,6 +1344,13 @@ return function(D)
 			ship = table.clone(ship)
 			ship.supplies = math.min(MAX_SUPPLIES, ship.supplies + school.amount)
 		end
+		local cargo, basis = state.cargo, state.basis
+		if state._landHuntDeferredCargo then
+			cargo, basis = table.clone(cargo), table.clone(basis)
+			for goodId, qty in state._landHuntDeferredCargo do
+				cargo[goodId], basis[goodId] = qty, state._landHuntDeferredBasis[goodId]
+			end
+		end
 		local cardbook = state.cardbook and table.clone(state.cardbook)
 		if cardbook then
 			if cardbook.owned then cardbook.owned = table.clone(cardbook.owned) end
@@ -1355,8 +1371,8 @@ return function(D)
 			startYear = state.startYear,
 			portId = state.portId,
 			ship = ship,
-			cargo = state.cargo,
-			basis = state.basis,
+			cargo = cargo,
+			basis = basis,
 			discovered = state.discovered,
 			farmOperator = FarmOperations.restore(state.farmOperator, D.Ports, D.FarmCultivationPrograms),
 			potatoStudies = if D.PotatoCultivation then D.PotatoCultivation.restore(D, state.potatoStudies, state.discovered, state.day) else nil,
