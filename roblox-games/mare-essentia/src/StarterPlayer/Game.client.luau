@@ -17712,6 +17712,15 @@ workspace:GetAttributeChangedSignal("DevSail"):Connect(function()
 	end
 end)
 
+-- 필수 입문 안내가 화면의 소유권을 가진다. 서버 단계 사이에 대화창이 잠시 없어도 연출을 시작하지 않는다.
+function H.introPresentationBlocked(pg)
+	local captain = view and view.captain
+	return newGameMode or H.titleMenuOpen or H.openingPending or H.startupIntroLock
+		or (captain and captain.step ~= "done") or H.introPortraitSubmitting
+		or pg:FindFirstChild("IntroDialog", true) or pg:FindFirstChild("IntroWindow", true)
+		or pg:FindFirstChild("PortraitReveal", true)
+end
+
 -- 퀘스트 이야기: 새 의뢰가 일지에 적히거나 끝났을 때, 그 이야기를 대화창 이벤트 씬으로 들려준다 (여러 개면 차례로).
 do
 	local playing = false
@@ -17745,10 +17754,8 @@ do
 				while #pending > 0 do
 					-- 출항 전 사건은 완료하고, 바다·전투 중 사건은 뒤로 미룬다.
 					while inField or (sceneHold and not departureEventPhase) or workspace:GetAttribute("VoyageActive")
-						or (pending[1].scholarMail and (newGameMode or H.titleMenuOpen or H.openingPending or H.startupIntroLock
-							or H.questResultQueueRunning or player.PlayerGui:FindFirstChild("IntroDialog", true)
-							or player.PlayerGui:FindFirstChild("IntroWindow", true)
-							or player.PlayerGui:FindFirstChild("DeckBuilder") or player.PlayerGui:FindFirstChild("CardBattle")))
+						or H.introPresentationBlocked(player.PlayerGui)
+						or (pending[1].scholarMail and (player.PlayerGui:FindFirstChild("DeckBuilder") or player.PlayerGui:FindFirstChild("CardBattle")))
 						or H.sceneBusy or player.PlayerGui:FindFirstChild("StoryScene", true)
 						or player.PlayerGui:FindFirstChild("WonderScene", true)
 						or player.PlayerGui:FindFirstChild("QuestResult") or player.PlayerGui:FindFirstChild("QuestTalk")
@@ -18510,7 +18517,7 @@ do
 			local pg = player:WaitForChild("PlayerGui")
 			while #H.worldEventQueue > 0 and player.Parent do
 				local a = table.remove(H.worldEventQueue, 1)
-				while player.Parent and (newGameMode or sceneHold or H.sceneBusy or H.questScenesPlaying
+				while player.Parent and (H.introPresentationBlocked(pg) or sceneHold or H.sceneBusy or H.questScenesPlaying
 					or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true)
 					or pg:FindFirstChild("HistoryEvent", true) or pg:FindFirstChild("CardGain") or pg:FindFirstChild("CardFan")
 					or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene") or inField) do
@@ -20144,9 +20151,9 @@ do
 			while #H.questResultQueue > 0 and player.Parent do
 				local d = table.remove(H.questResultQueue, 1)
 				while player.Parent and H.startRewardsWaitingForHarbor(pg) do task.wait(0.2) end
-				while player.Parent and (inField or newGameMode or sceneHold or H.sceneBusy or H.questScenesPlaying
+				while player.Parent and (inField or H.introPresentationBlocked(pg) or sceneHold or H.sceneBusy or H.questScenesPlaying
 					or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("CardGain")
-					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("WorldEventScene") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("IntroDialog")) do
+					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("WorldEventScene") or pg:FindFirstChild("QuestTalk")) do
 					task.wait(0.3)
 				end
 				if not player.Parent then break end
@@ -21864,9 +21871,9 @@ do
 			local pg = player:WaitForChild("PlayerGui")
 			for i, q in fresh do
 				if i > 2 then break end -- 한꺼번에 여러 개 받으면 앞의 둘만(나머지는 일지에)
-				while player.Parent and (newGameMode or sceneHold or H.sceneBusy or H.questScenesPlaying
+				while player.Parent and (H.introPresentationBlocked(pg) or sceneHold or H.sceneBusy or H.questScenesPlaying
 					or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("CardGain")
-					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("WorldEventScene") or inField) do
+					or pg:FindFirstChild("CardFan") or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene") or inField) do
 					task.wait(0.3)
 				end
 				if not player.Parent then return end
@@ -32450,12 +32457,21 @@ end
 				function(v)
 					local name = c.name or "선장"
 					local mine = dlg
+					H.introPortraitSubmitting = true
 					local r = call("IntroPortrait", { portrait = v })
 					if r and r.ok then
 						if dlg == mine then closeDlg() end
 						task.spawn(function()
-							reveal(v, name)
+							local ok, err = pcall(reveal, v, name)
+							H.introPortraitSubmitting = false
+							if not ok then
+								local failed = player.PlayerGui:FindFirstChild("PortraitReveal")
+								if failed then failed:Destroy() end
+								warn("[Game] 초상화 연출 오류:", err)
+							end
 						end)
+					else
+						H.introPortraitSubmitting = false
 					end
 					return r and r.ok, r and r.message
 				end)
@@ -32512,7 +32528,7 @@ end
 				pcall(H.showRecap)
 			end
 			-- 중요 인물이 항구에서 찾아오면 일러스트 연출 장면이 저절로 열린다
-			if view and view.autoStory and view.autoStory ~= H.autoStoryShown and not newGameMode and not sailingNow and not H.questScenesPlaying and not H.sceneBusy and not sceneHold and not dlg and not H.openingPending and main.Visible and not workspace:FindFirstChild("StoryScene", true) then
+			if view and view.autoStory and view.autoStory ~= H.autoStoryShown and not sailingNow and not H.questScenesPlaying and not H.sceneBusy and not sceneHold and not dlg and not H.introPresentationBlocked(player.PlayerGui) and main.Visible and not workspace:FindFirstChild("StoryScene", true) then
 				for _, ev in view.story or {} do
 					if ev.id == view.autoStory then
 						H.autoStoryShown = ev.id
