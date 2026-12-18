@@ -1125,26 +1125,49 @@ function Window.mount(root: any, ctx: any)
 	end
 	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
-	local compactJournalChrome,verticalTabs
+	local compactJournalChrome,verticalTabs,lastTabLeft,lastTabTop
+	local function coreClearance()
+		-- GetInsetArea rects share the CoreUISafeInsets origin, while this shell
+		-- fills DeviceSafeInsets. Their difference is the actual clearance.
+		local guiService=runtime.GuiService
+		if not guiService then return 0,8,0 end
+		local ok,device,core,topbar=pcall(function()
+			return guiService:GetInsetArea(Enum.ScreenInsets.DeviceSafeInsets),
+				guiService:GetInsetArea(Enum.ScreenInsets.CoreUISafeInsets),
+				guiService:GetInsetArea(Enum.ScreenInsets.TopbarSafeInsets)
+		end)
+		if not ok or not device or not core or not topbar then return 0,8,0 end
+		return math.max(0,math.ceil(core.Min.Y-device.Min.Y)),
+			math.max(8,math.ceil(topbar.Min.X-device.Min.X)+4),
+			math.max(0,math.ceil(device.Max.X-topbar.Max.X))
+	end
 	local function layoutJournalChrome(isStoryJournal)
 		local size=shell.AbsoluteSize
-		local vertical=size.X>=780 and size.X>size.Y and size.Y>=250
+		local safeTop,safeLeft,safeRight=coreClearance()
+		local vertical=size.X>=780 and size.X>size.Y and size.Y-safeTop>=250
 		local compact=isStoryJournal and size.X>=480 and size.X>size.Y
-		if compact==compactJournalChrome and vertical==verticalTabs then return false end
-		compactJournalChrome,verticalTabs=compact,vertical
-		-- Close/activities sit beside the existing tabs on the device-safe story surface, never in a reserved header row.
+		local reservedRight=if activityButton then 176 else 90
+		-- Keep the body height on compact screens if the free part of the Roblox top bar
+		-- has room for three readable buttons. Otherwise place the row below CoreGui.
+		local topbarFits=compact and safeRight<=8 and size.X-safeLeft-reservedRight>=276
+		local left=if not vertical and topbarFits then safeLeft else 8
+		local top=if vertical then safeTop+4 elseif compact then (if topbarFits then 4 else safeTop+4) else math.max(58,safeTop+4)
+		if compact==compactJournalChrome and vertical==verticalTabs and left==lastTabLeft and top==lastTabTop then return false end
+		compactJournalChrome,verticalTabs,lastTabLeft,lastTabTop=compact,vertical,left,top
+		-- Only the navigation chrome moves; the vertical journal body stays full height.
 		header.Visible=not compact
 		local buttonHost=if compact then shell else header
 		closeButton.Parent=buttonHost
-		closeButton.Position=UDim2.new(1,-88,0,if compact then 4 else 6)
+		closeButton.Position=UDim2.new(1,-88,0,if compact then top else 6)
 		if activityButton then
 			activityButton.Parent=buttonHost
-			activityButton.Position=UDim2.new(1,-174,0,if compact then 4 else 6)
+			activityButton.Position=UDim2.new(1,-174,0,if compact then top else 6)
 		end
-		tabs.Position=UDim2.fromOffset(8,if compact then 4 else 58)
-		tabs.Size=UDim2.new(1,if compact then (if activityButton then -184 else -98) else -16,0,44)
-		pane.Position=UDim2.fromOffset(8,if compact then 52 else 105)
-		pane.Size=UDim2.new(1,-16,1,if compact then -60 else -112)
+		tabs.Position=UDim2.fromOffset(left,top)
+		tabs.Size=UDim2.new(1,if compact then -left-reservedRight else -16,0,44)
+		local bodyTop=top+(if compact then 48 else 47)
+		pane.Position=UDim2.fromOffset(8,bodyTop)
+		pane.Size=UDim2.new(1,-16,1,-bodyTop-(if compact then 8 else 7))
 		if vertical then
 			header.Visible=false
 			closeButton.Parent=shell
@@ -1152,10 +1175,10 @@ function Window.mount(root: any, ctx: any)
 			closeButton.Size=UDim2.fromOffset(108,44)
 			if activityButton then
 				activityButton.Parent=shell
-				activityButton.Position=UDim2.fromOffset(8,152)
+				activityButton.Position=UDim2.fromOffset(8,top+148)
 				activityButton.Size=UDim2.fromOffset(108,44)
 			end
-			tabs.Position,tabs.Size=UDim2.fromOffset(8,4),UDim2.fromOffset(108,144)
+			tabs.Position,tabs.Size=UDim2.fromOffset(8,top),UDim2.fromOffset(108,144)
 			pane.Position,pane.Size=UDim2.fromOffset(124,4),UDim2.new(1,-132,1,-12)
 		else
 			closeButton.Size=UDim2.fromOffset(78,44)
@@ -1477,9 +1500,14 @@ function Window.mount(root: any, ctx: any)
 		end)
 	end
 	task.defer(draw)
-	shell:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	local function refreshChrome()
 		if root.Parent and layoutJournalChrome(tab=="quests" and journal) then drawTabs() end
-	end)
+	end
+	shell:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshChrome)
+	if runtime.GuiService and runtime.GuiService.GetPropertyChangedSignal then
+		local insetChanged=runtime.GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(refreshChrome)
+		shell.Destroying:Connect(function() insetChanged:Disconnect() end)
+	end
 	local lastCompact
 	pane:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local compact = pane.AbsoluteSize.X < 690
