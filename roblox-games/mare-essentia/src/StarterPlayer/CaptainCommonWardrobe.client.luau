@@ -109,6 +109,10 @@ while true do
   restore(hidden); clear(tracked,gender)
   tracked,gender,mounted=char,g,false
   if char and g then
+   if char:GetAttribute("MareOfficialRigJoints") ~= 52 then
+    report(char,"COMMON_RIG_FALLBACK")
+    continue
+   end
    report(char,"COMMON_PENDING")
    local ok,reason=preload(char,g)
    if valid(char,g) and ok then
