@@ -47,9 +47,9 @@ function Narrative.forQuest(quests: any, id: unknown, status: unknown): Scene?
 	local structured=Narrative.forStage(id,id,status)
 	if structured then return structured end
 	if type(id)~="string" or (status~="done" and status~="active" and status~="available") then return nil end
-	local writer: any=quests.AuthoredStory
-	if type(writer)~="function" then return nil end
-	local passage=writer(id,status=="done")
+	if type(quests.AuthoredStory)~="function" then return nil end
+	local writer: (string, boolean) -> string? = quests.AuthoredStory
+	local passage=writer(id :: string,status=="done")
 	if type(passage)~="string" or passage=="" then return nil end
 	return Early.quest(quests.ById[id],status=="done",passage) or {prose={passage},lines={}}
 end
