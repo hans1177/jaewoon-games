@@ -4622,25 +4622,35 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		mountJournalActivities=function(parent)
 			H.openJournal(parent, layer, close)
 		end,
-		onReadJournalScene=function(key,variant,nodeId,status,title,portId,scene)
+		onReadJournalScene=function(key,variant,nodeId,status,title,portId,scene,feedback)
 			if busy or inField or sceneHold or H.sceneBusy or H.questScenesPlaying
-				or pg:FindFirstChild("StoryScene",true) or not layer.Parent then return end
-			if status~="active" and status~="available" and status~="done" then return end
+				or pg:FindFirstChild("StoryScene",true) or not layer.Parent then
+				return false,"다른 장면이 끝난 뒤 다시 눌러 주세요"
+			end
+			if status~="active" and status~="available" and status~="done" then return false,"아직 열리지 않은 장면이에요" end
 			local lines,speakers=require(Shared:WaitForChild("QuestNarrative")).presentation(scene)
-			if #lines==0 then return end
+			if #lines==0 or not H.playJournalReadingScene then return false,"읽을 장면을 준비하지 못했어요" end
 			-- The current journal remains mounted. This is a reading scene, not PlayStory/Accept/Claim.
 			layer.Enabled=false
 			H.sceneBusy=true
 			task.spawn(function()
-				local ok,err=pcall(playStory,{
+				local ok,err=pcall(H.playJournalReadingScene,{
 					id="journal_"..nodeId..":"..status,title=title,chapter="내 저널 · "..(if status=="done" then "마무리 기록" else "이야기"),
 					portId=portId,npc="이야기",art="library",lines=lines,lineSpeakers=speakers,readOnly=true,
 					choices={{text="저널로 돌아가기",index=1}},
 				})
+				if not ok then
+					local failed=pg:FindFirstChild("JournalReadingScene")
+					if failed then failed:Destroy() end
+					warn("[Mare] 읽기 연출:",nodeId,err)
+				end
 				H.sceneBusy=false
-				if layer.Parent then layer.Enabled=true end
-				if not ok then warn("[Mare] 읽기 연출:",nodeId,err) end
+				if layer.Parent then
+					layer.Enabled=true
+					if not ok and feedback then feedback("읽기 실패 · 다시 시도") end
+				end
 			end)
+			return true
 		end,
 		journalActivity=function(id)
 			return H.journalActivityFor(id)
@@ -8408,7 +8418,7 @@ function playStory(ev)
 	overlay.BackgroundColor3 = Color3.new(0, 0, 0)
 	overlay.BorderSizePixel = 0
 	overlay.ZIndex = 60
-	local layer = overlayGui("Overlay", 20)
+	local layer = if ev.readOnly then overlayGui("JournalReadingScene", 64) else overlayGui("Overlay", 20)
 	overlay.Parent = layer
 	-- 스토리 성격에 맞춰 기존 오디오 제어기에서 BGM·시작 효과음을 선택한다.
 	local prevStoryMusic = Sfx.currentName()
@@ -8954,12 +8964,19 @@ function playStory(ev)
 	while not done and overlay.Parent do
 		task.wait(0.2)
 	end
-	if epilogueMessage then
+	if not ev.readOnly and epilogueMessage then
 		local m = epilogueMessage
 		epilogueMessage = nil
 		task.wait(0.3)
 		playEpilogue(m)
 	end
+end
+
+-- Bind the actual local story player only after its definition; the earlier journal callback
+-- must not resolve playStory as an unset global. This path is always read-only.
+function H.playJournalReadingScene(ev)
+	ev.readOnly=true
+	return playStory(ev)
 end
 
 function H.openCompanionScene(id)
