@@ -49,6 +49,10 @@ local Goods: { [string]: Good } = {
 	iron = { id = "iron", name = "철", basePrice = 50, resourceKind = "ore", knowledgeId = "min_iron_ore" },
 	timber = { id = "timber", name = "목재", basePrice = 25, resourceKind = "timber", knowledgeId = "bot_oak" },
 	salt = { id = "salt", name = "소금", basePrice = 18, resourceKind = "stone", knowledgeId = "min_rock_salt" },
+	-- These distinct raw goods have no initial port stock or production here.
+	-- Only a verified material settlement can award them; tanned leather is not raw hide.
+	raw_meat = { id = "raw_meat", name = "생고기", basePrice = 15, resourceKind = "animal", huntMaterial = "meat" },
+	raw_hide = { id = "raw_hide", name = "생가죽", basePrice = 40, resourceKind = "animal", huntMaterial = "hide" },
 	fur = { id = "fur", name = "모피", basePrice = 110, resourceKind = "animal", knowledgeId = "good_fur" },
 	glass = { id = "glass", name = "유리", basePrice = 70, resourceKind = "crafted", knowledgeId = "chem_glass" },
 	beer = { id = "beer", name = "맥주", basePrice = 30, resourceKind = "drink", knowledgeId = "good_beer" },
