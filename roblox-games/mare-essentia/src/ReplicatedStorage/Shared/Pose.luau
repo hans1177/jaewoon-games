@@ -89,7 +89,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
-Pose.ResidentHeadwear = require(script.Parent:WaitForChild("ResidentHeadwear"))(Vector3, Color3, Enum.Material.Fabric)
+Pose.ResidentHeadwear = require(script.Parent:WaitForChild("ResidentHeadwear"))(Vector3, Color3, Enum.Material.SmoothPlastic)
 local r15Template = nil
 local r15TemplateCaptain = nil -- 기존 Animate ID가 준비되는 시점만 다시 확인
 local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영구적으로 모든 동료를 숨기지 않는다.
@@ -100,6 +100,18 @@ local r15ActionBlends = setmetatable({}, { __mode = "k" })
 -- 공식 고급 R15 손가락 매핑과 입체 얼굴만 구동한다. 메시나 뼈가 없는 모델에 임의 관절을 추가하지 않는다.
 local articulation = setmetatable({}, { __mode = "k" })
 local digitNames = { "Thumb", "Index", "Middle", "Ring", "Pinky" }
+-- The original mapped joint chain can be present without usable native solver metadata.
+-- Roblox uses Size for chain/contact scale and Range for motion; zero or non-finite
+-- values cannot drive this solver. Preserve the existing Animator/rest-pose fallback.
+local function finiteDigitNumber(value)
+	return type(value) == "number" and value == value and math.abs(value) < math.huge
+end
+local function usableNativeDigit(rig, digit)
+	local size, range = rig[digit .. "Size"], rig[digit .. "Range"]
+	return finiteDigitNumber(size) and size > 0 and typeof(range) == "Vector3"
+		and finiteDigitNumber(range.X) and finiteDigitNumber(range.Y) and finiteDigitNumber(range.Z)
+		and (range.X ~= 0 or range.Y ~= 0 or range.Z ~= 0)
+end
 local function articulate(model, state, t)
 	local data = articulation[model]
 	if not data then return end
@@ -143,6 +155,8 @@ local function articulate(model, state, t)
 				model:SetAttribute("NpcFingerRigReady", false)
 				model:SetAttribute("NpcFingerControlFailed", true)
 				model:SetAttribute("NpcAdvanced52Ready", false)
+				model:SetAttribute("NpcFingerNativeSolverReady", false)
+				model:SetAttribute("NpcFingerNativeSolverCount", math.max(0, (model:GetAttribute("NpcFingerNativeSolverCount") or 0) - 1))
 			end
 		end
 	end
@@ -312,7 +326,7 @@ local function addHat(model, kind, color)
 		q.Material = mat or (if kind == "straw" or kind == "kasa" then Enum.Material.Wood
 			elseif kind == "turban" or kind == "bonnet" or kind == "beret" or kind == "sailorcap"
 				or kind == "tricorn" or kind == "bicorne" or kind == "wide" or kind == "plume"
-				or kind == "knit" or kind == "kofia" or kind == "fez" then Enum.Material.Fabric
+				or kind == "knit" or kind == "kofia" or kind == "fez" then Enum.Material.SmoothPlastic
 			else Enum.Material.Leather)
 		q.Reflectance = 0
 		q.CanCollide, q.CanTouch, q.CanQuery, q.Massless = false, false, false, true
@@ -342,9 +356,9 @@ local function addHat(model, kind, color)
 		piece(Enum.PartType.Ball, Vector3.new(h.X * (if kind == "beret" then 1.40 else 1.22), h.Y * 0.52, h.Z * 1.25), Vector3.new(0, h.Y * 0.51, 0))
 		piece(Enum.PartType.Cylinder, Vector3.new(h.Y * 0.08, h.X * 1.10, h.Z * 1.09), Vector3.new(0, h.Y * 0.36, 0), flat).Color = color:Lerp(Color3.fromRGB(46, 39, 38), 0.28)
 	elseif kind == "bicorne" then
-		piece(Enum.PartType.Ball, Vector3.new(h.X * 1.26, h.Y * 0.44, h.Z * 1.12), Vector3.new(0, h.Y * 0.54, 0), nil, Enum.Material.Fabric)
+		piece(Enum.PartType.Ball, Vector3.new(h.X * 1.26, h.Y * 0.44, h.Z * 1.12), Vector3.new(0, h.Y * 0.54, 0), nil, Enum.Material.SmoothPlastic)
 		for _, side in { -1, 1 } do
-			piece(Enum.PartType.Block, Vector3.new(h.X * 0.15, h.Y * 0.60, h.Z * 0.91), Vector3.new(side * h.X * 0.56, h.Y * 0.75, 0), CFrame.Angles(0, 0, side * -0.27), Enum.Material.Fabric)
+			piece(Enum.PartType.Block, Vector3.new(h.X * 0.15, h.Y * 0.60, h.Z * 0.91), Vector3.new(side * h.X * 0.56, h.Y * 0.75, 0), CFrame.Angles(0, 0, side * -0.27), Enum.Material.SmoothPlastic)
 		end
 	elseif kind == "tricorn" then
 		for i = 0, 2 do
@@ -451,7 +465,7 @@ local function addSkirt(model, color, long)
 	q.Size = Vector3.new(len, lower.Size.X * 1.10, lower.Size.X * 1.04)
 	q.Color = color
 	-- [기존 치맛자락] 별도 새 장식 대신 원형을 유지하고 무광 천 재질로 조정한다.
-	q.Material, q.Reflectance = Enum.Material.Fabric, 0
+	q.Material, q.Reflectance = Enum.Material.SmoothPlastic, 0
 	q.CanCollide, q.CanTouch, q.CanQuery, q.Massless = false, false, false, true
 	q.CFrame = lower.CFrame * CFrame.new(0, -len * 0.43, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	q.Parent = model
@@ -686,7 +700,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			elseif string.find(n, "Arm") then
 				if eastCitizen or civilianCloth then
 					descendant.Color = if resident and n:find("LowerArm") then jacket:Lerp(accentTint, 0.34) else jacket
-					descendant.Material = Enum.Material.Fabric
+					descendant.Material = Enum.Material.SmoothPlastic
 				elseif role == "Knight" then
 					descendant.Color = jacket
 					descendant.Material = Enum.Material.Metal
@@ -695,7 +709,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 					descendant.Material = Enum.Material.SmoothPlastic
 				else
 					descendant.Color = jacket
-					descendant.Material = if citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+					descendant.Material = Enum.Material.SmoothPlastic
 				end
 			elseif string.find(n, "Foot") then
 				descendant.Color = if citizenCloth then trousers:Lerp(Color3.fromRGB(49, 34, 27), 0.72)
@@ -703,12 +717,12 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				descendant.Material = if role == "Knight" and not citizenCloth and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
 			elseif string.find(n, "Leg") then
 				descendant.Color = trousers
-				descendant.Material = if eastCitizen or civilianCloth then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if role == "Knight" and not eastCitizen and not civilianCloth then Enum.Material.Metal else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Torso") then
 				-- 윗몸은 겉옷 색, 아랫몸은 조금 어둡게 (허리띠 느낌)
 				descendant.Color = if resident and n == "LowerTorso" then trousers:Lerp(Color3.fromRGB(70, 41, 24), 0.68)
 					elseif n == "LowerTorso" then jacket:Lerp(Color3.new(0, 0, 0), 0.22) else jacket
-				descendant.Material = if resident and n == "LowerTorso" then Enum.Material.Leather elseif eastCitizen or civilianCloth then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if resident and n == "LowerTorso" then Enum.Material.Leather elseif eastCitizen or civilianCloth then Enum.Material.SmoothPlastic elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather else Enum.Material.SmoothPlastic
 			end
 		end
 	end
@@ -984,6 +998,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	model:SetAttribute("NpcExtraBodyJointCount", extraBodyJoints)
 	model:SetAttribute("NpcMappedBodyJointCount", mappedBodyJoints)
 	local hands, fingerCount, fingerJoints = {}, 0, 0
+	local nativeSolverCount, missingNativeMetadata = 0, 0
 	local seenSides = {}
 	for _, rig in model:GetDescendants() do
 		if rig:IsA("DigitsRigDescription") and rig.Side ~= Enum.DigitsRigDescriptionSide.None and not seenSides[rig.Side] then
@@ -998,7 +1013,17 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 					end
 				end
 				fingerJoints += count
-				if count == 3 then complete[index] = true; fingerCount += 1 end
+				if count == 3 then
+					fingerCount += 1
+					-- A call may return successfully while the engine logs "missing some data".
+					-- Decide once at actual rig mapping, not on every PreSimulation frame.
+					if usableNativeDigit(rig, digit) then
+						complete[index] = true
+						nativeSolverCount += 1
+					else
+						missingNativeMetadata += 1
+					end
+				end
 			end
 			seenSides[rig.Side] = true
 			table.insert(hands, { rig = rig, complete = complete })
@@ -1011,9 +1036,15 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	model:SetAttribute("NpcFingerJointCount", fingerJoints)
 	model:SetAttribute("NpcArticulatedFingerCount", fingerCount)
 	model:SetAttribute("NpcFingerRigReady", fingerCount == 10)
+	-- Mapping/52-joint readiness is distinct from the optional native finger solver.
+	model:SetAttribute("NpcFingerNativeSolverCount", nativeSolverCount)
+	model:SetAttribute("NpcFingerNativeSolverReady", nativeSolverCount == 10)
+	model:SetAttribute("NpcFingerNativeMetadataMissingCount", missingNativeMetadata)
 	model:SetAttribute("NpcDynamicFaceReady", face ~= nil)
-	if fingerCount > 0 or face then
+	if nativeSolverCount > 0 or face then
 		articulation[model] = { hands = hands, face = face, phase = personality * 1.3 }
+	else
+		articulation[model] = nil
 	end
 	-- [실제 R15 관절 보정] 몸의 전방(-Z)과 실제 어깨/골반/무릎의 부착 축을 비교해
 	-- 주민마다 회전 방향을 한 번만 결정한다. 기존 C0/C1/Attachment는 수정하지 않는다.
@@ -2113,22 +2144,34 @@ function Pose.bindResidentSkin(skin, model, parts, section, sectionFit, rigFit, 
 	if #bindings > 0 then residentSkinBones[skin] = bindings end
 end
 
-function Pose.resumeSevilleSleeveSkin(model, equipped, source)
-	local id = AssetIds["People/female_peasant_arms"]
-	if id ~= 119141427587574 or not RunService:IsClient() or not equipped:IsA("Model")
-		or residentSkinBones[equipped] then return end
-	local mesh = equipped:FindFirstChild("Female_Peasant_Arms", true)
-	local registeredMesh = source and source:FindFirstChild("Female_Peasant_Arms", true)
-	local torso = model:FindFirstChild("UpperTorso")
-	local weld = mesh and mesh:FindFirstChildWhichIsA("WeldConstraint")
-	if not registeredMesh or not registeredMesh:IsA("MeshPart") or registeredMesh.MeshId == ""
-		or not mesh or not mesh:IsA("MeshPart") or mesh.MeshId ~= registeredMesh.MeshId
-		or not torso or not weld or not weld.Enabled or weld.Part0 ~= torso or weld.Part1 ~= mesh then return end
-	local sectionFit = Pose.residentSectionFit(equipped, model, "arms", id)
-	if sectionFit then
-		-- An incomplete joint set leaves the worn mesh in place. It never
-		-- creates a partial binding, new asset, or failed wear state.
-		pcall(Pose.bindResidentSkin, equipped, model, { mesh }, "arms", sectionFit, nil, id)
+-- These exact registered common arm sources include duplicate hand/finger geometry.
+-- Keep the original library assets intact; omit only worn copies until a sleeves-only source is approved.
+function Pose.isUnsafeCommonSleeve(assetName)
+	return assetName == "male_peasant_arms" or assetName == "female_peasant_arms"
+		or assetName == "male_ranger_arms" or assetName == "female_ranger_arms"
+end
+
+function Pose.suppressUnsafeCommonSleeves(model)
+	if not model then return end
+	for _, worn in model:GetChildren() do
+		local assetName = worn.Name:match("^R15Asset_(.+)_UpperTorso$")
+		if assetName and Pose.isUnsafeCommonSleeve(assetName)
+			and (worn:IsA("Model") or worn:IsA("Accessory")) then
+			residentSkinBones[worn] = nil
+			worn:Destroy()
+		end
+	end
+	-- The official R15 arms are the fallback sleeve surfaces, not a registered 3D clothing mesh.
+	if model:GetAttribute("MareCommonSleeveMode") ~= "R15_BASE_FALLBACK" then
+		model:SetAttribute("MareCommonSleeveMode", "R15_BASE_FALLBACK")
+	end
+end
+
+-- Preserve authored color/texture/PBR/variant. Replace only the rough engine base Fabric.
+function Pose.matteCommonCloth(part)
+	if part:IsA("BasePart") and part.Material == Enum.Material.Fabric and part.MaterialVariant == "" then
+		part.Material = Enum.Material.SmoothPlastic
+		part.Reflectance = 0
 	end
 end
 
@@ -2181,8 +2224,14 @@ function Pose.coverSevilleBonnetHair(model, covered)
 	fiber.LocalTransparencyModifier = 1
 end
 
-function Pose.applyRegisteredMobOutfit(model, throttled)
-	if not model or not model.Parent or model:GetAttribute("RigType") ~= "R15" then return false end
+function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
+	-- Common captain trial uses the existing resident fitter, not a second garment solver.
+	if captainGender ~= "male" and captainGender ~= "female" then captainGender = nil end
+	if not model or not model.Parent then return false end
+	if captainGender then
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then return false end
+	elseif model:GetAttribute("RigType") ~= "R15" then return false end
 	-- [기존 모션 루프 재사용] 모바일의 거리별 복식 갱신은 인물마다 2초 이상 간격을 둔다.
 	-- 최초 장착·자산 도착 이벤트는 throttled=false라서 기다리지 않고 바로 갱신된다.
 	if throttled then
@@ -2192,16 +2241,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		model:SetAttribute("NpcOutfitNextCheckAt", now + 2.4 + (tonumber(model:GetAttribute("MotionPersonality")) or 1) * 0.17
 			+ (math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 8) * 0.07)
 	end
-	local npcProfile = model:GetAttribute("NpcAssetProfile")
-	local profile = model:GetAttribute("MobAssetProfile") or npcProfile
-	local npcOutfit = npcProfile ~= nil and model:GetAttribute("MobAssetProfile") == nil
+	local npcProfile = if captainGender then "citizen_" .. captainGender else model:GetAttribute("NpcAssetProfile")
+	local profile = if captainGender then npcProfile else model:GetAttribute("MobAssetProfile") or npcProfile
+	local npcOutfit = captainGender ~= nil or (npcProfile ~= nil and model:GetAttribute("MobAssetProfile") == nil)
 	-- [시대·문화권 보존] 기존 근세 서유럽만 상세 재단복을 착용한다.
-	local year = model:GetAttribute("AppearanceYear")
-	local culture = model:GetAttribute("AppearanceCulture")
+	local year = if captainGender then nil else model:GetAttribute("AppearanceYear")
+	local culture = if captainGender then nil else model:GetAttribute("AppearanceCulture")
 	local citizenResident = npcOutfit and string.find(tostring(profile), "citizen_", 1, true) == 1
+	if npcOutfit then Pose.suppressUnsafeCommonSleeves(model) end
 	-- Preserve the fallback through the ordinary fit/LOD pass; suppress only after
 	-- the exact replacement layers have been confirmed below.
-	local sevilleTorso = if citizenResident and model:GetAttribute("AppearancePortId") == "seville"
+	local sevilleTorso = if not captainGender and citizenResident and model:GetAttribute("AppearancePortId") == "seville"
 		then model:FindFirstChild("UpperTorso") else nil
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, false) end
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
@@ -2216,8 +2266,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 	end
 	local eastResident = citizenResident and (culture == "korea" or culture == "china" or culture == "japan")
-	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
-	local suppressHeadwear = npcOutfit and model:GetAttribute("NpcSuppressHeadwear") == true
+	local profession = not captainGender and npcOutfit and model:GetAttribute("AppearanceProfession")
+	local suppressHeadwear = not captainGender and npcOutfit and model:GetAttribute("NpcSuppressHeadwear") == true
 	-- 식민지 전체가 아니라 베라크루스의 네 공사 직군에만 기존 근세 작업복을 사용한다.
 	local detailAllowed = npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
 		and (EUROPEAN_DETAIL_CULTURES[culture] == true
@@ -2235,7 +2285,24 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local bossRole = not npcOutfit and model:GetAttribute("FieldBossRole")
 	local bossSpecs = if type(bossRole) == "string" then MOB_OUTFIT_PARTS["boss_" .. bossRole] else nil
 	local specs = bossSpecs or MOB_OUTFIT_PARTS[profile]
+	if captainGender then
+		-- Plain existing peasant body + modular legs (added below); official R15 arms are the temporary sleeves.
+		-- The existing boot fitter supplies one pair, hair remains the captain hair slot.
+		specs = if captainGender == "female" then {
+			{ "female_peasant_body", "UpperTorso", 1.16, 1.50, 1.22, -0.08 },
+			{ "acc_europe_bonnet", "Head", 1.65, 1.35, 1.65, 0.35 },
+		} else {
+			{ "male_peasant_body", "UpperTorso", 1.18, 1.52, 1.25, -0.08 },
+			{ "captain_source_captain_spain_hat", "Head", 1.38, 1.10, 1.38, 0.25 },
+		}
+	end
 	if not specs then return false end
+	if npcOutfit then
+		specs = table.clone(specs)
+		for i = #specs, 1, -1 do
+			if Pose.isUnsafeCommonSleeve(specs[i][1]) then table.remove(specs, i) end
+		end
+	end
 	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
 	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
 	-- [지역 복장 대기] 승인된 기본 천옷은 보존하되 서양 기사 견갑을 지역 주민에게 붙이지 않는다.
@@ -2255,7 +2322,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 	end
-	-- 원본은 몸통·팔·다리·신발이 분리된 동일 스킨 세트다. 실제 뼈대가 수입된 부위만 연결한다.
+	-- 몸통·다리·신발은 원본 등록 메시를 유지한다. 손가락을 포함한 네 팔 원본은 안전한 소매가 준비될 때까지 장착하지 않는다.
 	if citizenResident then
 		local bodyPrefix
 		for _, item in specs do
@@ -2264,7 +2331,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		if bodyPrefix then
 			specs = table.clone(specs)
-			for _, suffix in { "_arms", "_legs" } do
+			for _, suffix in { "_legs" } do
 				local name = bodyPrefix .. suffix
 				-- 무관절로 수입된 등록 부위도 생략하지 않고 실제 맞춤 실패로 기록한다.
 				if AssetIds["People/" .. name] then
@@ -2307,7 +2374,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local cultureHair = nil
 	local missing = {}
 	-- 복장과 머리쓰개는 같은 주민 성별을 사용한다.
-	local gender = npcOutfit and model:GetAttribute("AppearanceGender")
+	local gender = captainGender or (npcOutfit and model:GetAttribute("AppearanceGender"))
 	if npcOutfit and gender ~= "male" and gender ~= "female" then
 		gender = string.match(tostring(npcProfile), "_(%a+)$")
 	end
@@ -2937,10 +3004,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				table.insert(missing, assetName .. ":invisible")
 				continue
 			end
-			-- An already-mounted slot can arrive without this client's
-			-- non-replicated skin bindings. Restore just the proven Seville sleeve.
-			if citizenResident and sevilleTorso and assetName == "female_peasant_arms" and boneName == "UpperTorso" then
-				Pose.resumeSevilleSleeveSkin(model, equipped, people and people:FindFirstChild(assetName))
+			-- Existing worn copies also get the new matte base; never touch prop or hair materials.
+			if npcOutfit and not jobProp and string.sub(assetName, 1, 5) ~= "hair_" then
+				for _, part in equipped:GetDescendants() do Pose.matteCommonCloth(part) end
 			end
 			if cultureSlots[assetName] and cultureSlots[assetName] ~= assetName then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
@@ -3566,7 +3632,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							part.Color = fallback[1]
 						end
 					end
-					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 Fabric으로, 금속·피혁은 구분해 남긴다.
+					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 무광으로, 금속·피혁은 구분해 남긴다.
+					local plainCloth = part.Material == Enum.Material.Fabric
 					-- 아머의 천 안감과 단추를 뒤섞지 않고 기존 모델을 그대로 사용한다.
 					if npcOutfit and (baseSlot == "outfit_vest" or baseSlot == "outfit_coat"
 						or baseSlot == "outfit_guard" or baseSlot == "outfit_apron" or baseSlot == "outfit_sash"
@@ -3576,7 +3643,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						if not trim:find("button", 1, true) and not trim:find("buckle", 1, true)
 							and not trim:find("metal", 1, true) and not trim:find("stud", 1, true)
 							and not trim:find("rivet", 1, true) then
-							part.Material = Enum.Material.Fabric
+							part.Material = Enum.Material.SmoothPlastic
+							plainCloth = true
 						end
 					end
 					-- [가죽 신발·벨트] 기본 플라스틱으로 들어온 단색 가죽만 복원한다.
@@ -3591,7 +3659,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 					-- [개인별 천·피혁 마감] 원본 표면 재질과 금속 장식·봉제선은 그대로 둔다.
 					-- 텍스처 없는 이미 분류된 직물만 지역 고유 옷색을 부드럽게 섞는다.
-					if npcOutfit and detailAllowed and part.Material == Enum.Material.Fabric
+					if npcOutfit and detailAllowed and plainCloth
+						and part.Material ~= Enum.Material.Leather and part.Material ~= Enum.Material.Metal
 						and typeof(npcClothTint) == "Color3" then
 						local tint = if assetName == "outfit_cuff" then npcClothTint:Lerp(Color3.fromRGB(205, 192, 169), 0.42)
 						elseif assetName == "outfit_stole" then npcClothTint:Lerp(Color3.fromRGB(210, 185, 137), 0.58)
@@ -3621,7 +3690,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					elseif part.Material == Enum.Material.Leather then
 						-- [가죽] 원래 버클 금속을 보존하면서 부드러운 피혁광만 남긴다.
 						part.Reflectance = math.min(part.Reflectance, 0.012)
-					elseif part.Material == Enum.Material.Fabric then
+					elseif plainCloth then
 						-- [직물] 재단선과 색상은 원본 그대로, 무광 산란만 보정한다.
 						part.Reflectance = 0
 					end
@@ -3648,7 +3717,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					if recoverMaterial then
 						part.Material = if armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
 							elseif hair or pearlWhite then Enum.Material.SmoothPlastic
-							elseif hood or tunic or ribbon or headwear then Enum.Material.Fabric
+							elseif hood or tunic or ribbon or headwear then (if npcOutfit then Enum.Material.SmoothPlastic else Enum.Material.Fabric)
 							else Enum.Material.Leather
 					end
 					local tint = if armor then Color3.fromRGB(108, 117, 124)
@@ -3685,6 +3754,27 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				elseif residentHeadFit and defaultImportGray then
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end
+				-- The common pilot deliberately uses a plain cloth palette only when the
+				-- imported peasant fabric has no material maps and is engine-default gray.
+				-- Preserve any authored color/texture and never tint skin, hands or metal.
+				if captainGender and not textured and defaultImportGray
+					and assetName:match("^" .. captainGender .. "_peasant_") then
+					local piece = part.Name:lower()
+					if not piece:find("skin", 1, true) and not piece:find("regular", 1, true)
+						and not piece:find("hand", 1, true) and not piece:find("metal", 1, true)
+						and not piece:find("leather", 1, true) and (not assetName:match("_arms$") or piece:find("peasant", 1, true)) then
+						part.Material = Enum.Material.SmoothPlastic
+						part.Color = if assetName:match("_legs$") then Color3.fromRGB(100, 78, 58)
+							elseif captainGender == "female" then Color3.fromRGB(173, 145, 113) else Color3.fromRGB(190, 166, 131)
+						part.Reflectance = 0
+					end
+				end
+				if captainGender and assetName == "captain_source_captain_spain_hat" and not textured and defaultImportGray then
+					part.Color = Color3.fromRGB(93, 70, 49)
+					part.Material = Enum.Material.SmoothPlastic
+					part.Reflectance = 0
+				end
+				if npcOutfit and not jobProp and not hairAsset then Pose.matteCommonCloth(part) end
 				-- 원본 재질과 기본 회색을 먼저 판별한 뒤 천에만 지역·개인별 색을 섞는다.
 				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
 					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
@@ -3795,6 +3885,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			table.insert(missing, assetName .. ":fit_failed:" .. string.sub(reason, 1, 72))
 			skin:Destroy()
 		end
+	end
+	if captainGender then
+		-- Return before any resident accessory cleanup / fallback-body visibility changes.
+		model:SetAttribute("OutfitMissing", if #missing > 0 then table.concat(missing, ",") else nil)
+		return attached == #specs and #missing == 0
 	end
 	if npcOutfit then
 		if cultureVisible then model:SetAttribute("NpcCultureOutfit", culture)
@@ -4038,24 +4133,20 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	elseif top then
 		top:Destroy()
 	end
-	-- This exact vest has a full front and back; in Seville both the rig torso
-	-- and the separate peasant shirt break through it. Keep the animated
-	-- sleeves, and leave both fallback surfaces visible if anything is missing.
+	-- Keep the exact Seville vest check, but the official visible R15 arms are now the fallback sleeves.
+	-- Never hide torso/shirt until all four real sleeve surfaces and all registered vest pieces are visible.
 	if sevilleTorso and sevilleTorso:IsA("BasePart") and sevilleShirt and sevilleShirt:IsA("MeshPart")
 		and AssetIds["People/outfit_iberia_vest_female"] == 90708610127473
-		and AssetIds["People/female_peasant_body"] == 75668482035149
-		and AssetIds["People/female_peasant_arms"] == 119141427587574 then
+		and AssetIds["People/female_peasant_body"] == 75668482035149 then
 		local vest = model:FindFirstChild("R15Asset_outfit_iberia_vest_female_UpperTorso")
-		local arms = model:FindFirstChild("R15Asset_female_peasant_arms_UpperTorso")
-		local covered = {}
-		for _, row in (arms and residentSkinBones[arms]) or {} do
-			local limb, surface = row[2], row[7]
-			if limb.Parent == model and surface and surface:IsA("MeshPart") and surface:IsDescendantOf(arms)
-				and surface.MeshId ~= "" and surface.Transparency < 0.95 and surface.LocalTransparencyModifier < 0.95 then
-				covered[limb.Name] = true
+		local cleanVest = vest ~= nil
+		for _, limbName in { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
+			local limb = model:FindFirstChild(limbName)
+			if not limb or not limb:IsA("BasePart") or limb.Transparency >= 0.95 or limb.LocalTransparencyModifier >= 0.95 then
+				cleanVest = false
+				break
 			end
 		end
-		local cleanVest = vest ~= nil and covered.LeftUpperArm == true and covered.RightUpperArm == true
 		if cleanVest and vest then
 			for _, name in { "Undyed linen", "Wine wool bodice", "Black embroidered lace", "Gold woven braid", "Aged brass" } do
 				local part = vest:FindFirstChild(name, true)

@@ -519,7 +519,9 @@ for _, rc in RegionalChains do
 		local title = rname .. " 대장정 " .. i .. "/6 — "
 		if st[2] == "deliver" then
 			q.kind, q.goodId, q.portId, q.amount = "deliver", st[3], st[4], st[5]
-			q.summary = title .. "교역품을 " .. tostring(st[4]) .. "에 납품"
+			local catalog = require(script.Parent.Ports)
+			local good, port = catalog.Goods[q.goodId], catalog.Ports[q.portId]
+			q.summary = string.format("%s%s %d개를 %s에 납품", title, if good then good.name else "지정 교역품", q.amount, if port then port.name else "지정 항구")
 			q.rewardCardId = st[6]
 		elseif st[2] == "field" then
 			q.kind, q.fieldId, q.amount = "field", st[3], st[4]
@@ -1273,6 +1275,16 @@ return {
 	PortobeloSilver = PortobeloSilver,
 	Grade = Grade,
 	Story = Story,
+	-- Original authored copy only. Never label the generic StoryFallback as a complete scene.
+	AuthoredStory = function(id: string, completed: boolean): string?
+		local quest=ById[id]
+		if not quest then return nil end
+		local hand=HAND[id]
+		local passage=if hand then hand[if completed then 2 else 1] else nil
+		if passage and passage~="" then return passage end
+		if quest.rewardPermit or quest.cardAcquisitionRegion then return nil end
+		return if completed then quest.result else quest.story or quest.line
+	end,
 	NextOf = NEXT_OF, -- 기존 단일 후속 참조 호환
 	Followups = FOLLOWUPS, -- 분기 및 합류 포함 전체 후속 관계
 	ChapterEnd = CHAPTER_END,

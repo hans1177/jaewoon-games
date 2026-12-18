@@ -18,6 +18,7 @@ local D = {
 	Ports = require(Shared:WaitForChild("Ports")),
 	PortCultures = require(Shared:WaitForChild("PortCultures")),
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
+	AnimalRegisteredProof = require(Shared:WaitForChild("AnimalRegisteredProof")),
 	RareSeaObservation = require(Shared:WaitForChild("RareSeaObservation")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
@@ -126,6 +127,10 @@ local ctx = {
 		modelReady = function(key, id)
 			if D.AssetIds[key] ~= id then return false end
 			local name = key:match("^Animals/([%w_%-]+)$")
+			local receipt = D.AnimalRegisteredProof[key]
+			local approval = name and D.SeaLifeCaptureApprovals[name]
+			if not receipt or not approval or receipt.assetId ~= id or receipt.usePermissionGranted ~= true
+				or receipt.sourceSha256 ~= approval.sourceSha256 then return false end
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local animals = library and library:FindFirstChild("Animals")
 			local model = name and animals and animals:FindFirstChild(name)
@@ -159,6 +164,10 @@ local ctx = {
 	rareSeaModelReady = function(key, assetId)
 		if not D.AssetIds[key] or D.AssetIds[key] ~= assetId then return false end
 		local name = key:match("^Animals/([%w_]+)$")
+		local receipt = D.AnimalRegisteredProof[key]
+		local approval = name and D.RareSeaObservation.approvals[name]
+		if not receipt or not approval or receipt.assetId ~= assetId or receipt.usePermissionGranted ~= true
+			or receipt.sourceSha256 ~= approval.sourceSha256 then return false end
 		local library = ReplicatedStorage:FindFirstChild("MareAssets")
 		local animals = library and library:FindFirstChild("Animals")
 		local model = name and animals and animals:FindFirstChild(name)
@@ -695,6 +704,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		character:SetAttribute("MareWardrobeEquipped", nil)
 		character:SetAttribute("MareHiddenBundledAccessory", nil)
 		character:SetAttribute("MareSharedHairKey", nil)
+		character:SetAttribute("MareCommonCaptainGender", nil)
 		return
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
@@ -705,16 +715,18 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
 	local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, nationId)
 	character:SetAttribute("MareHiddenBundledAccessory", if bundled and bundled.hidden then bundled.slotKey else nil)
-	-- Match the actual shipped Japanese portraits; preserve the save key and other nations' existing routing.
+	-- Match the shipped Japanese, Venetian, Malabar and Chinese portraits; preserve saved keys and other routing.
 	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
 	local gender = state.captain.gender or character:GetAttribute("AppearanceGender")
 	if v2Nation == nationId and v2Index then
-		if v2Nation == "japan" then
+		if v2Nation == "japan" or v2Nation == "venice" or v2Nation == "malabar" or v2Nation == "china" then
 			gender = if v2Index == "01" or v2Index == "03" or v2Index == "05" then "female" else "male"
 		else
 			gender = if tonumber(v2Index) <= 3 then "female" else "male"
 		end
 	end
+	-- A reversible common outfit pilot, independent of saved portrait/wardrobe choices.
+	character:SetAttribute("MareCommonCaptainGender", if gender == "male" or gender == "female" then gender else nil)
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
 	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
@@ -740,7 +752,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		end
 	end
 	-- Only the verified Seville starter appearance; other portraits, places and equipped outfits keep their existing flow.
-	character:SetAttribute("CaptainSevilleV33Pilot", if sevilleV37RuntimePlace()
+	character:SetAttribute("CaptainSevilleV33Pilot", if not character:GetAttribute("MareCommonCaptainGender") and sevilleV37RuntimePlace()
 		and D.AssetIds["People/captain_source_spain_v37"] == 87425917944754
 		and nationId == "spain" and nation and state.portId == nation.startPort
 		and portrait == "hv2:spain:01" and not chosenWardrobe then true else nil)

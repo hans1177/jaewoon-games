@@ -256,6 +256,7 @@ function Panel.build(parent, dto, ui)
 	local previousStage = memory.permitStage
 	memory.permitStage = stage
 	local active = stage == "granted" and dto.isOpen == true
+	if previousStage~=stage then memory.showOfferList=false end
 	local choosing = stage == "audience" or stage == "licensed"
 	local story = if type(ui.permitStory) == "table" then ui.permitStory else {}
 	local npc = storyText(story.npc) or "상인 길드 담당자"
@@ -444,8 +445,8 @@ function Panel.build(parent, dto, ui)
 
 	local pending = if whole(dto.pendingCoins, 0, MAX_INTEGER) then dto.pendingCoins else nil
 	do
-		local account = card(root, "OperatorProceeds", 2)
-		label(account, "판매금 수금", color.text, 18, true, 1)
+		local account = card(root, "OperatorProceeds", 4)
+		label(account, "정산 장부", color.text, 18, true, 1)
 		if whole(ui.walletCoins, 0, MAX_INTEGER) then
 			label(account, string.format("보유 자금 · %s코인", coins(ui.walletCoins)), color.text, 15, false, 2)
 		end
@@ -458,9 +459,11 @@ function Panel.build(parent, dto, ui)
 			label(account, "정산 장부를 불러오지 못했어요.", color.muted, 15, false, 3)
 		end
 		local collectText = if not pending then "장부 확인 필요" elseif pending > 0 then "판매금 받기" else "받을 판매금 없음"
-		button(account, collectText, color.gold, function()
-			request("MarketOperatorCollect", {})
-		end, 5, function() return canSend and dto.canCollect == true and pending ~= nil and pending > 0 end)
+		if pending and pending>0 then
+			button(account, collectText, color.gold, function()
+				request("MarketOperatorCollect", {})
+			end, 5, function() return canSend and dto.canCollect == true and pending ~= nil and pending > 0 end)
+		end
 	end
 
 	local inventory, offers, listed = {}, {}, {}
@@ -484,9 +487,20 @@ function Panel.build(parent, dto, ui)
 
 
 	local listing = card(root, "OperatorListings", 3)
-	label(listing, "판매 대기", color.text, 18, true, 1)
 	local offersBody = stack(listing, "OperatorOfferList", nil, 7)
 	offersBody.LayoutOrder = 2
+	offersBody.Visible=memory.showOfferList==true
+	local toggle
+	local function listingCaption()
+		return string.format("판매 대기 %d건 · %s",#offers,if offersBody.Visible then "접기" else "보기")
+	end
+	toggle=button(listing,listingCaption(),color.paper,function()
+		memory.showOfferList=not offersBody.Visible
+		offersBody.Visible=memory.showOfferList
+		toggle.Text=listingCaption()
+		local printed=toggle:FindFirstChild("PrintedCaption")
+		if printed and printed:IsA("TextLabel") then printed.Text=toggle.Text end
+	end,1,function() return true end)
 	local function renderOffers()
 		clearContent(offersBody)
 		local current, total = pages(#offers, memory.offerPage)
@@ -513,10 +527,11 @@ function Panel.build(parent, dto, ui)
 		refreshButtons()
 	end
 
-	local stock = card(root, "OperatorStock", 4)
-	label(stock, "등록할 재고", color.text, 18, true, 1)
+	local stock = card(root, "OperatorStock", 2)
+	label(stock, string.format("등록할 재고 %d종",#inventory), color.text, 18, true, 1)
+	label(stock, "상품을 선택하고 수량·가격을 입력하세요.", color.muted, 14, false, 2)
 	local editor = stack(stock, "OperatorOfferEditor", color.coverRaised, 6, 8)
-	editor.LayoutOrder = 2
+	editor.LayoutOrder = 4
 	if ui.corner then ui.corner(editor, 6) end
 	local stockList = stack(stock, "OperatorStockList", nil, 6)
 	stockList.LayoutOrder = 3
@@ -658,7 +673,9 @@ function Panel.build(parent, dto, ui)
 		refreshButtons()
 	end
 
-	if not stockById[memory.selectedGoodId] and #inventory > 0 then selectItem(inventory[1]) end
+	if not stockById[memory.selectedGoodId] then
+		memory.selectedGoodId,memory.quantityDraft,memory.priceDraft=nil,nil,nil
+	end
 	renderOffers()
 	rerenderEditor()
 	renderStock()
