@@ -1273,6 +1273,16 @@ return {
 	PortobeloSilver = PortobeloSilver,
 	Grade = Grade,
 	Story = Story,
+	-- Original authored copy only. Never label the generic StoryFallback as a complete scene.
+	AuthoredStory = function(id: string, completed: boolean): string?
+		local quest=ById[id]
+		if not quest then return nil end
+		local hand=HAND[id]
+		local passage=if hand then hand[if completed then 2 else 1] else nil
+		if passage and passage~="" then return passage end
+		if quest.rewardPermit or quest.cardAcquisitionRegion then return nil end
+		return if completed then quest.result else quest.story or quest.line
+	end,
 	NextOf = NEXT_OF, -- 기존 단일 후속 참조 호환
 	Followups = FOLLOWUPS, -- 분기 및 합류 포함 전체 후속 관계
 	ChapterEnd = CHAPTER_END,
