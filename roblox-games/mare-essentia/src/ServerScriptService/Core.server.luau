@@ -715,11 +715,11 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
 	local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, nationId)
 	character:SetAttribute("MareHiddenBundledAccessory", if bundled and bundled.hidden then bundled.slotKey else nil)
-	-- Match the actual shipped Japanese portraits; preserve the save key and other nations' existing routing.
+	-- Match the shipped Japanese and Venetian portraits; preserve saved keys and other routing.
 	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
 	local gender = state.captain.gender or character:GetAttribute("AppearanceGender")
 	if v2Nation == nationId and v2Index then
-		if v2Nation == "japan" then
+		if v2Nation == "japan" or v2Nation == "venice" then
 			gender = if v2Index == "01" or v2Index == "03" or v2Index == "05" then "female" else "male"
 		else
 			gender = if tonumber(v2Index) <= 3 then "female" else "male"
