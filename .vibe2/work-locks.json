@@ -1,5 +1,26 @@
 {
   "version": 1,
   "branch": "vibe2-work-locks",
-  "locks": []
+  "locks": [
+    {
+      "id": "wl-s7fg5z",
+      "worker": "vibe2",
+      "taskId": "recovery-recovery-af3c05075f05af248977",
+      "gameId": "mare-essentia",
+      "files": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+        "roblox-games/mare-essentia/tests/smoke_portscene.luau"
+      ],
+      "baseSha": "6cce9f872e00d71050fba9ef56b9859b23a5fb18",
+      "runId": "50193029118",
+      "runAttempt": "1",
+      "acquiredAt": "2026-12-18T00:39:18.653Z",
+      "expiresAt": "2026-12-18T01:24:18.653Z",
+      "status": "active",
+      "evidence": [
+        "compiled-central-work-contract",
+        "change-set:recovery-recovery-af3c05075f05af248977"
+      ]
+    }
+  ]
 }
