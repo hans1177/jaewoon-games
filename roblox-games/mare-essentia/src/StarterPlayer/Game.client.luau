@@ -28562,6 +28562,14 @@ openOptions = function(helpOnly)
 					draw()
 				end },
 			})
+			local requested=player:GetAttribute("MareWardrobeDiagnostics")
+			local diagnosticOn=requested==true or (requested==nil and game:GetService("RunService"):IsStudio() and workspace:GetAttribute("MareWardrobeDiagnostics")==true)
+			row("복장 진단", if diagnosticOn then "표시 중 · 착용 상태 확인" else "숨김(기본) · 필요할 때만 표시", {
+				{ text = if diagnosticOn then "끄기" else "보기", color = if diagnosticOn then COLORS.grey else COLORS.blue, onClick = function()
+					player:SetAttribute("MareWardrobeDiagnostics", not diagnosticOn)
+					if diagnosticOn then draw() else closeOptions() end
+				end },
+			})
 		end
 		section("📖 도움말")
 		if not helpOnly then
