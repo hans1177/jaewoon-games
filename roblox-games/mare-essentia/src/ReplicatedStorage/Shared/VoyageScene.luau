@@ -2130,7 +2130,7 @@ function VoyageScene.play(info)
 	local fading = false
 	-- Frame temporaries must not consume the scene setup's local-register
 	-- budget. The same calling thread still waits on Heartbeat before each step.
-	local function applyVoyageFrame(dt)
+	local function applyVoyageFrame(dt, trackHold, trackTarget)
 		local quality, visualScale = Pose.visualTier(), Pose.visualScale()
 		t += dt
 		beaconTick += dt
@@ -2228,7 +2228,7 @@ function VoyageScene.play(info)
 			mapShip.Rotation = -math.deg(helmYaw)
 			windArrow.Rotation = -math.deg(windFrom + math.pi)
 		else
-			dist = math.min(total, dist + (if schoolHold then 0 else speedNow) * dt * (0.25 + 0.75 * math.min(t / 2, 1)) * (if manual and not autoRing then Rings.speedMult(tally.combo) * (if tally.stun > 0 then 0.6 else 1) * (if tally.boost > 0 then 1.35 else 1) * (Rings.currentAt(currentList, dist / total, lat)) else 1))
+			dist = math.min(total, dist + (if schoolHold or trackHold then 0 else speedNow) * dt * (0.25 + 0.75 * math.min(t / 2, 1)) * (if manual and not autoRing then Rings.speedMult(tally.combo) * (if tally.stun > 0 then 0.6 else 1) * (if tally.boost > 0 then 1.35 else 1) * (Rings.currentAt(currentList, dist / total, lat)) else 1))
 			pos, dir = positionAt(pts, cum, dist)
 		end
 		if manual then
@@ -2250,6 +2250,9 @@ function VoyageScene.play(info)
 			end
 			if dragTarget then
 				push = math.clamp((dragTarget - lat) * 3, -1, 1)
+			elseif push == 0 and trackTarget ~= nil then
+				-- A deliberate approach tap moves the same ship/lateral helm as the existing controls.
+				push = math.clamp((trackTarget - lat) * 3, -1, 1)
 			end
 			if floatPush ~= 0 then
 				push = math.clamp(push + floatPush, -1, 1)
@@ -2899,7 +2902,9 @@ function VoyageScene.play(info)
 		while not skipped and dist < total and gui.Parent do
 			local dt = RunService.Heartbeat:Wait()
 			if skipped or not gui.Parent then break end
-			applyVoyageFrame(dt)
+			-- Hold route progression during the visible voluntary track; steering and water still update.
+			applyVoyageFrame(dt, tracks and tracks.active and not tracks.done and not autoRing,
+				tracks and not tracks.done and tracks.approachTarget or nil)
 			if tracks then
 				if not tracks.done then
 					tracks:step(dist / total >= EVENT_AT, autoRing or workspace:GetAttribute("DevAutoPlay") == true,
