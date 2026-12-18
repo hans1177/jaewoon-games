@@ -48,6 +48,7 @@ function J.regionalAnchor(key,lat,lon)
 	return nil,nil
 end
 
+local EarlyScenes=require(script.Parent.EarlyQuestScenes)
 local function node(id,index,title,port,status,text)
 	return {id=id,index=index,title=title,portId=port,status=status or "clue",text=text}
 end
@@ -172,6 +173,18 @@ function J.collect(ctx,view)
 		local hint=if type(passage)=="string" then (string.match(passage,"^[^%.!?]+[%.!?]") or passage) else first.summary
 		add({key="opening:"..nationId,name=name,region=region,category="main",nodes=ns,
 			teaser=hint,openKind="prologueQuest"})
+	end
+
+	-- Starter commissions use the original facility giver and actual quest status, not a second tutorial.
+	-- Only opened/completed records are visible; each keeps its original exact goal route.
+	for _, q in ctx.Quests.Quests do
+		if not q.starterGiver then continue end
+		local n=questNode(ctx,A,view,q,1)
+		if n.status=="clue" then continue end
+		local category=if q.starterGiver=="scholar" or q.starterGiver=="tech" then "research"
+			elseif q.starterGiver=="board" then "companion" else "explore"
+		add({key="starter:"..q.id,name=q.name,region="shared",category=category,nodes={n},
+			teaser=q.summary,openKind="prologueQuest"})
 	end
 
 	for _, chapter in A.authoredChapters(ctx.Quests) do
@@ -324,7 +337,8 @@ function J.collect(ctx,view)
 		for idx,n in ns do
 			local passage=texts[idx]
 			if n.status~="clue" and type(passage)=="string" and passage~="" then
-				n.recordedNarrative={prose={passage},lines={}}
+				n.recordedNarrative=EarlyScenes.companion(arc.id,idx,n.status=="done",passage,n.title)
+					or (if idx~=3 then {prose={passage},lines={}} else nil)
 			end
 		end
 		add({key="companion:"..arc.id,id=arc.id,name=arc.name,region=arc.region,category="companion",nodes=ns,teaser=arc.opening,openKind="companion",complete=r.done,artCompanion=arc.id})
@@ -348,7 +362,7 @@ function J.collect(ctx,view)
 			local passage = if i==1 then (if r.entry and r.entry.found then arc.evidence else arc.opening)
 				elseif i==2 then arc.middleText elseif r.final and r.final.found then arc.ending else arc.finalText
 			if state~="clue" and type(passage)=="string" and passage~="" then
-				n.recordedNarrative={prose={passage},lines={}}
+				n.recordedNarrative=EarlyScenes.scholar(arc.id,i,state=="done" or (i==1 and r.entry and r.entry.found),passage,n.title)
 			end
 			table.insert(ns,n)
 		end

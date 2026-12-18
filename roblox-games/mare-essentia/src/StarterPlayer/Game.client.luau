@@ -4634,7 +4634,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			task.spawn(function()
 				local ok,err=pcall(playStory,{
 					id="journal_"..nodeId..":"..status,title=title,chapter="내 저널 · "..(if status=="done" then "마무리 기록" else "이야기"),
-					portId=portId,npc="이야기",art="library",lines=lines,lineSpeakers=speakers,readOnly=true,
+					portId=portId,npc="이야기",art="library",lines=lines,lineSpeakers=speakers,readOnly=true,sceneVisual=scene.visual,scenePhase=if status=="done" then "end" else "start",
 					choices={{text="저널로 돌아가기",index=1}},
 				})
 				H.sceneBusy=false
@@ -5037,8 +5037,15 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			local now=view and view.scholarStories and view.scholarStories[id]
 			local after=if not now then step elseif now.final.found then 4 elseif now.middle.reported and now.eligible then 3 elseif now.eligible then 2 else 1
 			local cue=if after>step and step<3 and not game:GetService("GuiService").ReducedMotionEnabled then {id=id,stage=step} else nil
+			-- A scholar scene is triggered only after the actual observation/research state changes.
+			local index,passage
+			if now and action=="inspect" and not r.entry.found and now.entry.found then index,passage=1,arc.evidence
+			elseif now and action=="research" and payload==arc.middle and not r.middle.found and now.middle.found then index,passage=2,arc.middleText
+			elseif now and action=="research" and payload==arc.final and not r.final.found and now.final.found then index,passage=3,arc.ending end
+			local scene=index and require(Shared:WaitForChild("EarlyQuestScenes")).scholar(id,index,true,passage,arc.name)
 			close()
 			H.openScholarStory(id,cue)
+			if scene and H.playQuestScenes then H.playQuestScenes({{kind="end",questId="study:"..id..":"..index,name=arc.name,portId=arc.port,sceneOverride=scene}}) end
 		end,
 		onStudyMap=function(id,portId)
 			if not PortData.Ports[portId] then return end
@@ -8436,13 +8443,26 @@ function playStory(ev)
 		overlay.BackgroundTransparency = 1
 		picture.BackgroundTransparency = 1
 	end
-	local contextual = if liveScene and ev.questId == "q_card_continent_europe_quixote" then
-		require(Shared:WaitForChild("ContextualEventScenes")).quest(ev.questId, ev.scenePhase) else nil
+	local contextual = if liveScene then require(Shared:WaitForChild("ContextualEventScenes")).quest(ev.questId, ev.scenePhase) else nil
+	local visual=ev.sceneVisual
+	if type(visual)=="table" then
+		-- A related knowledge illustration is never revealed simply by reading a clue.
+		-- Only an actual known card may replace the existing regional chart after a completed action.
+		local pictureKey=visual.painting
+		if ev.scenePhase=="end" and visual.subject then
+			for _,known in (view and view.codex and view.codex.cards) or {} do
+				if known.id==visual.subject and known.found and AssetIds["CardArt/"..visual.subject] then
+					pictureKey="CardArt/"..visual.subject; break
+				end
+			end
+		end
+		if not contextual and AssetIds[pictureKey] then contextual={painting=pictureKey,caption=visual.caption} end
+	end
 	local recordHistory
 	if ev.readOnly or (ev.lineSpeakers and not samePort) then
 		-- Reuse the existing journal chart and known place label, never fabricate a remote 3D scene.
 		local place=ev.portId and PortData.Ports[ev.portId]
-		local mapId=AssetIds["CardArt/event_chart_world"]
+		local mapId=AssetIds[visual and visual.painting or "CardArt/event_chart_world"] or AssetIds["CardArt/event_chart_world"]
 		if mapId then
 			local map = Instance.new("ImageLabel")
 			map.Name,map.Image,map.BackgroundTransparency="StoryLocationMap","rbxassetid://"..tostring(mapId),1
@@ -8451,6 +8471,9 @@ function playStory(ev)
 		local placeLabel=mkLabel(picture,place and place.name or "이야기 기록",20,Color3.fromRGB(255,230,183),true)
 		placeLabel.Position,placeLabel.Size=UDim2.new(0,12,1,-38),UDim2.new(1,-24,0,32)
 		placeLabel.ZIndex=61
+		if contextual and visual and contextual.painting~=visual.painting then
+			H.contextualQuestCutaway(picture,contextual,game:GetService("GuiService").ReducedMotionEnabled,profile)
+		end
 		recordHistory=function() end
 	else
 		recordHistory = if liveScene then H.questCinematic(picture, ev, overlay, contextual) else H.historyCinematic(picture, ev)
@@ -17762,9 +17785,9 @@ do
 					local isTurning = sc.kind == "turning" and sc.questId == "q_card_continent_europe_quixote"
 					local narrative = require(Shared:WaitForChild("QuestNarrative"))
 					local stage = if sc.kind=="start" then "active" elseif sc.kind=="end" then "done" else nil
-					local scene = stage and narrative.forQuest(require(Shared:WaitForChild("Quests")),sc.questId,stage)
+					local scene = sc.sceneOverride or (stage and narrative.forQuest(require(Shared:WaitForChild("Quests")),sc.questId,stage))
 					local authoredLines, speakers = narrative.presentation(scene)
-					local authored = #authoredLines>0 and not sc.scholarMail and not isChron and not firstStation
+					local authored = #authoredLines>0 and not sc.scholarMail and not isChron
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.questId or sc.name) .. ":" .. tostring(sc.kind), title = tostring(sc.name),
 						questId = sc.questId, scenePhase = sc.kind,
@@ -17774,6 +17797,7 @@ do
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if authored then authoredLines elseif isChron then sc.lines else sentences(tostring(sc.text or "")),
 						lineSpeakers = if authored then speakers else nil,
+						sceneVisual = if authored then scene.visual else nil,
 						choices = { { text = if sc.scholarMail then "이야기 확인" elseif firstStation then "선내 배치창 열기" elseif isChron then "기록을 마친다" elseif isStart then "기록 확인" elseif isTurning then "계속" else "일지에 기록", index = 1 } },
 						submit = function()
 							if sc.scholarMail then
