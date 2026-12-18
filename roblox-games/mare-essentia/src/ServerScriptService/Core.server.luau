@@ -942,10 +942,6 @@ local function writePlayerSnapshot(player, session, data, claim, research, reser
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
 	local stored = store:UpdateAsync(keyFor(player), function(previous)
-		local huntDecision = S.LandHuntMaterials.writeDecision(D, previous, data, session.marketSaveStamp,
-			industryWrite and industryWrite.landHunt, session.farmRestart)
-		if huntDecision == "stale" then decision = "stale"; return nil end
-		if huntDecision == "replay" then decision = "replay"; return previous end
 		decision = D.PlayerSnapshotGuard.decide(D, S.State, previous, session.savedCampaign, data, claim, research, reservation,
 			session.marketSaveStamp, marketAction)
 		decision = D.PlayerSnapshotGuard.industryDecision(S.State, S, previous, session.savedCampaign,
