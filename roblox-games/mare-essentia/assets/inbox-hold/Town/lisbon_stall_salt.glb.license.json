@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "stall-green.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-green.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "b7c21488f0bbab0df872018dbd99873bb0c4c5c8d348ab2e5bf7393964177dba",
+      "gitBlobSha1": "97120efc6a5939f7cb001d4db567efde45054c2e",
+      "registeredAssetId": "105408698002830"
+    },
+    {
+      "name": "stall-bench.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-bench.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cca3e1373a205cbcd3f0ae67700477d9fb719f1f8316e4f0a15ba69681b1359f",
+      "gitBlobSha1": "b6a9b20c0bdbc4689986df19ac9962a80c201a05",
+      "registeredAssetId": "129111022511912"
+    },
+    {
+      "name": "barrel-open.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/barrel-open.glb",
+      "originalUrl": "https://kenney.nl/assets/survival-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "15e8195b6edbca9a832f50a39d30db26608183e29c10fe9d0628a24612d2b0e9",
+      "gitBlobSha1": "10535836d704e0b42d3fdd8c42f980595225b733",
+      "registeredAssetId": "106472043362234"
+    },
+    {
+      "name": "bucket.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/bucket.glb",
+      "originalUrl": "https://kenney.nl/assets/survival-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5b447c790783bb1f159a8fc2ae8344864dca4977770080b2626f02c651f919b9",
+      "gitBlobSha1": "e6feb1a202f2b996bdee01f2a5b4c35b66dc4c54",
+      "registeredAssetId": "72822874966332"
+    }
+  ],
+  "modification": "Approved textured canopy, measuring counter, two broad shallow wooden tubs derived from open barrels, two measuring buckets. No salt cone geometry fabricated; existing shaker display retained outside this model.",
+  "existingDisplayAsset": {
+    "assetKey": "Cargo/shaker-salt",
+    "assetId": "101609950026320",
+    "source": "roblox-games/mare-essentia/assets/cargo/shaker-salt.glb",
+    "sourceSha256": "44a6178171b93ea70ba85aba4101cbb0774493be1edacdcfb6961f0464ce8f89",
+    "license": "CC0-1.0",
+    "usePermissionGranted": true,
+    "bakedIntoModel": false,
+    "appropriateForHistoricalSaltCones": false
+  },
+  "sha256": "f5e79d5588f6b6494bc6358700436ca8d359932c730bf7df9d31f3fc4354c4fd",
+  "sourceSha256": "f5e79d5588f6b6494bc6358700436ca8d359932c730bf7df9d31f3fc4354c4fd",
+  "sourceGitBlobSha1": "60a3d143d74fa13c52ab72155db984a8ee0c9d70",
+  "bytes": 117836,
+  "sourceSizeBytes": 117836,
+  "triangles": 1372,
+  "sceneTriangles": 1372,
+  "portId": "lisbon",
+  "modelRole": "stall_salt",
+  "stage": 2,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "c94b904d6075a1fec1d36d56606575ab9f35231c",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "White salt cones or verified salt crystals, azulejo trim, local historical visual fit, PBR maps, native visual/collision review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -3.4,
+      0,
+      -2.4432999789714813
+    ],
+    "max": [
+      3.4,
+      4.8860821485519415,
+      2.4
+    ]
+  },
+  "validation": "APPROVED_REGISTRY_SOURCE_GIT_BLOB_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS_VERIFIED",
+  "removedDegenerateSourceTriangles": 18
+}
