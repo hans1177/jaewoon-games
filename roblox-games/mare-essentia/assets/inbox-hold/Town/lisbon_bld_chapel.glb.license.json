@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "veracruz_bld_chapel.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_chapel.glb",
+      "sha256": "b87bde7d3e446890d44d968ccf7067e0b38b3c36192c266cb0cfe989076cb41b",
+      "gitBlobSha1": "4abf700994468a1431fc56ec7bac9ba7b7ca6215",
+      "assetId": "101688308428633",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "name": "kenney_roof_point_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Replaced flat parapets with approved four-sided terracotta roof, retained ceiling, bell, cross and textured wall modules; widened stone entry, opened existing door, added two source-derived stone pilasters, adapted nave proportions and limestone/ochre trim. No new primitive geometry.",
+  "sha256": "e639ab4e1584be4a0a9fe9374463781d09616ef8c37e1a071b2af7a59d564b81",
+  "sourceSha256": "e639ab4e1584be4a0a9fe9374463781d09616ef8c37e1a071b2af7a59d564b81",
+  "sourceGitBlobSha1": "49c57e92f47435167b4835779abf8adb040ddf56",
+  "bytes": 174084,
+  "sourceSizeBytes": 174084,
+  "triangles": 2844,
+  "sceneTriangles": 2844,
+  "staticBounds": {
+    "min": [
+      -1.6045824859663842,
+      0,
+      -2.16270005941391
+    ],
+    "max": [
+      1.6045823857784272,
+      2.950000047683716,
+      1.6949603619713485
+    ]
+  },
+  "portId": "lisbon",
+  "modelRole": "chapel",
+  "stage": 1,
+  "sourceRevision": "cef79b53e0e9a5758c0d6e28357ea1b2a40879c7",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_SCENE_TRIANGLES_GROUND_PIVOT_SOURCE_HASH_CHECKED",
+  "missingRequiredDetails": [
+    "Azulejo ceramic panels, iron window grilles, exact historic roof/tile profile, bell clearance and entrance collision, full PBR and actual visual/mobile runtime review"
+  ]
+}
