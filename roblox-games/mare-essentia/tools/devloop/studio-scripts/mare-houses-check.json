@@ -771,5 +771,18 @@
     "type": "luau",
     "ctx": "Client",
     "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'ALLPORTS dakar NOSCENE' end local a=function(k) return tostring(f:GetAttribute(k)) end local h=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Humanoid') then h+=1 end end return 'ALLPORTS dakar 집='..a('CityHousingPlaced')..'/'..a('CityHousingCandidates')..' 크기탈락='..a('CityHousingRejectSize')..' 옛사전탈락='..a('CityHousingPreLoose')..' 몸체없음='..a('CityHousingRejectBody')..' 탈락(길/큰길/건물)='..a('CityHousingRejectRoad')..'/'..a('CityHousingRejectStreet')..'/'..a('CityHousingRejectReserved')..' 건물이유='..a('CityHousingRejectWhy')..' 주민='..h..' 막힘='..a('NpcRouteBlocked')..'/'..a('NpcRouteChecked')..' 짧은동선='..a('NpcRouteShortened')..' 소품옮김='..a('PropOverlapMoved')..' 박힘숨김='..a('PropOverlapHidden')..' 겹침옮김='..a('PropSpread')..' 겹침숨김='..a('PropStackHidden')..' 개수제한='..a('PropCapHidden')..' 땅='..a('TownLandWidth')..'x'..a('TownLandDepth')..' 경계='..a('CityEnclosure')..' 날씨='..a('PortGroundLook')..' 국가='..a('PortNationOwner')"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService('ReplicatedStorage') local PS=require(RS.Shared.PortScene) local deadline=os.clock()+15 while not RS:GetAttribute('MareAssetsSettled') and os.clock()<deadline do task.wait(0.25) end local town=assert(RS:FindFirstChild('MareAssets'):FindFirstChild('Town')) local template=town:FindFirstChild('lisbon_landmark_full') assert(template and template:IsA('Model') and template:FindFirstChildWhichIsA('BasePart',true),'BELEM_TEMPLATE_MISSING') local b=PS.build({portId='lisbon',portName='Lisbon',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) local f=assert(b.folder) assert(f.Parent==workspace and f:GetAttribute('PortSceneActive')==true,'BELEM_PORT_SCENE_INACTIVE') local landmark=f:FindFirstChild('RegionalLandmarkOriginal') assert(landmark and landmark:IsA('Model') and landmark:GetAttribute('PortOriginalLandmark')=='lisbon_landmark_full' and f:GetAttribute('CityPortAppliedLandmarkStage')=='full','BELEM_ORIGINAL_NOT_PLACED') local cf,size=landmark:GetBoundingBox() local h=math.max(size.X,size.Y,size.Z) assert(h>0,'BELEM_EMPTY_BOUNDS') workspace:SetAttribute('ShotFov',55) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(h*1.12,h*0.57,-h*1.25),cf.Position)) return 'BELEM_L4_FULL_PRESENT size='..tostring(size)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "capture",
+    "name": "lisbon_L4_belem"
   }
 ]

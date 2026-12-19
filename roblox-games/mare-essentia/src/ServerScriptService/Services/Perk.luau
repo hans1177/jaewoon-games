@@ -379,6 +379,43 @@ return function(D, S)
 		return true, string.format("부직업: %s (효과 절반)", sp.name)
 	end
 
+	-- Exact story and chapter proof come from saved server actions, never from the recruit payload.
+	local function recruitmentInfo(state, c)
+		local rule = Sp.CompanionRecruitment[c.id]
+		if not rule then return nil, nil end
+		local quest = D.Quests.ById[rule.questId]
+		local port = c.homePort and D.Ports.Ports[c.homePort]
+		local result = {
+			storyId = c.requiresStory, questId = rule.questId, questName = quest and quest.name,
+			portId = c.homePort, portName = port and port.name, stage = "ready",
+		}
+		if table.find(state.companions, c.id) then
+			result.stage = "joined"
+			return result, nil
+		end
+		if not quest or not port or quest.portId ~= c.homePort or not c.requiresStory then
+			result.stage = "pending"
+			return result, "이 동료의 영입 이야기를 준비하고 있어요"
+		end
+		-- Only previously joined crew can earn affinity. Do not erase their prior entitlement.
+		local previouslyJoined = (state.affinity[c.id] or 0) > 0
+		if not previouslyJoined then
+			if not state.story[c.requiresStory] then
+				result.stage = "encounter"
+				return result, string.format("%s에서 %s의 사연을 먼저 들어 주세요", port.name, c.name)
+			end
+			if state.quests.done[rule.questId] ~= true then
+				result.stage = "quest"
+				return result, string.format("동료 이야기 「%s」를 먼저 끝내 주세요", quest.name)
+			end
+		end
+		if state.portId ~= c.homePort then
+			result.stage = "harbor"
+			return result, string.format("%s에서 함께 항해하자고 제안하세요", port.name)
+		end
+		return result, nil
+	end
+
 	-- 영입 불가 사유 (가능하면 nil)
 	local function recruitBlock(state, c)
 		if table.find(state.companions, c.id) then
@@ -388,12 +425,23 @@ return function(D, S)
 		if #state.companions >= slots then
 			return string.format("이 배에는 동료가 %d명까지 탈 수 있어요 (큰 배일수록 자리가 많아요)", slots)
 		end
-		if c.requiresStory and not state.story[c.requiresStory] then
+		local recruitment, storyBlock = recruitmentInfo(state, c)
+		if storyBlock then return storyBlock end
+		if not recruitment and c.requiresStory and not state.story[c.requiresStory] then
 			local port = c.homePort and D.Ports.Ports[c.homePort]
 			return string.format("%s 주점에서 이 사람의 사연을 먼저 들어야 해요", port and port.name or "고향")
 		end
 		if c.nation and c.nation ~= state.nationId then
 			return "다른 주인공의 동료예요"
+		end
+		local origin=Sp.OriginCompanionByNation[state.nationId]
+		if origin==c then
+			if not state.intro or not state.intro.name then return "먼저 교역소에서 선장 이름을 장부에 올려요" end
+			local nation=D.Ports.Nations[state.nationId]
+			local home=nation and D.PortEras.startPortFor(nation,state.startYear)
+			if home~=state.portId and not D.Facilities.has("tavern",state.portId,S.Harbor.level(state)) then
+				return "고향이나 주점이 있는 항구에서 이 동료를 만날 수 있어요"
+			end
 		end
 		if c.scholarId ~= "" and not state.scholarsMet[c.scholarId] then
 			return "먼저 이 학자를 만나 지식을 전수받아야 해요"
@@ -410,7 +458,8 @@ return function(D, S)
 	local seatFor
 
 	function handlers.Recruit(state, p)
-		local c = type(p.companionId) == "string" and Sp.CompanionById[p.companionId]
+		local id = type(p) == "table" and p.companionId
+		local c = type(id) == "string" and Sp.CompanionById[id]
 		if not c then
 			return false, "알 수 없는 동료예요"
 		end
@@ -421,6 +470,12 @@ return function(D, S)
 		state.coins -= c.fee
 		table.insert(state.companions, c.id)
 		local seat = seatFor(state, c.id)
+		if Sp.OriginCompanionByNation[state.nationId]==c then
+			state.allyJoined=true
+			state.intro.companion=true
+			state.intro.companionDeferred=nil
+			return true,string.format("%s이(가) 무료로 합류했다! %s 자리에 앉았다",c.name,Sp.StationById[seat].name)
+		end
 		return true, string.format("%s이(가) 동료가 되었다! (-%d코인) %s 자리에 앉았다", c.name, c.fee, Sp.StationById[seat].name)
 	end
 
@@ -697,6 +752,47 @@ return function(D, S)
 		return true, msg
 	end
 
+	-- 개인물품 상자는 후보를 먼저 보여 준다. 기존 구매·가격·명성·장착 로직이 금액을 정한다.
+	function handlers.GearBoxOpen(state)
+		local gear = state.gear
+		if gear.itemBox then
+			for _, id in gear.itemBox.ids do
+				if D.Gear.ById[id] and not table.find(gear.owned, id) then
+					return true, "이미 본 후보에서 한 가지를 고르세요"
+				end
+			end
+			gear.itemBox = nil -- 이전 직접 구매 등으로 모든 후보를 이미 보유한 경우만 새 제안.
+		end
+		local pool = {}
+		for _, item in D.Gear.Items do
+			if not table.find(gear.owned, item.id) then table.insert(pool, item) end
+		end
+		if #pool == 0 then return false, "구매할 새 개인물품이 없어요" end
+		table.sort(pool, function(a, b)
+			if a.minFame ~= b.minFame then return a.minFame < b.minFame end
+			if a.price ~= b.price then return a.price < b.price end
+			return a.id < b.id
+		end)
+		local ids = {}
+		for i = 1, math.min(3, #pool) do ids[i] = pool[i].id end
+		gear.itemBoxSerial = (gear.itemBoxSerial or 0) + 1
+		gear.itemBox = { token = gear.itemBoxSerial, ids = ids }
+		return true, "후보의 가격을 확인한 뒤 한 가지를 골라 주세요", gear.itemBox.token
+	end
+
+	function handlers.GearBoxBuy(state, p)
+		if type(p) ~= "table" or type(p.id) ~= "string" or type(p.token) ~= "number" then return false, "물품을 먼저 골라 주세요" end
+		local box = state.gear.itemBox
+		local item = D.Gear.ById[p.id]
+		if not box or box.token ~= p.token or not table.find(box.ids, p.id) or not item then
+			return false, "이미 처리했거나 다른 물품 상자예요"
+		end
+		if p.price ~= item.price then return false, "물품의 현재 가격을 다시 확인해 주세요" end
+		local ok, msg = handlers.BuyGear(state, { gearId = p.id })
+		if ok then state.gear.itemBox = nil end
+		return ok, msg
+	end
+
 	function handlers.ToggleGear(state, p)
 		local id = p.gearId
 		if type(id) ~= "string" or not table.find(state.gear.owned, id) then
@@ -766,6 +862,7 @@ return function(D, S)
 		sellBonus = sellBonus,
 		cannonBonus = cannonBonus,
 		recruitBlock = recruitBlock,
+	recruitmentInfo = recruitmentInfo,
 		-- 의사 동료: 열병·괴혈병·사기 하락을 줄이는 비율 (최대 80%)
 		seatFor = function(state, id)
 			return seatFor(state, id)

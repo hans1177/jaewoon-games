@@ -2,7 +2,7 @@
   "license": "PROJECT_ORIGINAL_ART",
   "author": "hans1177 (owner)",
   "source": "dropbox:/Vibe2Transfer/inbox/People/hair_nordic_male.glb",
-  "sha256": "8341582a8e90d3cf2698f77906d99430b337a5af2c14ab0b7da9b18be4412295",
+  "sha256": "b385b2735bb50549ee48c93a3b4f9fe43fefb60b90fb4482243c2dbd62ae4fc4",
   "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
   "dropboxOriginalProof": {
     "license": "PROJECT_ORIGINAL_ART",
@@ -12,9 +12,9 @@
     "date": "2026-12-01",
     "ownerDirective": "2026-11-30",
     "projectOriginal": true,
-    "sourceSha256": "8341582a8e90d3cf2698f77906d99430b337a5af2c14ab0b7da9b18be4412295",
-    "sourceGitBlobSha1": "6215bc362c8dfeed115695d4c849db30ae57189e",
-    "bytes": 541160,
+    "sourceSha256": "b385b2735bb50549ee48c93a3b4f9fe43fefb60b90fb4482243c2dbd62ae4fc4",
+    "sourceGitBlobSha1": "b55126835985da729bfa3855f78b9b1d188d5b2f",
+    "bytes": 621028,
     "triangles": 2252,
     "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
     "localChecks": {
@@ -29,6 +29,25 @@
       "historicalFit": "UNVERIFIED",
       "visualQualityApproval": "UNVERIFIED"
     },
-    "note": "Swept nape ponytail with independent wool tie; beard and hat separate"
+    "note": "Swept nape ponytail with independent wool tie; beard and hat separate",
+    "pbrColorMap": [
+      "42a948207be758ac6179ad573ce6f54989148b677cc4badd96051adfd6b4c016",
+      "5282a8bbecf1b374ccac1d890e0fe6483a1e51bfe333425ccae6247f378a1a81"
+    ],
+    "pbrNormalMap": [
+      "9f8aa822bc66cacb58d014c0e1dc7c0f6842adc2dd6d1c3ba186c4a181f7f33f",
+      "a235d1a97f709ca0d0f8da36de422a120ed39b440d9e4253b34b77056d381595"
+    ],
+    "pbrRoughnessMetallicMap": [
+      "406416291684e76177d7bfde77253628307ef6448ef07c534fff849090ab7b8a",
+      "7f894ce3d6176dcd8fc0817dea81048aac6d0744680ecdad00d4aedc004234be"
+    ],
+    "pbrVersion": 5,
+    "materialRepair": {
+      "previousSourceSha256": "8341582a8e90d3cf2698f77906d99430b337a5af2c14ab0b7da9b18be4412295",
+      "method": "authored normal and roughness textures for independent trim surfaces",
+      "trianglesPreserved": true,
+      "nativeWearVerified": false
+    }
   }
 }
