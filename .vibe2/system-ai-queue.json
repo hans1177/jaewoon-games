@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -1995,7 +1995,7 @@
       "failureSignature": "FAIL",
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 39,
-      "previousReservationId": "system-ai:50461022713:1",
+      "previousReservationId": "system-ai:50462651149:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:50462651149:1",
-      "reservedAt": "2026-12-19T08:12:27.982Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "source-mutation-required-before-revalidation",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -3882,7 +3882,15 @@
         "repair-strategy-fingerprint:f4f618b479f414f1a475a559a83411560627a792b69aaf4cc12a93ddfe999857",
         "failed-strategy-fingerprint:f4f618b479f414f1a475a559a83411560627a792b69aaf4cc12a93ddfe999857",
         "model-output-sha256:8a5c1d3780d05162aac58c291b7e63322334bc10edc969ad5a91f6bc225f98da",
-        "system-ai-handoff-to-reservation:system-ai:50462651149:1"
+        "system-ai-handoff-to-reservation:system-ai:50462651149:1",
+        "actions-run:50462651149",
+        "external-ai-raw-output-sha256:f2fb8ef027a6d3f6d4158959ac46b596a01a468022f0cd93b0d8eb1a04007e37",
+        "selected-strategy:ant-marketing-complete-package-v1",
+        "system-ai-critic-decision-sha256:a895f20c1c2c123bcaf9ebb7f501f3854349d88a9e660b21c6d6fcc31ca2008a",
+        "system-ai-applied-answer-sha256:f2fb8ef027a6d3f6d4158959ac46b596a01a468022f0cd93b0d8eb1a04007e37",
+        "repair-strategy-fingerprint:5b618d66980e4780399932239cd7f0d497665e476f5908970a31235d3ec55d2b",
+        "failed-strategy-fingerprint:5b618d66980e4780399932239cd7f0d497665e476f5908970a31235d3ec55d2b",
+        "model-output-sha256:f2fb8ef027a6d3f6d4158959ac46b596a01a468022f0cd93b0d8eb1a04007e37"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -3898,7 +3906,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-19T08:12:27.982Z"
+      "updatedAt": "2026-12-19T08:22:36.001Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -117527,7 +117535,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117562,7 +117570,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 124,
-      "previousReservationId": "system-ai:50430478971:1",
+      "previousReservationId": "system-ai:50462651149:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -117570,12 +117578,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:50462651149:1",
-      "reservedAt": "2026-12-19T08:12:27.982Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -125518,7 +125526,13 @@
         "system-ai-blocked-task-count:105",
         "system-ai-handoff-to-reservation:system-ai:50430478971:1",
         "actions-run:50430478971",
-        "system-ai-handoff-to-reservation:system-ai:50462651149:1"
+        "system-ai-handoff-to-reservation:system-ai:50462651149:1",
+        "actions-run:50462651149",
+        "external-ai-raw-output-sha256:2460dfbf7d51cb1372f5c563be9ae5f8e5bdbe11d8538606cdf8b7029e6f64f1",
+        "system-ai-applied-answer-sha256:64916b8791a4539598af65ebc023e946ffabea9c71521add540786867d3886a4",
+        "repair-strategy-fingerprint:48c31d996fab49b0fa9fd92c68fd6caacd16d9b4eaad47b41a6379664253aa6b",
+        "failed-strategy-fingerprint:48c31d996fab49b0fa9fd92c68fd6caacd16d9b4eaad47b41a6379664253aa6b",
+        "model-output-sha256:2460dfbf7d51cb1372f5c563be9ae5f8e5bdbe11d8538606cdf8b7029e6f64f1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2002,
@@ -125534,11 +125548,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-19T08:12:27.982Z"
+      "updatedAt": "2026-12-19T08:22:36.001Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -125572,7 +125586,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 71,
-      "previousReservationId": "system-ai:50366211149:1",
+      "previousReservationId": "system-ai:50462651149:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -125580,12 +125594,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:50462651149:1",
-      "reservedAt": "2026-12-19T08:12:27.982Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130401,7 +130415,15 @@
         "system-ai-handoff-from-reservation:system-ai:50366211149:1",
         "system-ai-impact-score:2142",
         "system-ai-blocked-task-count:106",
-        "system-ai-handoff-to-reservation:system-ai:50462651149:1"
+        "system-ai-handoff-to-reservation:system-ai:50462651149:1",
+        "actions-run:50462651149",
+        "external-ai-raw-output-sha256:5afbd664c348791795ebe7df977d87db18aa4b0365ef86f75183c8988a284568",
+        "selected-strategy:author-pre-release-marketing-artifact",
+        "system-ai-critic-decision-sha256:7d076f9749eb4471ff1e711fdbecf4afe755baeafaab1b2a021b1bed8533fae8",
+        "system-ai-applied-answer-sha256:5afbd664c348791795ebe7df977d87db18aa4b0365ef86f75183c8988a284568",
+        "repair-strategy-fingerprint:4f1cdfaf2945e6cb4943687154a309ecab7bbe34b11e38a02f51dea71b608b73",
+        "failed-strategy-fingerprint:4f1cdfaf2945e6cb4943687154a309ecab7bbe34b11e38a02f51dea71b608b73",
+        "model-output-sha256:5afbd664c348791795ebe7df977d87db18aa4b0365ef86f75183c8988a284568"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2142,
@@ -130417,7 +130439,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-19T08:12:27.982Z"
+      "updatedAt": "2026-12-19T08:22:36.001Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
@@ -385889,26 +385911,6 @@
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "48951084610",
-      "head": "22f51220b9aa5e53f30bb60e8092d868409fe9de",
-      "createdAt": "2026-12-12T08:13:34.000Z"
-    },
-    {
-      "runId": "48951428713",
-      "head": "c6ca2068add8e9fe45ed99370449a01c52666db0",
-      "createdAt": "2026-12-12T08:17:27.000Z"
-    },
-    {
-      "runId": "48951725377",
-      "head": "eb6078ce4b8922f52883f49667672bcef69d353f",
-      "createdAt": "2026-12-12T08:20:47.000Z"
-    },
-    {
-      "runId": "48951759145",
-      "head": "a705b19d9b96ae9376fd25edd6cb0bf54bd53000",
-      "createdAt": "2026-12-12T08:21:09.000Z"
-    },
     {
       "runId": "48952802905",
       "head": "cb661b36a17a7ffcfbc7d570a9c8748441b3337d",
