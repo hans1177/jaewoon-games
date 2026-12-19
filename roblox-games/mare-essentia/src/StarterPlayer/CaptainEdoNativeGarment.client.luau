@@ -418,7 +418,6 @@ local function prepare(char, old, source, sourceKey, profile)
    weld,weldError = Skin.attachNativeImport(m, root, profile.meshes, Instance.new)
    if not weld then close("WELD: " .. tostring(weldError)); return end
    base = weld.C0
-   Skin.apply(candidate, CFrame.new)
    rows = candidate
    m.Parent = char
   end
@@ -430,7 +429,6 @@ local function prepare(char, old, source, sourceKey, profile)
   end
   local delta = root.CFrame:PointToObjectSpace(upper.Position) - bodyTorso
   weld.C0 = CFrame.new(math.clamp(delta.X,-0.75,0.75),math.clamp(delta.Y,-0.75,0.75),math.clamp(delta.Z,-0.75,0.75)) * base
-  Skin.apply(rows, CFrame.new)
  end
  conn = RunService.PostSimulation:Connect(function()
   local valid,err=pcall(update)
@@ -441,13 +439,18 @@ local function prepare(char, old, source, sourceKey, profile)
   if not eligible(char,old,sourceKey,profile) then close(); return end
   local camera=workspace.CurrentCamera
   if not camera or camera.CameraType~=Enum.CameraType.Custom or camera.CameraSubject~=human or root.Anchored then restore(); return end
+  -- Retarget and validate one render-frame snapshot. A PostSimulation pose
+  -- can be stale by PreRender when avatar position is corrected or replaced.
+  local rootPosition = root.Position
+  local applied, poseError = pcall(Skin.apply, rows, CFrame.new)
+  if not applied then close("POSE_ERROR: " .. tostring(poseError)); return end
   if not ((torso.Position-upper.Position).Magnitude<2.5) then close("POSITION: torso misaligned"); return end
   for _,piece in cloth do
    if not piece:IsDescendantOf(m) or piece.Anchored or piece.Transparency>=0.95
-    or not ((piece.Position-root.Position).Magnitude<12) then close("GEOMETRY: " .. piece.Name); return end
+    or not ((piece.Position-rootPosition).Magnitude<12) then close("GEOMETRY: " .. piece.Name); return end
   end
   for _,row in rows do
-   local distance = row.world and (row.world.Position-root.Position).Magnitude
+   local distance = row.world and (row.world.Position-rootPosition).Magnitude
    if not distance or not (distance<12) then
     close("POSE: outside rig bounds "..row.body.Name.." / "..tostring(distance), true)
     return
