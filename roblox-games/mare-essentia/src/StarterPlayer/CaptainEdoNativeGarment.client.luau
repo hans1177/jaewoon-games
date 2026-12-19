@@ -60,7 +60,11 @@ local coverage = {"UpperTorso","LowerTorso","LeftUpperArm","RightUpperArm","Left
  "LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg"}
 local function eligible(char, old, sourceKey, profile)
  return char and player.Character == char and char.Parent and char:GetAttribute("MareOfficialRigJoints") == 52
-  and not char:GetAttribute("MareCommonCaptainGender")
+  and (not char:GetAttribute("MareCommonCaptainGender")
+   or (sourceKey=="captain_source_edo_m" and char:GetAttribute("MareCommonCaptainGender")=="male"
+    and char:GetAttribute("CaptainDesiredPortrait")=="hv2:japan:02")
+   or (sourceKey=="captain_source_edo_f" and char:GetAttribute("MareCommonCaptainGender")=="female"
+    and char:GetAttribute("CaptainDesiredPortrait")=="hv2:japan:01"))
   and old and old.Parent == char and old.Name == "CaptainOutfit"
   and profile and old:GetAttribute("CaptainSourceKey") == sourceKey
   and (not char:GetAttribute("CaptainDesiredPortrait") or old:GetAttribute("PortraitId") == char:GetAttribute("CaptainDesiredPortrait"))
@@ -121,6 +125,8 @@ local function prepare(char, old, source, sourceKey, profile)
  local m = owner:Clone()
  if not m then return end
  m.Name = "CaptainEdoNativeGarment"
+ m:SetAttribute("MareRegionalPortrait",old:GetAttribute("PortraitId"))
+ m:SetAttribute("MareRegionalAssetId",profile.id)
  local parts, cloth = {}, {}
  local carrier
  for _, node in m:GetDescendants() do
@@ -301,10 +307,28 @@ local function prepare(char, old, source, sourceKey, profile)
   table.remove(selectedCoverage)
  end
  end
- local hidden, covered = {}, {}
+ local hidden, covered, fallbackHidden = {}, {}, {}
  local weld, base, rows, conn, renderConn
  local frames, swapped = 0, false
+ local function hideCommonBody()
+  local g=char:GetAttribute("MareCommonCaptainGender")
+  if g~="male" and g~="female" then return end
+  for _,kind in {"body","legs"} do
+   local item=char:FindFirstChild("R15Asset_"..g.."_peasant_"..kind.."_UpperTorso")
+   if item then
+    for _,part in item:GetDescendants() do
+     if part:IsA("MeshPart") then
+      if fallbackHidden[part]==nil then fallbackHidden[part]=part.LocalTransparencyModifier end
+      part.LocalTransparencyModifier=1
+     end
+    end
+   end
+  end
+ end
  local function restore()
+  m:SetAttribute("MareRegionalBodyReady",false)
+  for part,prior in fallbackHidden do if part.Parent then part.LocalTransparencyModifier=prior end end
+  table.clear(fallbackHidden)
   for part, prior in hidden do
    if part.Parent and part.Transparency == 1 then part.Transparency = prior end
   end
@@ -424,7 +448,7 @@ local function prepare(char, old, source, sourceKey, profile)
   for _,row in rows do
    if not row.world or not ((row.world.Position-root.Position).Magnitude<12) then close("POSE: outside rig bounds"); return end
   end
-  if swapped then return end
+  if swapped then hideCommonBody(); return end
   frames+=1
   -- Leave the old outfit visible through a full render interval. This checks readiness, not final pixels or PBR maps.
   if frames<2 then return end
@@ -438,6 +462,8 @@ local function prepare(char, old, source, sourceKey, profile)
    local body=char:FindFirstChild(name)
    if body and neutral[body] then covered[body]=body.Transparency; body.Transparency=1 end
   end
+  m:SetAttribute("MareRegionalBodyReady",true)
+  hideCommonBody()
   swapped=true
   wearLog("SWAP_READY",old,profile,source,#cloth)
  end)
