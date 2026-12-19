@@ -227244,7 +227244,72 @@
         "recovery-route:SYSTEM_AI",
         "primary-ai-collaboration:REQUESTED",
         "primary-ai-collaboration-reason:REPEATED_FAILURE_SIGNATURE",
-        "primary-ai-collaboration-task:marketing-amusement-tycoon-pre-release-v1"
+        "primary-ai-collaboration-task:marketing-amusement-tycoon-pre-release-v1",
+        "recovery-queue:recovery-8d04476773773fccfd3f",
+        "recovery-strategy:ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
+        "recovery-exact-stage:UNKNOWN_STAGE",
+        "failure-cause:FAIL",
+        "source-mutation-required:YES",
+        "system-ai-impact-score:1296",
+        "system-ai-blocked-task-count:16",
+        "system-ai-common-bottleneck:YES",
+        "system-ai-representative-canary:FAIL",
+        "system-ai-handoff-state:STALE_RECLAIM",
+        "system-ai-handoff-from-reservation:system-ai:39564750637:1",
+        "system-ai-handoff-to-reservation:PENDING",
+        "system-ai-exact-checkpoint-resume:YES",
+        "system-ai-impact-score:1446",
+        "system-ai-blocked-task-count:19",
+        "system-ai-handoff-to-reservation:system-ai:49959735895:1",
+        "actions-run:49959735895",
+        "implementation:success",
+        "verification:success",
+        "current-main-verification:skipped",
+        "changed-file:company-learning/marketing/amusement-tycoon/latest.json",
+        "external-ai-provider:GEMINI",
+        "external-ai-model:gemini-3.5-flash-lite",
+        "external-ai-raw-output-sha256:896db5fa377fc847c936ce69eb2a02bb4a709251cb57dd5ae2742732cd99660d",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_107b55ca6e8e05ede28f9b9f",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_31bc6402f5611fd66c298fb4",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_4df55fa5262d4d2752236afe",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_812f2f50cb5292673f9203c3",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_f45db69cb6d78d39724618a6",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_ca9e8a184a353c58054c72d4",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_e0225474add0ea6185d8631c",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_2c0a700824026293385a417b",
+        "learning-knowledge-id:CODE_PATTERN:pat_external_authorized_e2dd51dac9b5f5062a85243b",
+        "learning-knowledge-id:CODE_PATTERN:pat_external_authorized_ed029ace908f2d11e81feb4d",
+        "learning-knowledge-id:CODE_PATTERN:pat_7a30sr",
+        "learning-knowledge-id:CODE_PATTERN:pat_83szfq",
+        "learning-knowledge-id:CODE_PATTERN:pat_external_authorized_74ebe8b657b003d75b41e2fa",
+        "learning-knowledge-id:CODE_PATTERN:pat_security_policy_review_authorized_v1",
+        "learning-knowledge-id:EXTERNAL_AI_DISTILLED:external-ai-distilled:openai-advanced-coding-v1",
+        "learning-knowledge-id:EXTERNAL_AI_DISTILLED:external-ai-distilled:openai-visual-aesthetic-v1",
+        "learning-knowledge-id:EXTERNAL_AI_DISTILLED:external-ai-distilled:openai-mammal-fur-anatomy-v1",
+        "learning-knowledge-id:EXTERNAL_AI_DISTILLED:external-ai-distilled:openai-aquatic-animal-surface-motion-v1",
+        "system-ai-qa-contract-review:NOT_REQUIRED",
+        "system-ai-knowledge-outcome:PENDING_VERIFIED_FANIN",
+        "selected-hypothesis:validator-classification-or-contract",
+        "system-ai-deep-reasoning:YES",
+        "selected-strategy:strategy-json-marketing-sync",
+        "system-ai-critic-verdict:PASS",
+        "system-ai-critic-decision-sha256:20c581d9ea426f69a3fd0f13aefbfb87c7806996dc4c6c627df0a9ecfe2f83cb",
+        "system-ai-applied-answer-sha256:73f1f952ed6fd0188e084beeb496e84e3c6a052330893dab32d0c7a4ece140be",
+        "repair-strategy-fingerprint:38e91aa14ceb811fe45757db80d007805836da0740199ed97adfe7680ce6456a",
+        "failed-strategy-fingerprint:38e91aa14ceb811fe45757db80d007805836da0740199ed97adfe7680ce6456a",
+        "model-output-sha256:896db5fa377fc847c936ce69eb2a02bb4a709251cb57dd5ae2742732cd99660d",
+        "source-mutation-gate:BLOCKED_UNCHANGED_SOURCE_REVALIDATION",
+        "system-ai-failure-class:SECURITY_OR_AUTHORITY_BOUNDARY",
+        "system-ai-failure-route:SECURITY_IMMUNE_SYSTEM",
+        "retry-budget-consumed:YES",
+        "learning-penalty:YES",
+        "primary-ai-collaboration-reason:SECURITY_OR_AUTHORITY_BOUNDARY",
+        "system-ai-handoff-to-reservation:system-ai:50103569426:1",
+        "system-ai-handoff-from-reservation:system-ai:50103569426:1",
+        "system-ai-handoff-to-reservation:system-ai:50366211149:1",
+        "system-ai-handoff-from-reservation:system-ai:50366211149:1",
+        "system-ai-handoff-to-reservation:system-ai:50523802717:1",
+        "actions-run:50523802717"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -227257,12 +227322,12 @@
       "recoveryOwner": "SYSTEM_AI",
       "primaryAiReview": "PENDING",
       "learningPromotion": "PENDING",
-      "recurrenceCount": 0,
+      "recurrenceCount": 1,
       "retries": 0,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T05:29:58.458Z",
-      "updatedAt": "2026-10-21T05:30:01.325Z"
+      "updatedAt": "2026-12-19T18:49:16.844Z"
     },
     {
       "id": "recovery-400f10f636c3a1398b38",
@@ -241241,7 +241306,8 @@
         "system-ai-handoff-to-reservation:system-ai:50509259464:1",
         "actions-run:50509259464",
         "system-ai-blocked-task-count:480",
-        "system-ai-handoff-to-reservation:system-ai:50511079898:1"
+        "system-ai-handoff-to-reservation:system-ai:50511079898:1",
+        "system-ai-handoff-from-reservation:system-ai:50511079898:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -241259,7 +241325,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:08:00.673Z",
-      "updatedAt": "2026-12-19T18:37:52.462Z"
+      "updatedAt": "2026-12-19T18:49:17.209Z"
     },
     {
       "id": "recovery-f9f51b7f66eb42e3d75b",
@@ -250055,7 +250121,8 @@
         "actions-run:50507431312",
         "system-ai-handoff-to-reservation:system-ai:50509259464:1",
         "actions-run:50509259464",
-        "system-ai-handoff-to-reservation:system-ai:50511079898:1"
+        "system-ai-handoff-to-reservation:system-ai:50511079898:1",
+        "system-ai-handoff-from-reservation:system-ai:50511079898:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -250073,7 +250140,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:17:42.330Z",
-      "updatedAt": "2026-12-19T18:37:52.293Z"
+      "updatedAt": "2026-12-19T18:49:17.022Z"
     },
     {
       "id": "recovery-51642fb27b4ee133c75b",
@@ -258870,7 +258937,8 @@
         "actions-run:50507431312",
         "system-ai-handoff-to-reservation:system-ai:50509259464:1",
         "actions-run:50509259464",
-        "system-ai-handoff-to-reservation:system-ai:50511079898:1"
+        "system-ai-handoff-to-reservation:system-ai:50511079898:1",
+        "system-ai-handoff-from-reservation:system-ai:50511079898:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -258888,7 +258956,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T10:41:46.057Z",
-      "updatedAt": "2026-12-19T18:37:52.220Z"
+      "updatedAt": "2026-12-19T18:49:16.977Z"
     },
     {
       "id": "recovery-88a76c5b49488f41e4c8",
@@ -270069,7 +270137,8 @@
         "model-output-sha256:2778f24df64ca73d9e7b65e87c859e09c409955f2ee9bf34a911abbb37dab997",
         "system-ai-handoff-to-reservation:system-ai:50509259464:1",
         "actions-run:50509259464",
-        "system-ai-handoff-to-reservation:system-ai:50511079898:1"
+        "system-ai-handoff-to-reservation:system-ai:50511079898:1",
+        "system-ai-handoff-from-reservation:system-ai:50511079898:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -270087,7 +270156,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-22T00:59:59.005Z",
-      "updatedAt": "2026-12-19T18:37:52.431Z"
+      "updatedAt": "2026-12-19T18:49:17.165Z"
     },
     {
       "id": "recovery-34fb833f2e9882081cb9",
@@ -299710,7 +299779,8 @@
         "actions-run:50507431312",
         "system-ai-handoff-to-reservation:system-ai:50509259464:1",
         "actions-run:50509259464",
-        "system-ai-handoff-to-reservation:system-ai:50511079898:1"
+        "system-ai-handoff-to-reservation:system-ai:50511079898:1",
+        "system-ai-handoff-from-reservation:system-ai:50511079898:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -299728,7 +299798,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-11-18T05:48:40.335Z",
-      "updatedAt": "2026-12-19T18:37:52.571Z"
+      "updatedAt": "2026-12-19T18:49:17.390Z"
     },
     {
       "id": "recovery-000fe4cf648e182f3ac1",
