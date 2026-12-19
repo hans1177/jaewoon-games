@@ -2415,7 +2415,7 @@ local function residentSpeech(w, kind, routine, now: number, near: boolean)
 	end
 end
 
-local function residentBubble(w, show: boolean, now: number)
+local function residentBubble(w, show: boolean, now: number, detailed: boolean?)
 	local bb = w.bubble
 	if not show then
 		if bb and bb.Enabled then bb.Enabled = false end
@@ -2426,8 +2426,8 @@ local function residentBubble(w, show: boolean, now: number)
 		if not head or not head:IsA("BasePart") then return end
 		bb = Instance.new("BillboardGui")
 		bb.Name = "ResidentBubble"
-		bb.Size = UDim2.fromOffset(224, 88)
-		bb.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+		bb.Size = if detailed then UDim2.fromOffset(224, 88) else UDim2.fromOffset(184, 52)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, if detailed then 2.6 else 1.8, 0)
 		bb.AlwaysOnTop = true
 		bb.LightInfluence = 0
 		bb.MaxDistance = 220
@@ -2459,11 +2459,31 @@ local function residentBubble(w, show: boolean, now: number)
 		w.bubbleText = nil
 	end
 	bb.Enabled = true
+	if w.bubbleDetailed ~= detailed then
+		w.bubbleDetailed = detailed
+		w.bubbleText, w.bubbleAt = nil, nil
+		bb.Size = if detailed then UDim2.fromOffset(224, 88) else UDim2.fromOffset(184, 52)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, if detailed then 2.6 else 1.8, 0)
+	end
 	if w.bubbleAt and now < w.bubbleAt then return end
 	w.bubbleAt = now + 0.5
 	local life, needs = w.life, w.lifeNeeds or { hunger = 80, energy = 80, social = 80, fun = 80 }
 	local routine = w.lastRoutine or "work"
 	local kind = if routine == "commute" then nil else w.lastActivity
+	if not detailed then
+		local action = if w.lifeVisitActive then "이웃집 방문 중"
+			elseif routine == "work" and w.lifeWorksiteRole and not (w.lifeWorksite and w.lifeWorksite.Parent) then "일반 작업"
+			else ResidentLife.describe(life, routine, kind, needs, w.lifeRow)
+		local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>\n%s",
+			life.name, life.subName or RESIDENT_JOB_KO[life.job] or "", action)
+		if w.bubbleText ~= text then
+			w.bubbleText = text
+			local label = bb:FindFirstChild("Info", true)
+			if label then label.Text = text end
+			w.model:SetAttribute("ResidentBubbleText", text)
+		end
+		return
+	end
 	-- 오늘 목표 진행: 오늘 일한 시간(일·장사·집안일) 비율
 	local hour = game:GetService("Lighting").ClockTime
 	local worked, total = 0, 0
@@ -12375,7 +12395,8 @@ function PortScene.build(info, onFacility)
 						-- 눌렀거나, 가까이 있거나(30스터드), 촬영 점검 중이면 말풍선을 보인다
 						-- The full resident card is opt-in; nearby ambient speech remains separate.
 						-- Preserve the existing Studio all-resident inspection override.
-						residentBubble(w, (w.bubbleUntil or 0) > now or folder:GetAttribute("ResidentBubblesAll") == true, now)
+						local detailedResidents = folder:GetAttribute("ResidentBubblesAll") == true
+						residentBubble(w, (w.bubbleUntil or 0) > now or detailedResidents, now, detailedResidents)
 					end
 					-- [근무 소품] 작업·장터·출퇴근에만 보이고 집·주점·휴식에는 숨긴다.
 					-- 시각 상태가 바뀔 때만 실제 MeshPart 투명도를 조절해 모바일 프레임당 순회를 피한다.
