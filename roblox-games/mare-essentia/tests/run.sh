@@ -89,7 +89,8 @@ PY
         "$wiki_changes" == 'tools/mare-essentia-upload-assets.mjs' ||
         "$wiki_changes" == $'qa/mare-dropbox-inbox.test.mjs\nroblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
         "$wiki_changes" == $'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
-        "$wiki_changes" == 'tools/devloop/dropbox_inbox.py' ]]; then
+        "$wiki_changes" == 'tools/devloop/dropbox_inbox.py' ||
+        "$wiki_changes" == 'tools/devloop/mybox_backdrop_intake.py' ]]; then
     qa_scope=asset_registration
   fi
   # 카드 원화와 기존 입고 장부만 변경되면 기존 자산 검사만 실행한다.
