@@ -345,10 +345,11 @@ local function prepare(char, old, source, sourceKey, profile)
   rows = nil
   frames,swapped=0,false
  end
- local closed = false
- local function close(reason)
+ local closed, retryPose = false, false
+ local function close(reason, poseMayRecover)
   if closed then return end
   closed = true
+  retryPose = poseMayRecover == true
   if conn then conn:Disconnect() end
   if renderConn then renderConn:Disconnect() end
   restore()
@@ -446,7 +447,11 @@ local function prepare(char, old, source, sourceKey, profile)
     or not ((piece.Position-root.Position).Magnitude<12) then close("GEOMETRY: " .. piece.Name); return end
   end
   for _,row in rows do
-   if not row.world or not ((row.world.Position-root.Position).Magnitude<12) then close("POSE: outside rig bounds"); return end
+   local distance = row.world and (row.world.Position-root.Position).Magnitude
+   if not distance or not (distance<12) then
+    close("POSE: outside rig bounds "..row.body.Name.." / "..tostring(distance), true)
+    return
+   end
   end
   if swapped then hideCommonBody(); return end
   frames+=1
@@ -467,10 +472,10 @@ local function prepare(char, old, source, sourceKey, profile)
   swapped=true
   wearLog("SWAP_READY",old,profile,source,#cloth)
  end)
- return close
+ return close, true, function() return retryPose end
 end
 
-local attemptedOutfit, attemptedSource, release
+local attemptedOutfit, attemptedSource, release, canRetryPose
 local attempts, retryAt = 0, 0
 local pendingOutfit, pendingSince, pendingWarned
 local lastCharacter, lastTrace
@@ -514,13 +519,18 @@ while script.Parent do
  end
  if old ~= attemptedOutfit or source ~= attemptedSource then
   if release then release(); release=nil end
+  canRetryPose=nil
   attemptedOutfit,attemptedSource,attempts,retryAt=old,source,0,0
+ elseif release and canRetryPose and canRetryPose() then
+  -- Keep common clothes visible while a fresh pose is captured, at most once for this outfit.
+  release,canRetryPose=nil,nil
+  retryAt=os.clock()+2
  end
  if pendingOutfit~=old then pendingOutfit,pendingSince,pendingWarned=old,os.clock(),false end
  if profile and old then
   local ready=eligible(char,old,sourceKey,profile) and source and source:IsA("Model") and bodyReady(char)
   if not ready then
-   if release then release(); release=nil; attempts,retryAt=0,0 end
+   if release then release(); release,canRetryPose=nil,nil; attempts,retryAt=0,0 end
    if not pendingWarned and os.clock()-pendingSince>=8 then
     pendingWarned=true
     local reason=if not source then "SOURCE_NOT_REPLICATED" elseif not source:IsA("Model") then "SOURCE_NOT_MODEL"
@@ -531,9 +541,9 @@ while script.Parent do
   elseif not release and attempts<2 and os.clock()>=retryAt then
    attempts+=1
    traceSwap(char, "SWAP_PENDING", "PREPARE " .. attempts)
-   local ok,result,retryable=pcall(prepare,char,old,source,sourceKey,profile)
+   local ok,result,retryable,poseRetry=pcall(prepare,char,old,source,sourceKey,profile)
    if ok then
-    release=result
+    release,canRetryPose=result,poseRetry
     if not retryable then attempts=2 end
    else
     wearLog("FALLBACK",old,profile,source,"PREPARE_ERROR: " .. tostring(result))
