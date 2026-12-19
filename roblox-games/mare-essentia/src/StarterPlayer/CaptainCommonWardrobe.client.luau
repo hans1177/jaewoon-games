@@ -84,13 +84,28 @@ local function preload(char,g)
  end
  return true
 end
+local function regionalBodyReady(char,g)
+ local picture = char:GetAttribute("CaptainDesiredPortrait")
+ local expectedKey = if g=="male" and picture=="hv2:japan:02" then "captain_source_edo_m"
+  elseif g=="female" and picture=="hv2:japan:01" then "captain_source_edo_f" else nil
+ if not expectedKey then return false end
+ local regional=char:FindFirstChild("CaptainEdoNativeGarment")
+ if not (regional and regional:IsA("Model") and regional:GetAttribute("MareRegionalBodyReady")==true
+  and regional:GetAttribute("MareRegionalPortrait")==picture
+  and regional:GetAttribute("MareRegionalAssetId")==AssetIds["People/"..expectedKey]) then return false end
+ for _,part in regional:GetDescendants() do
+  if part:IsA("MeshPart") and part.MeshId~="" and part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 then return true end
+ end
+ return false
+end
 local function worn(char,g)
- for _,name in slotsFor(g) do
+ local regional=regionalBodyReady(char,g)
+ for slot,name in slotsFor(g) do
   local item=char:FindFirstChild(name)
   if not item then return false end
   local visible=false
   for _,p in item:GetDescendants() do
-   if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95 and p.LocalTransparencyModifier<0.95 then visible=true; break end
+   if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95 and (p.LocalTransparencyModifier<0.95 or (regional and slot<=2)) then visible=true; break end
   end
   if not visible then return false end
  end
