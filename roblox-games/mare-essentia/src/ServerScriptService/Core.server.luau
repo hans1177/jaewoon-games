@@ -432,6 +432,34 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	local modelFrame = copy:GetPivot()
 	-- Imported GLBs preserve their relative rotations. Use world-aligned bounds centre to avoid a rotated primary-part offset.
 	copy:PivotTo(dest * CFrame.new(modelFrame.Position - bounds.Position) * modelFrame.Rotation)
+	-- The registered Edo sandals are open footwear: their sole top belongs under
+	-- the native foot, not halfway through it. The single straw hat seats on
+	-- the head crown. Use only the exact regional source pieces verified in Studio.
+	local edoShoe = (bodyName == "LeftFoot" and key == "captain_source_captain_japan_shoe_left")
+		or (bodyName == "RightFoot" and key == "captain_source_captain_japan_shoe_right")
+	local edoHat = bodyName == "Head" and key == "captain_source_captain_japan_hat"
+	if edoShoe or edoHat then
+		local named = if edoShoe then "Footwear sole" else "Tapered straw hat"
+		local seatPart
+		local meshCount = 0
+		for _, part in parts do
+			if part:IsA("MeshPart") and part.MeshId ~= "" then
+				meshCount += 1
+				if part.Name == named then seatPart = part end
+			end
+		end
+		if seatPart and meshCount == (if edoShoe then 4 else 1) then
+			local cf = anchor.CFrame:ToObjectSpace(seatPart.CFrame)
+			local extentY = (math.abs(cf.RightVector.Y) * seatPart.Size.X
+				+ math.abs(cf.UpVector.Y) * seatPart.Size.Y
+				+ math.abs(cf.LookVector.Y) * seatPart.Size.Z) * 0.5
+			local delta = if edoShoe then -anchor.Size.Y * 0.5 - (cf.Position.Y + extentY)
+				else anchor.Size.Y * 0.5 - 0.02 - (cf.Position.Y - extentY)
+			if delta == delta and math.abs(delta) <= 0.35 then
+				copy:PivotTo(copy:GetPivot() + anchor.CFrame.UpVector * delta)
+			end
+		end
+	end
 	for _, part in parts do
 		if not part.Parent then continue end
 		if not part:IsA("MeshPart") then part.Transparency = 1 end
