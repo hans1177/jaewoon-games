@@ -2415,7 +2415,7 @@ local function residentSpeech(w, kind, routine, now: number, near: boolean)
 	end
 end
 
-local function residentBubble(w, show: boolean, now: number)
+local function residentBubble(w, show: boolean, now: number, detailed: boolean?)
 	local bb = w.bubble
 	if not show then
 		if bb and bb.Enabled then bb.Enabled = false end
@@ -2426,8 +2426,8 @@ local function residentBubble(w, show: boolean, now: number)
 		if not head or not head:IsA("BasePart") then return end
 		bb = Instance.new("BillboardGui")
 		bb.Name = "ResidentBubble"
-		bb.Size = UDim2.fromOffset(224, 88)
-		bb.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+		bb.Size = if detailed then UDim2.fromOffset(224, 88) else UDim2.fromOffset(184, 52)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, if detailed then 2.6 else 1.8, 0)
 		bb.AlwaysOnTop = true
 		bb.LightInfluence = 0
 		bb.MaxDistance = 220
@@ -2459,11 +2459,31 @@ local function residentBubble(w, show: boolean, now: number)
 		w.bubbleText = nil
 	end
 	bb.Enabled = true
+	if w.bubbleDetailed ~= detailed then
+		w.bubbleDetailed = detailed
+		w.bubbleText, w.bubbleAt = nil, nil
+		bb.Size = if detailed then UDim2.fromOffset(224, 88) else UDim2.fromOffset(184, 52)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, if detailed then 2.6 else 1.8, 0)
+	end
 	if w.bubbleAt and now < w.bubbleAt then return end
 	w.bubbleAt = now + 0.5
 	local life, needs = w.life, w.lifeNeeds or { hunger = 80, energy = 80, social = 80, fun = 80 }
 	local routine = w.lastRoutine or "work"
 	local kind = if routine == "commute" then nil else w.lastActivity
+	if not detailed then
+		local action = if w.lifeVisitActive then "이웃집 방문 중"
+			elseif routine == "work" and w.lifeWorksiteRole and not (w.lifeWorksite and w.lifeWorksite.Parent) then "일반 작업"
+			else ResidentLife.describe(life, routine, kind, needs, w.lifeRow)
+		local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>\n%s",
+			life.name, life.subName or RESIDENT_JOB_KO[life.job] or "", action)
+		if w.bubbleText ~= text then
+			w.bubbleText = text
+			local label = bb:FindFirstChild("Info", true)
+			if label then label.Text = text end
+			w.model:SetAttribute("ResidentBubbleText", text)
+		end
+		return
+	end
 	-- 오늘 목표 진행: 오늘 일한 시간(일·장사·집안일) 비율
 	local hour = game:GetService("Lighting").ClockTime
 	local worked, total = 0, 0
@@ -2966,7 +2986,15 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 							click.MaxActivationDistance = 400
 							click.Parent = body
 							click.MouseClick:Connect(function()
-								this.bubbleUntil = if (this.bubbleUntil or 0) > os.clock() then 0 else os.clock() + 10
+								local opened = (this.bubbleUntil or 0) > os.clock()
+								for _, other in walkers do
+									if other ~= this and (other.bubbleUntil or 0) > 0 then
+										other.bubbleUntil = 0
+										if other.bubble and other.bubble.Parent then other.bubble.Enabled = false end
+									end
+								end
+								this.bubbleUntil = if opened then 0 else os.clock() + 10
+								if opened and this.bubble and this.bubble.Parent then this.bubble.Enabled = false end
 							end)
 						end
 						if info.auditResidents then
@@ -11999,8 +12027,27 @@ function PortScene.build(info, onFacility)
 		local fullMotion = RunService:IsStudio() or not motionEye
 		-- 근거리 일과 주민만 6스터드 격자로 모은다. 원거리·동물·정지 모션과 별도 공간 질의는 제외한다.
 		local trafficCells = {}
+		local infoFocus, infoDistance, infoExplicitAt = nil, math.huge, 0
 		for index, resident in walkers do
 			local pos = resident.lastPos
+			if resident.life and resident.model.Parent and pos then
+				local requested = resident.bubbleUntil or 0
+				if requested > now and requested > infoExplicitAt then
+					infoFocus, infoExplicitAt = resident, requested
+				elseif infoExplicitAt == 0 and motionCamera and animalPlayerPosition then
+					local distance = (animalPlayerPosition - pos).Magnitude
+					if distance < 18 and distance < infoDistance then
+						local point, visible = motionCamera:WorldToViewportPoint(pos + Vector3.new(0, 4, 0))
+						local viewport = motionCamera.ViewportSize
+						-- Do not cover the central player or squeeze a card against the screen edge.
+						if visible and point.X > viewport.X * 0.12 and point.X < viewport.X * 0.88
+							and math.abs(point.X - viewport.X * 0.5) > math.min(120, viewport.X * 0.24)
+							and point.Y > 55 and point.Y < viewport.Y * 0.76 then
+							infoFocus, infoDistance = resident, distance
+						end
+					end
+				end
+			end
 			if resident.mode == "schedule" and resident.model.Parent and pos
 				and (fullMotion or (motionEye - pos).Magnitude < motionRange) then
 				local key = math.floor(pos.X / 6) .. ":" .. math.floor(pos.Z / 6)
@@ -12365,9 +12412,10 @@ function PortScene.build(info, onFacility)
 					end
 					if w.life then
 						-- 눌렀거나, 가까이 있거나(30스터드), 촬영 점검 중이면 말풍선을 보인다
-						local eye = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
-						residentBubble(w, (w.bubbleUntil or 0) > now or folder:GetAttribute("ResidentBubblesAll") == true
-							or (eye ~= nil and (eye - where).Magnitude < 30), now)
+						-- A selected resident wins; otherwise at most one nearby card outside the player view.
+						-- The existing explicit all-resident inspection retains the detailed card.
+						local detailedResidents = folder:GetAttribute("ResidentBubblesAll") == true
+						residentBubble(w, w == infoFocus or detailedResidents, now, detailedResidents)
 					end
 					-- [근무 소품] 작업·장터·출퇴근에만 보이고 집·주점·휴식에는 숨긴다.
 					-- 시각 상태가 바뀔 때만 실제 MeshPart 투명도를 조절해 모바일 프레임당 순회를 피한다.
