@@ -8,7 +8,8 @@ local LIFETIME = 180
 local profiles = table.freeze({
 	stockholm_woods = table.freeze({
 		portId = "stockholm", siteId = "stockholm_woods", cardId = "zoo_elk",
-		species = "alces_alces", animalKey = "Animals/zoo_elk", sceneId = "stockholm_woods_elk",
+		-- The similarly named zoo_elk source is Cervus canadensis; only exact Alces alces is eligible.
+		species = "alces_alces", animalKey = "Animals/am_moose", sceneId = "stockholm_woods_elk",
 		arena = "stockholm_woods_elk_rare",
 		terrainKey = "Terrain/field_stockholm_woods", terrainId = 140008174830480,
 		adventure = 1, investmentLevel = 2,
@@ -97,7 +98,8 @@ local function approved(D, p, host)
 	if type(rec) ~= "table" or not host or type(host.now) ~= "function"
 		or type(host.nativeReady) ~= "function" or type(host.openEncounter) ~= "function"
 		or type(host.rareOffer) ~= "function"
-		or type(host.encounterResult) ~= "function" or type(host.settleOnce) ~= "function"
+		or type(host.encounterResult) ~= "function"
+		or (type(host.settleOnce) ~= "function" and host.materialSettlementReady ~= true)
 		or type(host.leaveEncounter) ~= "function"
 		or type(host.gearReady) ~= "function" or type(host.activeGear) ~= "function"
 		or rec.siteId ~= p.siteId or rec.cardId ~= p.cardId or rec.species ~= p.species
@@ -187,7 +189,7 @@ local function inputShape(payload)
 end
 
 function Hunt.new(D, stateYear)
-	local api = {}
+	local api = {profiles = profiles}
 	local entries = setmetatable({}, {__mode = "k"})
 	local calls = setmetatable({}, {__mode = "k"})
 	local usedOffers = setmetatable({}, {__mode = "k"})
@@ -226,6 +228,24 @@ function Hunt.new(D, stateYear)
 		if id and used and (used.ids[id] or used.count >= 64) then id = nil end
 		row.status = if id then "offer" else "no_rare_offer"
 		row.offerId = id
+		return row
+	end
+
+	-- Canonical view of an active outing. Only the server provider may certify a result.
+	function api.active(state, host)
+		local e = entries[state]
+		if not e or not e.profile or not canPlay(state, e.profile) or e.campaign ~= state.campaignId then return nil end
+		local row = {id = e.id, siteId = e.profile.siteId, status = "active", expiresAt = e.expires}
+		if e.plan then row.status = "settlement_pending"; row.disposition = e.plan.disposition; return row end
+		local proof = approved(D, e.profile, host)
+		local now = proof and timeNow(host)
+		if not now or now >= e.expires or state.day ~= e.day then row.status = "expired"; return row end
+		local ok, result = pcall(host.encounterResult, state, e.id)
+		if ok and exactResult(result, e) then
+			row.status = "result"
+			row.materials = materialPlan(D, e.profile, proof.materials) ~= nil
+			row.study = Hunt.studyDestination(D, e.profile, state, result, host) ~= nil
+		end
 		return row
 	end
 
