@@ -1,0 +1,36 @@
+{
+  "author": "Mare Essentia project original",
+  "source": "owner-directed-original-naval-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_spice_islands_near.glb",
+      "gitBlobSha1": "43d5d92abe91d2788ad546b459a272b45e0b49b2",
+      "sha256": "e924755c653a1916d1bd6ee3a57acbf72b96502e0fff079ff481314bce1aae81",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "Mesh-local vertex clustering with degenerate and duplicate triangle removal, original nodes, material assignments, UV coordinates and normals for retained vertices preserved. All meshes and material primitives retained. Visual appearance not reviewed.",
+  "tool": "GLB source editing",
+  "date": "2026-12-12",
+  "sourceSha256": "fbadedebf65ac3e570617f9330d4b41c10e6d996a4d4a014c82e7de6a449f821",
+  "sourceGitBlobSha1": "44cc3e88c2d16804ac1a3cc41bcd1d58a58586dc",
+  "bytes": 202480,
+  "triangles": 2473,
+  "sourceBrief": "docs/battle_backdrops/naval/spice_islands.md",
+  "candidateTargetIds": [
+    "Naval/sea_spice_islands_near"
+  ],
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "geometryMetrics": {
+    "originalTriangles": 6506,
+    "meshes": 112,
+    "materials": 16,
+    "primitives": 124,
+    "maxVertexDisplacementRatio": 0.10483047604171292
+  }
+}
