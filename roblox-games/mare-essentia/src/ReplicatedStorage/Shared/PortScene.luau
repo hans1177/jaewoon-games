@@ -2966,7 +2966,15 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 							click.MaxActivationDistance = 400
 							click.Parent = body
 							click.MouseClick:Connect(function()
-								this.bubbleUntil = if (this.bubbleUntil or 0) > os.clock() then 0 else os.clock() + 10
+								local opened = (this.bubbleUntil or 0) > os.clock()
+								for _, other in walkers do
+									if other ~= this and (other.bubbleUntil or 0) > 0 then
+										other.bubbleUntil = 0
+										if other.bubble and other.bubble.Parent then other.bubble.Enabled = false end
+									end
+								end
+								this.bubbleUntil = if opened then 0 else os.clock() + 10
+								if opened and this.bubble and this.bubble.Parent then this.bubble.Enabled = false end
 							end)
 						end
 						if info.auditResidents then
@@ -12365,9 +12373,9 @@ function PortScene.build(info, onFacility)
 					end
 					if w.life then
 						-- 눌렀거나, 가까이 있거나(30스터드), 촬영 점검 중이면 말풍선을 보인다
-						local eye = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
-						residentBubble(w, (w.bubbleUntil or 0) > now or folder:GetAttribute("ResidentBubblesAll") == true
-							or (eye ~= nil and (eye - where).Magnitude < 30), now)
+						-- The full resident card is opt-in; nearby ambient speech remains separate.
+						-- Preserve the existing Studio all-resident inspection override.
+						residentBubble(w, (w.bubbleUntil or 0) > now or folder:GetAttribute("ResidentBubblesAll") == true, now)
 					end
 					-- [근무 소품] 작업·장터·출퇴근에만 보이고 집·주점·휴식에는 숨긴다.
 					-- 시각 상태가 바뀔 때만 실제 MeshPart 투명도를 조절해 모바일 프레임당 순회를 피한다.
