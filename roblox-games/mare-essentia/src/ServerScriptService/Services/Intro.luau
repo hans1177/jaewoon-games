@@ -121,6 +121,17 @@ return function(D, S)
 		return true, "초상화가 완성되었다"
 	end
 
+	-- Explicit reselection after the painter sequence; don't replay rewards or migrate saves.
+	local function changePortrait(state, payload)
+		if step(state) ~= "done" or not state.captain.portrait then return false, "먼저 초상화를 받아 주세요" end
+		local current = state.captain.portrait
+		if payload.previous ~= current then return false, "현재 초상화가 바뀌었어요. 선택창을 다시 열어 주세요" end
+		if not validPortrait(payload.portrait,state.nationId) then return false, "선택할 수 없는 초상화예요" end
+		if payload.portrait == current then return true, "현재 초상화를 유지했어요", false end
+		state.captain.portrait = payload.portrait
+		return true, "선장 초상화를 바꿨어요", true
+	end
+
 	local function viewOf(state)
 		local i = intro(state)
 		local c = D.Specialties.OriginCompanionByNation[state.nationId]
@@ -133,5 +144,5 @@ return function(D, S)
 		}
 	end
 
-	return { handlers = handlers, viewOf = viewOf, step = step }
+	return { handlers = handlers, viewOf = viewOf, step = step, changePortrait = changePortrait }
 end

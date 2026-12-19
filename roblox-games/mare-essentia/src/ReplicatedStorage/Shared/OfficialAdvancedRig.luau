@@ -253,6 +253,32 @@ function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 		if not part or not part:FindFirstChildOfClass("WrapTarget") then return false end
 	end
 	local torso = model:FindFirstChild("UpperTorso")
+	-- Official advanced R15 places this endpoint under Spine/Chest, not directly on the MeshPart.
+	-- Resolve only its authored rest transform; never use animated Bone.Transform or invent a cage.
+	local derived
+	if not torso:FindFirstChild("BodyFrontAttachment") and Official.isComplete(model) then
+		local original
+		for _, point in torso:GetDescendants() do
+			if point.Name == "BodyFrontAttachment" and point:IsA("Attachment") and not point:IsA("Bone") then
+				if original then return false end
+				original = point
+			end
+		end
+		if original then
+			local frame, parent = original.CFrame, original.Parent
+			while parent and parent ~= torso do
+				if not parent:IsA("Bone") then return false end
+				frame, parent = parent.CFrame * frame, parent.Parent
+			end
+			if parent ~= torso then return false end
+			derived = createInstance("Attachment")
+			derived.Name, derived.CFrame, derived.Parent = "BodyFrontAttachment", frame, torso
+		end
+	end
+	local function discard()
+		if derived then derived:Destroy() end
+		return false
+	end
 	local clone
 	if source and wrappedMesh(source:FindFirstChild("Handle")) then
 		clone = source:Clone()
@@ -260,7 +286,7 @@ function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 		local imported
 		for _, part in garment:GetDescendants() do
 			if wrappedMesh(part) then
-				if imported then return false end
+				if imported then return discard() end
 				imported = part
 			end
 		end
@@ -269,7 +295,7 @@ function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 				{ bodyfrontattachment = true, bodyfrontatt = true }, garment, createInstance)
 		end
 	end
-	if not clone then return false end
+	if not clone then return discard() end
 	local newHandle = clone:FindFirstChild("Handle")
 	local attach, matching
 	for _, point in newHandle:GetChildren() do
@@ -278,7 +304,7 @@ function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 			if match and match:IsA("Attachment") then attach, matching = point, match; break end
 		end
 	end
-	if not attach then clone:Destroy(); return false end
+	if not attach then clone:Destroy(); return discard() end
 	for _, item in clone:GetDescendants() do
 		if item:IsA("LuaSourceContainer") or item:IsA("JointInstance") or item:IsA("WeldConstraint") then item:Destroy() end
 	end
@@ -286,9 +312,12 @@ function Official.tryWoodlandTop(model, people, createInstance, shirtCategory)
 	newHandle.Anchored, newHandle.CanCollide, newHandle.CanTouch, newHandle.CanQuery = false, false, false, false
 	newHandle.Massless = true
 	local ok = pcall(humanoid.AddAccessory, humanoid, clone)
-	if not ok or clone.Parent ~= model then clone:Destroy(); return false end
+	if not ok or clone.Parent ~= model then clone:Destroy(); return discard() end
 	local weld = newHandle:FindFirstChild("AccessoryWeld")
-	if weld and (not weld:IsA("Weld") or weld.Part0 ~= newHandle or weld.Part1 ~= torso) then weld:Destroy(); weld = nil end
+	if weld and (not weld:IsA("Weld") or weld.Part0 ~= newHandle or weld.Part1 ~= torso
+		or (derived and matching == derived and ((weld.C1.Position - matching.CFrame.Position).Magnitude > 0.001
+			or (weld.C1.LookVector - matching.CFrame.LookVector).Magnitude > 0.001
+			or (weld.C1.UpVector - matching.CFrame.UpVector).Magnitude > 0.001))) then weld:Destroy(); weld = nil end
 	if not weld then
 		newHandle.CFrame = matching.WorldCFrame * attach.CFrame:Inverse()
 		weld = createInstance("Weld")

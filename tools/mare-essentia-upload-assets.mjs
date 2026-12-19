@@ -39,6 +39,12 @@ const JSON_OUT = ROOT + '/assets-registered.json';
 const refinedLedgerPath = ROOT + '/assets-refined-pending.json';
 const LUAU_OUT = ROOT + '/src/ReplicatedStorage/Shared/AssetIds.luau';
 const CARD_ART_PROOF_OUT = ROOT + '/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau';
+const ANIMAL_PROOF_OUT = ROOT + '/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau';
+const exactWildlifeKey = key => /^Animals\/(?:zoo|am|pac)_[a-z0-9_]+$/.test(key);
+const exactWildlifeRegistration = (key,row) => exactWildlifeKey(key) && row.assetType === 'Model'
+  && row.usePermissionGranted === true && isPositiveAssetId(row.assetId)
+  && /^[a-f0-9]{64}$/.test(row.sourceSha256 || '') && !blockedHashes.has(row.sourceSha256)
+  && !blockedIds.has(String(row.assetId)) && !blockedPaths.has(row.source);
 const refinedRegisterArg = process.argv.find(arg => arg.startsWith('--refined-register='));
 const refinedRegisterPath = refinedRegisterArg?.slice('--refined-register='.length);
 const modelsOnly = process.env.MARE_MODELS_ONLY === 'true' || Boolean(refinedRegisterArg);
@@ -4949,6 +4955,7 @@ const lines = Object.entries(registry.assets)
     || (v.assetType === 'Image' && v.usePermissionGranted === true && isPositiveAssetId(v.assetId)))
   && (!(k.startsWith('CardArt/') || k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k) || (k.startsWith('People/') && v.nativeRuntimeVerified === false)) || v.usePermissionGranted === true)
 ).filter(([k, v]) => !BACKDROP_KEY.test(k) || backdropCanBind(k,v))
+  .filter(([k,v]) => !exactWildlifeKey(k) || exactWildlifeRegistration(k,v))
   .sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 const cardArtProofLines = Object.entries(registry.assets).filter(([id, row]) =>
@@ -4957,6 +4964,11 @@ const cardArtProofLines = Object.entries(registry.assets).filter(([id, row]) =>
     `\t["${id.slice(8)}"] = { assetId = ${row.assetId}, kind = "${row.cardArtRuntimeProof.kind}" },`);
 await fs.writeFile(CARD_ART_PROOF_OUT, '--!strict\n-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n'
   + (cardArtProofLines.length ? cardArtProofLines.join('\n') + '\n' : '') + '}\n');
+// Exact registration proof is not a native capture/observation approval.
+const animalProofLines = Object.entries(registry.assets).filter(([key,row]) => exactWildlifeRegistration(key,row))
+  .sort().map(([key,row]) => `\t["${key}"] = { assetId = ${row.assetId}, sourceSha256 = "${row.sourceSha256}", usePermissionGranted = true },`);
+await fs.writeFile(ANIMAL_PROOF_OUT, '--!strict\n-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n'
+  + (animalProofLines.length ? animalProofLines.join('\n') + '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
   + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount);
 // [카드 그림 미등록 기록 · 2026-12-08] 승인됐고 파일도 있는데 등록 장부에 없는 카드를 매번 이름으로 남긴다(읽기만).

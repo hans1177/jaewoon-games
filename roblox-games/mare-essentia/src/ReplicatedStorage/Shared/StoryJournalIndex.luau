@@ -48,6 +48,7 @@ function J.regionalAnchor(key,lat,lon)
 	return nil,nil
 end
 
+local EarlyScenes=require(script.Parent.EarlyQuestScenes)
 local function node(id,index,title,port,status,text)
 	return {id=id,index=index,title=title,portId=port,status=status or "clue",text=text}
 end
@@ -152,6 +153,40 @@ function J.collect(ctx,view)
 			teaser=start[4],openKind="opening"})
 	end
 
+	-- Other twelve countries already have a four-step authored prologue in the same quest table.
+	-- Only show the chosen country; the three native local discovery openings above are not duplicated.
+	for nationId, nation in ctx.Ports.Nations or {} do
+		if nationId=="denmark" or nationId=="sweden" or nationId=="venice" then continue end
+		if not view.player or nation.name~=view.player.nation then continue end
+		local first=ctx.Quests.ById["pr_"..nationId.."_1"]
+		if not first then continue end
+		local ns={}
+		for step=1,4 do
+			local quest=ctx.Quests.ById["pr_"..nationId.."_"..step]
+			if quest then table.insert(ns,questNode(ctx,A,view,quest,step)) end
+		end
+		local region=if nationId=="japan" or nationId=="korea" or nationId=="china" then "east_asia"
+			elseif nationId=="ottoman" then "middle_east" elseif nationId=="swahili" then "africa"
+			elseif nationId=="malabar" then "southeast_asia" elseif nationId=="new_spain" then "new_world" else "europe"
+		local name=string.match(first.summary,"^서막 · (.-) —") or first.name
+		local passage=ctx.Quests.AuthoredStory and ctx.Quests.AuthoredStory(first.id,false)
+		local hint=if type(passage)=="string" then (string.match(tostring(passage),"^[^%.!?]+[%.!?]") or passage) else first.summary
+		add({key="opening:"..nationId,name=name,region=region,category="main",nodes=ns,
+			teaser=hint,openKind="prologueQuest"})
+	end
+
+	-- Starter commissions use the original facility giver and actual quest status, not a second tutorial.
+	-- Only opened/completed records are visible; each keeps its original exact goal route.
+	for _, q in ctx.Quests.Quests do
+		if not q.starterGiver then continue end
+		local n=questNode(ctx,A,view,q,1)
+		if n.status=="clue" then continue end
+		local category=if q.starterGiver=="scholar" or q.starterGiver=="tech" then "research"
+			elseif q.starterGiver=="board" then "companion" else "explore"
+		add({key="starter:"..q.id,name=q.name,region="shared",category=category,nodes={n},
+			teaser=q.summary,openKind="prologueQuest"})
+	end
+
 	for _, chapter in A.authoredChapters(ctx.Quests) do
 		local ns={}
 		for i,q in chapter.steps do
@@ -237,6 +272,10 @@ function J.collect(ctx,view)
 			local s=if ok then "done" elseif status=="active" and i==count+1 then "active" elseif status=="available" and i==1 then "available" else "clue"
 			local n=node(route.id..":"..k,i,ORDER[k] or q.name,normalPort(ctx,port),s,featured and featured[k])
 			n.questId=route.id
+			-- Only an authored step passage; generic objective strings are not a cinematic.
+			if s~="clue" and featured and type(featured[k])=="string" and featured[k]~="" then
+				n.recordedNarrative={prose={featured[k]},lines={}}
+			end
 			n.fromPortId=if k=="Voyage" then normalPort(ctx,route.port) else nil
 			local at=n.portId and ctx.Ports.Ports[n.portId]
 			local from=n.fromPortId and ctx.Ports.Ports[n.fromPortId]
@@ -292,6 +331,16 @@ function J.collect(ctx,view)
 			node(arc.quest,4,"동료와 함께한 이야기",normalPort(ctx,r.goalPort or arc.home),if r.done then "done" elseif r.active then "active" elseif r.available then "available" else "clue",if r.done then r.ending else r.goal),
 		}
 		local q=ctx.Quests.ById[arc.quest]; if q then ns[4].knowledge=q.cardId or q.rewardCardId end
+		-- These are the authored companion passages, not a new recruitment or reward path.
+		local texts={arc.opening,if pre.done then arc.join.ending elseif not pre.legacy then arc.join.beat else nil,
+			if r.joined or r.done then arc.aboard else nil,if r.done then r.ending else q and q.story}
+		for idx,n in ns do
+			local passage=texts[idx]
+			if n.status~="clue" and type(passage)=="string" and passage~="" then
+				n.recordedNarrative=EarlyScenes.companion(arc.id,idx,n.status=="done",passage,n.title)
+					or (if idx~=3 then {prose={passage},lines={}} else nil)
+			end
+		end
 		add({key="companion:"..arc.id,id=arc.id,name=arc.name,region=arc.region,category="companion",nodes=ns,teaser=arc.opening,openKind="companion",complete=r.done,artCompanion=arc.id})
 	end
 
@@ -308,7 +357,14 @@ function J.collect(ctx,view)
 			local id=arc[key]
 			local card=ctx.knowledgeDef(id)
 			local n=node(id,i,card and card.name or "학자 연구",normalPort(ctx,arc.port),state,s and s.needs)
-			n.knowledge=id; table.insert(ns,n)
+			n.knowledge=id
+			-- Match the existing scholar chapter's evidence/reading text only after the real prerequisite.
+			local passage = if i==1 then (if r.entry and r.entry.found then arc.evidence else arc.opening)
+				elseif i==2 then arc.middleText elseif r.final and r.final.found then arc.ending else arc.finalText
+			if state~="clue" and type(passage)=="string" and passage~="" then
+				n.recordedNarrative=EarlyScenes.scholar(arc.id,i,state=="done" or (i==1 and r.entry and r.entry.found),passage,n.title)
+			end
+			table.insert(ns,n)
 		end
 		add({key="study:"..arc.id,id=arc.id,name=arc.name,region=arc.region,category="research",nodes=ns,teaser=arc.opening,openKind="scholar"})
 	end
@@ -327,6 +383,12 @@ function J.collect(ctx,view)
 			node(id..":voyage",2,"항해 기록 확인",nil,if c or r.stage=="tracked" then "done" elseif r.stage=="clue" then "active" else "clue",r.lead),
 			node(id..":encounter",3,"전설의 조우",nextPort,if c then "done" elseif r.stage=="tracked" then "active" else "clue",if c then r.ending else r.blocked),
 		}
+		for idx,n in ns do
+			-- Encounter blockers are gameplay guidance, not authored prose. Only show a real ending.
+			if n.status~="clue" and (idx~=3 or c) and type(n.text)=="string" and n.text~="" then
+				n.recordedNarrative={prose={n.text},lines={}}
+			end
+		end
 		local b=ctx.Bosses.ById[id]; ns[3].knowledge=b and b.cardId
 		ns[3].battle=r.study and r.study.cardId;ns[3].chest=r.study and r.study.chest
 		ns[3].battleSourceLabel=if r.study then "후일담 편찬 보상" else nil
@@ -344,6 +406,9 @@ function J.collect(ctx,view)
 			local e=arc.events[id]
 			if e then
 				local n=node(e.id,i,e.title,normalPort(ctx,e.portId),if e.done then "done" elseif previous and not arc.declined and e.blocked==nil then "available" else "clue",if e.done then e.ending else e.opening)
+				if n.status~="clue" and type(n.text)=="string" and n.text~="" then
+					n.recordedNarrative={prose={n.text},lines={}}
+				end
 				n.knowledge=e.reward and e.reward.id
 				if e.done and id=="lc_5" then n.knowledge=n.knowledge or "relic_lostchart" end
 				table.insert(ns,n)
@@ -390,6 +455,7 @@ function J.collect(ctx,view)
 	local function historical(e,live)
 		if not (e and e.id) then return end
 		local n=node(e.id,1,e.title,normalPort(ctx,e.portId),if live then "active" else "done",e.text)
+		if type(e.text)=="string" and e.text~="" then n.recordedNarrative={prose={e.text},lines={}} end
 		if e.id=="great_fire" and e.choiceIndex==1 then n.knowledge="arch_baroque" end
 		add({key="history:"..e.id,id=e.id,name=e.title,region=e.region or "shared",category="history",nodes={n},teaser=e.text,openKind="history",historical=e})
 	end

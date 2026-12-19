@@ -1114,33 +1114,78 @@ function Window.mount(root: any, ctx: any)
 	local header = block(shell, "CardAcquisitionHeader", UDim2.new(), UDim2.new(1, 0, 0, 55), PANEL)
 	local headerTitle = label(header, "이야기와 물품 상자", UDim2.fromOffset(12, 0), UDim2.new(1, -104, 1, 0), 24, true)
 	local closeButton = button(header, "CloseCardAcquisition", "닫기", UDim2.new(1, -88, 0, 6), UDim2.fromOffset(78, 44), EDGE, ctx.close)
-	local summaryButton
-	if ctx.onJournalSummary then
-		summaryButton = button(header, "JournalSummaryButton", "저널 요약", UDim2.new(1, -174, 0, 6), UDim2.fromOffset(80, 44), EDGE, ctx.onJournalSummary)
+	local activities = ctx.initialJournalFocus and ctx.initialJournalFocus.activities == true or false
+	local draw
+	local activityButton
+	if ctx.mountJournalActivities then
+		activityButton = button(header, "JournalActivitiesButton", "활동 안내", UDim2.new(1, -174, 0, 6), UDim2.fromOffset(80, 44), EDGE, function()
+			activities = not activities
+			draw()
+		end)
 	end
 	local tabs = block(shell, "CardAcquisitionTabs", UDim2.fromOffset(8, 58), UDim2.new(1, -16, 0, 43), BACK)
 	local pane = block(shell, "CardAcquisitionBody", UDim2.fromOffset(8, 105), UDim2.new(1, -16, 1, -112), BACK)
-	local compactJournalChrome
+	local compactJournalChrome,verticalTabs,lastTabLeft,lastTabTop
+	local function coreClearance()
+		-- GetInsetArea rects share the CoreUISafeInsets origin, while this shell
+		-- fills DeviceSafeInsets. Their difference is the actual clearance.
+		local guiService=runtime.GuiService
+		if not guiService then return 0,8,0 end
+		local ok,device,core,topbar=pcall(function()
+			return guiService:GetInsetArea(Enum.ScreenInsets.DeviceSafeInsets),
+				guiService:GetInsetArea(Enum.ScreenInsets.CoreUISafeInsets),
+				guiService:GetInsetArea(Enum.ScreenInsets.TopbarSafeInsets)
+		end)
+		if not ok or not device or not core or not topbar then return 0,8,0 end
+		return math.max(0,math.ceil(core.Min.Y-device.Min.Y)),
+			math.max(8,math.ceil(topbar.Min.X-device.Min.X)+4),
+			math.max(0,math.ceil(device.Max.X-topbar.Max.X))
+	end
 	local function layoutJournalChrome(isStoryJournal)
 		local size=shell.AbsoluteSize
+		local safeTop,safeLeft,safeRight=coreClearance()
+		local vertical=size.X>=780 and size.X>size.Y and size.Y-safeTop>=250
 		local compact=isStoryJournal and size.X>=480 and size.X>size.Y
-		if compact==compactJournalChrome then return end
-		compactJournalChrome=compact
-		-- Close/summary sit beside the existing tabs on the device-safe story surface, never in a reserved header row.
+		local reservedRight=if activityButton then 176 else 90
+		-- Keep the body height on compact screens if the free part of the Roblox top bar
+		-- has room for three readable buttons. Otherwise place the row below CoreGui.
+		local topbarFits=compact and safeRight<=8 and size.X-safeLeft-reservedRight>=276
+		local left=if not vertical and topbarFits then safeLeft else 8
+		local top=if vertical then safeTop+4 elseif compact then (if topbarFits then 4 else safeTop+4) else math.max(58,safeTop+4)
+		if compact==compactJournalChrome and vertical==verticalTabs and left==lastTabLeft and top==lastTabTop then return false end
+		compactJournalChrome,verticalTabs,lastTabLeft,lastTabTop=compact,vertical,left,top
+		-- Only the navigation chrome moves; the vertical journal body stays full height.
 		header.Visible=not compact
 		local buttonHost=if compact then shell else header
 		closeButton.Parent=buttonHost
-		closeButton.Position=UDim2.new(1,-88,0,if compact then 4 else 6)
-		if summaryButton then
-			summaryButton.Parent=buttonHost
-			summaryButton.Position=UDim2.new(1,-174,0,if compact then 4 else 6)
+		closeButton.Position=UDim2.new(1,-88,0,if compact then top else 6)
+		if activityButton then
+			activityButton.Parent=buttonHost
+			activityButton.Position=UDim2.new(1,-174,0,if compact then top else 6)
 		end
-		tabs.Position=UDim2.fromOffset(8,if compact then 4 else 58)
-		tabs.Size=UDim2.new(1,if compact then (if summaryButton then -184 else -98) else -16,0,if compact then 44 else 43)
-		pane.Position=UDim2.fromOffset(8,if compact then 52 else 105)
-		pane.Size=UDim2.new(1,-16,1,if compact then -60 else -112)
+		tabs.Position=UDim2.fromOffset(left,top)
+		tabs.Size=UDim2.new(1,if compact then -left-reservedRight else -16,0,44)
+		local bodyTop=top+(if compact then 48 else 47)
+		pane.Position=UDim2.fromOffset(8,bodyTop)
+		pane.Size=UDim2.new(1,-16,1,-bodyTop-(if compact then 8 else 7))
+		if vertical then
+			header.Visible=false
+			closeButton.Parent=shell
+			closeButton.Position=UDim2.new(0,8,1,-52)
+			closeButton.Size=UDim2.fromOffset(108,44)
+			if activityButton then
+				activityButton.Parent=shell
+				activityButton.Position=UDim2.fromOffset(8,top+148)
+				activityButton.Size=UDim2.fromOffset(108,44)
+			end
+			tabs.Position,tabs.Size=UDim2.fromOffset(8,top),UDim2.fromOffset(108,144)
+			pane.Position,pane.Size=UDim2.fromOffset(124,4),UDim2.new(1,-132,1,-12)
+		else
+			closeButton.Size=UDim2.fromOffset(78,44)
+			if activityButton then activityButton.Size=UDim2.fromOffset(80,44) end
+		end
+		return true
 	end
-	local draw
 	local function readExistingPath(row, selected)
 		-- This changes only the current reading view. No navigation, acceptance or advance is performed.
 		journal, page, targetQuest = false, 1, nil
@@ -1167,27 +1212,33 @@ function Window.mount(root: any, ctx: any)
 	end
 	local function drawTabs()
 		clear(tabs)
-		button(tabs, "QuestTab", "이야기", UDim2.new(), UDim2.new(0.32, 0, 1, 0), if tab == "quests" then GOLD else PANEL, function()
-			if tab ~= "quests" or not journal then tab,journal = "quests",true; draw() end
+		local function tabPosition(index)
+			return if verticalTabs then UDim2.fromOffset(0,(index-1)*48) else UDim2.fromScale((index-1)*.34,0)
+		end
+		local size=if verticalTabs then UDim2.fromOffset(108,44) else UDim2.fromScale(.32,1)
+		button(tabs, "QuestTab", "내 저널", tabPosition(1), size, if tab == "quests" then GOLD else PANEL, function()
+			if tab ~= "quests" or not journal or activities then tab,journal,activities = "quests",true,false; draw() end
 		end)
-		button(tabs, "KnowledgeCollectionTab", "지식 수집 보상", UDim2.fromScale(0.34, 0), UDim2.fromScale(0.32, 1), if tab=="knowledge" then GOLD else PANEL, function()
+		button(tabs, "KnowledgeCollectionTab", "지식 수집 보상", tabPosition(2), size, if tab=="knowledge" then GOLD else PANEL, function()
 			if tab~="knowledge" then tab="knowledge"; draw() end
 		end)
-		button(tabs, "CardBoxTab", "물품 상자", UDim2.fromScale(0.68, 0), UDim2.new(0.32, 0, 1, 0), if tab == "box" then GOLD else PANEL, function()
+		button(tabs, "CardBoxTab", "물품 상자", tabPosition(3), size, if tab == "box" then GOLD else PANEL, function()
 			if tab ~= "box" then tab = "box"; draw() end
 		end)
 	end
 	draw = function()
 		if not root.Parent then return end
-		drawTabs()
-		clear(pane)
 		local isStoryJournal=tab=="quests" and journal
 		layoutJournalChrome(isStoryJournal)
+		drawTabs()
+		clear(pane)
+		pane.BackgroundColor3 = BACK
 		headerTitle.Text=if isStoryJournal then "내 저널 · 이야기" else "이야기와 물품 상자"
 		headerTitle.TextTransparency=if isStoryJournal then 1 else 0
-		if summaryButton then
-			summaryButton.Visible = isStoryJournal
-			headerTitle.Size = UDim2.new(1, if summaryButton.Visible then -190 else -104, 1, 0)
+		if activityButton then
+			activityButton.Visible = isStoryJournal
+			activityButton.Text = if activities then "활동 닫기" else "활동 안내"
+			headerTitle.Size = UDim2.new(1, if activityButton.Visible then -190 else -104, 1, 0)
 		end
 		if tab == "box" then
 			label(pane, "카드 · 개인물품 · 의상", UDim2.fromOffset(9, 0), UDim2.new(1, -18, 0, 44), 15, true)
@@ -1233,6 +1284,12 @@ function Window.mount(root: any, ctx: any)
 			return
 		end
 		if journal then
+			if activities and ctx.mountJournalActivities then
+				pane.BackgroundColor3 = Color3.fromRGB(237, 220, 179)
+				ctx.mountJournalActivities(pane)
+				return
+			end
+			pane.BackgroundColor3 = BACK
 			mountJournal(pane,ctx,journalState,readExistingPath,{connect=connect})
 			return
 		end
@@ -1443,9 +1500,14 @@ function Window.mount(root: any, ctx: any)
 		end)
 	end
 	task.defer(draw)
-	shell:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if root.Parent then layoutJournalChrome(tab=="quests" and journal) end
-	end)
+	local function refreshChrome()
+		if root.Parent and layoutJournalChrome(tab=="quests" and journal) then drawTabs() end
+	end
+	shell:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshChrome)
+	if runtime.GuiService and runtime.GuiService.GetPropertyChangedSignal then
+		local insetChanged=runtime.GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(refreshChrome)
+		shell.Destroying:Connect(function() insetChanged:Disconnect() end)
+	end
 	local lastCompact
 	pane:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local compact = pane.AbsoluteSize.X < 690

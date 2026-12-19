@@ -107,6 +107,13 @@ local function approved(D, p, host)
 		or not whole(rec.materialVersion) or rec.materialVersion == 0
 		or D.AssetIds[p.animalKey] ~= rec.animalId or not assetNumber(rec.animalId)
 		or rec.terrainId ~= p.terrainId or D.AssetIds[p.terrainKey] ~= p.terrainId then return nil end
+	-- Live Core supplies the generated exact-registration receipt. Pure service
+	-- callers without the runtime catalog retain their explicit host contract.
+	if D.AnimalRegisteredProof then
+		local receipt = D.AnimalRegisteredProof[p.animalKey]
+		if not receipt or receipt.assetId ~= rec.animalId or receipt.sourceSha256 ~= rec.sourceSha256
+			or receipt.usePermissionGranted ~= true then return nil end
+	end
 	local ok, native = pcall(host.nativeReady, p, rec)
 	return if ok and native == true then rec else nil
 end
