@@ -1,12 +1,12 @@
 {
  "round": 4,
- "checked": 1777,
+ "checked": 1796,
  "total": 2188,
  "average": 98.2,
  "byCategory": {
   "cardart": {
-   "n": 725,
-   "avg": 96.8
+   "n": 744,
+   "avg": 96.9
   },
   "goods": {
    "n": 105,
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797635524,
+ "updated": 1797645926,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -271,6 +271,20 @@
    "at": 1797635525,
    "state": "RETRY_REQUIRED",
    "failure": "SOURCE_PROOF_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/copenhagen-shore": {
+   "revision": "a660d57eee7d6cc8d850318a79cd7ee7e7f94d9f",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_copenhagen_shore.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797645927,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797645926,
+   "state": "RETRY_REQUIRED",
+   "failure": "CalledProcessError"
   }
  }
 }
