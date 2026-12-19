@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (shared plaza fountain adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/fountain-round.glb",
+      "sha256": "694233573b9615e858b09537fd37afa7f15f01c57b4155aaf4e4c37df4ecd97e",
+      "gitBlobSha1": "c0e57f0022d0277f33a168603ee7231605a4272b",
+      "assetId": "138927297860158",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc",
+      "assetId": "132917137281795",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_plate_pavement_01.glb",
+      "sha256": "cb721f0126180464552a532133826efe86477095eb88b1ef93bbf0f04c07b731",
+      "gitBlobSha1": "14777da785227f7187b5f50a4cd53fbccbc746d7",
+      "assetId": "112376136332346",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Reuse registered round basin and water mesh twice in two tiers, registered stone column as upper basin support and registered pavement plate as square apron. Preserve indexed geometry and UVs, limestone tint. Ground-center pivot. Static water surfaces only; no water flow or historical replica claim.",
+  "sha256": "3d5bc7640423dc4681ac81b46d83c633b294942dc8f8902d7088558babc1d933",
+  "sourceSha256": "3d5bc7640423dc4681ac81b46d83c633b294942dc8f8902d7088558babc1d933",
+  "bytes": 120808,
+  "sourceSizeBytes": 120808,
+  "triangles": 2140,
+  "sceneTriangles": 2140,
+  "staticBounds": {
+    "min": [
+      -4,
+      0,
+      -4.000000591178971
+    ],
+    "max": [
+      4,
+      6.100000002980233,
+      4.000000591178971
+    ]
+  },
+  "dimensions": [
+    8,
+    6.100000002980233,
+    8.000001182357941
+  ],
+  "textureInfo": [
+    {
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "sha256": "4aac939dc33195e35caf8c382ee3cb170054da763577f22d3c22692ec6afccdf"
+    },
+    {
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "sha256": "4aac939dc33195e35caf8c382ee3cb170054da763577f22d3c22692ec6afccdf"
+    }
+  ],
+  "apronClearance": 1.1,
+  "cultureId": "iberia",
+  "modelRole": "plaza_center",
+  "stage": 2,
+  "sourceRevision": "2ffa423d841371ff2b0584c76b64f6f74de988f2",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "REGISTERED_SOURCE_PERMISSIONS_SOURCE_HASH_RECORDED_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_COMMON_DIMENSIONS_SUPPORT_HEIGHT_APRON_CLEARANCE_PNG_HEADERS_CHECKED",
+  "missingRequiredDetails": [
+    "Independent source provenance confirmation where original standalone license files are absent; Iberian historical and visual fit, actual water flow, water transparency in Roblox, full PBR, collision and native/mobile QA, registration"
+  ],
+  "sourceGitBlobSha1": "4d7446a674dc247854d261073bd415872d239a8c"
+}

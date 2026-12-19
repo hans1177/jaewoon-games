@@ -298,7 +298,7 @@ return function(D, S)
 		local port = D.Ports.Ports[portId]
 		if not port then return nil end
 		local harborLv = S.Harbor.level(state, portId) or 0
-		local stages = 0
+		local stages = if S.CityInvestment then S.CityInvestment.stageCount(state, portId) else 0
 		for _, chain in D.PortBuildings.Chains do
 			stages += S.Build.stageOf(state, portId, chain.id) or 0
 		end

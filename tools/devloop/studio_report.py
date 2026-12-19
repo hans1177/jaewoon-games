@@ -78,7 +78,7 @@ def fetch(src, out, repo):
 
 def frames_of(d):
     fs = [f for ext in ("jpg", "jpeg", "png") for f in glob.glob(os.path.join(d, "**", "*." + ext), recursive=True)]
-    return sorted(f for f in fs if not os.path.basename(f).startswith(("sheet_", "compare_")))
+    return sorted(f for f in fs if not os.path.basename(f).startswith(("sheet_", "compare_", "review_sheet", "timeline_")))
 
 
 def split_name(path):
@@ -413,13 +413,26 @@ def main():
             angle_avg[angle] = sum(vals) / len(vals)
     # 전/후
     compared = 0
+    comparison_skipped = []
     if prev_dir:
-        before = {os.path.basename(p): p for p in frames_of(prev_dir)}
-        for f in files:
-            b = before.get(os.path.basename(f))
-            if not b:
+        # 이름과 촬영 번호가 같은 유일한 원본만 비교한다. JPG/PNG 변경은 허용한다.
+        before, after = {}, {}
+        for index, paths in ((before, frames_of(prev_dir)), (after, files)):
+            for p in paths:
+                index.setdefault(os.path.splitext(os.path.basename(p))[0], []).append(p)
+        for key in sorted(set(before) | set(after)):
+            if len(before.get(key, [])) != 1 or len(after.get(key, [])) != 1:
+                comparison_skipped.append(key + ": 원본 누락 또는 중복")
                 continue
-            a_im, b_im = Image.open(b).convert("RGB").resize((480, 270)), Image.open(f).convert("RGB").resize((480, 270))
+            b, f = before[key][0], after[key][0]
+            with Image.open(b) as old, Image.open(f) as new:
+                if old.width * new.height != new.width * old.height:
+                    comparison_skipped.append(key + ": 화면 비율 불일치")
+                    continue
+                a_im, b_im = old.convert("RGB"), new.convert("RGB")
+            # 비율 유지 및 같은 크기 중앙 배치. 픽셀 변화는 개선 판정이 아니다.
+            from PIL import ImageOps
+            a_im, b_im = (ImageOps.pad(im, (480, 270), color=(0, 0, 0)) for im in (a_im, b_im))
             diff = ImageStat.Stat(ImageChops.difference(a_im.convert("L"), b_im.convert("L"))).mean[0]
             pair = Image.new("RGB", (960, 290), (20, 20, 24))
             pair.paste(a_im, (0, 20))
@@ -427,6 +440,25 @@ def main():
             ImageDraw.Draw(pair).text((6, 4), f"전 | 후  {os.path.basename(f)}  변화 {diff:.1f}", fill=(255, 230, 160), font=font(14))
             pair.save(os.path.join(out, "compare_" + os.path.splitext(os.path.basename(f))[0] + ".png"))
             compared += 1
+    # 주민 시간 경과의 실제 정지 사진만 시간 순서대로 표시한다. 실시간 녹화가 아니다.
+    timeline = {}
+    for f in files:
+        match = re.fullmatch(r"life_timelapse_(065|095|125|155|185|215)-0", os.path.splitext(os.path.basename(f))[0])
+        if match:
+            timeline.setdefault(match.group(1), []).append(f)
+    timeline_path = os.path.join(out, "timeline_residents.gif")
+    if os.path.isfile(timeline_path):
+        os.remove(timeline_path)
+    timeline_ready = len(timeline) == 6 and all(len(v) == 1 for v in timeline.values())
+    if timeline_ready:
+        from PIL import ImageOps
+        ordered = []
+        for key in sorted(timeline):
+            with Image.open(timeline[key][0]) as im:
+                frame = ImageOps.pad(im.convert("RGB"), (640, 360), color=(0, 0, 0))
+            ImageDraw.Draw(frame).text((8, 8), key[:2] + ":30 | STILL CAPTURE", fill=(255, 255, 255))
+            ordered.append(frame)
+        ordered[0].save(timeline_path, save_all=True, append_images=ordered[1:], duration=1000, loop=0)
     # 자동 판정(CHECK) — 오류 기록 판정을 단계 출력에 덧붙인다
     cline, _ = console_check(sys.argv[1], repo)
     if cline:
@@ -472,6 +504,12 @@ def main():
     # 보고서
     L = [f"# Studio 화면 검수 보고서", "", f"- 사진 {len(files)}장 · 장면 {len(ports)}곳 · 이상 {len(bad)} · 경고 {len(warns)} · 비슷함 {len(similar)}"
          + (f" · 전후 비교 {compared}장" if prev_dir else ""), ""]
+    if comparison_skipped:
+        L += ["## 전후 비교 미확인", ""] + ["- " + k for k in comparison_skipped] + [""]
+    if timeline_ready:
+        L += ["## 주민 시간 경과", "", "- timeline_residents.gif: 실제 정지 사진 6장 순차 표시. 실시간 녹화·모션 검증 아님.", ""]
+    elif timeline:
+        L += ["## 주민 시간 경과 미확인", "", "- 6개 시각의 유일한 사진이 모두 확보되지 않음.", ""]
     if reasons:
         L += ["## ❗ 실행 실패 이유", "", "```"] + reasons + ["```", ""]
         sig = next((r for r in reasons if r.startswith("STUDIO_QA_FAILURE_SIGNATURE")), "")
@@ -511,7 +549,7 @@ def main():
     open(os.path.join(out, "REPORT.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L[:3]))
     print(f"보고서: {os.path.join(out, 'REPORT.md')}")
-    return 1 if (bad or failed) else 0
+    return 1 if (bad or failed or reasons) else 0
 
 
 if __name__ == "__main__":

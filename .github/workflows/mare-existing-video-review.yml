@@ -1,0 +1,45 @@
+name: Review existing Mare MP4
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mare-existing-video-review.yml'
+concurrency:
+  group: roblox-studio-shared-host
+  cancel-in-progress: false
+  queue: max
+jobs:
+  review_existing_video:
+    if: github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-existing-reviewed-mp4]')
+    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
+    permissions:
+      contents: read
+    timeout-minutes: 8
+    steps:
+      - name: Stage the existing Mare Studio video from N drive
+        id: existing
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C,[char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
+          $clip = Get-Item -LiteralPath (Join-Path $root 'studio-review.mp4') -Force
+          if ($clip.PSIsContainer -or ($clip.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $clip.Length -lt 1024 -or $clip.Length -gt 2GB) { throw 'STUDIO_REVIEW_INVALID_FILE' }
+          $savedUtc = [datetimeoffset]::Parse('2026-12-11T11:13:43.678Z').UtcDateTime
+          $startedUtc = [datetimeoffset]::Parse('2026-12-11T10:56:51Z').UtcDateTime
+          if ($clip.LastWriteTimeUtc -lt $startedUtc -or $clip.LastWriteTimeUtc -gt $savedUtc.AddSeconds(2)) { throw 'STUDIO_REVIEW_FILE_OUTSIDE_ORIGINAL_CAPTURE_WINDOW' }
+          $hash = (Get-FileHash -LiteralPath $clip.FullName -Algorithm SHA256).Hash
+          $stage = Join-Path $env:RUNNER_TEMP ('mare-existing-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+          $copy = Join-Path $stage 'studio-review.mp4'
+          [IO.File]::Copy($clip.FullName,$copy,$false)
+          if ((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash -cne $hash -or (Get-FileHash -LiteralPath $clip.FullName -Algorithm SHA256).Hash -cne $hash) { throw 'STUDIO_REVIEW_COPY_CHANGED' }
+          "path=$copy" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host ("STUDIO_REVIEW_FILE_SHA256={0}" -f $hash)
+      - name: Upload existing Studio window recording
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-studio-existing-48767529072
+          path: ${{ steps.existing.outputs.path }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0

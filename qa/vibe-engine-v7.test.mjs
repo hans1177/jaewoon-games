@@ -84,3 +84,15 @@ test('렉 · 몹 행동 기록 · 자동 연결', () => {
   const out = spawnSync('python3', ['tools/devloop/ship_mob_table.py']).stdout.toString();
   assert.match(out, /배·몹 점검표/);
 });
+
+test('실물 촬영 경계의 가능한 상한과 최소 수치 여유를 검증하고 실제 화면 기준을 유지한다', () => {
+  const stage = chk.split('function C.stageShip')[1].split('\nend\n')[0];
+  assert.match(stage, /local fitMargin = math\.max\(0\.0001, size\.Magnitude \* 0\.000001, distance \* 0\.000001\)/);
+  assert.match(stage, /distance \+= fitMargin\s+local boundLeft, boundRight, boundBottom, boundTop = frameBounds\(distance\)/);
+  assert.match(stage, /assert\(boundLeft <= boundRight and boundBottom <= boundTop,[^\n]+\)\s+for _ = 1, 24 do/);
+  assert.match(stage, /end\s+distance \+= fitMargin\s+local left, right, bottom, top = frameBounds\(distance\)/);
+  assert.match(stage, /assert\(left <= right and bottom <= top/);
+  assert.match(stage, /assert\(on and v\.Z > 0, "REVIEW_OBJECT_CLIPPED:/);
+  assert.match(stage, /coverage >= 0\.55 and coverage <= 0\.85/);
+});
+

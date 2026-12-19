@@ -63,5 +63,57 @@ for i = 1, #list do
 	end
 end
 check("인물 이름 한 글자 차이(오타 의심) 없음", #typos == 0, table.concat(typos, ", "))
+-- 법정 장부: 같은 가상 사건의 독립 자료 두 개만 실제 서버 선택으로 확인된다.
+do
+	local Story = require("./Shared/Story")
+	local PortEras = require("./Shared/PortEras")
+	local case = Story.CourtroomBooks
+	local s = require("./Services/Story")({
+		Story=Story,PortEras=PortEras,Cards={ById={law_code_interpretation={name="해상법전 해독"}}},
+	},{
+		Quest={},State={year=function(st) return st.startYear end},
+		Discovery={grantCard=function() error("case must not grant cards") end},
+		Perk={addAffinity=function() error("case must not grant affinity") end},
+	})
+	local function player(portId)
+		return {story={},portId=portId,nationId="netherlands",startYear=1517,day=0,fame=9,coins=100,
+			discovered={law_code_interpretation=true},stats={},quests={done={}}}
+	end
+	local a,b,decision = table.unpack(case.Events)
+	local function act(st, id, choice)
+		return s.handlers.PlayStory(st,{eventId=id,choice=choice})
+	end
+	local here, away = player("antwerp"), player("amsterdam")
+	local fresh=s.courtroomBooksView(here)
+	check("법정 장부: 두 자료가 서로 다른 등록 사건이며 저널 열람만으로 획득 안 됨",
+		Story.ById[a.id]==a and Story.ById[b.id]==b and a.id~=b.id and a.npc~=b.npc
+		and fresh and #fresh.scenes==2 and not fresh.ledger and not fresh.receipt and next(here.story)==nil)
+	check("법정 장부: 다른 도시·가짜 증거·일반 법 지식으로 실제 사건 최종 선택 불가",
+		not act(away,a.id,1) and s.courtroomBooksView(away)==nil
+		and not s.handlers.PlayStory(here,{eventId=decision.id,choice=1,proof={a.id,b.id},caseId=case.id})
+		and not act(here,a.id,999) and next(here.story)==nil)
+	for day=0,9 do here.day=day; here.autoStory=nil; s.autoTrigger(here,{})
+		check("법정 장부: 항구 도착 자동 선물/진행 제외 "..day,
+			here.autoStory~=a.id and here.autoStory~=b.id and here.autoStory~=decision.id and next(here.story)==nil)
+	end
+	check("법정 장부: 반대편 문서를 먼저 채록할 수 있고 재실행 또는 한 장만으로 판정 불가",
+		act(here,b.id,1) and not act(here,b.id,1) and not act(here,decision.id,1))
+	local part=s.courtroomBooksView(here)
+	check("법정 장부: 일방 문서 완료 뒤 다른 원장만 실제 열림", part and part.receipt and not part.ledger and #part.scenes==1 and part.scenes[1].id==a.id)
+	local sameState = table.clone(here)
+	sameState.story = table.clone(here.story)
+	check("법정 장부: 기존 선택 저장에 의한 이어하기", s.courtroomBooksView(sameState).receipt)
+	check("법정 장부: 두 장을 모으고서야 서류 대조 최종 장면이 열림", act(here,a.id,1)
+		and s.courtroomBooksView(here).scenes[1].id==decision.id)
+	check("법정 장부: 첫 선택은 개인 완납 의견으로 저장·중복 실행 불가", act(here,decision.id,1)
+		and not act(here,decision.id,2) and s.courtroomBooksView(here).done and #s.courtroomBooksView(here).scenes==0
+		and s.courtroomBooksView(here).result:find("완납 의견",1,true)~=nil)
+	local other=player("antwerp")
+	check("법정 장부: 다른 선택은 독립 대조 요청·판단 보류", act(other,a.id,1) and act(other,b.id,1)
+		and act(other,decision.id,2) and s.courtroomBooksView(other).result:find("독립 확인",1,true)~=nil)
+	check("법정 장부: 재화·평판·카드·공유 정책 보상 없음", here.coins==100 and other.coins==100 and here.fame==9
+		and other.fame==9 and next(here.quests.done)==nil and next(other.stats)==nil)
+end
+
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
 if failed > 0 then error("이야기 연결 테스트 실패") end

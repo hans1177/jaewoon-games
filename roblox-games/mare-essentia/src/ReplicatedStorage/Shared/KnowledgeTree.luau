@@ -176,6 +176,7 @@ n("zoo_bird_paradise", "zoology", {}, { goods = { "feathers" }, goodsMult = 0.05
 	-- 의학
 n("med_herb_garden", "medicine", {}, nil)
 n("med_willow_bark", "medicine", { "bot_willow_notes", "med_herb_garden" }, nil)
+n("med_dodoens_herbal_comparison", "medicinal_botany", {}, nil)
 n("med_anatomy", "medicine", {}, nil)
 n("med_bloodletting", "medicine", {}, nil)
 n("med_ship_surgeon", "medicine", { "med_anatomy" }, nil)
@@ -412,6 +413,7 @@ p("civil_engineering", "토목공학", "applied", "architecture", "다리·운�
 p("mechanical_engineering", "기계공학", "applied", "mechanics", "기계와 증기 기관.")
 p("metallurgy", "야금학", "applied", "mineralogy", "광석에서 금속을 뽑는 기술.")
 p("pharmacology", "약학", "applied", "medicine", "약재와 처방.")
+p("medicinal_botany", "약용식물학", "applied", "medicine", "식물 표본의 형태 기록과 약초원의 용도 기록을 대조한다. 안트베르펀 서재에서 도도엔스의 약초서를 연구한다.")
 p("surgery", "외과학", "applied", "medicine", "수술과 부상 치료.")
 p("public_health", "보건학", "applied", "medicine", "검역과 위생.")
 p("agronomy", "농학", "applied", "botany", "작물과 농사법.")
@@ -483,6 +485,7 @@ local PROMOTED = {
 	civil_engineering = true,
 	metallurgy = true,
 	pharmacology = true,
+	medicinal_botany = true,
 	public_health = true,
 	agronomy = true,
 	cartography = true,
@@ -492,6 +495,7 @@ local PROMOTED = {
 	economics = true,
 	painting = true,
 	sculpture = true,
+	cooking = true,
 	brewing = true,
 	textiles = true,
 	crafts = true,
@@ -724,8 +728,93 @@ function K.autofill(cards: { any })
 	end
 end
 
--- 학문이 열려 있는가: 뿌리 학문에서 지식을 openAt 개 이해했거나, 이미 이 학문의 지식을 이해했으면 열려 있다.
+-- 분류의 부모는 그대로 두고, 아래에 명시한 새 학문만 여러 학문을 전부 요구한다.
+K.FusedDisciplines = {
+	medicinal_botany = {
+		target = "med_dodoens_herbal_comparison",
+		prerequisites = {
+			{ discipline = "botany", cards = { "bot_willow", "bot_willow_notes" } },
+			{ discipline = "medicine", cards = { "med_herb_garden", "med_willow_bark" } },
+		},
+	},
+}
+
+function K.fusionReadiness(state, requirements)
+	local branches, usedDisciplines, usedCards = {}, {}, {}
+	local complete = 0
+	local valid = #requirements >= 2
+	for _, need in requirements do
+		local disc = K.DisciplineById[need.discipline]
+		local total, reported = #need.cards, 0
+		local branchValid = disc ~= nil and not usedDisciplines[need.discipline] and total > 0
+		usedDisciplines[need.discipline] = true
+		for _, id in need.cards do
+			local node = K.ById[id]
+			if not node or usedCards[id] or not K.belongsToDiscipline(node, need.discipline) then
+				branchValid = false
+			elseif K.understood(state, id) then
+				reported += 1
+			end
+			usedCards[id] = true
+		end
+		valid = valid and branchValid
+		local done = branchValid and reported == total
+		if done then complete += 1 end
+		table.insert(branches, {
+			id = need.discipline, name = disc and disc.name or need.discipline, cards = need.cards,
+			reported = reported, total = total, done = done,
+		})
+	end
+	return { open = valid and complete == #branches, complete = complete, total = #branches, branches = branches }
+end
+
+-- 기술별 융합 실험은 나라·연대가 아니라 실제로 보고한 서로 다른 증거를 요구한다.
+-- 기존 천문 관측 카드나 학문의 해금 조건을 바꾸지 않는다.
+K.TechnologyStudies = {
+	lens_proof = {
+		id = "lens_proof", portId = "venice", technologyId = "glassmaking", name = "베네치아 렌즈 검증",
+		detail = "무라노 유리 표본과 굴절 기록을 대조하고, 달이 차고 기우는 관측을 기준으로 렌즈를 검증합니다.",
+		requirements = {
+			{ discipline = "physics", cards = { "phy_refraction" } },
+			{ discipline = "chemistry", cards = { "chem_glass" } },
+			{ discipline = "astronomy", cards = { "ast_moon_phases" } },
+		},
+	},
+}
+
+function K.technologyStudyProgress(state: any, studyId: string): any
+	local study = K.TechnologyStudies[studyId]
+	if not study then return nil end
+	local check = K.fusionReadiness(state, study.requirements)
+	-- 보고 번호만 저장한 낡은/불완전 장부는 실험 증거로 인정하지 않는다.
+	for _, branch in ipairs(study.requirements) do
+		for _, id in ipairs(branch.cards) do
+			if not (state.discovered and state.discovered[id] == true) then check.open = false end
+		end
+	end
+	return check
+end
+
+function K.fusionProgress(state, discId)
+	local rule = K.FusedDisciplines[discId]
+	if not rule then return nil end
+	local progress = K.fusionReadiness(state, rule.prerequisites)
+	progress.target = rule.target
+	return progress
+end
+
+function K.fusionChecklist(progress)
+	local parts = {}
+	for _, row in progress.branches do
+		table.insert(parts, string.format("%s %s %d/%d", row.name, if row.done then "완료" else "미완료", row.reported, row.total))
+	end
+	return table.concat(parts, " / ")
+end
+
+-- 기존 단일 부모 학문과 이미 보고한 기존 기록은 그대로 처리한다.
 function K.disciplineOpen(state, discId)
+	local fusion = K.fusionProgress(state, discId)
+	if fusion then return fusion.open, fusion.complete end
 	local d = K.DisciplineById[discId]
 	if not d or not d.openAt then
 		return true
