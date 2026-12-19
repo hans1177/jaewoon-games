@@ -5305,22 +5305,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "46416084217909daec7ea97224829aa7f75b98f3d299725c29dc0a6b03484052",
+       "sha256": "a718398430ef1f275f1ec5d1544ab8f62b489746b28c9873e7b8f56707af6ecc",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "2b63bbd4d183dc27fa5e6b460683bdccf09b39c2ea43a7004db8ea4e124c8404",
+       "sha256": "bfcf697afc35e937b3c425134564b4640850527ada2ec08d3a38b1cc08360bd5",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "e3751fa30b430370a3c0891504ec5b13e4c41e1cf53cfb0179264d92da2a42fb",
+       "sha256": "f9ed9456b511ada6df6ebe9f03baf1aab213899362415221f310b102c450090e",
        "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50473988509",
+     "runId": "50479030152",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5331,7 +5331,7 @@
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50469736251",
+     "runId": "50479030152",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5357,44 +5357,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "72fed180b8a909ee-72fed180b8a909ee",
-     "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
-     "triangles": 660,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "a718398430ef1f275f1ec5d1544ab8f62b489746b28c9873e7b8f56707af6ecc",
-       "bytes": 235575
-      },
-      {
-       "name": "rear.png",
-       "sha256": "bfcf697afc35e937b3c425134564b4640850527ada2ec08d3a38b1cc08360bd5",
-       "bytes": 244280
-      },
-      {
-       "name": "side.png",
-       "sha256": "f9ed9456b511ada6df6ebe9f03baf1aab213899362415221f310b102c450090e",
-       "bytes": 238485
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "flamingo",
@@ -5436,47 +5399,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b8029a5e4d75bb1dc3ebcd43bd5a483fc10aaa2a144cbd70f1de6e7a14716144",
-       "bytes": 241317
-      },
-      {
-       "name": "rear.png",
-       "sha256": "0489813e7ab5f694d1123c04212813b5462b475f536c7250e53dc932aa7be51e",
-       "bytes": 240396
-      },
-      {
-       "name": "side.png",
-       "sha256": "18fb40b82b437328f23fc8875363594e6d9d63b3690022dab11a0b1e358be6de",
-       "bytes": 240275
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50472790247",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "13a042083096729bb738b6f151d9859766f6b533",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "15ca99527b87af6d-15ca99527b87af6d",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "triangles": 390,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "a72539225b96ebe47ff954251fd126158c169394936f4a2e4d154c207f7ec3cf",
        "bytes": 241401
       },
@@ -5492,10 +5414,56 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "runId": "50479030152",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "0bdf1608707c62f3b5ca36cdf8ebdfdc2c15e79b",
+     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "15ca99527b87af6d-15ca99527b87af6d",
+     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
+     "triangles": 390,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "55ce8d15dfd79823a8396d6d22162a9e8872580bb080a2cca97a7fa7debb13d0",
+       "bytes": 241401
+      },
+      {
+       "name": "rear.png",
+       "sha256": "c7ed9ecb40863144fee8973d457db8b3317abe42205d47699933b8b253416d15",
+       "bytes": 240486
+      },
+      {
+       "name": "side.png",
+       "sha256": "cfead25682bbf39859f800cbc666ee3e5b7fa9e46a4e8aa164e0b511d47bd99b",
+       "bytes": 240364
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
      "ignoredReferenceImages": 0,
      "restoredTextureReferences": 0,
      "registrationApproved": false,
      "visualQualityApproved": false
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "0bdf1608707c62f3b5ca36cdf8ebdfdc2c15e79b",
+     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
     }
    },
    {
@@ -5778,7 +5746,94 @@
      "contentSafe": true,
      "uncertain": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "51f7399bb76ea517-51f7399bb76ea517",
+     "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
+     "triangles": 396,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "68bcdbf11f92538758ab4c73c7adab81862d12b399c6023fcac153a47f904ed5",
+       "bytes": 245616
+      },
+      {
+       "name": "rear.png",
+       "sha256": "5d01c791ad893940a4b0db715811275a658c6ebb9ced8c3ed1675ae546ae314a",
+       "bytes": 239317
+      },
+      {
+       "name": "side.png",
+       "sha256": "d92ae926ca8708ce1042c5e98ec1a2f31e260ad42f26d57eb02019b3a76ac4d8",
+       "bytes": 239532
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
+     "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "sha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
+     "bytes": 211780,
+     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
+     "trianglesBefore": 396,
+     "trianglesAfter": 2376,
+     "jointCount": 16,
+     "animationCount": 4,
+     "artifactDirectory": "51f7399bb76ea517-51f7399bb76ea517/quality",
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "0dbb4a7df79f2bd6dcc8359147457d93ceb3008823d0c429db8a88ba66980925",
+       "bytes": 259642
+      },
+      {
+       "name": "rear.png",
+       "sha256": "f51f592724030bc43b7d70848f4fabeb4f828af0e1a5c6c4e8bd3a38ddf196b3",
+       "bytes": 250792
+      },
+      {
+       "name": "side.png",
+       "sha256": "54dfed7f1e19fa145f91361c8e2204d3d3e8618b594abff11c03c52843d1587b",
+       "bytes": 249441
+      }
+     ],
+     "comparison": {
+      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+      "sourceRevision": "0bdf1608707c62f3b5ca36cdf8ebdfdc2c15e79b",
+      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
+      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
+      "registrationApproved": false,
+      "visualQualityApproved": false,
+      "nativeRuntimeVerified": false,
+      "failureReason": "FREE_QUOTA_LIMIT",
+      "httpStatuses": [
+       429,
+       503
+      ]
+     }
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "0bdf1608707c62f3b5ca36cdf8ebdfdc2c15e79b",
+     "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429,
+      503
+     ]
+    }
    },
    {
     "name": "hummingbird",
@@ -7501,22 +7556,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "2c3ed6922d905500930d93f6d2fe1116a6a583c6c22d80ace165e502844d7e5e",
-       "bytes": 230809
+       "sha256": "5acdaf28c7a1358e0e85f84ff26cb7aabad6efea6cfa2c64c8e0f15dfc3e1418",
+       "bytes": 230855
       },
       {
        "name": "rear.png",
-       "sha256": "0733d4db7e79c815d26d4a001a5560ef9397b270e7a0c2ade5d5ab97456f5ac3",
-       "bytes": 234826
+       "sha256": "9a9d741db9e74fc805ebe4186874a82de8113e72f093d839bbc2950692cf7216",
+       "bytes": 234898
       },
       {
        "name": "side.png",
-       "sha256": "b9983b5a4c85769edf94dd04205d97d75943ba23a03f8f70d0a952fd0c67ac24",
-       "bytes": 234527
+       "sha256": "d0b8e5eedbf178bf8619aa5df0661cfeeaf552f61ba8377aa1b3f5367fea1cc2",
+       "bytes": 234568
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50477826395",
+     "runId": "50479030152",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7535,7 +7590,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "13a042083096729bb738b6f151d9859766f6b533",
+     "sourceRevision": "0bdf1608707c62f3b5ca36cdf8ebdfdc2c15e79b",
      "sourceMemberSha256": "e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7550,17 +7605,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5acdaf28c7a1358e0e85f84ff26cb7aabad6efea6cfa2c64c8e0f15dfc3e1418",
+       "sha256": "72fbcfdb0bac4c6f18c3ac12907f8b17415e5807c792d5c8f278d2a55adec069",
        "bytes": 230855
       },
       {
        "name": "rear.png",
-       "sha256": "9a9d741db9e74fc805ebe4186874a82de8113e72f093d839bbc2950692cf7216",
+       "sha256": "06b8b4d7d665a1bd56f6dc2d473a9b0042d1ee2a0936c427fa291a65bcf20300",
        "bytes": 234898
       },
       {
        "name": "side.png",
-       "sha256": "d0b8e5eedbf178bf8619aa5df0661cfeeaf552f61ba8377aa1b3f5367fea1cc2",
+       "sha256": "67eeff131c8cf306976cb97e56e9ccf84d235da607867fbb26be8f9cd1ef4730",
        "bytes": 234568
       }
      ],
@@ -7572,7 +7627,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "13a042083096729bb738b6f151d9859766f6b533",
+     "sourceRevision": "0bdf1608707c62f3b5ca36cdf8ebdfdc2c15e79b",
      "sourceMemberSha256": "e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -128929,21 +128984,21 @@
    "knownSourceHashes": 2108
   },
   "sceneDatasetSources": {
-   "china_house_1": "NO_CC0_DATASET_MATCH",
-   "colonial_house_1": "NO_CC0_DATASET_MATCH",
-   "creole_house_2": "NO_CC0_DATASET_MATCH"
+   "japan_house_1": "NO_CC0_DATASET_MATCH",
+   "korea_house_1": "NO_CC0_DATASET_MATCH",
+   "italy_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "50479030152",
+   "runId": "50479798164",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
    "sceneDatasetSources": {
-    "china_house_1": "NO_CC0_DATASET_MATCH",
-    "colonial_house_1": "NO_CC0_DATASET_MATCH",
-    "creole_house_2": "NO_CC0_DATASET_MATCH"
+    "japan_house_1": "NO_CC0_DATASET_MATCH",
+    "korea_house_1": "NO_CC0_DATASET_MATCH",
+    "italy_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
@@ -128963,7 +129018,7 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
-   "visualObservationCount": 1,
+   "visualObservationCount": 0,
    "sceneVisualObservationCount": 0,
    "visionRoute": "VERIFIED_FREE",
    "localVisionState": "MODEL_NOT_CONFIGURED",
