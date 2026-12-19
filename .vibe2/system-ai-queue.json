@@ -385328,6 +385328,42 @@
       "impactComponents": null,
       "createdAt": "2026-12-19T04:39:05.772Z",
       "updatedAt": "2026-12-19T04:39:05.772Z"
+    },
+    {
+      "id": "sys-qa-source-sync-43e6bf3d63031e1fb6968e00",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:4b5b9dc50f6040894a4c7609c8d25fba1ba60992",
+        "qa-auto-source-head:453c0a77664aeb10c44be47f77ee64efdb7c6804",
+        "qa-auto-source-blob:0abfa29525fca28e23681f5b1663e0c840cb3e85:roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -387895,6 +387931,11 @@
       "runId": "50443082375",
       "head": "0119930174e81624692aeba883497c6662fbfee4",
       "createdAt": "2026-12-19T04:24:32.000Z"
+    },
+    {
+      "runId": "50446331921",
+      "head": "453c0a77664aeb10c44be47f77ee64efdb7c6804",
+      "createdAt": "2026-12-19T05:00:08.000Z"
     }
   ]
 }
