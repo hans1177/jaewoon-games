@@ -86,6 +86,10 @@ return function(D: any, S: any)
 	local function lockOf(state, portId, goodId)
 		local port = D.Ports.Ports[portId]
 		if not port or type(port.produces) ~= "table" or not table.find(port.produces, goodId) then return nil end
+		local sourceLock = S.Discovery and S.Discovery.marketSourceLock and S.Discovery.marketSourceLock(state, portId, goodId)
+		if sourceLock then return sourceLock end
+		local good = D.Ports.Goods[goodId]
+		if good and good.shelfStockTrade then return nil end -- 지식·허가증이 아닌 선반의 실물만 확인한다.
 		local rep = state.rep[port.country] or 0
 		local level = S.Harbor.level(state, portId)
 		local permit = state.stats and state.stats.permits and state.stats.permits[portId] == true
@@ -101,6 +105,21 @@ return function(D: any, S: any)
 		if home or permit or rep >= SPECIAL_REP or level >= SPECIAL_LEVEL then return nil end
 		return { tier = "special", tierName = "특산품", rep = rep, needRep = SPECIAL_REP, level = level, needLevel = SPECIAL_LEVEL, quest = questName,
 			text = string.format("특산품 · 우호도 %d/%d 또는 투자 %d단계 또는 길드 허가증", rep, SPECIAL_REP, SPECIAL_LEVEL) }
+	end
+
+	-- The town's real NPC shelf is distinct from a player's lawful goods and own stall.
+	-- Keep lockOf stock-independent for other callers, especially player listing and sale.
+	local function buyLockOf(state, portId, goodId, stock)
+		local lock = lockOf(state, portId, goodId)
+		if lock and lock.tier == "source" then return lock end
+		local good = D.Ports.Goods[goodId]
+		if (good and good.shelfStockTrade) or (S.Discovery and S.Discovery.marketSourceFor and S.Discovery.marketSourceFor(portId, goodId)) then
+			local actual = stock or (S.Econ and S.Econ.limits and S.Econ.limits(state, portId, goodId))
+			if not actual or type(actual.supply) ~= "number" or not (actual.supply > 0) then
+				return { tier = "source_stock", tierName = "재고", text = if good and good.shelfStockTrade then "이 항구에 판매할 재고가 없어요." else "이 항구의 산지는 확인했지만 시장에 판매할 재고가 없어요." }
+			end
+		end
+		return lock
 	end
 
 	local function harborCreditChance(state)
@@ -125,7 +144,7 @@ return function(D: any, S: any)
 		if embargoed(state) then
 			return false, "전쟁 중인 나라의 항구라 정식 거래가 막혔어요 (암시장은 가능해요)"
 		end
-		local lock = lockOf(state, state.portId, goodId)
+		local lock = buyLockOf(state, state.portId, goodId)
 		if lock then
 			return false, string.format("🔒 %s 아직 못 사요 — %s%s", D.Ports.Goods[goodId].name, lock.text,
 				if lock.quest then " · 주점 의뢰 「" .. lock.quest .. "」" else "")
@@ -175,6 +194,13 @@ return function(D: any, S: any)
 
 	-- [교역 미니게임] 기존 흥정 기회·거래 정산 유지. 리듬·상품 포획·무한계단을 서버에서 출제.
 	local HAGGLE_GAMES = { "rhythm", "capture", "reel" }
+	-- Only exact authored goods get a distinct chart. All entries use the same server input windows and settlement.
+	local LOOM_RHYTHM = { lanes = {1, 3, 1, 3, 2}, spacing = {-.03, .015, -.03, -.015, .06} }
+	local RHYTHM_CADENCE = {
+		tea = { lanes = {1, 2, 3}, spacing = {.055, -.07, .015}, promptHold = 1 },
+		cloth = LOOM_RHYTHM,
+		silk = LOOM_RHYTHM,
+	}
 	local function haggleState(state)
 		local h = state.haggle
 		if not h or h.portId ~= state.portId then
@@ -207,14 +233,20 @@ return function(D: any, S: any)
 			duration = 43, countdown = 3, notes = {}, judged = {}, held = {}, breaks = {}, wrong = 0 }
 		-- 3초 준비 + 40초 연주. 후반 박자가 빨라지고 연타·홀드가 섞인다.
 		local at, previousLane = 3.5, 0
+		local cadence, verse, featuredHold = RHYTHM_CADENCE[goodId], 0, false
 		while at <= 42.25 do
 			local lane = math.clamp(math.floor(ctx.rng() * 3) + 1, 1, 3)
-			if lane == previousLane then lane = lane % 3 + 1 end
 			local interval = if at < 16 then 0.72 elseif at < 33 then 0.56 else 0.42
+			if cadence then
+				verse = verse % #cadence.lanes + 1
+				lane, interval = cadence.lanes[verse], interval + cadence.spacing[verse]
+			elseif lane == previousLane then lane = lane % 3 + 1 end
 			local roll = ctx.rng()
-			local hold = at > 8 and at < 41 and roll < 0.15
+			local teach = cadence and not featuredHold and lane == cadence.promptHold and at >= 8.2 and at < 14
+			local hold = at > 8 and at < 41 and (teach or roll < 0.15)
 			local double = not hold and at > 12 and at < 41.8 and roll >= 0.15 and roll < 0.30
 			table.insert(pending.notes, { lane = lane, at = at, hold = if hold then 0.56 else 0, double = double })
+			if teach then featuredHold = true end
 			if hold then at += 0.56 + interval
 			elseif double then
 				at += 0.31
@@ -229,7 +261,7 @@ return function(D: any, S: any)
 	function handlers.HaggleStart(state, p, ctx)
 		local goodId = p.goodId
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] then return false, "잘못된 요청" end
-		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
+		if embargoed(state) or buyLockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
 		local h = haggleState(state)
 		if h.tried[goodId] then return false, "이미 흥정해 봤어요. 다음 항구에서 다시 해 봐요" end
 		local now = if ctx.now then ctx.now() else os.time()
@@ -375,7 +407,7 @@ return function(D: any, S: any)
 		local name = D.Ports.Goods[pend.goodId].name
 		if pct > 0 then
 			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100, expiresAt = (if ctx.now then ctx.now() else os.time()) + 120 }
-			local intro = state.quests.active.intro_haggle_1
+			local intro=S.Quest.beginAction(state,D.Quests.ById.intro_haggle_1,"starter")
 			if intro then intro.delivered = 1 end
 			return true, string.format("흥정 성공! %s 다음 구매가 %d%% 싸져요", name, pct)
 		end
@@ -388,7 +420,7 @@ return function(D: any, S: any)
 	function handlers.Haggle(state, p, ctx)
 		local goodId = p.goodId
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] then return false, "잘못된 요청" end
-		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
+		if embargoed(state) or buyLockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
 		local intel = S.Harbor.intel(state)
 		local merchant = state.specialty == "merchant" or state.subSpecialty == "merchant"
 		if not merchant and intel < 1 then return false, "교역 스킬이 필요해요" end
@@ -413,7 +445,45 @@ return function(D: any, S: any)
 			.. string.format("\n상인: 좋소. 이번 견적은 %d%% 낮춰 드리죠. · 결제 전", pct)
 	end
 
+
+	-- 최초 채택 도시 계약은 전용 화물 예약·세계 증서의 준비 단계에서만 이 견적을 사용한다.
+	-- 기존 교역의 시세·수량별 슬리피지·관세를 따르되, 추가 보너스나 상품 재화를 만들지 않는다.
+	local function firstSupplyQuote(state, p, ctx, preview)
+		if type(p) ~= "table" or type(p.firstSupplyId) ~= "string" or #p.firstSupplyId > 96
+			or not (S.Econ and S.Econ.firstSupplyLimit) then return nil, "조달 계약을 확인할 수 없어요" end
+		local goodId, amount = p.goodId, parseAmount(p.amount, state)
+		local port = D.Ports.Ports[state.portId]
+		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] or not amount or amount ~= p.amount or not port then
+			return nil, "계약 상품과 수량을 확인해 주세요"
+		end
+		if preview ~= true and (state.cargo[goodId] or 0) < amount then return nil, "가진 수량이 부족해요" end
+		if embargoed(state) then return nil, "정식 거래가 막힌 항구의 조달 계약에는 참여할 수 없어요" end
+		local normal = limits(state, goodId)
+		if not normal then return nil, "시장의 실물 재고를 확인할 수 없어요" end
+
+		local rate = sellRateFor(state)
+		local mult = ctx.market:get(state.portId, goodId)
+		local ev = ctx.market:eventMult(state.portId, goodId) * S.History.mult(state, state.portId, goodId)
+			* (if S.Econ.marketFactor then S.Econ.marketFactor(state, state.portId, goodId) else 1)
+		local gross = 0
+		for _ = 1, amount do
+			gross += T.sellPrice(state.portId, goodId, mult, rate * S.Knowledge.goodsMult(state, goodId), ev)
+			mult = T.nextStockMult(mult, 1, false)
+		end
+		local TF = D.TradeFun
+		local tariff = math.floor(gross * tariffRate(state) * (if TF then TF.tariffMult(state) else 1))
+		local paid = gross - tariff
+		if paid <= 0 or gross ~= gross or gross >= 1e12 then return nil, "거래 가격을 확인할 수 없어요" end
+		local available = S.Econ.firstSupplyLimit(state, state.portId, goodId, p.firstSupplyId, gross)
+		if type(available) ~= "number" or amount > available then
+			return nil, "계약 기한·조달 잔량·도시 재정을 다시 확인해 주세요"
+		end
+		return { contractId = p.firstSupplyId, portId = state.portId, goodId = goodId,
+			amount = amount, paid = paid, cost = gross, tariff = tariff }
+	end
+
 	function handlers.Sell(state, p, ctx)
+		if p.firstSupplyId ~= nil then return false, "조달 계약은 별도의 정산 경로로 진행해 주세요" end
 		local goodId, amount = p.goodId, parseAmount(p.amount, state)
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] or not amount then
 			return false, "잘못된 요청"
@@ -447,9 +517,13 @@ return function(D: any, S: any)
 		state.coins += revenue
 		S.State.removeCargo(state, goodId, amount)
 		ctx.market:set(state.portId, goodId, mult)
-		if lim then S.Econ.give(state, state.portId, goodId, amount) end
+		local cases, accepted
+		if lim then cases, accepted = S.Econ.give(state, state.portId, goodId, amount) end
 
 		local msgs = { string.format("%s %d개 판매 (+%d)%s", D.Ports.Goods[goodId].name, amount, revenue, if tariff > 0 then string.format(" · 관세 -%d", tariff) else "") }
+		table.insert(msgs, if type(accepted) == "number" and accepted > 0
+			then string.format("도시 시장 입고 +%d", accepted) else "도시 시장 입고 없음")
+		for _, headline in ipairs(cases or {}) do table.insert(msgs, "도시 소식 · " .. headline) end
 		if fun then
 			for _, line in fun.lines do table.insert(msgs, line) end
 			local up = TF.commitSell(state, fun, profit, goodId, amount)
@@ -465,6 +539,10 @@ return function(D: any, S: any)
 					table.insert(msgs, "이 나라와의 우호도가 올랐다 (관세 우대 확대)")
 				end
 			end
+		end
+		-- Shop progression uses real post-tariff sale profit, not arrival, investments or gifts.
+		for _, threshold in D.Quests.BattleChest.creditTrade(state,D.Ports.Ports[state.portId].country,profit) do
+			table.insert(msgs,string.format("카드 상인: 누적 교역 순이익 %d코인 달성",threshold))
 		end
 		state.harborTrade = state.harborTrade or {}
 		state.harborTrade[state.portId] = (state.harborTrade[state.portId] or 0) + (tonumber(amount) or 0)
@@ -532,5 +610,6 @@ return function(D: any, S: any)
 	end
 
 	return { handlers = handlers,
-		harborCreditChance = harborCreditChance, sellRateFor = sellRateFor, repBonus = repBonus, tariffRate = tariffRate, lockOf = lockOf }
+		harborCreditChance = harborCreditChance, sellRateFor = sellRateFor, repBonus = repBonus, tariffRate = tariffRate,
+		lockOf = lockOf, buyLockOf = buyLockOf, firstSupplyQuote = firstSupplyQuote }
 end
