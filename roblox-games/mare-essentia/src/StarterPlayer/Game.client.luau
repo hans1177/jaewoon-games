@@ -32882,7 +32882,9 @@ end)()
 		if anchored then left = visibleRight + 4 else top += faceH + H.mobileUI.Gap end
 		face.Visible = not anchored and face.Image ~= ""
 		local offset = if face.Visible then faceW + gap else gap
-		local totalW = math.max(1, math.min(360, vp.X - left - 8))
+		-- In a short mobile view, keep the dialogue beside the party, away from the player.
+		local maxWidth = if compact then math.min(248, math.max(offset + 100, math.floor(vp.X * 0.48) - left)) else 360
+		local totalW = math.max(1, math.min(maxWidth, vp.X - left - 8))
 		local w = math.max(1, totalW - offset)
 		face.Size = UDim2.fromOffset(faceW, faceH)
 		bubble.Position = UDim2.fromOffset(offset, 0)
@@ -32896,7 +32898,8 @@ end)()
 		end)
 		local textH = (if okB then bounds.Y else 60) + 4
 		local available = vp.Y - top - 8
-		local h = math.min(math.max(faceH, textH + 58), math.max(1, available))
+		local maxHeight = if compact then math.max(faceH, 94) else math.huge
+		local h = math.min(math.max(faceH, textH + 58), math.max(1, available), maxHeight)
 		root.Position = UDim2.fromOffset(left, top)
 		root.Size = UDim2.fromOffset(totalW, h)
 		bubble.Size = UDim2.fromOffset(w, h)
