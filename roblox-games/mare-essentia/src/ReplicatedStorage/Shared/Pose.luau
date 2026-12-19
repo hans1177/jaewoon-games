@@ -249,6 +249,32 @@ local function drawFace(head, nativeFace)
 	if nativeFace and not (head:IsA("MeshPart") and head.MeshId ~= "") then
 		error("RESIDENT_NATIVE_FACE_MESH_INVALID")
 	end
+	-- The shared block head already has a UV face. Keep the source texture instead
+	-- of projecting a classic decal across its skinned geometry. Compare the
+	-- actual registered template, not a hardcoded image or a different head.
+	if residentFace and not nativeFace and head:IsA("MeshPart") then
+		local model = head.Parent
+		local sourceName = "official_hip_to_be_square_hiptobesquare_211e9bb3"
+		local assets = ReplicatedStorage:FindFirstChild("MareAssets")
+		local people = assets and assets:FindFirstChild("People")
+		local template = people and people:FindFirstChild(sourceName)
+		local sourceHead = template and template:FindFirstChild("Head", true)
+		local faceOverride = head:GetAttribute("NpcCaptainFaceTexture")
+		local sourceTexture = sourceHead and sourceHead:IsA("MeshPart") and sourceHead.TextureID
+		local currentTexture = head.TextureID
+		if model and model:GetAttribute("MareOfficialRigSource") == sourceName
+			and sourceHead and sourceHead:IsA("MeshPart") and head.MeshId == sourceHead.MeshId
+			and type(sourceTexture) == "string" and sourceTexture ~= "" and currentTexture == sourceTexture
+			and (faceOverride == nil or faceOverride == "") then
+			for _, child in head:GetChildren() do
+				if child:IsA("Decal") and child.Face == Enum.NormalId.Front then
+					child.Transparency = 1
+				end
+			end
+			head:SetAttribute("NpcFaceMode", "official_uv")
+			return
+		end
+	end
 	-- 입체 얼굴은 플랫폼 원본 메시와 맵을 유지한다. 고전 평면 데칼을 덧씌우지 않는다.
 	if nativeFace then
 		for _, child in head:GetChildren() do
