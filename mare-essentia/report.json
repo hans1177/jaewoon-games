@@ -1,11 +1,11 @@
 {
  "round": 4,
- "checked": 1864,
+ "checked": 1898,
  "total": 2188,
- "average": 98.2,
+ "average": 98.3,
  "byCategory": {
   "cardart": {
-   "n": 812,
+   "n": 846,
    "avg": 97.2
   },
   "goods": {
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797702867,
+ "updated": 1797712871,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -320,6 +320,13 @@
    "at": 1797702867,
    "state": "RETRY_REQUIRED",
    "failure": "SOURCE_PROOF_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/goat-v2": {
+   "revision": "b584bb99ba255afb3c8c0845c12e935ef2a294f3",
+   "models": {},
+   "at": 1797712872,
+   "state": "RENDERED",
+   "note": "NO_CHANGED_BACKDROP"
   }
  }
 }
