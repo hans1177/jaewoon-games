@@ -12027,8 +12027,27 @@ function PortScene.build(info, onFacility)
 		local fullMotion = RunService:IsStudio() or not motionEye
 		-- 근거리 일과 주민만 6스터드 격자로 모은다. 원거리·동물·정지 모션과 별도 공간 질의는 제외한다.
 		local trafficCells = {}
+		local infoFocus, infoDistance, infoExplicitAt = nil, math.huge, 0
 		for index, resident in walkers do
 			local pos = resident.lastPos
+			if resident.life and resident.model.Parent and pos then
+				local requested = resident.bubbleUntil or 0
+				if requested > now and requested > infoExplicitAt then
+					infoFocus, infoExplicitAt = resident, requested
+				elseif infoExplicitAt == 0 and motionCamera and animalPlayerPosition then
+					local distance = (animalPlayerPosition - pos).Magnitude
+					if distance < 18 and distance < infoDistance then
+						local point, visible = motionCamera:WorldToViewportPoint(pos + Vector3.new(0, 4, 0))
+						local viewport = motionCamera.ViewportSize
+						-- Do not cover the central player or squeeze a card against the screen edge.
+						if visible and point.X > viewport.X * 0.12 and point.X < viewport.X * 0.88
+							and math.abs(point.X - viewport.X * 0.5) > math.min(120, viewport.X * 0.24)
+							and point.Y > 55 and point.Y < viewport.Y * 0.76 then
+							infoFocus, infoDistance = resident, distance
+						end
+					end
+				end
+			end
 			if resident.mode == "schedule" and resident.model.Parent and pos
 				and (fullMotion or (motionEye - pos).Magnitude < motionRange) then
 				local key = math.floor(pos.X / 6) .. ":" .. math.floor(pos.Z / 6)
@@ -12393,10 +12412,10 @@ function PortScene.build(info, onFacility)
 					end
 					if w.life then
 						-- 눌렀거나, 가까이 있거나(30스터드), 촬영 점검 중이면 말풍선을 보인다
-						-- The full resident card is opt-in; nearby ambient speech remains separate.
-						-- Preserve the existing Studio all-resident inspection override.
+						-- A selected resident wins; otherwise at most one nearby card outside the player view.
+						-- The existing explicit all-resident inspection retains the detailed card.
 						local detailedResidents = folder:GetAttribute("ResidentBubblesAll") == true
-						residentBubble(w, (w.bubbleUntil or 0) > now or detailedResidents, now, detailedResidents)
+						residentBubble(w, w == infoFocus or detailedResidents, now, detailedResidents)
 					end
 					-- [근무 소품] 작업·장터·출퇴근에만 보이고 집·주점·휴식에는 숨긴다.
 					-- 시각 상태가 바뀔 때만 실제 MeshPart 투명도를 조절해 모바일 프레임당 순회를 피한다.
