@@ -259,6 +259,21 @@ local function drawFace(head, nativeFace)
 		head:SetAttribute("NpcFaceMode", "native_dynamic")
 		return
 	end
+	-- Keep the authored UV face on the approved shared block head. Projecting a
+	-- classic face decal onto this skinned head produces a diagonal black band.
+	-- Match the exact existing texture/mesh pair; other heads keep their old route.
+	if residentFace and head:IsA("MeshPart")
+		and head.MeshId == "rbxassetid://76800810313592"
+		and head.TextureID == "rbxassetid://85051885469447"
+		and not head:GetAttribute("NpcCaptainFaceTexture") then
+		for _, child in head:GetChildren() do
+			if child:IsA("Decal") and child.Face == Enum.NormalId.Front then
+				child.Transparency = 1
+			end
+		end
+		head:SetAttribute("NpcFaceMode", "official_uv")
+		return
+	end
 	-- 고전 얼굴을 실제로 선택한 주민만 빈 머리 메시로 정리한다.
 	-- FaceControls가 있어도 이 경로에서는 원본 이미지와 정면 표정을 겹치지 않는다.
 	if residentFace and head:IsA("MeshPart") then
