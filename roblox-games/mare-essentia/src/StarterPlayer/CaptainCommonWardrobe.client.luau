@@ -32,10 +32,10 @@ local function restore(hidden)
  for p,t in hidden do if p.Parent then p.LocalTransparencyModifier=t end end
  table.clear(hidden)
 end
-local function hideOld(char,hidden)
+local function hideOld(char,hidden,replacement)
  for _,name in oldSlots do
   local item=char:FindFirstChild(name)
-  if item then
+  if item and not (replacement and (item==replacement[1] or item==replacement[2])) then
    for _,p in item:GetDescendants() do
     if p:IsA("BasePart") then
      if hidden[p]==nil then hidden[p]=p.LocalTransparencyModifier end
@@ -98,14 +98,97 @@ local function regionalBodyReady(char,g)
  end
  return false
 end
-local function worn(char,g)
+-- Edo has dedicated low footwear. Keep both common boots until both exact
+-- registered regional models are attached, fetched and can be shown together.
+local edoShoes = {
+ {"CaptainLeftShoe","LeftFoot","captain_japan_shoe_left",135289647278037},
+ {"CaptainRightShoe","RightFoot","captain_japan_shoe_right",93438665865155},
+}
+local shoeState, hiddenCommonShoes
+hiddenCommonShoes={}
+local function edoShoeParts(char)
+ local shoes, meshes = {}, {}
+ for i, spec in edoShoes do
+  local name, footName, key, assetId=table.unpack(spec)
+  local item, foot=char:FindFirstChild(name),char:FindFirstChild(footName)
+  if not (item and item:IsA("Model") and foot and foot:IsA("BasePart")
+   and item:GetAttribute("MareCaptainSlot")==true and item:GetAttribute("CaptainSlotKey")==key
+   and item:GetAttribute("RegisteredAssetId")==assetId
+   and AssetIds["People/captain_source_"..key]==assetId) then return end
+  local count, sole=0,false
+  for _,part in item:GetDescendants() do
+   if not part:IsA("MeshPart") then continue end
+   local w=part:FindFirstChildOfClass("WeldConstraint")
+   if not (w and w.Enabled and w.Part0==foot and w.Part1==part and part.MeshId~=""
+    and not part.Anchored and part.Transparency<.95
+    and (part.Position-foot.Position).Magnitude<2) then return end
+   count+=1; sole=sole or part.Name=="Footwear sole"; table.insert(meshes,part)
+  end
+  if count~=4 or not sole then return end
+  shoes[i]=item
+ end
+ return shoes,meshes
+end
+local function readyEdoShoes(char,g)
+ if not regionalBodyReady(char,g) then shoeState=nil; return nil end
+ local shoes, meshes=edoShoeParts(char)
+ if not shoes then shoeState=nil; return nil end
+ if not shoeState or shoeState.left~=shoes[1] or shoeState.right~=shoes[2] then
+  local request={left=shoes[1],right=shoes[2],ready=false}
+  shoeState=request
+  task.spawn(function()
+   local failed=false
+   local ok=pcall(function()
+    ContentProvider:PreloadAsync(meshes,function(_,status)
+     if status~=Enum.AssetFetchStatus.Success then failed=true end
+    end)
+    for _,mesh in meshes do
+     if ContentProvider:GetAssetFetchStatus(mesh.MeshId)~=Enum.AssetFetchStatus.Success then failed=true end
+    end
+   end)
+   request.ready=ok and not failed
+  end)
+ end
+ if shoeState.ready then return shoes end
+end
+local function syncShoeVisibility(char,hidden,replacement)
+ if not replacement then restore(hiddenCommonShoes); return false end
+ local pair={}
+ for index=3,4 do
+  local name=if index==3 then "R15Asset_outfit_boot_LeftLowerLeg" else "R15Asset_outfit_boot_RightLowerLeg"
+  local common=char:FindFirstChild(name)
+  if not common then restore(hiddenCommonShoes); return false end
+  pair[index]=common
+ end
+ -- Restore the two regional models before hiding any common shoe mesh.
+ local visible={}
+ for i,item in replacement do
+  for _,part in item:GetDescendants() do
+   if part:IsA("MeshPart") then
+    if hidden[part]~=nil then part.LocalTransparencyModifier=hidden[part]; hidden[part]=nil end
+    if part.Transparency<.95 and part.LocalTransparencyModifier<.95 then visible[i]=true end
+   end
+  end
+ end
+ if not (visible[1] and visible[2]) then restore(hiddenCommonShoes); return false end
+ for _,common in pair do
+  for _,part in common:GetDescendants() do
+   if part:IsA("MeshPart") then
+    if hiddenCommonShoes[part]==nil then hiddenCommonShoes[part]=part.LocalTransparencyModifier end
+    part.LocalTransparencyModifier=1
+   end
+  end
+ end
+ return true
+end
+local function worn(char,g,regionalShoes)
  local regional=regionalBodyReady(char,g)
  for slot,name in slotsFor(g) do
   local item=char:FindFirstChild(name)
   if not item then return false end
   local visible=false
   for _,p in item:GetDescendants() do
-   if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95 and (p.LocalTransparencyModifier<0.95 or (regional and slot<=2)) then visible=true; break end
+   if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95 and (p.LocalTransparencyModifier<0.95 or (regional and slot<=2) or (regionalShoes and (slot==3 or slot==4))) then visible=true; break end
   end
   if not visible then return false end
  end
@@ -125,6 +208,7 @@ while true do
  local g=char and char:GetAttribute("MareCommonCaptainGender")
  if g~="male" and g~="female" then g=nil end
  if tracked~=char or gender~=g then
+  restore(hiddenCommonShoes); shoeState=nil
   restore(hidden); clear(tracked,gender)
   tracked,gender,mounted=char,g,false
   if char and g then
@@ -147,8 +231,10 @@ while true do
   end
  elseif mounted and char and g then
   Pose.suppressUnsafeCommonSleeves(char)
-  if worn(char,g) then hideOld(char,hidden)
-  else restore(hidden); clear(char,g); mounted=false; report(char,"COMMON_LOST") end
+  local replacement=readyEdoShoes(char,g)
+  local regionalShoes=syncShoeVisibility(char,hidden,replacement)
+  if worn(char,g,regionalShoes) then hideOld(char,hidden,if regionalShoes then replacement else nil)
+  else restore(hiddenCommonShoes); shoeState=nil; restore(hidden); clear(char,g); mounted=false; report(char,"COMMON_LOST") end
  end
  task.wait(1)
 end
