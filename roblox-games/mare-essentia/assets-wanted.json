@@ -5362,9 +5362,20 @@
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
    },
    {
     "name": "beaver",
@@ -7898,22 +7909,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "cd0246e613aa38f21581bdb9577b727a3a6864a0c7b6bc7cddaf20b7f8dff573",
+       "sha256": "0e164272b27b1dccb206597808632779840ff6070c83c3161093b98773c062c9",
        "bytes": 209048
       },
       {
        "name": "rear.png",
-       "sha256": "dafb4952ff0f38bf3a6ea1a6fab67aac0640d0058b1197107324da2df0954cfa",
+       "sha256": "bfebb47b9ee9f3d577e62a5a0be4f5b6bb5b86ad827014f4cd39dbb0eb945611",
        "bytes": 204149
       },
       {
        "name": "side.png",
-       "sha256": "9330c1c79be2636b2b25ba49ec83f57d5b99ae53901963c4699646fee95ba6ae",
+       "sha256": "804d533439fe59109df6d99342609f8b16b890f7c4e98614980b903f2a7d6813",
        "bytes": 203777
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50680663982",
+     "runId": "50687651728",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7921,7 +7932,7 @@
     },
     "sourceVisualObservation": {
      "state": "VISUAL_OBSERVATION_UNCERTAIN",
-     "sourceRevision": "5340af532deffd58d4e0ffbe5534f055755f1eed",
+     "sourceRevision": "83fe204cbf4cd44034cff7f093052fb6c980f7ef",
      "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7930,17 +7941,17 @@
       "tilePixels": 384,
       "inputSha256": "451738b465ddec536b41a40c95bc8407fc8af90be28b888bdc3696568a91306a",
       "frameSha256": [
-       "0e164272b27b1dccb206597808632779840ff6070c83c3161093b98773c062c9",
-       "bfebb47b9ee9f3d577e62a5a0be4f5b6bb5b86ad827014f4cd39dbb0eb945611",
-       "804d533439fe59109df6d99342609f8b16b890f7c4e98614980b903f2a7d6813"
+       "9f521665cc2a1747a8cb6759503d1c3fbbb08a1d70e1b86b45e1f7bca0d8953c",
+       "b4dc0e821f18b8f0dcea9b282413236ac60f64bc14cc821f5eca7e01cc680239",
+       "1aab328bbc0f78443a0d2a38741176a4773be497c1a5e4c7255256b9350174b8"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "0e164272b27b1dccb206597808632779840ff6070c83c3161093b98773c062c9",
-      "bfebb47b9ee9f3d577e62a5a0be4f5b6bb5b86ad827014f4cd39dbb0eb945611",
-      "804d533439fe59109df6d99342609f8b16b890f7c4e98614980b903f2a7d6813"
+      "9f521665cc2a1747a8cb6759503d1c3fbbb08a1d70e1b86b45e1f7bca0d8953c",
+      "b4dc0e821f18b8f0dcea9b282413236ac60f64bc14cc821f5eca7e01cc680239",
+      "1aab328bbc0f78443a0d2a38741176a4773be497c1a5e4c7255256b9350174b8"
      ],
      "responseSha256": "d8842c507de496afde1c90096f7498bdc2c652961f7eeeda04da9900ad7e7646",
      "contentSafe": true,
@@ -7965,17 +7976,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "0e164272b27b1dccb206597808632779840ff6070c83c3161093b98773c062c9",
+       "sha256": "9f521665cc2a1747a8cb6759503d1c3fbbb08a1d70e1b86b45e1f7bca0d8953c",
        "bytes": 209048
       },
       {
        "name": "rear.png",
-       "sha256": "bfebb47b9ee9f3d577e62a5a0be4f5b6bb5b86ad827014f4cd39dbb0eb945611",
+       "sha256": "b4dc0e821f18b8f0dcea9b282413236ac60f64bc14cc821f5eca7e01cc680239",
        "bytes": 204149
       },
       {
        "name": "side.png",
-       "sha256": "804d533439fe59109df6d99342609f8b16b890f7c4e98614980b903f2a7d6813",
+       "sha256": "1aab328bbc0f78443a0d2a38741176a4773be497c1a5e4c7255256b9350174b8",
        "bytes": 203777
       }
      ],
@@ -8026,7 +8037,7 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50685421247",
+     "runId": "50687651728",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8087,26 +8098,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50685421247",
+     "runId": "50687651728",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "penguin",
@@ -130038,7 +130038,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50687651728",
+   "runId": "50688405245",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -130052,11 +130052,11 @@
    "renderedCount": 1,
    "renderFailures": [
     {
-     "name": "zoo_barbary_ape",
+     "name": "am_bison",
      "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
     },
     {
-     "name": "zoo_orangutan",
+     "name": "zoo_barbary_ape",
      "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
     }
    ],
