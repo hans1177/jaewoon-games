@@ -443,10 +443,16 @@ if (animalReviewArg) {
     const review={state:'LOCAL_VISION_UNAVAILABLE',sourceRevision,sourceMemberSha256:preview.sourceMemberSha256,
       registrationApproved:false,visualQualityApproved:false};
     row.sourceVisualObservation=review;
-    if((derivedPort||projectAnimal)&&!useLocal){
+    if(derivedPort&&!useLocal){
       review.state='SOURCE_VISUAL_RETRY_REQUIRED';
       review.failureReason=portVisionState;
-      console.log(projectAnimal?'MARE_PROJECT_ANIMAL_LOCAL_VISION_REQUIRED':'MARE_DERIVED_PORT_LOCAL_VISION_REQUIRED',row.name,projectAnimal?localVisionState:portVisionState);
+      console.log('MARE_DERIVED_PORT_LOCAL_VISION_REQUIRED',row.name,portVisionState);
+      continue;
+    }
+    if(projectAnimal&&!useLocal){
+      review.state='SOURCE_VISUAL_RETRY_REQUIRED';
+      review.failureReason=localVisionState;
+      console.log('MARE_PROJECT_ANIMAL_LOCAL_VISION_REQUIRED',row.name,localVisionState);
       continue;
     }
     if(derivedPort&&portConfigured&&portUnavailable){
