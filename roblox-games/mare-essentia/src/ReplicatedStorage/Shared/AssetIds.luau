@@ -18,6 +18,8 @@ return {
 	["Animals/guinea_fowl"] = 139491971215911,
 	["Animals/horse"] = 140016920179671,
 	["Animals/llama"] = 118451592430314,
+	["Animals/muscovy_duck"] = 133971500122783,
+	["Animals/pheasant"] = 120452526058090,
 	["Animals/pig"] = 90642083582412,
 	["Animals/pigeon"] = 120082287914454,
 	["Animals/sheep"] = 73921282007891,
