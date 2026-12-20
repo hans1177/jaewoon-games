@@ -2280,6 +2280,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local sevilleTorso = if not captainGender and citizenResident and model:GetAttribute("AppearancePortId") == "seville"
 		then model:FindFirstChild("UpperTorso") else nil
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, false) end
+	local childTrouserAsset, childTrouserMesh
+	if sevilleTorso and model:GetAttribute("Age") == "child" then
+		local gender = model:GetAttribute("AppearanceGender")
+		if gender == "female" and AssetIds["People/female_peasant_legs"] == 120661924560347 then
+			childTrouserAsset, childTrouserMesh = "female_peasant_legs", "Female_Peasant_Legs"
+		elseif gender == "male" and AssetIds["People/male_peasant_legs"] == 107749500660440 then
+			childTrouserAsset, childTrouserMesh = "male_peasant_legs", "Male_Peasant_Legs"
+		end
+	end
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
 	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild("Female_Peasant_Body", true)
 	for _, part in { sevilleTorso, sevilleShirt } do
@@ -2981,8 +2990,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
 		end
 		local equipped = model:FindFirstChild(slotName)
-		if equipped and sevilleTorso and assetName == "female_peasant_legs" then
-			local overlay = equipped:FindFirstChild("Female_Peasant_Legs", true)
+		if equipped and childTrouserAsset and childTrouserMesh and assetName == childTrouserAsset then
+			local overlay = equipped:FindFirstChild(childTrouserMesh, true)
 			local saved = overlay and overlay:GetAttribute("MareBeforeSevilleChildTrouser")
 			if overlay and overlay:IsA("MeshPart") and type(saved) == "number" then
 				overlay.LocalTransparencyModifier = saved
@@ -4259,10 +4268,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	end
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, true) end
 	-- Leave the dyed block trousers visible when the exact duplicate child layer cuts through them.
-	if sevilleTorso and model:GetAttribute("Age") == "child"
-		and AssetIds["People/female_peasant_legs"] == 120661924560347 then
-		local layer = model:FindFirstChild("R15Asset_female_peasant_legs_UpperTorso")
-		local mesh = layer and layer:FindFirstChild("Female_Peasant_Legs", true)
+	if childTrouserAsset and childTrouserMesh then
+		local layer = model:FindFirstChild("R15Asset_" .. childTrouserAsset .. "_UpperTorso")
+		local mesh = layer and layer:FindFirstChild(childTrouserMesh, true)
 		if mesh and mesh:IsA("MeshPart") and mesh.MeshId ~= "" then
 			local previous = mesh:GetAttribute("MareBeforeSevilleChildTrouser")
 			local tint = model:GetAttribute("NpcTrouserTint")
