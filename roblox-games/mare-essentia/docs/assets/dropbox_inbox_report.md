@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 08:44 UTC
+갱신: 2026-12-20 09:16 UTC
 
 ## 전체 대기·재검사
 
@@ -9,7 +9,7 @@
 | Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 4 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 2 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
-| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 49 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 48 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -27,6 +27,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T09:15Z | `/Vibe2Transfer/inbox/Animals/am_sloth.glb` | 후보 반입 | 경고 1: 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T08:43Z | `/Vibe2Transfer/inbox/Animals/guinea_pig.glb` | 후보 반입 | 경고 2: 뒤집힌 면 의심 495변; 텍스처 GuineaPigRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T08:43Z | `/Vibe2Transfer/inbox/Animals/cheetah.glb` | 후보 반입 | 경고 1: 텍스처 CheetahRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T08:43Z | `/Vibe2Transfer/inbox/Animals/hyena.glb` | 후보 반입 | 경고 1: 텍스처 HyenaRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -43,7 +44,6 @@
 | 2026-12-20T06:37Z | `/Vibe2Transfer/inbox/Animals/zoo_macaque.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T06:07Z | `/Vibe2Transfer/inbox/Animals/zoo_arctic_fox.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T06:07Z | `/Vibe2Transfer/inbox/Animals/pac_marine_iguana.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-20T06:07Z | `/Vibe2Transfer/inbox/Animals/am_sloth.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T06:07Z | `/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T05:31Z | `/Vibe2Transfer/inbox/Animals/pac_emu.glb` | 후보 반입 | 경고 3: 뒤집힌 면 의심 236변; 텍스처 EmuRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.1초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T05:31Z | `/Vibe2Transfer/inbox/Animals/am_beaver.glb` | 후보 반입 | 경고 3: 텍스처 Beaver fur and tail 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Beaver roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |

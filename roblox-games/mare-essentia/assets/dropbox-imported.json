@@ -12203,15 +12203,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/am_sloth.glb": {
       "content_hash": "f4dd413be56527b02829e186b065eb1b5be2924d0badb3de1c7e74d10adfad57",
-      "at": "2026-12-20T06:07Z",
+      "at": "2026-12-20T09:15Z",
       "kind": "Animals",
       "proof_hash": [
         "b5acd4892ebccb3625bacf4415b4eaaa7c3d19ab78bbf7a3882f9ab92a0efff5"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "am_sloth.glb",
       "sha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/pac_kangaroo.glb": {
       "content_hash": "b9950410a837a6811e3d20ab6e78f8faa4657241047eebb605bb7d0e0d243b6a",
