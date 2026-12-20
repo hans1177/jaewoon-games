@@ -545,22 +545,72 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                             or any(parent[k] != parent_hash for k in ("sha256", "sourceSha256") if k in parent)
                             or ("license" in parent and parent["license"] != "PROJECT_ORIGINAL_ART")
                             or parent_hash == digest
-                            or allowed_parents.get("Animals/" + parent_name[:-4]) != parent_hash):
+                            or not allowed_parents.get("Animals/" + parent_name[:-4])):
                         return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    current_parent_hash = allowed_parents["Animals/" + parent_name[:-4]]
                     matched = False
                     for directory in ("inbox-hold/Animals", "inbox/Animals", "animals"):
                         base = "roblox-games/mare-essentia/assets/" + directory + "/" + parent_name
                         try:
                             prior = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base], timeout=20, stderr=subprocess.DEVNULL)
                             prior_proof = json.loads(subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base + ".license.json"], timeout=20, stderr=subprocess.DEVNULL))
-                            if (len(prior) <= 5_000_000 and hashlib.sha256(prior).hexdigest() == parent_hash
-                                    and prior_proof.get("sourceSha256") == parent_hash
+                            if not (len(prior) <= 5_000_000 and hashlib.sha256(prior).hexdigest() == current_parent_hash
+                                    and prior_proof.get("sourceSha256") == current_parent_hash
                                     and prior_proof.get("sourceGitBlobSha1") == blob_sha(prior)
                                     and prior_proof.get("projectOriginal") is True and prior_proof.get("license") == "PROJECT_ORIGINAL_ART"
                                     and prior_proof.get("externalInputs") == []):
-                                matched = True
-                                break
-                        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+                                continue
+                            if current_parent_hash != parent_hash:
+                                # Preserve the child's actual historical source digest. Only a
+                                # byte-proven scalar accessor bounds format repair can link it to
+                                # today's exact owner-reviewed parent; no visual approval is inferred.
+                                repair = prior_proof.get("formatRepair")
+                                if (not isinstance(repair, dict)
+                                        or repair.get("kind") != "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY"
+                                        or repair.get("previousSourceSha256") != parent_hash):
+                                    continue
+                                previous_blob = repair.get("previousSourceGitBlobSha1")
+                                if (not isinstance(previous_blob, str)
+                                        or not re.fullmatch(r"[a-f0-9]{40}", previous_blob)
+                                        or any(parent[k] != previous_blob for k in ("gitBlobSha1", "sourceGitBlobSha1") if k in parent)):
+                                    continue
+                                size = int(subprocess.check_output(["git", "-C", REPO, "cat-file", "-s", previous_blob], timeout=20, stderr=subprocess.DEVNULL))
+                                if not 28 <= size <= 5_000_000:
+                                    continue
+                                previous = subprocess.check_output(["git", "-C", REPO, "cat-file", "blob", previous_blob], timeout=20, stderr=subprocess.DEVNULL)
+                                if (len(previous) != size or hashlib.sha256(previous).hexdigest() != parent_hash
+                                        or blob_sha(previous) != previous_blob):
+                                    continue
+                                # Both GLBs must consist of a valid JSON chunk and the same
+                                # complete binary chunk. Compare the entire JSON after precisely
+                                # normalizing the malformed scalar bounds, not just mesh counts.
+                                models = []
+                                chunks = []
+                                for raw_model in (previous, prior):
+                                    if len(raw_model) < 28 or struct.unpack_from("<4sII", raw_model) != (b"glTF", 2, len(raw_model)):
+                                        raise ValueError("MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED")
+                                    json_size, json_tag = struct.unpack_from("<II", raw_model, 12)
+                                    json_end = 20 + json_size
+                                    if json_size % 4 or json_tag != 0x4e4f534a or json_end + 8 > len(raw_model):
+                                        raise ValueError("MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED")
+                                    bin_size, bin_tag = struct.unpack_from("<II", raw_model, json_end)
+                                    if bin_tag != 0x004e4942 or json_end + 8 + bin_size != len(raw_model):
+                                        raise ValueError("MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED")
+                                    models.append(json.loads(raw_model[20:json_end]))
+                                    chunks.append(raw_model[json_end:])
+                                normalized = 0
+                                for accessor in models[0].get("accessors", []):
+                                    if accessor.get("type") == "SCALAR":
+                                        for bound in ("min", "max"):
+                                            if type(accessor.get(bound)) in (int, float):
+                                                accessor[bound] = [accessor[bound]]
+                                                normalized += 1
+                                if (not normalized or repair.get("scalarBoundsConverted") != normalized
+                                        or models[0] != models[1] or chunks[0] != chunks[1]):
+                                    continue
+                            matched = True
+                            break
+                        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError, struct.error):
                             pass
                     if not matched:
                         return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
