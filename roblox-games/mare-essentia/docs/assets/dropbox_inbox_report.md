@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 05:04 UTC
+갱신: 2026-12-20 05:32 UTC
 
 ## 전체 대기·재검사
 
@@ -11,7 +11,7 @@
 | Animals | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED | 11 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 1 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
-| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 46 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 44 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -29,13 +29,14 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T05:31Z | `/Vibe2Transfer/inbox/Animals/pac_emu.glb` | 후보 반입 | 경고 3: 뒤집힌 면 의심 236변; 텍스처 EmuRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.1초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T05:31Z | `/Vibe2Transfer/inbox/Animals/am_beaver.glb` | 후보 반입 | 경고 3: 텍스처 Beaver fur and tail 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Beaver roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T05:03Z | `/Vibe2Transfer/inbox/Animals/pheasant.glb` | 후보 반입 | 경고 3: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.03초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T05:03Z | `/Vibe2Transfer/inbox/Animals/muscovy_duck.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 2개; 텍스처 MuscovyRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.03초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T05:03Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/goose.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 2개; 텍스처 GooseAlbedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 GooseRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된  (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/alpaca.glb` | 후보 반입 | 경고 1: 텍스처 AlpacaRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/guinea_fowl.glb` | 후보 반입 | 경고 2: 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.14초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/pac_emu.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/giraffe.glb` | 후보 반입 | 경고 1: 텍스처 GiraffeRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/zoo_polar_bear.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:22Z | `/Vibe2Transfer/inbox/Animals/quail.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -90,7 +91,6 @@
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/zoo_penguin.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/zoo_komodo.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/pac_marine_iguana.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED |
-| 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/am_beaver.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/am_moose.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/pac_tasmanian_devil.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
