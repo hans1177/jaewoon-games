@@ -2282,7 +2282,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, false) end
 	local sevilleTrouserAsset, sevilleTrouserMesh
 	local sevilleAge = sevilleTorso and model:GetAttribute("Age")
-	local sevilleAdultPeasantLayers = sevilleAge == "adult" and (profile == "citizen_artisan_male" or profile == "citizen_worker_male" or profile == "citizen_official_male")
+	local sevilleAdultPeasantLayers = sevilleAge == "adult" and (profile == "citizen_artisan_male" or profile == "citizen_worker_male" or profile == "citizen_official_male" or profile == "citizen_male")
 		and model:GetAttribute("AppearanceGender") == "male"
 	local sevilleRangerUnderlayers = sevilleAge == "adult"
 		and (profile == "citizen_sailor_male" or profile == "citizen_guard_male")
