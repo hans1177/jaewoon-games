@@ -11843,15 +11843,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zebra.glb": {
       "content_hash": "5897b8e3ca431261eeeed785854044cdcca9fda956a62c0191e7d0217ef5c080",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T11:16Z",
       "kind": "Animals",
       "proof_hash": [
         "727da10b7655dda74845baaeea8b997261308f88f2c3d6de3d0daac3ff84af81"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zebra.glb",
       "sha256": "77b8cad7a48fa2517f8c08eea4b205dfe22cbb850de80d454e8281a98ce4a476",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 ZebraRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/lion.glb": {
       "content_hash": "7aeca296bb2a4f3ddb9fe2ed98528368d4094c9324bb004c8388c9b1f745ad26",
