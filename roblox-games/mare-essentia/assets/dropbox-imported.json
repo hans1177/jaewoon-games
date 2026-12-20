@@ -11699,15 +11699,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/reindeer.glb": {
       "content_hash": "70462a3147415ad4219fee66d49d70fa771ca0f270cff0d7e7aafc714d4498ac",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T10:38Z",
       "kind": "Animals",
       "proof_hash": [
         "2c228ef902845e30a541130b6779714dabc080e9d556fce50dbb22b2ef5302be"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "reindeer.glb",
       "sha256": "087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 뒤집힌 면 의심 404변; 텍스처 ReindeerRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/guinea_pig.glb": {
       "content_hash": "91c4e924c731347b90fbf78b4613092cef59e7ddc3e48f78b9f56e16ad8fcdbb",
@@ -11747,15 +11747,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/quail.glb": {
       "content_hash": "7d3d669c22c554d971190e4b2a0620457f8d4eb0c8129200001f32458544fceb",
-      "at": "2026-12-20T04:22Z",
+      "at": "2026-12-20T10:38Z",
       "kind": "Animals",
       "proof_hash": [
         "aad38cb164e4f2f701a541d04b8b028434a726849a010cc2802d55c71b4ecccf"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "quail.glb",
       "sha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.17초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/pheasant.glb": {
       "content_hash": "937e57a893911f9d05f5b8a36532c56e55ed49d0cc08449fa893b52b163d3248",
@@ -13927,15 +13927,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_sea_eagle.glb": {
       "content_hash": "d2fed8337ffd247d3bf56626a502866546de3e1800ca912e50a910794d0a0699",
-      "at": "2026-12-20T04:02Z",
+      "at": "2026-12-20T10:38Z",
       "kind": "Animals",
       "proof_hash": [
         "916d5fd8014c1e16f440a3913d93e7f492a94e876cfd7b8564c8c32f041379a5"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_sea_eagle.glb",
       "sha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 10: 떠 있는 작은 조각 52개; 텍스처 body_normal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 head_color 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/am_turtle_green.glb": {
       "content_hash": "030631336bf2ba5d9b6ba034d6d86d2a00de48c02d5808d3e0347de838d6049e",
@@ -13987,26 +13987,98 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_flying_fish.glb": {
       "content_hash": "ec4012cbaa77101b13a5d533777817d35952a04836310c3aa4e0eb85436962ca",
-      "at": "2026-12-20T10:17Z",
+      "at": "2026-12-20T10:39Z",
       "kind": "Animals",
       "proof_hash": [
         "9926c45e316b0458934d89af46d8bbd3e027da0776d8f50d1eefcf30d283873c"
       ],
-      "status": "private_archive_only",
+      "status": "pending_model_proof",
       "file": "zoo_flying_fish.glb",
       "sha256": "3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a",
-      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_crab_hermit.glb": {
       "content_hash": "07546c63f31e50f252b3c92a982ab73e862fcfb1f0d18d10cec80c656597e168",
-      "at": "2026-12-20T10:17Z",
+      "at": "2026-12-20T10:39Z",
       "kind": "Animals",
       "proof_hash": [
         "3bd73696c6dc9a355abb63323053ded686e00e42ede2bda30bec9dedf6862b0c"
       ],
-      "status": "private_archive_only",
+      "status": "pending_model_proof",
       "file": "zoo_crab_hermit.glb",
       "sha256": "5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42",
+      "reason": "MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_manatee.glb": {
+      "content_hash": "90d9d89f522bf18c3a1cc20350391f1dede8527c5f2bf3e28eaf7c3b056c7fad",
+      "at": "2026-12-20T10:39Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "ff4928d4c6c13a1f0c6f88a1fb87a4d04fdeb0581d6a63b1e7cbc7888442f839"
+      ],
+      "status": "private_archive_only",
+      "file": "zoo_manatee.glb",
+      "sha256": "acb7c65760d137d4445f9e11d27ce7bcb075b2f920c72bc51fd0d6b9843f8cce",
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_flamingo.glb": {
+      "content_hash": "a7642d6daeaf0e3e5d2ac669d02c024048ec338016def61d3448fc7c549d832c",
+      "at": "2026-12-20T10:39Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "529ecd38b651f20c635023a7da9859c981e29b4531448fa26de6e2c9d72e37fb"
+      ],
+      "status": "private_archive_only",
+      "file": "zoo_flamingo.glb",
+      "sha256": "a6f619190f52cb31b82e7fe76187dbf7b7702de8691b8c519ae34186b1bf7f31",
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_frigatebird.glb": {
+      "content_hash": "671ff82606f892f49d539b9c22d14c461aa55112adeea76d8c212a8517dabad6",
+      "at": "2026-12-20T10:39Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "524f550fe8087e699736034e4462692bd4a471efc4691043c8952eba54ad177d"
+      ],
+      "status": "private_archive_only",
+      "file": "zoo_frigatebird.glb",
+      "sha256": "01332d0b359732986fd88e8dcfba643c01015062fb3854cf4f16e795b5f4b17c",
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_seal.glb": {
+      "content_hash": "20f125bc8352ae753df309dc92f07e6aee53806deef3077e852a28077909418f",
+      "at": "2026-12-20T10:39Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "91bd658d0fd9ca503a14967ad08256ea353dae1a19f896df00d9ca98001ecda3"
+      ],
+      "status": "private_archive_only",
+      "file": "zoo_seal.glb",
+      "sha256": "1bd6cb1eeced5361de8683ca413cd63542a2ce90bf7f07c25a739c0720a89c82",
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_pelican.glb": {
+      "content_hash": "78da9bc45f1f3d3f71ae874d39f4c4d0aab31f35b4695d2f8c1ef49639a55aa2",
+      "at": "2026-12-20T10:39Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "3aac4b21b4e5b674f198fc22e308cf8bb93994cb09f633a852a282562051879c"
+      ],
+      "status": "private_archive_only",
+      "file": "zoo_pelican.glb",
+      "sha256": "929176b1ca4e17f1967b5075dc6c0f8ec730e900591486f9b9019357a51e8108",
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_puffin.glb": {
+      "content_hash": "b04aa32d58ee437f2b9ff8c585435636ae4e5e3f76d866200924b2aab86198cc",
+      "at": "2026-12-20T10:39Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "366ca123c1092bd9e3fa593de9469f954f21fd4cdeb2e5696249be11e951c4be"
+      ],
+      "status": "private_archive_only",
+      "file": "zoo_puffin.glb",
+      "sha256": "3df2be2a0afa5ba40fd6694d6a9e039756f05adb14ed3ca6a4e543992c9bfc75",
       "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     }
   }
