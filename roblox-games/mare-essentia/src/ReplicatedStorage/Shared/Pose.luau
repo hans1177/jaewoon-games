@@ -2981,6 +2981,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
 		end
 		local equipped = model:FindFirstChild(slotName)
+		if equipped and sevilleTorso and assetName == "female_peasant_legs" then
+			local overlay = equipped:FindFirstChild("Female_Peasant_Legs", true)
+			local saved = overlay and overlay:GetAttribute("MareBeforeSevilleChildTrouser")
+			if overlay and overlay:IsA("MeshPart") and type(saved) == "number" then
+				overlay.LocalTransparencyModifier = saved
+				overlay:SetAttribute("MareBeforeSevilleChildTrouser", nil)
+			end
+		end
 		local previousHead = nil
 		-- Ignore intentional distance hiding here: a sound worn mesh must
 		-- take the existing LOD restore path instead of being cloned again.
@@ -4250,6 +4258,34 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		end
 	end
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, true) end
+	-- Leave the dyed block trousers visible when the exact duplicate child layer cuts through them.
+	if sevilleTorso and model:GetAttribute("Age") == "child"
+		and AssetIds["People/female_peasant_legs"] == 120661924560347 then
+		local layer = model:FindFirstChild("R15Asset_female_peasant_legs_UpperTorso")
+		local mesh = layer and layer:FindFirstChild("Female_Peasant_Legs", true)
+		if mesh and mesh:IsA("MeshPart") and mesh.MeshId ~= "" then
+			local previous = mesh:GetAttribute("MareBeforeSevilleChildTrouser")
+			local tint = model:GetAttribute("NpcTrouserTint")
+			local dyedBase = typeof(tint) == "Color3"
+			for _, name in { "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" } do
+				local limb = model:FindFirstChild(name)
+				if not limb or not limb:IsA("MeshPart") or limb.MeshId == "" or limb.Color ~= tint
+					or limb.Transparency >= 0.95 or limb.LocalTransparencyModifier >= 0.95 then
+					dyedBase = false
+					break
+				end
+			end
+			if dyedBase then
+				if type(previous) ~= "number" then
+					mesh:SetAttribute("MareBeforeSevilleChildTrouser", mesh.LocalTransparencyModifier)
+				end
+				mesh.LocalTransparencyModifier = 1
+			elseif type(previous) == "number" then
+				mesh.LocalTransparencyModifier = previous
+				mesh:SetAttribute("MareBeforeSevilleChildTrouser", nil)
+			end
+		end
+	end
 	model:SetAttribute("OutfitMissing", if #missing > 0 then table.concat(missing, ",") else nil)
 	-- [착용 상태] 거리/시대 때문에 숨긴 부품은 제외하고 실제 표시해야 하는 부품만 판정한다.
 	-- 예전 ready 상태가 에셋 지연 로드를 가리는 일을 막고, 원거리 생략은 기존 LOD로 유지한다.
