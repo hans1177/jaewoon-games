@@ -292,11 +292,14 @@ local function schoolControls(gui, offer, send)
 		if r.stage == "offer" then
 			signal = if r.manualOnly then "생계 조업 · 직접 그물을 회수해야 보급품을 얻어요" elseif cargo then "어군 발견 · 회수한 그물은 한 가지 용도로만 써요" else "어군 발견 · 앞질러 두 갈래로 몰아 보세요"
 			intent, action.Text = "begin", if cargo then "보급 조업" else "직접 조업"
-		elseif now >= r.dive and now < r.recover then
+		elseif now >= r.dive and now < r.recover and not (r.manualOnly and r.net == "small") then
 			signal = if r.tookLarge then "고래가 물속으로 잠겼어요. 회수한 그물은 안전해요." else "고래가 회수하지 못한 큰 떼를 삼켰어요!"
 			action.Text = "잠수 경고"
 		elseif r.net and not (r.net == "large" and now >= r.dive) then
-			signal = if now >= r.spout and now < r.dive then "고래가 물을 뿜어요! 잠수 전에 그물을 회수하세요" else (if r.use == "cargo" then "그물을 회수하면 생선을 화물칸에 실어요" else "그물을 배로 끌어올려야 보급품으로 확보돼요")
+			-- During the livelihood dive the server drops only the large net. Keep a valid small net actionable.
+			signal = if r.manualOnly and r.net == "small" and now >= r.dive and now < r.recover then "고래가 잠수 중이에요. 작은 떼의 그물은 회수할 수 있어요."
+				elseif now >= r.spout and now < r.dive then "고래가 물을 뿜어요! 잠수 전에 그물을 회수하세요"
+				else (if r.use == "cargo" then "그물을 회수하면 생선을 화물칸에 실어요" else "그물을 배로 끌어올려야 보급품으로 확보돼요")
 			intent, action.Text = if now >= r.netReady then "recall" else nil, "그물 회수"
 		elseif now >= r.recover then
 			local target = -r.largeSide
