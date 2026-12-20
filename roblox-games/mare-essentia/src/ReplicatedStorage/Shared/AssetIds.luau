@@ -52,6 +52,7 @@ return {
 	["Animals/zoo_hippo"] = 105879123247510,
 	["Animals/zoo_komodo"] = 130245801511331,
 	["Animals/zoo_mackerel"] = 132289879902869,
+	["Animals/zoo_mahi"] = 120915607457952,
 	["Animals/zoo_sea_eagle"] = 71865568297370,
 	["Animals/zoo_walrus"] = 120822355077133,
 	["Animals/zoo_whale_shark"] = 108243243541527,
