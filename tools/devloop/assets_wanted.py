@@ -4084,7 +4084,8 @@ def render_animal_review_candidates(report, out):
     quality = [row for row in ordered if not row.get("sceneKind") and row.get("license") == "CC0-1.0"
                and row.get("directModel") is True
                and row.get("geometryQualityState") == "SOURCE_GEOMETRY_REPAIR_REQUIRED"
-               and 0 < (row.get("geometry", {}).get("triangles") or 0) < 1000
+               and (0 < (row.get("geometry", {}).get("triangles") or 0) < 1000
+                    or 3000 < (row.get("geometry", {}).get("triangles") or 0) <= 10000)
                and len(row["modelMembers"]) == 1 and row["modelMembers"][0]["format"] == "GLB"
                and row.get("lastQualityComparison", {}).get("state") not in (
                    "QUALITY_COMPARISON_OBSERVED_ONLY", "QUALITY_COMPARISON_CONTENT_BLOCKED")

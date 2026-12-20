@@ -486,44 +486,74 @@ if args.animal_quality_candidate:
     try:
         if not candidate_safe or not args.input.lower().endswith('.glb'):
             raise ValueError('ANIMAL_QUALITY_INPUT_UNSUPPORTED')
-        if (not 0 < result['triangles'] < 1000 or not arms
+        if (not (0 < result['triangles'] < 1000 or 3000 < result['triangles'] <= 10000) or not arms
                 or not 0 < sum(len(a.data.bones) for a in arms) <= 50
                 or not acts or sorted(source_mesh_names) != sorted(o.name for o in meshes)
                 or any(o.data.shape_keys or len(o.data.polygons) == 0 for o in meshes)):
             raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
-        # 실제 곡면 개선: 기존 한 단계 우선, 불충분할 때만 최대 두 단계로 재계획.
-        # 첫 세분화 이후 모든 면은 사각형이므로 두 번째 단계의 삼각형 수는 4배다.
-        # 원본 부품·UV·재질은 유지하며 실물 재검사 전에는 합격하지 않는다.
-        predicted = result['triangles']
-        selected = []
-        for obj in sorted(meshes, key=lambda o: (-len(o.data.polygons), o.name)):
-            before = sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
-            after = sum(2 * len(p.vertices) for p in obj.data.polygons)
-            if after > before and predicted + after - before <= 3000:
-                selected.append((obj, 1, after))
-                predicted += after - before
-        if predicted < 1000:
-            # 부족한 원본은 가장 적은 추가 면으로 예산을 충족하는 곡면부터 개선한다.
-            for index, (obj, level, after) in sorted(enumerate(selected), key=lambda row: (row[1][2], row[1][0].name)):
-                if predicted >= 1000:
-                    break
-                if predicted + 3 * after <= 3000:
-                    selected[index] = (obj, 2, after * 4)
-                    predicted += 3 * after
-        if not selected or predicted < 1000:
-            raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
-        for obj, level, _ in selected:
-            bpy.context.view_layer.objects.active = obj
-            obj.select_set(True)
-            mod = obj.modifiers.new('MareAnimalSurface', 'SUBSURF')
-            mod.subdivision_type = 'CATMULL_CLARK'
-            mod.levels = mod.render_levels = level
-            # 스킨 변형 전에 기본 메시에서 수리한다.
-            while obj.modifiers.find(mod.name) > 0:
-                if 'FINISHED' not in bpy.ops.object.modifier_move_up(modifier=mod.name):
-                    raise ValueError('ANIMAL_QUALITY_MODIFIER_ORDER')
-            if 'FINISHED' not in bpy.ops.object.modifier_apply(modifier=mod.name):
-                raise ValueError('ANIMAL_QUALITY_MODIFIER_FAILED')
+        oversized = result['triangles'] > 3000
+        if oversized:
+            # 작은 눈·발톱·부리 등의 독립 부품은 보존하고 큰 몸체에만 경량화를 배분한다.
+            # 2800면 목표로 여유를 두고 실제 삼각면·스킨·재질·모션은 기존 후속 검사로 대조한다.
+            selected = []
+            counts = [(o, sum(max(1, len(p.vertices) - 2) for p in o.data.polygons)) for o in meshes]
+            protected = sum(min(n, 64) for _, n in counts)
+            reducible = result['triangles'] - protected
+            if not 0 <= protected < 2800 or reducible <= 0:
+                raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
+            fraction = (2800 - protected) / reducible
+            for obj, before in counts:
+                target = min(before, max(64, int(64 + (before - 64) * fraction)))
+                if target >= before:
+                    continue
+                bpy.context.view_layer.objects.active = obj
+                obj.select_set(True)
+                mod = obj.modifiers.new('MareAnimalSurface', 'DECIMATE')
+                mod.decimate_type = 'COLLAPSE'
+                mod.ratio = target / before
+                mod.use_collapse_triangulate = True
+                while obj.modifiers.find(mod.name) > 0:
+                    if 'FINISHED' not in bpy.ops.object.modifier_move_up(modifier=mod.name):
+                        raise ValueError('ANIMAL_QUALITY_MODIFIER_ORDER')
+                if 'FINISHED' not in bpy.ops.object.modifier_apply(modifier=mod.name):
+                    raise ValueError('ANIMAL_QUALITY_MODIFIER_FAILED')
+                selected.append((obj, 0, target))
+            if not selected:
+                raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
+        else:
+            # 실제 곡면 개선: 기존 한 단계 우선, 불충분할 때만 최대 두 단계로 재계획.
+            # 첫 세분화 이후 모든 면은 사각형이므로 두 번째 단계의 삼각형 수는 4배다.
+            # 원본 부품·UV·재질은 유지하며 실물 재검사 전에는 합격하지 않는다.
+            predicted = result['triangles']
+            selected = []
+            for obj in sorted(meshes, key=lambda o: (-len(o.data.polygons), o.name)):
+                before = sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
+                after = sum(2 * len(p.vertices) for p in obj.data.polygons)
+                if after > before and predicted + after - before <= 3000:
+                    selected.append((obj, 1, after))
+                    predicted += after - before
+            if predicted < 1000:
+                # 부족한 원본은 가장 적은 추가 면으로 예산을 충족하는 곡면부터 개선한다.
+                for index, (obj, level, after) in sorted(enumerate(selected), key=lambda row: (row[1][2], row[1][0].name)):
+                    if predicted >= 1000:
+                        break
+                    if predicted + 3 * after <= 3000:
+                        selected[index] = (obj, 2, after * 4)
+                        predicted += 3 * after
+            if not selected or predicted < 1000:
+                raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
+            for obj, level, _ in selected:
+                bpy.context.view_layer.objects.active = obj
+                obj.select_set(True)
+                mod = obj.modifiers.new('MareAnimalSurface', 'SUBSURF')
+                mod.subdivision_type = 'CATMULL_CLARK'
+                mod.levels = mod.render_levels = level
+                # 스킨 변형 전에 기본 메시에서 수리한다.
+                while obj.modifiers.find(mod.name) > 0:
+                    if 'FINISHED' not in bpy.ops.object.modifier_move_up(modifier=mod.name):
+                        raise ValueError('ANIMAL_QUALITY_MODIFIER_ORDER')
+                if 'FINISHED' not in bpy.ops.object.modifier_apply(modifier=mod.name):
+                    raise ValueError('ANIMAL_QUALITY_MODIFIER_FAILED')
         actual = sum(sum(max(1, len(p.vertices) - 2) for p in o.data.polygons) for o in meshes)
         if not 1000 <= actual <= 3000:
             raise ValueError('ANIMAL_QUALITY_BUDGET_INVALID')
@@ -568,13 +598,14 @@ if args.animal_quality_candidate:
         if len(exported_doc.get('scenes', [])) != 1 or exported_doc.get('cameras'):
             raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
         repair.update(created=True, reason='ANIMAL_QUALITY_CANDIDATE_EXPORTED',
-                      method=('CATMULL_CLARK_BUDGETED_TWO_LEVELS' if any(level == 2 for _, level, _ in selected)
+                      method=('DECIMATE_COLLAPSE_BUDGETED' if oversized else
+                              'CATMULL_CLARK_BUDGETED_TWO_LEVELS' if any(level == 2 for _, level, _ in selected)
                               else 'CATMULL_CLARK_BUDGETED_ONE_LEVEL'),
                       sourceSha256=result['sourcePreview']['sourceSha256'],
                       sha256=hashlib.sha256(candidate.read_bytes()).hexdigest(),
                       trianglesBefore=result['triangles'], trianglesAfter=actual,
                       modifiedMeshes=[o.name for o, _, _ in selected],
-                      subdivisionLevels={o.name: level for o, level, _ in selected})
+                      subdivisionLevels={o.name: level for o, level, _ in selected if level > 0})
     except (OSError, RuntimeError, ValueError, TypeError, AttributeError, KeyError) as error:
         if candidate_safe and candidate.is_file():
             candidate.unlink()
