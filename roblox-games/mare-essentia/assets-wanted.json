@@ -5806,10 +5806,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "113d5d066d6cd4b8-113d5d066d6cd4b8",
      "sourceMemberSha256": "113d5d066d6cd4b81dbe4f4ab8b7dfa7e9b708395623f9d121b7b5cc0d4cd348",
      "triangles": 2864,
      "frames": [
@@ -5830,10 +5828,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50601406880",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -5895,7 +5894,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "deer",
@@ -5933,10 +5933,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "4a4eec9d29389da2-4a4eec9d29389da2",
      "sourceMemberSha256": "4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec",
      "triangles": 2792,
      "frames": [
@@ -5957,10 +5955,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50601406880",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -6022,7 +6021,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "beaver",
@@ -8021,22 +8021,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "93aee59d93a2f41be3978e09ad780168cdd18e6ec49b7088dd0cae1b649034dc",
-       "bytes": 230229
+       "sha256": "ece05a2f385398b4b762f3b6a24a51197d565840c4af0d1763309f1dfdea9d13",
+       "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "1f93df0ca20ada22857140a153653d15dc0629a1360e987e776f89ef844afc2f",
-       "bytes": 223581
+       "sha256": "6ef05cff2d45d65cc415c7a01d99830e93ea3be8eae9ba5c401a1939e52245bd",
+       "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "5ccf7b09f4fbbe7c438483a6009d326fba266f064b339ee4c54f340ff586fcfa",
-       "bytes": 225367
+       "sha256": "da8456cf52b78394219e3044765edd40bbc93db13f7288d13ade8e64eda9699b",
+       "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50600417043",
+     "runId": "50601406880",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8047,7 +8047,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50600417043",
+     "runId": "50601406880",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8055,7 +8055,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "658f66d9c939e10dea190523406fb5252430d843",
+     "sourceRevision": "4a5fcc2dfd602e86121b1a0a4c43e1fde8bd1d3e",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8064,17 +8064,17 @@
       "tilePixels": 384,
       "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
       "frameSha256": [
-       "ece05a2f385398b4b762f3b6a24a51197d565840c4af0d1763309f1dfdea9d13",
-       "6ef05cff2d45d65cc415c7a01d99830e93ea3be8eae9ba5c401a1939e52245bd",
-       "da8456cf52b78394219e3044765edd40bbc93db13f7288d13ade8e64eda9699b"
+       "6d0acb6a9c565241a836dd091c64fea3acf79f7f8dcbfb852777851e7e6461b5",
+       "86d7debf7dcafb6dd439121aab76fd75a29b1b7d95246825b4d14f46139db2e6",
+       "c162158d7e3c4a700e5d866415a65a92198cfa63dc3faf1776a5ae52181f2ffd"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "ece05a2f385398b4b762f3b6a24a51197d565840c4af0d1763309f1dfdea9d13",
-      "6ef05cff2d45d65cc415c7a01d99830e93ea3be8eae9ba5c401a1939e52245bd",
-      "da8456cf52b78394219e3044765edd40bbc93db13f7288d13ade8e64eda9699b"
+      "6d0acb6a9c565241a836dd091c64fea3acf79f7f8dcbfb852777851e7e6461b5",
+      "86d7debf7dcafb6dd439121aab76fd75a29b1b7d95246825b4d14f46139db2e6",
+      "c162158d7e3c4a700e5d866415a65a92198cfa63dc3faf1776a5ae52181f2ffd"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -8092,17 +8092,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "ece05a2f385398b4b762f3b6a24a51197d565840c4af0d1763309f1dfdea9d13",
+       "sha256": "6d0acb6a9c565241a836dd091c64fea3acf79f7f8dcbfb852777851e7e6461b5",
        "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "6ef05cff2d45d65cc415c7a01d99830e93ea3be8eae9ba5c401a1939e52245bd",
+       "sha256": "86d7debf7dcafb6dd439121aab76fd75a29b1b7d95246825b4d14f46139db2e6",
        "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "da8456cf52b78394219e3044765edd40bbc93db13f7288d13ade8e64eda9699b",
+       "sha256": "c162158d7e3c4a700e5d866415a65a92198cfa63dc3faf1776a5ae52181f2ffd",
        "bytes": 225409
       }
      ],
@@ -8450,7 +8450,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "609725681aa61482-609725681aa61482",
+     "sourceMemberSha256": "609725681aa614823e35a5226870aa5e507dc08dff3d0e61de1a8814f8c79f2d",
+     "triangles": 2708,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "8329708e76264e5d537c2a8a3ce0c6bc05f773f2563b7bce7f59945a19956143",
+       "bytes": 230730
+      },
+      {
+       "name": "rear.png",
+       "sha256": "19fa8e1ffc168cab8943b550d22682da1042c7a02b50c86b96e4656b2536a7fa",
+       "bytes": 231729
+      },
+      {
+       "name": "side.png",
+       "sha256": "4fc8a21c5c297be62034d76ecd269519e3ce043f1b0c6e531d3af591e5f321b1",
+       "bytes": 239958
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "4a5fcc2dfd602e86121b1a0a4c43e1fde8bd1d3e",
+     "sourceMemberSha256": "609725681aa614823e35a5226870aa5e507dc08dff3d0e61de1a8814f8c79f2d",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "132f80c5b0d25f4f23f0f18b94a6be21d7efa2aeed24f7251dbd336ade38b86a",
+      "frameSha256": [
+       "8329708e76264e5d537c2a8a3ce0c6bc05f773f2563b7bce7f59945a19956143",
+       "19fa8e1ffc168cab8943b550d22682da1042c7a02b50c86b96e4656b2536a7fa",
+       "4fc8a21c5c297be62034d76ecd269519e3ce043f1b0c6e531d3af591e5f321b1"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "8329708e76264e5d537c2a8a3ce0c6bc05f773f2563b7bce7f59945a19956143",
+      "19fa8e1ffc168cab8943b550d22682da1042c7a02b50c86b96e4656b2536a7fa",
+      "4fc8a21c5c297be62034d76ecd269519e3ce043f1b0c6e531d3af591e5f321b1"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/guinea_pig",
+     "sourceProofSha256": "fac42c6e878c73b9b67ab0f928722c967743eb9884ed37a87c0c92a20f6cf01a",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/guinea_pig",
+     "sourceSha256": "609725681aa614823e35a5226870aa5e507dc08dff3d0e61de1a8814f8c79f2d",
+     "sourceProofSha256": "fac42c6e878c73b9b67ab0f928722c967743eb9884ed37a87c0c92a20f6cf01a",
+     "sourceRevision": "4a5fcc2dfd602e86121b1a0a4c43e1fde8bd1d3e",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "8329708e76264e5d537c2a8a3ce0c6bc05f773f2563b7bce7f59945a19956143",
+      "19fa8e1ffc168cab8943b550d22682da1042c7a02b50c86b96e4656b2536a7fa",
+      "4fc8a21c5c297be62034d76ecd269519e3ce043f1b0c6e531d3af591e5f321b1"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "hyena",
@@ -8488,7 +8577,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "6db7156c0eb0f3cd-6db7156c0eb0f3cd",
+     "sourceMemberSha256": "6db7156c0eb0f3cd464c969d7195ca1269b5e00ddaa075efdb21af3aff83dd63",
+     "triangles": 2968,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "e4a01aee23729778e5bbf00b536c50d0a146686d69682f25d40f7fb9ccb38e8f",
+       "bytes": 228029
+      },
+      {
+       "name": "rear.png",
+       "sha256": "defc96278e6a9429db6f689d81192e188392463ac2b2293da9e26e04f39d0c6b",
+       "bytes": 218518
+      },
+      {
+       "name": "side.png",
+       "sha256": "15da8f34287e64d51a0190a34c866a394a519a68bc698168dee3b48f92457545",
+       "bytes": 232545
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "4a5fcc2dfd602e86121b1a0a4c43e1fde8bd1d3e",
+     "sourceMemberSha256": "6db7156c0eb0f3cd464c969d7195ca1269b5e00ddaa075efdb21af3aff83dd63",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "0103459a6133ca08a7913d5091c6fd23cf77550d5e7aec6ee67f7fe7d4c885ed",
+      "frameSha256": [
+       "e4a01aee23729778e5bbf00b536c50d0a146686d69682f25d40f7fb9ccb38e8f",
+       "defc96278e6a9429db6f689d81192e188392463ac2b2293da9e26e04f39d0c6b",
+       "15da8f34287e64d51a0190a34c866a394a519a68bc698168dee3b48f92457545"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "e4a01aee23729778e5bbf00b536c50d0a146686d69682f25d40f7fb9ccb38e8f",
+      "defc96278e6a9429db6f689d81192e188392463ac2b2293da9e26e04f39d0c6b",
+      "15da8f34287e64d51a0190a34c866a394a519a68bc698168dee3b48f92457545"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/hyena",
+     "sourceProofSha256": "e920e926a9da69aca6a800075af62717a11c8abe0bce85f689e90476b82ec2a2",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/hyena",
+     "sourceSha256": "6db7156c0eb0f3cd464c969d7195ca1269b5e00ddaa075efdb21af3aff83dd63",
+     "sourceProofSha256": "e920e926a9da69aca6a800075af62717a11c8abe0bce85f689e90476b82ec2a2",
+     "sourceRevision": "4a5fcc2dfd602e86121b1a0a4c43e1fde8bd1d3e",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "e4a01aee23729778e5bbf00b536c50d0a146686d69682f25d40f7fb9ccb38e8f",
+      "defc96278e6a9429db6f689d81192e188392463ac2b2293da9e26e04f39d0c6b",
+      "15da8f34287e64d51a0190a34c866a394a519a68bc698168dee3b48f92457545"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "leopard",
@@ -128670,7 +128848,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50601406880",
+   "runId": "50602299839",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
