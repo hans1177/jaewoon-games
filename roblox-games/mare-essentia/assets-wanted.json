@@ -5344,26 +5344,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50593368636",
+     "runId": "50594841970",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_condor",
@@ -5405,26 +5394,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50593368636",
+     "runId": "50594841970",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_flamingo_carib",
@@ -7841,22 +7819,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "17c3f3d75373a510cf68d2d14b0a7b69c16ad0b6270b354a9e95242991bac4d1",
-       "bytes": 230292
+       "sha256": "9e5cb44dc5b536cc8035b36e7ff5e6e5f4198d775a9c59660dc25760c9e9c205",
+       "bytes": 230229
       },
       {
        "name": "rear.png",
-       "sha256": "9f01662e2ebe53e562df8267525e88bf41a47c843cad03f669a6a05b64c4e3b4",
-       "bytes": 223681
+       "sha256": "d5326206b0c1a281f88a5840e3839dbaf98d8939edd032369fb21007ee0594de",
+       "bytes": 223581
       },
       {
        "name": "side.png",
-       "sha256": "1af631b79a7dab1265b18d936ecf93ca0319c69e0b6d34739be09b4e98fd3d08",
-       "bytes": 225409
+       "sha256": "1e639d75a67803cfda734a4412963d07d7a40962c5c221cb77bed083c1a12003",
+       "bytes": 225367
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50593368636",
+     "runId": "50594841970",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7867,7 +7845,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50593368636",
+     "runId": "50594841970",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7903,44 +7881,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "9e5cb44dc5b536cc8035b36e7ff5e6e5f4198d775a9c59660dc25760c9e9c205",
-       "bytes": 230229
-      },
-      {
-       "name": "rear.png",
-       "sha256": "d5326206b0c1a281f88a5840e3839dbaf98d8939edd032369fb21007ee0594de",
-       "bytes": 223581
-      },
-      {
-       "name": "side.png",
-       "sha256": "1e639d75a67803cfda734a4412963d07d7a40962c5c221cb77bed083c1a12003",
-       "bytes": 225367
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -9159,260 +9100,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "zoo_hippo",
-    "targets": [
-     "Animals/zoo_hippo"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_hippo.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "94b3c1864f4453954dd23557a3ab3a006e1ed563de93deeef1dad60f6642c1b1",
-    "scientificIdentity": "zoo_hippo",
-    "directModel": true,
-    "sourceSha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
-    "bytes": 2209148,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2736,
-     "jointCount": 31,
-     "animationCount": 13,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_hippo.glb",
-      "format": "GLB",
-      "bytes": 2209148,
-      "sha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
-     "triangles": 2736,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "87b00a1309032c7a48353dfa789265e1fd6b2e784400c18429d170fd1139a577",
-       "bytes": 223669
-      },
-      {
-       "name": "rear.png",
-       "sha256": "33c59ab553feb4036611b7bdb589cfedc3637155c0ff73aba38afd8ede32c0a5",
-       "bytes": 224168
-      },
-      {
-       "name": "side.png",
-       "sha256": "3f352185822c33ae2719247d092ad51454c400bfb53f38a6a5cbf2b1beabe94b",
-       "bytes": 228603
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50591740154",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "f03e3b7092fe5dfc0ad7c879512d37361d0023f9",
-     "sourceMemberSha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "fd4aba7f73a9b69863affb88f71adc46ddbca8da82451fec5a9d1768367725c9",
-      "frameSha256": [
-       "87b00a1309032c7a48353dfa789265e1fd6b2e784400c18429d170fd1139a577",
-       "33c59ab553feb4036611b7bdb589cfedc3637155c0ff73aba38afd8ede32c0a5",
-       "3f352185822c33ae2719247d092ad51454c400bfb53f38a6a5cbf2b1beabe94b"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "87b00a1309032c7a48353dfa789265e1fd6b2e784400c18429d170fd1139a577",
-      "33c59ab553feb4036611b7bdb589cfedc3637155c0ff73aba38afd8ede32c0a5",
-      "3f352185822c33ae2719247d092ad51454c400bfb53f38a6a5cbf2b1beabe94b"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_hippo",
-     "sourceProofSha256": "94b3c1864f4453954dd23557a3ab3a006e1ed563de93deeef1dad60f6642c1b1",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_hippo",
-     "sourceSha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
-     "sourceProofSha256": "94b3c1864f4453954dd23557a3ab3a006e1ed563de93deeef1dad60f6642c1b1",
-     "sourceRevision": "f03e3b7092fe5dfc0ad7c879512d37361d0023f9",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "87b00a1309032c7a48353dfa789265e1fd6b2e784400c18429d170fd1139a577",
-      "33c59ab553feb4036611b7bdb589cfedc3637155c0ff73aba38afd8ede32c0a5",
-      "3f352185822c33ae2719247d092ad51454c400bfb53f38a6a5cbf2b1beabe94b"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "zoo_komodo",
-    "targets": [
-     "Animals/zoo_komodo"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_komodo.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "4c21ec39b7369f93843c6229cdec5e98341329b012af4e371df7abc10248db93",
-    "scientificIdentity": "zoo_komodo",
-    "directModel": true,
-    "sourceSha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d",
-    "bytes": 4052644,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2912,
-     "jointCount": 32,
-     "animationCount": 16,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_komodo.glb",
-      "format": "GLB",
-      "bytes": 4052644,
-      "sha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d",
-     "triangles": 2912,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "cbeb879f3d280ef3669b9fef549b1839eb1daa81e622e1f5e7058b2b141662fb",
-       "bytes": 209596
-      },
-      {
-       "name": "rear.png",
-       "sha256": "f55c72eb69e5170eece5b915bc02b8715dc3f652ed57e7552f741660a6493a5f",
-       "bytes": 207943
-      },
-      {
-       "name": "side.png",
-       "sha256": "e5989bd5b710fc5da11117bafdd72a7f5ef6ddba66a0f11d61d9d297386c38cc",
-       "bytes": 208399
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50591740154",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "f03e3b7092fe5dfc0ad7c879512d37361d0023f9",
-     "sourceMemberSha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "448c7ff486d1b45ac2263bda6d19169e1f72bfe767208f30904d2bcf24e0c3be",
-      "frameSha256": [
-       "cbeb879f3d280ef3669b9fef549b1839eb1daa81e622e1f5e7058b2b141662fb",
-       "f55c72eb69e5170eece5b915bc02b8715dc3f652ed57e7552f741660a6493a5f",
-       "e5989bd5b710fc5da11117bafdd72a7f5ef6ddba66a0f11d61d9d297386c38cc"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "cbeb879f3d280ef3669b9fef549b1839eb1daa81e622e1f5e7058b2b141662fb",
-      "f55c72eb69e5170eece5b915bc02b8715dc3f652ed57e7552f741660a6493a5f",
-      "e5989bd5b710fc5da11117bafdd72a7f5ef6ddba66a0f11d61d9d297386c38cc"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_komodo",
-     "sourceProofSha256": "4c21ec39b7369f93843c6229cdec5e98341329b012af4e371df7abc10248db93",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_komodo",
-     "sourceSha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d",
-     "sourceProofSha256": "4c21ec39b7369f93843c6229cdec5e98341329b012af4e371df7abc10248db93",
-     "sourceRevision": "f03e3b7092fe5dfc0ad7c879512d37361d0023f9",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "cbeb879f3d280ef3669b9fef549b1839eb1daa81e622e1f5e7058b2b141662fb",
-      "f55c72eb69e5170eece5b915bc02b8715dc3f652ed57e7552f741660a6493a5f",
-      "e5989bd5b710fc5da11117bafdd72a7f5ef6ddba66a0f11d61d9d297386c38cc"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "zoo_macaque",
     "targets": [
      "Animals/zoo_macaque"
@@ -10313,14 +10000,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -10506,16 +10186,16 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 150,
-    "plannedAnimalSlots": 1650,
+    "speciesCount": 152,
+    "plannedAnimalSlots": 1672,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 165,
-     "MISSING_ORIGINAL": 1342,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 186,
+     "MISSING_ORIGINAL": 1343,
      "SOURCE_INSPECTION_PENDING": 143
     },
     "residentWorkTargets": [
@@ -18794,6 +18474,151 @@
        {
         "assetKey": "Motion/wolf_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "zoo_hippo",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_hippo",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "gallop",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "tail_swish",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_hippo_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_hippo_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_komodo",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_komodo",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "hit",
+         "idle",
+         "idle_look",
+         "run",
+         "sniff",
+         "stalk",
+         "swim",
+         "tail_swish",
+         "threat",
+         "tongue_flick",
+         "walk"
+        ],
+        "jointCount": 32
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_komodo_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_komodo_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      }
@@ -123964,7 +123789,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -128598,7 +128423,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
