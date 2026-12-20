@@ -613950,11 +613950,145 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_a8c4802807a29de96a9e0671",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20186",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "fcd376cc46ebd74ea82e7cd2622cbc4b6fa2559f",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20186,
+        "baseBranch": "main",
+        "headBranch": "mare-animal-scalar-bounds-salmon-albatross",
+        "baseSha": "fcd376cc46ebd74ea82e7cd2622cbc4b6fa2559f",
+        "headSha": "f9a41bb714f2a00ba83007606f623c50f3fde273",
+        "mergeCommitSha": "9cdb1ab073c9716a3e5334555b722bf81bd962aa",
+        "mergedAt": "2026-12-20T15:04:41Z",
+        "authorLogin": "hans1177",
+        "titleHash": "67cfc6f3fe5023062a7ae686bddc05fc99d9fa33ba1a43e6200d2b9467efac20",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-animal-scalar-bounds-salmon-albatross",
+        "candidateSha": "f9a41bb714f2a00ba83007606f623c50f3fde273"
+      },
+      "changeStats": {
+        "changedFileCount": 14,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 609,
+        "deletedLineCount": 177,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_kiwi.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_kiwi.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_albatross.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_albatross.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_salmon.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_salmon.glb.license.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/auto_placement_needed.csv"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_kiwi.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_albatross.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_salmon.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20186",
+        "merge-commit:9cdb1ab073c9716a3e5334555b722bf81bd962aa",
+        "base-main:fcd376cc46ebd74ea82e7cd2622cbc4b6fa2559f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4484
+    "total": 4485
   }
 }
