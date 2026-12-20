@@ -89,6 +89,35 @@ local function release()
  live = nil
 end
 
+-- The registered V37 source uses these three standalone TextureIDs (not SurfaceAppearance).
+local originalMapIds = {
+ ["rbxassetid://135672695749624"] = true, -- dyed garment
+ ["rbxassetid://107420948245456"] = true, -- linen
+ ["rbxassetid://123573054866078"] = true, -- trim
+}
+local function fetchOriginalMaps()
+ local probes, seen = {}, {}
+ local failed = false
+ local ok = pcall(function()
+  for uri in originalMapIds do
+   local probe = Instance.new("Decal")
+   table.insert(probes, probe)
+   probe.ColorMapContent = Content.fromUri(uri)
+  end
+  provider:PreloadAsync(probes, function(contentId, status)
+   local id = tostring(contentId):match("^rbxassetid://(%d+)$") or tostring(contentId):match("[?&]id=(%d+)")
+   if id then seen["rbxassetid://" .. id] = status end
+   if status ~= Enum.AssetFetchStatus.Success then failed = true end
+  end)
+ end)
+ for _, probe in probes do probe:Destroy() end
+ if not ok or failed then return false end
+ for uri in originalMapIds do
+  if seen[uri] ~= Enum.AssetFetchStatus.Success then return false end
+ end
+ return true
+end
+
 local function mount(character, old, source)
  local root = character:FindFirstChild("HumanoidRootPart")
  local human = character:FindFirstChildOfClass("Humanoid")
@@ -97,6 +126,8 @@ local function mount(character, old, source)
  garment.Name = "CaptainSevilleV33Preview"
  local pieces, parts, hidden, neutral, welds, under = {}, {}, {}, {}, {}, {}
  local covered = {}
+ local originalMaterials, sourceMaps = {}, {}
+ local compatibleMaps = true
  for _, name in ipairs(coveredBodyParts) do
   local body = character:FindFirstChild(name)
   if not body or not body:IsA("BasePart") then garment:Destroy(); return end
@@ -117,9 +148,18 @@ local function mount(character, old, source)
    table.insert(parts, node)
    node.CanCollide, node.CanTouch, node.CanQuery = false, false, false
    if node:IsA("MeshPart") and node.MeshId ~= "" then
+    local uri = node.TextureID
+    if originalMapIds[uri] and not node:FindFirstChildOfClass("SurfaceAppearance") then
+     originalMaterials[node] = { uri = uri, color = node.Color,
+      material = if node.Material == Enum.Material.Fabric then Enum.Material.SmoothPlastic else node.Material }
+     sourceMaps[uri] = true
+    else
+     compatibleMaps = false
+    end
+    if node.Material == Enum.Material.Fabric then node.Material = Enum.Material.SmoothPlastic end
     local name = node.Name:lower()
     node.Color = if name:find("tailored linen front", 1, true) then Color3.fromRGB(223,208,179)
-     elseif name:find("facing",1,true) or name:find("sphere",1,true) or name:find("shoulder wing",1,true) then Color3.fromRGB(211,173,124)
+     elseif name:find("facing",1,true) or name:find("sphere",1,true) then Color3.fromRGB(211,173,124)
      else Color3.fromRGB(124,61,72)
     node.TextureID = ""
     for _, child in node:GetChildren() do if child:IsA("SurfaceAppearance") then child:Destroy() end end
@@ -157,6 +197,15 @@ local function mount(character, old, source)
  align()
  local rows = Skin.capture(garment, character, neutral)
  if not rows or #rows ~= 11 then garment:Destroy(); return end
+ local mapsReady, mapsApplied = false, false
+ if compatibleMaps and sourceMaps["rbxassetid://135672695749624"]
+  and sourceMaps["rbxassetid://107420948245456"] and sourceMaps["rbxassetid://123573054866078"] then
+  local requestedAt = os.clock()
+  task.spawn(function()
+   -- Do not block the already colored garment or apply a long-stale result.
+   mapsReady = fetchOriginalMaps() and os.clock() - requestedAt <= 8
+  end)
+ end
  local enteredAt, resetAt
  local function update()
   if not eligible(character, old) or not root.Parent or not hasSameShoes() then
@@ -217,6 +266,15 @@ local function mount(character, old, source)
    end
   elseif now - resetAt >= 0.45 then
    Skin.apply(rows)
+   if mapsReady and not mapsApplied and garment.Parent == character then
+    for part in originalMaterials do
+     if not part:IsDescendantOf(garment) then return end
+    end
+    for part, appearance in originalMaterials do
+     part.Color, part.Material, part.TextureID = appearance.color, appearance.material, appearance.uri
+    end
+    mapsApplied = true
+   end
   end
  end
  -- Read the solved AnimationConstraint body poses, not the previous positions.
