@@ -2296,10 +2296,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			sevilleTrouserAsset, sevilleTrouserMesh = "male_peasant_legs", "Male_Peasant_Legs"
 		end
 	end
+	local sevilleFemaleGuard = sevilleAge == "adult" and profile == "citizen_guard_female"
+		and model:GetAttribute("AppearanceGender") == "female"
 	local sevilleFemaleSailor = sevilleAge == "adult" and profile == "citizen_sailor_female"
 		and model:GetAttribute("AppearanceGender") == "female"
-	local sevilleFemaleShirtAsset = if sevilleFemaleSailor then "female_ranger_body" else "female_peasant_body"
-	local sevilleFemaleShirtName = if sevilleFemaleSailor then "Female_Ranger_Body" else "Female_Peasant_Body"
+	local sevilleFemaleShirtAsset = if sevilleFemaleSailor or sevilleFemaleGuard then "female_ranger_body" else "female_peasant_body"
+	local sevilleFemaleShirtName = if sevilleFemaleSailor or sevilleFemaleGuard then "Female_Ranger_Body" else "Female_Peasant_Body"
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_" .. sevilleFemaleShirtAsset .. "_UpperTorso")
 	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild(sevilleFemaleShirtName, true)
 	local sevilleElder = sevilleAge == "elder" and profile == "citizen_male"
@@ -2315,7 +2317,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local sevilleMaleShirtSlot = sevilleMaleShirtAsset and model:FindFirstChild("R15Asset_" .. sevilleMaleShirtAsset .. "_UpperTorso")
 	local sevilleMaleShirt = sevilleMaleShirtSlot and sevilleMaleShirtMesh
 		and sevilleMaleShirtSlot:FindFirstChild(sevilleMaleShirtMesh, true)
-	for _, part in { sevilleTorso, sevilleShirt, sevilleMaleShirt } do
+	local guardPauldron
+	if sevilleFemaleGuard and AssetIds["People/female_ranger_acc_pauldrons"] == 74565794130491 then
+		local layer = model:FindFirstChild("R15Asset_female_ranger_acc_pauldrons_UpperTorso")
+		guardPauldron = layer and layer:FindFirstChild("Female_Ranger_Acc_Pauldrons", true)
+	end
+	for _, part in { sevilleTorso, sevilleShirt, sevilleMaleShirt, guardPauldron } do
 		if part and part:IsA("BasePart") then
 			local original = part:GetAttribute("MareBeforeSevilleVest")
 			if type(original) == "number" then
@@ -4214,10 +4221,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		top:Destroy()
 	end
 	-- Keep the exact Seville vest check, but the official visible R15 arms are now the fallback sleeves.
+	-- Guard parts can have been attached just above on the first outfit pass.
+	if sevilleFemaleGuard then
+		sevilleUnderlayer = model:FindFirstChild("R15Asset_" .. sevilleFemaleShirtAsset .. "_UpperTorso")
+		sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild(sevilleFemaleShirtName, true)
+		if AssetIds["People/female_ranger_acc_pauldrons"] == 74565794130491 then
+			local layer = model:FindFirstChild("R15Asset_female_ranger_acc_pauldrons_UpperTorso")
+			guardPauldron = layer and layer:FindFirstChild("Female_Ranger_Acc_Pauldrons", true)
+		end
+	end
 	-- Never hide torso/shirt until all four real sleeve surfaces and all registered vest pieces are visible.
 	if sevilleTorso and sevilleTorso:IsA("BasePart") and sevilleShirt and sevilleShirt:IsA("MeshPart")
 		and AssetIds["People/outfit_iberia_vest_female"] == 90708610127473
-		and AssetIds["People/" .. sevilleFemaleShirtAsset] == (if sevilleFemaleSailor then 92796913415554 else 75668482035149) then
+		and AssetIds["People/" .. sevilleFemaleShirtAsset] == (if sevilleFemaleSailor or sevilleFemaleGuard then 92796913415554 else 75668482035149) then
 		local vest = model:FindFirstChild("R15Asset_outfit_iberia_vest_female_UpperTorso")
 		local cleanVest = vest ~= nil
 		for _, limbName in { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
@@ -4240,9 +4256,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			end
 		end
 		if cleanVest then
-			for _, part in { sevilleTorso, sevilleShirt } do
-				part:SetAttribute("MareBeforeSevilleVest", part.LocalTransparencyModifier)
-				part.LocalTransparencyModifier = 1
+			for _, part in { sevilleTorso, sevilleShirt, guardPauldron } do
+				if part and part:IsA("BasePart") then
+					part:SetAttribute("MareBeforeSevilleVest", part.LocalTransparencyModifier)
+					part.LocalTransparencyModifier = 1
+				end
 			end
 		end
 	end
