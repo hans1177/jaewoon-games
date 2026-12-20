@@ -92,7 +92,7 @@ local function regionalBodyReady(char)
  local portrait=char:GetAttribute("CaptainDesiredPortrait")
  local garment=char:FindFirstChild("CaptainSevilleV33Preview")
  return char:GetAttribute("CaptainSevilleV33Pilot")==true
-  and (portrait=="hv2:spain:01" or portrait=="hv2:spain:04")
+  and type(portrait)=="string" and portrait:match("^hv2:spain:0[1-6]$")
   and char:GetAttribute("MareSevilleRegionalBodyReady")==true
   and garment and garment:IsA("Model")
 end

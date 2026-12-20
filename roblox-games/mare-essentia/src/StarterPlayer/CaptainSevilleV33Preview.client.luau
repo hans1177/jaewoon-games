@@ -73,13 +73,33 @@ local function restoreCoverage(under)
  end
  table.clear(under)
 end
+local function finishShoeLeather(meshes, snapshots)
+ for _, piece in ipairs(meshes) do
+  if piece.Name == "Footwear upper" and piece.Material == Enum.Material.Plastic
+   and piece.TextureID == "" and not piece:FindFirstChildWhichIsA("SurfaceAppearance")
+   and piece.Color == Color3.fromRGB(173,129,93) then
+   local previous = piece.Color
+   local tinted = previous:Lerp(Color3.fromRGB(85,54,35), 0.54)
+   snapshots[piece] = {previous, tinted}
+   piece.Color = tinted
+  end
+ end
+end
+
+local function restoreShoeLeather(snapshots)
+ for piece, colors in snapshots do
+  if piece.Parent and piece.Color == colors[2] then piece.Color = colors[1] end
+ end
+ table.clear(snapshots)
+end
+
 local live, pending, lastAttempt
 
 local function eligible(character, old)
  local portrait = character and character:GetAttribute("CaptainDesiredPortrait")
  return character and player.Character == character and character.Parent and old and old.Parent == character
   and character:GetAttribute("CaptainSevilleV33Pilot") == true
-  and (portrait == "hv2:spain:01" or portrait == "hv2:spain:04")
+  and type(portrait) == "string" and portrait:match("^hv2:spain:0[1-6]$")
   and character:GetAttribute("MareOfficialRigJoints") == 52
   and old:GetAttribute("CaptainSourceKey") == "captain_source_spain"
   and old:GetAttribute("RegisteredAssetId") == 70900542964633
@@ -90,6 +110,7 @@ local function release()
  live.frame:Disconnect()
  restoreCoverage(live.under)
  restoreCoverage(live.hidden)
+ restoreShoeLeather(live.shoeColors)
  live.character:SetAttribute("MareSevilleRegionalShoesReady", nil)
  live.character:SetAttribute("MareSevilleRegionalBodyReady", nil)
  live.garment:Destroy()
@@ -219,6 +240,7 @@ local function mount(character, old, source)
    mapsReady = fetchOriginalMaps() and os.clock() - requestedAt <= 8
   end)
  end
+ local shoeColors = {}
  local enteredAt, resetAt
  local coveredReady=false
  local function update()
@@ -235,6 +257,7 @@ local function mount(character, old, source)
    if garment.Parent then
     restoreCoverage(under)
     restoreCoverage(hidden)
+    restoreShoeLeather(shoeColors)
     character:SetAttribute("MareSevilleRegionalShoesReady", nil)
     character:SetAttribute("MareSevilleRegionalBodyReady", nil)
     garment.Parent = nil
@@ -285,6 +308,7 @@ local function mount(character, old, source)
     for _, part in old:GetDescendants() do
      if part:IsA("MeshPart") then hidden[part]=part.Transparency;part.Transparency=1 end
     end
+    finishShoeLeather(shoeMeshes, shoeColors)
     coveredReady=true
     -- The two exact original shoes were successfully prefetched and are still attached.
     character:SetAttribute("MareSevilleRegionalShoesReady", true)
@@ -303,15 +327,15 @@ local function mount(character, old, source)
   end
  end
  -- Read the solved AnimationConstraint body poses, not the previous positions.
- live = {character = character, garment = garment, hidden = hidden, under = under, frame = RunService.PostSimulation:Connect(update)}
+ live = { shoeColors = shoeColors,character = character, garment = garment, hidden = hidden, under = under, frame = RunService.PostSimulation:Connect(update)}
 end
 
 -- Reuse the registered Iberia mesh on the existing block head when no native hair was mounted.
 local officialRig = require(rs.Shared.OfficialAdvancedRig)
 local hairProfiles = {
- ["hv2:spain:01"] = {gender="female", key="hair_iberia_female", asset=132316894346623,
+ female = {gender="female", key="hair_iberia_female", asset=132316894346623,
   meshes={["114271127334171"]=true, ["119440878473437"]=true}, count=2, y=1.05, tint=Color3.fromRGB(72,46,32)},
- ["hv2:spain:04"] = {gender="male", key="hair_iberia_male", asset=115578014520134,
+ male = {gender="male", key="hair_iberia_male", asset=115578014520134,
   meshes={["104182882972157"]=true}, count=1, y=.90, tint=Color3.fromRGB(57,38,27)},
 }
 local function hairContentId(value)
@@ -321,7 +345,7 @@ local hair, hairPending, hairRetryAt = nil, false, 0
 local observedHairCharacter, observedHairProfile
 local function hairHead(character, old)
  if not eligible(character, old) or character:FindFirstChild("CaptainHair") then return nil end
- local profile = hairProfiles[character:GetAttribute("CaptainDesiredPortrait")]
+ local profile = hairProfiles[character:GetAttribute("MareCommonCaptainGender")]
  if not profile or character:GetAttribute("MareCommonCaptainGender") ~= profile.gender
   or character:GetAttribute("MareSharedHairKey") ~= profile.key
   or assetIds["People/" .. profile.key] ~= profile.asset then return nil end
@@ -428,7 +452,7 @@ local function releaseHat()
  if state.head.Parent and state.hat.Parent == state.head.Parent then moveHat(state, 0) end
 end
 local function seatMaleHat(character, old)
- local male = eligible(character, old) and character:GetAttribute("CaptainDesiredPortrait") == "hv2:spain:04"
+ local male = eligible(character, old) and character:GetAttribute("MareCommonCaptainGender") == "male"
  local head = male and character:FindFirstChild("Head")
  local hat = head and character:FindFirstChild("R15Asset_captain_source_captain_spain_hat_Head")
  if seatedHat and (seatedHat.hat ~= hat or seatedHat.head ~= head) then releaseHat() end
@@ -516,7 +540,7 @@ local function updateMustache(character, old)
    part.Anchored, part.Massless = false, true
    part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
    if part.Material == Enum.Material.Fabric then part.Material = Enum.Material.SmoothPlastic end
-   part.Color = hairProfiles["hv2:spain:04"].tint
+   part.Color = hairProfiles.male.tint
    local finish = part:FindFirstChildOfClass("SurfaceAppearance")
    if finish then finish.Color = part.Color end
    local weld = Instance.new("WeldConstraint")
