@@ -704,7 +704,7 @@ jobs:
               exit 0
             fi
           done
-          if ! changed="$(git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py .github/workflows/owner-mare-essentia-assets.yml)"; then
+          if ! changed="$(git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py tools/mare-essentia-upload-assets.mjs .github/workflows/owner-mare-essentia-assets.yml)"; then
             echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
             exit 0
           fi
