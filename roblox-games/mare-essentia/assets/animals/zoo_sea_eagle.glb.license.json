@@ -1,0 +1,169 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Jaewoon Games / ChatGPT original modeling",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "targetAssetKey": "Animals/zoo_sea_eagle",
+  "date": "2026-12-18",
+  "tool": "Blender actual Python original modeling; hand-authored contour and feather loft meshes, original procedural 1024 color, normal and roughness maps; glTF exporter",
+  "scientificIdentity": "Haliaeetus albicilla (adult white-tailed eagle)",
+  "referenceOnly": [
+    "https://www.rspb.org.uk/birds-and-wildlife/white-tailed-eagle/",
+    "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=130470"
+  ],
+  "sourceSha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
+  "sourceGitBlobSha1": "deaecdcd3c06e87005391b45f82db12e1b65b4c4",
+  "sha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
+  "bytes": 1917648,
+  "triangles": 2964,
+  "jointCount": 15,
+  "rigBones": 15,
+  "weightedVertices": 1938,
+  "vertices": 1938,
+  "animationCount": 7,
+  "animations": [
+    {
+      "name": "FlyFlap",
+      "channels": 45,
+      "durationSeconds": 0.9666666666666667
+    },
+    {
+      "name": "FlyGlide",
+      "channels": 45,
+      "durationSeconds": 2.033333333333333
+    },
+    {
+      "name": "BankLeft",
+      "channels": 45,
+      "durationSeconds": 1.5
+    },
+    {
+      "name": "BankRight",
+      "channels": 45,
+      "durationSeconds": 1.5
+    },
+    {
+      "name": "Land",
+      "channels": 45,
+      "durationSeconds": 1.7
+    },
+    {
+      "name": "PerchIdle",
+      "channels": 45,
+      "durationSeconds": 2.033333333333333
+    },
+    {
+      "name": "TakeOff",
+      "channels": 45,
+      "durationSeconds": 1.1666666666666667
+    }
+  ],
+  "embeddedPbrMaps": [
+    {
+      "name": "body_normal",
+      "sha256": "7b715f2a935a32288e0b16c29845bf76cdd9e16227dc3e99be8b98473f7a9198",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "head_color",
+      "sha256": "28ee08904183fd68a16c5dc02b9e59d3ba02f18919311b7022ae2a20ff7d43ed",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "roughness",
+      "sha256": "d15bd8542b43cda20fed4f6ed657fd68b3408fc762d71e1d4e458afc0b43d748",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "body_color",
+      "sha256": "02e57c6fa313806ddad16215c230ee903b5e9751ee8b6c8720572afbe1aee5a3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "wing_normal",
+      "sha256": "7b715f2a935a32288e0b16c29845bf76cdd9e16227dc3e99be8b98473f7a9198",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "wing_color",
+      "sha256": "eb62d08cd437bda66b12818066f88de653efa239f1efd0320f69b97f2519b1d8",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "tail_color",
+      "sha256": "58401589f9ad4a61e0220a0fbf25308fadf5de4a0d1cf5ed4e27d6a908085749",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ],
+  "previousCandidate": {
+    "libraryFileId": "libfile_60087e5e35f08191bbfd48a0506458ec",
+    "sha256": "e504a4e3f168acaee7472377eb1588721010493c715c4194a4652f1d91637f43",
+    "bytes": 331528,
+    "triangles": 3880,
+    "embeddedImages": 0,
+    "note": "Separate old candidate retained. New source rebuilt from scratch, not derivative geometry."
+  },
+  "visualReview": "Blender still inspected: adult buff head, broad dark brown wings with layered coverts and separate primary tips, sizeable yellow bill, short white wedge tail. Export uses 15 articulated joints; native Roblox import, behavior, fitting and final quality approval pending.",
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "registrationApproved": true,
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "note": "Replacement candidate for the exact existing source gap. No registration approval or asset ID claimed.",
+  "motionReview": "Blender evaluated FlyFlap wing-tip Z: frame 1 both 0.000, frame 8 both +0.893, frame 15 both 0.000, frame 22 both -0.868, frame 29 reset 0.000; Land foot/toe and wing articulation sampled. Corrected earlier asymmetric axes. Roblox animation playback and collision not tested.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "reviewedSha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_sea_eagle",
+    "sourceSha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
+    "sourceProofSha256": "305409b0789014e6d49ab3f210424eaaf717678add77957925ce0968d3ec84ce",
+    "sourceRevision": "dea4ab2f3a1237702e2c05082a514af494d6e397",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "1c7af3f101a1a7b7a0ae61fc1ab4cfd80828d0eb566011e0ced6bdc2c6470109",
+      "b9db69c68ceabcd5dca9684e9c4622b8ddf7b547e0f01715edff29ce4bb37af5",
+      "8ecf525f806ff7852e138a8bae5b1896d6c830d6e58caf5b21673979e3d073ff"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
