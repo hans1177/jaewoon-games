@@ -510,9 +510,33 @@ if args.animal_quality_candidate:
                 if predicted + 3 * after <= 3000:
                     selected[index] = (obj, 2, after * 4)
                     predicted += 3 * after
+        # 삼각형 원본은 Catmull-Clark 한 단계만으로 면이 6배가 된다.
+        # 500~750면 단일 메시는 3천 예산을 넘기므로 삼각 격자 4분할로
+        # 기존 원본의 연결·재질·UV·스킨 데이터와 곡면을 개선한다.
+        # 동일 원본에서만 가공하고 이후 기존 실물/모션 비교 절차를 유지한다.
+        triangle_grid = False
         if not selected or predicted < 1000:
-            raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
+            if (not 1000 <= result['triangles'] * 4 <= 3000
+                    or any(len(p.vertices) != 3 for o in meshes for p in o.data.polygons)):
+                raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
+            selected = [(obj, 1, len(obj.data.polygons) * 4) for obj in meshes]
+            triangle_grid = True
         for obj, level, _ in selected:
+            if triangle_grid:
+                import bmesh
+                bm = bmesh.new()
+                try:
+                    bm.from_mesh(obj.data)
+                    # 모든 원본 모서리를 함께 나눠 틈이 생기지 않게 한다.
+                    # BMesh가 기존 UV·재질·정점 그룹 데이터를 보간한다.
+                    bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=1,
+                                              use_grid_fill=True, smooth=0.25)
+                    bm.normal_update()
+                    bm.to_mesh(obj.data)
+                    obj.data.update()
+                finally:
+                    bm.free()
+                continue
             bpy.context.view_layer.objects.active = obj
             obj.select_set(True)
             mod = obj.modifiers.new('MareAnimalSurface', 'SUBSURF')
