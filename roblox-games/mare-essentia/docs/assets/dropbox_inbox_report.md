@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 11:49 UTC
+갱신: 2026-12-20 12:07 UTC
 
 ## 전체 대기·재검사
 
@@ -9,7 +9,7 @@
 | Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 10 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 3 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
-| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 30 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 29 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -27,6 +27,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T12:07Z | `/Vibe2Transfer/inbox/Animals/zoo_flying_fish.glb` | 후보 반입 | 경고 3: 텍스처 flying_fish_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Walk (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T11:49Z | `/Vibe2Transfer/inbox/Animals/zoo_barracuda.glb` | 후보 반입 | 경고 3: 텍스처 barracuda_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Walk (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T11:48Z | `/Vibe2Transfer/inbox/Animals/zoo_bengal_tiger.glb` | 후보 반입 | 경고 1: 텍스처 TigerRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T11:48Z | `/Vibe2Transfer/inbox/Animals/zoo_arctic_fox.glb` | 후보 반입 | 경고 2: 텍스처 Arctic fox winter fur 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -35,7 +36,6 @@
 | 2026-12-20T11:01Z | `/Vibe2Transfer/inbox/Animals/yak.glb` | 후보 반입 | 경고 1: 텍스처 YakRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T11:01Z | `/Vibe2Transfer/inbox/Animals/rhino.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 12개; 텍스처 RhinoRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T11:01Z | `/Vibe2Transfer/inbox/Animals/wolf.glb` | 후보 반입 | 경고 2: 텍스처 Fur base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_flying_fish.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_crab_hermit.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID |
 | 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_manatee.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_flamingo.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
