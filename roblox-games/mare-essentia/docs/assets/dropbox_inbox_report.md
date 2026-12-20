@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 07:14 UTC
+갱신: 2026-12-20 08:27 UTC
 
 ## 전체 대기·재검사
 
@@ -8,7 +8,7 @@
 |---|---|---:|
 | Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 4 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 2 |
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 1 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
 | Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 53 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
@@ -27,6 +27,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T08:27Z | `/Vibe2Transfer/inbox/Animals/zoo_gannet.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-20T07:14Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T06:57Z | `/Vibe2Transfer/inbox/Animals/zoo_elk.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T06:56Z | `/Vibe2Transfer/inbox/Animals/zoo_hippo.glb` | 후보 반입 | 경고 2: 텍스처 RhinoAlbedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 RhinoRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -106,4 +107,3 @@
 | 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_spice_islands_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 37개; 뒤집힌 면 의심 929변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 295개; 뒤집힌 면 의심 186변; 겹친 점 많음 15027 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_west_africa_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 81개; 뒤집힌 면 의심 186변; 겹친 점 많음 10446 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 226개; 뒤집힌 면 의심 480변; 겹친 점 많음 11225 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
