@@ -119,10 +119,10 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/muscovy_duck` `93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701`
 - `Animals/pac_emu` `436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5`
 - `Animals/pac_kangaroo` `abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286`
-- `Animals/pac_kiwi` `c4e88e7adc760a616be60e092889a80760f50768742ec2429c7e14fbd7e1416d`
+- `Animals/pac_kiwi` `4983570df722c35b5164d990d88ffbf25e1d3ab20a3d81b0e1884cc79b88da48`
 - `Animals/pac_koala` `8bae3721e8412e38f7c79b4a793d0688e232f095fa9923d1750b23bbc7ab9c49`
 - `Animals/pac_marine_iguana` `3b59745c41d4895161db325f15234136053b34d05e5b3e3b1ff31776a5cb33a8`
-- `Animals/pac_platypus` `5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2`
+- `Animals/pac_platypus` `c221f5a1514899b83b3fa9c2e2efa2115438d0f23e02f87f0a78dac71095bfab`
 - `Animals/pac_sea_otter` `e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48`
 - `Animals/pac_tasmanian_devil` `801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f`
 - `Animals/pheasant` `e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc`
