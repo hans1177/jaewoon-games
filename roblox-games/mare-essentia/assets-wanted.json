@@ -7451,22 +7451,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "8daf670ed26d5db0e53e1033eff689ad6dbcc6759174ccd160c030bd1937e940",
+       "sha256": "32f0121e3d74ea6de2e07ea767aaee210b1b79262214603f4a9fca05a8ed8118",
        "bytes": 245283
       },
       {
        "name": "rear.png",
-       "sha256": "5abf5bda8befede230a4ee6e237b34efd598692b3d8495001b13c880f0cb168b",
+       "sha256": "4cc2b60adf01079910cd76f2f815cf4634ae2b1005007ee0efa0f107ac5260f4",
        "bytes": 236018
       },
       {
        "name": "side.png",
-       "sha256": "8cb93b2cf7304c73f7e61ba336315df07b4d6ee1729ae02e8edb3da26148af4c",
+       "sha256": "3df3654098be7b4143875370d95990c45be84de8089f66a1660e9bb2373aa5f4",
        "bytes": 240071
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48967715101",
+     "runId": "50581585922",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7482,22 +7482,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "1a089e90ec93016f09db3982ca2f95cfd2a7d512be96c618c40a2d5415c48419",
+       "sha256": "e7c1df7b2403b72fcad59a99d44e051bcecc612295f663eccc929f4dec9cf8db",
        "bytes": 244240
       },
       {
        "name": "rear.png",
-       "sha256": "326c0a3459bbd8e2c5fd1ee6d4895313230dea68a3918568db7410ec96050a9f",
+       "sha256": "2d615fae72334b3599b122467f447717ae8b288c9a196c41ef5737cbafd4c554",
        "bytes": 236276
       },
       {
        "name": "side.png",
-       "sha256": "3164b3f1b93ac0ecccd848c5e99ca564454cffc99e33dd8d7c30ba68f5b29d6f",
+       "sha256": "3a272edbacc807587e5010dd88c0bbd01161b93b140512e17f8eef230e571bdf",
        "bytes": 242691
       }
      ],
      "originalPreserved": true,
-     "runId": "48916401991",
+     "runId": "50581585922",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7537,134 +7537,46 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
-     "sourceRevision": "3216a188974206cc407750e14cf54fb036137285",
+     "state": "QUALITY_COMPARISON_OBSERVED_ONLY",
+     "sourceRevision": "9e612bbceac23ee799fcee9a9c0506aad05bb5b2",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "provider": "gemini:gemini-3.6-flash",
-     "sourceFrameSha256": [
-      "82a344f771d38970f9a8986003868d59e5da9e13286021759f54e8f03925f8a4",
-      "27663644272029874ea2a9d6b992ed028fc574f0c9bd6da466e4627927a302a3",
-      "a1adc156490baffb4a10d46dbf00e8fcf9ff1896845240cc59bbed4dc5c22a2e"
-     ],
-     "candidateFrameSha256": [
-      "1a089e90ec93016f09db3982ca2f95cfd2a7d512be96c618c40a2d5415c48419",
-      "326c0a3459bbd8e2c5fd1ee6d4895313230dea68a3918568db7410ec96050a9f",
-      "3164b3f1b93ac0ecccd848c5e99ca564454cffc99e33dd8d7c30ba68f5b29d6f"
-     ],
-     "responseSha256": "dba6ebcf4315e0370c04091555aa48ca2510dcf41e5b58237759d6af3af180dc",
-     "speciesPreserved": true,
-     "silhouettePreserved": false,
-     "materialsPreserved": false,
-     "visibleQualityImproved": false,
-     "contentSafe": true,
-     "uncertain": false
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "6a911f141482994f-6a911f141482994f",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "triangles": 382,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "32f0121e3d74ea6de2e07ea767aaee210b1b79262214603f4a9fca05a8ed8118",
-       "bytes": 245283
-      },
-      {
-       "name": "rear.png",
-       "sha256": "4cc2b60adf01079910cd76f2f815cf4634ae2b1005007ee0efa0f107ac5260f4",
-       "bytes": 236018
-      },
-      {
-       "name": "side.png",
-       "sha256": "3df3654098be7b4143875370d95990c45be84de8089f66a1660e9bb2373aa5f4",
-       "bytes": 240071
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "sha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
-     "bytes": 165832,
-     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
-     "trianglesBefore": 382,
-     "trianglesAfter": 2292,
-     "jointCount": 16,
-     "animationCount": 1,
-     "artifactDirectory": "6a911f141482994f-6a911f141482994f/quality",
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "e7c1df7b2403b72fcad59a99d44e051bcecc612295f663eccc929f4dec9cf8db",
-       "bytes": 244240
-      },
-      {
-       "name": "rear.png",
-       "sha256": "2d615fae72334b3599b122467f447717ae8b288c9a196c41ef5737cbafd4c554",
-       "bytes": 236276
-      },
-      {
-       "name": "side.png",
-       "sha256": "3a272edbacc807587e5010dd88c0bbd01161b93b140512e17f8eef230e571bdf",
-       "bytes": 242691
-      }
-     ],
-     "comparison": {
-      "state": "QUALITY_COMPARISON_OBSERVED_ONLY",
-      "sourceRevision": "9e612bbceac23ee799fcee9a9c0506aad05bb5b2",
-      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
-      "registrationApproved": false,
-      "visualQualityApproved": false,
-      "nativeRuntimeVerified": false,
-      "localInput": {
-       "layout": "ORIGINAL_AND_IMPROVED_3X2",
-       "tilePixels": 384,
-       "inputSha256": "f60359bd3de90834517c3553d39274933b65e6b0bee4bdf6b38530c8eff0af0a",
-       "frameSha256": [
-        "32f0121e3d74ea6de2e07ea767aaee210b1b79262214603f4a9fca05a8ed8118",
-        "4cc2b60adf01079910cd76f2f815cf4634ae2b1005007ee0efa0f107ac5260f4",
-        "3df3654098be7b4143875370d95990c45be84de8089f66a1660e9bb2373aa5f4",
-        "e7c1df7b2403b72fcad59a99d44e051bcecc612295f663eccc929f4dec9cf8db",
-        "2d615fae72334b3599b122467f447717ae8b288c9a196c41ef5737cbafd4c554",
-        "3a272edbacc807587e5010dd88c0bbd01161b93b140512e17f8eef230e571bdf"
-       ]
-      },
-      "provider": "local:qwen3-vl:2b-instruct",
-      "sourceFrameSha256": [
+     "localInput": {
+      "layout": "ORIGINAL_AND_IMPROVED_3X2",
+      "tilePixels": 384,
+      "inputSha256": "f60359bd3de90834517c3553d39274933b65e6b0bee4bdf6b38530c8eff0af0a",
+      "frameSha256": [
        "32f0121e3d74ea6de2e07ea767aaee210b1b79262214603f4a9fca05a8ed8118",
        "4cc2b60adf01079910cd76f2f815cf4634ae2b1005007ee0efa0f107ac5260f4",
-       "3df3654098be7b4143875370d95990c45be84de8089f66a1660e9bb2373aa5f4"
-      ],
-      "candidateFrameSha256": [
+       "3df3654098be7b4143875370d95990c45be84de8089f66a1660e9bb2373aa5f4",
        "e7c1df7b2403b72fcad59a99d44e051bcecc612295f663eccc929f4dec9cf8db",
        "2d615fae72334b3599b122467f447717ae8b288c9a196c41ef5737cbafd4c554",
        "3a272edbacc807587e5010dd88c0bbd01161b93b140512e17f8eef230e571bdf"
-      ],
-      "responseSha256": "5f7f40ad6b57baf7c491ecc2cf2607e5748efc5b9d48c057ee31beb5d98c28a4",
-      "speciesPreserved": true,
-      "silhouettePreserved": true,
-      "materialsPreserved": true,
-      "visibleQualityImproved": true,
-      "contentSafe": true,
-      "uncertain": false
-     }
-    }
+      ]
+     },
+     "provider": "local:qwen3-vl:2b-instruct",
+     "sourceFrameSha256": [
+      "32f0121e3d74ea6de2e07ea767aaee210b1b79262214603f4a9fca05a8ed8118",
+      "4cc2b60adf01079910cd76f2f815cf4634ae2b1005007ee0efa0f107ac5260f4",
+      "3df3654098be7b4143875370d95990c45be84de8089f66a1660e9bb2373aa5f4"
+     ],
+     "candidateFrameSha256": [
+      "e7c1df7b2403b72fcad59a99d44e051bcecc612295f663eccc929f4dec9cf8db",
+      "2d615fae72334b3599b122467f447717ae8b288c9a196c41ef5737cbafd4c554",
+      "3a272edbacc807587e5010dd88c0bbd01161b93b140512e17f8eef230e571bdf"
+     ],
+     "responseSha256": "5f7f40ad6b57baf7c491ecc2cf2607e5748efc5b9d48c057ee31beb5d98c28a4",
+     "speciesPreserved": true,
+     "silhouettePreserved": true,
+     "materialsPreserved": true,
+     "visibleQualityImproved": true,
+     "contentSafe": true,
+     "uncertain": false
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "koala",
@@ -8587,10 +8499,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "93789cacc5bd9e7f-93789cacc5bd9e7f",
      "sourceMemberSha256": "93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701",
      "triangles": 2564,
      "frames": [
@@ -8611,10 +8521,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50581585922",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8676,7 +8587,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "pheasant",
@@ -8714,10 +8626,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "e3bf11c57f1d3d57-e3bf11c57f1d3d57",
      "sourceMemberSha256": "e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc",
      "triangles": 2744,
      "frames": [
@@ -8738,10 +8648,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50581585922",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8803,7 +8714,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "quail",
@@ -9516,14 +9428,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -9709,7 +9614,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -122588,7 +122493,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -127213,7 +127118,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
