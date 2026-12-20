@@ -9,10 +9,10 @@
   "derived": false,
   "projectOriginal": true,
   "externalInputs": [],
-  "sourceSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
-  "sha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
-  "sourceGitBlobSha1": "1d45cd0ed464abc9d888ccdf1fcd69ea994f5e30",
-  "bytes": 2805396,
+  "sourceSha256": "079a0a3598c87d99dfaaa208343ad784f4a80ef8e9fdfc14255f50af33f295ef",
+  "sha256": "079a0a3598c87d99dfaaa208343ad784f4a80ef8e9fdfc14255f50af33f295ef",
+  "sourceGitBlobSha1": "bc207798c363d1587cc5fcb1b677d23f68ea8d23",
+  "bytes": 2805456,
   "triangles": 2908,
   "rigBones": 28,
   "animations": [
@@ -47,9 +47,27 @@
     "https://create.roblox.com/docs/art/modeling/rigging",
     "https://create.roblox.com/docs/studio/importer"
   ],
-  "notes": "Original draft Vultur gryphus. Closed contour components, actual solid feather blades and custom FLYER bone hierarchy; weighted with up to four non-root influences. Component intersections, skin deformation, folded wings, foot planting, markers, individual animation exports and Studio import/playback remain unverified; not registration approval.",
+  "notes": "Original draft Vultur gryphus. Closed contour components, actual solid feather blades and custom FLYER bone hierarchy; weighted with up to four non-root influences. Component intersections, skin deformation, folded wings, foot planting, markers, individual animation exports and Studio import/playback remain unverified; not registration approval. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
   "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
   "publicReviewOwnerDirective": "2026-12-20",
   "commercialUseAllowed": true,
-  "redistributionAllowed": true
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
+    "previousSourceGitBlobSha1": "1d45cd0ed464abc9d888ccdf1fcd69ea994f5e30",
+    "previousRevision": "0ec346fbb66e3f368c3d3e6b5c250c5ca3e058bb",
+    "scalarBoundsConverted": 30,
+    "binaryChunkSha256": "ab66a1969f45c08d636f4b80b2c82bc9aa08ebf949908116047b5ea82e992bbc",
+    "binaryChunkHashIncludesHeader": true,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  }
 }
