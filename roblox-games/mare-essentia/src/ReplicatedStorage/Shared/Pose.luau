@@ -3885,7 +3885,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				if sevilleAge == "adult" and profile == "citizen_male"
 					and assetName == "outfit_iberia_vest_male" and registeredId == 76175992588279
 					and part:IsA("MeshPart") and part.Name == "Undyed linen"
-					and part.MeshId == "rbxassetid://124963410875998" and not part:FindFirstChildWhichIsA("Bone", true) then
+					and part.MeshId ~= "" and not part:FindFirstChildWhichIsA("Bone", true) then
 					local up = part.CFrame.UpVector
 					local alignment = up:Dot(target.CFrame.UpVector)
 					if math.abs(alignment) >= 0.99 then
