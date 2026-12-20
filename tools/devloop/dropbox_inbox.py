@@ -361,6 +361,42 @@ def owner_public_animal_review_hashes():
         return {}
 
 
+def legacy_private_goat_blob_matches(kind, fn, data, proof, digest):
+    """The original private goat receipt labels the parent blob as sourceGitBlobSha1."""
+    if (kind != "Animals" or fn != "goat_v2.glb" or proof.get("license") != "CC0-1.0"
+            or proof.get("targetAssetKey") != "Animals/goat_v2"
+            or proof.get("intakeMode") != "PRIVATE_ARCHIVE_ONLY" or proof.get("derived") is not True
+            or proof.get("registrationStatus") != "HOLD_SOURCE_REVIEW"
+            or proof.get("archiveApproved") is not True or proof.get("registrationApproved") is not False
+            or owner_public_animal_review_hashes().get("Animals/goat_v2") != digest
+            or proof.get("derivedGitBlobSha1") != blob_sha(data)):
+        return False
+    parents = proof.get("originalFiles")
+    path = "roblox-games/mare-essentia/assets/inbox-hold/Animals/gobkit-free-goat.glb"
+    if not isinstance(parents, list) or len(parents) != 1 or not isinstance(parents[0], dict):
+        return False
+    parent = parents[0]
+    if (parent.get("path") != path or parent.get("repository") != "hans1177/jaewoon-games"
+            or parent.get("commit") != "71f81a2b010db10378c19f008b5be42db4af1889"
+            or parent.get("license") != "CC0-1.0"
+            or parent.get("gitBlobSha1") != proof.get("sourceGitBlobSha1")
+            or parent.get("sha256") != proof.get("sourceDerivedSha256")):
+        return False
+    try:
+        prior = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + path],
+                                        stderr=subprocess.DEVNULL, timeout=20)
+        sidecar = json.loads(subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + path + ".license.json"],
+                                                     stderr=subprocess.DEVNULL, timeout=20))
+        return (len(prior) <= MAX_MODEL and blob_sha(prior) == parent.get("gitBlobSha1")
+                and hashlib.sha256(prior).hexdigest() == parent.get("sha256")
+                and sidecar.get("downloadedBlobSha") == parent.get("gitBlobSha1")
+                and sidecar.get("sourceSha256") == parent.get("sha256")
+                and sidecar.get("license") == "CC0-1.0" and sidecar.get("commercialUseAllowed") is True
+                and sidecar.get("source") == proof.get("source"))
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError):
+        return False
+
+
 def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_processing=False):
     """원본 증빙을 보존하고 기존 검수 기록과 실제 해시를 대조한다."""
     try:
@@ -372,7 +408,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                 or (proof.get("sourceSha256") or proof.get("sha256")) != digest
                 or any(proof.get(k) is not None and proof[k] != digest for k in ("sha256", "sourceSha256"))
                 or proof.get("bytes", proof.get("sourceSizeBytes")) != len(data)
-                or (proof.get("sourceGitBlobSha1") is not None and proof["sourceGitBlobSha1"] != blob_sha(data))):
+                or (proof.get("sourceGitBlobSha1") is not None and proof["sourceGitBlobSha1"] != blob_sha(data)
+                    and not legacy_private_goat_blob_matches(kind, fn, data, proof, digest))):
             raise ValueError("MODEL_PROOF_HASH_OR_SIZE")
         if len(data) < 20 or data[:8] != b"glTF\x02\x00\x00\x00" or int.from_bytes(data[8:12], "little") != len(data):
             raise ValueError("MODEL_PROOF_GLB_HEADER")
