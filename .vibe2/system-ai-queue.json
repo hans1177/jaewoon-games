@@ -390032,6 +390032,80 @@
       "impactComponents": null,
       "createdAt": "2026-12-20T06:17:44.277Z",
       "updatedAt": "2026-12-20T06:17:44.277Z"
+    },
+    {
+      "id": "sys-qa-source-sync-1bbd443181ded801c9c245fd",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/assets_wanted.py",
+        "tools/devloop/register_asset.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:cfc145f4451d3b79d2970d4f7beb84209c20258b",
+        "qa-auto-source-head:4a5fcc2dfd602e86121b1a0a4c43e1fde8bd1d3e",
+        "qa-auto-source-blob:c3c46c924d0fdcc8020385d939d7e2e76becb442:tools/devloop/assets_wanted.py",
+        "qa-auto-source-blob:e74a1ac5d37ac72cc51c456870c71fefd3d5fe66:tools/devloop/register_asset.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-roblox-dedicated-experience.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-56658aa2c842cd73ba267b1d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:cfc145f4451d3b79d2970d4f7beb84209c20258b",
+        "qa-auto-source-head:4a5fcc2dfd602e86121b1a0a4c43e1fde8bd1d3e",
+        "qa-auto-source-blob:7379fb4cb4658d669e9862e6fdd5c84d1e2f1572:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -392039,6 +392113,11 @@
       "runId": "50589492648",
       "head": "add6280234ecc5609f6cef7a77fa7ad40efd06eb",
       "createdAt": "2026-12-20T06:08:28.000Z"
+    },
+    {
+      "runId": "50602299948",
+      "head": "4a5fcc2dfd602e86121b1a0a4c43e1fde8bd1d3e",
+      "createdAt": "2026-12-20T08:32:03.000Z"
     }
   ]
 }
