@@ -388383,6 +388383,80 @@
       },
       "createdAt": "2026-12-20T03:35:15.128Z",
       "updatedAt": "2026-12-20T03:44:59.923Z"
+    },
+    {
+      "id": "sys-qa-source-sync-36e78383e0b7db314c97f001",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/assets_wanted.py",
+        "tools/devloop/dropbox_inbox.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:36a5bdf6c94eba5a7893ccfde7109804f0f5c37b",
+        "qa-auto-source-head:d433206ad9626112f82dab5706c346cf76749c7a",
+        "qa-auto-source-blob:f7612ff1f857c28d4ea9efa9619b8cf56e87ae9b:tools/devloop/assets_wanted.py",
+        "qa-auto-source-blob:b15dd27d12e2ea79a21f4cb1e1ad0fb797a36bbc:tools/devloop/dropbox_inbox.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-roblox-dedicated-experience.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-016655760c547cce80c1dc9f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:36a5bdf6c94eba5a7893ccfde7109804f0f5c37b",
+        "qa-auto-source-head:d433206ad9626112f82dab5706c346cf76749c7a",
+        "qa-auto-source-blob:0166b36d48a986bb8c053fcb22e20564bdcc6351:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -390410,6 +390484,11 @@
       "runId": "50575431123",
       "head": "04373251fbf122ff471dee9e3ec65b868485fee6",
       "createdAt": "2026-12-20T03:24:41.000Z"
+    },
+    {
+      "runId": "50578212621",
+      "head": "d433206ad9626112f82dab5706c346cf76749c7a",
+      "createdAt": "2026-12-20T03:57:16.000Z"
     }
   ]
 }
