@@ -49,9 +49,14 @@ local function readShoes(character)
   local shoe = character:FindFirstChild(spec.name)
   if not shoe or shoe:GetAttribute("CaptainSlotKey") ~= spec.key
    or shoe:GetAttribute("RegisteredAssetId") ~= spec.id then return nil end
+  local foot = character:FindFirstChild(if i == 1 then "LeftFoot" else "RightFoot")
+  if not foot or not foot:IsA("BasePart") then return nil end
   local found = {}
   for _, piece in ipairs(shoe:GetDescendants()) do
    if piece:IsA("MeshPart") and piece.MeshId ~= "" and piece.Transparency < 1 and requiredShoePieces[piece.Name] then
+    local joint = piece:FindFirstChildWhichIsA("WeldConstraint")
+     or piece:FindFirstChildWhichIsA("Weld") or piece:FindFirstChildWhichIsA("Motor6D")
+    if not joint or joint.Part0 ~= foot or joint.Part1 ~= piece or not joint.Enabled then return nil end
     if found[piece.Name] then return nil end
     found[piece.Name] = true
     table.insert(meshes, piece)
@@ -84,6 +89,7 @@ local function release()
  live.frame:Disconnect()
  restoreCoverage(live.under)
  restoreCoverage(live.hidden)
+ live.character:SetAttribute("MareSevilleRegionalShoesReady", nil)
  live.character:SetAttribute("MareSevilleRegionalBodyReady", nil)
  live.garment:Destroy()
  live = nil
@@ -176,10 +182,16 @@ local function mount(character, old, source)
   return shoes[1].Parent == character and shoes[2].Parent == character
  end
  local failed, loaded = false, 0
- local ok = pcall(provider.PreloadAsync, provider, preload, function(_, status)
+ local shoeReady = {}
+ for _, piece in shoeMeshes do shoeReady[piece.MeshId] = false end
+ local ok = pcall(provider.PreloadAsync, provider, preload, function(uri, status)
+  local id = tostring(uri):match("^rbxassetid://(%d+)$") or tostring(uri):match("[?&]id=(%d+)")
+  local key = id and "rbxassetid://" .. id
+  if key and shoeReady[key] ~= nil then shoeReady[key] = status == Enum.AssetFetchStatus.Success end
   if status == Enum.AssetFetchStatus.Success then loaded += 1 else failed = true end
  end)
  if not ok or failed or loaded == 0 or not eligible(character, old) or not hasSameShoes() then garment:Destroy(); return end
+ for _, ready in shoeReady do if not ready then garment:Destroy(); return end end
  garment:ScaleTo(garment:GetScale() * 0.9927473900224172)
  -- The shelf may wrap the Model. Align by the shared skeleton base, not the container pivot.
  local skeleton, silhouette
@@ -272,6 +284,8 @@ local function mount(character, old, source)
      if part:IsA("MeshPart") then hidden[part]=part.Transparency;part.Transparency=1 end
     end
     coveredReady=true
+    -- The two exact original shoes were successfully prefetched and are still attached.
+    character:SetAttribute("MareSevilleRegionalShoesReady", true)
     character:SetAttribute("MareSevilleRegionalBodyReady",true)
     print("[CaptainSevilleV37] REGIONAL_BODY_READY",registeredId,#pieces)
    end
