@@ -1272,9 +1272,9 @@
    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
-   "id": "auto-slot-am_beaver",
+   "id": "auto-slot-am_cod_grand",
    "kind": "Animals",
-   "purpose": "백과 실물 자동 배치 · am_beaver 비버 · 탐험 발견물 전용 실물(animal_small) · 필요 슬롯 1개",
+   "purpose": "백과 실물 자동 배치 · am_cod_grand 그랜드뱅크 대구 · 탐험 발견물 전용 실물(fish) · 필요 슬롯 1개",
    "status": "missing",
    "candidates": [
     "Quaternius (CC0)",
@@ -1282,7 +1282,7 @@
     "Poly Pizza CC0 모델",
     "오너 드롭박스 업로드"
    ],
-   "inboxPath": "assets/inbox/Animals/am_beaver.glb",
+   "inboxPath": "assets/inbox/Animals/am_cod_grand.glb",
    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
@@ -1333,12 +1333,16 @@
      "Materials/mat_wood_planks_worn_r"
     ],
     "RESOLVE_DYNAMIC_SLOT": [
+     "Animals/alpaca",
      "Animals/cat",
      "Animals/chicken",
      "Animals/discovery_bald_eagle",
      "Animals/discovery_panda",
      "Animals/dog-pug",
      "Animals/donkey",
+     "Animals/giraffe",
+     "Animals/goose",
+     "Animals/guinea_fowl",
      "Animals/pig",
      "Animals/pigeon",
      "CardArt/af_ahmad_baba_1615",
@@ -3455,13 +3459,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2118,
+    "RESOLVE_DYNAMIC_SLOT": 2122,
     "STATIC_REFERENCE_FOUND": 856
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2118,
+   "dynamicPrefixCandidateCount": 2122,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3493,7 +3497,7 @@
    ],
    "groups": {
     "Animals": {
-     "dynamicPrefixCandidateCount": 8,
+     "dynamicPrefixCandidateCount": 12,
      "literalOrPlacementReferenceCount": 9,
      "unresolvedReferenceCount": 0
     },
@@ -3600,8 +3604,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 2997,
-  "unused": 2606
+  "registered": 3001,
+  "unused": 2610
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -5423,6 +5427,82 @@
      "registrationApproved": true,
      "nativeRuntimeVerified": false
     },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "am_beaver",
+    "targets": [
+     "Animals/am_beaver"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_beaver.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "f6588b8cd5b17e187a3ed4567b730b082a04f58abce11b953cee766ec68e74a9",
+    "scientificIdentity": "am_beaver",
+    "directModel": true,
+    "sourceSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
+    "bytes": 3257192,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2008,
+     "jointCount": 31,
+     "animationCount": 15,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "am_beaver.glb",
+      "format": "GLB",
+      "bytes": 3257192,
+      "sha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "am_bison",
+    "targets": [
+     "Animals/am_bison"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_bison.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "71109c430eb57f70770637b032167350b21c361bc0979cefeeaa6e54cba7471d",
+    "scientificIdentity": "am_bison",
+    "directModel": true,
+    "sourceSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
+    "bytes": 3240592,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2782,
+     "jointCount": 31,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "am_bison.glb",
+      "format": "GLB",
+      "bytes": 3240592,
+      "sha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
@@ -7735,26 +7815,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "1f6bf5c7a15f838dca885a5779cee4894539c5a4",
+     "sourceRevision": "6f4ae2401bebc409e864224537236e392a013b53",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "80ea2713c8a6de14e1dab7ba46021b8a5ad03f758b9e7ecd5ed899aa60d62ab6",
+      "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
       "frameSha256": [
-       "dc1e6d08223a72417541fd10fb1fcb1e9aefefd0056cb62075f1933cd50cf3bd",
-       "a3d0dec2a25e04103ca5413413145ffbbb6c95d9efb5c6b1f20a649cc3fa5486",
-       "34dde617ca039c14f15065d9b77575585bcfdae13fcd54c60a57277889f3c1d5"
+       "33be5f8ec4dac1f725e8cc15b44dba5032156ffc22d79d173c49230e4dbda896",
+       "c527f5b8f5b8f5d55abb083f82c41d9cab470f2564f88fb4b6d9c6c77c09569a",
+       "a3e5ea1c1f87d74efb5367d34073c8b926276b83adc97a19eff07c7ebfd18640"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "dc1e6d08223a72417541fd10fb1fcb1e9aefefd0056cb62075f1933cd50cf3bd",
-      "a3d0dec2a25e04103ca5413413145ffbbb6c95d9efb5c6b1f20a649cc3fa5486",
-      "34dde617ca039c14f15065d9b77575585bcfdae13fcd54c60a57277889f3c1d5"
+      "33be5f8ec4dac1f725e8cc15b44dba5032156ffc22d79d173c49230e4dbda896",
+      "c527f5b8f5b8f5d55abb083f82c41d9cab470f2564f88fb4b6d9c6c77c09569a",
+      "a3e5ea1c1f87d74efb5367d34073c8b926276b83adc97a19eff07c7ebfd18640"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7763,7 +7843,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "triangles": 572,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "33be5f8ec4dac1f725e8cc15b44dba5032156ffc22d79d173c49230e4dbda896",
+       "bytes": 230292
+      },
+      {
+       "name": "rear.png",
+       "sha256": "c527f5b8f5b8f5d55abb083f82c41d9cab470f2564f88fb4b6d9c6c77c09569a",
+       "bytes": 223681
+      },
+      {
+       "name": "side.png",
+       "sha256": "a3e5ea1c1f87d74efb5367d34073c8b926276b83adc97a19eff07c7ebfd18640",
+       "bytes": 225409
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
+    }
    },
    {
     "name": "platypus",
@@ -8591,6 +8708,184 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
+    "name": "pac_emu",
+    "targets": [
+     "Animals/pac_emu"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_emu.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "694e630bc7cda93cac2ec3667ab3d57c701d40bf7bec8c7b6794fff5756b90fd",
+    "scientificIdentity": "pac_emu",
+    "directModel": true,
+    "sourceSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
+    "bytes": 3698460,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2212,
+     "jointCount": 24,
+     "animationCount": 14,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "pac_emu.glb",
+      "format": "GLB",
+      "bytes": 3698460,
+      "sha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "436c471fa1cc55c6-436c471fa1cc55c6",
+     "sourceMemberSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
+     "triangles": 2212,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
+       "bytes": 222985
+      },
+      {
+       "name": "rear.png",
+       "sha256": "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
+       "bytes": 219856
+      },
+      {
+       "name": "side.png",
+       "sha256": "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c",
+       "bytes": 231335
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "6f4ae2401bebc409e864224537236e392a013b53",
+     "sourceMemberSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "7601fba5d08de334c30b6257e88ce1443c4427875fef722d9bdd4e68b35eecc4",
+      "frameSha256": [
+       "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
+       "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
+       "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
+      "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
+      "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/pac_emu",
+     "sourceProofSha256": "694e630bc7cda93cac2ec3667ab3d57c701d40bf7bec8c7b6794fff5756b90fd",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/pac_emu",
+     "sourceSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
+     "sourceProofSha256": "694e630bc7cda93cac2ec3667ab3d57c701d40bf7bec8c7b6794fff5756b90fd",
+     "sourceRevision": "6f4ae2401bebc409e864224537236e392a013b53",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
+      "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
+      "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
+   },
+   {
+    "name": "pac_tasmanian_devil",
+    "targets": [
+     "Animals/pac_tasmanian_devil"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_tasmanian_devil.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "be9737fb813ebcbf5ab1b4d5fd33085169cdbf0ae7e298ae2a88b812e2f63210",
+    "scientificIdentity": "pac_tasmanian_devil",
+    "directModel": true,
+    "sourceSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+    "bytes": 3282452,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2764,
+     "jointCount": 31,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "pac_tasmanian_devil.glb",
+      "format": "GLB",
+      "bytes": 3282452,
+      "sha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
+   },
+   {
     "name": "pheasant",
     "targets": [
      "Animals/pheasant"
@@ -9022,6 +9317,120 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
+    "name": "zoo_cod",
+    "targets": [
+     "Animals/zoo_cod"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_cod.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "c839f98274c82a1d8e5860b622646b23806fe0399290d782cf039c244aeb3f8c",
+    "scientificIdentity": "zoo_cod",
+    "directModel": true,
+    "sourceSha256": "075a6fb472d9938a1aa735975cf885c0e344ccdbff3435aa7af75083d1706681",
+    "bytes": 2713204,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 1904,
+     "jointCount": 20,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_cod.glb",
+      "format": "GLB",
+      "bytes": 2713204,
+      "sha256": "075a6fb472d9938a1aa735975cf885c0e344ccdbff3435aa7af75083d1706681"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_komodo",
+    "targets": [
+     "Animals/zoo_komodo"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_komodo.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "4c21ec39b7369f93843c6229cdec5e98341329b012af4e371df7abc10248db93",
+    "scientificIdentity": "zoo_komodo",
+    "directModel": true,
+    "sourceSha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d",
+    "bytes": 4052644,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2912,
+     "jointCount": 32,
+     "animationCount": 16,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_komodo.glb",
+      "format": "GLB",
+      "bytes": 4052644,
+      "sha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_orca",
+    "targets": [
+     "Animals/zoo_orca"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_orca.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "0b691fe916a3fb338f798db129636368a0965a1c8117a23d604aa9d6db127ce4",
+    "scientificIdentity": "zoo_orca",
+    "directModel": true,
+    "sourceSha256": "7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db",
+    "bytes": 2108612,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2716,
+     "jointCount": 18,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_orca.glb",
+      "format": "GLB",
+      "bytes": 2108612,
+      "sha256": "7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
     "name": "zoo_ostrich",
     "targets": [
      "Animals/zoo_ostrich"
@@ -9088,6 +9497,196 @@
       "format": "GLB",
       "bytes": 1966136,
       "sha256": "e8fa34c267af66b8dc9c0ce66ea9401ecc22ca047e6a234874fff8a9b8ecf437"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_penguin",
+    "targets": [
+     "Animals/zoo_penguin"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_penguin.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "b76d2da86329a7ec2cb9b4ad38da3b6c56e22dcfe8e3b6b7f4c4dee26291efba",
+    "scientificIdentity": "zoo_penguin",
+    "directModel": true,
+    "sourceSha256": "a3167d6a75f249a8f0b309a95d979bba6253d2b6a68822c8e090e6739c81044d",
+    "bytes": 2774236,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2792,
+     "jointCount": 23,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_penguin.glb",
+      "format": "GLB",
+      "bytes": 2774236,
+      "sha256": "a3167d6a75f249a8f0b309a95d979bba6253d2b6a68822c8e090e6739c81044d"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_polar_bear",
+    "targets": [
+     "Animals/zoo_polar_bear"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_polar_bear.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "ddf714dd5813b8399a2969a8bcb08f90439390c5a86a24f221a7171ca84137f8",
+    "scientificIdentity": "zoo_polar_bear",
+    "directModel": true,
+    "sourceSha256": "cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657",
+    "bytes": 2809376,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2296,
+     "jointCount": 31,
+     "animationCount": 17,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_polar_bear.glb",
+      "format": "GLB",
+      "bytes": 2809376,
+      "sha256": "cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_salmon",
+    "targets": [
+     "Animals/zoo_salmon"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_salmon.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "9aaeb270cac18a78b37437f8f2b8e519d67559053084ccfbe49a7dcc4102dcea",
+    "scientificIdentity": "zoo_salmon",
+    "directModel": true,
+    "sourceSha256": "27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44",
+    "bytes": 985892,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2928,
+     "jointCount": 18,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_salmon.glb",
+      "format": "GLB",
+      "bytes": 985892,
+      "sha256": "27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_walrus",
+    "targets": [
+     "Animals/zoo_walrus"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_walrus.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "a2ee9b66413ce08b3a94a3031a3e53ca876c3f08fd01ee3259f39f85766e1c51",
+    "scientificIdentity": "zoo_walrus",
+    "directModel": true,
+    "sourceSha256": "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7",
+    "bytes": 2830132,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2768,
+     "jointCount": 20,
+     "animationCount": 15,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_walrus.glb",
+      "format": "GLB",
+      "bytes": 2830132,
+      "sha256": "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_whale_shark",
+    "targets": [
+     "Animals/zoo_whale_shark"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_whale_shark.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "145a13053918b0eae6c28293063c6502b4a3e0c97070156f8049496ca31360b0",
+    "scientificIdentity": "zoo_whale_shark",
+    "directModel": true,
+    "sourceSha256": "ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1",
+    "bytes": 2442632,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2432,
+     "jointCount": 18,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_whale_shark.glb",
+      "format": "GLB",
+      "bytes": 2442632,
+      "sha256": "ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1"
      }
     ],
     "speciesVerified": false,
@@ -9428,7 +10027,14 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+    "sourcePreview": {
+     "state": "DEFERRED_TEXTURE_ALTERNATE",
+     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
    },
    {
     "name": "oryx",
@@ -9614,7 +10220,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -122493,7 +123099,7 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -127090,7 +127696,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50581585922",
+   "runId": "50583510895",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -127101,8 +127707,13 @@
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 3,
-   "renderFailures": [],
+   "renderedCount": 2,
+   "renderFailures": [
+    {
+     "name": "pac_tasmanian_devil",
+     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
+   ],
    "deferredTextureOriginals": [
     {
      "name": "hippo",
@@ -127112,12 +127723,13 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
-   "visualObservationCount": 3,
+   "visualObservationCount": 2,
    "sceneVisualObservationCount": 0,
    "visionRoute": "LOCAL",
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
