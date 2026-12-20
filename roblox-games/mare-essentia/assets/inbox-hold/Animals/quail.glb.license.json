@@ -1,0 +1,57 @@
+{
+  "targetAssetKey": "Animals/quail",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-14",
+  "tool": "Python anatomical loft modeling, original texture atlas, shared BIRD rig and retargeted project motion",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "path": "guinea_fowl.glb",
+      "sha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348",
+      "license": "PROJECT_ORIGINAL_ART",
+      "use": "shared rig and animation only, no mesh or texture reuse"
+    }
+  ],
+  "sourceSha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
+  "sha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
+  "sourceGitBlobSha1": "dbf2941a23890abf98789f2158f1a7956df507e8",
+  "bytes": 830408,
+  "triangles": 2008,
+  "rigBones": 24,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Graze",
+    "Peck",
+    "Drink",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Fly_Flap",
+    "Groom",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "notes": "New Japanese quail anatomy and mottled plumage atlas; shared internal BIRD motion retargeted to short legs. Draft model; animation contact, species quality and native registration not verified.",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}
