@@ -476,14 +476,28 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
             if proof.get("derived") is True:
                 # 기존 내부 원본을 실제 본판에서 확인한 경우만 파생 계보를 인정한다.
                 parents = proof.get("originalFiles")
+                # Older authoring receipts pin the same provenance under file/sourceSha256,
+                # or a single derivedFrom/derivedFromSha256 pair. Never infer a missing hash.
+                if parents is None and "originalFiles" not in proof:
+                    ref = proof.get("derivedFrom")
+                    if isinstance(ref, str) and re.fullmatch(r"Animals/[a-z0-9_-]+", ref):
+                        parents = [{"path": ref.removeprefix("Animals/") + ".glb",
+                                    "sha256": proof.get("derivedFromSha256")}]
                 if not isinstance(parents, list) or not parents or len(parents) > 16:
                     return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                allowed_parents = owner_public_animal_review_hashes()
                 for parent in parents:
-                    parent_name = parent.get("path", "") if isinstance(parent, dict) else ""
-                    if (not re.fullmatch(r"[a-z0-9_-]+\.glb", parent_name)
-                            or parent.get("license") != "PROJECT_ORIGINAL_ART"
-                            or parent.get("sha256") == digest
-                            or owner_public_animal_review_hashes().get("Animals/" + parent_name[:-4]) != parent.get("sha256")):
+                    if not isinstance(parent, dict):
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parent_name = parent.get("path", parent.get("file"))
+                    parent_hash = parent.get("sha256", parent.get("sourceSha256"))
+                    if (not isinstance(parent_name, str) or not re.fullmatch(r"[a-z0-9_-]+\.glb", parent_name)
+                            or not isinstance(parent_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", parent_hash)
+                            or any(parent[k] != parent_name for k in ("file", "path") if k in parent)
+                            or any(parent[k] != parent_hash for k in ("sha256", "sourceSha256") if k in parent)
+                            or ("license" in parent and parent["license"] != "PROJECT_ORIGINAL_ART")
+                            or parent_hash == digest
+                            or allowed_parents.get("Animals/" + parent_name[:-4]) != parent_hash):
                         return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
                     matched = False
                     for directory in ("inbox-hold/Animals", "inbox/Animals", "animals"):
@@ -491,8 +505,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                         try:
                             prior = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base], timeout=20, stderr=subprocess.DEVNULL)
                             prior_proof = json.loads(subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base + ".license.json"], timeout=20, stderr=subprocess.DEVNULL))
-                            if (len(prior) <= 5_000_000 and hashlib.sha256(prior).hexdigest() == parent["sha256"]
-                                    and prior_proof.get("sourceSha256") == parent["sha256"]
+                            if (len(prior) <= 5_000_000 and hashlib.sha256(prior).hexdigest() == parent_hash
+                                    and prior_proof.get("sourceSha256") == parent_hash
                                     and prior_proof.get("sourceGitBlobSha1") == blob_sha(prior)
                                     and prior_proof.get("projectOriginal") is True and prior_proof.get("license") == "PROJECT_ORIGINAL_ART"
                                     and prior_proof.get("externalInputs") == []):
