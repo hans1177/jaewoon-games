@@ -3883,7 +3883,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				-- Preserve the exact original Seville vest neckline; tuck its lower edge under the sash.
 				-- These verified resident profiles use two registered vest models.
 				local tuckSevilleLinen = (sevilleAge == "adult" or (sevilleAge == "elder" and profile == "citizen_official_female")) and (
-					((profile == "citizen_male" or profile == "citizen_artisan_male" or profile == "citizen_official_male")
+					((profile == "citizen_male" or profile == "citizen_artisan_male" or profile == "citizen_official_male" or profile == "citizen_guard_male")
 						and assetName == "outfit_iberia_vest_male" and registeredId == 76175992588279)
 					or ((profile == "citizen_female" or profile == "citizen_official_female")
 						and assetName == "outfit_iberia_vest_female" and registeredId == 90708610127473))
