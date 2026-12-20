@@ -11867,15 +11867,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_bengal_tiger.glb": {
       "content_hash": "35476e14d65fd0f6365a19ff70c58a5c5ee78a10cc20c920d71f24a61ca9d1cf",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T11:48Z",
       "kind": "Animals",
       "proof_hash": [
         "0cde1a26258510f62735ec40415881f3b243ca2f75ce6542ff863c4c1dc12b6a"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_bengal_tiger.glb",
       "sha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 TigerRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/leopard.glb": {
       "content_hash": "d1c27b976a9bf89895a01ec2c565787af5599a57c6cc46ce7bebb88d3fd3ded5",
@@ -12023,15 +12023,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_arctic_fox.glb": {
       "content_hash": "ab2be85dac5e9d39907c22afd647c2f9a649cb651565046c91823a5e3872b0b5",
-      "at": "2026-12-20T06:07Z",
+      "at": "2026-12-20T11:48Z",
       "kind": "Animals",
       "proof_hash": [
         "0b33ecaa71935937e6ba38ed49b51c7c76e1acd35e3af16e73c44834ccc9ac7b"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_arctic_fox.glb",
       "sha256": "3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 Arctic fox winter fur 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_walrus.glb": {
       "content_hash": "57b33e5ff43ec8c00bf9c1d4886d308cf1df58a6c2aa482b2854bdd59d0d0580",
@@ -13963,15 +13963,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_barracuda.glb": {
       "content_hash": "8a729c0e8e172cd9931479011060036bb157eb41a6aa0a228ce1a3320e5cf7f1",
-      "at": "2026-12-20T10:17Z",
+      "at": "2026-12-20T11:49Z",
       "kind": "Animals",
       "proof_hash": [
         "ca0f5d4b9510214368fd25c3b1843e21ed46347eeb0fa84e357079eb807d53b0"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_barracuda.glb",
       "sha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 텍스처 barracuda_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Walk (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_mackerel.glb": {
       "content_hash": "1cb0f68d314100de1007f41fe22f5c944e1a1b765e459f4f3b0992ce0a5bff3d",
