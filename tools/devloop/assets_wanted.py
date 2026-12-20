@@ -4178,7 +4178,9 @@ def render_animal_review_candidates(report, out):
             if row not in selected and row not in deferred:
                 # 같은 동물 슬롯의 서로 다른 원본은 한 실행에서 중복 렌더하지 않는다.
                 if not row.get("sceneKind") and any(
-                        not other.get("sceneKind") and set(row["targets"]) & set(other["targets"])
+                        not other.get("sceneKind") and
+                        {key.removeprefix("Animals/") for key in row["targets"]} &
+                        {key.removeprefix("Animals/") for key in other["targets"]}
                         for other in selected):
                     continue
                 selected.append(row)
