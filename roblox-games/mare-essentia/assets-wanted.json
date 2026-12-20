@@ -5656,26 +5656,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "fce654722a0c851121642908e5f2115b43c700ed7cdcc4105f47b69c420c971f",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50604664045",
+     "runId": "50635181071",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "fce654722a0c851121642908e5f2115b43c700ed7cdcc4105f47b69c420c971f",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "beaver",
@@ -7674,22 +7663,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d61a53fce590c4ab1f0b2c838ab255fba02737d4a2f02161064013118c1378ab",
+       "sha256": "9bfa29a19aa89221007b4421bd6e8af1fc95eafaacfcf67b4f93e81c4a3cb633",
        "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "74ca5fd20521980bd90b16e9aab1f35a38ad2a17a3ed36beaaf4633da1044d9c",
+       "sha256": "3a4d83e5274d6680c6dac57647dda16bf693e024f821def988af6f7ad01adcc7",
        "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "c5b36faa05a0565f80ffe59b0b4201461abe6a07838e1da5eed467952971d505",
+       "sha256": "4c79bc34443c3e8bddc119cfffa11881a177bff438a4085bed2a6b08b1560d9c",
        "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50634313745",
+     "runId": "50635181071",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7700,7 +7689,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50634313745",
+     "runId": "50635181071",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7736,44 +7725,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "9bfa29a19aa89221007b4421bd6e8af1fc95eafaacfcf67b4f93e81c4a3cb633",
-       "bytes": 230292
-      },
-      {
-       "name": "rear.png",
-       "sha256": "3a4d83e5274d6680c6dac57647dda16bf693e024f821def988af6f7ad01adcc7",
-       "bytes": 223681
-      },
-      {
-       "name": "side.png",
-       "sha256": "4c79bc34443c3e8bddc119cfffa11881a177bff438a4085bed2a6b08b1560d9c",
-       "bytes": 225409
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8203,10 +8155,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "801728729e843f74-801728729e843f74",
      "sourceMemberSha256": "801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f",
      "triangles": 2764,
      "frames": [
@@ -8227,10 +8177,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50635181071",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8292,7 +8243,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_albatross",
@@ -8745,133 +8697,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "zoo_sperm_whale",
-    "targets": [
-     "Animals/zoo_sperm_whale"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_sperm_whale.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "38cfe31b51f6897f057a89c45ef122972b8ef1ddd805fdc4f85b2634010f940a",
-    "scientificIdentity": "Physeter macrocephalus (adult sperm whale)",
-    "directModel": true,
-    "sourceSha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
-    "bytes": 2755992,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2780,
-     "jointCount": 10,
-     "animationCount": 6,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_sperm_whale.glb",
-      "format": "GLB",
-      "bytes": 2755992,
-      "sha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
-     "triangles": 2780,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "95ee0482d212d6d5b1fd5b7ffd340a5d925da76f982e982de59bcccd5f6a0bd7",
-       "bytes": 216666
-      },
-      {
-       "name": "rear.png",
-       "sha256": "7dce6a009d8fb29fe39d698b0146176a99f810e7c597db316aa13f5cd375defa",
-       "bytes": 215333
-      },
-      {
-       "name": "side.png",
-       "sha256": "4a11c387135f3de75c17ef7cc5dc43aeb9471aeba6770ae74a790e7379836e95",
-       "bytes": 206474
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50630961190",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "a518ee2a6d05202bf0608ccebb2614139565a2e6",
-     "sourceMemberSha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "c6717058d249a82fc18c2c8e35b0ccfa1f70abc40bed5e17f7a562fb9b582c8a",
-      "frameSha256": [
-       "95ee0482d212d6d5b1fd5b7ffd340a5d925da76f982e982de59bcccd5f6a0bd7",
-       "7dce6a009d8fb29fe39d698b0146176a99f810e7c597db316aa13f5cd375defa",
-       "4a11c387135f3de75c17ef7cc5dc43aeb9471aeba6770ae74a790e7379836e95"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "95ee0482d212d6d5b1fd5b7ffd340a5d925da76f982e982de59bcccd5f6a0bd7",
-      "7dce6a009d8fb29fe39d698b0146176a99f810e7c597db316aa13f5cd375defa",
-      "4a11c387135f3de75c17ef7cc5dc43aeb9471aeba6770ae74a790e7379836e95"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_sperm_whale",
-     "sourceProofSha256": "38cfe31b51f6897f057a89c45ef122972b8ef1ddd805fdc4f85b2634010f940a",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_sperm_whale",
-     "sourceSha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
-     "sourceProofSha256": "38cfe31b51f6897f057a89c45ef122972b8ef1ddd805fdc4f85b2634010f940a",
-     "sourceRevision": "a518ee2a6d05202bf0608ccebb2614139565a2e6",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "95ee0482d212d6d5b1fd5b7ffd340a5d925da76f982e982de59bcccd5f6a0bd7",
-      "7dce6a009d8fb29fe39d698b0146176a99f810e7c597db316aa13f5cd375defa",
-      "4a11c387135f3de75c17ef7cc5dc43aeb9471aeba6770ae74a790e7379836e95"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "penguin",
     "targets": [
      "zoo_penguin"
@@ -8969,14 +8794,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -9162,16 +8980,16 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 185,
-    "plannedAnimalSlots": 2035,
+    "speciesCount": 186,
+    "plannedAnimalSlots": 2046,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 484,
-     "MISSING_ORIGINAL": 1408,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 485,
+     "MISSING_ORIGINAL": 1418,
      "SOURCE_INSPECTION_PENDING": 143
     },
     "residentWorkTargets": [
@@ -19740,6 +19558,70 @@
        },
        {
         "assetKey": "Motion/zoo_sea_eagle_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "zoo_sperm_whale",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_sperm_whale",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "ascend",
+         "cruise",
+         "dive",
+         "surfacerest",
+         "turnleft",
+         "turnright"
+        ],
+        "jointCount": 10
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_sperm_whale_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sperm_whale_death",
         "state": "MISSING_ORIGINAL"
        }
       ]
@@ -125181,7 +125063,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129811,7 +129693,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
