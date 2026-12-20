@@ -614084,11 +614084,147 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ea620b584b1bde80eeeba37a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20187",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "26b721977533ba6c1a0c8566c80c87fb175aac38",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20187,
+        "baseBranch": "main",
+        "headBranch": "mare-held-animal-asset-scope",
+        "baseSha": "26b721977533ba6c1a0c8566c80c87fb175aac38",
+        "headSha": "c4c542af71aa2097f1e312f7410e7346ea789311",
+        "mergeCommitSha": "0189ab769915c76e8d528300faf12007b43db641",
+        "mergedAt": "2026-12-20T15:05:40Z",
+        "authorLogin": "hans1177",
+        "titleHash": "39298610bf24909610eaea75473eb7720c02d63ea33ddcb80152baa3d88ee771",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-held-animal-asset-scope",
+        "candidateSha": "c4c542af71aa2097f1e312f7410e7346ea789311"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 665,
+        "deletedLineCount": 79,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_kiwi.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_kiwi.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_albatross.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_albatross.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_salmon.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_salmon.glb.license.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/auto_placement_needed.csv",
+          "roblox-games/mare-essentia/tests/run.sh"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_kiwi.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_albatross.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_salmon.glb.license.json",
+          "roblox-games/mare-essentia/tests/run.sh"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20187",
+        "merge-commit:0189ab769915c76e8d528300faf12007b43db641",
+        "base-main:26b721977533ba6c1a0c8566c80c87fb175aac38"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4485
+    "total": 4486
   }
 }
