@@ -3380,6 +3380,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 					end
 				end
 				skin:SetAttribute("NpcFaceClearanceShift", shiftZ)
+				-- Keep both original Iberian hair meshes, but point the rear loop away from the face.
+				if sevilleTorso and model:GetAttribute("Age") == "child" and not regionalHeadwear
+					and assetName == "hair_iberia_female" and registeredId == 132316894346623 then
+					local fiber = skin:FindFirstChild("hair_fiber_0_hair_iberia_female", true)
+					local trim = skin:FindFirstChild("hair_trim_1_hair_iberia_female", true)
+					if fiber and fiber:IsA("MeshPart") and fiber.MeshId == "rbxassetid://114271127334171"
+						and trim and trim:IsA("MeshPart") and trim.MeshId == "rbxassetid://119440878473437" then
+						local center = target.CFrame:PointToObjectSpace(fiber.Position)
+						local turn = CFrame.new(0, target.Size.Y * 0.04, 2 * center.Z)
+							* CFrame.Angles(0, math.pi, 0)
+						skin:PivotTo(target.CFrame * turn * target.CFrame:ToObjectSpace(skin:GetPivot()))
+					end
+				end
 			end
 			-- [기존 장신구 층 간격] 이미 착용된 가시 헤어·허리 복장의 실제 경계를 관절 좌표에서 비교한다.
 			-- 모자 전체를 머리 위로 띄우거나 원본 머리를 숨기지 않고 작은 장식만 제한적으로 바깥으로 이동한다.
