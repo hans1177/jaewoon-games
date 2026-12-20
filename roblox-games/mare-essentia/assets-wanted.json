@@ -7663,22 +7663,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "bf47d29343cf138f10a96e175cd4c41eaca8da79fc01ceebb1d079be3150b08b",
+       "sha256": "0efb6a947e90fbabf447af389588ef8e4da72ad92e863347ce2bec00d4eccf6e",
        "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "9af5bcd4e946472cb71704727b196a3e8a618d97697eca70ed4fe470e5daa08a",
+       "sha256": "5d6e1617603b91aa3d472844100ea9f1ad4286bf6b34bacd4cb224038672921a",
        "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "bd490706ceda2d30b58ff0e2d43a8c12da6b7c7f67efb593b0c54224ffc04b2d",
+       "sha256": "d0fbf4645df0c1b29dfb8c53fc0a1f5286c5b996854f5626b7e9ca2c663c1294",
        "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50624255634",
+     "runId": "50626164486",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7689,7 +7689,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50624255634",
+     "runId": "50626164486",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7725,44 +7725,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "0efb6a947e90fbabf447af389588ef8e4da72ad92e863347ce2bec00d4eccf6e",
-       "bytes": 230292
-      },
-      {
-       "name": "rear.png",
-       "sha256": "5d6e1617603b91aa3d472844100ea9f1ad4286bf6b34bacd4cb224038672921a",
-       "bytes": 223681
-      },
-      {
-       "name": "side.png",
-       "sha256": "d0fbf4645df0c1b29dfb8c53fc0a1f5286c5b996854f5626b7e9ca2c663c1294",
-       "bytes": 225409
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8507,133 +8470,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "zoo_mackerel",
-    "targets": [
-     "Animals/zoo_mackerel"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_mackerel.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "704b319c91f40f3dc5f028a1b28e6f229c9c911ce9bf77eb1a2b4663e04fc4b5",
-    "scientificIdentity": "zoo_mackerel",
-    "directModel": true,
-    "sourceSha256": "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3",
-    "bytes": 2708012,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2200,
-     "jointCount": 18,
-     "animationCount": 12,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_mackerel.glb",
-      "format": "GLB",
-      "bytes": 2708012,
-      "sha256": "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3",
-     "triangles": 2200,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "113b35e61f159a8611bbcf304aa27f7048b929170e401207c5635ce463e88504",
-       "bytes": 224534
-      },
-      {
-       "name": "rear.png",
-       "sha256": "1e81ae54124930d5cf3d880a49b7923eeb4c07d42261996f89c6892611cf872f",
-       "bytes": 222353
-      },
-      {
-       "name": "side.png",
-       "sha256": "2a846ea3c047c30738554cc31701f14f1bbf1f7be78ba444448c8a1712d486f2",
-       "bytes": 209119
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50622295996",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "9e929615d8b49c3ba34d63c8ee1949b960e394b2",
-     "sourceMemberSha256": "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "07bd43345ed2a6fcbdbc340ccd59d8b8a2ba9fc088e21e37c25a935a7b17bad1",
-      "frameSha256": [
-       "113b35e61f159a8611bbcf304aa27f7048b929170e401207c5635ce463e88504",
-       "1e81ae54124930d5cf3d880a49b7923eeb4c07d42261996f89c6892611cf872f",
-       "2a846ea3c047c30738554cc31701f14f1bbf1f7be78ba444448c8a1712d486f2"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "113b35e61f159a8611bbcf304aa27f7048b929170e401207c5635ce463e88504",
-      "1e81ae54124930d5cf3d880a49b7923eeb4c07d42261996f89c6892611cf872f",
-      "2a846ea3c047c30738554cc31701f14f1bbf1f7be78ba444448c8a1712d486f2"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_mackerel",
-     "sourceProofSha256": "704b319c91f40f3dc5f028a1b28e6f229c9c911ce9bf77eb1a2b4663e04fc4b5",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_mackerel",
-     "sourceSha256": "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3",
-     "sourceProofSha256": "704b319c91f40f3dc5f028a1b28e6f229c9c911ce9bf77eb1a2b4663e04fc4b5",
-     "sourceRevision": "9e929615d8b49c3ba34d63c8ee1949b960e394b2",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "113b35e61f159a8611bbcf304aa27f7048b929170e401207c5635ce463e88504",
-      "1e81ae54124930d5cf3d880a49b7923eeb4c07d42261996f89c6892611cf872f",
-      "2a846ea3c047c30738554cc31701f14f1bbf1f7be78ba444448c8a1712d486f2"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "zoo_mahi",
     "targets": [
      "Animals/zoo_mahi"
@@ -8846,10 +8682,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "7b1657d835d0d0ab-7b1657d835d0d0ab",
      "sourceMemberSha256": "7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db",
      "triangles": 2716,
      "frames": [
@@ -8870,10 +8704,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50626164486",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8935,7 +8770,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_oryx",
@@ -8973,20 +8809,19 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDER_FAILED_RETRY",
+     "sourceMemberSha256": "062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217",
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+     "runId": "50626164486",
+     "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "sourceMemberSha256": "062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+     "nativeRuntimeVerified": false
+    },
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_ostrich",
@@ -9402,14 +9237,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -9595,16 +9423,16 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 176,
-    "plannedAnimalSlots": 1936,
+    "speciesCount": 177,
+    "plannedAnimalSlots": 1947,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 430,
-     "MISSING_ORIGINAL": 1363,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 438,
+     "MISSING_ORIGINAL": 1366,
      "SOURCE_INSPECTION_PENDING": 143
     },
     "residentWorkTargets": [
@@ -19610,6 +19438,76 @@
        },
        {
         "assetKey": "Motion/zoo_komodo_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_mackerel",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_mackerel",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "flee_start",
+         "hit",
+         "idle",
+         "idle_look",
+         "swim",
+         "swim_fast",
+         "swim_slow",
+         "turn_l",
+         "turn_r"
+        ],
+        "jointCount": 18
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_mackerel_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_mackerel_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
@@ -124990,7 +124888,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129620,7 +129518,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
