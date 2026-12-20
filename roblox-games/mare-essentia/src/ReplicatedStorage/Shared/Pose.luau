@@ -2294,8 +2294,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			sevilleTrouserAsset, sevilleTrouserMesh = "male_peasant_legs", "Male_Peasant_Legs"
 		end
 	end
-	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
-	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild("Female_Peasant_Body", true)
+	local sevilleFemaleSailor = sevilleAge == "adult" and profile == "citizen_sailor_female"
+		and model:GetAttribute("AppearanceGender") == "female"
+	local sevilleFemaleShirtAsset = if sevilleFemaleSailor then "female_ranger_body" else "female_peasant_body"
+	local sevilleFemaleShirtName = if sevilleFemaleSailor then "Female_Ranger_Body" else "Female_Peasant_Body"
+	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_" .. sevilleFemaleShirtAsset .. "_UpperTorso")
+	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild(sevilleFemaleShirtName, true)
 	local sevilleElder = sevilleAge == "elder" and profile == "citizen_male"
 		and sevilleTrouserAsset == "male_peasant_legs"
 	local sevillePeasantMale = (sevilleAge == "child" or sevilleElder) and sevilleTrouserAsset == "male_peasant_legs"
@@ -4211,7 +4215,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	-- Never hide torso/shirt until all four real sleeve surfaces and all registered vest pieces are visible.
 	if sevilleTorso and sevilleTorso:IsA("BasePart") and sevilleShirt and sevilleShirt:IsA("MeshPart")
 		and AssetIds["People/outfit_iberia_vest_female"] == 90708610127473
-		and AssetIds["People/female_peasant_body"] == 75668482035149 then
+		and AssetIds["People/" .. sevilleFemaleShirtAsset] == (if sevilleFemaleSailor then 92796913415554 else 75668482035149) then
 		local vest = model:FindFirstChild("R15Asset_outfit_iberia_vest_female_UpperTorso")
 		local cleanVest = vest ~= nil
 		for _, limbName in { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
