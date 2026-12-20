@@ -4152,6 +4152,11 @@ def render_animal_review_candidates(report, out):
                        and row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True
                        and row.get("sourceVisualObservation", {}).get("state") not in
                            ("VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED")]
+    # 먼저 아직 관찰하지 않은 제작 원본을 순환한다. 같은 실패가 신규 원본의
+    # 두 자리를 반복 점유하지 않도록 기존 회차 순서는 각 그룹 안에서 유지한다.
+    project_pending.sort(key=lambda row: (
+        bool(row.get("priorRenderRetry") or row.get("sourceVisualObservation")),
+        int(row.get("lastSourcePreview", {}).get("runId") or "0")))
     for pool, limit in ((project_pending, 2), (quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (remaining, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:

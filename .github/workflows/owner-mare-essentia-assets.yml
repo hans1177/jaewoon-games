@@ -1934,19 +1934,9 @@ jobs:
             fi
             python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Monsters --prefix="$name.glb"
           done
-          # 기존 가축 원본 승격: 검수 완료 쌍만 처리한다.
-          for src in roblox-games/mare-essentia/assets/inbox/Animals/*.glb; do
-            [[ -f "$src" ]] || continue
-            name="${src##*/}"; name="${name%.glb}"
-            dest="roblox-games/mare-essentia/assets/animals/$name.glb"
-            [[ -f "$src" && -f "$src.license.json" ]] || continue
-            jq -e '.source=="owner-directed-original-production" and .registrationStatus=="APPROVED_SOURCE_VISUAL_FIT"' "$src.license.json" >/dev/null || continue
-            if [[ -e "$dest" || -e "$dest.license.json" ]]; then
-              cmp -s "$src" "$dest" && cmp -s "$src.license.json" "$dest.license.json" || { echo "::error::MARE_ANIMAL_DESTINATION_CONFLICT:$name"; exit 1; }
-              continue
-            fi
-            python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Animals --prefix="$name.glb"
-          done
+          # 승인된 동물을 한 번에 승격한다. 기존 검수·중복·해시 조건은 그대로,
+          # 개별 거부는 inbox에 유지하고 다른 동물과 항구 등록을 중단하지 않는다.
+          python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Animals --allow-partial
           python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Town --port-assets --allow-partial
           if compgen -G 'roblox-games/mare-essentia/assets/inbox/Terrain/veg_*.glb' >/dev/null; then
             python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Terrain --prefix=veg_
