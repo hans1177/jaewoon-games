@@ -2291,7 +2291,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	end
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
 	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild("Female_Peasant_Body", true)
-	for _, part in { sevilleTorso, sevilleShirt } do
+	local sevilleBoy = childTrouserAsset == "male_peasant_legs"
+		and AssetIds["People/male_peasant_body"] == 125018174386482
+	local sevilleBoyUnderlayer = sevilleBoy and model:FindFirstChild("R15Asset_male_peasant_body_UpperTorso")
+	for _, part in { sevilleTorso, sevilleShirt, sevilleBoyUnderlayer and sevilleBoyUnderlayer:FindFirstChild("Male_Peasant_Body", true) } do
 		if part and part:IsA("BasePart") then
 			local original = part:GetAttribute("MareBeforeSevilleVest")
 			if type(original) == "number" then
@@ -4219,6 +4222,32 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			for _, part in { sevilleTorso, sevilleShirt } do
 				part:SetAttribute("MareBeforeSevilleVest", part.LocalTransparencyModifier)
 				part.LocalTransparencyModifier = 1
+			end
+		end
+	end
+	-- Seville boys retain the block torso. Suppress only the duplicate shirt,
+	-- and only once the original fitted vest is actually attached.
+	if sevilleBoy and sevilleTorso and sevilleTorso:IsA("BasePart")
+		and sevilleTorso.Transparency < 0.95 and sevilleTorso.LocalTransparencyModifier < 0.95
+		and AssetIds["People/outfit_iberia_vest_male"] == 76175992588279 then
+		local layer = model:FindFirstChild("R15Asset_male_peasant_body_UpperTorso")
+		local shirt = layer and layer:FindFirstChild("Male_Peasant_Body", true)
+		local vest = model:FindFirstChild("R15Asset_outfit_iberia_vest_male_UpperTorso")
+		if shirt and shirt:IsA("MeshPart") and shirt.MeshId ~= "" and vest then
+			local readyVest = true
+			for _, name in { "Undyed linen", "Charcoal wool", "Gold woven braid", "Crimson wool", "Aged brass" } do
+				local piece = vest:FindFirstChild(name, true)
+				local joint = piece and piece:FindFirstChildWhichIsA("WeldConstraint")
+				if not piece or not piece:IsA("MeshPart") or piece.MeshId == "" or piece.Transparency >= 0.95
+					or piece.LocalTransparencyModifier >= 0.95 or not joint or not joint.Enabled
+					or joint.Part0 ~= sevilleTorso or joint.Part1 ~= piece then
+					readyVest = false
+					break
+				end
+			end
+			if readyVest then
+				shirt:SetAttribute("MareBeforeSevilleVest", shirt.LocalTransparencyModifier)
+				shirt.LocalTransparencyModifier = 1
 			end
 		end
 	end
