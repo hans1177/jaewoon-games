@@ -59,6 +59,7 @@ return {
 	["Animals/zoo_penguin"] = 114902349317524,
 	["Animals/zoo_polar_bear"] = 119244466055235,
 	["Animals/zoo_sea_eagle"] = 71865568297370,
+	["Animals/zoo_sperm_whale"] = 84211114915120,
 	["Animals/zoo_squid_giant"] = 92702054882490,
 	["Animals/zoo_swordfish"] = 125329703849467,
 	["Animals/zoo_walrus"] = 120822355077133,
