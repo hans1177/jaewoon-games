@@ -1,21 +1,21 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-17 04:32 UTC
+갱신: 2026-12-20 03:22 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 52 |
+| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 57 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 11 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 80 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
-| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 29 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 14 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
 | Town | MODEL_PROOF_INVALID | 1 |
@@ -26,6 +26,44 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T03:21Z | `/Vibe2Transfer/inbox/Animals/zoo_swordfish.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T03:21Z | `/Vibe2Transfer/inbox/Animals/zoo_mahi.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T03:21Z | `/Vibe2Transfer/inbox/Animals/zoo_sperm_whale.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T03:21Z | `/Vibe2Transfer/inbox/Animals/zoo_squid_giant.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T03:21Z | `/Vibe2Transfer/inbox/Animals/zoo_sea_eagle.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 156개; 겹친 점 많음 3660 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 172개; 겹친 점 많음 5580 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_west_africa_far.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 479개; 뒤집힌 면 의심 161변; 겹친 점 많음 18826 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_spice_islands_far.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 500개; 뒤집힌 면 의심 1550변; 겹친 점 많음 24448 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_swahili_far.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 86개; 뒤집힌 면 의심 542변; 겹친 점 많음 22297 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 92개; 뒤집힌 면 의심 1650변; 겹친 점 많음 8894 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_red_sea_mid.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 48개; 겹친 점 많음 5863 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_south_china_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 172개; 뒤집힌 면 의심 882변; 겹친 점 많음 12382 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_south_pacific_mid.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 80개; 겹친 점 많음 7328 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_spice_islands_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 37개; 뒤집힌 면 의심 929변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 295개; 뒤집힌 면 의심 186변; 겹친 점 많음 15027 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_west_africa_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 81개; 뒤집힌 면 의심 186변; 겹친 점 많음 10446 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 226개; 뒤집힌 면 의심 480변; 겹친 점 많음 11225 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 163개; 뒤집힌 면 의심 129변; 겹친 점 많음 10192 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_swahili_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 219개; 뒤집힌 면 의심 1046변; 겹친 점 많음 14112 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/phi_scientific_method.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/phy_magnetism.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/good_tea.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/relic_compass.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/good_porcelain.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/am_silver_ore_potosi.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/wx_thunderstorm.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/ast_old_observer.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/chem_indigo.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/site_pompeii.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/min_vesuvius.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/bot_new_seeds.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/geo_fisherman_tale.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/geo_dogger_bank.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/zoo_narwhal.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/bot_flax.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/relic_hansa_seal.png` | 후보 반입 |  |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/CardArt/relic_viking_helm.png` | 후보 반입 |  |
 | 2026-12-17T04:31Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 355개; 뒤집힌 면 의심 1440변; 겹친 점 많음 13500 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T04:31Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 148개; 뒤집힌 면 의심 1352변; 겹친 점 많음 10593 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-17T04:15Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 90개; 겹친 점 많음 5524 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -68,41 +106,3 @@
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_skate.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_crane.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_cuttlefish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_crab_hermit.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_great_zimbabwe.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_taj_agra.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_hampi.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_sanchi.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_iron_pillar.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_borobudur.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_bagan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_malacca_fort.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_angkor.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_himeji.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_zheng_he_fleet.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_scroll_painting.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_forbidden_city.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_tenochtitlan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_chichen_itza.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_teotihuacan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_tides.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_sextant.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_viking_ship.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_swedish_iron.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_dejima.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_woodblock.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_garnet.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_agate.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_zanzibar_stone.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_copper_native.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_limestone_cenote.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_pepper_vine.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_silver_ore.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_banyan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_clove_tree.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_aztec_calendar.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_copper_ingot.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_coconut.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_mangrove.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_falun_copper.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_cochin_nets.png` | 후보 반입 |  |
