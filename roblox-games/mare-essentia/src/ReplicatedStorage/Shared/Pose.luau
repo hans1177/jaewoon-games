@@ -2280,18 +2280,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local sevilleTorso = if not captainGender and citizenResident and model:GetAttribute("AppearancePortId") == "seville"
 		then model:FindFirstChild("UpperTorso") else nil
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, false) end
-	local childTrouserAsset, childTrouserMesh
-	if sevilleTorso and model:GetAttribute("Age") == "child" then
+	local sevilleTrouserAsset, sevilleTrouserMesh
+	local sevilleAge = sevilleTorso and model:GetAttribute("Age")
+	if sevilleAge == "child" or sevilleAge == "adult" or sevilleAge == "elder" then
 		local gender = model:GetAttribute("AppearanceGender")
 		if gender == "female" and AssetIds["People/female_peasant_legs"] == 120661924560347 then
-			childTrouserAsset, childTrouserMesh = "female_peasant_legs", "Female_Peasant_Legs"
-		elseif gender == "male" and AssetIds["People/male_peasant_legs"] == 107749500660440 then
-			childTrouserAsset, childTrouserMesh = "male_peasant_legs", "Male_Peasant_Legs"
+			sevilleTrouserAsset, sevilleTrouserMesh = "female_peasant_legs", "Female_Peasant_Legs"
+		elseif gender == "male" and sevilleAge ~= "adult" and AssetIds["People/male_peasant_legs"] == 107749500660440 then
+			sevilleTrouserAsset, sevilleTrouserMesh = "male_peasant_legs", "Male_Peasant_Legs"
 		end
 	end
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
 	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild("Female_Peasant_Body", true)
-	local sevilleBoy = childTrouserAsset == "male_peasant_legs"
+	local sevilleBoy = sevilleAge == "child" and sevilleTrouserAsset == "male_peasant_legs"
 		and AssetIds["People/male_peasant_body"] == 125018174386482
 	local sevilleBoyUnderlayer = sevilleBoy and model:FindFirstChild("R15Asset_male_peasant_body_UpperTorso")
 	for _, part in { sevilleTorso, sevilleShirt, sevilleBoyUnderlayer and sevilleBoyUnderlayer:FindFirstChild("Male_Peasant_Body", true) } do
@@ -2993,12 +2994,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
 		end
 		local equipped = model:FindFirstChild(slotName)
-		if equipped and childTrouserAsset and childTrouserMesh and assetName == childTrouserAsset then
-			local overlay = equipped:FindFirstChild(childTrouserMesh, true)
-			local saved = overlay and overlay:GetAttribute("MareBeforeSevilleChildTrouser")
+		if equipped and sevilleTrouserAsset and sevilleTrouserMesh and assetName == sevilleTrouserAsset then
+			local overlay = equipped:FindFirstChild(sevilleTrouserMesh, true)
+			local saved = overlay and overlay:GetAttribute("MareBeforeSevilleTrouser")
 			if overlay and overlay:IsA("MeshPart") and type(saved) == "number" then
 				overlay.LocalTransparencyModifier = saved
-				overlay:SetAttribute("MareBeforeSevilleChildTrouser", nil)
+				overlay:SetAttribute("MareBeforeSevilleTrouser", nil)
 			end
 		end
 		local previousHead = nil
@@ -4296,12 +4297,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		end
 	end
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, true) end
-	-- Leave the dyed block trousers visible when the exact duplicate child layer cuts through them.
-	if childTrouserAsset and childTrouserMesh then
-		local layer = model:FindFirstChild("R15Asset_" .. childTrouserAsset .. "_UpperTorso")
-		local mesh = layer and layer:FindFirstChild(childTrouserMesh, true)
+	-- Leave the dyed block trousers visible when the exact duplicate peasant layer cuts through them.
+	if sevilleTrouserAsset and sevilleTrouserMesh then
+		local layer = model:FindFirstChild("R15Asset_" .. sevilleTrouserAsset .. "_UpperTorso")
+		local mesh = layer and layer:FindFirstChild(sevilleTrouserMesh, true)
 		if mesh and mesh:IsA("MeshPart") and mesh.MeshId ~= "" then
-			local previous = mesh:GetAttribute("MareBeforeSevilleChildTrouser")
+			local previous = mesh:GetAttribute("MareBeforeSevilleTrouser")
 			local tint = model:GetAttribute("NpcTrouserTint")
 			local dyedBase = typeof(tint) == "Color3"
 			for _, name in { "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" } do
@@ -4314,12 +4315,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			end
 			if dyedBase then
 				if type(previous) ~= "number" then
-					mesh:SetAttribute("MareBeforeSevilleChildTrouser", mesh.LocalTransparencyModifier)
+					mesh:SetAttribute("MareBeforeSevilleTrouser", mesh.LocalTransparencyModifier)
 				end
 				mesh.LocalTransparencyModifier = 1
 			elseif type(previous) == "number" then
 				mesh.LocalTransparencyModifier = previous
-				mesh:SetAttribute("MareBeforeSevilleChildTrouser", nil)
+				mesh:SetAttribute("MareBeforeSevilleTrouser", nil)
 			end
 		end
 	end
