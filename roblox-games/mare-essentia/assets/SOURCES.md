@@ -3606,3 +3606,7 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `animals/` | reindeer.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | quail.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_sea_eagle.glb | Jaewoon Games / ChatGPT original modeling · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | water_buffalo.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | yak.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | rhino.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | wolf.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |

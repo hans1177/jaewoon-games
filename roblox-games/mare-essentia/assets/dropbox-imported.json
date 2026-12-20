@@ -11663,27 +11663,27 @@
     },
     "/Vibe2Transfer/inbox/Animals/water_buffalo.glb": {
       "content_hash": "77c06ba71185a753dd2c9e799a9f393c1d0fa8d147e82dfd33fd9fbd4f312158",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T11:01Z",
       "kind": "Animals",
       "proof_hash": [
         "41ee5764611db39396e57c87170b974b9e92c35759d1a096f7952cd02b4da372"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "water_buffalo.glb",
       "sha256": "dcfb126b561774944d5e42157ceee0c3e7ada295758cf4495634c6ca81e10231",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 BuffaloRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/yak.glb": {
       "content_hash": "675a811a3df1b5ac4fb62226166248650b1661e78027c435148ddaa847b81cef",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T11:01Z",
       "kind": "Animals",
       "proof_hash": [
         "a7c573653a73e488a4176b4b4ab5c877689dd42ded91bbe1044366706f3173b4"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "yak.glb",
       "sha256": "e85fdb0b43849233b791b712a41906f88f09c692ad4efcebc2618632c45b781c",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 YakRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/alpaca.glb": {
       "content_hash": "b11e4a747b1c296d1c83f8ac267fa26b7526a2774fedffa21410ea56ad16c9ed",
@@ -11807,15 +11807,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/rhino.glb": {
       "content_hash": "d3a33b92588a233c542adf8cc4954945f6cf016c8f501ab47ebf5f9f00ddc1e0",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T11:01Z",
       "kind": "Animals",
       "proof_hash": [
         "c319fd5099586bccce9f3f5e59e431185d13fc4e5061f3ddda98d792c932287c"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "rhino.glb",
       "sha256": "e1b3cf916e3fb27dee34677bc784f765c650722d14209304982a0087ad41bf21",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 떠 있는 작은 조각 12개; 텍스처 RhinoRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_hippo.glb": {
       "content_hash": "edb0c5ca281f1e2e98c294cca5d5fc9c1b674e24ec696f6017cacfa5d8f93dea",
@@ -11939,15 +11939,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/wolf.glb": {
       "content_hash": "ab7659d9ec556ec8eb44c8c282193d3e260b847477c6bd4ee87ae394e062f6fd",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T11:01Z",
       "kind": "Animals",
       "proof_hash": [
         "b06b44a0a3e5b2a0e7b61bfbc9fa7d47be07b37761a923b1f25d00ee1306716a"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "wolf.glb",
       "sha256": "fb27a470c100ab8bbe09367969819354348c0476c0c1025ed75e8b407b3ab3a3",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 Fur base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/brown_bear.glb": {
       "content_hash": "bf92e5ec2e1e70b1e28a3c7c0b45db999206f1ea7b149656ef72cb4e4a018f49",
