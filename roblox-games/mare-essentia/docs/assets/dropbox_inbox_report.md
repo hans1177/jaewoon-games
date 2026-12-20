@@ -1,12 +1,12 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 03:22 UTC
+갱신: 2026-12-20 03:37 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 57 |
+| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 58 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 11 |
 | Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
@@ -26,6 +26,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T03:37Z | `/Vibe2Transfer/inbox/Animals/am_turtle_green.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T03:21Z | `/Vibe2Transfer/inbox/Animals/zoo_swordfish.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T03:21Z | `/Vibe2Transfer/inbox/Animals/zoo_mahi.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T03:21Z | `/Vibe2Transfer/inbox/Animals/zoo_sperm_whale.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
@@ -105,4 +106,3 @@
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_seahorse.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_skate.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
 | 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_crane.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_cuttlefish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
