@@ -98,8 +98,8 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/am_flamingo_carib` `f848c15e7cccc756c27f993fb78c5fe9443b6124241f925525e5f93bb803634c`
 - `Animals/am_hummingbird` `faded52e30694cac190b3ee65254d1469bb87078dad54ce2b4886b7c52f15fb0`
 - `Animals/am_jaguar` `bb3f9afe00d1a75c41f66664d83af300f420b026a09b2e5e321239a4ba90358b`
-- `Animals/am_macaw` `1c38bb3e4bee1a7116d177290627cf0e500cb26a89ca57ae0b66871b696a65c4`
-- `Animals/am_moose` `70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a`
+- `Animals/am_macaw` `0a0a13427285895c617a06ad1b406f22ee7a11ec40d82cac50227a8f673313ec`
+- `Animals/am_moose` `5e52a85831bf081f669adcf3d4e988dc10934dd1193b64c6f0a6c77bea639104`
 - `Animals/am_sloth` `80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d`
 - `Animals/am_toucan` `fce654722a0c851121642908e5f2115b43c700ed7cdcc4105f47b69c420c971f`
 - `Animals/am_turtle_green` `83f2ed20befffefed6d06e5264130137bce946a7730f3344feefad81622a166b`
