@@ -5303,133 +5303,6 @@
   "targetCount": 104,
   "candidates": [
    {
-    "name": "alpaca",
-    "targets": [
-     "Animals/alpaca"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/alpaca.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "3222f5e5aee276f2c8064e6855157d6a26f5e0ff47d9b92fcf8aee40db78fd99",
-    "scientificIdentity": "alpaca",
-    "directModel": true,
-    "sourceSha256": "f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5",
-    "bytes": 1928392,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2546,
-     "jointCount": 31,
-     "animationCount": 13,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "alpaca.glb",
-      "format": "GLB",
-      "bytes": 1928392,
-      "sha256": "f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5",
-     "triangles": 2546,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "3c2cc6177da023ac6606bd0ec5ddb58f5ea9d2a887a3beebb3ec5fda4db689f6",
-       "bytes": 232609
-      },
-      {
-       "name": "rear.png",
-       "sha256": "1208645d4ddf82ee96f53049ff1832972dcd945dad83056874c4b15ca223cdc2",
-       "bytes": 226564
-      },
-      {
-       "name": "side.png",
-       "sha256": "e3e9986ada5bce2436add13f94d5f8f3452c51dc771c295ac51b3fffa5c3e0b6",
-       "bytes": 234625
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50580107146",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "1b1d2452453cd73acd831dc4966763e2458f147a",
-     "sourceMemberSha256": "f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "d0d6787038b9d1305e5171904dae2e9ecfec88db2c8564db469f1c08d6f117f4",
-      "frameSha256": [
-       "3c2cc6177da023ac6606bd0ec5ddb58f5ea9d2a887a3beebb3ec5fda4db689f6",
-       "1208645d4ddf82ee96f53049ff1832972dcd945dad83056874c4b15ca223cdc2",
-       "e3e9986ada5bce2436add13f94d5f8f3452c51dc771c295ac51b3fffa5c3e0b6"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "3c2cc6177da023ac6606bd0ec5ddb58f5ea9d2a887a3beebb3ec5fda4db689f6",
-      "1208645d4ddf82ee96f53049ff1832972dcd945dad83056874c4b15ca223cdc2",
-      "e3e9986ada5bce2436add13f94d5f8f3452c51dc771c295ac51b3fffa5c3e0b6"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/alpaca",
-     "sourceProofSha256": "3222f5e5aee276f2c8064e6855157d6a26f5e0ff47d9b92fcf8aee40db78fd99",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/alpaca",
-     "sourceSha256": "f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5",
-     "sourceProofSha256": "3222f5e5aee276f2c8064e6855157d6a26f5e0ff47d9b92fcf8aee40db78fd99",
-     "sourceRevision": "1b1d2452453cd73acd831dc4966763e2458f147a",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "3c2cc6177da023ac6606bd0ec5ddb58f5ea9d2a887a3beebb3ec5fda4db689f6",
-      "1208645d4ddf82ee96f53049ff1832972dcd945dad83056874c4b15ca223cdc2",
-      "e3e9986ada5bce2436add13f94d5f8f3452c51dc771c295ac51b3fffa5c3e0b6"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "am_beaver",
     "targets": [
      "Animals/am_beaver"
@@ -5655,133 +5528,6 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "giraffe",
-    "targets": [
-     "Animals/giraffe"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/giraffe.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "05a7ddb40e45608d39dc7a3f9fbec13b8d1f2536e748fc0ba1b6e3f35f54a9e8",
-    "scientificIdentity": "giraffe",
-    "directModel": true,
-    "sourceSha256": "b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5",
-    "bytes": 1957008,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2756,
-     "jointCount": 32,
-     "animationCount": 13,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "giraffe.glb",
-      "format": "GLB",
-      "bytes": 1957008,
-      "sha256": "b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5",
-     "triangles": 2756,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "e15acac1ae15b6ea7a7a4f9af15b39839ad1b8b4240ccc879304c7d552baf3a3",
-       "bytes": 229936
-      },
-      {
-       "name": "rear.png",
-       "sha256": "bfc7a1eed3a7ad2c892108c822be0494cb603b084827e7bd09c934d6112b592d",
-       "bytes": 224401
-      },
-      {
-       "name": "side.png",
-       "sha256": "da86253dc16b86eb250b34fd71c61930c1b4874ab84cfb205d8aa71c51e9a622",
-       "bytes": 232709
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50580107146",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "1b1d2452453cd73acd831dc4966763e2458f147a",
-     "sourceMemberSha256": "b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "7f1f602f2881521753a1d94274e272512c761a753a2936b1bdb893af7268b134",
-      "frameSha256": [
-       "e15acac1ae15b6ea7a7a4f9af15b39839ad1b8b4240ccc879304c7d552baf3a3",
-       "bfc7a1eed3a7ad2c892108c822be0494cb603b084827e7bd09c934d6112b592d",
-       "da86253dc16b86eb250b34fd71c61930c1b4874ab84cfb205d8aa71c51e9a622"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "e15acac1ae15b6ea7a7a4f9af15b39839ad1b8b4240ccc879304c7d552baf3a3",
-      "bfc7a1eed3a7ad2c892108c822be0494cb603b084827e7bd09c934d6112b592d",
-      "da86253dc16b86eb250b34fd71c61930c1b4874ab84cfb205d8aa71c51e9a622"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/giraffe",
-     "sourceProofSha256": "05a7ddb40e45608d39dc7a3f9fbec13b8d1f2536e748fc0ba1b6e3f35f54a9e8",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/giraffe",
-     "sourceSha256": "b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5",
-     "sourceProofSha256": "05a7ddb40e45608d39dc7a3f9fbec13b8d1f2536e748fc0ba1b6e3f35f54a9e8",
-     "sourceRevision": "1b1d2452453cd73acd831dc4966763e2458f147a",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "e15acac1ae15b6ea7a7a4f9af15b39839ad1b8b4240ccc879304c7d552baf3a3",
-      "bfc7a1eed3a7ad2c892108c822be0494cb603b084827e7bd09c934d6112b592d",
-      "da86253dc16b86eb250b34fd71c61930c1b4874ab84cfb205d8aa71c51e9a622"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
@@ -7781,22 +7527,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "dc1e6d08223a72417541fd10fb1fcb1e9aefefd0056cb62075f1933cd50cf3bd",
-       "bytes": 230229
+       "sha256": "33be5f8ec4dac1f725e8cc15b44dba5032156ffc22d79d173c49230e4dbda896",
+       "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "a3d0dec2a25e04103ca5413413145ffbbb6c95d9efb5c6b1f20a649cc3fa5486",
-       "bytes": 223581
+       "sha256": "c527f5b8f5b8f5d55abb083f82c41d9cab470f2564f88fb4b6d9c6c77c09569a",
+       "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "34dde617ca039c14f15065d9b77575585bcfdae13fcd54c60a57277889f3c1d5",
-       "bytes": 225367
+       "sha256": "a3e5ea1c1f87d74efb5367d34073c8b926276b83adc97a19eff07c7ebfd18640",
+       "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50578212649",
+     "runId": "50583510895",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7807,7 +7553,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50578212649",
+     "runId": "50583510895",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7843,44 +7589,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "33be5f8ec4dac1f725e8cc15b44dba5032156ffc22d79d173c49230e4dbda896",
-       "bytes": 230292
-      },
-      {
-       "name": "rear.png",
-       "sha256": "c527f5b8f5b8f5d55abb083f82c41d9cab470f2564f88fb4b6d9c6c77c09569a",
-       "bytes": 223681
-      },
-      {
-       "name": "side.png",
-       "sha256": "a3e5ea1c1f87d74efb5367d34073c8b926276b83adc97a19eff07c7ebfd18640",
-       "bytes": 225409
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8173,260 +7882,6 @@
      "mobileGeometryWithinBudget": false
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
-   },
-   {
-    "name": "goose",
-    "targets": [
-     "Animals/goose"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/goose.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "60fc1945a8fcc5bfd321f393cbad718c31b11bd4859c230ac0061fc8b9973921",
-    "scientificIdentity": "goose",
-    "directModel": true,
-    "sourceSha256": "2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479",
-    "bytes": 2364508,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2396,
-     "jointCount": 24,
-     "animationCount": 15,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "goose.glb",
-      "format": "GLB",
-      "bytes": 2364508,
-      "sha256": "2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479",
-     "triangles": 2396,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "4414f8c8f0015299ebb412769cc42ca65a0cab59e6f52c54b395f55f5099964f",
-       "bytes": 225251
-      },
-      {
-       "name": "rear.png",
-       "sha256": "29da4fa74f26ef33779e171f2106957cc424fa3a9dca8f25ba3e8edd9c038aaa",
-       "bytes": 220984
-      },
-      {
-       "name": "side.png",
-       "sha256": "46d3de20b0c13e233899fd96f21f548ef9ee3448cfcf24234fc67d07743bb3ec",
-       "bytes": 226283
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50581410496",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "bd2e186d596a3b3854c724c8b535529f45dc46ed",
-     "sourceMemberSha256": "2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "942f8297dc09a449bedbb2ae23f0aa9ef8b3fbcacfec06a1c31887d6c4bb1b0e",
-      "frameSha256": [
-       "4414f8c8f0015299ebb412769cc42ca65a0cab59e6f52c54b395f55f5099964f",
-       "29da4fa74f26ef33779e171f2106957cc424fa3a9dca8f25ba3e8edd9c038aaa",
-       "46d3de20b0c13e233899fd96f21f548ef9ee3448cfcf24234fc67d07743bb3ec"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "4414f8c8f0015299ebb412769cc42ca65a0cab59e6f52c54b395f55f5099964f",
-      "29da4fa74f26ef33779e171f2106957cc424fa3a9dca8f25ba3e8edd9c038aaa",
-      "46d3de20b0c13e233899fd96f21f548ef9ee3448cfcf24234fc67d07743bb3ec"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/goose",
-     "sourceProofSha256": "60fc1945a8fcc5bfd321f393cbad718c31b11bd4859c230ac0061fc8b9973921",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/goose",
-     "sourceSha256": "2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479",
-     "sourceProofSha256": "60fc1945a8fcc5bfd321f393cbad718c31b11bd4859c230ac0061fc8b9973921",
-     "sourceRevision": "bd2e186d596a3b3854c724c8b535529f45dc46ed",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "4414f8c8f0015299ebb412769cc42ca65a0cab59e6f52c54b395f55f5099964f",
-      "29da4fa74f26ef33779e171f2106957cc424fa3a9dca8f25ba3e8edd9c038aaa",
-      "46d3de20b0c13e233899fd96f21f548ef9ee3448cfcf24234fc67d07743bb3ec"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "guinea_fowl",
-    "targets": [
-     "Animals/guinea_fowl"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/guinea_fowl.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "63ad8571f6e9aa905e38d723a51743cf254f9e8b303f737567f732610d2d06c5",
-    "scientificIdentity": "guinea_fowl",
-    "directModel": true,
-    "sourceSha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348",
-    "bytes": 2067544,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2792,
-     "jointCount": 24,
-     "animationCount": 15,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "guinea_fowl.glb",
-      "format": "GLB",
-      "bytes": 2067544,
-      "sha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348",
-     "triangles": 2792,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "9e8b29dba68d834e530ff60973738adb360ea3be7851f17c1c62e638e753fd02",
-       "bytes": 244883
-      },
-      {
-       "name": "rear.png",
-       "sha256": "8a6507a0fcb32288dbb51178359c820f07d7920fae76fedb49ac7ba015d29a13",
-       "bytes": 237535
-      },
-      {
-       "name": "side.png",
-       "sha256": "31d8c4a037a82c5dacb026730ef8eaf787c0fc1e4b0e653eb65b95306a54641a",
-       "bytes": 248078
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50581410496",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "bd2e186d596a3b3854c724c8b535529f45dc46ed",
-     "sourceMemberSha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "51a80db85cce57cf4dea6a581fb9b2e01c8b632ed7701badb12e9dd095ba1ae0",
-      "frameSha256": [
-       "9e8b29dba68d834e530ff60973738adb360ea3be7851f17c1c62e638e753fd02",
-       "8a6507a0fcb32288dbb51178359c820f07d7920fae76fedb49ac7ba015d29a13",
-       "31d8c4a037a82c5dacb026730ef8eaf787c0fc1e4b0e653eb65b95306a54641a"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "9e8b29dba68d834e530ff60973738adb360ea3be7851f17c1c62e638e753fd02",
-      "8a6507a0fcb32288dbb51178359c820f07d7920fae76fedb49ac7ba015d29a13",
-      "31d8c4a037a82c5dacb026730ef8eaf787c0fc1e4b0e653eb65b95306a54641a"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/guinea_fowl",
-     "sourceProofSha256": "63ad8571f6e9aa905e38d723a51743cf254f9e8b303f737567f732610d2d06c5",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/guinea_fowl",
-     "sourceSha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348",
-     "sourceProofSha256": "63ad8571f6e9aa905e38d723a51743cf254f9e8b303f737567f732610d2d06c5",
-     "sourceRevision": "bd2e186d596a3b3854c724c8b535529f45dc46ed",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "9e8b29dba68d834e530ff60973738adb360ea3be7851f17c1c62e638e753fd02",
-      "8a6507a0fcb32288dbb51178359c820f07d7920fae76fedb49ac7ba015d29a13",
-      "31d8c4a037a82c5dacb026730ef8eaf787c0fc1e4b0e653eb65b95306a54641a"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "guinea_pig",
@@ -8743,10 +8198,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "436c471fa1cc55c6-436c471fa1cc55c6",
      "sourceMemberSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
      "triangles": 2212,
      "frames": [
@@ -8767,10 +8220,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50583510895",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8832,7 +8286,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "pac_tasmanian_devil",
@@ -8870,20 +8325,19 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDER_FAILED_RETRY",
+     "sourceMemberSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+     "runId": "50583510895",
+     "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "sourceMemberSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+     "nativeRuntimeVerified": false
+    },
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "pheasant",
@@ -10027,14 +9481,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -10220,16 +9667,16 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 142,
-    "plannedAnimalSlots": 1562,
+    "speciesCount": 146,
+    "plannedAnimalSlots": 1606,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 82,
-     "MISSING_ORIGINAL": 1337,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 124,
+     "MISSING_ORIGINAL": 1339,
      "SOURCE_INSPECTION_PENDING": 143
     },
     "residentWorkTargets": [
@@ -10294,6 +9741,77 @@
        {
         "assetKey": "Motion/albatross_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "alpaca",
+      "sources": [
+       {
+        "assetKey": "Animals/alpaca",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "gallop",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "tail_swish",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/alpaca_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/alpaca_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/alpaca_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -13240,6 +12758,77 @@
       ]
      },
      {
+      "species": "giraffe",
+      "sources": [
+       {
+        "assetKey": "Animals/giraffe",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "browse",
+         "death",
+         "drink",
+         "flee_start",
+         "gallop",
+         "hit",
+         "idle",
+         "idle_look",
+         "tail_swish",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 32
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/giraffe_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giraffe_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/giraffe_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "goat",
       "sources": [],
       "assets": [
@@ -13290,6 +12879,79 @@
       ]
      },
      {
+      "species": "goose",
+      "sources": [
+       {
+        "assetKey": "Animals/goose",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "fly_flap",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "peck",
+         "run",
+         "swim_slow",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 24
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/goose_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/goose_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "great_barrier_fish",
       "sources": [],
       "assets": [
@@ -13336,6 +12998,79 @@
        {
         "assetKey": "Motion/great_barrier_fish_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "guinea_fowl",
+      "sources": [
+       {
+        "assetKey": "Animals/guinea_fowl",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "fly_flap",
+         "graze",
+         "groom",
+         "hit",
+         "idle",
+         "idle_look",
+         "peck",
+         "run",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 24
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/guinea_fowl_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/guinea_fowl_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -123099,7 +122834,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -127729,7 +127464,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
