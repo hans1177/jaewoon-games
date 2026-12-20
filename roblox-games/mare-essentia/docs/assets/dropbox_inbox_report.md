@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 12:07 UTC
+갱신: 2026-12-20 12:23 UTC
 
 ## 전체 대기·재검사
 
@@ -9,7 +9,7 @@
 | Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 10 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 3 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
-| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 29 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 28 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -27,6 +27,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T12:23Z | `/Vibe2Transfer/inbox/Animals/zoo_mackerel.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 mackerel_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T12:07Z | `/Vibe2Transfer/inbox/Animals/zoo_flying_fish.glb` | 후보 반입 | 경고 3: 텍스처 flying_fish_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Walk (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T11:49Z | `/Vibe2Transfer/inbox/Animals/zoo_barracuda.glb` | 후보 반입 | 경고 3: 텍스처 barracuda_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Walk (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T11:48Z | `/Vibe2Transfer/inbox/Animals/zoo_bengal_tiger.glb` | 후보 반입 | 경고 1: 텍스처 TigerRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -46,7 +47,6 @@
 | 2026-12-20T10:38Z | `/Vibe2Transfer/inbox/Animals/reindeer.glb` | 후보 반입 | 경고 2: 뒤집힌 면 의심 404변; 텍스처 ReindeerRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T10:38Z | `/Vibe2Transfer/inbox/Animals/quail.glb` | 후보 반입 | 경고 2: 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.17초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T10:38Z | `/Vibe2Transfer/inbox/Animals/zoo_sea_eagle.glb` | 후보 반입 | 경고 10: 떠 있는 작은 조각 52개; 텍스처 body_normal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 head_color 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-20T10:17Z | `/Vibe2Transfer/inbox/Animals/zoo_mackerel.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T10:16Z | `/Vibe2Transfer/inbox/Animals/brown_bear.glb` | 후보 반입 | 경고 2: 텍스처 Fur base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T10:16Z | `/Vibe2Transfer/inbox/Animals/pac_marine_iguana.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 18개; 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T10:16Z | `/Vibe2Transfer/inbox/Animals/pac_kangaroo.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 10개; 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |

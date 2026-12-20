@@ -13975,15 +13975,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_mackerel.glb": {
       "content_hash": "1cb0f68d314100de1007f41fe22f5c944e1a1b765e459f4f3b0992ce0a5bff3d",
-      "at": "2026-12-20T10:17Z",
+      "at": "2026-12-20T12:23Z",
       "kind": "Animals",
       "proof_hash": [
         "f5a5260be73167cec75ff549d273505dd37666f1a4ddf176e7acb1095a46828a"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_mackerel.glb",
       "sha256": "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 mackerel_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_flying_fish.glb": {
       "content_hash": "ec4012cbaa77101b13a5d533777817d35952a04836310c3aa4e0eb85436962ca",
