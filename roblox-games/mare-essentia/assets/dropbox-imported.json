@@ -11951,15 +11951,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/brown_bear.glb": {
       "content_hash": "bf92e5ec2e1e70b1e28a3c7c0b45db999206f1ea7b149656ef72cb4e4a018f49",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T10:16Z",
       "kind": "Animals",
       "proof_hash": [
         "3dce8f700c3e1576321a983f4dd19ed563e78d99959da221bff474eecdfd5939"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "brown_bear.glb",
       "sha256": "1e05833a4f8f1477440e52dc7cda4c3282be65792cdd1cbf73e69f0c66c4208e",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 Fur base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_polar_bear.glb": {
       "content_hash": "80cde43b8b5e0ba7d934fbfc62e949fa3412ab7c08f94e0c30c4d1e756b822a2",
@@ -12107,15 +12107,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/pac_marine_iguana.glb": {
       "content_hash": "87ccc8ae70385a7787fc075db076fae5540ab67a845d9c76f25a5e1f8fe0fe4a",
-      "at": "2026-12-20T06:07Z",
+      "at": "2026-12-20T10:16Z",
       "kind": "Animals",
       "proof_hash": [
         "5f0fe8dcf19d12313137b75fac3c5c435ee4e80e43d0d34aadf9ecc4a686d22b"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "pac_marine_iguana.glb",
       "sha256": "3b59745c41d4895161db325f15234136053b34d05e5b3e3b1ff31776a5cb33a8",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 18개; 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/am_beaver.glb": {
       "content_hash": "10706f4eef4220335f0eb8ab29f8b71a39bec52a8193a0646a4f91c863526abd",
@@ -12215,27 +12215,27 @@
     },
     "/Vibe2Transfer/inbox/Animals/pac_kangaroo.glb": {
       "content_hash": "b9950410a837a6811e3d20ab6e78f8faa4657241047eebb605bb7d0e0d243b6a",
-      "at": "2026-12-20T06:37Z",
+      "at": "2026-12-20T10:16Z",
       "kind": "Animals",
       "proof_hash": [
         "af61fbe464808bc51fef18c9495cde7cbe2da4c78a62048e712495fd92de6f25"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "pac_kangaroo.glb",
       "sha256": "abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 10개; 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/pac_koala.glb": {
       "content_hash": "b9df359bdb8ff86391b15576d9942a12f23c19f1f42899d465a1e7657bc3780e",
-      "at": "2026-12-20T06:37Z",
+      "at": "2026-12-20T10:16Z",
       "kind": "Animals",
       "proof_hash": [
         "935f918bb10b72b2b06be0b455e383125d4c073b17423259e47847a284de1f91"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "pac_koala.glb",
       "sha256": "8bae3721e8412e38f7c79b4a793d0688e232f095fa9923d1750b23bbc7ab9c49",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 Koala fur albedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Koala roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/pac_platypus.glb": {
       "content_hash": "250c51beedbb672c2b0d0a5170b191bf5d734c3c2e11d6e3d01ed69a36a945f0",
@@ -13960,6 +13960,54 @@
       "file": "zoo_gannet.glb",
       "sha256": "28194233344a7d51c4a92eae13bcfae9388aa195321204bd08930e00486316fc",
       "reason": "MODEL_PROJECT_ORIGINAL_PROOF_INVALID"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_barracuda.glb": {
+      "content_hash": "8a729c0e8e172cd9931479011060036bb157eb41a6aa0a228ce1a3320e5cf7f1",
+      "at": "2026-12-20T10:17Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "ca0f5d4b9510214368fd25c3b1843e21ed46347eeb0fa84e357079eb807d53b0"
+      ],
+      "status": "pending_model_proof",
+      "file": "zoo_barracuda.glb",
+      "sha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_mackerel.glb": {
+      "content_hash": "1cb0f68d314100de1007f41fe22f5c944e1a1b765e459f4f3b0992ce0a5bff3d",
+      "at": "2026-12-20T10:17Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "f5a5260be73167cec75ff549d273505dd37666f1a4ddf176e7acb1095a46828a"
+      ],
+      "status": "pending_model_proof",
+      "file": "zoo_mackerel.glb",
+      "sha256": "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_flying_fish.glb": {
+      "content_hash": "ec4012cbaa77101b13a5d533777817d35952a04836310c3aa4e0eb85436962ca",
+      "at": "2026-12-20T10:17Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "9926c45e316b0458934d89af46d8bbd3e027da0776d8f50d1eefcf30d283873c"
+      ],
+      "status": "private_archive_only",
+      "file": "zoo_flying_fish.glb",
+      "sha256": "3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a",
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_crab_hermit.glb": {
+      "content_hash": "07546c63f31e50f252b3c92a982ab73e862fcfb1f0d18d10cec80c656597e168",
+      "at": "2026-12-20T10:17Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "3bd73696c6dc9a355abb63323053ded686e00e42ede2bda30bec9dedf6862b0c"
+      ],
+      "status": "private_archive_only",
+      "file": "zoo_crab_hermit.glb",
+      "sha256": "5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42",
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     }
   }
 }
