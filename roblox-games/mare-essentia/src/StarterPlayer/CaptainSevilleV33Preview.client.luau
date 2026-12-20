@@ -73,6 +73,7 @@ local live, pending, lastAttempt
 local function eligible(character, old)
  return character and player.Character == character and character.Parent and old and old.Parent == character
   and character:GetAttribute("CaptainSevilleV33Pilot") == true
+  and character:GetAttribute("CaptainDesiredPortrait") == "hv2:spain:01"
   and character:GetAttribute("MareOfficialRigJoints") == 52
   and old:GetAttribute("CaptainSourceKey") == "captain_source_spain"
   and old:GetAttribute("RegisteredAssetId") == 70900542964633
@@ -82,9 +83,8 @@ local function release()
  if not live then return end
  live.frame:Disconnect()
  restoreCoverage(live.under)
- for part, transparency in live.hidden do
-  if part.Parent and part.LocalTransparencyModifier == 1 then part.LocalTransparencyModifier = transparency end
- end
+ restoreCoverage(live.hidden)
+ live.character:SetAttribute("MareSevilleRegionalBodyReady", nil)
  live.garment:Destroy()
  live = nil
 end
@@ -207,6 +207,7 @@ local function mount(character, old, source)
   end)
  end
  local enteredAt, resetAt
+ local coveredReady=false
  local function update()
   if not eligible(character, old) or not root.Parent or not hasSameShoes() then
    release()
@@ -217,15 +218,15 @@ local function mount(character, old, source)
   local walking = camera and camera.CameraType == Enum.CameraType.Custom
    and camera.CameraSubject == human and not root.Anchored
   if not walking then
-   enteredAt, resetAt = nil, nil
+   enteredAt, resetAt, coveredReady = nil, nil, false
    if garment.Parent then
     restoreCoverage(under)
+    restoreCoverage(hidden)
+    character:SetAttribute("MareSevilleRegionalBodyReady", nil)
     garment.Parent = nil
     for _, weld in welds do weld:Destroy() end
     table.clear(welds)
     for _, part in parts do part.Anchored = true end
-    for part, transparency in hidden do if part.Parent then part.LocalTransparencyModifier = transparency end end
-    table.clear(hidden)
    end
    return
   end
@@ -252,20 +253,28 @@ local function mount(character, old, source)
     part.Anchored = false
    end
    garment.Parent = character
-   -- Leave hands, face, accessories, joints, and collision unchanged.
-   -- Mask only redundant visible body surfaces covered in this specific V37 outfit.
-   for _, body in ipairs(covered) do
-    under[body] = body.Transparency
-    body.Transparency = 1
-   end
-   for _, part in old:GetDescendants() do
-    if part:IsA("MeshPart") then
-     hidden[part] = part.LocalTransparencyModifier
-     part.LocalTransparencyModifier = 1
-    end
-   end
   elseif now - resetAt >= 0.45 then
-   Skin.apply(rows)
+   local posed=pcall(Skin.apply,rows)
+   if not posed then release();return end
+   if not coveredReady then
+    for _, part in pieces do
+     if not part:IsDescendantOf(garment) or part.Transparency>=.95 or part.LocalTransparencyModifier>=.95
+      or (part.Position-root.Position).Magnitude>12 then
+      warn("[CaptainSevilleV37] FIT_REJECTED",part.Name)
+      release()
+      return
+     end
+    end
+    -- Common owns LocalTransparencyModifier of the old outfit; this preview owns Transparency.
+    -- The common torso/legs remain mounted for rollback; shoes, bonnet, hair and hands are untouched.
+    for _, body in covered do under[body]=body.Transparency;body.Transparency=1 end
+    for _, part in old:GetDescendants() do
+     if part:IsA("MeshPart") then hidden[part]=part.Transparency;part.Transparency=1 end
+    end
+    coveredReady=true
+    character:SetAttribute("MareSevilleRegionalBodyReady",true)
+    print("[CaptainSevilleV37] REGIONAL_BODY_READY",registeredId,#pieces)
+   end
    if mapsReady and not mapsApplied and garment.Parent == character then
     for part in originalMaterials do
      if not part:IsDescendantOf(garment) then return end
@@ -278,7 +287,7 @@ local function mount(character, old, source)
   end
  end
  -- Read the solved AnimationConstraint body poses, not the previous positions.
- live = {garment = garment, hidden = hidden, under = under, frame = RunService.PostSimulation:Connect(update)}
+ live = {character = character, garment = garment, hidden = hidden, under = under, frame = RunService.PostSimulation:Connect(update)}
 end
 
 while script.Parent do
