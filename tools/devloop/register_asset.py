@@ -312,6 +312,8 @@ scoped_london = kind_filter == "Town" and prefix_filter == "london_"
 scoped_vegetation = kind_filter == "Terrain" and prefix_filter == "veg_"
 scoped_busan = kind_filter == "Town" and prefix_filter in {"busan_landmark_base.glb", "busan_landmark_full.glb", "busan_palace.glb"}
 scoped_port = kind_filter == "Town" and "--port-assets" in sys.argv
+scoped_animals = (kind_filter == "Animals" and not prefix_filter and "--allow-partial" in sys.argv
+                  and os.path.basename(os.path.normpath(root)) == "mare-essentia")
 port_names = set()
 if scoped_port:
     if prefix_filter or os.path.basename(os.path.normpath(root)) != "mare-essentia":
@@ -336,7 +338,7 @@ if scoped_port:
         sys.exit("MARE_PORT_SLOTS_EMPTY")
 scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port
 # 정식 등록 워크플로만 개별 합격분을 먼저 처리한다. 수동 시험은 계속 엄격 실패한다.
-partial = scoped_vegetation or ((scoped_london or scoped_port) and not dry and "--allow-partial" in sys.argv)
+partial = scoped_vegetation or ((scoped_london or scoped_port or scoped_animals) and not dry and "--allow-partial" in sys.argv)
 if scoped_derived:
     with open(os.path.join(root, "assets-registered.json"), encoding="utf-8") as f:
         registered = json.load(f)["assets"]
@@ -378,23 +380,37 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                     m = json.load(meta_file)
                 if not isinstance(m, dict): raise ValueError("invalid metadata")
             except (ValueError, OSError) as exc:
-                if not scoped_derived: raise
+                if not (scoped_derived or scoped_animals): raise
                 why = f"라이선스 증빙 읽기 실패: {type(exc).__name__}"
             if not why:
+                # 정식 동물 일괄 승격은 기존 워크플로의 승인된 자체 원본 범위만 유지한다.
+                if scoped_animals and (fn.endswith(".glb") is False
+                        or m.get("source") != "owner-directed-original-production"
+                        or m.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"):
+                    continue
                 if m.get("license") not in OK: why = f"허용되지 않은 라이선스: {m.get('license')}"
                 elif not str(m.get("source", "")).startswith("http") and m.get("license") != "PROJECT_ORIGINAL_ART": why = "출처 URL 없음"
                 elif not m.get("author"): why = "제작자(author) 없음"
         if why:
             bad.append((p, why)); continue
-        h = sha(p)
+        try:
+            h = sha(p)
+        except OSError as exc:
+            if not scoped_animals: raise
+            bad.append((p, f"MODEL_SOURCE_READ_FAILED:{type(exc).__name__}"))
+            continue
         # 기존 입고 검증 책임 함수로 실제 프로젝트 원본을 검사한다.
         if not why and m.get("source") == "owner-directed-original-production":
             if os.path.basename(os.path.normpath(root)) != "mare-essentia":
                 why = "MODEL_PROJECT_ORIGINAL_SCOPE_INVALID"
             else:
                 from dropbox_inbox import check_model_proof
-                with open(p, "rb") as source_file, open(meta_p, "rb") as proof_file:
-                    approved, reason = check_model_proof(kind, fn, source_file.read(5_000_001), proof_file.read(256 * 1024 + 1))
+                try:
+                    with open(p, "rb") as source_file, open(meta_p, "rb") as proof_file:
+                        approved, reason = check_model_proof(kind, fn, source_file.read(5_000_001), proof_file.read(256 * 1024 + 1))
+                except (OSError, ValueError, TypeError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
+                    if not scoped_animals: raise
+                    approved, reason = None, f"MODEL_PROJECT_ORIGINAL_RECHECK_FAILED:{type(exc).__name__}"
                 if not approved or reason:
                     why = reason or "MODEL_PROJECT_ORIGINAL_PROOF_INVALID"
                 elif any(os.path.lexists(os.path.join(root, "assets", kind.lower(), fn + suffix)) for suffix in ("", ".license.json")):
@@ -510,12 +526,12 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
             bad.append((p, why)); continue
         dest_dir = os.path.join(root, "assets", kind.lower() if os.path.isdir(os.path.join(root, "assets", kind.lower())) else kind)
         done.append((p, os.path.join(dest_dir, fn), m, h))
-        if scoped_derived: known[h] = p
+        if scoped_derived or scoped_animals: known[h] = p
 for p, why in bad: print(f"거부: {p} — {why}")
 if scoped_derived and bad and not partial:
     sys.exit(1)
 if partial and bad:
-    scope = "PORT" if scoped_port else "LONDON" if scoped_london else "VEGETATION"
+    scope = "ANIMAL" if scoped_animals else "PORT" if scoped_port else "LONDON" if scoped_london else "VEGETATION"
     print(f"MARE_{scope}_STAGING_PARTIAL: ready={len(done)} rejected={len(bad)}")
 for src, dst, m, h in done:
     print(("[시험] " if dry else "") + f"등록: {src} → {dst}  ({m['license']}, {h[:10]})")
