@@ -5356,7 +5356,7 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50659510977",
+     "runId": "50660315593",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7932,7 +7932,7 @@
     },
     "sourceVisualObservation": {
      "state": "VISUAL_OBSERVATION_UNCERTAIN",
-     "sourceRevision": "b106a5b712acd8464d75011caba203dd7e767ec4",
+     "sourceRevision": "c9cab869cd3e6c19c8d8164f6ccac85f9404f3ab",
      "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7941,17 +7941,17 @@
       "tilePixels": 384,
       "inputSha256": "451738b465ddec536b41a40c95bc8407fc8af90be28b888bdc3696568a91306a",
       "frameSha256": [
-       "846995152a3a10ba897eebb47b81340aadae17932d6c6ca297208d565886c9ce",
-       "9b8b7ad1d79f8710593583281a9d20d22f662b010c800ebc8bdc4c82b12f3db4",
-       "a0ba38aeeb44e8a286463d9bf248816f4e5b29eb673bfff82053582cf8331eb4"
+       "53789f78624e2a97ab428c1e1a932b017cdb855e309de3f5c2362a9d113d394f",
+       "ea2cb8f7a1cd8f61844f81099785d8867e882be8e20715f70946bd0f349aca66",
+       "3b313421abc2e3c0fe7afe891d597e5998bece750e2fcd0ce3bb1163ae38918e"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "846995152a3a10ba897eebb47b81340aadae17932d6c6ca297208d565886c9ce",
-      "9b8b7ad1d79f8710593583281a9d20d22f662b010c800ebc8bdc4c82b12f3db4",
-      "a0ba38aeeb44e8a286463d9bf248816f4e5b29eb673bfff82053582cf8331eb4"
+      "53789f78624e2a97ab428c1e1a932b017cdb855e309de3f5c2362a9d113d394f",
+      "ea2cb8f7a1cd8f61844f81099785d8867e882be8e20715f70946bd0f349aca66",
+      "3b313421abc2e3c0fe7afe891d597e5998bece750e2fcd0ce3bb1163ae38918e"
      ],
      "responseSha256": "d8842c507de496afde1c90096f7498bdc2c652961f7eeeda04da9900ad7e7646",
      "contentSafe": true,
@@ -7967,7 +7967,35 @@
      "nativeRuntimeVerified": false,
      "reviewScope": "SOURCE_OBSERVATION_ONLY"
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "654f3c5fb4af688a-654f3c5fb4af688a",
+     "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
+     "triangles": 2988,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "53789f78624e2a97ab428c1e1a932b017cdb855e309de3f5c2362a9d113d394f",
+       "bytes": 209048
+      },
+      {
+       "name": "rear.png",
+       "sha256": "ea2cb8f7a1cd8f61844f81099785d8867e882be8e20715f70946bd0f349aca66",
+       "bytes": 204149
+      },
+      {
+       "name": "side.png",
+       "sha256": "3b313421abc2e3c0fe7afe891d597e5998bece750e2fcd0ce3bb1163ae38918e",
+       "bytes": 203777
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    }
    },
    {
     "name": "zoo_barbary_ape",
@@ -8009,7 +8037,7 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50659510977",
+     "runId": "50660315593",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8070,26 +8098,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50658744034",
+     "runId": "50660315593",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "penguin",
@@ -130021,7 +130038,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50660315593",
+   "runId": "50661226695",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -130032,7 +130049,7 @@
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 0,
+   "renderedCount": 1,
    "renderFailures": [
     {
      "name": "am_bison",
@@ -130040,10 +130057,6 @@
     },
     {
      "name": "zoo_barbary_ape",
-     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    },
-    {
-     "name": "zoo_orangutan",
      "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
     }
    ],
@@ -130055,14 +130068,14 @@
    ],
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
-   "sourceVisualObservationState": "NO_RENDERED_CANDIDATES",
-   "visualObservationCount": 0,
+   "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
+   "visualObservationCount": 1,
    "sceneVisualObservationCount": 0,
    "visionRoute": "LOCAL",
-   "localVisionState": "CONFIGURED_NOT_VERIFIED",
+   "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "NO_RENDERED_CANDIDATES"
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
