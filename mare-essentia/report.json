@@ -1,11 +1,11 @@
 {
  "round": 4,
- "checked": 1990,
- "total": 2188,
+ "checked": 1996,
+ "total": 2206,
  "average": 98.3,
  "byCategory": {
   "cardart": {
-   "n": 938,
+   "n": 944,
    "avg": 97.5
   },
   "goods": {
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797733055,
+ "updated": 1797754823,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -355,6 +355,20 @@
    "at": 1797733055,
    "state": "RETRY_REQUIRED",
    "failure": "SOURCE_PROOF_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/nagasaki-armory": {
+   "revision": "1fa3b8efe2423a431d97ec8845cdc7f0e9b5c011",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_armory.glb": {
+     "state": "RETRY_REQUIRED",
+     "at": 1797754825,
+     "visualQualityApproved": false,
+     "registrationApproved": false
+    }
+   },
+   "at": 1797754824,
+   "state": "RETRY_REQUIRED",
+   "failure": "CalledProcessError"
   }
  }
 }
