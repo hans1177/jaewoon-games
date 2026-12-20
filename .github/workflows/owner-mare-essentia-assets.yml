@@ -2212,11 +2212,15 @@ jobs:
             --background --factory-startup --disable-autoexec --python-exit-code 1 \
             --python-expr 'import bpy, numpy, os; bpy.ops.wm.read_factory_settings(use_empty=True); assert "FINISHED" in bpy.ops.import_scene.gltf(filepath=os.path.join(os.environ["HOME"], "probe.gltf")); assert any(o.type == "MESH" for o in bpy.data.objects); print("MARE_BLENDER_GLTF_PREFLIGHT=PASS")'
 
-      # [항구 시각검수] 기존 무료 CPU 모델 준비기를 동일 실행기에서 사용한다.
-      # 로컬 승인된 자체 제작 항구 모델만 대상이며 무료 외부 원본 검수 경로는 변경하지 않는다.
+      # [동물·항구 시각검수] 기존 무료 CPU 모델 준비기를 동일 실행기에서 재사용한다.
+      # 동물 관찰은 기존 로컬 추론 오너 동의가 있고 앞선 준비 모델이 없을 때만 준비한다.
       - name: Select pending derived port visual review
         id: port_vision_needed
         if: ${{ always() && steps.blender_preview.outcome == 'success' && steps.source_persist.outcome == 'success' && github.event.repository.visibility == 'public' && inputs.studio_reregister != true }}
+        env:
+          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL: ${{ steps.dropbox_zoology_vision_ready.outputs.model }}
         shell: bash
         run: |
           set -euo pipefail
@@ -2225,10 +2229,17 @@ jobs:
           root = pathlib.Path("roblox-games/mare-essentia")
           registry = json.loads((root / "assets-registered.json").read_text())["assets"]
           ledger = json.loads((root / "assets-wanted.json").read_text())
+          animal_audit = ledger.get("animalSourcePractice", {})
           approved = {(row.get("sceneKind"),row["name"]): row.get("sourceVisualContentReview", {})
-                      for row in ledger.get("animalSourcePractice", {}).get("sceneCandidates", [])
+                      for row in animal_audit.get("sceneCandidates", [])
                       if row.get("derivedPortModel") is True}
-          needed = False
+          # 이전 렌더는 모델 준비 여부에만 사용한다. 실제 관찰은 이번 렌더의 해시 검증을 그대로 거친다.
+          needed = (os.environ.get("MARE_ANIMAL_PREVIEW") == "true"
+                    and os.environ.get("VIBE2_LOCAL_AI_OWNER_APPROVED") == "true"
+                    and not os.environ.get("VIBE2_VISION_MODEL", "").strip()
+                    and os.environ.get("MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL") != "qwen3-vl:2b-instruct"
+                    and any(row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW"
+                            for row in animal_audit.get("candidates", [])))
           for kind in ("Town", "Naval"):
               for folder in ("inbox-hold", "inbox"):
                   for file in (root / "assets" / folder / kind).glob("*.glb.license.json"):
@@ -2281,7 +2292,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags | jq -e 'any(.models[]?; .name == "qwen3-vl:2b-instruct")' >/dev/null
+          curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:11434/api/tags \
+            | jq -e 'any(.models[]?; .name == "qwen3-vl:2b-instruct")' >/dev/null
+          curl --noproxy '*' -fsS --max-time 5 -H 'Content-Type: application/json' \
+            --data '{"model":"qwen3-vl:2b-instruct"}' http://127.0.0.1:11434/api/show \
+            | jq -e '(.capabilities | index("vision")) != null' >/dev/null
           echo "model=qwen3-vl:2b-instruct" >> "$GITHUB_OUTPUT"
           echo "MARE_PORT_LOCAL_VISION_READY=qwen3-vl:2b-instruct"
 
@@ -2292,7 +2307,7 @@ jobs:
           MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}
           MARE_SOURCE_PERSIST_OUTCOME: ${{ steps.source_persist.outcome }}
           MARE_DERIVED_PORT_VISION_MODEL: ${{ steps.port_vision_ready.outputs.model }}
-          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL || steps.dropbox_zoology_vision_ready.outputs.model || steps.port_vision_ready.outputs.model }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
           VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED }}
           GEMINI_API_KEY: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED == 'YES' && secrets.GEMINI_API_KEY || '' }}
