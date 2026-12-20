@@ -2295,10 +2295,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	end
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_female_peasant_body_UpperTorso")
 	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild("Female_Peasant_Body", true)
-	local sevilleBoy = sevilleAge == "child" and sevilleTrouserAsset == "male_peasant_legs"
+	local sevilleElder = sevilleAge == "elder" and profile == "citizen_male"
+		and sevilleTrouserAsset == "male_peasant_legs"
+	local sevillePeasantMale = (sevilleAge == "child" or sevilleElder) and sevilleTrouserAsset == "male_peasant_legs"
 		and AssetIds["People/male_peasant_body"] == 125018174386482
 	local sevilleMaleShirtAsset, sevilleMaleShirtMesh
-	if sevilleBoy then
+	if sevillePeasantMale then
 		sevilleMaleShirtAsset, sevilleMaleShirtMesh = "male_peasant_body", "Male_Peasant_Body"
 	elseif sevilleSailor and AssetIds["People/male_ranger_body"] == 107082630010381 then
 		sevilleMaleShirtAsset, sevilleMaleShirtMesh = "male_ranger_body", "Male_Ranger_Body"
@@ -4237,8 +4239,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			end
 		end
 	end
-	-- Keep the block torso and authored belt pieces for the sampled boy and sailor profiles.
-	-- Only suppress the duplicate shirt mesh after verifying the original fitted vest.
+	-- Preserve the boy and sailor block torso, and never suppress belt pieces.
+	-- The elder's original vest covers the torso only when all sleeve surfaces and the vest are attached.
 	if sevilleMaleShirtAsset and sevilleMaleShirtMesh and sevilleTorso and sevilleTorso:IsA("BasePart")
 		and sevilleTorso.Transparency < 0.95 and sevilleTorso.LocalTransparencyModifier < 0.95
 		and AssetIds["People/outfit_iberia_vest_male"] == 76175992588279 then
@@ -4257,9 +4259,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 					break
 				end
 			end
+			if readyVest and sevilleElder then
+				for _, limbName in { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
+					local limb = model:FindFirstChild(limbName)
+					if not limb or not limb:IsA("BasePart") or limb.Transparency >= 0.95
+						or limb.LocalTransparencyModifier >= 0.95 then
+						readyVest = false
+						break
+					end
+				end
+			end
 			if readyVest then
 				shirt:SetAttribute("MareBeforeSevilleVest", shirt.LocalTransparencyModifier)
 				shirt.LocalTransparencyModifier = 1
+				if sevilleElder then
+					sevilleTorso:SetAttribute("MareBeforeSevilleVest", sevilleTorso.LocalTransparencyModifier)
+					sevilleTorso.LocalTransparencyModifier = 1
+				end
 			end
 		end
 	end
