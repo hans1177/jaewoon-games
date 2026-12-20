@@ -60,7 +60,11 @@ local coverage = {"UpperTorso","LowerTorso","LeftUpperArm","RightUpperArm","Left
  "LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg"}
 local function eligible(char, old, sourceKey, profile)
  return char and player.Character == char and char.Parent and char:GetAttribute("MareOfficialRigJoints") == 52
-  and not char:GetAttribute("MareCommonCaptainGender")
+  and (not char:GetAttribute("MareCommonCaptainGender")
+   or (sourceKey=="captain_source_edo_m" and char:GetAttribute("MareCommonCaptainGender")=="male"
+    and char:GetAttribute("CaptainDesiredPortrait")=="hv2:japan:02")
+   or (sourceKey=="captain_source_edo_f" and char:GetAttribute("MareCommonCaptainGender")=="female"
+    and char:GetAttribute("CaptainDesiredPortrait")=="hv2:japan:01"))
   and old and old.Parent == char and old.Name == "CaptainOutfit"
   and profile and old:GetAttribute("CaptainSourceKey") == sourceKey
   and (not char:GetAttribute("CaptainDesiredPortrait") or old:GetAttribute("PortraitId") == char:GetAttribute("CaptainDesiredPortrait"))
@@ -121,6 +125,8 @@ local function prepare(char, old, source, sourceKey, profile)
  local m = owner:Clone()
  if not m then return end
  m.Name = "CaptainEdoNativeGarment"
+ m:SetAttribute("MareRegionalPortrait",old:GetAttribute("PortraitId"))
+ m:SetAttribute("MareRegionalAssetId",profile.id)
  local parts, cloth = {}, {}
  local carrier
  for _, node in m:GetDescendants() do
@@ -301,10 +307,28 @@ local function prepare(char, old, source, sourceKey, profile)
   table.remove(selectedCoverage)
  end
  end
- local hidden, covered = {}, {}
+ local hidden, covered, fallbackHidden = {}, {}, {}
  local weld, base, rows, conn, renderConn
  local frames, swapped = 0, false
+ local function hideCommonBody()
+  local g=char:GetAttribute("MareCommonCaptainGender")
+  if g~="male" and g~="female" then return end
+  for _,kind in {"body","legs"} do
+   local item=char:FindFirstChild("R15Asset_"..g.."_peasant_"..kind.."_UpperTorso")
+   if item then
+    for _,part in item:GetDescendants() do
+     if part:IsA("MeshPart") then
+      if fallbackHidden[part]==nil then fallbackHidden[part]=part.LocalTransparencyModifier end
+      part.LocalTransparencyModifier=1
+     end
+    end
+   end
+  end
+ end
  local function restore()
+  m:SetAttribute("MareRegionalBodyReady",false)
+  for part,prior in fallbackHidden do if part.Parent then part.LocalTransparencyModifier=prior end end
+  table.clear(fallbackHidden)
   for part, prior in hidden do
    if part.Parent and part.Transparency == 1 then part.Transparency = prior end
   end
@@ -321,10 +345,11 @@ local function prepare(char, old, source, sourceKey, profile)
   rows = nil
   frames,swapped=0,false
  end
- local closed = false
- local function close(reason)
+ local closed, retryPose = false, false
+ local function close(reason, poseMayRecover)
   if closed then return end
   closed = true
+  retryPose = poseMayRecover == true
   if conn then conn:Disconnect() end
   if renderConn then renderConn:Disconnect() end
   restore()
@@ -393,7 +418,6 @@ local function prepare(char, old, source, sourceKey, profile)
    weld,weldError = Skin.attachNativeImport(m, root, profile.meshes, Instance.new)
    if not weld then close("WELD: " .. tostring(weldError)); return end
    base = weld.C0
-   Skin.apply(candidate, CFrame.new)
    rows = candidate
    m.Parent = char
   end
@@ -405,7 +429,6 @@ local function prepare(char, old, source, sourceKey, profile)
   end
   local delta = root.CFrame:PointToObjectSpace(upper.Position) - bodyTorso
   weld.C0 = CFrame.new(math.clamp(delta.X,-0.75,0.75),math.clamp(delta.Y,-0.75,0.75),math.clamp(delta.Z,-0.75,0.75)) * base
-  Skin.apply(rows, CFrame.new)
  end
  conn = RunService.PostSimulation:Connect(function()
   local valid,err=pcall(update)
@@ -416,15 +439,24 @@ local function prepare(char, old, source, sourceKey, profile)
   if not eligible(char,old,sourceKey,profile) then close(); return end
   local camera=workspace.CurrentCamera
   if not camera or camera.CameraType~=Enum.CameraType.Custom or camera.CameraSubject~=human or root.Anchored then restore(); return end
+  -- Retarget and validate one render-frame snapshot. A PostSimulation pose
+  -- can be stale by PreRender when avatar position is corrected or replaced.
+  local rootPosition = root.Position
+  local applied, poseError = pcall(Skin.apply, rows, CFrame.new)
+  if not applied then close("POSE_ERROR: " .. tostring(poseError)); return end
   if not ((torso.Position-upper.Position).Magnitude<2.5) then close("POSITION: torso misaligned"); return end
   for _,piece in cloth do
    if not piece:IsDescendantOf(m) or piece.Anchored or piece.Transparency>=0.95
-    or not ((piece.Position-root.Position).Magnitude<12) then close("GEOMETRY: " .. piece.Name); return end
+    or not ((piece.Position-rootPosition).Magnitude<12) then close("GEOMETRY: " .. piece.Name); return end
   end
   for _,row in rows do
-   if not row.world or not ((row.world.Position-root.Position).Magnitude<12) then close("POSE: outside rig bounds"); return end
+   local distance = row.world and (row.world.Position-rootPosition).Magnitude
+   if not distance or not (distance<12) then
+    close("POSE: outside rig bounds "..row.body.Name.." / "..tostring(distance), true)
+    return
+   end
   end
-  if swapped then return end
+  if swapped then hideCommonBody(); return end
   frames+=1
   -- Leave the old outfit visible through a full render interval. This checks readiness, not final pixels or PBR maps.
   if frames<2 then return end
@@ -438,13 +470,15 @@ local function prepare(char, old, source, sourceKey, profile)
    local body=char:FindFirstChild(name)
    if body and neutral[body] then covered[body]=body.Transparency; body.Transparency=1 end
   end
+  m:SetAttribute("MareRegionalBodyReady",true)
+  hideCommonBody()
   swapped=true
   wearLog("SWAP_READY",old,profile,source,#cloth)
  end)
- return close
+ return close, true, function() return retryPose end
 end
 
-local attemptedOutfit, attemptedSource, release
+local attemptedOutfit, attemptedSource, release, canRetryPose
 local attempts, retryAt = 0, 0
 local pendingOutfit, pendingSince, pendingWarned
 local lastCharacter, lastTrace
@@ -488,13 +522,18 @@ while script.Parent do
  end
  if old ~= attemptedOutfit or source ~= attemptedSource then
   if release then release(); release=nil end
+  canRetryPose=nil
   attemptedOutfit,attemptedSource,attempts,retryAt=old,source,0,0
+ elseif release and canRetryPose and canRetryPose() then
+  -- Keep common clothes visible while a fresh pose is captured, at most once for this outfit.
+  release,canRetryPose=nil,nil
+  retryAt=os.clock()+2
  end
  if pendingOutfit~=old then pendingOutfit,pendingSince,pendingWarned=old,os.clock(),false end
  if profile and old then
   local ready=eligible(char,old,sourceKey,profile) and source and source:IsA("Model") and bodyReady(char)
   if not ready then
-   if release then release(); release=nil; attempts,retryAt=0,0 end
+   if release then release(); release,canRetryPose=nil,nil; attempts,retryAt=0,0 end
    if not pendingWarned and os.clock()-pendingSince>=8 then
     pendingWarned=true
     local reason=if not source then "SOURCE_NOT_REPLICATED" elseif not source:IsA("Model") then "SOURCE_NOT_MODEL"
@@ -505,9 +544,9 @@ while script.Parent do
   elseif not release and attempts<2 and os.clock()>=retryAt then
    attempts+=1
    traceSwap(char, "SWAP_PENDING", "PREPARE " .. attempts)
-   local ok,result,retryable=pcall(prepare,char,old,source,sourceKey,profile)
+   local ok,result,retryable,poseRetry=pcall(prepare,char,old,source,sourceKey,profile)
    if ok then
-    release=result
+    release,canRetryPose=result,poseRetry
     if not retryable then attempts=2 end
    else
     wearLog("FALLBACK",old,profile,source,"PREPARE_ERROR: " .. tostring(result))
