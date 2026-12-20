@@ -380,6 +380,14 @@ local function updateHair(character, old)
    local offset = Vector3.new(0, head.Size.Y * .66 - fitted.Y * .5, .05 * head.Size.Z)
    copy:PivotTo(head.CFrame * CFrame.new(offset) * CFrame.Angles(0, math.pi, 0) * frame:ToObjectSpace(copy:GetPivot()))
    for _, part in parts do
+    if profile.gender == "female" then
+     -- Fit the two original Iberia hair meshes around the existing block forehead and bonnet.
+     local envelope = Vector3.new(1.13, 1.07, 1.10)
+     local relative = head.CFrame:ToObjectSpace(part.CFrame)
+     local center = relative.Position * envelope + Vector3.new(0, head.Size.Y * .018, 0)
+     part.Size *= envelope
+     part.CFrame = head.CFrame * CFrame.new(center) * relative.Rotation
+    end
     part.Anchored, part.Massless = false, true
     part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
     if part.Material == Enum.Material.Fabric then part.Material = Enum.Material.SmoothPlastic end
