@@ -7658,22 +7658,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "81cf09dbeb1b6db20ca3d8905fa515aa0ac4713f597fa6a694eea29fdcc03d76",
+       "sha256": "6c607120e5602d754322028f003a5a5236e51824dc0edd9cfdf006d5b6bb50f2",
        "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "5914feb794903866d60d56175a8a6ce5719eaaeda0950778c3d452df11346bd5",
+       "sha256": "4652002592fd9b2f3c18324d805c3b2ce2edd427b956996c0260dc8dd123fc45",
        "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "4c384745b86825c4a95273f4fc777d62bdec221336b8e6c8146e3535bf9f1360",
+       "sha256": "43f15bba8a14ce60496dbdc1db912a41ba7f6a25c57666e3ee19a3e82b96ced2",
        "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50615695468",
+     "runId": "50615852698",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7684,7 +7684,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50615695468",
+     "runId": "50615852698",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7720,44 +7720,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "6c607120e5602d754322028f003a5a5236e51824dc0edd9cfdf006d5b6bb50f2",
-       "bytes": 230292
-      },
-      {
-       "name": "rear.png",
-       "sha256": "4652002592fd9b2f3c18324d805c3b2ce2edd427b956996c0260dc8dd123fc45",
-       "bytes": 223681
-      },
-      {
-       "name": "side.png",
-       "sha256": "43f15bba8a14ce60496dbdc1db912a41ba7f6a25c57666e3ee19a3e82b96ced2",
-       "bytes": 225409
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8199,260 +8162,6 @@
     },
     "priorRenderRetry": true,
     "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "quail",
-    "targets": [
-     "Animals/quail"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/quail.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "43630055ff565ccc2bfa723ca87bde3daaf66f60a0c0c578f8c041b6d4b4c928",
-    "scientificIdentity": "quail",
-    "directModel": true,
-    "sourceSha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
-    "bytes": 830408,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2008,
-     "jointCount": 24,
-     "animationCount": 15,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "quail.glb",
-      "format": "GLB",
-      "bytes": 830408,
-      "sha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
-     "triangles": 2008,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "cecc141568dc933a9c8f790def93f59379ba83d3346d0664b89d740258f31d4e",
-       "bytes": 238701
-      },
-      {
-       "name": "rear.png",
-       "sha256": "76dd0531df3f92e9a406fd3f7ede518d99e9cbd27d49c275e4b796176ce54e65",
-       "bytes": 228651
-      },
-      {
-       "name": "side.png",
-       "sha256": "abfbd55eb4b814e125c398a1c9e568411eb2b183a9fbadcf6d1f4df3e90961bd",
-       "bytes": 239715
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50611667267",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "6b454a39197e4a733b6abd2c678a162e604a2314",
-     "sourceMemberSha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "d28a18515d9cc073cd9a20532ba5f77a2956c6c69b9bd488d6fe9dbf07006fa4",
-      "frameSha256": [
-       "cecc141568dc933a9c8f790def93f59379ba83d3346d0664b89d740258f31d4e",
-       "76dd0531df3f92e9a406fd3f7ede518d99e9cbd27d49c275e4b796176ce54e65",
-       "abfbd55eb4b814e125c398a1c9e568411eb2b183a9fbadcf6d1f4df3e90961bd"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "cecc141568dc933a9c8f790def93f59379ba83d3346d0664b89d740258f31d4e",
-      "76dd0531df3f92e9a406fd3f7ede518d99e9cbd27d49c275e4b796176ce54e65",
-      "abfbd55eb4b814e125c398a1c9e568411eb2b183a9fbadcf6d1f4df3e90961bd"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/quail",
-     "sourceProofSha256": "43630055ff565ccc2bfa723ca87bde3daaf66f60a0c0c578f8c041b6d4b4c928",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/quail",
-     "sourceSha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
-     "sourceProofSha256": "43630055ff565ccc2bfa723ca87bde3daaf66f60a0c0c578f8c041b6d4b4c928",
-     "sourceRevision": "6b454a39197e4a733b6abd2c678a162e604a2314",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "cecc141568dc933a9c8f790def93f59379ba83d3346d0664b89d740258f31d4e",
-      "76dd0531df3f92e9a406fd3f7ede518d99e9cbd27d49c275e4b796176ce54e65",
-      "abfbd55eb4b814e125c398a1c9e568411eb2b183a9fbadcf6d1f4df3e90961bd"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "reindeer",
-    "targets": [
-     "Animals/reindeer"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/reindeer.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "f6aa4841c8cdd7fb5ee5b749ba6fe31a15ccf874cb3befbb1faa6d058d0383f8",
-    "scientificIdentity": "reindeer",
-    "directModel": true,
-    "sourceSha256": "087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c",
-    "bytes": 2359604,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2328,
-     "jointCount": 31,
-     "animationCount": 13,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "reindeer.glb",
-      "format": "GLB",
-      "bytes": 2359604,
-      "sha256": "087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c",
-     "triangles": 2328,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "d6121f8afd7240b7e09d3dcd5036e8f1818dbc20ca5be416793779ff41f2e4ed",
-       "bytes": 231659
-      },
-      {
-       "name": "rear.png",
-       "sha256": "f971fdb89ebc35e0ebd4ef70f178c1539f5c2c20d65f912b71925b34dc1ba0f3",
-       "bytes": 227639
-      },
-      {
-       "name": "side.png",
-       "sha256": "5c398e40b7509d428289fca15943b1a4c6467de18929ad530f44c0dc87d71546",
-       "bytes": 235292
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50611667267",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "6b454a39197e4a733b6abd2c678a162e604a2314",
-     "sourceMemberSha256": "087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "84184c5316c342f35a5f07a5535ebb7fb321a60abfbfc5ce35597816d9bb2a1a",
-      "frameSha256": [
-       "d6121f8afd7240b7e09d3dcd5036e8f1818dbc20ca5be416793779ff41f2e4ed",
-       "f971fdb89ebc35e0ebd4ef70f178c1539f5c2c20d65f912b71925b34dc1ba0f3",
-       "5c398e40b7509d428289fca15943b1a4c6467de18929ad530f44c0dc87d71546"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "d6121f8afd7240b7e09d3dcd5036e8f1818dbc20ca5be416793779ff41f2e4ed",
-      "f971fdb89ebc35e0ebd4ef70f178c1539f5c2c20d65f912b71925b34dc1ba0f3",
-      "5c398e40b7509d428289fca15943b1a4c6467de18929ad530f44c0dc87d71546"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/reindeer",
-     "sourceProofSha256": "f6aa4841c8cdd7fb5ee5b749ba6fe31a15ccf874cb3befbb1faa6d058d0383f8",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/reindeer",
-     "sourceSha256": "087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c",
-     "sourceProofSha256": "f6aa4841c8cdd7fb5ee5b749ba6fe31a15ccf874cb3befbb1faa6d058d0383f8",
-     "sourceRevision": "6b454a39197e4a733b6abd2c678a162e604a2314",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "d6121f8afd7240b7e09d3dcd5036e8f1818dbc20ca5be416793779ff41f2e4ed",
-      "f971fdb89ebc35e0ebd4ef70f178c1539f5c2c20d65f912b71925b34dc1ba0f3",
-      "5c398e40b7509d428289fca15943b1a4c6467de18929ad530f44c0dc87d71546"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
@@ -8999,10 +8708,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "77b8cad7a48fa251-77b8cad7a48fa251",
      "sourceMemberSha256": "77b8cad7a48fa2517f8c08eea4b205dfe22cbb850de80d454e8281a98ce4a476",
      "triangles": 2936,
      "frames": [
@@ -9023,10 +8730,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50615852698",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -9088,7 +8796,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_albatross",
@@ -9126,20 +8835,19 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDER_FAILED_RETRY",
+     "sourceMemberSha256": "fb9bca90bb0afe40d4f715238d8f7832c809fff9dad35259316988eab9d177a6",
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+     "runId": "50615852698",
+     "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "sourceMemberSha256": "fb9bca90bb0afe40d4f715238d8f7832c809fff9dad35259316988eab9d177a6",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+     "nativeRuntimeVerified": false
+    },
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_arctic_fox",
@@ -9876,133 +9584,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "zoo_sea_eagle",
-    "targets": [
-     "Animals/zoo_sea_eagle"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_sea_eagle.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "305409b0789014e6d49ab3f210424eaaf717678add77957925ce0968d3ec84ce",
-    "scientificIdentity": "Haliaeetus albicilla (adult white-tailed eagle)",
-    "directModel": true,
-    "sourceSha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
-    "bytes": 1917648,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2964,
-     "jointCount": 15,
-     "animationCount": 7,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_sea_eagle.glb",
-      "format": "GLB",
-      "bytes": 1917648,
-      "sha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
-     "triangles": 2964,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "1c7af3f101a1a7b7a0ae61fc1ab4cfd80828d0eb566011e0ced6bdc2c6470109",
-       "bytes": 208127
-      },
-      {
-       "name": "rear.png",
-       "sha256": "b9db69c68ceabcd5dca9684e9c4622b8ddf7b547e0f01715edff29ce4bb37af5",
-       "bytes": 214178
-      },
-      {
-       "name": "side.png",
-       "sha256": "8ecf525f806ff7852e138a8bae5b1896d6c830d6e58caf5b21673979e3d073ff",
-       "bytes": 206934
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50612973499",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "dea4ab2f3a1237702e2c05082a514af494d6e397",
-     "sourceMemberSha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "e641dc1d9c5f32b306e061b07045316e7cbca7a94986677dc35831cdfffdb6a6",
-      "frameSha256": [
-       "1c7af3f101a1a7b7a0ae61fc1ab4cfd80828d0eb566011e0ced6bdc2c6470109",
-       "b9db69c68ceabcd5dca9684e9c4622b8ddf7b547e0f01715edff29ce4bb37af5",
-       "8ecf525f806ff7852e138a8bae5b1896d6c830d6e58caf5b21673979e3d073ff"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "1c7af3f101a1a7b7a0ae61fc1ab4cfd80828d0eb566011e0ced6bdc2c6470109",
-      "b9db69c68ceabcd5dca9684e9c4622b8ddf7b547e0f01715edff29ce4bb37af5",
-      "8ecf525f806ff7852e138a8bae5b1896d6c830d6e58caf5b21673979e3d073ff"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_sea_eagle",
-     "sourceProofSha256": "305409b0789014e6d49ab3f210424eaaf717678add77957925ce0968d3ec84ce",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_sea_eagle",
-     "sourceSha256": "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f",
-     "sourceProofSha256": "305409b0789014e6d49ab3f210424eaaf717678add77957925ce0968d3ec84ce",
-     "sourceRevision": "dea4ab2f3a1237702e2c05082a514af494d6e397",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "1c7af3f101a1a7b7a0ae61fc1ab4cfd80828d0eb566011e0ced6bdc2c6470109",
-      "b9db69c68ceabcd5dca9684e9c4622b8ddf7b547e0f01715edff29ce4bb37af5",
-      "8ecf525f806ff7852e138a8bae5b1896d6c830d6e58caf5b21673979e3d073ff"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "zoo_sperm_whale",
     "targets": [
      "Animals/zoo_sperm_whale"
@@ -10299,14 +9880,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -10492,15 +10066,15 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 166,
-    "plannedAnimalSlots": 1826,
+    "speciesCount": 168,
+    "plannedAnimalSlots": 1848,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 322,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 344,
      "MISSING_ORIGINAL": 1361,
      "SOURCE_INSPECTION_PENDING": 143
     },
@@ -17766,24 +17340,118 @@
       ]
      },
      {
+      "species": "quail",
+      "sources": [
+       {
+        "assetKey": "Animals/quail",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "fly_flap",
+         "graze",
+         "groom",
+         "hit",
+         "idle",
+         "idle_look",
+         "peck",
+         "run",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 24
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/quail_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/quail_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "reindeer",
-      "sources": [],
+      "sources": [
+       {
+        "assetKey": "Animals/reindeer",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "gallop",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "tail_swish",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
       "assets": [
        {
         "assetKey": "Rig/reindeer_rig",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_idle",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_idle_look",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_walk",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_run",
@@ -17791,27 +17459,27 @@
        },
        {
         "assetKey": "Motion/reindeer_alert",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_flee_start",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_threat",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_attack",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_hit",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        },
        {
         "assetKey": "Motion/reindeer_death",
-        "state": "MISSING_ORIGINAL"
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -19816,6 +19484,71 @@
        {
         "assetKey": "Motion/zoo_komodo_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_sea_eagle",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_sea_eagle",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "bankleft",
+         "bankright",
+         "flyflap",
+         "flyglide",
+         "land",
+         "perchidle",
+         "takeoff"
+        ],
+        "jointCount": 15
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_sea_eagle_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_sea_eagle_death",
+        "state": "MISSING_ORIGINAL"
        }
       ]
      },
@@ -125130,7 +124863,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129760,7 +129493,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
