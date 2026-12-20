@@ -5554,20 +5554,19 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDER_FAILED_RETRY",
+     "sourceMemberSha256": "1c38bb3e4bee1a7116d177290627cf0e500cb26a89ca57ae0b66871b696a65c4",
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+     "runId": "50600417043",
+     "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "sourceMemberSha256": "1c38bb3e4bee1a7116d177290627cf0e500cb26a89ca57ae0b66871b696a65c4",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+     "nativeRuntimeVerified": false
+    },
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_moose",
@@ -5605,20 +5604,19 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDER_FAILED_RETRY",
+     "sourceMemberSha256": "70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a",
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+     "runId": "50600417043",
+     "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "sourceMemberSha256": "70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+     "nativeRuntimeVerified": false
+    },
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_sloth",
@@ -5808,7 +5806,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "113d5d066d6cd4b8-113d5d066d6cd4b8",
+     "sourceMemberSha256": "113d5d066d6cd4b81dbe4f4ab8b7dfa7e9b708395623f9d121b7b5cc0d4cd348",
+     "triangles": 2864,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "2d4e47b382e0bf4669b895d13d0eb9fef6ba75620e4947a5e7d093bb2f386d0b",
+       "bytes": 217047
+      },
+      {
+       "name": "rear.png",
+       "sha256": "9a3f6f6e9b16a77a2510646bc02e7499de8b96237c5483d6dbf74917b321180f",
+       "bytes": 214700
+      },
+      {
+       "name": "side.png",
+       "sha256": "3f0aec4867774a878ee6c8e629f81a067994e4151aed0a0b694a259c10dcbd7b",
+       "bytes": 220836
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "658f66d9c939e10dea190523406fb5252430d843",
+     "sourceMemberSha256": "113d5d066d6cd4b81dbe4f4ab8b7dfa7e9b708395623f9d121b7b5cc0d4cd348",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "18293903c9eefc3d8c095d6881ddc264c89170a92a2ebec0beb999deacff556e",
+      "frameSha256": [
+       "2d4e47b382e0bf4669b895d13d0eb9fef6ba75620e4947a5e7d093bb2f386d0b",
+       "9a3f6f6e9b16a77a2510646bc02e7499de8b96237c5483d6dbf74917b321180f",
+       "3f0aec4867774a878ee6c8e629f81a067994e4151aed0a0b694a259c10dcbd7b"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "2d4e47b382e0bf4669b895d13d0eb9fef6ba75620e4947a5e7d093bb2f386d0b",
+      "9a3f6f6e9b16a77a2510646bc02e7499de8b96237c5483d6dbf74917b321180f",
+      "3f0aec4867774a878ee6c8e629f81a067994e4151aed0a0b694a259c10dcbd7b"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/cheetah",
+     "sourceProofSha256": "85c407c944890af84c346ef1b9fe8816813f5001594d3fd7670937fec96885a3",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/cheetah",
+     "sourceSha256": "113d5d066d6cd4b81dbe4f4ab8b7dfa7e9b708395623f9d121b7b5cc0d4cd348",
+     "sourceProofSha256": "85c407c944890af84c346ef1b9fe8816813f5001594d3fd7670937fec96885a3",
+     "sourceRevision": "658f66d9c939e10dea190523406fb5252430d843",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "2d4e47b382e0bf4669b895d13d0eb9fef6ba75620e4947a5e7d093bb2f386d0b",
+      "9a3f6f6e9b16a77a2510646bc02e7499de8b96237c5483d6dbf74917b321180f",
+      "3f0aec4867774a878ee6c8e629f81a067994e4151aed0a0b694a259c10dcbd7b"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "deer",
@@ -5846,7 +5933,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "4a4eec9d29389da2-4a4eec9d29389da2",
+     "sourceMemberSha256": "4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec",
+     "triangles": 2792,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "f76c246636bcc7b99e488aa94d49ccd53fcfca86ee22d222f530c7e283d04b2d",
+       "bytes": 228823
+      },
+      {
+       "name": "rear.png",
+       "sha256": "b81c666e6dd105e6d3a81ec148362cf4b1adbe5b9c962710f863fb0ecaed047a",
+       "bytes": 225378
+      },
+      {
+       "name": "side.png",
+       "sha256": "220772da8efff6a69c78a32a9fec99456acc8a9df1062c073d2fce66428c7ccd",
+       "bytes": 232684
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "658f66d9c939e10dea190523406fb5252430d843",
+     "sourceMemberSha256": "4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "e4d40762e9e21c82fbb0c8b4848a38ee74b365d80257f158e67cdcec2ed91179",
+      "frameSha256": [
+       "f76c246636bcc7b99e488aa94d49ccd53fcfca86ee22d222f530c7e283d04b2d",
+       "b81c666e6dd105e6d3a81ec148362cf4b1adbe5b9c962710f863fb0ecaed047a",
+       "220772da8efff6a69c78a32a9fec99456acc8a9df1062c073d2fce66428c7ccd"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "f76c246636bcc7b99e488aa94d49ccd53fcfca86ee22d222f530c7e283d04b2d",
+      "b81c666e6dd105e6d3a81ec148362cf4b1adbe5b9c962710f863fb0ecaed047a",
+      "220772da8efff6a69c78a32a9fec99456acc8a9df1062c073d2fce66428c7ccd"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/deer",
+     "sourceProofSha256": "e87d358f219ae94fc4930d80f1acdf243103f9bbb10b8288f6c41c103b4f4004",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/deer",
+     "sourceSha256": "4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec",
+     "sourceProofSha256": "e87d358f219ae94fc4930d80f1acdf243103f9bbb10b8288f6c41c103b4f4004",
+     "sourceRevision": "658f66d9c939e10dea190523406fb5252430d843",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "f76c246636bcc7b99e488aa94d49ccd53fcfca86ee22d222f530c7e283d04b2d",
+      "b81c666e6dd105e6d3a81ec148362cf4b1adbe5b9c962710f863fb0ecaed047a",
+      "220772da8efff6a69c78a32a9fec99456acc8a9df1062c073d2fce66428c7ccd"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "beaver",
@@ -7845,22 +8021,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d78c8ed0c8f8d3f627d240d8e1bd0f7873b7eebc8b8ae96ce66cef0b3ccb17c9",
-       "bytes": 230292
+       "sha256": "93aee59d93a2f41be3978e09ad780168cdd18e6ec49b7088dd0cae1b649034dc",
+       "bytes": 230229
       },
       {
        "name": "rear.png",
-       "sha256": "32ab9a993bdcd4824e477c5d4bf0e9d3f2844b1e0f02db5732d8c2eb5a6c908e",
-       "bytes": 223681
+       "sha256": "1f93df0ca20ada22857140a153653d15dc0629a1360e987e776f89ef844afc2f",
+       "bytes": 223581
       },
       {
        "name": "side.png",
-       "sha256": "5c724413537f93f7a005f3d37e64d6577ea299b03c51c6f420558408531c0931",
-       "bytes": 225409
+       "sha256": "5ccf7b09f4fbbe7c438483a6009d326fba266f064b339ee4c54f340ff586fcfa",
+       "bytes": 225367
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50599440520",
+     "runId": "50600417043",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7871,7 +8047,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50599440520",
+     "runId": "50600417043",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7879,26 +8055,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "0ef9520a83d8dc4e9eccfb34d8ac7d140dfc8ae2",
+     "sourceRevision": "658f66d9c939e10dea190523406fb5252430d843",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "80ea2713c8a6de14e1dab7ba46021b8a5ad03f758b9e7ecd5ed899aa60d62ab6",
+      "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
       "frameSha256": [
-       "93aee59d93a2f41be3978e09ad780168cdd18e6ec49b7088dd0cae1b649034dc",
-       "1f93df0ca20ada22857140a153653d15dc0629a1360e987e776f89ef844afc2f",
-       "5ccf7b09f4fbbe7c438483a6009d326fba266f064b339ee4c54f340ff586fcfa"
+       "ece05a2f385398b4b762f3b6a24a51197d565840c4af0d1763309f1dfdea9d13",
+       "6ef05cff2d45d65cc415c7a01d99830e93ea3be8eae9ba5c401a1939e52245bd",
+       "da8456cf52b78394219e3044765edd40bbc93db13f7288d13ade8e64eda9699b"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "93aee59d93a2f41be3978e09ad780168cdd18e6ec49b7088dd0cae1b649034dc",
-      "1f93df0ca20ada22857140a153653d15dc0629a1360e987e776f89ef844afc2f",
-      "5ccf7b09f4fbbe7c438483a6009d326fba266f064b339ee4c54f340ff586fcfa"
+      "ece05a2f385398b4b762f3b6a24a51197d565840c4af0d1763309f1dfdea9d13",
+      "6ef05cff2d45d65cc415c7a01d99830e93ea3be8eae9ba5c401a1939e52245bd",
+      "da8456cf52b78394219e3044765edd40bbc93db13f7288d13ade8e64eda9699b"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7916,18 +8092,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "93aee59d93a2f41be3978e09ad780168cdd18e6ec49b7088dd0cae1b649034dc",
-       "bytes": 230229
+       "sha256": "ece05a2f385398b4b762f3b6a24a51197d565840c4af0d1763309f1dfdea9d13",
+       "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "1f93df0ca20ada22857140a153653d15dc0629a1360e987e776f89ef844afc2f",
-       "bytes": 223581
+       "sha256": "6ef05cff2d45d65cc415c7a01d99830e93ea3be8eae9ba5c401a1939e52245bd",
+       "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "5ccf7b09f4fbbe7c438483a6009d326fba266f064b339ee4c54f340ff586fcfa",
-       "bytes": 225367
+       "sha256": "da8456cf52b78394219e3044765edd40bbc93db13f7288d13ade8e64eda9699b",
+       "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -128494,7 +128670,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50600417043",
+   "runId": "50601406880",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -128505,17 +128681,8 @@
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 1,
-   "renderFailures": [
-    {
-     "name": "am_macaw",
-     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    },
-    {
-     "name": "am_moose",
-     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
-   ],
+   "renderedCount": 3,
+   "renderFailures": [],
    "deferredTextureOriginals": [
     {
      "name": "hippo",
@@ -128525,7 +128692,7 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
-   "visualObservationCount": 1,
+   "visualObservationCount": 3,
    "sceneVisualObservationCount": 0,
    "visionRoute": "LOCAL",
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
