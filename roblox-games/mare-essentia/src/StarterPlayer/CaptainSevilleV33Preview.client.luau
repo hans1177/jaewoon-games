@@ -330,7 +330,6 @@ local function hairHead(character, old)
  return nil
 end
 local function updateHair(character, old)
- seatMaleHat(character, old)
  local head, profile = hairHead(character, old)
  if hair and (not head or hair.head ~= head or hair.profile ~= profile or hair.model.Parent ~= character) then
   hair.model:Destroy()
@@ -454,6 +453,7 @@ while script.Parent do
  local character = player.Character
  local old = character and character:FindFirstChild("CaptainOutfit")
  updateHair(character, old)
+ seatMaleHat(character, old)
  local source = people:FindFirstChild(sourceKey)
  if not eligible(character, old) then lastAttempt = nil end
  if not live and not pending and old ~= lastAttempt and eligible(character, old) and source and source:IsA("Model") and readShoes(character) then
