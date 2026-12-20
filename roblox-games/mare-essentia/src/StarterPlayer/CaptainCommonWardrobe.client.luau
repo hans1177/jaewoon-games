@@ -89,9 +89,10 @@ local function preload(char,g)
  return true
 end
 local function regionalBodyReady(char)
+ local portrait=char:GetAttribute("CaptainDesiredPortrait")
  local garment=char:FindFirstChild("CaptainSevilleV33Preview")
  return char:GetAttribute("CaptainSevilleV33Pilot")==true
-  and char:GetAttribute("CaptainDesiredPortrait")=="hv2:spain:01"
+  and (portrait=="hv2:spain:01" or portrait=="hv2:spain:04")
   and char:GetAttribute("MareSevilleRegionalBodyReady")==true
   and garment and garment:IsA("Model")
 end
