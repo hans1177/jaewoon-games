@@ -481,79 +481,87 @@ local function seatMaleHat(character, old)
  print("[CaptainSevilleV37] REGIONAL_HAT_SEATED", lift)
 end
 
--- Only the selected adult male portrait shows this authored moustache.
--- Share the residents' face anchor, with a measured lift for the captain's mouth.
+-- Keep the face silhouette specific to the chosen Seville portrait.
 local residentHeadwear = require(rs.Shared.ResidentHeadwear)(Vector3, Color3, Enum.Material.SmoothPlastic)
-local mustacheKey, mustacheId = "hair_mustache", 75727312883022
-local mustacheMeshId = "119623211582055"
-local mustache, mustachePending, attemptedMustacheHead
-local function mustacheHead(character, old)
- if not eligible(character, old) or character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:04"
-  or character:GetAttribute("MareCommonCaptainGender") ~= "male"
-  or character:FindFirstChild("R15Asset_hair_mustache_Head")
-  or assetIds["People/" .. mustacheKey] ~= mustacheId then return nil end
+local facialProfiles = {
+ ["hv2:spain:04"] = {key="hair_mustache", asset=75727312883022, mesh="119623211582055",
+  fit=Vector3.new(.58,.18,.19), lift=.19, forward=0, tint=hairProfiles.male.tint},
+ ["hv2:spain:05"] = {key="hair_beard_long", asset=130955439204554, mesh="126684571945710",
+  fit=Vector3.new(.68,.43,.28), lift=.21, forward=.08, tint=Color3.fromRGB(123,110,95)},
+ ["hv2:spain:06"] = {key="hair_goatee", asset=129933152719914, mesh="128111933571340",
+  fit=Vector3.new(.43,.32,.22), lift=.15, forward=.075, tint=hairProfiles.male.tint},
+}
+local facialHair, facialPending, attemptedFaceHead, attemptedFaceProfile
+local function facialTarget(character, old)
+ if not eligible(character, old) or character:GetAttribute("MareCommonCaptainGender") ~= "male" then return nil end
+ local profile = facialProfiles[character:GetAttribute("CaptainDesiredPortrait")]
+ if not profile or assetIds["People/" .. profile.key] ~= profile.asset
+  or character:FindFirstChild("R15Asset_" .. profile.key .. "_Head") then return nil end
  local head = character:FindFirstChild("Head")
- if head and head:IsA("MeshPart") and officialRig.isComplete(character) then return head end
+ if head and head:IsA("MeshPart") and officialRig.isComplete(character) then return head, profile end
  return nil
 end
-local function updateMustache(character, old)
- local head = mustacheHead(character, old)
- if mustache and (mustache.head ~= head or mustache.model.Parent ~= character) then
-  mustache.model:Destroy();mustache = nil
+local function updateFacialHair(character, old)
+ local head, profile = facialTarget(character, old)
+ if facialHair and (facialHair.head ~= head or facialHair.profile ~= profile or facialHair.model.Parent ~= character) then
+  facialHair.model:Destroy(); facialHair = nil
  end
- if not head then attemptedMustacheHead = nil; return end
- if mustache or mustachePending or attemptedMustacheHead == head then return end
- local source = people:FindFirstChild(mustacheKey)
+ if not head then attemptedFaceHead, attemptedFaceProfile = nil, nil; return end
+ if facialHair or facialPending or (attemptedFaceHead == head and attemptedFaceProfile == profile) then return end
+ local source = people:FindFirstChild(profile.key)
  if not source or not source:IsA("Model") then return end
- mustachePending, attemptedMustacheHead = true, head
+ facialPending, attemptedFaceHead, attemptedFaceProfile = true, head, profile
  task.spawn(function()
   local copy
   local ok, reason = pcall(function()
    copy = source:Clone()
-   copy.Name = "CaptainSevilleRegionalMustache"
+   copy.Name = if profile.key == "hair_mustache" then "CaptainSevilleRegionalMustache" else "CaptainSevilleRegionalBeard"
    local part
    for _, node in copy:GetDescendants() do
-    if node:IsA("LuaSourceContainer") or node:IsA("JointInstance") or node:IsA("Constraint") or node:IsA("WeldConstraint") then
+    if node:IsA("LuaSourceContainer") or node:IsA("JointInstance") or node:IsA("Constraint")
+     or node:IsA("WeldConstraint") or node:IsA("Clothing") or node:IsA("ClickDetector") or node:IsA("ProximityPrompt") then
      node:Destroy()
     elseif node:IsA("BasePart") then
-     assert(not part and node:IsA("MeshPart") and hairContentId(node.MeshId) == mustacheMeshId
-      and node.Transparency < .95, "unexpected moustache mesh")
+     assert(not part and node:IsA("MeshPart") and hairContentId(node.MeshId) == profile.mesh
+      and node.Transparency < .95, "unexpected facial hair mesh")
      part = node
     end
    end
-   assert(part, "missing moustache mesh")
+   assert(part, "missing facial hair mesh")
    local ready, failed, started = false, false, os.clock()
    provider:PreloadAsync({part}, function(uri, status)
-    if hairContentId(uri) == mustacheMeshId and status == Enum.AssetFetchStatus.Success then ready = true end
+    if hairContentId(uri) == profile.mesh and status == Enum.AssetFetchStatus.Success then ready = true end
     if status ~= Enum.AssetFetchStatus.Success then failed = true end
    end)
-   assert(ready and not failed and os.clock() - started <= 8, "moustache content not ready")
-   if not script.Parent or mustacheHead(character, old) ~= head then copy:Destroy();return end
+   assert(ready and not failed and os.clock() - started <= 8, "facial hair content not ready")
+   local latestHead, latestProfile = facialTarget(character, old)
+   if not script.Parent or latestHead ~= head or latestProfile ~= profile then copy:Destroy(); return end
    local _, size = copy:GetBoundingBox()
-   assert(math.min(size.X, size.Y, size.Z) > .001, "moustache bounds")
-   local ratio = math.min(head.Size.X * .58 / size.X, head.Size.Y * .18 / size.Y, head.Size.Z * .19 / size.Z)
-   assert(ratio > 0 and ratio < 20, "moustache scale")
+   assert(math.min(size.X, size.Y, size.Z) > .001, "facial hair bounds")
+   local desired = head.Size * profile.fit
+   local ratio = math.min(desired.X / size.X, desired.Y / size.Y, desired.Z / size.Z)
+   assert(ratio > 0 and ratio < 20, "facial hair scale")
    copy:ScaleTo(copy:GetScale() * ratio)
    local frame, fitted = copy:GetBoundingBox()
-   local offset = residentHeadwear.offset(residentHeadwear.get(mustacheKey), head.Size, fitted)
-   copy:PivotTo(head.CFrame * CFrame.new(offset + Vector3.new(0, head.Size.Y * .19, 0)) * frame:ToObjectSpace(copy:GetPivot()))
+   local offset = residentHeadwear.offset(residentHeadwear.get(profile.key), head.Size, fitted)
+   copy:PivotTo(head.CFrame * CFrame.new(offset + Vector3.new(0, head.Size.Y * profile.lift, -head.Size.Z * profile.forward)) * frame:ToObjectSpace(copy:GetPivot()))
    part.Anchored, part.Massless = false, true
    part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
    if part.Material == Enum.Material.Fabric then part.Material = Enum.Material.SmoothPlastic end
-   part.Color = hairProfiles.male.tint
+   part.Color = profile.tint
    local finish = part:FindFirstChildOfClass("SurfaceAppearance")
-   if finish then finish.Color = part.Color end
+   if finish then finish.Color = profile.tint end
    local weld = Instance.new("WeldConstraint")
    weld.Part0, weld.Part1, weld.Parent = head, part, part
    copy.Parent = character
-   mustache = {head=head, model=copy}
-   print("[CaptainSevilleV37] REGIONAL_MUSTACHE_READY", mustacheId)
+   facialHair = {head=head, profile=profile, model=copy}
+   print("[CaptainSevilleV37] REGIONAL_FACIAL_HAIR_READY", profile.key, profile.asset)
   end)
   if not ok then
    if copy then copy:Destroy() end
-   warn("[CaptainSevilleV37] REGIONAL_MUSTACHE_FALLBACK", mustacheId, reason)
+   warn("[CaptainSevilleV37] REGIONAL_FACIAL_HAIR_FALLBACK", profile.key, profile.asset, reason)
   end
-  mustachePending = false
+  facialPending = false
  end)
 end
 
@@ -561,7 +569,7 @@ while script.Parent do
  local character = player.Character
  local old = character and character:FindFirstChild("CaptainOutfit")
  updateHair(character, old)
- updateMustache(character, old)
+ updateFacialHair(character, old)
  seatMaleHat(character, old)
  local source = people:FindFirstChild(sourceKey)
  if not eligible(character, old) then lastAttempt = nil end
@@ -577,5 +585,5 @@ while script.Parent do
 end
 release()
 if hair then hair.model:Destroy() end
-if mustache then mustache.model:Destroy() end
+if facialHair then facialHair.model:Destroy() end
 releaseHat()
