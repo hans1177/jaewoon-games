@@ -3475,7 +3475,7 @@
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
     "RESOLVE_DYNAMIC_SLOT": 2137,
-    "STATIC_REFERENCE_FOUND": 877
+    "STATIC_REFERENCE_FOUND": 878
    },
    "state": "STATIC_ONLY"
   },
@@ -3513,7 +3513,7 @@
    "groups": {
     "Animals": {
      "dynamicPrefixCandidateCount": 28,
-     "literalOrPlacementReferenceCount": 28,
+     "literalOrPlacementReferenceCount": 29,
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
@@ -3587,7 +3587,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 877,
+   "literalOrPlacementReferenceCount": 878,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -3619,8 +3619,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3037,
-  "unused": 2646
+  "registered": 3038,
+  "unused": 2647
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -7698,7 +7698,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "b5246404a27a6afdbe5bc6f277751a5b6bb99e24",
+     "sourceRevision": "a518ee2a6d05202bf0608ccebb2614139565a2e6",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7707,17 +7707,17 @@
       "tilePixels": 384,
       "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
       "frameSha256": [
-       "43f53cf1c7feca289e274445d273e2a3342811582df4fb06cbb11ac90ca0d205",
-       "167b242ffcc382960f30cbefbdc0619493c1bef1542ef4d4159347d390163578",
-       "b3f977dcd2020fbac9d340da8bbfdc4a216ad26f7f5da97e5f30f3d71e4bcda1"
+       "2020448e738dfffb3b20e861da92fe4fe29ba196b74352e6c33a80552db58d65",
+       "bacce798b9461576849ae2d85dff5cb264bfa9a84668c70d30d40f2fb086311e",
+       "e4e3eea159fa8e6d9d0d0363ee0a9a505ea6d0ea5b347189877e00241d51d39d"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "43f53cf1c7feca289e274445d273e2a3342811582df4fb06cbb11ac90ca0d205",
-      "167b242ffcc382960f30cbefbdc0619493c1bef1542ef4d4159347d390163578",
-      "b3f977dcd2020fbac9d340da8bbfdc4a216ad26f7f5da97e5f30f3d71e4bcda1"
+      "2020448e738dfffb3b20e861da92fe4fe29ba196b74352e6c33a80552db58d65",
+      "bacce798b9461576849ae2d85dff5cb264bfa9a84668c70d30d40f2fb086311e",
+      "e4e3eea159fa8e6d9d0d0363ee0a9a505ea6d0ea5b347189877e00241d51d39d"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7726,7 +7726,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "triangles": 572,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "2020448e738dfffb3b20e861da92fe4fe29ba196b74352e6c33a80552db58d65",
+       "bytes": 230292
+      },
+      {
+       "name": "rear.png",
+       "sha256": "bacce798b9461576849ae2d85dff5cb264bfa9a84668c70d30d40f2fb086311e",
+       "bytes": 223681
+      },
+      {
+       "name": "side.png",
+       "sha256": "e4e3eea159fa8e6d9d0d0363ee0a9a505ea6d0ea5b347189877e00241d51d39d",
+       "bytes": 225409
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
+    }
    },
    {
     "name": "platypus",
@@ -8166,9 +8203,20 @@
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
    },
    {
     "name": "zoo_albatross",
@@ -9291,7 +9339,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "27cdfb5e296dfdcc-27cdfb5e296dfdcc",
+     "sourceMemberSha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
+     "triangles": 2780,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "95ee0482d212d6d5b1fd5b7ffd340a5d925da76f982e982de59bcccd5f6a0bd7",
+       "bytes": 216666
+      },
+      {
+       "name": "rear.png",
+       "sha256": "7dce6a009d8fb29fe39d698b0146176a99f810e7c597db316aa13f5cd375defa",
+       "bytes": 215333
+      },
+      {
+       "name": "side.png",
+       "sha256": "4a11c387135f3de75c17ef7cc5dc43aeb9471aeba6770ae74a790e7379836e95",
+       "bytes": 206474
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "a518ee2a6d05202bf0608ccebb2614139565a2e6",
+     "sourceMemberSha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "c6717058d249a82fc18c2c8e35b0ccfa1f70abc40bed5e17f7a562fb9b582c8a",
+      "frameSha256": [
+       "95ee0482d212d6d5b1fd5b7ffd340a5d925da76f982e982de59bcccd5f6a0bd7",
+       "7dce6a009d8fb29fe39d698b0146176a99f810e7c597db316aa13f5cd375defa",
+       "4a11c387135f3de75c17ef7cc5dc43aeb9471aeba6770ae74a790e7379836e95"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "95ee0482d212d6d5b1fd5b7ffd340a5d925da76f982e982de59bcccd5f6a0bd7",
+      "7dce6a009d8fb29fe39d698b0146176a99f810e7c597db316aa13f5cd375defa",
+      "4a11c387135f3de75c17ef7cc5dc43aeb9471aeba6770ae74a790e7379836e95"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/zoo_sperm_whale",
+     "sourceProofSha256": "38cfe31b51f6897f057a89c45ef122972b8ef1ddd805fdc4f85b2634010f940a",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/zoo_sperm_whale",
+     "sourceSha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
+     "sourceProofSha256": "38cfe31b51f6897f057a89c45ef122972b8ef1ddd805fdc4f85b2634010f940a",
+     "sourceRevision": "a518ee2a6d05202bf0608ccebb2614139565a2e6",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "95ee0482d212d6d5b1fd5b7ffd340a5d925da76f982e982de59bcccd5f6a0bd7",
+      "7dce6a009d8fb29fe39d698b0146176a99f810e7c597db316aa13f5cd375defa",
+      "4a11c387135f3de75c17ef7cc5dc43aeb9471aeba6770ae74a790e7379836e95"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "zoo_squid_giant",
@@ -9645,7 +9782,14 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+    "sourcePreview": {
+     "state": "DEFERRED_TEXTURE_ALTERNATE",
+     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
    },
    {
     "name": "oryx",
@@ -9831,7 +9975,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125359,7 +125503,7 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129956,7 +130100,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50630061985",
+   "runId": "50630961190",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -129967,8 +130111,13 @@
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 3,
-   "renderFailures": [],
+   "renderedCount": 2,
+   "renderFailures": [
+    {
+     "name": "pac_tasmanian_devil",
+     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
+   ],
    "deferredTextureOriginals": [
     {
      "name": "hippo",
@@ -129978,12 +130127,13 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
-   "visualObservationCount": 3,
+   "visualObservationCount": 2,
    "sceneVisualObservationCount": 0,
    "visionRoute": "LOCAL",
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
