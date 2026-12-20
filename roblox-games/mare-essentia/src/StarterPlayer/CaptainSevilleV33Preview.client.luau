@@ -449,10 +449,87 @@ local function seatMaleHat(character, old)
  print("[CaptainSevilleV37] REGIONAL_HAT_SEATED", lift)
 end
 
+-- Only the selected adult male portrait shows this authored moustache.
+-- Share the residents' face anchor, with a measured lift for the captain's mouth.
+local residentHeadwear = require(rs.Shared.ResidentHeadwear)(Vector3, Color3, Enum.Material.SmoothPlastic)
+local mustacheKey, mustacheId = "hair_mustache", 75727312883022
+local mustacheMeshId = "119623211582055"
+local mustache, mustachePending, attemptedMustacheHead
+local function mustacheHead(character, old)
+ if not eligible(character, old) or character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:04"
+  or character:GetAttribute("MareCommonCaptainGender") ~= "male"
+  or character:FindFirstChild("R15Asset_hair_mustache_Head")
+  or assetIds["People/" .. mustacheKey] ~= mustacheId then return nil end
+ local head = character:FindFirstChild("Head")
+ if head and head:IsA("MeshPart") and officialRig.isComplete(character) then return head end
+ return nil
+end
+local function updateMustache(character, old)
+ local head = mustacheHead(character, old)
+ if mustache and (mustache.head ~= head or mustache.model.Parent ~= character) then
+  mustache.model:Destroy();mustache = nil
+ end
+ if not head then attemptedMustacheHead = nil; return end
+ if mustache or mustachePending or attemptedMustacheHead == head then return end
+ local source = people:FindFirstChild(mustacheKey)
+ if not source or not source:IsA("Model") then return end
+ mustachePending, attemptedMustacheHead = true, head
+ task.spawn(function()
+  local copy
+  local ok, reason = pcall(function()
+   copy = source:Clone()
+   copy.Name = "CaptainSevilleRegionalMustache"
+   local part
+   for _, node in copy:GetDescendants() do
+    if node:IsA("LuaSourceContainer") or node:IsA("JointInstance") or node:IsA("Constraint") or node:IsA("WeldConstraint") then
+     node:Destroy()
+    elseif node:IsA("BasePart") then
+     assert(not part and node:IsA("MeshPart") and hairContentId(node.MeshId) == mustacheMeshId
+      and node.Transparency < .95, "unexpected moustache mesh")
+     part = node
+    end
+   end
+   assert(part, "missing moustache mesh")
+   local ready, failed, started = false, false, os.clock()
+   provider:PreloadAsync({part}, function(uri, status)
+    if hairContentId(uri) == mustacheMeshId and status == Enum.AssetFetchStatus.Success then ready = true end
+    if status ~= Enum.AssetFetchStatus.Success then failed = true end
+   end)
+   assert(ready and not failed and os.clock() - started <= 8, "moustache content not ready")
+   if not script.Parent or mustacheHead(character, old) ~= head then copy:Destroy();return end
+   local _, size = copy:GetBoundingBox()
+   assert(math.min(size.X, size.Y, size.Z) > .001, "moustache bounds")
+   local ratio = math.min(head.Size.X * .58 / size.X, head.Size.Y * .18 / size.Y, head.Size.Z * .19 / size.Z)
+   assert(ratio > 0 and ratio < 20, "moustache scale")
+   copy:ScaleTo(copy:GetScale() * ratio)
+   local frame, fitted = copy:GetBoundingBox()
+   local offset = residentHeadwear.offset(residentHeadwear.get(mustacheKey), head.Size, fitted)
+   copy:PivotTo(head.CFrame * CFrame.new(offset + Vector3.new(0, head.Size.Y * .19, 0)) * frame:ToObjectSpace(copy:GetPivot()))
+   part.Anchored, part.Massless = false, true
+   part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+   if part.Material == Enum.Material.Fabric then part.Material = Enum.Material.SmoothPlastic end
+   part.Color = hairProfiles["hv2:spain:04"].tint
+   local finish = part:FindFirstChildOfClass("SurfaceAppearance")
+   if finish then finish.Color = part.Color end
+   local weld = Instance.new("WeldConstraint")
+   weld.Part0, weld.Part1, weld.Parent = head, part, part
+   copy.Parent = character
+   mustache = {head=head, model=copy}
+   print("[CaptainSevilleV37] REGIONAL_MUSTACHE_READY", mustacheId)
+  end)
+  if not ok then
+   if copy then copy:Destroy() end
+   warn("[CaptainSevilleV37] REGIONAL_MUSTACHE_FALLBACK", mustacheId, reason)
+  end
+  mustachePending = false
+ end)
+end
+
 while script.Parent do
  local character = player.Character
  local old = character and character:FindFirstChild("CaptainOutfit")
  updateHair(character, old)
+ updateMustache(character, old)
  seatMaleHat(character, old)
  local source = people:FindFirstChild(sourceKey)
  if not eligible(character, old) then lastAttempt = nil end
@@ -468,4 +545,5 @@ while script.Parent do
 end
 release()
 if hair then hair.model:Destroy() end
+if mustache then mustache.model:Destroy() end
 releaseHat()
