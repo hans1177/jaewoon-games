@@ -3543,3 +3543,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `naval/` | sea_north_sea_mid.glb | Kenney; Quaternius (북해 등대 원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `naval/` | sea_iberian_atlantic_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `naval/` | sea_japan_sea_far.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_japan_sea_mid.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_malacca_mid.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
