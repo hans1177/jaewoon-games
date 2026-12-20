@@ -134,7 +134,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/wolf` `fb27a470c100ab8bbe09367969819354348c0476c0c1025ed75e8b407b3ab3a3`
 - `Animals/yak` `e85fdb0b43849233b791b712a41906f88f09c692ad4efcebc2618632c45b781c`
 - `Animals/zebra` `77b8cad7a48fa2517f8c08eea4b205dfe22cbb850de80d454e8281a98ce4a476`
-- `Animals/zoo_albatross` `fb9bca90bb0afe40d4f715238d8f7832c809fff9dad35259316988eab9d177a6`
+- `Animals/zoo_albatross` `654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a`
 - `Animals/zoo_arctic_fox` `3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8`
 - `Animals/zoo_barbary_ape` `ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4`
 - `Animals/zoo_bengal_tiger` `76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29`
@@ -154,7 +154,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_peacock` `e8fa34c267af66b8dc9c0ce66ea9401ecc22ca047e6a234874fff8a9b8ecf437`
 - `Animals/zoo_penguin` `a3167d6a75f249a8f0b309a95d979bba6253d2b6a68822c8e090e6739c81044d`
 - `Animals/zoo_polar_bear` `cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657`
-- `Animals/zoo_salmon` `27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44`
+- `Animals/zoo_salmon` `a0ae69679d85acd2862919179c8d6ec356bc297e72c3a8b6dfacbb32df8bfc3e`
 - `Animals/zoo_sea_eagle` `b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f`
 - `Animals/zoo_sperm_whale` `27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547`
 - `Animals/zoo_squid_giant` `966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0`
