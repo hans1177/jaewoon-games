@@ -226432,9 +226432,9 @@
       "failureStage": "UNKNOWN_STAGE",
       "failureSignature": "FAIL",
       "blastRadius": "single-task",
-      "checkpoint": null,
+      "checkpoint": "2026-12-20T18:42:05.949Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": null,
+      "sourceMutationBaseline": "2026-12-20T18:42:05.949Z",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -227309,7 +227309,8 @@
         "system-ai-handoff-to-reservation:system-ai:50366211149:1",
         "system-ai-handoff-from-reservation:system-ai:50366211149:1",
         "system-ai-handoff-to-reservation:system-ai:50523802717:1",
-        "actions-run:50523802717"
+        "actions-run:50523802717",
+        "system-ai-handoff-to-reservation:system-ai:50663505239:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -227327,7 +227328,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T05:29:58.458Z",
-      "updatedAt": "2026-12-19T18:49:16.844Z"
+      "updatedAt": "2026-12-20T18:47:28.193Z"
     },
     {
       "id": "recovery-400f10f636c3a1398b38",
