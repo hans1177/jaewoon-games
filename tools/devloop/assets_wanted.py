@@ -4073,7 +4073,16 @@ def render_animal_review_candidates(report, out):
             print("MARE_LOCAL_PORT_QUOTA_RECOVERY_SLOT", extra_port_scene["name"])
     reserve_animal = extra_port_scene is not None and any(
         not row.get("sceneKind") and row not in deferred for row in ordered)
-    for pool, limit in ((quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
+    # 동일 원본의 확정 관찰은 승인으로 승격하지 않고 그대로 보존한다.
+    # 실제로 한 번 판단한 단일 모델은 새 품질 후보가 없으면 마지막 순환에서 반복 렌더하지 않는다.
+    remaining = [row for row in ordered if row.get("sceneKind")
+                 or len(row["modelMembers"]) != 1
+                 or row.get("sourceVisualObservation", {}).get("sourceMemberSha256") != row["modelMembers"][0]["sha256"]
+                 or row.get("sourceVisualObservation", {}).get("state") not in (
+                     "SOURCE_VISUAL_OBSERVED_ONLY", "VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED")
+                 or len(row.get("sourceVisualObservation", {}).get("frameSha256", [])) != 3
+                 or not re.fullmatch(r"[a-f0-9]{64}", str(row.get("sourceVisualObservation", {}).get("responseSha256", "")))]
+    for pool, limit in ((quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (remaining, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:
                 break
