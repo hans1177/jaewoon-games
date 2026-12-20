@@ -13891,15 +13891,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_mahi.glb": {
       "content_hash": "c186fd818fd600deb24d778b37e4c9c906e06fe0dee0942d6f69e69bfab11fde",
-      "at": "2026-12-20T04:02Z",
+      "at": "2026-12-20T12:42Z",
       "kind": "Animals",
       "proof_hash": [
         "490e1f52befc735b6d40f04439db93ce394003c3990a0aa6f54e7f539b7ea6ed"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_mahi.glb",
       "sha256": "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_sperm_whale.glb": {
       "content_hash": "079e4e1e6c4e7cd55f07e1abd4bf5c0101c610906c420c22e51ad409b272e135",
