@@ -7817,22 +7817,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "28fb937995806e18191e4a1a0b39af0a9fa5d74a9af24e30d4bc7e7718064433",
+       "sha256": "2467a3b19b9755011d57e78d2fa73205bc0294866df5798447671c729bc658e0",
        "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "6a2c08f8534317da4607c60f53174c9f6db0e6cc3aa2b3a3abc35a274d3a6d3e",
+       "sha256": "3294845a0c5944d6e5303a580aedc22635e512813caae0f4e7433b92bf43f698",
        "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "080dc91da08ef6233fafa5eaa6cba889ad00ecb3d93ac42c802c2a1927c225b0",
+       "sha256": "1450e0ea57e5ac3baa73f56516ae40dc05be9176d092bb7e3d41d22f1e9ab270",
        "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50643408123",
+     "runId": "50644846620",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7843,7 +7843,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50643408123",
+     "runId": "50644846620",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7851,26 +7851,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "2bef74e91e3af591df84b175fb317817956b3030",
+     "sourceRevision": "4a3837a8b0463b38ed2f4fa898d5b421e6454097",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
+      "inputSha256": "80ea2713c8a6de14e1dab7ba46021b8a5ad03f758b9e7ecd5ed899aa60d62ab6",
       "frameSha256": [
-       "2467a3b19b9755011d57e78d2fa73205bc0294866df5798447671c729bc658e0",
-       "3294845a0c5944d6e5303a580aedc22635e512813caae0f4e7433b92bf43f698",
-       "1450e0ea57e5ac3baa73f56516ae40dc05be9176d092bb7e3d41d22f1e9ab270"
+       "abf1246f41f4890eddaf3f2056b0d6b6c8081ac22da276150600d6b9e36aa0d3",
+       "1ebc33654fdadbbbc7ca289e75e4818af4054c587984af6a83661d75aa556a39",
+       "fefe1c58b0239d3a0fed3bb5397772a0b1c5359772034994a065c70636b3365d"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "2467a3b19b9755011d57e78d2fa73205bc0294866df5798447671c729bc658e0",
-      "3294845a0c5944d6e5303a580aedc22635e512813caae0f4e7433b92bf43f698",
-      "1450e0ea57e5ac3baa73f56516ae40dc05be9176d092bb7e3d41d22f1e9ab270"
+      "abf1246f41f4890eddaf3f2056b0d6b6c8081ac22da276150600d6b9e36aa0d3",
+      "1ebc33654fdadbbbc7ca289e75e4818af4054c587984af6a83661d75aa556a39",
+      "fefe1c58b0239d3a0fed3bb5397772a0b1c5359772034994a065c70636b3365d"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7888,18 +7888,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "2467a3b19b9755011d57e78d2fa73205bc0294866df5798447671c729bc658e0",
-       "bytes": 230292
+       "sha256": "abf1246f41f4890eddaf3f2056b0d6b6c8081ac22da276150600d6b9e36aa0d3",
+       "bytes": 230229
       },
       {
        "name": "rear.png",
-       "sha256": "3294845a0c5944d6e5303a580aedc22635e512813caae0f4e7433b92bf43f698",
-       "bytes": 223681
+       "sha256": "1ebc33654fdadbbbc7ca289e75e4818af4054c587984af6a83661d75aa556a39",
+       "bytes": 223581
       },
       {
        "name": "side.png",
-       "sha256": "1450e0ea57e5ac3baa73f56516ae40dc05be9176d092bb7e3d41d22f1e9ab270",
-       "bytes": 225409
+       "sha256": "fefe1c58b0239d3a0fed3bb5397772a0b1c5359772034994a065c70636b3365d",
+       "bytes": 225367
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -8627,10 +8627,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "654f3c5fb4af688a-654f3c5fb4af688a",
      "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
      "triangles": 2988,
      "frames": [
@@ -8651,10 +8649,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50644846620",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "VISUAL_OBSERVATION_UNCERTAIN",
@@ -8692,7 +8691,8 @@
      "historicalFit": false,
      "nativeRuntimeVerified": false,
      "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_barbary_ape",
@@ -8890,9 +8890,20 @@
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
    },
    {
     "name": "zoo_oryx",
@@ -8940,9 +8951,20 @@
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
    },
    {
     "name": "zoo_salmon",
@@ -8980,10 +9002,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "a0ae69679d85acd2-a0ae69679d85acd2",
      "sourceMemberSha256": "a0ae69679d85acd2862919179c8d6ec356bc297e72c3a8b6dfacbb32df8bfc3e",
      "triangles": 2928,
      "frames": [
@@ -9004,10 +9024,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50644846620",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -9069,7 +9090,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "penguin",
@@ -130050,7 +130072,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50644846620",
+   "runId": "50644227431",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -130061,8 +130083,17 @@
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 3,
-   "renderFailures": [],
+   "renderedCount": 1,
+   "renderFailures": [
+    {
+     "name": "zoo_orangutan",
+     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    },
+    {
+     "name": "zoo_oryx",
+     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
+   ],
    "deferredTextureOriginals": [
     {
      "name": "hippo",
@@ -130072,7 +130103,7 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
-   "visualObservationCount": 3,
+   "visualObservationCount": 1,
    "sceneVisualObservationCount": 0,
    "visionRoute": "LOCAL",
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
