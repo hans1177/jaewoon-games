@@ -5509,133 +5509,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "am_jaguar",
-    "targets": [
-     "Animals/am_jaguar"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_jaguar.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "5bbfb1dfb4e6cd7012b3b1ea15c97ca9ec56407e69aff654111b2785e5c08806",
-    "scientificIdentity": "am_jaguar",
-    "directModel": true,
-    "sourceSha256": "bb3f9afe00d1a75c41f66664d83af300f420b026a09b2e5e321239a4ba90358b",
-    "bytes": 2074928,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2968,
-     "jointCount": 31,
-     "animationCount": 17,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "am_jaguar.glb",
-      "format": "GLB",
-      "bytes": 2074928,
-      "sha256": "bb3f9afe00d1a75c41f66664d83af300f420b026a09b2e5e321239a4ba90358b"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "bb3f9afe00d1a75c41f66664d83af300f420b026a09b2e5e321239a4ba90358b",
-     "triangles": 2968,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "66772a0e5da946949a6253182cd24b7eebde6ab4df48299dbc3ba089de4b880e",
-       "bytes": 226360
-      },
-      {
-       "name": "rear.png",
-       "sha256": "2ca1607bafdd7e8742bbfbd4a583c83644ed855a3fd282f99a0c28d9b44a8cb8",
-       "bytes": 220129
-      },
-      {
-       "name": "side.png",
-       "sha256": "3ff339b2bd82e90db6983745d37431e0dd441fa0596c4e422bbe364a579dc67c",
-       "bytes": 230523
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50606082639",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "e0348e5b5c948d7cf4ac1565807ec9f7fa65e4bb",
-     "sourceMemberSha256": "bb3f9afe00d1a75c41f66664d83af300f420b026a09b2e5e321239a4ba90358b",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "a673ee6dfa03d0cb76fc97dedd917500fe00880d77c8e90b4f62d0f3dd85fad0",
-      "frameSha256": [
-       "66772a0e5da946949a6253182cd24b7eebde6ab4df48299dbc3ba089de4b880e",
-       "2ca1607bafdd7e8742bbfbd4a583c83644ed855a3fd282f99a0c28d9b44a8cb8",
-       "3ff339b2bd82e90db6983745d37431e0dd441fa0596c4e422bbe364a579dc67c"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "66772a0e5da946949a6253182cd24b7eebde6ab4df48299dbc3ba089de4b880e",
-      "2ca1607bafdd7e8742bbfbd4a583c83644ed855a3fd282f99a0c28d9b44a8cb8",
-      "3ff339b2bd82e90db6983745d37431e0dd441fa0596c4e422bbe364a579dc67c"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/am_jaguar",
-     "sourceProofSha256": "5bbfb1dfb4e6cd7012b3b1ea15c97ca9ec56407e69aff654111b2785e5c08806",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/am_jaguar",
-     "sourceSha256": "bb3f9afe00d1a75c41f66664d83af300f420b026a09b2e5e321239a4ba90358b",
-     "sourceProofSha256": "5bbfb1dfb4e6cd7012b3b1ea15c97ca9ec56407e69aff654111b2785e5c08806",
-     "sourceRevision": "e0348e5b5c948d7cf4ac1565807ec9f7fa65e4bb",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "66772a0e5da946949a6253182cd24b7eebde6ab4df48299dbc3ba089de4b880e",
-      "2ca1607bafdd7e8742bbfbd4a583c83644ed855a3fd282f99a0c28d9b44a8cb8",
-      "3ff339b2bd82e90db6983745d37431e0dd441fa0596c4e422bbe364a579dc67c"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "am_macaw",
     "targets": [
      "Animals/am_macaw"
@@ -5786,133 +5659,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "am_turtle_green",
-    "targets": [
-     "Animals/am_turtle_green"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_turtle_green.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "a38d2ec2fa0c077d9f0659c71dcbae69ad2c55d3992d92b9f06c03c1316e6450",
-    "scientificIdentity": "Chelonia mydas",
-    "directModel": true,
-    "sourceSha256": "83f2ed20befffefed6d06e5264130137bce946a7730f3344feefad81622a166b",
-    "bytes": 3494672,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2988,
-     "jointCount": 14,
-     "animationCount": 4,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "am_turtle_green.glb",
-      "format": "GLB",
-      "bytes": 3494672,
-      "sha256": "83f2ed20befffefed6d06e5264130137bce946a7730f3344feefad81622a166b"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "83f2ed20befffefed6d06e5264130137bce946a7730f3344feefad81622a166b",
-     "triangles": 2988,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "62aac0cc618f23d65d016ec1f7beabf975fd019bbda7df65924c01134e98bb62",
-       "bytes": 230623
-      },
-      {
-       "name": "rear.png",
-       "sha256": "f8d1b6aff057a26cd0a4597478de839e5c3eb52fd55a4905c7d37b888ebfb83c",
-       "bytes": 224817
-      },
-      {
-       "name": "side.png",
-       "sha256": "1bb07cbe556f4303841905b9b041709e2106a3aff83472442074e6eb7941d0f6",
-       "bytes": 221530
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50606082639",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "e0348e5b5c948d7cf4ac1565807ec9f7fa65e4bb",
-     "sourceMemberSha256": "83f2ed20befffefed6d06e5264130137bce946a7730f3344feefad81622a166b",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "088ea72c533148056ad2ceca3fd398d437fe6846a81790e75316d1f041435bca",
-      "frameSha256": [
-       "62aac0cc618f23d65d016ec1f7beabf975fd019bbda7df65924c01134e98bb62",
-       "f8d1b6aff057a26cd0a4597478de839e5c3eb52fd55a4905c7d37b888ebfb83c",
-       "1bb07cbe556f4303841905b9b041709e2106a3aff83472442074e6eb7941d0f6"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "62aac0cc618f23d65d016ec1f7beabf975fd019bbda7df65924c01134e98bb62",
-      "f8d1b6aff057a26cd0a4597478de839e5c3eb52fd55a4905c7d37b888ebfb83c",
-      "1bb07cbe556f4303841905b9b041709e2106a3aff83472442074e6eb7941d0f6"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/am_turtle_green",
-     "sourceProofSha256": "a38d2ec2fa0c077d9f0659c71dcbae69ad2c55d3992d92b9f06c03c1316e6450",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/am_turtle_green",
-     "sourceSha256": "83f2ed20befffefed6d06e5264130137bce946a7730f3344feefad81622a166b",
-     "sourceProofSha256": "a38d2ec2fa0c077d9f0659c71dcbae69ad2c55d3992d92b9f06c03c1316e6450",
-     "sourceRevision": "e0348e5b5c948d7cf4ac1565807ec9f7fa65e4bb",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "62aac0cc618f23d65d016ec1f7beabf975fd019bbda7df65924c01134e98bb62",
-      "f8d1b6aff057a26cd0a4597478de839e5c3eb52fd55a4905c7d37b888ebfb83c",
-      "1bb07cbe556f4303841905b9b041709e2106a3aff83472442074e6eb7941d0f6"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "brown_bear",
     "targets": [
      "Animals/brown_bear"
@@ -5948,10 +5694,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "1e05833a4f8f1477-1e05833a4f8f1477",
      "sourceMemberSha256": "1e05833a4f8f1477440e52dc7cda4c3282be65792cdd1cbf73e69f0c66c4208e",
      "triangles": 2296,
      "frames": [
@@ -5972,10 +5716,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50609758324",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -6037,7 +5782,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "beaver",
@@ -8036,22 +7782,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "21f68fc713a6d1fcb8a3d7eee4d0b62605cbe3e7bfe27e31e396c2fcc135823e",
+       "sha256": "c82d681bcb5508844aad8540132fedddde4e92b650c9414c2aa5f709c5f08444",
        "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "0e0cc722ccc9672db5bd6c8ed6da872439de293b73d13267ef68c02973a27d30",
+       "sha256": "30c8486022995139e489a52248b5cb1568c6c8d64ff8a56acc92f8a7db4dfb27",
        "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "6a260a0e745fa5b7df7f2f340c67978a33f1108b622b939ae3848ede6321346c",
+       "sha256": "87e04ac1475c599f022c6eafb80a51f0bd022a3ee5e5f8eeed9ae50aa62017b4",
        "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50608573401",
+     "runId": "50609758324",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8062,7 +7808,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50608573401",
+     "runId": "50609758324",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8098,44 +7844,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "c82d681bcb5508844aad8540132fedddde4e92b650c9414c2aa5f709c5f08444",
-       "bytes": 230292
-      },
-      {
-       "name": "rear.png",
-       "sha256": "30c8486022995139e489a52248b5cb1568c6c8d64ff8a56acc92f8a7db4dfb27",
-       "bytes": 223681
-      },
-      {
-       "name": "side.png",
-       "sha256": "87e04ac1475c599f022c6eafb80a51f0bd022a3ee5e5f8eeed9ae50aa62017b4",
-       "bytes": 225409
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8719,10 +8428,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "abf83b09faac95e2-abf83b09faac95e2",
      "sourceMemberSha256": "abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286",
      "triangles": 2748,
      "frames": [
@@ -8743,10 +8450,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50609758324",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8808,7 +8516,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "pac_kiwi",
@@ -10077,260 +9786,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "zoo_walrus",
-    "targets": [
-     "Animals/zoo_walrus"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_walrus.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "a2ee9b66413ce08b3a94a3031a3e53ca876c3f08fd01ee3259f39f85766e1c51",
-    "scientificIdentity": "zoo_walrus",
-    "directModel": true,
-    "sourceSha256": "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7",
-    "bytes": 2830132,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2768,
-     "jointCount": 20,
-     "animationCount": 15,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_walrus.glb",
-      "format": "GLB",
-      "bytes": 2830132,
-      "sha256": "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7",
-     "triangles": 2768,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "68826769ee3561f3e2f8c27db547e6a0a6fca853f43a3cbdd643de19255c73c3",
-       "bytes": 220069
-      },
-      {
-       "name": "rear.png",
-       "sha256": "5bade34ddc98d3b21cebcb017212676b4de75230516b47b0afd9d16c5ed4a6f1",
-       "bytes": 213492
-      },
-      {
-       "name": "side.png",
-       "sha256": "b5804ede81c118cb5cf7513ff946dc4dad26cbc9a19d1562ba951ca16945cd37",
-       "bytes": 220079
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50607461302",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "f048909c0fb80d208096dae1c5da1caf711505c8",
-     "sourceMemberSha256": "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "f0a7ac0e59f8255bb13ba481e84f5f28b1fcf30b6844960fb3af6b17b7a56b36",
-      "frameSha256": [
-       "68826769ee3561f3e2f8c27db547e6a0a6fca853f43a3cbdd643de19255c73c3",
-       "5bade34ddc98d3b21cebcb017212676b4de75230516b47b0afd9d16c5ed4a6f1",
-       "b5804ede81c118cb5cf7513ff946dc4dad26cbc9a19d1562ba951ca16945cd37"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "68826769ee3561f3e2f8c27db547e6a0a6fca853f43a3cbdd643de19255c73c3",
-      "5bade34ddc98d3b21cebcb017212676b4de75230516b47b0afd9d16c5ed4a6f1",
-      "b5804ede81c118cb5cf7513ff946dc4dad26cbc9a19d1562ba951ca16945cd37"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_walrus",
-     "sourceProofSha256": "a2ee9b66413ce08b3a94a3031a3e53ca876c3f08fd01ee3259f39f85766e1c51",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_walrus",
-     "sourceSha256": "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7",
-     "sourceProofSha256": "a2ee9b66413ce08b3a94a3031a3e53ca876c3f08fd01ee3259f39f85766e1c51",
-     "sourceRevision": "f048909c0fb80d208096dae1c5da1caf711505c8",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "68826769ee3561f3e2f8c27db547e6a0a6fca853f43a3cbdd643de19255c73c3",
-      "5bade34ddc98d3b21cebcb017212676b4de75230516b47b0afd9d16c5ed4a6f1",
-      "b5804ede81c118cb5cf7513ff946dc4dad26cbc9a19d1562ba951ca16945cd37"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "zoo_whale_shark",
-    "targets": [
-     "Animals/zoo_whale_shark"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_whale_shark.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "145a13053918b0eae6c28293063c6502b4a3e0c97070156f8049496ca31360b0",
-    "scientificIdentity": "zoo_whale_shark",
-    "directModel": true,
-    "sourceSha256": "ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1",
-    "bytes": 2442632,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2432,
-     "jointCount": 18,
-     "animationCount": 13,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_whale_shark.glb",
-      "format": "GLB",
-      "bytes": 2442632,
-      "sha256": "ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1",
-     "triangles": 2432,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "f91b8065f312d29b66a8548004f10333aa5785748ef33ae3328e5abcacaa96cd",
-       "bytes": 218144
-      },
-      {
-       "name": "rear.png",
-       "sha256": "2c5353bf3efc081e7864f3c82982cdf756679762a2eb3c3dab5afcf6c163c566",
-       "bytes": 217380
-      },
-      {
-       "name": "side.png",
-       "sha256": "45fc23e24f426ed2959ddd398760a9c5e2df1415375c945de6c678750f58e4e9",
-       "bytes": 220712
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50607461302",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "f048909c0fb80d208096dae1c5da1caf711505c8",
-     "sourceMemberSha256": "ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "c91c32fc1cc96617c1d471ea49627e98f0017b784168a21f9a058f0408ec6332",
-      "frameSha256": [
-       "f91b8065f312d29b66a8548004f10333aa5785748ef33ae3328e5abcacaa96cd",
-       "2c5353bf3efc081e7864f3c82982cdf756679762a2eb3c3dab5afcf6c163c566",
-       "45fc23e24f426ed2959ddd398760a9c5e2df1415375c945de6c678750f58e4e9"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "f91b8065f312d29b66a8548004f10333aa5785748ef33ae3328e5abcacaa96cd",
-      "2c5353bf3efc081e7864f3c82982cdf756679762a2eb3c3dab5afcf6c163c566",
-      "45fc23e24f426ed2959ddd398760a9c5e2df1415375c945de6c678750f58e4e9"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_whale_shark",
-     "sourceProofSha256": "145a13053918b0eae6c28293063c6502b4a3e0c97070156f8049496ca31360b0",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_whale_shark",
-     "sourceSha256": "ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1",
-     "sourceProofSha256": "145a13053918b0eae6c28293063c6502b4a3e0c97070156f8049496ca31360b0",
-     "sourceRevision": "f048909c0fb80d208096dae1c5da1caf711505c8",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "f91b8065f312d29b66a8548004f10333aa5785748ef33ae3328e5abcacaa96cd",
-      "2c5353bf3efc081e7864f3c82982cdf756679762a2eb3c3dab5afcf6c163c566",
-      "45fc23e24f426ed2959ddd398760a9c5e2df1415375c945de6c678750f58e4e9"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "penguin",
     "targets": [
      "zoo_penguin"
@@ -10513,14 +9968,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -10706,16 +10154,16 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 156,
-    "plannedAnimalSlots": 1716,
+    "speciesCount": 160,
+    "plannedAnimalSlots": 1760,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 237,
-     "MISSING_ORIGINAL": 1336,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 259,
+     "MISSING_ORIGINAL": 1358,
      "SOURCE_INSPECTION_PENDING": 143
     },
     "residentWorkTargets": [
@@ -10928,6 +10376,81 @@
       ]
      },
      {
+      "species": "am_jaguar",
+      "sources": [
+       {
+        "assetKey": "Animals/am_jaguar",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "feed",
+         "flee_start",
+         "gallop",
+         "hit",
+         "idle",
+         "idle_look",
+         "rest_look",
+         "roar",
+         "sit",
+         "stalk",
+         "tail_swish",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/am_jaguar_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_jaguar_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "am_sloth",
       "sources": [
        {
@@ -10996,6 +10519,68 @@
        {
         "assetKey": "Motion/am_sloth_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "am_turtle_green",
+      "sources": [
+       {
+        "assetKey": "Animals/am_turtle_green",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "glide",
+         "observe",
+         "surfacebreath",
+         "swim"
+        ],
+        "jointCount": 14
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/am_turtle_green_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_turtle_green_death",
+        "state": "MISSING_ORIGINAL"
        }
       ]
      },
@@ -19455,6 +19040,150 @@
        {
         "assetKey": "Motion/zoo_komodo_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_walrus",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_walrus",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "dive",
+         "feed",
+         "haul_out",
+         "idle",
+         "idle_look",
+         "rest",
+         "run",
+         "surface",
+         "swim_fast",
+         "swim_glide",
+         "swim_slow",
+         "turn_l",
+         "turn_r",
+         "walk"
+        ],
+        "jointCount": 20
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_walrus_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_walrus_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "zoo_whale_shark",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_whale_shark",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "dive",
+         "feed",
+         "flee_start",
+         "idle",
+         "idle_look",
+         "surface",
+         "swim_fast",
+         "swim_slow",
+         "swim_start",
+         "swim_stop",
+         "turn_l",
+         "turn_r"
+        ],
+        "jointCount": 18
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_whale_shark_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_whale_shark_death",
+        "state": "MISSING_ORIGINAL"
        }
       ]
      }
@@ -124625,7 +124354,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129250,7 +128979,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
