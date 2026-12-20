@@ -2282,7 +2282,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, false) end
 	local sevilleTrouserAsset, sevilleTrouserMesh
 	local sevilleAge = sevilleTorso and model:GetAttribute("Age")
-	if sevilleAge == "child" or sevilleAge == "adult" or sevilleAge == "elder" then
+	local sevilleSailor = sevilleAge == "adult" and profile == "citizen_sailor_male"
+	if sevilleSailor and AssetIds["People/male_ranger_legs"] == 100287722552216 then
+		sevilleTrouserAsset, sevilleTrouserMesh = "male_ranger_legs", "Male_Ranger_Legs"
+	elseif sevilleAge == "child" or sevilleAge == "adult" or sevilleAge == "elder" then
 		local gender = model:GetAttribute("AppearanceGender")
 		if gender == "female" and AssetIds["People/female_peasant_legs"] == 120661924560347 then
 			sevilleTrouserAsset, sevilleTrouserMesh = "female_peasant_legs", "Female_Peasant_Legs"
@@ -2294,8 +2297,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild("Female_Peasant_Body", true)
 	local sevilleBoy = sevilleAge == "child" and sevilleTrouserAsset == "male_peasant_legs"
 		and AssetIds["People/male_peasant_body"] == 125018174386482
-	local sevilleBoyUnderlayer = sevilleBoy and model:FindFirstChild("R15Asset_male_peasant_body_UpperTorso")
-	for _, part in { sevilleTorso, sevilleShirt, sevilleBoyUnderlayer and sevilleBoyUnderlayer:FindFirstChild("Male_Peasant_Body", true) } do
+	local sevilleMaleShirtAsset, sevilleMaleShirtMesh
+	if sevilleBoy then
+		sevilleMaleShirtAsset, sevilleMaleShirtMesh = "male_peasant_body", "Male_Peasant_Body"
+	elseif sevilleSailor and AssetIds["People/male_ranger_body"] == 107082630010381 then
+		sevilleMaleShirtAsset, sevilleMaleShirtMesh = "male_ranger_body", "Male_Ranger_Body"
+	end
+	local sevilleMaleShirtSlot = sevilleMaleShirtAsset and model:FindFirstChild("R15Asset_" .. sevilleMaleShirtAsset .. "_UpperTorso")
+	local sevilleMaleShirt = sevilleMaleShirtSlot and sevilleMaleShirtMesh
+		and sevilleMaleShirtSlot:FindFirstChild(sevilleMaleShirtMesh, true)
+	for _, part in { sevilleTorso, sevilleShirt, sevilleMaleShirt } do
 		if part and part:IsA("BasePart") then
 			local original = part:GetAttribute("MareBeforeSevilleVest")
 			if type(original) == "number" then
@@ -4226,13 +4237,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			end
 		end
 	end
-	-- Seville boys retain the block torso. Suppress only the duplicate shirt,
-	-- and only once the original fitted vest is actually attached.
-	if sevilleBoy and sevilleTorso and sevilleTorso:IsA("BasePart")
+	-- Keep the block torso and authored belt pieces for the sampled boy and sailor profiles.
+	-- Only suppress the duplicate shirt mesh after verifying the original fitted vest.
+	if sevilleMaleShirtAsset and sevilleMaleShirtMesh and sevilleTorso and sevilleTorso:IsA("BasePart")
 		and sevilleTorso.Transparency < 0.95 and sevilleTorso.LocalTransparencyModifier < 0.95
 		and AssetIds["People/outfit_iberia_vest_male"] == 76175992588279 then
-		local layer = model:FindFirstChild("R15Asset_male_peasant_body_UpperTorso")
-		local shirt = layer and layer:FindFirstChild("Male_Peasant_Body", true)
+		local layer = model:FindFirstChild("R15Asset_" .. sevilleMaleShirtAsset .. "_UpperTorso")
+		local shirt = layer and layer:FindFirstChild(sevilleMaleShirtMesh, true)
 		local vest = model:FindFirstChild("R15Asset_outfit_iberia_vest_male_UpperTorso")
 		if shirt and shirt:IsA("MeshPart") and shirt.MeshId ~= "" and vest then
 			local readyVest = true
