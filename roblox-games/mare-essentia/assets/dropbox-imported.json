@@ -12011,15 +12011,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_orca.glb": {
       "content_hash": "aece7d65f50d52856a057950bc1e8796f854b17effedcf9e0957f7ac7d82798d",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T12:59Z",
       "kind": "Animals",
       "proof_hash": [
         "0cf71e21ad771ccfb5a6de5f89378c0fb97e1879a09202fa9950d3a2b5957c11"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_orca.glb",
       "sha256": "7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 텍스처 orca_normal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 orca_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_arctic_fox.glb": {
       "content_hash": "ab2be85dac5e9d39907c22afd647c2f9a649cb651565046c91823a5e3872b0b5",
