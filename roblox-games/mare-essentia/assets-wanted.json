@@ -5556,26 +5556,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "1c38bb3e4bee1a7116d177290627cf0e500cb26a89ca57ae0b66871b696a65c4",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50600417043",
+     "runId": "50632499446",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "1c38bb3e4bee1a7116d177290627cf0e500cb26a89ca57ae0b66871b696a65c4",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_moose",
@@ -5617,26 +5606,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50600417043",
+     "runId": "50632499446",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_toucan",
@@ -7685,22 +7663,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "160ed8391e0f1ead80957b862b34e632cbfee3073fb7bf75a916c80a58fbc90f",
-       "bytes": 230229
+       "sha256": "9c8738931e872bb05943cafbc94617edae090c12713b540e34adcb550b1a34f8",
+       "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "623669c8e32523b70e12e3c670c3b2c6a31dcd8e80095bb72d9f36fd7f2722da",
-       "bytes": 223581
+       "sha256": "81b90126f1360b44bddf1255486ff413a18f077adbeea4d49155837c1d223160",
+       "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "bf732d8e27a0557131d32733af2614504259e6c0fadf8500e0104cd318aec835",
-       "bytes": 225367
+       "sha256": "6986664b3d189d077d47d827e6863dc6e1b981e4788c49d84e8da89c45d0e0b6",
+       "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50632345506",
+     "runId": "50632499446",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7711,7 +7689,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50632345506",
+     "runId": "50632499446",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7747,44 +7725,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "9c8738931e872bb05943cafbc94617edae090c12713b540e34adcb550b1a34f8",
-       "bytes": 230292
-      },
-      {
-       "name": "rear.png",
-       "sha256": "81b90126f1360b44bddf1255486ff413a18f077adbeea4d49155837c1d223160",
-       "bytes": 223681
-      },
-      {
-       "name": "side.png",
-       "sha256": "6986664b3d189d077d47d827e6863dc6e1b981e4788c49d84e8da89c45d0e0b6",
-       "bytes": 225409
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8903,14 +8844,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -9096,7 +9030,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125115,7 +125049,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129749,7 +129683,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
