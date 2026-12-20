@@ -3885,7 +3885,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				local tuckSevilleLinen = sevilleAge == "adult" and (
 					((profile == "citizen_male" or profile == "citizen_artisan_male" or profile == "citizen_official_male")
 						and assetName == "outfit_iberia_vest_male" and registeredId == 76175992588279)
-					or (profile == "citizen_female"
+					or ((profile == "citizen_female" or profile == "citizen_official_female")
 						and assetName == "outfit_iberia_vest_female" and registeredId == 90708610127473))
 				if tuckSevilleLinen
 					and part:IsA("MeshPart") and part.Name == "Undyed linen"
