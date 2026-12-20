@@ -3617,3 +3617,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `animals/` | zoo_flying_fish.glb | Mare Essentia / ChatGPT · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_mackerel.glb | Mare Essentia / ChatGPT · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_mahi.glb | Jaewoon Games / ChatGPT original modeling · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_orca.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
