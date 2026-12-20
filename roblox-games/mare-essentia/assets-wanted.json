@@ -7663,22 +7663,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "e3f23c1a0ab744718c791b15908e5211f4ef9ff6ab630e56cafaa4f232b57fb8",
-       "bytes": 230292
+       "sha256": "cfce7a3e4ada7a0786326939c7e0715d32efa6177e5881a8eb1bda0f112677c9",
+       "bytes": 230229
       },
       {
        "name": "rear.png",
-       "sha256": "23d50e3f8ac987a661ef316c8d6b3d1f24a14a937b9d77c486a7c5795e9aaa32",
-       "bytes": 223681
+       "sha256": "c96217ff67a8c6b2116a87e2acf469b8d3399572ce1600683a9950af23c5ce1e",
+       "bytes": 223581
       },
       {
        "name": "side.png",
-       "sha256": "be04c0e4a84babb975fad4546de0dc233997f41c18433658f349e87a93aec0bc",
-       "bytes": 225409
+       "sha256": "5c92502f1a05b9eafbf0059956e8ba84896a0bc7a8051dd6bf06a506be9257b5",
+       "bytes": 225367
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50622129860",
+     "runId": "50622295996",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7689,7 +7689,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50622129860",
+     "runId": "50622295996",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7725,44 +7725,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "cfce7a3e4ada7a0786326939c7e0715d32efa6177e5881a8eb1bda0f112677c9",
-       "bytes": 230229
-      },
-      {
-       "name": "rear.png",
-       "sha256": "c96217ff67a8c6b2116a87e2acf469b8d3399572ce1600683a9950af23c5ce1e",
-       "bytes": 223581
-      },
-      {
-       "name": "side.png",
-       "sha256": "5c92502f1a05b9eafbf0059956e8ba84896a0bc7a8051dd6bf06a506be9257b5",
-       "bytes": 225367
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8257,133 +8220,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "zoo_arctic_fox",
-    "targets": [
-     "Animals/zoo_arctic_fox"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_arctic_fox.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "04ae83ecc2479640c312bc22570f268a16f02f867592cf037c62ef5fc43fa3c0",
-    "scientificIdentity": "zoo_arctic_fox",
-    "directModel": true,
-    "sourceSha256": "3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8",
-    "bytes": 1928852,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2296,
-     "jointCount": 31,
-     "animationCount": 15,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_arctic_fox.glb",
-      "format": "GLB",
-      "bytes": 1928852,
-      "sha256": "3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8",
-     "triangles": 2296,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "a467d99e723bee18eac0e8ceac13adade955a501b82ef5002f7239c43d5fcbe1",
-       "bytes": 224518
-      },
-      {
-       "name": "rear.png",
-       "sha256": "466d966ed2b3cb7935f5c07358e5848be9c69e267f3105be12ded68060818499",
-       "bytes": 219101
-      },
-      {
-       "name": "side.png",
-       "sha256": "dcb29aeac3fd202671c107dbd58b0b04bd3b38a33dffd7d1f857f66748076fe2",
-       "bytes": 226138
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50617726892",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "842b4a335409280191315858b09b76240eca8667",
-     "sourceMemberSha256": "3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "9729be78bb65e280d322f42f329ba8fec7914fac1c0b453f1367b5ca8c5b0aa6",
-      "frameSha256": [
-       "a467d99e723bee18eac0e8ceac13adade955a501b82ef5002f7239c43d5fcbe1",
-       "466d966ed2b3cb7935f5c07358e5848be9c69e267f3105be12ded68060818499",
-       "dcb29aeac3fd202671c107dbd58b0b04bd3b38a33dffd7d1f857f66748076fe2"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "a467d99e723bee18eac0e8ceac13adade955a501b82ef5002f7239c43d5fcbe1",
-      "466d966ed2b3cb7935f5c07358e5848be9c69e267f3105be12ded68060818499",
-      "dcb29aeac3fd202671c107dbd58b0b04bd3b38a33dffd7d1f857f66748076fe2"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_arctic_fox",
-     "sourceProofSha256": "04ae83ecc2479640c312bc22570f268a16f02f867592cf037c62ef5fc43fa3c0",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_arctic_fox",
-     "sourceSha256": "3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8",
-     "sourceProofSha256": "04ae83ecc2479640c312bc22570f268a16f02f867592cf037c62ef5fc43fa3c0",
-     "sourceRevision": "842b4a335409280191315858b09b76240eca8667",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "a467d99e723bee18eac0e8ceac13adade955a501b82ef5002f7239c43d5fcbe1",
-      "466d966ed2b3cb7935f5c07358e5848be9c69e267f3105be12ded68060818499",
-      "dcb29aeac3fd202671c107dbd58b0b04bd3b38a33dffd7d1f857f66748076fe2"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "zoo_barbary_ape",
     "targets": [
      "Animals/zoo_barbary_ape"
@@ -8431,260 +8267,6 @@
     },
     "priorRenderRetry": true,
     "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "zoo_barracuda",
-    "targets": [
-     "Animals/zoo_barracuda"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_barracuda.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "ab66ce717e1b5ec87102927f475ad66eb070a8b89613d15b063ca25c3a350962",
-    "scientificIdentity": "zoo_barracuda",
-    "directModel": true,
-    "sourceSha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
-    "bytes": 3943788,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2164,
-     "jointCount": 18,
-     "animationCount": 12,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_barracuda.glb",
-      "format": "GLB",
-      "bytes": 3943788,
-      "sha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
-     "triangles": 2164,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "63a9107b660bee8a1da7e7141c70252b884a8071b1b7c5c9f6b287d8929ac9af",
-       "bytes": 214624
-      },
-      {
-       "name": "rear.png",
-       "sha256": "e8966071a63898477df2a7944112bfbaa42e3371f82ac895d15fab9be6d74128",
-       "bytes": 213413
-      },
-      {
-       "name": "side.png",
-       "sha256": "6ac0591134e769c787412bb2a09b6373b067be827339504dffb75bb498b22648",
-       "bytes": 202400
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50620218894",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
-     "sourceMemberSha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "99dc7d9dba9c87fe19938482c6605d24f6180941c14575dcd2d1eb7cb0dccd09",
-      "frameSha256": [
-       "63a9107b660bee8a1da7e7141c70252b884a8071b1b7c5c9f6b287d8929ac9af",
-       "e8966071a63898477df2a7944112bfbaa42e3371f82ac895d15fab9be6d74128",
-       "6ac0591134e769c787412bb2a09b6373b067be827339504dffb75bb498b22648"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "63a9107b660bee8a1da7e7141c70252b884a8071b1b7c5c9f6b287d8929ac9af",
-      "e8966071a63898477df2a7944112bfbaa42e3371f82ac895d15fab9be6d74128",
-      "6ac0591134e769c787412bb2a09b6373b067be827339504dffb75bb498b22648"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_barracuda",
-     "sourceProofSha256": "ab66ce717e1b5ec87102927f475ad66eb070a8b89613d15b063ca25c3a350962",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_barracuda",
-     "sourceSha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
-     "sourceProofSha256": "ab66ce717e1b5ec87102927f475ad66eb070a8b89613d15b063ca25c3a350962",
-     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "63a9107b660bee8a1da7e7141c70252b884a8071b1b7c5c9f6b287d8929ac9af",
-      "e8966071a63898477df2a7944112bfbaa42e3371f82ac895d15fab9be6d74128",
-      "6ac0591134e769c787412bb2a09b6373b067be827339504dffb75bb498b22648"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "zoo_bengal_tiger",
-    "targets": [
-     "Animals/zoo_bengal_tiger"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_bengal_tiger.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "a8176a72fc2261739ff9e4b216d97cea6282340433cbbab7ae5e12dbc928473e",
-    "scientificIdentity": "zoo_bengal_tiger",
-    "directModel": true,
-    "sourceSha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29",
-    "bytes": 1917300,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2968,
-     "jointCount": 31,
-     "animationCount": 16,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_bengal_tiger.glb",
-      "format": "GLB",
-      "bytes": 1917300,
-      "sha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29",
-     "triangles": 2968,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "31c5da708d9301a64fde134d4c8944476fc5649de18814d44f666155678c9f22",
-       "bytes": 221070
-      },
-      {
-       "name": "rear.png",
-       "sha256": "ce927da4c45976dddd8b7245e4f1ea54c1702634a55fa3a38162bb9365f62611",
-       "bytes": 216018
-      },
-      {
-       "name": "side.png",
-       "sha256": "fdd582472c496918ca1a01adb5b5cbcf0d4d2bafaa451ac322d1de73fc43270c",
-       "bytes": 224195
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50620218894",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
-     "sourceMemberSha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "eb09d63a8880b95ed83b731db7b64a38a7d2d78e37a2c48adb1b7046a78b1b1d",
-      "frameSha256": [
-       "31c5da708d9301a64fde134d4c8944476fc5649de18814d44f666155678c9f22",
-       "ce927da4c45976dddd8b7245e4f1ea54c1702634a55fa3a38162bb9365f62611",
-       "fdd582472c496918ca1a01adb5b5cbcf0d4d2bafaa451ac322d1de73fc43270c"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "31c5da708d9301a64fde134d4c8944476fc5649de18814d44f666155678c9f22",
-      "ce927da4c45976dddd8b7245e4f1ea54c1702634a55fa3a38162bb9365f62611",
-      "fdd582472c496918ca1a01adb5b5cbcf0d4d2bafaa451ac322d1de73fc43270c"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_bengal_tiger",
-     "sourceProofSha256": "a8176a72fc2261739ff9e4b216d97cea6282340433cbbab7ae5e12dbc928473e",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_bengal_tiger",
-     "sourceSha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29",
-     "sourceProofSha256": "a8176a72fc2261739ff9e4b216d97cea6282340433cbbab7ae5e12dbc928473e",
-     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "31c5da708d9301a64fde134d4c8944476fc5649de18814d44f666155678c9f22",
-      "ce927da4c45976dddd8b7245e4f1ea54c1702634a55fa3a38162bb9365f62611",
-      "fdd582472c496918ca1a01adb5b5cbcf0d4d2bafaa451ac322d1de73fc43270c"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
@@ -9000,20 +8582,19 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDER_FAILED_RETRY",
+     "sourceMemberSha256": "bd23e88c20450166edc8a8d6f4830b585f2e5dd61bdd6f20acb0f7e346676090",
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+     "runId": "50622295996",
+     "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "sourceMemberSha256": "bd23e88c20450166edc8a8d6f4830b585f2e5dd61bdd6f20acb0f7e346676090",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+     "nativeRuntimeVerified": false
+    },
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_mackerel",
@@ -9051,10 +8632,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "d8f9e763cae8f038-d8f9e763cae8f038",
      "sourceMemberSha256": "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3",
      "triangles": 2200,
      "frames": [
@@ -9075,10 +8654,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50622295996",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -9140,7 +8720,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_mahi",
@@ -9708,14 +9289,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -9900,17 +9474,17 @@
   "archiveInventoryState": "AVAILABLE",
   "restoredOriginals": [],
   "newOriginals": [],
-  "downloadAttempts": 2,
-  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+  "downloadAttempts": 0,
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 172,
-    "plannedAnimalSlots": 1892,
+    "speciesCount": 175,
+    "plannedAnimalSlots": 1925,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 394,
-     "MISSING_ORIGINAL": 1355,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 422,
+     "MISSING_ORIGINAL": 1360,
      "SOURCE_INSPECTION_PENDING": 143
     },
     "residentWorkTargets": [
@@ -19481,6 +19055,223 @@
        },
        {
         "assetKey": "Motion/zebra_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_arctic_fox",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_arctic_fox",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "gallop",
+         "hit",
+         "idle",
+         "idle_look",
+         "sniff",
+         "stalk",
+         "tail_swish",
+         "threat",
+         "trot",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_arctic_fox_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_arctic_fox_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_barracuda",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_barracuda",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "flee_start",
+         "hit",
+         "idle",
+         "idle_look",
+         "swim",
+         "swim_fast",
+         "swim_slow",
+         "turn_l",
+         "turn_r"
+        ],
+        "jointCount": 18
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_barracuda_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_barracuda_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_bengal_tiger",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_bengal_tiger",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "feed",
+         "flee_start",
+         "gallop",
+         "hit",
+         "idle",
+         "idle_look",
+         "roar",
+         "sit",
+         "stalk",
+         "tail_swish",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_bengal_tiger_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_bengal_tiger_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
@@ -125006,7 +124797,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129602,253 +129393,6 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    }
   ],
-  "officialSceneSources": {
-   "kenney_fantasy-town-kit_2.0.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip",
-    "sourceSha256": "1a7530c09f4d2fa2cdee259876f089334f8b1f27fa86a0c4f54ef86cdd8676ef",
-    "bytes": 3854691,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "licenseEvidenceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "modelMemberCount": 501,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_plaza_center",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_house_3"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "kenney-castles.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/kenney-castles.zip",
-    "sourceSha256": "921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df",
-    "bytes": 2232589,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/kenney_castle-kit.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/castle-kit",
-    "modelMemberCount": 228,
-    "candidateTargetIds": [
-     "Town/amsterdam_landmark_base",
-     "Town/amsterdam_landmark_full",
-     "Town/calicut_landmark_base",
-     "Town/calicut_landmark_full",
-     "Town/canton_landmark_base",
-     "Town/copenhagen_landmark_base",
-     "Town/gothenburg_landmark_base",
-     "Town/gothenburg_landmark_full",
-     "Town/istanbul_landmark_base",
-     "Town/istanbul_landmark_full",
-     "Town/lisbon_landmark_base",
-     "Town/nagasaki_landmark_base"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "medieval-village-modular.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/medieval-village-modular.zip",
-    "sourceSha256": "cb1141480a79a6f5a58cb356667c976235542a40087ac5453a849d486702ad95",
-    "bytes": 648523,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/modular_village_collection.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/modular-village",
-    "modelMemberCount": 142,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_house_3",
-     "Town/busan_signature_1"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "3dassets-balance-scale": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-balance-scale.glb",
-    "sourceSha256": "04f3e049f59c170c3cb38e5600c6e10fadec43834f975cb2479e15a5d6e5f61e",
-    "candidateTargetIds": [
-     "Town/veracruz_trade_1",
-     "Town/veracruz_workshop_silver"
-    ],
-    "registrationApproved": false
-   },
-   "3dassets-prickly-pear": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-prickly-pear.glb",
-    "sourceSha256": "ce2ac21db5e39c7e4b004449168cdc79e2f48210d7036fdd6e80185ff0f876e5",
-    "candidateTargetIds": [
-     "Town/veracruz_workshop_cochineal"
-    ],
-    "registrationApproved": false
-   },
-   "ambientCG": {
-    "state": "EXISTING_SOURCE_MAPS_VERIFIED",
-    "id": "Wood062",
-    "maps": {
-     "color": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Color.png",
-      "sha256": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
-      "bytes": 2297414,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "SRGB",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Color.png"
-     },
-     "normal": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_NormalGL.png",
-      "sha256": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
-      "bytes": 5971402,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_NormalGL.png"
-     },
-     "roughness": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Roughness.png",
-      "sha256": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4",
-      "bytes": 642709,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "L",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Roughness.png"
-     }
-    },
-    "candidateTargetIds": [
-     "Town/acapulco_bld_warehouse",
-     "Town/acre_bld_warehouse",
-     "Town/aden_bld_warehouse",
-     "Town/agadir_bld_warehouse",
-     "Town/ajaccio_bld_warehouse",
-     "Town/alexandria_bld_market_stalls",
-     "Town/alexandria_bld_warehouse",
-     "Town/algiers_bld_warehouse",
-     "Town/ambon_bld_warehouse",
-     "Town/amoy_bld_warehouse",
-     "Town/amsterdam_bld_market_stalls",
-     "Town/amsterdam_bld_warehouse"
-    ],
-    "registrationApproved": false,
-    "nativeRuntimeVerified": false
-   },
-   "desert_castle": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-desert_castle.zip",
-    "sourceSha256": "5b61de6221357e75656772f91d078dfea9d9bc3a3cad19673ce8f1dbe2f34355",
-    "candidateTargetIds": [
-     "Town/aden_bld_fort_wall",
-     "Town/aden_bld_watchtower",
-     "Town/algiers_bld_fort_wall",
-     "Town/algiers_bld_watchtower",
-     "Town/basra_bld_fort_wall",
-     "Town/basra_bld_watchtower",
-     "Town/jeddah_bld_fort_wall",
-     "Town/jeddah_bld_watchtower",
-     "Town/mocha_bld_fort_wall",
-     "Town/mocha_bld_watchtower",
-     "Town/muscat_bld_fort_wall",
-     "Town/muscat_bld_watchtower",
-     "Town/tripoli_bld_fort_wall",
-     "Town/tripoli_bld_watchtower",
-     "Town/tunis_bld_fort_wall",
-     "Town/tunis_bld_watchtower"
-    ],
-    "registrationApproved": false
-   },
-   "lowpoly_desert_props": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-lowpoly_desert_props.zip",
-    "sourceSha256": "c8f03ca611e7c4c69205688eb50a2df60601d4acb4132d11398f5dbeffe268f7",
-    "candidateTargetIds": [
-     "Town/desert_house_1",
-     "Town/desert_house_2",
-     "Town/desert_house_3"
-    ],
-    "registrationApproved": false
-   },
-   "medieval_village_pack": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-medieval_village_pack.zip",
-    "sourceSha256": "c38d8632c3c883043809a5db9b2f47b7033e298ab4bd073bb5c29ad323df60fc",
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/france_house_1",
-     "Town/france_house_2",
-     "Town/france_house_3",
-     "Town/hanse_house_1",
-     "Town/hanse_house_2",
-     "Town/hanse_house_3",
-     "Town/rouen_house_1",
-     "Town/rouen_house_2",
-     "Town/rouen_house_3"
-    ],
-    "registrationApproved": false
-   },
-   "viking_home": {
-    "state": "SOURCE_RETRY_OR_UNVERIFIED",
-    "registrationApproved": false
-   },
-   "modular_temple": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-modular_temple.zip",
-    "sourceSha256": "93abe0df8d11aa7d5d230817dbc9ab7aea543b1a27c5024389cb7bb90f8db85a",
-    "candidateTargetIds": [
-     "Terrain/field_bangkok_temples",
-     "Terrain/field_madras_temple",
-     "Terrain/field_ningbo_temple"
-    ],
-    "registrationApproved": false
-   },
-   "harbour_pack": {
-    "state": "SOURCE_RETRY_OR_UNVERIFIED",
-    "registrationApproved": false
-   }
-  },
-  "officialSourceDedupe": {
-   "knownSourceUrls": 77,
-   "knownSourceHashes": 2175
-  },
-  "sceneDatasetSources": {
-   "brick_house_1": "NO_CC0_DATASET_MATCH",
-   "med_house_1": "NO_CC0_DATASET_MATCH",
-   "tropic_house_1": "NO_CC0_DATASET_MATCH"
-  },
-  "publisherExactNameCandidates": 0,
-  "scenePublisherExactNameCandidates": 0,
-  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
    "runId": "50622295996",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
@@ -129887,7 +129431,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
