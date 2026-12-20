@@ -780,7 +780,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		end
 	end
 	-- Only the verified Seville starter appearance; other portraits, places and equipped outfits keep their existing flow.
-	character:SetAttribute("CaptainSevilleV33Pilot", if not character:GetAttribute("MareCommonCaptainGender") and sevilleV37RuntimePlace()
+	character:SetAttribute("CaptainSevilleV33Pilot", if sevilleV37RuntimePlace()
 		and D.AssetIds["People/captain_source_spain_v37"] == 87425917944754
 		and nationId == "spain" and nation and state.portId == nation.startPort
 		and portrait == "hv2:spain:01" and not chosenWardrobe then true else nil)
