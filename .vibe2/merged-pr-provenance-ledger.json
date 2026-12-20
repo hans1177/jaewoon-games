@@ -614220,11 +614220,155 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_023571bbcf5bdce9266bcc17",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20188",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "0189ab769915c76e8d528300faf12007b43db641",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20188,
+        "baseBranch": "main",
+        "headBranch": "mare-held-animal-batch-format-repair",
+        "baseSha": "0189ab769915c76e8d528300faf12007b43db641",
+        "headSha": "609310fe8a8c8caad40f0376082438caa86e1744",
+        "mergeCommitSha": "198571c52ffd52eb839c2286c2ff4dbc8d951208",
+        "mergedAt": "2026-12-20T15:54:28Z",
+        "authorLogin": "hans1177",
+        "titleHash": "5abbb2ba0c7b5b45ce7e030426059fa02ae9b488f1d6855802b3b770d80d694b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-held-animal-batch-format-repair",
+        "candidateSha": "609310fe8a8c8caad40f0376082438caa86e1744"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 10,
+        "addedLineCount": 619,
+        "deletedLineCount": 488,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_condor.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_condor.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_flamingo_carib.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_flamingo_carib.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_hummingbird.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_hummingbird.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_toucan.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_toucan.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_cod.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_cod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_herring.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_herring.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_macaque.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_macaque.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_oryx.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_oryx.glb.license.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_condor.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_flamingo_carib.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_hummingbird.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_toucan.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_cod.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_herring.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_macaque.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_oryx.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20188",
+        "merge-commit:198571c52ffd52eb839c2286c2ff4dbc8d951208",
+        "base-main:0189ab769915c76e8d528300faf12007b43db641"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4486
+    "total": 4487
   }
 }
