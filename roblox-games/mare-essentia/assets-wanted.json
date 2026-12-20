@@ -5478,7 +5478,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "3898813568e396de-3898813568e396de",
+     "sourceMemberSha256": "3898813568e396de51dc2d321848e4f96882e5ad583b107fed669cf1513ad934",
+     "triangles": 2652,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "fdc38c8ec9805ed2df97368122a49f27ae752879f6b2bae4cde40fcd62e68001",
+       "bytes": 228417
+      },
+      {
+       "name": "rear.png",
+       "sha256": "0cfd5df9e30727d176dc9c85c8a97a075a74cd53570dc684722d37378e30d951",
+       "bytes": 211048
+      },
+      {
+       "name": "side.png",
+       "sha256": "80d1fff2f1f719c865d7c5304b750215f702207851c6592fa66d3c11de2c3359",
+       "bytes": 221457
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "ef6b8124883033e1b41a50998521990ae11db1cf",
+     "sourceMemberSha256": "3898813568e396de51dc2d321848e4f96882e5ad583b107fed669cf1513ad934",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "5915f3ea23f13fbc05cbedac690ad542d2dfcf5fd007fa22f5c36573c0b7814a",
+      "frameSha256": [
+       "fdc38c8ec9805ed2df97368122a49f27ae752879f6b2bae4cde40fcd62e68001",
+       "0cfd5df9e30727d176dc9c85c8a97a075a74cd53570dc684722d37378e30d951",
+       "80d1fff2f1f719c865d7c5304b750215f702207851c6592fa66d3c11de2c3359"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "fdc38c8ec9805ed2df97368122a49f27ae752879f6b2bae4cde40fcd62e68001",
+      "0cfd5df9e30727d176dc9c85c8a97a075a74cd53570dc684722d37378e30d951",
+      "80d1fff2f1f719c865d7c5304b750215f702207851c6592fa66d3c11de2c3359"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/am_hummingbird",
+     "sourceProofSha256": "eb7d41e2655650ecc70322637cba560508d3533e82a0424075b8123edfa3a05a",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/am_hummingbird",
+     "sourceSha256": "3898813568e396de51dc2d321848e4f96882e5ad583b107fed669cf1513ad934",
+     "sourceProofSha256": "eb7d41e2655650ecc70322637cba560508d3533e82a0424075b8123edfa3a05a",
+     "sourceRevision": "ef6b8124883033e1b41a50998521990ae11db1cf",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "fdc38c8ec9805ed2df97368122a49f27ae752879f6b2bae4cde40fcd62e68001",
+      "0cfd5df9e30727d176dc9c85c8a97a075a74cd53570dc684722d37378e30d951",
+      "80d1fff2f1f719c865d7c5304b750215f702207851c6592fa66d3c11de2c3359"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "am_macaw",
@@ -5770,7 +5859,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "cdcc3656af4b13da-cdcc3656af4b13da",
+     "sourceMemberSha256": "cdcc3656af4b13dabd6722dd2964daf94edc9d7eee65994702f3f4accfe784a6",
+     "triangles": 3000,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "ee463d0d786ff55a5efd221b9d68e9799f6e2967e20a7d84abfa968d6f2a1a18",
+       "bytes": 227626
+      },
+      {
+       "name": "rear.png",
+       "sha256": "4e5a53915ab84b2e31019095d35732b36e4f329c2409cd6d03a60f925a2af49d",
+       "bytes": 215863
+      },
+      {
+       "name": "side.png",
+       "sha256": "06c15329bc483b435bfb3c2af2f706eba36e8b2c48acc695187f33566d585b1a",
+       "bytes": 222723
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "ef6b8124883033e1b41a50998521990ae11db1cf",
+     "sourceMemberSha256": "cdcc3656af4b13dabd6722dd2964daf94edc9d7eee65994702f3f4accfe784a6",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "9bfe909c6ad3456d5998455cb35898b21a6e18b798601e258f40b02f182d51e4",
+      "frameSha256": [
+       "ee463d0d786ff55a5efd221b9d68e9799f6e2967e20a7d84abfa968d6f2a1a18",
+       "4e5a53915ab84b2e31019095d35732b36e4f329c2409cd6d03a60f925a2af49d",
+       "06c15329bc483b435bfb3c2af2f706eba36e8b2c48acc695187f33566d585b1a"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "ee463d0d786ff55a5efd221b9d68e9799f6e2967e20a7d84abfa968d6f2a1a18",
+      "4e5a53915ab84b2e31019095d35732b36e4f329c2409cd6d03a60f925a2af49d",
+      "06c15329bc483b435bfb3c2af2f706eba36e8b2c48acc695187f33566d585b1a"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/am_toucan",
+     "sourceProofSha256": "2bceeb2584c0b4a7018129cb80212e2f38869faa7b352fd05e9c07f46a715462",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/am_toucan",
+     "sourceSha256": "cdcc3656af4b13dabd6722dd2964daf94edc9d7eee65994702f3f4accfe784a6",
+     "sourceProofSha256": "2bceeb2584c0b4a7018129cb80212e2f38869faa7b352fd05e9c07f46a715462",
+     "sourceRevision": "ef6b8124883033e1b41a50998521990ae11db1cf",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "ee463d0d786ff55a5efd221b9d68e9799f6e2967e20a7d84abfa968d6f2a1a18",
+      "4e5a53915ab84b2e31019095d35732b36e4f329c2409cd6d03a60f925a2af49d",
+      "06c15329bc483b435bfb3c2af2f706eba36e8b2c48acc695187f33566d585b1a"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "beaver",
@@ -7803,7 +7981,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "de567d535f32f314b5fe5e7327c5051faec97638",
+     "sourceRevision": "ef6b8124883033e1b41a50998521990ae11db1cf",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7812,17 +7990,17 @@
       "tilePixels": 384,
       "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
       "frameSha256": [
-       "7b876cc918c190d7f737c85bcdab149c211bbe29a99fd438ef15e714aaba5210",
-       "e742246b502814b651fcdc689405a64d253038d153a4181f89afcbe5d932de26",
-       "50feffdcd4fce11b57fa9595fa93b82dfbd8bf6130710e4b0aadcb01e74d97a1"
+       "578e50a5858d985f8e14fca896fe014d460aea26009cac63cfeb70acd170b569",
+       "41ebbecb53020b0b80f93f97c528b266622a1d4378b05deca56ca090bb8b7c52",
+       "969c0c552331b055f28dcc88f92724c9074b13c4a4d2b92f1ef4b8065ce17b86"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "7b876cc918c190d7f737c85bcdab149c211bbe29a99fd438ef15e714aaba5210",
-      "e742246b502814b651fcdc689405a64d253038d153a4181f89afcbe5d932de26",
-      "50feffdcd4fce11b57fa9595fa93b82dfbd8bf6130710e4b0aadcb01e74d97a1"
+      "578e50a5858d985f8e14fca896fe014d460aea26009cac63cfeb70acd170b569",
+      "41ebbecb53020b0b80f93f97c528b266622a1d4378b05deca56ca090bb8b7c52",
+      "969c0c552331b055f28dcc88f92724c9074b13c4a4d2b92f1ef4b8065ce17b86"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7831,7 +8009,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "triangles": 572,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "578e50a5858d985f8e14fca896fe014d460aea26009cac63cfeb70acd170b569",
+       "bytes": 230292
+      },
+      {
+       "name": "rear.png",
+       "sha256": "41ebbecb53020b0b80f93f97c528b266622a1d4378b05deca56ca090bb8b7c52",
+       "bytes": 223681
+      },
+      {
+       "name": "side.png",
+       "sha256": "969c0c552331b055f28dcc88f92724c9074b13c4a4d2b92f1ef4b8065ce17b86",
+       "bytes": 225409
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
+    }
    },
    {
     "name": "platypus",
@@ -9226,7 +9441,14 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+    "sourcePreview": {
+     "state": "DEFERRED_TEXTURE_ALTERNATE",
+     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
    },
    {
     "name": "oryx",
@@ -9420,7 +9642,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125503,7 +125725,7 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -130100,7 +130322,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50647211658",
+   "runId": "50648322370",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -130128,6 +130350,7 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
