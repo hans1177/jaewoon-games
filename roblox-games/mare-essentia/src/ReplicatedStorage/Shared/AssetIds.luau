@@ -44,6 +44,7 @@ return {
 	["Animals/water_buffalo"] = 71841372059328,
 	["Animals/wolf"] = 89801203557540,
 	["Animals/yak"] = 92162157266340,
+	["Animals/zebra"] = 113613147035616,
 	["Animals/zoo_hippo"] = 105879123247510,
 	["Animals/zoo_komodo"] = 130245801511331,
 	["Animals/zoo_sea_eagle"] = 71865568297370,
