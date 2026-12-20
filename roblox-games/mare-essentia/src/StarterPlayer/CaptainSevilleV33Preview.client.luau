@@ -76,9 +76,10 @@ end
 local live, pending, lastAttempt
 
 local function eligible(character, old)
+ local portrait = character and character:GetAttribute("CaptainDesiredPortrait")
  return character and player.Character == character and character.Parent and old and old.Parent == character
   and character:GetAttribute("CaptainSevilleV33Pilot") == true
-  and character:GetAttribute("CaptainDesiredPortrait") == "hv2:spain:01"
+  and (portrait == "hv2:spain:01" or portrait == "hv2:spain:04")
   and character:GetAttribute("MareOfficialRigJoints") == 52
   and old:GetAttribute("CaptainSourceKey") == "captain_source_spain"
   and old:GetAttribute("RegisteredAssetId") == 70900542964633
@@ -234,6 +235,7 @@ local function mount(character, old, source)
    if garment.Parent then
     restoreCoverage(under)
     restoreCoverage(hidden)
+    character:SetAttribute("MareSevilleRegionalShoesReady", nil)
     character:SetAttribute("MareSevilleRegionalBodyReady", nil)
     garment.Parent = nil
     for _, weld in welds do weld:Destroy() end
@@ -306,36 +308,39 @@ end
 
 -- Reuse the registered Iberia mesh on the existing block head when no native hair was mounted.
 local officialRig = require(rs.Shared.OfficialAdvancedRig)
-local hairKey, hairAssetId = "hair_iberia_female", 132316894346623
-local expectedHairMeshes = {
- ["114271127334171"] = true,
- ["119440878473437"] = true,
+local hairProfiles = {
+ ["hv2:spain:01"] = {gender="female", key="hair_iberia_female", asset=132316894346623,
+  meshes={["114271127334171"]=true, ["119440878473437"]=true}, count=2, y=1.05, tint=Color3.fromRGB(72,46,32)},
+ ["hv2:spain:04"] = {gender="male", key="hair_iberia_male", asset=115578014520134,
+  meshes={["104182882972157"]=true}, count=1, y=.90, tint=Color3.fromRGB(57,38,27)},
 }
 local function hairContentId(value)
  return tostring(value):match("^rbxassetid://(%d+)$") or tostring(value):match("[?&]id=(%d+)")
 end
 local hair, hairPending, hairRetryAt = nil, false, 0
-local observedHairCharacter
+local observedHairCharacter, observedHairProfile
 local function hairHead(character, old)
- if not eligible(character, old) or character:FindFirstChild("CaptainHair")
-  or character:GetAttribute("MareCommonCaptainGender") ~= "female"
-  or character:GetAttribute("MareSharedHairKey") ~= hairKey
-  or assetIds["People/" .. hairKey] ~= hairAssetId then return nil end
+ if not eligible(character, old) or character:FindFirstChild("CaptainHair") then return nil end
+ local profile = hairProfiles[character:GetAttribute("CaptainDesiredPortrait")]
+ if not profile or character:GetAttribute("MareCommonCaptainGender") ~= profile.gender
+  or character:GetAttribute("MareSharedHairKey") ~= profile.key
+  or assetIds["People/" .. profile.key] ~= profile.asset then return nil end
  local head = character:FindFirstChild("Head")
- if head and head:IsA("MeshPart") and officialRig.isComplete(character) then return head end
+ if head and head:IsA("MeshPart") and officialRig.isComplete(character) then return head, profile end
  return nil
 end
 local function updateHair(character, old)
- local head = hairHead(character, old)
- if hair and (not head or hair.head ~= head or hair.model.Parent ~= character) then
+ seatMaleHat(character, old)
+ local head, profile = hairHead(character, old)
+ if hair and (not head or hair.head ~= head or hair.profile ~= profile or hair.model.Parent ~= character) then
   hair.model:Destroy()
   hair = nil
  end
- if observedHairCharacter ~= character then
-  observedHairCharacter, hairRetryAt = character, 0
+ if observedHairCharacter ~= character or observedHairProfile ~= profile then
+  observedHairCharacter, observedHairProfile, hairRetryAt = character, profile, 0
  end
  if not head or hair or hairPending or os.clock() < hairRetryAt then return end
- local source = people:FindFirstChild(hairKey)
+ local source = people:FindFirstChild(profile.key)
  if not source or not source:IsA("Model") then return end
  hairPending, hairRetryAt = true, os.clock() + 12
  task.spawn(function()
@@ -351,24 +356,25 @@ local function updateHair(character, old)
     elseif node:IsA("BasePart") then
      assert(node:IsA("MeshPart"), "unexpected hair part")
      local id = hairContentId(node.MeshId)
-     assert(id and expectedHairMeshes[id] and not seen[id] and node.Transparency < .95, "unexpected hair mesh")
+     assert(id and profile.meshes[id] and not seen[id] and node.Transparency < .95, "unexpected hair mesh")
      seen[id] = true
      table.insert(parts, node)
     end
    end
-   assert(#parts == 2, "incomplete hair mesh")
+   assert(#parts == profile.count, "incomplete hair mesh")
    local ready, failed, started = {}, false, os.clock()
    provider:PreloadAsync(parts, function(uri, status)
     local id = hairContentId(uri)
-    if id and expectedHairMeshes[id] then ready[id] = status end
+    if id and profile.meshes[id] then ready[id] = status end
     if status ~= Enum.AssetFetchStatus.Success then failed = true end
    end)
    assert(not failed and os.clock() - started <= 8, "hair fetch failed or expired")
-   for id in expectedHairMeshes do assert(ready[id] == Enum.AssetFetchStatus.Success, "hair mesh not ready: " .. id) end
-   if not script.Parent or hairHead(character, old) ~= head then copy:Destroy(); return end
+   for id in profile.meshes do assert(ready[id] == Enum.AssetFetchStatus.Success, "hair mesh not ready: " .. id) end
+   local currentHead, currentProfile = hairHead(character, old)
+   if not script.Parent or currentHead ~= head or currentProfile ~= profile then copy:Destroy(); return end
    local _, size = copy:GetBoundingBox()
    assert(math.min(size.X, size.Y, size.Z) > .001, "invalid hair bounds")
-   local ratio = math.min(head.Size.X * 1.14 / size.X, head.Size.Y * 1.05 / size.Y, head.Size.Z * 1.15 / size.Z)
+   local ratio = math.min(head.Size.X * 1.14 / size.X, head.Size.Y * profile.y / size.Y, head.Size.Z * 1.15 / size.Z)
    assert(ratio > 0 and ratio < 20, "invalid hair scale")
    copy:ScaleTo(copy:GetScale() * ratio)
    local frame, fitted = copy:GetBoundingBox()
@@ -379,7 +385,7 @@ local function updateHair(character, old)
     part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
     if part.Material == Enum.Material.Fabric then part.Material = Enum.Material.SmoothPlastic end
     if part.Name:find("hair_fiber", 1, true) then
-     local tint = Color3.fromRGB(72, 46, 32)
+     local tint = profile.tint
      part.Color = tint
      local finish = part:FindFirstChildOfClass("SurfaceAppearance")
      if finish then finish.Color = tint end
@@ -388,15 +394,60 @@ local function updateHair(character, old)
     weld.Part0, weld.Part1, weld.Parent = head, part, part
    end
    copy.Parent = character
-   hair = {head = head, model = copy}
-   print("[CaptainSevilleV37] REGIONAL_HAIR_READY", hairAssetId, #parts)
+   hair = {head = head, profile = profile, model = copy}
+   print("[CaptainSevilleV37] REGIONAL_HAIR_READY", profile.asset, #parts)
   end)
   if not ok then
    if copy then copy:Destroy() end
-   warn("[CaptainSevilleV37] REGIONAL_HAIR_FALLBACK", hairAssetId, reason)
+   warn("[CaptainSevilleV37] REGIONAL_HAIR_FALLBACK", profile.asset, reason)
   end
   hairPending = false
  end)
+end
+
+-- This common slot uses the original registered Spanish hat. Seat its brim above the eyes.
+local seatedHat
+local function moveHat(state, displacement)
+ for weld in state.welds do if weld.Parent then weld.Enabled = false end end
+ for part, offset in state.parts do
+  if part.Parent then part.CFrame = state.head.CFrame * CFrame.new(0, displacement, 0) * offset end
+ end
+ for weld in state.welds do if weld.Parent then weld.Enabled = true end end
+end
+local function releaseHat()
+ if not seatedHat then return end
+ local state = seatedHat
+ seatedHat = nil
+ if state.head.Parent and state.hat.Parent == state.head.Parent then moveHat(state, 0) end
+end
+local function seatMaleHat(character, old)
+ local male = eligible(character, old) and character:GetAttribute("CaptainDesiredPortrait") == "hv2:spain:04"
+ local head = male and character:FindFirstChild("Head")
+ local hat = head and character:FindFirstChild("R15Asset_captain_source_captain_spain_hat_Head")
+ if seatedHat and (seatedHat.hat ~= hat or seatedHat.head ~= head) then releaseHat() end
+ if seatedHat or not head or not head:IsA("MeshPart") or not hat or not hat:IsA("Model")
+  or assetIds["People/captain_source_captain_spain_hat"] ~= 128462357218052 then return end
+ local parts, welds = {}, {}
+ local low = math.huge
+ for _, part in hat:GetDescendants() do
+  if not part:IsA("BasePart") then continue end
+  if not part:IsA("MeshPart") or part.MeshId == "" then return end
+  local weld = part:FindFirstChildOfClass("WeldConstraint")
+  if not weld or not weld.Enabled or weld.Part0 ~= head or weld.Part1 ~= part then return end
+  local offset = head.CFrame:ToObjectSpace(part.CFrame)
+  local dy = .5 * (math.abs(offset.RightVector.Y) * part.Size.X
+   + math.abs(offset.UpVector.Y) * part.Size.Y + math.abs(offset.LookVector.Y) * part.Size.Z)
+  low = math.min(low, offset.Position.Y - dy)
+  parts[part], welds[weld] = offset, true
+ end
+ if not next(parts) then return end
+ local lift = math.clamp(head.Size.Y * .43 - low, 0, head.Size.Y * .70)
+ if lift < .01 then return end
+ local state = {hat=hat, head=head, parts=parts, welds=welds}
+ local ok = pcall(moveHat, state, lift)
+ if not ok then pcall(moveHat, state, 0);return end
+ seatedHat = state
+ print("[CaptainSevilleV37] REGIONAL_HAT_SEATED", lift)
 end
 
 while script.Parent do
@@ -417,3 +468,4 @@ while script.Parent do
 end
 release()
 if hair then hair.model:Destroy() end
+releaseHat()
