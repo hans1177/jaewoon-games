@@ -11735,15 +11735,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_peacock.glb": {
       "content_hash": "fd876c90ae7b41541c40f2a851eb11290dc35b36b45a9d5a9e68acf4a7883f9c",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T13:28Z",
       "kind": "Animals",
       "proof_hash": [
         "664bac00946a5990ec9dc4d26f8716e990fa2833eb2b9bb7562a7d5074017021"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_peacock.glb",
       "sha256": "e8fa34c267af66b8dc9c0ce66ea9401ecc22ca047e6a234874fff8a9b8ecf437",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 4개; 텍스처 PeafowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/quail.glb": {
       "content_hash": "7d3d669c22c554d971190e4b2a0620457f8d4eb0c8129200001f32458544fceb",
@@ -11771,15 +11771,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_ostrich.glb": {
       "content_hash": "149a194b2215394d80f8c590d97a77c7558e244b15c0de55a68bf061f860ed43",
-      "at": "2026-12-20T04:22Z",
+      "at": "2026-12-20T13:28Z",
       "kind": "Animals",
       "proof_hash": [
         "4819d94930a95b57944c2fa3c15d45c570dac5076465bb26a7bf78a06b01e8e9"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_ostrich.glb",
       "sha256": "9413902f5fc082d348f15cda0758128b4661bb980e5b95342968fbd53a3916e7",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.03초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/pac_emu.glb": {
       "content_hash": "3474d7838e7f2b367725f7ca6de5209b9bcb2ff4a8998d02d10ef30d26c0598b",
@@ -11963,15 +11963,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_polar_bear.glb": {
       "content_hash": "80cde43b8b5e0ba7d934fbfc62e949fa3412ab7c08f94e0c30c4d1e756b822a2",
-      "at": "2026-12-20T04:45Z",
+      "at": "2026-12-20T13:28Z",
       "kind": "Animals",
       "proof_hash": [
         "f7409d633dac4c0a9b5579b433df7a9cf664df7ab6850a4431545f43d8d28a10"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_polar_bear.glb",
       "sha256": "cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 Fur base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_salmon.glb": {
       "content_hash": "b13b4274e7c694eaa31435202dce5b049a48e0d67e16319f1d4c66c1128098ae",
@@ -12083,15 +12083,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_penguin.glb": {
       "content_hash": "4b0270c2b22cb6a0f6adaab490d13dba5126b22d8d52112ea0e2286cecfea9a4",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T13:28Z",
       "kind": "Animals",
       "proof_hash": [
         "1857232aee7e3c9ab5e17caea54f942cb7cc0593370bb31cd2e4b733146deae7"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_penguin.glb",
       "sha256": "a3167d6a75f249a8f0b309a95d979bba6253d2b6a68822c8e090e6739c81044d",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 5: 뒤집힌 면 의심 408변; 텍스처 FeatherNormal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 FeatherRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_komodo.glb": {
       "content_hash": "e0d20acd4a0666c9efb79ceef4d8b7bcf0aa596bfb284dcc45f592040eed5d1c",
@@ -13879,15 +13879,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_swordfish.glb": {
       "content_hash": "65830990ff47c609997bc3c42da84f7ea95db6c0546c3cd8fb7e7f640c854ce0",
-      "at": "2026-12-20T04:02Z",
+      "at": "2026-12-20T13:29Z",
       "kind": "Animals",
       "proof_hash": [
         "e0ddea48caa383ef6a4df9ee8d5a1da3aab68dc43d2ff8c3cfcd2c62f640251e"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_swordfish.glb",
       "sha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_mahi.glb": {
       "content_hash": "c186fd818fd600deb24d778b37e4c9c906e06fe0dee0942d6f69e69bfab11fde",
@@ -13915,15 +13915,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_squid_giant.glb": {
       "content_hash": "949cacd4e896376d049ce7d04a9cf5a5820f33f00983799c7427ec408e36a352",
-      "at": "2026-12-20T04:02Z",
+      "at": "2026-12-20T13:29Z",
       "kind": "Animals",
       "proof_hash": [
         "a50fd87f4f8beccd9226330451ad5c9eb05c09fcefbc5114c9e551c26cc7a907"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_squid_giant.glb",
       "sha256": "966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 5: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 mantle_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 mantle_normal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_sea_eagle.glb": {
       "content_hash": "d2fed8337ffd247d3bf56626a502866546de3e1800ca912e50a910794d0a0699",
