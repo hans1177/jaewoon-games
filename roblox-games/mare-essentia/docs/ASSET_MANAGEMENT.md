@@ -124,7 +124,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/pac_marine_iguana` `3b59745c41d4895161db325f15234136053b34d05e5b3e3b1ff31776a5cb33a8`
 - `Animals/pac_platypus` `5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2`
 - `Animals/pac_sea_otter` `e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48`
-- `Animals/pac_tasmanian_devil` `359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b`
+- `Animals/pac_tasmanian_devil` `801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f`
 - `Animals/pheasant` `e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc`
 - `Animals/quail` `8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c`
 - `Animals/reindeer` `087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c`
