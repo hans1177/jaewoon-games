@@ -133,8 +133,8 @@ def check_refined_private(game, candidate, target=None, resume=False):
         if (resident_rule.get("authorized") is not True
                 or resident_rule.get("registrationPurpose") != "UNBOUND_PLATFORM_VALIDATION_ONLY"
                 or resident_rule.get("gameId") != "mare-essentia"
-                or original["assetKey"] not in resident_rule.get("allowedAssetKeys", [])
-                or original["assetKey"] not in ("People/hair_china_female", "People/hair_china_male", "People/hair_korea_female", "People/hair_colonial_female", "People/hair_nordic_female", "People/hair_nordic_male", "People/outfit_italy_vest_male", "People/outfit_italy_vest_female")):
+                or re.fullmatch(r"People/(?:outfit|hair|acc)_[a-z0-9_]+", original["assetKey"]) is None
+                or original["assetKey"] not in resident_rule.get("allowedAssetKeys", [])):
             raise ValueError("RESIDENT_PRIVATE_POLICY_NOT_AUTHORIZED")
         if (game.name != "mare-essentia" or hold / "People" not in p.parents
                 or p.stem != original["assetKey"].split("/", 1)[1]
@@ -312,6 +312,8 @@ scoped_london = kind_filter == "Town" and prefix_filter == "london_"
 scoped_vegetation = kind_filter == "Terrain" and prefix_filter == "veg_"
 scoped_busan = kind_filter == "Town" and prefix_filter in {"busan_landmark_base.glb", "busan_landmark_full.glb", "busan_palace.glb"}
 scoped_port = kind_filter == "Town" and "--port-assets" in sys.argv
+scoped_animals = (kind_filter == "Animals" and not prefix_filter and "--allow-partial" in sys.argv
+                  and os.path.basename(os.path.normpath(root)) == "mare-essentia")
 port_names = set()
 if scoped_port:
     if prefix_filter or os.path.basename(os.path.normpath(root)) != "mare-essentia":
@@ -326,11 +328,17 @@ if scoped_port:
         for name in re.findall(r"^#### `([a-z0-9_]+)`", document.read_text(encoding="utf-8"), re.M):
             if re.fullmatch(re.escape(document.stem) + r"_(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))", name):
                 port_names.add(name + ".glb")
+    with open(os.path.join(root, "docs", "residents", "OUTFIT_SPEC.md"), encoding="utf-8") as f:
+        cultures = set(re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", f.read(), re.M))
+    with open(os.path.join(root, "docs", "ports", "CULTURE_SET.md"), encoding="utf-8") as f:
+        town_slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", f.read(), re.M))
+    common_names = {culture + "_" + slot + ".glb" for culture in cultures for slot in town_slots}
+    port_names.update(common_names)
     if not port_names:
         sys.exit("MARE_PORT_SLOTS_EMPTY")
 scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port
 # 정식 등록 워크플로만 개별 합격분을 먼저 처리한다. 수동 시험은 계속 엄격 실패한다.
-partial = scoped_vegetation or ((scoped_london or scoped_port) and not dry and "--allow-partial" in sys.argv)
+partial = scoped_vegetation or ((scoped_london or scoped_port or scoped_animals) and not dry and "--allow-partial" in sys.argv)
 if scoped_derived:
     with open(os.path.join(root, "assets-registered.json"), encoding="utf-8") as f:
         registered = json.load(f)["assets"]
@@ -345,11 +353,14 @@ try:
 except Exception:
     if scoped_derived:
         raise
-def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
-known = {}
-for f in glob.glob(os.path.join(root, "assets", "*", "*")):
-    if os.path.isfile(f) and os.path.splitext(f)[1].lower() in EXT and "/inbox/" not in f:
-        known[sha(f)] = f
+def sha(p):
+    with open(p, "rb") as f:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+        return digest.hexdigest()
+# 등록 가능한 후보가 있을 때만 전체 기존 자산 중복 인덱스를 한 번 만든다.
+known = None
 inbox = os.path.join(root, "assets", "inbox")
 done, bad = [], []
 for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(inbox, d))):
@@ -369,13 +380,41 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                     m = json.load(meta_file)
                 if not isinstance(m, dict): raise ValueError("invalid metadata")
             except (ValueError, OSError) as exc:
-                if not scoped_derived: raise
+                if not (scoped_derived or scoped_animals): raise
                 why = f"라이선스 증빙 읽기 실패: {type(exc).__name__}"
             if not why:
+                # 정식 동물 일괄 승격은 기존 워크플로의 승인된 자체 원본 범위만 유지한다.
+                if scoped_animals and (fn.endswith(".glb") is False
+                        or m.get("source") != "owner-directed-original-production"
+                        or m.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"):
+                    continue
                 if m.get("license") not in OK: why = f"허용되지 않은 라이선스: {m.get('license')}"
                 elif not str(m.get("source", "")).startswith("http") and m.get("license") != "PROJECT_ORIGINAL_ART": why = "출처 URL 없음"
                 elif not m.get("author"): why = "제작자(author) 없음"
-        h = sha(p)
+        if why:
+            bad.append((p, why)); continue
+        try:
+            h = sha(p)
+        except OSError as exc:
+            if not scoped_animals: raise
+            bad.append((p, f"MODEL_SOURCE_READ_FAILED:{type(exc).__name__}"))
+            continue
+        # 기존 입고 검증 책임 함수로 실제 프로젝트 원본을 검사한다.
+        if not why and m.get("source") == "owner-directed-original-production":
+            if os.path.basename(os.path.normpath(root)) != "mare-essentia":
+                why = "MODEL_PROJECT_ORIGINAL_SCOPE_INVALID"
+            else:
+                from dropbox_inbox import check_model_proof
+                try:
+                    with open(p, "rb") as source_file, open(meta_p, "rb") as proof_file:
+                        approved, reason = check_model_proof(kind, fn, source_file.read(5_000_001), proof_file.read(256 * 1024 + 1))
+                except (OSError, ValueError, TypeError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
+                    if not scoped_animals: raise
+                    approved, reason = None, f"MODEL_PROJECT_ORIGINAL_RECHECK_FAILED:{type(exc).__name__}"
+                if not approved or reason:
+                    why = reason or "MODEL_PROJECT_ORIGINAL_PROOF_INVALID"
+                elif any(os.path.lexists(os.path.join(root, "assets", kind.lower(), fn + suffix)) for suffix in ("", ".license.json")):
+                    why = "ASSET_DESTINATION_EXISTS"
         # [오너 자체 외형] 복장·헤어·착용 장신구만 자체 원본 예외로 승격한다.
         if not why and m.get("source") == "owner-directed-original-resident-appearance":
             if (os.path.basename(os.path.normpath(root)) != "mare-essentia" or kind != "People"
@@ -409,7 +448,13 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
             elif m["sourceSha256"] != h:
                 why = "CC0_MATERIAL_SOURCE_HASH_MISMATCH"
         if not why and h in blocked: why = "차단된 해시"
-        if not why and h in known: why = f"중복(이미 {known[h]})"
+        if not why:
+            if known is None:
+                known = {}
+                for f in glob.glob(os.path.join(root, "assets", "*", "*")):
+                    if os.path.isfile(f) and os.path.splitext(f)[1].lower() in EXT and "/inbox/" not in f:
+                        known[sha(f)] = f
+            if h in known: why = f"중복(이미 {known[h]})"
         if not why and fn.lower().endswith((".png", ".jpg", ".jpeg")):
             # [256색 금지] 팔레트·감색 그림은 카드 원화·UI 모두 등록 거부
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -418,6 +463,13 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
         if not why and scoped_derived:
             # [건축·식생 원본] 증빙·해시·GLB 실측을 대조하고 정확한 실패 단계를 기록한다.
             try:
+                if scoped_port and fn in common_names:
+                    receipt = m.get("sourceVisualContentReview", {})
+                    if (m.get("requiredSubjectDetailsMissing") is True or m.get("visualQualityApproved") is not True
+                            or m.get("historicalFitVerified") is not True or m.get("reviewedSha256") != h
+                            or receipt.get("registrationApproved") is not True or receipt.get("sourceSha256") != h
+                            or receipt.get("targetAssetKey") != "Town/" + fn[:-4]):
+                        raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
                 if not fn.endswith(".glb") or m.get("license") != "CC0-1.0":
                     raise ValueError("ASSET_GLB_CC0_REQUIRED")
                 if m.get("sha256") != h or m.get("bytes") != os.path.getsize(p):
@@ -474,12 +526,12 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
             bad.append((p, why)); continue
         dest_dir = os.path.join(root, "assets", kind.lower() if os.path.isdir(os.path.join(root, "assets", kind.lower())) else kind)
         done.append((p, os.path.join(dest_dir, fn), m, h))
-        if scoped_derived: known[h] = p
+        if scoped_derived or scoped_animals: known[h] = p
 for p, why in bad: print(f"거부: {p} — {why}")
 if scoped_derived and bad and not partial:
     sys.exit(1)
 if partial and bad:
-    scope = "PORT" if scoped_port else "LONDON" if scoped_london else "VEGETATION"
+    scope = "ANIMAL" if scoped_animals else "PORT" if scoped_port else "LONDON" if scoped_london else "VEGETATION"
     print(f"MARE_{scope}_STAGING_PARTIAL: ready={len(done)} rejected={len(bad)}")
 for src, dst, m, h in done:
     print(("[시험] " if dry else "") + f"등록: {src} → {dst}  ({m['license']}, {h[:10]})")

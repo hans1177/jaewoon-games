@@ -1,7 +1,7 @@
 # 동물 관절·애니메이션·리액션 지시서 (필독 · 몬스터 재사용 포함)
 
 > **드롭박스 올리는 곳 (필독)**
-> - `/Vibe2Transfer/inbox/Animals/<카드id>.glb` — 예: `zoo_tiger.glb`. 뼈대·애니메이션은 **GLB 안에 함께 넣는다**(별도 애니메이션 파일 자동 인입은 아직 없음)
+> - `/Vibe2Transfer/inbox/Animals/<카드id>.glb` — 예: `zoo_tiger.glb`. 뼈대·제작 애니메이션은 **GLB 원본 안에 함께 보존한다**(Studio의 개별 모션 가져오기는 0절 참조; 별도 애니메이션 파일 자동 인입은 아직 없음)
 > - 몬스터 변형: `/Vibe2Transfer/inbox/Monsters/<이름>.glb`
 > - 올린 뒤에는 자동 검사(이름·형식·크기·256색 금지·중복) → 자동 등록 → 자동 배치. 결과·거부 이유는 `docs/assets/dropbox_inbox_report.md`. 규칙 전체: `docs/ASSET_MANAGEMENT.md` 2-1절, 파일 이름 전체 목록: `docs/AUTO_PLACEMENT.md`.
 
@@ -11,6 +11,21 @@
 목표: **동물 한 마리를 한 번 제대로 만들면** ① 지상 탐험 발견물 ② 항구 목장·배경 ③ 몬스터(변형) 세 곳에서 그대로 쓴다. 그래서 몸 구조별 **표준 뼈대 이름**과 **표준 애니메이션 이름**을 반드시 지킨다.
 
 ---
+
+## 0. 2026-12-15 오너 지시 — Roblox 공식 동물 제작 문서 필수 참조
+
+신규 동물 및 수정하는 동물 원본은 착수 시 아래 공식 자료와 현재 프로젝트 표준을 함께 참조한다. 기존 중앙정책·자산 입고 경로·모바일 예산을 그대로 유지한다.
+
+- [일반 메시 제작 규격](https://create.roblox.com/docs/art/modeling/specifications): 입체 두께, 닫힌 표면, 올바른 면 방향과 삼각형 예산.
+- [관절 및 스키닝](https://create.roblox.com/docs/art/modeling/rigging), [단순 메시 스키닝 실습](https://create.roblox.com/docs/art/modeling/skin-a-simple-mesh): 종별 해부학에 맞는 뼈대와 자연스러운 가중치 분배.
+- [3D 가져오기](https://create.roblox.com/docs/studio/importer), [애니메이션 편집기](https://create.roblox.com/docs/animation/editor), [애니메이션 사용](https://create.roblox.com/docs/animation/using): 실제 가져오기 계층과 재생 방식.
+
+제작 기준:
+- 종별 실루엣·골격·근육·털/깃털·비늘을 구현한다. 노출된 구멍, 뒤집힌 면, 두께 없는 메시를 피하고 관절부가 자연스럽게 변형되도록 연결한다. 로블록스 개별 메시 상한은 20,000삼각면이지만 마레 동물의 기존 전체 1,000~3,000삼각면, 최대 50개 뼈 예산을 우선한다.
+- 일반 동물은 종별 맞춤 리그를 사용하며 사람형 R15를 강제하지 않는다. 기존 PRIMATE 이름은 호환이 실제로 필요한 경우 유지한다. 루트는 원점에 두고 정점 가중치를 부여하지 않는다. 뼈의 기준 회전과 스케일은 내보내기 규격에 맞춰 정리한다. 정점당 영향 뼈는 최대 4개, 가중치 합은 1로 정규화하며 가능한 좌우 대칭과 관절부 부드러운 변형을 유지한다.
+- 풀컬러 UV/PBR 재질을 적용한다. 모델과 모션의 기준 자세·뼈 이름·계층을 일치시킨다. 비행종은 날개 접힘과 펼침, 활공, 날갯짓, 착지를 종별로 제작한다. 기존 모션은 종별 체형과 움직임에 맞춰 수정할 때만 재사용한다.
+- 입고용 GLB 공통 원본에는 제작 모션을 보존한다. 공식 단일 애니메이션 트랙 내보내기 규격에 따라 Studio로 가져올 개별 모션은 필요한 경우 같은 원본에서 하나씩 내보내고 기존 Animations 등록 경로를 사용한다. GLB에 여러 클립이 들어 있다는 사실만으로 Roblox 모션 등록 또는 재생 성공을 주장하지 않는다. glTF/GLB 가져오기 계층이 FBX와 다른 점을 고려한다.
+- 비인간형 동물은 기존 AnimationController 아래 Animator로 재생한다. 실제 가져오기, Bone 계층·재질·관절 변형·클립 재생·모바일 화면 확인은 기존 5절과 등록 절차에서 처리한다. 새 검사·승인 단계·워크플로·유료 도구를 추가하지 않는다. 기존 입고본은 보존하고 미확인 결과는 미확인으로 기록한다.
 
 ## 1. 몸 구조별 표준 뼈대 7종
 모든 뼈 이름은 영어, 좌우는 `_L` / `_R`. 루트(`Root`)는 발밑 바닥 중앙, 정면은 **-Z**, 위는 +Y. 1스터드 ≈ 0.28m 기준으로 실제 크기 비율을 맞춘다(크기는 `PortBuildings.AnimalVisual` 과 맞춘다).
@@ -108,6 +123,8 @@
   4. 몬스터는 `FieldScene` 적 생성에서 같은 리그 + 4절 변형 층을 쓰는 `MonsterVariants` 표로.
 - 애니메이션 자산은 `assets/inbox/Animations/<동물id>_<상태>.rbxm` + `.license.json` 으로 `docs/ASSET_MANAGEMENT.md` 2절 경로만 사용. ID 는 `AssetIds["Animations/<동물id>_<상태>"]`.
 
+**2026-12-14 오너 지시:** 낙타·칠면조를 포함한 가축 자체 제작 원본은 마레 전체 제작물 허용 정책에 따라 기존 품질·출처·등록 경로의 대상이다. 개별 오너 재승인은 요구하지 않으며 실제 검수와 등록 결과는 별도로 확인한다.
+
 ## 7. 마을 가축 실사풍 재제작 (2026-11-29 오너: "가축 표현 장난감 같아, 고양이는 이상해")
 
 **진단:** 지금 마을 가축 11종(`Animals/cat·chicken·cow·donkey·dog-pug·elephant·horse·llama·pig·sheep`, 오리는 원본 없음)은 로우폴리 만화풍 원본이라 장난감처럼 보인다. 개는 모든 문화권이 퍼그 한 종. 고양이는 비율이 어색해 **2026-11-29부터 마을에서 숨김**(새 원본이 오면 자동 복귀).
@@ -135,5 +152,5 @@ Semi-realistic farm animal for a Roblox Age-of-Sail port town (1500-1800): {SPEC
 realistic proportions (NOT cartoon, NOT toy, small realistic eyes), hand-painted PBR albedo+normal+roughness 1024px,
 fur/feather direction in normal map, full colour, rigged {quadruped small|quadruped large|biped bird} with shoulder/knee/ankle,
 neck, head, tail joints, animations: {list from table}, body length {N} studs, pivot at feet centre, front = -Z,
-derived from an approved CC0 base mesh (record in .license.json). GLB named Animals/{species}_v2.glb
+derived from an approved CC0 base mesh or an owner-authorized original Mare production mesh (record truthful provenance in .license.json). GLB named Animals/{species}_v2.glb
 ```

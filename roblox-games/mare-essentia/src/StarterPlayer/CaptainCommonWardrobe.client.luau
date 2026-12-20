@@ -1,0 +1,192 @@
+-- Plain, common captain pair. Use the existing registered resident fit; no saved state changes.
+script:SetAttribute("MareCommonBoot", "STARTED")
+local Players = game:GetService("Players")
+local ContentProvider = game:GetService("ContentProvider")
+local rs = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local shared = rs:WaitForChild("Shared")
+local Pose = require(shared:WaitForChild("Pose"))
+local AssetIds = require(shared:WaitForChild("AssetIds"))
+local people = rs:WaitForChild("MareAssets"):WaitForChild("People")
+script:SetAttribute("MareCommonBoot", "READY")
+local oldSlots = {"CaptainOutfit","CaptainHat","CaptainLeftShoe","CaptainRightShoe","CaptainAccessory"}
+local function assetsFor(gender)
+ local prefix = gender .. "_peasant"
+ -- The four combined arm sources include duplicate hands. Never preload/fit them.
+ return {prefix .. "_body",prefix .. "_legs","outfit_boot",
+  if gender == "female" then "acc_europe_bonnet" else "captain_source_captain_spain_hat"}
+end
+local function slotsFor(gender)
+ local a=assetsFor(gender)
+ return {"R15Asset_"..a[1].."_UpperTorso","R15Asset_"..a[2].."_UpperTorso",
+  "R15Asset_outfit_boot_LeftLowerLeg","R15Asset_outfit_boot_RightLowerLeg","R15Asset_"..a[4].."_Head"}
+end
+local function report(char, status)
+ char:SetAttribute("MareCommonCaptainStatus",status)
+ print("[CaptainCommon]",status,game.PlaceVersion,char:GetAttribute("MareCommonCaptainGender"))
+end
+local function valid(char,g)
+ return char.Parent and player.Character == char and char:GetAttribute("MareCommonCaptainGender") == g
+end
+local function restore(hidden)
+ for p,t in hidden do if p.Parent then p.LocalTransparencyModifier=t end end
+ table.clear(hidden)
+end
+local function hideOld(char,hidden,regionalShoes)
+ for _,name in oldSlots do
+  local item=char:FindFirstChild(name)
+  if item then
+   for _,p in item:GetDescendants() do
+    if p:IsA("BasePart") then
+     if regionalShoes and (name=="CaptainLeftShoe" or name=="CaptainRightShoe") then
+      if hidden[p]~=nil then p.LocalTransparencyModifier=hidden[p];hidden[p]=nil end
+     else
+      if hidden[p]==nil then hidden[p]=p.LocalTransparencyModifier end
+      p.LocalTransparencyModifier=1
+     end
+    end
+   end
+  end
+ end
+end
+local function preload(char,g)
+ local deadline=os.clock()+60
+ local items={}
+ for _,key in assetsFor(g) do
+  if not AssetIds["People/"..key] then return false,"UNREGISTERED "..key end
+  local source=people:FindFirstChild(key)
+  while not source and valid(char,g) and os.clock()<deadline do task.wait(0.5); source=people:FindFirstChild(key) end
+  if not source then return false,"PENDING "..key end
+  local count=0
+  for _,part in source:GetDescendants() do
+   if part:IsA("MeshPart") and part.MeshId~="" then count+=1; table.insert(items,part) end
+  end
+  if count==0 then return false,"NO_MESH "..key end
+ end
+ local done, failure=false,nil
+ local states={}
+ local function idKey(id) return tostring(id):match('^rbxassetid://(%d+)$') or tostring(id):match('[?&]id=(%d+)') or tostring(id) end
+ task.spawn(function()
+  local ok,err=pcall(function()
+   ContentProvider:PreloadAsync(items,function(id,status)
+    states[idKey(id)]=status
+    if status~=Enum.AssetFetchStatus.Success and not failure then failure=tostring(id).." "..tostring(status) end
+   end)
+  end)
+  if not ok then failure=tostring(err) end
+  done=true
+ end)
+ deadline=os.clock()+15
+ while not done and valid(char,g) and os.clock()<deadline do task.wait(0.1) end
+ if not valid(char,g) then return false,"CHANGED" end
+ if not done then return false,"CONTENT_TIMEOUT" end
+ if failure then return false,"CONTENT_FAIL "..failure end
+ for _,mesh in items do
+  local state=states[idKey(mesh.MeshId)]
+  if not state then local ok,result=pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,mesh.MeshId); if ok then state=result end end
+  if state~=Enum.AssetFetchStatus.Success then return false,"CONTENT_FAIL "..mesh.Name.." "..tostring(mesh.MeshId).." "..tostring(state) end
+ end
+ return true
+end
+local function regionalBodyReady(char)
+ local portrait=char:GetAttribute("CaptainDesiredPortrait")
+ local garment=char:FindFirstChild("CaptainSevilleV33Preview")
+ return char:GetAttribute("CaptainSevilleV33Pilot")==true
+  and type(portrait)=="string" and portrait:match("^hv2:spain:0[1-6]$")
+  and char:GetAttribute("MareSevilleRegionalBodyReady")==true
+  and garment and garment:IsA("Model")
+end
+local commonBodyHidden={}
+local function regionalShoesReady(char)
+ return regionalBodyReady(char) and char:GetAttribute("MareSevilleRegionalShoesReady")==true
+end
+local function coveredSlot(i,char)
+ return (i<=2 and regionalBodyReady(char)) or ((i==3 or i==4) and regionalShoesReady(char))
+end
+local function syncRegionalBody(char,g)
+ local active=regionalBodyReady(char)
+ if not active then restore(commonBodyHidden);return end
+ local slots=slotsFor(g)
+ for i=1,4 do
+  local replace=coveredSlot(i,char)
+  local item=char:FindFirstChild(slots[i])
+  if item then
+   for _,part in item:GetDescendants() do
+    if part:IsA("MeshPart") and part.Transparency<0.95 then
+     if replace then
+      if commonBodyHidden[part]==nil and part.LocalTransparencyModifier<0.95 then
+       commonBodyHidden[part]=part.LocalTransparencyModifier
+      end
+      if commonBodyHidden[part]~=nil then part.LocalTransparencyModifier=1 end
+     elseif commonBodyHidden[part]~=nil then
+      part.LocalTransparencyModifier=commonBodyHidden[part];commonBodyHidden[part]=nil
+     end
+    end
+   end
+  end
+ end
+end
+local function worn(char,g)
+ for i,name in slotsFor(g) do
+  local item=char:FindFirstChild(name)
+  if not item then return false end
+  local visible=false
+  for _,p in item:GetDescendants() do
+   if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95
+    and (p.LocalTransparencyModifier<0.95 or (commonBodyHidden[p]~=nil and coveredSlot(i,char))) then visible=true; break end
+  end
+  if not visible then return false end
+ end
+ return true
+end
+local function clear(char,g)
+ if char and g then
+  Pose.suppressUnsafeCommonSleeves(char)
+  for _,name in slotsFor(g) do local item=char:FindFirstChild(name); if item then item:Destroy() end end
+ end
+end
+local tracked,gender=nil,nil
+local hidden={}
+local mounted=false
+local regionalConnection
+while true do
+ local char=player.Character
+ local g=char and char:GetAttribute("MareCommonCaptainGender")
+ if g~="male" and g~="female" then g=nil end
+ if tracked~=char or gender~=g then
+  if regionalConnection then regionalConnection:Disconnect();regionalConnection=nil end
+  restore(commonBodyHidden);restore(hidden);clear(tracked,gender)
+  tracked,gender,mounted=char,g,false
+  if char and g then
+   if char:GetAttribute("MareOfficialRigJoints") ~= 52 then
+    report(char,"COMMON_RIG_FALLBACK")
+    continue
+   end
+   regionalConnection=char:GetAttributeChangedSignal("MareSevilleRegionalBodyReady"):Connect(function()
+    if valid(char,g) then
+     if mounted then hideOld(char,hidden,regionalShoesReady(char)) end
+     syncRegionalBody(char,g)
+    end
+   end)
+   Pose.suppressUnsafeCommonSleeves(char)
+   report(char,"COMMON_PENDING")
+   local ok,reason=preload(char,g)
+   if valid(char,g) and ok then
+    local fitted,result=pcall(Pose.applyRegisteredMobOutfit,char,false,g)
+    if fitted and result then syncRegionalBody(char,g) end
+    if fitted and result and worn(char,g) then
+     mounted=true; hideOld(char,hidden,regionalShoesReady(char)); report(char,"COMMON_MOUNTED_BASE_SLEEVES")
+    else
+     restore(commonBodyHidden);clear(char,g)
+     report(char,"COMMON_FIT_FAIL "..tostring(if fitted then char:GetAttribute("OutfitMissing") else result))
+    end
+   elseif valid(char,g) then report(char,"COMMON_"..tostring(reason)) end
+  end
+ elseif mounted and char and g then
+  Pose.suppressUnsafeCommonSleeves(char)
+  syncRegionalBody(char,g)
+  if worn(char,g) then hideOld(char,hidden,regionalShoesReady(char))
+  else restore(commonBodyHidden);restore(hidden);clear(char,g);mounted=false;report(char,"COMMON_LOST") end
+ end
+ task.wait(1)
+end

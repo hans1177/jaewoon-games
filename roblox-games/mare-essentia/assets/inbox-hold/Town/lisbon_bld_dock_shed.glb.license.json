@@ -38,12 +38,12 @@
       "registeredAssetId": "92517354213611"
     }
   ],
-  "modification": "Two lengthwise covered timber storage bays on continuous loading deck; four original cargo crates flanking central passage. Original UV and material preserved; nondegenerate triangles only.",
-  "sha256": "794092a3f21008da49bc944b6d91b855628a3fbb342dc19275a4a689ef135e27",
-  "sourceSha256": "794092a3f21008da49bc944b6d91b855628a3fbb342dc19275a4a689ef135e27",
-  "sourceGitBlobSha1": "bcf06f9e48734175d14bde31058d4d244d1010c7",
-  "bytes": 106192,
-  "sourceSizeBytes": 106192,
+  "modification": "Two lengthwise covered timber storage bays on continuous loading deck; four original cargo crates flanking central passage. Original UV and material preserved; nondegenerate triangles only. Applied registered CC0 weathered timber color, OpenGL normal and roughness maps to loading platform only. Per-corner planar UV projection retains exact indexed triangle positions and vertex normals; original atlas/UV and entire original binary retained. Existing roof and crates unchanged.",
+  "sha256": "ef892582731db6d8bc826db106eeddb60f1d327a218325b0df9c5f82125cf381",
+  "sourceSha256": "ef892582731db6d8bc826db106eeddb60f1d327a218325b0df9c5f82125cf381",
+  "sourceGitBlobSha1": "3a197e16c946e5e6e71dc696ee8df8086646ad01",
+  "bytes": 830788,
+  "sourceSizeBytes": 830788,
   "triangles": 1312,
   "sceneTriangles": 1312,
   "portId": "lisbon",
@@ -51,12 +51,12 @@
   "stage": 1,
   "modelUnits": "studs",
   "facing": "glTF -Z",
-  "sourceRevision": "5888866a265ea899e39176bc2aca39aae1bfbff1",
+  "sourceRevision": "4e417a996746735d8576c92ae49417aba64bac78",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Portuguese hip tile roof, whitewashed/ochre and azulejo accents; historical fit, PBR, visual, collision and mobile runtime review"
+    "Portuguese hip tile roof, whitewashed/ochre and azulejo accents; remaining roof/crate materials, timber grain orientation, historical fit, native visual, collision and mobile runtime review"
   ],
   "historicalReplicaClaim": false,
   "historicalFitVerified": false,
@@ -77,5 +77,60 @@
     ]
   },
   "removedDegenerateSourceTriangles": 0,
-  "validation": "SOURCE_REGISTRY_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS"
+  "validation": "SOURCE_REGISTRY_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS; REGISTERED_CC0_TEXTURE_SHA256_AND_PLATFORM_UV_TRIANGLE_AREA_CHECKED",
+  "previousCandidateSha256": "794092a3f21008da49bc944b6d91b855628a3fbb342dc19275a4a689ef135e27",
+  "materialSourceFiles": [
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_bc",
+      "assetId": "127447931729796",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_n",
+      "assetId": "71440097098133",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_n.jpg",
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "gitBlobSha1": "02352fbd1ad1c6c205f11ba49e59e722656ab65d",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_r",
+      "assetId": "133118986308891",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_r.jpg",
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "gitBlobSha1": "6e070f53a7dd8c233a10846feceba0e44370a224",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    }
+  ],
+  "materialRefinement": {
+    "materialSlots": [
+      1
+    ],
+    "uvRepair": [
+      {
+        "material": 1,
+        "triangles": 312,
+        "collapsedUvTrianglesAfter": 0
+      }
+    ],
+    "originalBufferPreserved": true,
+    "geometryAndNormalsPreserved": true,
+    "trianglesPreserved": true,
+    "review": "UNVERIFIED"
+  }
 }

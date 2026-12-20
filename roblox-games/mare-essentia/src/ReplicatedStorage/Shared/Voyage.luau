@@ -108,7 +108,7 @@ local EVENT_WEIGHTS = {
 	{ "cursed", 3 },
 	-- 기막힌 사건
 	{ "phantom", 2 }, -- 유령선을 따라가다
-	{ "kraken", 3 }, -- 장거리 전용
+	{ "kraken", 3 }, -- 확인된 북해 장거리 전용
 	{ "volcano", 2 },
 	{ "meteor", 3 },
 	{ "rival", 4 }, -- 라이벌 선장과 경주
@@ -183,7 +183,7 @@ function Voyage.weather(day: number, portId: string): Weather
 	return { id = "clear", name = "맑음", wind = 1.0, hint = "" }
 end
 
-function Voyage.rollEvent(rng: () -> number, days: number, weatherId: string?): Event
+function Voyage.rollEvent(rng: () -> number, days: number, weatherId: string?, krakenRoute: boolean?): Event
 	local chance = math.min(0.85, 0.35 + 0.04 * days)
 	if rng() > chance then
 		return { kind = "none", amount = 0 }
@@ -201,7 +201,7 @@ function Voyage.rollEvent(rng: () -> number, days: number, weatherId: string?): 
 		boost = { calm = 2, fever = 1.5 }
 	end
 	local function wOf(entry: { any }): number
-		if entry[1] == "kraken" and days < 10 then
+		if entry[1] == "kraken" and (krakenRoute ~= true or days < 10) then
 			return 0
 		end
 		return (entry[2] :: number) * (boost[entry[1] :: string] or 1)

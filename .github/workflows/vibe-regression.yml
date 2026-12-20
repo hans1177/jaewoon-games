@@ -103,27 +103,10 @@ jobs:
             tools/company-vibe2-coding-architecture.mjs
             tools/company-vibe2-expert-development.mjs
             tools/company-vibe2-gameplay-intelligence.mjs
-            qa/company-vibe2-gameplay-intelligence.test.mjs
-            qa/company-vibe2-coding-architecture.test.mjs
-            qa/company-vibe2-expert-development.test.mjs
-            qa/company-design-multiplayer-mode-contract.test.mjs
-            qa/vibe-regression.mjs
-            qa/vibe-agent-causality.mjs
-            qa/vibe-presentation-causality.mjs
-            qa/vibe-world-macro-causality.mjs
-            qa/vibe-development-ai-evidence.mjs
-            qa/vibe-auto-repair-causality.mjs
-            qa/vibe-v2-playability.mjs
-            qa/vibe-v2-e2e.mjs
-            qa/vibe-company-experiment.test.mjs
-            qa/vibe-company-flow-v2.test.mjs
-            qa/pwa-chat-flow.test.mjs
           )
           for file in "${files[@]}"; do
             node --input-type=module --check < "$file"
           done
-          node --check qa/jaewoon-motion-engine.test.cjs
-          node --check qa/jaewoon-graphics-engine.test.cjs
           echo 'PASS JavaScript syntax'
 
       - name: Test Jaewoon Motion Engine

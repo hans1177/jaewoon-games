@@ -170,7 +170,8 @@ return function(D, S)
 		end
 		local unit = cost(state, REPAIR_COST) * (if yard then 1 else FIELD_MULT)
 		-- [선체 수리] 기존 수리량·선단 순서·비상 수리 60% 규칙을 유지한다.
-		local repairMult = 1 + (if def.trait then def.trait.repair or 0 else 0)
+		local repairMult = (1 + (if def.trait then def.trait.repair or 0 else 0))
+			* (if yard and S.CityInvestment then S.CityInvestment.repairMultiplier(state) else 1)
 		local missing = math.max(0, capOf(def.hull) - state.ship.hull)
 		for _, f in state.fleet do
 			missing += math.max(0, capOf(D.Ships.Ships[f.id].hull) - f.hull)

@@ -1,0 +1,57 @@
+{
+  "targetAssetKey": "Animals/pac_platypus",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical loft, adapted QUAD rig, generated PBR maps, glTF export",
+  "derived": false,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2",
+  "sha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2",
+  "sourceGitBlobSha1": "6ab368cd77618c6c28159c35189234a4b431c32a",
+  "bytes": 2691596,
+  "triangles": 2696,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Run",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Dive",
+    "Forage"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "projectInternalInputs": [
+    {
+      "file": "pac_tasmanian_devil.glb",
+      "sha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+      "use": "QUAD rig hierarchy and draft land animation rotation curves; no source mesh or texture reused"
+    }
+  ],
+  "notes": "Ornithorhynchus anatinus original draft. New anatomical lofts, webbed feet, broad bill and flattened tail; adapted land motion and new paddle, dive and forage curves. Separate loft surface joins, UV fit, skin weighting, foot contact, animation events and native runtime remain unverified. Archive only.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

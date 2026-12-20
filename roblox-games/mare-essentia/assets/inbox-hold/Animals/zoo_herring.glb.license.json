@@ -1,0 +1,62 @@
+{
+  "targetAssetKey": "Animals/zoo_herring",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical loft, new fin and eye mesh, RGB PBR atlas; reused project salmon swim skeleton and draft rotation clips",
+  "projectOriginal": true,
+  "derived": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "path": "zoo_salmon.glb",
+      "sha256": "27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44",
+      "gitBlobSha1": "19fa9aca5a1040774f700283adbe63553212c69c",
+      "license": "PROJECT_ORIGINAL_ART",
+      "reuse": "swim rig and draft clips only; new mesh and texture"
+    }
+  ],
+  "sourceSha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2",
+  "sha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2",
+  "sourceGitBlobSha1": "55236136093034c52ea13c7f81531ae3949f5485",
+  "bytes": 1908928,
+  "triangles": 2400,
+  "rigBones": 18,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "taxon": "Clupea harengus",
+  "anatomyReferences": [
+    "https://www.marlin.ac.uk/species/detail/45",
+    "https://www.fao.org/4/x5933e/x5933e01.htm"
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "New species-specific body and fin mesh, no external media; reused project swim rig and rotation clips. Native scale, contact, deformation, texture seams and visual review not verified. Not approved for registration.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

@@ -83,6 +83,30 @@ evidence = {
         } for kind in kinds
     },
 }
+# Diagnostic only: registration alone is not an actual game binding.
+ids_path = os.path.join(root, "src", "ReplicatedStorage", "Shared", "AssetIds.luau")
+try:
+    with open(ids_path, encoding="utf-8") as handle:
+        game_ids = dict(re.findall(r'\["([^"]+)"\]\s*=\s*(\d+)', handle.read()))
+    queue = {}
+    for key, row in sorted(reg.items()):
+        if row.get("usePermissionGranted") is not True or not row.get("assetId"):
+            action = "REPAIR_REGISTRATION_OR_RIGHTS"
+        elif game_ids.get(key) != str(row["assetId"]):
+            action = "SYNC_GAME_ID"
+        elif key in known:
+            action = "STATIC_REFERENCE_FOUND"
+        elif key in dynamic_candidates:
+            action = "RESOLVE_DYNAMIC_SLOT"
+        else:
+            action = "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY"
+        queue.setdefault(action, []).append(key)
+    evidence["bindingQueue"] = {
+        "state": "STATIC_ONLY", "counts": {key: len(values) for key, values in queue.items()},
+        "actions": {key: values for key, values in queue.items() if key != "STATIC_REFERENCE_FOUND"},
+    }
+except (OSError, TypeError, AttributeError):
+    evidence["bindingQueue"] = {"state": "SCAN_ERROR"}
 print("MARE_ASSET_REFERENCE_EVIDENCE=" + json.dumps(evidence, sort_keys=True, ensure_ascii=False))
 # [기등록 장신구 원본 예산] Studio 없이 실제 GLB 정적 삼각형과 등록 해시를 대조한다.
 # 기존 등록물을 자동 삭제하거나 6000 초과를 실제 주민 합격으로 기록하지 않는다.

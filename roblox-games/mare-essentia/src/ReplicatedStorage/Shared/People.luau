@@ -272,6 +272,9 @@ P.Links = {
 	galileo = { disc = "physics" },
 	kepler = { disc = "astronomy" },
 	hooke = { disc = "physics", goods = { "glass" }, events = { "great_fire", "principia" } },
+	-- 1674-04-07 현미경 우유 관찰 편지, 런던 왕립학회 Royal Society Archives EL/L1/2.
+	-- https://makingscience.royalsociety.org/items/el_l1_2/letter-from-antoni-van-leeuwenhoek-to-henry-oldenburg-dated-at-delft
+	leeuwenhoek = { disc = "physics", goods = { "milk" } },
 	cassini = { disc = "astronomy" },
 	euler = { disc = "astronomy" },
 	lomonosov = { disc = "chemistry", goods = { "glass" } },
@@ -286,13 +289,20 @@ P.Links = {
 	watt = { disc = "physics", goods = { "coal", "iron", "copper", "tin" }, events = { "industrial_start" } },
 	erasmus = { disc = "philosophy", events = { "reformation_95" } },
 	machiavelli = { disc = "philosophy" },
+	-- 윌리엄 스튜클리의 1752년 회고록에 실린 뉴턴과 떨어지는 사과 이야기(왕립학회 MS/142).
+	-- https://catalogues.royalsociety.org/CalmView/Record.aspx?id=MS%2f142&src=CalmView.Catalog
+	newton = { disc = "philosophy", goods = { "apple" },
+		goodsReference = { fromYear = 1752, note = "참고: 스튜클리의 뉴턴 회고록에 실린 사과 이야기" } },
 	hobbes = { disc = "philosophy" },
 	locke = { disc = "philosophy", events = { "glorious_revolution" } },
 	grotius = { disc = "history" },
 	montesquieu = { disc = "history", events = { "french_revolution" } },
 	voltaire = { disc = "philosophy", events = { "lisbon_quake" } },
 	hume = { disc = "philosophy" },
-	adam_smith = { disc = "commerce", events = { "industrial_start" } },
+	-- 『국부론』 1권 제11장: 감자 수확량·토지 지대와 아일랜드 식생활.
+	-- https://www.gutenberg.org/files/3300/3300-h/3300-h#chap11
+	adam_smith = { disc = "commerce", goods = { "potato" }, events = { "industrial_start" },
+		goodsReference = { fromYear = 1776, note = "참고: 『국부론』 제11장의 감자와 토지 지대" } },
 	kant = { disc = "philosophy", events = { "lisbon_quake" } },
 	park_jiwon = { disc = "commerce" },
 	bruegel = { disc = "art" },

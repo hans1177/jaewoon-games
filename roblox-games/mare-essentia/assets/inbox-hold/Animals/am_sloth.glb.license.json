@@ -1,0 +1,56 @@
+{
+  "targetAssetKey": "Animals/am_sloth",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical loft, hand-authored joint positions and animation curves, procedural full-color PBR atlas, glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "pac_tasmanian_devil.glb",
+      "sha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b"
+    }
+  ],
+  "modification": "Reused internal QUAD hierarchy names and topology only; newly authored sloth body, face, hooked claws, joint coordinates, atlas, motion curves.",
+  "sourceSha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d",
+  "sha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d",
+  "sourceGitBlobSha1": "12c53420f7428dafa2ee66fbb5844e8b0c1dc278",
+  "bytes": 3244764,
+  "triangles": 2816,
+  "rigBones": 31,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Climb",
+    "Hang",
+    "Graze",
+    "Eat",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Draft; not visually reviewed. Joint surface joins, face shape, claw grip, hang/foot placement, marker events, death ground contact and Studio motion remain unverified. No gameplay approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

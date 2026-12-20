@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | 인물 초상(NPC·학자) | 3:4 세로 | 768×1024 (최소 384×512) | PNG 또는 JPG | `assets/portraits/<종류>_<번호>_<설명>.png`, 학자는 `scholar_<id>.jpg` | 항구 NPC 패널, 탐험 "이 항구의 학자" |
 | 이벤트 장면 | 16:9 가로 | 1280×720 (최소 960×540) | PNG 또는 JPG | `assets/story/<event_id>.png` (event_id는 `docs/story_art_prompts.csv` 첫 열) | 이야기 장면 `playStory` 배경(`UIAspectRatioConstraint` 16:9) |
-| 도감 카드 | 4:3 | 512×384 | JPG | `assets/cardart/<card_id>.jpg` | 도감 카드 상세 |
+| 신규 도감 카드 원화 | 7:10 세로 | 1400×2000 | 투명 RGBA PNG | `assets/cardart/<card_id>.png` | 도감·카드 상세. 기존 JPG는 자르지 않고 유지 |
 
 ## 공통 규칙
 - 글자·숫자·서명·테두리·현대 물건 금지. 실존 인물 얼굴 금지(학자 초상은 공개 도메인 그림만).
