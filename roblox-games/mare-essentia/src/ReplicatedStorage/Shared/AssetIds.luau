@@ -25,6 +25,8 @@ return {
 	["Animals/pig"] = 90642083582412,
 	["Animals/pigeon"] = 120082287914454,
 	["Animals/sheep"] = 73921282007891,
+	["Animals/zoo_hippo"] = 105879123247510,
+	["Animals/zoo_komodo"] = 130245801511331,
 	["CardArt/af_01"] = 131806677460077,
 	["CardArt/af_02"] = 80616520847657,
 	["CardArt/af_03"] = 72489040757878,
