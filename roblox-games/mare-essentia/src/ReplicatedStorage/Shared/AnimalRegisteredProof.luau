@@ -18,7 +18,13 @@ return {
 	["Animals/zoo_mackerel"] = { assetId = 132289879902869, sourceSha256 = "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3", usePermissionGranted = true },
 	["Animals/zoo_mahi"] = { assetId = 120915607457952, sourceSha256 = "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637", usePermissionGranted = true },
 	["Animals/zoo_orca"] = { assetId = 126286309943214, sourceSha256 = "7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db", usePermissionGranted = true },
+	["Animals/zoo_ostrich"] = { assetId = 134447034183944, sourceSha256 = "9413902f5fc082d348f15cda0758128b4661bb980e5b95342968fbd53a3916e7", usePermissionGranted = true },
+	["Animals/zoo_peacock"] = { assetId = 109264303826077, sourceSha256 = "e8fa34c267af66b8dc9c0ce66ea9401ecc22ca047e6a234874fff8a9b8ecf437", usePermissionGranted = true },
+	["Animals/zoo_penguin"] = { assetId = 114902349317524, sourceSha256 = "a3167d6a75f249a8f0b309a95d979bba6253d2b6a68822c8e090e6739c81044d", usePermissionGranted = true },
+	["Animals/zoo_polar_bear"] = { assetId = 119244466055235, sourceSha256 = "cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657", usePermissionGranted = true },
 	["Animals/zoo_sea_eagle"] = { assetId = 71865568297370, sourceSha256 = "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f", usePermissionGranted = true },
+	["Animals/zoo_squid_giant"] = { assetId = 92702054882490, sourceSha256 = "966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0", usePermissionGranted = true },
+	["Animals/zoo_swordfish"] = { assetId = 125329703849467, sourceSha256 = "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f", usePermissionGranted = true },
 	["Animals/zoo_walrus"] = { assetId = 120822355077133, sourceSha256 = "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7", usePermissionGranted = true },
 	["Animals/zoo_whale_shark"] = { assetId = 108243243541527, sourceSha256 = "ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1", usePermissionGranted = true },
 }
