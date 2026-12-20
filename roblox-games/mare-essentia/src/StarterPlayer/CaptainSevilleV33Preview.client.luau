@@ -30,6 +30,8 @@ local people = assets:WaitForChild("People")
 local assetIds = require(rs.Shared.AssetIds)
 local sourceKey = "captain_source_spain_v37"
 local registeredId = assetIds["People/" .. sourceKey]
+local softKey = "captain_source_spain_v37_soft_motion"
+local verifiedSoftId = 109728262550467
 -- Coverage is valid only for this exact garment and matching registered footwear.
 if registeredId ~= 87425917944754 then return end
 local coveredBodyParts = {
@@ -108,6 +110,7 @@ end
 local function release()
  if not live then return end
  live.frame:Disconnect()
+ live.releaseSoft()
  restoreCoverage(live.under)
  restoreCoverage(live.hidden)
  restoreShoeLeather(live.shoeColors)
@@ -243,6 +246,94 @@ local function mount(character, old, source)
  local shoeColors = {}
  local enteredAt, resetAt
  local coveredReady=false
+ local soft, softAttempt, softGeneration = nil, nil, 0
+ local function releaseSoft()
+  softGeneration += 1
+  softAttempt = nil
+  if not soft then return end
+  local current = soft
+  soft = nil
+  current.model:Destroy()
+  restoreCoverage(current.hidden)
+ end
+
+ local function trySoft()
+  if not verifiedSoftId or assetIds["People/" .. softKey] ~= verifiedSoftId
+   or character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" then return end
+  local approved = people:FindFirstChild(softKey)
+  if not approved or not approved:IsA("Model") or approved == softAttempt then return end
+  softAttempt = approved
+  local generation = softGeneration
+  task.spawn(function()
+   local revised = approved:Clone()
+   local accepted = false
+   local ok, reason = pcall(function()
+    local revisedCarrier, revisedSilhouette
+    local meshes = {}
+    for _, node in revised:GetDescendants() do
+     if node:IsA("Bone") and node.Name == "Root" and node.Parent:IsA("BasePart") then
+      assert(not revisedCarrier, "duplicate native carrier")
+      revisedCarrier = node.Parent
+     elseif node:IsA("MeshPart") then
+      table.insert(meshes, node)
+      if node.Name:lower() == "spain silhouette" then revisedSilhouette = node end
+      if node.Material == Enum.Material.Fabric then node.Material = Enum.Material.SmoothPlastic end
+     elseif node:IsA("LuaSourceContainer") or node:IsA("AnimationController")
+      or node:IsA("Animator") or node:IsA("Humanoid") then
+      node:Destroy()
+     end
+    end
+    assert(revisedCarrier and revisedSilhouette and #meshes == 15, "incomplete native garment")
+    revised.PrimaryPart = revisedCarrier
+    local requiredContent, readyContent = {}, {}
+    local function requiredId(uri)
+     return tostring(uri):match("^rbxassetid://(%d+)$") or tostring(uri):match("[?&]id=(%d+)")
+    end
+    for _, mesh in ipairs(meshes) do
+     local meshId = requiredId(mesh.MeshId)
+     assert(meshId, "native garment mesh lacks a Roblox content ID")
+     requiredContent[meshId] = true
+     local textureId = requiredId(mesh.TextureID)
+     if textureId then requiredContent[textureId] = true end
+    end
+    local failed = false
+    provider:PreloadAsync(meshes, function(uri, status)
+     local id = requiredId(uri)
+     if status ~= Enum.AssetFetchStatus.Success then failed = true
+     elseif id then readyContent[id] = true end
+    end)
+    for id in requiredContent do
+     assert(readyContent[id], "native garment content did not finish loading: " .. id)
+    end
+    assert(not failed, "native garment content did not load")
+    if generation ~= softGeneration or not coveredReady or not live or live.garment ~= garment
+     or garment.Parent ~= character or not eligible(character, old) or not hasSameShoes()
+     or character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" then return end
+    local scale = silhouette.Size.Y / revisedSilhouette.Size.Y
+    assert(scale > .8 and scale < 1.2, "native garment scale mismatch")
+    revised:ScaleTo(revised:GetScale() * scale)
+    revised:PivotTo(skeleton.CFrame * revisedCarrier.CFrame:ToObjectSpace(revised:GetPivot()))
+    assert((revisedSilhouette.Position - silhouette.Position).Magnitude < .25, "native garment fit mismatch")
+    local revisedRows = Skin.capture(revised, character, neutral)
+    assert(revisedRows and #revisedRows == 11, "incomplete native garment bones")
+    local joint, issue = Skin.attachNativeImport(revised, root, 15, Instance.new)
+    assert(joint, issue)
+    Skin.apply(revisedRows)
+    local previous = {}
+    revised.Name = "CaptainSevilleSoftMotion"
+    revised.Parent = character
+    for _, item in pieces do
+     previous[item] = item.Transparency
+     item.Transparency = 1
+    end
+    soft = {model = revised, rows = revisedRows, hidden = previous}
+    accepted = true
+    print("[CaptainSevilleV37] SOFT_MOTION_READY", verifiedSoftId, #meshes)
+   end)
+   if not accepted then revised:Destroy() end
+   if not ok then warn("[CaptainSevilleV37] SOFT_MOTION_FALLBACK", verifiedSoftId, reason) end
+  end)
+ end
  local function update()
   if not eligible(character, old) or not root.Parent or not hasSameShoes() then
    release()
@@ -253,6 +344,7 @@ local function mount(character, old, source)
   local walking = camera and camera.CameraType == Enum.CameraType.Custom
    and camera.CameraSubject == human and not root.Anchored
   if not walking then
+   if coveredReady or softAttempt then releaseSoft() end
    enteredAt, resetAt, coveredReady = nil, nil, false
    if garment.Parent then
     restoreCoverage(under)
@@ -291,8 +383,13 @@ local function mount(character, old, source)
    end
    garment.Parent = character
   elseif now - resetAt >= 0.45 then
-   local posed=pcall(Skin.apply,rows)
-   if not posed then release();return end
+   if soft and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" then releaseSoft() end
+   if soft and (soft.model.Parent ~= character or not pcall(Skin.apply, soft.rows)) then
+    local attempted = softAttempt
+    releaseSoft()
+    softAttempt = attempted
+   end
+   if not soft and not pcall(Skin.apply, rows) then release();return end
    if not coveredReady then
     for _, part in pieces do
      if not part:IsDescendantOf(garment) or part.Transparency>=.95 or part.LocalTransparencyModifier>=.95
@@ -315,6 +412,7 @@ local function mount(character, old, source)
     character:SetAttribute("MareSevilleRegionalBodyReady",true)
     print("[CaptainSevilleV37] REGIONAL_BODY_READY",registeredId,#pieces)
    end
+   trySoft()
    if mapsReady and not mapsApplied and garment.Parent == character then
     for part in originalMaterials do
      if not part:IsDescendantOf(garment) then return end
@@ -327,7 +425,7 @@ local function mount(character, old, source)
   end
  end
  -- Read the solved AnimationConstraint body poses, not the previous positions.
- live = { shoeColors = shoeColors,character = character, garment = garment, hidden = hidden, under = under, frame = RunService.PostSimulation:Connect(update)}
+ live = { shoeColors = shoeColors,character = character, garment = garment, hidden = hidden, under = under, releaseSoft = releaseSoft, frame = RunService.PostSimulation:Connect(update)}
 end
 
 -- Reuse the registered Iberia mesh on the existing block head when no native hair was mounted.

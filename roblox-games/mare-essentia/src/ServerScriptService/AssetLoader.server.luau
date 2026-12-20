@@ -765,7 +765,9 @@ for _ = 1, 12 do
 					-- not an accessory cage. Keep the authored graph on the existing asset shelf.
 					local nativeEdo = item.key == "People/captain_source_edo_m" and item.id == 114182035150475
 						or (item.key == "People/captain_source_edo_f" and item.id == 74602038251488)
-					if item.kind == "People" and not nativeEdo then
+					local nativeSevilleSoft = item.key == "People/captain_source_spain_v37_soft_motion"
+						and item.id == 109728262550467
+					if item.kind == "People" and not nativeEdo and not nativeSevilleSoft then
 						-- 동일 등록번호의 실제 원본에 부착점·케이지가 있을 때만 공용 착용 구조로 정규화한다.
 						-- 기존 Model 선반 이름은 유지해 주민/선장/몬스터가 같은 원본을 참조한다.
 						local convertedOk, converted = pcall(OfficialAdvancedRig.convertWearable, model, item.name, nil, nil, Instance.new, Enum.AccessoryType)
