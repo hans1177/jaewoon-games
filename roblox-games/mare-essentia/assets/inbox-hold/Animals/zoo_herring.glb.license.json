@@ -18,10 +18,10 @@
       "reuse": "swim rig and draft clips only; new mesh and texture"
     }
   ],
-  "sourceSha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2",
-  "sha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2",
-  "sourceGitBlobSha1": "55236136093034c52ea13c7f81531ae3949f5485",
-  "bytes": 1908928,
+  "sourceSha256": "36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8",
+  "sha256": "36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8",
+  "sourceGitBlobSha1": "263a3a0e4efbf494613edafec10706d03eeab463",
+  "bytes": 1908980,
   "triangles": 2400,
   "rigBones": 18,
   "animations": [
@@ -54,9 +54,27 @@
   "nativeRuntimeVerified": false,
   "archiveApproved": true,
   "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
-  "notes": "New species-specific body and fin mesh, no external media; reused project swim rig and rotation clips. Native scale, contact, deformation, texture seams and visual review not verified. Not approved for registration.",
+  "notes": "New species-specific body and fin mesh, no external media; reused project swim rig and rotation clips. Native scale, contact, deformation, texture seams and visual review not verified. Not approved for registration. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
   "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
   "publicReviewOwnerDirective": "2026-12-20",
   "commercialUseAllowed": true,
-  "redistributionAllowed": true
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2",
+    "previousSourceGitBlobSha1": "55236136093034c52ea13c7f81531ae3949f5485",
+    "previousRevision": "0ec346fbb66e3f368c3d3e6b5c250c5ca3e058bb",
+    "scalarBoundsConverted": 26,
+    "binaryChunkSha256": "d03a939cbb02dc59d7f89e5defc7fa8868eb1ead24eae16ba0b067ac9046520e",
+    "binaryChunkHashIncludesHeader": true,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  }
 }
