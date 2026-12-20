@@ -4302,7 +4302,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 					break
 				end
 			end
-			if readyVest and (sevilleElder or sevilleAdultPeasantLayers) then
+			local yieldBlockTorso = sevilleElder or sevilleAdultPeasantLayers or (sevilleRangerUnderlayers and profile == "citizen_guard_male")
+			if readyVest and yieldBlockTorso then
 				for _, limbName in { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
 					local limb = model:FindFirstChild(limbName)
 					if not limb or not limb:IsA("BasePart") or limb.Transparency >= 0.95
@@ -4315,7 +4316,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			if readyVest then
 				shirt:SetAttribute("MareBeforeSevilleVest", shirt.LocalTransparencyModifier)
 				shirt.LocalTransparencyModifier = 1
-				if sevilleElder or sevilleAdultPeasantLayers then
+				if yieldBlockTorso then
 					sevilleTorso:SetAttribute("MareBeforeSevilleVest", sevilleTorso.LocalTransparencyModifier)
 					sevilleTorso.LocalTransparencyModifier = 1
 				end
