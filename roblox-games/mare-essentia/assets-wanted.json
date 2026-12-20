@@ -7696,7 +7696,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "842b4a335409280191315858b09b76240eca8667",
+     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7705,17 +7705,17 @@
       "tilePixels": 384,
       "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
       "frameSha256": [
-       "6847e31b0a83784786ef9bdc05e58b8ce2e3a01156221bc2a09b47c4ad23f59c",
-       "c7bb1510345af106f37ced037d90cc51219c4d443004bc201fa9398487a185ab",
-       "eb2598d4f257ee3eef02e6fb18063ba08afe7778520ff317650904d767d00eb2"
+       "0dc1077fb7db19ee72a60ed939bd959ddb0f24759f7f48864d5b161fc9aa5759",
+       "6c4e61e4060f368acef33bed490a2e0af2b798616b83db033d9ee2e23d54a1bb",
+       "91a7b1964d13b81eb4310d05dc9d3b915b1533ffb1fd7bf3039dec25d268861f"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "6847e31b0a83784786ef9bdc05e58b8ce2e3a01156221bc2a09b47c4ad23f59c",
-      "c7bb1510345af106f37ced037d90cc51219c4d443004bc201fa9398487a185ab",
-      "eb2598d4f257ee3eef02e6fb18063ba08afe7778520ff317650904d767d00eb2"
+      "0dc1077fb7db19ee72a60ed939bd959ddb0f24759f7f48864d5b161fc9aa5759",
+      "6c4e61e4060f368acef33bed490a2e0af2b798616b83db033d9ee2e23d54a1bb",
+      "91a7b1964d13b81eb4310d05dc9d3b915b1533ffb1fd7bf3039dec25d268861f"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7724,7 +7724,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "triangles": 572,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "0dc1077fb7db19ee72a60ed939bd959ddb0f24759f7f48864d5b161fc9aa5759",
+       "bytes": 230292
+      },
+      {
+       "name": "rear.png",
+       "sha256": "6c4e61e4060f368acef33bed490a2e0af2b798616b83db033d9ee2e23d54a1bb",
+       "bytes": 223681
+      },
+      {
+       "name": "side.png",
+       "sha256": "91a7b1964d13b81eb4310d05dc9d3b915b1533ffb1fd7bf3039dec25d268861f",
+       "bytes": 225409
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
+    }
    },
    {
     "name": "platypus",
@@ -8558,7 +8595,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "0ce124d573940d65-0ce124d573940d65",
+     "sourceMemberSha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
+     "triangles": 2164,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "63a9107b660bee8a1da7e7141c70252b884a8071b1b7c5c9f6b287d8929ac9af",
+       "bytes": 214624
+      },
+      {
+       "name": "rear.png",
+       "sha256": "e8966071a63898477df2a7944112bfbaa42e3371f82ac895d15fab9be6d74128",
+       "bytes": 213413
+      },
+      {
+       "name": "side.png",
+       "sha256": "6ac0591134e769c787412bb2a09b6373b067be827339504dffb75bb498b22648",
+       "bytes": 202400
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
+     "sourceMemberSha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "99dc7d9dba9c87fe19938482c6605d24f6180941c14575dcd2d1eb7cb0dccd09",
+      "frameSha256": [
+       "63a9107b660bee8a1da7e7141c70252b884a8071b1b7c5c9f6b287d8929ac9af",
+       "e8966071a63898477df2a7944112bfbaa42e3371f82ac895d15fab9be6d74128",
+       "6ac0591134e769c787412bb2a09b6373b067be827339504dffb75bb498b22648"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "63a9107b660bee8a1da7e7141c70252b884a8071b1b7c5c9f6b287d8929ac9af",
+      "e8966071a63898477df2a7944112bfbaa42e3371f82ac895d15fab9be6d74128",
+      "6ac0591134e769c787412bb2a09b6373b067be827339504dffb75bb498b22648"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/zoo_barracuda",
+     "sourceProofSha256": "ab66ce717e1b5ec87102927f475ad66eb070a8b89613d15b063ca25c3a350962",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/zoo_barracuda",
+     "sourceSha256": "0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349",
+     "sourceProofSha256": "ab66ce717e1b5ec87102927f475ad66eb070a8b89613d15b063ca25c3a350962",
+     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "63a9107b660bee8a1da7e7141c70252b884a8071b1b7c5c9f6b287d8929ac9af",
+      "e8966071a63898477df2a7944112bfbaa42e3371f82ac895d15fab9be6d74128",
+      "6ac0591134e769c787412bb2a09b6373b067be827339504dffb75bb498b22648"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "zoo_bengal_tiger",
@@ -8596,7 +8722,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "76019c82b7b2a976-76019c82b7b2a976",
+     "sourceMemberSha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29",
+     "triangles": 2968,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "31c5da708d9301a64fde134d4c8944476fc5649de18814d44f666155678c9f22",
+       "bytes": 221070
+      },
+      {
+       "name": "rear.png",
+       "sha256": "ce927da4c45976dddd8b7245e4f1ea54c1702634a55fa3a38162bb9365f62611",
+       "bytes": 216018
+      },
+      {
+       "name": "side.png",
+       "sha256": "fdd582472c496918ca1a01adb5b5cbcf0d4d2bafaa451ac322d1de73fc43270c",
+       "bytes": 224195
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
+     "sourceMemberSha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "eb09d63a8880b95ed83b731db7b64a38a7d2d78e37a2c48adb1b7046a78b1b1d",
+      "frameSha256": [
+       "31c5da708d9301a64fde134d4c8944476fc5649de18814d44f666155678c9f22",
+       "ce927da4c45976dddd8b7245e4f1ea54c1702634a55fa3a38162bb9365f62611",
+       "fdd582472c496918ca1a01adb5b5cbcf0d4d2bafaa451ac322d1de73fc43270c"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "31c5da708d9301a64fde134d4c8944476fc5649de18814d44f666155678c9f22",
+      "ce927da4c45976dddd8b7245e4f1ea54c1702634a55fa3a38162bb9365f62611",
+      "fdd582472c496918ca1a01adb5b5cbcf0d4d2bafaa451ac322d1de73fc43270c"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/zoo_bengal_tiger",
+     "sourceProofSha256": "a8176a72fc2261739ff9e4b216d97cea6282340433cbbab7ae5e12dbc928473e",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/zoo_bengal_tiger",
+     "sourceSha256": "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29",
+     "sourceProofSha256": "a8176a72fc2261739ff9e4b216d97cea6282340433cbbab7ae5e12dbc928473e",
+     "sourceRevision": "a24d001da82d854f40333f6567cff81bcc5ff8a9",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "31c5da708d9301a64fde134d4c8944476fc5649de18814d44f666155678c9f22",
+      "ce927da4c45976dddd8b7245e4f1ea54c1702634a55fa3a38162bb9365f62611",
+      "fdd582472c496918ca1a01adb5b5cbcf0d4d2bafaa451ac322d1de73fc43270c"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "zoo_cod",
@@ -9392,7 +9607,14 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+    "sourcePreview": {
+     "state": "DEFERRED_TEXTURE_ALTERNATE",
+     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
    },
    {
     "name": "oryx",
@@ -9578,7 +9800,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -124612,7 +124834,7 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129209,7 +129431,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50617726892",
+   "runId": "50620218894",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -129220,13 +129442,8 @@
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 2,
-   "renderFailures": [
-    {
-     "name": "zoo_barbary_ape",
-     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
-   ],
+   "renderedCount": 3,
+   "renderFailures": [],
    "deferredTextureOriginals": [
     {
      "name": "hippo",
@@ -129236,12 +129453,13 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
-   "visualObservationCount": 2,
+   "visualObservationCount": 3,
    "sceneVisualObservationCount": 0,
    "visionRoute": "LOCAL",
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
