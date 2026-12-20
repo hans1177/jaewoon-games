@@ -3543,3 +3543,48 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `naval/` | sea_north_sea_mid.glb | Kenney; Quaternius (북해 등대 원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `naval/` | sea_iberian_atlantic_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `naval/` | sea_japan_sea_far.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_japan_sea_mid.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_malacca_mid.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_malabar_far.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_north_atlantic_america_far.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_west_africa_far.glb | Kenney (원본), 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_spice_islands_far.glb | Kenney (원본), 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_swahili_far.glb | Kenney (원본), 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_med_west_mid.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_red_sea_mid.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_south_china_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_south_pacific_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_spice_islands_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_north_atlantic_america_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_west_africa_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_malabar_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_north_pacific_mid.glb | 개별 원본 표기 참조; 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `naval/` | sea_swahili_mid.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `cardart/` | phy_magnetism.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/phy_magnetism.png |
+| `cardart/` | good_tea.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/good_tea.png |
+| `cardart/` | relic_compass.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_compass.png |
+| `cardart/` | good_porcelain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/good_porcelain.png |
+| `cardart/` | am_silver_ore_potosi.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/am_silver_ore_potosi.png |
+| `cardart/` | wx_thunderstorm.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/wx_thunderstorm.png |
+| `cardart/` | phi_scientific_method.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/phi_scientific_method.png |
+| `cardart/` | ast_old_observer.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ast_old_observer.png |
+| `cardart/` | chem_indigo.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/chem_indigo.png |
+| `cardart/` | site_pompeii.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/site_pompeii.png |
+| `cardart/` | min_vesuvius.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/min_vesuvius.png |
+| `cardart/` | bot_new_seeds.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_new_seeds.png |
+| `cardart/` | geo_fisherman_tale.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_fisherman_tale.png |
+| `cardart/` | geo_dogger_bank.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/geo_dogger_bank.png |
+| `cardart/` | zoo_narwhal.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/zoo_narwhal.png |
+| `cardart/` | bot_flax.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_flax.png |
+| `cardart/` | relic_hansa_seal.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_hansa_seal.png |
+| `cardart/` | relic_viking_helm.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/relic_viking_helm.png |
+| `animals/` | goose.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | alpaca.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | guinea_fowl.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | giraffe.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | pheasant.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | muscovy_duck.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | pac_emu.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | am_beaver.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_hippo.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_komodo.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |

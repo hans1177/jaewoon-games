@@ -1,0 +1,58 @@
+{
+  "targetAssetKey": "Animals/zoo_oryx",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical mesh deformation, paired horn surface modeling, coat recoloring and glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "projectInternalInputs": [
+    {
+      "file": "zoo_elk.glb",
+      "sha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1"
+    }
+  ],
+  "originalFiles": [
+    "zoo_elk.glb"
+  ],
+  "modification": "Oryx gazella draft: changed torso, neck, facial and leg proportions; replaced branched antlers with paired tapered ridged horns; added species markings via vertex colors and neutralized inherited fur atlas; adapted rest pose and bind matrices; reused QUAD motion curves.",
+  "sourceSha256": "062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217",
+  "sha256": "062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217",
+  "sourceGitBlobSha1": "f074e8084136db5c5d0249fa876e921132ff4784",
+  "bytes": 2380276,
+  "triangles": 2938,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Gallop",
+    "Run",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Derived draft only; species silhouette, horn attachment, coat mask, import of vertex colors, animation retargeting, foot planting and runtime not visually verified. Existing texture normal and roughness reused. No registration approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

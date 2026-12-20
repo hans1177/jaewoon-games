@@ -2916,6 +2916,42 @@ def animal_source_practice():
             source = proof_path.removesuffix(".license.json")
             try:
                 proof = read_json(proof_path)
+                if proof.get("source") == "owner-directed-original-production":
+                    from dropbox_inbox import check_model_proof
+                    asset_name = os.path.basename(source)[:-4]
+                    key = "Animals/" + asset_name
+                    if (proof.get("publicReviewOwnerDirective") != "2026-12-20"
+                            or proof.get("intakeMode") != "OWNER_AUTHORIZED_PUBLIC_REVIEW"
+                            or registry.get(key, {}).get("assetId") or os.path.islink(source) or os.path.islink(proof_path)):
+                        continue
+                    with open(source, "rb") as handle:
+                        data = handle.read(5_000_001)
+                    with open(proof_path, "rb") as handle:
+                        raw = handle.read(256 * 1024 + 1)
+                    checked, reason = check_model_proof("Animals", os.path.basename(source), data, raw, transfer_only=True)
+                    if not checked or reason or checked != proof:
+                        raise ValueError("HELD_PROJECT_ORIGINAL_UNVERIFIED")
+                    digest = hashlib.sha256(data).hexdigest()
+                    if digest in seen:
+                        continue
+                    geometry = inspect_held_animal_glb(data)
+                    if (geometry["mobileGeometryWithinBudget"] is not True or geometry["triangles"] != proof.get("triangles")
+                            or geometry["jointCount"] != proof.get("rigBones", proof.get("jointCount"))
+                            or geometry["animationCount"] <= 0):
+                        raise ValueError("HELD_PROJECT_ORIGINAL_GEOMETRY_UNVERIFIED")
+                    seen.add(digest)
+                    report["candidates"].append({
+                        "name": asset_name, "targets": [key], "source": source,
+                        "projectOriginal": True, "sourceProvenanceVerified": True,
+                        "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
+                        "scientificIdentity": str(proof.get("scientificIdentity") or asset_name)[:160],
+                        "directModel": True, "sourceSha256": digest, "bytes": len(data), "license": proof["license"],
+                        "sourceUrl": proof["source"], "geometry": geometry,
+                        "modelMembers": [{"member": os.path.basename(source), "format": "GLB",
+                                          "bytes": len(data), "sha256": digest}],
+                        "speciesVerified": False, "visualQualityApproved": False, "registrationApproved": False,
+                        "actualRobloxRuntimeVerified": False, "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING"})
+                    continue
                 card = proof.get("discoveryCardId") or proof.get("candidateDiscoveryCardId")
                 publisher = proof.get("sourceAcquisition") == "PUBLISHER_FREE_CATALOG_HELD_ONLY"
                 if publisher:
@@ -3291,6 +3327,16 @@ def animal_source_practice():
     if (not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv)
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
+    # 기존 원본 처리 우선. 네 회차마다 외부 수급을 계속하고 Studio 누락 복구는 항상 유지한다.
+    run_number = os.environ.get("GITHUB_RUN_NUMBER", "")
+    if (source_only and run_number.isdecimal() and int(run_number) % 4
+            and not studio_priority and not report["downloadAttempts"]
+            and any(row.get("modelMembers") and row.get("sourceProvenanceVerified") is True
+                    and not row.get("requiredSubjectDetailsMissing") and not row.get("regionalAdaptationRequired")
+                    for row in report["candidates"] + report["sceneCandidates"])):
+        report["publisherSearchState"] = "DEFERRED_FOR_HELD_SOURCES"
+        print("MARE_EXISTING_SOURCES_FIRST")
+        return report
     # [공용 건축 원본 인계] 이미 저장된 CC0 팩을 동일 HEAD에서 검증한다.
     # 지역별 모델과 일치하거나 가공·착용·시각 검수가 끝났다는 뜻은 아니다.
     building_sources = {
@@ -3350,6 +3396,8 @@ def animal_source_practice():
     # 압축 원본만 확보되고 해당 종의 모델 멤버가 확인되지 않은 경우에는
     # 실물 확보 후보가 아니므로 정확한 다른 무료 원본 검색을 계속한다.
     covered = {row["name"] for row in report["candidates"] if row.get("modelMembers")}
+    covered.update(wanted_cards[row["name"]] for row in report["candidates"]
+                   if row.get("projectOriginal") is True and row["name"] in wanted_cards)
     missing = sorted(set(targets)-covered)
     if not missing and not scene_targets:
         report["publisherSearchState"] = "NO_MISSING_SOURCE_TARGETS"
@@ -3902,6 +3950,18 @@ def render_animal_review_candidates(report, out):
             row["sourceVisualObservation"] = observation
             # 기존 장부의 정확히 동일한 완성품 승인만 보존한다. 새 관찰 실패나 해시 변경은 승인으로 승격하지 않는다.
             approval = old.get("sourceVisualContentReview", {})
+            if (row.get("projectOriginal") is True and approval.get("reviewer") == "vibe"
+                    and approval.get("method") == "VIBE_AGENT_VISUAL_REVIEW"
+                    and approval.get("reviewScope") == "SOURCE_REGISTRATION_ONLY"
+                    and approval.get("registrationApproved") is True and approval.get("nativeRuntimeVerified") is False
+                    and approval.get("sourceSha256") == row["sourceSha256"] == observation.get("sourceMemberSha256")
+                    and approval.get("sourceProofSha256") == row.get("sourceProofSha256") == observation.get("sourceProofSha256")
+                    and row.get("targets") == [approval.get("targetAssetKey")] and approval.get("targetAssetKey") == observation.get("targetAssetKey")
+                    and observation.get("state") == "SOURCE_VISUAL_OBSERVED_ONLY"
+                    and all(approval.get(k) is True and observation.get(k) is True for k in ("subjectMatch", "contentSafe", "silhouetteClear", "visualQuality", "historicalFit"))
+                    and approval.get("uncertain") is False and observation.get("uncertain") is False
+                    and all(approval.get(k) == observation.get(k) for k in ("frameSha256", "sourceRevision", "responseSha256"))):
+                row["sourceVisualContentReview"] = approval
             if (row.get("sceneKind") in ("Town", "Naval", "Terrain")
                     and row.get("regionalAdaptationRequired") is not True
                     and observation.get("state") == "SOURCE_VISUAL_OBSERVED_ONLY"
@@ -3968,6 +4028,11 @@ def render_animal_review_candidates(report, out):
     report["sourcePreviewState"] = "RENDER_EVIDENCE_ONLY"
     # 한 번에 세 건씩만 순환하고 원본별 렌더 시간을 제한한다.
     import time
+    # 동일 원본과 증빙 대조가 끝난 승인 건은 다시 렌더하지 않는다.
+    candidates = [row for row in candidates
+                  if row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True]
+    if not candidates:
+        return
     slot = int(time.time() // 300) * 3
     ordered = candidates[slot % len(candidates):] + candidates[:slot % len(candidates)]
     retry = [row for row in ordered if row.get("priorRenderRetry") or
@@ -4073,11 +4138,27 @@ def render_animal_review_candidates(report, out):
             print("MARE_LOCAL_PORT_QUOTA_RECOVERY_SLOT", extra_port_scene["name"])
     reserve_animal = extra_port_scene is not None and any(
         not row.get("sceneKind") and row not in deferred for row in ordered)
-    for pool, limit in ((quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
+    # 동일 원본의 확정 관찰은 승인으로 승격하지 않고 그대로 보존한다.
+    # 실제로 한 번 판단한 단일 모델은 새 품질 후보가 없으면 마지막 순환에서 반복 렌더하지 않는다.
+    remaining = [row for row in ordered if row.get("sceneKind")
+                 or len(row["modelMembers"]) != 1
+                 or row.get("sourceVisualObservation", {}).get("sourceMemberSha256") != row["modelMembers"][0]["sha256"]
+                 or row.get("sourceVisualObservation", {}).get("state") not in (
+                     "SOURCE_VISUAL_OBSERVED_ONLY", "VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED")
+                 or len(row.get("sourceVisualObservation", {}).get("frameSha256", [])) != 3
+                 or not re.fullmatch(r"[a-f0-9]{64}", str(row.get("sourceVisualObservation", {}).get("responseSha256", "")))]
+    # 공개 검수 승인된 오너 제작 원본은 기존 남은 자리를 우선 사용한다.
+    project_pending = [row for row in ordered if row.get("projectOriginal") is True
+                       and row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True
+                       and row.get("sourceVisualObservation", {}).get("state") not in
+                           ("VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED")]
+    for pool, limit in ((project_pending, 2), (quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (remaining, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:
                 break
             if row.get("sceneKind") and (row not in pending_scenes or reserve_animal):
+                continue
+            if row.get("projectOriginal") is True and row not in project_pending:
                 continue
             if row not in selected and row not in deferred:
                 selected.append(row)

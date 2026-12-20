@@ -78,16 +78,16 @@ table.insert(Q, { id = "pr_swahili_4", loreCardId = "geo_monsoon", name = "노�
 HAND["pr_swahili_4"] = { [==[주마는 노래를 글로 옮기면 할머니의 목소리가 사라질까 걱정한다. 세 지식을 이해해 계절풍의 기록과 구술 전통을 함께 살펴보자.]==], [==[지식 목표를 채웠다. 주마는 노래를 바람의 정확한 예언으로 바꾸지 않고 항해 경험을 전하는 기억으로 남겼다. 이븐 마지드의 항해 시를 찾아가려 한다.]==] }
 table.insert(Q, { id = "pr_malabar_1", loreCardId = "good_pepper", name = "하루 먼저 우는 종", summary = "서막 · 먼저 우는 종 — 후추 6개를 코친에 납품", kind = "deliver", goodId = "pepper", portId = "cochin", amount = 6, nation = "malabar", strand = "main",
 	rewardCoins = 300, rewardFame = 8, rewardCareer = "trade", rewardXp = 40 })
-HAND["pr_malabar_1"] = { [==[쿠티의 마을에서 배가 오기 전에 종소리가 들린다는 전승이 있다. 그는 믿음을 조롱하지 않고 소리가 들리는 환경을 궁금해한다. 코친에 후추 6개를 납품하며 항구 이야기를 살펴보려 한다.]==], [==[후추 주문을 마쳤다. 쿠티는 종소리와 배의 접근 시각을 비교할 필요가 있다고 적는다. 실제 원인을 알아냈다고 단정하지 않는다.]==] }
+HAND["pr_malabar_1"] = { [==[코친의 거래처는 종소리를 듣고 주문을 앞당겼다고 했다. 이미 말려 둔 후추 여섯 자루를 넘기되, 쿠티는 주문을 처음 적은 날짜와 종이 울린 날짜를 한 장에 써 달라고 한다.]==], [==[거래처 장부에는 종이 울리기 전날부터 값이 내려 있었다. 쿠티는 ‘비를 맞히는 종인 줄 알았는데, 비 오기 전에 사들이는 사람이 있었네요’라며 글씨가 묻은 손을 닦았다.]==] }
 table.insert(Q, { id = "pr_malabar_2", loreCardId = "geo_monsoon", name = "바다가 먼저 말한다", summary = "서막 · 먼저 우는 종 — 서로 다른 항구 4곳 방문", kind = "visit", amount = 4, nation = "malabar", strand = "main",
 	rewardCoins = 500, rewardFame = 12, rewardCareer = "trade", rewardXp = 70, after = "pr_malabar_1" })
-HAND["pr_malabar_2"] = { [==[쿠티는 여러 항구의 바람과 물길에 관한 이야기를 들으며 종소리 전승이 어떻게 전해졌는지 궁금해한다. 항구 방문 경험을 쌓아 조사할 범위를 넓히자.]==], [==[방문 목표를 채웠다. 쿠티는 바다의 환경과 소리의 관측을 비교할 질문을 마련했다. 리스본 후추 거래를 맡을 차례다.]==] }
+HAND["pr_malabar_2"] = { [==[쿠티가 다른 시장의 종 이야기를 물어본다. 항구를 방문할 때마다 종을 치는 시각과 농부들이 실제로 수확을 멈추는 날이 같은지 비교하자.]==], [==[어느 마을에서는 종이 울리기 전에 덮개를 덮었고, 어디서는 비가 와도 장을 열었다. 쿠티는 그날부터 종이 농부를 재촉하는 소리인지, 농부에게 알려 주는 소리인지 따로 묻는다.]==] }
 table.insert(Q, { id = "pr_malabar_3", loreCardId = "bot_pepper_vine", name = "리스본이 사는 소식", summary = "서막 · 먼저 우는 종 — 후추 8개를 리스본에 납품", kind = "deliver", goodId = "pepper", portId = "lisbon", amount = 8, nation = "malabar", strand = "main",
 	rewardCoins = 900, rewardFame = 20, rewardCareer = "trade", rewardXp = 120, after = "pr_malabar_2" })
-HAND["pr_malabar_3"] = { [==[쿠티는 종소리 덕분에 시장을 예측할 수 있다고 주장하는 상인의 말을 의심한다. 후추 농가와의 약속에 따라 리스본에 후추 8개를 납품하자.]==], [==[납품을 마쳤다. 쿠티는 예언이 아니라 실제 계약을 지킨 일을 기록한다. 소리에 관한 질문을 학자와 검토하려 한다.]==] }
+HAND["pr_malabar_3"] = { [==[리스본으로 보낼 후추 주문에 건조 날짜를 적는 빈칸이 있다. 여덟 자루를 맡은 쿠티는 자루마다 언제, 어느 밭에서 말렸는지 쓰자고 한다. 원래는 상인만 적을 수 있던 칸이다.]==], [==[수령인은 모두 같은 후추인 줄 알았다며 자루에 적힌 것 중 하나를 골라 다시 주문했다. 쿠티는 자기 농가가 아닌 이웃 농가 이름부터 소리 내어 읽었다. 그 농가가 값이 가장 많이 깎였던 곳이었다.]==] }
 table.insert(Q, { id = "pr_malabar_4", loreCardId = "phi_scientific_method", name = "소리의 이치", summary = "서막 · 먼저 우는 종 — 지식 3가지를 학자에게 보고해 이해", kind = "understand", amount = 3, nation = "malabar", strand = "main",
 	rewardCoins = 1500, rewardFame = 35, rewardCareer = "trade", rewardXp = 200, after = "pr_malabar_3" })
-HAND["pr_malabar_4"] = { [==[마을의 종소리를 믿는 노인과 관측을 원하는 쿠티의 의견은 다르다. 세 가지 지식을 이해하며 전승과 검증 가능한 설명을 나누어 보자.]==], [==[지식 목표를 채웠다. 쿠티는 마을의 이야기를 존중하면서도 원인에 관한 가설을 남겼다. 이티 아추탄의 자연 지식으로 다음 연구를 이어 가려 한다.]==] }
+HAND["pr_malabar_4"] = { [==[학자에게는 후추 품질에 관한 기록과 시장 장부를 함께 보여 주되, 둘 중 어느 것도 종소리 자체의 원인을 증명하진 않는다고 설명하자. 쿠티와 지식 세 가지를 보고한다.]==], [==[쿠티는 마을의 종을 없애자고 하지 않았다. 비가 오기 전에 덮개를 올릴 때 울리고, 값을 흥정할 때는 울리지 말자고 했다. 그날부터 첫 종을 칠 사람은 그날 후추를 말리던 농부였다.]==] }
 table.insert(Q, { id = "pr_japan_1", loreCardId = "bot_rice_paddy", name = "울음을 터뜨린 칼", summary = "서막 · 한 번뿐인 만남 — 청주 5개를 오사카에 납품", kind = "deliver", goodId = "sake", portId = "osaka", amount = 5, nation = "japan", strand = "main",
 	rewardCoins = 300, rewardFame = 8, rewardCareer = "adventure", rewardXp = 40 })
 HAND["pr_japan_1"] = { [==[주인을 잃은 겐지는 오사카에서 칼이 낮게 울었다는 기이한 경험을 기록한다. 납품할 청주 5개를 준비하고 대장장이에게 칼의 사연을 보여 주고 싶다.]==], [==[청주 납품을 마쳤다. 대장장이는 칼의 울음에 대한 여러 설명을 제시한다. 겐지는 전승을 믿기 전에 관찰할 자료가 필요하다고 생각한다.]==] }
@@ -126,28 +126,28 @@ table.insert(Q, { id = "pr_spain_4", loreCardId = "min_silver_ore", name = "은�
 HAND["pr_spain_4"] = { [==[학자는 각인과 광석 성분에 관한 자료가 있어도 정확한 출처를 단정하려면 더 많은 근거가 필요하다고 말한다. 세 지식을 이해하자.]==], [==[지식 목표를 채웠다. 알론소는 광산의 위치보다 그곳에서 일한 사람들의 삶을 잊지 않기로 한다. 아코스타의 기록을 찾아갈 준비를 한다.]==] }
 table.insert(Q, { id = "pr_korea_1", loreCardId = "bot_ginseng_root", name = "배가 없는 바다의 포성", summary = "서막 · 들리지 않는 곳에 닿는 소리 — 인삼 5개를 인천에 납품", kind = "deliver", goodId = "ginseng", portId = "incheon", amount = 5, nation = "korea", strand = "main",
 	rewardCoins = 300, rewardFame = 8, rewardCareer = "battle", rewardXp = 40 })
-HAND["pr_korea_1"] = { [==[도현은 안개 낀 바다에서 배가 보이지 않는데도 포성이 들렸던 일을 잊지 못한다. 인천의 어민이 남긴 소리 기록을 알아보기 위해 인삼 5개 주문을 맡는다.]==], [==[인삼 주문을 마쳤다. 어민의 이야기에서 날씨와 소리의 관계라는 질문을 얻었다. 도현은 잃은 동료의 기억과 실제 관측을 나누어 적는다.]==] }
+HAND["pr_korea_1"] = { [==[도현이 사라진 동료를 찾으러 뛰어가려 하자, 약방 주인이 소매를 잡았다. ‘인천으로 약재를 보내 달라는 편지에도 그저께 네 번 울렸다고 했어.’ 인삼 다섯 단을 기다리는 곳에 전달하고, 편지 아랫줄에 적힌 시각을 확인하자.]==], [==[인삼을 받은 사람은 종이에 소리가 난 시각을 적었다. 같은 시각인데도 부산포에서는 북처럼, 이곳에선 천둥처럼 들렸다고 했다. 도현이 접으려던 일지를 다시 펴고 두 말을 모두 적었다.]==] }
 table.insert(Q, { id = "pr_korea_2", loreCardId = "wx_thunderstorm", name = "소리가 오는 길", summary = "서막 · 들리지 않는 곳에 닿는 소리 — 서로 다른 항구 4곳 방문", kind = "visit", amount = 4, nation = "korea", strand = "main",
 	rewardCoins = 500, rewardFame = 12, rewardCareer = "battle", rewardXp = 70, after = "pr_korea_1" })
-HAND["pr_korea_2"] = { [==[도현은 같은 소리가 여러 항구에서 들렸다는 소문을 확인하고 싶다. 항구를 방문하며 바람과 기상 조건의 기록을 비교할 토대를 마련하자.]==], [==[방문 목표를 채웠다. 소리가 들린 원인을 확정하지 않고 기상과 소리의 관계를 질문으로 남긴다. 나가사키의 인삼 주문을 준비한다.]==] }
+HAND["pr_korea_2"] = { [==[도현은 이제 소리보다 소리가 나지 않은 곳을 묻는다. 여러 곳을 다니며 들었다는 사람과 못 들었다는 사람의 말을 둘 다 기록하자. 가장 가까운 곳에서 못 들었다면 무엇이 달랐을까.]==], [==[도현은 같은 날짜에 적어 둔 바람 방향을 지도 위에 놓았다. 소리가 사람을 따라다닌 게 아니라, 사람마다 다른 자리에 있었을 수도 있다는 생각이 들었다. 나가사키 약방에서 온 주문에 그곳 포대의 일지를 볼 수 있다는 메모가 붙었다.]==] }
 table.insert(Q, { id = "pr_korea_3", loreCardId = "bot_ginseng_root", name = "나가사키의 포대", summary = "서막 · 들리지 않는 곳에 닿는 소리 — 인삼 6개를 나가사키에 납품", kind = "deliver", goodId = "ginseng", portId = "nagasaki", amount = 6, nation = "korea", strand = "main",
 	rewardCoins = 900, rewardFame = 20, rewardCareer = "battle", rewardXp = 120, after = "pr_korea_2" })
-HAND["pr_korea_3"] = { [==[나가사키에서 인삼 6개 주문이 들어왔다. 도현은 교역을 마치고 그곳 사람들이 간직한 소리와 항해의 이야기도 듣고 싶다.]==], [==[인삼 납품을 완료했다. 도현은 이웃 항구의 기록과 자신의 추억을 구분한다. 서로 다른 설명을 학자와 검토할 차례다.]==] }
+HAND["pr_korea_3"] = { [==[나가사키 약방에 인삼 여섯 단을 보내기로 했다. 도현은 약재 수령증을 쓰는 동안, 사람을 불러 모으는 소리와 당시 실제로 난 소리를 따로 적은 포대 기록을 기다린다.]==], [==[수령증 옆에 날짜가 적힌 포대 일지가 놓였다. 도현이 동료의 신호라고 믿었던 소리 중 하나는 정해 놓은 시험 신호였다. 그는 자기 추억까지 의심해 버릴까 잠시 겁이 났다.]==] }
 table.insert(Q, { id = "pr_korea_4", loreCardId = "phi_scientific_method", name = "휘어지는 소리", summary = "서막 · 들리지 않는 곳에 닿는 소리 — 지식 3가지를 학자에게 보고해 이해", kind = "understand", amount = 3, nation = "korea", strand = "main",
 	rewardCoins = 1500, rewardFame = 35, rewardCareer = "battle", rewardXp = 200, after = "pr_korea_3" })
-HAND["pr_korea_4"] = { [==[학자는 기상 조건에 따라 소리가 다르게 전해질 가능성을 이야기한다. 도현은 포성의 출처를 단정하지 않고 세 가지 지식을 이해하려 한다.]==], [==[지식 목표를 채웠다. 도현은 동료를 기억하는 마음과 소리의 원인을 알아보는 일이 함께 갈 수 있다고 적는다. 허준의 의학 기록을 찾을 준비를 한다.]==] }
+HAND["pr_korea_4"] = { [==[학자는 그날 들은 소리의 원인을 전부 알아낼 수는 없다고 했다. 도현은 지식 세 가지를 보고하면서, 무엇이 맞아떨어졌고 무엇이 아직 남았는지 함께 적자고 한다.]==], [==[그날 저녁 아이들이 다시 북을 쳤다. 도현은 세 번째에 발을 멈췄다가 네 번째에는 아이들 쪽으로 걸어갔다. ‘그건 내 동료가 돌아오라는 신호였어. 이제 너희가 길 잃으면 이렇게 치렴.’]==] }
 table.insert(Q, { id = "pr_new_spain_1", loreCardId = "am_cacao_pod", name = "돌에 새겨진 점들", summary = "서막 · 죽은 이들의 하늘 — 카카오 6개를 캄페체에 납품", kind = "deliver", goodId = "cocoa", portId = "campeche", amount = 6, nation = "new_spain", strand = "main",
 	rewardCoins = 300, rewardFame = 8, rewardCareer = "adventure", rewardXp = 40 })
-HAND["pr_new_spain_1"] = { [==[마테오는 서로 다른 집안의 문화 속에서 자랐다. 돌에 새겨진 점들이 하늘을 그린 것인지 궁금해 캄페체 석공을 찾아가려 한다. 카카오 6개 주문부터 마치자.]==], [==[카카오 주문을 마쳤다. 석공은 문양의 해석에 여러 가능성이 있다고 설명한다. 마테오는 조상의 기록을 존중하며 다른 유물을 알아보고 싶다.]==] }
+HAND["pr_new_spain_1"] = { [==[캄페체 거래처의 석공이 물건을 받을 때 돌을 가져오면 보겠다고 했다. 카카오 여섯 자루를 넘기고, 마테오가 낸 그림의 점이 장식인지 글의 일부인지 묻자.]==], [==[석공은 돌 대신 카카오 자루에 찍힌 다른 가문의 표식을 먼저 가리켰다. ‘같은 점이어도 누가 어디에 찍었는지를 봐야 해.’ 마테오는 점만 베끼지 않고 돌 전체를 그리기로 했다.]==] }
 table.insert(Q, { id = "pr_new_spain_2", loreCardId = "am_maya_stela", name = "하늘이 새겨진 곳들", summary = "서막 · 죽은 이들의 하늘 — 서로 다른 항구 4곳 방문", kind = "visit", amount = 4, nation = "new_spain", strand = "main",
 	rewardCoins = 500, rewardFame = 12, rewardCareer = "adventure", rewardXp = 70, after = "pr_new_spain_1" })
-HAND["pr_new_spain_2"] = { [==[마테오는 마야 석비와 별 그림을 비교하며 문양의 의미를 알아보고자 한다. 여러 항구를 방문해 서로 다른 문화의 기록을 조사할 경험을 쌓자.]==], [==[방문 목표를 채웠다. 돌의 점을 모두 해독했다고 말하지 않고 천문과 문자에 관한 질문을 남긴다. 세비야의 은 주문을 준비한다.]==] }
+HAND["pr_new_spain_2"] = { [==[다른 도시를 다니는 동안 돌, 종이, 거래 장부에 적힌 표시를 나눠 보자. 마테오는 어떤 표식이 하늘과 관련 있고 무엇이 값을 셀 때 쓰였는지 비교하고 싶다.]==], [==[마테오는 별처럼 보인 문양 하나가 전혀 다른 용도로 쓰였다는 기록을 찾아냈다. 그 뒤로는 노트 첫 줄에 자기 답 대신 어머니가 처음 던진 질문을 써 놓는다.]==] }
 table.insert(Q, { id = "pr_new_spain_3", loreCardId = "am_silver_ore_potosi", name = "세비야의 눈", summary = "서막 · 죽은 이들의 하늘 — 은 8개를 세비야에 납품", kind = "deliver", goodId = "silver", portId = "seville", amount = 8, nation = "new_spain", strand = "main",
 	rewardCoins = 900, rewardFame = 20, rewardCareer = "adventure", rewardXp = 120, after = "pr_new_spain_2" })
-HAND["pr_new_spain_3"] = { [==[세비야 상인의 은 8개 주문을 맡은 마테오는 은 교역이 두 지역을 이은 역사와 그 과정에서 일한 사람들을 떠올린다. 돌의 그림은 별도의 연구 자료로 간직한다.]==], [==[은 납품을 완료했다. 마테오는 거래 장부와 천문 자료를 나누어 보관한다. 두 문화의 기록을 학자와 비교할 차례다.]==] }
+HAND["pr_new_spain_3"] = { [==[세비야에 은 여덟 단위를 넘기는 계약에는 채굴한 사람의 이름을 적는 칸이 없다. 마테오는 무게가 맞는지 확인하고, 거래 장부 사본에는 누가 실제로 일했는지도 기록하자고 한다.]==], [==[은에는 수량과 값이 적혔지만, 돌의 점 뜻은 여전히 모른다. 마테오는 둘 중 어느 기록도 다른 기록인 척하지 않기로 했다. 가문의 이름은 어머니가 알려 준 방식으로 적었다.]==] }
 table.insert(Q, { id = "pr_new_spain_4", loreCardId = "ast_old_observer", name = "돌에 적힌 천문", summary = "서막 · 죽은 이들의 하늘 — 지식 3가지를 학자에게 보고해 이해", kind = "understand", amount = 3, nation = "new_spain", strand = "main",
 	rewardCoins = 1500, rewardFame = 35, rewardCareer = "adventure", rewardXp = 200, after = "pr_new_spain_3" })
-HAND["pr_new_spain_4"] = { [==[학자는 문양과 실제 천체의 관계를 확인하려면 시대와 유물의 맥락이 필요하다고 말한다. 마테오는 세 가지 지식을 이해하며 해석의 근거를 찾아보려 한다.]==], [==[지식 목표를 채웠다. 마테오는 조상의 하늘을 모두 해독했다는 주장 대신 더 배울 질문을 남겼다. 시구엔사 이 공고라의 천문 연구를 찾아가려 한다.]==] }
+HAND["pr_new_spain_4"] = { [==[학자와 지식 세 가지를 검토하자. 마테오는 별인 것, 숫자인 것, 아직 답을 모르는 것을 같은 글씨로 쓰되 서로 다른 줄에 두고 싶다.]==], [==[학자는 마지막 빈칸도 채우겠느냐고 물었다. 마테오는 종이를 반으로 접었다. ‘아니요. 이건 어머니께서 보실 자리예요.’ 마테오가 돌아가 확인할 질문이 하나 남았다.]==] }
 
 table.insert(Q, { id = "pr_denmark_1", name = "물속에서도 울린 종", summary = "서막 · 물속에서도 울린 종 · 외레순 해안 조사", kind = "discover_card", cardId = "min_amber", portId = "copenhagen", exploreSite = "copenhagen_shore", amount = 1, nation = "denmark", strand = "main", story = "닐스는 종을 묶어 둔 밤에 물 쪽에서 세 번 울렸다고 한다. 주점 탁자에 올려 둔 젖은 호박 같은 조각을 외레순 해안의 호박과 대조하고, 두 물 자국 사이의 높이를 적어 보자.", rewardCoins = 300, rewardFame = 8, rewardCareer = "adventure", rewardXp = 40 })
 HAND["pr_denmark_1"] = { [==[닐스는 종을 묶어 둔 밤에 물 쪽에서 세 번 울렸다고 한다. 주점 탁자에 올려 둔 젖은 호박 같은 조각을 외레순 해안의 호박과 대조하고, 두 물 자국 사이의 높이를 적어 보자.]==], [==[호박은 같은 물높이에서 두 번 밀려든 흔적을 보여 주었다. 누가 종을 쳤는지도, 소리가 육지에서 났는지도 아직 알 수 없다.]==] }

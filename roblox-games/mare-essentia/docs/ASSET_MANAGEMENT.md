@@ -77,7 +77,7 @@ Windows에서 Dropbox 인증이 이미 구성된 Vibe와 N드라이브가 같은
 node tools/vibe2-continuous-runner.mjs --mare-dropbox-mybox --watch
 ```
 
-`--watch`를 빼면 한 번만 실행한다. 5분 간격으로 기존 Dropbox 인입 장부의 승인 기록, Roblox 등록 ID·체험 사용권, 정확한 등록 원본 SHA와 현재 Dropbox 파일 버전을 대조한다. 미등록·보류·거부·증빙 파일은 옮기지 않는다. 실행당 최대 16개·96MiB를 기존 N드라이브의 `cleanup-review-private/dropbox-registered/` 아래에 덮어쓰기 없이 저장한다. 다시 읽어 SHA를 맞춘 뒤 비공개 영수증을 남긴다. 이 영수증은 N드라이브 로컬 읽기만 뜻하며 MYBOX 클라우드 동기화를 주장하지 않는다.
+`--watch`를 빼면 한 번만 실행한다. 5분 간격으로 기존 Dropbox 인입 장부의 승인 기록, Roblox 등록 ID·체험 사용권, 등록용 SHA와 등록대장 연결을 확인한다. Dropbox 원본은 인입 장부와 현재 Dropbox 콘텐츠 해시 및 바이트 길이로 대조한다. Roblox 등록용 변환본과 Dropbox 원본의 SHA가 달라도, Dropbox 원본 자체를 확인해 복사하고 N드라이브에서 별도의 원본 SHA를 다시 검증한다. 미등록·보류·거부·증빙 파일은 옮기지 않는다. 실행당 최대 16개·96MiB를 기존 N드라이브의 `cleanup-review-private/dropbox-registered/` 아래에 덮어쓰기 없이 저장한다. 다시 읽어 SHA를 맞춘 뒤 비공개 영수증을 남긴다. 이 영수증은 N드라이브 로컬 읽기만 뜻하며 MYBOX 클라우드 동기화를 주장하지 않는다.
 
 Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 않는다. 삭제는 이 명령으로 실행하지 않는다. 기존 파일별 검토·승인, 공유 의존성 확인 및 직전 ID·판본·해시·N드라이브 사본 재확인이 필요하다. 영수증·파일 이름·비밀값은 공개 로그, Git 또는 Dropbox로 보내지 않는다.
 
@@ -85,8 +85,86 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 이 경로는 **이미 공개 승인된 지상·해상 배경 원본 한 쌍을 보관**하는 절차다. Linux에서 파일과 해시를 준비하면 기존 Windows 러너가 `N:\개인\Jaewoon3D\mare-essentia\` 아래 `terrain/` 또는 `naval/`에 저장한다. Linux에 N드라이브를 직접 연결하거나 Studio를 켤 필요가 없다. **공개 승인은 Roblox 등록 승인이 아니다.** 비공개 첨부나 권리 제한 자료를 이 공개 저장소에 올리지 않는다.
 
+
+#### 2026-12-20 오너 명시 공개 검수 반입 동물 원본
+
+오너가 현재 Dropbox 동물 70종 원본의 공개 깃허브 반입 및 로블록스 등록 추진을 명시 허용했다. 아래 정확한 키와 SHA-256에 한해 기존 비공개 보관 택을 공개 **검수 대기**로 전환할 수 있다. 69개 해시는 기존 Dropbox 인입 장부의 실제 원본 해시, 거북 1개는 실제 직접 제작 GLB 해시다. 새 바이트·다른 키·권리 불명·실물 검수 실패·차단 후보는 허용하지 않는다. 이 목록은 공개 반입 승인이지 시각·형상·로블록스 등록 승인이나 게임 연결 증거가 아니다. 기존 프로젝트 원본 예외·원본 보존·중복·무료 조건은 유지한다.
+
+<!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
+- `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
+- `Animals/am_beaver` `76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9`
+- `Animals/am_bison` `c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695`
+- `Animals/am_condor` `792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd`
+- `Animals/am_flamingo_carib` `f848c15e7cccc756c27f993fb78c5fe9443b6124241f925525e5f93bb803634c`
+- `Animals/am_hummingbird` `faded52e30694cac190b3ee65254d1469bb87078dad54ce2b4886b7c52f15fb0`
+- `Animals/am_jaguar` `bb3f9afe00d1a75c41f66664d83af300f420b026a09b2e5e321239a4ba90358b`
+- `Animals/am_macaw` `1c38bb3e4bee1a7116d177290627cf0e500cb26a89ca57ae0b66871b696a65c4`
+- `Animals/am_moose` `70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a`
+- `Animals/am_sloth` `80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d`
+- `Animals/am_toucan` `fce654722a0c851121642908e5f2115b43c700ed7cdcc4105f47b69c420c971f`
+- `Animals/am_turtle_green` `83f2ed20befffefed6d06e5264130137bce946a7730f3344feefad81622a166b`
+- `Animals/brown_bear` `1e05833a4f8f1477440e52dc7cda4c3282be65792cdd1cbf73e69f0c66c4208e`
+- `Animals/camel` `81a05d4f3e5bb9678f9d88d92c03f1231ca852f3d23015538c3e6b92d9670b2d`
+- `Animals/cheetah` `113d5d066d6cd4b81dbe4f4ab8b7dfa7e9b708395623f9d121b7b5cc0d4cd348`
+- `Animals/deer` `4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec`
+- `Animals/duck_v2` `e18efb47bc52db98d86494d4e647383c33a13b5ec010e7c05b7316e7a9393d73`
+- `Animals/giraffe` `b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5`
+- `Animals/goat_v2` `3af7409875682001d7d5b2df2f16e2ea2acd3bb3793c31ebc5acb3bc0c61633c`
+- `Animals/goose` `2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479`
+- `Animals/guinea_fowl` `58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348`
+- `Animals/guinea_pig` `609725681aa614823e35a5226870aa5e507dc08dff3d0e61de1a8814f8c79f2d`
+- `Animals/hyena` `6db7156c0eb0f3cd464c969d7195ca1269b5e00ddaa075efdb21af3aff83dd63`
+- `Animals/leopard` `1f36a4a67592d4964ca464344ceba67b44e512c7eee3aa3da3c8945ec4f2c6b6`
+- `Animals/lion` `cc678e9a11728bb8903dba429e63199b256c9caa6aa20784b61131ae5f1085b2`
+- `Animals/muscovy_duck` `93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701`
+- `Animals/pac_emu` `436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5`
+- `Animals/pac_kangaroo` `abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286`
+- `Animals/pac_kiwi` `c4e88e7adc760a616be60e092889a80760f50768742ec2429c7e14fbd7e1416d`
+- `Animals/pac_koala` `8bae3721e8412e38f7c79b4a793d0688e232f095fa9923d1750b23bbc7ab9c49`
+- `Animals/pac_marine_iguana` `3b59745c41d4895161db325f15234136053b34d05e5b3e3b1ff31776a5cb33a8`
+- `Animals/pac_platypus` `5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2`
+- `Animals/pac_sea_otter` `e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48`
+- `Animals/pac_tasmanian_devil` `359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b`
+- `Animals/pheasant` `e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc`
+- `Animals/quail` `8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c`
+- `Animals/reindeer` `087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c`
+- `Animals/rhino` `e1b3cf916e3fb27dee34677bc784f765c650722d14209304982a0087ad41bf21`
+- `Animals/turkey` `8dd5950c7481eb22f050f528e8a5c3375d35ecf98400f614ba452e32ade9d7f1`
+- `Animals/water_buffalo` `dcfb126b561774944d5e42157ceee0c3e7ada295758cf4495634c6ca81e10231`
+- `Animals/wolf` `fb27a470c100ab8bbe09367969819354348c0476c0c1025ed75e8b407b3ab3a3`
+- `Animals/yak` `e85fdb0b43849233b791b712a41906f88f09c692ad4efcebc2618632c45b781c`
+- `Animals/zebra` `77b8cad7a48fa2517f8c08eea4b205dfe22cbb850de80d454e8281a98ce4a476`
+- `Animals/zoo_albatross` `fb9bca90bb0afe40d4f715238d8f7832c809fff9dad35259316988eab9d177a6`
+- `Animals/zoo_arctic_fox` `3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8`
+- `Animals/zoo_barbary_ape` `ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4`
+- `Animals/zoo_bengal_tiger` `76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29`
+- `Animals/zoo_cod` `075a6fb472d9938a1aa735975cf885c0e344ccdbff3435aa7af75083d1706681`
+- `Animals/zoo_dugong` `1448c09486dd571b79c662e5956c3bef89a6efbb38b9c95eadfd8c0d1fdd9e61`
+- `Animals/zoo_elk` `ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1`
+- `Animals/zoo_herring` `76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2`
+- `Animals/zoo_hippo` `654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657`
+- `Animals/zoo_komodo` `f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d`
+- `Animals/zoo_macaque` `bd23e88c20450166edc8a8d6f4830b585f2e5dd61bdd6f20acb0f7e346676090`
+- `Animals/zoo_mahi` `196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637`
+- `Animals/zoo_narwhal` `5c4392133cf7cd63e9e548f01623c3360a2e255a7771223861ab1b6b5663ec22`
+- `Animals/zoo_orangutan` `fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754`
+- `Animals/zoo_orca` `7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db`
+- `Animals/zoo_oryx` `062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217`
+- `Animals/zoo_ostrich` `9413902f5fc082d348f15cda0758128b4661bb980e5b95342968fbd53a3916e7`
+- `Animals/zoo_peacock` `e8fa34c267af66b8dc9c0ce66ea9401ecc22ca047e6a234874fff8a9b8ecf437`
+- `Animals/zoo_penguin` `a3167d6a75f249a8f0b309a95d979bba6253d2b6a68822c8e090e6739c81044d`
+- `Animals/zoo_polar_bear` `cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657`
+- `Animals/zoo_salmon` `27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44`
+- `Animals/zoo_sea_eagle` `b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f`
+- `Animals/zoo_sperm_whale` `27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547`
+- `Animals/zoo_squid_giant` `966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0`
+- `Animals/zoo_swordfish` `739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f`
+- `Animals/zoo_walrus` `1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7`
+- `Animals/zoo_whale_shark` `ef2963e0d9c0f4ba0716751c9f7197c471b9a7bcdc2beb4f996b328c4ed2e5c1`
+<!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->
+
 #### 자체 제작 가축 등록 (중앙 619 예외)
-- 기존 등록기 연결 범위: `Animals/goat.glb`, `Animals/camel.glb`, `Animals/turkey.glb`. 자체 원본은 `PROJECT_ORIGINAL_ART`, 출처 `owner-directed-original-production`, 오너 지시 날짜 `2026-12-14`, 실제 제작 도구·날짜·대상 키·해시·크기·리그/삼각면 증빙을 기록한다. 외부 입력 없는 자체 원본만 이 경로에 해당한다.
+- 기존 가축 등록과 위 2026-12-20 오너 공개 검수 허용 목록의 정확한 정본 해시만 동일 기존 등록기에 연결한다. 기본 가축 전용 규격은 `Animals/goat.glb`, `Animals/camel.glb`, `Animals/turkey.glb`에 유지한다. 자체 원본은 `PROJECT_ORIGINAL_ART`, 출처 `owner-directed-original-production`, 오너 지시 날짜 `2026-12-14`, 실제 제작 도구·날짜·대상 키·해시·크기·리그/삼각면 증빙을 기록한다. 외부 입력 없는 자체 원본만 이 경로에 해당한다.
 - 기존 `assets/inbox/Animals/`의 검수 완료 쌍만 기존 등록기로 승격한다. 기존 시각검수·동일 원본 해시·본판 증빙·모션·내장 PBR·모바일 규격·차단 목록·번호·권한 확인을 유지한다. 다른 자산 종류까지 구현 완료됐다는 뜻은 아니다.
 
 #### 자동 입고 (기본)
@@ -263,4 +341,4 @@ gh workflow run devloop-studio.yml --repo "$repo" --ref main \
 - **2026-12-11 오너 명시 등록 승인 — Mare Essentia 직접 제작 몬스터 6종:** `Monsters/boss_g27.glb`, `boss_g32.glb`, `giant_chief.glb`, `jungle_beast.glb`, `ruin_guardian.glb`, `siren.glb`의 승인된 실제 원본 해시에 한해 `PROJECT_ORIGINAL_ART` 및 기존 무료 입고·등록 경로를 사용한다. 제작·등록 승인과 Studio 시각·실제 게임 검증은 구분한다. 자체 제작이라는 이유로 다시 승인 대기로 돌리지 않는다. 기존 해시·차단 목록·GLB·사용권한 검사를 유지하며 다른 자산으로 예외를 확대하지 않는다.
 
 ### 정확한 야생동물의 등록 → 사용 연결
-입고·등록·실물 승인·게임 연결은 각각 별도 상태다. 신규 `Animals/zoo_*, Animals/am_*, Animals/pac_*` 번호는 기존 등록기가 Model, 사용권 및 원본 SHA-256을 확인한 경우에만 `AssetIds`에 넣고 `AnimalRegisteredProof`를 함께 자동 생성·기존 게시 인계에서 대조한다. 만새기·황새치는 각각 정확한 후보 키를 예약하며, 향유고래·대왕오징어는 기존 희귀 관찰의 정확한 종별 키를 유지한다. 기존 현장 승인 장부의 원본 SHA-256/ID와 실제 로드 모델이 맞을 때만 게임 로컬 기능에 연결된다. 사용권이나 등록만으로 현장 검수 또는 포획 보상을 승인하지 않는다. 보류된 자체 제작 원본은 현행 중앙 619 예외(염소·낙타·칠면조)에 포함되지 않아 별도 승인 전 자동 등록/활성 연결하지 않는다. 실제 포획 provider 및 정산, 지상 사냥 provider는 미연결 상태이며 임의로 생성된 증빙으로 열지 않는다.
+입고·등록·실물 승인·게임 연결은 각각 별도 상태다. 신규 `Animals/zoo_*, Animals/am_*, Animals/pac_*` 번호는 기존 등록기가 Model, 사용권 및 원본 SHA-256을 확인한 경우에만 `AssetIds`에 넣고 `AnimalRegisteredProof`를 함께 자동 생성·기존 게시 인계에서 대조한다. 만새기·황새치는 각각 정확한 후보 키를 예약하며, 향유고래·대왕오징어는 기존 희귀 관찰의 정확한 종별 키를 유지한다. 기존 현장 승인 장부의 원본 SHA-256/ID와 실제 로드 모델이 맞을 때만 게임 로컬 기능에 연결된다. 사용권이나 등록만으로 현장 검수 또는 포획 보상을 승인하지 않는다. 보류된 자체 제작 원본은 2026-12-20 오너가 공개 검수 허용한 정확한 키·해시에서만 신규 검수 후보가 되며, 기존 중앙 619 원본 권리·실물·시각·모바일 검수와 실제 등록번호·사용권 확인 이전 자동 등록/활성 연결하지 않는다. 실제 포획 provider 및 정산, 지상 사냥 provider는 미연결 상태이며 임의로 생성된 증빙으로 열지 않는다.
