@@ -5350,9 +5350,20 @@
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
    },
    {
     "name": "am_condor",
@@ -5400,9 +5411,20 @@
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
    },
    {
     "name": "am_flamingo_carib",
@@ -7853,26 +7875,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "18379240bdbcd41e10485fad3abbe8b9d051fd5b",
+     "sourceRevision": "fbe150723625d27318cbbb5b07f16d45b1e695cb",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "80ea2713c8a6de14e1dab7ba46021b8a5ad03f758b9e7ecd5ed899aa60d62ab6",
+      "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
       "frameSha256": [
-       "9e5cb44dc5b536cc8035b36e7ff5e6e5f4198d775a9c59660dc25760c9e9c205",
-       "d5326206b0c1a281f88a5840e3839dbaf98d8939edd032369fb21007ee0594de",
-       "1e639d75a67803cfda734a4412963d07d7a40962c5c221cb77bed083c1a12003"
+       "0c581413e77a4ffae621bf8c6dcd8d4b00010ea954535e86ebfec92735c46fef",
+       "557173de74fa48e2aefad060d046ea586410a109c4dde67e2fd3c2cc7e55ae55",
+       "44e1c133646d7522168e25167f8adf882a5a1ea2accbd9665fcce1cbde89be86"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "9e5cb44dc5b536cc8035b36e7ff5e6e5f4198d775a9c59660dc25760c9e9c205",
-      "d5326206b0c1a281f88a5840e3839dbaf98d8939edd032369fb21007ee0594de",
-      "1e639d75a67803cfda734a4412963d07d7a40962c5c221cb77bed083c1a12003"
+      "0c581413e77a4ffae621bf8c6dcd8d4b00010ea954535e86ebfec92735c46fef",
+      "557173de74fa48e2aefad060d046ea586410a109c4dde67e2fd3c2cc7e55ae55",
+      "44e1c133646d7522168e25167f8adf882a5a1ea2accbd9665fcce1cbde89be86"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7881,7 +7903,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "triangles": 572,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "0c581413e77a4ffae621bf8c6dcd8d4b00010ea954535e86ebfec92735c46fef",
+       "bytes": 230292
+      },
+      {
+       "name": "rear.png",
+       "sha256": "557173de74fa48e2aefad060d046ea586410a109c4dde67e2fd3c2cc7e55ae55",
+       "bytes": 223681
+      },
+      {
+       "name": "side.png",
+       "sha256": "44e1c133646d7522168e25167f8adf882a5a1ea2accbd9665fcce1cbde89be86",
+       "bytes": 225409
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
+    }
    },
    {
     "name": "platypus",
@@ -10038,7 +10097,14 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+    "sourcePreview": {
+     "state": "DEFERRED_TEXTURE_ALTERNATE",
+     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
    },
    {
     "name": "oryx",
@@ -128424,7 +128490,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50596516055",
+   "runId": "50597649813",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -128433,14 +128499,35 @@
    "scenePublisherRoleCandidates": 0,
    "downloadAttempts": 0,
    "newOriginalCount": 0,
-   "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED",
+   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 0,
-   "renderFailures": [],
-   "deferredTextureOriginals": [],
+   "renderedCount": 1,
+   "renderFailures": [
+    {
+     "name": "am_bison",
+     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    },
+    {
+     "name": "am_condor",
+     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
+   ],
+   "deferredTextureOriginals": [
+    {
+     "name": "hippo",
+     "reason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    }
+   ],
    "registrationApproved": false,
-   "nativeRuntimeVerified": false
+   "nativeRuntimeVerified": false,
+   "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
+   "visualObservationCount": 1,
+   "sceneVisualObservationCount": 0,
+   "visionRoute": "LOCAL",
+   "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
+   "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
