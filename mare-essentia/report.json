@@ -1,11 +1,11 @@
 {
  "round": 4,
- "checked": 2029,
+ "checked": 2037,
  "total": 2206,
  "average": 98.3,
  "byCategory": {
   "cardart": {
-   "n": 977,
+   "n": 985,
    "avg": 97.4
   },
   "goods": {
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797792706,
+ "updated": 1797804025,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -431,6 +431,54 @@
    "at": 1797792706,
    "state": "RETRY_REQUIRED",
    "failure": "CalledProcessError"
+  },
+  "refs/heads/mare/mybox-stage/red-sea-mid-source": {
+   "revision": "11600c48c78993ef54d3ef2b9dd6743df37aae34",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_far.glb": {
+     "state": "RENDERED",
+     "at": 1797804029,
+     "visualQualityApproved": false,
+     "registrationApproved": false,
+     "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
+     "sourceProofSha256": "83e6aabb00154d131c11a6b2455d9f923e44fc6861ca65a5b1356cc552891955",
+     "triangles": 3912,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "153de77c6a2158bbf8807ee4031700779bae1b1785663f4e1e2927dff24a3073",
+       "bytes": 218281,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 287.6,
+       "contrast": 7.3
+      },
+      {
+       "name": "rear.png",
+       "sha256": "3a9f2314cbb28347294f7df749830d9df41c1f1f12cd2e8785f0e7d21bfa193f",
+       "bytes": 219282,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 290.7,
+       "contrast": 9.9
+      },
+      {
+       "name": "side.png",
+       "sha256": "3df88d569001b606ead45bb3165eece8301a732a4027da329da42aa10edf7d45",
+       "bytes": 208748,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 247.2,
+       "contrast": 6.3
+      }
+     ],
+     "numericObservation": "NO_NUMERIC_ANOMALY",
+     "semanticReview": "UNVERIFIED",
+     "nativeRuntimeVerified": false
+    }
+   },
+   "at": 1797804026,
+   "state": "RETRY_REQUIRED"
   }
  }
 }
