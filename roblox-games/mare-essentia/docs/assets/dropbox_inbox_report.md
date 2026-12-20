@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 13:29 UTC
+갱신: 2026-12-20 13:50 UTC
 
 ## 전체 대기·재검사
 
@@ -9,7 +9,7 @@
 | Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 10 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 3 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
-| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 20 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 19 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -27,6 +27,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T13:50Z | `/Vibe2Transfer/inbox/Animals/zoo_sperm_whale.glb` | 후보 반입 | 경고 3: 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Idle, Walk, Attack, Hit, Death (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T13:29Z | `/Vibe2Transfer/inbox/Animals/zoo_swordfish.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T13:29Z | `/Vibe2Transfer/inbox/Animals/zoo_squid_giant.glb` | 후보 반입 | 경고 5: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 mantle_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 mantle_normal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T13:28Z | `/Vibe2Transfer/inbox/Animals/zoo_peacock.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 4개; 텍스처 PeafowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -98,7 +99,6 @@
 | 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/am_toucan.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/pac_kiwi.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/zoo_albatross.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/zoo_sperm_whale.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/camel.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/turkey.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/zoo_salmon.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |

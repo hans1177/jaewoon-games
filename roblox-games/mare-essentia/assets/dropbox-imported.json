@@ -13903,15 +13903,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_sperm_whale.glb": {
       "content_hash": "079e4e1e6c4e7cd55f07e1abd4bf5c0101c610906c420c22e51ad409b272e135",
-      "at": "2026-12-20T04:02Z",
+      "at": "2026-12-20T13:50Z",
       "kind": "Animals",
       "proof_hash": [
         "7b7a1a53e302dc4afc008c55489edfef9cfc2ee7989bdd67c0159207c5462a7d"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_sperm_whale.glb",
       "sha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Idle, Walk, Attack, Hit, Death (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_squid_giant.glb": {
       "content_hash": "949cacd4e896376d049ce7d04a9cf5a5820f33f00983799c7427ec408e36a352",
