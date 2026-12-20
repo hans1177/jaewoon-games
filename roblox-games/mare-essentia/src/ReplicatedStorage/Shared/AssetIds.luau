@@ -2,7 +2,9 @@
 return {
 	["Animals/alpaca"] = 81128871258566,
 	["Animals/am_beaver"] = 124109464998106,
+	["Animals/am_jaguar"] = 129284971468917,
 	["Animals/am_sloth"] = 110958067634965,
+	["Animals/am_turtle_green"] = 125046998748224,
 	["Animals/cat"] = 79373455239272,
 	["Animals/cat_v2"] = 96920877055110,
 	["Animals/cheetah"] = 121366187429777,
@@ -32,6 +34,8 @@ return {
 	["Animals/sheep"] = 73921282007891,
 	["Animals/zoo_hippo"] = 105879123247510,
 	["Animals/zoo_komodo"] = 130245801511331,
+	["Animals/zoo_walrus"] = 120822355077133,
+	["Animals/zoo_whale_shark"] = 108243243541527,
 	["CardArt/af_01"] = 131806677460077,
 	["CardArt/af_02"] = 80616520847657,
 	["CardArt/af_03"] = 72489040757878,
