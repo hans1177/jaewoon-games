@@ -522,6 +522,17 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                                     "sha256": proof.get("derivedFromSha256")}]
                 if not isinstance(parents, list) or not parents or len(parents) > 16:
                     return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                # Some original receipts list the parent names separately from their
+                # contemporaneous exact-hash inputs. Require both lists to agree.
+                if all(isinstance(name, str) for name in parents):
+                    inputs = proof.get("projectInternalInputs")
+                    if (not isinstance(inputs, list) or len(inputs) != len(parents)
+                            or len(set(parents)) != len(parents)
+                            or not all(isinstance(entry, dict) and isinstance(entry.get("file"), str)
+                                       and isinstance(entry.get("sha256"), str) for entry in inputs)
+                            or {entry["file"] for entry in inputs} != set(parents)):
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parents = inputs
                 allowed_parents = owner_public_animal_review_hashes()
                 for parent in parents:
                     if not isinstance(parent, dict):
