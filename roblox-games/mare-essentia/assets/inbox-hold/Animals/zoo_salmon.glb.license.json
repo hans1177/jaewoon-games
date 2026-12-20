@@ -1,0 +1,53 @@
+{
+  "targetAssetKey": "Animals/zoo_salmon",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-14",
+  "tool": "Python anatomical loft, custom fin mesh, RGB PBR atlas and skinned glTF export",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "sourceSha256": "27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44",
+  "sha256": "27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44",
+  "sourceGitBlobSha1": "19fa9aca5a1040774f700283adbe63553212c69c",
+  "bytes": 985892,
+  "triangles": 2928,
+  "rigBones": 18,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "taxon": "Salmo salar",
+  "anatomyReferences": [
+    "https://www.fisheries.noaa.gov/species/atlantic-salmon",
+    "https://fish-commercial-names.ec.europa.eu/fish-names/species/salmo-salar_en"
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Original adult marine silver-phase draft. Reference facts only, no copied media. Actual skin deformation, UV seams, motion markers, native scale and appearance not verified; not approved for registration.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

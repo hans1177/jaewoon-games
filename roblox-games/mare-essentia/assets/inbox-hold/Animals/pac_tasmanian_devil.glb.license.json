@@ -1,0 +1,55 @@
+{
+  "targetAssetKey": "Animals/pac_tasmanian_devil",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python continuous anatomical sculpt, skinning, original generated PBR maps and glTF export",
+  "derived": false,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+  "sha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+  "sourceGitBlobSha1": "53e5a06e39ef15f65cd0faaa2bbbe1bc42335b98",
+  "bytes": 3282452,
+  "triangles": 2764,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Gallop",
+    "Run",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "projectInternalInputs": [
+    {
+      "file": "am_bison.glb",
+      "sha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
+      "use": "QUAD hierarchy and draft rotation clips only; no geometry or texture reused"
+    }
+  ],
+  "notes": "Sarcophilus harrisii independent continuous anatomical draft; black fur, chest/rump white markings, rounded pinnae, broad jaw, short limbs and tapered tail. UV is side projected; motion curves adapted from bison and Sniff renamed from Graze; foot planting, mouth opening, event markers, species visual fit, Roblox import and runtime are not verified. Archive only.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}
