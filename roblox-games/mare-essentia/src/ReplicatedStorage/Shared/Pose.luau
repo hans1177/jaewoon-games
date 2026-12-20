@@ -3385,8 +3385,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 					and assetName == "hair_iberia_female" and registeredId == 132316894346623 then
 					local fiber = skin:FindFirstChild("hair_fiber_0_hair_iberia_female", true)
 					local trim = skin:FindFirstChild("hair_trim_1_hair_iberia_female", true)
-					if fiber and fiber:IsA("MeshPart") and fiber.MeshId == "rbxassetid://114271127334171"
-						and trim and trim:IsA("MeshPart") and trim.MeshId == "rbxassetid://119440878473437" then
+					if fiber and fiber:IsA("MeshPart") and fiber.MeshId ~= ""
+						and trim and trim:IsA("MeshPart") and trim.MeshId ~= "" then
 						local center = target.CFrame:PointToObjectSpace(fiber.Position)
 						local turn = CFrame.new(0, target.Size.Y * 0.04, 2 * center.Z)
 							* CFrame.Angles(0, math.pi, 0)
