@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -1995,7 +1995,7 @@
       "failureSignature": "FAIL",
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 48,
-      "previousReservationId": "system-ai:50681299197:1",
+      "previousReservationId": "system-ai:50688719955:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:50688719955:1",
-      "reservedAt": "2026-12-20T22:39:14.987Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "source-mutation-required-before-revalidation",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -4237,7 +4237,13 @@
         "model-output-sha256:9338f4904437687ed91c0f2170eaf1961a451dd2e363bf5ff01cf2151edcec2b",
         "system-ai-handoff-to-reservation:system-ai:50681299197:1",
         "system-ai-handoff-from-reservation:system-ai:50681299197:1",
-        "system-ai-handoff-to-reservation:system-ai:50688719955:1"
+        "system-ai-handoff-to-reservation:system-ai:50688719955:1",
+        "actions-run:50688719955",
+        "external-ai-raw-output-sha256:864fe3380d49310210eccb07287d14d9213d4f3c886f8793a03f312c0fd271d8",
+        "system-ai-applied-answer-sha256:d13d11e15b56ca88ee255fcb5d6dec556a1db12ccdcda52c26f06be9c22ac419",
+        "repair-strategy-fingerprint:d49556eb25d4d5d1f961ce4aa160c968960a44dc90867138f21e05625237d332",
+        "failed-strategy-fingerprint:d49556eb25d4d5d1f961ce4aa160c968960a44dc90867138f21e05625237d332",
+        "model-output-sha256:864fe3380d49310210eccb07287d14d9213d4f3c886f8793a03f312c0fd271d8"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -4253,7 +4259,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-20T22:39:14.987Z"
+      "updatedAt": "2026-12-20T22:48:25.922Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -117886,7 +117892,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117921,7 +117927,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 124,
-      "previousReservationId": "system-ai:50665595829:1",
+      "previousReservationId": "system-ai:50688719955:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -117929,12 +117935,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:50688719955:1",
-      "reservedAt": "2026-12-20T22:39:14.987Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -125926,7 +125932,13 @@
         "model-output-sha256:7cff83bf064df306084dcb8f2e245a0bc94d3661117f2820715a00c9cffa64aa",
         "system-ai-handoff-to-reservation:system-ai:50665595829:1",
         "actions-run:50665595829",
-        "system-ai-handoff-to-reservation:system-ai:50688719955:1"
+        "system-ai-handoff-to-reservation:system-ai:50688719955:1",
+        "actions-run:50688719955",
+        "external-ai-raw-output-sha256:775c6be70b3621da9b0c20dadf86a5b6ace53d7a9f533a2b88d7f6d57c7b1dca",
+        "system-ai-applied-answer-sha256:a08be363c37a189bf61d0ed0337e017e86218e0d867d59bb993551d02b0ba045",
+        "repair-strategy-fingerprint:4c0d4496b53fb2b10bd5408f492c2125473cc3c5b318a1d53e45486eda335498",
+        "failed-strategy-fingerprint:4c0d4496b53fb2b10bd5408f492c2125473cc3c5b318a1d53e45486eda335498",
+        "model-output-sha256:775c6be70b3621da9b0c20dadf86a5b6ace53d7a9f533a2b88d7f6d57c7b1dca"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2030,
@@ -125942,7 +125954,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-20T22:39:14.987Z"
+      "updatedAt": "2026-12-20T22:48:25.922Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
