@@ -1343,6 +1343,8 @@
      "Animals/giraffe",
      "Animals/goose",
      "Animals/guinea_fowl",
+     "Animals/muscovy_duck",
+     "Animals/pheasant",
      "Animals/pig",
      "Animals/pigeon",
      "CardArt/af_ahmad_baba_1615",
@@ -3459,13 +3461,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2122,
+    "RESOLVE_DYNAMIC_SLOT": 2124,
     "STATIC_REFERENCE_FOUND": 856
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2122,
+   "dynamicPrefixCandidateCount": 2124,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3497,7 +3499,7 @@
    ],
    "groups": {
     "Animals": {
-     "dynamicPrefixCandidateCount": 12,
+     "dynamicPrefixCandidateCount": 14,
      "literalOrPlacementReferenceCount": 9,
      "unresolvedReferenceCount": 0
     },
@@ -3604,8 +3606,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3001,
-  "unused": 2610
+  "registered": 3003,
+  "unused": 2612
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -5475,8 +5477,146 @@
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
+   },
+   {
+    "name": "am_condor",
+    "targets": [
+     "Animals/am_condor"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_condor.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "37fe5e5898d61b921093bafaf45851889e9b1333161b5b22a87801ed6fe9b1cb",
+    "scientificIdentity": "am_condor",
+    "directModel": true,
+    "sourceSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
+    "bytes": 2805396,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2908,
+     "jointCount": 28,
+     "animationCount": 15,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "am_condor.glb",
+      "format": "GLB",
+      "bytes": 2805396,
+      "sha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "sourceMemberSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
+     },
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
+   },
+   {
+    "name": "am_flamingo_carib",
+    "targets": [
+     "Animals/am_flamingo_carib"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_flamingo_carib.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "f1d9985492ef57b72957aa474b81dd10db4aa737dcafa2d76090d40b2a345895",
+    "scientificIdentity": "am_flamingo_carib",
+    "directModel": true,
+    "sourceSha256": "f848c15e7cccc756c27f993fb78c5fe9443b6124241f925525e5f93bb803634c",
+    "bytes": 2814016,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2772,
+     "jointCount": 28,
+     "animationCount": 18,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "am_flamingo_carib.glb",
+      "format": "GLB",
+      "bytes": 2814016,
+      "sha256": "f848c15e7cccc756c27f993fb78c5fe9443b6124241f925525e5f93bb803634c"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "am_hummingbird",
+    "targets": [
+     "Animals/am_hummingbird"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_hummingbird.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "c304abaf2282dd6ca68bd08e9076c97c8de7279a2aecf461f6f206ff08dffb1f",
+    "scientificIdentity": "am_hummingbird",
+    "directModel": true,
+    "sourceSha256": "faded52e30694cac190b3ee65254d1469bb87078dad54ce2b4886b7c52f15fb0",
+    "bytes": 3126884,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2652,
+     "jointCount": 28,
+     "animationCount": 19,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "am_hummingbird.glb",
+      "format": "GLB",
+      "bytes": 3126884,
+      "sha256": "faded52e30694cac190b3ee65254d1469bb87078dad54ce2b4886b7c52f15fb0"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
@@ -5508,6 +5648,82 @@
       "format": "GLB",
       "bytes": 2074928,
       "sha256": "bb3f9afe00d1a75c41f66664d83af300f420b026a09b2e5e321239a4ba90358b"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "am_macaw",
+    "targets": [
+     "Animals/am_macaw"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_macaw.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "3a54d8a59fcd8399f0bb3d6b2db87321a92963a5921fefd70b774af498640ab7",
+    "scientificIdentity": "am_macaw",
+    "directModel": true,
+    "sourceSha256": "1c38bb3e4bee1a7116d177290627cf0e500cb26a89ca57ae0b66871b696a65c4",
+    "bytes": 2821464,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2992,
+     "jointCount": 29,
+     "animationCount": 18,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "am_macaw.glb",
+      "format": "GLB",
+      "bytes": 2821464,
+      "sha256": "1c38bb3e4bee1a7116d177290627cf0e500cb26a89ca57ae0b66871b696a65c4"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "am_toucan",
+    "targets": [
+     "Animals/am_toucan"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_toucan.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "397024f6e6aab0189afc840d71fbb146c0ade13ebcba4013be2595fd1a40abb5",
+    "scientificIdentity": "am_toucan",
+    "directModel": true,
+    "sourceSha256": "fce654722a0c851121642908e5f2115b43c700ed7cdcc4105f47b69c420c971f",
+    "bytes": 2821732,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 3000,
+     "jointCount": 29,
+     "animationCount": 18,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "am_toucan.glb",
+      "format": "GLB",
+      "bytes": 2821732,
+      "sha256": "fce654722a0c851121642908e5f2115b43c700ed7cdcc4105f47b69c420c971f"
      }
     ],
     "speciesVerified": false,
@@ -7662,26 +7878,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "e2ff692f5f9ab7856404fd484c071dde7a0ba092",
+     "sourceRevision": "32f24ba8d4f0ecf958f3b4428d41c3556b0e7da5",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "11b62554554000501282c767eb5145af4addf1422656c503be85d92abe6c595d",
+      "inputSha256": "80ea2713c8a6de14e1dab7ba46021b8a5ad03f758b9e7ecd5ed899aa60d62ab6",
       "frameSha256": [
-       "b15151c6a4fe040e1ff9954e870243c0bafb60f3ec5a746cb1019bc6c870fbe5",
-       "437da6d3a68ca80e2debb08d738828904b3226e000caec8e1ad6f312f138977c",
-       "abd361caf695ecb86e23d6356f52df35deef20ee555d3bdcf3de67a4bd56a6f8"
+       "f06e1b662ecc9eb391e20fd7a138c094892cae979fdc29cbdc6754286f961fda",
+       "942b904d502dd2b2f35798d61be63f95e9c21151a48ff96ee2317c9ee182e766",
+       "04741e5a816f99bb648ad33bec28b36609b17cfa7f7a9a7cee5cd96921237aaf"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "b15151c6a4fe040e1ff9954e870243c0bafb60f3ec5a746cb1019bc6c870fbe5",
-      "437da6d3a68ca80e2debb08d738828904b3226e000caec8e1ad6f312f138977c",
-      "abd361caf695ecb86e23d6356f52df35deef20ee555d3bdcf3de67a4bd56a6f8"
+      "f06e1b662ecc9eb391e20fd7a138c094892cae979fdc29cbdc6754286f961fda",
+      "942b904d502dd2b2f35798d61be63f95e9c21151a48ff96ee2317c9ee182e766",
+      "04741e5a816f99bb648ad33bec28b36609b17cfa7f7a9a7cee5cd96921237aaf"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7690,7 +7906,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "triangles": 572,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "f06e1b662ecc9eb391e20fd7a138c094892cae979fdc29cbdc6754286f961fda",
+       "bytes": 230229
+      },
+      {
+       "name": "rear.png",
+       "sha256": "942b904d502dd2b2f35798d61be63f95e9c21151a48ff96ee2317c9ee182e766",
+       "bytes": 223581
+      },
+      {
+       "name": "side.png",
+       "sha256": "04741e5a816f99bb648ad33bec28b36609b17cfa7f7a9a7cee5cd96921237aaf",
+       "bytes": 225367
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
+    }
    },
    {
     "name": "platypus",
@@ -8391,6 +8644,82 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
+    "name": "pac_kiwi",
+    "targets": [
+     "Animals/pac_kiwi"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_kiwi.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "39da0931cce2c5aaa14a7613c6f8fb583cfb2f1a4a846fc122908105c8b94c0d",
+    "scientificIdentity": "pac_kiwi",
+    "directModel": true,
+    "sourceSha256": "c4e88e7adc760a616be60e092889a80760f50768742ec2429c7e14fbd7e1416d",
+    "bytes": 2721012,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2552,
+     "jointCount": 24,
+     "animationCount": 15,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "pac_kiwi.glb",
+      "format": "GLB",
+      "bytes": 2721012,
+      "sha256": "c4e88e7adc760a616be60e092889a80760f50768742ec2429c7e14fbd7e1416d"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "pac_platypus",
+    "targets": [
+     "Animals/pac_platypus"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "f004fdc5226546af9da04a56b6d4ec790b1efb3ecb00338108d760fc96071ab5",
+    "scientificIdentity": "pac_platypus",
+    "directModel": true,
+    "sourceSha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2",
+    "bytes": 2691596,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2696,
+     "jointCount": 31,
+     "animationCount": 15,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "pac_platypus.glb",
+      "format": "GLB",
+      "bytes": 2691596,
+      "sha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
     "name": "pac_tasmanian_devil",
     "targets": [
      "Animals/pac_tasmanian_devil"
@@ -8834,6 +9163,44 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
+    "name": "zoo_albatross",
+    "targets": [
+     "Animals/zoo_albatross"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_albatross.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "a73747b00ec3a21b1a33149b12726de1865bca20728778640009dfb8cd5df6a9",
+    "scientificIdentity": "zoo_albatross",
+    "directModel": true,
+    "sourceSha256": "fb9bca90bb0afe40d4f715238d8f7832c809fff9dad35259316988eab9d177a6",
+    "bytes": 2823276,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2988,
+     "jointCount": 28,
+     "animationCount": 18,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_albatross.glb",
+      "format": "GLB",
+      "bytes": 2823276,
+      "sha256": "fb9bca90bb0afe40d4f715238d8f7832c809fff9dad35259316988eab9d177a6"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
     "name": "zoo_bengal_tiger",
     "targets": [
      "Animals/zoo_bengal_tiger"
@@ -8910,6 +9277,44 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
+    "name": "zoo_herring",
+    "targets": [
+     "Animals/zoo_herring"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_herring.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "ed724c258e9fecbfd51a3101010ddcc76e4cea60c5c5ec4380f059db11c7674e",
+    "scientificIdentity": "zoo_herring",
+    "directModel": true,
+    "sourceSha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2",
+    "bytes": 1908928,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2400,
+     "jointCount": 18,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_herring.glb",
+      "format": "GLB",
+      "bytes": 1908928,
+      "sha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
     "name": "zoo_komodo",
     "targets": [
      "Animals/zoo_komodo"
@@ -8938,6 +9343,82 @@
       "format": "GLB",
       "bytes": 4052644,
       "sha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_mahi",
+    "targets": [
+     "Animals/zoo_mahi"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_mahi.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "94017f0b27b4b7a68203aa06d7428ca18c4c9d904b9fe8a5f689d1eef4486bc0",
+    "scientificIdentity": "Coryphaena hippurus (adult male common dolphinfish)",
+    "directModel": true,
+    "sourceSha256": "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637",
+    "bytes": 3674292,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2572,
+     "jointCount": 10,
+     "animationCount": 5,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_mahi.glb",
+      "format": "GLB",
+      "bytes": 3674292,
+      "sha256": "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_orangutan",
+    "targets": [
+     "Animals/zoo_orangutan"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_orangutan.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "2a54cc7cddfb8673b8d366df5c0252bccef787914d55a9d1b7b0775c64b3f51a",
+    "scientificIdentity": "zoo_orangutan",
+    "directModel": true,
+    "sourceSha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754",
+    "bytes": 3480384,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2904,
+     "jointCount": 16,
+     "animationCount": 14,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_orangutan.glb",
+      "format": "GLB",
+      "bytes": 3480384,
+      "sha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754"
      }
     ],
     "speciesVerified": false,
@@ -9166,6 +9647,44 @@
       "format": "GLB",
       "bytes": 985892,
       "sha256": "27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_swordfish",
+    "targets": [
+     "Animals/zoo_swordfish"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_swordfish.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "a4980fc38a886914837494f7112f613be18e44ec2958710f5dec7330023f17c1",
+    "scientificIdentity": "Xiphias gladius (adult swordfish)",
+    "directModel": true,
+    "sourceSha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f",
+    "bytes": 2387460,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2920,
+     "jointCount": 10,
+     "animationCount": 5,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_swordfish.glb",
+      "format": "GLB",
+      "bytes": 2387460,
+      "sha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f"
      }
     ],
     "speciesVerified": false,
@@ -9582,7 +10101,14 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+    "sourcePreview": {
+     "state": "DEFERRED_TEXTURE_ALTERNATE",
+     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
    },
    {
     "name": "oryx",
@@ -9768,7 +10294,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -122935,7 +123461,7 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -127532,25 +128058,25 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50584862476",
-   "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+   "runId": "50586021750",
+   "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
-   "sceneDatasetSources": {
-    "med_house_1": "NO_CC0_DATASET_MATCH",
-    "tropic_house_1": "NO_CC0_DATASET_MATCH",
-    "ottoman_house_1": "NO_CC0_DATASET_MATCH"
-   },
+   "sceneDatasetSources": {},
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
    "scenePublisherRoleCandidates": 0,
-   "downloadAttempts": 2,
+   "downloadAttempts": 0,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 2,
+   "renderedCount": 1,
    "renderFailures": [
     {
      "name": "am_bison",
+     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    },
+    {
+     "name": "am_condor",
      "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
     }
    ],
@@ -127563,12 +128089,13 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
-   "visualObservationCount": 2,
+   "visualObservationCount": 1,
    "sceneVisualObservationCount": 0,
    "visionRoute": "LOCAL",
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
