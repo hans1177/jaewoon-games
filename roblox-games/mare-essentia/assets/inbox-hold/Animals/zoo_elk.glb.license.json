@@ -1,0 +1,58 @@
+{
+  "targetAssetKey": "Animals/zoo_elk",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical mesh deformation, tapered branching antler modeling, original coat adaptation and glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "projectInternalInputs": [
+    {
+      "file": "am_moose.glb",
+      "sha256": "70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a"
+    }
+  ],
+  "originalFiles": [
+    "am_moose.glb"
+  ],
+  "modification": "Cervus canadensis draft: altered body and face proportions, narrower dewlap, rebuilt non-palmated branching antlers, tawny coat and regional vertex colors; adapted bind matrices; inherited QUAD motion curves.",
+  "sourceSha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1",
+  "sha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1",
+  "sourceGitBlobSha1": "f7b76f3a8beb9bbec1066ce946a78e644968a564",
+  "bytes": 3728920,
+  "triangles": 2778,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Gallop",
+    "Run",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Derived anatomical draft; branch junctions, coat vertex color import, animation retarget quality, markers, foot planting and Studio visual/runtime fit not verified. Archive only.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}
