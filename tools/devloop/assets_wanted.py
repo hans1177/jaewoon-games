@@ -3327,6 +3327,16 @@ def animal_source_practice():
     if (not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv)
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
+    # 기존 원본 처리 우선. 네 회차마다 외부 수급을 계속하고 Studio 누락 복구는 항상 유지한다.
+    run_number = os.environ.get("GITHUB_RUN_NUMBER", "")
+    if (source_only and run_number.isdecimal() and int(run_number) % 4
+            and not studio_priority and not report["downloadAttempts"]
+            and any(row.get("modelMembers") and row.get("sourceProvenanceVerified") is True
+                    and not row.get("requiredSubjectDetailsMissing") and not row.get("regionalAdaptationRequired")
+                    for row in report["candidates"] + report["sceneCandidates"])):
+        report["publisherSearchState"] = "DEFERRED_FOR_HELD_SOURCES"
+        print("MARE_EXISTING_SOURCES_FIRST")
+        return report
     # [공용 건축 원본 인계] 이미 저장된 CC0 팩을 동일 HEAD에서 검증한다.
     # 지역별 모델과 일치하거나 가공·착용·시각 검수가 끝났다는 뜻은 아니다.
     building_sources = {
@@ -4018,6 +4028,11 @@ def render_animal_review_candidates(report, out):
     report["sourcePreviewState"] = "RENDER_EVIDENCE_ONLY"
     # 한 번에 세 건씩만 순환하고 원본별 렌더 시간을 제한한다.
     import time
+    # 동일 원본과 증빙 대조가 끝난 승인 건은 다시 렌더하지 않는다.
+    candidates = [row for row in candidates
+                  if row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True]
+    if not candidates:
+        return
     slot = int(time.time() // 300) * 3
     ordered = candidates[slot % len(candidates):] + candidates[:slot % len(candidates)]
     retry = [row for row in ordered if row.get("priorRenderRetry") or

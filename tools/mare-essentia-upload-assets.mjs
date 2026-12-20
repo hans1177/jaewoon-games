@@ -4857,14 +4857,25 @@ if (!studioReregister && !studioRegrantPath && !refinedPlan && !accountBlocked) 
       ((item.kind === 'Terrain' && /^field_[a-z0-9_]+$/.test(item.name)) ||
        (item.kind === 'Naval' && /^sea_[a-z0-9_]+_(?:near|mid|far)$/.test(item.name)))) ||
     (item.assetType === 'Image' && item.kind === 'Portraits' && /^comp_xcrew_(?:ea|sa|me|af|am|oc)_[a-z]+$/.test(item.name)));
+  // 독립 신규 모델·그림은 기존 무료 등록 대기열을 공유한다. 교체·재개·특수 등록은 기존 경로 유지.
+  const preferred = new Set(putative);
+  for (const item of plan) {
+    if (preferred.has(item) || alreadyScheduled.has(item) || item.resume || item.refined ||
+        item.studioReregister || item.officialNativeRig || item.residentTrial || item.relicTrial ||
+        item.stagedLondon || item.kind === 'Materials' || item.kind === 'Menu') continue;
+    const id = item.kind + '/' + item.name;
+    if ((item.assetType === 'Model' && item.sourceLicense?.sourceSha256) ||
+        (item.assetType === 'Image' && approvedImages[id])) putative.push(item);
+  }
   const occupiedDigests = new Set(Object.values(registry.assets).map(row => row.sourceSha256).filter(Boolean));
   const lane = [];
   for (const item of putative) {
     const id = item.kind + '/' + item.name;
-    const digest = item.sourceLicense?.sourceSha256;
+    const digest = item.assetType === 'Image' ? approvedImages[id] || item.sourceLicense?.sourceSha256 : item.sourceLicense?.sourceSha256;
     if (alreadyScheduled.has(item) || registry.assets[id] || previousTypeAssets.has(id) ||
         plannedKeys.get(id) !== 1 || !/^[a-f0-9]{64}$/.test(digest || '')) continue;
     if (occupiedDigests.has(digest)) {
+      if (!preferred.has(item)) continue;
       alreadyScheduled.add(item);
       console.log('MARE_PARALLEL_INTAKE_DUPLICATE_SOURCE_HELD', id);
       continue;
@@ -4878,17 +4889,21 @@ if (!studioReregister && !studioRegrantPath && !refinedPlan && !accountBlocked) 
   const workers = Math.min(4, lane.length);
   if (workers) {
     console.log('MARE_BACKGROUND_PORTRAIT_UPLOAD_PARALLEL', workers, 'ASSETS', lane.length);
-    await Promise.all(Array.from({length: workers}, async () => {
-      while (!accountBlocked && next < lane.length) {
-        const item = lane[next++];
-        try { await registerPlannedItem(item); }
-        catch (error) {
-          const id = item.kind + '/' + item.name;
-          failures.push(id + ': ' + String(error.message).slice(0, 200));
-          console.error('MARE_PARALLEL_INTAKE_SOURCE_FAILURE', id);
+    for (let start = 0; start < lane.length && !accountBlocked; start += 12) {
+      const end = Math.min(start + 12, lane.length);
+      console.log('MARE_FREE_ASSET_BATCH', start, end);
+      await Promise.all(Array.from({length: workers}, async () => {
+        while (!accountBlocked && next < end) {
+          const item = lane[next++];
+          try { await registerPlannedItem(item); }
+          catch (error) {
+            const id = item.kind + '/' + item.name;
+            failures.push(id + ': ' + String(error.message).slice(0, 200));
+            console.error('MARE_PARALLEL_INTAKE_SOURCE_FAILURE', id);
+          }
         }
-      }
-    }));
+      }));
+    }
   }
 }
 for (const item of plan) {
