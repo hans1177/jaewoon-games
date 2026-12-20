@@ -3880,17 +3880,21 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 						end
 					end
 				end
-				-- Keep the linen neckline in place; shorten only the bottom of this
-				-- exact Seville townsman's vest lining so it stays under the sash.
-				if sevilleAge == "adult" and profile == "citizen_male"
-					and assetName == "outfit_iberia_vest_male" and registeredId == 76175992588279
+				-- Preserve the exact original Seville vest neckline; tuck its lower edge under the sash.
+				-- The verified townsman, artisan and townswoman use two registered vest models.
+				local tuckSevilleLinen = sevilleAge == "adult" and (
+					((profile == "citizen_male" or profile == "citizen_artisan_male")
+						and assetName == "outfit_iberia_vest_male" and registeredId == 76175992588279)
+					or (profile == "citizen_female"
+						and assetName == "outfit_iberia_vest_female" and registeredId == 90708610127473))
+				if tuckSevilleLinen
 					and part:IsA("MeshPart") and part.Name == "Undyed linen"
 					and part.MeshId ~= "" and not part:FindFirstChildWhichIsA("Bone", true) then
 					local up = part.CFrame.UpVector
 					local alignment = up:Dot(target.CFrame.UpVector)
 					if math.abs(alignment) >= 0.99 then
 						local tuck = math.min(target.Size.Y * 0.09, part.Size.Y * 0.13)
-						part.Size -= Vector3.new(0, tuck, 0)
+						part.Size = (part.Size - Vector3.new(0, tuck, 0)) * (if profile == "citizen_male" then Vector3.one else Vector3.new(0.95, 1, 0.95))
 						part.CFrame += up * (math.sign(alignment) * tuck * 0.5)
 					end
 				end
