@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 06:57 UTC
+갱신: 2026-12-20 07:14 UTC
 
 ## 전체 대기·재검사
 
@@ -8,9 +8,8 @@
 |---|---|---:|
 | Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 4 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 2 |
-| Animals | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED | 1 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 1 |
-| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 52 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 53 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -28,6 +27,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-20T07:14Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T06:57Z | `/Vibe2Transfer/inbox/Animals/zoo_elk.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T06:56Z | `/Vibe2Transfer/inbox/Animals/zoo_hippo.glb` | 후보 반입 | 경고 2: 텍스처 RhinoAlbedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 RhinoRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T06:56Z | `/Vibe2Transfer/inbox/Animals/zoo_komodo.glb` | 후보 반입 | 경고 2: 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -53,7 +53,6 @@
 | 2026-12-20T04:22Z | `/Vibe2Transfer/inbox/Animals/quail.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:22Z | `/Vibe2Transfer/inbox/Animals/zoo_ostrich.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED |
 | 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/pac_platypus.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/am_condor.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
