@@ -5471,26 +5471,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50584862476",
+     "runId": "50586021750",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_condor",
@@ -5528,20 +5517,19 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDER_FAILED_RETRY",
+     "sourceMemberSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+     "runId": "50586021750",
+     "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "sourceMemberSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+     "nativeRuntimeVerified": false
+    },
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_flamingo_carib",
@@ -7844,22 +7832,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b15151c6a4fe040e1ff9954e870243c0bafb60f3ec5a746cb1019bc6c870fbe5",
-       "bytes": 230292
+       "sha256": "f06e1b662ecc9eb391e20fd7a138c094892cae979fdc29cbdc6754286f961fda",
+       "bytes": 230229
       },
       {
        "name": "rear.png",
-       "sha256": "437da6d3a68ca80e2debb08d738828904b3226e000caec8e1ad6f312f138977c",
-       "bytes": 223681
+       "sha256": "942b904d502dd2b2f35798d61be63f95e9c21151a48ff96ee2317c9ee182e766",
+       "bytes": 223581
       },
       {
        "name": "side.png",
-       "sha256": "abd361caf695ecb86e23d6356f52df35deef20ee555d3bdcf3de67a4bd56a6f8",
-       "bytes": 225409
+       "sha256": "04741e5a816f99bb648ad33bec28b36609b17cfa7f7a9a7cee5cd96921237aaf",
+       "bytes": 225367
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50584862476",
+     "runId": "50586021750",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7870,7 +7858,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50584862476",
+     "runId": "50586021750",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7906,44 +7894,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "f06e1b662ecc9eb391e20fd7a138c094892cae979fdc29cbdc6754286f961fda",
-       "bytes": 230229
-      },
-      {
-       "name": "rear.png",
-       "sha256": "942b904d502dd2b2f35798d61be63f95e9c21151a48ff96ee2317c9ee182e766",
-       "bytes": 223581
-      },
-      {
-       "name": "side.png",
-       "sha256": "04741e5a816f99bb648ad33bec28b36609b17cfa7f7a9a7cee5cd96921237aaf",
-       "bytes": 225367
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8390,133 +8341,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "muscovy_duck",
-    "targets": [
-     "Animals/muscovy_duck"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/muscovy_duck.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "b4e693c98d6a2aaca55d5f1fe2e4dc0fc38f5f57f5f56eb503257792c2cc0109",
-    "scientificIdentity": "muscovy_duck",
-    "directModel": true,
-    "sourceSha256": "93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701",
-    "bytes": 2501352,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2564,
-     "jointCount": 24,
-     "animationCount": 15,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "muscovy_duck.glb",
-      "format": "GLB",
-      "bytes": 2501352,
-      "sha256": "93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701",
-     "triangles": 2564,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "ef3cafed1e9b6ccc2886d8f0adae9e9ca154810e87ea33485a61308f8f6c34f9",
-       "bytes": 219896
-      },
-      {
-       "name": "rear.png",
-       "sha256": "913ba4bf537aed4c30a04e2dcef82800fe85b279e25e4e20ca8c1b1b6ef840d4",
-       "bytes": 215112
-      },
-      {
-       "name": "side.png",
-       "sha256": "5f27034a9d113c4eb994d1dda4c8885939a348d9af8431c5af1ea2d57d04cf3d",
-       "bytes": 220885
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50581585922",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "9e612bbceac23ee799fcee9a9c0506aad05bb5b2",
-     "sourceMemberSha256": "93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "ca0c125b4bf1a1c9b737a0a170fe9e160a502d9ab0e5c9872b9c50bc06b2d7a5",
-      "frameSha256": [
-       "ef3cafed1e9b6ccc2886d8f0adae9e9ca154810e87ea33485a61308f8f6c34f9",
-       "913ba4bf537aed4c30a04e2dcef82800fe85b279e25e4e20ca8c1b1b6ef840d4",
-       "5f27034a9d113c4eb994d1dda4c8885939a348d9af8431c5af1ea2d57d04cf3d"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "ef3cafed1e9b6ccc2886d8f0adae9e9ca154810e87ea33485a61308f8f6c34f9",
-      "913ba4bf537aed4c30a04e2dcef82800fe85b279e25e4e20ca8c1b1b6ef840d4",
-      "5f27034a9d113c4eb994d1dda4c8885939a348d9af8431c5af1ea2d57d04cf3d"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/muscovy_duck",
-     "sourceProofSha256": "b4e693c98d6a2aaca55d5f1fe2e4dc0fc38f5f57f5f56eb503257792c2cc0109",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/muscovy_duck",
-     "sourceSha256": "93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701",
-     "sourceProofSha256": "b4e693c98d6a2aaca55d5f1fe2e4dc0fc38f5f57f5f56eb503257792c2cc0109",
-     "sourceRevision": "9e612bbceac23ee799fcee9a9c0506aad05bb5b2",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "ef3cafed1e9b6ccc2886d8f0adae9e9ca154810e87ea33485a61308f8f6c34f9",
-      "913ba4bf537aed4c30a04e2dcef82800fe85b279e25e4e20ca8c1b1b6ef840d4",
-      "5f27034a9d113c4eb994d1dda4c8885939a348d9af8431c5af1ea2d57d04cf3d"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "pac_emu",
     "targets": [
      "Animals/pac_emu"
@@ -8767,133 +8591,6 @@
     },
     "priorRenderRetry": true,
     "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "pheasant",
-    "targets": [
-     "Animals/pheasant"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pheasant.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "6c4fa840061c06459141527e0e76edf36f4c75263566a6aff88a0243e7aebfea",
-    "scientificIdentity": "pheasant",
-    "directModel": true,
-    "sourceSha256": "e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc",
-    "bytes": 975092,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2744,
-     "jointCount": 24,
-     "animationCount": 15,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "pheasant.glb",
-      "format": "GLB",
-      "bytes": 975092,
-      "sha256": "e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc",
-     "triangles": 2744,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "9ba2454219f5435687d3bd7c9c509464b900c246a448173d7e0f10b57606f0ea",
-       "bytes": 223208
-      },
-      {
-       "name": "rear.png",
-       "sha256": "2d37636110a0472dd5e662d502e60893ddb6cc412f12f8a370ad2a328b71a921",
-       "bytes": 213561
-      },
-      {
-       "name": "side.png",
-       "sha256": "ca78f97267cca9f2b02a0fa98049d8ff7af40d921cccc934f5f7cdec12f0f1ff",
-       "bytes": 219683
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50581585922",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "9e612bbceac23ee799fcee9a9c0506aad05bb5b2",
-     "sourceMemberSha256": "e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "dd2db0404b980bbd20e121eb455688c6915ca672d30355e6add2b01a90685b74",
-      "frameSha256": [
-       "9ba2454219f5435687d3bd7c9c509464b900c246a448173d7e0f10b57606f0ea",
-       "2d37636110a0472dd5e662d502e60893ddb6cc412f12f8a370ad2a328b71a921",
-       "ca78f97267cca9f2b02a0fa98049d8ff7af40d921cccc934f5f7cdec12f0f1ff"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "9ba2454219f5435687d3bd7c9c509464b900c246a448173d7e0f10b57606f0ea",
-      "2d37636110a0472dd5e662d502e60893ddb6cc412f12f8a370ad2a328b71a921",
-      "ca78f97267cca9f2b02a0fa98049d8ff7af40d921cccc934f5f7cdec12f0f1ff"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/pheasant",
-     "sourceProofSha256": "6c4fa840061c06459141527e0e76edf36f4c75263566a6aff88a0243e7aebfea",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/pheasant",
-     "sourceSha256": "e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc",
-     "sourceProofSha256": "6c4fa840061c06459141527e0e76edf36f4c75263566a6aff88a0243e7aebfea",
-     "sourceRevision": "9e612bbceac23ee799fcee9a9c0506aad05bb5b2",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "9ba2454219f5435687d3bd7c9c509464b900c246a448173d7e0f10b57606f0ea",
-      "2d37636110a0472dd5e662d502e60893ddb6cc412f12f8a370ad2a328b71a921",
-      "ca78f97267cca9f2b02a0fa98049d8ff7af40d921cccc934f5f7cdec12f0f1ff"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
@@ -10101,14 +9798,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -10294,15 +9984,15 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 146,
-    "plannedAnimalSlots": 1606,
+    "speciesCount": 148,
+    "plannedAnimalSlots": 1628,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 124,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 146,
      "MISSING_ORIGINAL": 1339,
      "SOURCE_INSPECTION_PENDING": 143
     },
@@ -15184,6 +14874,79 @@
       ]
      },
      {
+      "species": "muscovy_duck",
+      "sources": [
+       {
+        "assetKey": "Animals/muscovy_duck",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "fly_flap",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "peck",
+         "run",
+         "swim_slow",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 24
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/muscovy_duck_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/muscovy_duck_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "narwhal",
       "sources": [],
       "assets": [
@@ -16058,6 +15821,79 @@
        {
         "assetKey": "Motion/penguin_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "pheasant",
+      "sources": [
+       {
+        "assetKey": "Animals/pheasant",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "fly_flap",
+         "graze",
+         "groom",
+         "hit",
+         "idle",
+         "idle_look",
+         "peck",
+         "run",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 24
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/pheasant_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pheasant_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -123461,7 +123297,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -128095,7 +127931,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
