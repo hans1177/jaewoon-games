@@ -11819,15 +11819,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_hippo.glb": {
       "content_hash": "edb0c5ca281f1e2e98c294cca5d5fc9c1b674e24ec696f6017cacfa5d8f93dea",
-      "at": "2026-12-20T06:07Z",
+      "at": "2026-12-20T06:56Z",
       "kind": "Animals",
       "proof_hash": [
         "0d6266a801e2909b9b05aee36a6f7e59f4785736a5ee9daf66063730053e3356"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_hippo.glb",
       "sha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 RhinoAlbedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 RhinoRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/giraffe.glb": {
       "content_hash": "104d36ef48ca51ce81ebc7934b21c7609b64bc2c0600c9aca184eb5f63edbcfc",
@@ -12095,15 +12095,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_komodo.glb": {
       "content_hash": "e0d20acd4a0666c9efb79ceef4d8b7bcf0aa596bfb284dcc45f592040eed5d1c",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T06:56Z",
       "kind": "Animals",
       "proof_hash": [
         "1293fe27956e9bfa80f84897cedbe1e7bc92ba76788c1967aa1b8812d70c873f"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_komodo.glb",
       "sha256": "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/pac_marine_iguana.glb": {
       "content_hash": "87ccc8ae70385a7787fc075db076fae5540ab67a845d9c76f25a5e1f8fe0fe4a",
@@ -12167,7 +12167,7 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_elk.glb": {
       "content_hash": "a5d4279133177189823df669284c91171fd69d9bbb60254c30fed9c1d83254cb",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T06:57Z",
       "kind": "Animals",
       "proof_hash": [
         "c82aa4c6431fa81533c15f4b196285cab47f8ee8dba485f4b33882793c5dd57c"
@@ -12175,7 +12175,7 @@
       "status": "pending_model_proof",
       "file": "zoo_elk.glb",
       "sha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1",
-      "reason": "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb": {
       "content_hash": "0e26f87bd2fe1a67540b0cc603ed27738c99bb853bffab2c67fd416f1ab3f828",
