@@ -1,12 +1,12 @@
 {
  "round": 4,
- "checked": 1996,
+ "checked": 2007,
  "total": 2206,
  "average": 98.3,
  "byCategory": {
   "cardart": {
-   "n": 944,
-   "avg": 97.5
+   "n": 955,
+   "avg": 97.4
   },
   "goods": {
    "n": 105,
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797754823,
+ "updated": 1797777755,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -369,6 +369,54 @@
    "at": 1797754824,
    "state": "RETRY_REQUIRED",
    "failure": "CalledProcessError"
+  },
+  "refs/heads/mare/mybox-stage/nagasaki-armory-node-repair": {
+   "revision": "47ebb9b91b999eea3e93bc9c4cf60e0cf3c254e9",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_armory.glb": {
+     "state": "RENDERED",
+     "at": 1797777756,
+     "visualQualityApproved": false,
+     "registrationApproved": false,
+     "sourceSha256": "52ff1082a9dfc16eaba96f09f271f3abaf038bd2693b03ac40a32632d270f55e",
+     "sourceProofSha256": "b2237e009c541953ff1379ad7d8d5b3e52685fe56c18b0fa16649ef555384308",
+     "triangles": 1576,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "dade7d5a0312913a5d5b01df0cecb869643b9cbe9f796f233c5c114a1fd3b7be",
+       "bytes": 216364,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 336.9,
+       "contrast": 8.4
+      },
+      {
+       "name": "rear.png",
+       "sha256": "b5597b69ddee8e454812c350802353991b6576d5fb1383c7401d2047d57103ae",
+       "bytes": 215934,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 328.1,
+       "contrast": 9.7
+      },
+      {
+       "name": "side.png",
+       "sha256": "3af71108b2a979aa3edc27bdc7913e5475e69252acfb876843b83e27e1fc7396",
+       "bytes": 210152,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 293.7,
+       "contrast": 8.8
+      }
+     ],
+     "numericObservation": "NO_NUMERIC_ANOMALY",
+     "semanticReview": "UNVERIFIED",
+     "nativeRuntimeVerified": false
+    }
+   },
+   "at": 1797777755,
+   "state": "RENDERED"
   }
  }
 }
