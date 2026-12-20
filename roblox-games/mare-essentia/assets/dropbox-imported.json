@@ -11651,15 +11651,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/goose.glb": {
       "content_hash": "2b99e399a3124c19d81d874e55e587de74aaf49c5a3b1c8bd13ebdd0a449bfb7",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T04:45Z",
       "kind": "Animals",
       "proof_hash": [
         "58b33382ed9f05bc9d2467343354f820b6b9c1d972a4a26e7765efe590f98a1e"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "goose.glb",
       "sha256": "2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 떠 있는 작은 조각 2개; 텍스처 GooseAlbedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 GooseRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된  (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/water_buffalo.glb": {
       "content_hash": "77c06ba71185a753dd2c9e799a9f393c1d0fa8d147e82dfd33fd9fbd4f312158",
@@ -11687,15 +11687,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/alpaca.glb": {
       "content_hash": "b11e4a747b1c296d1c83f8ac267fa26b7526a2774fedffa21410ea56ad16c9ed",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T04:45Z",
       "kind": "Animals",
       "proof_hash": [
         "29a3428c2f447736f66b26ab7db82f1c14f372733e0e881d2c3007ee56cf7215"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "alpaca.glb",
       "sha256": "f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 AlpacaRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/reindeer.glb": {
       "content_hash": "70462a3147415ad4219fee66d49d70fa771ca0f270cff0d7e7aafc714d4498ac",
@@ -11723,15 +11723,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/guinea_fowl.glb": {
       "content_hash": "917771e07cd0878346e80e99c96672e4dd135bc4c149efe71e7c5e36dfbeed63",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T04:45Z",
       "kind": "Animals",
       "proof_hash": [
         "5f500a5b8b026d11948fad9113459dce2312166e3fdf82547565e04e523e5ee6"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "guinea_fowl.glb",
       "sha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.14초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_peacock.glb": {
       "content_hash": "fd876c90ae7b41541c40f2a851eb11290dc35b36b45a9d5a9e68acf4a7883f9c",
@@ -11783,7 +11783,7 @@
     },
     "/Vibe2Transfer/inbox/Animals/pac_emu.glb": {
       "content_hash": "3474d7838e7f2b367725f7ca6de5209b9bcb2ff4a8998d02d10ef30d26c0598b",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T04:45Z",
       "kind": "Animals",
       "proof_hash": [
         "154519cacf0b6a744006b9d113711a2c8a5d4edda650425ae69f9be2536f7c5a"
@@ -11791,7 +11791,7 @@
       "status": "pending_model_proof",
       "file": "pac_emu.glb",
       "sha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
-      "reason": "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Animals/muscovy_duck.glb": {
       "content_hash": "aaba9a990b78ecbc7706dbacb2882820edd96641ba331fcd4bcd1beb28c2751c",
@@ -11831,15 +11831,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/giraffe.glb": {
       "content_hash": "104d36ef48ca51ce81ebc7934b21c7609b64bc2c0600c9aca184eb5f63edbcfc",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T04:45Z",
       "kind": "Animals",
       "proof_hash": [
         "47008d9f3d58b2f51420ffabe76cf691b6c208431f081308f8519b935f248b8f"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "giraffe.glb",
       "sha256": "b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 GiraffeRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zebra.glb": {
       "content_hash": "5897b8e3ca431261eeeed785854044cdcca9fda956a62c0191e7d0217ef5c080",
@@ -11963,7 +11963,7 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_polar_bear.glb": {
       "content_hash": "80cde43b8b5e0ba7d934fbfc62e949fa3412ab7c08f94e0c30c4d1e756b822a2",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T04:45Z",
       "kind": "Animals",
       "proof_hash": [
         "f7409d633dac4c0a9b5579b433df7a9cf664df7ab6850a4431545f43d8d28a10"
@@ -11971,7 +11971,7 @@
       "status": "pending_model_proof",
       "file": "zoo_polar_bear.glb",
       "sha256": "cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657",
-      "reason": "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_salmon.glb": {
       "content_hash": "b13b4274e7c694eaa31435202dce5b049a48e0d67e16319f1d4c66c1128098ae",
