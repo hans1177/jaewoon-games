@@ -5305,133 +5305,6 @@
   "targetCount": 104,
   "candidates": [
    {
-    "name": "am_beaver",
-    "targets": [
-     "Animals/am_beaver"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_beaver.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "f6588b8cd5b17e187a3ed4567b730b082a04f58abce11b953cee766ec68e74a9",
-    "scientificIdentity": "am_beaver",
-    "directModel": true,
-    "sourceSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
-    "bytes": 3257192,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2008,
-     "jointCount": 31,
-     "animationCount": 15,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "am_beaver.glb",
-      "format": "GLB",
-      "bytes": 3257192,
-      "sha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
-     "triangles": 2008,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "47e1814b19f6ec4025635f681a2607e336cdfbc86ab3af161b7fcf273530d3fc",
-       "bytes": 222625
-      },
-      {
-       "name": "rear.png",
-       "sha256": "e16fceff219d4cfb2e78f5d95b5a327bf9caa15d1f486f2f86c3b78d43704928",
-       "bytes": 219674
-      },
-      {
-       "name": "side.png",
-       "sha256": "bb0009b45d97a9fcee66a7131e7e63eda8ab216db61fce8fb88a5f327d74b7b6",
-       "bytes": 225156
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50584862476",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "e2ff692f5f9ab7856404fd484c071dde7a0ba092",
-     "sourceMemberSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "ee6a3be71bb04e30ce53e698c8df78a92ef953da0e0e5bad539223a5d5353d28",
-      "frameSha256": [
-       "47e1814b19f6ec4025635f681a2607e336cdfbc86ab3af161b7fcf273530d3fc",
-       "e16fceff219d4cfb2e78f5d95b5a327bf9caa15d1f486f2f86c3b78d43704928",
-       "bb0009b45d97a9fcee66a7131e7e63eda8ab216db61fce8fb88a5f327d74b7b6"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "47e1814b19f6ec4025635f681a2607e336cdfbc86ab3af161b7fcf273530d3fc",
-      "e16fceff219d4cfb2e78f5d95b5a327bf9caa15d1f486f2f86c3b78d43704928",
-      "bb0009b45d97a9fcee66a7131e7e63eda8ab216db61fce8fb88a5f327d74b7b6"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/am_beaver",
-     "sourceProofSha256": "f6588b8cd5b17e187a3ed4567b730b082a04f58abce11b953cee766ec68e74a9",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/am_beaver",
-     "sourceSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
-     "sourceProofSha256": "f6588b8cd5b17e187a3ed4567b730b082a04f58abce11b953cee766ec68e74a9",
-     "sourceRevision": "e2ff692f5f9ab7856404fd484c071dde7a0ba092",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "47e1814b19f6ec4025635f681a2607e336cdfbc86ab3af161b7fcf273530d3fc",
-      "e16fceff219d4cfb2e78f5d95b5a327bf9caa15d1f486f2f86c3b78d43704928",
-      "bb0009b45d97a9fcee66a7131e7e63eda8ab216db61fce8fb88a5f327d74b7b6"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "am_bison",
     "targets": [
      "Animals/am_bison"
@@ -5471,26 +5344,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50587411069",
+     "runId": "50588132218",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_condor",
@@ -5532,26 +5394,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50587411069",
+     "runId": "50588132218",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "792d7efe8cb4d52bd0b1670d1937f90da422b0cebfc1235c661f16b72eddb7bd",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_flamingo_carib",
@@ -7892,22 +7743,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "c0ee2764b910d8b0849fca5343d9180446b545d636f3614d58844c80089f01bf",
+       "sha256": "cfa164279ee5fc57b15ab3e98cfbcb77a128684d69f1b271eda1af325abf778e",
        "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "bf45faaa68c10ee4cbd7a8b0cd493033b3be6777ad3aeb0be0fa5657a5afb368",
+       "sha256": "3d8e309f302d09da12e7180ef0f7cda988b4db85ebf0587b9d657a33f5bf42d2",
        "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "d019089194b63c5efa5df3d08200d8d858cdcfe48df64db0c44d926ad3e9c075",
+       "sha256": "383ea368f97bfd6ba95eeabf0a3024d69014caf5babcce17a46038b55eda8859",
        "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50587411069",
+     "runId": "50588132218",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7918,7 +7769,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50587411069",
+     "runId": "50588132218",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7954,44 +7805,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "cfa164279ee5fc57b15ab3e98cfbcb77a128684d69f1b271eda1af325abf778e",
-       "bytes": 230292
-      },
-      {
-       "name": "rear.png",
-       "sha256": "3d8e309f302d09da12e7180ef0f7cda988b4db85ebf0587b9d657a33f5bf42d2",
-       "bytes": 223681
-      },
-      {
-       "name": "side.png",
-       "sha256": "383ea368f97bfd6ba95eeabf0a3024d69014caf5babcce17a46038b55eda8859",
-       "bytes": 225409
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8435,133 +8249,6 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "pac_emu",
-    "targets": [
-     "Animals/pac_emu"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_emu.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "694e630bc7cda93cac2ec3667ab3d57c701d40bf7bec8c7b6794fff5756b90fd",
-    "scientificIdentity": "pac_emu",
-    "directModel": true,
-    "sourceSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
-    "bytes": 3698460,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2212,
-     "jointCount": 24,
-     "animationCount": 14,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "pac_emu.glb",
-      "format": "GLB",
-      "bytes": 3698460,
-      "sha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
-     "triangles": 2212,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
-       "bytes": 222985
-      },
-      {
-       "name": "rear.png",
-       "sha256": "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
-       "bytes": 219856
-      },
-      {
-       "name": "side.png",
-       "sha256": "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c",
-       "bytes": 231335
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50583510895",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "6f4ae2401bebc409e864224537236e392a013b53",
-     "sourceMemberSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "7601fba5d08de334c30b6257e88ce1443c4427875fef722d9bdd4e68b35eecc4",
-      "frameSha256": [
-       "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
-       "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
-       "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
-      "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
-      "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/pac_emu",
-     "sourceProofSha256": "694e630bc7cda93cac2ec3667ab3d57c701d40bf7bec8c7b6794fff5756b90fd",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/pac_emu",
-     "sourceSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
-     "sourceProofSha256": "694e630bc7cda93cac2ec3667ab3d57c701d40bf7bec8c7b6794fff5756b90fd",
-     "sourceRevision": "6f4ae2401bebc409e864224537236e392a013b53",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
-      "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
-      "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
@@ -10009,14 +9696,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -10202,16 +9882,16 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 148,
-    "plannedAnimalSlots": 1628,
+    "speciesCount": 150,
+    "plannedAnimalSlots": 1650,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 146,
-     "MISSING_ORIGINAL": 1339,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 165,
+     "MISSING_ORIGINAL": 1342,
      "SOURCE_INSPECTION_PENDING": 143
     },
     "residentWorkTargets": [
@@ -10346,6 +10026,79 @@
        },
        {
         "assetKey": "Motion/alpaca_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "am_beaver",
+      "sources": [
+       {
+        "assetKey": "Animals/am_beaver",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "carry_branch",
+         "death",
+         "dive",
+         "drink",
+         "flee_start",
+         "gnaw",
+         "hit",
+         "idle",
+         "idle_look",
+         "sniff",
+         "swim",
+         "tail_slap",
+         "trot",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/am_beaver_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_beaver_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_beaver_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_beaver_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_beaver_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_beaver_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_beaver_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_beaver_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_beaver_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/am_beaver_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_beaver_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
@@ -15789,6 +15542,78 @@
        {
         "assetKey": "Motion/oyster_death",
         "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "pac_emu",
+      "sources": [
+       {
+        "assetKey": "Animals/pac_emu",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "drink",
+         "flee_start",
+         "graze",
+         "groom",
+         "hit",
+         "idle",
+         "idle_look",
+         "peck",
+         "run",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 24
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/pac_emu_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pac_emu_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
      },
@@ -123515,7 +123340,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -128149,7 +127974,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
