@@ -813,7 +813,16 @@ for (const dir of ['animals','inbox/Animals','inbox-hold/Animals']) {
   for (const file of await fs.readdir(path.join(ROOT,'assets',dir))) {
     if (!/^[a-z][a-z0-9_-]*\.glb\.license\.json$/.test(file)) continue;
     const name = file.slice(0,-'.glb.license.json'.length);
-    const proof = JSON.parse(await fs.readFile(path.join(ROOT,'assets',dir,file),'utf8'));
+    let proof;
+    try { proof = JSON.parse(await fs.readFile(path.join(ROOT,'assets',dir,file),'utf8')); }
+    catch (error) {
+      console.error('MARE_ANIMAL_PROOF_READ_HELD',name,error.code || 'INVALID_JSON');
+      continue;
+    }
+    if (!proof || typeof proof !== 'object' || Array.isArray(proof)) {
+      console.error('MARE_ANIMAL_PROOF_READ_HELD',name,'INVALID_SCHEMA');
+      continue;
+    }
     const row = animalRegistry['Animals/'+name];
     if (proof.source==='owner-directed-original-production' && (['goat','camel','turkey'].includes(name)||proof.publicReviewOwnerDirective==='2026-12-20')) {
       const candidate = path.join(ROOT,'assets',dir,name+'.glb');
@@ -3048,9 +3057,19 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     let sourceLicense = null;
     let ownerOriginalAnimal = false;
     if (kind === 'Animals' && f.endsWith('.glb')) {
-      const proof = await fs.readFile(sourcePath+'.license.json','utf8').then(JSON.parse,error=>{
-        if(error.code==='ENOENT')return null; throw error;
-      });
+      let proof;
+      try { proof = JSON.parse(await fs.readFile(sourcePath+'.license.json','utf8')); }
+      catch (error) {
+        if(error.code==='ENOENT') proof=null;
+        else {
+          console.error('MARE_ANIMAL_PROOF_READ_HELD',name,error.code || 'INVALID_JSON');
+          continue;
+        }
+      }
+      if (proof !== null && (typeof proof !== 'object' || Array.isArray(proof))) {
+        console.error('MARE_ANIMAL_PROOF_READ_HELD',name,'INVALID_SCHEMA');
+        continue;
+      }
       if (proof?.source === 'owner-directed-original-production') {
         try {
           execFileSync('python3',['-c',
@@ -4855,7 +4874,10 @@ if (residentUploadLane.length) {
 if (!studioReregister && !studioRegrantPath && !refinedPlan && !accountBlocked) {
   const putative = plan.filter(item => (item.assetType === 'Model' &&
       ((item.kind === 'Terrain' && /^field_[a-z0-9_]+$/.test(item.name)) ||
-       (item.kind === 'Naval' && /^sea_[a-z0-9_]+_(?:near|mid|far)$/.test(item.name)))) ||
+       (item.kind === 'Naval' && /^sea_[a-z0-9_]+_(?:near|mid|far)$/.test(item.name)) ||
+       (item.kind === 'Animals' && item.sourceLicense?.source === 'owner-directed-original-production' &&
+        item.sourceLicense?.registrationStatus === 'APPROVED_SOURCE_VISUAL_FIT' &&
+        !item.resume && !item.refined))) ||
     (item.assetType === 'Image' && item.kind === 'Portraits' && /^comp_xcrew_(?:ea|sa|me|af|am|oc)_[a-z]+$/.test(item.name)));
   // 독립 신규 모델·그림은 기존 무료 등록 대기열을 공유한다. 교체·재개·특수 등록은 기존 경로 유지.
   const preferred = new Set(putative);
