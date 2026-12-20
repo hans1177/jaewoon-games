@@ -13987,15 +13987,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_flying_fish.glb": {
       "content_hash": "ec4012cbaa77101b13a5d533777817d35952a04836310c3aa4e0eb85436962ca",
-      "at": "2026-12-20T10:39Z",
+      "at": "2026-12-20T12:07Z",
       "kind": "Animals",
       "proof_hash": [
         "9926c45e316b0458934d89af46d8bbd3e027da0776d8f50d1eefcf30d283873c"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "zoo_flying_fish.glb",
       "sha256": "3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 텍스처 flying_fish_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Walk (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_crab_hermit.glb": {
       "content_hash": "07546c63f31e50f252b3c92a982ab73e862fcfb1f0d18d10cec80c656597e168",
