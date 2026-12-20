@@ -1226,8 +1226,29 @@ def read_listed_bytes(src, path, limit, listed_size, listed_hash, local_source):
         return None, "INBOX_SOURCE_RECEIPT_INVALID", None
     if listed_size > limit:
         return None, "DROPBOX_RESPONSE_LIMIT", None
+    # 등록·검수 대기 원본이 이미 있으면 현재 드롭박스 목록의 크기와 콘텐츠 해시로 대조한다.
+    raw = None
+    if not local_source and path.startswith(ROOT_FOLDER + "/"):
+        parts = path[len(ROOT_FOLDER) + 1:].split("/")
+        if (len(parts) == 2 and parts[0] in MODEL_KINDS | IMAGE_KINDS
+                and re.fullmatch(r"[a-z0-9_-]+[.](?:glb|png|jpg|jpeg)(?:[.]license[.]json)?", parts[1])):
+            kind, filename = parts
+            for directory in ("inbox-hold/" + kind, "inbox/" + kind, kind.lower()):
+                candidate = os.path.join(GAME, "assets", directory, filename)
+                try:
+                    if (os.path.realpath(candidate) != os.path.abspath(candidate)
+                            or not os.path.isfile(candidate) or os.path.getsize(candidate) != listed_size):
+                        continue
+                    with open(candidate, "rb") as handle:
+                        cached = handle.read(listed_size + 1)
+                    if len(cached) == listed_size and dropbox_hash(cached) == listed_hash:
+                        raw = cached
+                        break
+                except OSError:
+                    continue
     try:
-        raw = src.download(path, limit)
+        if raw is None:
+            raw = src.download(path, limit)
     except RuntimeError as err:
         return None, str(err), None
     except OSError:
