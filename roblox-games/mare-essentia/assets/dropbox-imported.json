@@ -11711,15 +11711,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/guinea_pig.glb": {
       "content_hash": "91c4e924c731347b90fbf78b4613092cef59e7ddc3e48f78b9f56e16ad8fcdbb",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T08:43Z",
       "kind": "Animals",
       "proof_hash": [
         "232575ecb5c9d9abd3f9c931cacfde94a032ea3f4cb4c3f265d3a9388546c194"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "guinea_pig.glb",
       "sha256": "609725681aa614823e35a5226870aa5e507dc08dff3d0e61de1a8814f8c79f2d",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 뒤집힌 면 의심 495변; 텍스처 GuineaPigRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/guinea_fowl.glb": {
       "content_hash": "917771e07cd0878346e80e99c96672e4dd135bc4c149efe71e7c5e36dfbeed63",
@@ -11891,15 +11891,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/cheetah.glb": {
       "content_hash": "88db28782f13c41260b45449ea175f38ef6a0d98b17d4a056b698b37ee7ce11f",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T08:43Z",
       "kind": "Animals",
       "proof_hash": [
         "4686c25347f1aae8ae1f86a410a1c2e810f4c700ba1d80031d4d215ded27e3ab"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "cheetah.glb",
       "sha256": "113d5d066d6cd4b81dbe4f4ab8b7dfa7e9b708395623f9d121b7b5cc0d4cd348",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 CheetahRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/am_jaguar.glb": {
       "content_hash": "7bc4b2c7c668fa4baef3acb9cca3344fb3f934ffdb89a969523b1b1d80945f14",
@@ -11915,27 +11915,27 @@
     },
     "/Vibe2Transfer/inbox/Animals/hyena.glb": {
       "content_hash": "6f7d935dd1fc67ed920aa204d10ccbf6c753d7670c307bab7ba5284bcae448ea",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T08:43Z",
       "kind": "Animals",
       "proof_hash": [
         "91d03376da3fa175135c97d68114a8bdaa097cb6848efb194c76a2a9adc44708"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "hyena.glb",
       "sha256": "6db7156c0eb0f3cd464c969d7195ca1269b5e00ddaa075efdb21af3aff83dd63",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 HyenaRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/deer.glb": {
       "content_hash": "a3b023546d777ee85b8294c2b3fd40eabbdf00a73fd3b8bef56c07d1b106b754",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T08:43Z",
       "kind": "Animals",
       "proof_hash": [
         "3eeacb9200672d990c710dee0ed05dc5665566f3eb674a46e526baade0651036"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "deer.glb",
       "sha256": "4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 2: 텍스처 Fur_BaseColor 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur_Roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/wolf.glb": {
       "content_hash": "ab7659d9ec556ec8eb44c8c282193d3e260b847477c6bd4ee87ae394e062f6fd",
