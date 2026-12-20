@@ -392202,14 +392202,45 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/company-roblox-dedicated-experience.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-96644964b9fc29e8ea0b066b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/StarterPlayer/CaptainSevilleV33Preview.client.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:388f50cea74e0158ac1a63370a19a50788cb5055",
+        "qa-auto-source-head:e43eedebfd91818fe3b639ec9bb4b63be91f8899",
+        "qa-auto-source-blob:ff3271c2a111bc41333467ebb7f58a86ec116906:roblox-games/mare-essentia/src/StarterPlayer/CaptainSevilleV33Preview.client.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49134435828",
-      "head": "76dfdad1b5223cedb1e555df776a536af7c04e37",
-      "createdAt": "2026-12-13T16:30:12.000Z"
-    },
     {
       "runId": "49136661378",
       "head": "fb23cdb7c0f046f0b19a9b8bae3b4ab8be2303e6",
@@ -393894,6 +393925,11 @@
       "runId": "50649974001",
       "head": "388f50cea74e0158ac1a63370a19a50788cb5055",
       "createdAt": "2026-12-20T16:24:36.000Z"
+    },
+    {
+      "runId": "50650292924",
+      "head": "e43eedebfd91818fe3b639ec9bb4b63be91f8899",
+      "createdAt": "2026-12-20T16:27:32.000Z"
     }
   ]
 }
