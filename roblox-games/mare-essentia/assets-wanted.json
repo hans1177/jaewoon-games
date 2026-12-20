@@ -9252,6 +9252,44 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
+    "name": "zoo_oryx",
+    "targets": [
+     "Animals/zoo_oryx"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_oryx.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "477f783b6242f1f7e3b88a8447c8c6c5720d01e6267252a97be1eb4c345bb0d3",
+    "scientificIdentity": "zoo_oryx",
+    "directModel": true,
+    "sourceSha256": "062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217",
+    "bytes": 2380276,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2938,
+     "jointCount": 31,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_oryx.glb",
+      "format": "GLB",
+      "bytes": 2380276,
+      "sha256": "062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
     "name": "zoo_ostrich",
     "targets": [
      "Animals/zoo_ostrich"
@@ -10186,7 +10224,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -123789,7 +123827,7 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -128386,7 +128424,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50594841970",
+   "runId": "50596516055",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -128395,34 +128433,14 @@
    "scenePublisherRoleCandidates": 0,
    "downloadAttempts": 0,
    "newOriginalCount": 0,
-   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+   "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED",
    "sceneRenderedCount": 0,
-   "renderedCount": 1,
-   "renderFailures": [
-    {
-     "name": "am_bison",
-     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    },
-    {
-     "name": "am_condor",
-     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
-   ],
-   "deferredTextureOriginals": [
-    {
-     "name": "hippo",
-     "reason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
-    }
-   ],
+   "renderedCount": 0,
+   "renderFailures": [],
+   "deferredTextureOriginals": [],
    "registrationApproved": false,
-   "nativeRuntimeVerified": false,
-   "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
-   "visualObservationCount": 1,
-   "sceneVisualObservationCount": 0,
-   "visionRoute": "LOCAL",
-   "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
-   "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
+   "nativeRuntimeVerified": false
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED"
  }
 }
