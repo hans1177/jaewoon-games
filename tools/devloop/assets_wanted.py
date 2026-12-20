@@ -4100,7 +4100,8 @@ def render_animal_review_candidates(report, out):
              and row["lastQualityCandidate"].get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
              and row.get("lastQualityComparison", {}).get("state") == "QUALITY_COMPARISON_RETRY_REQUIRED"
              and row["lastQualityComparison"].get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
-             and row["lastQualityComparison"].get("candidateSha256") == row["lastQualityCandidate"].get("sha256"))))
+             and row["lastQualityComparison"].get("candidateSha256") == row["lastQualityCandidate"].get("sha256")),
+        int(row.get("lastQualityCandidate", {}).get("runId") or "0")))
     selected = []
     # 기존 3개 검수 자리 중 하나는 배경 누락/재시도 후보에 보장한다.
     pending_scenes = [row for row in ordered if row.get("sceneKind") and
@@ -4157,7 +4158,16 @@ def render_animal_review_candidates(report, out):
     project_pending.sort(key=lambda row: (
         bool(row.get("priorRenderRetry") or row.get("sourceVisualObservation")),
         int(row.get("lastSourcePreview", {}).get("runId") or "0")))
-    for pool, limit in ((project_pending, 2), (quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (remaining, 3)):
+    # 신규 제작 원본이 두 자리를 모두 차지하면 보류 수리가 영구히 밀린다.
+    # 기존 3자리 안에서 수리 1자리와 신규 원본을 함께 순환한다.
+    # 항구 복구로 동물 자리가 하나뿐이면 마지막 실행이 더 오래된 쪽부터 배정한다.
+    first_pools = ((quality, 1), (project_pending, 2))
+    if reserve_animal and quality and project_pending:
+        repair_run = int(quality[0].get("lastQualityCandidate", {}).get("runId") or "0")
+        project_run = int(project_pending[0].get("lastSourcePreview", {}).get("runId") or "0")
+        if project_run < repair_run:
+            first_pools = ((project_pending, 2), (quality, 1))
+    for pool, limit in (*first_pools, (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (remaining, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:
                 break
@@ -4166,6 +4176,11 @@ def render_animal_review_candidates(report, out):
             if row.get("projectOriginal") is True and row not in project_pending:
                 continue
             if row not in selected and row not in deferred:
+                # 같은 동물 슬롯의 서로 다른 원본은 한 실행에서 중복 렌더하지 않는다.
+                if not row.get("sceneKind") and any(
+                        not other.get("sceneKind") and set(row["targets"]) & set(other["targets"])
+                        for other in selected):
+                    continue
                 selected.append(row)
                 limit -= 1
     quality_selected = next((row for row in selected if row in quality), None)
