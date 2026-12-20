@@ -4171,17 +4171,29 @@ def render_animal_review_candidates(report, out):
     quality_selected = next((row for row in selected if row in quality), None)
     # 한 회차 렌더에 12분을 공유한다. 검수 해상도·증빙은 유지하고 남은 원본은 다음 회차로 넘긴다.
     render_deadline = time.monotonic() + 720
-    for row in selected:
+    # 독립 원본의 기존 렌더 3자리만 최대 두 작업으로 병렬 처리한다.
+    # 같은 산출물 경로를 사용할 수 있거나 실행기가 작으면 기존 순차 방식 유지.
+    cpu_count = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+    frame_keys = [(row["sourceSha256"][:16], member["sha256"][:16])
+                  for row in selected for member in row["modelMembers"]
+                  if member["format"] in ("BLEND", "GLB")]
+    render_workers = 2 if (cpu_count >= 4 and len(selected) >= 2
+                           and len(frame_keys) == len(set(frame_keys)) == len(selected)) else 1
+    render_threads = max(1, cpu_count // render_workers)
+    thread_args = ["--threads", str(render_threads)] if render_workers > 1 else []
+    print("MARE_SOURCE_PREVIEW_WORKERS", render_workers, "SELECTED", len(selected))
+
+    def render_selected(row):
         if render_deadline - time.monotonic() < 120:
             print("MARE_ANIMAL_PREVIEW_BUDGET_DEFERRED", row["name"])
-            continue
+            return
         row.pop("priorRenderRetry", None)
         row.pop("priorRenderFailureReason", None)
         row["sourcePreview"] = {"state": "UNVERIFIED", "registrationApproved": False,
                                 "visualQualityApproved": False}
         members = [m for m in row["modelMembers"] if m["format"] in ("BLEND", "GLB")]
         if len(members) != 1:
-            continue
+            return
         member = members[0]
         row["sourcePreview"]["sourceMemberSha256"] = member["sha256"]
         key = row["sourceSha256"][:16] + "-" + member["sha256"][:16]
@@ -4243,12 +4255,14 @@ def render_animal_review_candidates(report, out):
                 # 외부 모델을 여는 파서는 자동 스크립트를 실행하지 않고 인증 환경도 넘기지 않는다.
                 safe_env = {"PATH": os.environ.get("PATH", ""), "HOME": temp, "TMPDIR": temp,
                             "LANG": "C.UTF-8", "LIBGL_ALWAYS_SOFTWARE": "1"}
+                if render_workers > 1:
+                    safe_env["LP_NUM_THREADS"] = str(render_threads)
                 os.makedirs(frame_dir, exist_ok=True)
                 quality_path = os.path.join(frame_dir, "quality.glb")
                 repair_args = (["--animal-quality-candidate", "--candidate-output", quality_path]
                                if row is quality_selected else [])
                 with tempfile.TemporaryFile() as diagnostic:
-                    completed = subprocess.run([blender, "--background", "--factory-startup", "--disable-autoexec",
+                    completed = subprocess.run([blender, "--background", "--factory-startup", "--disable-autoexec", *thread_args,
                                     "--python-exit-code", "1", "--python",
                                     os.path.abspath("tools/vibe_mesh_audit.py"), "--",
                                     "--input", source, "--output", audit_path,
@@ -4436,7 +4450,7 @@ def render_animal_review_candidates(report, out):
                             if len(after_doc.get(field, [])) < len(before_doc.get(field, [])):
                                 raise ValueError("ANIMAL_QUALITY_CANDIDATE_MATERIAL_LOSS")
                         candidate_audit_path = os.path.join(temp, "quality-audit.json")
-                        subprocess.run([blender, "--background", "--factory-startup", "--disable-autoexec",
+                        subprocess.run([blender, "--background", "--factory-startup", "--disable-autoexec", *thread_args,
                                         "--python-exit-code", "1", "--python", os.path.abspath("tools/vibe_mesh_audit.py"),
                                         "--", "--input", quality_path, "--output", candidate_audit_path,
                                         "--source-preview-dir", quality_frames_dir], cwd=temp, env=safe_env,
@@ -4491,6 +4505,15 @@ def render_animal_review_candidates(report, out):
                       else "SOURCE_PREVIEW_UNCLASSIFIED")
             row["sourcePreview"]["failureReason"] = reason
             print("MARE_ANIMAL_PREVIEW_RETRY", row["name"], reason)
+    if render_workers == 1:
+        for row in selected:
+            render_selected(row)
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        # 한 회차의 결과는 기존 단일 보고서에만 합친다. 각 실행은 별도 임시 경로와 증빙을 사용한다.
+        with ThreadPoolExecutor(max_workers=render_workers) as pool:
+            for _ in pool.map(render_selected, selected):
+                pass
     print("MARE_ANIMAL_SOURCE_PREVIEWS=" + str(sum(
         row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW" for row in candidates)))
 
