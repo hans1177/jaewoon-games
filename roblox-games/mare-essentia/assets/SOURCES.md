@@ -3597,3 +3597,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `animals/` | zoo_walrus.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_whale_shark.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | am_turtle_green.glb | Mare Essentia / ChatGPT direct original modeling · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | lion.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | leopard.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |

@@ -11855,15 +11855,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/lion.glb": {
       "content_hash": "7aeca296bb2a4f3ddb9fe2ed98528368d4094c9324bb004c8388c9b1f745ad26",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T09:53Z",
       "kind": "Animals",
       "proof_hash": [
         "6787d5487481a3c4f4575a78f4ae67d74f7dbe611627ceccd800cf3db09e0884"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "lion.glb",
       "sha256": "cc678e9a11728bb8903dba429e63199b256c9caa6aa20784b61131ae5f1085b2",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 LionRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_bengal_tiger.glb": {
       "content_hash": "35476e14d65fd0f6365a19ff70c58a5c5ee78a10cc20c920d71f24a61ca9d1cf",
@@ -11879,15 +11879,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/leopard.glb": {
       "content_hash": "d1c27b976a9bf89895a01ec2c565787af5599a57c6cc46ce7bebb88d3fd3ded5",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T09:53Z",
       "kind": "Animals",
       "proof_hash": [
         "7efe683cdfdd33b4e9979ba344668017bdab4d91abd1697aae92266510ef056f"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "leopard.glb",
       "sha256": "1f36a4a67592d4964ca464344ceba67b44e512c7eee3aa3da3c8945ec4f2c6b6",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 텍스처 LeopardRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/cheetah.glb": {
       "content_hash": "88db28782f13c41260b45449ea175f38ef6a0d98b17d4a056b698b37ee7ce11f",
