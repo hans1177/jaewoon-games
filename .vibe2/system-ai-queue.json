@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "company-system-ai-queue",
-  "policy": "FULL_PROCESS_EXTERNAL_AI_VIBE_COLLABORATION_WITH_VIBE_CAUSAL_LEARNING",
+  "policy": "PRIMARY_AI_SUPERVISED_FREE_EXTERNAL_AI_SYSTEM_WORK",
   "worker": "tools/company-system-ai-worker.mjs",
   "tasks": [
     {
@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50591267887:1",
+      "reservedAt": "2026-12-20T06:37:10.773Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -4054,7 +4054,8 @@
         "failed-strategy-fingerprint:548a433d988cb9944526e18c36340f01e7dfa99624819976152496cb73c4c36b",
         "model-output-sha256:96b31efc871cfcc6b630b24be1d0ce378974117643f5d3c1656ea51d296ff192",
         "system-ai-handoff-to-reservation:system-ai:50587708679:1",
-        "system-ai-handoff-from-reservation:system-ai:50587708679:1"
+        "system-ai-handoff-from-reservation:system-ai:50587708679:1",
+        "system-ai-handoff-to-reservation:system-ai:50591267887:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -4070,7 +4071,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-20T06:27:20.832Z"
+      "updatedAt": "2026-12-20T06:37:10.773Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -117701,7 +117702,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117744,12 +117745,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50591267887:1",
+      "reservedAt": "2026-12-20T06:37:10.773Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -125720,15 +125721,16 @@
         "failed-strategy-fingerprint:18ed26bc436458c3b74136f39591e23627aaaed18b9e31885d7e80da11f79dd8",
         "model-output-sha256:c8c26c9a25edb490c094b739f798d4832650b76ae695b54c8d890347e5a0c239",
         "system-ai-handoff-to-reservation:system-ai:50526901668:1",
-        "actions-run:50526901668"
+        "actions-run:50526901668",
+        "system-ai-handoff-to-reservation:system-ai:50591267887:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 302,
+      "impactScore": 2030,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 0,
-        "recurrenceCount": 0,
+        "blockedTaskCount": 46,
+        "recurrenceCount": 46,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -125736,7 +125738,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-19T19:16:29.041Z"
+      "updatedAt": "2026-12-20T06:37:10.773Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
@@ -391698,6 +391700,5 @@
       "head": "add6280234ecc5609f6cef7a77fa7ad40efd06eb",
       "createdAt": "2026-12-20T06:08:28.000Z"
     }
-  ],
-  "updatedAt": "2026-12-20T06:30:55.410Z"
+  ]
 }
