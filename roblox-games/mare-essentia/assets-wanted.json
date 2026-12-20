@@ -5456,26 +5456,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "f848c15e7cccc756c27f993fb78c5fe9443b6124241f925525e5f93bb803634c",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50603481269",
+     "runId": "50634313745",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "f848c15e7cccc756c27f993fb78c5fe9443b6124241f925525e5f93bb803634c",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_hummingbird",
@@ -5517,26 +5506,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "faded52e30694cac190b3ee65254d1469bb87078dad54ce2b4886b7c52f15fb0",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50603481269",
+     "runId": "50634313745",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "faded52e30694cac190b3ee65254d1469bb87078dad54ce2b4886b7c52f15fb0",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "am_macaw",
@@ -7685,22 +7663,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9c8738931e872bb05943cafbc94617edae090c12713b540e34adcb550b1a34f8",
+       "sha256": "d61a53fce590c4ab1f0b2c838ab255fba02737d4a2f02161064013118c1378ab",
        "bytes": 230292
       },
       {
        "name": "rear.png",
-       "sha256": "81b90126f1360b44bddf1255486ff413a18f077adbeea4d49155837c1d223160",
+       "sha256": "74ca5fd20521980bd90b16e9aab1f35a38ad2a17a3ed36beaaf4633da1044d9c",
        "bytes": 223681
       },
       {
        "name": "side.png",
-       "sha256": "6986664b3d189d077d47d827e6863dc6e1b981e4788c49d84e8da89c45d0e0b6",
+       "sha256": "c5b36faa05a0565f80ffe59b0b4201461abe6a07838e1da5eed467952971d505",
        "bytes": 225409
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50632499446",
+     "runId": "50634313745",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7711,7 +7689,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "50632499446",
+     "runId": "50634313745",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7747,44 +7725,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "triangles": 572,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "d61a53fce590c4ab1f0b2c838ab255fba02737d4a2f02161064013118c1378ab",
-       "bytes": 230292
-      },
-      {
-       "name": "rear.png",
-       "sha256": "74ca5fd20521980bd90b16e9aab1f35a38ad2a17a3ed36beaaf4633da1044d9c",
-       "bytes": 223681
-      },
-      {
-       "name": "side.png",
-       "sha256": "c5b36faa05a0565f80ffe59b0b4201461abe6a07838e1da5eed467952971d505",
-       "bytes": 225409
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "platypus",
@@ -8186,11 +8127,11 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_tasmanian_devil.glb",
     "projectOriginal": true,
     "sourceProvenanceVerified": true,
-    "sourceProofSha256": "be9737fb813ebcbf5ab1b4d5fd33085169cdbf0ae7e298ae2a88b812e2f63210",
+    "sourceProofSha256": "606b3736a62db820b81fae11dc7671c3f7f6d51cc2e3de90ebcbc44ff0a901dc",
     "scientificIdentity": "pac_tasmanian_devil",
     "directModel": true,
-    "sourceSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
-    "bytes": 3282452,
+    "sourceSha256": "801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f",
+    "bytes": 3282504,
     "license": "PROJECT_ORIGINAL_ART",
     "sourceUrl": "owner-directed-original-production",
     "geometry": {
@@ -8205,8 +8146,8 @@
      {
       "member": "pac_tasmanian_devil.glb",
       "format": "GLB",
-      "bytes": 3282452,
-      "sha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b"
+      "bytes": 3282504,
+      "sha256": "801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f"
      }
     ],
     "speciesVerified": false,
@@ -8214,18 +8155,6 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "sourceMemberSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50630961190",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
@@ -8903,14 +8832,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -9096,7 +9018,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125115,7 +125037,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -129749,7 +129671,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
