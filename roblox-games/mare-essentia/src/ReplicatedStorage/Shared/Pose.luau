@@ -2282,8 +2282,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, false) end
 	local sevilleTrouserAsset, sevilleTrouserMesh
 	local sevilleAge = sevilleTorso and model:GetAttribute("Age")
-	local sevilleSailor = sevilleAge == "adult" and profile == "citizen_sailor_male"
-	if sevilleSailor and AssetIds["People/male_ranger_legs"] == 100287722552216 then
+	local sevilleRangerUnderlayers = sevilleAge == "adult"
+		and (profile == "citizen_sailor_male" or profile == "citizen_guard_male")
+	if sevilleRangerUnderlayers and AssetIds["People/male_ranger_legs"] == 100287722552216 then
 		sevilleTrouserAsset, sevilleTrouserMesh = "male_ranger_legs", "Male_Ranger_Legs"
 	elseif sevilleAge == "child" or sevilleAge == "adult" or sevilleAge == "elder" then
 		local gender = model:GetAttribute("AppearanceGender")
@@ -2302,7 +2303,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local sevilleMaleShirtAsset, sevilleMaleShirtMesh
 	if sevillePeasantMale then
 		sevilleMaleShirtAsset, sevilleMaleShirtMesh = "male_peasant_body", "Male_Peasant_Body"
-	elseif sevilleSailor and AssetIds["People/male_ranger_body"] == 107082630010381 then
+	elseif sevilleRangerUnderlayers and AssetIds["People/male_ranger_body"] == 107082630010381 then
 		sevilleMaleShirtAsset, sevilleMaleShirtMesh = "male_ranger_body", "Male_Ranger_Body"
 	end
 	local sevilleMaleShirtSlot = sevilleMaleShirtAsset and model:FindFirstChild("R15Asset_" .. sevilleMaleShirtAsset .. "_UpperTorso")
@@ -4324,7 +4325,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		end
 	end
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, true) end
-	-- Leave the dyed block trousers visible when the exact duplicate peasant layer cuts through them.
+	-- Leave the dyed block trousers visible when the exact duplicate lower-body layer cuts through them.
 	if sevilleTrouserAsset and sevilleTrouserMesh then
 		local layer = model:FindFirstChild("R15Asset_" .. sevilleTrouserAsset .. "_UpperTorso")
 		local mesh = layer and layer:FindFirstChild(sevilleTrouserMesh, true)
