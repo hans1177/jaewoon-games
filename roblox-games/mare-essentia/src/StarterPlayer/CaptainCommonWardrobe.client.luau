@@ -84,13 +84,40 @@ local function preload(char,g)
  end
  return true
 end
+local function regionalBodyReady(char)
+ local garment=char:FindFirstChild("CaptainSevilleV33Preview")
+ return char:GetAttribute("CaptainSevilleV33Pilot")==true
+  and char:GetAttribute("CaptainDesiredPortrait")=="hv2:spain:01"
+  and char:GetAttribute("MareSevilleRegionalBodyReady")==true
+  and garment and garment:IsA("Model")
+end
+local commonBodyHidden={}
+local function syncRegionalBody(char,g)
+ local active=regionalBodyReady(char)
+ if not active then restore(commonBodyHidden);return end
+ local slots=slotsFor(g)
+ for i=1,2 do
+  local item=char:FindFirstChild(slots[i])
+  if item then
+   for _,part in item:GetDescendants() do
+    if part:IsA("MeshPart") and part.Transparency<0.95 then
+     if commonBodyHidden[part]==nil and part.LocalTransparencyModifier<0.95 then
+      commonBodyHidden[part]=part.LocalTransparencyModifier
+     end
+     if commonBodyHidden[part]~=nil then part.LocalTransparencyModifier=1 end
+    end
+   end
+  end
+ end
+end
 local function worn(char,g)
- for _,name in slotsFor(g) do
+ for i,name in slotsFor(g) do
   local item=char:FindFirstChild(name)
   if not item then return false end
   local visible=false
   for _,p in item:GetDescendants() do
-   if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95 and p.LocalTransparencyModifier<0.95 then visible=true; break end
+   if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95
+    and (p.LocalTransparencyModifier<0.95 or (i<=2 and commonBodyHidden[p]~=nil and regionalBodyReady(char))) then visible=true; break end
   end
   if not visible then return false end
  end
@@ -105,35 +132,42 @@ end
 local tracked,gender=nil,nil
 local hidden={}
 local mounted=false
+local regionalConnection
 while true do
  local char=player.Character
  local g=char and char:GetAttribute("MareCommonCaptainGender")
  if g~="male" and g~="female" then g=nil end
  if tracked~=char or gender~=g then
-  restore(hidden); clear(tracked,gender)
+  if regionalConnection then regionalConnection:Disconnect();regionalConnection=nil end
+  restore(commonBodyHidden);restore(hidden);clear(tracked,gender)
   tracked,gender,mounted=char,g,false
   if char and g then
    if char:GetAttribute("MareOfficialRigJoints") ~= 52 then
     report(char,"COMMON_RIG_FALLBACK")
     continue
    end
+   regionalConnection=char:GetAttributeChangedSignal("MareSevilleRegionalBodyReady"):Connect(function()
+    if valid(char,g) then syncRegionalBody(char,g) end
+   end)
    Pose.suppressUnsafeCommonSleeves(char)
    report(char,"COMMON_PENDING")
    local ok,reason=preload(char,g)
    if valid(char,g) and ok then
     local fitted,result=pcall(Pose.applyRegisteredMobOutfit,char,false,g)
+    if fitted and result then syncRegionalBody(char,g) end
     if fitted and result and worn(char,g) then
      mounted=true; hideOld(char,hidden); report(char,"COMMON_MOUNTED_BASE_SLEEVES")
     else
-     clear(char,g)
+     restore(commonBodyHidden);clear(char,g)
      report(char,"COMMON_FIT_FAIL "..tostring(if fitted then char:GetAttribute("OutfitMissing") else result))
     end
    elseif valid(char,g) then report(char,"COMMON_"..tostring(reason)) end
   end
  elseif mounted and char and g then
   Pose.suppressUnsafeCommonSleeves(char)
+  syncRegionalBody(char,g)
   if worn(char,g) then hideOld(char,hidden)
-  else restore(hidden); clear(char,g); mounted=false; report(char,"COMMON_LOST") end
+  else restore(commonBodyHidden);restore(hidden);clear(char,g);mounted=false;report(char,"COMMON_LOST") end
  end
  task.wait(1)
 end
