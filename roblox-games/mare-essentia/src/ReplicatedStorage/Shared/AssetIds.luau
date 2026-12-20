@@ -48,6 +48,7 @@ return {
 	["Animals/zoo_arctic_fox"] = 85223356642060,
 	["Animals/zoo_barracuda"] = 127164800503193,
 	["Animals/zoo_bengal_tiger"] = 100190113200744,
+	["Animals/zoo_flying_fish"] = 98921748909592,
 	["Animals/zoo_hippo"] = 105879123247510,
 	["Animals/zoo_komodo"] = 130245801511331,
 	["Animals/zoo_sea_eagle"] = 71865568297370,
