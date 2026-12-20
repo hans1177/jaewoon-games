@@ -1053,14 +1053,14 @@
       ]
     }
   ],
-  "modification": "Edinburgh stage four Gothic parish church with clock tower. Broad square west-end clock tower with four faces, hands and bell, warm sandstone nave with lateral transept and two separate pitched roofs, pointed window fittings, four side buttresses. Adaptation of registered source geometry; static clock and bell, original roof color texture. Not a historical replica.",
-  "sha256": "7da71d9f2d4a236f1a5002bc6009dd60db68719ad8dc74d8240f2e216d31122d",
-  "sourceSha256": "7da71d9f2d4a236f1a5002bc6009dd60db68719ad8dc74d8240f2e216d31122d",
-  "sourceGitBlobSha1": "2d7b2e10f7ca2066e9533cdb6e935614023b380f",
-  "bytes": 160164,
-  "sourceSizeBytes": 160164,
-  "triangles": 5428,
-  "sceneTriangles": 5428,
+  "modification": "Edinburgh stage four Gothic parish church with clock tower. Broad square west-end clock tower with four faces, hands and bell, warm sandstone nave with lateral transept and two separate pitched roofs, pointed window fittings, four side buttresses. Adaptation of registered source geometry; static clock and bell, original roof color texture. Not a historical replica. Refinement: source PBR stone and Scottish slate with directional UVs; seven existing lancet frames receive fixed lead tracery; keep the original west clock tower, layout and core meshes.",
+  "sha256": "3435658acf403dad96629855db45d76f883af1210580bd93b95afbe54ba4ea22",
+  "sourceSha256": "3435658acf403dad96629855db45d76f883af1210580bd93b95afbe54ba4ea22",
+  "sourceGitBlobSha1": "21dab9e4acd1e350d9bbefb3917341ba35ce6670",
+  "bytes": 789020,
+  "sourceSizeBytes": 789020,
+  "triangles": 5932,
+  "sceneTriangles": 5932,
   "portId": "edinburgh",
   "modelRole": "landmark_full",
   "stage": 4,
@@ -1069,9 +1069,7 @@
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Scottish period-specific Gothic architectural details, genuine slate roof and tracery",
-    "Side transept joint and entrance, window openings rather than surface fittings, structural and collision review, clock and bell motion",
-    "Full PBR maps and Studio visual/mobile QA"
+    "Actual interior/entrance and window-opening geometry, transept joint and collision check, clock/bell motion if required, final historical fit and native Studio/mobile QA."
   ],
   "historicalFitVerified": false,
   "visualQualityApproved": false,
@@ -1090,5 +1088,27 @@
       19.5
     ]
   },
-  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED"
+  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED",
+  "historicalReferences": [
+    "https://portal.historicenvironment.scot/apex/f?p=1505:300:::::VIEWTYPE,VIEWREF:designation,LB27381",
+    "https://www.stgilescathedral.org.uk/episode-4"
+  ],
+  "localEvidence": {
+    "previousModelSha256": "7da71d9f2d4a236f1a5002bc6009dd60db68719ad8dc74d8240f2e216d31122d",
+    "dimensionsGltfXYZ": [
+      36,
+      44.1,
+      39
+    ],
+    "roundTrip": "Blender reimport",
+    "roofFaces": 152,
+    "wallFaces": 2564,
+    "traceryWindows": 7,
+    "renders": {
+      "before": "d0b7b85d1f7e6b746fc4625bc1e9dfb96e250d83d057230ed57eeb15b855c45e",
+      "front": "78ec06468faaaaaa9a28f810b685637ca3044515c3edf69cac037fc5a7eba937",
+      "quarter": "fd120649b85fb04463312b84e3740d8c9e5d2e425974abea2008227abd0ebfb1",
+      "roof": "a13e3624e49d7534dbc282cfca054b3f6ad2501bc3e0ae2bbd20edc0e29b0543"
+    }
+  }
 }
