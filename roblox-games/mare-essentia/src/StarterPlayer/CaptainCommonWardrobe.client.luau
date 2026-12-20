@@ -32,14 +32,18 @@ local function restore(hidden)
  for p,t in hidden do if p.Parent then p.LocalTransparencyModifier=t end end
  table.clear(hidden)
 end
-local function hideOld(char,hidden)
+local function hideOld(char,hidden,regionalShoes)
  for _,name in oldSlots do
   local item=char:FindFirstChild(name)
   if item then
    for _,p in item:GetDescendants() do
     if p:IsA("BasePart") then
-     if hidden[p]==nil then hidden[p]=p.LocalTransparencyModifier end
-     p.LocalTransparencyModifier=1
+     if regionalShoes and (name=="CaptainLeftShoe" or name=="CaptainRightShoe") then
+      if hidden[p]~=nil then p.LocalTransparencyModifier=hidden[p];hidden[p]=nil end
+     else
+      if hidden[p]==nil then hidden[p]=p.LocalTransparencyModifier end
+      p.LocalTransparencyModifier=1
+     end
     end
    end
   end
@@ -92,19 +96,30 @@ local function regionalBodyReady(char)
   and garment and garment:IsA("Model")
 end
 local commonBodyHidden={}
+local function regionalShoesReady(char)
+ return regionalBodyReady(char) and char:GetAttribute("MareSevilleRegionalShoesReady")==true
+end
+local function coveredSlot(i,char)
+ return (i<=2 and regionalBodyReady(char)) or ((i==3 or i==4) and regionalShoesReady(char))
+end
 local function syncRegionalBody(char,g)
  local active=regionalBodyReady(char)
  if not active then restore(commonBodyHidden);return end
  local slots=slotsFor(g)
- for i=1,2 do
+ for i=1,4 do
+  local replace=coveredSlot(i,char)
   local item=char:FindFirstChild(slots[i])
   if item then
    for _,part in item:GetDescendants() do
     if part:IsA("MeshPart") and part.Transparency<0.95 then
-     if commonBodyHidden[part]==nil and part.LocalTransparencyModifier<0.95 then
-      commonBodyHidden[part]=part.LocalTransparencyModifier
+     if replace then
+      if commonBodyHidden[part]==nil and part.LocalTransparencyModifier<0.95 then
+       commonBodyHidden[part]=part.LocalTransparencyModifier
+      end
+      if commonBodyHidden[part]~=nil then part.LocalTransparencyModifier=1 end
+     elseif commonBodyHidden[part]~=nil then
+      part.LocalTransparencyModifier=commonBodyHidden[part];commonBodyHidden[part]=nil
      end
-     if commonBodyHidden[part]~=nil then part.LocalTransparencyModifier=1 end
     end
    end
   end
@@ -117,7 +132,7 @@ local function worn(char,g)
   local visible=false
   for _,p in item:GetDescendants() do
    if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95
-    and (p.LocalTransparencyModifier<0.95 or (i<=2 and commonBodyHidden[p]~=nil and regionalBodyReady(char))) then visible=true; break end
+    and (p.LocalTransparencyModifier<0.95 or (commonBodyHidden[p]~=nil and coveredSlot(i,char))) then visible=true; break end
   end
   if not visible then return false end
  end
@@ -147,7 +162,10 @@ while true do
     continue
    end
    regionalConnection=char:GetAttributeChangedSignal("MareSevilleRegionalBodyReady"):Connect(function()
-    if valid(char,g) then syncRegionalBody(char,g) end
+    if valid(char,g) then
+     if mounted then hideOld(char,hidden,regionalShoesReady(char)) end
+     syncRegionalBody(char,g)
+    end
    end)
    Pose.suppressUnsafeCommonSleeves(char)
    report(char,"COMMON_PENDING")
@@ -156,7 +174,7 @@ while true do
     local fitted,result=pcall(Pose.applyRegisteredMobOutfit,char,false,g)
     if fitted and result then syncRegionalBody(char,g) end
     if fitted and result and worn(char,g) then
-     mounted=true; hideOld(char,hidden); report(char,"COMMON_MOUNTED_BASE_SLEEVES")
+     mounted=true; hideOld(char,hidden,regionalShoesReady(char)); report(char,"COMMON_MOUNTED_BASE_SLEEVES")
     else
      restore(commonBodyHidden);clear(char,g)
      report(char,"COMMON_FIT_FAIL "..tostring(if fitted then char:GetAttribute("OutfitMissing") else result))
@@ -166,7 +184,7 @@ while true do
  elseif mounted and char and g then
   Pose.suppressUnsafeCommonSleeves(char)
   syncRegionalBody(char,g)
-  if worn(char,g) then hideOld(char,hidden)
+  if worn(char,g) then hideOld(char,hidden,regionalShoesReady(char))
   else restore(commonBodyHidden);restore(hidden);clear(char,g);mounted=false;report(char,"COMMON_LOST") end
  end
  task.wait(1)
