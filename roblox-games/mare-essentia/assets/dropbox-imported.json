@@ -11759,15 +11759,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/pheasant.glb": {
       "content_hash": "937e57a893911f9d05f5b8a36532c56e55ed49d0cc08449fa893b52b163d3248",
-      "at": "2026-12-20T04:22Z",
+      "at": "2026-12-20T05:03Z",
       "kind": "Animals",
       "proof_hash": [
         "117b1d312d82cef56554ea07375ae05c4cd283fac1dd3fdcb8a2ebfaac6903c1"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "pheasant.glb",
       "sha256": "e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.03초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_ostrich.glb": {
       "content_hash": "149a194b2215394d80f8c590d97a77c7558e244b15c0de55a68bf061f860ed43",
@@ -11795,15 +11795,15 @@
     },
     "/Vibe2Transfer/inbox/Animals/muscovy_duck.glb": {
       "content_hash": "aaba9a990b78ecbc7706dbacb2882820edd96641ba331fcd4bcd1beb28c2751c",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T05:03Z",
       "kind": "Animals",
       "proof_hash": [
         "2143f09516d58de9dfdef76ba07681316f391a6ce759e6f920bd8b850ef36100"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "muscovy_duck.glb",
       "sha256": "93789cacc5bd9e7f78ea953a0f8c91cce56a0145ff5c2e9caadeb187518ed701",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 2개; 텍스처 MuscovyRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.03초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/rhino.glb": {
       "content_hash": "d3a33b92588a233c542adf8cc4954945f6cf016c8f501ab47ebf5f9f00ddc1e0",
@@ -11999,7 +11999,7 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_herring.glb": {
       "content_hash": "8a6e22bae2f88e6d1df4b49b94ac2657038a1a8e7dabf5624ef68a5324e3f4ae",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-20T05:03Z",
       "kind": "Animals",
       "proof_hash": [
         "edbf87f15194e94cd3ed2f1b8bfd7b03b953c4d01231454ac571aebd19161865"
@@ -12007,7 +12007,7 @@
       "status": "pending_model_proof",
       "file": "zoo_herring.glb",
       "sha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2",
-      "reason": "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_orca.glb": {
       "content_hash": "aece7d65f50d52856a057950bc1e8796f854b17effedcf9e0957f7ac7d82798d",
