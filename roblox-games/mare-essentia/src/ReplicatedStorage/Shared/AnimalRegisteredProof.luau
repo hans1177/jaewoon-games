@@ -23,6 +23,7 @@ return {
 	["Animals/zoo_penguin"] = { assetId = 114902349317524, sourceSha256 = "a3167d6a75f249a8f0b309a95d979bba6253d2b6a68822c8e090e6739c81044d", usePermissionGranted = true },
 	["Animals/zoo_polar_bear"] = { assetId = 119244466055235, sourceSha256 = "cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657", usePermissionGranted = true },
 	["Animals/zoo_sea_eagle"] = { assetId = 71865568297370, sourceSha256 = "b9c2f185ac3336396e18c050505725b4b1aedb797aab24e23c3ea1efe125fc0f", usePermissionGranted = true },
+	["Animals/zoo_sperm_whale"] = { assetId = 84211114915120, sourceSha256 = "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547", usePermissionGranted = true },
 	["Animals/zoo_squid_giant"] = { assetId = 92702054882490, sourceSha256 = "966b93b987055f0298310ae441cd04f53748965793d5855e8491bf9b471ccad0", usePermissionGranted = true },
 	["Animals/zoo_swordfish"] = { assetId = 125329703849467, sourceSha256 = "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f", usePermissionGranted = true },
 	["Animals/zoo_walrus"] = { assetId = 120822355077133, sourceSha256 = "1ed6d149bfc46e7a68365e12b463f6893a26baafcb2cb76925b17f40ed4e68b7", usePermissionGranted = true },
