@@ -398289,6 +398289,42 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-f8610a1d5fb5fb558bf11db4",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe_town_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:3e8f30cfc6a143448a8d88e240ea4f6dfc9e88e8",
+        "qa-auto-source-head:4757969192abb36ceff65975f3b218e357397bdd",
+        "qa-auto-source-blob:63338da63e3c9eb70add2b92ff83e5c129b08211:tools/vibe_town_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -399616,6 +399652,11 @@
       "runId": "50819968258",
       "head": "87f29f1f9566fac808a075d506af6bb3d6e5c59d",
       "createdAt": "2026-12-21T14:15:57.000Z"
+    },
+    {
+      "runId": "50822211725",
+      "head": "4757969192abb36ceff65975f3b218e357397bdd",
+      "createdAt": "2026-12-21T14:27:27.000Z"
     }
   ]
 }
