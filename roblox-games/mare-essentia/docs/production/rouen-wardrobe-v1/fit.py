@@ -845,7 +845,7 @@ def measure_reference(argv):
    raise ValueError('Official cage UV correspondence incomplete')
   prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources)
 
-# [원본 자동 분류] 기존 승인된 자체 제작 주민 자산만 실측한다.
+# [원본 자동 분류] 자체 제작 주민 자산과 등록 장부로 출처가 확인된 CC0 원본을 비공개 실측한다.
 # 공식 착용 좌표 또는 케이지가 없는 원본은 공식 Studio 피팅 대상으로 남긴다.
 def resident_inventory(argv):
  import argparse,hashlib,json,os,re,subprocess,tempfile,time
@@ -860,6 +860,16 @@ def resident_inventory(argv):
  game=root/'roblox-games'/'mare-essentia'
  manifest=json.loads((D/'fit-manifest.json').read_text(encoding='utf-8'))
  prepared={row['sourceBlob'] for row in manifest['residentOriginalFitCandidates']}
+ people=game/'assets'/'people'
+ registry_path=game/'assets-registered.json'
+ registered={}
+ if not registry_path.is_symlink():
+  try:
+   registry=json.loads(registry_path.read_text(encoding='utf-8'))
+   if isinstance(registry,dict) and isinstance(registry.get('assets'),dict):
+    registered=registry['assets']
+  except (ValueError,OSError):
+   pass # Keep the existing project-original path when no usable registry is available.
  policy=json.loads((root/'company-learning'/'platform-release-roadmap.json').read_text(encoding='utf-8'))
  blocked=policy['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
  blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
@@ -898,7 +908,17 @@ def resident_inventory(argv):
    if not isinstance(meta,dict):row['status']='HOLD_PROOF_INVALID';continue
    original=meta.get('dropboxOriginalProof',meta)
    if not isinstance(original,dict):row['status']='HOLD_PROOF_INVALID';continue
-   if meta.get('license')!='PROJECT_ORIGINAL_ART' or original.get('projectOriginal') is not True or original.get('sourceSha256')!=sha or original.get('sourceGitBlobSha1')!=blob:
+   exact_source=original.get('sourceSha256')==sha and original.get('sourceGitBlobSha1')==blob
+   project_original=meta.get('license')=='PROJECT_ORIGINAL_ART' and original.get('projectOriginal') is True
+   entry=registered.get('People/'+stem) if src.parent==people and meta.get('license')=='CC0-1.0' else None
+   # Legacy CC0 sidecars describe the original; the current registry anchors
+   # the exact bytes. This enables private measurements, not reupload or wear approval.
+   registered_cc0=(
+    isinstance(entry,dict) and entry.get('license')=='CC0-1.0' and entry.get('assetType')=='Model'
+    and entry.get('usePermissionGranted') is True and re.fullmatch(r'[1-9][0-9]*',str(entry.get('assetId','')))
+    and entry.get('source')==key and entry.get('sourceSha256')==sha and original.get('sourceSizeBytes')==len(raw)
+   )
+   if not exact_source or not (project_original or registered_cc0):
     row['status']='HOLD_RIGHTS_OR_HASH';continue
    if subprocess.run(['git','ls-files','--error-unmatch',key,proof.relative_to(root).as_posix()],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
     row['status']='HOLD_UNTRACKED';continue
