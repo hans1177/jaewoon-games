@@ -4023,12 +4023,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:32693",
+    "staticReference": "src/StarterPlayer/Game.client.luau:32742",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:32457",
+    "staticReference": "src/StarterPlayer/Game.client.luau:32506",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -4043,7 +4043,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:32330",
+    "staticReference": "src/StarterPlayer/Game.client.luau:32379",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -4218,7 +4218,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:28621",
+    "staticReference": "src/StarterPlayer/Game.client.luau:28670",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -4398,7 +4398,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:32673",
+    "staticReference": "src/StarterPlayer/Game.client.luau:32722",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -6259,22 +6259,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "2cc2d2a0b30a6109dfeffd224a1317a37ef93d6b122c8d36be1b6ffa1e3b7316",
+       "sha256": "d24a2feaf719338decb140e1efa1ad23d41778b069cbab428852af14f96a6a24",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "9ebba5b89c83ea019dcfd8f83a631d5a7af9aad8c3d07ca38e1aa16881f61107",
+       "sha256": "1a15928485f738ea2974698403fe81b79f75e79f5204386b8ed6293b9575893e",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "777bb1b63d85ca77a624a6fe9e1a7132c5c7f25f4a08e5cd13183c7ef602e9b3",
+       "sha256": "9015dbfa6075a7d23378b2d8b5063dd2647fcac856ea1bf7918c10c7302dbced",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50834821120",
+     "runId": "50837694846",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6285,7 +6285,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50834821120",
+     "runId": "50837694846",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6293,7 +6293,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "7a388ccbc09c8eb751177156fde40619a01542fa",
+     "sourceRevision": "08220c093e64721b04499ee292149f21c16b9b8c",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6302,17 +6302,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "d24a2feaf719338decb140e1efa1ad23d41778b069cbab428852af14f96a6a24",
-       "1a15928485f738ea2974698403fe81b79f75e79f5204386b8ed6293b9575893e",
-       "9015dbfa6075a7d23378b2d8b5063dd2647fcac856ea1bf7918c10c7302dbced"
+       "63366a93e91d9012250b2f2983d0d5b73ffd468560da928e09dca61f8390a088",
+       "086c0cb75ffe5252c2b1916f43e04c4362a1c38378c0640c6286d25059f63cc2",
+       "b60426276b84d79e330ce06ddf7f5e3ef07426aa90581da68ab9f185df9d7a40"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "d24a2feaf719338decb140e1efa1ad23d41778b069cbab428852af14f96a6a24",
-      "1a15928485f738ea2974698403fe81b79f75e79f5204386b8ed6293b9575893e",
-      "9015dbfa6075a7d23378b2d8b5063dd2647fcac856ea1bf7918c10c7302dbced"
+      "63366a93e91d9012250b2f2983d0d5b73ffd468560da928e09dca61f8390a088",
+      "086c0cb75ffe5252c2b1916f43e04c4362a1c38378c0640c6286d25059f63cc2",
+      "b60426276b84d79e330ce06ddf7f5e3ef07426aa90581da68ab9f185df9d7a40"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6330,17 +6330,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d24a2feaf719338decb140e1efa1ad23d41778b069cbab428852af14f96a6a24",
+       "sha256": "63366a93e91d9012250b2f2983d0d5b73ffd468560da928e09dca61f8390a088",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "1a15928485f738ea2974698403fe81b79f75e79f5204386b8ed6293b9575893e",
+       "sha256": "086c0cb75ffe5252c2b1916f43e04c4362a1c38378c0640c6286d25059f63cc2",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "9015dbfa6075a7d23378b2d8b5063dd2647fcac856ea1bf7918c10c7302dbced",
+       "sha256": "b60426276b84d79e330ce06ddf7f5e3ef07426aa90581da68ab9f185df9d7a40",
        "bytes": 277258
       }
      ],
@@ -125244,8 +125244,8 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "50836230755",
-   "sourceRevision": "dac7d626629ea70c768e85a04a8c79e4f54f0d2b",
+   "runId": "50839729809",
+   "sourceRevision": "08220c093e64721b04499ee292149f21c16b9b8c",
    "missingLandmarkKeys": [],
    "missingAssetKeys": [],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
@@ -130086,28 +130086,28 @@
    "knownSourceHashes": 2430
   },
   "sceneDatasetSources": {
-   "swahili_house_1": "NO_CC0_DATASET_MATCH",
-   "china_house_1": "NO_CC0_DATASET_MATCH",
-   "colonial_house_1": "NO_CC0_DATASET_MATCH"
+   "med_house_1": "NO_CC0_DATASET_MATCH",
+   "tropic_house_1": "NO_CC0_DATASET_MATCH",
+   "ottoman_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "50837694846",
+   "runId": "50840753669",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "50836230755",
-    "sourceRevision": "dac7d626629ea70c768e85a04a8c79e4f54f0d2b",
+    "runId": "50839729809",
+    "sourceRevision": "08220c093e64721b04499ee292149f21c16b9b8c",
     "missingLandmarkKeys": [],
     "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "swahili_house_1": "NO_CC0_DATASET_MATCH",
-    "china_house_1": "NO_CC0_DATASET_MATCH",
-    "colonial_house_1": "NO_CC0_DATASET_MATCH"
+    "med_house_1": "NO_CC0_DATASET_MATCH",
+    "tropic_house_1": "NO_CC0_DATASET_MATCH",
+    "ottoman_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
