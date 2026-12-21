@@ -4719,6 +4719,23 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				end
 			end
 		end,
+		onFirstWorkshop=function(id,destination)
+			local workshop=view and view.workshopOperator
+			local q=workshop and workshop.quest
+			local research=workshop and workshop.initialResearch
+			local here=view and view.player and view.player.portId
+			if busy or inField or H.sceneBusy or sailingNow or not q or q.id~="workshop_first_cloth_delivery"
+				or not research or not research.configured or here~=q.targetPortId then return end
+			if q.stage=="clue" and id==q.id..":1" and not research.verifiedHere and destination=="scholar" then
+				close()
+				openTab("scholar",nil,nil,if research.studiedHere then "report" else "paper",true)
+			elseif destination=="market" and ((q.stage=="clue" and id==q.id..":2" and q.action=="WorkshopPermitStart")
+				or (q.stage=="order" and id==q.id..":3")
+				or (q.stage=="packed" and id==q.id..":4" and q.action=="WorkshopDeliver")) then
+				close()
+				openTab("market",nil,nil,nil,true)
+			end
+		end,
 		onTavernRecipe=function(portId)
 			local kitchen=view and view.tavernKitchen
 			if busy or inField or H.sceneBusy or not kitchen or not view.player
