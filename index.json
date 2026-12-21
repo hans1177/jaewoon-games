@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "50749504647",
+    "runId": "50783099501",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
     "portBatch": null,
-    "at": "2026-12-21T07:19:08.952Z",
-    "sourceRevision": "f6697523607e563904b4e08c8ef3bc56b1714856",
+    "at": "2026-12-21T10:50:27.601Z",
+    "sourceRevision": "526c66a07578b499bda28d5c7b3815767444350d",
     "captureArtifact": {
-      "name": "studio-frames-50749504647",
+      "name": "studio-frames-50783099501",
       "retentionDays": 1,
-      "runId": "50749504647"
+      "runId": "50783099501"
     },
     "result": "PASS",
-    "frames": 3,
-    "changedFrames": 3,
+    "frames": 9,
+    "changedFrames": 0,
     "summary": {
-      "plannedSteps": 18,
-      "completedSteps": 18,
+      "plannedSteps": 38,
+      "completedSteps": 38,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 3,
-      "capturedFrames": 3,
+      "plannedFrames": 9,
+      "capturedFrames": 9,
       "abortedEarly": false
     },
-    "path": "runs/50749504647"
+    "path": "runs/50783099501"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "50783099501",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
+      "portBatch": null,
+      "at": "2026-12-21T10:50:27.601Z",
+      "sourceRevision": "526c66a07578b499bda28d5c7b3815767444350d",
+      "captureArtifact": {
+        "name": "studio-frames-50783099501",
+        "retentionDays": 1,
+        "runId": "50783099501"
+      },
+      "result": "PASS",
+      "frames": 9,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 38,
+        "completedSteps": 38,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 9,
+        "capturedFrames": 9,
+        "abortedEarly": false
+      },
+      "path": "runs/50783099501"
+    },
     {
       "runId": "50749504647",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50741206204"
-    },
-    {
-      "runId": "50736217690",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-      "portBatch": null,
-      "at": "2026-12-21T05:40:22.416Z",
-      "sourceRevision": "683b3c5d5a66440ea3be3cbf7d4bace812a4898c",
-      "captureArtifact": {
-        "name": "studio-frames-50736217690",
-        "retentionDays": 1,
-        "runId": "50736217690"
-      },
-      "result": "PASS",
-      "frames": 3,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 18,
-        "completedSteps": 18,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 3,
-        "capturedFrames": 3,
-        "abortedEarly": false
-      },
-      "path": "runs/50736217690"
     },
     {
       "runId": "50194232188",
