@@ -636980,11 +636980,132 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_59844ca0d1d66f29e61ae1e9",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20582",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "592eae9fe8cf3fa5be0bb701bb685194dadcb655",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20582,
+        "baseBranch": "main",
+        "headBranch": "claude/fewer-checks",
+        "baseSha": "592eae9fe8cf3fa5be0bb701bb685194dadcb655",
+        "headSha": "df6f0918f8d00906cb11972ad4648ee118b0fdd4",
+        "mergeCommitSha": "6b4b177cf6db772a54ccb410b350fe41d729f985",
+        "mergedAt": "2026-12-21T23:56:15Z",
+        "authorLogin": "hans1177",
+        "titleHash": "17d30868aa768d0c48c46a3719f55ad00e4a58ea2400db1ba1d1b6f2f6427b30",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/fewer-checks",
+        "candidateSha": "df6f0918f8d00906cb11972ad4648ee118b0fdd4"
+      },
+      "changeStats": {
+        "changedFileCount": 4,
+        "codingRelevantFileCount": 3,
+        "addedLineCount": 8,
+        "deletedLineCount": 5,
+        "changedFiles": [
+          ".github/workflows/pr-steward.yml",
+          ".github/workflows/vibe-animals.yml",
+          ".github/workflows/vibe-town-props.yml",
+          "roblox-games/mare-essentia/docs/vibe/pipeline.md"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/pr-steward.yml",
+          ".github/workflows/vibe-animals.yml",
+          ".github/workflows/vibe-town-props.yml"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20582",
+        "merge-commit:6b4b177cf6db772a54ccb410b350fe41d729f985",
+        "base-main:592eae9fe8cf3fa5be0bb701bb685194dadcb655"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4633
+    "total": 4634
   }
 }
