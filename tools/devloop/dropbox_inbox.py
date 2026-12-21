@@ -656,6 +656,12 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                     or not model.get("images")
                     or any("uri" in x for field in ("buffers", "images") for x in model.get(field, []))):
                 raise ValueError("MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID")
+            # 기존 대상 일치 검수: 북유럽 zoo_elk는 무스(Alces alces)이며,
+            # 북미 와피티 원본의 이전 시각 승인도 이 슬롯의 등록 근거가 될 수 없다.
+            if not transfer_only and key == "Animals/zoo_elk" and any(
+                    re.search(r"cervus\s+canadensis|wapiti", str(proof.get(field, "")), re.I)
+                    for field in ("scientificIdentity", "taxon")):
+                return proof, "MODEL_TRUSTED_REVIEW_REQUIRED"
             if transfer_only:
                 return proof, None
             # 기존 본판 검수 증빙이 갱신되면 드롭박스 원본을 재전송하지 않는다.
