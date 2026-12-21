@@ -402929,14 +402929,45 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-127ac4fcf58bd3e79598385c",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/autonomous-department-integrator.test.mjs"
+      ],
+      "contextFiles": [
+        "assets/department-experience-state.js"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/autonomous-department-integrator.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:032c70ae2e3536f51d57269208617ab44cbc8028",
+        "qa-auto-source-head:5ef88a7b12a0f65ed076dd0c171de632ac39ed65",
+        "qa-auto-source-blob:28cafe372462180a3d15a98f4883f0d6ede07376:assets/department-experience-state.js"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/autonomous-department-integrator.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49399354666",
-      "head": "269df5d3bf09f001c6dea0fdbed31a59042e3a0e",
-      "createdAt": "2026-12-14T21:38:47.000Z"
-    },
     {
       "runId": "49411464163",
       "head": "78ce5c71fba781220ab3ac142f2218c6cf4520bf",
@@ -404428,6 +404459,11 @@
       "createdAt": "2026-12-21T20:36:42.000Z"
     },
     {
+      "runId": "50894828414",
+      "head": "34b8df7edb033233537b47c81cf6c30b7a9d3573",
+      "createdAt": "2026-12-21T20:43:55.000Z"
+    },
+    {
       "runId": "50897563014",
       "head": "a1f68911bbd0c3ee75e10888add6e1d3037a6ed8",
       "createdAt": "2026-12-21T20:58:26.000Z"
@@ -404436,6 +404472,11 @@
       "runId": "50898086645",
       "head": "d41f2dcb573fcda79ec356d86573858135bd77e3",
       "createdAt": "2026-12-21T21:01:09.000Z"
+    },
+    {
+      "runId": "50898375984",
+      "head": "5ef88a7b12a0f65ed076dd0c171de632ac39ed65",
+      "createdAt": "2026-12-21T21:02:38.000Z"
     },
     {
       "runId": "50902333467",
