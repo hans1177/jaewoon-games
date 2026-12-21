@@ -104,6 +104,27 @@ def classify(site, name, port, region):
     return dict(site=site, name=name, port=port, archetype=arch, palette=palette), "region-default"
 
 
+SEA_LOOK = {  # natural part of each sea's horizon brief (buildings left out): palette, volcanic cones, terraces
+    "arabian": ("arid", False, False), "atlantic_islands": ("volcanic", True, True), "red_sea": ("arid", False, False),
+    "swahili": ("tropical", False, False), "caribbean": ("tropical", False, False), "spice_islands": ("tropical", True, False),
+    "japan_sea": ("temperate", True, False), "north_pacific": ("nordic", True, False), "baltic": ("nordic", False, False),
+    "north_sea": ("nordic", False, False), "med_east": ("mediterranean", False, True), "med_west": ("mediterranean", False, True),
+}
+
+
+def naval_plan():
+    rows = []
+    with open(ROOT / "docs/auto_placement_needed.csv", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            name = row["name"]
+            m = re.fullmatch(r"sea_([a-z_]+)_far", name)
+            if row["group"] == "Naval" and row["status"] == "없음" and row.get("required") == "필수" and m:
+                pal, cones, terr = SEA_LOOK.get(m.group(1), ("temperate", False, False))
+                rows.append(dict(site=name, name=name, archetype="sea_far", palette=pal,
+                                 flags=("cones" if cones else "") + ("+terraces" if terr else "")))
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -122,10 +143,11 @@ def main():
             continue
         row["rule"] = why
         plan.append(row)
+    plan = naval_plan() + plan
     if a.json:
         print(json.dumps(plan, ensure_ascii=False, indent=1))
     elif a.spec:
-        print(",".join(f'{r["site"]}:{r["archetype"]}:{r["palette"]}:{r.get("crop") or r.get("coast") or "-"}'
+        print(",".join(f'{r["site"]}:{r["archetype"]}:{r["palette"]}:{r.get("crop") or r.get("coast") or r.get("flags") or "-"}'
                        for r in plan[:a.spec]))
     else:
         print("missing", len(missing), "natural", len(plan), "skipped", dict(skipped))
