@@ -3,7 +3,7 @@ export const DEFAULT_DEPARTMENT_EXPERIENCE_STATE = Object.freeze({
   version: 1,
   departments: Object.freeze({
     planning: Object.freeze({ xp: 400, level: 3, verifiedCompletions: 10, learningEvents: 10, lastEvidence: "Vibe QA run 34522316041 PASS · e5942bd5347f65d94f341f73db07d6e3b2f6c435" }),
-    development: Object.freeze({ xp: 12560, level: 10, verifiedCompletions: 314, learningEvents: 314, lastEvidence: "Vibe QA run 50916445878 PASS · 85eb49dcd8d3c99ec3ea4d3259355afb3718bcf6" }),
+    development: Object.freeze({ xp: 12600, level: 10, verifiedCompletions: 315, learningEvents: 315, lastEvidence: "Vibe QA run 50921375654 PASS · 2707fd7b0c338fa9a0722e7b41177ebeb44ca925" }),
     qa: Object.freeze({ xp: 3800, level: 8, verifiedCompletions: 95, learningEvents: 95, lastEvidence: "Vibe QA run 44751721072 PASS · 96394bda6b3f28d3327c4c80699b3bd54633343d" }),
     graphics: Object.freeze({ xp: 1440, level: 6, verifiedCompletions: 36, learningEvents: 36, lastEvidence: "Vibe QA run 50889332194 PASS · 5b6a297bb4ca7c75a622c739712051e4eb0a080a" }),
     audio: Object.freeze({ xp: 0, level: 1, verifiedCompletions: 0, learningEvents: 0, lastEvidence: null }),
