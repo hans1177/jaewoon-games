@@ -42,6 +42,7 @@ return {
 	["Animals/zoo_macaque"] = { assetId = 98352893226454, sourceSha256 = "5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3", usePermissionGranted = true },
 	["Animals/zoo_mackerel"] = { assetId = 132289879902869, sourceSha256 = "d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3", usePermissionGranted = true },
 	["Animals/zoo_mahi"] = { assetId = 120915607457952, sourceSha256 = "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637", usePermissionGranted = true },
+	["Animals/zoo_manatee"] = { assetId = 78800184386900, sourceSha256 = "16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39", usePermissionGranted = true },
 	["Animals/zoo_orangutan"] = { assetId = 84701749467198, sourceSha256 = "7c937a32c75204c2ec5c3584b404699fb4e911be6b62412ea95405a42edc2563", usePermissionGranted = true },
 	["Animals/zoo_orca"] = { assetId = 126286309943214, sourceSha256 = "7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db", usePermissionGranted = true },
 	["Animals/zoo_oryx"] = { assetId = 106705515024046, sourceSha256 = "30f4fad93464941599eb3c0c3fb78fc06e4e4684591fd5a9a85ef1d6242bb438", usePermissionGranted = true },
