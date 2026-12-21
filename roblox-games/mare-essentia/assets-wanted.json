@@ -3167,6 +3167,7 @@
      "Terrain/village-stairs",
      "Town/amsterdam_house_2",
      "Town/amsterdam_house_3",
+     "Town/amsterdam_street_lamp",
      "Town/amsterdam_yard_3",
      "Town/balcony-wall",
      "Town/bread-oven-source",
@@ -3178,11 +3179,15 @@
      "Town/busan_landmark_base",
      "Town/busan_landmark_full",
      "Town/busan_palace",
+     "Town/busan_street_lamp",
+     "Town/calicut_street_lamp",
      "Town/canton_landmark_full",
+     "Town/canton_street_lamp",
      "Town/chimney-base",
      "Town/chimney-top",
      "Town/clock-tower-source",
      "Town/copenhagen_landmark_full",
+     "Town/copenhagen_street_lamp",
      "Town/creole_bld_market_stalls",
      "Town/creole_street_lamp",
      "Town/fence_corner",
@@ -3190,6 +3195,7 @@
      "Town/fence_open_long",
      "Town/gate_single",
      "Town/gibraltar_landmark_full",
+     "Town/gothenburg_street_lamp",
      "Town/greenhouse-source",
      "Town/hamburg_landmark_full",
      "Town/havana_bld_dock_shed",
@@ -3202,6 +3208,7 @@
      "Town/havana_bld_warehouse",
      "Town/havana_bld_well",
      "Town/hoi_an_landmark_full",
+     "Town/istanbul_street_lamp",
      "Town/istanbul_trade_1",
      "Town/istanbul_trade_2",
      "Town/istanbul_trade_3",
@@ -3255,6 +3262,7 @@
      "Town/kenney_wood_window_round_long_01",
      "Town/kenney_wood_window_round_sill_01",
      "Town/lisbon_landmark_full",
+     "Town/lisbon_street_lamp",
      "Town/london-architrave-heritage-source",
      "Town/london-awning-01-source",
      "Town/london-awning-02-source",
@@ -3363,6 +3371,7 @@
      "Town/london_yard_1",
      "Town/london_yard_2",
      "Town/london_yard_3",
+     "Town/nagasaki_street_lamp",
      "Town/opera-curtain-double-source",
      "Town/opera-curtain-single-source",
      "Town/quaternius_banner",
@@ -3387,10 +3396,13 @@
      "Town/quaternius_window_square",
      "Town/road",
      "Town/roof",
+     "Town/rouen_street_lamp",
      "Town/scarecrow-source",
+     "Town/seville_street_lamp",
      "Town/stage-curtain-source",
      "Town/tree",
      "Town/venice_landmark_full",
+     "Town/venice_street_lamp",
      "Town/veracruz_bank_1",
      "Town/veracruz_bank_2",
      "Town/veracruz_bank_3",
@@ -3455,6 +3467,7 @@
      "Town/veracruz_scholar_1",
      "Town/veracruz_scholar_2",
      "Town/veracruz_scholar_3",
+     "Town/veracruz_street_lamp",
      "Town/veracruz_tavern_1",
      "Town/veracruz_tavern_2",
      "Town/veracruz_tavern_3",
@@ -3479,18 +3492,19 @@
      "Town/wall-broken",
      "Town/wall-detail-cross",
      "Town/wall-door",
-     "Town/wheel"
+     "Town/wheel",
+     "Town/zanzibar_street_lamp"
     ]
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2147,
-    "STATIC_REFERENCE_FOUND": 908
+    "RESOLVE_DYNAMIC_SLOT": 2161,
+    "STATIC_REFERENCE_FOUND": 910
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2147,
+   "dynamicPrefixCandidateCount": 2161,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3524,7 +3538,7 @@
    "groups": {
     "Animals": {
      "dynamicPrefixCandidateCount": 28,
-     "literalOrPlacementReferenceCount": 57,
+     "literalOrPlacementReferenceCount": 59,
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
@@ -3593,12 +3607,12 @@
      "unresolvedReferenceCount": 0
     },
     "Town": {
-     "dynamicPrefixCandidateCount": 315,
+     "dynamicPrefixCandidateCount": 329,
      "literalOrPlacementReferenceCount": 110,
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 908,
+   "literalOrPlacementReferenceCount": 910,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -3630,8 +3644,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3078,
-  "unused": 2687
+  "registered": 3094,
+  "unused": 2703
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -5364,7 +5378,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "a151c612d90f9cc9-a151c612d90f9cc9",
+     "sourceMemberSha256": "a151c612d90f9cc92d3af3a272871285ba114641ab9088fe20a7b9c657011264",
+     "triangles": 1916,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "a6469aece6d2a6b989943f2b5d001d80dbcb83f89cd9566a346d57d19cb03b8e",
+       "bytes": 206583
+      },
+      {
+       "name": "rear.png",
+       "sha256": "d6251602d6a80e813fbc714c1251e72441406092c49048621690a0468ce4e382",
+       "bytes": 205251
+      },
+      {
+       "name": "side.png",
+       "sha256": "c03b3bc1edeca217957a904f09bf41f24672c4b12831c00b306c38c25eaa2702",
+       "bytes": 204617
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+     "sourceMemberSha256": "a151c612d90f9cc92d3af3a272871285ba114641ab9088fe20a7b9c657011264",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "ad9cddf32d81c648ec3e0f6255d2bf8d32836cf9895dabe166c5b534652daaaf",
+      "frameSha256": [
+       "a6469aece6d2a6b989943f2b5d001d80dbcb83f89cd9566a346d57d19cb03b8e",
+       "d6251602d6a80e813fbc714c1251e72441406092c49048621690a0468ce4e382",
+       "c03b3bc1edeca217957a904f09bf41f24672c4b12831c00b306c38c25eaa2702"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "a6469aece6d2a6b989943f2b5d001d80dbcb83f89cd9566a346d57d19cb03b8e",
+      "d6251602d6a80e813fbc714c1251e72441406092c49048621690a0468ce4e382",
+      "c03b3bc1edeca217957a904f09bf41f24672c4b12831c00b306c38c25eaa2702"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/am_bald_eagle",
+     "sourceProofSha256": "b1ae182ac2fde2ac8830bdc1bd2ae756f75541ed0db368bf000cf88ae6878547",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/am_bald_eagle",
+     "sourceSha256": "a151c612d90f9cc92d3af3a272871285ba114641ab9088fe20a7b9c657011264",
+     "sourceProofSha256": "b1ae182ac2fde2ac8830bdc1bd2ae756f75541ed0db368bf000cf88ae6878547",
+     "sourceRevision": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "a6469aece6d2a6b989943f2b5d001d80dbcb83f89cd9566a346d57d19cb03b8e",
+      "d6251602d6a80e813fbc714c1251e72441406092c49048621690a0468ce4e382",
+      "c03b3bc1edeca217957a904f09bf41f24672c4b12831c00b306c38c25eaa2702"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "beaver",
@@ -6807,22 +6910,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5683395f17f788ce2894685d447a2c416cb29b8642f473402bf37304e2ca0bbe",
+       "sha256": "5589ac6b1f58f191fab0ef0cd49dbd1bd5464f77a30bf30cd10a9b2c787612c0",
        "bytes": 234535
       },
       {
        "name": "rear.png",
-       "sha256": "03407085749160f3de4c3039061ea2a30414103db6edc7193baf4bf039b3788f",
+       "sha256": "e8a856b0b2e696f5481eecc5de51637463f4815e29099a410de72f4d450df018",
        "bytes": 236844
       },
       {
        "name": "side.png",
-       "sha256": "7fa15df3c7116b28953c3bbdd58f97848b603dfd0c8927626a0d8aa4d69f3bac",
+       "sha256": "e2a1804bb52decedc579b6a8cd43da5b5631136eb54cca97fb099de3187c6554",
        "bytes": 238952
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50768015719",
+     "runId": "50772566090",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6833,7 +6936,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50768015719",
+     "runId": "50772566090",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6841,7 +6944,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "b76131c6cddef3287fe4a28f0324eec6fbcb7875",
+     "sourceRevision": "3befff09cb65f0bee566a29346be134d8be8c6f1",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6850,17 +6953,17 @@
       "tilePixels": 384,
       "inputSha256": "ebcc479359654c3bc7b63f7781bead6e2f126804f0b06ff5ebbca67b0790d0dc",
       "frameSha256": [
-       "5589ac6b1f58f191fab0ef0cd49dbd1bd5464f77a30bf30cd10a9b2c787612c0",
-       "e8a856b0b2e696f5481eecc5de51637463f4815e29099a410de72f4d450df018",
-       "e2a1804bb52decedc579b6a8cd43da5b5631136eb54cca97fb099de3187c6554"
+       "d1088ed1d9f0431a0524bce598ff55039dc9975c132dca930b4a9aa6e8839142",
+       "b6be2edcfef503367e080b1c49610bf893878603008121e9a24902c70df0fc03",
+       "fac98297269ff9451b11395153a22319b7df6bd4ace7b20eddaff76e4fe6db8f"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "5589ac6b1f58f191fab0ef0cd49dbd1bd5464f77a30bf30cd10a9b2c787612c0",
-      "e8a856b0b2e696f5481eecc5de51637463f4815e29099a410de72f4d450df018",
-      "e2a1804bb52decedc579b6a8cd43da5b5631136eb54cca97fb099de3187c6554"
+      "d1088ed1d9f0431a0524bce598ff55039dc9975c132dca930b4a9aa6e8839142",
+      "b6be2edcfef503367e080b1c49610bf893878603008121e9a24902c70df0fc03",
+      "fac98297269ff9451b11395153a22319b7df6bd4ace7b20eddaff76e4fe6db8f"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6878,17 +6981,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5589ac6b1f58f191fab0ef0cd49dbd1bd5464f77a30bf30cd10a9b2c787612c0",
+       "sha256": "d1088ed1d9f0431a0524bce598ff55039dc9975c132dca930b4a9aa6e8839142",
        "bytes": 234535
       },
       {
        "name": "rear.png",
-       "sha256": "e8a856b0b2e696f5481eecc5de51637463f4815e29099a410de72f4d450df018",
+       "sha256": "b6be2edcfef503367e080b1c49610bf893878603008121e9a24902c70df0fc03",
        "bytes": 236844
       },
       {
        "name": "side.png",
-       "sha256": "e2a1804bb52decedc579b6a8cd43da5b5631136eb54cca97fb099de3187c6554",
+       "sha256": "fac98297269ff9451b11395153a22319b7df6bd4ace7b20eddaff76e4fe6db8f",
        "bytes": 238952
       }
      ],
@@ -8147,10 +8250,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "01f214c8b3438969-01f214c8b3438969",
      "sourceMemberSha256": "01f214c8b34389692887d5176feb3359370e823e00cd97202570952192eea57b",
      "triangles": 1856,
      "frames": [
@@ -8171,10 +8272,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50772566090",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8236,7 +8338,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_gannet",
@@ -8274,10 +8377,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "af5394bd91c3a5c9-af5394bd91c3a5c9",
      "sourceMemberSha256": "af5394bd91c3a5c935ee536546c32ab85712bbf011d4d8c6d4d02aa288afc191",
      "triangles": 1916,
      "frames": [
@@ -8298,10 +8399,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50772566090",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8363,7 +8465,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_giant_panda",
@@ -8401,7 +8504,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "e6d7e11f65111e21-e6d7e11f65111e21",
+     "sourceMemberSha256": "e6d7e11f65111e213c75508306a8475a9bbfb8da0b2972bfecbdebfb886b5a81",
+     "triangles": 1744,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "e32bcc4211b3fd6e37db77c511c0c11582950ea6722c3328226ba63c9a67917e",
+       "bytes": 243508
+      },
+      {
+       "name": "rear.png",
+       "sha256": "3f6525b9f474870a7cd93cfc0c817f884751fac035d994e6057fc81615665fc1",
+       "bytes": 235362
+      },
+      {
+       "name": "side.png",
+       "sha256": "0827c3d337b6839a81add71c0e37900072d0c69cf630554b9a59520060997f3b",
+       "bytes": 242247
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+     "sourceMemberSha256": "e6d7e11f65111e213c75508306a8475a9bbfb8da0b2972bfecbdebfb886b5a81",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "3a6854926d50aafcb1fa37b39db981af81d2a7ee7faefe0461eee63a684aa7b3",
+      "frameSha256": [
+       "e32bcc4211b3fd6e37db77c511c0c11582950ea6722c3328226ba63c9a67917e",
+       "3f6525b9f474870a7cd93cfc0c817f884751fac035d994e6057fc81615665fc1",
+       "0827c3d337b6839a81add71c0e37900072d0c69cf630554b9a59520060997f3b"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "e32bcc4211b3fd6e37db77c511c0c11582950ea6722c3328226ba63c9a67917e",
+      "3f6525b9f474870a7cd93cfc0c817f884751fac035d994e6057fc81615665fc1",
+      "0827c3d337b6839a81add71c0e37900072d0c69cf630554b9a59520060997f3b"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/zoo_giant_panda",
+     "sourceProofSha256": "00ea24a99feb96d6e89aaf4a39749b3959792f3c0688fe8a37f8f60b5065ce74",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/zoo_giant_panda",
+     "sourceSha256": "e6d7e11f65111e213c75508306a8475a9bbfb8da0b2972bfecbdebfb886b5a81",
+     "sourceProofSha256": "00ea24a99feb96d6e89aaf4a39749b3959792f3c0688fe8a37f8f60b5065ce74",
+     "sourceRevision": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "e32bcc4211b3fd6e37db77c511c0c11582950ea6722c3328226ba63c9a67917e",
+      "3f6525b9f474870a7cd93cfc0c817f884751fac035d994e6057fc81615665fc1",
+      "0827c3d337b6839a81add71c0e37900072d0c69cf630554b9a59520060997f3b"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "zoo_gull",
@@ -27578,8 +27770,8 @@
    "portCount": 181,
    "planned": 13914,
    "registeredModelRights": 184,
-   "heldUnverified": 35,
-   "missingOriginal": 13695,
+   "heldUnverified": 49,
+   "missingOriginal": 13681,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "ports": [
@@ -32096,8 +32288,8 @@
      "portId": "amsterdam",
      "planned": 91,
      "registeredModelRights": 3,
-     "heldUnverified": 0,
-     "missingOriginal": 88,
+     "heldUnverified": 1,
+     "missingOriginal": 87,
      "stages": {
       "1": {
        "planned": 18,
@@ -32484,7 +32676,7 @@
       },
       {
        "assetKey": "Town/amsterdam_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -43753,8 +43945,8 @@
      "portId": "busan",
      "planned": 85,
      "registeredModelRights": 3,
-     "heldUnverified": 0,
-     "missingOriginal": 82,
+     "heldUnverified": 1,
+     "missingOriginal": 81,
      "stages": {
       "1": {
        "planned": 17,
@@ -44128,7 +44320,7 @@
       },
       {
        "assetKey": "Town/busan_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -46374,8 +46566,8 @@
      "portId": "calicut",
      "planned": 83,
      "registeredModelRights": 0,
-     "heldUnverified": 0,
-     "missingOriginal": 83,
+     "heldUnverified": 1,
+     "missingOriginal": 82,
      "stages": {
       "1": {
        "planned": 16,
@@ -46737,7 +46929,7 @@
       },
       {
        "assetKey": "Town/calicut_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -48443,8 +48635,8 @@
      "portId": "canton",
      "planned": 88,
      "registeredModelRights": 1,
-     "heldUnverified": 0,
-     "missingOriginal": 87,
+     "heldUnverified": 1,
+     "missingOriginal": 86,
      "stages": {
       "1": {
        "planned": 17,
@@ -48818,7 +49010,7 @@
       },
       {
        "assetKey": "Town/canton_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -52713,8 +52905,8 @@
      "portId": "copenhagen",
      "planned": 90,
      "registeredModelRights": 1,
-     "heldUnverified": 0,
-     "missingOriginal": 89,
+     "heldUnverified": 1,
+     "missingOriginal": 88,
      "stages": {
       "1": {
        "planned": 19,
@@ -53100,7 +53292,7 @@
       },
       {
        "assetKey": "Town/copenhagen_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -61845,8 +62037,8 @@
      "portId": "gothenburg",
      "planned": 86,
      "registeredModelRights": 0,
-     "heldUnverified": 0,
-     "missingOriginal": 86,
+     "heldUnverified": 1,
+     "missingOriginal": 85,
      "stages": {
       "1": {
        "planned": 18,
@@ -62214,7 +62406,7 @@
       },
       {
        "assetKey": "Town/gothenburg_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -68471,8 +68663,8 @@
      "portId": "istanbul",
      "planned": 95,
      "registeredModelRights": 3,
-     "heldUnverified": 0,
-     "missingOriginal": 92,
+     "heldUnverified": 1,
+     "missingOriginal": 91,
      "stages": {
       "1": {
        "planned": 18,
@@ -68871,7 +69063,7 @@
       },
       {
        "assetKey": "Town/istanbul_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -73049,8 +73241,8 @@
      "portId": "lisbon",
      "planned": 96,
      "registeredModelRights": 1,
-     "heldUnverified": 3,
-     "missingOriginal": 92,
+     "heldUnverified": 4,
+     "missingOriginal": 91,
      "stages": {
       "1": {
        "planned": 19,
@@ -73463,7 +73655,7 @@
       },
       {
        "assetKey": "Town/lisbon_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -82871,8 +83063,8 @@
      "portId": "nagasaki",
      "planned": 88,
      "registeredModelRights": 0,
-     "heldUnverified": 0,
-     "missingOriginal": 88,
+     "heldUnverified": 1,
+     "missingOriginal": 87,
      "stages": {
       "1": {
        "planned": 17,
@@ -83246,7 +83438,7 @@
       },
       {
        "assetKey": "Town/nagasaki_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -99097,8 +99289,8 @@
      "portId": "rouen",
      "planned": 89,
      "registeredModelRights": 0,
-     "heldUnverified": 0,
-     "missingOriginal": 89,
+     "heldUnverified": 1,
+     "missingOriginal": 88,
      "stages": {
       "1": {
        "planned": 18,
@@ -99478,7 +99670,7 @@
       },
       {
        "assetKey": "Town/rouen_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -103131,8 +103323,8 @@
      "portId": "seville",
      "planned": 86,
      "registeredModelRights": 0,
-     "heldUnverified": 1,
-     "missingOriginal": 85,
+     "heldUnverified": 2,
+     "missingOriginal": 84,
      "stages": {
       "1": {
        "planned": 17,
@@ -103512,7 +103704,7 @@
       },
       {
        "assetKey": "Town/seville_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -117770,8 +117962,8 @@
      "portId": "venice",
      "planned": 89,
      "registeredModelRights": 1,
-     "heldUnverified": 0,
-     "missingOriginal": 88,
+     "heldUnverified": 1,
+     "missingOriginal": 87,
      "stages": {
       "1": {
        "planned": 18,
@@ -118151,7 +118343,7 @@
       },
       {
        "assetKey": "Town/venice_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -118354,8 +118546,8 @@
      "portId": "veracruz",
      "planned": 92,
      "registeredModelRights": 77,
-     "heldUnverified": 1,
-     "missingOriginal": 14,
+     "heldUnverified": 2,
+     "missingOriginal": 13,
      "stages": {
       "1": {
        "planned": 21,
@@ -118799,7 +118991,7 @@
       },
       {
        "assetKey": "Town/veracruz_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -119538,8 +119730,8 @@
      "portId": "zanzibar",
      "planned": 81,
      "registeredModelRights": 0,
-     "heldUnverified": 0,
-     "missingOriginal": 81,
+     "heldUnverified": 1,
+     "missingOriginal": 80,
      "stages": {
       "1": {
        "planned": 16,
@@ -119895,7 +120087,7 @@
       },
       {
        "assetKey": "Town/zanzibar_street_lamp",
-       "connectionState": "EXACT_SOURCE_NOT_FOUND",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -131273,15 +131465,15 @@
    "knownSourceHashes": 2223
   },
   "sceneDatasetSources": {
-   "med_house_1": "NO_CC0_DATASET_MATCH",
-   "tropic_house_1": "NO_CC0_DATASET_MATCH",
-   "ottoman_house_1": "NO_CC0_DATASET_MATCH"
+   "malabar_house_1": "NO_CC0_DATASET_MATCH",
+   "swahili_house_1": "NO_CC0_DATASET_MATCH",
+   "china_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "50772566090",
+   "runId": "50774262846",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "50749504647",
@@ -131307,9 +131499,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "med_house_1": "NO_CC0_DATASET_MATCH",
-    "tropic_house_1": "NO_CC0_DATASET_MATCH",
-    "ottoman_house_1": "NO_CC0_DATASET_MATCH"
+    "malabar_house_1": "NO_CC0_DATASET_MATCH",
+    "swahili_house_1": "NO_CC0_DATASET_MATCH",
+    "china_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
