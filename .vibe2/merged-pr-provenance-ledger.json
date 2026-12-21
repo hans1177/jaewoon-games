@@ -625042,11 +625042,154 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ab5b4637d2d0f13c4295acbd",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20399",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "3597b4cfe60f9b16604ec98c145dd40eea1fb9b0",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20399,
+        "baseBranch": "main",
+        "headBranch": "claude/outfit-dye",
+        "baseSha": "3597b4cfe60f9b16604ec98c145dd40eea1fb9b0",
+        "headSha": "48b4a14626f76fbef88ca1b93498039dd7dce90d",
+        "mergeCommitSha": "1617a0344751260000623fa8c91521f4c9849313",
+        "mergedAt": "2026-12-21T16:41:26Z",
+        "authorLogin": "hans1177",
+        "titleHash": "0c71f0534cadc4d77e3d4a89b8c8c8b4fae6efa12a5eb52c5e009e0f4ddc1053",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/outfit-dye",
+        "candidateSha": "48b4a14626f76fbef88ca1b93498039dd7dce90d"
+      },
+      "changeStats": {
+        "changedFileCount": 16,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 659,
+        "deletedLineCount": 74,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/ships/grades.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Flags.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ShipRefitMount.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ships.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Flags.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ShipRefitMount.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ships.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20399",
+        "merge-commit:1617a0344751260000623fa8c91521f4c9849313",
+        "base-main:3597b4cfe60f9b16604ec98c145dd40eea1fb9b0"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4559
+    "total": 4560
   }
 }
