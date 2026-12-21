@@ -397443,14 +397443,45 @@
       "learningCandidate": true,
       "createdAt": "2026-12-21T10:50:59.455Z",
       "updatedAt": "2026-12-21T10:50:59.455Z"
+    },
+    {
+      "id": "sys-qa-source-sync-9d0fc73ff0eafb9caf35de61",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/assets_wanted.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:029386e6d8da2161e7e89347cd7937824ab30654",
+        "qa-auto-source-head:04e6d721ae387b3fc456d962ca127ed131140a08",
+        "qa-auto-source-blob:203b0f21a27a993a12d13009f476c8a3c4253caa:tools/devloop/assets_wanted.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-roblox-dedicated-experience.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49269869541",
-      "head": "c1af3604b79e7348fe9aa13ac1761cb1404d4e19",
-      "createdAt": "2026-12-14T10:54:36.000Z"
-    },
     {
       "runId": "49273721973",
       "head": "3f131b3c06297e77c6e6dd97bb38ee1829a12725",
@@ -398752,6 +398783,11 @@
       "createdAt": "2026-12-21T10:21:44.000Z"
     },
     {
+      "runId": "50781650897",
+      "head": "04e6d721ae387b3fc456d962ca127ed131140a08",
+      "createdAt": "2026-12-21T10:35:17.000Z"
+    },
+    {
       "runId": "50782016716",
       "head": "dc020b025e5bec82e07fce0467dfaaa0850746da",
       "createdAt": "2026-12-21T10:37:26.000Z"
@@ -398760,6 +398796,11 @@
       "runId": "50783092568",
       "head": "526c66a07578b499bda28d5c7b3815767444350d",
       "createdAt": "2026-12-21T10:43:57.000Z"
+    },
+    {
+      "runId": "50784829973",
+      "head": "60ebdbed6b9b37573cf8009082fd3a91c978ffb9",
+      "createdAt": "2026-12-21T10:54:31.000Z"
     }
   ]
 }
