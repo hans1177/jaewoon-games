@@ -2853,10 +2853,28 @@ def animal_source_practice():
         proof_path = model + ".license.json"
         if os.path.isfile(proof_path):
             proof = read_json(proof_path)
-            if (row.get("sourceSha256") and row.get("sourceSha256") == proof.get("sourceSha256")
-                    and row.get("assetType") == "Model" and row.get("license") == "CC0-1.0"
-                    and row.get("usePermissionGranted") is True and proof.get("discoveryCardId")):
+            if (not row.get("sourceSha256") or row.get("sourceSha256") != proof.get("sourceSha256")
+                    or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True):
+                continue
+            if row.get("license") == "CC0-1.0" and proof.get("discoveryCardId"):
                 acquired_cards.add(proof["discoveryCardId"])
+            elif (row.get("license") == "PROJECT_ORIGINAL_ART"
+                    and proof.get("license") == "PROJECT_ORIGINAL_ART"
+                    and proof.get("source") == "owner-directed-original-production"
+                    and proof.get("projectOriginal") is True and proof.get("targetAssetKey") == name
+                    and proof.get("registrationApproved") is True and proof.get("visualQualityApproved") is True):
+                # 이미 승인된 정확한 자체 원본은 외부 원본 재수집 대상으로 세지 않는다.
+                # 와피티로 등록된 유럽 엘크는 종 불일치로 계속 보류한다.
+                if name == "Animals/zoo_elk" and any(re.search(r"cervus\s+canadensis|wapiti",
+                        str(proof.get(field, "")), re.I) for field in ("scientificIdentity", "taxon")):
+                    continue
+                review = proof.get("sourceVisualContentReview", {})
+                if (review.get("reviewScope") == "SOURCE_REGISTRATION_ONLY"
+                        and review.get("targetAssetKey") == name
+                        and review.get("sourceSha256") == row["sourceSha256"]
+                        and review.get("registrationApproved") is True
+                        and review.get("subjectMatch") is True and review.get("uncertain") is False):
+                    acquired_cards.add(name.split("/", 1)[1])
     for card, name in discovery:
         if card not in acquired_cards:
             targets.setdefault(name, []).append(card)
