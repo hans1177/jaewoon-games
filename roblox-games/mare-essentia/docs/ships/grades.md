@@ -92,7 +92,7 @@
 - 제작기 `tools/vibe_ship_refit_kit.py`: 승인 V5 원본에서 포문마다 포신 위치(`<함종>_cannons_iron`의 덩어리별 중심·방향·길이)와 흘수선 위 선체 띠를 뽑는다.
 - 자산: `Naval/refitkit_cannon_<culverin|demi|carronade|steam_gun>` 4개(공용) + `Naval/refitkit_plate_<함종>` 31개(갈대배·아웃리거·바느질배 5척 제외).
 - 좌표: `Shared/ShipRefitKit.luau`(자동 생성, 기준 MeshPart 크기 비율) — 배율·모바일 모델과 무관.
-- 게임: `ShipRefitMount.apply`가 원래 포신을 숨기고 고른 포신을 모든 포문에 붙인다(컬버린 길고 가늘게, 데미 캐논 굵게, 카로네이드 짧고 뚱뚱하게, 증기포 황동+압력통). 보강은 선체 띠를 목재(1)·구리(2)·리벳 철판(3) 재질로 보인다. 항구·해전·조선소 미리보기 공통, 능력치·저장·가격 변경 없음.
+- 게임: `ShipRefitMount.apply`가 원래 포신을 숨기고 고른 포신을 모든 포문에 붙인다(컬버린 길고 가늘게, 데미 캐논 굵게, 카로네이드 짧고 뚱뚱하게, 증기포 황동+압력통). 보강은 선체 띠를 목재(1)·구리(2)·리벳 철판(3, 부식 금속) 재질로 보인다. 항구·해전·조선소 미리보기 공통, 능력치·저장·가격 변경 없음.
 - 등록된 `<함종>-refit-<대포>-p<단계>` 완성 모델이 있으면 그것이 우선(키트는 붙지 않음).
 - 검사: `tools/devloop/studio-scripts/mare-ship-refit-kit.json` (갈레온 3조합 근접 촬영·개수 기록).
 
