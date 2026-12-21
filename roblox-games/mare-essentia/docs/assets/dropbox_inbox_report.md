@@ -1,16 +1,16 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-20 15:57 UTC
+갱신: 2026-12-21 00:27 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 25 |
+| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 26 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 3 |
 | Animals | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED | 1 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
-| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 3 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 2 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -28,6 +28,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-21T00:27Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_cod.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
@@ -105,6 +106,5 @@
 | 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/camel.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID |
 | 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/turkey.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID |
-| 2026-12-20T04:01Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 156개; 겹친 점 많음 3660 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 172개; 겹친 점 많음 5580 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
