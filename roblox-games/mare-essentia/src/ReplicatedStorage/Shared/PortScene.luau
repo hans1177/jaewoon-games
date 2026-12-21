@@ -1105,15 +1105,8 @@ end
 
 -- [문화권 공통 대체 · 2026-11-28] 항구 전용 <항구>_<슬롯> 이 없으면 같은 문화권 공통 <문화권>_<슬롯> 을 쓴다.
 -- 주택·가로등·우물·시장·방앗간·광장·공방·가판대만. 대표 경관(landmark)은 다른 곳 것을 쓰지 않는다(사칭 금지).
--- [소품 수 줄이기] 항구 전용 → 문화권 → 문화권 묶음(6) 순서로 같은 슬롯을 찾는다.
+-- [소품 수 줄이기] 항구 전용 → 문화권 → 문화권 묶음(6, PortCultures.PROP_GROUP) 순서로 같은 슬롯을 찾는다.
 -- 가판대는 품목(116종)을 진열 계열(10종)로 묶어 묶음 × 계열 60개로 181항구 전부를 덮는다.
-local PROP_GROUP = {
-	britain = "west", brick = "west", nordic = "west", hanse = "west", france = "west", stone = "west", north = "west",
-	italy = "south", iberia = "south", med = "south", colonial = "south", creole = "south",
-	desert = "levant", ottoman = "levant",
-	tropic = "tropical", swahili = "tropical", malabar = "tropical", pacific = "tropical", wafrica = "tropical",
-	china = "eastasia", korea = "eastasia", seasia = "eastasia", japan = "japan",
-}
 local STALL_FAMILY_WORDS = {
 	{ "barrel", { "wine", "beer", "rum", "sake", "oil" } },
 	{ "cloth", { "silk", "cloth", "cotton", "wool", "linen", "carpet", "dye", "indigo" } },
@@ -1144,7 +1137,7 @@ function PortScene.cultureSlot(name: string?): string?
 	if string.find(slot, "landmark", 1, true) then return name end
 	local alt = tostring(currentKey) .. "_" .. slot
 	if AssetIds["Town/" .. alt] then return alt end
-	local group = PROP_GROUP[tostring(currentKey)]
+	local group = Cultures.PROP_GROUP[tostring(currentKey)]
 	if group then
 		local groupSlot = if string.sub(slot, 1, 6) == "stall_" then "stall_" .. stallFamily(string.sub(slot, 7)) else slot
 		local shared = group .. "_" .. groupSlot
