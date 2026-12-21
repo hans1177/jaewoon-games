@@ -1,6 +1,7 @@
 -- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)
 return {
 	["Animals/alpaca"] = 81128871258566,
+	["Animals/am_bald_eagle"] = 110052600643567,
 	["Animals/am_beaver"] = 124109464998106,
 	["Animals/am_bison"] = 76146317940697,
 	["Animals/am_condor"] = 117187266815123,
@@ -64,6 +65,7 @@ return {
 	["Animals/zoo_dolphin"] = 71922578661563,
 	["Animals/zoo_flying_fish"] = 98921748909592,
 	["Animals/zoo_gannet"] = 79859230712933,
+	["Animals/zoo_giant_panda"] = 77876041367947,
 	["Animals/zoo_herring"] = 75096106466267,
 	["Animals/zoo_hippo"] = 105879123247510,
 	["Animals/zoo_komodo"] = 130245801511331,
