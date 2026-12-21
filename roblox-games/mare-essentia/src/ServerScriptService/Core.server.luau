@@ -1814,7 +1814,7 @@ local function onInvoke(player, action, payload)
 		end
 		local captain = state.captain
 		local localFit = game.GameId == 0 and game:GetService("RunService"):IsStudio()
-		if not captain or captain.step ~= "done" or not captain.portrait
+		if not captain or S.Intro.step(state) ~= "done" or not captain.portrait
 			or (not session.canSave and not localFit) or session.saveSuperseded or session.closing then
 			return roomReply(false, "저장할 수 있는 선장으로 접속한 뒤 선택해 주세요.")
 		end
