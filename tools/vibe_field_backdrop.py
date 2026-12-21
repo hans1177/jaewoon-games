@@ -1,0 +1,521 @@
+"""Vibe field backdrop generator (Blender 4.2, headless).
+
+Builds one horizon landscape per exploration site for Mare Essentia `Terrain/field_<site>.glb`.
+The game places this model ~400 studs away at ~85 studs wide, so the priorities are a readable,
+site-specific silhouette, natural colour and clean shading, inside a small mobile budget.
+
+All colour is baked into textures (no material colour factors): Roblox imports texture maps
+reliably, while flat glTF colour factors arrive grey/white.
+
+Run:
+  blender -b --factory-startup --python tools/vibe_field_backdrop.py -- \
+      --site antwerp_willow_river --archetype river_forest --out build/field --preview
+"""
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Vector
+
+# ---------------------------------------------------------------- noise ---
+
+
+_M32 = np.uint64(0xFFFFFFFF)
+
+
+def _hash2(ix, iy, seed):
+    """Vectorised integer hash -> [0, 1]. uint64 arithmetic wraps, which is what we want."""
+    with np.errstate(over="ignore"):
+        h = (ix.astype(np.uint64) * np.uint64(374761393) + iy.astype(np.uint64) * np.uint64(668265263)
+             + np.uint64((seed * 2654435761) & 0xFFFFFFFF)) & _M32
+        h = ((h ^ (h >> np.uint64(13))) * np.uint64(1274126177)) & _M32
+        h = (h ^ (h >> np.uint64(16))) & np.uint64(0xFFFFFF)
+    return h.astype(np.float64) / float(0xFFFFFF)
+
+
+def value_noise(x, y, seed):
+    """Smooth value noise on numpy arrays."""
+    x = np.asarray(x, dtype=np.float64)
+    y = np.asarray(y, dtype=np.float64)
+    x0 = np.floor(x).astype(np.int64)
+    y0 = np.floor(y).astype(np.int64)
+    fx = x - x0
+    fy = y - y0
+    sx = fx * fx * (3 - 2 * fx)
+    sy = fy * fy * (3 - 2 * fy)
+    h = _hash2
+    v00 = h(x0, y0, seed)
+    v10 = h(x0 + 1, y0, seed)
+    v01 = h(x0, y0 + 1, seed)
+    v11 = h(x0 + 1, y0 + 1, seed)
+    a = v00 + (v10 - v00) * sx
+    b = v01 + (v11 - v01) * sx
+    return a + (b - a) * sy
+
+
+def fbm(x, y, seed, octaves=5, lac=2.0, gain=0.5):
+    total = np.zeros_like(x, dtype=np.float64)
+    amp, freq, norm = 1.0, 1.0, 0.0
+    for o in range(octaves):
+        total += amp * value_noise(x * freq, y * freq, seed + o * 17)
+        norm += amp
+        amp *= gain
+        freq *= lac
+    return total / norm
+
+
+def ridged(x, y, seed, octaves=5):
+    total = np.zeros_like(x, dtype=np.float64)
+    amp, freq, norm = 1.0, 1.0, 0.0
+    for o in range(octaves):
+        n = 1.0 - np.abs(value_noise(x * freq, y * freq, seed + 101 + o * 31) * 2 - 1)
+        total += amp * n * n
+        norm += amp
+        amp *= 0.5
+        freq *= 2.1
+    return total / norm
+
+
+def smoothstep(e0, e1, v):
+    t = np.clip((v - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# ------------------------------------------------------------ archetypes ---
+# World units: X across the horizon (-W/2..W/2), Y depth (0 = front, D = back), Z up.
+W, D = 100.0, 60.0
+
+PALETTES = {
+    # grass, dry grass, dirt, rock, sand, snow, water_shallow, water_deep, leaf, leaf2, bark
+    "temperate": dict(grass=(86, 120, 58), dry=(140, 140, 82), dirt=(110, 88, 62), rock=(122, 118, 110), sand=(196, 182, 140),
+                      snow=(236, 238, 240), wsh=(92, 140, 150), wdp=(40, 78, 98), leaf=(62, 98, 46), leaf2=(92, 122, 58), bark=(84, 66, 50)),
+    "willow": dict(grass=(96, 128, 62), dry=(150, 148, 92), dirt=(104, 86, 60), rock=(120, 116, 108), sand=(188, 176, 136),
+                   snow=(236, 238, 240), wsh=(96, 132, 128), wdp=(46, 80, 86), leaf=(110, 140, 70), leaf2=(140, 160, 86), bark=(96, 82, 64)),
+    "mediterranean": dict(grass=(128, 134, 72), dry=(176, 160, 104), dirt=(150, 118, 82), rock=(208, 198, 176), sand=(222, 206, 166),
+                          snow=(236, 238, 240), wsh=(70, 170, 180), wdp=(26, 92, 132), leaf=(72, 98, 52), leaf2=(104, 116, 66), bark=(92, 76, 58)),
+    "volcanic": dict(grass=(104, 118, 62), dry=(150, 136, 92), dirt=(92, 74, 62), rock=(78, 70, 66), sand=(120, 104, 90),
+                     snow=(214, 210, 206), wsh=(70, 130, 150), wdp=(30, 70, 100), leaf=(66, 92, 50), leaf2=(98, 114, 60), bark=(80, 64, 52)),
+}
+
+
+def heights_river_forest(X, Y, seed):
+    # Low rolling banks; a river winds from left to right through the middle ground.
+    base = fbm(X / 38, Y / 38, seed) * 5.0 + fbm(X / 12, Y / 12, seed + 5, 4) * 1.2
+    back = smoothstep(D * 0.55, D, Y) * 7.0 * fbm(X / 25, Y / 25, seed + 9)
+    cy = D * 0.42 + np.sin(X / 17 + seed) * 6 + np.sin(X / 7.3) * 1.5
+    dist = np.abs(Y - cy)
+    channel = (1 - smoothstep(2.5, 7.5, dist)) * 3.2
+    h = base + back - channel
+    return h, dict(water=0.6, river_center=cy)
+
+
+def heights_coast_cliff(X, Y, seed):
+    # Pale limestone headland rising from the sea; sea in front, scrub on top.
+    shore = D * 0.28 + np.sin(X / 13 + seed) * 4 + fbm(X / 9, Y / 9, seed, 3) * 5
+    land = smoothstep(shore - 1.0, shore + 7.0, Y) ** 1.6
+    plateau = 8 + fbm(X / 30, Y / 30, seed + 3) * 6 + ridged(X / 16, Y / 16, seed) * 5
+    talus = (1 - smoothstep(shore, shore + 3, Y)) * smoothstep(shore - 4, shore, Y) * 1.2
+    h = land * plateau + talus - (1 - smoothstep(shore - 4, shore, Y)) * 2.5
+    # Calanque inlet: a narrow cove cut into the cliff.
+    inlet = np.exp(-((X - 12) ** 2) / 30) * smoothstep(D * 0.75, shore.mean(), Y)
+    h = h - inlet * 9 * land
+    return h, dict(water=0.3, strata=True)
+
+
+def heights_volcano(X, Y, seed):
+    cx, cy = 4.0, D * 0.62
+    r = np.sqrt((X - cx) ** 2 + ((Y - cy) * 1.15) ** 2)
+    cone = np.clip(1 - r / 50, 0, 1) ** 1.5 * 24
+    crater = np.exp(-(r / 5.0) ** 2) * 5
+    gullies = ridged(np.arctan2(Y - cy, X - cx) * 6, r / 8, seed) * np.clip(1 - r / 40, 0, 1) * 4
+    plain = fbm(X / 30, Y / 30, seed + 2) * 3
+    h = cone - crater + gullies + plain
+    return h, dict(water=-99, ash=True, center=(cx, cy))
+
+
+ARCHETYPES = {
+    "river_forest": dict(fn=heights_river_forest, palette="willow", trees=95, tree_kind="willow", rocks=8),
+    "coast_cliff": dict(fn=heights_coast_cliff, palette="mediterranean", trees=55, tree_kind="pine", rocks=14),
+    "volcano": dict(fn=heights_volcano, palette="volcanic", trees=50, tree_kind="broadleaf", rocks=10),
+}
+
+# --------------------------------------------------------------- texture ---
+
+
+PLANAR_V = 0.75  # planar top-down map uses v 0..0.75, the cliff strip uses v 0.75..1
+
+
+def bake_color(fn, seed, pal, info, res=1024):
+    """Planar colour map (u=x, v=y) from height, slope and noise, plus a cliff strip (u=x, v=z)."""
+    rows = int(res * PLANAR_V)
+    ys, xs = np.mgrid[0:rows, 0:res]
+    X = (xs / (res - 1) - 0.5) * W
+    Y = (ys / (rows - 1)) * D
+    H, _ = fn(X, Y, seed)
+    gy, gx = np.gradient(H, D / rows, W / res)
+    slope = np.sqrt(gx * gx + gy * gy)
+    c = lambda k: np.array(pal[k], dtype=np.float64) / 255.0
+    n1 = fbm(X / 6, Y / 6, seed + 40, 4)[..., None]
+    n2 = fbm(X / 1.6, Y / 1.6, seed + 41, 3)[..., None]
+    grass = c("grass") * (0.82 + 0.3 * n1) + (c("dry") - c("grass")) * smoothstep(0.55, 0.8, n1) * 0.7
+    col = grass
+    rockiness = smoothstep(0.55, 1.1, slope)[..., None]
+    rock = c("rock") * (0.78 + 0.34 * n2)
+    if info.get("strata"):
+        bands = (0.5 + 0.5 * np.sin(H * 1.7 + n1[..., 0] * 3))[..., None]
+        rock = rock * (0.86 + 0.16 * bands)
+    col = col * (1 - rockiness) + rock * rockiness
+    wl = info.get("water", -99)
+    beach = (1 - smoothstep(wl + 0.2, wl + 1.6, H))[..., None]
+    col = col * (1 - beach) + c("sand") * (0.9 + 0.15 * n2) * beach
+    if info.get("ash"):
+        upper = smoothstep(8, 17, H)[..., None]
+        col = col * (1 - upper) + (c("rock") * (0.85 + 0.25 * n2)) * upper
+        rim = smoothstep(17, 20, H)[..., None]
+        col = col * (1 - rim * 0.5) + c("dirt") * 0.6 * rim * 0.5
+    # cavity darkening: valleys a little darker, ridges a little lighter
+    blur = fbm(X / 3, Y / 3, seed + 60, 2)
+    lap = (np.roll(H, 3, 0) + np.roll(H, -3, 0) + np.roll(H, 3, 1) + np.roll(H, -3, 1) - 4 * H)
+    cav = np.clip(lap * 0.35, -0.12, 0.12)[..., None]
+    col = col * (1 - cav) * (0.97 + 0.06 * blur[..., None])
+    # Cliff strip: rock seen from the side, with horizontal strata and weathering streaks.
+    srows = res - rows
+    zs, xs2 = np.mgrid[0:srows, 0:res]
+    SX = (xs2 / (res - 1) - 0.5) * W
+    SZ = zs / (srows - 1) * info["zrange"][1] + (1 - zs / (srows - 1)) * info["zrange"][0]
+    sn = fbm(SX / 2.5, SZ / 0.9, seed + 90, 4)[..., None]
+    streak = fbm(SX / 0.7, SZ / 9, seed + 91, 3)[..., None]
+    strip = c("rock") * (0.72 + 0.3 * sn) * (0.9 + 0.14 * streak)
+    if info.get("strata"):
+        strip = strip * (0.88 + 0.14 * (0.5 + 0.5 * np.sin(SZ * 2.3 + sn[..., 0] * 4)))[..., None]
+    top_moss = smoothstep(info["zrange"][1] * 0.8, info["zrange"][1], SZ)[..., None]
+    strip = strip * (1 - top_moss * 0.5) + c("grass") * 0.8 * top_moss * 0.5
+    return np.clip(np.concatenate([col, strip], axis=0), 0, 1)
+
+
+def image_from_array(name, arr):
+    h, w, _ = arr.shape
+    img = bpy.data.images.new(name, width=w, height=h, alpha=False)
+    rgba = np.concatenate([arr, np.ones((h, w, 1))], axis=2).astype(np.float32)
+    # Blender pixel rows go bottom-up; our v increases with Y (towards the back) so keep as is.
+    img.pixels.foreach_set(rgba.ravel())
+    img.pack()
+    return img
+
+
+def textured_material(name, img, rough=0.9):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.interpolation = "Linear"
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = rough
+    return m
+
+# ----------------------------------------------------------------- meshes ---
+
+
+def terrain_mesh(fn, seed, nx=101, ny=61):
+    xs = np.linspace(-W / 2, W / 2, nx)
+    ys = np.linspace(0, D, ny)
+    X, Y = np.meshgrid(xs, ys)
+    H, info = fn(X, Y, seed)
+    # Taper the edges into the ground so the backdrop sits on the game's voxel hill.
+    edge = np.minimum.reduce([smoothstep(-W / 2, -W / 2 + 6, X), smoothstep(W / 2, W / 2 - 6, X),
+                              smoothstep(D, D - 5, Y)])
+    H = H * edge - (1 - edge) * 2.0
+    info["zrange"] = (float(H.min()), float(H.max()))
+    info["edge"] = edge
+    z0, z1 = info["zrange"]
+    # Cliff faces are chosen from a smoothed slope so the rock/grass boundary is a clean line, not teeth.
+    Hs = H.copy()
+    for _ in range(3):
+        Hs = (Hs + np.roll(Hs, 1, 0) + np.roll(Hs, -1, 0) + np.roll(Hs, 1, 1) + np.roll(Hs, -1, 1)) / 5
+    gy, gx = np.gradient(Hs, ys[1] - ys[0], xs[1] - xs[0])
+    cell_slope = np.sqrt(gx * gx + gy * gy)
+    me = bpy.data.meshes.new("terrain")
+    bm = bmesh.new()
+    verts = [[bm.verts.new((X[j, i], Y[j, i], H[j, i])) for i in range(nx)] for j in range(ny)]
+    uv = bm.loops.layers.uv.new("UVMap")
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            f = bm.faces.new((verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]))
+            steep = cell_slope[j:j + 2, i:i + 2].mean() > 1.15
+            for loop in f.loops:
+                p = loop.vert.co
+                if steep:
+                    loop[uv].uv = ((p.x + W / 2) / W, PLANAR_V + (1 - PLANAR_V) * (p.z - z0) / max(1e-3, z1 - z0))
+                else:
+                    loop[uv].uv = ((p.x + W / 2) / W, PLANAR_V * p.y / D)
+            f.smooth = True
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("Terrain", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob, H, info, xs, ys
+
+
+def height_at(H, xs, ys, x, y):
+    i = int(np.clip((x - xs[0]) / (xs[-1] - xs[0]) * (len(xs) - 1), 0, len(xs) - 1))
+    j = int(np.clip((y - ys[0]) / (ys[-1] - ys[0]) * (len(ys) - 1), 0, len(ys) - 1))
+    return float(H[j, i])
+
+
+def atlas_image(pal):
+    """4x4 swatch atlas for vegetation and rocks with gentle noise inside each swatch."""
+    res, cells = 128, 4
+    rng = np.random.default_rng(7)
+    keys = ["leaf", "leaf2", "bark", "rock", "dry", "grass", "dirt", "sand", "leaf3"]
+    arr = np.zeros((res, res, 3))
+    cs = res // cells
+    for k, key in enumerate(keys):
+        cx, cy = k % cells, k // cells
+        base = np.array(pal.get(key, pal["leaf"])) / 255.0
+        if key == "leaf3":
+            base = np.array(pal["leaf"]) / 255.0 * 0.72
+        noise = rng.normal(0, 0.04, (cs, cs, 1))
+        arr[cy * cs:(cy + 1) * cs, cx * cs:(cx + 1) * cs] = np.clip(base * (1 + noise), 0, 1)
+    return arr, {key: ((k % cells + 0.5) / cells, (k // cells + 0.5) / cells) for k, key in enumerate(keys)}
+
+
+def blob(bm, uvl, center, radius, squash, rng, uvxy, subdiv=2, jitter=0.22):
+    geom = bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)["verts"]
+    for v in geom:
+        d = v.co.normalized()
+        n = 1 + jitter * (rng.random() * 2 - 1)
+        v.co = Vector((d.x * radius * n, d.y * radius * n, d.z * radius * squash * n)) + Vector(center)
+    faces = {f for v in geom for f in v.link_faces}
+    for f in faces:
+        f.smooth = True
+        for loop in f.loops:
+            loop[uvl].uv = uvxy
+
+
+def trunk(bm, uvl, base, height, radius, uvxy, lean=(0, 0)):
+    res = bmesh.ops.create_cone(bm, cap_ends=False, segments=6, radius1=radius, radius2=radius * 0.6, depth=height)
+    for v in res["verts"]:
+        t = (v.co.z + height / 2) / height
+        v.co = Vector((v.co.x + lean[0] * t * height, v.co.y + lean[1] * t * height, v.co.z + height / 2)) + Vector(base)
+    for f in {f for v in res["verts"] for f in v.link_faces}:
+        f.smooth = True
+        for loop in f.loops:
+            loop[uvl].uv = uvxy
+
+
+def vegetation(H, xs, ys, info, arch, pal, seed):
+    rng = np.random.default_rng(seed)
+    # Roblox caps triangles per mesh, so vegetation is split into strips across the horizon.
+    bins = 4
+    bms = [bmesh.new() for _ in range(bins)]
+    uvls = [b.loops.layers.uv.new("UVMap") for b in bms]
+
+    def strip_for(x):
+        k = int(np.clip((x + W / 2) / W * bins, 0, bins - 1))
+        return bms[k], uvls[k]
+    _, swatch = atlas_image(pal)
+    placed, tries = 0, 0
+    wl = info.get("water", -99)
+    target = int(arch["trees"] * 1.5)
+    while placed < target and tries < target * 40:
+        tries += 1
+        x = rng.uniform(-W / 2 + 8, W / 2 - 8)
+        y = rng.uniform(D * 0.12, D * 0.92)
+        z = height_at(H, xs, ys, x, y)
+        zx = height_at(H, xs, ys, x + 1, y) - z
+        zy = height_at(H, xs, ys, x, y + 1) - z
+        if z < wl + 0.8 or math.hypot(zx, zy) > 0.9:
+            continue
+        if info.get("ash") and z > 9:
+            continue
+        # clump: favour existing neighbourhoods via noise threshold
+        if value_noise(np.array([x / 9]), np.array([y / 9]), seed + 77)[0] < 0.42:
+            continue
+        s = rng.uniform(0.75, 1.3) * 0.5
+        bm, uvl = strip_for(x)
+        kind = arch["tree_kind"]
+        greens = [swatch["leaf"], swatch["leaf2"], swatch["leaf3"]]
+        g = greens[int(rng.integers(0, 3))]
+        if kind == "willow":
+            trunk(bm, uvl, (x, y, z - 0.2), 2.6 * s, 0.28 * s, swatch["bark"], lean=(rng.uniform(-.15, .15), 0))
+            # weeping crown: a rounded top with curtains hanging to the ground on all sides
+            blob(bm, uvl, (x, y, z + 3.3 * s), 1.7 * s, 0.75, rng, g, subdiv=1, jitter=0.15)
+            for k in range(5):
+                a = k / 5 * math.tau + rng.uniform(-.3, .3)
+                blob(bm, uvl, (x + math.cos(a) * 1.3 * s, y + math.sin(a) * 1.1 * s, z + 2.0 * s), 0.85 * s, 2.0, rng,
+                     greens[(k + 1) % 3], subdiv=1, jitter=0.2)
+        elif kind == "pine":
+            trunk(bm, uvl, (x, y, z - 0.2), 3.4 * s, 0.22 * s, swatch["bark"], lean=(rng.uniform(-.25, .25), rng.uniform(-.1, .1)))
+            # umbrella pine: tall bare trunk, wide flat crown made of a few lobes
+            for k in range(4):
+                a = k / 4 * math.tau + rng.uniform(-.4, .4)
+                blob(bm, uvl, (x + math.cos(a) * 0.9 * s + 0.4 * s, y + math.sin(a) * 0.7 * s, z + 3.5 * s),
+                     1.15 * s, 0.42, rng, greens[k % 3], subdiv=1, jitter=0.18)
+        else:
+            trunk(bm, uvl, (x, y, z - 0.2), 2.2 * s, 0.26 * s, swatch["bark"])
+            for k in range(4):
+                blob(bm, uvl, (x + rng.uniform(-.9, .9) * s, y + rng.uniform(-.7, .7) * s, z + (2.2 + rng.uniform(0, 1.1)) * s),
+                     rng.uniform(0.9, 1.3) * s, 0.85, rng, greens[(k + int(rng.integers(0, 3))) % 3], subdiv=1, jitter=0.22)
+        placed += 1
+    rocks = 0
+    while rocks < arch["rocks"]:
+        x = rng.uniform(-W / 2 + 6, W / 2 - 6)
+        y = rng.uniform(D * 0.15, D * 0.9)
+        z = height_at(H, xs, ys, x, y)
+        if z < wl + 0.3:
+            continue
+        s = rng.uniform(0.6, 1.8) * 0.6
+        bm, uvl = strip_for(x)
+        blob(bm, uvl, (x, y, z + 0.1 * s), s, 0.6, rng, swatch["rock"], subdiv=1, jitter=0.35)
+        rocks += 1
+    obs = []
+    for k, b in enumerate(bms):
+        if not b.faces:
+            b.free()
+            continue
+        me = bpy.data.meshes.new(f"vegetation_{k}")
+        b.to_mesh(me)
+        b.free()
+        ob = bpy.data.objects.new(f"Vegetation{k + 1}", me)
+        bpy.context.scene.collection.objects.link(ob)
+        obs.append(ob)
+    return obs, placed
+
+
+def water_mesh(level, pal, H=None, xs=None, ys=None, edge=None):
+    if level < -50:
+        return None
+    me = bpy.data.meshes.new("water")
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    cache = {}
+
+    def vert(i, j):
+        if (i, j) not in cache:
+            cache[(i, j)] = bm.verts.new((xs[i], ys[j], level))
+        return cache[(i, j)]
+    cells = 0
+    for j in range(len(ys) - 1):
+        for i in range(len(xs) - 1):
+            corner = H[j:j + 2, i:i + 2]
+            if corner.min() < level and edge[j:j + 2, i:i + 2].min() > 0.35:
+                f = bm.faces.new((vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)))
+                for loop in f.loops:
+                    loop[uvl].uv = (0.5, float(np.clip(loop.vert.co.y / D, 0.02, 0.98)))
+                cells += 1
+    if not cells:
+        bm.free()
+        return None
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("Water", me)
+    bpy.context.scene.collection.objects.link(ob)
+    res = 64
+    v = np.linspace(0, 1, res)[:, None, None]
+    sh, dp = np.array(pal["wsh"]) / 255.0, np.array(pal["wdp"]) / 255.0
+    arr = np.broadcast_to(sh * (1 - v) + dp * v, (res, res, 3)).copy()
+    ob.data.materials.append(textured_material("water_mat", image_from_array("water_tex", arr), rough=0.25))
+    return ob
+
+# ---------------------------------------------------------------- preview ---
+
+
+def preview(objs, out_png, far=True):
+    scene = bpy.context.scene
+    cam = bpy.data.objects.new("PreviewCam", bpy.data.cameras.new("PreviewCam"))
+    scene.collection.objects.link(cam)
+    if far:  # the game's horizon view: low and distant, whole model in frame
+        cam.location = (0, -265, 16)
+        cam.data.lens = 85
+        target = Vector((0, D * 0.5, 7))
+    else:
+        cam.location = (-20, -62, 34)
+        cam.data.lens = 35
+        target = Vector((0, D * 0.45, 4))
+    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.data.clip_end = 2000
+    scene.camera = cam
+    sun = bpy.data.objects.get("PreviewSun")
+    if not sun:
+        sun = bpy.data.objects.new("PreviewSun", bpy.data.lights.new("PreviewSun", "SUN"))
+        sun.data.energy = 3.2
+        sun.data.angle = math.radians(3)
+        sun.rotation_euler = (math.radians(55), math.radians(8), math.radians(-35))
+        scene.collection.objects.link(sun)
+    world = bpy.data.worlds.new("sky")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.42, 0.62, 0.9, 1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.9
+    scene.world = world
+    r = scene.render
+    r.engine = "CYCLES"
+    scene.cycles.samples = 24
+    scene.cycles.device = "CPU"
+    scene.view_settings.view_transform = "AgX"
+    r.resolution_x, r.resolution_y = 1100, 520
+    r.filepath = str(out_png)
+    bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(cam)
+
+
+# ------------------------------------------------------------------ main ---
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--site", required=True)
+    ap.add_argument("--archetype", required=True, choices=sorted(ARCHETYPES))
+    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--out", default="build/field")
+    ap.add_argument("--preview", action="store_true")
+    a = ap.parse_args(argv)
+    seed = a.seed if a.seed is not None else sum(ord(ch) * (i + 1) for i, ch in enumerate(a.site)) % 9973
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    arch = ARCHETYPES[a.archetype]
+    pal = PALETTES[arch["palette"]]
+    fn = arch["fn"]
+
+    ter, H, info, xs, ys = terrain_mesh(fn, seed)
+    col = bake_color(fn, seed, pal, info)
+    ter.data.materials.append(textured_material("terrain_mat", image_from_array("terrain_tex", col)))
+    vegs, trees = vegetation(H, xs, ys, info, arch, pal, seed)
+    atlas, _ = atlas_image(pal)
+    veg_mat = textured_material("vegetation_mat", image_from_array("vegetation_tex", atlas), rough=0.8)
+    for v in vegs:
+        v.data.materials.append(veg_mat)
+    wat = water_mesh(info.get("water", -99), pal, H, xs, ys, info["edge"])
+    objs = [o for o in [ter, *vegs, wat] if o]
+
+    # Y-up glTF; pivot at the bottom centre of the front edge, as the game grounds the model.
+    glb = out / f"field_{a.site}.glb"
+    for o in objs:
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True,
+                              export_materials="EXPORT", export_image_format="JPEG", export_jpeg_quality=88,
+                              export_apply=True)
+    per_mesh = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}
+    tris = sum(per_mesh.values())
+    report = dict(site=a.site, archetype=a.archetype, seed=seed, triangles=tris, trees=trees,
+                  bytes=glb.stat().st_size, meshes=len(objs), maxMeshTriangles=max(per_mesh.values()))
+    # Roblox mesh import limit: keep every single mesh under 20k triangles.
+    if report["maxMeshTriangles"] > 20000:
+        print("VIBE_FIELD_BACKDROP_FAILED=mesh over 20000 triangles " + json.dumps(per_mesh))
+        sys.exit(1)
+    if a.preview:
+        preview(objs, out / f"field_{a.site}_far.png", far=True)
+        preview(objs, out / f"field_{a.site}_near.png", far=False)
+    (out / f"field_{a.site}.json").write_text(json.dumps(report))
+    print("VIBE_FIELD_BACKDROP=" + json.dumps(report, separators=(",", ":")))
+
+
+main()

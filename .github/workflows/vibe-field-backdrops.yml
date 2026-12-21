@@ -1,0 +1,116 @@
+# 바이브 지상 원경 생성기 (오너 지시 2026-12-21: 바이브 엔진 자체 제작, 건축물 제외 자연 경관부터).
+# tools/vibe_field_backdrop.py 를 블렌더 4.2 LTS 헤드리스로 돌려 field_<지점>.glb 와 미리보기 2장을 만든다.
+# 결과는 1일 만료 Actions 결과물로만 남긴다. 등록·게임 연결·main 변경은 하지 않는다(별도 단계).
+name: Vibe Field Backdrops
+run-name: Vibe Field Backdrops · ${{ inputs.sites }}
+on:
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: '지점:유형 목록, 쉼표 구분 (예: antwerp_willow_river:river_forest,vesuvius_slopes:volcano)'
+        required: true
+        type: string
+      preview:
+        description: '미리보기 렌더 포함'
+        required: false
+        default: true
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: vibe-field-backdrops
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.split.outputs.shards }}
+    steps:
+      - id: split
+        env:
+          SITES: ${{ inputs.sites }}
+        run: |
+          set -euo pipefail
+          # 최대 6개 묶음으로 나눠 병렬 실행한다. 이름은 소문자·숫자·밑줄만 허용.
+          python3 - <<'PY'
+          import json, os, re
+          items = [s.strip() for s in os.environ["SITES"].split(",") if s.strip()]
+          for s in items:
+              if not re.fullmatch(r"[a-z0-9_]+:[a-z_]+", s):
+                  raise SystemExit("BAD_SITE_SPEC " + s)
+          n = min(6, max(1, len(items)))
+          shards = [",".join(items[i::n]) for i in range(n)]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("shards=" + json.dumps([s for s in shards if s]) + "\n")
+          PY
+  build:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    env:
+      VIBE_BLENDER_VERSION: '4.2.3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/vibe_field_backdrop.py
+          sparse-checkout-cone-mode: false
+      - name: Restore cached Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-lts
+          key: blender-${{ env.VIBE_BLENDER_VERSION }}-linux-x64
+      - name: Install Blender LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=2 -qq update >/dev/null || true
+          sudo apt-get -o Acquire::Retries=2 -qq install -y --no-install-recommends libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libegl1 >/dev/null
+          dir="$HOME/blender-lts"
+          if [[ ! -x "$dir/blender" ]]; then
+            name="blender-${VIBE_BLENDER_VERSION}-linux-x64"
+            base="https://download.blender.org/release/Blender${VIBE_BLENDER_VERSION%.*}"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name.tar.xz" "$base/$name.tar.xz"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/blender.sha256" "$base/blender-${VIBE_BLENDER_VERSION}.sha256"
+            want=$(awk -v f="$name.tar.xz" '$2==f{print $1}' "$RUNNER_TEMP/blender.sha256")
+            have=$(sha256sum "$RUNNER_TEMP/$name.tar.xz" | cut -d' ' -f1)
+            if [[ -z "$want" || "$want" != "$have" ]]; then echo "BLENDER_SHA256_MISMATCH"; exit 1; fi
+            mkdir -p "$dir"
+            tar -xJf "$RUNNER_TEMP/$name.tar.xz" -C "$dir" --strip-components=1
+          fi
+          printf 'VIBE_BLENDER_BINARY=%s\n' "$dir/blender" >> "$GITHUB_ENV"
+      - name: Generate backdrops
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+          PREVIEW: ${{ inputs.preview }}
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/field"
+          mkdir -p "$out"
+          fail=0
+          IFS=',' read -ra items <<< "$SHARD"
+          for item in "${items[@]}"; do
+            site="${item%%:*}"; arch="${item##*:}"
+            flags=()
+            [ "$PREVIEW" = "true" ] && flags+=(--preview)
+            if ! "$VIBE_BLENDER_BINARY" --background --factory-startup --disable-autoexec --python-exit-code 1 --threads 0 \
+                --python tools/vibe_field_backdrop.py -- --site "$site" --archetype "$arch" --out "$out" "${flags[@]}" \
+                > "$out/$site.log" 2>&1; then
+              echo "::error::VIBE_FIELD_FAILED $site"; tail -n 15 "$out/$site.log"; fail=1
+            fi
+            grep -h '^VIBE_FIELD_BACKDROP' "$out/$site.log" || true
+          done
+          echo "VIBE_SHARD_DIR=$out" >> "$GITHUB_ENV"
+          exit $fail
+      - name: Keep results for one day
+        if: ${{ always() && env.VIBE_SHARD_DIR != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vibe-field-${{ strategy.job-index }}
+          path: ${{ env.VIBE_SHARD_DIR }}
+          retention-days: 1
