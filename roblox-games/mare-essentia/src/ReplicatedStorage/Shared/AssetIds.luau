@@ -2,6 +2,7 @@
 return {
 	["Animals/alpaca"] = 81128871258566,
 	["Animals/am_beaver"] = 124109464998106,
+	["Animals/am_bison"] = 76146317940697,
 	["Animals/am_condor"] = 117187266815123,
 	["Animals/am_flamingo_carib"] = 112985947106142,
 	["Animals/am_hummingbird"] = 80921906607462,

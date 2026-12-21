@@ -3921,7 +3921,8 @@ def render_animal_review_candidates(report, out):
                 ("sourcePreview", "lastSourcePreview",
                  ("RENDERED_AWAITING_VISUAL_REVIEW", "RENDER_FAILED_RETRY")),
                 ("qualityCandidate", "lastQualityCandidate",
-                 ("QUALITY_CANDIDATE_RETRY_REQUIRED", "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON"))):
+                 ("QUALITY_CANDIDATE_RETRY_REQUIRED", "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
+                  "FORMAT_CANDIDATE_RENDERED_AWAITING_SOURCE_REVIEW"))):
             latest = old.get(live_key, {})
             historical = old.get(history_key, {})
             for evidence, run_id in ((latest, last.get("runId", "")),
@@ -3937,7 +3938,8 @@ def render_animal_review_candidates(report, out):
                 record = {k: evidence[k] for k in ("state", "sourceMemberSha256", "triangles",
                           "trianglesBefore", "trianglesAfter", "sha256", "bytes", "failureReason",
                           "frames", "renderer", "originalPreserved",
-                          "structureFindings", "structureMeasurement", "nativeImageCheck") if k in evidence}
+                          "structureFindings", "structureMeasurement", "nativeImageCheck", "method",
+                          "repairedFields", "jointCount", "animationCount", "createdEpoch") if k in evidence}
                 record.update(runId=run_id, historicalOnly=True, registrationApproved=False,
                               visualQualityApproved=False, nativeRuntimeVerified=False)
                 row[history_key] = record
@@ -4042,6 +4044,16 @@ def render_animal_review_candidates(report, out):
     # 기존 원본 자체의 실패는 별도로 남기고 승인·수리 완료로 표시하지 않는다.
     deferred = []
     for row in list(retry):
+        last_format = row.get("lastQualityCandidate", {})
+        epoch = last_format.get("createdEpoch")
+        if (last_format.get("state") == "FORMAT_CANDIDATE_RENDERED_AWAITING_SOURCE_REVIEW"
+                and len(row["modelMembers"]) == 1
+                and last_format.get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
+                and type(epoch) in (int, float) and 0 <= time.time() - epoch < 172800):
+            retry.remove(row)
+            deferred.append(row)
+            print("MARE_ANIMAL_FORMAT_CANDIDATE_RECENT", row["name"])
+            continue
         if (row.get("directModel") is True
                 or row.get("priorRenderFailureReason") != "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"):
             continue
@@ -4308,6 +4320,62 @@ def render_animal_review_candidates(report, out):
                                     "scriptLine": int(locations[-1]) if locations else None}
                         row["sourcePreview"]["failureDiagnostic"] = evidence
                         print("MARE_ANIMAL_RENDER_DIAGNOSTIC", row["name"], json.dumps(evidence, sort_keys=True))
+                        # 원본 가져오기 실패 중 실제 시간 경계 표기 오류만 원본과 분리해 복구한다.
+                        if (evidence["stage"] == "IMPORT" and row.get("projectOriginal") is True
+                                and row.get("sourceProvenanceVerified") is True
+                                and row.get("directModel") is True and not row.get("sceneKind")
+                                and member["format"] == "GLB" and row.get("license") == "CC0-1.0"):
+                            from glb_tool import Glb
+                            original = Glb(data)
+                            before_binary = original.bin
+                            fields = original.repair_animation_time_bounds()
+                            if fields:
+                                derived = original.to_bytes()
+                                digest = hashlib.sha256(derived).hexdigest()
+                                geometry = inspect_held_animal_glb(data)
+                                if (len(derived) > 5_000_000 or digest == member["sha256"]
+                                        or Glb(derived).bin != before_binary
+                                        or inspect_held_animal_glb(derived) != geometry):
+                                    raise ValueError("SOURCE_PREVIEW_FORMAT_REPAIR_STRUCTURE")
+                                with open(quality_path, "xb") as handle:
+                                    handle.write(derived)
+                                quality_dir = os.path.join(frame_dir, "quality")
+                                candidate_audit_path = os.path.join(temp, "quality-audit.json")
+                                subprocess.run([blender, "--background", "--factory-startup", "--disable-autoexec", *thread_args,
+                                                "--python-exit-code", "1", "--python", os.path.abspath("tools/vibe_mesh_audit.py"),
+                                                "--", "--input", quality_path, "--output", candidate_audit_path,
+                                                "--source-preview-dir", quality_dir], cwd=temp, env=safe_env,
+                                               timeout=min(600, max(1, int(render_deadline - time.monotonic()))),
+                                               check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                checked = read_json(candidate_audit_path)
+                                candidate_preview = checked["sourcePreview"]
+                                frames = candidate_preview["frames"]
+                                if (candidate_preview["sourceSha256"] != digest or len(frames) != 3
+                                        or {f["name"] for f in frames} != {"front.png", "rear.png", "side.png"}
+                                        or checked["triangles"] != geometry["triangles"]
+                                        or sum(a["bones"] for a in checked["armatures"]) != geometry["jointCount"]
+                                        or len(checked["actions"]) != geometry["animationCount"]):
+                                    raise ValueError("SOURCE_PREVIEW_FORMAT_REPAIR_EVIDENCE")
+                                for frame in frames:
+                                    with open(os.path.join(quality_dir, frame["name"]), "rb") as handle:
+                                        blob = handle.read(5_000_001)
+                                    if (len(blob) != frame["bytes"] or not 128 <= len(blob) <= 5_000_000
+                                            or not blob.startswith(b"\x89PNG\r\n\x1a\n")
+                                            or hashlib.sha256(blob).hexdigest() != frame["sha256"]):
+                                        raise ValueError("SOURCE_PREVIEW_FORMAT_REPAIR_FRAME")
+                                row["qualityCandidate"] = {
+                                    "state": "FORMAT_CANDIDATE_RENDERED_AWAITING_SOURCE_REVIEW",
+                                    "sourceMemberSha256": member["sha256"], "sha256": digest,
+                                    "bytes": len(derived), "method": "ANIMATION_TIME_BOUNDS_ARRAY",
+                                    "repairedFields": len(fields), "createdEpoch": int(time.time()),
+                                    "trianglesBefore": geometry["triangles"], "trianglesAfter": geometry["triangles"],
+                                    "jointCount": geometry["jointCount"], "animationCount": geometry["animationCount"],
+                                    "artifactDirectory": key + "/quality", "frames": frames,
+                                    "registrationApproved": False, "visualQualityApproved": False,
+                                    "nativeRuntimeVerified": False, "originalPreserved": True}
+                                row["sourcePreview"].update(state="RENDER_FAILED_RETRY", failureReason=reason)
+                                print("MARE_ANIMAL_FORMAT_CANDIDATE_RENDERED", row["name"], len(fields))
+                                return
                         raise ValueError(reason)
                 audit = read_json(audit_path)
                 preview = audit["sourcePreview"]

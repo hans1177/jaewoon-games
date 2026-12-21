@@ -2,6 +2,7 @@
 -- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)
 return {
 	["Animals/am_beaver"] = { assetId = 124109464998106, sourceSha256 = "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9", usePermissionGranted = true },
+	["Animals/am_bison"] = { assetId = 76146317940697, sourceSha256 = "a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317", usePermissionGranted = true },
 	["Animals/am_condor"] = { assetId = 117187266815123, sourceSha256 = "079a0a3598c87d99dfaaa208343ad784f4a80ef8e9fdfc14255f50af33f295ef", usePermissionGranted = true },
 	["Animals/am_flamingo_carib"] = { assetId = 112985947106142, sourceSha256 = "70b95a97807f4ff17a70731a16ebb8ad2a42a0fa4436546ac130cc525df95b07", usePermissionGranted = true },
 	["Animals/am_hummingbird"] = { assetId = 80921906607462, sourceSha256 = "3898813568e396de51dc2d321848e4f96882e5ad583b107fed669cf1513ad934", usePermissionGranted = true },
