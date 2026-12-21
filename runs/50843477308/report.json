@@ -1,0 +1,121 @@
+{
+ "sourceRevision": "de99154c0d69a5be3d22a1a53c594837bab9e686",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  }
+ ],
+ "errors": [
+  "step2:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 2,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35049
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 22660
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 45040
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 33,
+  "completedSteps": 3,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 8,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 2,
+  "type": "luau",
+  "elapsedMs": 45030,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-7704",
+  "sourceRevision": "de99154c0d69a5be3d22a1a53c594837bab9e686",
+  "startedAt": "2026-12-21T16:22:01.552Z",
+  "endedAt": "2026-12-21T16:23:45.154Z",
+  "durationSeconds": 103.15,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "32240/2063",
+  "bytes": 1125250,
+  "sha256": "21ef44d639b58fbc713b5ad779f7c92812096b765de87a820719b546b851bfec",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.822
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.871
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 58.531
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     2
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 30,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

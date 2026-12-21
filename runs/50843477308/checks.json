@@ -1,42 +1,55 @@
 {
-  "runId": "50833863229",
+  "runId": "50843477308",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-  "scriptSha256": "2b5a26cdf4d5c45890b35150edb4b997ba41fc1fae6e53d83c721bb948db5624",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "a91dcfb901d6701b6dfa05ea378855e7f938a16f",
-  "result": "PASS",
+  "sourceRevision": "de99154c0d69a5be3d22a1a53c594837bab9e686",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50833863229",
+    "name": "studio-frames-50843477308",
     "retentionDays": 1,
-    "runId": "50833863229"
+    "runId": "50843477308"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "d0592b2c9f5faff747be3e787253c41807194d2b",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "de3b0f4a96ed19564676c4a10b41202b3254a426",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 44,
-    "completedSteps": 44,
+    "plannedSteps": 33,
+    "completedSteps": 3,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 9,
-    "capturedFrames": 9,
-    "abortedEarly": false
+    "plannedFrames": 8,
+    "capturedFrames": 0,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step2:MCP timeout: tools/call"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          2
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 30,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "a91dcfb901d6701b6dfa05ea378855e7f938a16f",
+    "sourceRevision": "de99154c0d69a5be3d22a1a53c594837bab9e686",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -53,7 +66,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "20592fc98c0706b2001376b5ea6194c0263297ed",
+        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
         "requirement": "시설 메뉴 실제 전환",
         "marker": "QA_REAL_TAB_CLICK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -73,7 +86,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "20592fc98c0706b2001376b5ea6194c0263297ed",
+        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
         "requirement": "메뉴 도크와 탭 도달성",
         "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -408,489 +421,233 @@
       "step": 2,
       "type": "luau",
       "name": "",
-      "status": "PASS",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "galleon-carronade-p3-side",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-carronade-p3-side-0.jpg"
-      ]
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "room-look-curls-copper",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "capture",
-      "name": "galleon-carronade-p3-other",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-carronade-p3-other-0.jpg"
-      ]
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "room-look-long-snow",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "galleon-carronade-p3-gun",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-carronade-p3-gun-0.jpg"
-      ]
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "room-look-buns-honey",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 17,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 18,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "room-look-braid-ebony",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 20,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 21,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "room-look-tricorn",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 23,
-      "type": "capture",
-      "name": "galleon-culverin-p2-side",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-culverin-p2-side-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 24,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "room-look-feather",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 26,
-      "type": "capture",
-      "name": "galleon-culverin-p2-other",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-culverin-p2-other-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 27,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 28,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "room-look-gat",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 29,
-      "type": "capture",
-      "name": "galleon-culverin-p2-gun",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-culverin-p2-gun-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 30,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "room-look-turban",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 32,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "capture",
-      "name": "galleon-steam_gun-p1-side",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-steam_gun-p1-side-0.jpg"
-      ]
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "capture",
-      "name": "galleon-steam_gun-p1-other",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-steam_gun-p1-other-0.jpg"
-      ]
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "capture",
-      "name": "galleon-steam_gun-p1-gun",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-steam_gun-p1-gun-0.jpg"
-      ]
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "galleon-carronade-p3-gun-0.jpg",
-      "sha256": "cdbbf8b3a759711075a72614d19aa94d107a1f895cd16f726ce34f567e9cbefd",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    },
-    {
-      "name": "galleon-carronade-p3-other-0.jpg",
-      "sha256": "01a601f147184cb9e32be34a2c7d613929c11f8aa020eb46b8a9cfc3436a18b5",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    },
-    {
-      "name": "galleon-carronade-p3-side-0.jpg",
-      "sha256": "f54e4c21d635120d8e3aa602b2b6ca2e0c3749a5b7ad1379897ca0333d80571a",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    },
-    {
-      "name": "galleon-culverin-p2-gun-0.jpg",
-      "sha256": "688a2699110882da391e2fad9009efc33a31a077d5f8b0429a159494e37fcc28",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    },
-    {
-      "name": "galleon-culverin-p2-other-0.jpg",
-      "sha256": "3fbfd4d6413ca2df3550a8173cc405eeae3caf376fbe93dd779ca09f142312b4",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    },
-    {
-      "name": "galleon-culverin-p2-side-0.jpg",
-      "sha256": "403aee453956b1458284e2b571fb1d8e4de9d7b88894a717e9ca640792d49d2e",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    },
-    {
-      "name": "galleon-steam_gun-p1-gun-0.jpg",
-      "sha256": "9dae1b07bd28227b54a1f9347299152c052027fdbc9359674025480a71091ddc",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    },
-    {
-      "name": "galleon-steam_gun-p1-other-0.jpg",
-      "sha256": "af1c64538ff7c6d06a07a0743bc8d2f7693029d6573f01a9ec58ba87eaad492d",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    },
-    {
-      "name": "galleon-steam_gun-p1-side-0.jpg",
-      "sha256": "2eb8513e4089eb19a0998b68da8fb5ca0dff15e274ad40bf2cd5d66e9d18217c",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 9,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 9,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "galleon-carronade-p3-gun-0.jpg",
-        "bytes": 333871,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-carronade-p3-other-0.jpg",
-        "bytes": 414685,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-carronade-p3-side-0.jpg",
-        "bytes": 395760,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-culverin-p2-gun-0.jpg",
-        "bytes": 88583,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-culverin-p2-other-0.jpg",
-        "bytes": 421832,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-culverin-p2-side-0.jpg",
-        "bytes": 363143,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-steam_gun-p1-gun-0.jpg",
-        "bytes": 104969,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-steam_gun-p1-other-0.jpg",
-        "bytes": 424747,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-steam_gun-p1-side-0.jpg",
-        "bytes": 369913,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "50842327521"
 }

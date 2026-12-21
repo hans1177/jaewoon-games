@@ -58,6 +58,33 @@
       "path": "runs/50839729809"
     },
     {
+      "runId": "50843477308",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+      "portBatch": null,
+      "at": "2026-12-21T16:24:49.215Z",
+      "sourceRevision": "de99154c0d69a5be3d22a1a53c594837bab9e686",
+      "captureArtifact": {
+        "name": "studio-frames-50843477308",
+        "retentionDays": 1,
+        "runId": "50843477308"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 33,
+        "completedSteps": 3,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 8,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/50843477308"
+    },
+    {
       "runId": "50842327521",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50837643142"
-    },
-    {
-      "runId": "50833863229",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-      "portBatch": null,
-      "at": "2026-12-21T15:32:00.238Z",
-      "sourceRevision": "a91dcfb901d6701b6dfa05ea378855e7f938a16f",
-      "captureArtifact": {
-        "name": "studio-frames-50833863229",
-        "retentionDays": 1,
-        "runId": "50833863229"
-      },
-      "result": "PASS",
-      "frames": 9,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 44,
-        "completedSteps": 44,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 9,
-        "capturedFrames": 9,
-        "abortedEarly": false
-      },
-      "path": "runs/50833863229"
     },
     {
       "runId": "50194232188",
