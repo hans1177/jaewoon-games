@@ -100,7 +100,69 @@ PALETTES = {
                           snow=(236, 238, 240), wsh=(70, 170, 180), wdp=(26, 92, 132), leaf=(72, 98, 52), leaf2=(104, 116, 66), bark=(92, 76, 58)),
     "volcanic": dict(grass=(104, 118, 62), dry=(150, 136, 92), dirt=(92, 74, 62), rock=(78, 70, 66), sand=(120, 104, 90),
                      snow=(214, 210, 206), wsh=(70, 130, 150), wdp=(30, 70, 100), leaf=(66, 92, 50), leaf2=(98, 114, 60), bark=(80, 64, 52)),
+    "nordic": dict(grass=(78, 104, 66), dry=(132, 126, 88), dirt=(96, 82, 66), rock=(104, 106, 108), sand=(176, 168, 140),
+                   snow=(238, 242, 246), wsh=(70, 104, 118), wdp=(30, 56, 72), leaf=(40, 70, 48), leaf2=(56, 86, 56), bark=(72, 58, 48)),
+    "tropical": dict(grass=(70, 128, 52), dry=(150, 150, 80), dirt=(124, 88, 58), rock=(100, 96, 86), sand=(226, 208, 160),
+                     snow=(236, 238, 240), wsh=(64, 186, 176), wdp=(20, 100, 140), leaf=(44, 110, 46), leaf2=(84, 140, 54), bark=(104, 84, 62)),
+    "arid": dict(grass=(150, 140, 86), dry=(196, 168, 112), dirt=(176, 132, 88), rock=(168, 120, 86), sand=(222, 190, 136),
+                 snow=(236, 238, 240), wsh=(70, 160, 170), wdp=(28, 90, 120), leaf=(96, 110, 60), leaf2=(124, 126, 70), bark=(110, 86, 62)),
+    "savanna": dict(grass=(170, 156, 84), dry=(200, 176, 108), dirt=(160, 110, 72), rock=(150, 120, 96), sand=(214, 186, 134),
+                    snow=(236, 238, 240), wsh=(80, 150, 150), wdp=(30, 84, 100), leaf=(84, 108, 52), leaf2=(110, 124, 60), bark=(96, 74, 56)),
+    "alpine": dict(grass=(92, 120, 70), dry=(140, 134, 96), dirt=(110, 96, 80), rock=(118, 116, 116), sand=(170, 162, 140),
+                   snow=(240, 244, 248), wsh=(80, 130, 150), wdp=(34, 70, 96), leaf=(46, 76, 52), leaf2=(62, 92, 58), bark=(76, 62, 50)),
 }
+
+
+def heights_fields(X, Y, seed):
+    # Cultivated valley: gentle slopes with crop rows; hills behind.
+    h = fbm(X / 40, Y / 40, seed) * 4 + smoothstep(D * 0.6, D, Y) * 9 * fbm(X / 22, Y / 22, seed + 4)
+    return h, dict(water=-99, rows=True)
+
+
+def heights_savanna(X, Y, seed):
+    # Open grassland with scattered granite kopjes and a far escarpment.
+    kop = np.maximum(fbm(X / 7, Y / 7, seed + 8) - 0.62, 0) * 22
+    h = fbm(X / 40, Y / 40, seed) * 3 + kop + smoothstep(D * 0.7, D, Y) * 8 * ridged(X / 25, Y / 25, seed + 2)
+    return h, dict(water=-99)
+
+
+def heights_mountain(X, Y, seed):
+    ridge = ridged(X / 26, Y / 22, seed) * 26 + fbm(X / 12, Y / 12, seed + 2) * 4
+    h = ridge * smoothstep(D * 0.15, D * 0.75, Y) + fbm(X / 30, Y / 30, seed + 3) * 3
+    return h, dict(water=-99, snow_line=21)
+
+
+def heights_dunes(X, Y, seed):
+    warp = fbm(X / 20, Y / 20, seed + 7) * 8
+    dunes = (0.5 + 0.5 * np.sin((X + warp) / 6.5 + np.sin(Y / 11) * 2)) ** 2 * 4.5
+    h = dunes * smoothstep(D * 0.05, D * 0.4, Y) + fbm(X / 35, Y / 35, seed) * 6 * smoothstep(D * 0.5, D, Y)
+    return h, dict(water=-99, dunes=True)
+
+
+def heights_wetland(X, Y, seed):
+    # Flat marsh / salt pans / lagoon: water channels threading low islands.
+    n = fbm(X / 14, Y / 14, seed) - 0.5
+    h = n * 2.4 + fbm(X / 4, Y / 4, seed + 3, 3) * 0.5 + smoothstep(D * 0.75, D, Y) * 3
+    return h, dict(water=0.05, marsh=True)
+
+
+def heights_islands(X, Y, seed):
+    bumps = np.maximum(fbm(X / 16, Y / 16, seed) - 0.5, 0) * 30 + ridged(X / 10, Y / 10, seed + 6) * 2
+    h = bumps * smoothstep(D * 0.1, D * 0.35, Y) - 2.2 + smoothstep(D * 0.7, D, Y) * 6
+    return h, dict(water=0.0)
+
+
+def heights_fjord(X, Y, seed):
+    walls = (np.abs(X + np.sin(Y / 9) * 6) / (W / 2)) ** 1.1 * 22 + ridged(X / 14, Y / 18, seed) * 6
+    h = walls * smoothstep(D * 0.0, D * 0.25, Y) - 3 + smoothstep(D * 0.75, D, Y) * 10
+    return h, dict(water=0.0, strata=True, snow_line=27)
+
+
+def heights_jungle(X, Y, seed):
+    h = fbm(X / 22, Y / 22, seed) * 9 + ridged(X / 14, Y / 14, seed + 3) * 5 * smoothstep(D * 0.4, D, Y)
+    cy = D * 0.3 + np.sin(X / 13 + seed) * 4
+    h = h - (1 - smoothstep(1.5, 5, np.abs(Y - cy))) * 4
+    return h, dict(water=0.8)
 
 
 def heights_river_forest(X, Y, seed):
@@ -142,6 +204,14 @@ ARCHETYPES = {
     "river_forest": dict(fn=heights_river_forest, palette="willow", trees=95, tree_kind="willow", rocks=8),
     "coast_cliff": dict(fn=heights_coast_cliff, palette="mediterranean", trees=55, tree_kind="pine", rocks=14),
     "volcano": dict(fn=heights_volcano, palette="volcanic", trees=50, tree_kind="broadleaf", rocks=10),
+    "fields": dict(fn=heights_fields, palette="temperate", trees=30, tree_kind="cypress", rocks=4),
+    "mountain": dict(fn=heights_mountain, palette="alpine", trees=70, tree_kind="conifer", rocks=16),
+    "dunes": dict(fn=heights_dunes, palette="arid", trees=8, tree_kind="palm", rocks=6),
+    "wetland": dict(fn=heights_wetland, palette="temperate", trees=26, tree_kind="broadleaf", rocks=2),
+    "islands": dict(fn=heights_islands, palette="nordic", trees=40, tree_kind="conifer", rocks=18),
+    "fjord": dict(fn=heights_fjord, palette="nordic", trees=60, tree_kind="conifer", rocks=12),
+    "jungle": dict(fn=heights_jungle, palette="tropical", trees=110, tree_kind="palm_mix", rocks=6, tree_scale=1.5, clump=0.25),
+    "savanna": dict(fn=heights_savanna, palette="savanna", trees=22, tree_kind="acacia", rocks=10),
 }
 
 # --------------------------------------------------------------- texture ---
@@ -170,9 +240,33 @@ def bake_color(fn, seed, pal, info, res=1024):
         bands = (0.5 + 0.5 * np.sin(H * 1.7 + n1[..., 0] * 3))[..., None]
         rock = rock * (0.86 + 0.16 * bands)
     col = col * (1 - rockiness) + rock * rockiness
+    if info.get("rows"):
+        # field parcels with rows in alternating directions and crop colours
+        px = np.floor((X + fbm(X / 20, Y / 20, seed + 5) * 10) / 14)
+        py = np.floor((Y + fbm(X / 18, Y / 18, seed + 6) * 6) / 9)
+        parcel = _hash2(px.astype(np.int64), py.astype(np.int64), seed)
+        angle = parcel * np.pi
+        stripes = 0.5 + 0.5 * np.sin((X * np.cos(angle) + Y * np.sin(angle)) * 3.2)
+        crop_a = np.array(pal.get("crop", (128, 112, 152))) / 255.0  # lavender by default
+        crop = np.where((parcel < 0.35)[..., None], crop_a, np.where((parcel < 0.7)[..., None], c("dry"), c("grass") * 1.05))
+        flat = (1 - smoothstep(0.25, 0.5, slope))[..., None] * (1 - smoothstep(D * 0.55, D * 0.7, Y))[..., None]
+        field = crop * (0.84 + 0.18 * stripes[..., None]) + c("dirt") * 0.15 * (1 - stripes[..., None])
+        col = col * (1 - flat) + field * flat
+    if info.get("dunes"):
+        ripple = 0.5 + 0.5 * np.sin((X + Y * 0.4) * 2.4 + n2[..., 0] * 3)
+        sandc = c("sand") * (0.86 + 0.12 * ripple[..., None] + 0.1 * n1)
+        col = sandc * (1 - rockiness * 0.5) + rock * rockiness * 0.5
+    if "snow_line" in info:
+        snow = smoothstep(info["snow_line"] - 3, info["snow_line"] + 2, H + n1[..., 0] * 5)[..., None]
+        snow = snow * (1 - smoothstep(1.4, 2.2, slope))[..., None]
+        col = col * (1 - snow) + c("snow") * (0.92 + 0.08 * n2) * snow
     wl = info.get("water", -99)
     beach = (1 - smoothstep(wl + 0.2, wl + 1.6, H))[..., None]
-    col = col * (1 - beach) + c("sand") * (0.9 + 0.15 * n2) * beach
+    shore = c("sand") * (0.9 + 0.15 * n2)
+    if info.get("marsh"):
+        beach = (1 - smoothstep(wl + 0.05, wl + 0.5, H))[..., None]
+        shore = (c("grass") * 0.7 + c("dry") * 0.3) * (0.8 + 0.3 * n2)  # reed beds
+    col = col * (1 - beach) + shore * beach
     if info.get("ash"):
         upper = smoothstep(8, 17, H)[..., None]
         col = col * (1 - upper) + (c("rock") * (0.85 + 0.25 * n2)) * upper
@@ -336,9 +430,9 @@ def vegetation(H, xs, ys, info, arch, pal, seed):
         if info.get("ash") and z > 9:
             continue
         # clump: favour existing neighbourhoods via noise threshold
-        if value_noise(np.array([x / 9]), np.array([y / 9]), seed + 77)[0] < 0.42:
+        if value_noise(np.array([x / 9]), np.array([y / 9]), seed + 77)[0] < arch.get("clump", 0.42):
             continue
-        s = rng.uniform(0.75, 1.3) * 0.5
+        s = rng.uniform(0.75, 1.3) * 0.5 * arch.get("tree_scale", 1.0)
         bm, uvl = strip_for(x)
         kind = arch["tree_kind"]
         greens = [swatch["leaf"], swatch["leaf2"], swatch["leaf3"]]
@@ -358,6 +452,27 @@ def vegetation(H, xs, ys, info, arch, pal, seed):
                 a = k / 4 * math.tau + rng.uniform(-.4, .4)
                 blob(bm, uvl, (x + math.cos(a) * 0.9 * s + 0.4 * s, y + math.sin(a) * 0.7 * s, z + 3.5 * s),
                      1.15 * s, 0.42, rng, greens[k % 3], subdiv=1, jitter=0.18)
+        elif kind == "conifer":
+            trunk(bm, uvl, (x, y, z - 0.2), 1.2 * s, 0.2 * s, swatch["bark"])
+            h0 = rng.uniform(4.2, 6.0) * s
+            for k in range(4):  # stacked narrowing tiers -> spire silhouette
+                t = k / 4
+                blob(bm, uvl, (x, y, z + 1.0 * s + t * h0), (1.15 - t * 0.85) * s, 0.9, rng, greens[k % 3], subdiv=1, jitter=0.12)
+        elif kind == "cypress":
+            trunk(bm, uvl, (x, y, z - 0.2), 0.8 * s, 0.18 * s, swatch["bark"])
+            blob(bm, uvl, (x, y, z + 3.0 * s), 0.7 * s, 4.2, rng, swatch["leaf3"], subdiv=1, jitter=0.1)
+        elif kind in ("palm", "palm_mix") and (kind == "palm" or rng.random() < 0.45):
+            lean = (rng.uniform(-.3, .3), rng.uniform(-.2, .2))
+            hgt = rng.uniform(4.5, 6.5) * s
+            trunk(bm, uvl, (x, y, z - 0.2), hgt, 0.16 * s, swatch["bark"], lean=lean)
+            top = (x + lean[0] * hgt, y + lean[1] * hgt, z + hgt - 0.2)
+            for k in range(6):  # fronds: flat drooping ellipsoids radiating from the crown
+                a = k / 6 * math.tau
+                blob(bm, uvl, (top[0] + math.cos(a) * 1.1 * s, top[1] + math.sin(a) * 1.1 * s, top[2] - 0.25 * s),
+                     0.95 * s, 0.22, rng, greens[k % 3], subdiv=1, jitter=0.15)
+        elif kind == "acacia":
+            trunk(bm, uvl, (x, y, z - 0.2), 2.8 * s, 0.2 * s, swatch["bark"], lean=(rng.uniform(-.2, .2), 0))
+            blob(bm, uvl, (x, y, z + 3.0 * s), 2.2 * s, 0.28, rng, greens[int(rng.integers(0, 3))], subdiv=1, jitter=0.15)
         else:
             trunk(bm, uvl, (x, y, z - 0.2), 2.2 * s, 0.26 * s, swatch["bark"])
             for k in range(4):
@@ -473,6 +588,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", required=True)
     ap.add_argument("--archetype", required=True, choices=sorted(ARCHETYPES))
+    ap.add_argument("--palette", choices=sorted(PALETTES), default=None)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", default="build/field")
     ap.add_argument("--preview", action="store_true")
@@ -482,7 +598,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     arch = ARCHETYPES[a.archetype]
-    pal = PALETTES[arch["palette"]]
+    pal = PALETTES[a.palette or arch["palette"]]
     fn = arch["fn"]
 
     ter, H, info, xs, ys = terrain_mesh(fn, seed)
@@ -505,7 +621,7 @@ def main():
                               export_apply=True)
     per_mesh = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}
     tris = sum(per_mesh.values())
-    report = dict(site=a.site, archetype=a.archetype, seed=seed, triangles=tris, trees=trees,
+    report = dict(site=a.site, archetype=a.archetype, palette=a.palette or arch["palette"], seed=seed, triangles=tris, trees=trees,
                   bytes=glb.stat().st_size, meshes=len(objs), maxMeshTriangles=max(per_mesh.values()))
     # Roblox mesh import limit: keep every single mesh under 20k triangles.
     if report["maxMeshTriangles"] > 20000:
