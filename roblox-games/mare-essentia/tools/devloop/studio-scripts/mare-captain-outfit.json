@@ -39,7 +39,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction') local x=r:InvokeServer('EquipWardrobe',{id='harbor_evening'}) task.wait(2.5) local c=game.Players.LocalPlayer.Character local s=r:InvokeServer('State',{}) local w=s and s.view and s.view.wardrobe local own='' if w and w.Entries then for _,e in ipairs(w.Entries) do own=own..e.id..'='..tostring(e.owned)..'/'..tostring(e.canEquip)..' ' end end return 'OUTFIT harbor_evening ok='..tostring(x and x.ok)..' msg='..tostring(x and x.message)..' worn='..tostring(c and c:GetAttribute('MareWardrobeEquipped'))..' '..own"
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction') local x=r:InvokeServer('EquipWardrobe',{id='harbor_evening'}) task.wait(2.5) local c=game.Players.LocalPlayer.Character local s=r:InvokeServer('State',{}) local w=s and s.view and s.view.wardrobe local own='' if w and w.Entries then for _,e in ipairs(w.Entries) do own=own..e.id..'='..tostring(e.owned)..'/'..tostring(e.canEquip)..' ' end end local o=c and c:FindFirstChild('CaptainOutfit') local diag=tostring(o and o:GetAttribute('MareOutfitPieceDiag')) return 'OUTFIT harbor_evening diag='..diag..' ok='..tostring(x and x.ok)..' msg='..tostring(x and x.message)..' worn='..tostring(c and c:GetAttribute('MareWardrobeEquipped'))..' '..own"
  },
  {
   "type": "wait",

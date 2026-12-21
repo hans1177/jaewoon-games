@@ -472,8 +472,19 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 			part.CFrame = target.CFrame * (root.CFrame * rest[target]):ToObjectSpace(part.CFrame)
 			local rgb = slot.rgb
 			local raw = part.Color
-			if rgb and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
-				and part.TextureID == "" and part.MaterialVariant == "" and not part:FindFirstChildOfClass("SurfaceAppearance") then
+			local appearance = part:FindFirstChildOfClass("SurfaceAppearance")
+			if not copy:GetAttribute("MareOutfitPieceDiag") then
+				-- Studio 진단: 흰색 원인(재질·텍스처·SurfaceAppearance·수입 색)을 첫 조각에서 기록한다.
+				copy:SetAttribute("MareOutfitPieceDiag", string.format("%s mat=%s tex=%s sa=%s mv=%s rgb=%d,%d,%d", part.Name, part.Material.Name,
+					tostring(part.TextureID ~= ""), tostring(appearance ~= nil), tostring(part.MaterialVariant ~= ""),
+					math.floor(raw.R * 255 + .5), math.floor(raw.G * 255 + .5), math.floor(raw.B * 255 + .5)))
+			end
+			if rgb and appearance and part.TextureID == "" then
+				-- 수입기가 흰 SurfaceAppearance를 붙인 경우: 바탕 지도에 원래 천색을 곱한다(지도는 그대로).
+				local sc = appearance.Color
+				if sc.R >= 0.94 and sc.G >= 0.94 and sc.B >= 0.94 then appearance.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3]) end
+			end
+			if rgb and part.TextureID == "" and part.MaterialVariant == "" and not appearance then
 				-- Studio 실측(run 50837643142): 색 배율만 있는 원본(텍스처 없음)이 기본 회색이 아니라 흰색으로 수입돼
 				-- 연회복이 하얗게 보였다. 기본 회색과 흰색 둘 다 원래 천색으로 복원한다.
 				local defaultGray = math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255
