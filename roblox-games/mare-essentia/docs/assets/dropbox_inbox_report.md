@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-21 06:56 UTC
+갱신: 2026-12-21 10:44 UTC
 
 ## 전체 대기·재검사
 
@@ -8,8 +8,8 @@
 |---|---|---:|
 | Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 27 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 3 |
-| Animals | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED | 1 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -27,6 +27,7 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-21T10:44Z | `/Vibe2Transfer/inbox/Animals/zoo_elk.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-21T06:55Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1개; 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 필수 애니 이름 없음: Walk, Attack, Hit, Death (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-21T01:09Z | `/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T01:09Z | `/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
@@ -43,7 +44,6 @@
 | 2026-12-20T15:11Z | `/Vibe2Transfer/inbox/Animals/zoo_salmon.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:11Z | `/Vibe2Transfer/inbox/Animals/pac_platypus.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T14:37Z | `/Vibe2Transfer/inbox/Animals/am_moose.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-20T14:37Z | `/Vibe2Transfer/inbox/Animals/zoo_elk.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED |
 | 2026-12-20T14:37Z | `/Vibe2Transfer/inbox/Animals/am_macaw.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T14:10Z | `/Vibe2Transfer/inbox/Animals/pac_tasmanian_devil.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T13:50Z | `/Vibe2Transfer/inbox/Animals/zoo_sperm_whale.glb` | 후보 반입 | 경고 3: 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Idle, Walk, Attack, Hit, Death (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
