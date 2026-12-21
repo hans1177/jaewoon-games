@@ -145,7 +145,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_cod` `1cebdb983ea2279c055af6e9c0364e2101a0d546765f03903b56de457a8d3621`
 - `Animals/zoo_dugong` `1448c09486dd571b79c662e5956c3bef89a6efbb38b9c95eadfd8c0d1fdd9e61`
 - `Animals/zoo_elk` `ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1`
-- `Animals/zoo_herring` `36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8`
+- `Animals/zoo_herring` `5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99`
 - `Animals/zoo_hippo` `654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657`
 - `Animals/zoo_komodo` `f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d`
 - `Animals/zoo_macaque` `5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3`
@@ -170,6 +170,13 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_flying_fish` `3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a`
 - `Animals/zoo_crab_hermit` `5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42`
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->
+
+2026-12-21 오너 승인: 청어의 기존 자체 원본 표면 이음새 55곳을 보정한 정확한 신규 해시만 공개 검수 대상으로 교체한다. 이미 등록된 원본은 덮어쓰지 않고, 미등록 보류본만 새 원본·출처 쌍으로 교체한다. 과거 원본의 계보는 기존 Git 이력에서 해당 바이트와 증빙을 읽어 확인하며 별도 백업 파일을 만들지 않는다. 다음 목록은 **계보 확인 전용**이며 신규 반입·등록 승인 목록이 아니다.
+
+<!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_BEGIN -->
+- `Animals/zoo_herring` `36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8` `741540dfd29bcc33ac777d63442481e6ccbece0e`
+- `Animals/zoo_salmon` `27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44` `fcd376cc46ebd74ea82e7cd2622cbc4b6fa2559f`
+<!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_END -->
 
 #### 자체 제작 가축 등록 (중앙 619 예외)
 - 기존 가축 등록과 위 2026-12-20 오너 공개 검수 허용 목록의 정확한 정본 해시만 동일 기존 등록기에 연결한다. 기본 가축 전용 규격은 `Animals/goat.glb`, `Animals/camel.glb`, `Animals/turkey.glb`에 유지한다. 자체 원본은 `PROJECT_ORIGINAL_ART`, 출처 `owner-directed-original-production`, 오너 지시 날짜 `2026-12-14`, 실제 제작 도구·날짜·대상 키·해시·크기·리그/삼각면 증빙을 기록한다. 외부 입력 없는 자체 원본만 이 경로에 해당한다.
