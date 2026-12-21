@@ -81,7 +81,7 @@ function Flags.build(parent, nationId, w, h)
 end
 
 -- [돛 문장] 기존 원화와 제한된 문장 기호만 그린다. 외부 입력 이미지나 신규 3D 파츠 없음.
-function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
+function Flags.drawSailDesign(parent, raw, defs, ids, preview, material, onSail)
 	local design = defs.sanitizeSailDesign(raw)
 	if not design then return end
 	local function color(id)
@@ -115,7 +115,9 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 		return shape
 	end
 	-- [바탕 분할] 문장학 분할을 두 번째 색으로 칠한다(문양 아래 층).
-	if design.division then
+	-- 실제 돛 면(onSail)은 SurfaceGui가 메시 윤곽이 아닌 경계 상자에 그려져 분할이 허공에 뜬다(Studio 50846952443).
+	-- 분할은 미리보기와 돛대 깃발에만 그린다.
+	if design.division and not onSail then
 		local dc = color(design.divColor)
 		local split = Instance.new("Frame")
 		split.Name = "SailDivision"
@@ -230,9 +232,66 @@ end
 -- 승인 선박의 실제 돛 메시 복제본만 처리한다. UV/텍스처 원본은 변경하지 않는다.
 -- 평면 투영 가능한 얇은 돛에만 문장을 표시한다. 굴곡이 큰 합쳐진 돛은 원본 유지.
 function Flags.applySailDesign(model, shipId, raw, defs, ids)
-	local design = if defs.SailShips[shipId] then defs.sanitizeSailDesign(raw) else nil
+	-- [돛대 깃발] 36척 모두: 기존 깃발 천(<배>_flags_<색>, 평면 페넌트)을 숨기고 같은 자리에 문장 깃발을 단다.
+	-- 돛 면 투영은 얇은 평면 돛 19척에만.
+	local design = defs.sanitizeSailDesign(raw)
 	local key = shipId .. "|" .. defs.sailDesignKey(design)
 	if model:GetAttribute("SailDesignKey") == key then return end
+	local flagCount = 0
+	do
+		local flagPrefix = shipId:lower() .. "_flags_"
+		for _, piece in model:GetDescendants() do
+			if piece:IsA("BasePart") and piece.Name == "MareSailEnsign" then piece:Destroy()
+			elseif piece:IsA("BasePart") and piece:GetAttribute("MareEnsignHidden") ~= nil then
+				piece.Transparency = piece:GetAttribute("MareEnsignHidden")
+				piece:SetAttribute("MareEnsignHidden", nil)
+			end
+		end
+		for _, piece in (if design then model:GetDescendants() else {}) do
+			if not piece:IsA("MeshPart") or flagCount >= 3 then continue end
+			local name = piece.Name:lower()
+			if name:sub(1, #flagPrefix) ~= flagPrefix and piece.Parent then name = piece.Parent.Name:lower() end
+			if name:sub(1, #flagPrefix) ~= flagPrefix then continue end
+			local material = name:sub(#flagPrefix + 1)
+			if material == "wood" or material == "gold" or material == "hull2" or material == "lightgold" then continue end
+			local s = piece.Size
+			local thinZ = s.Z <= s.X
+			local long = if thinZ then s.X else s.Z
+			if long < 0.5 or math.min(s.X, s.Z) > long * 0.2 then continue end
+			-- 페넌트 길이를 폭으로, 3:2 깃발. 깃대 쪽 윗변을 페넌트 윗변에 맞춘다.
+			local w = long * 1.05
+			local h = w * 0.64
+			local flag = Instance.new("Part")
+			flag.Name = "MareSailEnsign"
+			flag.Size = if thinZ then Vector3.new(w, h, 0.04) else Vector3.new(0.04, h, w)
+			flag.CFrame = piece.CFrame * CFrame.new(0, s.Y * 0.5 - h * 0.5, 0)
+			flag.Color = Color3.fromRGB(240, 232, 214)
+			flag.Material = Enum.Material.Fabric
+			flag.Anchored = piece.Anchored
+			flag.CanCollide, flag.CanQuery, flag.CanTouch, flag.Massless = false, false, false, true
+			flag.CastShadow = false
+			if not piece.Anchored then
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0, weld.Part1, weld.Parent = piece, flag, flag
+			end
+			for _, face in (if thinZ then {Enum.NormalId.Front, Enum.NormalId.Back} else {Enum.NormalId.Left, Enum.NormalId.Right}) do
+				local gui = Instance.new("SurfaceGui")
+				gui.Name = "MareSailDesign"
+				gui.Face = face
+				gui.Adornee = flag
+				gui.LightInfluence = 1
+				gui.CanvasSize = Vector2.new(300, 192)
+				gui.Parent = flag
+				Flags.drawSailDesign(gui, design, defs, ids, true, nil)
+			end
+			flag.Parent = piece.Parent
+			piece:SetAttribute("MareEnsignHidden", piece.Transparency)
+			piece.Transparency = 1
+			flagCount += 1
+		end
+	end
+	model:SetAttribute("SailEnsignCount", flagCount)
+	if not defs.SailShips[shipId] then design = nil end
 	local prefix = shipId:lower() .. "_"
 	local count = 0
 	for _, piece in model:GetDescendants() do
@@ -275,7 +334,7 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 			gui.LightInfluence = 1
 			gui.CanvasSize = Vector2.new(math.clamp(math.floor(256 * wide / math.max(s.Y, .01)), 64, 512), 256)
 			gui.Parent = piece
-			Flags.drawSailDesign(gui, design, defs, ids, false, material)
+			Flags.drawSailDesign(gui, design, defs, ids, false, material, true)
 		end
 		count += 1
 	end
