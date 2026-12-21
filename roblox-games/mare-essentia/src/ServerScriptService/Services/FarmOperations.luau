@@ -372,6 +372,21 @@ function F.bind(D, S)
 		local avail = capacity(ledger.xp)
 		local day = state.day
 		local gatherDay = readyDay(work, spec)
+		local orchardWork
+		if spec and spec.orchard and work then
+			local careDay = work.start + spec.minCareDays
+			local targetDay = if work.tended then gatherDay else careDay
+			if targetDay then
+				local daysLeft = math.max(0, targetDay - day)
+				local blocked
+				if daysLeft == 0 then
+					if not work.tended and state.ship.supplies < 1 then blocked = "supplies"
+					elseif work.tended and not supervised and not validCargoSpace(state, spec.count) then blocked = "cargo" end
+				end
+				orchardWork = { phase = if work.tended then "ripening" else "care",
+					targetDay = targetDay, daysLeft = daysLeft, blocked = blocked, cargoSpaceNeeded = spec.count }
+			end
+		end
 		local count = countOf(ledger)
 		local research, researchWhy, route
 		if spec then research, researchWhy, route = researchStatus(state, spec) end
@@ -386,7 +401,7 @@ function F.bind(D, S)
 			phase = if p then p.phase else "available",
 			quest = if p then { id = "q_farm_first_lease", title = "첫 농장의 운영 장부",
 				siteId = p.siteId, portId = plotById(p.siteId, portData, programs).port, siteName = plotById(p.siteId, portData, programs).name, phase = p.phase } else nil,
-			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true,
+			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true, orchardWork = orchardWork,
 			canPermit = ready and p == nil,
 			canOpen = ready and p ~= nil and p.phase == "licensed" and not row and count < avail,
 			canPlant = ready and (seed == nil or seed >= 1) and ((supervised and p.phase == "assigned") or (row ~= nil and row.batch == nil)),
