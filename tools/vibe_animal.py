@@ -191,7 +191,7 @@ def detail_maps(sp, height, res=512):
     """Roughness/metal map (glTF: G = roughness, B = metal) and a tangent-space normal map from the height field."""
     step = max(1, height.shape[0] // res)
     h = smooth(height[::step, ::step], 1)
-    wet = {"zoo_dolphin": 0.26, "zoo_whale": 0.34, "zoo_tuna": 0.22, "zoo_dugong": 0.5, "zoo_stingray": 0.45}.get(sp["name"], 0.4)
+    wet = {"zoo_dolphin": 0.26, "zoo_whale": 0.34, "zoo_tuna": 0.22, "zoo_dugong": 0.5, "zoo_stingray": 0.45, "zoo_lobster": 0.3, "zoo_oyster": 0.55}.get(sp["name"], 0.6 if sp["name"] in BIRDS else 0.4)
     metal = 0.0
     mr = np.stack([np.ones_like(h), np.clip(wet + 0.1 * h, 0.05, 1), np.full_like(h, metal)], axis=2)
     gy, gx = np.gradient(h * 2.5)
@@ -582,7 +582,18 @@ def add_motion(arm, sp):
 # --------------------------------------------------------------------------- preview ---
 def preview(path, sp, cz, only=None):
     scene = bpy.context.scene
-    L = max(sp["length"], sp.get("span", 0) * 0.7)
+    # frame the evaluated mesh's bounding box, so claws, wings and tails stay in shot
+    deps = bpy.context.evaluated_depsgraph_get()
+    pts = []
+    for o in scene.objects:
+        if o.type == "MESH":
+            ev = o.evaluated_get(deps)
+            pts += [ev.matrix_world @ v.co for v in ev.to_mesh().vertices]
+            ev.to_mesh_clear()
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    centre = (lo + hi) / 2
+    L = max((hi - lo).x, (hi - lo).y, (hi - lo).z * 1.5) * 0.95
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     scene.collection.objects.link(cam)
     cam.data.lens = 40
@@ -604,8 +615,8 @@ def preview(path, sp, cz, only=None):
     if only:
         views = {only: views[""]}
     for suffix, (cx, cy, hz) in views.items():  # three-quarter, side and top views
-        cam.location = Vector((cx * L, cy * L, cz + hz * L))
-        cam.rotation_euler = (Vector((0, -0.05 * L, cz)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam.location = centre + Vector((cx * L, cy * L, hz * L))
+        cam.rotation_euler = (centre - cam.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = str(path).replace(".png", suffix + ".png")
         bpy.ops.render.render(write_still=True)
 
@@ -1022,24 +1033,493 @@ def bird_motion(arm, sp):
                                             "__root_loc": (0, 0, 0.6 * L * (1 - f / 24) ** 2)}, [(24, "Step")])
 
 
+# --------------------------------------------------------------------------- crustaceans and shells ---
+CRUSTS = {
+    "zoo_lobster": dict(length=2.6, back=(34, 46, 84), belly=(206, 186, 128), spots=(222, 206, 150), claw=(40, 54, 96),
+                        legs=(60, 84, 130), antenna=(176, 86, 46), joint=(196, 120, 70), plan="arthro",
+                        scientific="Homarus gammarus (European lobster)"),
+    "zoo_oyster": dict(length=1.2, outer=(176, 160, 146), purple=(112, 86, 112), inner=(236, 232, 226), flesh=(196, 186, 160),
+                       plan="shell", scientific="Ostrea edulis (European flat oyster)"),
+}
+
+
+def tube(bm, uv, pts, radii, uvp, sides=6, tag=None, tags=None, cap=True):
+    """Tapered tube along a polyline; uv u fixed column, v along the tube."""
+    rings = []
+    n = len(pts)
+    for i, (p, r) in enumerate(zip(pts, radii)):
+        p = Vector(p)
+        d = (Vector(pts[min(i + 1, n - 1)]) - Vector(pts[max(i - 1, 0)])).normalized()
+        a = d.orthogonal().normalized()
+        b = d.cross(a).normalized()
+        ring = [bm.verts.new(p + (a * math.cos(k * 2 * math.pi / sides) + b * math.sin(k * 2 * math.pi / sides)) * r)
+                for k in range(sides)]
+        rings.append(ring)
+        if tags is not None:
+            for v in ring:
+                tags[v] = tag
+    for i in range(n - 1):
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            f = bm.faces.new((rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]))
+            f.smooth = True
+            for loop, (ii, kk) in zip(f.loops, [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]):
+                loop[uv].uv = (uvp[0] + uvp[1] * kk / sides, uvp[2] + uvp[3] * ii / (n - 1))
+    if cap:
+        c = bm.verts.new(Vector(pts[-1]) + (Vector(pts[-1]) - Vector(pts[-2])).normalized() * radii[-1] * 0.8)
+        if tags is not None:
+            tags[c] = tag
+        for k in range(sides):
+            f = bm.faces.new((rings[-1][k], rings[-1][(k + 1) % sides], c))
+            f.smooth = True
+            for loop in f.loops:
+                loop[uv].uv = (uvp[0] + uvp[1] * 0.5, uvp[2] + uvp[3])
+    return rings
+
+
+def lobster_texture(sp, res=1024):
+    v, ua = np.mgrid[0:res, 0:res] / (res - 1)
+    c = lambda k: np.array(sp[k], dtype=float) / 255.0
+    rng = np.random.default_rng(11)
+    fine = smooth(rng.normal(0, 1, (res, res)), 1)
+    blot = smooth(rng.normal(0, 1, (res, res)), 8)
+    u = np.clip(ua / 0.7, 0, 1)
+    up = 0.5 - 0.5 * np.cos(u * 2 * np.pi)
+    mix = np.clip((up - 0.3) / 0.2, 0, 1)[..., None]
+    col = c("belly") * (1 - mix) + c("back") * mix
+    spots = (rng.random((res, res)) > 0.985)
+    spots = smooth(spots.astype(float), 1) > 0.15
+    col = np.where((spots & (up > 0.4))[..., None], c("spots"), col)
+    col = col * (1 + 0.08 * blot[..., None])
+    seg = (v > 0.45) & (np.abs(((v - 0.45) / 0.075) % 1 - 0.0) < 0.06)        # abdomen segment seams
+    height = 0.15 * fine - 1.0 * seg
+    col = np.where(seg[..., None], col * 0.6, col)
+    groove = (np.abs(v - 0.3) < 0.006) | ((v < 0.45) & (np.abs(side_of(u) - 0.42) < 0.005))
+    height -= groove * 0.8
+    col = np.where(groove[..., None], col * 0.7, col)
+    height += 0.4 * ((rng.random((res, res)) > 0.97) & (v < 0.45))      # carapace tubercles
+    for s_eye in (0.36, 0.64):
+        d = np.hypot((u - s_eye) * 4, (v - 0.04) * 10)
+        col = np.where((d < 0.06)[..., None], np.array([0.03, 0.03, 0.04]), col)
+    claw = (ua >= 0.7) & (ua < 0.85)
+    ccol = c("claw") * (1 + 0.1 * blot[..., None])
+    tub = smooth((rng.random((res, res)) > 0.96).astype(float), 1) > 0.2
+    ccol = np.where(tub[..., None], c("spots") * 0.9, ccol)
+    tipm = np.clip((v - 0.85) / 0.1, 0, 1)[..., None]
+    ccol = ccol * (1 - tipm) + c("joint") * tipm
+    col = np.where(claw[..., None], ccol, col)
+    height = np.where(claw, 0.6 * tub + 0.1 * fine, height)
+    rest = ua >= 0.85
+    lcol = np.where((v > 0.5)[..., None], c("antenna"), c("legs"))
+    jnt = (np.abs((v * 3) % 1 - 0.5) < 0.04) & (v <= 0.5)
+    lcol = np.where(jnt[..., None], c("joint"), lcol)
+    col = np.where(rest[..., None], lcol, col)
+    col = col * (1 + 0.03 * fine[..., None])
+    return np.clip(col, 0, 1) ** 2.2, height
+
+
+def side_of(u):
+    return np.where(u < 0.5, u, 1 - u)
+
+
+def build_lobster(sp):
+    L = sp["length"]
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    tags = {}
+    cz = 0.12 * L
+    prof = [(0, .012), (.04, .04), (.1, .09), (.25, .125), (.42, .13), (.45, .11), (.6, .1), (.75, .088), (.88, .062), (.94, .045), (1, .025)]
+    ring_n, st_n = 18, 40
+    rings = []
+    for i in range(st_n):
+        t = i / (st_n - 1)
+        y = (0.45 - t) * L
+        r = float(np.interp(t, *zip(*prof))) * L
+        if t > 0.45:  # segmented abdomen: slight dips between plates
+            r *= 1 - 0.06 * (1 - abs(math.cos(math.pi * ((t - 0.45) / 0.075))))
+        zc = cz + (0.02 * L if t < 0.1 else 0) - 0.03 * L * max(0, t - 0.8) / 0.2
+        ring = []
+        for k in range(ring_n):
+            a = -math.pi / 2 + k / ring_n * 2 * math.pi
+            ca, sa = math.cos(a), math.sin(a)
+            x = r * 1.05 * ca
+            z = r * (0.95 if sa > 0 else 0.55) * sa      # flat underside
+            vtx = bm.verts.new((x, y, zc + z))
+            tags[vtx] = "body"
+            ring.append(vtx)
+        rings.append(ring)
+    for i in range(st_n - 1):
+        for k in range(ring_n):
+            k2 = (k + 1) % ring_n
+            f = bm.faces.new((rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]))
+            for loop, (ii, kk) in zip(f.loops, [(i, k), (i, k2 if k2 else ring_n), (i + 1, k2 if k2 else ring_n), (i + 1, k)]):
+                loop[uv].uv = (kk / ring_n * 0.7, ii / (st_n - 1))
+            f.smooth = True
+    for ring, rev in ((rings[0], True), (rings[-1], False)):
+        cc = bm.verts.new(sum((v.co for v in ring), Vector()) / ring_n)
+        tags[cc] = "body"
+        for k in range(ring_n):
+            a, b = ring[k], ring[(k + 1) % ring_n]
+            f = bm.faces.new((cc, b, a) if rev else (cc, a, b))
+            for loop in f.loops:
+                loop[uv].uv = (0.35, 0.003 if rev else 0.997)
+
+    def tagged(before, tag):
+        for vv in bm.verts:
+            if vv not in before:
+                tags[vv] = tag
+    # tail fan: telson and two uropods per side
+    ty = (0.45 - 0.98) * L
+    for ang, tag in ((0, "tail"), (-28, "tail"), (28, "tail"), (-55, "tail"), (55, "tail")):
+        before = set(bm.verts)
+        d = Vector((math.sin(math.radians(ang)), -math.cos(math.radians(ang)), 0))
+        sdir = Vector((d.y * -1, d.x, 0)) if ang else Vector((1, 0, 0))
+        foil(bm, uv, (0, ty, cz - 0.03 * L), d, sdir if ang else (1, 0, 0),
+             [(0, -0.03 * L), (0.14 * L, -0.045 * L), (0.17 * L, 0), (0.14 * L, 0.045 * L), (0, 0.03 * L)], 0.008 * L, n=10,
+             uvbox=(0.71, 0.84, 0.1, 0.3))
+        tagged(before, tag)
+    # walking legs: 4 pairs
+    for i in range(4):
+        t = 0.2 + i * 0.065
+        y = (0.45 - t) * L
+        for s, side in ((-1, "L"), (1, "R")):
+            p0 = (s * 0.08 * L, y, cz - 0.03 * L)
+            p1 = (s * 0.2 * L, y + 0.01 * L, cz + 0.05 * L)
+            p2 = (s * 0.3 * L, y - 0.02 * L, cz - 0.04 * L)
+            p3 = (s * 0.34 * L, y - 0.03 * L, 0.0)
+            tube(bm, uv, [p0, p1, p2, p3], [0.016 * L, 0.013 * L, 0.009 * L, 0.004 * L], (0.86, 0.13, 0.0, 0.5), 6,
+                 f"leg{i + 1}{side}", tags)
+    # claws: arm, big crusher/cutter hand and movable finger
+    for s, side in ((-1, "L"), (1, "R")):
+        big = 1.15 if s < 0 else 1.0
+        y0 = (0.45 - 0.14) * L
+        arm_pts = [(s * 0.08 * L, y0, cz), (s * 0.2 * L, y0 + 0.08 * L, cz + 0.03 * L), (s * 0.24 * L, y0 + 0.2 * L, cz + 0.02 * L)]
+        tube(bm, uv, arm_pts, [0.028 * L, 0.032 * L, 0.035 * L], (0.71, 0.13, 0.0, 0.4), 8, f"claw{side}", tags, cap=False)
+        hb = Vector(arm_pts[-1])
+        hand = [hb + Vector((s * 0.01 * L * k, 0.085 * L * k * big, 0)) for k in range(5)]
+        hr = [0.04 * L * big, 0.07 * L * big, 0.075 * L * big, 0.06 * L * big, 0.03 * L * big]
+        tube(bm, uv, hand, hr, (0.71, 0.13, 0.4, 0.45), 10, f"claw{side}", tags)
+        f0 = hand[2] + Vector((s * 0.03 * L, 0, 0.02 * L))
+        finger = [f0 + Vector((s * 0.005 * L * k, 0.07 * L * k * big, 0.005 * L * k)) for k in range(4)]
+        tube(bm, uv, finger, [0.03 * L * big, 0.025 * L * big, 0.016 * L, 0.006 * L], (0.71, 0.13, 0.85, 0.15), 8,
+             f"pincer{side}", tags)
+    # antennae (long) and antennules (short)
+    for s, side in ((-1, "L"), (1, "R")):
+        base = Vector((s * 0.03 * L, 0.42 * L, cz + 0.03 * L))
+        pts = [base + Vector((s * 0.05 * L * k, 0.15 * L * k, 0.04 * L * k * (1 - 0.15 * k))) for k in range(6)]
+        tube(bm, uv, pts, [0.01 * L, 0.007 * L, 0.005 * L, 0.004 * L, 0.003 * L, 0.002 * L], (0.86, 0.13, 0.55, 0.45), 5,
+             f"ant{side}", tags)
+        pts2 = [base + Vector((s * 0.02 * L * k, 0.07 * L * k, 0.03 * L * k)) for k in range(3)]
+        tube(bm, uv, pts2, [0.006 * L, 0.004 * L, 0.002 * L], (0.86, 0.13, 0.55, 0.45), 4, f"ant{side}", tags)
+    return bm, uv, cz, tags
+
+
+def build_lobster_rig(sp, cz):
+    L = sp["length"]
+    arm_data = bpy.data.armatures.new("Rig")
+    arm = bpy.data.objects.new("Rig", arm_data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_data.edit_bones
+
+    def bone(name, head, tail, parent=None):
+        b = eb.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        if parent:
+            b.parent = eb[parent]
+    Y = lambda t: (0.45 - t) * L
+    bone("Root", (0, 0, 0), (0, 0.05 * L, 0))
+    bone("Thorax", (0, Y(0.42), cz), (0, Y(0.12), cz), "Root")
+    bone("Head", (0, Y(0.12), cz), (0, Y(0.0), cz + 0.02 * L), "Thorax")
+    bone("Abdomen1", (0, Y(0.45), cz), (0, Y(0.62), cz), "Thorax")
+    bone("Abdomen2", (0, Y(0.62), cz), (0, Y(0.8), cz - 0.01 * L), "Abdomen1")
+    bone("Abdomen3", (0, Y(0.8), cz - 0.01 * L), (0, Y(0.96), cz - 0.03 * L), "Abdomen2")
+    bone("TailFan", (0, Y(0.96), cz - 0.03 * L), (0, Y(1.15), cz - 0.03 * L), "Abdomen3")
+    for s, side in ((-1, "L"), (1, "R")):
+        bone(f"Antenna_{side}", (s * 0.03 * L, 0.42 * L, cz + 0.03 * L), (s * 0.25 * L, 1.15 * L, cz + 0.15 * L), "Head")
+        for i in range(4):
+            t = 0.2 + i * 0.065
+            y = (0.45 - t) * L
+            p0 = (s * 0.08 * L, y, cz - 0.03 * L)
+            p1 = (s * 0.2 * L, y + 0.01 * L, cz + 0.05 * L)
+            p2 = (s * 0.3 * L, y - 0.02 * L, cz - 0.04 * L)
+            p3 = (s * 0.34 * L, y - 0.03 * L, 0.0)
+            bone(f"Leg{i + 1}_{side}_Upper", p0, p1, "Thorax")
+            bone(f"Leg{i + 1}_{side}_Lower", p1, p2, f"Leg{i + 1}_{side}_Upper")
+            bone(f"Leg{i + 1}_{side}_Tip", p2, p3, f"Leg{i + 1}_{side}_Lower")
+        y0 = (0.45 - 0.14) * L
+        bone(f"Claw_{side}", (s * 0.08 * L, y0, cz), (s * 0.24 * L, y0 + 0.2 * L, cz + 0.02 * L), "Thorax")
+        bone(f"Hand_{side}", (s * 0.24 * L, y0 + 0.2 * L, cz + 0.02 * L), (s * 0.28 * L, y0 + 0.5 * L, cz + 0.02 * L), f"Claw_{side}")
+        bone(f"Pincer_{side}", (s * 0.27 * L, y0 + 0.37 * L, cz + 0.04 * L), (s * 0.29 * L, y0 + 0.58 * L, cz + 0.05 * L), f"Hand_{side}")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm
+
+
+def part_weights(body, arm, tags_by_index, parts):
+    groups = {}
+    segs = {b.name: (arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local) for b in arm.data.bones}
+    for v in body.data.vertices:
+        p = body.matrix_world @ v.co
+        scored = []
+        for name in parts[tags_by_index[v.index]]:
+            h, t = segs[name]
+            d = t - h
+            k = max(0.0, min(1.0, (p - h).dot(d) / max(d.length_squared, 1e-9)))
+            scored.append(((h + d * k - p).length, name))
+        scored.sort()
+        top = scored[:2]
+        ws = [1 / (dd * dd + 1e-4) ** 2 for dd, _ in top]
+        tot = sum(ws)
+        for (dd, name), w in zip(top, ws):
+            grp = groups.get(name) or body.vertex_groups.new(name=name)
+            groups[name] = grp
+            grp.add([v.index], w / tot, "REPLACE")
+
+
+def lobster_parts():
+    parts = {"body": ["Thorax", "Head", "Abdomen1", "Abdomen2", "Abdomen3"], "tail": ["TailFan", "Abdomen3"]}
+    for side in "LR":
+        parts["ant" + side] = [f"Antenna_{side}", "Head"]
+        parts["claw" + side] = [f"Claw_{side}", f"Hand_{side}"]
+        parts["pincer" + side] = [f"Pincer_{side}"]
+        for i in range(1, 5):
+            parts[f"leg{i}{side}"] = [f"Leg{i}_{side}_Upper", f"Leg{i}_{side}_Lower", f"Leg{i}_{side}_Tip"]
+    return parts
+
+
+def lobster_motion(arm, sp):
+    L = sp["length"]
+    clip = lambda name, frames, fn, markers=(): key_clip(arm, name, frames, lambda f: world_pose(arm, fn(f)), markers)
+
+    def ant(f, n, amp=10):
+        return {f"Antenna_{s}": [(Z3, sg * amp * math.sin(2 * math.pi * f / n + (0 if s == "L" else 1.3))), (X3, 5 * math.sin(2 * math.pi * f / n))]
+                for s, sg in (("L", 1), ("R", -1))}
+
+    def claws(raise_=0.0, open_=0.0, spread=0.0):
+        spec = {}
+        for s, sg in (("L", 1), ("R", -1)):
+            spec[f"Claw_{s}"] = [(X3, raise_), (Z3, sg * spread)]
+            spec[f"Pincer_{s}"] = [(Z3, -sg * open_)]
+        return spec
+
+    def legs(f, n, amp=14):
+        spec = {}
+        for i in range(1, 5):
+            for s, sg in (("L", 1), ("R", -1)):
+                ph = 2 * math.pi * f / n + (math.pi if (i + (s == "R")) % 2 else 0)  # alternating tetrapod gait
+                spec[f"Leg{i}_{s}_Upper"] = [(Z3, amp * math.sin(ph)), (Y3, sg * 10 * max(0, math.cos(ph)))]
+        return spec
+    clip("Idle", range(0, 121, 10), lambda f: {**ant(f, 120), **claws(3 * math.sin(2 * math.pi * f / 120), 4)})
+    clip("Idle_Look", range(0, 73, 6), lambda f: {**ant(f, 72, 25), "Thorax": [(Z3, 12 * math.sin(math.pi * f / 72))]})
+    clip("Sniff", range(0, 49, 4), lambda f: {**ant(f, 24, 30), "Head": [(X3, -6 * math.sin(math.pi * f / 48))]})
+    clip("Graze", range(0, 49, 4), lambda f: {**ant(f, 48, 15), **claws(-8 * math.sin(math.pi * f / 48), 10)})
+    clip("Walk", range(0, 37, 3), lambda f: {**legs(f, 36), **ant(f, 36), "__root_loc": (0, 0, 0.004 * L * abs(math.sin(4 * math.pi * f / 36)))},
+         [(0, "Step"), (18, "Step")])
+    clip("Run", range(0, 19, 2), lambda f: {**legs(f, 18, 20), **ant(f, 18)}, [(0, "Step"), (9, "Step")])
+    clip("Alert", range(0, 25, 4), lambda f: {**claws(18 * min(1, f / 8), 10 * min(1, f / 8)), **ant(f, 24, 30)})
+
+    def flee(f):  # tail flip: abdomen snaps under and the lobster shoots backwards
+        k = math.sin(math.pi * min(1, f / 10))
+        return {"Abdomen1": [(X3, -35 * k)], "Abdomen2": [(X3, -45 * k)], "Abdomen3": [(X3, -40 * k)], "TailFan": [(X3, -30 * k)],
+                **claws(10 * k, 0, -15 * k), "__root_loc": (0, -0.5 * L * (f / 14), 0.1 * L * k)}
+    clip("Flee_Start", range(0, 15, 2), flee, [(4, "Splash")])
+    clip("Threat", range(0, 31, 3), lambda f: {**claws(30 * min(1, f / 10), 30 * min(1, f / 10), 20 * min(1, f / 10)), **ant(f, 15, 20)})
+
+    def attack(f):  # 0.5 s wind-up with claws open, then the pinch
+        if f < 15:
+            k = f / 15
+            return claws(25 * k, 35 * k, 25 * k)
+        k = min(1, (f - 15) / 3)
+        return claws(25 - 30 * k, 35 * (1 - k), 25 - 35 * k)
+    clip("Attack", range(0, 31, 2), attack, [(18, "Hit")])
+    clip("Hit", range(0, 13, 2), lambda f: {"Thorax": [(Y3, 12 * math.sin(math.pi * f / 12))], **claws(-10 * math.sin(math.pi * f / 12))})
+
+    def death(f):
+        k = min(1, f / 30)
+        spec = {"Root": [(Y3, 175 * k)], "__root_loc": (0, 0, 0.22 * L * k)}       # flips on its back
+        for i in range(1, 5):
+            for s, sg in (("L", 1), ("R", -1)):
+                spec[f"Leg{i}_{s}_Lower"] = [(Y3, -sg * 40 * k)]
+        spec.update(claws(-20 * k, 20 * k))
+        return spec
+    clip("Death", range(0, 49, 4), death)
+
+
+def oyster_texture(sp, res=1024):
+    v, u = np.mgrid[0:res, 0:res] / (res - 1)
+    c = lambda k: np.array(sp[k], dtype=float) / 255.0
+    rng = np.random.default_rng(5)
+    fine = smooth(rng.normal(0, 1, (res, res)), 1)
+    blot = smooth(rng.normal(0, 1, (res, res)), 10)
+    # u < 0.5 outer shell (u = angle, v = radius), 0.5..0.8 inner nacre, > 0.8 flesh
+    growth = np.sin(v * 90 + blot * 4)
+    outer = c("outer") * (1 + 0.15 * blot[..., None]) * (1 - 0.12 * (growth > 0.5)[..., None])
+    outer = np.where((np.sin(u * 2 * np.pi * 14) > 0.7)[..., None] & (v > 0.3)[..., None], outer * 0.82 + c("purple") * 0.18, outer)
+    inner = c("inner") * (1 + 0.04 * blot[..., None])
+    inner = np.where((v > 0.9)[..., None], c("purple"), inner)
+    flesh = c("flesh") * (1 + 0.1 * blot[..., None])
+    frill = np.sin(u * 300) > 0.6
+    flesh = np.where((frill & (v > 0.8))[..., None], flesh * 0.75, flesh)
+    col = np.where((u < 0.5)[..., None], outer, np.where((u < 0.8)[..., None], inner, flesh))
+    height = np.where(u < 0.5, 0.8 * (growth > 0.5) + 0.4 * blot, np.where(u < 0.8, 0.05 * fine, 0.4 * frill))
+    return np.clip(col * (1 + 0.03 * fine[..., None]), 0, 1) ** 2.2, height
+
+
+def build_oyster(sp):
+    L = sp["length"]
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    tags = {}
+    rad_n, ring_n = 36, 9
+    hinge = Vector((0, -0.42 * L, 0.06 * L))
+
+    def shell(lower):
+        """Shell as a cupped disc grown from the hinge, outer and inner surfaces joined at a rim."""
+        outer, inner = [], []
+        for j in range(ring_n + 1):
+            rr = j / ring_n
+            ro, ri = [], []
+            for k in range(rad_n):
+                a = k / rad_n * 2 * math.pi
+                # tear-drop outline: narrow at the hinge (back), broad at the front
+                shape = 0.5 * L * (0.75 + 0.25 * math.sin(a)) * (1 + 0.06 * math.sin(7 * a))
+                x = math.cos(a) * shape * rr
+                y = math.sin(a) * shape * rr * 1.05 + (0.5 - 0.5 * rr) * 0.0
+                ridge = 0.012 * L * (1 + math.sin(14 * a)) * rr       # radial plication
+                depth = (0.16 if lower else 0.05) * L * (1 - rr * rr)
+                z = (-depth - ridge if lower else depth + ridge) + 0.06 * L
+                p = Vector((x, y, z))
+                ro.append(bm.verts.new(p + Vector((0, 0, -0.012 * L if lower else 0.012 * L))))
+                ri.append(bm.verts.new(p))
+            outer.append(ro)
+            inner.append(ri)
+        tag = "lower" if lower else "upper"
+        for ring in outer + inner:
+            for vv in ring:
+                tags[vv] = tag
+
+        def grid(rings, ua, ub, flip):
+            for j in range(ring_n):
+                for k in range(rad_n):
+                    k2 = (k + 1) % rad_n
+                    q = (rings[j][k], rings[j][k2], rings[j + 1][k2], rings[j + 1][k])
+                    if j == 0:
+                        q = (rings[0][k], rings[1][k2], rings[1][k]) if not flip else (rings[0][k], rings[1][k], rings[1][k2])
+                    elif flip:
+                        q = q[::-1]
+                    try:
+                        f = bm.faces.new(q)
+                    except ValueError:
+                        continue
+                    f.smooth = True
+                    for loop in f.loops:
+                        co = loop.vert.co
+                        ang = (math.atan2(co.y, co.x) / (2 * math.pi)) % 1
+                        loop[uv].uv = (ua + (ub - ua) * ang, min(0.99, (co.xy.length / (0.5 * L))))
+        flip_o = not lower
+        grid(outer, 0.0, 0.5, flip_o)
+        grid(inner, 0.5, 0.8, not flip_o)
+        for k in range(rad_n):  # rim
+            k2 = (k + 1) % rad_n
+            q = (outer[-1][k], outer[-1][k2], inner[-1][k2], inner[-1][k])
+            f = bm.faces.new(q if lower else q[::-1])
+            for loop in f.loops:
+                loop[uv].uv = (0.65, 0.95)
+    shell(True)
+    shell(False)
+    # flesh (mantle) resting in the lower cup
+    before = set(bm.verts)
+    rings = []
+    for j in range(1, 4):
+        rr = j / 4 * 0.8
+        ring = []
+        for k in range(rad_n):
+            a = k / rad_n * 2 * math.pi
+            shape = 0.5 * L * (0.75 + 0.25 * math.sin(a))
+            ring.append(bm.verts.new((math.cos(a) * shape * rr, math.sin(a) * shape * rr * 1.05,
+                                      0.06 * L - 0.16 * L * (1 - rr * rr) * 0.6 + 0.01 * L * math.sin(18 * a) * rr)))
+        rings.append(ring)
+    centre = bm.verts.new((0, 0, 0.06 * L - 0.16 * L * 0.6 + 0.02 * L))
+    for k in range(rad_n):
+        f = bm.faces.new((centre, rings[0][k], rings[0][(k + 1) % rad_n]))
+        for loop in f.loops:
+            loop[uv].uv = (0.9, 0.5)
+    for j in range(2):
+        for k in range(rad_n):
+            k2 = (k + 1) % rad_n
+            f = bm.faces.new((rings[j][k], rings[j + 1][k], rings[j + 1][k2], rings[j][k2]))
+            f.smooth = True
+            for loop in f.loops:
+                ang = (math.atan2(loop.vert.co.y, loop.vert.co.x) / (2 * math.pi)) % 1
+                loop[uv].uv = (0.8 + 0.2 * ang, 0.5 + 0.4 * (j + 1) / 3)
+    for vv in bm.verts:
+        if vv not in before:
+            tags[vv] = "flesh"
+    # the whole oyster sits on its cupped lower valve: lift it so the lowest point touches the floor
+    lowest = min(vv.co.z for vv in bm.verts)
+    for vv in bm.verts:
+        vv.co.z -= lowest
+    return bm, uv, 0.06 * L - lowest, tags
+
+
+def build_oyster_rig(sp, cz):
+    L = sp["length"]
+    arm_data = bpy.data.armatures.new("Rig")
+    arm = bpy.data.objects.new("Rig", arm_data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_data.edit_bones
+    hy = -0.38 * L
+    for name, head, tail, parent in (("Root", (0, 0, 0), (0, 0.05 * L, 0), None),
+                                     ("Shell_Lower", (0, hy, cz), (0, 0.4 * L, cz - 0.05 * L), "Root"),
+                                     ("Hinge", (0, hy, cz), (0, hy, cz + 0.05 * L), "Shell_Lower"),
+                                     ("Shell_Upper", (0, hy, cz), (0, 0.4 * L, cz + 0.03 * L), "Hinge"),
+                                     ("Mantle", (0, -0.2 * L, cz - 0.03 * L), (0, 0.3 * L, cz - 0.03 * L), "Shell_Lower")):
+        b = eb.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        if parent:
+            b.parent = eb[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm
+
+
+def oyster_motion(arm, sp):
+    clip = lambda name, frames, fn, markers=(): key_clip(arm, name, frames, lambda f: world_pose(arm, fn(f)), markers)
+    gape = lambda deg: {"Shell_Upper": [(X3, -deg)], "Mantle": [(Z3, 0.0)]}
+    clip("Idle", range(0, 121, 10), lambda f: gape(10 + 3 * math.sin(2 * math.pi * f / 120)))
+    clip("Idle_Look", range(0, 73, 6), lambda f: gape(6 + 6 * math.sin(math.pi * f / 72)))
+    clip("Graze", range(0, 61, 6), lambda f: {**gape(10), "Mantle": [(X3, 4 * math.sin(2 * math.pi * f / 30))]})   # filter feeding
+    clip("Alert", range(0, 13, 2), lambda f: gape(6 * (1 - min(1, f / 4))))
+    clip("Threat", range(0, 25, 3), lambda f: gape(0.5 * math.sin(math.pi * f / 6) ** 2))
+    clip("Attack", range(0, 25, 2), lambda f: gape(14 * min(1, f / 14) if f < 15 else 14 * max(0, 1 - (f - 15) / 2)), [(16, "Hit")])
+    clip("Hit", range(0, 13, 2), lambda f: {"Shell_Lower": [(Y3, 6 * math.sin(math.pi * f / 12))], **gape(0)})
+    clip("Death", range(0, 49, 4), lambda f: gape(28 * min(1, f / 40)))
+    clip("Walk", range(0, 31, 3), lambda f: gape(6))     # sessile: shared code paths get a still loop
+    clip("Run", range(0, 31, 3), lambda f: gape(6))
+    clip("Flee_Start", range(0, 13, 2), lambda f: gape(6 * (1 - min(1, f / 3))))
+
+
 # --------------------------------------------------------------------------- main ---
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS))
+    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS) + sorted(CRUSTS))
     ap.add_argument("--out", default="build/animals")
     ap.add_argument("--preview", action="store_true")
     a = ap.parse_args(argv)
     bird = a.species in BIRDS
-    sp = dict((BIRDS if bird else SPECIES)[a.species], name=a.species)
+    crust = CRUSTS.get(a.species, {}).get("plan")      # "arthro" | "shell" | None
+    sp = dict((BIRDS if bird else CRUSTS if crust else SPECIES)[a.species], name=a.species)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = FPS
 
-    if bird:
-        bm, uv, cz, tags = build_bird(sp)
+    if bird or crust:
+        bm, uv, cz, tags = (build_bird if bird else build_lobster if crust == "arthro" else build_oyster)(sp)
         bm.verts.index_update()
         tags_by_index = {v.index: tags[v] for v in bm.verts}
     else:
@@ -1050,12 +1530,13 @@ def main():
     bm.free()
     body = bpy.data.objects.new(a.species, me)
     scene.collection.objects.link(body)
-    skin, height = bird_texture(sp) if bird else build_texture(sp)
+    skin, height = (bird_texture if bird else lobster_texture if crust == "arthro" else oyster_texture if crust
+                    else build_texture)(sp)
     mr_arr, n_arr = detail_maps(sp, height)
     body.data.materials.append(material(image_from_array(a.species + "_skin", skin),
                                         image_from_array(a.species + "_mr", mr_arr), image_from_array(a.species + "_normal", n_arr)))
 
-    arm = build_bird_rig(sp, cz) if bird else build_rig(sp, cz)
+    arm = (build_bird_rig if bird else build_lobster_rig if crust == "arthro" else build_oyster_rig if crust else build_rig)(sp, cz)
     for o in scene.objects:
         o.select_set(False)
     body.select_set(True)
@@ -1065,6 +1546,12 @@ def main():
         bpy.ops.object.parent_set(type="ARMATURE")
         bird_weights(body, arm, tags_by_index)
         bird_motion(arm, sp)
+    elif crust:
+        bpy.ops.object.parent_set(type="ARMATURE")
+        parts = lobster_parts() if crust == "arthro" else {"lower": ["Shell_Lower"], "upper": ["Shell_Upper"],
+                                                             "flesh": ["Mantle", "Shell_Lower"]}
+        part_weights(body, arm, tags_by_index, parts)
+        (lobster_motion if crust == "arthro" else oyster_motion)(arm, sp)
     else:
         bpy.ops.object.parent_set(type="ARMATURE_AUTO")
         fill_unweighted(body, arm)
@@ -1104,7 +1591,7 @@ def main():
     if unweighted:
         problems.append(f"{unweighted} unweighted vertices")
     need = {"Idle", "Idle_Look", "Alert", "Flee_Start", "Threat", "Attack", "Hit", "Death", "Walk", "Run"}
-    need |= {"Peck", "Fly_Flap"} if bird else {"Swim_Slow"}
+    need |= {"Peck", "Fly_Flap"} if bird else {"Sniff"} if crust == "arthro" else set() if crust else {"Swim_Slow"}
     if not need <= set(report["clips"]):
         problems.append("missing clips " + ",".join(sorted(need - set(report["clips"]))))
     report["problems"] = problems
@@ -1115,7 +1602,7 @@ def main():
             pb.location = (0, 0, 0)
         bpy.context.scene.frame_set(1)
         preview(out / f"{a.species}.png", sp, cz)
-        if bird:  # also show the standing pose with folded wings
+        if bird or crust == "shell":  # also show the standing pose (folded wings / open shell)
             idle = bpy.data.actions["Idle"]
             arm.animation_data.action = idle
             bpy.context.scene.frame_set(1)

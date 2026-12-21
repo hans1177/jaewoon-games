@@ -19,7 +19,8 @@ HOLD = GAME / "assets" / "inbox-hold" / "Animals"
 NAMES = {"zoo_dolphin": "Delphinus/Tursiops (dolphin)", "zoo_tuna": "Thunnus thynnus (Atlantic bluefin tuna)",
          "zoo_whale": "Megaptera novaeangliae (humpback whale)", "zoo_dugong": "Dugong dugon (dugong)",
          "zoo_stingray": "Dasyatis pastinaca (common stingray)", "zoo_gannet": "Morus bassanus (northern gannet)",
-         "zoo_gull": "Larus argentatus (European herring gull)", "am_bald_eagle": "Haliaeetus leucocephalus (bald eagle)"}
+         "zoo_gull": "Larus argentatus (European herring gull)", "am_bald_eagle": "Haliaeetus leucocephalus (bald eagle)",
+         "zoo_lobster": "Homarus gammarus (European lobster)", "zoo_oyster": "Ostrea edulis (European flat oyster)"}
 
 
 def main():
