@@ -12,13 +12,19 @@ end
 -- the snapshot (or an allowed move) back as proof from the client.
 function Geometry.compile(layout)
 	if type(layout) ~= "table" or layout.version ~= VERSION or layout.siteId ~= "stockholm_woods"
-		or not finite(layout.span) or layout.span ~= 355 or #layout.forestFills ~= 47 then return nil end
+		or not finite(layout.span) or layout.span ~= 355
+		or type(layout.forestFills) ~= "table" or #layout.forestFills ~= 47
+		or type(layout.walls) ~= "table" or type(layout.walls[1]) ~= "table"
+		or type(layout.walls[1].size) ~= "table" or layout.walls[1].size.z ~= 2
+		or type(layout.nominalSpawn) ~= "table" or not finite(layout.nominalSpawn.x) or not finite(layout.nominalSpawn.z) then return nil end
 	local spheres = {}
 	for i, ball in ipairs(layout.forestFills) do
+		if type(ball) ~= "table" or type(ball.center) ~= "table" or type(ball.role) ~= "string" then return nil end
 		local c, r = ball.center, ball.radius
 		if not finite(c.x) or not finite(c.y) or not finite(c.z) or not finite(r) or r <= 0 then return nil end
 		spheres[i] = table.freeze({id = ball.role .. ":" .. i, x = c.x, y = c.y, z = c.z, radius = r})
 	end
+	if #spheres ~= 47 then return nil end
 	local snapshot = table.freeze({
 		version = VERSION .. ":analytic-flat-1", origin = layout.origin, ground = layout.ground,
 		nominalSpawn = layout.nominalSpawn, walls = layout.walls, spheres = table.freeze(spheres),
@@ -49,7 +55,13 @@ function Geometry.compile(layout)
 		return true
 	end
 
-	return table.freeze({snapshot = snapshot, allowsFlatSweep = allowsFlatSweep})
+	local function spawnOnFlat(bodyRadius)
+		local x, z = layout.nominalSpawn.x, layout.nominalSpawn.z
+		if not allowsFlatSweep(x, z, x, z, bodyRadius) then return nil end
+		return table.freeze({x = x, y = 0, z = z})
+	end
+
+	return table.freeze({snapshot = snapshot, allowsFlatSweep = allowsFlatSweep, spawnOnFlat = spawnOnFlat})
 end
 
 return table.freeze(Geometry)
