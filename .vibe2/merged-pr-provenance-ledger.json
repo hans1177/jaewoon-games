@@ -633435,11 +633435,144 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ba8325414f11f43741315619",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20528",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "fa9d0ce06f1212af038e36d6a8c184cdba73454c",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20528,
+        "baseBranch": "main",
+        "headBranch": "mare-dropbox-inbox-50908529333",
+        "baseSha": "fa9d0ce06f1212af038e36d6a8c184cdba73454c",
+        "headSha": "a44061a6f79afd26a3e63dbb2d6cdcdf29d70b55",
+        "mergeCommitSha": "b829c66547eb60653424ed28d3256f741fb79765",
+        "mergedAt": "2026-12-21T22:20:56Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "3ea4d9b9f690a9e572b8067ee1b3ee884fc9b8f34ebb4f76aee2ae6d875290eb",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-dropbox-inbox-50908529333",
+        "candidateSha": "a44061a6f79afd26a3e63dbb2d6cdcdf29d70b55"
+      },
+      "changeStats": {
+        "changedFileCount": 11,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 251,
+        "deletedLineCount": 470,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/animals/goat_v2.glb",
+          "roblox-games/mare-essentia/assets/animals/goat_v2.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_calcutta_delta.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_calcutta_delta.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/mare-essentia-upload-assets.mjs",
+          "tools/vibe_animal.py"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/animals/goat_v2.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_calcutta_delta.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/mare-essentia-upload-assets.mjs",
+          "tools/vibe_animal.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20528",
+        "merge-commit:b829c66547eb60653424ed28d3256f741fb79765",
+        "base-main:fa9d0ce06f1212af038e36d6a8c184cdba73454c"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4609
+    "total": 4610
   }
 }
