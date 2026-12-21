@@ -325,12 +325,32 @@ jobs:
           )
           if [ -z "$added" ]; then echo "VIBE_SUBMIT_NOTHING_NEW"; exit 0; fi
           echo "VIBE_SUBMIT_SITES=$added"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git add "$dest"
-          git commit -q -m "Mare Essentia: vibe field backdrops ($(echo $added | wc -w)) from run ${GITHUB_RUN_ID}"
-          git push -q origin "$branch"
+          # Same as the existing intake: build the candidate commit with the Git data API (no shallow push).
+          python3 - "$dest" "$branch" "$(git rev-parse HEAD)" <<'PY'
+          import base64, json, os, subprocess, sys
+          from pathlib import Path
+          dest, branch, head = sys.argv[1], sys.argv[2], sys.argv[3]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def gh(path, body):
+              r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/{path}", "--input", "-"],
+                                 input=json.dumps(body), capture_output=True, text=True)
+              if r.returncode:
+                  raise SystemExit("VIBE_SUBMIT_API_FAILED " + path + " " + r.stderr[-300:])
+              return json.loads(r.stdout)
+          changed = subprocess.check_output(["git", "status", "--porcelain", "--", dest], text=True).splitlines()
+          entries = []
+          for line in changed:
+              path = line[3:].strip().strip('"')
+              raw = Path(path).read_bytes()
+              blob = gh("git/blobs", {"content": base64.b64encode(raw).decode(), "encoding": "base64"})
+              entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+          base_tree = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/git/commits/{head}"], text=True))["tree"]["sha"]
+          tree = gh("git/trees", {"base_tree": base_tree, "tree": entries})
+          commit = gh("git/commits", {"message": f"Mare Essentia: vibe field backdrops ({len(entries)} files) from run {os.environ['GITHUB_RUN_ID']}",
+                                      "tree": tree["sha"], "parents": [head]})
+          gh("git/refs", {"ref": "refs/heads/" + branch, "sha": commit["sha"]})
+          print("VIBE_SUBMIT_BRANCH", branch, commit["sha"], len(entries))
+          PY
           if [ -z "${APP_TOKEN:-}" ]; then echo "VIBE_SUBMIT_APP_TOKEN_UNAVAILABLE branch=$branch"; exit 1; fi
           GH_TOKEN="$APP_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
             --title "Mare Essentia: vibe field backdrops from run ${GITHUB_RUN_ID}" \
