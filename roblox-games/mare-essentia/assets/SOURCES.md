@@ -3641,3 +3641,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `animals/` | am_bison.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_barbary_ape.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_orangutan.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_herring.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
