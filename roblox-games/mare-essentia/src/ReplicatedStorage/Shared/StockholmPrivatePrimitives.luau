@@ -24,11 +24,16 @@ local function bounded(p, limit)
 	return math.abs(p.x) <= limit and math.abs(p.y) <= limit and math.abs(p.z) <= limit
 end
 
-function Layout.describe()
+-- Future trusted Roblox caller supplies Random.new; the shared recipe does
+-- not create or replace the engine RNG, which plain Luau CI does not expose.
+-- Authority must create the snapshot server-side, never accept a client RNG.
+function Layout.describe(randomForSeed)
+	if type(randomForSeed) ~= "function" then return nil end
 	local size = math.floor(math.floor(SOURCE_BASE_SIZE * SOURCE_NORDIC_SCALE) * (1 + DANGER * 0.03))
 	local half = size / 2
 	local extension = math.max(0, math.max(400, half + 150) + 120 - half)
-	local rng = Random.new(SEED * 13 + 5)
+	local rng = randomForSeed(SEED * 13 + 5)
+	if not rng then return nil end
 	local fills = {}
 	local sourceLimit = math.max(half + 23 + 2 * 41, half * 0.79 + 39, half + 40)
 
