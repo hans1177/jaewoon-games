@@ -257,9 +257,14 @@ local function mount(character, old, source)
   restoreCoverage(current.hidden)
  end
 
+ local function softMotionPortrait()
+  local portrait = character:GetAttribute("CaptainDesiredPortrait")
+  return portrait == "hv2:spain:01" or portrait == "hv2:spain:02" or portrait == "hv2:spain:03"
+ end
+
  local function trySoft()
   if not verifiedSoftId or assetIds["People/" .. softKey] ~= verifiedSoftId
-   or (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then return end
+   or not softMotionPortrait() then return end
   local approved = people:FindFirstChild(softKey)
   if not approved or not approved:IsA("Model") or approved == softAttempt then return end
   softAttempt = approved
@@ -308,7 +313,7 @@ local function mount(character, old, source)
     assert(not failed, "native garment content did not load")
     if generation ~= softGeneration or not coveredReady or not live or live.garment ~= garment
      or garment.Parent ~= character or not eligible(character, old) or not hasSameShoes()
-     or (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then return end
+     or not softMotionPortrait() then return end
     local scale = silhouette.Size.Y / revisedSilhouette.Size.Y
     assert(scale > .8 and scale < 1.2, "native garment scale mismatch")
     revised:ScaleTo(revised:GetScale() * scale)
@@ -394,7 +399,7 @@ local function mount(character, old, source)
    end
    garment.Parent = character
   elseif now - resetAt >= 0.45 then
-   if soft and (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then releaseSoft() end
+   if soft and not softMotionPortrait() then releaseSoft() end
    if soft and (soft.model.Parent ~= character or not pcall(Skin.apply, soft.rows)) then
     local attempted = softAttempt
     releaseSoft()
