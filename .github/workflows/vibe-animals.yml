@@ -24,7 +24,7 @@ permissions:
   contents: read
 concurrency:
   group: vibe-animals-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # 수동 일괄 실행은 줄 세우기(취소 금지)
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,6 +40,7 @@ jobs:
           sparse-checkout: |
             tools/vibe_animal.py
             tools/vibe_animal_stage.py
+            tools/vibe_material_audit.py
             roblox-games/mare-essentia/assets-registered.json
             roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md
             roblox-games/mare-essentia/assets/inbox-hold/Animals/*.json
