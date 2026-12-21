@@ -1,13 +1,14 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-21 20:11 UTC
+갱신: 2026-12-21 20:51 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 32 |
+| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 25 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 1 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -25,20 +26,20 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-21T20:11Z | `/Vibe2Transfer/inbox/Animals/goat_v2.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T20:11Z | `/Vibe2Transfer/inbox/Animals/zoo_narwhal.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T20:11Z | `/Vibe2Transfer/inbox/Animals/zoo_manatee.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T20:11Z | `/Vibe2Transfer/inbox/Animals/zoo_frigatebird.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T20:11Z | `/Vibe2Transfer/inbox/Animals/zoo_seal.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T20:11Z | `/Vibe2Transfer/inbox/Animals/zoo_pelican.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T20:11Z | `/Vibe2Transfer/inbox/Animals/zoo_puffin.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/goat_v2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/duck_v2.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/zoo_narwhal.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/zoo_dugong.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/zoo_manatee.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/zoo_flamingo.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/zoo_frigatebird.glb` | 동일 원본 보존 | 동일 등록 원본 보존 |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/zoo_seal.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/zoo_pelican.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-21T20:51Z | `/Vibe2Transfer/inbox/Animals/zoo_puffin.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-21T18:52Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-21T18:52Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-21T18:52Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-21T16:28Z | `/Vibe2Transfer/inbox/Animals/duck_v2.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T16:28Z | `/Vibe2Transfer/inbox/Animals/zoo_flamingo.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T16:27Z | `/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-21T16:04Z | `/Vibe2Transfer/inbox/Animals/zoo_dugong.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T12:14Z | `/Vibe2Transfer/inbox/Animals/camel.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T12:14Z | `/Vibe2Transfer/inbox/Animals/turkey.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T11:55Z | `/Vibe2Transfer/inbox/Animals/zoo_elk.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
