@@ -89,7 +89,7 @@
   "sourceRevision": "74ddc71515ed1bc8e1f70ad4d7900ae76ea2b506",
   "sourceUniverseId": "10775310508",
   "validation": "GLB_HEADER_SOURCE_SHA256_MESH_BYTES_HARVEST_NODES_REST_TRANSFORMS_ANIMATION_CURVES_TRIANGLE_BUDGET_VERIFIED",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Original cane press, copper pan and harvested cane candidate geometry present; verify regional historical construction, botanical fit of cane, hipped roof, UV/PBR finish, collision and Studio/mobile visual/runtime before registration. Original component policy/rights review required."
   ],
@@ -138,5 +138,17 @@
     "actualPhysicsVerified": false,
     "visualQualityApproved": false,
     "historicalFitVerified": false
+  },
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Original cane press, copper pan and harvested cane candidate geometry present; verify regional historical construction, botanical fit of cane, hipped roof, UV/PBR finish, collision and Studio/mobile visual/runtime before registration. Original component policy/rights review required."
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
   }
 }

@@ -126,8 +126,9 @@ def ship_mounts(ship, scene):
     return {"ref": key, "refSize": size.round(3).tolist(), "mounts": mounts}
 
 
-def hull_band(ship, scene):
-    """Waterline band cut from the ship's own outer hull planking, pushed slightly outward."""
+def hull_band(ship, scene, lo_frac=0.3, hi_frac=0.8, push=1.0, slice_band=False):
+    """Band cut from the ship's own outer hull planking between lo_frac..hi_frac of the hull height, pushed outward.
+    Plate: 30-80%% (armour). Trim: 84-92%% (★3 painted strake, ★4+ gilded rail)."""
     names = [n for n in (f"{ship}_hull_hull", f"{ship}_hull_hull2", f"{ship}_hull_darkwood") if n in scene.geometry]
     ref = f"{ship}_hull_hull" if f"{ship}_hull_hull" in scene.geometry else (names[0] if names else None)
     if not ref:
@@ -137,12 +138,19 @@ def hull_band(ship, scene):
     h = hi[1] - lo[1]
     normals = hull.face_normals
     cy = hull.triangles_center[:, 1]
-    keep = (np.abs(normals[:, 2]) > 0.45) & (cy > lo[1] + 0.3 * h) & (cy < lo[1] + 0.8 * h)
-    if keep.sum() < 20:
+    keep = (np.abs(normals[:, 2]) > 0.45) & (cy > lo[1] + lo_frac * h) & (cy < lo[1] + hi_frac * h)
+    if keep.sum() < 20 and not slice_band:
         return None, None
     band = hull.submesh([np.nonzero(keep)[0]], append=True)
+    if slice_band:
+        # 낮은 폴리 선체는 면이 높이 전체에 걸쳐 있어 면 선택만으로는 가는 띠가 안 된다 → 두 평면으로 실제로 자른다.
+        side = hull.submesh([np.nonzero(np.abs(normals[:, 2]) > 0.45)[0]], append=True)
+        band = side.slice_plane([0, lo[1] + lo_frac * h, 0], [0, 1, 0])
+        band = band.slice_plane([0, lo[1] + hi_frac * h, 0], [0, -1, 0]) if band is not None and len(band.faces) else band
+        if band is None or len(band.faces) < 8:
+            return None, None
     band.fix_normals()
-    band.vertices = band.vertices + band.vertex_normals * max(0.04, 0.006 * (hi[0] - lo[0]))
+    band.vertices = band.vertices + band.vertex_normals * max(0.04, 0.006 * (hi[0] - lo[0])) * push
     if len(band.faces) > 2400:
         band = band.simplify_quadric_decimation(face_count=2400) if hasattr(band, "simplify_quadric_decimation") else band
     band.visual = trimesh.visual.TextureVisuals(material=mat([0.6, 0.6, 0.6, 1.0], 0.2, 0.7))
@@ -205,21 +213,29 @@ def main():
         if mounts and mounts["mounts"]:
             row["guns"] = mounts
         # reed, sewn and outrigger hulls keep their own lashing: no plate overlay (docs/ships/grades.md)
+        parent = hashlib.sha256(glb.read_bytes()).hexdigest()
         band, info = (None, None) if ship in NO_PLATE else hull_band(ship, scene)
         if band is not None and info["tris"] <= 2500:
             name = f"refitkit_plate_{ship}"
             data, tris = export(band, out / f"{name}.glb")
-            parent = hashlib.sha256(glb.read_bytes()).hexdigest()
             produced.append((name, data, tris, {"kind": "plate", "ship": ship, "parent": str(glb), "parentSha256": parent}))
             row["plate"] = info
+        if ship not in NO_PLATE:
+            # [★ 띠] 뱃전 바로 아래 가는 띠: ★3 칠한 띠, ★4 이상 금박 띠(ShipRefitMount)
+            trim, tinfo = hull_band(ship, scene, 0.84, 0.90, 1.3, True)
+            if trim is not None and tinfo["tris"] <= 2500 and tinfo["s"][1] < 0.2:
+                tname = f"refitkit_trim_{ship}"
+                tdata, ttris = export(trim, out / f"{tname}.glb")
+                produced.append((tname, tdata, ttris, {"kind": "plate", "ship": ship, "parent": str(glb), "parentSha256": parent, "band": "trim"}))
+                row["trim"] = tinfo
         if row:
             kit[ship] = row
     report = {"assets": [{"name": n, "triangles": t, "bytes": len(d)} for n, d, t, _ in produced],
-              "ships": {s: {"guns": len(r.get("guns", {}).get("mounts", [])), "plate": "plate" in r} for s, r in kit.items()}}
+              "ships": {s: {"guns": len(r.get("guns", {}).get("mounts", [])), "plate": "plate" in r, "trim": "trim" in r} for s, r in kit.items()}}
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
     (out / "ShipRefitKit.luau").write_text(luau(kit), encoding="utf-8")
-    print("VIBE_SHIP_KIT assets=%d ships=%d guns=%d plates=%d" % (len(produced), len(kit),
-          sum(1 for r in kit.values() if "guns" in r), sum(1 for r in kit.values() if "plate" in r)))
+    print("VIBE_SHIP_KIT assets=%d ships=%d guns=%d plates=%d trims=%d" % (len(produced), len(kit),
+          sum(1 for r in kit.values() if "guns" in r), sum(1 for r in kit.values() if "plate" in r), sum(1 for r in kit.values() if "trim" in r)))
     if not a.stage:
         return
     mpath = NAVAL / "vibe-field-manifest.json"
