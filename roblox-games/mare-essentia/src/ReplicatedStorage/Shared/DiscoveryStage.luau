@@ -101,7 +101,7 @@ function Stage.setup(args)
 				table.insert(models, m)
 			end
 		end
-		if form.tools then
+		if #models > 0 and form.tools then
 			local t = placeModel(folder, form.tools[1], form.tools[2], pos + Vector3.new(2, 0, 2), 1.4, false)
 			if t then t.Name = "FieldDiscoveryTool"; table.insert(models, t) end
 		end
@@ -144,45 +144,36 @@ function Stage.setup(args)
 	end
 	if available then placeForm() end
 	silhouette(#models > 0)
-	-- 모델이 아직 내려받는 중이면(지연 로딩) 흔적을 먼저 보여 주고, 도착하면 실물로 바꾼다.
-	if available and #models == 0 and not form.missing then
-		placeTrace()
-		local lib = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
-		local wanted = {}
-		for _, m in form.models do wanted[m[1]] = true end
-		for groupName in wanted do
-			local group = lib and lib:FindFirstChild(groupName)
-			if group then
-				local conn
-				conn = group.ChildAdded:Connect(function()
-					if #models > 0 or args.isFinished() or not anchor.Parent then
-						if conn then conn:Disconnect() end
-						return
-					end
-					task.defer(function()
-						if #models > 0 or args.isFinished() then return end
-						placeForm()
-						if #models > 0 then
-							clearTrace()
-							silhouette(not revealed)
-							if conn then conn:Disconnect() end
-						end
-					end)
-				end)
-			end
-		end
-	end
-
+	-- 등록된 실물이 아직 로드되지 않았으면 흔적을 유지한다.
+	-- 그룹이 나중에 생성되거나 관찰 조건이 뒤늦게 맞는 경우에도 기존 관찰 루프에서 재시도한다.
+	if available and #models == 0 then placeTrace() end
+	local nextLoadAttempt = os.clock() + 1
+	local waitingForCondition = not available
 	task.spawn(function()
 		while not observed and anchor.Parent and not args.isFinished() do
 			task.wait(0.25)
-			-- 조건이 새로 맞으면 실물 등장
+			if observed or not anchor.Parent or args.isFinished() then break end
 			if not available and conditionMet(form.condition, folder) then
 				available = true
-				clearTrace()
-				placeForm()
-				silhouette(not revealed)
-				say(card.name .. "이(가) 모습을 드러냈다!", 3)
+				nextLoadAttempt = 0
+			end
+			if available and #models == 0 and not form.missing and os.clock() >= nextLoadAttempt then
+				nextLoadAttempt = os.clock() + 1
+				local lib = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+				for _, spec in form.models do
+					local group = lib and lib:FindFirstChild(spec[1])
+					local template = group and group:FindFirstChild(spec[2])
+					if template and template:IsA("Model") then
+						placeForm()
+						break
+					end
+				end
+				if #models > 0 then
+					clearTrace()
+					silhouette(not revealed)
+					if waitingForCondition then say(card.name .. "이(가) 모습을 드러냈다!", 3) end
+					waitingForCondition = false
+				end
 			end
 			local hrp = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 			if hrp and #models > 0 then
