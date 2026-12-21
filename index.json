@@ -58,6 +58,33 @@
       "path": "runs/50788629671"
     },
     {
+      "runId": "50796249423",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
+      "portBatch": null,
+      "at": "2026-12-21T12:10:17.894Z",
+      "sourceRevision": "e862fd1db2251fd4f7c9523187dd2da35ae82b3f",
+      "captureArtifact": {
+        "name": "studio-frames-50796249423",
+        "retentionDays": 1,
+        "runId": "50796249423"
+      },
+      "result": "FAIL",
+      "frames": 2,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 12,
+        "completedSteps": 12,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 2,
+        "abortedEarly": false
+      },
+      "path": "runs/50796249423"
+    },
+    {
       "runId": "50786039934",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50746545092"
-    },
-    {
-      "runId": "50742392972",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-      "portBatch": null,
-      "at": "2026-12-21T06:27:16.702Z",
-      "sourceRevision": "bf230323c953528acea09667339754e92ea7bf9f",
-      "captureArtifact": {
-        "name": "studio-frames-50742392972",
-        "retentionDays": 1,
-        "runId": "50742392972"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 18,
-        "completedSteps": 0,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 3,
-        "capturedFrames": 0,
-        "abortedEarly": false
-      },
-      "path": "runs/50742392972"
     },
     {
       "runId": "50194232188",

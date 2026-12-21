@@ -1,0 +1,284 @@
+{
+ "sourceRevision": "e862fd1db2251fd4f7c9523187dd2da35ae82b3f",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "BUILT nagasaki ok=true table: 0x44a1d685a0b816d7\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "NAGA_DIAG nagasaki waited=0 models=1934 build=true:table: 0x44a1d685a0b816d7 | CentralPlazaClearRadius=26 CentralPlazaEdgeCandidates=6 CentralPlazaRemovedStructures=6 CentralPlazaReserved=true CityBuildingMode=AUTO_VISUAL_READ_ONLY CityCanalBoatCount=0 CityCanalBridgeCount=0 CityConstructionCanPurchase=false CityCulturalHousingAccents=2 CityCulturalHousingRoofs=0 CityDecorationBuilders=0 CityDecorationGrowthMode=ECONOMY_READ_ONLY CityDecorationInstalledThisVisit=0 CityDecorationVisible=6 CityDevelopmentTier=4 CityDisplayTier=4 CityDistrictAccessConnected=2 CityDistrictAccessDetoured=0 CityDistrictAccessUnconnected=0 CityDistrictAccessWidth=6 CityDistrictLayoutMode=WHOLE_PORT_REPOSITION_COLLISION_CHECK CityDistrictMoved=0 CityDistrictPlaced=3 CityDistrictRejectedCandidates=0 CityEconomicSiteCount=0 CityEconomicSiteDeferred=8 CityEnclosure=open CityFacilityHalfX_board=76.38000001013279 CityFacilityHalfX_codex=180.1917552947998 CityFacilityHalfX_harbor=25 CityFacilityHalfX_market=128.12204056978226 CityFacilityHalfX_route=25 CityFacilityHalfX_tech=25 CityFacilityHalfX_trade=28.16721152122308 CityFacilityHalfZ_board=52.339453130960464 CityFacilityHalfZ_codex=52.422797590494156 CityFacilityHalfZ_harbor=25 CityFacilityHalfZ_market=52.61899879574776 CityFacilityHalfZ_route=52.26124216616154 CityFacilityHalfZ_tech=25 CityFacilityHalfZ_trade=28.16721152122308 CityFacilityLayoutMode=WHOLE_PORT_REPOSITION_V2 CityFacilityPosition_board=-70, 0, -46 CityFacilityPosition_codex=-174, 0, 46 CityFacilityPosition_harbor=-70, 0, 46 CityFacilityPosition_market=-122, 0, 46 CityFacilityPosition_route=-18, 0, 46 CityFacilityPosition_tech=-122, 0, -46 CityFacilityPosition_trade=-18, 0, -46 CityFarmRows=0 CityHousingCandidates=73 CityHousingCulture=japan CityHousingLayoutState=COMPUTED_NOT_VISUALLY_VERIFIED CityHousingModelRejected=55 CityHousingPlaced=18 CityHousingPlacedPercent=25 CityHousingPlotRejected=0 CityHousingPort=nagasaki CityHousingPreLoose=58 CityHousingPriority=INNER_BOTH_SIDES_FIRST CityHousingRejectBody=0 CityHousingRejectReserved=223 CityHousingRejectRoad=0 CityHousingRejectSize=0 CityHousingRejectStreet=178 CityHousingRejectWhy=landmark:69 lot:house:77 plaza:7 west:70 CityHousingShifted=4 CityHousingSize1=6 CityHousingSize2=5 CityHousingSize3=7 CityHousingSize4=0 CityHousingSize5=0 CityInvestmentStagesVisible=0 CityLandmarkActiveSites=1 CityLandmarkReflowCount=8 CityMarketAisleWidth=6 CityMarketDeferred=false CityMarketRejectedStalls=0 CityMarketStalls=3 CityNewTownHomes=8 CityNightWindowCount=2 CityOldTownHomes=10 CityOpenLandBaseBiome=hillside CityOpenLandDetails=0 CityOpenLandFringe=0 CityOpenLandMode=GEOGRAPHY_VISUAL_ONLY CityOpenLandPlots=0 CityOpenLandRejected=5 CityOpenLandTerrain=hill CityPlanLevel=4 CityPortExpectedFacility_board=nagasaki_tavern_2 CityPortExpectedFacility_codex=nagasaki_bld_library CityPortExpectedFacility_harbor=nagasaki_bank_2 CityPortExpectedFacility_market=nagasaki_guild_2 CityPortExpectedFacility_route=nagasaki_harbor_2 CityPortExpectedFacility_trade=nagasaki_trade_2 CityPortExpectedFacility_yard=nagasaki_yard_2 CityPortLaneOffset=20.32250099404473 CityPortLayoutRevision=WHOLE_PORT_REPOSITION_V2 CityPortManualReflow=PORT_MANUAL_REPOSITION_V1 CityPortMissingFacility_board=nagasaki_tavern_2 CityPortMissingFacility_codex=nagasaki_bld_library CityPortMissingFacility_harbor=nagasaki_bank_2 CityPortMissingFacility_market=nagasaki_guild_2 CityPortMissingFacility_route=nagasaki_harbor_2 CityPortMissingFacility_trade=nagasaki_trade_2 CityPortMissingFacility_yard=nagasaki_yard_2 CityPortMissingLandmark=nagasaki_landmark_full CityPortPlannedPlots=18 CityPortPlazaAccessConnected=true CityPortPlazaAsset=OPEN_SQUARE CityPortPlazaLocation=-139.3000030517578, 0, -117.5 CityPortPlazaType=quay CityPortRoofRGB=67, 73, 82 CityPortRuralCropAsset=MISSING_EXACT_3D_CROP CityPortRuralProduct=other CityPortSceneryExpectedCount=6 CityPortSceneryFailedCount=2 CityPortSceneryFailedKeys=Naval/structure-platform-dock;Terrain/bridge-stone CityPortSceneryPlacedCount=4 CityPortVillageLayout=terrace CityPortVillageStreet=flagstone CityPortVisualCulture=japan CityPortVisualIdentity=nagasaki CityPortWallRGB=90, 80, 71 CityRegionalStreetAsset=Town/kenney_plate_pavement_01 CityRegionalStreetLanternCount=0 CityRegionalStreetPavingCount=3 CityResidentialLaneSpan=131.42162115897787 CityResidentialLaneWidth=9 CityRoadSurfaceLevel=4 CityRoadTerrain=hill CityRoadVisualLevel=4 CitySeasonIndex=1 CitySpecialtyBoundaryZ=672 CitySpecialtyBuildingMode=PRODUCTION_VISUAL_READ_ONLY CitySpecialtyPlaced=1 CitySpecialtyRejected=1 CityWinterRoofTone=REGIONAL_MATERIAL PortAssetAuditScope=STUDIO_SCENE_CONSTRUCTION_ONLY PortAssetObservedImportCount=57 PortAssetObservedImportKeys=Cargo/barrel;Cargo/box-open;Cargo/bucket;Naval/boat-row-small;Naval/boat-sail-a;Naval/buoy;Naval/dock-corner;Naval/dock-side;Naval/flag-high;Naval/palm-detailed-straight;Naval/ship-large;Naval/structure-platform-dock-small;Relics/rope-bundle-a;Terrain/Rock_2;Terrain/campfire-stones;Terrain/log-stack;Town/bench_A;Town/bench_B;Town/cart;Town/eastasia-base;Town/eastasia-bell;Town/eastasia-column-base;Town/eastasia-roof;Town/eastasia-stairs;Town/fence;Town/fence_post;Town/fence_straight;Town/fence_straight_long;Town/floor_base;Town/foliage_A;Town/foliage_B;Town/fountain-square;Town/gate_double_left;Town/gate_double_right;Town/kenney_grey_arch_01;Town/kenney_plate_pavement_01;Town/kenney_wood_arch_01;Town/lantern;Town/overhang;Town/pillar-stone;Town/quaternius_wall_entrance_bricks;Town/quaternius_watch_tower_wroof;Town/rock-large;Town/rock-small;Town/rock-wide;Town/stall;Town/stall-bench;Town/stall-green;Town/stall-red;Town/stall-stool;Town/temple-stone;Town/temple-tower;Town/tree;Town/tree-crooked;Town/tree-high;Town/tree_tiny;Town/village-well PortAssetObservedImportScope=IMPORTED_MODEL_SCENE_CONSTRUCTION_ONLY PortAssetPlacedCount=0 PortAssetPlacedKeys= PortAssetRegisteredCount=6 PortAssetUnplacedKeys=Town/nagasaki_plaza_center;Town/nagasaki_stall_coppe"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
+  },
+  {
+   "step": 6,
+   "capture": "nagasaki-top",
+   "files": 1
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "BUILT amsterdam ok=true table: 0x4b3b56c80aca4d75\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "NAGA_DIAG amsterdam waited=0 models=5222 build=true:table: 0x4b3b56c80aca4d75 | CentralPlazaClearRadius=26 CentralPlazaEdgeCandidates=6 CentralPlazaRemovedStructures=6 CentralPlazaReserved=true CityBuildingMode=AUTO_VISUAL_READ_ONLY CityCanalBoatCount=6 CityCanalBridgeCount=0 CityConstructionCanPurchase=false CityCulturalHousingAccents=2 CityCulturalHousingRoofs=0 CityDecorationBuilders=0 CityDecorationGrowthMode=ECONOMY_READ_ONLY CityDecorationInstalledThisVisit=0 CityDecorationVisible=6 CityDevelopmentTier=4 CityDisplayTier=4 CityDistrictAccessConnected=2 CityDistrictAccessDetoured=0 CityDistrictAccessUnconnected=0 CityDistrictAccessWidth=6 CityDistrictLayoutMode=WHOLE_PORT_REPOSITION_COLLISION_CHECK CityDistrictMoved=0 CityDistrictPlaced=3 CityDistrictRejectedCandidates=0 CityEconomicSiteCount=0 CityEconomicSiteDeferred=8 CityEnclosure=stone CityFacilityHalfX_board=76.38000001013279 CityFacilityHalfX_codex=180.1917552947998 CityFacilityHalfX_harbor=25 CityFacilityHalfX_market=128.12204056978226 CityFacilityHalfX_route=25 CityFacilityHalfX_tech=25 CityFacilityHalfX_trade=28.795809948430453 CityFacilityHalfZ_board=52.339453130960464 CityFacilityHalfZ_codex=52.422797590494156 CityFacilityHalfZ_harbor=25 CityFacilityHalfZ_market=52.61899879574776 CityFacilityHalfZ_route=52.26571987569332 CityFacilityHalfZ_tech=25 CityFacilityHalfZ_trade=28.795809948430453 CityFacilityLayoutMode=AMSTERDAM_CANAL_DISTRICTS CityFacilityPosition_board=-70, 0, 46 CityFacilityPosition_codex=-174, 0, 46 CityFacilityPosition_harbor=-70, 0, -46 CityFacilityPosition_market=-122, 0, 46 CityFacilityPosition_route=-18, 0, -46 CityFacilityPosition_tech=-122, 0, -46 CityFacilityPosition_trade=-18, 0, 46 CityFarmRows=0 CityHousingCandidates=87 CityHousingCulture=brick CityHousingLayoutState=COMPUTED_NOT_VISUALLY_VERIFIED CityHousingModelRejected=72 CityHousingPlaced=15 CityHousingPlacedPercent=17 CityHousingPlotRejected=0 CityHousingPort=amsterdam CityHousingPreLoose=77 CityHousingPriority=INNER_BOTH_BANKS_WALKABLE_FIRST CityHousingRejectBody=0 CityHousingRejectReserved=332 CityHousingRejectRoad=0 CityHousingRejectSize=0 CityHousingRejectStreet=184 CityHousingRejectWhy=lot:house:163 plaza:19 west:150 CityHousingShifted=5 CityHousingSize1=4 CityHousingSize2=4 CityHousingSize3=3 CityHousingSize4=4 CityHousingSize5=0 CityInvestmentStagesVisible=0 CityLandmarkActiveSites=1 CityLandmarkReflowCount=8 CityMarketAisleWidth=6 CityMarketDeferred=false CityMarketRejectedStalls=0 CityMarketStalls=3 CityNewTownHomes=12 CityNightWindowCount=2 CityOldTownHomes=3 CityOpenLandBaseBiome=wetland CityOpenLandDetails=0 CityOpenLandFringe=6 CityOpenLandMode=GEOGRAPHY_VISUAL_ONLY CityOpenLandPlots=0 CityOpenLandRejected=0 CityOpenLandTerrain=canal CityPlanLevel=4 CityPortExpectedFacility_board=amsterdam_tavern_2 CityPortExpectedFacility_codex=amsterdam_bld_library CityPortExpectedFacility_harbor=amsterdam_bank_2 CityPortExpectedFacility_market=amsterdam_guild_2 CityPortExpectedFacility_route=amsterdam_harbor_2 CityPortExpectedFacility_trade=amsterdam_trade_2 CityPortExpectedFacility_yard=amsterdam_yard_2 CityPortLaneOffset=10.614411332473376 CityPortLayoutRevision=WHOLE_PORT_REPOSITION_V2 CityPortManualReflow=PORT_MANUAL_REPOSITION_V1 CityPortMissingFacility_board=amsterdam_tavern_2 CityPortMissingFacility_codex=amsterdam_bld_library CityPortMissingFacility_harbor=amsterdam_bank_2 CityPortMissingFacility_market=amsterdam_guild_2 CityPortMissingFacility_route=amsterdam_harbor_2 CityPortMissingFacility_trade=amsterdam_trade_2 CityPortMissingFacility_yard=amsterdam_yard_2 CityPortMissingLandmark=amsterdam_landmark_full CityPortPlannedPlots=18 CityPortPlazaAccessConnected=true CityPortPlazaAsset=amsterdam_plaza_center CityPortPlazaLocation=-142.35000610351562, 0, -117.5 CityPortPlazaType=quay CityPortRoofRGB=78, 59, 58 CityPortRuralCropAsset=MISSING_EXACT_3D_CROP CityPortRuralProduct=tea CityPortSceneryExpectedCount=4 CityPortSceneryFailedCount=1 CityPortSceneryFailedKeys=Castle/bridge-draw CityPortSceneryPlacedCount=3 CityPortVillageLayout=canal CityPortVillageStreet=brick CityPortVisualCulture=brick CityPortVisualIdentity=amsterdam CityPortWallRGB=170, 80, 67 CityRegionalStreetAsset=PORT_IDENTITY_MATERIAL_ONLY CityRegionalStreetLanternCount=2 CityRegionalStreetPavingCount=0 CityResidentialLaneSpan=130.18609724374 CityResidentialLaneWidth=10.125 CityRoadSurfaceLevel=4 CityRoadTerrain=canal CityRoadVisualLevel=4 CitySeasonIndex=1 CitySpecialtyBoundaryZ=672 CitySpecialtyBuildingMode=PRODUCTION_VISUAL_READ_ONLY CitySpecialtyPlaced=1 CitySpecialtyRejected=1 CityWinterRoofTone=SNOW PortAssetAuditScope=STUDIO_SCENE_CONSTRUCTION_ONLY PortAssetObservedImportCount=71 PortAssetObservedImportKeys=Cargo/bag;Cargo/barrel;Cargo/box-open;Cargo/bucket;Naval/boat-fishing-small;Naval/boat-row-large;Naval/boat-row-small;Naval/boat-sail-a;Naval/boat-sail-b;Naval/buoy;Naval/buoy-flag;Naval/cannon;Naval/cargo-pile-a;Naval/castle-wall;Naval/dock-corner;Naval/dock-side;Naval/flag-high;Naval/palm-detailed-straight;Naval/ship-large;Naval/structure-platform-dock-small;Relics/rope-bundle-a;Terrain/Grass_Small;Terrain/Rock_2;Terrain/campfire-stones;Terrain/log-stack;Town/amsterdam_house_2;Town/amsterdam_house_3;Town/amsterdam_plaza_center;Town/amsterdam_stall_cheese;Town/amsterdam_street_lamp;Town/bell-tower;Town/bench_A;Town/bench_B;Town/cart;Town/church;Town/fence;Town/fence_post;Town/fence_straight;Town/fence_straight_long;Town/floor_base;Town/foliage_A;Town/foliage_B;Town/fountain-square;Town/gate_double_left;Town/gate_double_right;Town/house;Town/kenney_grey_arch_01;Town/kenney_wood_arch_01;Town/lantern;Town/overhang;Town/pillar-stone;Town/quaternius_lg_sq_tower_brick;Town/quaternius_wall_bricks;Town/quaternius_wall_entrance_bricks;Town/quaternius_watch_tower_wroof;Town/rock-large;Town/rock-small;Town/stall;Town/stall-bench;Town/stall-green;Town/stall-red;Town/stall-stool;Town/tree;Town/tree-crooked;Town/tree-high;Town/tree_large;Town/tree_tiny;Town/village-stable;Town/v"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "amsterdam-top",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35011
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 78
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 9382
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 600
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 166
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 807
+  },
+  {
+   "step": 6,
+   "type": "capture",
+   "elapsedMs": 2524
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 14072
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 559
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 150
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 799
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 2331
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "contexts": [
+   "Client",
+   "Server"
+  ],
+  "errorCount": 2,
+  "warningCount": 38,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-21 12:08:36Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ]
+ },
+ "summary": {
+  "plannedSteps": 12,
+  "completedSteps": 12,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 2,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-22856",
+  "sourceRevision": "e862fd1db2251fd4f7c9523187dd2da35ae82b3f",
+  "startedAt": "2026-12-21T12:07:35.546Z",
+  "endedAt": "2026-12-21T12:08:42.771Z",
+  "durationSeconds": 67.1,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "13350/671",
+  "bytes": 2713791,
+  "sha256": "499abbae7ccf4a775da222ed69fd1db2f448e610d93550ab52080456e6ffc52f",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.741
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.752
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.83
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 45.212
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 45.812
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 45.978
+   },
+   {
+    "step": 6,
+    "type": "capture",
+    "name": "nagasaki-top",
+    "seconds": 46.785
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 49.309
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.385
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.944
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 64.094
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "amsterdam-top",
+    "seconds": 64.893
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_guild_row",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_town_hall",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_workshop_cheese",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_guild_row",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_town_hall",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_workshop_copper",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=amsterdam level=4 unique=71 sceneryExpected=4 sceneryFailed=1 missingLandmark=amsterdam_landmark_full",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=nagasaki level=4 unique=57 sceneryExpected=6 sceneryFailed=2 missingLandmark=nagasaki_landmark_full"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-21 12:08:36Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ],
+  "otherErrors": []
+ }
+}
