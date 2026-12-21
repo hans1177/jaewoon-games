@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 187456,
+  "triangles": 2400,
+  "sourceSha256": "cfb94cf64e2611c5247a09d88672bdbf4ab3306967786dc8fd3dd0cac495ec6b",
+  "sha256": "cfb94cf64e2611c5247a09d88672bdbf4ab3306967786dc8fd3dd0cac495ec6b",
+  "sourceGitBlobSha1": "6ef7c01c10da5f899e36bc284c28dd12d2fd74ec",
+  "targetAssetKey": "Terrain/field_nagasaki_kuroshio_winter",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "e81789421efcd868fa3e3d7d64eb7ca7eee015a7",
+  "workflowRun": "50898875752",
+  "params": {
+    "archetype": "islands",
+    "palette": "winter",
+    "crop": null,
+    "coast": null,
+    "seed": 2580
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 187456,
+    "autofix": ""
+  },
+  "externalSources": []
+}
