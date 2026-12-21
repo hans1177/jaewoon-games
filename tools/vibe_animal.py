@@ -1113,14 +1113,21 @@ CRUSTS = {
 }
 
 
-def tube(bm, uv, pts, radii, uvp, sides=6, tag=None, tags=None, cap=True):
+def tube(bm, uv, pts, radii, uvp, sides=6, tag=None, tags=None, cap=True, stable_side=False):
     """Tapered tube along a polyline; uv u fixed column, v along the tube."""
     rings = []
     n = len(pts)
     for i, (p, r) in enumerate(zip(pts, radii)):
         p = Vector(p)
         d = (Vector(pts[min(i + 1, n - 1)]) - Vector(pts[max(i - 1, 0)])).normalized()
-        a = d.orthogonal().normalized()
+        if stable_side:
+            # Keep the left/right seam consistent across changed joint angles:
+            # d.orthogonal() may otherwise switch axes between neighboring rings.
+            side = Vector((1, 0, 0))
+            projected = side - d * side.dot(d)
+            a = projected.normalized() if projected.length_squared > 1e-8 else d.orthogonal().normalized()
+        else:
+            a = d.orthogonal().normalized()
         b = d.cross(a).normalized()
         ring = [bm.verts.new(p + (a * math.cos(k * 2 * math.pi / sides) + b * math.sin(k * 2 * math.pi / sides)) * r)
                 for k in range(sides)]
@@ -1909,7 +1916,7 @@ def build_quad(sp):
                 upper = [root, top, top.lerp(knee, .42), knee, knee.lerp(ankle, .50), ankle]
                 radii = [rl * 1.17, rl * (1.42 if front else 1.63), rl * 1.04,
                          rl * .61, rl * .43, rl * .42]
-            tube(bm, uv, upper, radii, (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=wolf)
+            tube(bm, uv, upper, radii, (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=wolf, stable_side=wolf)
             foot_len = foot_length(sp, front)
             tube(bm, uv, [ankle, Vector((s * lx * 1.05, ly + foot_len * 0.45, 0.03 * L)),
                           Vector((s * lx * 1.05, ly + foot_len, 0.02 * L))],
