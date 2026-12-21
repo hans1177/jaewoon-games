@@ -11,6 +11,7 @@ local Storage = game:GetService("ServerStorage")
 local Arena = require(script.Parent.ActionArena)
 local USER_ATTR = "MareStockholmPreviewUserId"
 local REQUEST_ATTR = "MareStockholmPreviewRequest"
+local initialRequest = Storage:GetAttribute(REQUEST_ATTR)
 local active, epoch
 
 local function clear()
@@ -23,11 +24,12 @@ end
 local function reconcile()
 	local userId, requestId = Storage:GetAttribute(USER_ATTR), Storage:GetAttribute(REQUEST_ATTR)
 	if active and active.userId == userId and active.requestId == requestId then return end
+	if epoch and epoch.userId == userId and epoch.requestId == requestId then return end
 	clear()
-	local ticket = {}
+	local ticket = {userId = userId, requestId = requestId}
 	epoch = ticket
 	if type(userId) ~= "number" or userId <= 0 or userId % 1 ~= 0
-		or type(requestId) ~= "string" or #requestId ~= 36 then return end
+		or type(requestId) ~= "string" or #requestId ~= 36 or requestId == initialRequest then return end
 	local owner = Players:GetPlayerByUserId(userId)
 	if not owner or owner.Parent ~= Players then return end
 
