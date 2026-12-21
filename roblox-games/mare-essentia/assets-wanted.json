@@ -1367,6 +1367,7 @@
      "CardArt/af_36",
      "CardArt/af_37",
      "CardArt/af_38",
+     "CardArt/af_39",
      "CardArt/af_ahmad_baba_1615",
      "CardArt/af_kilwa_mosque_vaults",
      "CardArt/af_sahel_justice_manuscript",
@@ -3770,13 +3771,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2433,
+    "RESOLVE_DYNAMIC_SLOT": 2434,
     "STATIC_REFERENCE_FOUND": 919
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2433,
+   "dynamicPrefixCandidateCount": 2434,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3814,7 +3815,7 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 659,
+     "dynamicPrefixCandidateCount": 660,
      "literalOrPlacementReferenceCount": 274,
      "unresolvedReferenceCount": 0
     },
@@ -3916,8 +3917,8 @@
  },
  "registry": {
   "used": 392,
-  "registered": 3375,
-  "unused": 2983
+  "registered": 3376,
+  "unused": 2984
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -5615,6 +5616,44 @@
   "targetCount": 48,
   "candidates": [
    {
+    "name": "goat_v2",
+    "targets": [
+     "Animals/goat_v2"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/goat_v2.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "6af07c3f25fef215e79ff6d74b58ef728cf8e71705aa477a150b899c59b8b0c6",
+    "scientificIdentity": "Capra hircus (domestic goat, no breed claim)",
+    "directModel": true,
+    "sourceSha256": "aff8f6f2866cb3b552fc590d00c365fdc3c3111e8f24081cc5c365b8240b3fdd",
+    "bytes": 1898488,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2852,
+     "jointCount": 22,
+     "animationCount": 4,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "goat_v2.glb",
+      "format": "GLB",
+      "bytes": 1898488,
+      "sha256": "aff8f6f2866cb3b552fc590d00c365fdc3c3111e8f24081cc5c365b8240b3fdd"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
     "name": "flamingo",
     "targets": [
      "zoo_flamingo"
@@ -6737,6 +6776,44 @@
       "format": "GLB",
       "bytes": 2945268,
       "sha256": "16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39"
+     }
+    ],
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
+   },
+   {
+    "name": "zoo_narwhal",
+    "targets": [
+     "Animals/zoo_narwhal"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_narwhal.glb",
+    "projectOriginal": true,
+    "sourceProvenanceVerified": true,
+    "sourceProofSha256": "4022f10de24aa80c5976766df958bd5909a941164a4501882926cdf05add273c",
+    "scientificIdentity": "Monodon monoceros",
+    "directModel": true,
+    "sourceSha256": "f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a",
+    "bytes": 1807088,
+    "license": "PROJECT_ORIGINAL_ART",
+    "sourceUrl": "owner-directed-original-production",
+    "geometry": {
+     "triangles": 2560,
+     "jointCount": 18,
+     "animationCount": 13,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "modelMembers": [
+     {
+      "member": "zoo_narwhal.glb",
+      "format": "GLB",
+      "bytes": 1807088,
+      "sha256": "f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a"
      }
     ],
     "speciesVerified": false,
