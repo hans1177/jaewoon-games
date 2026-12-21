@@ -1,0 +1,90 @@
+{
+  "targetAssetKey": "Animals/pac_sea_otter",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical contour loft and PBR atlas, internal QUAD rig adaptation",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "file": "pac_platypus.glb",
+      "sha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2",
+      "gitBlobSha1": "6ab368cd77618c6c28159c35189234a4b431c32a",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "New sea otter anatomical mesh and material atlas; repositioned joints and reused original draft motion curves. Lossless image recompression and exact scalar accessor boundary normalization; original decoded pixels and all 128 non-image views verified identical.",
+  "externalInputs": [],
+  "sourceSha256": "dfb76341c350c6201e61194ffc3caedbe5376ae8ee8e44dc0c0432fa64f6d23b",
+  "sha256": "dfb76341c350c6201e61194ffc3caedbe5376ae8ee8e44dc0c0432fa64f6d23b",
+  "sourceGitBlobSha1": "ef749b6cf85f13f869ed050871dddebbb5ba5de7",
+  "bytes": 4819768,
+  "triangles": 2716,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Run",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Dive",
+    "Forage"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Enhydra lutris draft. New elongated body, pale head, muzzle cheeks, whiskers, short tapered tail, forepaws and broad hind feet. Separate contour surface joins, UV fit, rigid ring weighting, inherited animation curves, foot contact and native runtime remain unverified. No new species-specific motion claim. Archive only.",
+  "file": "pac_sea_otter.glb",
+  "repair": {
+    "method": "Lossless PNG DEFLATE recompression within GLB; preserve dimensions, all decoded RGB pixels, 128 non-image buffer views, skin and animations.",
+    "parent": {
+      "targetAssetKey": "Animals/pac_sea_otter",
+      "sha256": "e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48",
+      "gitBlobSha1": "f85cc9b1787ad6597c5ae94f1b488e5e936eb4ce",
+      "bytes": 5041800,
+      "archiveApproved": true,
+      "intakeMode": "PRIVATE_ARCHIVE_ONLY"
+    },
+    "originalInputLineagePreserved": true,
+    "geometryBufferViewsIdentical": 128,
+    "texturePixelEquality": [
+      true,
+      true,
+      true
+    ],
+    "visualRegistrationReviewCompleted": false,
+    "formatRepair": {
+      "normalizedScalarBoundaryFields": 26,
+      "accessorPayloadPreserved": true,
+      "previousSourceSha256": "163e5b42593d6fcb43cfe4cb9bf43966d67724f8f738e6672c7406477e40a325",
+      "localBlenderImportVerified": true,
+      "localPreviewViews": [
+        "front.png",
+        "rear.png",
+        "side.png"
+      ]
+    }
+  },
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "redistributionAllowed": true,
+  "commercialUseAllowed": true
+}
