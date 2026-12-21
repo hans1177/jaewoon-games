@@ -2703,6 +2703,12 @@ const transparentKnowledge = cardApprovalDocument.transparentKnowledgeReplacemen
 const dropboxZooIds = modelsOnly ? new Set() : zoologyCardIds(await fs.readFile(ROOT + '/docs/encyclopedia_articles_needed.csv','utf8'));
 const dropboxImageLedger = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/dropbox-imported.json','utf8')).files;
 if (typeof modelOriginals !== 'object' || Array.isArray(modelOriginals)) throw new Error('MODEL_ORIGINAL_REVIEW_MAP_INVALID');
+const modelOriginalRunHolds = new Set();
+function holdModelOriginal(id, reason) {
+  modelOriginalRunHolds.add(id);
+  planFailures.push(id + ': ' + reason);
+  console.log('MARE_IMAGE_REGISTRATION_HOLD', JSON.stringify({id, reason, phase: 'model-original-preflight'}));
+}
 if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries(modelOriginals)) {
   const match = /^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/.exec(id);
   if (!match) throw new Error('MODEL_ORIGINAL_CARD_ID_INVALID:' + id);
@@ -2725,24 +2731,33 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
     || review.reviewer !== 'VIBE_AGENT_VISUAL_REVIEW' || review.license !== 'PROJECT_ORIGINAL_ART'
     || !/^\d{4}-\d{2}-\d{2}$/.test(review.reviewedAt || '')
     || !reviewChecks.every(key => review[key] === true))
-    throw new Error('MODEL_ORIGINAL_QA_REQUIRED:' + id);
-  const bytes = await fs.readFile(sourcePath);
+    { holdModelOriginal(id, 'MODEL_ORIGINAL_QA_REQUIRED'); continue; }
+  let bytes;
+  try { bytes = await fs.readFile(sourcePath); }
+  catch (error) {
+    if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR' && error.code !== 'EISDIR') throw error;
+    holdModelOriginal(id, 'MODEL_ORIGINAL_SOURCE_UNAVAILABLE_' + error.code);
+    continue;
+  }
   if (bytes.length < 50000 || bytes.length > 20 * 1024 * 1024
     || !bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
     || bytes.toString('ascii', 12, 16) !== 'IHDR'
     || bytes.readUInt32BE(16) < 768 || bytes.readUInt32BE(20) < 768
     || bytes.readUInt32BE(16) > 4096 || bytes.readUInt32BE(20) > 4096)
-    throw new Error('MODEL_ORIGINAL_FULL_RESOLUTION_PNG_REQUIRED:' + id);
+    { holdModelOriginal(id, 'MODEL_ORIGINAL_FULL_RESOLUTION_PNG_REQUIRED'); continue; }
   if (replacingPortrait && (bytes.readUInt32BE(16) !== 1400 || bytes.readUInt32BE(20) !== 2000))
-    throw new Error('MODEL_ORIGINAL_PORTRAIT_RESOLUTION_INVALID:' + id);
+    { holdModelOriginal(id, 'MODEL_ORIGINAL_PORTRAIT_RESOLUTION_INVALID'); continue; }
   // [세로 7:10 원본] 원화의 실제 바이트를 유지하며 가짜 확대·팔레트 복원을 허용하지 않는다.
   if (replacingExisting && Math.abs(bytes.readUInt32BE(16) * 10 - bytes.readUInt32BE(20) * 7)
     > bytes.readUInt32BE(20) * 0.05)
-    throw new Error('MODEL_ORIGINAL_PORTRAIT_RATIO_INVALID:' + id);
+    { holdModelOriginal(id, 'MODEL_ORIGINAL_PORTRAIT_RATIO_INVALID'); continue; }
   const hash = crypto.createHash('sha256').update(bytes).digest('hex');
-  if (review.sourceSha256 !== hash || cardApprovalDocument.approved?.[id] !== hash
-    || blockedHashes.has(hash) || blockedPaths.has(sourcePath) || blockedPaths.has(targetPath))
+  if (blockedHashes.has(hash) || blockedPaths.has(sourcePath) || blockedPaths.has(targetPath))
     throw new Error('MODEL_ORIGINAL_APPROVAL_OR_SAFETY_MISMATCH:' + id);
+  if (review.sourceSha256 !== hash || cardApprovalDocument.approved?.[id] !== hash) {
+    holdModelOriginal(id, 'MODEL_ORIGINAL_APPROVAL_HASH_MISMATCH');
+    continue;
+  }
   let current = null;
   try { current = await fs.readFile(targetPath); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   const currentHash = current && crypto.createHash('sha256').update(current).digest('hex');
@@ -2759,12 +2774,12 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
       && currentHash === hash && previous?.sourceSha256 === hash
       && previous?.assetType === 'Image' && previous?.usePermissionGranted === true
       && Boolean(previous?.assetId);
-    if (!legacyIndexed) throw new Error('MODEL_ORIGINAL_RGB_RGBA_REQUIRED:' + id);
+    if (!legacyIndexed) { holdModelOriginal(id, 'MODEL_ORIGINAL_RGB_RGBA_REQUIRED'); continue; }
     console.log('MODEL_ORIGINAL_LEGACY_PALETTE_REPLACEMENT_REQUIRED', id);
   }
   if (current && currentHash !== hash) {
     // [기존 번호 보호] 새 원본이 아닌 모든 덮어쓰기는 등록표를 읽기 전부터 즉시 차단한다.
-    if (!replacingExisting) throw new Error('MODEL_ORIGINAL_EXISTING_CARD_PRESERVED:' + id);
+    if (!replacingExisting) { holdModelOriginal(id, 'MODEL_ORIGINAL_EXISTING_CARD_PRESERVED'); continue; }
     // 신규 업로드나 사용 권한이 실패하면 아래 기존 원자적 롤백이 이전 번호를 복구한다.
     const previous = JSON.parse(await fs.readFile(JSON_OUT, 'utf8')).assets?.[id];
     if (review.replacesSha256 !== currentHash
@@ -2772,7 +2787,7 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
       || String(previous?.assetId || '') !== String(review.replacesAssetId || '')
       || previous?.assetType !== 'Image' || previous?.usePermissionGranted !== true
       || !/^[1-9][0-9]*$/.test(String(review.replacesAssetId || '')))
-      throw new Error('MODEL_ORIGINAL_EXISTING_CARD_PRESERVED:' + id);
+      { holdModelOriginal(id, 'MODEL_ORIGINAL_EXISTING_CARD_PRESERVED'); continue; }
     await fs.copyFile(sourcePath, targetPath);
     console.log('MODEL_ORIGINAL_APPROVED_REPLACEMENT_STAGED', id, previous.assetId, hash);
   } else if (!current) {
@@ -2782,7 +2797,7 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
       const previous = JSON.parse(await fs.readFile(JSON_OUT, 'utf8')).assets?.[id];
       const firstPortrait = replacingPortrait && review.replacesSha256 === undefined
         && review.replacesAssetId === undefined && previous === undefined;
-      if (!firstPortrait) throw new Error('MODEL_ORIGINAL_REPLACEMENT_TARGET_MISSING:' + id);
+      if (!firstPortrait) { holdModelOriginal(id, 'MODEL_ORIGINAL_REPLACEMENT_TARGET_MISSING'); continue; }
       console.log('MODEL_ORIGINAL_FIRST_PORTRAIT', id, hash);
     }
     await fs.copyFile(sourcePath, targetPath);
@@ -4392,6 +4407,7 @@ async function registerPlannedItem(item) {
   if (accountBlocked || (studioReregister && failures.length)) return;
   const id = item.kind + '/' + item.name;
   if (isExcludedCompanionPortrait(id, {source: item.file})) return;
+  if (modelOriginalRunHolds.has(id)) return;
   let storedBytes;
   if (item.officialNativeRig) {
     try {
@@ -5001,7 +5017,7 @@ for (const item of plan) {
 }
 // 사용 권한: 공식 BatchGrantPermissionsRequest/Response로 25개씩 부여하고 실제 성공 목록만 기록한다.
 // HTTP 200이라도 일부 assetId가 오류면 그 항목은 승인되지 않은 것으로 유지한다.
-const grantablePermissions = pendingPermissions.filter(item => !isExcludedCompanionPortrait(item.id, item));
+const grantablePermissions = pendingPermissions.filter(item => !modelOriginalRunHolds.has(item.id) && !isExcludedCompanionPortrait(item.id, item));
 for (let offset = 0; !accountBlocked && offset < grantablePermissions.length; offset += 25) {
   const batch = grantablePermissions.slice(offset, offset + 25);
   try {
@@ -5087,6 +5103,7 @@ function cardArtProofMatches(id, row, proof) {
   return proof.kind === 'zoologyOriginal';
 }
 async function persistCardArtProof(id, row, proof) {
+  if (modelOriginalRunHolds.has(id)) return;
   if (!cardArtProofMatches(id, row, proof)) return;
   try {
     if (await fs.realpath(row.source) !== path.resolve(row.source)) return;
