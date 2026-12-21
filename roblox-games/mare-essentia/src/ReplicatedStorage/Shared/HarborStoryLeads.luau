@@ -32,6 +32,10 @@ return {
 		title="암스테르담 학자의 관측 메모 · 한밤중의 빈 모래시계",line="“모래가 다 떨어진 건 맞아도 한 번인지 두 번인지는 모릅니다.” 암스테르담 유물 조사에서 모래시계 기록을 먼저 읽어요."},
 	{facility="tavern",port="london",quest="q_side_london_stage_1",journal="discovery:local_london_stage",category="history",site="auto_art_london_low",card="art_theater",
 		title="런던 주점의 극단 전단 · 지워진 분필, 늦은 박수",line="“귀신이라면 공연 끝에만 박수를 칠 리 없지.” 극단의 전단을 따라 런던 공방과 화랑에서 무대 기록을 먼저 보자."},
+	{facility="scholar",port="venice",quest="q_side_venice_glass_1",journal="discovery:local_venice_glass",category="history",site="auto_architecture_venice_low",card="arch_arsenal",
+		title="베네치아 학자의 무라노 편지 · 빛을 건너는 유리",line="“작업대에서는 멀쩡했는데 건너기만 하면 모서리가 나가요.” 베네치아 건축 답사에서 조선소 하역 동선부터 확인한다."},
+	{facility="tavern",port="gothenburg",quest="q_side_gothenburg_lantern_1",journal="discovery:local_gothenburg_lantern",category="history",site="auto_weather_gothenburg_low",card="wx_halo",
+		title="예테보리 주점의 도선 생도 노트 · 등불 아닌 둥근 빛",line="생도 요한은 ‘등불 두 점’ 대신 ‘둥근 띠’라는 말을 적어 두었다. 예테보리 날씨 관측 기록에서 그런 빛이 무엇인지 먼저 살펴보자."},
 	{facility="tavern",port="copenhagen",quest="q_side_copenhagen_eider_watch_1",journal="discovery:local_copenhagen_eider_watch",category="history",site="copenhagen_birch",card="bot_birch",
 		title="코펜하겐 주점의 섬 방문 메모 · 빈 둥지의 약속",line="“자작나무 표식 안쪽은 비어 있을 때만 들어가기로 했어요.” 덴마크 자작나무 숲에서 표식 재료를 먼저 알아본다."},
 }
