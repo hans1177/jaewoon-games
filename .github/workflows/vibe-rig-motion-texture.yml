@@ -1,0 +1,117 @@
+# 골격·모션·텍스처 가공 전용 리눅스 실행기 (오너 지시 2026-12-21: 새 워크플로 허용).
+# 블렌더 헤드리스로 기존 tools/vibe_character_authoring.py 를 돌려 "뼈대 + 키 모션 + 2K 텍스처"가 든 GLB 를 실제로 만들고,
+# 결과 GLB 안에 스킨·애니메이션·텍스처가 정말 들어 있는지 확인한다. 공용 리그 키트 표(tools/vibe-rig-kit.mjs --check)도 함께 본다.
+# 병합·PR 필수 검사가 아니다(pull_request 트리거 없음). 게임 자산·main 을 바꾸지 않고, 등록·배포도 하지 않는다.
+# 결과 GLB 는 1일 만료 Actions 결과물로만 남긴다. 실제 게임 자산 가공은 기존 owner-mare-essentia-assets.yml 흐름을 그대로 쓴다.
+name: Vibe Rig Motion Texture
+run-name: Vibe Rig Motion Texture · ${{ github.event_name }} · ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'all=전부, rig=리그 키트 표만, authoring=블렌더 뼈대·모션·텍스처만'
+        required: false
+        default: all
+        type: choice
+        options: [all, rig, authoring]
+  push:
+    branches: [main]
+    paths:
+      - 'tools/vibe_character_authoring.py'
+      - 'tools/vibe-rig-kit.mjs'
+      - 'assets/roblox/common-rig-kit-v1/**'
+      - 'assets/roblox/common-motion-v1/**'
+      - '.github/workflows/vibe-rig-motion-texture.yml'
+permissions:
+  contents: read
+concurrency:
+  group: vibe-rig-motion-texture
+  cancel-in-progress: false
+jobs:
+  rig-motion-texture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      STAGE: ${{ inputs.stage || 'all' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            tools
+            assets/roblox/common-rig-kit-v1
+            assets/roblox/common-motion-v1
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rig kit table matches its Luau module
+        if: ${{ env.STAGE == 'all' || env.STAGE == 'rig' }}
+        run: node tools/vibe-rig-kit.mjs --check
+      - name: Install Blender on the hosted runner
+        if: ${{ env.STAGE == 'all' || env.STAGE == 'authoring' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do
+            if [[ -f "$source" ]]; then
+              sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+            fi
+          done
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+          bl="$(command -v blender)"
+          "$bl" --version
+          printf 'VIBE_BLENDER_BINARY=%s\n' "$bl" >> "$GITHUB_ENV"
+      - name: Author rigged, keyed and painted character with Blender
+        if: ${{ env.STAGE == 'all' || env.STAGE == 'authoring' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/vibe-character"
+          "$VIBE_BLENDER_BINARY" --background --factory-startup --disable-autoexec --python-exit-code 1 --threads 2 \
+            --python tools/vibe_character_authoring.py -- --output-dir "$out" 2>&1 | tee "$RUNNER_TEMP/vibe-authoring.log" | tail -n 20
+          grep -q '^VIBE_AUTHORING_COMPLETE' "$RUNNER_TEMP/vibe-authoring.log"
+          printf 'VIBE_CHARACTER_DIR=%s\n' "$out" >> "$GITHUB_ENV"
+      - name: Verify the exported GLB really holds skeleton, motion and texture
+        if: ${{ env.STAGE == 'all' || env.STAGE == 'authoring' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, struct, sys
+          path = os.path.join(os.environ['VIBE_CHARACTER_DIR'], 'vibe_character.glb')
+          data = open(path, 'rb').read()
+          if data[:4] != b'glTF':
+              sys.exit('NOT_A_GLB')
+          length = struct.unpack('<I', data[12:16])[0]
+          doc = json.loads(data[20:20 + length])
+          skins = doc.get('skins', [])
+          joints = max((len(s.get('joints', [])) for s in skins), default=0)
+          anims = doc.get('animations', [])
+          keys = sum(len(a.get('channels', [])) for a in anims)
+          images = doc.get('images', [])
+          textured = sum(1 for m in doc.get('materials', []) if 'baseColorTexture' in m.get('pbrMetallicRoughness', {}))
+          targets = sum(len(p.get('targets', [])) for m in doc.get('meshes', []) for p in m.get('primitives', []))
+          report = {'bytes': len(data), 'skins': len(skins), 'joints': joints, 'animations': len(anims),
+                    'animationChannels': keys, 'images': len(images), 'texturedMaterials': textured, 'morphTargets': targets}
+          print('VIBE_RIG_MOTION_TEXTURE=' + json.dumps(report, separators=(',', ':')))
+          problems = []
+          if joints < 38: problems.append('skeleton has fewer than 38 joints (' + str(joints) + ')')
+          if not anims or keys < 1: problems.append('no keyed animation')
+          if not images or textured < 1: problems.append('no baseColor texture on any material')
+          if problems:
+              sys.exit('VIBE_RIG_MOTION_TEXTURE_FAILED: ' + '; '.join(problems))
+          PY
+      - name: Keep the authored files for one day
+        if: ${{ always() && (env.STAGE == 'all' || env.STAGE == 'authoring') && env.VIBE_CHARACTER_DIR != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vibe-rig-motion-texture
+          path: |
+            ${{ env.VIBE_CHARACTER_DIR }}/vibe_character.glb
+            ${{ env.VIBE_CHARACTER_DIR }}/vibe_character_authoring.blend
+            ${{ env.VIBE_CHARACTER_DIR }}/vibe_suit_basecolor.png
+          if-no-files-found: warn
+          retention-days: 1
