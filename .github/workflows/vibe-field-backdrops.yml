@@ -57,7 +57,7 @@ jobs:
           items = [s.strip() for s in raw.split(",") if s.strip()]
           print("VIBE_FIELD_PLAN=" + ",".join(items))
           for s in items:
-              if not re.fullmatch(r"[a-z0-9_]+:[a-z_]+(:[a-z]+)?", s):
+              if not re.fullmatch(r"[a-z0-9_]+:[a-z_]+(:[a-z]+(:[a-z-]+)?)?", s):
                   raise SystemExit("BAD_SITE_SPEC " + s)
           n = min(6, max(1, len(items)))
           shards = [",".join(items[i::n]) for i in range(n)]
@@ -116,9 +116,14 @@ jobs:
           fail=0
           IFS=',' read -ra items <<< "$SHARD"
           for item in "${items[@]}"; do
-            IFS=':' read -r site arch palette <<< "$item"
+            IFS=':' read -r site arch palette crop <<< "$item"
             flags=()
             [ -n "${palette:-}" ] && flags+=(--palette "$palette")
+            case "${crop:-}" in
+              ""|-) ;;
+              cliff|bluff|low) flags+=(--coast "$crop") ;;
+              *) flags+=(--crop "$crop") ;;
+            esac
             [ "$PREVIEW" = "true" ] && flags+=(--preview)
             if ! "$VIBE_BLENDER_BINARY" --background --factory-startup --disable-autoexec --python-exit-code 1 --threads 0 \
                 --python tools/vibe_field_backdrop.py -- --site "$site" --archetype "$arch" --out "$out" "${flags[@]}" \
