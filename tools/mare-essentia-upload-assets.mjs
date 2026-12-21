@@ -100,9 +100,14 @@ const seaAreaBlock = (await fs.readFile(shared+'SeaAreas.luau','utf8')).match(/S
 const runtimeSeaAreas = new Set(Array.from(seaAreaBlock.matchAll(/^\s*([a-z0-9_]+)\s*=/gm), m=>m[1]));
 function backdropHasSlot(id) {
   if (!BACKDROP_KEY.test(id)) return false;
-  return id.startsWith('Terrain/')
-    ? runtimeFieldSites.has(id.slice('Terrain/field_'.length))
-    : runtimeSeaAreas.has(/^Naval\/sea_(.+)_(?:near|mid|far)$/.exec(id)?.[1]);
+  if (id.startsWith('Terrain/')) {
+    const site = id.slice('Terrain/field_'.length);
+    if (runtimeFieldSites.has(site)) return true;
+    // FieldScene selects a winter variant only for the exact base site.
+    // Slot existence does not approve source bytes; the existing provenance and rights gates still apply.
+    return site.endsWith('_winter') && runtimeFieldSites.has(site.slice(0, -'_winter'.length));
+  }
+  return runtimeSeaAreas.has(/^Naval\/sea_(.+)_(?:near|mid|far)$/.exec(id)?.[1]);
 }
 function backdropCanBind(id, row) {
   return backdropHasSlot(id) && row?.assetType === 'Model' && row.usePermissionGranted === true
