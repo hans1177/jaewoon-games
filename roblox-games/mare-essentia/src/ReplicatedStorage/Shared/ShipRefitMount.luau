@@ -11,7 +11,7 @@ local KIT_LENGTH = { culverin = 3.7, demi = 2.6, carronade = 1.65, steam_gun = 2
 local KIT_PLATE = {
 	[1] = { material = "WoodPlanks", color = { 96, 63, 41 } },
 	[2] = { material = "Metal", color = { 168, 98, 58 } },
-	[3] = { material = "DiamondPlate", color = { 52, 56, 62 } },
+	[3] = { material = "CorrodedMetal", color = { 70, 66, 62 } }, -- Studio: 다이아몬드판은 현대 공장 바닥처럼 보여 리벳 철판 느낌의 부식 금속으로
 }
 function Mount.apply(model: any, shipId: string, cannonId: string?, plating: number?): number
 	if model:GetAttribute("MareShipRefitModel") then return 0 end
