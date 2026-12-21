@@ -394816,7 +394816,7 @@
     },
     {
       "id": "sys-qa-source-sync-37c856f344ef2766d1c54793",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -394843,11 +394843,11 @@
       "dependencies": [],
       "relatedTaskIds": [],
       "blockedTaskIds": [],
-      "retries": 0,
+      "retries": 1,
       "recurrenceCount": 0,
       "failureStage": null,
       "failureSignature": null,
-      "failureClass": null,
+      "failureClass": "IMPLEMENTATION_DEFECT",
       "handoffCount": 0,
       "previousReservationId": null,
       "blastRadius": "game-qa:mare-essentia",
@@ -394857,12 +394857,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": "system-ai:50723186317:1",
-      "reservedAt": "2026-12-21T03:54:43.295Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
-      "lastOutcome": null,
-      "blocker": null,
+      "lastOutcome": "FAIL",
+      "blocker": "source-mutation-required-before-revalidation",
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:bca331ed5b03fe146857ba47effccbf0abfe6584",
@@ -394870,7 +394870,23 @@
         "qa-auto-source-blob:4da6632100f266acd1449ebd31f21abf1834ea0a:roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
         "system-ai-impact-score:152",
         "system-ai-blocked-task-count:0",
-        "system-ai-common-bottleneck:NO"
+        "system-ai-common-bottleneck:NO",
+        "actions-run:50723186317",
+        "preflight:success",
+        "implementation:failure",
+        "verification:skipped",
+        "publish:skipped",
+        "pre-model-verification:skipped",
+        "current-main-verification:skipped",
+        "source-mutation-required:YES",
+        "worker-self-acceptance:NO",
+        "primary-ai-review-required:YES",
+        "source-mutation-gate:BLOCKED_UNCHANGED_SOURCE_REVALIDATION",
+        "system-ai-failure-class:IMPLEMENTATION_DEFECT",
+        "system-ai-failure-route:SCOPED_CAUSAL_IMPLEMENTATION_REPAIR",
+        "retry-budget-consumed:YES",
+        "learning-penalty:YES",
+        "system-ai-retry:UNLIMITED_CAUSAL_REPAIR"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 152,
@@ -394886,7 +394902,7 @@
         "repairRisk": 2
       },
       "createdAt": "2026-12-21T03:54:25.973Z",
-      "updatedAt": "2026-12-21T03:54:43.295Z"
+      "updatedAt": "2026-12-21T04:04:02.653Z"
     },
     {
       "id": "recovery-recovery-6f11ba76aa9adbc74007",
@@ -395084,16 +395100,6 @@
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49208553429",
-      "head": "5f8fc4fc76bcee35d3b3fa57abc883f8f66819c5",
-      "createdAt": "2026-12-14T03:54:33.000Z"
-    },
-    {
-      "runId": "49208946928",
-      "head": "eed7a31058b106654a275e2d82767818cd052ff9",
-      "createdAt": "2026-12-14T03:58:02.000Z"
-    },
     {
       "runId": "49210627538",
       "head": "5f13159829d6147e9ac85566014fc34ca1e8d4b6",
