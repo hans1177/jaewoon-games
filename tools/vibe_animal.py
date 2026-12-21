@@ -2575,17 +2575,397 @@ SPECIES.update({
 })
 
 
+# --------------------------------------------------------------------------- six-legged insects (HEXA) ---
+# [거대 곤충 보스 지시서 docs/discoveries/GIANT_INSECT_BOSSES.md] Root → Thorax → Head / Abdomen, 독립 다리 3쌍(대퇴·경절·부절),
+# 더듬이 1쌍, 필요한 형만 큰턱·날개. 범용 ARTHRO(4쌍)나 새 깃 채널을 복사하지 않는다. Monsters/insect_<형> 만(정상 크기 곤충 금지).
+def hexa_layout(sp):
+    L = sp["length"]
+    hl, tl, al = sp["head"] * L, sp["thorax"] * L, sp["abdomen"] * L
+    total = hl + tl + al
+    y_head1 = total / 2
+    y_head0 = y_head1 - hl
+    y_th0 = y_head0 - tl
+    y_ab1 = y_th0 - (sp.get("waist", 0.0) * L)
+    y_ab0 = y_ab1 - al
+    cz = sp["stance"] * L
+    return dict(L=L, hl=hl, tl=tl, al=al, yh1=y_head1, yh0=y_head0, yt0=y_th0, ya1=y_ab1, ya0=y_ab0, cz=cz)
+
+
+def hexa_legs(sp, P):
+    """six legs: [(side, pair, coxa, knee, foot, toe)]"""
+    L, cz = P["L"], P["cz"]
+    tr = sp["thorax_r"] * L
+    out = []
+    for pair in range(3):
+        y = P["yh0"] - P["tl"] * (0.2 + 0.32 * pair)
+        fem, tib = sp["legs"][pair]
+        spread = sp.get("spread", 1.0)
+        for s in (-1, 1):
+            coxa = Vector((s * tr * 0.7, y, cz - tr * 0.4))
+            if pair == 0 and sp.get("raptorial"):     # 사마귀 앞다리: 앞으로 들어 접은 낫
+                knee = coxa + Vector((s * 0.05 * L, fem * L * 0.75, fem * L * 0.55))
+                foot = knee + Vector((s * 0.02 * L, -tib * L * 0.35, -tib * L * 0.8))
+                toe = foot + Vector((0, 0.04 * L, 0.03 * L))
+            else:
+                fwd = (0.6, 0.0, -0.55)[pair] * fem * L
+                knee = coxa + Vector((s * fem * L * 0.75 * spread, fwd, fem * L * (0.5 if not sp.get("jumper") or pair < 2 else 0.85)))
+                if sp.get("jumper") and pair == 2:    # 메뚜기 뒷다리: 높게 접힌 무릎, 뒤로 뻗은 경절
+                    foot = Vector((s * (tr + fem * L * 0.5), knee.y - tib * L * 0.85, 0.03 * L))
+                else:
+                    foot = Vector((s * (tr * 0.7 + (fem * 0.75 * spread + tib * 0.45) * L), knee.y + fwd * 0.4, 0.02 * L))
+                toe = foot + Vector((s * 0.05 * L, (0.05, 0.02, -0.05)[pair] * L, -0.015 * L))
+            out.append((s, pair, coxa, knee, foot, toe))
+    return out
+
+
+def hexa_texture(sp, res=1024):
+    v, u = np.mgrid[0:res, 0:res] / (res - 1)
+    c = lambda k: np.array(sp[k], dtype=float) / 255.0
+    rng = np.random.default_rng(sum(map(ord, sp["name"])))
+    fine = smooth(rng.normal(0, 1, (res, res)), 1)
+    blot = smooth(rng.normal(0, 1, (res, res)), 8)
+    ub = u / 0.5
+    up = 0.5 - 0.5 * np.cos(ub * 2 * np.pi)
+    body = c("body") * (1 + 0.1 * blot[..., None])
+    body = body * (1 - 0.35 * (1 - up))[..., None] + c("belly") * (0.35 * (1 - up))[..., None]
+    height = 0.15 * fine
+    seg = np.abs(((v * sp.get("segments", 14)) % 1) - 0.5) > 0.44      # 마디 경계
+    body = np.where((seg & (v > 0.4))[..., None], body * 0.7, body)
+    height = height - 0.6 * (seg & (v > 0.4))
+    if sp.get("bands"):        # 말벌·반딧불이 띠
+        band = (np.floor(v * sp.get("segments", 14)) % 2 == 0) & (v > 0.45)
+        body = np.where(band[..., None], c("accent"), body)
+    if sp.get("glow"):         # 반딧불이 배 끝 발광
+        body = np.where((v > 0.88)[..., None], c("accent") * 1.0, body)
+    if sp.get("sheen"):        # 딱지날개 금속 광택 줄
+        streak = (np.abs(((ub * 10) % 1) - 0.5) < 0.05) & (up > 0.5) & (v > 0.4)
+        body = np.where(streak[..., None], body * 1.35 + 0.05, body)
+        height = height + 0.4 * streak
+    if sp.get("spots"):
+        cell = np.hypot((ub * 10) % 1 - 0.5, (v * 16 + np.floor(ub * 10) * 0.5) % 1 - 0.5)
+        body = np.where(((cell < 0.18) & (up > 0.4))[..., None], c("accent"), body)
+    limb = c("legs_c") * (1 + 0.1 * blot[..., None])
+    spines = (np.abs(((v * 30) % 1) - 0.5) < 0.08)
+    limb = np.where(spines[..., None], limb * 0.6, limb)
+    wing = c("wing") * (1 + 0.04 * fine[..., None])
+    vein = (np.abs(((u * 60) % 1) - 0.5) < 0.06) | (np.abs(((v * 24 + np.sin(u * 20)) % 1) - 0.5) < 0.05)
+    wing = np.where(vein[..., None], c("vein"), wing)
+    col = np.where((u < 0.5)[..., None], body, np.where((u < 0.7)[..., None], limb, np.where((u < 0.97)[..., None], wing, c("eye_c"))))
+    height = np.where(u < 0.5, height, np.where(u < 0.7, 0.4 * spines, np.where(u < 0.97, 0.5 * vein, 0.1)))
+    return np.clip(col, 0, 1) ** 2.2, height
+
+
+def build_hexa(sp):
+    P = hexa_layout(sp)
+    L, cz = P["L"], P["cz"]
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    tags = {}
+    hr, tr, ar = sp["head_r"] * L, sp["thorax_r"] * L, sp["abd_r"] * L
+    flat = sp.get("flat", 1.0)
+    # head
+    st = []
+    for i in range(8):
+        t = i / 7
+        y = P["yh1"] - P["hl"] * t
+        r = hr * math.sqrt(max(0.04, 1 - (2 * t - 1) ** 2)) * (1.0 + 0.1 * t)
+        st.append((Vector((0, y, cz + 0.15 * hr * t)), r * sp.get("head_w", 1.0), r * 0.85))
+    loft(bm, uv, tags, "head", st, 14, (0.0, 0.5, 0.0, 0.15))
+    # thorax (mantis: thin prothorax neck)
+    st = []
+    pron = sp.get("pronotum", 0.0)
+    for i in range(10):
+        t = i / 9
+        y = P["yh0"] - P["tl"] * t
+        thin = 0.45 if (pron and t < pron) else 1.0
+        r = tr * thin * (0.75 + 0.25 * math.sin(math.pi * min(1, t * 1.2)))
+        st.append((Vector((0, y, cz)), r * flat, r))
+    loft(bm, uv, tags, "thorax", st, 14, (0.0, 0.5, 0.15, 0.4))
+    if sp.get("waist"):     # 개미·말벌 잘록 허리(마디)
+        loft(bm, uv, tags, "abdomen", [(Vector((0, P["yt0"], cz)), tr * 0.25, tr * 0.25),
+                                       (Vector((0, (P["yt0"] + P["ya1"]) / 2, cz + 0.02 * L)), tr * 0.35, tr * 0.4),
+                                       (Vector((0, P["ya1"], cz)), tr * 0.22, tr * 0.22)], 8, (0.0, 0.5, 0.38, 0.42))
+    # abdomen (lift = held up/curved, e.g. dragonfly long thin straight; antlion wide flat)
+    st = []
+    n_ab = 14
+    for i in range(n_ab):
+        t = i / (n_ab - 1)
+        y = P["ya1"] - P["al"] * t
+        prof = math.sin(math.pi * min(1.0, 0.15 + t * 0.95)) ** sp.get("abd_shape", 0.6)
+        r = max(ar * prof, 0.012 * L)
+        z = cz + sp.get("abd_lift", 0.0) * L * t * t
+        st.append((Vector((0, y, z)), r * sp.get("abd_w", 1.0), r * sp.get("abd_h", 1.0)))
+    loft(bm, uv, tags, "abdomen", st, 14, (0.0, 0.5, 0.42, 1.0))
+    # eyes
+    ey = P["yh1"] - P["hl"] * 0.35
+    er = hr * sp.get("eye_r", 0.35)
+    for s in (-1, 1):
+        cen = Vector((s * hr * sp.get("head_w", 1.0) * 0.85, ey, cz + hr * 0.25))
+        tube(bm, uv, [cen - Vector((s * er * 0.6, 0, 0)), cen, cen + Vector((s * er * 0.5, 0, 0))], [er * 0.7, er, er * 0.6],
+             (0.975, 0.02, 0.4, 0.2), 10, "head", tags)
+    # legs
+    for s, pair, coxa, knee, foot, toe in hexa_legs(sp, P):
+        tag = ("legL" if s < 0 else "legR") + str(pair)
+        lr = sp.get("leg_r", 0.022) * L * (1.4 if (pair == 2 and sp.get("jumper")) else 1.0)
+        tube(bm, uv, [coxa, coxa.lerp(knee, 0.5), knee], [lr * 1.2, lr * 1.3, lr], (0.5, 0.2, 0.0, 0.33), 6, tag, tags, cap=False)
+        tube(bm, uv, [knee, knee.lerp(foot, 0.5), foot], [lr, lr * 0.8, lr * 0.6], (0.5, 0.2, 0.33, 0.33), 6, tag, tags, cap=False)
+        tube(bm, uv, [foot, toe], [lr * 0.6, lr * 0.3], (0.5, 0.2, 0.66, 0.34), 5, tag, tags)
+    # antennae
+    base_y = P["yh1"] - P["hl"] * 0.15
+    an = sp.get("antenna", 0.3) * L
+    for s in (-1, 1):
+        b0 = Vector((s * hr * 0.35, base_y, cz + hr * 0.6))
+        mid = b0 + (Vector((s * 0.1 * an, 0.15 * an, 0.45 * an)) if sp.get("elbow") else Vector((s * 0.15 * an, 0.45 * an, 0.3 * an)))
+        tip = mid + (Vector((s * 0.1 * an, 0.5 * an, -0.1 * an)) if sp.get("elbow") else Vector((s * 0.2 * an, 0.45 * an, 0.15 * an)))
+        tube(bm, uv, [b0, mid, tip], [0.012 * L, 0.009 * L, 0.005 * L], (0.5, 0.2, 0.0, 1.0), 5, "antL" if s < 0 else "antR", tags)
+    # mandibles
+    md = sp.get("mandible", 0.0) * L
+    if md:
+        for s in (-1, 1):
+            b0 = Vector((s * hr * 0.3, P["yh1"] - 0.02 * L, cz - hr * 0.2))
+            pts = [b0, b0 + Vector((s * 0.35 * md, 0.5 * md, 0.05 * md)), b0 + Vector((s * 0.2 * md, 0.9 * md, 0.1 * md)),
+                   b0 + Vector((-s * 0.15 * md, 1.05 * md, 0.08 * md))]
+            tube(bm, uv, pts, [0.05 * md + 0.01 * L, 0.06 * md, 0.045 * md, 0.012 * L], (0.5, 0.2, 0.0, 1.0), 6, "mandL" if s < 0 else "mandR", tags)
+    # wings
+    wings = sp.get("wings")
+    if wings:
+        wl = sp.get("wing_len", 0.5) * L
+        for k, (wy, wscale) in enumerate(((P["yh0"] - P["tl"] * 0.45, 1.0), (P["yh0"] - P["tl"] * 0.8, 0.9))[: (2 if wings != "one" else 1)]):
+            for s in (-1, 1):
+                before = set(bm.verts)
+                if sp.get("wing_rest") == "spread":
+                    o = (s * tr * 0.6, wy, cz + tr * 0.6)
+                    outline = [(0, -0.04 * wl), (0.05 * wl, 0.4 * wl), (0.04 * wl, 0.95 * wl), (-0.03 * wl, 1.0 * wl), (-0.09 * wl, 0.6 * wl),
+                               (-0.08 * wl, 0.1 * wl)]
+                    outline = [(cc * wscale, ss * wscale) for cc, ss in outline]
+                    foil(bm, uv, o, (0, 1, 0), (s, 0, 0.05), outline if s > 0 else outline[::-1], 0.004 * L, n=12, lite=True,
+                         uvbox=(0.72, 0.96, 0.0, 1.0))
+                else:   # folded tent over the abdomen
+                    o = (s * tr * 0.3, wy, cz + tr * 0.75)
+                    outline = [(0, 0), (-0.3 * wl, 0.18 * wl), (-0.95 * wl, 0.22 * wl), (-1.05 * wl, 0.12 * wl), (-0.6 * wl, 0.02 * wl)]
+                    outline = [(cc * wscale, ss * wscale) for cc, ss in outline]
+                    foil(bm, uv, o, (0, 1, 0), (s, 0, -0.55), outline if s > 0 else outline[::-1], 0.004 * L, n=12, lite=True,
+                         uvbox=(0.72, 0.96, 0.0, 1.0))
+                for vv in bm.verts:
+                    if vv not in before:
+                        tags[vv] = ("wingL" if s < 0 else "wingR") + ("f" if k == 0 else "h")
+    sp["_hexa"] = P
+    return bm, uv, cz, tags
+
+
+def build_hexa_rig(sp, cz):
+    P = sp["_hexa"]
+    L = P["L"]
+    arm_data = bpy.data.armatures.new("Rig")
+    arm = bpy.data.objects.new("Rig", arm_data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_data.edit_bones
+
+    def bone(name, head, tail, parent=None):
+        b = eb.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        if (b.tail - b.head).length < 1e-4:
+            b.tail = b.head + Vector((0, 0.01, 0))
+        if parent:
+            b.parent = eb[parent]
+    bone("Root", (0, 0, 0), (0, 0.05 * L, 0))
+    bone("Thorax", (0, P["yt0"], cz), (0, P["yh0"], cz), "Root")
+    bone("Head", (0, P["yh0"], cz), (0, P["yh1"], cz), "Thorax")
+    am = (P["ya1"] + P["ya0"]) / 2
+    bone("Abdomen1", (0, P["yt0"], cz), (0, am, cz + sp.get("abd_lift", 0) * L * 0.25), "Thorax")
+    bone("Abdomen2", (0, am, cz + sp.get("abd_lift", 0) * L * 0.25), (0, P["ya0"], cz + sp.get("abd_lift", 0) * L), "Abdomen1")
+    for s, pair, coxa, knee, foot, toe in hexa_legs(sp, P):
+        side = "L" if s < 0 else "R"
+        bone(f"Leg{side}{pair}_Femur", coxa, knee, "Thorax")
+        bone(f"Leg{side}{pair}_Tibia", knee, foot, f"Leg{side}{pair}_Femur")
+        bone(f"Leg{side}{pair}_Tarsus", foot, toe, f"Leg{side}{pair}_Tibia")
+    hr = sp["head_r"] * L
+    base_y = P["yh1"] - P["hl"] * 0.15
+    an = sp.get("antenna", 0.3) * L
+    for s, side in ((-1, "L"), (1, "R")):
+        b0 = Vector((s * hr * 0.35, base_y, cz + hr * 0.6))
+        mid = b0 + (Vector((s * 0.1 * an, 0.15 * an, 0.45 * an)) if sp.get("elbow") else Vector((s * 0.15 * an, 0.45 * an, 0.3 * an)))
+        tip = mid + (Vector((s * 0.1 * an, 0.5 * an, -0.1 * an)) if sp.get("elbow") else Vector((s * 0.2 * an, 0.45 * an, 0.15 * an)))
+        bone(f"Ant{side}1", b0, mid, "Head")
+        bone(f"Ant{side}2", mid, tip, f"Ant{side}1")
+        md = sp.get("mandible", 0.0) * L
+        if md:
+            m0 = Vector((s * hr * 0.3, P["yh1"] - 0.02 * L, cz - hr * 0.2))
+            bone(f"Mandible{side}", m0, m0 + Vector((s * 0.2 * md, 0.9 * md, 0.1 * md)), "Head")
+        if sp.get("wings"):
+            tr = sp["thorax_r"] * L
+            for k, wy in enumerate((P["yh0"] - P["tl"] * 0.45, P["yh0"] - P["tl"] * 0.8)[: (2 if sp["wings"] != "one" else 1)]):
+                w0 = Vector((s * tr * 0.5, wy, cz + tr * 0.7))
+                w1 = w0 + (Vector((s * 0.5 * sp.get("wing_len", 0.5) * L, 0, 0)) if sp.get("wing_rest") == "spread"
+                           else Vector((s * 0.1 * L, -0.4 * sp.get("wing_len", 0.5) * L, 0)))
+                bone(f"Wing{side}{'f' if k == 0 else 'h'}", w0, w1, "Thorax")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm
+
+
+def hexa_parts(sp):
+    parts = {"head": ["Head"], "thorax": ["Thorax"], "abdomen": ["Abdomen1", "Abdomen2"]}
+    for side in "LR":
+        for pair in range(3):
+            parts[f"leg{side}{pair}"] = [f"Leg{side}{pair}_Femur", f"Leg{side}{pair}_Tibia", f"Leg{side}{pair}_Tarsus"]
+        parts["ant" + side] = [f"Ant{side}1", f"Ant{side}2"]
+        parts["mand" + side] = [f"Mandible{side}"] if sp.get("mandible") else ["Head"]
+        for k in "fh":
+            parts[f"wing{side}{k}"] = [f"Wing{side}{k}"] if sp.get("wings") else ["Thorax"]
+    return parts
+
+
+def hexa_motion(arm, sp):
+    L = sp["length"]
+    names = {b.name for b in arm.data.bones}
+    clip = lambda name, frames, fn, markers=(): key_clip(arm, name, frames, lambda f: world_pose(arm, {k: v for k, v in fn(f).items()
+                                                                                                    if k.startswith("__") or k in names}), markers)
+    A = {("L", 0), ("R", 1), ("L", 2)}     # 삼각 보행 묶음
+
+    def gait(f, n, amp=22, back=False):
+        spec = {}
+        for side, s in (("L", -1), ("R", 1)):
+            for pair in range(3):
+                ph = 2 * math.pi * f / n + (0 if (side, pair) in A else math.pi)
+                swing = amp * math.sin(ph) * (-1 if back else 1)
+                lift = max(0.0, math.cos(ph)) * amp * 0.7
+                spec[f"Leg{side}{pair}_Femur"] = [(Z3, swing * -s), (Y3, -s * lift)]
+                spec[f"Leg{side}{pair}_Tibia"] = [(Y3, s * lift * 0.5)]
+        spec["Abdomen1"] = [(Z3, 2 * math.sin(2 * math.pi * f / n))]
+        spec["AntL1"] = [(X3, 6 * math.sin(2 * math.pi * f / n))]
+        spec["AntR1"] = [(X3, -6 * math.sin(2 * math.pi * f / n))]
+        return spec
+
+    def raise_front(k, mand=0.0):
+        spec = {"Thorax": [(X3, -14 * k)], "Head": [(X3, -6 * k)], "LegL0_Femur": [(Y3, 30 * k)], "LegR0_Femur": [(Y3, -30 * k)],
+                "AntL1": [(X3, -15 * k)], "AntR1": [(X3, -15 * k)],
+                "MandibleL": [(Z3, -mand)], "MandibleR": [(Z3, mand)], "WingLf": [(Y3, 10 * k)], "WingRf": [(Y3, -10 * k)]}
+        return spec
+    clip("Idle", range(0, 121, 10), lambda f: {"Abdomen1": [(X3, 2 * math.sin(2 * math.pi * f / 60))],
+                                               "AntL1": [(X3, 8 * math.sin(2 * math.pi * f / 40)), (Z3, 5 * math.sin(2 * math.pi * f / 70))],
+                                               "AntR1": [(X3, 8 * math.sin(2 * math.pi * f / 40 + 1)), (Z3, -5 * math.sin(2 * math.pi * f / 70))]})
+    clip("Idle_Look", range(0, 73, 6), lambda f: {"Head": [(Z3, 20 * math.sin(math.pi * f / 72))], "Thorax": [(Z3, 6 * math.sin(math.pi * f / 72))]})
+    clip("Walk", range(0, 37, 3), lambda f: gait(f, 36), [(0, "Step"), (18, "Step")])
+    clip("Run", range(0, 19, 2), lambda f: gait(f, 18, 30), [(0, "Step"), (9, "Step")])
+    clip("Retreat", range(0, 37, 3), lambda f: {**gait(f, 36, 22, back=True), "__root_loc": (0, -0.1 * L * f / 36, 0)})
+    clip("Alert", range(0, 25, 4), lambda f: raise_front(min(1, f / 10), 15 * min(1, f / 10)))
+    clip("Threat", range(0, 31, 3), lambda f: {**raise_front(1.0, 25 * abs(math.sin(math.pi * f / 10))),
+                                               "Abdomen1": [(X3, -10 * math.sin(math.pi * f / 30))]}, [(6, "Roar")])
+    clip("Anticipation", range(0, 25, 3), lambda f: {**raise_front(min(1, f / 12) * 1.3, 35 * min(1, f / 12)),
+                                                     "__root_loc": (0, -0.06 * L * min(1, f / 12), -0.03 * L * min(1, f / 12))})
+
+    def strike(f, n=12):
+        k = min(1, f / 4)
+        spec = raise_front(1.3 * (1 - k), 35 * (1 - k))
+        spec["Thorax"] = [(X3, 18 * k)]
+        spec["LegL0_Femur"] = [(Z3, 40 * k), (Y3, 10 * (1 - k))]
+        spec["LegR0_Femur"] = [(Z3, -40 * k), (Y3, -10 * (1 - k))]
+        spec["__root_loc"] = (0, 0.14 * L * k, 0)
+        return spec
+    clip("Commit", range(0, 13, 2), strike, [(4, "Hit")])
+    clip("Contact", range(0, 13, 2), lambda f: strike(12))
+    clip("Recover", range(0, 25, 3), lambda f: {**{k: [(ax, d * (1 - f / 24)) for ax, d in v] for k, v in strike(12).items() if not k.startswith("__")},
+                                                "__root_loc": (0, 0.14 * L * (1 - f / 24), 0)})
+    clip("Stagger", range(0, 25, 3), lambda f: {"Thorax": [(Y3, 14 * math.sin(math.pi * f / 6) * (1 - f / 24))],
+                                                "Head": [(Z3, 10 * math.sin(math.pi * f / 4))], **{f"Leg{s}{p}_Femur": [(Y3, 12 * math.sin(math.pi * f / 5))] for s in "LR" for p in range(3)}})
+
+    def attack(f):
+        if f < 14:
+            return {**raise_front(min(1, f / 10) * 1.3, 35 * min(1, f / 10)), "__root_loc": (0, -0.05 * L * min(1, f / 10), 0)}
+        if f < 22:
+            return strike(f - 14)
+        return {**{k: [(ax, d * max(0.0, 1 - (f - 22) / 14)) for ax, d in v] for k, v in strike(12).items() if not k.startswith("__")},
+                "__root_loc": (0, 0.14 * L * max(0.0, 1 - (f - 22) / 14), 0)}
+    clip("Attack", range(0, 37, 2), attack, [(18, "Hit")])
+    clip("Hit", range(0, 13, 2), lambda f: {"Thorax": [(X3, -10 * math.sin(math.pi * f / 12))], "Abdomen1": [(X3, 8 * math.sin(math.pi * f / 12))]})
+    clip("Flee_Start", range(0, 13, 2), lambda f: {**gait(f, 12, 34, back=True), "__root_loc": (0, -0.08 * L * f / 12, 0)})
+
+    def death(f):
+        k = min(1, f / 30)
+        spec = {"Root": [(Y3, 175 * k)], "__root_loc": (0, 0, sp["stance"] * L * 1.6 * math.sin(math.pi * min(1, k)) * 0.4 + 0.0)}
+        for side, s in (("L", -1), ("R", 1)):
+            for p in range(3):
+                spec[f"Leg{side}{p}_Femur"] = [(Y3, s * 35 * k)]
+                spec[f"Leg{side}{p}_Tibia"] = [(Y3, s * 50 * k)]
+        return spec
+    clip("Death", range(0, 49, 4), death)
+    if sp.get("wings"):
+        flap = lambda f, a=45: {"WingLf": [(Y3, a * math.sin(2 * math.pi * f / 4))], "WingRf": [(Y3, -a * math.sin(2 * math.pi * f / 4))],
+                                "WingLh": [(Y3, a * math.sin(2 * math.pi * f / 4 + 1.2))], "WingRh": [(Y3, -a * math.sin(2 * math.pi * f / 4 + 1.2))]}
+        clip("Takeoff", range(0, 25, 2), lambda f: {**flap(f), "__root_loc": (0, 0, 0.25 * L * (f / 24) ** 2)})
+        clip("Flight", range(0, 25, 2), lambda f: {**flap(f), "__root_loc": (0, 0, 0.25 * L + 0.02 * L * math.sin(2 * math.pi * f / 24))})
+        clip("Land", range(0, 25, 2), lambda f: {**flap(f, 45 * (1 - f / 24)), "__root_loc": (0, 0, 0.25 * L * (1 - f / 24) ** 2)})
+    if sp.get("burrow"):
+        clip("Emerge", range(0, 31, 3), lambda f: {"__root_loc": (0, 0, -0.35 * L * (1 - f / 30)), "Thorax": [(X3, -10 * math.sin(math.pi * f / 30))]})
+        clip("Withdraw", range(0, 31, 3), lambda f: {"__root_loc": (0, 0, -0.35 * L * f / 30)})
+
+
+def _insect(length, head, thorax, abdomen, head_r, thorax_r, abd_r, stance, legs, body, belly, legs_c, wing, vein, accent, sci, **kw):
+    d = dict(plan="hexa", length=length, head=head, thorax=thorax, abdomen=abdomen, head_r=head_r, thorax_r=thorax_r, abd_r=abd_r,
+             stance=stance, legs=legs, body=body, belly=belly, wing=wing, vein=vein, accent=accent, eye_c=(24, 22, 20),
+             scientific=sci)
+    d["legs"] = legs   # 다리 치수(색은 legs_c)
+    d["legs_c"] = legs_c
+    d.update(kw)
+    return d
+
+
+INSECTS = {
+    "insect_mantis": _insect(9.0, .1, .38, .52, .07, .045, .07, .16, [(.2, .2), (.12, .15), (.14, .18)], (96, 132, 70), (150, 170, 110),
+                             (110, 140, 80), (180, 200, 150), (110, 130, 90), (150, 110, 70), "Mantodea (giant mantis motif)",
+                             raptorial=True, pronotum=0.55, head_w=1.5, eye_r=0.45, antenna=0.2, wings="two", wing_rest="folded", wing_len=0.45,
+                             abd_shape=0.8, segments=10),
+    "insect_stag_beetle": _insect(8.0, .18, .22, .6, .09, .14, .16, .14, [(.14, .14), (.14, .15), (.15, .16)], (92, 40, 28), (60, 30, 22),
+                                  (50, 28, 22), (90, 60, 40), (40, 24, 18), (120, 60, 40), "Lucanus cervus (stag beetle motif)",
+                                  mandible=0.32, antenna=0.12, elbow=True, sheen=True, abd_w=1.15, abd_h=0.75, abd_shape=0.4, segments=6),
+    "insect_ground_beetle": _insect(7.0, .14, .22, .64, .07, .12, .15, .16, [(.17, .2), (.18, .22), (.2, .25)], (30, 30, 46), (24, 24, 30),
+                                    (26, 26, 32), (60, 60, 80), (20, 20, 30), (110, 60, 160), "Carabidae (ground beetle motif)",
+                                    mandible=0.1, antenna=0.3, sheen=True, abd_w=1.1, abd_h=0.7, abd_shape=0.45, segments=8),
+    "insect_paper_wasp": _insect(7.5, .14, .26, .48, .08, .09, .1, .17, [(.14, .16), (.15, .18), (.17, .2)], (40, 34, 28), (220, 180, 40),
+                                 (210, 170, 40), (200, 190, 160), (90, 80, 60), (230, 190, 40), "Polistes (paper wasp motif)",
+                                 bands=True, waist=0.08, antenna=0.25, elbow=True, wings="two", wing_rest="folded", wing_len=0.5,
+                                 mandible=0.05, segments=8),
+    "insect_dragonfly": _insect(10.0, .08, .2, .72, .07, .06, .03, .1, [(.06, .07), (.07, .08), (.08, .09)], (40, 110, 150), (90, 150, 170),
+                                (50, 50, 50), (210, 230, 240), (80, 100, 110), (230, 200, 60), "Anisoptera (dragonfly motif)",
+                                eye_r=0.7, head_w=1.3, antenna=0.04, wings="two", wing_rest="spread", wing_len=0.55, abd_shape=0.2, segments=10),
+    "insect_locust": _insect(8.0, .14, .3, .56, .08, .08, .07, .14, [(.12, .13), (.13, .14), (.32, .34)], (140, 120, 60), (180, 160, 90),
+                             (150, 120, 60), (180, 160, 110), (110, 90, 60), (120, 80, 40), "Acrididae (locust motif)",
+                             jumper=True, antenna=0.2, wings="two", wing_rest="folded", wing_len=0.6, spots=True, segments=10),
+    "insect_worker_ant": _insect(7.0, .22, .3, .4, .1, .07, .12, .18, [(.2, .22), (.22, .24), (.24, .26)], (120, 46, 30), (90, 36, 26),
+                                 (100, 40, 28), (180, 160, 140), (60, 30, 20), (140, 60, 40), "Formicidae (worker ant motif)",
+                                 waist=0.08, elbow=True, antenna=0.3, mandible=0.12, segments=6),
+    "insect_stick_insect": _insect(11.0, .06, .34, .6, .04, .03, .03, .14, [(.22, .24), (.2, .22), (.24, .26)], (110, 100, 70),
+                                   (140, 130, 100), (110, 100, 70), (150, 140, 110), (90, 80, 60), (90, 70, 50), "Phasmatodea (stick insect motif)",
+                                   antenna=0.4, leg_r=0.01, abd_shape=0.15, segments=14, spread=1.3),
+    "insect_antlion_larva": _insect(6.0, .18, .18, .64, .1, .1, .22, .09, [(.1, .1), (.1, .11), (.11, .12)], (150, 120, 80), (120, 96, 66),
+                                    (130, 100, 70), (150, 130, 100), (110, 90, 60), (90, 70, 50), "Myrmeleontidae larva (antlion motif)",
+                                    mandible=0.35, antenna=0.05, abd_w=1.5, abd_h=0.65, abd_shape=0.5, burrow=True, spots=True, segments=8),
+    "insect_cicada": _insect(7.0, .16, .3, .54, .12, .13, .13, .14, [(.1, .1), (.11, .12), (.12, .13)], (60, 70, 50), (130, 120, 90),
+                             (70, 70, 50), (200, 210, 200), (60, 70, 50), (40, 160, 90), "Cicadidae (cicada motif)",
+                             head_w=1.5, eye_r=0.4, antenna=0.05, wings="two", wing_rest="folded", wing_len=0.75, segments=8),
+    "insect_firefly": _insect(6.0, .14, .26, .6, .07, .08, .08, .14, [(.12, .13), (.13, .14), (.14, .15)], (40, 36, 34), (200, 130, 70),
+                              (40, 36, 34), (60, 56, 50), (30, 28, 26), (250, 240, 120), "Lampyridae (firefly motif)",
+                              antenna=0.22, glow=True, wings="two", wing_rest="folded", wing_len=0.55, segments=8),
+    "insect_termite_soldier": _insect(6.5, .3, .2, .5, .12, .07, .11, .14, [(.12, .13), (.13, .14), (.14, .15)], (200, 120, 50),
+                                      (236, 226, 200), (220, 200, 170), (230, 220, 200), (190, 170, 140), (170, 90, 40),
+                                      "Termitidae soldier (termite motif)", mandible=0.28, antenna=0.15, head_w=1.1, abd_shape=0.5, segments=8),
+}
+
+
 # --------------------------------------------------------------------------- main ---
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS) + sorted(CRUSTS) + sorted(QUADS) + sorted(CHAINS))
+    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS) + sorted(CRUSTS) + sorted(QUADS) + sorted(CHAINS) + sorted(INSECTS))
     ap.add_argument("--out", default="build/animals")
     ap.add_argument("--preview", action="store_true")
     a = ap.parse_args(argv)
     bird = a.species in BIRDS
-    crust = (CRUSTS.get(a.species) or QUADS.get(a.species) or CHAINS.get(a.species) or {}).get("plan")  # arthro|shell|quad|chain|None
-    base = (BIRDS if bird else CRUSTS if a.species in CRUSTS else QUADS if crust == "quad" else CHAINS if crust == "chain" else SPECIES)[a.species]
+    crust = (CRUSTS.get(a.species) or QUADS.get(a.species) or CHAINS.get(a.species) or INSECTS.get(a.species) or {}).get("plan")  # arthro|shell|quad|chain|hexa|None
+    base = (BIRDS if bird else CRUSTS if a.species in CRUSTS else QUADS if crust == "quad" else CHAINS if crust == "chain"
+            else INSECTS if crust == "hexa" else SPECIES)[a.species]
     sp = dict(base, name=base.get("like", a.species))   # like: 원형 종의 문양·젖음 규칙을 그대로 쓴다
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -2595,7 +2975,7 @@ def main():
 
     if bird or crust:
         bm, uv, cz, tags = (build_bird if bird else build_lobster if crust == "arthro" else build_quad if crust == "quad"
-                            else build_chain if crust == "chain" else build_oyster)(sp)
+                            else build_chain if crust == "chain" else build_hexa if crust == "hexa" else build_oyster)(sp)
         bm.verts.index_update()
         tags_by_index = {v.index: tags[v] for v in bm.verts}
     else:
@@ -2607,13 +2987,13 @@ def main():
     body = bpy.data.objects.new(a.species, me)
     scene.collection.objects.link(body)
     skin, height = (bird_texture if bird else lobster_texture if crust == "arthro" else quad_texture if crust == "quad"
-                    else chain_texture if crust == "chain" else oyster_texture if crust else build_texture)(sp)
+                    else chain_texture if crust == "chain" else hexa_texture if crust == "hexa" else oyster_texture if crust else build_texture)(sp)
     mr_arr, n_arr = detail_maps(sp, height)
     body.data.materials.append(material(image_from_array(a.species + "_skin", skin),
                                         image_from_array(a.species + "_mr", mr_arr), image_from_array(a.species + "_normal", n_arr)))
 
     arm = (build_bird_rig if bird else build_lobster_rig if crust == "arthro" else build_quad_rig if crust == "quad"
-           else build_chain_rig if crust == "chain" else build_oyster_rig if crust else build_rig)(sp, cz)
+           else build_chain_rig if crust == "chain" else build_hexa_rig if crust == "hexa" else build_oyster_rig if crust else build_rig)(sp, cz)
     for o in scene.objects:
         o.select_set(False)
     body.select_set(True)
@@ -2625,10 +3005,11 @@ def main():
         bird_motion(arm, sp)
     elif crust:
         bpy.ops.object.parent_set(type="ARMATURE")
-        parts = lobster_parts() if crust == "arthro" else quad_parts() if crust == "quad" else chain_parts(sp) if crust == "chain" else {"lower": ["Shell_Lower"], "upper": ["Shell_Upper"],
+        parts = lobster_parts() if crust == "arthro" else quad_parts() if crust == "quad" else chain_parts(sp) if crust == "chain" else hexa_parts(sp) if crust == "hexa" else {"lower": ["Shell_Lower"], "upper": ["Shell_Upper"],
                                                              "flesh": ["Mantle", "Shell_Lower"]}
         part_weights(body, arm, tags_by_index, parts)
-        (lobster_motion if crust == "arthro" else quad_motion if crust == "quad" else chain_motion if crust == "chain" else oyster_motion)(arm, sp)
+        (lobster_motion if crust == "arthro" else quad_motion if crust == "quad" else chain_motion if crust == "chain"
+         else hexa_motion if crust == "hexa" else oyster_motion)(arm, sp)
     else:
         bpy.ops.object.parent_set(type="ARMATURE_AUTO")
         fill_unweighted(body, arm)
@@ -2668,7 +3049,9 @@ def main():
     if unweighted:
         problems.append(f"{unweighted} unweighted vertices")
     need = {"Idle", "Idle_Look", "Alert", "Flee_Start", "Threat", "Attack", "Hit", "Death", "Walk", "Run"}
-    need |= {"Peck", "Fly_Flap"} if bird else {"Sniff"} if crust == "arthro" else {"Graze", "Gallop"} if crust == "quad" else {"Swim_Slow"} if crust == "chain" else set() if crust else {"Swim_Slow"}
+    need |= {"Peck", "Fly_Flap"} if bird else {"Sniff"} if crust == "arthro" else {"Graze", "Gallop"} if crust == "quad" else {"Swim_Slow"} if crust == "chain" else (
+        {"Anticipation", "Commit", "Contact", "Recover", "Stagger", "Retreat"} | ({"Takeoff", "Flight", "Land"} if sp.get("wings") else set())
+        | ({"Emerge", "Withdraw"} if sp.get("burrow") else set())) if crust == "hexa" else set() if crust else {"Swim_Slow"}
     if not need <= set(report["clips"]):
         problems.append("missing clips " + ",".join(sorted(need - set(report["clips"]))))
     report["problems"] = problems

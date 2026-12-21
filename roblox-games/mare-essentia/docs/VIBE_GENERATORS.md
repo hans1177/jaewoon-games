@@ -165,3 +165,9 @@ python3 tools/vibe_town_stage.py build/town
 - 새 생성기 기능: 털 무늬 `coat`(stripes·rosettes·clouds·spots, `coat_n`), 귀끝 털 `ear_tufts`, 꼬리 `cat`(`tail_w`), 악어 묶음(긴 주둥이·넓적·비늘·도마뱀 꼬리), 포식동물 다리 기본색 = 털색.
 - 등록: `tools/vibe_monster_stage.py` → `assets/monsters` + 매니페스트(정확 해시) → 등록기는 기존 보스 원본 경로(PROJECT_ORIGINAL_ART·승인·상업 사용·바이트·SHA)에 매니페스트 일치까지 확인.
 - 다음: 거대 곤충 보스 12종용 6다리 HEXA 몸 설계(사마귀·사슴벌레·잠자리·개미귀신 먼저), 신화 중 HOLD 아닌 항목, `FieldMonsterVisual` 조우 연결(지시서 예고→회피→반격 흐름).
+
+### 거대 곤충 보스 12종 — HEXA 몸 설계 (2026-12-22 "제작기 고도화도 게속")
+- 지시서 `docs/discoveries/GIANT_INSECT_BOSSES.md` 계약 그대로: Root → Thorax → Head/Abdomen, 독립 다리 3쌍(대퇴·경절·부절), 더듬이 1쌍(개미·말벌 팔꿈치형), 필요한 형만 큰턱·날개(접힘/펼침). 뼈 29~33, 1.5~1.9천 삼각형.
+- 사마귀(낫 앞다리·가는 앞가슴)·사슴벌레(큰턱·광택 딱지)·땅딱정벌레·종이말벌(잘록 허리·띠)·잠자리(펼친 날개 4장·긴 배)·메뚜기(높게 접힌 뒷다리)·일개미·대벌레·개미귀신 유충(넓적한 배·낫 턱·굴 파기)·매미·반딧불이(배 끝 발광)·흰개미 병정.
+- 동작: Idle·Idle_Look·Walk/Run(삼각 보행)·Retreat·Alert·Threat·Anticipation·Commit(Hit)·Contact·Recover·Stagger·Attack·Hit·Flee_Start·Death(뒤집혀 다리 오므림) + 날개형 Takeoff·Flight·Land, 굴형 Emerge·Withdraw.
+- 등록: `Monsters/insect_<형>`(정상 크기 곤충 금지, 지시서). 같은 vibe-animals 워크플로 → `vibe_monster_stage.py`.
