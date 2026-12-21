@@ -10956,7 +10956,17 @@ function RENDERERS.status()
 			layout.SortOrder = Enum.SortOrder.LayoutOrder
 			layout.Parent = textBox
 			mkLabel(textBox, captain.name or player.DisplayName, 22, INK, true, 1)
-			mkLabel(textBox, p.nation .. " · " .. tostring(p.year) .. "년", 15, INK_SOFT, false, 2)
+			if captain.step == "done" and captain.portrait then
+				local button = mkButton(textBox, if page == "appearance" then "선장 현황" else "선장 꾸미기",
+					COLORS.blue, UDim2.new(1, -12, 0, H.mobileUI.TouchMin), function()
+						H.captainPage = if page == "appearance" then "captain" else "appearance"
+						content.CanvasPosition = Vector2.zero
+						render()
+					end, true)
+				button.Name = "CaptainAppearanceShortcut"
+				button.LayoutOrder, button.TextScaled = 2, true
+			end
+			mkLabel(textBox, p.nation .. " · " .. tostring(p.year) .. "년", 15, INK_SOFT, false, 3)
 			if captain.origin then mkLabel(textBox, captain.origin.name, 15, INK, true, 3) end
 			mkLabel(textBox, "명성 " .. H.commas(p.fame or 0), 16, INK, true, 4)
 			mkLabel(textBox, "최고 연타 " .. tostring(view.fieldStreakBest or 0), 16, INK_SOFT, false, 5)
@@ -10996,15 +11006,6 @@ function RENDERERS.status()
 	end
 	if page == "appearance" then
 		add(function()
-			return mkRow(content, "선장 꾸미기", "현재 착용 모습은 위에서 확인하세요. 출항 기록과 초상화는 바뀌지 않아요.", {
-				{ text = "선장 현황", color = COLORS.blue, onClick = function()
-					H.captainPage = "captain"
-					content.CanvasPosition = Vector2.zero
-					render()
-				end },
-			}, 68)
-		end)
-		add(function()
 			local fittingRoom = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 326), COLORS.paper)
 			fittingRoom.Name = "CaptainAppearanceControls"
 			H.mountItemBox(fittingRoom, H.captainAppearanceSection, { embedded = true, appearanceOnly = true, tryShared = tryShared })
@@ -11016,15 +11017,6 @@ function RENDERERS.status()
 		-- Show the real current advice before optional appearance management.
 		H.counselRows(1)
 		if view.captain and view.captain.step == "done" and view.captain.portrait then
-			add(function()
-				return mkRow(content, "선장 꾸미기", "보유 복장과 공용 헤어·장신구를 바꿔요.", {
-					{ text = "꾸미기 열기", color = COLORS.blue, onClick = function()
-						H.captainPage = "appearance"
-						content.CanvasPosition = Vector2.zero
-						render()
-					end },
-				}, 68)
-			end)
 			add(function()
 				return mkRow(content, "선장 초상화", "현재 선택: " .. (view.captain.portrait:match("([^:]+)$") or "-"), {
 					{ text = "초상화 변경", color = COLORS.blue, onClick = function()
