@@ -16,6 +16,26 @@ Wardrobe.Entries = {
 		native = "outfit_captain_itembox_explorer_cloak", hideHat = true,
 		frame = { lo = { -0.684255, -0.28, -0.26256 }, hi = { 0.679649, 2.049158, 0.508731 }, bodyBottom = -0.28, bodyTop = 1.54 } },
 }
+-- Exact existing models, same options in every nation; purchases and portraits remain separate.
+Wardrobe.Room = {
+	hair = {
+		{ key = "hair_simpleparted", name = "가르마 머리", slot = "hair" },
+		{ key = "hair_low_bun", name = "낮게 올린 머리", slot = "hair" },
+		{ key = "hair_sailor_ponytail", name = "묶은 머리", slot = "hair" },
+	},
+	sharedAccessory = {
+		{ key = "acc_sailor_headband", name = "선원 머리띠", slot = "hat" },
+		{ key = "acc_pearl_hairpin", name = "진주 머리핀", slot = "hat" },
+		{ key = "acc_guild_badge", name = "길드 배지", slot = "accessory" },
+	},
+}
+function Wardrobe.roomChoice(category, key)
+	if category ~= "hair" and category ~= "sharedAccessory" then return nil end
+	for _, item in Wardrobe.Room[category] do
+		if item.key == key then return item end
+	end
+	return nil
+end
 Wardrobe.ById = {}
 local assetByName = {}
 for _, item in Wardrobe.Entries do
@@ -66,6 +86,10 @@ function Wardrobe.sanitize(saved)
 	if type(saved.hiddenBundledNation) == "string" and captainAccessoryNations[saved.hiddenBundledNation] then
 		state.hiddenBundledNation = saved.hiddenBundledNation
 	end
+	local roomHair = Wardrobe.roomChoice("hair", saved.roomHair)
+	local roomAccessory = Wardrobe.roomChoice("sharedAccessory", saved.roomAccessory)
+	if roomHair then state.roomHair = roomHair.key end
+	if roomAccessory and (not roomHair or roomAccessory.slot ~= "hat") then state.roomAccessory = roomAccessory.key end
 	return state
 end
 
@@ -94,6 +118,7 @@ end
 function Wardrobe.view(assetIds, state)
 	local active = Wardrobe.selected(state)
 	local view = { Entries = {}, equipped = active and active.id or nil, cosmeticOnly = true }
+	if type(state) == "table" then view.roomHair, view.roomAccessory = state.roomHair, state.roomAccessory end
 	local owned = type(state) == "table" and type(state.owned) == "table" and state.owned or {}
 	for _, item in Wardrobe.Entries do
 		local sourceAvailable = (assetIds["People/" .. item.source] or assetIds["People/" .. item.native]) ~= nil

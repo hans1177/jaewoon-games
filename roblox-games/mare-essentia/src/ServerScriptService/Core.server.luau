@@ -527,16 +527,61 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 	return copy
 end
 
-local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly)
+local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe)
+	local roomHair = D.MareWardrobe.roomChoice("hair", wardrobe and wardrobe.roomHair)
+	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
+	local sharedHairMounted = false
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
 		if accessoryOnly and slot.suffix ~= "accessory" then continue end
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
-		if suppressHat and slot.suffix == "hat" then
+		if (suppressHat or sharedHairMounted) and slot.suffix == "hat" then
 			if old then old:Destroy() end
 			continue
 		end
 		local isHair = slot.suffix == "hair"
+		-- Try a verified native common item before touching an existing piece. A load or
+		-- attachment failure falls through to the existing national/default route.
+		local room = if isHair then roomHair elseif roomAccessory and roomAccessory.slot == slot.suffix then roomAccessory else nil
+		if room and character:GetAttribute("MareOfficialRigJoints") == 52 then
+			local source, handle, registered = findCaptainWearable(room.key)
+			local body = character:FindFirstChild(if slot.suffix == "accessory" then "UpperTorso" else "Head")
+			local matching = false
+			if source and handle and body and body:IsA("BasePart") then
+				local count = 0
+				for _, child in handle:GetChildren() do
+					if not child:IsA("Attachment") then continue end
+					count += 1
+					local allowed = if slot.suffix == "accessory" then child.Name == "BodyFrontAttachment" or child.Name == "LeftCollarAttachment" or child.Name == "RightCollarAttachment" else slot.attachments[child.Name]
+					local target = allowed and body:FindFirstChild(child.Name)
+					matching = target and target:IsA("Attachment")
+				end
+				matching = matching and count == 1
+			end
+			if matching then
+				local fitted
+				if old and old:IsA("Accessory") and old:GetAttribute("CaptainSlotKey") == room.key
+					and old:GetAttribute("RegisteredAssetId") == registered and CaptainSpawnAppearance.isAttached(old, character) then
+					fitted = old
+				else
+					local copy = source:Clone()
+					copy.Name = slot.name
+					copy:SetAttribute("RegisteredAssetId", registered)
+					copy:SetAttribute("MareCaptainSlot", true)
+					copy:SetAttribute("CaptainSlotKey", room.key)
+					local ok = pcall(human.AddAccessory, human, copy)
+					if ok and CaptainSpawnAppearance.isAttached(copy, character) then fitted = copy else copy:Destroy() end
+				end
+				if fitted then
+					if old and old ~= fitted then old:Destroy() end
+					if isHair then
+						sharedHairMounted = true
+						character:SetAttribute("MareSharedHairKey", room.key)
+					end
+					continue
+				end
+			end
+		end
 		local key = if isHair then character:GetAttribute("MareSharedHairKey") else "captain_" .. (nationId or "none") .. "_" .. slot.suffix
 		if not key then
 			if isHair and old then old:Destroy() end
@@ -788,7 +833,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
 			captainWearLog(character,"MOUNTED",portrait,chosenWardrobe.source,fitted:GetAttribute("RegisteredAssetId"),fitted,"wardrobe")
-			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted)
+			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted, nil, state.wardrobe)
 			character:SetAttribute("CaptainPortraitLook", portrait)
 			character:SetAttribute("CaptainWearableStatus", if fitted:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 			character:SetAttribute("MareWardrobeEquipped", chosenWardrobe.id)
@@ -805,7 +850,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 			or (not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
 				and old:GetAttribute("RegisteredAssetId") == sourceId)) then
 			captainWearLog(character,"MOUNTED",portrait,sourceKey,old:GetAttribute("RegisteredAssetId"),old,"retained current fit")
-			applyCaptainSeparateSlots(character, human, nationId, nil, old)
+			applyCaptainSeparateSlots(character, human, nationId, nil, old, nil, state.wardrobe)
 			return
 		end
 	end
@@ -815,7 +860,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		if old and old ~= completeGarment then old:Destroy() end
 		captainWearLog(character,"MOUNTED",portrait,sourceKey,completeGarment:GetAttribute("RegisteredAssetId"),completeGarment,
 			if completeGarment:IsA("Accessory") then "layered" else "rigid source")
-		applyCaptainSeparateSlots(character, human, nationId, nil, completeGarment)
+		applyCaptainSeparateSlots(character, human, nationId, nil, completeGarment, nil, state.wardrobe)
 		character:SetAttribute("CaptainPortraitLook", portrait)
 		character:SetAttribute("CaptainWearableStatus", if completeGarment:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 		return
@@ -825,7 +870,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local reason = if completeGarment then "INVALID_MOUNT" else character:GetAttribute("CaptainGarmentFitStage")
 	local fallback = if oldMounted then old else nil
 	captainWearLog(character,if fallback then "FALLBACK" else "PENDING",portrait,sourceKey,sourceId,fallback,reason)
-	applyCaptainSeparateSlots(character, human, nationId, nil, fallback)
+	applyCaptainSeparateSlots(character, human, nationId, nil, fallback, nil, state.wardrobe)
 	character:SetAttribute("CaptainPortraitLook", fallback and fallback:GetAttribute("PortraitId") or nil)
 	character:SetAttribute("CaptainWearableStatus", if fallback then "previous_garment_retained" else "whole_garment_pending")
 	return "OUTFIT_PENDING"
@@ -1758,6 +1803,52 @@ local function onInvoke(player, action, payload)
 		end
 		return reply(state, ok, message)
 	end
+	if action == "SetCaptainRoomStyle" then
+		-- Only the owner's established captain, exact free cosmetic keys, and the existing save.
+		local function roomReply(ok, message)
+			return { ok = ok, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) }
+		end
+		local captain = state.captain
+		if not captain or captain.step ~= "done" or not captain.portrait or not session.canSave or session.saveSuperseded or session.closing then
+			return roomReply(false, "저장할 수 있는 선장으로 접속한 뒤 선택해 주세요.")
+		end
+		local category = payload.category
+		local field = if category == "hair" then "roomHair" elseif category == "sharedAccessory" then "roomAccessory" else nil
+		local key = payload.key
+		local choice = D.MareWardrobe.roomChoice(category, key)
+		if not field or (not choice and key ~= "default") then return roomReply(false, "등록된 꾸미기만 선택할 수 있어요.") end
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not humanoid or not character.Parent or humanoid.RigType ~= Enum.HumanoidRigType.R15
+			or character:GetAttribute("MareOfficialRigJoints") ~= 52 or not captainMounted(character:FindFirstChild("CaptainOutfit"), character) then
+			return roomReply(false, "선장의 실제 복장이 준비된 뒤 선택해 주세요.")
+		end
+		local wardrobe = state.wardrobe or { owned = {} }
+		local other = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe.roomAccessory)
+		if choice and ((category == "hair" and other and other.slot == "hat")
+			or (choice.slot == "hat" and wardrobe.roomHair)) then
+			return roomReply(false, "머리 장신구와 공용 헤어는 하나씩만 착용할 수 있어요.")
+		end
+		local old = wardrobe[field]
+		if choice and not findCaptainWearable(choice.key) then return roomReply(false, "아직 실제 모델을 불러오지 못했어요.") end
+		state.wardrobe = wardrobe
+		wardrobe[field] = choice and choice.key or nil
+		local ok = pcall(applyCaptainAppearance, player, character, true)
+		local function hasChoice(item)
+			local piece = character:FindFirstChild(if item.slot == "hair" then "CaptainHair" elseif item.slot == "hat" then "CaptainHat" else "CaptainAccessory")
+			local registered = D.AssetIds["People/" .. item.key]
+			return registered and piece and piece:IsA("Accessory") and piece:GetAttribute("CaptainSlotKey") == item.key
+				and piece:GetAttribute("RegisteredAssetId") == registered and CaptainSpawnAppearance.isAttached(piece, character)
+		end
+		local previous = D.MareWardrobe.roomChoice(category, old)
+		if not ok or (choice and not hasChoice(choice)) or (not choice and previous and hasChoice(previous)) then
+			wardrobe[field] = old
+			pcall(applyCaptainAppearance, player, character, true)
+			return roomReply(false, "부착을 확인하지 못해 이전 선택을 유지했어요.")
+		end
+		if old ~= wardrobe[field] then session.dirty = true end
+		return roomReply(true, if choice then "착용했어요." else "기본 외형으로 돌아갔어요.")
+	end
 	if action == "SetBundledAccessoryVisible" then
 		-- This sets visibility for the one existing accessory, not a new equip grant.
 		local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId)
@@ -2093,6 +2184,7 @@ do
 			if not nation or not player.Character then continue end
 			local family = ({ korea = "joseon", china = "ming", japan = "edo" })[nation]
 			if player.Character:GetAttribute("MareSharedHairKey") == assetName
+				or (state.wardrobe and (state.wardrobe.roomHair == assetName or state.wardrobe.roomAccessory == assetName))
 				or D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
 				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))

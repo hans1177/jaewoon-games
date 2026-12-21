@@ -5356,32 +5356,44 @@ do
 				end
 			end
 			if onCommon then
-				local styles = if source == "hair" then {
-					{ "hair_simpleparted", "가르마 머리" }, { "hair_low_bun", "낮게 올린 머리" },
-					{ "hair_sailor_ponytail", "묶은 머리" },
-				} else {
-					{ "acc_sailor_headband", "선원 머리띠" }, { "acc_pearl_hairpin", "진주 머리핀" },
-					{ "acc_guild_badge", "길드 배지" },
-				}
-				choiceLine(note or "종류를 고르고 위 전신에서 확인하세요. 아직 저장되지 않아요.", 0.215)
+				local Wardrobe = require(Shared:WaitForChild("MareWardrobe"))
+				local styles = Wardrobe.Room[source]
+				local worn = view and view.wardrobe
+				local wornKey = worn and (if source == "hair" then worn.roomHair else worn.roomAccessory)
+				choiceLine(note or "전신을 보고 고른 뒤 착용하세요. 출항과 초상화는 그대로예요.", 0.215)
 				local chosen, shown = nil, {}
 				for _, style in styles do
-					if AssetIds["People/" .. style[1]] then table.insert(shown, style) end
+					if AssetIds["People/" .. style.key] then table.insert(shown, style) end
 				end
 				for i, style in shown do
-					offerCard(i, #shown, style[1], style[2], "기존 등록 모델")
-					if selected == style[1] then chosen = style end
+					offerCard(i, #shown, style.key, style.name, if wornKey == style.key then "착용 중" else "기존 등록 모델")
+					if selected == style.key then chosen = style end
 				end
+				local canPreview = false
 				if chosen and options.tryShared then
-					choiceLine(options.tryShared(source, chosen[1]), 0.81)
+					local previewNote
+					previewNote, canPreview = options.tryShared(source, chosen.key)
+					choiceLine(previewNote, 0.805)
 				end
-				local reset = boxFooter("현재 착용 보기", function()
-					selected = nil
-					if options.tryShared then options.tryShared(nil, nil) end
-					draw()
-				end, chosen ~= nil)
-				reset.Position = UDim2.fromScale(0.23, 0.904)
-				reset.Size = UDim2.fromScale(0.54, 0.09)
+				local function setStyle(key)
+					if busy then return end
+					busy = true
+					local result = request("SetCaptainRoomStyle", { category = source, key = key })
+					busy = false
+					if result and result.wardrobe and view then view.wardrobe = result.wardrobe end
+					if panel.Parent then
+						if result and result.ok then
+							selected = nil
+							if options.tryShared then options.tryShared(nil, nil) end
+						end
+						draw(if result then result.message else "착용 결과를 확인하지 못했어요.")
+					end
+				end
+				local use = boxFooter("착용", function() if chosen and canPreview then setStyle(chosen.key) end end,
+					chosen ~= nil and canPreview and wornKey ~= (chosen and chosen.key))
+				use.Position, use.Size = UDim2.fromScale(0.23, 0.902), UDim2.fromScale(0.25, 0.09)
+				local reset = boxFooter("기본 외형", function() setStyle("default") end, wornKey ~= nil)
+				reset.Position, reset.Size = UDim2.fromScale(0.52, 0.902), UDim2.fromScale(0.25, 0.09)
 				return
 			end
 			if onAccessory then
@@ -6464,7 +6476,7 @@ local function call(action, payload, harborFieldSite)
 	end
 	-- Appearance actions return a narrow result rather than redrawing the whole player state.
 	if currentTab == "status" and H.captainPage == "appearance" and view then
-		if action == "EquipWardrobe" and result.wardrobe then view.wardrobe = result.wardrobe end
+		if (action == "EquipWardrobe" or action == "SetCaptainRoomStyle") and result.wardrobe then view.wardrobe = result.wardrobe end
 		if action == "SetBundledAccessoryVisible" and result.wardrobeAccessory then view.wardrobeAccessory = result.wardrobeAccessory end
 	end
 	if result.message and result.message ~= "" then
@@ -10931,7 +10943,7 @@ function RENDERERS.status()
 						previewKind, previewKey = kind, key
 						if lastCopyReady then redrawAppearance(lastCharacter, lastPortrait, lastCopyReady) end
 					end
-					return if previewApplied then "전신 미리보기 · 저장 안 됨" else "현재 이 모델의 부착점을 확인하지 못했어요."
+					return if previewApplied then "전신 미리보기 · 저장 안 됨" else "현재 이 모델의 부착점을 확인하지 못했어요.", previewApplied
 				end
 			end
 			local textBox = Instance.new("Frame")
@@ -11005,7 +11017,7 @@ function RENDERERS.status()
 		H.counselRows(1)
 		if view.captain and view.captain.step == "done" and view.captain.portrait then
 			add(function()
-				return mkRow(content, "선장 꾸미기", "보유 복장을 바꾸고 공용 헤어와 장신구를 미리 봐요.", {
+				return mkRow(content, "선장 꾸미기", "보유 복장과 공용 헤어·장신구를 바꿔요.", {
 					{ text = "꾸미기 열기", color = COLORS.blue, onClick = function()
 						H.captainPage = "appearance"
 						content.CanvasPosition = Vector2.zero
