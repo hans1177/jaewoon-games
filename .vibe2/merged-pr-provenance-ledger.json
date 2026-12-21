@@ -620912,11 +620912,146 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_7e5b864f9e587dd1310ae45a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20342",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "1ca0b9332f050e0dc0822487543d0791b52fcb9f",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20342,
+        "baseBranch": "main",
+        "headBranch": "mare/repair-farm-holds-20261221",
+        "baseSha": "1ca0b9332f050e0dc0822487543d0791b52fcb9f",
+        "headSha": "6af98c64691306efc400ff69cd584bba78e6978d",
+        "mergeCommitSha": "25501f67079fa1a969b8baadd8d7e2f93bc07528",
+        "mergedAt": "2026-12-21T12:07:00Z",
+        "authorLogin": "hans1177",
+        "titleHash": "654262a1fd340dd3be7f17949548592ffad6abd067299148f4f55ca0eb33c327",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/repair-farm-holds-20261221",
+        "candidateSha": "6af98c64691306efc400ff69cd584bba78e6978d"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 556,
+        "deletedLineCount": 627,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_albatross.glb",
+          "roblox-games/mare-essentia/assets/animals/zoo_albatross.glb.license.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_elk.glb",
+          "roblox-games/mare-essentia/assets/animals/zoo_elk.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/camel.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/camel.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/turkey.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/turkey.glb.license.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_albatross.glb.license.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_elk.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/camel.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/turkey.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20342",
+        "merge-commit:25501f67079fa1a969b8baadd8d7e2f93bc07528",
+        "base-main:1ca0b9332f050e0dc0822487543d0791b52fcb9f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4534
+    "total": 4535
   }
 }
