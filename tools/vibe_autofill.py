@@ -142,7 +142,7 @@ def building_items(routes):
 def refresh_items():
     """[개정판] 제작기 버전이 올라간 등록 자산 → 다시 만들어 <이름>_rN 으로 등록(AssetLoader가 같은 이름으로 교체)."""
     try:
-        import vibe_revision
+        import vibe_revision_loop as vibe_revision
     except ImportError:
         return []
     out = []

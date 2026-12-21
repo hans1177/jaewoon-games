@@ -3,8 +3,10 @@
 # submit=true 면 검수 PASS·아직 없는 것만 tools/vibe_town_stage.py 로 assets/town(+정확 해시 매니페스트) 후보 PR을 올리고,
 # 병합 뒤 기존 owner-mare-essentia-assets 등록기가 Roblox 등록·AssetIds 를 맡는다. 게임은 같은 키를 바로 읽는다.
 name: Vibe Town Props
-run-name: Vibe Town Props · ${{ inputs.items || 'check' }}
+run-name: Vibe Town Props · ${{ inputs.items || (github.event_name == 'schedule' && 'missing-only') || 'check' }}
 on:
+  schedule:
+    - cron: '37 1,7,13,19 * * *' # UTC; separate from field :23 and Autofill :41
   workflow_dispatch:
     inputs:
       items:
@@ -23,9 +25,10 @@ permissions:
   contents: read
 concurrency:
   group: vibe-town-props-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # 수동 일괄 실행은 줄 세우기(취소 금지)
 jobs:
   build:
+    if: ${{ github.event_name != 'schedule' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -38,22 +41,110 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools/vibe_town_prop.py
+            tools/vibe_material_audit.py
             tools/vibe_town_stall.py
             tools/vibe_town_plaza.py
             tools/vibe_town_building.py
             tools/vibe_town_landmark.py
             tools/vibe_town_stage.py
+            tools/vibe_revision_loop.py
             roblox-games/mare-essentia/docs/port_asset_prompts.csv
             roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau
             roblox-games/mare-essentia/assets/town/*.json
             roblox-games/mare-essentia/assets/inbox-hold/Town/*.json
           sparse-checkout-cone-mode: false
+      - name: Select bounded missing-only group catalog batch
+        id: plan
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import ast, json, os, re, subprocess
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          game = "roblox-games/mare-essentia"
+          root = Path(game)
+          def constants(file, *keys):
+              path = Path("tools") / ("vibe_town_" + file + ".py")
+              assignments = {
+                  stmt.targets[0].id: stmt.value
+                  for stmt in ast.parse(path.read_text(encoding="utf-8")).body
+                  if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
+                  and isinstance(stmt.targets[0], ast.Name)
+              }
+              return [ast.literal_eval(assignments[key]) for key in keys]
+
+          groups, kinds, families = constants("building", "GROUPS", "KINDS", "FAMILIES")
+          stall_groups, stall_families = constants("stall", "GROUPS", "FAMILY_GOOD")
+          (plazas,) = constants("plaza", "GROUP_DESIGN")
+          # Catalog inputs are already supported in the generating scripts; do not select port landmarks.
+          items = [(f"bld:{g}_{k}", f"{g}_{k}") for k in (*kinds, *(f"workshop_{k}" for k in families)) for g in groups]
+          items += [(f"lamp:{g}", f"{g}_street_lamp") for g in groups]
+          items += [(f"plaza:{g}", f"{g}_plaza_center") for g in plazas]
+          items += [(f"stall:{g}_stall_{k}", f"{g}_stall_{k}") for k in stall_families for g in stall_groups]
+          if any(not re.fullmatch(r"[a-z][a-z0-9_]*", key) for _, key in items):
+              raise SystemExit("VIBE_TOWN_BAD_CATALOG_KEY")
+
+          registry = json.loads((root / "assets-registered.json").read_text(encoding="utf-8"))
+          if not isinstance(registry.get("assets"), dict):
+              raise SystemExit("VIBE_TOWN_REGISTRY_UNREADABLE")
+          used = {key[5:] for key in registry["assets"] if key.startswith("Town/")}
+          used.update(re.findall(r'\["Town/([a-z0-9_]+)"\]', (root / "src/ReplicatedStorage/Shared/AssetIds.luau").read_text(encoding="utf-8")))
+          manifest = json.loads((root / "assets/town/vibe-field-manifest.json").read_text(encoding="utf-8"))
+          used.update(Path(row["file"]).stem for row in manifest["files"])
+
+          def seen(path):
+              # The git tree includes binaries and proof-only holds even in a sparse checkout.
+              parts = path.split("/")
+              if parts[:len(game.split("/"))] != game.split("/") or len(parts) < 5 or parts[2] != "assets":
+                  return
+              if "town" not in {part.lower() for part in parts[3:-1]}:
+                  return
+              match = re.fullmatch(r"([a-z0-9_]+)\.(?:glb|gltf|fbx|obj)(?:\.license\.json)?", parts[-1], re.I)
+              if match:
+                  used.add(match[1].lower())
+
+          tracked = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", game + "/assets"], text=True)
+          for path in tracked.splitlines():
+              seen(path)
+
+          # Reuse the current submission's canonical title, not an arbitrary candidate or manual replacement.
+          # Fail closed if the pending queue cannot be read in full.
+          query = f'repo:{repo} is:pr is:open base:main "vibe town props" in:title'
+          response = subprocess.check_output(["gh", "api", "-X", "GET", "search/issues", "-f", "q=" + query,
+                                              "-f", "per_page=100"], text=True)
+          pending = json.loads(response)
+          if pending["incomplete_results"] or pending["total_count"] != len(pending["items"]):
+              raise SystemExit("VIBE_TOWN_PENDING_INCOMPLETE")
+          for pr in pending["items"]:
+              files = subprocess.check_output(["gh", "api", "--paginate",
+                                              f"repos/{repo}/pulls/{int(pr['number'])}/files?per_page=100",
+                                              "--jq", ".[] | .filename"], text=True)
+              for path in files.splitlines():
+                  seen(path)
+
+          missing = [item for item, key in items if key not in used]
+          cap = 3
+          # Rotate the exact missing catalog across runs so one QA/rights HOLD cannot starve later items.
+          start = ((int(os.environ["GITHUB_RUN_NUMBER"]) - 1) * cap) % len(missing) if len(missing) > cap else 0
+          work = (missing[start:] + missing[:start])[:cap]
+          print(f"VIBE_TOWN_AUTO_PLAN catalog={len(items)} missing={len(missing)} selected={','.join(work) or 'none'}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print("items=" + ",".join(work), file=out)
+          PY
       - name: Restore cached Blender
+        if: ${{ github.event_name != 'schedule' || steps.plan.outputs.items != '' }}
         uses: actions/cache@v4
         with:
           path: ~/blender-lts
           key: blender-${{ env.VIBE_BLENDER_VERSION }}-linux-x64
       - name: Install Blender LTS
+        if: ${{ github.event_name != 'schedule' || steps.plan.outputs.items != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -73,40 +164,50 @@ jobs:
           fi
           printf 'VIBE_BLENDER_BINARY=%s\n' "$dir/blender" >> "$GITHUB_ENV"
       - name: Generate props
+        id: build_assets
+        if: ${{ github.event_name != 'schedule' || steps.plan.outputs.items != '' }}
         shell: bash
         env:
-          ITEMS: ${{ inputs.items || 'lamp:west' }}
+          ITEMS: ${{ steps.plan.outputs.items || inputs.items || 'lamp:west' }}
         run: |
           set -uo pipefail
-          out="$RUNNER_TEMP/town"; mkdir -p "$out"
-          fail=0
+          out="$RUNNER_TEMP/town"; mkdir -p "$out/passed"
+          fail=0; passed=0
           IFS=',' read -ra items <<< "$ITEMS"
           for it in "${items[@]}"; do
             kind="${it%%:*}"; name="${it#*:}"
-            if [[ ! "$name" =~ ^[a-z_]+$ ]]; then echo "::error::bad item $it"; fail=1; continue; fi
+            if [[ ! "$name" =~ ^[a-z][a-z0-9_]*$ ]]; then echo "::error::bad item $it"; fail=1; continue; fi
             case "$kind" in
-              lamp)  args=(tools/vibe_town_prop.py -- --port "$name") ;;
-              stall) args=(tools/vibe_town_stall.py -- --asset "$name") ;;
-              plaza) args=(tools/vibe_town_plaza.py -- --port "$name") ;;
-              bld)   args=(tools/vibe_town_building.py -- --asset "$name") ;;   # 문화권 묶음 집·시설·공방
-              lm)    args=(tools/vibe_town_landmark.py -- --asset "$name") ;;   # 항구 랜드마크 <항구>_landmark_base|full
+              lamp)  args=(tools/vibe_town_prop.py -- --port "$name"); stem="${name}_street_lamp" ;;
+              stall) args=(tools/vibe_town_stall.py -- --asset "$name"); stem="$name" ;;
+              plaza) args=(tools/vibe_town_plaza.py -- --port "$name"); stem="${name}_plaza_center" ;;
+              bld)   args=(tools/vibe_town_building.py -- --asset "$name"); stem="$name" ;;   # 문화권 묶음 집·시설·공방
+              lm)    args=(tools/vibe_town_landmark.py -- --asset "$name"); stem="$name" ;;   # 항구 랜드마크 <항구>_landmark_base|full
               *) echo "::error::bad kind $it"; fail=1; continue ;;
             esac
-            "$VIBE_BLENDER_BINARY" -b --factory-startup --python "${args[@]}" --out "$out" --preview > "$out/$kind-$name.log" 2>&1
+            if ! "$VIBE_BLENDER_BINARY" -b --factory-startup --python "${args[@]}" --out "$out" --preview > "$out/$kind-$name.log" 2>&1; then
+              echo "::error::$it Blender failed"; fail=1; tail -20 "$out/$kind-$name.log"; continue
+            fi
             line=$(grep -h '^VIBE_TOWN=' "$out/$kind-$name.log" || true)
-            if [[ -z "$line" ]] || ! grep -q '"problems":\[\]' <<< "$line"; then echo "::error::$it ${line:-no report}"; fail=1; tail -20 "$out/$kind-$name.log"; fi
+            if [[ -z "$line" || ! -f "$out/$stem.json" || ! -f "$out/$stem.glb" ]] || ! grep -q '"problems":\[\]' <<< "$line"; then
+              echo "::error::$it ${line:-no report}"; fail=1; tail -20 "$out/$kind-$name.log"; continue
+            fi
+            cp -- "$out/$stem.json" "$out/$stem.glb" "$out/passed/" || exit 1
+            passed=$((passed + 1))
             echo "$line" | tee -a "$GITHUB_STEP_SUMMARY"
           done
-          exit $fail
+          echo "passed=$passed" >> "$GITHUB_OUTPUT"
+          # A scheduled mixed batch may stage independently passing entries; all failing stays red.
+          if [[ "$GITHUB_EVENT_NAME" != schedule || "$passed" -eq 0 ]]; then exit "$fail"; fi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && (github.event_name != 'schedule' || steps.plan.outputs.items != '') }}
         with:
           name: vibe-town-props
           path: ${{ runner.temp }}/town
           retention-days: 3
       - name: Create candidate PR app token
         id: app
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit || (github.event_name == 'schedule' && steps.build_assets.outputs.passed != '' && steps.build_assets.outputs.passed != '0') }}
         continue-on-error: true
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
@@ -115,15 +216,21 @@ jobs:
           permission-contents: read
           permission-pull-requests: write
       - name: Submit passing props as a candidate PR
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit || (github.event_name == 'schedule' && steps.build_assets.outputs.passed != '' && steps.build_assets.outputs.passed != '0') }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           APP_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          staged=$(python3 tools/vibe_town_stage.py "$RUNNER_TEMP/town" "$GITHUB_RUN_ID" "$(git rev-parse HEAD)")
-          if [ -z "$staged" ]; then echo "VIBE_TOWN_SUBMIT_NOTHING_NEW"; exit 0; fi
+          staged=$(python3 tools/vibe_town_stage.py "$RUNNER_TEMP/town/passed" "$GITHUB_RUN_ID" "$(git rev-parse HEAD)")
+          # Stage stdout can include diagnostics; do not create an empty candidate on all-HOLD output.
+          if [[ -z "$(git status --porcelain --untracked-files=all -- roblox-games/mare-essentia/assets/town)" ]]; then
+            printf '%s\n' "$staged"
+            echo "VIBE_TOWN_SUBMIT_NOTHING_NEW"
+            exit 0
+          fi
+          staged=$(printf '%s\n' "$staged" | tail -1)
           branch="mare-dropbox-inbox-${GITHUB_RUN_ID}"
           python3 - "$branch" "$(git rev-parse HEAD)" <<'PY'
           import base64, json, os, subprocess, sys

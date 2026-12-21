@@ -848,6 +848,11 @@ return function(D)
 				local receipts = LandHuntMaterials.restore(D, saved.stats.landHuntReceipts, s.campaignId)
 				if receipts then s.stats.landHuntReceipts = receipts else s._landHuntReceiptsInvalid = true end
 			end
+			local firstBasicFisherySupplies = saved.stats.firstBasicFisherySupplies
+			if type(firstBasicFisherySupplies) == "number" and firstBasicFisherySupplies >= 1
+				and firstBasicFisherySupplies <= 25 and firstBasicFisherySupplies % 1 == 0 then
+				s.stats.firstBasicFisherySupplies = firstBasicFisherySupplies
+			end
 			s.stats.battlesWon = math.floor(num(saved.stats.battlesWon, 0, 0, 1e9))
 			s.stats.battlesLost = math.floor(num(saved.stats.battlesLost, 0, 0, 1e9))
 			s.stats.explored = math.floor(num(saved.stats.explored, 0, 0, 1e9))
@@ -1338,10 +1343,10 @@ return function(D)
 		-- A disconnect before opting in settles only the legacy normal crew catch
 		-- in the snapshot, not the new manual-only livelihood offer. Active nets
 		-- are never saved; already recalled units are already ordinary ship supplies.
-		local ship = state.ship
+		-- Keep the actual grant and its journal record in the same captured snapshot.
+		local ship = table.clone(state.ship)
 		local school = state._voyageSchool
 		if school and not school.manualOnly and school.stage == "offer" and school.destination == state.portId then
-			ship = table.clone(ship)
 			ship.supplies = math.min(MAX_SUPPLIES, ship.supplies + school.amount)
 		end
 		local cargo, basis = state.cargo, state.basis

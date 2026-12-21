@@ -24,7 +24,7 @@ permissions:
   contents: read
 concurrency:
   group: vibe-animals-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # 수동 일괄 실행은 줄 세우기(취소 금지)
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,6 +40,8 @@ jobs:
           sparse-checkout: |
             tools/vibe_animal.py
             tools/vibe_animal_stage.py
+            tools/vibe_monster_review.py
+            tools/vibe_material_audit.py
             roblox-games/mare-essentia/assets-registered.json
             roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md
             roblox-games/mare-essentia/assets/inbox-hold/Animals/*.json
@@ -71,6 +73,7 @@ jobs:
           fi
           printf 'VIBE_BLENDER_BINARY=%s\n' "$dir/blender" >> "$GITHUB_ENV"
       - name: Generate animals
+        id: generate
         shell: bash
         env:
           SPECIES: ${{ inputs.species }}
@@ -81,23 +84,49 @@ jobs:
             SPECIES=$(python3 -c "import re;print(','.join(re.findall(r'^    \"(zoo_[a-z_]+|am_[a-z_]+)\": dict', open('tools/vibe_animal.py').read(), re.M)))")
           fi
           fail=0
+          animals_found=false
           IFS=',' read -ra items <<< "$SPECIES"
           for s in "${items[@]}"; do
+            if [[ ! "$s" =~ ^[a-z][a-z0-9_]{0,79}$ ]]; then
+              echo "::error::Invalid species identifier"; fail=1; continue
+            fi
+            if [[ "$s" == pred_* || "$s" == insect_* ]]; then
+              # Never put Monsters bytes, renders, or reports in the public Animals upload.
+              dest="$RUNNER_TEMP/monster-generated"
+              mkdir -p "$dest"
+              "$VIBE_BLENDER_BINARY" -b --factory-startup --python tools/vibe_animal.py -- --species "$s" --out "$dest" --preview > "$dest/$s.log" 2>&1
+              if ! grep -q '^VIBE_ANIMAL=.*"problems":\[\]' "$dest/$s.log"; then
+                echo "::error::Monster source generation failed"; fail=1
+              fi
+              continue
+            fi
+            animals_found=true
             "$VIBE_BLENDER_BINARY" -b --factory-startup --python tools/vibe_animal.py -- --species "$s" --out "$out" --preview > "$out/$s.log" 2>&1
             line=$(grep -h '^VIBE_ANIMAL=' "$out/$s.log" || true)
             if [[ -z "$line" ]] || ! grep -q '"problems":\[\]' <<< "$line"; then echo "::error::$s ${line:-no report}"; fail=1; tail -20 "$out/$s.log"; fi
             echo "$line" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          echo "animals_found=$animals_found" >> "$GITHUB_OUTPUT"
           exit $fail
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && steps.generate.outputs.animals_found == 'true' }}
         with:
           name: vibe-animals
           path: ${{ runner.temp }}/animals
           retention-days: 3
+      - name: Stage private Monster review candidates (no transfer)
+        if: ${{ inputs.submit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -d "$RUNNER_TEMP/monster-generated" ]]; then exit 0; fi
+          mkdir -p "$RUNNER_TEMP/monster-review"
+          python3 tools/vibe_monster_review.py "$RUNNER_TEMP/monster-generated" "$RUNNER_TEMP/monster-review" \
+            "$GITHUB_RUN_ID" "$(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Monster HOLD bytes are runner-local and expire with this job. Use a verified private MYBOX sink for durable intake; no Roblox submission here." >> "$GITHUB_STEP_SUMMARY"
       - name: Create candidate PR app token
         id: app
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit && steps.generate.outputs.animals_found == 'true' }}
         continue-on-error: true
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
@@ -106,7 +135,7 @@ jobs:
           permission-contents: read
           permission-pull-requests: write
       - name: Submit passing animals as held originals
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit && steps.generate.outputs.animals_found == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

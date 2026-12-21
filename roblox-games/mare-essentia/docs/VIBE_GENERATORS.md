@@ -174,6 +174,12 @@ python3 tools/vibe_town_stage.py build/town
 - 삼각형 약 2,300~2,600(상한 3,000 안).
 
 
+## 모션·춤·파티클 제작기 (2026-12-22 오너 "모션 액션 춤출 수 있을 정도, 다양한 모션 액션 제작기, 파티클 효과 포함")
+- `Shared/DanceMoves.luau`(순수): 동작 원소 15종(bounce·sway·jig·heel·spin·bon·fan·samba·waltz·clap·cheer·wave·bow·salute·toast·stomp) → R15 관절 각도·골반 이동. **안무표 한 줄 = 새 춤**(원소·박자 수·BPM·효과).
+- 지역 춤 9: 뱃사람 혼파이프(서구)·플라멩코(남유럽)·수피 회전(중동)·삼바·전사 발 구르기(열대)·부채춤(동아시아)·본오도리(일본)·왈츠·축제 춤. 감정표현 6: 손 흔들기·인사·경례·환호·박수·건배.
+- `StarterPlayer/DanceEmote.client.luau`: "춤" 버튼 → 목록, 내 캐릭터 Motor6D에 매 프레임 층으로 얹기(Animator 자세 위, 누적 없음), 움직이면 정지. 박자마다 지역 효과 파티클(음표·색종이·붉은/분홍 꽃잎·회전 먼지·등불·반짝이·흙먼지) — 엔진 내장 입자 텍스처라 별도 등록 없음.
+- Studio 검사 `mare-dance.json`(속성 `MareDanceRequest`/`MareDanceState`).
+- 다음: 축제 기간 항구 주민 군무(Harbor.festivalAt), 동물·몹 생성기 동작(Blender 클립)에 같은 원소 방식 확장, 다른 플레이어에게 보이도록 서버 복제(속성 → 각 클라이언트 재생).
 ## 계속 고치는 자동 순환 — 개정판(revision) (2026-12-22 오너 "자동 제작·등록·게임 연결 이후 가공하면서 계속 업데이트")
 
 ```

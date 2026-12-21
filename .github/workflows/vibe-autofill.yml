@@ -31,7 +31,13 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools/vibe_autofill.py
-            tools/vibe_revision.py
+            tools/vibe_animal.py
+            tools/vibe_animal_stage.py
+            tools/vibe_animal_plan.py
+            company-learning/platform-release-roadmap.json
+            roblox-games/mare-essentia/assets-wanted.json
+            roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md
+            tools/vibe_revision_loop.py
             roblox-games/mare-essentia/assets/town/*.json
             roblox-games/mare-essentia/docs/auto_placement_needed.csv
             roblox-games/mare-essentia/assets-registered.json
@@ -46,3 +52,30 @@ jobs:
           [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "::error::bad limit"; exit 1; }
           python3 tools/vibe_autofill.py --dispatch "$LIMIT" | tee -a "$GITHUB_STEP_SUMMARY"
           cat roblox-games/mare-essentia/docs/assets/vibe_autofill_board.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Send up to two eligible Animals to existing Vibe generation
+        if: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' && github.repository == 'hans1177/jaewoon-games' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          species=$(python3 tools/vibe_animal_plan.py)
+          if [[ -z "$species" ]]; then
+            echo "VIBE_ANIMALS_SCHEDULE=NO_ELIGIBLE_WORK" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # A failed repository query stops dispatch; there is no guess or retry loop.
+          open_candidates=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" \
+            --jq '.[] | select(.title | startswith("Mare Essentia: vibe animals from run ")) | .number')
+          if [[ -n "$open_candidates" ]]; then
+            echo "VIBE_ANIMALS_SCHEDULE=WAIT_OPEN_CANDIDATE" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          active=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow vibe-animals.yml --branch main --limit 50 \
+            --json status --jq '.[] | select(.status != "completed") | .status')
+          if [[ -n "$active" ]]; then
+            echo "VIBE_ANIMALS_SCHEDULE=WAIT_ACTIVE_RUN" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh workflow run vibe-animals.yml --repo "$GITHUB_REPOSITORY" --ref main -f "species=$species" -F submit=true
+          echo "VIBE_ANIMALS_SCHEDULE=DISPATCHED_EXISTING_REVIEW_PATH" >> "$GITHUB_STEP_SUMMARY"

@@ -1117,7 +1117,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 	vf.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
 	-- 미등록 표본은 원화만 표시하고 실제 모델이 준비될 때 카메라와 월드를 만든다.
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-	local groupName = if kind == "WardrobeAccessory" then "People" else kind
+	local groupName = if kind == "WardrobeAccessory" then "People" elseif kind == "GearRelic" then "Relics" else kind
 	local group = groupName and lib and lib:FindFirstChild(groupName)
 	local currentModel, readyConnection, fallback = nil, nil, nil
 	if compareRefit then
@@ -1228,6 +1228,12 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			cam.CFrame = CFrame.lookAt(focus + Vector3.new(0.12, 0.08, 1).Unit * (size.Y * 0.88), focus)
 		else
 			local direction = Vector3.new(0.85, 0.65, 1.2).Unit
+			if kind == "Naval" and shipRefit and shipRefit.yardAngle then
+				-- Use the exact clone's long axis, since registered hulls do not all face one axis.
+				local longX = size.X > size.Z
+				local side = shipRefit.yardAngle == "side"
+				direction = (if longX == side then Vector3.new(0, 0.12, 1) else Vector3.new(1, 0.12, 0)).Unit
+			end
 			-- [모바일 교역품] 작은 정사각형 화면은 메시의 실제 투영 외곽을 기준으로 빈 여백을 줄인다.
 			-- 8개 모서리의 원근 거리로 맞추므로 기다란 병·천·상자도 잘리지 않는다.
 			if kind == "Cargo" and px < 90 then
@@ -1252,6 +1258,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		cam.Parent = vf
 		vf.CurrentCamera = cam
 		world.Parent = vf
+		if shipRefit and shipRefit.yardAngle then vf:SetAttribute("YardExactModelReady", true) end
 		currentModel = model
 		if lazy and weight <= 256 then
 			H.itemPreviewLive[vf] = { model = model, template = template, tint = tint, weight = weight }
@@ -1260,7 +1267,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		if fallback then fallback:Destroy(); fallback = nil end
 		if readyConnection then readyConnection:Disconnect(); readyConnection = nil end
 		-- [모바일 성능] 작은 거래 카드(96px 포함)는 정지 표본, 큰 전시장(144px 이상)만 회전한다.
-		if px >= 144 and kind ~= "WardrobeAccessory" then
+		if px >= 144 and kind ~= "WardrobeAccessory" and not (shipRefit and shipRefit.yardAngle) then
 			addItemMotion({ gui = vf, model = model, center = cf.Position, base = model:GetPivot() })
 		end
 		return true
@@ -1297,7 +1304,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			fallback = nameTile
 		end
 		-- [지연 전환] 교역품·선박 모두 등록 원본이 늦게 도착하면 썸네일을 3D로 교체한다.
-		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory") and group and asset and knownId then
+		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory" or kind == "GearRelic") and group and asset and knownId then
 			readyConnection = group.ChildAdded:Connect(function(child)
 				if child.Name == asset then showRegisteredModel(child) end
 			end)
@@ -3188,8 +3195,6 @@ function H.setFieldHudIsolation(on)
 		H.fieldHudPreviousEnabled = gui.Enabled
 		gui.Enabled = false
 		hudTopGui.Enabled = false
-		local dockWalk = player.PlayerGui:FindFirstChild("DockWalkHud")
-		if dockWalk and dockWalk:IsA("ScreenGui") then dockWalk.Enabled = false end
 	elseif H.fieldHudIsolated then
 		H.fieldHudIsolated = false
 		gui.Enabled = H.fieldHudPreviousEnabled == true
@@ -4714,6 +4719,23 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				end
 			end
 		end,
+		onFirstWorkshop=function(id,destination)
+			local workshop=view and view.workshopOperator
+			local q=workshop and workshop.quest
+			local research=workshop and workshop.initialResearch
+			local here=view and view.player and view.player.portId
+			if busy or inField or H.sceneBusy or sailingNow or not q or q.id~="workshop_first_cloth_delivery"
+				or not research or not research.configured or here~=q.targetPortId then return end
+			if q.stage=="clue" and id==q.id..":1" and not research.verifiedHere and destination=="scholar" then
+				close()
+				openTab("scholar",nil,nil,if research.studiedHere then "report" else "paper",true)
+			elseif destination=="market" and ((q.stage=="clue" and id==q.id..":2" and q.action=="WorkshopPermitStart")
+				or (q.stage=="order" and id==q.id..":3")
+				or (q.stage=="packed" and id==q.id..":4" and q.action=="WorkshopDeliver")) then
+				close()
+				openTab("market",nil,nil,nil,true)
+			end
+		end,
 		onTavernRecipe=function(portId)
 			local kitchen=view and view.tavernKitchen
 			if busy or inField or H.sceneBusy or not kitchen or not view.player
@@ -4751,9 +4773,9 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			if busy or inField or H.sceneBusy then return end
 			local label,mode=H.journalActivityFor(id)
 			if not label then return end
+			if mode=="explore" then H.startJournalFieldQuest(id, close); return end
 			local tab=({explore="explore",naval="battle",fleet="war",cards="gwent"})[mode]
 			if not tab then return end
-			if mode=="explore" then H.exploreSiteId=nil end
 			close()
 			openTab(tab,nil,nil,if mode=="naval" then "sortie" else nil,true)
 		end,
@@ -5522,6 +5544,10 @@ do
 					offerCard(i, #previews, style.id, style.name, detail, AssetIds[artKey])
 					if selected == style.id then chosen = style end
 				end
+				if appearanceOnly and chosen and options.tryShared then
+					local previewNote = options.tryShared("outfit", chosen.id)
+					choiceLine(previewNote, 0.775)
+				end
 				local allowed = chosen ~= nil and chosen.owned == true and (chosen.canEquip == true or chosen.equipped == true)
 				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then (if chosen.minFame then string.format("명성 %d 필요", chosen.minFame) elseif appearanceOnly then "미보유 복장" else "유료 판매 준비 중")
 					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" elseif chosen.regional then "기본 복장 먼저 선택" else "착용 자산 준비 중"
@@ -5531,6 +5557,10 @@ do
 					local result = if chosen.regional then request("SetCaptainRoomStyle", { category = "outfit", key = key })
 						else request("EquipWardrobe", { id = key })
 					if result and view and result.wardrobe then view.wardrobe = result.wardrobe end
+					if result and result.ok and appearanceOnly then
+						selected = nil
+						if options.tryShared then options.tryShared(nil, nil) end
+					end
 					if result and panel.Parent then draw(result.message) end
 				end, allowed)
 				return
@@ -10925,6 +10955,58 @@ function RENDERERS.status()
 			local function fitSharedPreview(model)
 				if not previewKey then return false end
 				local wardrobe = require(Shared:WaitForChild("MareWardrobe"))
+				if previewKind == "outfit" then
+					local item
+					for _, entry in wardrobe.Entries do
+						if entry.id == previewKey then item = entry; break end
+					end
+					if not item or model:GetAttribute("MareOfficialRigJoints") ~= 52 then return false end
+					local library = ReplicatedStorage:FindFirstChild("MareAssets")
+					local people = library and library:FindFirstChild("People")
+					local nativeId = AssetIds["People/" .. item.native]
+					local source = nativeId and people and people:FindFirstChild(item.native)
+					local template = source and (if source:IsA("Accessory") then source else source:FindFirstChildWhichIsA("Accessory", true))
+					local handle = template and template:FindFirstChild("Handle")
+					local human = model:FindFirstChildOfClass("Humanoid")
+					local oldOutfit = model:FindFirstChild("CaptainOutfit")
+					local appearance = require(Shared.CaptainSpawnAppearance)
+					local candidate
+					if human and template and template.AccessoryType == Enum.AccessoryType.Jacket and handle and handle:IsA("MeshPart")
+						and handle.MeshId ~= "" and handle.Transparency < 0.95 and handle:FindFirstChildWhichIsA("WrapLayer") then
+						local accessory = template:Clone()
+						accessory.Name = "CaptainOutfitPreview"
+						for _, d in accessory:GetDescendants() do
+							if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("JointInstance") then d:Destroy() end
+						end
+						local ok = pcall(human.AddAccessory, human, accessory)
+						if ok and appearance.isAttached(accessory, model) then candidate = accessory else accessory:Destroy() end
+					end
+					if not candidate then
+						local sourceId = AssetIds["People/" .. item.source]
+						local fixed
+						if sourceId then
+							local fit = require(Shared.CaptainNeutralGarmentFit)
+							local ok, sample = pcall(fit.source, { AssetIds = AssetIds, MareWardrobe = wardrobe }, ReplicatedStorage,
+								appearance, {CFrame=CFrame,Vector3=Vector3,Color3=Color3,Enum=Enum,Instance=Instance},
+								model, item.source, "CaptainOutfitPreview", nil, item)
+							if ok then fixed = sample end
+						end
+						if fixed then
+							local meshes, safe = 0, true
+							for _, part in fixed:GetDescendants() do
+								if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < 0.95 then
+									local weld = part:FindFirstChildOfClass("WeldConstraint")
+									if not weld or not weld.Part0 or weld.Part0.Parent ~= model or weld.Part1 ~= part then safe=false; break end
+									meshes += 1
+								end
+							end
+							if safe and meshes > 0 and fixed:GetAttribute("RegisteredAssetId") == sourceId then candidate = fixed else fixed:Destroy() end
+						end
+					end
+					if not candidate then return false end
+					if oldOutfit and oldOutfit ~= candidate then oldOutfit:Destroy() end
+					return true
+				end
 				local choice = wardrobe.roomChoice(previewKind, previewKey)
 				local assets = ReplicatedStorage:FindFirstChild("MareAssets")
 				if not choice or not assets then return false end
@@ -11002,6 +11084,7 @@ function RENDERERS.status()
 					end
 					world = Instance.new("WorldModel")
 					world.Name, world.Parent = "CaptainPreviewWorld", preview
+					model.Parent = world
 					if page == "appearance" then
 						previewApplied = fitSharedPreview(model)
 						if previewKey and not previewApplied and not copyReady(model) then
@@ -11010,7 +11093,6 @@ function RENDERERS.status()
 							return
 						end
 					end
-					model.Parent = world
 					model:PivotTo(CFrame.new())
 					boundsCf, boundsSize = model:GetBoundingBox()
 					fitCamera()
@@ -11699,12 +11781,23 @@ function RENDERERS.status()
 			end
 			local accent = grow:FindFirstChild("AccentBar")
 			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if g.equipped then Color3.fromRGB(47, 122, 58) elseif not g.owned and (view.player.fame < g.minFame or view.player.coins < g.price) then COLORS.red elseif g.owned and equippedCount >= view.gear.slots then COLORS.red else UI_BRASS end
-			local gi = ({
-				sextant = { "Relics", "compass-base" }, brass_telescope = { "Relics", "magnifying-glass" }, ledger = { "Relics", "journal-closed" },
-				medicine_chest = { "Cargo", "mortar" }, lucky_charm = { "Cargo", "gem-medium" }, naval_chart = { "Relics", "map-rolled" },
+			-- Registered exact Gear originals take precedence over the old display stand-ins.
+			-- Registration is the only key source, and the view never grants/equips a model.
+			local art = ({
+				sextant = { "sextant", "Relics", "compass-base" },
+				brass_telescope = { "brass-telescope", "Relics", "magnifying-glass" },
+				ledger = { "ledger", "Relics", "journal-closed" },
+				medicine_chest = { "medicine-chest", "Cargo", "mortar" },
+				lucky_charm = { "lucky-charm", "Cargo", "gem-medium" },
+				naval_chart = { "naval-chart", "Relics", "map-rolled" },
 			})[g.id]
-			if gi then
-				withIcon(grow, gi[1], gi[2], nil, 44)
+			if art then
+				local registeredId = AssetIds["Relics/" .. art[1]]
+				if type(registeredId) == "number" and registeredId > 0 then
+					withIcon(grow, "GearRelic", art[1], nil, 44)
+				else
+					withIcon(grow, art[2], art[3], nil, 44)
+				end
 			end
 			return grow
 		end)
@@ -14105,6 +14198,21 @@ local function renderYard(page)
 	if not page or page == "refit" then
 
 		local rf = view.refit
+		local previewScroll = content
+		local function refreshRefit(focus)
+			if tradeHallRefresh then tradeHallRefresh() else render() end
+			if focus and previewScroll:IsA("ScrollingFrame") then
+				task.defer(function()
+					game:GetService("RunService").Heartbeat:Wait()
+					if not previewScroll.Parent then return end
+					local target = previewScroll:FindFirstChild(focus)
+					if target then
+						local y = target.AbsolutePosition.Y - previewScroll.AbsolutePosition.Y + previewScroll.CanvasPosition.Y
+						previewScroll.CanvasPosition = Vector2.new(0, math.clamp(y, 0, math.max(0, previewScroll.AbsoluteCanvasSize.Y - previewScroll.AbsoluteWindowSize.Y)))
+					end
+				end)
+			end
+		end
 		local selectedRefit = H.yardRefitPreview
 		if not selectedRefit or selectedRefit.id ~= sh.id or selectedRefit.baseCannon ~= sh.cannonId or selectedRefit.basePlating ~= sh.plating then
 			H.yardRefitPreview = nil
@@ -14132,6 +14240,7 @@ local function renderYard(page)
 			if icon then
 				withIcon(row, icon[1], icon[2], icon[3], 128, nil, selectedRefit)
 			end
+			row.Name = "YardRefitComparison"
 			local visual = row:FindFirstChild("RowIcon")
 			local textArea = row:FindFirstChild("RowText")
 			if selectedRefit.partSlot and textArea then
@@ -14209,7 +14318,7 @@ local function renderYard(page)
 						onClick = function() call("BuyCannon", { cannonId = c.id }) end },
 					{ text = "외형 보기", color = COLORS.paper, onClick = function()
 						H.yardRefitPreview = { id = sh.id, cannonId = c.id, plating = sh.plating, baseCannon = sh.cannonId, basePlating = sh.plating, partSlot = "cannons" }
-						if tradeHallRefresh then tradeHallRefresh() else render() end
+						refreshRefit("YardRefitComparison")
 					end },
 				}, 144)
 				local box = crow:FindFirstChild("RowText")
@@ -14247,7 +14356,7 @@ local function renderYard(page)
 						onClick = function() call("BuyPlating", {}) end },
 					{ text = "외형 보기", color = COLORS.paper, onClick = function()
 						H.yardRefitPreview = { id = sh.id, cannonId = sh.cannonId, plating = (sh.plating or 0) + 1, baseCannon = sh.cannonId, basePlating = sh.plating, partSlot = "armor" }
-						if tradeHallRefresh then tradeHallRefresh() else render() end
+						refreshRefit("YardRefitComparison")
 					end },
 				}, 135)
 				withIcon(row, "Naval", "ship-large", Color3.fromRGB(110, 96, 82), 88)
@@ -14259,6 +14368,52 @@ local function renderYard(page)
 		-- [돛 디자인 공방] 기존 개조 장부 안에서 편집·미리보기·저장을 처리한다.
 		if ShipsData.Ships[sh.id] then
 			local open=H.yardSailOpen==sh.id
+			local shape = H.yardSailShape
+			local shapeOpen = shape and shape.id == sh.id
+			add(function()
+				return mkRow(content, "돛 외형 · 등록된 기함 원본", "현재 배에 달린 실제 돛과 돛대를 두 각도에서 확인해요. 돛 메시 교체·장착 옵션은 없어요.", {
+					{ text = if shapeOpen then "접기" else "돛 외형 보기", color = COLORS.paper, onClick = function()
+						H.yardSailShape = if shapeOpen then nil else { id = sh.id, angle = "side" }
+						refreshRefit(if shapeOpen then nil else "YardSailGeometryPreview")
+					end },
+				}, 80)
+			end)
+			if shapeOpen then
+				add(function()
+					local touch = game:GetService("UserInputService").TouchEnabled
+					local full, mobile = sh.id .. "-v5", sh.id .. "-v5-mobile"
+					local exact = if touch and AssetIds["Naval/" .. mobile] then mobile
+						elseif AssetIds["Naval/" .. full] then full elseif AssetIds["Naval/" .. mobile] then mobile else nil
+					if not exact then
+						local missing = mkRow(content, "돛 외형 미리보기 불가", "이 함종의 정확한 등록 모델이 없어요. 다른 배나 공용 모형으로 대신 표시하지 않아요.", nil, 80)
+						missing.Name = "YardSailGeometryPreview"
+						return missing
+					end
+					local panel = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 250), COLORS.paper)
+					panel.Name = "YardSailGeometryPreview"
+					corner(panel, 8)
+					local icon = modelIcon(panel, "Naval", exact, nil, 176, sh.name, nil, nil, {
+						id = sh.id, cannonId = sh.cannonId, plating = sh.plating, yardAngle = shape.angle,
+					})
+					icon.AnchorPoint = Vector2.new(0.5, 0)
+					icon.Position = UDim2.new(0.5, 0, 0, 10)
+					local angleLabel = if shape.angle == "side" then "측면 · 길이 방향 보기" else "길이 방향 · 측면 보기"
+					local swap = mkButton(panel, angleLabel, COLORS.paper, UDim2.new(1, -12, 0, 44), function()
+						if icon:GetAttribute("YardExactModelReady") ~= true then return end
+						shape.angle = if shape.angle == "side" then "end" else "side"
+						refreshRefit(false)
+					end, true)
+					swap.Position = UDim2.fromOffset(6, 196)
+					local function updateAngle()
+						local ready = icon:GetAttribute("YardExactModelReady") == true
+						swap.Interactable = ready
+						swap.Text = if ready then angleLabel else "정확한 3D 모델 대기 중"
+					end
+					icon:GetAttributeChangedSignal("YardExactModelReady"):Connect(updateAngle)
+					updateAngle()
+					return panel
+				end)
+			end
 			add(function()
 				local row=mkRow(content,"돛 디자인 공방",if ShipsData.SailShips[sh.id] then "돛과 돛대 깃발에 문장을 달아요 · 성능·비용 영향 없음"
 					else "이 배는 돛이 굽어 돛대 깃발에 문장을 달아요 · 성능·비용 영향 없음",{
@@ -15444,12 +15599,34 @@ end
 -- Current-port activity shortcuts share the journal's quest identity and progress.
 function H.journalActivityFor(id)
 	if type(id)~="string" or not view then return nil end
-	for _,pair in {{"explore","지상 탐험 열기"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
+	for _,pair in {{"explore","퀘스트 현장 조사"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
 		for _,row in (view.portStoryActions and view.portStoryActions[pair[1]]) or {} do
 			if row.id==id then return pair[2],pair[1] end
 		end
 	end
 	return nil
+end
+
+-- Journal and the port activity list use the same quest-bound field entry.
+-- A clue or stale row cannot enter just because its ID appears in the journal.
+function H.startJournalFieldQuest(id, onEnter)
+	if busy or inField or H.sceneBusy or sailingNow or not view or not view.player or type(id)~="string" then return false end
+	local portId=view.player.portId
+	local current
+	for _, row in (view.portStoryActions and view.portStoryActions.explore) or {} do
+		if row.id==id then current=row; break end
+	end
+	if not current or type(current.siteId)~="string" then return false end
+	for _, site in view.sites or {} do
+		if site.id~=current.siteId or site.portId~=portId or not site.unlocked or type(site.left)~="number" or site.left<=0 then continue end
+		if current.court and not site.courtSurvey then return false end
+		if onEnter then onEnter() end
+		if current.court then H.startField(site,nil,nil,site.courtSurvey)
+		elseif current.acquisition then H.startField(site,{id=current.id,region=current.region})
+		else H.startField(site,nil,{id=current.id}) end
+		return true
+	end
+	return false
 end
 
 function H.renderLocalStoryActions(mode)
@@ -15482,13 +15659,7 @@ function H.renderLocalStoryActions(mode)
 				end
 				if not current then return end
 				if mode=="explore" then
-					for _, site in view.sites or {} do
-						if site.id~=current.siteId then continue end
-						if current.court then H.startField(site,nil,nil,site.courtSurvey)
-						elseif current.acquisition then H.startField(site,{id=current.id,region=current.region})
-						else H.startField(site,nil,{id=current.id}) end
-						break
-					end
+					H.startJournalFieldQuest(current.id)
 				elseif mode=="cards" then
 					H.cardAcquisitionRequest = {id=current.id,region=current.region}
 					H.openDeck(true,"battle")
@@ -26618,7 +26789,21 @@ function RENDERERS.board()
 		elseif kitchen and kitchen.portId == view.player.portId then
 			add(function()
 				local phase, title, body, button, action, payload = kitchen.phase, "암스테르담 주방"
-				if phase == "recipe" then
+				if phase == "running" then
+					local function kitchenButton(label, op, enabled)
+						return {text=label,color=COLORS.gold,enabled=enabled,onClick=function()
+							call(op,{revision=kitchen.revision})
+						end}
+					end
+					local orderLine = if kitchen.orderAvailable then "오늘 유료 주문 1건 · 현지 재료 시세 기준" else "오늘 주문 마감"
+					local detail = string.format("%s\n치즈 %d/1 · 우유 %d/1 · 완성 %d그릇\n받을 매출 %d코인 · 조리 경험치 %d · 운영 경험치 %d",
+						orderLine,kitchen.cheese,kitchen.milk,kitchen.prepared,kitchen.pendingRevenue or 0,kitchen.xp,kitchen.operatingXp or 0)
+					return mkRow(content,title,detail,{
+						kitchenButton("수프 조리","TavernCook",kitchen.cheese>=1 and kitchen.milk>=1 and kitchen.prepared<4),
+						kitchenButton("주문 대접","TavernServeOrder",kitchen.orderAvailable==true and kitchen.prepared>0),
+						kitchenButton("매출 받기","TavernCollect",kitchen.canCollect==true),
+					},144)
+				elseif phase == "recipe" then
 					body = "레시피 잠김 · 치즈 한 개를 주점 주인에게 건네 조리법을 배워요."
 					button, action, payload = if kitchen.lessonReady then "레시피 카드 받기" else "치즈 한 개 건네기",
 						if kitchen.lessonReady then "Claim" else "TurnIn", {questId=kitchen.recipeQuestId}
@@ -26632,7 +26817,7 @@ function RENDERERS.board()
 					body = "운영권 의뢰 완료 · 이 주점의 첫 주방을 등록할 수 있어요."
 					button, action = "주방 운영 시작", "TavernOpenKitchen"
 				else
-					body = if phase == "running" then "주방 운영 등록 · 유료 주문은 아직 준비 중이에요." else "첫 손님의 수프 · 보유 화물에서 재료를 써요."
+					body = "첫 손님의 수프 · 보유 화물에서 재료를 써요."
 					button, action = "수프 한 그릇 조리", "TavernCook"
 				end
 				if kitchen.learned then
@@ -28255,76 +28440,6 @@ H.closeX.Activated:Connect(function()
 	menuToggle.Visible = true
 end)
 
--- [입항 후 항구] 기존 3D 장면과 조작을 유지하고 실제 열린 시설만 연결한다.
-do
-	function H.showDockWalkHud(portId)
-		local pg = player:FindFirstChildOfClass("PlayerGui")
-		local scene = workspace:FindFirstChild("PortScene")
-		if not pg or not scene or scene:GetAttribute("CityPortVisualIdentity") ~= portId then return end
-		if not (view and view.player and view.player.portId == portId and not newGameMode and not inField and not sailingNow) then return end
-		local old = pg:FindFirstChild("DockWalkHud")
-		if old then old:Destroy() end
-		local layer = overlayGui("DockWalkHud", 14)
-		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
-		local ribbon = mkBox(layer, UDim2.fromOffset(12, 96), UDim2.fromOffset(140, 35), COLORS.leather, 0.18)
-		ribbon.Name = "DockWalkPortName"
-		corner(ribbon, 5)
-		hudStroke(ribbon, 1)
-		local title = mkLabel(ribbon, view.player.portName, 20, Color3.fromRGB(255, 240, 211), true)
-		title.Size, title.AutomaticSize = UDim2.fromScale(1, 1), Enum.AutomaticSize.None
-		title.TextXAlignment, title.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
-		title.TextWrapped, title.TextTruncate = false, Enum.TextTruncate.AtEnd
-		local bar = mkBox(layer, UDim2.new(0.5, 0, 1, -12), UDim2.new(0.48, 0, 0, 60), COLORS.cover, 1)
-		bar.Name, bar.AnchorPoint = "DockWalkFacilities", Vector2.new(0.5, 1)
-		local limit = Instance.new("UISizeConstraint")
-		limit.MinSize, limit.MaxSize, limit.Parent = Vector2.new(144, 60), Vector2.new(300, 60), bar
-		local cells = Instance.new("UIListLayout")
-		cells.FillDirection, cells.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
-		cells.SortOrder, cells.Padding, cells.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 4), bar
-		for _, spec in {
-			{ "trade", "교역소", "Menu", "trade" }, { "board", "주점", "FacilityArt", "tavern" }, { "route", "항만청", "Menu", "route" },
-		} do
-			local tab, label = spec[1], spec[2]
-			local function addIfReady()
-				if not layer.Parent or bar:FindFirstChild("DockFacility_" .. tab) then return end
-				if typeof(scene:GetAttribute("CityFacilityPosition_" .. tab)) ~= "Vector3" then return end
-				if tab == "route" and not table.find(view.facilities or {}, "harbormaster") then return end
-				local button = mkButton(bar, label, COLORS.leather, UDim2.new(1/3, -4, 0, 60), function()
-					if view and view.player and view.player.portId == portId and not sailingNow and not inField then
-						openTab(tab, nil, label, nil, nil, true)
-					end
-				end, true)
-				button.Name = "DockFacility_" .. tab
-				button.LayoutOrder = if tab == "trade" then 1 elseif tab == "board" then 2 else 3
-				button.TextSize, button.TextYAlignment = 13, Enum.TextYAlignment.Bottom
-				if AssetIds[spec[3] .. "/" .. spec[4]] then
-					local icon = Instance.new("ImageLabel")
-					icon.AnchorPoint, icon.Position, icon.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 5), UDim2.fromOffset(28, 28)
-					icon.BackgroundTransparency, icon.Active = 1, false
-					icon.Image, icon.ScaleType = "rbxassetid://" .. tostring(AssetIds[spec[3] .. "/" .. spec[4]]), Enum.ScaleType.Fit
-					icon.ZIndex, icon.Parent = button.ZIndex + 1, button
-				end
-			end
-			addIfReady()
-			local conn = scene:GetAttributeChangedSignal("CityFacilityPosition_" .. tab):Connect(addIfReady)
-			layer.Destroying:Connect(function() conn:Disconnect() end)
-		end
-		local function update()
-			if not (view and view.player and view.player.portId == portId) or not scene.Parent then layer:Destroy(); return end
-			layer.Enabled = hud.Visible and not main.Visible and not sailingNow and not inField and not newGameMode
-				and not H.facilityRoom and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not pg:FindFirstChild("TradeHallGui")
-				and not pg:FindFirstChild("SailingChartFull")
-		end
-		local elapsed = 0
-		local conn = game:GetService("RunService").Heartbeat:Connect(function(dt)
-			elapsed += dt
-			if elapsed >= 0.12 then elapsed = 0; update() end
-		end)
-		layer.Destroying:Connect(function() conn:Disconnect() end)
-		update()
-	end
-end
-
 -- Explicit interior entry, kept separate from the default full-screen facility service.
 function H.enterFacilityRoom(tab, label, visit, openService)
 	if H.facilityRoom then return true end
@@ -28601,7 +28716,6 @@ syncScene = function()
 					and not H.visitFacility and not H.facilityFullscreenGroup then
 					main.Visible = false; menuToggle.Visible = true
 				end
-				H.showDockWalkHud(p.portId)
 			end
 			if syncScene then syncScene() end
 		end,

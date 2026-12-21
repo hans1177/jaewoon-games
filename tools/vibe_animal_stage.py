@@ -55,6 +55,8 @@ def main():
     for report_path in sorted(out.glob("*.json")):
         r = json.loads(report_path.read_text())
         sid = r.get("species")
+        if not isinstance(sid, str) or sid.startswith(("pred_", "insect_")):
+            continue  # Monsters use the private review handoff, never Animals public staging.
         ident = NAMES.get(sid) or r.get("scientific")   # 새 종은 생성기 보고서의 학명을 쓴다
         if not sid or r.get("problems") or not ident:
             continue
@@ -83,7 +85,7 @@ def main():
         # [재질 색 손실 검사] Roblox 수입이 버리는 색(배율만·흰 텍스처×배율)이 있으면 등록하지 않는다.
         loss = color_loss(data)
         if loss:
-            print('VIBE_MATERIAL_GATE_FAIL', name, len(loss))
+            print('VIBE_MATERIAL_GATE_FAIL', name, len(loss), file=sys.stderr)
             continue
         HOLD.mkdir(parents=True, exist_ok=True)
         (HOLD / name).write_bytes(data)

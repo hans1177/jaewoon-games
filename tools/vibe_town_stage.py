@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vibe_material_audit import color_loss  # noqa: E402
-import vibe_revision  # noqa: E402
+import vibe_revision_loop as vibe_revision  # noqa: E402
 
 GAME = Path("roblox-games/mare-essentia")
 DEST = GAME / "assets" / "town"

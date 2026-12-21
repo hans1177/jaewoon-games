@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { deflateSync } from 'node:zlib';
 
 // 메인: 기존 Mare Essentia Cargo 등록 inbox의 미존재 항목만 작성한다.
 const root = 'roblox-games/mare-essentia/assets/inbox/Cargo';
@@ -36,7 +37,7 @@ const mul=(a,n)=>a.map(x=>x*n);
 const norm=a=>mul(a,1/(Math.hypot(...a)||1));
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 class Art {
- constructor(id){this.id=id;this.palette=colors[id].split(' ').map(hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255));this.m=this.palette.map(()=>({p:[],n:[]}));}
+ constructor(id){this.id=id;this.palette=(colors[id] ?? { milk:'99663c 70462d 615953 f9f3dd', potato:'b18f59 6f5635 c3a771 ebdba6' }[id]).split(' ').map(hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255));this.m=this.palette.map(()=>({p:[],n:[]}));}
  tri(t,a,b,c){const n=cross(sub(b,a),sub(c,a));if(Math.hypot(...n)<1e-9)return;const g=this.m[t%this.m.length],v=norm(n);g.p.push(...a,...b,...c);g.n.push(...v,...v,...v);}
  quad(t,a,b,c,d){this.tri(t,a,b,c);this.tri(t,a,c,d);}
  tube(t,points,r=.025,sides=7){for(let j=0;j<points.length-1;j++){const a=points[j],b=points[j+1],d=norm(sub(b,a)),ref=Math.abs(d[1])>.85?[1,0,0]:[0,1,0],u=norm(cross(d,ref)),v=norm(cross(d,u));const ring=(p,R,k)=>add(p,add(mul(u,R*Math.cos(k*TAU/sides)),mul(v,R*Math.sin(k*TAU/sides))));const r0=typeof r==='function'?r(j/(points.length-1)):r,r1=typeof r==='function'?r((j+1)/(points.length-1)):r*.92;for(let k=0;k<sides;k++)this.quad(t,ring(a,r0,k),ring(a,r0,k+1),ring(b,r1,k+1),ring(b,r1,k));}}
@@ -132,20 +133,168 @@ function model(id){
  case 'spice':for(let j=0;j<12;j++){let a=j*TAU/12,p=[.35*Math.cos(a),.13,.34*Math.sin(a)];for(let k=0;k<7;k++){let ph=k*TAU/7,q=add(p,[.14*Math.cos(ph),.06,.14*Math.sin(ph)]);m.leaf(k%3,p,q,.04);m.orb(3,q,[.03,.03,.03],5);}}for(let j=0;j<27;j++)m.orb(j%3,[between(-.46,.46),.08,between(-.4,.4)],[.03,.03,.03],5);break;
  case 'vanilla':for(let j=0;j<18;j++){let a=j*TAU/18,r=between(.08,.4),p=[r*Math.cos(a),.12,r*Math.sin(a)],q=[.52*Math.cos(a+.8),between(.48,.80),.39*Math.sin(a+.8)];m.tube(j%2,[p,[(p[0]+q[0])*.5,.33,(p[2]+q[2])*.5],q],.027,8);}for(let j=0;j<3;j++){let a=j*TAU/3;m.flower([.36*Math.cos(a),.76,.3*Math.sin(a)]);}break;
  case 'whale_oil':m.jar(1.18);m.orb(1,[0,1.18,0],[.21,.03,.21],7);for(let j=0;j<13;j++){let a=j*TAU/13;m.tube(3,[[.29*Math.cos(a),.85,.29*Math.sin(a)],[.34*Math.cos(a),.36,.34*Math.sin(a)]],.01,5);}break;
+ case 'milk': {
+  // Hand-coopered, open pail: lower and upper hoops, individual stave seams,
+  // recessed interior and visibly pale milk, not an opaque generic container.
+  const N=36, ring=(r,y,k)=>[r*Math.cos(TAU*k/N),y,r*Math.sin(TAU*k/N)];
+  const band=(slot,r0,y0,r1,y1,inside=false)=>{
+   for(let k=0;k<N;k++){
+    const q=[ring(r0,y0,k),ring(r1,y1,k),ring(r1,y1,k+1),ring(r0,y0,k+1)];
+    m.quad(slot,...(inside?q.reverse():q));
+   }
+  };
+  band(0,.29,0,.41,.66); band(1,.41,.66,.37,.665); band(1,.37,.665,.315,.43,true);
+  for(let k=0;k<N;k++){
+   m.tri(3,[0,.496,0],ring(.373,.498,k+1),ring(.373,.498,k));
+   m.tri(1,[0,0,0],ring(.29,0,k),ring(.29,0,k+1));
+  }
+  for(const [y,r] of [[.115,.312],[.46,.375]]){
+   band(2,r,y-.016,r+.01,y-.015);band(2,r+.01,y-.015,r+.016,y+.027);band(2,r+.016,y+.027,r+.008,y+.03);
+  }
+  for(let k=0;k<N;k+=3){
+   m.tube(1,[ring(.292,.002,k),ring(.411,.655,k)],.0028,4);
+   for(const [y,r] of [[.145,.325],[.47,.395]])m.orb(2,ring(r,y,k),[.012,.013,.012],3);
+  }
+  const handle=Array.from({length:23},(_,k)=>{
+   const a=Math.PI*k/22;
+   return [.411*Math.cos(a),.55+.43*Math.sin(a),0];
+  });
+  m.tube(2,handle,.012,7);m.tube(0,handle.slice(8,15),.020,8);
+  for(const side of [-1,1])m.orb(2,[side*.4,.55,0],[.038,.033,.036],5);
+  break;
+ }
+ case 'potato': {
+  // Two whole lobed tubers and one angled cut face expose both skin and flesh.
+  function tuber(c,dims,yaw,tilt,cut) {
+   const eyes=[[.67,.63],[1.23,2.28],[1.92,3.27],[1.96,5.02],[2.48,1.53]];
+   const N=20,R=11,edge=cut?1.59:Math.PI,C=Math.cos(yaw),S=Math.sin(yaw);
+   const eye=(p,a)=>{
+    let k=0;
+    for(const [ep,ea] of eyes){
+     const z=Math.atan2(Math.sin(a-ea),Math.cos(a-ea));
+     k=Math.max(k,Math.exp(-((p-ep)**2*74+z*z*38)));
+    }
+    return k;
+   };
+   const spin=([x,y,z])=>[c[0]+x*C-z*S,c[1]+y+x*tilt,c[2]+x*S+z*C];
+   const skin=[];
+   for(let j=0;j<=R;j++){
+    const p=edge*j/R;
+    skin.push(Array.from({length:N},(_,k)=>{
+     const a=TAU*k/N, indent=eye(p,a);
+     const lump=1+.095*Math.sin(3*a+.4)*Math.sin(p)**2+.07*Math.cos(4*p+a)-.12*indent;
+     const f=Math.sin(p)*lump;
+     return spin([dims[0]*Math.cos(p),dims[1]*f*Math.cos(a),dims[2]*f*Math.sin(a)]);
+    }));
+   }
+   for(let j=0;j<R;j++)for(let k=0;k<N;k++){
+    const t=(k+1)%N,p=edge*(j+.5)/R,a=TAU*(k+.5)/N;
+    m.quad(eye(p,a)>.66?1:0,skin[j][k],skin[j][t],skin[j+1][t],skin[j+1][k]);
+   }
+   if(cut){
+    const h=spin([dims[0]*Math.cos(edge)-.003,0,0]),rim=skin[R],inner=rim.map(b=>add(h,mul(sub(b,h),.91)));
+    for(let k=0;k<N;k++){
+     const t=(k+1)%N;m.quad(2,rim[k],rim[t],inner[t],inner[k]);m.tri(3,h,inner[k],inner[t]);
+    }
+   }
+  }
+  tuber([-.32,.199,-.08],[.27,.194,.19],-.33,.13,false);
+  tuber([.24,.188,-.09],[.29,.181,.177],.45,-.08,false);
+  tuber([.14,.170,.29],[.23,.169,.18],1.86,.44,true);
+  break;
+ }
  default:throw Error('NO_MODEL_SPEC:'+id);
  }
  return m;
 }
 
 // 유틸: 검증 가능한 glTF 2.0 GLB 바이너리와 출처 해시를 기록한다.
-function encode(m){const raw=[],views=[],accessors=[],primitives=[];let offset=0;
+// Bake the new candidate surfaces into portable PNG textures; do not change legacy mesh bytes.
+function candidateTexture(rgb, id, slot) {
+ const n=64,px=Buffer.alloc((1+n*4)*n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const at=y*(1+n*4)+1+x*4;
+  const noise=((Math.imul(x+19,1103515245)^Math.imul(y+31,134775813))>>>22)%29-14;
+  const grain=id==='milk'&&slot<2?Math.sin((x+.34*Math.sin(y*.31))*2.6)*9:0;
+  const amp=id==='milk'&&slot===3?.16:id==='potato'&&slot===3?.28:.72;
+  for(let k=0;k<3;k++)px[at+k]=Math.max(0,Math.min(255,Math.round(rgb[k]*255+(noise+grain)*amp)));
+  px[at+3]=255;
+ }
+ function chunk(type,data) {
+  const tag=Buffer.from(type), body=Buffer.concat([tag,data]);let crc=0xffffffff;
+  for(const b of body){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+  const len=Buffer.alloc(4),end=Buffer.alloc(4);len.writeUInt32BE(data.length);end.writeUInt32BE((crc^0xffffffff)>>>0);
+  return Buffer.concat([len,body,end]);
+ }
+ const header=Buffer.alloc(13);header.writeUInt32BE(n,0);header.writeUInt32BE(n,4);header[8]=8;header[9]=6;
+ return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(px)),chunk('IEND',Buffer.alloc(0))]);
+}
+
+function encode(m,textured=false){const raw=[],views=[],accessors=[],primitives=[];let offset=0;
  function write(array){while(offset%4){raw.push(0);offset++;}const start=offset,b=Buffer.allocUnsafe(4);for(const x of array){if(!Number.isFinite(x))throw Error('NONFINITE_GEOMETRY:'+m.id);b.writeFloatLE(x);raw.push(...b);offset+=4;}return {start,length:offset-start};}
- for(let i=0;i<m.m.length;i++){const group=m.m[i];if(group.p.length<9)continue;const p=write(group.p),n=write(group.n),pi=views.push({buffer:0,byteOffset:p.start,byteLength:p.length,target:34962})-1,ni=views.push({buffer:0,byteOffset:n.start,byteLength:n.length,target:34962})-1,min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let k=0;k<group.p.length;k+=3)for(let j=0;j<3;j++){min[j]=Math.min(min[j],group.p[k+j]);max[j]=Math.max(max[j],group.p[k+j]);}const pos=accessors.push({bufferView:pi,componentType:5126,count:group.p.length/3,type:'VEC3',min,max})-1,norm=accessors.push({bufferView:ni,componentType:5126,count:group.n.length/3,type:'VEC3'})-1;primitives.push({attributes:{POSITION:pos,NORMAL:norm},material:i,mode:4});}
+ for(let i=0;i<m.m.length;i++){const group=m.m[i];if(group.p.length<9)continue;const p=write(group.p),n=write(group.n),pi=views.push({buffer:0,byteOffset:p.start,byteLength:p.length,target:34962})-1,ni=views.push({buffer:0,byteOffset:n.start,byteLength:n.length,target:34962})-1,min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let k=0;k<group.p.length;k+=3)for(let j=0;j<3;j++){min[j]=Math.min(min[j],group.p[k+j]);max[j]=Math.max(max[j],group.p[k+j]);}const pos=accessors.push({bufferView:pi,componentType:5126,count:group.p.length/3,type:'VEC3',min,max})-1,norm=accessors.push({bufferView:ni,componentType:5126,count:group.n.length/3,type:'VEC3'})-1;const attributes={POSITION:pos,NORMAL:norm};
+  if(textured){
+   const uv=[];
+   for(let k=0;k<group.p.length;k+=3){
+    const [x,y,z]=group.p.slice(k,k+3),[nx,ny,nz]=group.n.slice(k,k+3).map(Math.abs);
+    uv.push(nz>nx?x:z,ny>Math.max(nx,nz)?x:y);
+   }
+   const u=write(uv),view=views.push({buffer:0,byteOffset:u.start,byteLength:u.length,target:34962})-1;
+   attributes.TEXCOORD_0=accessors.push({bufferView:view,componentType:5126,count:uv.length/2,type:'VEC2'})-1;
+  }
+  primitives.push({attributes,material:i,mode:4});}
  const gltf={asset:{version:'2.0',generator:'Vibe 5.9 goods-specific owner original mesh'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:m.id}],meshes:[{name:m.id,primitives}],buffers:[{byteLength:raw.length}],bufferViews:views,accessors,materials:m.palette.map(c=>({pbrMetallicRoughness:{baseColorFactor:[...c,1],metallicFactor:['gold','tin'].includes(m.id)?.72:['pearls','pearl_shell'].includes(m.id)?.13:0,roughnessFactor:['gold','tin','jade','pearls','lacquer'].includes(m.id)?.29:.73},doubleSided:true}))};
+ if(textured){
+  gltf.images=[];gltf.textures=[];
+  for(const [i,c] of m.palette.entries()){
+   while(offset%4){raw.push(0);offset++;}
+   const image=candidateTexture(c,m.id,i),view=views.push({buffer:0,byteOffset:offset,byteLength:image.length})-1;
+   raw.push(...image);offset+=image.length;
+   gltf.images.push({bufferView:view,mimeType:'image/png'});
+   gltf.textures.push({source:i});
+   gltf.materials[i].pbrMetallicRoughness.baseColorFactor=[1,1,1,1];
+   gltf.materials[i].pbrMetallicRoughness.baseColorTexture={index:i};
+  }
+  gltf.buffers[0].byteLength=raw.length;
+ }
  const json=Buffer.from(JSON.stringify(gltf)),jsonLength=(json.length+3)&~3,bin=Buffer.from(raw),binLength=(bin.length+3)&~3,out=Buffer.alloc(12+8+jsonLength+8+binLength);let index=0;const u32=x=>{out.writeUInt32LE(x,index);index+=4;};u32(0x46546c67);u32(2);u32(out.length);u32(jsonLength);u32(0x4e4f534a);json.copy(out,index);index+=jsonLength;out.fill(32,index-jsonLength+json.length,index);u32(binLength);u32(0x004e4942);bin.copy(out,index);index+=binLength;
  const tri=m.m.reduce((sum,g)=>sum+g.p.length/9,0);if(index!==out.length||tri<100||tri>20000||out.length>1900000||primitives.length<2)throw Error('INVALID_OR_TOO_HEAVY:'+m.id+':'+tri);return {out,tri};
 }
 
+// Explicit review-only generation for the two new canonical names. Registrar, rights and moderation remain separate.
+if(process.argv.includes('--missing-candidates')){
+ const ids=['milk','potato'];
+ if(process.argv.length!==3)throw Error('UNEXPECTED_MISSING_CANDIDATE_ARGUMENT');
+ const liveRoot='roblox-games/mare-essentia';
+ const registry=JSON.parse(fs.readFileSync(path.join(liveRoot,'assets-registered.json'),'utf8'));
+ const assetIds=fs.readFileSync(path.join(liveRoot,'src/ReplicatedStorage/Shared/AssetIds.luau'),'utf8');
+ if(registry.universeId!=='10775310508'||!registry.assets)throw Error('CARGO_TARGET_UNIVERSE_MISMATCH');
+ const planned=[];
+ for(const id of ids){
+  const file=path.join(root,id+'.glb'),meta=file+'.license.json';
+  if(registry.assets['Cargo/'+id]||assetIds.includes('["Cargo/'+id+'"]'))throw Error('CARGO_ALREADY_REGISTERED:'+id);
+  for(const folder of ['cargo','inbox/Cargo','inbox-hold/Cargo']){
+   const p=path.join(liveRoot,'assets',folder,id+'.glb');
+   if(fs.existsSync(p)||fs.existsSync(p+'.license.json'))throw Error('CARGO_STOCK_OR_HOLD_EXISTS:'+id);
+  }
+  const {out,tri}=encode(model(id),true);
+  if(tri<300||tri>6000||out.length>550000)throw Error('CARGO_MOBILE_MESH_BUDGET:'+id+':'+tri);
+  const sha256=crypto.createHash('sha256').update(out).digest('hex');
+  const sourceGitBlobSha1=crypto.createHash('sha1').update('blob '+out.length+'\0').update(out).digest('hex');
+  planned.push({id,file,meta,out,proof:{license:'PROJECT_ORIGINAL_ART',author:'Mare Essentia project (owner-directed Cargo detailing)',
+    source:'roblox-games/mare-essentia/tools/make_cargo.mjs --missing-candidates',targetAssetKey:'Cargo/'+id,
+    projectOriginal:true,derived:false,externalSources:[],sourceSha256:sha256,sha256,sourceGitBlobSha1,bytes:out.length,triangles:tri,
+    verification:'GITHUB_CANDIDATE_ONLY_NOT_ROBLOX_APPROVED',registrationStatus:'REVIEW_PENDING',usePermissionGranted:false,
+    registrationApproved:false,nativeRuntimeVerified:false,visualQualityApproved:false}});
+ }
+ fs.mkdirSync(root,{recursive:true});
+ for(const p of planned){
+  fs.writeFileSync(p.file,p.out,{flag:'wx'});
+  fs.writeFileSync(p.meta,JSON.stringify(p.proof,null,2)+'\n',{flag:'wx'});
+  console.log('CARGO_REVIEW_CANDIDATE='+p.id+' TRIANGLES='+p.proof.triangles+' BYTES='+p.proof.bytes+' SHA256='+p.proof.sha256);
+ }
+ process.exit(0);
+}
 // [정적 QA] 제작기에서만 실물 지오메트리를 생성한다. 검사 중 원본/등록번호는 수정하지 않는다.
 if(process.argv.includes('--check')){
  const signatures=new Set();

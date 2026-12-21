@@ -246,6 +246,10 @@ return function(D, S)
 				if run.manualOnly then run.lastSupplyNet = net.ordinal end
 				local gained = schoolSupplies(state, math.min(net.amount, run.amount - run.saved))
 				run.saved += gained
+				-- A journal record proves a positive server grant, not just a net attempt.
+				if run.manualOnly and gained > 0 and not state.stats.firstBasicFisherySupplies then
+					state.stats.firstBasicFisherySupplies = gained
+				end
 				msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
 			end
 			if net.kind == "large" then run.tookLarge = true end
@@ -429,6 +433,11 @@ return function(D, S)
 		-- A deliberate livelihood voyage reserves a separate manual opportunity on a safe route.
 		-- The actual random event, days, rewards and merchant choice are never replaced.
 		local manualLivelihood = p.basicFishery == true and pursuit and pursuit.open and not p.storyQuestId
+		-- The journal explicitly offers a real optional haul on this one developed-port route.
+		-- Validate it while still at the origin; the regular arrival owns quest advancement.
+		local portugalFishery = pursuit and pursuit.open and pursuit.advanced
+			and not state.pendingBattle and not state.war and S.Quest.portugalVoyageQuest
+			and S.Quest.portugalVoyageQuest(state,p.storyQuestId,from.id,toId) ~= nil
 
 		local msgs = {}
 		local days = plan.days
@@ -501,12 +510,13 @@ return function(D, S)
 		local safe = { none = true, calm = true, school = true, tailwind = true, current = true,
 			merchant = true, drift = true, rescue = true, rainbow = true, pigeon = true, bottle = true, meteor = true,
 			dolphins = true, wreck = true, island = true }
-		local safeLivelihood = manualLivelihood == true
+		local safeLivelihood = manualLivelihood == true or portugalFishery == true
 		local blockedLivelihoodKind
 		local manualSchool = p.fishSchool == true and event.kind == "school"
 			and (not pursuit or (pursuit.open and trackedSchoolAssets(ctx)))
 		for i, rolled in events do
-			if not safe[rolled.kind] then
+			-- Only basic livelihood supports coexisting with the original merchant choice.
+			if not safe[rolled.kind] or (portugalFishery and rolled.kind == "merchant") then
 				safeLivelihood = false
 				blockedLivelihoodKind = blockedLivelihoodKind or rolled.kind
 			end
@@ -523,11 +533,15 @@ return function(D, S)
 				local amount = math.max(0, math.min(schoolAmount, S.State.maxSupplies() - state.ship.supplies))
 				if amount >= 2 then
 					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0, hidden = pursuit ~= nil,
-						manualOnly = manualLivelihood == true,
+						manualOnly = manualLivelihood == true or portugalFishery == true,
 						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
 						largeSide = if (state.day + schoolAmount) % 2 == 0 then -1 else 1 }
 				end
 			end
+		end
+		if portugalFishery and not schoolRun then
+			table.insert(msgs, if not safeLivelihood then "이번에는 다른 해상 사건 때문에 선택 조업을 건너뛰어요. 이야기 항해는 그대로 진행돼요."
+				else "이번에는 조업에 필요한 모형이나 보급 여유를 확보하지 못했어요. 이야기 항해는 그대로 진행돼요.")
 		end
 		if p.basicFishery == true and not schoolRun then
 			local blocked = blockedLivelihoodKind and D.Voyage.EventRecords[blockedLivelihoodKind]
