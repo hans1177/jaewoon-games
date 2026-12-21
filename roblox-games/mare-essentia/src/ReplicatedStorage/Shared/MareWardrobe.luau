@@ -3,15 +3,15 @@
 -- deliberately absent until native clothing and first-party checkout exist.
 local Wardrobe = {}
 Wardrobe.Entries = {
-	{ id = "admiral_dress", name = "제독 예복", description = "남색 장포 · 금실 견장과 브레이드",
+	{ id = "admiral_dress", minFame = 80, name = "제독 예복", description = "남색 장포 · 금실 견장과 브레이드",
 		previewAssetKey = "CardArt/wardrobe_preview_admiral_dress", source = "captain_source_itembox_admiral_dress",
 		native = "outfit_captain_itembox_admiral_dress", hideHat = false,
 		frame = { lo = { -0.634076, -0.431713, -0.257118 }, hi = { 0.63066, 1.6, 0.239722 }, bodyBottom = -0.28, bodyTop = 1.54 } },
-	{ id = "harbor_evening", name = "항구 연회복", description = "녹색 양모 · 아이보리 조끼와 자수",
+	{ id = "harbor_evening", minFame = 0, name = "항구 연회복", description = "녹색 양모 · 아이보리 조끼와 자수",
 		previewAssetKey = "CardArt/wardrobe_preview_harbor_evening", source = "captain_source_itembox_harbor_evening",
 		native = "outfit_captain_itembox_harbor_evening", hideHat = false,
 		frame = { lo = { -0.645038, -0.28, -0.265854 }, hi = { 0.641362, 1.6, 0.264012 }, bodyBottom = -0.28, bodyTop = 1.54 } },
-	{ id = "explorer_cloak", name = "탐험가 망토", description = "적갈색 후드 · 청동 걸쇠",
+	{ id = "explorer_cloak", minFame = 30, name = "탐험가 망토", description = "적갈색 후드 · 청동 걸쇠",
 		previewAssetKey = "CardArt/wardrobe_preview_explorer_cloak", source = "captain_source_itembox_explorer_cloak",
 		native = "outfit_captain_itembox_explorer_cloak", hideHat = true,
 		frame = { lo = { -0.684255, -0.28, -0.26256 }, hi = { 0.679649, 2.049158, 0.508731 }, bodyBottom = -0.28, bodyTop = 1.54 } },
@@ -321,6 +321,21 @@ function Wardrobe.sanitize(saved)
 	return state
 end
 
+-- [선장 복장 명성 보상] 2026-12-22 오너: "주인공 복장 너무 구리다". 판매 경로가 아직 없어 아무도 못 입던
+-- 등록 의상 3벌을 명성 단계로 영구 지급한다(연회복 즉시·탐험가 망토 30·제독 예복 80). 결제가 열리면 조기 해금으로 쓸 수 있다.
+function Wardrobe.grantEarned(state, fame)
+	if type(state) ~= "table" then state = { owned = {} } end
+	if type(state.owned) ~= "table" then state.owned = {} end
+	local changed = false
+	for _, item in Wardrobe.Entries do
+		if item.minFame and type(fame) == "number" and fame >= item.minFame and state.owned[item.id] ~= true then
+			state.owned[item.id] = true
+			changed = true
+		end
+	end
+	return state, changed
+end
+
 function Wardrobe.selected(state)
 	local id = type(state) == "table" and state.equipped
 	return if type(id) == "string" and type(state.owned) == "table" and state.owned[id] == true then Wardrobe.ById[id] else nil
@@ -366,7 +381,7 @@ function Wardrobe.view(assetIds, state, sevilleAtHome)
 			previewAssetKey = item.previewAssetKey,
 			modelAssetKey = if assetIds["People/" .. item.source] then "People/" .. item.source else nil,
 			owned = owned[item.id] == true, canEquip = owned[item.id] == true and sourceAvailable,
-			equipped = active ~= nil and active.id == item.id,
+			equipped = active ~= nil and active.id == item.id, minFame = item.minFame,
 			availability = "pending", saleEnabled = false,
 		})
 	end
