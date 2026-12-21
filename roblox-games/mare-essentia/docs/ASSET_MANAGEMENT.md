@@ -176,6 +176,10 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 <!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_BEGIN -->
 - `Animals/zoo_herring` `36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8` `741540dfd29bcc33ac777d63442481e6ccbece0e`
 - `Animals/zoo_salmon` `27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44` `fcd376cc46ebd74ea82e7cd2622cbc4b6fa2559f`
+- `Animals/am_bison` `c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695` `af1085b27819ce56df27aff135d9f8d9eb6f740e`
+- `Animals/am_moose` `70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a` `af1085b27819ce56df27aff135d9f8d9eb6f740e`
+- `Animals/pac_tasmanian_devil` `359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b` `f5480bd62b51f1058b93d6730024cb9187c2b16b`
+- `Animals/zoo_barbary_ape` `ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4` `af1085b27819ce56df27aff135d9f8d9eb6f740e`
 <!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_END -->
 
 #### 자체 제작 가축 등록 (중앙 619 예외)
