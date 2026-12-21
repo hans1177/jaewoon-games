@@ -16,7 +16,17 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local t0=os.clock() while os.clock()-t0<45 and (not f or f:GetAttribute('CityRegionalStreetLanternCount')==nil) do task.wait(0.5) f=workspace:FindFirstChild('PortScene') end if not f then return 'NAGA_DIAG nagasaki NOSCENE build='..tostring(workspace:GetAttribute('DiagBuild')) end local keys={} for k,v in pairs(f:GetAttributes()) do if string.find(k,'City') or string.find(k,'Port') or string.find(k,'Scene') or string.find(k,'Lamp') or string.find(k,'Plaza') or string.find(k,'Special') then keys[#keys+1]=k..'='..tostring(v) end end table.sort(keys) local models=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') then models+=1 end end local logs={} for _,e in ipairs(game:GetService('LogService'):GetLogHistory()) do local m=e.message if (e.messageType==Enum.MessageType.MessageWarning or e.messageType==Enum.MessageType.MessageError) and (string.find(m,'Mare') or string.find(m,'PortScene') or string.find(m,'nagasaki')) then logs[#logs+1]=string.sub(m,1,160) end end return 'NAGA_DIAG nagasaki waited='..math.floor(os.clock()-t0)..' models='..models..' build='..tostring(workspace:GetAttribute('DiagBuild'))..' | '..table.concat(keys,' ')..' || LOGS '..table.concat(logs,' ## ',math.max(1,#logs-14))"
+  "code": "local f=workspace:FindFirstChild('PortScene') local t0=os.clock() while os.clock()-t0<45 and (not f or f:GetAttribute('CityRegionalStreetLanternCount')==nil) do task.wait(0.5) f=workspace:FindFirstChild('PortScene') end if not f then return 'D1 nagasaki NOSCENE' end local function a(k) return tostring(f:GetAttribute(k)) end return 'D1 nagasaki lan='..a('CityRegionalStreetLanternCount')..' missLamp='..a('CityPortMissingLamp')..' plaza='..a('CityPortPlazaAsset')..'/'..a('CityPortPlazaType')..' spec='..a('CitySpecialtyPlaced')..'/'..a('CitySpecialtyRejected')..' land='..a('TownLandWidth')..'x'..a('TownLandDepth')..' house='..a('CityHousingPlaced')..' coast='..a('CoastForm')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local o={} for k,v in pairs(f:GetAttributes()) do if string.find(k,'Missing') or string.find(k,'Level') or string.find(k,'Stage') or string.find(k,'Visual') or string.find(k,'Identity') or string.find(k,'Layout') then o[#o+1]=k..'='..string.sub(tostring(v),1,40) end end table.sort(o) return 'D2 nagasaki '..string.sub(table.concat(o,' '),1,700)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local o={} for _,e in ipairs(game:GetService('LogService'):GetLogHistory()) do local m=e.message if e.messageType==Enum.MessageType.MessageWarning or e.messageType==Enum.MessageType.MessageError then if string.find(m,'Mare') or string.find(m,'Port') then o[#o+1]=string.sub(m,1,120) end end end local n=#o return 'D3 nagasaki n='..n..' '..string.sub(table.concat(o,' ## ',math.max(1,n-5)),1,700)"
  },
  {
   "type": "luau",
@@ -39,7 +49,17 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local t0=os.clock() while os.clock()-t0<45 and (not f or f:GetAttribute('CityRegionalStreetLanternCount')==nil) do task.wait(0.5) f=workspace:FindFirstChild('PortScene') end if not f then return 'NAGA_DIAG amsterdam NOSCENE build='..tostring(workspace:GetAttribute('DiagBuild')) end local keys={} for k,v in pairs(f:GetAttributes()) do if string.find(k,'City') or string.find(k,'Port') or string.find(k,'Scene') or string.find(k,'Lamp') or string.find(k,'Plaza') or string.find(k,'Special') then keys[#keys+1]=k..'='..tostring(v) end end table.sort(keys) local models=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') then models+=1 end end local logs={} for _,e in ipairs(game:GetService('LogService'):GetLogHistory()) do local m=e.message if (e.messageType==Enum.MessageType.MessageWarning or e.messageType==Enum.MessageType.MessageError) and (string.find(m,'Mare') or string.find(m,'PortScene') or string.find(m,'amsterdam')) then logs[#logs+1]=string.sub(m,1,160) end end return 'NAGA_DIAG amsterdam waited='..math.floor(os.clock()-t0)..' models='..models..' build='..tostring(workspace:GetAttribute('DiagBuild'))..' | '..table.concat(keys,' ')..' || LOGS '..table.concat(logs,' ## ',math.max(1,#logs-14))"
+  "code": "local f=workspace:FindFirstChild('PortScene') local t0=os.clock() while os.clock()-t0<45 and (not f or f:GetAttribute('CityRegionalStreetLanternCount')==nil) do task.wait(0.5) f=workspace:FindFirstChild('PortScene') end if not f then return 'D1 amsterdam NOSCENE' end local function a(k) return tostring(f:GetAttribute(k)) end return 'D1 amsterdam lan='..a('CityRegionalStreetLanternCount')..' missLamp='..a('CityPortMissingLamp')..' plaza='..a('CityPortPlazaAsset')..'/'..a('CityPortPlazaType')..' spec='..a('CitySpecialtyPlaced')..'/'..a('CitySpecialtyRejected')..' land='..a('TownLandWidth')..'x'..a('TownLandDepth')..' house='..a('CityHousingPlaced')..' coast='..a('CoastForm')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local o={} for k,v in pairs(f:GetAttributes()) do if string.find(k,'Missing') or string.find(k,'Level') or string.find(k,'Stage') or string.find(k,'Visual') or string.find(k,'Identity') or string.find(k,'Layout') then o[#o+1]=k..'='..string.sub(tostring(v),1,40) end end table.sort(o) return 'D2 amsterdam '..string.sub(table.concat(o,' '),1,700)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local o={} for _,e in ipairs(game:GetService('LogService'):GetLogHistory()) do local m=e.message if e.messageType==Enum.MessageType.MessageWarning or e.messageType==Enum.MessageType.MessageError then if string.find(m,'Mare') or string.find(m,'Port') then o[#o+1]=string.sub(m,1,120) end end end local n=#o return 'D3 amsterdam n='..n..' '..string.sub(table.concat(o,' ## ',math.max(1,n-5)),1,700)"
  },
  {
   "type": "luau",
