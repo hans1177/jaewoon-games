@@ -623646,11 +623646,156 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d6d2941d203e603130c5656c",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20382",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "a2f8a048b59aaa3b8a42b948c36590430371b13a",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20382,
+        "baseBranch": "main",
+        "headBranch": "claude/cannon-kit",
+        "baseSha": "a2f8a048b59aaa3b8a42b948c36590430371b13a",
+        "headSha": "be7008cefdbca1a53c07ca35ee08f49c10644cfd",
+        "mergeCommitSha": "dac7d626629ea70c768e85a04a8c79e4f54f0d2b",
+        "mergedAt": "2026-12-21T15:33:15Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4765facd30eb4820e04d6a9d8150899e24b4d11f626093db28f18661224ac058",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/cannon-kit",
+        "candidateSha": "be7008cefdbca1a53c07ca35ee08f49c10644cfd"
+      },
+      "changeStats": {
+        "changedFileCount": 19,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 664,
+        "deletedLineCount": 99,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_carronade.glb",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_carronade.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_culverin.glb",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_culverin.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_demi.glb",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_demi.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_steam_gun.glb",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_steam_gun.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_portlid.glb",
+          "roblox-games/mare-essentia/assets/naval/refitkit_portlid.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/vibe-field-manifest.json",
+          "roblox-games/mare-essentia/docs/VIBE_GENERATORS.md",
+          "roblox-games/mare-essentia/docs/ships/grades.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ShipRefitMount.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
+          "tools/vibe_ship_cannon.py"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_carronade.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_culverin.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_demi.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_cannon2_steam_gun.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/refitkit_portlid.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/vibe-field-manifest.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ShipRefitMount.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
+          "tools/vibe_ship_cannon.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20382",
+        "merge-commit:dac7d626629ea70c768e85a04a8c79e4f54f0d2b",
+        "base-main:a2f8a048b59aaa3b8a42b948c36590430371b13a"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4549
+    "total": 4550
   }
 }
