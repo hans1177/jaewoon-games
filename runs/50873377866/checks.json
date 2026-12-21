@@ -1,24 +1,24 @@
 {
-  "runId": "50849940982",
+  "runId": "50873377866",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
-  "scriptSha256": "372e369bc2da11147538e5cb028fdc9743aa90773ccf900a15a7d5ecb0030c8d",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
+  "scriptSha256": "b2a58bf8ae3bc1874ac41d1268feaf1b4c12514d92e55440cb1f527becffe5bc",
   "portBatch": null,
-  "sourceRevision": "d3115ea0a80df702ea1acfea9fc2d2124a80967e",
+  "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50849940982",
+    "name": "studio-frames-50873377866",
     "retentionDays": 1,
-    "runId": "50849940982"
+    "runId": "50873377866"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "87da23f45a49daeac67e36b1f50bac896479082c",
+  "mainShaAtArchive": "b53f0374d83c68eb060584d855bdaf878d8d5a5d",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 33,
-    "completedSteps": 33,
+    "plannedSteps": 34,
+    "completedSteps": 34,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d3115ea0a80df702ea1acfea9fc2d2124a80967e",
+    "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -434,10 +434,13 @@
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "sail-caravel-royal",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sail-caravel-royal-0.jpg",
+        "sail-caravel-royal-other-0.jpg"
+      ]
     },
     {
       "step": 7,
@@ -448,95 +451,94 @@
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "capture",
+      "name": "sail-caravel-royal-other",
+      "status": "PASS",
+      "screenshots": [
+        "sail-caravel-royal-other-0.jpg"
+      ]
+    },
+    {
+      "step": 10,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 10,
-      "type": "capture",
-      "name": "room-look-curls-copper",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-curls-copper-0.jpg"
-      ]
-    },
-    {
       "step": 11,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "room-look-long-snow",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-long-snow-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 14,
+      "type": "capture",
+      "name": "sail-dhow-sea_lord",
+      "status": "PASS",
+      "screenshots": [
+        "sail-dhow-sea_lord-0.jpg",
+        "sail-dhow-sea_lord-other-0.jpg"
+      ]
+    },
+    {
       "step": 15,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
-      "type": "capture",
-      "name": "room-look-buns-honey",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-buns-honey-0.jpg"
-      ]
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 19,
+      "step": 17,
       "type": "capture",
-      "name": "room-look-braid-ebony",
+      "name": "sail-dhow-sea_lord-other",
       "status": "PASS",
       "screenshots": [
-        "room-look-braid-ebony-0.jpg"
+        "sail-dhow-sea_lord-other-0.jpg"
       ]
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 20,
@@ -555,10 +557,11 @@
     {
       "step": 22,
       "type": "capture",
-      "name": "room-look-tricorn",
+      "name": "sail-galleon-templar",
       "status": "PASS",
       "screenshots": [
-        "room-look-tricorn-0.jpg"
+        "sail-galleon-templar-0.jpg",
+        "sail-galleon-templar-other-0.jpg"
       ]
     },
     {
@@ -578,10 +581,10 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "room-look-feather",
+      "name": "sail-galleon-templar-other",
       "status": "PASS",
       "screenshots": [
-        "room-look-feather-0.jpg"
+        "sail-galleon-templar-other-0.jpg"
       ]
     },
     {
@@ -600,188 +603,196 @@
     },
     {
       "step": 28,
-      "type": "capture",
-      "name": "room-look-gat",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-gat-0.jpg"
-      ]
-    },
-    {
-      "step": 29,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 30,
+      "step": 29,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 31,
+      "step": 30,
       "type": "capture",
-      "name": "room-look-turban",
+      "name": "sail-treasure_ship-navigator",
       "status": "PASS",
       "screenshots": [
-        "room-look-turban-0.jpg"
+        "sail-treasure_ship-navigator-0.jpg",
+        "sail-treasure_ship-navigator-other-0.jpg"
       ]
     },
     {
-      "step": 32,
+      "step": 31,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "capture",
+      "name": "sail-treasure_ship-navigator-other",
+      "status": "PASS",
+      "screenshots": [
+        "sail-treasure_ship-navigator-other-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "room-look-braid-ebony-0.jpg",
-      "sha256": "227b31cf043f231e2e1d2579cf1409b451b1bc256ec1e80528f55495e31aae74",
+      "name": "sail-caravel-royal-0.jpg",
+      "sha256": "6a2fd0819caca4625952e8d57b80a23d64b0d4e3ae8bf5a33eced665a9433547",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50849230193",
-        "name": "room-look-braid-ebony-0.jpg",
-        "sha256": "3f40ae2e9f067be3becfe1069d0cd0de5f155ef7d65d819dbb70f4ad3c7cec35",
+        "runId": "50853867967",
+        "name": "sail-caravel-royal-0.jpg",
+        "sha256": "9d5ea563dd3ca147a3433c8f6d94aaa93a4fe14f42e87cd7a227bc8bf82f528f",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
     },
     {
-      "name": "room-look-buns-honey-0.jpg",
-      "sha256": "ed84ff472f11fa6dbf0810b7cde35e28149555547c6645b540a0f430e5088a8e",
+      "name": "sail-caravel-royal-other-0.jpg",
+      "sha256": "b88a4ad4b93b65a437b351d1f16fe4d4219068fd855f9db11cef8491a342cd0d",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50849230193",
-        "name": "room-look-buns-honey-0.jpg",
-        "sha256": "a085394bec292f9f99533734df1bab05d379715930635d8c464f329207af2f75",
+        "runId": "50853867967",
+        "name": "sail-caravel-royal-other-0.jpg",
+        "sha256": "6e50cfe6b550c0fdf05d0e25e6e822cd2531da669c5617733ac8fa23ac77a73d",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
     },
     {
-      "name": "room-look-curls-copper-0.jpg",
-      "sha256": "34a672476372c5e6394dbe5f39c39d1a18238cd1029c955f4be901e8c32b1861",
+      "name": "sail-dhow-sea_lord-0.jpg",
+      "sha256": "cdcbacdeea19e68f9b9e9d089b870898cfae6913bbe67bd11335a74b3305cbd7",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50849230193",
-        "name": "room-look-curls-copper-0.jpg",
-        "sha256": "7a98ff91511f48d09096524c6952320467f735dec65e72a1b4d962e7b9f9b160",
+        "runId": "50853867967",
+        "name": "sail-dhow-sea_lord-0.jpg",
+        "sha256": "6211d08b504c10925b70182d9492f57a71dacd7e012b227f23ae8862591d66f0",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
     },
     {
-      "name": "room-look-feather-0.jpg",
-      "sha256": "2dc1add1c4f3d24741c1e00514f96268ad124051b3db888b632ad4276278fa9c",
+      "name": "sail-dhow-sea_lord-other-0.jpg",
+      "sha256": "45ce39b0178afc5e3fdd41c11ea688391f6d45eaeee7f95f74051df46dd6c356",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50849230193",
-        "name": "room-look-feather-0.jpg",
-        "sha256": "61e79c2972e4e3ac903d4b6342a5c5167b024a0866ed04dbad8dbc84affa7468",
+        "runId": "50853867967",
+        "name": "sail-dhow-sea_lord-other-0.jpg",
+        "sha256": "0d0f04cb30ee806e0907971f1b639f4c3578cf29cbbc7876e0a95e61b6035934",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
     },
     {
-      "name": "room-look-gat-0.jpg",
-      "sha256": "8d57675df84df12ded29c563c6ae7340e5d417940a3a2424ee11c3ec7aed54b8",
+      "name": "sail-galleon-templar-0.jpg",
+      "sha256": "bf3481d5e5e5ef8ae325a297f9b2186cab707a61a7c2afccd384854a719a86c4",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50849230193",
-        "name": "room-look-gat-0.jpg",
-        "sha256": "6f5ecc34d95a568a82a501718664a88b6f21f7e7856ce532aa4d34552fb0d0b8",
+        "runId": "50853867967",
+        "name": "sail-galleon-templar-0.jpg",
+        "sha256": "262176287ad49952dcc8d9326b7e55f07d103be328aa2d0c5989082f2a547bd3",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
     },
     {
-      "name": "room-look-long-snow-0.jpg",
-      "sha256": "b1973150352259bc57462ad14c0d0a1ce2651cd51195dc264b63bc0bc07e9296",
+      "name": "sail-galleon-templar-other-0.jpg",
+      "sha256": "e37a8203f22a0db5c17908b05c3944fa50af43001103cc0de0c2e6f4351e0fe6",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50849230193",
-        "name": "room-look-long-snow-0.jpg",
-        "sha256": "30f50c91df1fddf8ec6f3b8caa1a03ecf3461497b777d2d5831b742718edd62a",
+        "runId": "50853867967",
+        "name": "sail-galleon-templar-other-0.jpg",
+        "sha256": "411f21c985ecbc09f5ea02fb6a5ffde2c5e9d50d02fac14cc2e439fb1d375c08",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
     },
     {
-      "name": "room-look-tricorn-0.jpg",
-      "sha256": "360edfbb97925459b87bea9be4a58821ba5d4a8ad3fa13a4902380a880b65539",
+      "name": "sail-treasure_ship-navigator-0.jpg",
+      "sha256": "6c5894be26b116bff7a0c5d20d0701a958e7b28ba92ccb9f9346a1fa054b835c",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50849230193",
-        "name": "room-look-tricorn-0.jpg",
-        "sha256": "6abb2fa5cc072baac058b04f23bf4d1b0ede75104276f9374eb12a5429e485f8",
+        "runId": "50853867967",
+        "name": "sail-treasure_ship-navigator-0.jpg",
+        "sha256": "55b52b7966674daf1418475c967b0dbc83d7ccb9bc38ed9ba80eb2a71f909ba9",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
     },
     {
-      "name": "room-look-turban-0.jpg",
-      "sha256": "9a8ee6857c3e8e9c994c7191e6a9d4c9ba89e3adde603647ca6275e72e6df052",
+      "name": "sail-treasure_ship-navigator-other-0.jpg",
+      "sha256": "220b2b3a260c183cf2d68e489d6427eb7189effad47344456f93af9591094505",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50849230193",
-        "name": "room-look-turban-0.jpg",
-        "sha256": "bcbd2e634578d0b4c3457ec9ef76a8f5eecba987864c5554c46a1518c352c129",
+        "runId": "50853867967",
+        "name": "sail-treasure_ship-navigator-other-0.jpg",
+        "sha256": "3ec86929aa4fdda3bb35712638f6872c372012a787a8d87e7d521a030fdf34af",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
     }
   ],
   "screenshotFrameAudit": {
@@ -792,57 +803,57 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "room-look-braid-ebony-0.jpg",
-        "bytes": 329588,
+        "name": "sail-caravel-royal-0.jpg",
+        "bytes": 316967,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-buns-honey-0.jpg",
-        "bytes": 359228,
+        "name": "sail-caravel-royal-other-0.jpg",
+        "bytes": 366484,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-curls-copper-0.jpg",
-        "bytes": 383623,
+        "name": "sail-dhow-sea_lord-0.jpg",
+        "bytes": 321697,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-feather-0.jpg",
-        "bytes": 379539,
+        "name": "sail-dhow-sea_lord-other-0.jpg",
+        "bytes": 364424,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-gat-0.jpg",
-        "bytes": 382518,
+        "name": "sail-galleon-templar-0.jpg",
+        "bytes": 312084,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-long-snow-0.jpg",
-        "bytes": 380917,
+        "name": "sail-galleon-templar-other-0.jpg",
+        "bytes": 381817,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-tricorn-0.jpg",
-        "bytes": 322486,
+        "name": "sail-treasure_ship-navigator-0.jpg",
+        "bytes": 363516,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-turban-0.jpg",
-        "bytes": 324912,
+        "name": "sail-treasure_ship-navigator-other-0.jpg",
+        "bytes": 365922,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -851,5 +862,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50849230193"
+  "previousRunId": "50853867967"
 }
