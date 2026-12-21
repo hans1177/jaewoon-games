@@ -2939,14 +2939,25 @@ def animal_source_practice():
                             or geometry["jointCount"] != proof.get("rigBones", proof.get("jointCount"))
                             or geometry["animationCount"] <= 0):
                         raise ValueError("HELD_PROJECT_ORIGINAL_GEOMETRY_UNVERIFIED")
+                    identity = next((value.strip()[:160] for value in
+                        (proof.get("scientificIdentity"), proof.get("taxon"))
+                        if isinstance(value, str) and value.strip()), asset_name)
+                    # ZOOLOGY_ANIMAL_PRODUCTION_GUIDE.md: 북유럽 elk는 무스(Alces alces)다.
+                    # 원본 출처의 북미 와피티 표기를 게임 슬롯의 기대 종으로 사용하지 않는다.
+                    if asset_name == "zoo_elk":
+                        if re.search(r"cervus\s+canadensis|wapiti", identity, re.I):
+                            report["rejected"].append({
+                                "name": name, "state": "HELD_SOURCE_SPECIES_MISMATCH",
+                                "scientificIdentity": identity, "expectedIdentity": "Alces alces",
+                                "sourceSha256": digest})
+                            continue
+                        identity = "European elk / moose (Alces alces)"
                     seen.add(digest)
                     report["candidates"].append({
                         "name": asset_name, "targets": [key], "source": source,
                         "projectOriginal": True, "sourceProvenanceVerified": True,
                         "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
-                        "scientificIdentity": next((identity.strip()[:160] for identity in
-                            (proof.get("scientificIdentity"), proof.get("taxon"))
-                            if isinstance(identity, str) and identity.strip()), asset_name),
+                        "scientificIdentity": identity,
                         "directModel": True, "sourceSha256": digest, "bytes": len(data), "license": proof["license"],
                         "sourceUrl": proof["source"], "geometry": geometry,
                         "modelMembers": [{"member": os.path.basename(source), "format": "GLB",
