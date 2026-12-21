@@ -325,7 +325,17 @@ local function mount(character, old, source)
     assert(joint, issue)
     Skin.apply(revisedRows)
     local shoulderPortrait = character:GetAttribute("CaptainDesiredPortrait")
-    if shoulderPortrait == "hv2:spain:02" or shoulderPortrait == "hv2:spain:03" then
+    if shoulderPortrait == "hv2:spain:02" then
+     -- InitialPoses repeats the mesh names. Use only the actual rendered MeshParts.
+     for _, wing in ipairs(meshes) do
+      if wing.Name == "Separate doublet shoulder wing" or wing.Name == "Separate doublet shoulder wing.001" then
+       local finish = wing:FindFirstChildOfClass("SurfaceAppearance")
+       local tone = if finish then finish.Color else wing.Color
+       local shaded = Color3.new(tone.R * .81, tone.G * .76, tone.B * .71)
+       if finish then finish.Color = shaded else wing.Color = shaded end
+      end
+     end
+    elseif shoulderPortrait == "hv2:spain:03" then
      local left = revised:FindFirstChild("Separate doublet shoulder wing", true)
      local right = revised:FindFirstChild("Separate doublet shoulder wing.001", true)
      if left and right and left:IsA("MeshPart") and right:IsA("MeshPart") then
