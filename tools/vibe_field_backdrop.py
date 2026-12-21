@@ -860,8 +860,17 @@ def main():
                               export_apply=True)
     per_mesh = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}
     tris = sum(per_mesh.values())
+    # Silhouette signature for the batch review: skyline seen from the front, 32 columns, normalised.
+    # interior columns only: the tapered edges are the same for every site and would dominate
+    cols = np.linspace(int(H.shape[1] * 0.1), int(H.shape[1] * 0.9), 24).astype(int)
+    norm = lambda v: ((v - v.mean()) / (v.std() + 1e-6))
+    front = H[int(H.shape[0] * 0.3)]
+    sky = np.concatenate([norm(np.array([H[:, c].max() for c in cols])), norm(np.array([H[:, c].mean() for c in cols])),
+                          norm(front[cols])]).round(3).tolist()
+    relief = round(float(H.max() - np.median(H)), 2)
     report = dict(site=a.site, archetype=a.archetype, palette=a.palette or arch["palette"], crop=a.crop, coast=a.coast, seed=seed,
                   triangles=tris, trees=trees, paintedTrees=len(planned), budget=a.budget,
+                  silhouette=sky, relief=relief, forestShare=round(float((info.get("forest", np.zeros(1)) > 0.5).mean()), 3),
                   bytes=glb.stat().st_size, meshes=len(objs), maxMeshTriangles=max(per_mesh.values()))
     # Roblox mesh import limit: keep every single mesh under 20k triangles.
     if report["maxMeshTriangles"] > 20000 or tris > a.budget + 100 or report["bytes"] > 2_000_000:

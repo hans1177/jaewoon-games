@@ -145,6 +145,24 @@ async function acceptedBackdropProof(id, entry) {
   }
 }
 let backdropInboxFiles;
+// Vibe field backdrop generator outputs (owner directive 2026-12-21): only exact files listed in the
+// generator manifest, with the same SHA-256 / git blob / size and an automated QA PASS, are owner scope.
+// The manifest reaches main only through the existing candidate PR checks.
+let vibeFieldManifestCache = null;
+async function vibeFieldManifest() {
+  if (vibeFieldManifestCache) return vibeFieldManifestCache;
+  vibeFieldManifestCache = {};
+  try {
+    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', 'terrain', 'vibe-field-manifest.json'), 'utf8'));
+    for (const row of raw?.files || []) {
+      if (/^field_[a-z0-9_]+\.glb$/.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
+          && /^[a-f0-9]{40}$/.test(row.gitBlobSha1 || '') && Number.isSafeInteger(row.bytes) && row.qa === 'PASS'
+          && Number.isSafeInteger(row.triangles) && row.triangles <= 2500) vibeFieldManifestCache[row.file] = row;
+    }
+  } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  return vibeFieldManifestCache;
+}
+
 async function backdropIntakeFiles() {
   return backdropInboxFiles ??= JSON.parse(await fs.readFile(ROOT+'/assets/dropbox-imported.json','utf8')).files || {};
 }
@@ -3050,6 +3068,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       "field_stockholm_mine.glb": {"digest":"78643c0dfee8ed3aab27524fe4dcbbac2ec20a92aad7ea64d5ee289dd2c591db","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeD.glb","digest":"e4fefd8d8d7deab42be61bd222bcd088330012f0025789146b81f25a46095ffd","blob":"0137c12d9b027702ec4a3c4ab089ce36e80d30cd","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeB.glb","digest":"caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b","blob":"52cdb4c8f63256a9756e9aced040808439c47e5b","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_tallE.glb","digest":"21f135fa85c5fde5f1136ceefe7f9c9103f292109a5b1d77a6675e97d7a782fb","blob":"4bf466f8c44efbd319dba1b2cd1ccbf86577a68b","license":"CC0-1.0"}]}
     };
     const approvedFieldDerivative = kind === 'Terrain' && Object.hasOwn(ownerFieldDerivatives, f) ? ownerFieldDerivatives[f] : null;
+    const vibeFieldEntry = kind === 'Terrain' && !approvedFieldDerivative ? (await vibeFieldManifest())[f] || null : null;
     const backdropId = kind+'/'+name;
     const isBackdrop = BACKDROP_KEY.test(backdropId);
     if (isBackdrop && !backdropHasSlot(backdropId)) continue;
@@ -3338,7 +3357,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         sourceLicense=candidate;
       }
     }
-    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) {
+    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative || vibeFieldEntry)))) {
       try { sourceLicense = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, sourceFileName + '.license.json'), 'utf8')); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       // [검증 대기 원본 보호] 3D 도시 파생 모델은 CC0 원본 기록만 있고 검수·등록이
@@ -3354,7 +3373,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // Owner-approved project originals: exact near-sea keys only. No Studio precondition; two exact new gap assets use the same guard.
       const originalFieldBackdrop = kind === 'Terrain' && f === 'field_london_fields.glb';
       const originalNavalBackdrop = kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery';
-      const existingOwnerBackdrop = originalNavalBackdrop || originalFieldBackdrop || approvedFieldDerivative || (kind === 'Naval' && f === 'sea_north_sea_far.glb');
+      const existingOwnerBackdrop = originalNavalBackdrop || originalFieldBackdrop || approvedFieldDerivative || vibeFieldEntry
+        || (kind === 'Naval' && f === 'sea_north_sea_far.glb');
       if (pendingBackdrop && !existingOwnerBackdrop) {
         const intake = (await backdropIntakeFiles())['/Vibe2Transfer/inbox/'+kind+'/'+sourceFileName];
         const approved = !compressedGlb && ext === '.glb' && await acceptedBackdropProof(backdropId,intake);
@@ -3413,6 +3433,10 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           || originalNavalBackdrop && sourceFileName === 'sea_north_sea_far.glb'
             && sourceLicense?.ownerDirective === '2026-12-12-backdrop-gaps'
             && sourceLicense.sourceSha256 === 'd0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb'
+          || vibeFieldEntry && sourceLicense?.source === 'vibe-field-backdrop-generator'
+            && sourceLicense.ownerDirective === '2026-12-21-vibe-field-generator'
+            && sourceLicense.sourceSha256 === vibeFieldEntry.sha256 && sourceLicense.sourceGitBlobSha1 === vibeFieldEntry.gitBlobSha1
+            && sourceLicense.bytes === vibeFieldEntry.bytes
           || originalFieldBackdrop && sourceLicense?.source === 'owner-directed-original-field-scenery'
             && sourceLicense.ownerDirective === '2026-12-12-backdrop-gaps'
             && sourceLicense.sourceSha256 === 'f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8'
