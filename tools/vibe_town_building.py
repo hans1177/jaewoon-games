@@ -129,7 +129,7 @@ def atlas(group, res=1024):
                 tile[gy * t // 8:(gy + 1) * t // 8, gx * t // 8:(gx + 1) * t // 8] = rgb(fixed.get(key, SWATCH[key]))
             tile = tile * (1 + 0.04 * fine[..., None])
         else:                      # metal
-            tile = np.ones((t, t, 3)) * 0.3 * (1 + 0.1 * blot[..., None])
+            tile = np.array([0.46, 0.5, 0.54]) * (1 + 0.1 * blot[..., None])     # 납·청동 지붕 회청색(검게 보이지 않게)
             h += 0.2 * blot
         col[cy * t:(cy + 1) * t, cx * t:(cx + 1) * t] = tile
         height[cy * t:(cy + 1) * t, cx * t:(cx + 1) * t] = h
