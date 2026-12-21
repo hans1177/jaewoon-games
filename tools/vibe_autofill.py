@@ -99,6 +99,29 @@ def plan():
     return routes
 
 
+COLD_PALETTES = ("temperate", "nordic", "alpine", "willow", "meadow", "wheat")
+
+
+def winter_sites(limit):
+    """[계절 원경] 등록된 바이브 원경 중 추운 팔레트 지점의 겨울 변형(field_<지점>_winter) 사양."""
+    reg = registered()
+    out = []
+    for lic in sorted(glob.glob(os.path.join(GAME, "assets", "terrain", "field_*.glb.license.json"))):
+        name = os.path.basename(lic)[:-len(".glb.license.json")]
+        if name.endswith("_winter") or ("Terrain/" + name + "_winter") in reg or on_disk("Terrain", name + "_winter"):
+            continue
+        try:
+            params = json.load(open(lic, encoding="utf-8")).get("params") or {}
+        except (OSError, ValueError):
+            continue
+        arch, pal = params.get("archetype"), params.get("palette")
+        if ("Terrain/" + name) in reg and arch and pal in COLD_PALETTES:
+            out.append(f"{name[len('field_'):]}_winter:{arch}:winter")
+        if len(out) >= limit:
+            break
+    return out
+
+
 def town_items(routes, limit):
     # interleave: one lamp per three stalls so every port gets its street lamp early
     items, lamps, stalls = [], list(routes["lamp"]), list(routes["stall"])
@@ -143,6 +166,12 @@ def main():
             subprocess.check_call(["gh", "workflow", "run", "vibe-town-props.yml", "--ref", "main",
                                    "-f", "items=" + ",".join(items), "-f", "submit=true"])
             sent = items
+    if a.dispatch:
+        winters = winter_sites(6)
+        if winters and not open_candidates("Mare Essentia: vibe field backdrops"):
+            subprocess.check_call(["gh", "workflow", "run", "vibe-field-backdrops.yml", "--ref", "main",
+                                   "-f", "sites=" + ",".join(winters), "-f", "submit=true"])
+            sent += winters
     board(routes, sent)
     print("VIBE_AUTOFILL " + json.dumps({k: len(v) for k, v in routes.items()}, ensure_ascii=False) + f" dispatched={len(sent)}")
 
