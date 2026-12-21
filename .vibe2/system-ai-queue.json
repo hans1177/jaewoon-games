@@ -402629,6 +402629,116 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-f58658a54fc885afa2da9c6e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:4b767b70240792f3a2c671c20f21ea9e34ecaf6c",
+        "qa-auto-source-head:1e5d287dbdcc58fc1ce599d0cb5f950e95377d20",
+        "qa-auto-source-blob:2bf55dfb1dd29a9f56f21cf45e71fde8f981ec08:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-e24ab42e4b75eb0d40f685f2",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e9916d4f100ec9331eaf387b06b05f2db5626458",
+        "qa-auto-source-head:8f88a76aa6e3a194a38efc2dc55081dde7ba03d7",
+        "qa-auto-source-blob:06e25f1fe2697c2b4567730e46b91091bc157f0b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-a8e8de7cf051bae479143704",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe_animal_stage.py",
+        "tools/vibe_animal.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e9916d4f100ec9331eaf387b06b05f2db5626458",
+        "qa-auto-source-head:8f88a76aa6e3a194a38efc2dc55081dde7ba03d7",
+        "qa-auto-source-blob:1a0ea17ce7dfe2b658d640974ef4b031492de2a2:tools/vibe_animal_stage.py",
+        "qa-auto-source-blob:d1286c082562e61d2371eb29a3d8a784211db639:tools/vibe_animal.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -404106,6 +404216,16 @@
       "runId": "50882569053",
       "head": "eb6d7b45d50e33d1cdce16619b766edbeb967ed2",
       "createdAt": "2026-12-21T19:38:14.000Z"
+    },
+    {
+      "runId": "50891995954",
+      "head": "1e5d287dbdcc58fc1ce599d0cb5f950e95377d20",
+      "createdAt": "2026-12-21T20:28:57.000Z"
+    },
+    {
+      "runId": "50893402591",
+      "head": "8f88a76aa6e3a194a38efc2dc55081dde7ba03d7",
+      "createdAt": "2026-12-21T20:36:19.000Z"
     }
   ]
 }
