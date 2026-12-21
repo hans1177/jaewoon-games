@@ -1258,6 +1258,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		cam.Parent = vf
 		vf.CurrentCamera = cam
 		world.Parent = vf
+		if shipRefit and shipRefit.yardAngle then vf:SetAttribute("YardExactModelReady", true) end
 		currentModel = model
 		if lazy and weight <= 256 then
 			H.itemPreviewLive[vf] = { model = model, template = template, tint = tint, weight = weight }
@@ -14118,7 +14119,7 @@ local function renderYard(page)
 				task.defer(function()
 					game:GetService("RunService").Heartbeat:Wait()
 					if not previewScroll.Parent then return end
-					local target = previewScroll:FindFirstChild("YardRefitComparison")
+					local target = previewScroll:FindFirstChild(focus)
 					if target then
 						local y = target.AbsolutePosition.Y - previewScroll.AbsolutePosition.Y + previewScroll.CanvasPosition.Y
 						previewScroll.CanvasPosition = Vector2.new(0, math.clamp(y, 0, math.max(0, previewScroll.AbsoluteCanvasSize.Y - previewScroll.AbsoluteWindowSize.Y)))
@@ -14231,7 +14232,7 @@ local function renderYard(page)
 						onClick = function() call("BuyCannon", { cannonId = c.id }) end },
 					{ text = "외형 보기", color = COLORS.paper, onClick = function()
 						H.yardRefitPreview = { id = sh.id, cannonId = c.id, plating = sh.plating, baseCannon = sh.cannonId, basePlating = sh.plating, partSlot = "cannons" }
-						refreshRefit(true)
+						refreshRefit("YardRefitComparison")
 					end },
 				}, 144)
 				local box = crow:FindFirstChild("RowText")
@@ -14269,7 +14270,7 @@ local function renderYard(page)
 						onClick = function() call("BuyPlating", {}) end },
 					{ text = "외형 보기", color = COLORS.paper, onClick = function()
 						H.yardRefitPreview = { id = sh.id, cannonId = sh.cannonId, plating = (sh.plating or 0) + 1, baseCannon = sh.cannonId, basePlating = sh.plating, partSlot = "armor" }
-						refreshRefit(true)
+						refreshRefit("YardRefitComparison")
 					end },
 				}, 135)
 				withIcon(row, "Naval", "ship-large", Color3.fromRGB(110, 96, 82), 88)
@@ -14287,7 +14288,7 @@ local function renderYard(page)
 				return mkRow(content, "돛 외형 · 등록된 기함 원본", "현재 배에 달린 실제 돛과 돛대를 두 각도에서 확인해요. 돛 메시 교체·장착 옵션은 없어요.", {
 					{ text = if shapeOpen then "접기" else "돛 외형 보기", color = COLORS.paper, onClick = function()
 						H.yardSailShape = if shapeOpen then nil else { id = sh.id, angle = "side" }
-						refreshRefit(false)
+						refreshRefit(if shapeOpen then nil else "YardSailGeometryPreview")
 					end },
 				}, 80)
 			end)
@@ -14298,7 +14299,9 @@ local function renderYard(page)
 					local exact = if touch and AssetIds["Naval/" .. mobile] then mobile
 						elseif AssetIds["Naval/" .. full] then full elseif AssetIds["Naval/" .. mobile] then mobile else nil
 					if not exact then
-						return mkRow(content, "돛 외형 미리보기 불가", "이 함종의 정확한 등록 모델이 없어요. 다른 배나 공용 모형으로 대신 표시하지 않아요.", nil, 80)
+						local missing = mkRow(content, "돛 외형 미리보기 불가", "이 함종의 정확한 등록 모델이 없어요. 다른 배나 공용 모형으로 대신 표시하지 않아요.", nil, 80)
+						missing.Name = "YardSailGeometryPreview"
+						return missing
 					end
 					local panel = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 250), COLORS.paper)
 					panel.Name = "YardSailGeometryPreview"
@@ -14308,12 +14311,20 @@ local function renderYard(page)
 					})
 					icon.AnchorPoint = Vector2.new(0.5, 0)
 					icon.Position = UDim2.new(0.5, 0, 0, 10)
-					local swap = mkButton(panel, if shape.angle == "side" then "측면 · 길이 방향 보기" else "길이 방향 · 측면 보기",
-						COLORS.paper, UDim2.new(1, -12, 0, 44), function()
-							shape.angle = if shape.angle == "side" then "end" else "side"
-							refreshRefit(false)
-						end, true)
+					local angleLabel = if shape.angle == "side" then "측면 · 길이 방향 보기" else "길이 방향 · 측면 보기"
+					local swap = mkButton(panel, angleLabel, COLORS.paper, UDim2.new(1, -12, 0, 44), function()
+						if icon:GetAttribute("YardExactModelReady") ~= true then return end
+						shape.angle = if shape.angle == "side" then "end" else "side"
+						refreshRefit(false)
+					end, true)
 					swap.Position = UDim2.fromOffset(6, 196)
+					local function updateAngle()
+						local ready = icon:GetAttribute("YardExactModelReady") == true
+						swap.Interactable = ready
+						swap.Text = if ready then angleLabel else "정확한 3D 모델 대기 중"
+					end
+					icon:GetAttributeChangedSignal("YardExactModelReady"):Connect(updateAngle)
+					updateAngle()
 					return panel
 				end)
 			end
