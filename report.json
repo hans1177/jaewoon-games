@@ -1,36 +1,347 @@
 {
- "sourceRevision": "bf230323c953528acea09667339754e92ea7bf9f",
- "log": [],
- "errors": [
-  "NO_STUDIO"
+ "sourceRevision": "026b3f33062a69f13677f6d48d3c16bf8bd8332b",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | WAIT_VIEW: CAMERA_Scriptable joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=true POSE dist=10 turn=0\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "captain-front",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=true POSE dist=4.5 turn=20\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "captain-closeup",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=true POSE dist=10 turn=150\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "captain-back",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | WAIT_VIEW: CAMERA_Scriptable joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+  }
  ],
+ "errors": [],
  "stepFailures": [],
- "stepTimings": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35021
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 9674
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 35132
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 12008
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 1645
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3007
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 124
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 2115
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 3693
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 1503
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 1597
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 3634
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 1514
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1510
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 3592
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 1502
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 1474
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 92
+  }
+ ],
  "consoleCapture": {
-  "captured": false
+  "captured": true,
+  "contexts": [
+   "Client",
+   "Server"
+  ],
+  "errorCount": 3,
+  "warningCount": 1,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"code\":0,\"message\":\"\"}]} ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
+   }
+  ]
  },
  "summary": {
   "plannedSteps": 18,
-  "completedSteps": 0,
+  "completedSteps": 18,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
   "plannedFrames": 3,
-  "capturedFrames": 0,
+  "capturedFrames": 3,
   "abortedEarly": false
  },
  "video": {
-  "status": "NOT_RECORDED"
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-5288",
+  "sourceRevision": "026b3f33062a69f13677f6d48d3c16bf8bd8332b",
+  "startedAt": "2026-12-21T06:54:33.056Z",
+  "endedAt": "2026-12-21T06:56:32.642Z",
+  "durationSeconds": 119.6,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "11955/598",
+  "bytes": 5490472,
+  "sha256": "de35b17610c8d311b87ea5e4e05c9ef2a48106d773a5fbe4bed95b846340fcb3",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.743
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.764
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 45.438
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 80.57
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 92.578
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 94.223
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.23
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.354
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.474
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 103.167
+   },
+   {
+    "step": 10,
+    "type": "capture",
+    "name": "captain-front",
+    "seconds": 104.67
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 106.267
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 109.901
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "captain-closeup",
+    "seconds": 111.415
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.925
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 116.517
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "captain-back",
+    "seconds": 118.019
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.493
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
  },
  "assetDemandObservations": [],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,
   "continuedFailures": 0,
-  "remainingSteps": 18,
-  "consoleErrors": [],
-  "otherErrors": [
-   "NO_STUDIO"
-  ]
+  "remainingSteps": 0,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"code\":0,\"message\":\"\"}]} ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
+   }
+  ],
+  "otherErrors": []
  }
 }
