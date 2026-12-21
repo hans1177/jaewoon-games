@@ -1,0 +1,81 @@
+# 바이브 동물 생성기 (오너 지시 2026-12-21 "동물먼저"): tools/vibe_animal.py 를 블렌더 4.2 LTS 헤드리스로 돌려
+# 표준 SWIM 골격·필수 동작·색 텍스처가 든 Animals/<카드>.glb 와 미리보기를 만든다.
+# 결과는 3일 만료 Actions 결과물로만 남긴다(등록·게임 연결은 기존 동물 승인 경로가 맡는다).
+name: Vibe Animals
+run-name: Vibe Animals · ${{ inputs.species || 'all swim' }}
+on:
+  workflow_dispatch:
+    inputs:
+      species:
+        description: '쉼표 구분 카드 id. 비우면 생성기가 아는 전부'
+        required: false
+        default: ''
+        type: string
+  pull_request:
+    paths: ['tools/vibe_animal.py', '.github/workflows/vibe-animals.yml']
+permissions:
+  contents: read
+concurrency:
+  group: vibe-animals-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VIBE_BLENDER_VERSION: '4.2.3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/vibe_animal.py
+          sparse-checkout-cone-mode: false
+      - name: Restore cached Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-lts
+          key: blender-${{ env.VIBE_BLENDER_VERSION }}-linux-x64
+      - name: Install Blender LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=2 -qq update >/dev/null || true
+          sudo apt-get -o Acquire::Retries=2 -qq install -y --no-install-recommends libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libegl1 >/dev/null
+          dir="$HOME/blender-lts"
+          if [[ ! -x "$dir/blender" ]]; then
+            name="blender-${VIBE_BLENDER_VERSION}-linux-x64"
+            base="https://download.blender.org/release/Blender${VIBE_BLENDER_VERSION%.*}"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name.tar.xz" "$base/$name.tar.xz"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/blender.sha256" "$base/blender-${VIBE_BLENDER_VERSION}.sha256"
+            want=$(awk -v f="$name.tar.xz" '$2==f{print $1}' "$RUNNER_TEMP/blender.sha256")
+            have=$(sha256sum "$RUNNER_TEMP/$name.tar.xz" | cut -d' ' -f1)
+            if [[ -z "$want" || "$want" != "$have" ]]; then echo "BLENDER_SHA256_MISMATCH"; exit 1; fi
+            mkdir -p "$dir"
+            tar -xJf "$RUNNER_TEMP/$name.tar.xz" -C "$dir" --strip-components=1
+          fi
+          printf 'VIBE_BLENDER_BINARY=%s\n' "$dir/blender" >> "$GITHUB_ENV"
+      - name: Generate animals
+        shell: bash
+        env:
+          SPECIES: ${{ inputs.species }}
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/animals"; mkdir -p "$out"
+          if [[ -z "$SPECIES" ]]; then
+            SPECIES=$(python3 -c "import re;print(','.join(re.findall(r'^    \"(zoo_[a-z_]+|am_[a-z_]+)\": dict', open('tools/vibe_animal.py').read(), re.M)))")
+          fi
+          fail=0
+          IFS=',' read -ra items <<< "$SPECIES"
+          for s in "${items[@]}"; do
+            "$VIBE_BLENDER_BINARY" -b --factory-startup --python tools/vibe_animal.py -- --species "$s" --out "$out" --preview > "$out/$s.log" 2>&1
+            line=$(grep -h '^VIBE_ANIMAL=' "$out/$s.log" || true)
+            if [[ -z "$line" ]] || ! grep -q '"problems":\[\]' <<< "$line"; then echo "::error::$s ${line:-no report}"; fail=1; tail -20 "$out/$s.log"; fi
+            echo "$line" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          exit $fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vibe-animals
+          path: ${{ runner.temp }}/animals
+          retention-days: 3
