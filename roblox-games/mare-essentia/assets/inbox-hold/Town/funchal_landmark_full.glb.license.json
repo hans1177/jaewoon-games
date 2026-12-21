@@ -121,7 +121,7 @@
   "sourceRevision": "a3ccd0ca45933d6a8c309959275f220c3b5f2414",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "visualQualityApproved": false,
   "historicalFitVerified": false,
   "historicalReplicaClaim": false,
@@ -133,5 +133,17 @@
   "missingRequiredDetails": [
     "Period-specific Madeira cathedral facade and stonework; source facing direction, nave/tower connection and collision; PBR normal and roughness textures; actual bell operation, visual/mobile QA and registration."
   ],
-  "sourceGitBlobSha1": "4a0b48e489d47ad1e803a017e1129d1e4110b3c3"
+  "sourceGitBlobSha1": "4a0b48e489d47ad1e803a017e1129d1e4110b3c3",
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Period-specific Madeira cathedral facade and stonework; source facing direction, nave/tower connection and collision; PBR normal and roughness textures; actual bell operation, visual/mobile QA and registration."
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

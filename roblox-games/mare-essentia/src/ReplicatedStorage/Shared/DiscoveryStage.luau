@@ -13,6 +13,7 @@
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DF = require(script.Parent:WaitForChild("DiscoveryForms"))
 -- [드롭박스 자동 배치] 카드 id 이름으로 등록된 전용 모델을 찾을 수 있게 등록표를 넘긴다.
@@ -24,6 +25,7 @@ if not okPB then PortBuildings = nil end
 local Stage = {}
 
 local HOLD = { sketch = 1.4, collect = 0.8, rubbing = 1.8, inspect = 0.6 }
+local MODEL_RETRY_SECONDS = 1
 
 local function conditionMet(cond, folder): boolean
 	if not cond then return true end
@@ -73,14 +75,21 @@ function Stage.setup(args)
 	end
 
 	-- 실물 배치(무리·크기 변형·색)
-	local function placeForm()
+	local function placeForm(waitForTemplate)
 		if #models > 0 or form.missing then return end
 		local list = form.models
 		local bloomOff = form.bloom and not (args.season == "봄" or args.season == "여름")
 		local count = math.max(1, form.cluster or 1)
+		local lib = if waitForTemplate then ReplicatedStorage:FindFirstChild("MareAssets") else nil
+		if waitForTemplate and not lib then return end
 		for i = 1, count do
 			local spec = list[(i - 1) % #list + 1]
 			if bloomOff then spec = { "Terrain", "plant-bushsmall" } end
+			if lib then
+				local group = lib:FindFirstChild(spec[1])
+				local template = group and group:FindFirstChild(spec[2])
+				if not template or not template:IsA("Model") then continue end
+			end
 			local offset = if i == 1 then Vector3.zero
 				else Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1)).Unit * rng:NextNumber(2.2, 3.4 + form.size * 0.5)
 			local size = form.size * (if i == 1 then 1 else rng:NextNumber(0.7, 1.05))
@@ -101,6 +110,7 @@ function Stage.setup(args)
 				table.insert(models, m)
 			end
 		end
+		if #models == 0 then return end
 		if form.tools then
 			local t = placeModel(folder, form.tools[1], form.tools[2], pos + Vector3.new(2, 0, 2), 1.4, false)
 			if t then t.Name = "FieldDiscoveryTool"; table.insert(models, t) end
@@ -144,45 +154,28 @@ function Stage.setup(args)
 	end
 	if available then placeForm() end
 	silhouette(#models > 0)
-	-- 모델이 아직 내려받는 중이면(지연 로딩) 흔적을 먼저 보여 주고, 도착하면 실물로 바꾼다.
-	if available and #models == 0 and not form.missing then
-		placeTrace()
-		local lib = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
-		local wanted = {}
-		for _, m in form.models do wanted[m[1]] = true end
-		for groupName in wanted do
-			local group = lib and lib:FindFirstChild(groupName)
-			if group then
-				local conn
-				conn = group.ChildAdded:Connect(function()
-					if #models > 0 or args.isFinished() or not anchor.Parent then
-						if conn then conn:Disconnect() end
-						return
-					end
-					task.defer(function()
-						if #models > 0 or args.isFinished() then return end
-						placeForm()
-						if #models > 0 then
-							clearTrace()
-							silhouette(not revealed)
-							if conn then conn:Disconnect() end
-						end
-					end)
-				end)
-			end
-		end
-	end
+	-- 늦게 생기는 MareAssets/그룹/실물까지 기존 관찰 루프에서 찾는다.
+	-- 실제 승인 모델이 배치되기 전까지 흔적을 유지하고, 별도 이벤트 연결을 남기지 않는다.
+	if available and #models == 0 then placeTrace() end
+	local nextLoadAttempt = os.clock() + MODEL_RETRY_SECONDS
+	local arrivedAfterCondition = not available
 
 	task.spawn(function()
 		while not observed and anchor.Parent and not args.isFinished() do
 			task.wait(0.25)
-			-- 조건이 새로 맞으면 실물 등장
-			if not available and conditionMet(form.condition, folder) then
+			if observed or not anchor.Parent or args.isFinished() then break end
+			if not available and not form.missing and conditionMet(form.condition, folder) then
 				available = true
-				clearTrace()
-				placeForm()
-				silhouette(not revealed)
-				say(card.name .. "이(가) 모습을 드러냈다!", 3)
+				nextLoadAttempt = 0
+			end
+			if available and #models == 0 and not form.missing and os.clock() >= nextLoadAttempt then
+				nextLoadAttempt = os.clock() + MODEL_RETRY_SECONDS
+				placeForm(true)
+				if #models > 0 then
+					clearTrace()
+					silhouette(not revealed)
+					if arrivedAfterCondition then say(card.name .. "이(가) 모습을 드러냈다!", 3) end
+				end
 			end
 			local hrp = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 			if hrp and #models > 0 then

@@ -1,6 +1,10 @@
 --!strict
 -- Authored harbor leads are read-only. They point to existing field evidence and never accept or award a quest.
 return {
+	{facility="tavern",port="istanbul",quest="q_side_istanbul_market_table_1",journal="discovery:local_istanbul_market_table",category="history",site="survey_09",card="bot_fig",
+		title="이스탄불 주점의 공동 식탁 소문 · 접시 하나는 비워 둔다",line="“과수원에서 무화과를 내오는 날이면 모르는 사람도 그 자리에 앉았어요.” 이스탄불 일대에서 장터 식탁에 오르던 무화과부터 살핀다."},
+	{facility="tavern",port="amoy",quest="q_side_amoy_paper_fan_1",journal="discovery:local_amoy_paper_fan",category="history",site="amoy_harbor",card="relic_fan",
+		title="샤먼 주점의 부채 수선 소문 · 마지막 부채살의 그림자",line="“이 부채는 다시 펴면 그림 한 귀퉁이가 없어요.” 샤먼 항구에서 접부채의 종이와 접힌 자리를 먼저 확인한다."},
 	{facility="guild",port="nagasaki",quest="q_side_dejima_interpreter_1",journal="discovery:local_dejima_interpreter",category="history",site="nagasaki_dejima",card="site_dejima",
 		title="필사공의 인수표 · 거꾸로 찍힌 이름",
 		line="같은 구리 짐에 붙었다는 인수표 두 장인데 이름이 다릅니다. 지우기 전에 데지마에서 누가 어디서 기록했는지 먼저 확인해 주세요."},
@@ -26,4 +30,20 @@ return {
 	{facility="scholar",port="calicut",quest="q_side_calicut_drain_1",journal="discovery:local_calicut_drain",category="explore",site="calicut_pepper",card="bot_pepper_vine",
 		title="학자의 메모 · 비가 그친 뒤의 젖은 밭",
 		line="비가 그쳤는데 아래쪽 후추밭만 물에 잠겼대요. 지지나무를 베기 전에 덩굴이 묶인 자리와 물이 닿은 곳부터 확인해 주세요."},
+	{facility="tavern",port="marseille",quest="q_side_marseille_linen_1",journal="discovery:local_marseille_linen",category="history",site="auto_weather_marseille_low",card="wx_sea_breeze",
+		title="마르세유 주점의 접힌 세탁표 · 말라 버린 세탁표",line="“종이는 줄 밑이 아니라 골목 끝에서 나왔어요.” 마르세유 날씨 관측에서 바닷바람이 돌아서는 때를 먼저 확인해요."},
+	{facility="tavern",port="lisbon",quest="q_side_lisbon_blank_map_1",journal="discovery:local_lisbon_blank_map",category="history",site="auto_site_lisbon_low",card="site_belem_tower",
+		title="리스본 주점의 펼치지 못한 해도 · 지도 끝에 남긴 흰 자리",line="“돌탑 그림 아래서는 모두 길을 아는데, 그 끝부터는 말이 갈립니다.” 리스본 유적 탐험에서 벨렝 탑 기록을 먼저 찾아봐요."},
+	{facility="guild",port="seville",quest="q_side_seville_watermark_1",journal="discovery:local_seville_watermark",category="history",site="auto_language_seville_low",card="lang_translation",
+		title="세비야 길드 서기의 번역 메모 · 물금이 두 개 난 장부",line="“물 높이라고만 옮겼는데, 하나는 배 옆에, 하나는 강둑에 그은 눈금이었소.” 세비야 문서 보관소에서 두 표기의 번역 기록을 먼저 확인해요."},
+	{facility="scholar",port="amsterdam",quest="q_side_amsterdam_waterline_1",journal="discovery:local_amsterdam_waterline",category="history",site="auto_relic_amsterdam_low",card="relic_hourglass",
+		title="암스테르담 학자의 관측 메모 · 한밤중의 빈 모래시계",line="“모래가 다 떨어진 건 맞아도 한 번인지 두 번인지는 모릅니다.” 암스테르담 유물 조사에서 모래시계 기록을 먼저 읽어요."},
+	{facility="tavern",port="london",quest="q_side_london_stage_1",journal="discovery:local_london_stage",category="history",site="auto_art_london_low",card="art_theater",
+		title="런던 주점의 극단 전단 · 지워진 분필, 늦은 박수",line="“귀신이라면 공연 끝에만 박수를 칠 리 없지.” 극단의 전단을 따라 런던 공방과 화랑에서 무대 기록을 먼저 보자."},
+	{facility="scholar",port="venice",quest="q_side_venice_glass_1",journal="discovery:local_venice_glass",category="history",site="auto_architecture_venice_low",card="arch_arsenal",
+		title="베네치아 학자의 무라노 편지 · 빛을 건너는 유리",line="“작업대에서는 멀쩡했는데 건너기만 하면 모서리가 나가요.” 베네치아 건축 답사에서 조선소 하역 동선부터 확인한다."},
+	{facility="tavern",port="gothenburg",quest="q_side_gothenburg_lantern_1",journal="discovery:local_gothenburg_lantern",category="history",site="auto_weather_gothenburg_low",card="wx_halo",
+		title="예테보리 주점의 도선 생도 노트 · 등불 아닌 둥근 빛",line="생도 요한은 ‘등불 두 점’ 대신 ‘둥근 띠’라는 말을 적어 두었다. 예테보리 날씨 관측 기록에서 그런 빛이 무엇인지 먼저 살펴보자."},
+	{facility="tavern",port="copenhagen",quest="q_side_copenhagen_eider_watch_1",journal="discovery:local_copenhagen_eider_watch",category="history",site="copenhagen_birch",card="bot_birch",
+		title="코펜하겐 주점의 섬 방문 메모 · 빈 둥지의 약속",line="“자작나무 표식 안쪽은 비어 있을 때만 들어가기로 했어요.” 덴마크 자작나무 숲에서 표식 재료를 먼저 알아본다."},
 }

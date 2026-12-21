@@ -479,8 +479,9 @@ test('항구 지시서의 정확한 슬롯은 기존 등록기와 정기 등록�
   assert.ok(!names.has('amsterdam_unknown_test'));
   assert.ok(registrar.includes('fn not in port_names'));
   assert.ok(registrar.includes('scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port'));
-  assert.ok(wf.includes('--kind=Town --port-assets --allow-partial'));
-  assert.ok(wf.includes("if: ${{ inputs.studio_regrant != true }}"));
+  const townStage = wf.match(/\n      - name: Validate and stage London source models through canonical asset register\n[\s\S]*?(?=\n      - name:|$)/)?.[0];
+  assert.ok(townStage?.includes('--kind=Town --port-assets --allow-partial'));
+  assert.ok(townStage.includes("if: ${{ env.MARE_CARD_ART_FAST != 'true' && (inputs.studio_regrant != true) }}"));
   assert.ok(wf.includes("path.stem in port_names"));
   assert.ok(wf.includes("inbox.stem in port_names"));
   assert.ok(wf.includes("row.get('sourceSha256') != proof['sha256']"));
