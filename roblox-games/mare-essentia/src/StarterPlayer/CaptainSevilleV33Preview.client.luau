@@ -257,9 +257,14 @@ local function mount(character, old, source)
   restoreCoverage(current.hidden)
  end
 
+ local function softMotionPortrait()
+  local portrait = character:GetAttribute("CaptainDesiredPortrait")
+  return portrait == "hv2:spain:01" or portrait == "hv2:spain:02" or portrait == "hv2:spain:03"
+ end
+
  local function trySoft()
   if not verifiedSoftId or assetIds["People/" .. softKey] ~= verifiedSoftId
-   or (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then return end
+   or not softMotionPortrait() then return end
   local approved = people:FindFirstChild(softKey)
   if not approved or not approved:IsA("Model") or approved == softAttempt then return end
   softAttempt = approved
@@ -308,7 +313,7 @@ local function mount(character, old, source)
     assert(not failed, "native garment content did not load")
     if generation ~= softGeneration or not coveredReady or not live or live.garment ~= garment
      or garment.Parent ~= character or not eligible(character, old) or not hasSameShoes()
-     or (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then return end
+     or not softMotionPortrait() then return end
     local scale = silhouette.Size.Y / revisedSilhouette.Size.Y
     assert(scale > .8 and scale < 1.2, "native garment scale mismatch")
     revised:ScaleTo(revised:GetScale() * scale)
@@ -319,7 +324,24 @@ local function mount(character, old, source)
     local joint, issue = Skin.attachNativeImport(revised, root, 15, Instance.new)
     assert(joint, issue)
     Skin.apply(revisedRows)
-    if character:GetAttribute("CaptainDesiredPortrait") == "hv2:spain:03" then
+    local shoulderPortrait = character:GetAttribute("CaptainDesiredPortrait")
+    if shoulderPortrait == "hv2:spain:02" then
+     -- InitialPoses repeats the mesh names. Use only the actual rendered MeshParts.
+     for _, wing in ipairs(meshes) do
+      if wing.Name == "Separate doublet shoulder wing" or wing.Name == "Separate doublet shoulder wing.001" then
+       local finish = wing:FindFirstChildOfClass("SurfaceAppearance")
+       if finish then
+        local tone = finish.Color
+        finish.Color = Color3.new(tone.R * .81, tone.G * .76, tone.B * .71)
+       elseif requiredId(wing.TextureID) == "123573054866078" then
+        -- This legacy texture overrides MeshPart.Color. Use an antique-gold finish
+        -- only on the two F02 clone pieces; leave the registered source untouched.
+        wing.TextureID = ""
+        wing.Color = Color3.fromRGB(142, 102, 54)
+       end
+      end
+     end
+    elseif shoulderPortrait == "hv2:spain:03" then
      local left = revised:FindFirstChild("Separate doublet shoulder wing", true)
      local right = revised:FindFirstChild("Separate doublet shoulder wing.001", true)
      if left and right and left:IsA("MeshPart") and right:IsA("MeshPart") then
@@ -394,7 +416,7 @@ local function mount(character, old, source)
    end
    garment.Parent = character
   elseif now - resetAt >= 0.45 then
-   if soft and (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then releaseSoft() end
+   if soft and not softMotionPortrait() then releaseSoft() end
    if soft and (soft.model.Parent ~= character or not pcall(Skin.apply, soft.rows)) then
     local attempted = softAttempt
     releaseSoft()
