@@ -55,6 +55,8 @@ def main():
     for report_path in sorted(out.glob("*.json")):
         r = json.loads(report_path.read_text())
         sid = r.get("species")
+        if not isinstance(sid, str) or sid.startswith(("pred_", "insect_")):
+            continue  # Monsters use the private review handoff, never Animals public staging.
         ident = NAMES.get(sid) or r.get("scientific")   # 새 종은 생성기 보고서의 학명을 쓴다
         if not sid or r.get("problems") or not ident:
             continue
