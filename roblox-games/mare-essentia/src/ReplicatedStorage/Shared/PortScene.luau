@@ -7491,6 +7491,23 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									local glow = Instance.new("PointLight")
 									glow.Color = Color3.fromRGB(255, 205, 130)
 									glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false
+									-- [축제 등불] 2026-12-22 오너 "아이디어 모두 적용": 그 지역 축제 기간(Harbor.festivalAt, 전후 7일)엔
+									-- 가로등 유리를 축제색으로 바꾸고 더 밝게. 경제·저장 영향 없음.
+									local okFest, fest = pcall(function()
+										local port = PortData.Ports[info.portId]
+										local region = port and require(script.Parent:WaitForChild("Regions")).of(port)
+										return region and type(info.day) == "number"
+											and require(script.Parent:WaitForChild("Harbor")).festivalAt(region.id, info.day) or nil
+									end)
+									if okFest and fest then
+										local hue = ({ europe = Color3.fromRGB(255, 170, 70), indian = Color3.fromRGB(255, 140, 40),
+											far_east = Color3.fromRGB(255, 80, 60), w_africa = Color3.fromRGB(255, 190, 80),
+											new_world = Color3.fromRGB(255, 120, 170), pacific = Color3.fromRGB(120, 220, 200) })[
+											require(script.Parent:WaitForChild("Regions")).of(PortData.Ports[info.portId]).id] or Color3.fromRGB(255, 170, 70)
+										glass.Color = hue
+										glow.Color, glow.Range, glow.Brightness = hue, 16, 0.9
+										lamp:SetAttribute("PortFestivalLamp", fest.name)
+									end
 									glow.Parent = mount
 								end
 							end
@@ -9799,12 +9816,35 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			elseif lm.id == "zoo" then
 				ring(x, z, 17, 17, "fence_straight")
 				local beasts = { "elephant", "llama", "horse", "donkey" }
+				-- [백과 실물 동물원] 2026-12-22 오너 "아이디어 모두 적용": 그 지역 백과 동물 실물(등록된 바이브·원본)이 있으면
+				-- 동물원 우리에 우선 전시한다. 없으면 기존 네 종 그대로.
+				local okRegion, regionId = pcall(function()
+					return require(script.Parent:WaitForChild("Regions")).of(PortData.Ports[info.portId]).id
+				end)
+				-- 후보는 앞에서부터 등록된 실물 4종을 고른다(새 바이브 동물이 등록되면 자동으로 들어온다).
+				local regionalAll = ({
+					far_east = { "zoo_giant_panda", "zoo_crane", "zoo_bengal_tiger", "zoo_macaque", "zoo_komodo", "zoo_koi" },
+					indian = { "zoo_bengal_tiger", "zoo_camel", "zoo_hippo", "zoo_komodo", "zoo_macaque", "zoo_flamingo" },
+					w_africa = { "zoo_hippo", "zoo_camel", "zoo_flamingo", "zoo_barbary_ape", "zoo_bengal_tiger", "zoo_crab_hermit" },
+					europe = { "zoo_elk", "zoo_reindeer", "am_red_deer", "zoo_arctic_fox", "zoo_stork", "am_wild_boar", "zoo_barbary_ape", "zoo_beaver" },
+					new_world = { "am_jaguar", "am_bison", "zoo_parrot", "am_moose", "am_red_fox", "am_sloth" },
+					pacific = { "pac_kangaroo", "pac_koala", "zoo_bird_paradise", "pac_emu", "pac_sea_otter", "pac_tasmanian_devil" },
+				})[if okRegion then regionId else ""]
+				local regional = nil
+				if regionalAll then
+					regional = {}
+					for _, id in regionalAll do
+						if #regional < 4 and AssetIds["Animals/" .. id] then table.insert(regional, id) end
+					end
+				end
 				for k = 1, 4 do
-					local species = beasts[k]
-					local visual = PortBuildings.AnimalVisual[species]
+					local real = regional and regional[k]
+					local species = if real and AssetIds["Animals/" .. real] then real else beasts[k]
+					local visual = PortBuildings.AnimalVisual[species] or { size = 5, coats = { { 255, 255, 255 } } }
 					local m = importedModel(folder, "Animals", species,
 						Vector3.new(x - 9 + (k % 2) * 18, 0, z - 9 + (k // 2) * 14),
-						visual.size, false, Color3.fromRGB(table.unpack(visual.coats[(k - 1) % #visual.coats + 1])))
+						visual.size, false, if PortBuildings.AnimalVisual[species]
+							then Color3.fromRGB(table.unpack(visual.coats[(k - 1) % #visual.coats + 1])) else nil)
 					if m then rotateAround(m, Vector3.new(x - 9 + (k % 2) * 18, 0, z - 9 + (k // 2) * 14), rng:NextNumber(0, math.pi * 2)) end
 				end
 				put("Town", "stall-red", 6, x, z + front * 19, false, face)

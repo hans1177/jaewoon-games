@@ -220,7 +220,14 @@ return function(D, S)
 			if run.use == "cargo" and run.lastCargoNet and p.netId == run.lastCargoNet then
 				return true, "이미 회수한 그물이에요 · " .. schoolSummary(run)
 			end
+			-- Each deliberate supply recall acknowledges its own net, never a later net.
+			if run.manualOnly and run.use == "supply" and run.lastSupplyNet and p.netId == run.lastSupplyNet then
+				return true, "이미 회수한 그물이에요 · " .. schoolSummary(run)
+			end
 			if not run.net or now < run.net.ready then return false, "아직 회수할 그물이 없어요" end
+			if run.manualOnly and run.use == "supply" and p.netId ~= run.net.ordinal then
+				return false, "현재 그물의 회수 기록을 확인해 주세요"
+			end
 			local net = run.net
 			local beforeSaved=run.saved
 			if run.use == "cargo" then
@@ -236,6 +243,7 @@ return function(D, S)
 				msg = string.format("그물을 회수했어요 · 생선 +%d (화물칸 %d)", gained, run.saved)
 			else
 				run.net = nil
+				if run.manualOnly then run.lastSupplyNet = net.ordinal end
 				local gained = schoolSupplies(state, math.min(net.amount, run.amount - run.saved))
 				run.saved += gained
 				msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)

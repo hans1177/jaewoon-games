@@ -120,3 +120,9 @@ python3 tools/vibe_town_stage.py build/town
   - 희귀 조우: 혹등고래·흰긴수염고래·만타(포획 분류표 `SeaLifeCaptureCatalog`에 이미 후보 행 있음).
   - 채집: 흑진주조개(진주), 닭새우·바닷가재(통발), 해삼(동남아→중국 교역).
 - 동물원 지역 전시(`PortScene` 백과 실물 동물원)에 새 실물을 지역별 목록으로 추가(낙타=중동/아프리카, 순록=유럽 북부, 앵무·극락조=신대륙/태평양).
+## 빈 슬롯 자동 등록 (2026-12-22 오너 "모두 자동 등록")
+
+- 대상: 자동 채우기 현황판의 "원본 있음·등록 대기" 41개.
+- 항구 파생 모델 16개: 이전 작업자가 남긴 `requiredSubjectDetailsMissing`(역사 고증·충돌·PBR 미비) 보류를 오너가 면제(`ownerDetailWaiver`). 면제는 그 보류만 풀고, 기존 자율 화면 검수(VIBE_AGENT_VISUAL_REVIEW)·차단 목록·등록기 해시/권리 검사는 그대로 통과해야 등록된다.
+- 바다 원경 2개(`sea_arabian_far`·`sea_atlantic_islands_far`): `assets/naval`의 미등록 케니 사본(보류본과 같은 해시)을 빼고 바이브 원경 생성기로 다시 만든다(보류 원본은 inbox-hold에 그대로).
+- 탐험 지형: 자연 지형 13개는 바이브 원경 생성기로 생성·제출(`vibe-field-backdrops.yml` sites 지정). 건물 중심 9곳(리스본 항해자 기록관·런던탑 등)은 "건물은 마지막" 순서에 따라 보류.
