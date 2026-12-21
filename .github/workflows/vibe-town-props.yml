@@ -23,7 +23,7 @@ permissions:
   contents: read
 concurrency:
   group: vibe-town-props-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # 수동 일괄 실행은 줄 세우기(취소 금지)
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,6 +38,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools/vibe_town_prop.py
+            tools/vibe_material_audit.py
             tools/vibe_town_stall.py
             tools/vibe_town_plaza.py
             tools/vibe_town_building.py

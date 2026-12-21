@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 161564,
+  "triangles": 2400,
+  "sourceSha256": "c77b96ae423716aad70edefea027e06a8baa257ff627b3b69e4ade1ee8efd1f5",
+  "sha256": "c77b96ae423716aad70edefea027e06a8baa257ff627b3b69e4ade1ee8efd1f5",
+  "sourceGitBlobSha1": "9bb78885d7f2055ca45aa957fba0ebd5dc1d7834",
+  "targetAssetKey": "Terrain/field_antwerp_willow_river_winter",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "03c4382b8c447e8cdf47c83a753ecbda9d0bfe72",
+  "workflowRun": "50890292393",
+  "params": {
+    "archetype": "river_forest",
+    "palette": "winter",
+    "crop": null,
+    "coast": null,
+    "seed": 1325
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 161564,
+    "autofix": ""
+  },
+  "externalSources": []
+}

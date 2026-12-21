@@ -45,6 +45,48 @@ PORTS = {
     "busan": dict(style="paper", height=10, seed=14, paper=((40, 70, 150), (190, 36, 40))),   # cheongsa-chorong: blue over red
 }
 
+# [자동 항구 변형] 2026-12-22 오너 "미구현 자산 제작기로 자동제작·등록·게임 연결까지 모두 자동화".
+# 전용 설계가 없는 항구는 문화권 묶음(PortCultures REGION → PROP_GROUP) 설계를 바탕으로
+# 항구 이름 씨앗으로 머리 장식·육각 여부·종이 색을 바꿔 항구별 변형을 만든다.
+GAME_SHARED = Path(__file__).resolve().parent.parent / "roblox-games/mare-essentia/src/ReplicatedStorage/Shared"
+
+
+def port_group(port):
+    import re as _re
+    text = (GAME_SHARED / "PortCultures.luau").read_text(encoding="utf-8")
+    region = text.split("local REGION = {", 1)[1].split("\n}", 1)[0]
+    culture = "north"
+    for m in _re.finditer(r"\b([a-z_][a-z0-9_]*)\s*=\s*\"([a-z]+)\"", region):
+        if m.group(1) == port:
+            culture = m.group(2)
+    groups = text.split("local PROP_GROUP = {", 1)[1].split("}", 1)[0]
+    table = dict(_re.findall(r"([a-z]+)\s*=\s*\"([a-z]+)\"", groups))
+    return table.get(culture, "west")
+
+
+def port_seed(port):
+    return sum(ord(ch) * (i + 7) for i, ch in enumerate(port)) % 997 + 100
+
+
+def ensure_port(port):
+    """Register a derived lamp design for a port without its own entry; returns the group used."""
+    if port in PORTS:
+        return None
+    group = port_group(port)
+    seed = port_seed(port)
+    d = dict(PORTS[group])
+    d["seed"] = seed
+    if "crown" in d:
+        d["crown"] = ("ball", "spike", "crown")[seed % 3]
+        d["hexagonal"] = bool(seed % 2)
+    if d.get("style") == "paper":
+        hues = ((196, 34, 30), (200, 60, 30), (40, 70, 150), (170, 40, 90), (60, 120, 80))
+        d["paper"] = (hues[seed % 5], hues[(seed // 5) % 5])
+    d["height"] = round(d["height"] * (0.94 + (seed % 7) * 0.02), 2)
+    PORTS[port] = d
+    return group
+
+
 # atlas tiles (4 x 2): material name -> (column, row)
 TILES = {"iron": (0, 0), "stone": (1, 0), "wood": (2, 0), "brass": (3, 0),
          "paper_a": (0, 1), "paper_b": (1, 1), "roof": (2, 1), "cap": (3, 1)}
@@ -373,10 +415,13 @@ def preview(path, objs, H):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--port", required=True, choices=sorted(PORTS))
+    ap.add_argument("--port", required=True)
     ap.add_argument("--out", default="build/town")
     ap.add_argument("--preview", action="store_true")
     a = ap.parse_args(argv)
+    if not __import__("re").fullmatch(r"[a-z][a-z0-9_]*", a.port):
+        raise SystemExit("bad port " + a.port)
+    ensure_port(a.port)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
