@@ -3474,7 +3474,7 @@
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
     "RESOLVE_DYNAMIC_SLOT": 2136,
-    "STATIC_REFERENCE_FOUND": 899
+    "STATIC_REFERENCE_FOUND": 900
    },
    "state": "STATIC_ONLY"
   },
@@ -3512,7 +3512,7 @@
    "groups": {
     "Animals": {
      "dynamicPrefixCandidateCount": 28,
-     "literalOrPlacementReferenceCount": 49,
+     "literalOrPlacementReferenceCount": 50,
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
@@ -3586,7 +3586,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 899,
+   "literalOrPlacementReferenceCount": 900,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -3618,8 +3618,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3058,
-  "unused": 2667
+  "registered": 3059,
+  "unused": 2668
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -5316,133 +5316,6 @@
   "automaticRuntimePromotionAllowed": false,
   "targetCount": 102,
   "candidates": [
-   {
-    "name": "am_bison",
-    "targets": [
-     "Animals/am_bison"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_bison.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "fef3ac9ca9a3f21b44c262c9aaf42e726dc77dcb82f2d1843344b7dce62a5e6a",
-    "scientificIdentity": "am_bison",
-    "directModel": true,
-    "sourceSha256": "a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317",
-    "bytes": 3240644,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2782,
-     "jointCount": 31,
-     "animationCount": 13,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "am_bison.glb",
-      "format": "GLB",
-      "bytes": 3240644,
-      "sha256": "a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "a46227367263b41c-a46227367263b41c",
-     "sourceMemberSha256": "a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317",
-     "triangles": 2782,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "d3399cdc43945879e0d6ab1c1edd1b4231da0736feaa949690e7d5b9284c8f40",
-       "bytes": 226593
-      },
-      {
-       "name": "rear.png",
-       "sha256": "4d5dd9fa964458af15f95360d52cbfa722c6ed24a7bb1c85879909014851a327",
-       "bytes": 223933
-      },
-      {
-       "name": "side.png",
-       "sha256": "d08144b43d9e23649fe32973772f14ac974b71946327270fc632b1da4459331a",
-       "bytes": 233851
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "911679ecd63fd4a3f765397cd84e7fb53ed8c766",
-     "sourceMemberSha256": "a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "5d23935e6dfc9cf436671a553c4131311186df28c360614e14d4fcc9564dd161",
-      "frameSha256": [
-       "d3399cdc43945879e0d6ab1c1edd1b4231da0736feaa949690e7d5b9284c8f40",
-       "4d5dd9fa964458af15f95360d52cbfa722c6ed24a7bb1c85879909014851a327",
-       "d08144b43d9e23649fe32973772f14ac974b71946327270fc632b1da4459331a"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "d3399cdc43945879e0d6ab1c1edd1b4231da0736feaa949690e7d5b9284c8f40",
-      "4d5dd9fa964458af15f95360d52cbfa722c6ed24a7bb1c85879909014851a327",
-      "d08144b43d9e23649fe32973772f14ac974b71946327270fc632b1da4459331a"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/am_bison",
-     "sourceProofSha256": "fef3ac9ca9a3f21b44c262c9aaf42e726dc77dcb82f2d1843344b7dce62a5e6a",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/am_bison",
-     "sourceSha256": "a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317",
-     "sourceProofSha256": "fef3ac9ca9a3f21b44c262c9aaf42e726dc77dcb82f2d1843344b7dce62a5e6a",
-     "sourceRevision": "911679ecd63fd4a3f765397cd84e7fb53ed8c766",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "d3399cdc43945879e0d6ab1c1edd1b4231da0736feaa949690e7d5b9284c8f40",
-      "4d5dd9fa964458af15f95360d52cbfa722c6ed24a7bb1c85879909014851a327",
-      "d08144b43d9e23649fe32973772f14ac974b71946327270fc632b1da4459331a"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    }
-   },
    {
     "name": "beaver",
     "targets": [
@@ -7975,22 +7848,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "a2cc0f455e3eab36d7ea29242619a54f563337d9f4728aa140a6901775410136",
-       "bytes": 208969
+       "sha256": "920d33db2c0b36c346a85a304c4f8188eb2a185cddf4463ec3a08f5e8c573c45",
+       "bytes": 209048
       },
       {
        "name": "rear.png",
-       "sha256": "88570b9dda23184f94805332c6ad3951b5866ae370fc7dc08a6b0ab891b679fa",
-       "bytes": 204106
+       "sha256": "46822c96f17b81936ed319ce3cbdeb296adf03723ed33b54b6a224e41cc9a4dc",
+       "bytes": 204149
       },
       {
        "name": "side.png",
-       "sha256": "6dc2d9d0c549af78a04338e64bc4fb72afa217b08755aa5602cddd90d17f9e93",
-       "bytes": 203726
+       "sha256": "46eb06c931ef2e074bdad62cfaf3fef34223177e23d9c9a10a52fc0aaaa63e2b",
+       "bytes": 203777
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50697754343",
+     "runId": "50700650222",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8033,35 +7906,7 @@
      "nativeRuntimeVerified": false,
      "reviewScope": "SOURCE_OBSERVATION_ONLY"
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "654f3c5fb4af688a-654f3c5fb4af688a",
-     "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
-     "triangles": 2988,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "920d33db2c0b36c346a85a304c4f8188eb2a185cddf4463ec3a08f5e8c573c45",
-       "bytes": 209048
-      },
-      {
-       "name": "rear.png",
-       "sha256": "46822c96f17b81936ed319ce3cbdeb296adf03723ed33b54b6a224e41cc9a4dc",
-       "bytes": 204149
-      },
-      {
-       "name": "side.png",
-       "sha256": "46eb06c931ef2e074bdad62cfaf3fef34223177e23d9c9a10a52fc0aaaa63e2b",
-       "bytes": 203777
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    }
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_barbary_ape",
@@ -8103,26 +7948,15 @@
      "state": "RENDER_FAILED_RETRY",
      "sourceMemberSha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4",
      "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
-     "runId": "50698460343",
+     "runId": "50700650222",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDER_FAILED_RETRY",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "sourceMemberSha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4",
-     "failureDiagnostic": {
-      "stage": "IMPORT",
-      "exitCode": 1,
-      "exceptionType": "RuntimeError",
-      "scriptLine": 96
-     },
-     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
-    }
+    "priorRenderRetry": true,
+    "priorRenderFailureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION",
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_orangutan",
@@ -8272,14 +8106,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -8473,15 +8300,15 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 199,
-    "plannedAnimalSlots": 2189,
+    "speciesCount": 200,
+    "plannedAnimalSlots": 2200,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 616,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 627,
      "MISSING_ORIGINAL": 1430,
      "SOURCE_INSPECTION_PENDING": 143
     },
@@ -8690,6 +8517,77 @@
        },
        {
         "assetKey": "Motion/am_beaver_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "am_bison",
+      "sources": [
+       {
+        "assetKey": "Animals/am_bison",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "flee_start",
+         "gallop",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "run",
+         "threat",
+         "trot",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/am_bison_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/am_bison_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
@@ -125507,7 +125405,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -130137,7 +130035,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
