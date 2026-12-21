@@ -330,9 +330,15 @@ local function mount(character, old, source)
      for _, wing in ipairs(meshes) do
       if wing.Name == "Separate doublet shoulder wing" or wing.Name == "Separate doublet shoulder wing.001" then
        local finish = wing:FindFirstChildOfClass("SurfaceAppearance")
-       local tone = if finish then finish.Color else wing.Color
-       local shaded = Color3.new(tone.R * .81, tone.G * .76, tone.B * .71)
-       if finish then finish.Color = shaded else wing.Color = shaded end
+       if finish then
+        local tone = finish.Color
+        finish.Color = Color3.new(tone.R * .81, tone.G * .76, tone.B * .71)
+       elseif requiredId(wing.TextureID) == "123573054866078" then
+        -- This legacy texture overrides MeshPart.Color. Use an antique-gold finish
+        -- only on the two F02 clone pieces; leave the registered source untouched.
+        wing.TextureID = ""
+        wing.Color = Color3.fromRGB(142, 102, 54)
+       end
       end
      end
     elseif shoulderPortrait == "hv2:spain:03" then
