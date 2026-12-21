@@ -2555,6 +2555,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		end
 	end
 	-- 등록 신발은 한 쌍이 준비된 경우에만 지역별 외형으로 교체한다.
+	local sevilleShoes = nil
 	if citizenResident or not npcOutfit then
 		local shoeNation = citizenResident and ({
 			britain = "england", france = "france", hanse = "netherlands", iberia = "spain",
@@ -2585,6 +2586,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		local rightAsset = if regionalPair then right else "outfit_boot"
 		if regionalPair then
 			cultureSlots[leftAsset], cultureSlots[rightAsset] = "outfit_boot", "outfit_boot"
+			if citizenResident and sevilleTorso and exactShoeNation == "spain" then
+				sevilleShoes = { LeftLowerLeg = leftAsset, RightLowerLeg = rightAsset }
+			end
 		end
 		table.insert(rebuilt, { leftAsset, "LeftLowerLeg", 1.24, 1.36, 1.25, -0.04 })
 		table.insert(rebuilt, { rightAsset, "RightLowerLeg", 1.24, 1.36, 1.25, -0.04 })
@@ -3082,7 +3086,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			if npcOutfit and not jobProp and string.sub(assetName, 1, 5) ~= "hair_" then
 				for _, part in equipped:GetDescendants() do Pose.matteCommonCloth(part) end
 			end
-			if cultureSlots[assetName] and cultureSlots[assetName] ~= assetName then
+			if cultureSlots[assetName] and cultureSlots[assetName] ~= assetName
+				and not (sevilleShoes and sevilleShoes[boneName] == assetName) then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
 				if previous then previous:Destroy(); merged += 1 end
 			end
@@ -3952,7 +3957,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			attached += 1
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
-			if cultureSlots[assetName] then
+			if cultureSlots[assetName] and not (sevilleShoes and sevilleShoes[boneName] == assetName) then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
 				if previous then previous:Destroy(); merged += 1 end
 				local common = string.gsub(assetName, "_female$", "")
@@ -4322,6 +4327,34 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				end
 			end
 		end
+	end
+	-- A single mounted Seville shoe must not replace one half of the worn pair.
+	if sevilleShoes and residentBoots and not officialBootPair then
+		local ready = residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true
+		for limb, asset in sevilleShoes do
+			if not residentWearableReady(model:FindFirstChild("R15Asset_" .. asset .. "_" .. limb)) then
+				ready = false
+			end
+		end
+		for limb, asset in sevilleShoes do
+			local fallback = model:FindFirstChild("R15Asset_outfit_boot_" .. limb)
+			if ready then
+				if fallback then fallback:Destroy(); merged += 1 end
+			else
+				local partial = model:FindFirstChild("R15Asset_" .. asset .. "_" .. limb)
+				if partial then partial:Destroy() end
+				if residentBoots[limb] then
+					attached -= 1
+					visibleCount -= 1
+				end
+				residentBoots[limb] = residentWearableReady(fallback)
+				if residentBoots[limb] then
+					attached += 1
+					visibleCount += 1
+				end
+			end
+		end
+		if not ready then table.insert(missing, "seville_regional_shoe_pair:pending") end
 	end
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
 	-- [실제 장착 판단] R15 기본 리그나 숨겨진 옷을 실물 의상으로 오보고하지 않는다.
