@@ -2054,7 +2054,7 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 			if refitName and preferredName == refitName then shipMesh:SetAttribute("MareShipRefitModel", refitName) end
 			if refit then
 				ShipDefs.applyRefitAppearance(shipMesh, shipId, refit.cannonId, refit.plating, Color3.fromRGB)
-				pcall(ShipDefs.applyRefitKit, shipMesh, shipId, refit.cannonId, refit.plating)
+				pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, shipMesh, shipId, refit.cannonId, refit.plating)
 				require(script.Parent.Flags).applySailDesign(shipMesh, shipId, refit.sailDesign, ShipDefs, AssetIds)
 			end
 		end
@@ -15738,7 +15738,7 @@ function PortScene.build(info, onFacility)
 					if ok and replacement and refit and target ~= refitName then
 						ok = pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
-							pcall(ShipDefs.applyRefitKit, replacement, info.shipId, refit.cannonId, refit.plating)
+							pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, replacement, info.shipId, refit.cannonId, refit.plating)
 							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, refit.sailDesign, ShipDefs, AssetIds)
 						end)
 					end
@@ -15747,7 +15747,7 @@ function PortScene.build(info, onFacility)
 						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds, preferLight)
 						ok = latestName == refitName and pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
-							pcall(ShipDefs.applyRefitKit, replacement, info.shipId, latest.cannonId, latest.plating)
+							pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, replacement, info.shipId, latest.cannonId, latest.plating)
 							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)
 						end)
 					end
@@ -15886,7 +15886,7 @@ function PortScene.build(info, onFacility)
 		if refit then info.shipRefit = refit; shipVisual.nextAt = 0 end
 		if ship.Parent and ship:GetAttribute("MareShipV5Model") and refit then
 			ShipDefs.applyRefitAppearance(ship, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
-			pcall(ShipDefs.applyRefitKit, ship, info.shipId, refit.cannonId, refit.plating)
+			pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, ship, info.shipId, refit.cannonId, refit.plating)
 			require(script.Parent.Flags).applySailDesign(ship, info.shipId, refit.sailDesign, ShipDefs, AssetIds)
 		end
 	end
