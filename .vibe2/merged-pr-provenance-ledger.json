@@ -633708,11 +633708,155 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_b37c0774586b3211a6253942",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20533",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "436d308a91b8fe19a1597fab051bddfe9b0ac73b",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20533,
+        "baseBranch": "main",
+        "headBranch": "mare/journal-exact-field-quest-entry",
+        "baseSha": "436d308a91b8fe19a1597fab051bddfe9b0ac73b",
+        "headSha": "42b9414ccae1c521869272fbdb56fa6990a970d7",
+        "mergeCommitSha": "f597a33d99160349305552de7e10abee56284000",
+        "mergedAt": "2026-12-21T22:33:52Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c8cfb8a2f464fc116024e65ada34e5db00bcf7f2db2a298bf086f65f6c7510bf",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/journal-exact-field-quest-entry",
+        "candidateSha": "42b9414ccae1c521869272fbdb56fa6990a970d7"
+      },
+      "changeStats": {
+        "changedFileCount": 19,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 632,
+        "deletedLineCount": 206,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/animals/pac_sea_otter.glb",
+          "roblox-games/mare-essentia/assets/animals/pac_sea_otter.glb.license.json",
+          "roblox-games/mare-essentia/assets/cardart/ea_35.png",
+          "roblox-games/mare-essentia/assets/cardart/ea_36.png",
+          "roblox-games/mare-essentia/assets/cardart/ea_38.png",
+          "roblox-games/mare-essentia/assets/cardart/ea_40.png",
+          "roblox-games/mare-essentia/assets/cardart/ea_44.png",
+          "roblox-games/mare-essentia/assets/terrain/field_calcutta_delta.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_calcutta_delta.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/DanceEmote.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/animals/pac_sea_otter.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_calcutta_delta.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/DanceEmote.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20533",
+        "merge-commit:f597a33d99160349305552de7e10abee56284000",
+        "base-main:436d308a91b8fe19a1597fab051bddfe9b0ac73b"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4611
+    "total": 4612
   }
 }
