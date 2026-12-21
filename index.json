@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "50849940982",
+    "runId": "50851258703",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
     "portBatch": null,
-    "at": "2026-12-21T16:52:06.957Z",
-    "sourceRevision": "d3115ea0a80df702ea1acfea9fc2d2124a80967e",
+    "at": "2026-12-21T16:57:23.772Z",
+    "sourceRevision": "c257624371dc63aed68a4f21ffd5bb6a73201f10",
     "captureArtifact": {
-      "name": "studio-frames-50849940982",
+      "name": "studio-frames-50851258703",
       "retentionDays": 1,
-      "runId": "50849940982"
+      "runId": "50851258703"
     },
     "result": "PASS",
-    "frames": 8,
-    "changedFrames": 8,
+    "frames": 5,
+    "changedFrames": 4,
     "summary": {
-      "plannedSteps": 33,
-      "completedSteps": 33,
+      "plannedSteps": 32,
+      "completedSteps": 32,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 8,
-      "capturedFrames": 8,
+      "plannedFrames": 5,
+      "capturedFrames": 5,
       "abortedEarly": false
     },
-    "path": "runs/50849940982"
+    "path": "runs/50851258703"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "50851258703",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
+      "portBatch": null,
+      "at": "2026-12-21T16:57:23.772Z",
+      "sourceRevision": "c257624371dc63aed68a4f21ffd5bb6a73201f10",
+      "captureArtifact": {
+        "name": "studio-frames-50851258703",
+        "retentionDays": 1,
+        "runId": "50851258703"
+      },
+      "result": "PASS",
+      "frames": 5,
+      "changedFrames": 4,
+      "summary": {
+        "plannedSteps": 32,
+        "completedSteps": 32,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 5,
+        "capturedFrames": 5,
+        "abortedEarly": false
+      },
+      "path": "runs/50851258703"
+    },
     {
       "runId": "50849940982",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50839729809"
-    },
-    {
-      "runId": "50843477308",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
-      "portBatch": null,
-      "at": "2026-12-21T16:24:49.215Z",
-      "sourceRevision": "de99154c0d69a5be3d22a1a53c594837bab9e686",
-      "captureArtifact": {
-        "name": "studio-frames-50843477308",
-        "retentionDays": 1,
-        "runId": "50843477308"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 33,
-        "completedSteps": 3,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 8,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/50843477308"
     },
     {
       "runId": "50194232188",
