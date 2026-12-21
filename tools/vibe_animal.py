@@ -185,6 +185,18 @@ def build_texture(sp, res=1024):
             sc = (d < 0.004) & (np.abs(v - v0) < ln)
             col = np.where(sc[..., None], col * 1.18, col)
             height += sc * 0.6
+    if sp.get("bands"):        # 바다뱀: 몸을 감는 검은 고리
+        bd = (np.sin(v * 2 * np.pi * sp["bands"]) > 0.35) & (v > 0.06)
+        col = np.where(bd[..., None], c("accent"), col)
+    if sp.get("blotches"):     # 아나콘다: 등의 검은 타원 반점 두 줄 + 옆줄 고리 반점
+        cell = np.hypot(((side * 6) % 1) - 0.5, ((v * 26 + np.floor(side * 6) * 0.5) % 1) - 0.5)
+        sp_ = (cell < 0.26 + 0.05 * blot) & (v > 0.06)
+        col = np.where(sp_[..., None], c("accent"), col)
+        height = height + 0.5 * sp_
+    if sp.get("scales"):
+        sc = np.hypot(((side * 80) % 1) - 0.5, ((v * 160 + np.floor(side * 80) * 0.5) % 1) - 0.5) < 0.38
+        height = height + 0.35 * sc
+        col = col * (1 - 0.06 * (~sc)[..., None])
     if n == "zoo_stingray":
         top = (up > 0.32)[..., None]
         col = col * (1 - top) + c("back") * (1 + 0.15 * blot[..., None]) * top
@@ -671,6 +683,16 @@ def preview(path, sp, cz, only=None):
 # --------------------------------------------------------------------------- birds (FLYER) ---
 # length = beak tip to tail tip, span = wing tip to wing tip (studs). Rest pose has spread wings (glide);
 # Idle/Walk fold them. Colours: body/belly, back (mantle), head, wing, tip (primaries), tail, beak, legs, iris.
+SNAKE = [(0, .006), (.015, .02), (.04, .027), (.07, .024), (.1, .03), (.3, .04), (.55, .042), (.8, .03), (.93, .014), (1, .003)]
+SPECIES.update({
+    "am_anaconda": dict(length=9.0, profile=SNAKE, hw=1.05, tail="none", eye=(0.03, 0.7),
+                        back=(112, 124, 62), flank=(140, 146, 74), belly=(214, 200, 112), accent=(24, 24, 16), blotches=True, scales=True,
+                        breach=False, scientific="Eunectes murinus (green anaconda)"),
+    "zoo_sea_snake": dict(length=4.0, profile=[(p, r * 0.8) for p, r in SNAKE[:-2]] + [(.93, .022), (1, .02)], hw=1.0, tail="none",
+                          eye=(0.03, 0.7), back=(120, 150, 184), flank=(150, 176, 204), belly=(214, 220, 196), accent=(22, 22, 26),
+                          bands=26, scales=True, breach=False, scientific="Laticauda colubrina (banded sea krait)"),
+})
+
 BIRDS = {
     "zoo_gannet": dict(length=3.4, span=6.4, beak=0.17, hook=0.0, leg=0.13, wing="narrow", foot="webbed",
                        belly=(244, 244, 240), back=(240, 240, 236), head=(240, 214, 140), wing_c=(242, 242, 238),
