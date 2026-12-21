@@ -96,7 +96,12 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 2026-12-22 오너 명시 승인: 출처와 로컬 실물 확인을 마친 점박이물범·서인도매너티 수정본의 아래 해시만 공개 검수 대상으로 추가한다. Roblox 등록·사용권·게임 적용은 기존 검증으로 별도 확인한다.
 
+2026-12-22 오너 명시 승인: 로컬 실물 확인과 출처 대조를 통과한 퍼핀·큰흰펠리컨·아메리카군함조 수정본의 아래 해시를 공개 검수 대상으로 추가한다. Roblox 등록·사용권·게임 적용은 기존 검증으로 확인한다.
+
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
+- `Animals/zoo_puffin` `c4c78d88405e5fdc8c2666ac2263a34908afa39a41d732575d4f6d3fbccaf209`
+- `Animals/zoo_pelican` `2c6f88f6fe1a4166fb73b687c8d61ce426d0d7ac36df69ed1c7e8900d871bf7a`
+- `Animals/zoo_frigatebird` `f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56`
 - `Animals/zoo_seal` `72364bf8a7d1306a79cc6649470e95fb616143376e18d4dcf3d4d66530645e9e`
 - `Animals/zoo_manatee` `16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39`
 - `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
