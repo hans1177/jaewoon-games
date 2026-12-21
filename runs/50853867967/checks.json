@@ -1,29 +1,29 @@
 {
-  "runId": "50839729809",
+  "runId": "50853867967",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-  "scriptSha256": "766f5b31a7e5b578deba22394d28f8ec59ac500577e6e7cc8823739017869e8d",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
+  "scriptSha256": "b2a58bf8ae3bc1874ac41d1268feaf1b4c12514d92e55440cb1f527becffe5bc",
   "portBatch": null,
-  "sourceRevision": "08220c093e64721b04499ee292149f21c16b9b8c",
+  "sourceRevision": "c260f41db3694ebdd19d745610393be804bbb30c",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50839729809",
+    "name": "studio-frames-50853867967",
     "retentionDays": 1,
-    "runId": "50839729809"
+    "runId": "50853867967"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "08220c093e64721b04499ee292149f21c16b9b8c",
+  "mainShaAtArchive": "c260f41db3694ebdd19d745610393be804bbb30c",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 44,
-    "completedSteps": 44,
+    "plannedSteps": 34,
+    "completedSteps": 34,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 9,
-    "capturedFrames": 9,
+    "plannedFrames": 8,
+    "capturedFrames": 8,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "08220c093e64721b04499ee292149f21c16b9b8c",
+    "sourceRevision": "c260f41db3694ebdd19d745610393be804bbb30c",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -53,7 +53,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "4ac716f695e23fdc8bb1c87e6b08c1a2134e9cbc",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
         "requirement": "시설 메뉴 실제 전환",
         "marker": "QA_REAL_TAB_CLICK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -73,7 +73,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "4ac716f695e23fdc8bb1c87e6b08c1a2134e9cbc",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
         "requirement": "메뉴 도크와 탭 도달성",
         "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -413,7 +413,7 @@
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -434,10 +434,13 @@
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "sail-caravel-royal",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sail-caravel-royal-0.jpg",
+        "sail-caravel-royal-other-0.jpg"
+      ]
     },
     {
       "step": 7,
@@ -456,10 +459,10 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "galleon-carronade-p3-side",
+      "name": "sail-caravel-royal-other",
       "status": "PASS",
       "screenshots": [
-        "galleon-carronade-p3-side-0.jpg"
+        "sail-caravel-royal-other-0.jpg"
       ]
     },
     {
@@ -478,49 +481,50 @@
     },
     {
       "step": 12,
-      "type": "capture",
-      "name": "galleon-carronade-p3-other",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-carronade-p3-other-0.jpg"
-      ]
-    },
-    {
-      "step": 13,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 14,
+      "step": 13,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
+      "step": 14,
       "type": "capture",
-      "name": "galleon-carronade-p3-gun",
+      "name": "sail-dhow-sea_lord",
       "status": "PASS",
       "screenshots": [
-        "galleon-carronade-p3-gun-0.jpg"
+        "sail-dhow-sea_lord-0.jpg",
+        "sail-dhow-sea_lord-other-0.jpg"
       ]
     },
     {
-      "step": 16,
+      "step": 15,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "sail-dhow-sea_lord-other",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sail-dhow-sea_lord-other-0.jpg"
+      ]
     },
     {
       "step": 18,
@@ -545,79 +549,81 @@
     },
     {
       "step": 21,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "wait",
+      "type": "capture",
+      "name": "sail-galleon-templar",
+      "status": "PASS",
+      "screenshots": [
+        "sail-galleon-templar-0.jpg",
+        "sail-galleon-templar-other-0.jpg"
+      ]
+    },
+    {
+      "step": 23,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 23,
-      "type": "capture",
-      "name": "galleon-culverin-p2-side",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-culverin-p2-side-0.jpg"
-      ]
-    },
-    {
       "step": 24,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "wait",
+      "type": "capture",
+      "name": "sail-galleon-templar-other",
+      "status": "PASS",
+      "screenshots": [
+        "sail-galleon-templar-other-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 26,
-      "type": "capture",
-      "name": "galleon-culverin-p2-other",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-culverin-p2-other-0.jpg"
-      ]
-    },
-    {
       "step": 27,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 29,
-      "type": "capture",
-      "name": "galleon-culverin-p2-gun",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-culverin-p2-gun-0.jpg"
-      ]
-    },
-    {
-      "step": 30,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "sail-treasure_ship-navigator",
+      "status": "PASS",
+      "screenshots": [
+        "sail-treasure_ship-navigator-0.jpg",
+        "sail-treasure_ship-navigator-other-0.jpg"
+      ]
     },
     {
       "step": 31,
@@ -628,325 +634,212 @@
     },
     {
       "step": 32,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 33,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
       "type": "capture",
-      "name": "galleon-steam_gun-p1-side",
+      "name": "sail-treasure_ship-navigator-other",
       "status": "PASS",
       "screenshots": [
-        "galleon-steam_gun-p1-side-0.jpg"
-      ]
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "capture",
-      "name": "galleon-steam_gun-p1-other",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-steam_gun-p1-other-0.jpg"
-      ]
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "capture",
-      "name": "galleon-steam_gun-p1-gun",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-steam_gun-p1-gun-0.jpg"
+        "sail-treasure_ship-navigator-other-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "galleon-carronade-p3-gun-0.jpg",
-      "sha256": "b660884efcea6fc6b119acc1f545242022f75d8254a289dcd26b86eecdccfc3e",
+      "name": "sail-caravel-royal-0.jpg",
+      "sha256": "9d5ea563dd3ca147a3433c8f6d94aaa93a4fe14f42e87cd7a227bc8bf82f528f",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-carronade-p3-gun-0.jpg",
-        "sha256": "cdbbf8b3a759711075a72614d19aa94d107a1f895cd16f726ce34f567e9cbefd",
+        "runId": "50846952443",
+        "name": "sail-caravel-royal-0.jpg",
+        "sha256": "e986c4207813619a18bb3a81f92cc186eb126ba104b604f3ae03b43ee52204c5",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
     },
     {
-      "name": "galleon-carronade-p3-other-0.jpg",
-      "sha256": "ea6b86a42b1c09892d0492f3427e8072cfbbafdb5bc9b50db2a47e830013e85a",
+      "name": "sail-caravel-royal-other-0.jpg",
+      "sha256": "6e50cfe6b550c0fdf05d0e25e6e822cd2531da669c5617733ac8fa23ac77a73d",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-carronade-p3-other-0.jpg",
-        "sha256": "01a601f147184cb9e32be34a2c7d613929c11f8aa020eb46b8a9cfc3436a18b5",
+        "runId": "50846952443",
+        "name": "sail-caravel-royal-other-0.jpg",
+        "sha256": "3fc952e449bb03b3c3d72ef97b9c040c4e4a1c234a08fe76c5b678aa4fa456f9",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
     },
     {
-      "name": "galleon-carronade-p3-side-0.jpg",
-      "sha256": "80e56c835fcf1d445fbe6c162a712b86dd0499c63d10662eefaf69ee91a4a8bd",
+      "name": "sail-dhow-sea_lord-0.jpg",
+      "sha256": "6211d08b504c10925b70182d9492f57a71dacd7e012b227f23ae8862591d66f0",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-carronade-p3-side-0.jpg",
-        "sha256": "f54e4c21d635120d8e3aa602b2b6ca2e0c3749a5b7ad1379897ca0333d80571a",
+        "runId": "50846952443",
+        "name": "sail-dhow-sea_lord-0.jpg",
+        "sha256": "385bb417efb9631b9b61c7a45ce8ca7cf3eceee9b94d9311761b209f228768ff",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
     },
     {
-      "name": "galleon-culverin-p2-gun-0.jpg",
-      "sha256": "793835102258665100917b4c697cd21f3ecb1fe385ef91c147a267cb0d13bdcf",
+      "name": "sail-dhow-sea_lord-other-0.jpg",
+      "sha256": "0d0f04cb30ee806e0907971f1b639f4c3578cf29cbbc7876e0a95e61b6035934",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-culverin-p2-gun-0.jpg",
-        "sha256": "688a2699110882da391e2fad9009efc33a31a077d5f8b0429a159494e37fcc28",
+        "runId": "50846952443",
+        "name": "sail-dhow-sea_lord-other-0.jpg",
+        "sha256": "4a7bbe0a28ebb230a0648dfde7d27a55113ebbfaf9f293b1c9904246eb93111b",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
     },
     {
-      "name": "galleon-culverin-p2-other-0.jpg",
-      "sha256": "86c5eb1fd4cb2e1cd5e7ee6415e9a3176e2f3ad2c39ee4b7c6ac6469623199d0",
-      "comparison": "CHANGED_BYTES",
+      "name": "sail-galleon-templar-0.jpg",
+      "sha256": "262176287ad49952dcc8d9326b7e55f07d103be328aa2d0c5989082f2a547bd3",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-culverin-p2-other-0.jpg",
-        "sha256": "3fbfd4d6413ca2df3550a8173cc405eeae3caf376fbe93dd779ca09f142312b4",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
     },
     {
-      "name": "galleon-culverin-p2-side-0.jpg",
-      "sha256": "68afd843f79771fb54b603abd701203247c3857560c957b6aa0a911921349d73",
-      "comparison": "CHANGED_BYTES",
+      "name": "sail-galleon-templar-other-0.jpg",
+      "sha256": "411f21c985ecbc09f5ea02fb6a5ffde2c5e9d50d02fac14cc2e439fb1d375c08",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-culverin-p2-side-0.jpg",
-        "sha256": "403aee453956b1458284e2b571fb1d8e4de9d7b88894a717e9ca640792d49d2e",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
     },
     {
-      "name": "galleon-steam_gun-p1-gun-0.jpg",
-      "sha256": "42e20f1fb38129e7d307658ecc5cb7dad2481b5ab1f224a48ec3d46976d3b9b1",
+      "name": "sail-treasure_ship-navigator-0.jpg",
+      "sha256": "55b52b7966674daf1418475c967b0dbc83d7ccb9bc38ed9ba80eb2a71f909ba9",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-steam_gun-p1-gun-0.jpg",
-        "sha256": "9dae1b07bd28227b54a1f9347299152c052027fdbc9359674025480a71091ddc",
+        "runId": "50846952443",
+        "name": "sail-treasure_ship-navigator-0.jpg",
+        "sha256": "b5716ea9f4ca06f63bfbd93d94955c5f87a2d4d71a3c3a73b6a14bd612c98afe",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
     },
     {
-      "name": "galleon-steam_gun-p1-other-0.jpg",
-      "sha256": "21466ebcabaf58c23d4a361d48f05233de1e9e5c64faac9e48addeb5b0a7d18b",
+      "name": "sail-treasure_ship-navigator-other-0.jpg",
+      "sha256": "3ec86929aa4fdda3bb35712638f6872c372012a787a8d87e7d521a030fdf34af",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-steam_gun-p1-other-0.jpg",
-        "sha256": "af1c64538ff7c6d06a07a0743bc8d2f7693029d6573f01a9ec58ba87eaad492d",
+        "runId": "50846952443",
+        "name": "sail-treasure_ship-navigator-other-0.jpg",
+        "sha256": "9e4f7539fe947730f726598dc166ffcfe2942570f2bf19dd209bb346ec52738a",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
-    },
-    {
-      "name": "galleon-steam_gun-p1-side-0.jpg",
-      "sha256": "3e3084c2b695c19e12e0af4a842ea1d92b20e76b46a3ec00e08955918c5e1c24",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "50833863229",
-        "name": "galleon-steam_gun-p1-side-0.jpg",
-        "sha256": "2eb8513e4089eb19a0998b68da8fb5ca0dff15e274ad40bf2cd5d66e9d18217c",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50833863229"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50839729809"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50853867967"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 9,
+    "checked": 8,
     "invalid": 0,
-    "uniqueImages": 9,
+    "uniqueImages": 8,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "galleon-carronade-p3-gun-0.jpg",
-        "bytes": 333517,
+        "name": "sail-caravel-royal-0.jpg",
+        "bytes": 318392,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-carronade-p3-other-0.jpg",
-        "bytes": 414189,
+        "name": "sail-caravel-royal-other-0.jpg",
+        "bytes": 366217,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-carronade-p3-side-0.jpg",
-        "bytes": 397373,
+        "name": "sail-dhow-sea_lord-0.jpg",
+        "bytes": 324806,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-culverin-p2-gun-0.jpg",
-        "bytes": 116605,
+        "name": "sail-dhow-sea_lord-other-0.jpg",
+        "bytes": 365849,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-culverin-p2-other-0.jpg",
-        "bytes": 420210,
+        "name": "sail-galleon-templar-0.jpg",
+        "bytes": 315746,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-culverin-p2-side-0.jpg",
-        "bytes": 368686,
+        "name": "sail-galleon-templar-other-0.jpg",
+        "bytes": 387820,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-steam_gun-p1-gun-0.jpg",
-        "bytes": 126478,
+        "name": "sail-treasure_ship-navigator-0.jpg",
+        "bytes": 358177,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-steam_gun-p1-other-0.jpg",
-        "bytes": 421988,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "galleon-steam_gun-p1-side-0.jpg",
-        "bytes": 370599,
+        "name": "sail-treasure_ship-navigator-other-0.jpg",
+        "bytes": 362995,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -955,5 +848,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50833863229"
+  "previousRunId": "50846952443"
 }

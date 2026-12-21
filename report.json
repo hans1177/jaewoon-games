@@ -1,110 +1,110 @@
 {
- "sourceRevision": "c257624371dc63aed68a4f21ffd5bb6a73201f10",
+ "sourceRevision": "c260f41db3694ebdd19d745610393be804bbb30c",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+   "out": "bound\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+   "out": "SAIL_BUILT caravel\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+   "out": "SAIL_RESULT caravel key=caravel|navy/bordure:gold|crown:gold:50:38:30:0|sun:gold:50:64:25:0 meshes=1 ensign=1\ntext"
   },
   {
    "step": 6,
-   "ctx": "Client",
-   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+   "capture": "sail-caravel-royal",
+   "files": 1
   },
   {
    "step": 7,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "SAIL_SHOT2\ntext"
   },
   {
-   "step": 8,
-   "ctx": "Client",
-   "out": "OUTFIT harbor_evening diag=wardrobe_LowerTorso_olive_brocade mat=Plastic tex=false sa=false mv=false rgb=163,162,165 ok=true msg=의상을 입었어요. worn=harbor_evening admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+   "step": 9,
+   "capture": "sail-caravel-royal-other",
+   "files": 1
   },
   {
    "step": 10,
    "ctx": "Client",
-   "out": "CAM full\ntext"
+   "out": "SAIL_BUILT dhow\ntext"
   },
   {
    "step": 12,
-   "capture": "outfit-harbor-front",
-   "files": 1
+   "ctx": "Client",
+   "out": "SAIL_RESULT dhow key=dhow|teal/bend:white|trident:gold:50:50:45:0 meshes=1 ensign=1\ntext"
   },
   {
-   "step": 13,
-   "ctx": "Client",
-   "out": "CAM upper\ntext"
+   "step": 14,
+   "capture": "sail-dhow-sea_lord",
+   "files": 1
   },
   {
    "step": 15,
-   "capture": "outfit-harbor-upper",
-   "files": 1
+   "ctx": "Client",
+   "out": "SAIL_SHOT2\ntext"
   },
   {
-   "step": 16,
-   "ctx": "Client",
-   "out": "CAM back\ntext"
+   "step": 17,
+   "capture": "sail-dhow-sea_lord-other",
+   "files": 1
   },
   {
    "step": 18,
-   "capture": "outfit-harbor-back",
+   "ctx": "Client",
+   "out": "SAIL_BUILT galleon\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "SAIL_RESULT galleon key=galleon|white/cross:red meshes=0 ensign=1\ntext"
+  },
+  {
+   "step": 22,
+   "capture": "sail-galleon-templar",
    "files": 1
-  },
-  {
-   "step": 19,
-   "ctx": "Client",
-   "out": "OUTFIT_DYE ok=true msg=진홍으로 물들였어요. attr=odye_crimson\ntext"
-  },
-  {
-   "step": 21,
-   "ctx": "Client",
-   "out": "CAM full\ntext"
   },
   {
    "step": 23,
-   "capture": "outfit-harbor-crimson",
-   "files": 1
-  },
-  {
-   "step": 24,
    "ctx": "Client",
-   "out": "OUTFIT_UNDYE ok=true\ntext"
+   "out": "SAIL_SHOT2\ntext"
   },
   {
    "step": 25,
-   "ctx": "Client",
-   "out": "OUTFIT admiral_dress ok=false msg=보유한 의상만 착용할 수 있어요. worn=harbor_evening admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+   "capture": "sail-galleon-templar-other",
+   "files": 1
   },
   {
    "step": 26,
    "ctx": "Client",
-   "out": "OUTFIT default ok=true msg=기본 선장 의상으로 돌아갔어요. worn=nil admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+   "out": "SAIL_BUILT treasure_ship\ntext"
   },
   {
    "step": 28,
    "ctx": "Client",
-   "out": "CAM default\ntext"
+   "out": "SAIL_RESULT treasure_ship key=treasure_ship|cream/chief:navy|compass_rose:navy:50:58:40:0 meshes=1 ensign=2\ntext"
   },
   {
    "step": 30,
-   "capture": "outfit-default-front",
+   "capture": "sail-treasure_ship-navigator",
    "files": 1
   },
   {
    "step": 31,
    "ctx": "Client",
-   "out": "OUTFIT_RESET\ntext"
+   "out": "SAIL_SHOT2\ntext"
+  },
+  {
+   "step": 33,
+   "capture": "sail-treasure_ship-navigator-other",
+   "files": 1
   }
  ],
  "errors": [],
@@ -113,162 +113,172 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35014
+   "elapsedMs": 35005
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 9191
+   "elapsedMs": 76
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 28083
+   "elapsedMs": 6784
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 12002
+   "elapsedMs": 6002
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 1364
+   "elapsedMs": 81
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 3008
+   "elapsedMs": 1506
   },
   {
    "step": 6,
-   "type": "luau",
-   "elapsedMs": 159
+   "type": "capture",
+   "elapsedMs": 1331
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 2098
+   "elapsedMs": 78
   },
   {
    "step": 8,
-   "type": "luau",
-   "elapsedMs": 4428
+   "type": "wait",
+   "elapsedMs": 1509
   },
   {
    "step": 9,
-   "type": "wait",
-   "elapsedMs": 3010
+   "type": "capture",
+   "elapsedMs": 1360
   },
   {
    "step": 10,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 6346
   },
   {
    "step": 11,
    "type": "wait",
-   "elapsedMs": 1211
+   "elapsedMs": 6013
   },
   {
    "step": 12,
-   "type": "capture",
-   "elapsedMs": 1461
+   "type": "luau",
+   "elapsedMs": 102
   },
   {
    "step": 13,
-   "type": "luau",
-   "elapsedMs": 80
+   "type": "wait",
+   "elapsedMs": 1508
   },
   {
    "step": 14,
-   "type": "wait",
-   "elapsedMs": 1210
+   "type": "capture",
+   "elapsedMs": 1378
   },
   {
    "step": 15,
-   "type": "capture",
-   "elapsedMs": 1273
+   "type": "luau",
+   "elapsedMs": 151
   },
   {
    "step": 16,
-   "type": "luau",
-   "elapsedMs": 98
+   "type": "wait",
+   "elapsedMs": 1511
   },
   {
    "step": 17,
-   "type": "wait",
-   "elapsedMs": 1202
+   "type": "capture",
+   "elapsedMs": 1512
   },
   {
    "step": 18,
-   "type": "capture",
-   "elapsedMs": 1355
+   "type": "luau",
+   "elapsedMs": 9040
   },
   {
    "step": 19,
-   "type": "luau",
-   "elapsedMs": 3294
+   "type": "wait",
+   "elapsedMs": 6013
   },
   {
    "step": 20,
-   "type": "wait",
-   "elapsedMs": 1500
+   "type": "luau",
+   "elapsedMs": 120
   },
   {
    "step": 21,
-   "type": "luau",
-   "elapsedMs": 137
+   "type": "wait",
+   "elapsedMs": 1507
   },
   {
    "step": 22,
-   "type": "wait",
-   "elapsedMs": 1210
+   "type": "capture",
+   "elapsedMs": 1374
   },
   {
    "step": 23,
-   "type": "capture",
-   "elapsedMs": 1240
+   "type": "luau",
+   "elapsedMs": 89
   },
   {
    "step": 24,
-   "type": "luau",
-   "elapsedMs": 1399
+   "type": "wait",
+   "elapsedMs": 1505
   },
   {
    "step": 25,
-   "type": "luau",
-   "elapsedMs": 4514
+   "type": "capture",
+   "elapsedMs": 1373
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 4432
+   "elapsedMs": 7717
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 6006
   },
   {
    "step": 28,
    "type": "luau",
-   "elapsedMs": 213
+   "elapsedMs": 113
   },
   {
    "step": 29,
    "type": "wait",
-   "elapsedMs": 1210
+   "elapsedMs": 1501
   },
   {
    "step": 30,
    "type": "capture",
-   "elapsedMs": 1694
+   "elapsedMs": 1216
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 96
+   "elapsedMs": 100
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 1514
+  },
+  {
+   "step": 33,
+   "type": "capture",
+   "elapsedMs": 1465
   }
  ],
  "consoleCapture": {
@@ -278,28 +288,28 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 32,
-  "completedSteps": 32,
+  "plannedSteps": 34,
+  "completedSteps": 34,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 5,
-  "capturedFrames": 5,
+  "plannedFrames": 8,
+  "capturedFrames": 8,
   "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-3844",
-  "sourceRevision": "c257624371dc63aed68a4f21ffd5bb6a73201f10",
-  "startedAt": "2026-12-21T16:54:27.442Z",
-  "endedAt": "2026-12-21T16:56:37.938Z",
-  "durationSeconds": 130.7,
+  "recordingId": "studio-window-22376",
+  "sourceRevision": "c260f41db3694ebdd19d745610393be804bbb30c",
+  "startedAt": "2026-12-21T17:07:38.455Z",
+  "endedAt": "2026-12-21T17:09:32.092Z",
+  "durationSeconds": 113.95,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "26050/1307",
-  "bytes": 7713576,
-  "sha256": "ddff448e16619515438a52abfbf777dfe5098af90bf9b66a473fced193d26939",
+  "frameRate": "45360/2279",
+  "bytes": 22689140,
+  "sha256": "d4eb62f0a114bc44034c657d74e202da5fe07f7756a9248c7c958b815d9627b7",
   "file": "studio-review.mp4",
   "markers": [
    {
@@ -312,206 +322,205 @@
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.741
+    "seconds": 35.732
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 44.932
+    "seconds": 35.808
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 73.015
+    "seconds": 42.592
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 85.017
+    "seconds": 48.594
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 86.381
+    "seconds": 48.675
    },
    {
     "step": 6,
-    "type": "luau",
-    "name": "",
-    "seconds": 89.389
+    "type": "capture",
+    "name": "sail-caravel-royal",
+    "seconds": 50.181
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 89.548
+    "seconds": 51.512
    },
    {
     "step": 8,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 91.651
+    "seconds": 51.593
    },
    {
     "step": 9,
-    "type": "wait",
-    "name": "",
-    "seconds": 96.079
+    "type": "capture",
+    "name": "sail-caravel-royal-other",
+    "seconds": 53.102
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 99.089
+    "seconds": 54.462
    },
    {
     "step": 11,
     "type": "wait",
     "name": "",
-    "seconds": 99.162
+    "seconds": 60.808
    },
    {
     "step": 12,
-    "type": "capture",
-    "name": "outfit-harbor-front",
-    "seconds": 100.373
+    "type": "luau",
+    "name": "",
+    "seconds": 66.821
    },
    {
     "step": 13,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 101.834
+    "seconds": 66.923
    },
    {
     "step": 14,
-    "type": "wait",
-    "name": "",
-    "seconds": 101.914
+    "type": "capture",
+    "name": "sail-dhow-sea_lord",
+    "seconds": 68.431
    },
    {
     "step": 15,
-    "type": "capture",
-    "name": "outfit-harbor-upper",
-    "seconds": 103.124
+    "type": "luau",
+    "name": "",
+    "seconds": 69.809
    },
    {
     "step": 16,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 104.397
+    "seconds": 69.96
    },
    {
     "step": 17,
-    "type": "wait",
-    "name": "",
-    "seconds": 104.495
+    "type": "capture",
+    "name": "sail-dhow-sea_lord-other",
+    "seconds": 71.471
    },
    {
     "step": 18,
-    "type": "capture",
-    "name": "outfit-harbor-back",
-    "seconds": 105.697
+    "type": "luau",
+    "name": "",
+    "seconds": 72.983
    },
    {
     "step": 19,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 107.052
+    "seconds": 82.023
    },
    {
     "step": 20,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 110.346
+    "seconds": 88.036
    },
    {
     "step": 21,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 111.846
+    "seconds": 88.156
    },
    {
     "step": 22,
-    "type": "wait",
-    "name": "",
-    "seconds": 111.983
+    "type": "capture",
+    "name": "sail-galleon-templar",
+    "seconds": 89.663
    },
    {
     "step": 23,
-    "type": "capture",
-    "name": "outfit-harbor-crimson",
-    "seconds": 113.193
+    "type": "luau",
+    "name": "",
+    "seconds": 91.037
    },
    {
     "step": 24,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 114.433
+    "seconds": 91.126
    },
    {
     "step": 25,
-    "type": "luau",
-    "name": "",
-    "seconds": 115.832
+    "type": "capture",
+    "name": "sail-galleon-templar-other",
+    "seconds": 92.631
    },
    {
     "step": 26,
     "type": "luau",
     "name": "",
-    "seconds": 120.346
+    "seconds": 94.004
    },
    {
     "step": 27,
     "type": "wait",
     "name": "",
-    "seconds": 124.778
+    "seconds": 101.721
    },
    {
     "step": 28,
     "type": "luau",
     "name": "",
-    "seconds": 127.282
+    "seconds": 107.727
    },
    {
     "step": 29,
     "type": "wait",
     "name": "",
-    "seconds": 127.495
+    "seconds": 107.84
    },
    {
     "step": 30,
     "type": "capture",
-    "name": "outfit-default-front",
-    "seconds": 128.705
+    "name": "sail-treasure_ship-navigator",
+    "seconds": 109.341
    },
    {
     "step": 31,
     "type": "luau",
     "name": "",
-    "seconds": 130.399
+    "seconds": 110.557
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 110.657
+   },
+   {
+    "step": 33,
+    "type": "capture",
+    "name": "sail-treasure_ship-navigator-other",
+    "seconds": 112.171
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_bakery",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_dock_shed",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_lighthouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_market_stalls",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_school",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_temple",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_warehouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_well",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_house_1",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_house_2",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_workshop_rice",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=osaka level=3 unique=66 sceneryExpected=7 sceneryFailed=1 missingLandmark=osaka_landmark_base"
- ],
+ "assetDemandObservations": [],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,
