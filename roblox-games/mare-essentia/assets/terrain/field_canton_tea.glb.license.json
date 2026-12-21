@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 120464,
+  "triangles": 2399,
+  "sourceSha256": "06cea68db86e2882b10b3cd3b1200ac337c1505ecc3e862120a8519dda1a9767",
+  "sha256": "06cea68db86e2882b10b3cd3b1200ac337c1505ecc3e862120a8519dda1a9767",
+  "sourceGitBlobSha1": "e785df40b31bbe085a1ed8465d1b6b8d47a16740",
+  "targetAssetKey": "Terrain/field_canton_tea",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "7829a967b4599ef9ef7e8870a9b7123b47aa3d27",
+  "workflowRun": "50876327085",
+  "params": {
+    "archetype": "fields",
+    "palette": "temperate",
+    "crop": "tea",
+    "coast": null,
+    "seed": 5774
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 120464,
+    "autofix": ""
+  },
+  "externalSources": []
+}
