@@ -26,4 +26,8 @@ return {
 	{facility="scholar",port="calicut",quest="q_side_calicut_drain_1",journal="discovery:local_calicut_drain",category="explore",site="calicut_pepper",card="bot_pepper_vine",
 		title="학자의 메모 · 비가 그친 뒤의 젖은 밭",
 		line="비가 그쳤는데 아래쪽 후추밭만 물에 잠겼대요. 지지나무를 베기 전에 덩굴이 묶인 자리와 물이 닿은 곳부터 확인해 주세요."},
+	{facility="guild",port="seville",quest="q_side_seville_watermark_1",journal="discovery:local_seville_watermark",category="history",site="auto_language_seville_low",card="lang_translation",
+		title="세비야 길드 서기의 번역 메모 · 물금이 두 개 난 장부",line="“물 높이라고만 옮겼는데, 하나는 배 옆에, 하나는 강둑에 그은 눈금이었소.” 세비야 문서 보관소에서 두 표기의 번역 기록을 먼저 확인해요."},
+	{facility="scholar",port="amsterdam",quest="q_side_amsterdam_waterline_1",journal="discovery:local_amsterdam_waterline",category="history",site="auto_relic_amsterdam_low",card="relic_hourglass",
+		title="암스테르담 학자의 관측 메모 · 한밤중의 빈 모래시계",line="“모래가 다 떨어진 건 맞아도 한 번인지 두 번인지는 모릅니다.” 암스테르담 유물 조사에서 모래시계 기록을 먼저 읽어요."},
 }
