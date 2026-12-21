@@ -18,8 +18,7 @@ on:
         required: false
         default: false
         type: boolean
-  pull_request:
-    paths: ['tools/vibe_animal.py', '.github/workflows/vibe-animals.yml']
+  # 검사 최소화(2026-12-22 오너): 생성기 PR마다 블렌더 전체 생성을 돌리지 않는다. 수동·정기 실행에서 같은 검수를 한다.
 permissions:
   contents: read
 concurrency:
