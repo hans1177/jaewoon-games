@@ -865,7 +865,7 @@ def resident_inventory(argv):
  blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
  blocked_hashes={h for row in blocked for h in row.get('sha256',[])}
  learning_revision,learning_by_sha=read_verified_fit_experience(args.learning_root)
- rows=[]; jobs=[]; seen=set()
+ rows=[]; jobs=[]; duplicate_rows=[]; seen={}
  for folder in (game/'assets'/'people',game/'assets'/'inbox'/'People',game/'assets'/'inbox-hold'/'People'):
   if not folder.is_dir() or folder.is_symlink():continue
   for src in sorted(folder.glob('*.glb')):
@@ -873,7 +873,15 @@ def resident_inventory(argv):
    key=src.relative_to(root).as_posix()
    proof=src.with_suffix('.glb.license.json')
    stem=src.stem
-   kind=('SHOE' if re.search(r'boot|shoe|sandal',stem) else 'HAT' if re.search(r'hat|cap|turban|headcloth|gele',stem) else 'BEARD' if re.search(r'beard|mustache|goatee',stem) else 'HAIR' if stem.startswith('hair_') else 'ACCESSORY' if stem.startswith('acc_') else 'CLOTHING')
+   # Route by the authored family before checking its slot tokens. In particular,
+   # "captain" is not "cap", and hair must not be sent to the hat fitter.
+   tokens=set(stem.split('_')[1:])
+   if stem.startswith('outfit_'):
+    kind='SHOE' if tokens & {'boot','boots','shoe','shoes','sandal','sandals','geta','zori'} else 'CLOTHING'
+   elif stem.startswith('hair_'):
+    kind='BEARD' if tokens & {'beard','mustache','goatee'} else 'HAIR'
+   else:
+    kind='HAT' if tokens & {'hat','hats','furhat','cap','caps','turban','headcloth','gele','bonnet','tricorn','gat','sakkat','kasa','kofia','kokoshnik','guanmao'} else 'ACCESSORY'
    row={'source':key,'kind':kind,'nativeWearVerified':False,'registrationApproved':False}
    rows.append(row)
    if src.is_symlink() or not proof.is_file() or proof.is_symlink() or src.stat().st_size>20*1024*1024 or proof.stat().st_size>256*1024:
@@ -893,8 +901,10 @@ def resident_inventory(argv):
    if subprocess.run(['git','ls-files','--error-unmatch',key,proof.relative_to(root).as_posix()],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
     row['status']='HOLD_UNTRACKED';continue
    if blob in prepared:row['status']='EXISTING_FIT_CANDIDATE';continue
-   if sha in seen:row['status']='DUPLICATE_SOURCE';continue
-   seen.add(sha)
+   if sha in seen:
+    row['status']='DUPLICATE_SOURCE'; row['duplicateOf']=seen[sha]
+    duplicate_rows.append(row);continue
+   seen[sha]=key
    row['status']='PENDING_OFFICIAL_FIT'
    lessons=learning_by_sha.get(sha,[])
    row['learningEvidenceIds']=[x['id'] for x in lessons][:16]
@@ -970,10 +980,13 @@ def resident_inventory(argv):
    recovered=retried-len(unresolved)
   for _,row,_ in unresolved:
    row['status']='HOLD_MEASUREMENT_FAILED';row['measurementOutcome']='UNRESOLVED'
- for src,row in jobs:
+ # Share the measured geometry, not the source's category, route or approval.
+ # Every alias passed its own proof and block-list checks above; no new Blender job.
+ for row in [row for _,row in jobs]+duplicate_rows:
   measured=measured_by_sha.get(row['sourceSha256'])
   if measured is None:continue
   row.pop('measurementFailureCause',None)
+  if row['status']=='DUPLICATE_SOURCE':row['measurementOutcome']='DUPLICATE_MEASUREMENT_REUSED'
   row['meshCount']=len(measured['meshes'])
   row['vertices']=sum(m['vertices'] for m in measured['meshes'])
   row['boneCount']=len(measured['bones'])
