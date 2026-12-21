@@ -1214,8 +1214,6 @@ jobs:
                   else:
                       print('CARD_DROPBOX_SOURCE_RECEIPT_ON_MAIN',card)
                   continue
-              if batch and not first_registration:
-                  break # Replacements and UI remain on the existing singleton lane.
               old_raw = b''
               if first_registration:
                   # 신규 카드도 기존 승인 후보 통로를 이용하며 기존 파일이나 번호는 덮어쓰지 않는다.
@@ -1233,6 +1231,10 @@ jobs:
                   if hashlib.sha256(old_raw).hexdigest()!=review['replacesSha256']:
                       print('CARD_DROPBOX_REGISTERED_BYTES_CHANGED',card)
                       continue
+                  if batch:
+                      # Only an eligible replacement reserves the singleton lane.
+                      # Stale already-registered keys must not cut a new-image batch short.
+                      break
               # 화면 원화는 실제 등록 중인 256색 PNG의 교체만 허용한다.
               if ui and (previous.get('source')!=str(target) or old_raw[:8]!=b'\x89PNG\r\n\x1a\n' or len(old_raw)<26 or old_raw[12:16]!=b'IHDR' or old_raw[25]!=3):
                   raise SystemExit('CARD_DROPBOX_UI_REGISTERED_INDEXED_REQUIRED:'+card)
