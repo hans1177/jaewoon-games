@@ -120,6 +120,7 @@ return {
 	["CardArt/af_33"] = 105960651946811,
 	["CardArt/af_34"] = 132227915959718,
 	["CardArt/af_35"] = 136922175611678,
+	["CardArt/af_36"] = 122528275437474,
 	["CardArt/af_ahmad_baba_1615"] = 96021414320301,
 	["CardArt/af_kilwa_mosque_vaults"] = 136912215937552,
 	["CardArt/af_sahel_justice_manuscript"] = 75421687405619,
