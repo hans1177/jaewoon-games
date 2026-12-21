@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "50873377866",
+    "runId": "50884552451",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
     "portBatch": null,
-    "at": "2026-12-21T18:57:12.373Z",
-    "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
+    "at": "2026-12-21T19:54:22.114Z",
+    "sourceRevision": "f1c8836f9b320d01731738f4aed45395f1f6c93c",
     "captureArtifact": {
-      "name": "studio-frames-50873377866",
+      "name": "studio-frames-50884552451",
       "retentionDays": 1,
-      "runId": "50873377866"
+      "runId": "50884552451"
     },
     "result": "PASS",
-    "frames": 8,
-    "changedFrames": 8,
+    "frames": 9,
+    "changedFrames": 9,
     "summary": {
-      "plannedSteps": 34,
-      "completedSteps": 34,
+      "plannedSteps": 44,
+      "completedSteps": 44,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 8,
-      "capturedFrames": 8,
+      "plannedFrames": 9,
+      "capturedFrames": 9,
       "abortedEarly": false
     },
-    "path": "runs/50873377866"
+    "path": "runs/50884552451"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "50884552451",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
+      "portBatch": null,
+      "at": "2026-12-21T19:54:22.114Z",
+      "sourceRevision": "f1c8836f9b320d01731738f4aed45395f1f6c93c",
+      "captureArtifact": {
+        "name": "studio-frames-50884552451",
+        "retentionDays": 1,
+        "runId": "50884552451"
+      },
+      "result": "PASS",
+      "frames": 9,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 44,
+        "completedSteps": 44,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 9,
+        "capturedFrames": 9,
+        "abortedEarly": false
+      },
+      "path": "runs/50884552451"
+    },
     {
       "runId": "50873377866",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50855625310"
-    },
-    {
-      "runId": "50851258703",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
-      "portBatch": null,
-      "at": "2026-12-21T16:57:23.772Z",
-      "sourceRevision": "c257624371dc63aed68a4f21ffd5bb6a73201f10",
-      "captureArtifact": {
-        "name": "studio-frames-50851258703",
-        "retentionDays": 1,
-        "runId": "50851258703"
-      },
-      "result": "PASS",
-      "frames": 5,
-      "changedFrames": 4,
-      "summary": {
-        "plannedSteps": 32,
-        "completedSteps": 32,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 5,
-        "capturedFrames": 5,
-        "abortedEarly": false
-      },
-      "path": "runs/50851258703"
     },
     {
       "runId": "50194232188",

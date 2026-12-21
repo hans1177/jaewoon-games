@@ -1,5 +1,5 @@
 {
- "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
+ "sourceRevision": "f1c8836f9b320d01731738f4aed45395f1f6c93c",
  "log": [
   {
    "step": 1,
@@ -9,101 +9,151 @@
   {
    "step": 2,
    "ctx": "Client",
-   "out": "SAIL_BUILT caravel\ntext"
+   "out": "KIT_POLL carronade ready=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "KIT_POLL carronade ready=true\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "SAIL_RESULT caravel key=caravel|navy/bordure:gold|crown:gold:50:38:30:0|sun:gold:50:64:25:0 meshes=1 ensign=1\ntext"
+   "out": "KIT_BUILT carronade\ntext"
   },
   {
    "step": 6,
-   "capture": "sail-caravel-royal",
-   "files": 1
+   "ctx": "Client",
+   "out": "KIT_RESULT carronade key=galleon:carronade:3 parts=74 guns=36 plates=1 hidden=1 lids=36 trims=1 stars=4 v2=true gun=0.52x0.57x1.30 ship=52.0x44.5x19.8\ntext"
   },
   {
    "step": 7,
    "ctx": "Client",
-   "out": "SAIL_SHOT2\ntext"
+   "out": "SHOT\ntext"
   },
   {
    "step": 9,
-   "capture": "sail-caravel-royal-other",
+   "capture": "galleon-carronade-p3-side",
    "files": 1
   },
   {
    "step": 10,
    "ctx": "Client",
-   "out": "SAIL_BUILT dhow\ntext"
+   "out": "SHOT3\ntext"
   },
   {
    "step": 12,
-   "ctx": "Client",
-   "out": "SAIL_RESULT dhow key=dhow|teal/bend:white|trident:gold:50:50:45:0 meshes=1 ensign=1\ntext"
+   "capture": "galleon-carronade-p3-other",
+   "files": 1
   },
   {
-   "step": 14,
-   "capture": "sail-dhow-sea_lord",
-   "files": 1
+   "step": 13,
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
   },
   {
    "step": 15,
+   "capture": "galleon-carronade-p3-gun",
+   "files": 1
+  },
+  {
+   "step": 16,
    "ctx": "Client",
-   "out": "SAIL_SHOT2\ntext"
+   "out": "KIT_POLL culverin ready=true\ntext"
   },
   {
    "step": 17,
-   "capture": "sail-dhow-sea_lord-other",
-   "files": 1
+   "ctx": "Client",
+   "out": "KIT_POLL culverin ready=true\ntext"
   },
   {
    "step": 18,
    "ctx": "Client",
-   "out": "SAIL_BUILT galleon\ntext"
+   "out": "KIT_BUILT culverin\ntext"
   },
   {
    "step": 20,
    "ctx": "Client",
-   "out": "SAIL_RESULT galleon key=galleon|white/cross:red meshes=0 ensign=1\ntext"
+   "out": "KIT_RESULT culverin key=galleon:culverin:2 parts=74 guns=36 plates=1 hidden=1 lids=36 trims=1 stars=3 v2=true gun=0.69x0.62x2.91 ship=52.0x44.5x20.9\ntext"
   },
   {
-   "step": 22,
-   "capture": "sail-galleon-templar",
-   "files": 1
+   "step": 21,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
   },
   {
    "step": 23,
-   "ctx": "Client",
-   "out": "SAIL_SHOT2\ntext"
+   "capture": "galleon-culverin-p2-side",
+   "files": 1
   },
   {
-   "step": 25,
-   "capture": "sail-galleon-templar-other",
-   "files": 1
+   "step": 24,
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
   },
   {
    "step": 26,
-   "ctx": "Client",
-   "out": "SAIL_BUILT treasure_ship\ntext"
+   "capture": "galleon-culverin-p2-other",
+   "files": 1
   },
   {
-   "step": 28,
+   "step": 27,
    "ctx": "Client",
-   "out": "SAIL_RESULT treasure_ship key=treasure_ship|cream/chief:navy|compass_rose:navy:50:58:40:0 meshes=1 ensign=2\ntext"
+   "out": "SHOT2\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "galleon-culverin-p2-gun",
+   "files": 1
   },
   {
    "step": 30,
-   "capture": "sail-treasure_ship-navigator",
-   "files": 1
+   "ctx": "Client",
+   "out": "KIT_POLL steam_gun ready=true\ntext"
   },
   {
    "step": 31,
    "ctx": "Client",
-   "out": "SAIL_SHOT2\ntext"
+   "out": "KIT_POLL steam_gun ready=true\ntext"
   },
   {
-   "step": 33,
-   "capture": "sail-treasure_ship-navigator-other",
+   "step": 32,
+   "ctx": "Client",
+   "out": "KIT_BUILT steam_gun\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "KIT_RESULT steam_gun key=galleon:steam_gun:1 parts=74 guns=36 plates=1 hidden=1 lids=36 trims=1 stars=4 v2=true gun=1.09x0.71x1.97 ship=52.0x44.5x19.8\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "galleon-steam_gun-p1-side",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "galleon-steam_gun-p1-other",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "galleon-steam_gun-p1-gun",
    "files": 1
   }
  ],
@@ -113,7 +163,7 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35005
+   "elapsedMs": 35003
   },
   {
    "step": 1,
@@ -123,162 +173,212 @@
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 11781
+   "elapsedMs": 21303
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 6008
+   "type": "luau",
+   "elapsedMs": 81
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 93
+   "elapsedMs": 11433
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 1501
+   "elapsedMs": 6014
   },
   {
    "step": 6,
-   "type": "capture",
-   "elapsedMs": 1220
-  },
-  {
-   "step": 7,
-   "type": "luau",
-   "elapsedMs": 76
-  },
-  {
-   "step": 8,
-   "type": "wait",
-   "elapsedMs": 1510
-  },
-  {
-   "step": 9,
-   "type": "capture",
-   "elapsedMs": 1380
-  },
-  {
-   "step": 10,
-   "type": "luau",
-   "elapsedMs": 6355
-  },
-  {
-   "step": 11,
-   "type": "wait",
-   "elapsedMs": 6007
-  },
-  {
-   "step": 12,
-   "type": "luau",
-   "elapsedMs": 76
-  },
-  {
-   "step": 13,
-   "type": "wait",
-   "elapsedMs": 1505
-  },
-  {
-   "step": 14,
-   "type": "capture",
-   "elapsedMs": 1099
-  },
-  {
-   "step": 15,
-   "type": "luau",
-   "elapsedMs": 113
-  },
-  {
-   "step": 16,
-   "type": "wait",
-   "elapsedMs": 1508
-  },
-  {
-   "step": 17,
-   "type": "capture",
-   "elapsedMs": 1157
-  },
-  {
-   "step": 18,
-   "type": "luau",
-   "elapsedMs": 6184
-  },
-  {
-   "step": 19,
-   "type": "wait",
-   "elapsedMs": 6010
-  },
-  {
-   "step": 20,
-   "type": "luau",
-   "elapsedMs": 91
-  },
-  {
-   "step": 21,
-   "type": "wait",
-   "elapsedMs": 1515
-  },
-  {
-   "step": 22,
-   "type": "capture",
-   "elapsedMs": 1152
-  },
-  {
-   "step": 23,
    "type": "luau",
    "elapsedMs": 84
   },
   {
-   "step": 24,
-   "type": "wait",
-   "elapsedMs": 1508
-  },
-  {
-   "step": 25,
-   "type": "capture",
-   "elapsedMs": 1311
-  },
-  {
-   "step": 26,
+   "step": 7,
    "type": "luau",
-   "elapsedMs": 7029
+   "elapsedMs": 84
   },
   {
-   "step": 27,
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 809
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 1598
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 89
+  },
+  {
+   "step": 11,
+   "type": "wait",
+   "elapsedMs": 807
+  },
+  {
+   "step": 12,
+   "type": "capture",
+   "elapsedMs": 1545
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 806
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 1906
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 105
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 116
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 7016
+  },
+  {
+   "step": 19,
    "type": "wait",
    "elapsedMs": 6013
   },
   {
-   "step": 28,
+   "step": 20,
    "type": "luau",
-   "elapsedMs": 205
+   "elapsedMs": 87
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 809
+  },
+  {
+   "step": 23,
+   "type": "capture",
+   "elapsedMs": 1242
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 249
+  },
+  {
+   "step": 25,
+   "type": "wait",
+   "elapsedMs": 807
+  },
+  {
+   "step": 26,
+   "type": "capture",
+   "elapsedMs": 1526
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 135
+  },
+  {
+   "step": 28,
+   "type": "wait",
+   "elapsedMs": 807
   },
   {
    "step": 29,
-   "type": "wait",
-   "elapsedMs": 1504
+   "type": "capture",
+   "elapsedMs": 1065
   },
   {
    "step": 30,
-   "type": "capture",
-   "elapsedMs": 1745
+   "type": "luau",
+   "elapsedMs": 109
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 221
+   "elapsedMs": 550
   },
   {
    "step": 32,
-   "type": "wait",
-   "elapsedMs": 1512
+   "type": "luau",
+   "elapsedMs": 9318
   },
   {
    "step": 33,
+   "type": "wait",
+   "elapsedMs": 6003
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 102
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 79
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 800
+  },
+  {
+   "step": 37,
    "type": "capture",
-   "elapsedMs": 3031
+   "elapsedMs": 1532
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 807
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1747
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 95
+  },
+  {
+   "step": 42,
+   "type": "wait",
+   "elapsedMs": 809
+  },
+  {
+   "step": 43,
+   "type": "capture",
+   "elapsedMs": 1008
   }
  ],
  "consoleCapture": {
@@ -288,28 +388,28 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 34,
-  "completedSteps": 34,
+  "plannedSteps": 44,
+  "completedSteps": 44,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 8,
-  "capturedFrames": 8,
+  "plannedFrames": 9,
+  "capturedFrames": 9,
   "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-19912",
-  "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
-  "startedAt": "2026-12-21T18:54:41.354Z",
-  "endedAt": "2026-12-21T18:56:37.675Z",
-  "durationSeconds": 116.6,
+  "recordingId": "studio-window-5684",
+  "sourceRevision": "f1c8836f9b320d01731738f4aed45395f1f6c93c",
+  "startedAt": "2026-12-21T19:51:37.998Z",
+  "endedAt": "2026-12-21T19:53:43.756Z",
+  "durationSeconds": 126.1,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "11565/583",
-  "bytes": 24043249,
-  "sha256": "ab74d8f5f840e506a8d8d9d5b835d62e9a80e9a1543161183aa81b72bd483ce2",
+  "frameRate": "25030/1261",
+  "bytes": 16282600,
+  "sha256": "28c898c955ecdd13e4d82635f3d525a8a7deb48c79924962855ffa672d93d926",
   "file": "studio-review.mp4",
   "markers": [
    {
@@ -322,199 +422,259 @@
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.727
+    "seconds": 35.725
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 35.811
+    "seconds": 35.809
    },
    {
     "step": 3,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 47.592
+    "seconds": 57.112
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 53.6
+    "seconds": 57.193
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 53.693
+    "seconds": 68.626
    },
    {
     "step": 6,
-    "type": "capture",
-    "name": "sail-caravel-royal",
-    "seconds": 55.194
+    "type": "luau",
+    "name": "",
+    "seconds": 74.64
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 56.414
+    "seconds": 74.724
    },
    {
     "step": 8,
     "type": "wait",
     "name": "",
-    "seconds": 56.494
+    "seconds": 74.812
    },
    {
     "step": 9,
     "type": "capture",
-    "name": "sail-caravel-royal-other",
-    "seconds": 58.004
+    "name": "galleon-carronade-p3-side",
+    "seconds": 75.621
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 59.384
+    "seconds": 77.219
    },
    {
     "step": 11,
     "type": "wait",
     "name": "",
-    "seconds": 65.739
+    "seconds": 77.308
    },
    {
     "step": 12,
-    "type": "luau",
-    "name": "",
-    "seconds": 71.746
+    "type": "capture",
+    "name": "galleon-carronade-p3-other",
+    "seconds": 78.115
    },
    {
     "step": 13,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 71.822
+    "seconds": 79.66
    },
    {
     "step": 14,
-    "type": "capture",
-    "name": "sail-dhow-sea_lord",
-    "seconds": 73.327
+    "type": "wait",
+    "name": "",
+    "seconds": 79.742
    },
    {
     "step": 15,
-    "type": "luau",
-    "name": "",
-    "seconds": 74.426
+    "type": "capture",
+    "name": "galleon-carronade-p3-gun",
+    "seconds": 80.548
    },
    {
     "step": 16,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 74.539
+    "seconds": 82.454
    },
    {
     "step": 17,
-    "type": "capture",
-    "name": "sail-dhow-sea_lord-other",
-    "seconds": 76.047
+    "type": "luau",
+    "name": "",
+    "seconds": 82.559
    },
    {
     "step": 18,
     "type": "luau",
     "name": "",
-    "seconds": 77.204
+    "seconds": 82.675
    },
    {
     "step": 19,
     "type": "wait",
     "name": "",
-    "seconds": 83.388
+    "seconds": 89.691
    },
    {
     "step": 20,
     "type": "luau",
     "name": "",
-    "seconds": 89.398
+    "seconds": 95.704
    },
    {
     "step": 21,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 89.489
+    "seconds": 95.791
    },
    {
     "step": 22,
-    "type": "capture",
-    "name": "sail-galleon-templar",
-    "seconds": 91.004
+    "type": "wait",
+    "name": "",
+    "seconds": 96.058
    },
    {
     "step": 23,
-    "type": "luau",
-    "name": "",
-    "seconds": 92.156
+    "type": "capture",
+    "name": "galleon-culverin-p2-side",
+    "seconds": 96.867
    },
    {
     "step": 24,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 92.24
+    "seconds": 98.109
    },
    {
     "step": 25,
-    "type": "capture",
-    "name": "sail-galleon-templar-other",
-    "seconds": 93.748
+    "type": "wait",
+    "name": "",
+    "seconds": 98.358
    },
    {
     "step": 26,
-    "type": "luau",
-    "name": "",
-    "seconds": 95.059
+    "type": "capture",
+    "name": "galleon-culverin-p2-other",
+    "seconds": 99.165
    },
    {
     "step": 27,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 102.088
+    "seconds": 100.691
    },
    {
     "step": 28,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 108.101
+    "seconds": 100.826
    },
    {
     "step": 29,
-    "type": "wait",
-    "name": "",
-    "seconds": 108.306
+    "type": "capture",
+    "name": "galleon-culverin-p2-gun",
+    "seconds": 101.633
    },
    {
     "step": 30,
-    "type": "capture",
-    "name": "sail-treasure_ship-navigator",
-    "seconds": 109.81
+    "type": "luau",
+    "name": "",
+    "seconds": 102.698
    },
    {
     "step": 31,
     "type": "luau",
     "name": "",
-    "seconds": 111.555
+    "seconds": 102.807
    },
    {
     "step": 32,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 111.776
+    "seconds": 103.357
    },
    {
     "step": 33,
+    "type": "wait",
+    "name": "",
+    "seconds": 112.675
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.678
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.78
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 118.859
+   },
+   {
+    "step": 37,
     "type": "capture",
-    "name": "sail-treasure_ship-navigator-other",
-    "seconds": 113.288
+    "name": "galleon-steam_gun-p1-side",
+    "seconds": 119.659
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.191
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 121.291
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-other",
+    "seconds": 122.098
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.845
+   },
+   {
+    "step": 42,
+    "type": "wait",
+    "name": "",
+    "seconds": 123.94
+   },
+   {
+    "step": 43,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-gun",
+    "seconds": 124.749
    }
   ],
   "backend": "studio-window-only",
