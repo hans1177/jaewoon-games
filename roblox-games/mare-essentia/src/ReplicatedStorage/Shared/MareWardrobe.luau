@@ -156,7 +156,9 @@ local roomFit = {
 	acc_europe_tricorn = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.950, .275, -1.030, .950, .945, .753, .345, .37, {40, 39, 37}, {30, 27, 26}}},
 	acc_feather_hat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.653, .150, -.571, .653, 1.445, .571, .295, .37},
 		-- 흰 텍스처 × glTF 색 배율 원본: Roblox 수입이 배율을 버려 회색으로 보인다(Studio 실측). 부위별 배율 복원.
-		factor = { [""] = {161, 107, 38}, ["_1"] = {110, 31, 46}, ["_2"] = {204, 191, 158}, ["_3"] = {79, 51, 31} }},
+		-- 수입 이름이 원본 메시 이름과 달라(Studio 재촬영 50842327521에서도 회색) 부위를 모양 비율로 찾는다.
+		factorShapes = { {.418, .872, .148, {161, 107, 38}}, {.958, .135, .894, {110, 31, 46}},
+			{.489, .581, .237, {204, 191, 158}}, {1.306, .62, 1.142, {79, 51, 31}} }},
 	acc_nordic_furhat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.570, .260, -.541, .570, .857, .541, .315, .34, {47, 65, 83}, {108, 76, 50}}},
 	acc_ottoman_turban = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.649, .280, -.621, .607, .980, .633, .330, .35, {201, 193, 174}}},
 	acc_korea_gat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.975, .274, -.975, .975, 1.019, .975, .354, .38, {39, 36, 34}, {30, 27, 26}}, tint = true},
@@ -198,7 +200,17 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 			if appearance then appearance.Color = tint end
 		end
 		local hatSpec = spec.hat
-		local factor = spec.factor and spec.factor[string.sub(string.lower(mesh.Name), #item.key + 1)]
+		local factor
+		if spec.factorShapes then
+			local sz = mesh.Size
+			local m = math.max(sz.Magnitude, 1e-6)
+			local best = math.huge
+			for _, shape in spec.factorShapes do
+				local sm = math.sqrt(shape[1] ^ 2 + shape[2] ^ 2 + shape[3] ^ 2)
+				local d = (sz.X / m - shape[1] / sm) ^ 2 + (sz.Y / m - shape[2] / sm) ^ 2 + (sz.Z / m - shape[3] / sm) ^ 2
+				if d < best then best, factor = d, shape[4] end
+			end
+		end
 		if factor then
 			local tint = runtime.color(factor[1], factor[2], factor[3])
 			mesh.Color = tint
