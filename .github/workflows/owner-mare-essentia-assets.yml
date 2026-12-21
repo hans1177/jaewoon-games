@@ -1027,6 +1027,9 @@ jobs:
                   raise SystemExit('CARD_DROPBOX_GIT_OBJECT_WRITE_FAILED:'+endpoint)
               return result.stdout.strip()
           registry = json.loads((root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
+          batch = []
+          batch_limit = 5 # Raise only after measuring the first checked registrar batches.
+          token = None
           checks = ['subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights']
           for card, candidate in sorted(pending.items()):
               match = re.fullmatch(r'CardArt/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9])|ui_[a-z0-9_]+)',card)
@@ -1061,6 +1064,8 @@ jobs:
                   else:
                       print('CARD_DROPBOX_SOURCE_RECEIPT_ON_MAIN',card)
                   continue
+              if batch and not first_registration:
+                  break # Replacements and UI remain on the existing singleton lane.
               old_raw = b''
               if first_registration:
                   # 신규 카드도 기존 승인 후보 통로를 이용하며 기존 파일이나 번호는 덮어쓰지 않는다.
@@ -1084,19 +1089,22 @@ jobs:
               branch = independent_ref if independent else 'mare-dropbox-card-'+name+'-'+digest[:12]
               remote = subprocess.run(['git','ls-remote','--exit-code','--heads','origin','refs/heads/'+branch],capture_output=True,env=safe_env)
               if remote.returncode == 0:
+                  if batch:
+                      break
                   print('CARD_DROPBOX_CANDIDATE_EXISTS',card,branch)
                   with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('branch='+branch+'\n')
                   break
               if remote.returncode != 2:
                   raise SystemExit('CARD_DROPBOX_REF_CHECK_FAILED')
-              keys = [os.environ.get(k,'') for k in ('DROPBOX_APP_KEY','DROPBOX_APP_SECRET','DROPBOX_REFRESH_TOKEN')]
-              if not all(keys):
-                  raise SystemExit('CARD_DROPBOX_AUTH_NOT_CONFIGURED')
-              basic = base64.b64encode((keys[0]+':'+keys[1]).encode()).decode()
-              grant = urllib.parse.urlencode({'grant_type':'refresh_token','refresh_token':keys[2]}).encode()
-              token = json.loads(request('https://api.dropboxapi.com/oauth2/token',{'Authorization':'Basic '+basic,'Content-Type':'application/x-www-form-urlencoded'},grant,65536)).get('access_token')
-              if not token:
-                  raise SystemExit('CARD_DROPBOX_ACCESS_TOKEN_MISSING')
+              if token is None:
+                  keys = [os.environ.get(k,'') for k in ('DROPBOX_APP_KEY','DROPBOX_APP_SECRET','DROPBOX_REFRESH_TOKEN')]
+                  if not all(keys):
+                      raise SystemExit('CARD_DROPBOX_AUTH_NOT_CONFIGURED')
+                  basic = base64.b64encode((keys[0]+':'+keys[1]).encode()).decode()
+                  grant = urllib.parse.urlencode({'grant_type':'refresh_token','refresh_token':keys[2]}).encode()
+                  token = json.loads(request('https://api.dropboxapi.com/oauth2/token',{'Authorization':'Basic '+basic,'Content-Type':'application/x-www-form-urlencoded'},grant,65536)).get('access_token')
+                  if not token:
+                      raise SystemExit('CARD_DROPBOX_ACCESS_TOKEN_MISSING')
               original_path = '/Vibe2Transfer/'+name+'-original.png'
               inbox_path = '/Vibe2Transfer/inbox/CardArt/'+name+'.png'
               source_path = candidate.get('dropboxPath', original_path)
@@ -1131,6 +1139,12 @@ jobs:
                   if not doc['dropboxPending']:
                       del doc['dropboxPending']
                   proof_entry={'path':str(manifest),'mode':'100644','type':'blob','content':json.dumps(doc,ensure_ascii=False,indent=2)+'\n'}
+              image_entry={'path':str(root/versioned_source),'mode':'100644','type':'blob','sha':blob}
+              if first_registration:
+                  batch.append((name, receipt_bytes, image_entry, proof_entry))
+                  if len(batch) >= batch_limit:
+                      break
+                  continue
               base = subprocess.check_output(['git','rev-parse','HEAD'],text=True,env=safe_env).strip()
               tree = subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True,env=safe_env).strip()
               candidate_tree=gh('git/trees',{'base_tree':tree,'tree':[
@@ -1142,6 +1156,21 @@ jobs:
               print('CARD_DROPBOX_CANDIDATE_READY',card,branch,commit,digest)
               with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('branch='+branch+'\n')
               break
+          if batch:
+              identity=hashlib.sha256(b''.join(row[1] for row in batch)).hexdigest()[:24]
+              branch='mare-dropbox-batch-'+identity
+              remote=subprocess.run(['git','ls-remote','--exit-code','--heads','origin','refs/heads/'+branch],capture_output=True,env=safe_env)
+              if remote.returncode == 2:
+                  base=subprocess.check_output(['git','rev-parse','HEAD'],text=True,env=safe_env).strip()
+                  tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True,env=safe_env).strip()
+                  candidate_tree=gh('git/trees',{'base_tree':tree,'tree':[entry for row in batch for entry in row[2:]]})
+                  commit=gh('git/commits',{'message':'Mare Essentia: approved first-time CardArt batch ('+str(len(batch))+')','tree':candidate_tree,'parents':[base]})
+                  if gh('git/refs',{'ref':'refs/heads/'+branch,'sha':commit})!=commit:
+                      raise SystemExit('CARD_DROPBOX_REF_MISMATCH')
+              elif remote.returncode != 0:
+                  raise SystemExit('CARD_DROPBOX_REF_CHECK_FAILED')
+              print('CARD_DROPBOX_BATCH_READY',branch,len(batch))
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('branch='+branch+'\n')
           PYDROPBOX
 
 
@@ -1156,8 +1185,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-((eu|ea|me|nw|af|sa)_[0-9]{2}|ui_[a-z0-9_]+)-[a-f0-9]{12}(-i[a-f0-9]{12})?$ ]]
-          card="$(printf '%s' "$CARD_BRANCH" | cut -d- -f4)"
+          if [[ "$CARD_BRANCH" =~ ^mare-dropbox-batch-[a-f0-9]{24}$ ]]; then
+            card=first-time-batch
+          else
+            [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-((eu|ea|me|nw|af|sa)_[0-9]{2}|ui_[a-z0-9_]+)-[a-f0-9]{12}(-i[a-f0-9]{12})?$ ]]
+            card="$(printf '%s' "$CARD_BRANCH" | cut -d- -f4)"
+          fi
           pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
           if [[ -z "$pr" ]]; then
             if [[ -z "$MARE_INBOX_APP_TOKEN" ]]; then
@@ -1182,12 +1215,7 @@ jobs:
               raise SystemExit('CARD_DROPBOX_PR_REF_INVALID')
           files=api('repos/'+repo+'/pulls/'+os.environ['CARD_PR']+'/files?per_page=100')
           root='roblox-games/mare-essentia/assets/'
-          card='CardArt/'+os.environ['CARD_NAME']
           manifest=root+'APPROVED_IMAGES.json'
-          name=os.environ['CARD_NAME']
-          ui=name.startswith('ui_')
-          original=root+'cardart/'+name+'.png' if ui else root+'cardart/src/'+name+'-original.png'
-          independent='-i' in os.environ['CARD_BRANCH'][len('mare-dropbox-card-'):]
           def contents(path,ref):
               row=api('repos/'+repo+'/contents/'+path+'?ref='+ref)
               blob=api('repos/'+repo+'/git/blobs/'+row['sha'])
@@ -1196,76 +1224,113 @@ jobs:
           if len(main_revision)!=40 or any(c not in '0123456789abcdef' for c in main_revision):
               raise SystemExit('CARD_DROPBOX_MAIN_REF_INVALID')
           current=json.loads(contents(manifest,main_revision))
-          candidate=current.get('dropboxPending',{}).get(card)
-          if not candidate:
-              raise SystemExit('CARD_DROPBOX_PENDING_REVIEW_CHANGED')
-          review=candidate['review']
-          digest=review.get('sourceSha256','')
-          if independent and (ui or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest)):
-              raise SystemExit('CARD_DROPBOX_SOURCE_IDENTITY_INVALID:'+card)
-          versioned_original=root+'cardart/src/reviewed-dropbox/'+name+'/'+digest+'.png' if independent else original
-          receipt_path=versioned_original+'.review.json'
-          if pr['changed_files']!=2 or {f['filename'] for f in files}!={receipt_path if independent else manifest,versioned_original} or (independent and any(f['status']!='added' for f in files)):
-              raise SystemExit('CARD_DROPBOX_PR_FILES_INVALID')
           live=json.loads(contents('roblox-games/mare-essentia/assets-registered.json',main_revision))['assets']
-          old=live.get(card,{})
-          first_registration=not ui and 'replacesSha256' not in review and 'replacesAssetId' not in review
-          if first_registration:
-              if card in live or card in current['approved'] or card in current.get('modelOriginals',{}):
-                  raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
-              # Contents directory responses are capped at 1,000 entries. Read the exact
-              # revision's non-recursive Git trees; any unverifiable tree stays fail-closed.
-              def complete_tree(sha):
-                  result=api('repos/'+repo+'/git/trees/'+sha)
-                  rows=result.get('tree')
-                  if result.get('truncated') is not False or not isinstance(rows,list):
+          file_status={row['filename']:row['status'] for row in files}
+          if len(file_status)!=len(files) or len(files)!=pr['changed_files']:
+              raise SystemExit('CARD_DROPBOX_PR_FILES_INVALID')
+          def verify(name, batch):
+              card='CardArt/'+name
+              ui=name.startswith('ui_')
+              original=root+'cardart/'+name+'.png' if ui else root+'cardart/src/'+name+'-original.png'
+              independent=batch or '-i' in os.environ['CARD_BRANCH'][len('mare-dropbox-card-'):]
+              candidate=current.get('dropboxPending',{}).get(card)
+              if not candidate:
+                  raise SystemExit('CARD_DROPBOX_PENDING_REVIEW_CHANGED')
+              review=candidate['review']
+              digest=review.get('sourceSha256','')
+              if independent and (ui or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest)):
+                  raise SystemExit('CARD_DROPBOX_SOURCE_IDENTITY_INVALID:'+card)
+              versioned_original=root+'cardart/src/reviewed-dropbox/'+name+'/'+digest+'.png' if independent else original
+              receipt_path=versioned_original+'.review.json'
+              card_files={receipt_path if independent else manifest,versioned_original}
+              if (not batch and (pr['changed_files']!=2 or set(file_status)!=card_files)) or (independent and any(file_status.get(path)!='added' for path in card_files)):
+                  raise SystemExit('CARD_DROPBOX_PR_FILES_INVALID')
+              old=live.get(card,{})
+              first_registration=not ui and 'replacesSha256' not in review and 'replacesAssetId' not in review
+              if batch and not first_registration:
+                  raise SystemExit('CARD_DROPBOX_BATCH_REPLACEMENT_INVALID:'+card)
+              if first_registration:
+                  if card in live or card in current['approved'] or card in current.get('modelOriginals',{}):
+                      raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
+                  # Contents directory responses are capped at 1,000 entries. Read the exact
+                  # revision's non-recursive Git trees; any unverifiable tree stays fail-closed.
+                  def complete_tree(sha):
+                      result=api('repos/'+repo+'/git/trees/'+sha)
+                      rows=result.get('tree')
+                      if result.get('truncated') is not False or not isinstance(rows,list):
+                          raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                      names={row['path']:row for row in rows}
+                      if len(names)!=len(rows):
+                          raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                      return names
+                  tree_sha=api('repos/'+repo+'/git/commits/'+main_revision)['tree']['sha']
+                  for component in ('roblox-games','mare-essentia','assets','cardart'):
+                      entry=complete_tree(tree_sha).get(component)
+                      if not entry or entry.get('type')!='tree' or entry.get('mode')!='040000':
+                          raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                      tree_sha=entry['sha']
+                  active=complete_tree(tree_sha)
+                  existing={name+'.png',name+'.jpg',name+'.jpeg'}
+                  source_directory=active.get('src')
+                  if source_directory and (source_directory.get('type')!='tree' or source_directory.get('mode')!='040000'):
                       raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
-                  names={row['path']:row for row in rows}
-                  if len(names)!=len(rows):
-                      raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
-                  return names
-              tree_sha=api('repos/'+repo+'/git/commits/'+main_revision)['tree']['sha']
-              for component in ('roblox-games','mare-essentia','assets','cardart'):
-                  entry=complete_tree(tree_sha).get(component)
-                  if not entry or entry.get('type')!='tree' or entry.get('mode')!='040000':
-                      raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
-                  tree_sha=entry['sha']
-              active=complete_tree(tree_sha)
-              existing={name+'.png',name+'.jpg',name+'.jpeg'}
-              source_directory=active.get('src')
-              if source_directory and (source_directory.get('type')!='tree' or source_directory.get('mode')!='040000'):
-                  raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
-              sources=complete_tree(source_directory['sha']) if source_directory else {}
-              if not existing.isdisjoint(active) or name+'-original.png' in sources or name+'-original.png.review.json' in sources:
-                  raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
-          elif not ui:
-              active_original=root+'cardart/'+name+'.png'
-              if old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(contents(active_original,main_revision)).hexdigest()!=review.get('replacesSha256'):
-                  raise SystemExit('CARD_DROPBOX_REPLACEMENT_STALE:'+card)
-          if ui:
-              old_raw=contents(original,main_revision)
-              if old.get('source')!=original or old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(old_raw).hexdigest()!=review.get('replacesSha256') or len(old_raw)<26 or old_raw[:8]!=b'\x89PNG\r\n\x1a\n' or old_raw[25]!=3:
-                  raise SystemExit('CARD_DROPBOX_UI_REGISTERED_INDEXED_REQUIRED:'+card)
-          if independent:
-              receipt={'card':card,'bytes':candidate.get('bytes'),'width':candidate.get('width'),'height':candidate.get('height'),'review':review}
-              receipt_bytes=(json.dumps(receipt,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode('utf-8')
-              expected_ref='mare-dropbox-card-'+name+'-'+review['sourceSha256'][:12]+'-i'+hashlib.sha256(receipt_bytes).hexdigest()[:12]
-              if os.environ['CARD_BRANCH']!=expected_ref or contents(receipt_path,head)!=receipt_bytes:
-                  raise SystemExit('CARD_DROPBOX_SOURCE_RECEIPT_MISMATCH:'+card)
+                  sources=complete_tree(source_directory['sha']) if source_directory else {}
+                  if not existing.isdisjoint(active) or name+'-original.png' in sources or name+'-original.png.review.json' in sources:
+                      raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
+              elif not ui:
+                  active_original=root+'cardart/'+name+'.png'
+                  if old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(contents(active_original,main_revision)).hexdigest()!=review.get('replacesSha256'):
+                      raise SystemExit('CARD_DROPBOX_REPLACEMENT_STALE:'+card)
+              if ui:
+                  old_raw=contents(original,main_revision)
+                  if old.get('source')!=original or old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(old_raw).hexdigest()!=review.get('replacesSha256') or len(old_raw)<26 or old_raw[:8]!=b'\x89PNG\r\n\x1a\n' or old_raw[25]!=3:
+                      raise SystemExit('CARD_DROPBOX_UI_REGISTERED_INDEXED_REQUIRED:'+card)
+              if independent:
+                  receipt={'card':card,'bytes':candidate.get('bytes'),'width':candidate.get('width'),'height':candidate.get('height'),'review':review}
+                  receipt_bytes=(json.dumps(receipt,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode('utf-8')
+                  expected_ref='mare-dropbox-card-'+name+'-'+review['sourceSha256'][:12]+'-i'+hashlib.sha256(receipt_bytes).hexdigest()[:12]
+                  if (not batch and os.environ['CARD_BRANCH']!=expected_ref) or contents(receipt_path,head)!=receipt_bytes:
+                      raise SystemExit('CARD_DROPBOX_SOURCE_RECEIPT_MISMATCH:'+card)
+              else:
+                  current['approved'][card]=review['sourceSha256']
+                  if not ui:
+                      current['modelOriginals'][card]=review
+                  del current['dropboxPending'][card]
+                  if not current['dropboxPending']:
+                      del current['dropboxPending']
+                  if json.loads(contents(manifest,head))!=current:
+                      raise SystemExit('CARD_DROPBOX_PR_APPROVAL_DRIFT')
+              raw=contents(versioned_original,head)
+              if len(raw)!=candidate['bytes'] or hashlib.sha256(raw).hexdigest()!=review['sourceSha256']:
+                  raise SystemExit('CARD_DROPBOX_PR_ORIGINAL_MISMATCH')
+              if ui and (len(raw)<33 or raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6) or int.from_bytes(raw[16:20],'big')!=candidate['width'] or int.from_bytes(raw[20:24],'big')!=candidate['height'] or min(candidate['width'],candidate['height'])<128 or max(candidate['width'],candidate['height'])>4096):
+                  raise SystemExit('CARD_DROPBOX_UI_PR_PNG_INVALID:'+card)
+              if batch:
+                  if (len(raw)<50000 or len(raw)>20*1024*1024 or raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6)):
+                      raise SystemExit('CARD_DROPBOX_BATCH_PR_PNG_INVALID:'+card)
+                  width,height=int.from_bytes(raw[16:20],'big'),int.from_bytes(raw[20:24],'big')
+                  if (width,height)!=(candidate['width'],candidate['height']) or not (1049<=width<=4096 and 1499<=height<=4096) or abs(width*10-height*7)>height*0.05:
+                      raise SystemExit('CARD_DROPBOX_BATCH_PR_DIMENSIONS_INVALID:'+card)
+              return card_files, receipt_bytes if independent else b''
+          if os.environ['CARD_NAME']=='first-time-batch':
+              import re
+              pattern=re.compile(re.escape(root)+r'cardart/src/reviewed-dropbox/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))/[a-f0-9]{64}\.png(?:\.review\.json)?')
+              matches=[pattern.fullmatch(path) for path in file_status]
+              if not all(matches):
+                  raise SystemExit('CARD_DROPBOX_BATCH_PATH_INVALID')
+              names=sorted({match.group(1) for match in matches})
+              if not 1<=len(names)<=5 or len(files)!=len(names)*2:
+                  raise SystemExit('CARD_DROPBOX_BATCH_SIZE_INVALID')
+              expected=set()
+              identities=[]
+              for name in names:
+                  pair,receipt=verify(name,True)
+                  expected.update(pair)
+                  identities.append(receipt)
+              if expected!=set(file_status) or os.environ['CARD_BRANCH']!='mare-dropbox-batch-'+hashlib.sha256(b''.join(identities)).hexdigest()[:24]:
+                  raise SystemExit('CARD_DROPBOX_BATCH_IDENTITY_INVALID')
           else:
-              current['approved'][card]=review['sourceSha256']
-              if not ui:
-                  current['modelOriginals'][card]=review
-              del current['dropboxPending'][card]
-              if not current['dropboxPending']:
-                  del current['dropboxPending']
-              if json.loads(contents(manifest,head))!=current:
-                  raise SystemExit('CARD_DROPBOX_PR_APPROVAL_DRIFT')
-          raw=contents(versioned_original,head)
-          if len(raw)!=candidate['bytes'] or hashlib.sha256(raw).hexdigest()!=review['sourceSha256']:
-              raise SystemExit('CARD_DROPBOX_PR_ORIGINAL_MISMATCH')
-          if ui and (len(raw)<33 or raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6) or int.from_bytes(raw[16:20],'big')!=candidate['width'] or int.from_bytes(raw[20:24],'big')!=candidate['height'] or min(candidate['width'],candidate['height'])<128 or max(candidate['width'],candidate['height'])>4096):
-              raise SystemExit('CARD_DROPBOX_UI_PR_PNG_INVALID:'+card)
+              verify(os.environ['CARD_NAME'],False)
           # 기본 GITHUB_TOKEN이 생성한 PR은 pull_request 검사를 자동 시작하지 않을 수 있다.
           # 기존 3개 검사를 정확한 후보 SHA에서 실행하며 필수 PR 보호 검사는 아래에서 그대로 확인한다.
           branch=os.environ['CARD_BRANCH']
