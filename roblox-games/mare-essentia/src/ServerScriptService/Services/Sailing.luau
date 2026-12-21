@@ -246,6 +246,10 @@ return function(D, S)
 				if run.manualOnly then run.lastSupplyNet = net.ordinal end
 				local gained = schoolSupplies(state, math.min(net.amount, run.amount - run.saved))
 				run.saved += gained
+				-- A journal record proves a positive server grant, not just a net attempt.
+				if run.manualOnly and gained > 0 and not state.stats.firstBasicFisherySupplies then
+					state.stats.firstBasicFisherySupplies = gained
+				end
 				msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
 			end
 			if net.kind == "large" then run.tookLarge = true end
