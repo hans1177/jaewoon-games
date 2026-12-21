@@ -24,7 +24,19 @@ NAMES = {"zoo_dolphin": "Delphinus/Tursiops (dolphin)", "zoo_tuna": "Thunnus thy
          "zoo_stingray": "Dasyatis pastinaca (common stingray)", "zoo_gannet": "Morus bassanus (northern gannet)",
          "zoo_gull": "Larus argentatus (European herring gull)", "am_bald_eagle": "Haliaeetus leucocephalus (bald eagle)",
          "zoo_lobster": "Homarus gammarus (European lobster)", "zoo_oyster": "Ostrea edulis (European flat oyster)",
-         "zoo_giant_panda": "Ailuropoda melanoleuca (giant panda)", "zoo_beaver": "Castor fiber (Eurasian beaver)"}
+         "zoo_giant_panda": "Ailuropoda melanoleuca (giant panda)", "zoo_beaver": "Castor fiber (Eurasian beaver)",
+         "am_cod_grand": "Gadus morhua (Atlantic cod, Grand Banks)",
+         "am_piranha": "Pygocentrus nattereri (red-bellied piranha)",
+         "pac_great_barrier_fish": "Scarus ghobban (blue-barred parrotfish)",
+         "zoo_koi": "Cyprinus rubrofuscus (koi carp)",
+         "pac_humpback": "Megaptera novaeangliae (humpback whale, Pacific)",
+         "zoo_blue_whale": "Balaenoptera musculus (blue whale)",
+         "zoo_manta": "Mobula birostris (giant oceanic manta ray)",
+         "zoo_skate": "Raja clavata (thornback skate)",
+         "zoo_manatee": "Trichechus senegalensis (West African manatee)",
+         "am_manatee_carib": "Trichechus manatus (West Indian manatee)",
+         "zoo_seal": "Phoca vitulina (harbour seal)",
+         "zoo_sea_lion": "Zalophus californianus (California sea lion)"}
 
 
 def main():

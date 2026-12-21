@@ -50,6 +50,53 @@ SPECIES = {
                          back=(156, 128, 90), flank=(166, 138, 100), belly=(232, 226, 216), accent=(62, 48, 32), spots=True, breach=False),
 }
 
+# [동물 모두 제작 2026-12-22] 같은 몸 설계(like)를 쓰는 종: 형태 수치·색만 다르고 특수 문양·젖음은 원형을 따른다.
+FISH = [(0, .006), (.04, .045), (.12, .09), (.25, .12), (.4, .125), (.56, .105), (.72, .065), (.84, .03), (.9, .02), (1, .014)]
+DEEP = [(0, .01), (.05, .07), (.14, .15), (.28, .2), (.42, .21), (.58, .17), (.72, .1), (.84, .04), (.9, .024), (1, .016)]
+SPECIES.update({
+    "am_cod_grand": dict(length=4.2, profile=FISH, hw=1.1, tail="lunate", dorsal=(0.3, 0.07, "falcate"), dorsal2=(0.5, 0.06),
+                         anal=(0.55, 0.06), pectoral=(0.24, 0.1, "rounded"), eye=(0.08, 0.6),
+                         back=(92, 88, 58), flank=(170, 160, 118), belly=(230, 226, 212), accent=(206, 196, 150), breach=False,
+                         scientific="Gadus morhua (Atlantic cod, Grand Banks)"),
+    "am_piranha": dict(length=1.3, profile=DEEP, hw=1.3, tail="lunate", dorsal=(0.38, 0.1, "falcate"), anal=(0.6, 0.08),
+                       pectoral=(0.24, 0.08, "rounded"), eye=(0.1, 0.62),
+                       back=(70, 82, 92), flank=(150, 160, 166), belly=(204, 64, 44), accent=(214, 90, 60), breach=False,
+                       scientific="Pygocentrus nattereri (red-bellied piranha)"),
+    "pac_great_barrier_fish": dict(length=2.2, profile=DEEP, hw=1.25, tail="lunate", dorsal=(0.3, 0.08, "spiny"), anal=(0.6, 0.07),
+                                   pectoral=(0.26, 0.1, "rounded"), eye=(0.1, 0.6),
+                                   back=(36, 150, 140), flank=(70, 186, 170), belly=(232, 176, 196), accent=(240, 210, 80), breach=False,
+                                   scientific="Scarus ghobban (blue-barred parrotfish, Great Barrier Reef)"),
+    "zoo_koi": dict(length=2.4, profile=FISH, hw=1.15, tail="lunate", dorsal=(0.35, 0.08, "falcate"), anal=(0.62, 0.06),
+                    pectoral=(0.24, 0.1, "rounded"), eye=(0.08, 0.58),
+                    back=(232, 118, 36), flank=(244, 168, 92), belly=(248, 242, 232), accent=(30, 26, 24), breach=False,
+                    scientific="Cyprinus rubrofuscus (koi carp)"),
+    "pac_humpback": dict(SPECIES["zoo_whale"], like="zoo_whale", scientific="Megaptera novaeangliae (humpback whale, Pacific)"),
+    "zoo_blue_whale": dict(SPECIES["zoo_whale"], like="zoo_whale", length=70.0,
+                           profile=[(0, .008), (.03, .04), (.1, .075), (.2, .095), (.33, .1), (.48, .09), (.64, .065), (.78, .035),
+                                    (.9, .018), (1, .012)],
+                           dorsal=(0.78, 0.02, "falcate"), pectoral=(0.22, 0.12, "rounded"), tubercles=False, serrated=False,
+                           back=(84, 100, 122), flank=(112, 128, 148), belly=(190, 196, 206), accent=(150, 160, 178),
+                           scientific="Balaenoptera musculus (blue whale)"),
+    "zoo_manta": dict(SPECIES["zoo_stingray"], like="zoo_stingray", length=10.0, disc=(0.3, 0.55), spots=False,
+                      back=(32, 34, 40), flank=(44, 46, 54), belly=(232, 232, 236), accent=(20, 20, 24),
+                      scientific="Mobula birostris (giant oceanic manta ray)"),
+    "zoo_skate": dict(SPECIES["zoo_stingray"], like="zoo_stingray", length=5.0, disc=(0.3, 0.34),
+                      back=(140, 120, 96), flank=(150, 130, 104), belly=(234, 228, 218), accent=(90, 72, 52),
+                      scientific="Raja clavata (thornback skate)"),
+    "zoo_manatee": dict(SPECIES["zoo_dugong"], like="zoo_dugong", length=11.5, fluke=(0.22, 0.1, 0.0),
+                        back=(120, 118, 112), flank=(140, 138, 130), belly=(168, 164, 156),
+                        scientific="Trichechus senegalensis (West African manatee)"),
+    "am_manatee_carib": dict(SPECIES["zoo_dugong"], like="zoo_dugong", length=11.0, fluke=(0.22, 0.1, 0.0),
+                             back=(112, 110, 106), flank=(132, 130, 124), belly=(160, 156, 150),
+                             scientific="Trichechus manatus (West Indian manatee)"),
+    "zoo_seal": dict(SPECIES["zoo_dugong"], like="zoo_dugong", length=6.0, fluke=(0.14, 0.06, 0.0), pectoral=(0.2, 0.08, "paddle"),
+                     back=(96, 100, 106), flank=(150, 152, 150), belly=(196, 192, 182), accent=(60, 62, 66), bristles=True, scars=False,
+                     scientific="Phoca vitulina (harbour seal)"),
+    "zoo_sea_lion": dict(SPECIES["zoo_dugong"], like="zoo_dugong", length=7.5, fluke=(0.14, 0.06, 0.0), pectoral=(0.22, 0.12, "paddle"),
+                         back=(112, 80, 52), flank=(140, 104, 70), belly=(170, 136, 96), accent=(70, 50, 34), bristles=True, scars=False,
+                         scientific="Zalophus californianus (California sea lion)"),
+})
+
 RING = 24      # vertices around the body
 STATIONS = 44  # rings along the body
 BODY_U = 0.86  # atlas u range used by the body; fins use 0.88..1
@@ -1841,7 +1888,8 @@ def main():
     a = ap.parse_args(argv)
     bird = a.species in BIRDS
     crust = (CRUSTS.get(a.species) or QUADS.get(a.species) or {}).get("plan")      # "arthro" | "shell" | "quad" | None
-    sp = dict((BIRDS if bird else CRUSTS if a.species in CRUSTS else QUADS if crust else SPECIES)[a.species], name=a.species)
+    base = (BIRDS if bird else CRUSTS if a.species in CRUSTS else QUADS if crust else SPECIES)[a.species]
+    sp = dict(base, name=base.get("like", a.species))   # like: 원형 종의 문양·젖음 규칙을 그대로 쓴다
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
