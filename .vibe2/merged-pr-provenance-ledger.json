@@ -632976,11 +632976,170 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_88fc84c4604f3f9d0d07298e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20523",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "c8760de8f1092b3fa10df30e9c6e7423d50efc5a",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20523,
+        "baseBranch": "main",
+        "headBranch": "mare/private-monster-review-intake",
+        "baseSha": "c8760de8f1092b3fa10df30e9c6e7423d50efc5a",
+        "headSha": "03a177699929255211f86ad7e513a5c47f943892",
+        "mergeCommitSha": "fa9d0ce06f1212af038e36d6a8c184cdba73454c",
+        "mergedAt": "2026-12-21T22:08:48Z",
+        "authorLogin": "hans1177",
+        "titleHash": "223cb55825a78b19ef4f505c822be6d6a6862450b7d9945a321f314a68576ad6",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/private-monster-review-intake",
+        "candidateSha": "03a177699929255211f86ad7e513a5c47f943892"
+      },
+      "changeStats": {
+        "changedFileCount": 26,
+        "codingRelevantFileCount": 19,
+        "addedLineCount": 1056,
+        "deletedLineCount": 64,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          ".github/workflows/vibe-animals.yml",
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/af_41.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_35/7ce469a45aa5cdd5bbc4b23383014b8a7a29c65e833115e176236ec0b51048c6.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_35/7ce469a45aa5cdd5bbc4b23383014b8a7a29c65e833115e176236ec0b51048c6.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_36/fec61102392de9ad29f2189167c127fe4969cb90bcceeb3e49529d53ceeaf9f9.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_36/fec61102392de9ad29f2189167c127fe4969cb90bcceeb3e49529d53ceeaf9f9.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_38/898648c05521e35ee2a4a68294de0d677055af23a76ee67597d4f926f6b4c48c.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_38/898648c05521e35ee2a4a68294de0d677055af23a76ee67597d4f926f6b4c48c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_40/65a460e005e1fc33d7e6b24d11fb17a5427eb858cc53b63ff361e31f7600608c.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_40/65a460e005e1fc33d7e6b24d11fb17a5427eb858cc53b63ff361e31f7600608c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_44/a72660fad17964bf6b59ca976ec112e23b677271c80bc496582f4ea70f46f578.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_44/a72660fad17964bf6b59ca976ec112e23b677271c80bc496582f4ea70f46f578.png.review.json",
+          "roblox-games/mare-essentia/docs/vibe/monster-review.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HarborStoryLeads.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/ActionArena.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "tools/vibe_animal_stage.py",
+          "tools/vibe_monster_review.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          ".github/workflows/vibe-animals.yml",
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_35/7ce469a45aa5cdd5bbc4b23383014b8a7a29c65e833115e176236ec0b51048c6.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_36/fec61102392de9ad29f2189167c127fe4969cb90bcceeb3e49529d53ceeaf9f9.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_38/898648c05521e35ee2a4a68294de0d677055af23a76ee67597d4f926f6b4c48c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_40/65a460e005e1fc33d7e6b24d11fb17a5427eb858cc53b63ff361e31f7600608c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_44/a72660fad17964bf6b59ca976ec112e23b677271c80bc496582f4ea70f46f578.png.review.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HarborStoryLeads.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/ActionArena.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "tools/vibe_animal_stage.py",
+          "tools/vibe_monster_review.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20523",
+        "merge-commit:fa9d0ce06f1212af038e36d6a8c184cdba73454c",
+        "base-main:c8760de8f1092b3fa10df30e9c6e7423d50efc5a"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4606
+    "total": 4607
   }
 }
