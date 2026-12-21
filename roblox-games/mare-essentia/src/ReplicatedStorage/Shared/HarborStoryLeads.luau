@@ -1,6 +1,10 @@
 --!strict
 -- Authored harbor leads are read-only. They point to existing field evidence and never accept or award a quest.
 return {
+	{facility="tavern",port="istanbul",quest="q_side_istanbul_market_table_1",journal="discovery:local_istanbul_market_table",category="history",site="survey_09",card="bot_fig",
+		title="이스탄불 주점의 공동 식탁 소문 · 접시 하나는 비워 둔다",line="“과수원에서 무화과를 내오는 날이면 모르는 사람도 그 자리에 앉았어요.” 이스탄불 일대에서 장터 식탁에 오르던 무화과부터 살핀다."},
+	{facility="tavern",port="amoy",quest="q_side_amoy_paper_fan_1",journal="discovery:local_amoy_paper_fan",category="history",site="amoy_harbor",card="relic_fan",
+		title="샤먼 주점의 부채 수선 소문 · 마지막 부채살의 그림자",line="“이 부채는 다시 펴면 그림 한 귀퉁이가 없어요.” 샤먼 항구에서 접부채의 종이와 접힌 자리를 먼저 확인한다."},
 	{facility="guild",port="nagasaki",quest="q_side_dejima_interpreter_1",journal="discovery:local_dejima_interpreter",category="history",site="nagasaki_dejima",card="site_dejima",
 		title="필사공의 인수표 · 거꾸로 찍힌 이름",
 		line="같은 구리 짐에 붙었다는 인수표 두 장인데 이름이 다릅니다. 지우기 전에 데지마에서 누가 어디서 기록했는지 먼저 확인해 주세요."},
