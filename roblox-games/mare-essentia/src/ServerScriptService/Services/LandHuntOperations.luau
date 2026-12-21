@@ -167,7 +167,9 @@ function Hunt.privateHost(D, stateYear, native)
 	local p = profiles.stockholm_woods
 	local slots = setmetatable({}, {__mode = "k"})
 	local lastClosed = setmetatable({}, {__mode = "k"})
-	local host = {now = native.now, activeGear = native.activeGear, gearReady = native.gearReady}
+	local hasResult = type(native.captureResult) == "function"
+	local host = {now = native.now, activeGear = native.activeGear, gearReady = native.gearReady,
+		materialSettlementReady = hasResult}
 
 	local function contextMatches(state, slot)
 		return slots[state] == slot and state.campaignId == slot.campaign and state.day == slot.day
@@ -271,7 +273,8 @@ function Hunt.privateHost(D, stateYear, native)
 			-- or throws, there is a single ID to close and no second start.
 			slot.offer = nil
 			slot.ids[id] = true
-			slot.outing = {id = id, expiresAt = now + LIFETIME}
+			slot.outing = {id = id, expiresAt = now + LIFETIME, offerId = offer.id,
+				sourceSha256 = rec.sourceSha256, materialVersion = rec.materialVersion}
 			local start = native.start(state, p, gearId, offer, id)
 			now = timeNow(host)
 			if not now or not contextMatches(state, slot) or approvalRecord(D, p) ~= rec
@@ -285,9 +288,45 @@ function Hunt.privateHost(D, stateYear, native)
 				nativeStarted = start.nativeStarted, private1v1 = start.private1v1, offerConsumed = true})
 		end)
 		slot.busy = false
-		if ok and ack then return ack end
+		if ok and ack then
+			slot.outing.acknowledged = true
+			return ack
+		end
 		if slot.outing then closeOuting(state, slot, slot.outing) end
 		return nil
+	end
+
+	-- Only a server-owned arena callback may supply a capture. Staging or a
+	-- client command is not a capture, and a callback cannot mint an outing.
+	if hasResult then
+		function host.encounterResult(state, id)
+			local slot = slots[state]
+			local outing = slot and slot.outing
+			local now = timeNow(host)
+			if not outing or slot.busy or outing.closing or not outing.acknowledged or outing.id ~= id
+				or not now or now >= outing.expiresAt or not contextMatches(state, slot) then return nil end
+			local rec = approvalRecord(D, p)
+			if not rec or rec.sourceSha256 ~= outing.sourceSha256 or rec.materialVersion ~= outing.materialVersion then return nil end
+			if outing.result then return outing.result end
+			slot.busy = true
+			local ok, result = pcall(native.captureResult, state, p, id)
+			slot.busy = false
+			now = timeNow(host)
+			if not ok or not now or now >= outing.expiresAt or slot.outing ~= outing or outing.closing
+				or not contextMatches(state, slot) or approvalRecord(D, p) ~= rec then return nil end
+			if type(result) ~= "table" or result.verified ~= true or result.encounterId ~= id
+				or not validId(result.captureId) or slot.ids[result.captureId]
+				or result.campaignId ~= slot.campaign or result.siteId ~= p.siteId or result.sceneId ~= p.sceneId
+				or result.arenaId ~= p.arena or result.offerId ~= outing.offerId or result.species ~= p.species
+				or result.assetId ~= p.animalId or result.sourceSha256 ~= outing.sourceSha256
+				or result.materialVersion ~= outing.materialVersion
+				or (result.condition ~= "live" and result.condition ~= "secured") then return nil end
+			slot.ids[result.captureId] = true
+			outing.result = table.freeze({verified = true, encounterId = id, captureId = result.captureId,
+				campaignId = slot.campaign, siteId = p.siteId, arenaId = p.arena, offerId = outing.offerId,
+				species = p.species, assetId = p.animalId, condition = result.condition})
+			return outing.result
+		end
 	end
 
 	function host.leaveEncounter(state, id)
@@ -344,6 +383,14 @@ function Hunt.stockholmStagedHost(D, stateYear, native, ownerForState, stageStoc
 		prepared[state] = {id = id, stage = stage}
 		-- Only the real scene owner's return can satisfy privateHost.
 		return native.start(state, profile, gearId, offer, id, stage)
+	end
+
+	if type(native.captureResult) == "function" then
+		function adapted.captureResult(state, profile, id)
+			local lease = prepared[state]
+			if not lease or lease.id ~= id or lease.sceneClosed then return nil end
+			return native.captureResult(state, profile, id, lease.stage)
+		end
 	end
 
 	function adapted.close(state, profile, id)
@@ -556,6 +603,9 @@ function Hunt.new(D, stateYear)
 		e.working = false
 		if not ok or not confirms(result, e.plan) then return false, "SETTLEMENT_PENDING" end
 		entries[state] = nil
+		-- A durable receipt is final even if scene teardown needs a retry. The
+		-- private host retains a closing lease for its owner cleanup to retry.
+		pcall(host.leaveEncounter, state, e.id)
 		return true, {captureId = result.captureId, disposition = result.disposition}
 	end
 
