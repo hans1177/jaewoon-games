@@ -1,55 +1,42 @@
 {
-  "runId": "50811386794",
+  "runId": "50830717953",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+  "scriptSha256": "372e369bc2da11147538e5cb028fdc9743aa90773ccf900a15a7d5ecb0030c8d",
   "portBatch": null,
-  "sourceRevision": "49ec5eec71d113a50fb814355c075d964867f13b",
-  "result": "FAIL",
+  "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50811386794",
+    "name": "studio-frames-50830717953",
     "retentionDays": 1,
-    "runId": "50811386794"
+    "runId": "50830717953"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 50,
-    "completedSteps": 19,
+    "plannedSteps": 33,
+    "completedSteps": 33,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 9,
-    "capturedFrames": 3,
-    "abortedEarly": true
+    "plannedFrames": 8,
+    "capturedFrames": 8,
+    "abortedEarly": false
   },
-  "errors": [
-    "step18:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          18
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 31,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "49ec5eec71d113a50fb814355c075d964867f13b",
+    "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -66,7 +53,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "91921458a00f06052e9acfbdb4923fd34799ede6",
+        "documentBlob": "20592fc98c0706b2001376b5ea6194c0263297ed",
         "requirement": "시설 메뉴 실제 전환",
         "marker": "QA_REAL_TAB_CLICK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -86,7 +73,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "91921458a00f06052e9acfbdb4923fd34799ede6",
+        "documentBlob": "20592fc98c0706b2001376b5ea6194c0263297ed",
         "requirement": "메뉴 도크와 탭 도달성",
         "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -426,7 +413,7 @@
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -440,7 +427,7 @@
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -454,7 +441,7 @@
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -468,406 +455,345 @@
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "wait",
+      "type": "capture",
+      "name": "room-look-curls-copper",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-curls-copper-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 11,
-      "type": "capture",
-      "name": "amsterdam-lamp",
-      "status": "PASS",
-      "screenshots": [
-        "amsterdam-lamp-0.jpg"
-      ]
-    },
-    {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "wait",
+      "type": "capture",
+      "name": "room-look-long-snow",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-long-snow-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 14,
-      "type": "capture",
-      "name": "amsterdam-stall",
-      "status": "PASS",
-      "screenshots": [
-        "amsterdam-stall-0.jpg"
-      ]
-    },
-    {
       "step": 15,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
+      "type": "capture",
+      "name": "room-look-buns-honey",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-buns-honey-0.jpg"
+      ]
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 17,
+      "step": 19,
       "type": "capture",
-      "name": "amsterdam-plaza",
+      "name": "room-look-braid-ebony",
       "status": "PASS",
       "screenshots": [
-        "amsterdam-plaza-0.jpg"
+        "room-look-braid-ebony-0.jpg"
       ]
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
     },
     {
       "step": 20,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "room-look-tricorn",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-tricorn-0.jpg"
+      ]
     },
     {
       "step": 23,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "room-look-feather",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-feather-0.jpg"
+      ]
     },
     {
       "step": 26,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
-      "type": "capture",
-      "name": "nagasaki-lamp",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "room-look-gat",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-gat-0.jpg"
+      ]
     },
     {
       "step": 29,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 30,
-      "type": "capture",
-      "name": "nagasaki-stall",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "room-look-turban",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-turban-0.jpg"
+      ]
     },
     {
       "step": 32,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "capture",
-      "name": "nagasaki-plaza",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 34,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "capture",
-      "name": "istanbul-lamp",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 44,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 45,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 46,
-      "type": "capture",
-      "name": "istanbul-stall",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 47,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 48,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 49,
-      "type": "capture",
-      "name": "istanbul-plaza",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "amsterdam-lamp-0.jpg",
-      "sha256": "70f4c5dc901b77a96bf36e3cfcbe9b52b1f09cee2d864a9f1819a14171242de3",
-      "comparison": "DIMENSIONS_CHANGED",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50809616578",
-        "name": "amsterdam-lamp-0.jpg",
-        "sha256": "db196b9d13b5834c367db3dcc5927b35a76ff1b864081d890795ac10ebe537d3",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50809616578"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50811386794"
-    },
-    {
-      "name": "amsterdam-plaza-0.jpg",
-      "sha256": "44f9e408547fac550a0e00847e623c318d994fe149eb78463cd9c2f099f6f66b",
-      "comparison": "DIMENSIONS_CHANGED",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50809616578",
-        "name": "amsterdam-plaza-0.jpg",
-        "sha256": "add11f666d172acc485250d3cf56b66edd146744dc8eb284be877919fd10d253",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50809616578"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50811386794"
-    },
-    {
-      "name": "amsterdam-stall-0.jpg",
-      "sha256": "2c211cdb1b481b029ef418a75e197e834a150d976df9108cf07de5907dddabf3",
-      "comparison": "DIMENSIONS_CHANGED",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50809616578",
-        "name": "amsterdam-stall-0.jpg",
-        "sha256": "791d1643fd80b9339b32c060276f76c3a89267b2a42bb612c23595f721369361",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50809616578"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50811386794"
-    },
-    {
-      "name": "first-attempt-amsterdam-plaza-0.jpg",
-      "sha256": "ccf211dad6c0abbadc23033545a32c48105ed68b2cb193d17aaeba5fd8d5a5de",
+      "name": "room-look-braid-ebony-0.jpg",
+      "sha256": "e02836b247427b79f85f195bd3e1c5ace16d0f91c42df74ea77a35eeab36f762",
       "comparison": "NO_BASELINE",
-      "width": 784,
-      "height": 360,
+      "width": 1666,
+      "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50811386794"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+    },
+    {
+      "name": "room-look-buns-honey-0.jpg",
+      "sha256": "c2ea085ed3ed279b7c066a1a787f495f74efa279623d71144910b4d9ba784983",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+    },
+    {
+      "name": "room-look-curls-copper-0.jpg",
+      "sha256": "915e114822193810f0ae37d15ef36baa3bc65ce299e34d4c6236b7291ed1cb1f",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+    },
+    {
+      "name": "room-look-feather-0.jpg",
+      "sha256": "32c96bdf4ac54d4cb5c766d42103124cdf18de1d0717fe32fd7bc5c8853ee9d9",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+    },
+    {
+      "name": "room-look-gat-0.jpg",
+      "sha256": "4849f96482d40f1afb69cb3e2960816a1ac3255b88dfd6d690ed9f80321617d3",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+    },
+    {
+      "name": "room-look-long-snow-0.jpg",
+      "sha256": "93af1afc775c2113782d5afe02c8f3bf03e9be3485934a8eac0ed98abdc12a84",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+    },
+    {
+      "name": "room-look-tricorn-0.jpg",
+      "sha256": "bcf022bcb0c515758798ae01fc3edc5608aabb9f47fdc2aa575880ef74580b3e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+    },
+    {
+      "name": "room-look-turban-0.jpg",
+      "sha256": "9db1214294651324cf8314f3f848ae8d5a5f3d72591726a2f3e6cdc0f1413c39",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 4,
+    "checked": 8,
     "invalid": 0,
-    "uniqueImages": 4,
+    "uniqueImages": 8,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "amsterdam-lamp-0.jpg",
-        "bytes": 112778,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-braid-ebony-0.jpg",
+        "bytes": 330223,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "amsterdam-plaza-0.jpg",
-        "bytes": 117458,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-buns-honey-0.jpg",
+        "bytes": 324986,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "amsterdam-stall-0.jpg",
-        "bytes": 127433,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-curls-copper-0.jpg",
+        "bytes": 329581,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "first-attempt-amsterdam-plaza-0.jpg",
-        "bytes": 117811,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-feather-0.jpg",
+        "bytes": 326616,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "room-look-gat-0.jpg",
+        "bytes": 321595,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "room-look-long-snow-0.jpg",
+        "bytes": 325528,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "room-look-tricorn-0.jpg",
+        "bytes": 317729,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "room-look-turban-0.jpg",
+        "bytes": 370448,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50809616578"
+  "previousRunId": null
 }

@@ -1,0 +1,526 @@
+{
+ "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "ROOM look-curls-copper sharedAccessory=true(이 테스트의 기본 외형으로 돌아갔어요.) hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(구릿빛으로 염색했어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=hair_court_curls/dye_copper BEARD=hair_beard_curly/dye_copper HAT=-\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "room-look-curls-copper",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "ROOM look-long-snow hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(백발으로 염색했어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=hair_long/dye_snow BEARD=hair_beard_long/dye_snow HAT=-\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "room-look-long-snow",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "ROOM look-buns-honey beard=true(이 테스트의 기본 외형으로 돌아갔어요.) hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(꿀빛 금발으로 염색했어요.) HAIR=hair_buns/dye_honey BEARD=- HAT=-\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "room-look-buns-honey",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "ROOM look-braid-ebony hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(흑단으로 염색했어요.) HAIR=hair_side_braid/dye_ebony BEARD=- HAT=-\ntext"
+  },
+  {
+   "step": 19,
+   "capture": "room-look-braid-ebony",
+   "files": 1
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "ROOM look-tricorn hair=true(이 테스트의 기본 외형으로 돌아갔어요.) hairColor=true(원래 머리색으로 돌아갔어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_europe_tricorn/\ntext"
+  },
+  {
+   "step": 22,
+   "capture": "room-look-tricorn",
+   "files": 1
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "ROOM look-feather sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_feather_hat/\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "room-look-feather",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "ROOM look-gat sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_korea_gat/\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "room-look-gat",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "ROOM look-turban sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_ottoman_turban/\ntext"
+  },
+  {
+   "step": 31,
+   "capture": "room-look-turban",
+   "files": 1
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "ROOM_RESET ok\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35006
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 13508
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 33967
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 12002
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 1596
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3007
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 80
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 2196
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 6945
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 1205
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 1674
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 5244
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 1212
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1993
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 5105
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 1205
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 1719
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 4230
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 1211
+  },
+  {
+   "step": 19,
+   "type": "capture",
+   "elapsedMs": 2030
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 6688
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 1202
+  },
+  {
+   "step": 22,
+   "type": "capture",
+   "elapsedMs": 2231
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 3034
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 1205
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 1752
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 2513
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 1213
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 2670
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 2913
+  },
+  {
+   "step": 30,
+   "type": "wait",
+   "elapsedMs": 1212
+  },
+  {
+   "step": 31,
+   "type": "capture",
+   "elapsedMs": 2061
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 3610
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 33,
+  "completedSteps": 33,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 8,
+  "capturedFrames": 8,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-21688",
+  "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
+  "startedAt": "2026-12-21T15:13:02.011Z",
+  "endedAt": "2026-12-21T15:15:50.189Z",
+  "durationSeconds": 168.45,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "67100/3369",
+  "bytes": 11391858,
+  "sha256": "517b6917687b8a1213c76c34b4326b0c64c41c75ab1b67630816d2f5746bb3ac",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.734
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.74
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 49.248
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 83.215
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.217
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 96.813
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.82
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.9
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.1
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 109.045
+   },
+   {
+    "step": 10,
+    "type": "capture",
+    "name": "room-look-curls-copper",
+    "seconds": 110.25
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 111.924
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 117.168
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "room-look-long-snow",
+    "seconds": 118.38
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 120.373
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 125.478
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "room-look-buns-honey",
+    "seconds": 126.683
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 128.402
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 132.632
+   },
+   {
+    "step": 19,
+    "type": "capture",
+    "name": "room-look-braid-ebony",
+    "seconds": 133.843
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 135.873
+   },
+   {
+    "step": 21,
+    "type": "wait",
+    "name": "",
+    "seconds": 142.561
+   },
+   {
+    "step": 22,
+    "type": "capture",
+    "name": "room-look-tricorn",
+    "seconds": 143.763
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 145.994
+   },
+   {
+    "step": 24,
+    "type": "wait",
+    "name": "",
+    "seconds": 149.028
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "room-look-feather",
+    "seconds": 150.233
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 151.985
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 154.498
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "room-look-gat",
+    "seconds": 155.711
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 158.381
+   },
+   {
+    "step": 30,
+    "type": "wait",
+    "name": "",
+    "seconds": 161.294
+   },
+   {
+    "step": 31,
+    "type": "capture",
+    "name": "room-look-turban",
+    "seconds": 162.506
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 164.567
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

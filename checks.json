@@ -1,29 +1,29 @@
 {
-  "runId": "50820523534",
+  "runId": "50830717953",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-groups.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-groups.json",
-  "scriptSha256": "7805fa89c42af2c14fcf12aae86556217d401de66e45576858618117c51f5dfa",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+  "scriptSha256": "372e369bc2da11147538e5cb028fdc9743aa90773ccf900a15a7d5ecb0030c8d",
   "portBatch": null,
-  "sourceRevision": "87f29f1f9566fac808a075d506af6bb3d6e5c59d",
+  "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50820523534",
+    "name": "studio-frames-50830717953",
     "retentionDays": 1,
-    "runId": "50820523534"
+    "runId": "50830717953"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "3e8f30cfc6a143448a8d88e240ea4f6dfc9e88e8",
+  "mainShaAtArchive": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 92,
-    "completedSteps": 92,
+    "plannedSteps": 33,
+    "completedSteps": 33,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 18,
-    "capturedFrames": 18,
+    "plannedFrames": 8,
+    "capturedFrames": 8,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "87f29f1f9566fac808a075d506af6bb3d6e5c59d",
+    "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -53,7 +53,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "91921458a00f06052e9acfbdb4923fd34799ede6",
+        "documentBlob": "20592fc98c0706b2001376b5ea6194c0263297ed",
         "requirement": "시설 메뉴 실제 전환",
         "marker": "QA_REAL_TAB_CLICK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -73,7 +73,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "91921458a00f06052e9acfbdb4923fd34799ede6",
+        "documentBlob": "20592fc98c0706b2001376b5ea6194c0263297ed",
         "requirement": "메뉴 도크와 탭 도달성",
         "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -413,7 +413,7 @@
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -427,14 +427,14 @@
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -463,10 +463,10 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "bergen-lamp",
+      "name": "room-look-curls-copper",
       "status": "PASS",
       "screenshots": [
-        "bergen-lamp-0.jpg"
+        "room-look-curls-copper-0.jpg"
       ]
     },
     {
@@ -486,10 +486,10 @@
     {
       "step": 13,
       "type": "capture",
-      "name": "bergen-stall",
+      "name": "room-look-long-snow",
       "status": "PASS",
       "screenshots": [
-        "bergen-stall-0.jpg"
+        "room-look-long-snow-0.jpg"
       ]
     },
     {
@@ -509,10 +509,10 @@
     {
       "step": 16,
       "type": "capture",
-      "name": "bergen-plaza",
+      "name": "room-look-buns-honey",
       "status": "PASS",
       "screenshots": [
-        "bergen-plaza-0.jpg"
+        "room-look-buns-honey-0.jpg"
       ]
     },
     {
@@ -524,17 +524,19 @@
     },
     {
       "step": 18,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "room-look-braid-ebony",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "room-look-braid-ebony-0.jpg"
+      ]
     },
     {
       "step": 20,
@@ -552,10 +554,12 @@
     },
     {
       "step": 22,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "room-look-tricorn",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "room-look-tricorn-0.jpg"
+      ]
     },
     {
       "step": 23,
@@ -574,10 +578,10 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "porto-lamp",
+      "name": "room-look-feather",
       "status": "PASS",
       "screenshots": [
-        "porto-lamp-0.jpg"
+        "room-look-feather-0.jpg"
       ]
     },
     {
@@ -597,10 +601,10 @@
     {
       "step": 28,
       "type": "capture",
-      "name": "porto-stall",
+      "name": "room-look-gat",
       "status": "PASS",
       "screenshots": [
-        "porto-stall-0.jpg"
+        "room-look-gat-0.jpg"
       ]
     },
     {
@@ -620,10 +624,10 @@
     {
       "step": 31,
       "type": "capture",
-      "name": "porto-plaza",
+      "name": "room-look-turban",
       "status": "PASS",
       "screenshots": [
-        "porto-plaza-0.jpg"
+        "room-look-turban-0.jpg"
       ]
     },
     {
@@ -632,907 +636,164 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "capture",
-      "name": "macau-lamp",
-      "status": "PASS",
-      "screenshots": [
-        "macau-lamp-0.jpg"
-      ]
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "capture",
-      "name": "macau-stall",
-      "status": "PASS",
-      "screenshots": [
-        "macau-stall-0.jpg"
-      ]
-    },
-    {
-      "step": 44,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 45,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 46,
-      "type": "capture",
-      "name": "macau-plaza",
-      "status": "PASS",
-      "screenshots": [
-        "macau-plaza-0.jpg"
-      ]
-    },
-    {
-      "step": 47,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 48,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 49,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 50,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 51,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 52,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 53,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 54,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 55,
-      "type": "capture",
-      "name": "mombasa-lamp",
-      "status": "PASS",
-      "screenshots": [
-        "mombasa-lamp-0.jpg"
-      ]
-    },
-    {
-      "step": 56,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 57,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 58,
-      "type": "capture",
-      "name": "mombasa-stall",
-      "status": "PASS",
-      "screenshots": [
-        "mombasa-stall-0.jpg"
-      ]
-    },
-    {
-      "step": 59,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 60,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 61,
-      "type": "capture",
-      "name": "mombasa-plaza",
-      "status": "PASS",
-      "screenshots": [
-        "mombasa-plaza-0.jpg"
-      ]
-    },
-    {
-      "step": 62,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 63,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 64,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 65,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 66,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 67,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 68,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 69,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 70,
-      "type": "capture",
-      "name": "tunis-lamp",
-      "status": "PASS",
-      "screenshots": [
-        "tunis-lamp-0.jpg"
-      ]
-    },
-    {
-      "step": 71,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 72,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 73,
-      "type": "capture",
-      "name": "tunis-stall",
-      "status": "PASS",
-      "screenshots": [
-        "tunis-stall-0.jpg"
-      ]
-    },
-    {
-      "step": 74,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 75,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 76,
-      "type": "capture",
-      "name": "tunis-plaza",
-      "status": "PASS",
-      "screenshots": [
-        "tunis-plaza-0.jpg"
-      ]
-    },
-    {
-      "step": 77,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 78,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 79,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 80,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 81,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 82,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 83,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 84,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 85,
-      "type": "capture",
-      "name": "osaka-lamp",
-      "status": "PASS",
-      "screenshots": [
-        "osaka-lamp-0.jpg"
-      ]
-    },
-    {
-      "step": 86,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 87,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 88,
-      "type": "capture",
-      "name": "osaka-stall",
-      "status": "PASS",
-      "screenshots": [
-        "osaka-stall-0.jpg"
-      ]
-    },
-    {
-      "step": 89,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 90,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 91,
-      "type": "capture",
-      "name": "osaka-plaza",
-      "status": "PASS",
-      "screenshots": [
-        "osaka-plaza-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "bergen-lamp-0.jpg",
-      "sha256": "0de92537bcea9d2fee1f91b16f1519fcc40fbea75fe1e3ffb6a7a0cd86c432b7",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "bergen-lamp-0.jpg",
-        "sha256": "5902c970498ea6ef2815d570c5305eb0da93f28a77a33e216fc7aa568d1329fd",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
+      "name": "room-look-braid-ebony-0.jpg",
+      "sha256": "e02836b247427b79f85f195bd3e1c5ace16d0f91c42df74ea77a35eeab36f762",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     },
     {
-      "name": "bergen-plaza-0.jpg",
-      "sha256": "71495e421cd4f84aebb750d06b4282207d858d878d2e9d183593d1c25cd05695",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "bergen-plaza-0.jpg",
-        "sha256": "6beeec94be59b3b61065345f734b2b2a2d478f02957f0fc60d14a141acb8571e",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
+      "name": "room-look-buns-honey-0.jpg",
+      "sha256": "c2ea085ed3ed279b7c066a1a787f495f74efa279623d71144910b4d9ba784983",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     },
     {
-      "name": "bergen-stall-0.jpg",
-      "sha256": "50ee7a6f481203be0876dadd39ad9c82f50bd7be24ea6c287d4a1fcd83b55325",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "bergen-stall-0.jpg",
-        "sha256": "5c2de63b70fdc7568ded8310f342bac13922868958ef623ba0d0c1a49289592c",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
+      "name": "room-look-curls-copper-0.jpg",
+      "sha256": "915e114822193810f0ae37d15ef36baa3bc65ce299e34d4c6236b7291ed1cb1f",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     },
     {
-      "name": "macau-lamp-0.jpg",
-      "sha256": "87bd3e2e0f2148eb42f8b0d1eb3018f3052f3e13e984325c042173c616469a83",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "macau-lamp-0.jpg",
-        "sha256": "e6554ec15d7360752061b90eeb3f139bb8b1cd36b4135206cc3d9b685a120327",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
+      "name": "room-look-feather-0.jpg",
+      "sha256": "32c96bdf4ac54d4cb5c766d42103124cdf18de1d0717fe32fd7bc5c8853ee9d9",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     },
     {
-      "name": "macau-plaza-0.jpg",
-      "sha256": "6e5f648f03746c06562437138e25c92546fdbc5185a5ae92daaa62ea1e6e0ff3",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "macau-plaza-0.jpg",
-        "sha256": "7623b3ba9189d32c48a87f3a01e6de742a550deb35e63b181d5ae0e2a02326b2",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
+      "name": "room-look-gat-0.jpg",
+      "sha256": "4849f96482d40f1afb69cb3e2960816a1ac3255b88dfd6d690ed9f80321617d3",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     },
     {
-      "name": "macau-stall-0.jpg",
-      "sha256": "129805f214df7703b52e7f413734b15519a584f5d015dc613f60173c2733502b",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "macau-stall-0.jpg",
-        "sha256": "1d50ea5760a09df86bee6ce2e42a8c5cff9aa61342ef453ca4d5af92b6f3d028",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
+      "name": "room-look-long-snow-0.jpg",
+      "sha256": "93af1afc775c2113782d5afe02c8f3bf03e9be3485934a8eac0ed98abdc12a84",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     },
     {
-      "name": "mombasa-lamp-0.jpg",
-      "sha256": "62ae24e34d2278343c33c8ad6d5b466e4afcbe9bf9aa3847c987423f350dff87",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "mombasa-lamp-0.jpg",
-        "sha256": "73c04fc7a8379dced1c6045086c7c97695c03d8b236069e303b5041cce41c869",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
+      "name": "room-look-tricorn-0.jpg",
+      "sha256": "bcf022bcb0c515758798ae01fc3edc5608aabb9f47fdc2aa575880ef74580b3e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     },
     {
-      "name": "mombasa-plaza-0.jpg",
-      "sha256": "7f60cf505200707326133e98a46d1248755a273c99fbfe01d120d7cb5ea4e731",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "mombasa-plaza-0.jpg",
-        "sha256": "08749c9253d21252546c3cab6bf71cf1233e75bed6fe922ecd3809e4ce28e072",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
+      "name": "room-look-turban-0.jpg",
+      "sha256": "9db1214294651324cf8314f3f848ae8d5a5f3d72591726a2f3e6cdc0f1413c39",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "mombasa-stall-0.jpg",
-      "sha256": "cbfa782abb6bc2d6102b5a071e7c67901ef74fc1dfa194b632d6524d34c0a126",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "mombasa-stall-0.jpg",
-        "sha256": "753536659eed4fe1f8d6a744412cfbdb88ddf90e6e13d608255624f565d30311",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "osaka-lamp-0.jpg",
-      "sha256": "9f61987d4cf6e87e2eae96c38d9b227fb41c7231bd32ff1a05a9387d615fd332",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "osaka-lamp-0.jpg",
-        "sha256": "d7748f9cd312b55d3056c1e151f429843553228e98be0c965ef1cb22313251c7",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "osaka-plaza-0.jpg",
-      "sha256": "a3f64150dd151f7cd2687044a0cd71959c296b42b4db8634aae1aa525dffd760",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "osaka-plaza-0.jpg",
-        "sha256": "4b87a682b3728ffa9835c4a8f5af3a1e0575f363ab14514a5038feb85bd16a12",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "osaka-stall-0.jpg",
-      "sha256": "64a763b5015029f399e29f97ea3234da463fa1b491d373a723ae9f320ae2ea3d",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "osaka-stall-0.jpg",
-        "sha256": "63dc7ce0f0e0e16852317bd50daabe7f2babf800846f536f3b27adbb0a854715",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "porto-lamp-0.jpg",
-      "sha256": "43714d39618274dce72fb3cd21d39e6487ec42b10d6a99c89a61ca58bd922198",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "porto-lamp-0.jpg",
-        "sha256": "e65dca75fda074d78cd9692282bb5ac720509b9bcf01d5f44e0aa4afa5745ec7",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "porto-plaza-0.jpg",
-      "sha256": "ae74620f00b1665deefd2509db5a8b7e7af75baed916fdf74b5dcf807117113f",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "porto-plaza-0.jpg",
-        "sha256": "11d8fc77b3b0bf3e4353f860caa71f08c2138a87eb5d447b88dfe4c6ce860f7c",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "porto-stall-0.jpg",
-      "sha256": "7ebdeede9c1cda39ae5a0ff99b475f03c63a6821be64a042fb46593b66640b59",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "porto-stall-0.jpg",
-        "sha256": "dea43acf400626b314155242eeb68eabf1ac7341e2e2f2a65b459d16add728a7",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "tunis-lamp-0.jpg",
-      "sha256": "19a79b33f5fa61f5a48c3eab1268c0dd27c514414f1da4b7baf7904512d49ad9",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "tunis-lamp-0.jpg",
-        "sha256": "9e70f58d0345ea1be470b19d6f6a9f532ce85456436ce288d09beb85e31dfedc",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "tunis-plaza-0.jpg",
-      "sha256": "d7c2273f70a1d59685caab41584554adfd7eb2646602c8809f18cc4f26db3e57",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "tunis-plaza-0.jpg",
-        "sha256": "8b64b85e2d56a129eaf1277b977f0b8f26f0d365ab94771efd94d953476d1b99",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
-    },
-    {
-      "name": "tunis-stall-0.jpg",
-      "sha256": "c63c4f5f1e43bf33312d947fbcc16be3db50ce97300867727e60d7f7b0c61426",
-      "comparison": "CHANGED_BYTES",
-      "width": 784,
-      "height": 360,
-      "baseline": {
-        "runId": "50819513311",
-        "name": "tunis-stall-0.jpg",
-        "sha256": "cca9dfde43ab35908363ee3c81223e93855243dbdbb40e4d7f30bfe30348b240",
-        "width": 784,
-        "height": 360,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50819513311"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50820523534"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 18,
+    "checked": 8,
     "invalid": 0,
-    "uniqueImages": 18,
+    "uniqueImages": 8,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "bergen-lamp-0.jpg",
-        "bytes": 106691,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-braid-ebony-0.jpg",
+        "bytes": 330223,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "bergen-plaza-0.jpg",
-        "bytes": 108168,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-buns-honey-0.jpg",
+        "bytes": 324986,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "bergen-stall-0.jpg",
-        "bytes": 149740,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-curls-copper-0.jpg",
+        "bytes": 329581,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "macau-lamp-0.jpg",
-        "bytes": 96829,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-feather-0.jpg",
+        "bytes": 326616,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "macau-plaza-0.jpg",
-        "bytes": 109189,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-gat-0.jpg",
+        "bytes": 321595,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "macau-stall-0.jpg",
-        "bytes": 131511,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-long-snow-0.jpg",
+        "bytes": 325528,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "mombasa-lamp-0.jpg",
-        "bytes": 92570,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-tricorn-0.jpg",
+        "bytes": 317729,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "mombasa-plaza-0.jpg",
-        "bytes": 97107,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "mombasa-stall-0.jpg",
-        "bytes": 87093,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "osaka-lamp-0.jpg",
-        "bytes": 118186,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "osaka-plaza-0.jpg",
-        "bytes": 117088,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "osaka-stall-0.jpg",
-        "bytes": 115945,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "porto-lamp-0.jpg",
-        "bytes": 119799,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "porto-plaza-0.jpg",
-        "bytes": 113030,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "porto-stall-0.jpg",
-        "bytes": 103169,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "tunis-lamp-0.jpg",
-        "bytes": 117304,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "tunis-plaza-0.jpg",
-        "bytes": 122623,
-        "width": 784,
-        "height": 360,
-        "status": "PASS"
-      },
-      {
-        "name": "tunis-stall-0.jpg",
-        "bytes": 116017,
-        "width": 784,
-        "height": 360,
+        "name": "room-look-turban-0.jpg",
+        "bytes": 370448,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50819513311"
+  "previousRunId": null
 }
