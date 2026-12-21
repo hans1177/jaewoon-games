@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -4307,7 +4307,8 @@
         "system-ai-handoff-to-reservation:system-ai:50828451619:1",
         "system-ai-handoff-from-reservation:system-ai:50828451619:1",
         "system-ai-handoff-to-reservation:system-ai:50842017205:1",
-        "system-ai-handoff-from-reservation:system-ai:50842017205:1"
+        "system-ai-handoff-from-reservation:system-ai:50842017205:1",
+        "system-ai-handoff-to-reservation:system-ai:50864411289:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -4323,7 +4324,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-21T17:32:56.930Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -163696,7 +163697,7 @@
     },
     {
       "id": "recovery-recovery-c6e7736588dc69fb9540",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -163795,12 +163796,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -172690,7 +172691,8 @@
         "system-ai-handoff-to-reservation:system-ai:50828451619:1",
         "system-ai-handoff-from-reservation:system-ai:50828451619:1",
         "system-ai-handoff-to-reservation:system-ai:50842017205:1",
-        "system-ai-handoff-from-reservation:system-ai:50842017205:1"
+        "system-ai-handoff-from-reservation:system-ai:50842017205:1",
+        "system-ai-handoff-to-reservation:system-ai:50864411289:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1938,
@@ -172706,11 +172708,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-09T18:59:51.440Z",
-      "updatedAt": "2026-12-21T17:32:56.930Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "recovery-recovery-13016eae2090171271f7",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -172817,12 +172819,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -181796,7 +181798,8 @@
         "system-ai-handoff-to-reservation:system-ai:50828451619:1",
         "system-ai-handoff-from-reservation:system-ai:50828451619:1",
         "system-ai-handoff-to-reservation:system-ai:50842017205:1",
-        "system-ai-handoff-from-reservation:system-ai:50842017205:1"
+        "system-ai-handoff-from-reservation:system-ai:50842017205:1",
+        "system-ai-handoff-to-reservation:system-ai:50864411289:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2086,
@@ -181812,7 +181815,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-09T18:59:51.440Z",
-      "updatedAt": "2026-12-21T17:32:56.930Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "marketing-crystal-defense-pre-release-v1",
@@ -193534,7 +193537,7 @@
     },
     {
       "id": "recovery-recovery-907315c8bf74eb20724e",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -193592,12 +193595,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "deployment-failure-run:39070616916:1",
         "deployment-workflow:.github/workflows/vibe2-candidate-release.yml",
@@ -195627,14 +195630,16 @@
         "system-ai-handoff-from-reservation:system-ai:50828451619:1",
         "system-ai-blocked-task-count:127",
         "system-ai-handoff-to-reservation:system-ai:50842017205:1",
-        "system-ai-handoff-from-reservation:system-ai:50842017205:1"
+        "system-ai-handoff-from-reservation:system-ai:50842017205:1",
+        "system-ai-blocked-task-count:132",
+        "system-ai-handoff-to-reservation:system-ai:50864411289:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2374,
       "impactComponents": {
         "severity": 4,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 127,
+        "blockedTaskCount": 132,
         "recurrenceCount": 725,
         "dependencyCentrality": 2,
         "criticalPathDepth": 0,
@@ -195643,7 +195648,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-17T21:30:30.043Z",
-      "updatedAt": "2026-12-21T17:32:56.930Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "recovery-recovery-919dea22a6ccc3578fc7",
@@ -197229,7 +197234,7 @@
     },
     {
       "id": "recovery-recovery-14e80275e875a40a2953",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -197296,12 +197301,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "deployment-failure-run:39125330568:1",
         "deployment-workflow:.github/workflows/magic-forest-pages.yml",
@@ -200009,7 +200014,8 @@
         "system-ai-handoff-to-reservation:system-ai:50828451619:1",
         "system-ai-handoff-from-reservation:system-ai:50828451619:1",
         "system-ai-handoff-to-reservation:system-ai:50842017205:1",
-        "system-ai-handoff-from-reservation:system-ai:50842017205:1"
+        "system-ai-handoff-from-reservation:system-ai:50842017205:1",
+        "system-ai-handoff-to-reservation:system-ai:50864411289:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2502,
@@ -200025,7 +200031,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-18T12:05:12.952Z",
-      "updatedAt": "2026-12-21T17:32:56.930Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "recovery-recovery-d90b9f15e26888b0a88c",
@@ -239962,7 +239968,7 @@
     },
     {
       "id": "recovery-recovery-ad89d6a6bbf42a8096fd",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -240021,12 +240027,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "deployment-failure-run:44233435770:1",
         "deployment-workflow:.github/workflows/devloop-studio.yml",
@@ -243609,7 +243615,8 @@
         "system-ai-handoff-to-reservation:system-ai:50828451619:1",
         "system-ai-handoff-from-reservation:system-ai:50828451619:1",
         "system-ai-handoff-to-reservation:system-ai:50842017205:1",
-        "system-ai-handoff-from-reservation:system-ai:50842017205:1"
+        "system-ai-handoff-from-reservation:system-ai:50842017205:1",
+        "system-ai-handoff-to-reservation:system-ai:50864411289:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2374,
@@ -243625,7 +243632,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-11-18T05:29:44.865Z",
-      "updatedAt": "2026-12-21T17:32:56.930Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "recovery-recovery-450207b3d084c830bc47",
@@ -313119,7 +313126,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -313162,12 +313169,12 @@
       "sourceMutationBaseline": "2026-12-21T10:26:43.433Z",
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -316019,7 +316026,8 @@
         "system-ai-handoff-to-reservation:system-ai:50828451619:1",
         "system-ai-handoff-from-reservation:system-ai:50828451619:1",
         "system-ai-handoff-to-reservation:system-ai:50842017205:1",
-        "system-ai-handoff-from-reservation:system-ai:50842017205:1"
+        "system-ai-handoff-from-reservation:system-ai:50842017205:1",
+        "system-ai-handoff-to-reservation:system-ai:50864411289:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2274,
@@ -316035,7 +316043,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-21T17:32:56.930Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -397555,7 +397563,7 @@
     },
     {
       "id": "sys-qa-source-sync-65bcc7267a8606ea46121889",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -397597,8 +397605,8 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
@@ -397608,13 +397616,26 @@
         "qa-auto-source-base:16975060a7764fe8f6ada4e5c7ef4924ac3499db",
         "qa-auto-source-head:526c66a07578b499bda28d5c7b3815767444350d",
         "qa-auto-source-blob:b81b4cec4ce72c56d24efa93ad0f9eb2a3468d6b:tools/vibe_town_plaza.py",
-        "qa-auto-source-blob:284bb14f00b43089260594371691139c81257d55:tools/vibe_town_stage.py"
+        "qa-auto-source-blob:284bb14f00b43089260594371691139c81257d55:tools/vibe_town_stage.py",
+        "system-ai-impact-score:155",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 0,
-      "impactComponents": null,
+      "impactScore": 155,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 3.39,
+        "repairRisk": 2
+      },
       "createdAt": "2026-12-21T14:48:42.756Z",
-      "updatedAt": "2026-12-21T14:48:42.756Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "recovery-recovery-f1d3e4f5a2e2ef3b4672",
@@ -397989,7 +398010,7 @@
     },
     {
       "id": "sys-qa-source-sync-0061f4e08e65128e04bee83c",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -398030,8 +398051,8 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
@@ -398040,13 +398061,26 @@
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:dee614c0237398ef323bfcc475caf50982d9697b",
         "qa-auto-source-head:ca7174fb09799cfd60f8b615b6112d950288e498",
-        "qa-auto-source-blob:831fdbcea8758d604ed7cdc9090f66fa0906b0f1:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+        "qa-auto-source-blob:831fdbcea8758d604ed7cdc9090f66fa0906b0f1:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+        "system-ai-impact-score:155",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 0,
-      "impactComponents": null,
+      "impactScore": 155,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 3.39,
+        "repairRisk": 2
+      },
       "createdAt": "2026-12-21T14:48:42.756Z",
-      "updatedAt": "2026-12-21T14:48:42.756Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "sys-qa-source-sync-7a442df04443eace4575ccc0",
@@ -398628,7 +398662,7 @@
     },
     {
       "id": "sys-qa-source-sync-3ae7a9d2f2e9333d35ac5147",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -398669,8 +398703,8 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
@@ -398679,13 +398713,26 @@
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:be21dc475d03e01b577b4868e52e9d3d6270015c",
         "qa-auto-source-head:767864ff2091b3e9b1364a1caca216b6088c2d57",
-        "qa-auto-source-blob:2c881e186e04970fcdd4ac8eeac7a0b27e676dc2:tools/devloop/assets_wanted.py"
+        "qa-auto-source-blob:2c881e186e04970fcdd4ac8eeac7a0b27e676dc2:tools/devloop/assets_wanted.py",
+        "system-ai-impact-score:155",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 0,
-      "impactComponents": null,
+      "impactScore": 155,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 3.39,
+        "repairRisk": 2
+      },
       "createdAt": "2026-12-21T14:48:42.756Z",
-      "updatedAt": "2026-12-21T14:48:42.756Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "sys-qa-source-sync-e84f3cccfb492e167b82f579",
@@ -398924,7 +398971,7 @@
     },
     {
       "id": "sys-qa-source-sync-0577142ba2515f18aa348754",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -398967,8 +399014,8 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
@@ -398979,13 +399026,26 @@
         "qa-auto-source-head:87f29f1f9566fac808a075d506af6bb3d6e5c59d",
         "qa-auto-source-blob:14e05934ca2ace68a67e7be18a3968a78014d5f1:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainPreviewAppearance.luau",
         "qa-auto-source-blob:424a66359b5c9216ff3aeaca2ec336b1abf99c5c:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau",
-        "qa-auto-source-blob:0fae32e36a09968bc3792ac28ddc432449b7abb0:roblox-games/mare-essentia/src/StarterPlayer/CaptainSevilleV33Preview.client.luau"
+        "qa-auto-source-blob:0fae32e36a09968bc3792ac28ddc432449b7abb0:roblox-games/mare-essentia/src/StarterPlayer/CaptainSevilleV33Preview.client.luau",
+        "system-ai-impact-score:155",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 0,
-      "impactComponents": null,
+      "impactScore": 155,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 3.39,
+        "repairRisk": 2
+      },
       "createdAt": "2026-12-21T14:48:42.756Z",
-      "updatedAt": "2026-12-21T14:48:42.756Z"
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "sys-qa-source-sync-b79f119bcbea51a55d11dc07",
@@ -400449,6 +400509,7 @@
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/mare-essentia-auto-regression.test.mjs"
@@ -400456,9 +400517,7 @@
       "contextFiles": [
         "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -400466,25 +400525,52 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:mare-essentia",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:c257624371dc63aed68a4f21ffd5bb6a73201f10",
         "qa-auto-source-head:ebf5f892a48b02e3ca728c3fc2c521af602e0ffb",
         "qa-auto-source-blob:38a15ff6442639c89c19836ecdcf00fe4c50033c:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:mare-essentia"
+      "impactScore": 0,
+      "impactComponents": null,
+      "createdAt": "2026-12-21T18:12:01.039Z",
+      "updatedAt": "2026-12-21T18:12:01.039Z"
     },
     {
       "id": "sys-qa-source-sync-6b1c43de4a30c5fabc4c3e86",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": null,
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/card-art-register-log.test.mjs"
@@ -400492,9 +400578,7 @@
       "contextFiles": [
         "tools/mare-essentia-upload-assets.mjs"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -400502,17 +400586,56 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": "system-ai:50864411289:1",
+      "reservedAt": "2026-12-21T18:12:17.705Z",
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:c257624371dc63aed68a4f21ffd5bb6a73201f10",
         "qa-auto-source-head:ebf5f892a48b02e3ca728c3fc2c521af602e0ffb",
-        "qa-auto-source-blob:0b3a04ea9bfa02ae18e2822ff9edd2a9b2cc58da:tools/mare-essentia-upload-assets.mjs"
+        "qa-auto-source-blob:0b3a04ea9bfa02ae18e2822ff9edd2a9b2cc58da:tools/mare-essentia-upload-assets.mjs",
+        "system-ai-impact-score:152",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
+      "impactScore": 152,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 0,
+        "repairRisk": 2
+      },
+      "createdAt": "2026-12-21T18:12:01.039Z",
+      "updatedAt": "2026-12-21T18:12:17.705Z"
     },
     {
       "id": "sys-qa-source-sync-a575d3b4c0edeeffa199a3c5",
@@ -400521,6 +400644,7 @@
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/mare-essentia-auto-regression.test.mjs"
@@ -400529,9 +400653,7 @@
         "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Flags.luau",
         "roblox-games/mare-essentia/src/ServerScriptService/Services/Shipyard.luau"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -400539,6 +400661,32 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:mare-essentia",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:e6ba09b0fccb5b3e2aeb205bf31abd77316d042a",
@@ -400546,11 +400694,11 @@
         "qa-auto-source-blob:6b64bbf75749694ca15c0839924d205efc502352:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Flags.luau",
         "qa-auto-source-blob:9393a714f48ec25afa8155836d41995b48984f96:roblox-games/mare-essentia/src/ServerScriptService/Services/Shipyard.luau"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:mare-essentia"
+      "impactScore": 0,
+      "impactComponents": null,
+      "createdAt": "2026-12-21T18:12:01.039Z",
+      "updatedAt": "2026-12-21T18:12:01.039Z"
     },
     {
       "id": "sys-qa-source-sync-cde58bf23556a29d8bcd1075",
@@ -400559,6 +400707,7 @@
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/company-roblox-dedicated-experience.test.mjs"
@@ -400566,9 +400715,7 @@
       "contextFiles": [
         "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -400576,17 +400723,43 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:mare-essentia",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:e6ba09b0fccb5b3e2aeb205bf31abd77316d042a",
         "qa-auto-source-head:c260f41db3694ebdd19d745610393be804bbb30c",
         "qa-auto-source-blob:414782591417f8e18306388cc1025ae246f1af9e:roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:mare-essentia"
+      "impactScore": 0,
+      "impactComponents": null,
+      "createdAt": "2026-12-21T18:12:01.039Z",
+      "updatedAt": "2026-12-21T18:12:01.039Z"
     },
     {
       "id": "sys-qa-source-sync-94540d38a3d4a3d81e817443",
@@ -400595,6 +400768,7 @@
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/mare-essentia-datastore-name.test.mjs"
@@ -400602,9 +400776,7 @@
       "contextFiles": [
         "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -400612,17 +400784,43 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:mare-essentia",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:e6ba09b0fccb5b3e2aeb205bf31abd77316d042a",
         "qa-auto-source-head:c260f41db3694ebdd19d745610393be804bbb30c",
         "qa-auto-source-blob:1ca08a46d9112f125bbb112a51debbb12f3039f5:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:mare-essentia"
+      "impactScore": 0,
+      "impactComponents": null,
+      "createdAt": "2026-12-21T18:12:01.039Z",
+      "updatedAt": "2026-12-21T18:12:01.039Z"
     },
     {
       "id": "sys-qa-source-sync-2567c12ac71bb4ef4c7ebc89",
@@ -400631,6 +400829,7 @@
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/mare-essentia-datastore-name.test.mjs"
@@ -400638,9 +400837,7 @@
       "contextFiles": [
         "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -400648,17 +400845,43 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:mare-essentia",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:aa017f0cce392987afe04e4bd8c275d30af3576e",
         "qa-auto-source-head:dd89342cc80148e990e18d2f06f473c1396b76a4",
         "qa-auto-source-blob:40315722dd7db795dc64ac6a8727ef8bce1e961c:roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:mare-essentia"
+      "impactScore": 0,
+      "impactComponents": null,
+      "createdAt": "2026-12-21T18:12:01.039Z",
+      "updatedAt": "2026-12-21T18:12:01.039Z"
     },
     {
       "id": "sys-qa-source-sync-f3373609a10f494e1357f53e",
@@ -400667,6 +400890,7 @@
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/mare-essentia-auto-regression.test.mjs"
@@ -400674,9 +400898,7 @@
       "contextFiles": [
         "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -400684,17 +400906,43 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:mare-essentia",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:dd89342cc80148e990e18d2f06f473c1396b76a4",
         "qa-auto-source-head:112910469c2450fee122a1b2b6e2ea68dd134f12",
         "qa-auto-source-blob:53ed4a4f716bdfd80358795ed14ebc1339ca29e6:roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:mare-essentia"
+      "impactScore": 0,
+      "impactComponents": null,
+      "createdAt": "2026-12-21T18:12:01.039Z",
+      "updatedAt": "2026-12-21T18:12:01.039Z"
     },
     {
       "id": "sys-qa-source-sync-c00c12643770bd9723c1e679",
@@ -400703,6 +400951,7 @@
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/mare-essentia-auto-regression.test.mjs"
@@ -400710,9 +400959,7 @@
       "contextFiles": [
         "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -400720,17 +400967,43 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:mare-essentia",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:1617a0344751260000623fa8c91521f4c9849313",
         "qa-auto-source-head:bd063e73766912c47d65b18ca94c812332f5858d",
         "qa-auto-source-blob:aee713a3cb537a622115e195ce363c670349c86f:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:mare-essentia"
+      "impactScore": 0,
+      "impactComponents": null,
+      "createdAt": "2026-12-21T18:12:01.039Z",
+      "updatedAt": "2026-12-21T18:12:01.039Z"
     }
   ],
   "qaAssignmentReceipts": [
