@@ -208,7 +208,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:50801514624:eb4e2a032f0cd9d5464c2ad4f0bfce4b6b06a2b9"
+    "mare-essentia": "studio:50805207052:767864ff2091b3e9b1364a1caca216b6088c2d57"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -325,12 +325,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAPTAIN",
+      "text": "Studio 점검이 중간에 멈춤: step14:MCP timeout: tools/call",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797830430340,
-      "seen": 71
+      "lastAt": 1797858570825,
+      "seen": 72
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -686,7 +686,7 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1797471352610,
-  "lastDecisionAt": 1797857763572,
+  "lastDecisionAt": 1797858570826,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
