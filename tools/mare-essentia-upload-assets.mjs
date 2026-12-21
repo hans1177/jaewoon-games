@@ -2704,10 +2704,15 @@ const dropboxZooIds = modelsOnly ? new Set() : zoologyCardIds(await fs.readFile(
 const dropboxImageLedger = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/dropbox-imported.json','utf8')).files;
 if (typeof modelOriginals !== 'object' || Array.isArray(modelOriginals)) throw new Error('MODEL_ORIGINAL_REVIEW_MAP_INVALID');
 const modelOriginalRunHolds = new Set();
+const imagePreSubmitHolds = new Map();
+function recordImagePreSubmitHold(id, reason, phase) {
+  imagePreSubmitHolds.set(id, {reason, phase});
+  console.log('MARE_IMAGE_REGISTRATION_HOLD', JSON.stringify({id, reason, phase}));
+}
 function holdModelOriginal(id, reason) {
   modelOriginalRunHolds.add(id);
-  planFailures.push(id + ': ' + reason);
-  console.log('MARE_IMAGE_REGISTRATION_HOLD', JSON.stringify({id, reason, phase: 'model-original-preflight'}));
+  if (studioReregister || studioRegrantPath || refinedPlan) planFailures.push(id + ': ' + reason);
+  recordImagePreSubmitHold(id, reason, 'model-original-preflight');
 }
 if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries(modelOriginals)) {
   const match = /^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/.exec(id);
@@ -4399,8 +4404,9 @@ async function readRegistrationSource(item, id) {
   }
 }
 function holdRegistrationImage(id, reason) {
-  failures.push(id + ': ' + reason);
-  console.log('MARE_IMAGE_REGISTRATION_HOLD', JSON.stringify({id, reason, phase: 'pre-submit'}));
+  if (studioReregister || studioRegrantPath || refinedPlan || previousTypeAssets.has(id))
+    failures.push(id + ': ' + reason);
+  recordImagePreSubmitHold(id, reason, 'pre-submit');
 }
 
 async function registerPlannedItem(item) {
@@ -5017,7 +5023,7 @@ for (const item of plan) {
 }
 // 사용 권한: 공식 BatchGrantPermissionsRequest/Response로 25개씩 부여하고 실제 성공 목록만 기록한다.
 // HTTP 200이라도 일부 assetId가 오류면 그 항목은 승인되지 않은 것으로 유지한다.
-const grantablePermissions = pendingPermissions.filter(item => !modelOriginalRunHolds.has(item.id) && !isExcludedCompanionPortrait(item.id, item));
+const grantablePermissions = pendingPermissions.filter(item => !imagePreSubmitHolds.has(item.id) && !isExcludedCompanionPortrait(item.id, item));
 for (let offset = 0; !accountBlocked && offset < grantablePermissions.length; offset += 25) {
   const batch = grantablePermissions.slice(offset, offset + 25);
   try {
@@ -5103,7 +5109,7 @@ function cardArtProofMatches(id, row, proof) {
   return proof.kind === 'zoologyOriginal';
 }
 async function persistCardArtProof(id, row, proof) {
-  if (modelOriginalRunHolds.has(id)) return;
+  if (imagePreSubmitHolds.has(id)) return;
   if (!cardArtProofMatches(id, row, proof)) return;
   try {
     if (await fs.realpath(row.source) !== path.resolve(row.source)) return;
@@ -5184,7 +5190,8 @@ const animalProofLines = Object.entries(registry.assets).filter(([key,row]) => e
 await fs.writeFile(ANIMAL_PROOF_OUT, '--!strict\n-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n'
   + (animalProofLines.length ? animalProofLines.join('\n') + '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
-  + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount);
+  + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount
+  + ' IMAGE_PRE_SUBMIT_HOLD_COUNT=' + imagePreSubmitHolds.size);
 // [카드 그림 미등록 기록 · 2026-12-08] 승인됐고 파일도 있는데 등록 장부에 없는 카드를 매번 이름으로 남긴다(읽기만).
 // 건너뛴 이유가 로그에 없어 myth_siren 이 며칠째 빠져 있던 것을 못 찾았다. 실패 목록에 있으면 그 이유도 같이 적는다.
 if (!modelsOnly) {
@@ -5208,7 +5215,7 @@ if (!modelsOnly) {
       policyHeldCards.push(base + ' [' + heldReason + ']');
       continue;
     }
-    const why = failures.find(f => String(f).includes(k)) || '이유 기록 없음(등록기가 건너뜀)';
+    const why = imagePreSubmitHolds.get(k)?.reason || failures.find(f => String(f).includes(k)) || '이유 기록 없음(등록기가 건너뜀)';
     missingCards.push(base + ' [' + why + ']');
   }
   console.log('CARD_APPROVED_POLICY_HELD count=' + policyHeldCards.length + (policyHeldCards.length ? ' ' + policyHeldCards.slice(0, 30).join(' | ') : ''));
