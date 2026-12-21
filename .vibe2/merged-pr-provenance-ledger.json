@@ -618562,11 +618562,167 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c0ee423f4f50e3889a2413ae",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20305",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "a87a120f23f18353333da0589b70f1470a491ede",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20305,
+        "baseBranch": "main",
+        "headBranch": "claude/vibe-animal-birds",
+        "baseSha": "a87a120f23f18353333da0589b70f1470a491ede",
+        "headSha": "b1e60c4840e643b5d984c0bd1f69199a35f22d10",
+        "mergeCommitSha": "c836bd36df6778490f7f5cee9b86cd8e9f708631",
+        "mergedAt": "2026-12-21T09:32:12Z",
+        "authorLogin": "hans1177",
+        "titleHash": "cf3e100096e38bf2e5d63f83c8a2ef343143715a8a81ee49918ee5fd6a0e7e4b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/vibe-animal-birds",
+        "candidateSha": "b1e60c4840e643b5d984c0bd1f69199a35f22d10"
+      },
+      "changeStats": {
+        "changedFileCount": 26,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 2730,
+        "deletedLineCount": 48,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/animals/zoo_dolphin.glb",
+          "roblox-games/mare-essentia/assets/animals/zoo_dolphin.glb.license.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_stingray.glb",
+          "roblox-games/mare-essentia/assets/animals/zoo_stingray.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_bald_eagle.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_bald_eagle.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/vibe-animal-manifest.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_beaver.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_beaver.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_gannet.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_gannet.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_giant_panda.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_giant_panda.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_gull.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_gull.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_lobster.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_lobster.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_oyster.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_oyster.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/vibe_animal.py",
+          "tools/vibe_animal_stage.py"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_dolphin.glb.license.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_stingray.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/am_bald_eagle.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/vibe-animal-manifest.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_beaver.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_gannet.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_giant_panda.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_gull.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_lobster.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_oyster.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/vibe_animal.py",
+          "tools/vibe_animal_stage.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20305",
+        "merge-commit:c836bd36df6778490f7f5cee9b86cd8e9f708631",
+        "base-main:a87a120f23f18353333da0589b70f1470a491ede"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4521
+    "total": 4522
   }
 }
