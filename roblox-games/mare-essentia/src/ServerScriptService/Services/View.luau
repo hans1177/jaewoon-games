@@ -112,6 +112,7 @@ return function(D, S)
 
 		view.captain = S.Intro.viewOf(state)
 		if D.MareWardrobe then
+			state.wardrobe = D.MareWardrobe.grantEarned(state.wardrobe, state.fame)
 			view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe,
 				state.nationId == "spain" and state.portId == D.Ports.Nations.spain.startPort)
 			view.wardrobeAccessory = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId)

@@ -5470,7 +5470,7 @@ do
 				return
 			end
 			if onWardrobe then
-				choiceLine(note or (if appearanceOnly then "보유한 복장만 바꿀 수 있어요. 초상화와 장비 능력치는 그대로예요." else "의상 상자 · 미리 보고 고른 한 벌 · 외형 전용"), 0.245)
+				choiceLine(note or (if appearanceOnly then "명성이 오르면 선장 예복을 받아요. 초상화와 장비 능력치는 그대로예요." else "의상 상자 · 미리 보고 고른 한 벌 · 외형 전용"), 0.245)
 				local wardrobe = view and view.wardrobe
 				-- 구매·지급이 없다. 서버가 등록과 기존 보유를 확인한 의상만 직접 입을 수 있다.
 				local previews = (wardrobe and wardrobe.Entries) or {
@@ -5487,12 +5487,13 @@ do
 				local chosen
 				for i, style in previews do
 					local artKey = style.previewAssetKey or ("CardArt/wardrobe_preview_" .. style.id)
-					local detail = style.description .. (if style.equipped then "\n착용 중" elseif style.owned then "\n보유 중" else "")
+					local detail = style.description .. (if style.equipped then "\n착용 중" elseif style.owned then "\n보유 중"
+						elseif style.minFame then string.format("\n명성 %d에 받아요", style.minFame) else "")
 					offerCard(i, #previews, style.id, style.name, detail, AssetIds[artKey])
 					if selected == style.id then chosen = style end
 				end
 				local allowed = chosen ~= nil and chosen.owned == true and (chosen.canEquip == true or chosen.equipped == true)
-				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then (if appearanceOnly then "미보유 복장" else "유료 판매 준비 중")
+				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then (if chosen.minFame then string.format("명성 %d 필요", chosen.minFame) elseif appearanceOnly then "미보유 복장" else "유료 판매 준비 중")
 					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" elseif chosen.regional then "기본 복장 먼저 선택" else "착용 자산 준비 중"
 				boxFooter(label, function()
 					if not allowed or not chosen then return end
