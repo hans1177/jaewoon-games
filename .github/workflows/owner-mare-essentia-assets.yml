@@ -900,7 +900,7 @@ jobs:
           ready=safety.get('enabled') is True and (bool(pending) if explicit else bool(scope) and pending==scope)
           if ready:
               with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as out:
-                  out.write('MARE_CARD_ART_FAST=true\nMARE_ANIMAL_PREVIEW=false\nMARE_MODELS_ONLY=false\nMARE_CARD_RECEIPT_EMPTY=false\n')
+                  out.write('MARE_CARD_ART_FAST=true\nMARE_CARD_RECEIPT_PRIORITY=true\nMARE_ANIMAL_PREVIEW=false\nMARE_MODELS_ONLY=false\nMARE_CARD_RECEIPT_EMPTY=false\n')
           print('MARE_CARD_RECEIPT_PREPARATION='+('READY' if ready else 'NO_ELIGIBLE_RECEIPT'))
           PYRECEIPT
 
@@ -2888,7 +2888,7 @@ jobs:
 
       # [단일 게시 인계] 모든 등록 트리거는 검증된 장부 변경 또는 명시적 게시 요청에서만 기존 게시기를 호출한다.
       - name: Publish the place with the new asset IDs
-        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))) }}
+        if: ${{ (env.MARE_CARD_ART_FAST != 'true' || env.MARE_CARD_RECEIPT_PRIORITY == 'true') && (success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))) }}
         env:
           GH_TOKEN: ${{ github.token }}
           MARE_PUBLISH_UNIVERSE: ${{ inputs.universe_id || '10775310508' }}
