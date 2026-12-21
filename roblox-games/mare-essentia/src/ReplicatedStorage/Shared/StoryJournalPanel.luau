@@ -442,11 +442,18 @@ function P.using(rt)
 			shownList=recorded
 			restore(drawControls(wasFilterMode,wasWide),oldFilters)
 			local tall=not wasWide
+			local firstCatch=view.quests and view.quests.firstBasicFisherySupplies
+			local receiptHeight=0
+			if type(firstCatch)=="number" and firstCatch>=1 and firstCatch<=25 and firstCatch%1==0 then
+				receiptHeight=24
+				txt(mounted,"FirstBasicFisheryReceipt","첫 조업 기록 · 보급품 +"..tostring(firstCatch),14,false,PALE,
+					UDim2.fromOffset(9,51),UDim2.new(1,-18,0,22))
+			end
 
 			if not row then
 				shownDetail=nil
 				local empty=txt(mounted,"EmptyActualStories","현재 조건에 맞는 이야기 기록이 없어요.",18,false,PALE,
-					UDim2.fromOffset(13,58),UDim2.new(if tall then 1 else LEFT,-26,0,48))
+					UDim2.fromOffset(13,58+receiptHeight),UDim2.new(if tall then 1 else LEFT,-26,0,48))
 				if entering then slide(empty,4,.16)
 				elseif transition=="filter" and listChanged then playMotion(empty,.15,{TextTransparency=.33},{TextTransparency=0}) end
 				return
@@ -459,8 +466,8 @@ function P.using(rt)
 			shownDetail=detailKey
 			local animateDetail=detailChanged and (transition=="detail" or transition=="filter")
 			local selectedVisible=chosen.status~="clue"
-			local contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53),UDim2.new(1,0,1,-54),NAVY)
-			local shelfHeight=math.clamp(math.floor((mounted.AbsoluteSize.Y-54)*.35),100,188)
+			local contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53+receiptHeight),UDim2.new(1,0,1,-54-receiptHeight),NAVY)
+			local shelfHeight=math.clamp(math.floor((mounted.AbsoluteSize.Y-54-receiptHeight)*.35),100,188)
 			if entering then slide(contents,6,.18) end
 			local function area(name,pos,size,order)
 				local f=block(contents,name,pos,size,PANEL);f.LayoutOrder=order;border(f);return f
@@ -480,7 +487,7 @@ function P.using(rt)
 							local canvasHeight=math.max(0,#rows*68-6)
 							-- Fixed 62px rows + 6px gaps: seed the actual canvas before the deferred scroll.
 							sc.CanvasSize=UDim2.fromOffset(0,canvasHeight)
-							local windowHeight=if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-89)
+							local windowHeight=if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-89-receiptHeight)
 							listPosition=Vector2.new(0,math.clamp((i-1)*68,0,math.max(0,canvasHeight-windowHeight)))
 							break
 						end
@@ -488,7 +495,7 @@ function P.using(rt)
 				end
 				-- Bounded to the visible list around the retained scroll, not every recorded story.
 				local firstRow=math.floor((listPosition and listPosition.Y or 0)/68)+1
-				local visibleRows=math.ceil((if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-100))/68)+1
+				local visibleRows=math.ceil((if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-100-receiptHeight))/68)+1
 				local endRow=math.min(#rows,math.max(1,firstRow)+visibleRows-1)
 				if firstRow>endRow then firstRow=math.max(1,endRow-visibleRows+1) end
 				for i, item in rows do
