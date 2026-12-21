@@ -931,6 +931,17 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		if axis < 0.01 then error("빈 모델") end
 		-- 야자나무는 잎이 넓어 가로 기준으로 줄이면 줄기가 뒤틀려 보인다: 높이 기준으로 맞춘다.
 		local ratio = desiredSize * (if isPalm then 1.5 else 1) / axis
+		-- [바이브 도시 소품 실측] 생성기 원본은 지시서(port_asset_prompts.csv) 스터드 크기로 만든다.
+		-- 가는 가로등을 바닥 폭으로 맞추면 수십 스터드로 커지므로 이 세 종류만 원래 비율의 목표 크기로 맞춘다.
+		if kind == "Town" then
+			if string.match(asset, "_street_lamp$") and m:FindFirstChild("LampGlass", true) and ext.Y > 0.01 then
+				ratio = (if asset == "nagasaki_street_lamp" then 5 else 10) / ext.Y
+			elseif string.find(asset, "_stall_", 1, true) and m:FindFirstChild("Stall", true) then
+				ratio = 8 / axis
+			elseif string.match(asset, "_plaza_center$") and m:FindFirstChild("Plaza", true) then
+				ratio = 18 / axis
+			end
+		end
 		-- [실제 Studio 경고 복구] 원경의 비충돌 절벽·언덕은 수입 원본 단위가 커도/작아도 목표 폭으로 보정한다.
 		-- 181개 항구가 사용하는 기존 Terrain·Castle 원본만 대상으로 하고 일반 시설·배·충돌 모델의 제한은 그대로 둔다.
 		local distantBackdrop = not solid and (desiredSize >= 80 and (kind == "Terrain" or kind == "Castle")
