@@ -152,7 +152,7 @@ const vibeFieldManifestCache = {};
 async function vibeFieldManifest(dir = 'terrain') {
   if (vibeFieldManifestCache[dir]) return vibeFieldManifestCache[dir];
   const found = vibeFieldManifestCache[dir] = {};
-  const pattern = dir === 'naval' ? /^sea_[a-z0-9_]+_far\.glb$/ : dir === 'town' ? /^[a-z]+_(?:street_lamp|stall_[a-z_]+)\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
+  const pattern = dir === 'naval' ? /^sea_[a-z0-9_]+_far\.glb$/ : dir === 'town' ? /^[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+)\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
   const maxTriangles = dir === 'town' ? 1500 : 2500;
   try {
     const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-field-manifest.json'), 'utf8'));

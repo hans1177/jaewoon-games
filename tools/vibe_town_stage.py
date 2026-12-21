@@ -42,9 +42,11 @@ def main():
                  "projectOriginal": True, "derived": False, "registrationStatus": "OWNER_APPROVED_REGISTRATION",
                  "commercialUseAllowed": True, "externalSources": [], "targetAssetKey": r["asset"],
                  "bytes": len(data), "triangles": r["triangles"], "sourceSha256": sha, "sha256": sha, "sourceGitBlobSha1": blob,
-                 "sourceScript": "tools/vibe_town_stall.py" if "_stall_" in name else "tools/vibe_town_prop.py", "generatorCommit": head, "workflowRun": run,
+                 "sourceScript": ("tools/vibe_town_stall.py" if "_stall_" in name else "tools/vibe_town_plaza.py"
+                                  if "_plaza_center" in name else "tools/vibe_town_prop.py"), "generatorCommit": head, "workflowRun": run,
                  "params": {k: r[k] for k in ("port", "style", "height", "good") if k in r},
-                 "prompt": "docs/port_asset_prompts.csv (category=" + ("goods" if "_stall_" in name else "lamp") + ")",
+                 "prompt": "docs/port_asset_prompts.csv (category=" + ("goods" if "_stall_" in name else "plaza" if "_plaza_center" in name
+                                                                 else "lamp") + ")",
                  "automatedQa": {"result": "PASS", "triangles": r["triangles"], "bytes": len(data)}}
         DEST.mkdir(parents=True, exist_ok=True)
         (DEST / name).write_bytes(data)
