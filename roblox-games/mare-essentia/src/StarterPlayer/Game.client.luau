@@ -5161,6 +5161,7 @@ do
 			or (view.captain and view.captain.step ~= "done") or not parent or not parent.Parent then return end
 		options = options or {}
 		local storySource = options.storySource
+		local appearanceOnly = options.appearanceOnly == true
 		local cardOnly, embedded = options.cardOnly == true or storySource ~= nil, options.embedded == true
 		local CBk = require(Shared:WaitForChild("CardBook"))
 		local function bookOf() return (view and view.cardbook) or {} end
@@ -5170,7 +5171,7 @@ do
 		panel.Size = if embedded then UDim2.fromScale(1, 1) else UDim2.fromScale(0.91, 0.93)
 		panel.BackgroundColor3, panel.BorderSizePixel, panel.Active, panel.ZIndex = NAVY, 0, true, 70
 		panel.Parent = parent
-		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" else (initialSource or "tavern"), nil, false
+		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" elseif appearanceOnly then (if initialSource == "accessory" then "accessory" else "wardrobe") else (initialSource or "tavern"), nil, false
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local shop=require(Shared:WaitForChild("StoryBattleChest"))
 		local shopRegion,shopTier=(bookOf().faction or "europe"),1
@@ -5255,13 +5256,13 @@ do
 			local storyChest=storySource and view.cardAcquisition and view.cardAcquisition.battleChests[storySource]
 			local offer = if storySource then storyChest elseif source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe, onAccessory = source == "gear", source == "wardrobe", source == "accessory"
-			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif appearanceOnly then (if onAccessory then "내 장신구" else "내 복장") elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
 			local money = mkLabel(panel, string.format("잔액 %s코인", H.commas(balance)), 16, Color3.fromRGB(248, 217, 144), true, nil, 16)
 			money.Position, money.Size = UDim2.fromScale(if embedded then 0.69 else 0.56, 0.025), UDim2.fromScale(if embedded then 0.27 else 0.22, 0.10)
-			money.TextScaled, money.ZIndex = true, 72
+			money.TextScaled, money.ZIndex, money.Visible = true, 72, not appearanceOnly
 			if not embedded then
 				local close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromScale(0.17, 0.12), function() panel:Destroy() end)
 				close.Position, close.TextScaled = UDim2.fromScale(0.80, 0.02), true
@@ -5299,13 +5300,14 @@ do
 				boxBody.ZIndex = panel.ZIndex + 1
 				boxBody.Parent = panel
 			end
-			for index, spec in if cardOnly then {} else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
+			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "wardrobe", "복장" }, { "accessory", "장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
 				local here = spec[1]
 				local active = if onGear or onWardrobe or onAccessory then source == here else here == "tavern"
 				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
 					UDim2.new(1, -3, 0, H.mobileUI.TouchMin), function()
 						if busy then return end
 						source, selected = here, nil
+						if appearanceOnly then H.captainAppearanceSection = here end
 						draw()
 					end, true, active)
 				tab.Name = "ItemBoxTab_" .. here
@@ -5375,7 +5377,7 @@ do
 				return
 			end
 			if onWardrobe then
-				choiceLine(note or "의상 상자 · 미리 보고 고른 한 벌 · 외형 전용", 0.245)
+				choiceLine(note or (if appearanceOnly then "보유한 복장만 바꿀 수 있어요. 초상화와 장비 능력치는 그대로예요." else "의상 상자 · 미리 보고 고른 한 벌 · 외형 전용"), 0.245)
 				local wardrobe = view and view.wardrobe
 				-- 구매·지급이 없다. 서버가 등록과 기존 보유를 확인한 의상만 직접 입을 수 있다.
 				local previews = (wardrobe and wardrobe.Entries) or {
@@ -5391,7 +5393,7 @@ do
 					if selected == style.id then chosen = style end
 				end
 				local allowed = chosen ~= nil and chosen.owned == true and (chosen.canEquip == true or chosen.equipped == true)
-				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then "유료 판매 준비 중"
+				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then (if appearanceOnly then "미보유 복장" else "유료 판매 준비 중")
 					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" else "착용 자산 준비 중"
 				boxFooter(label, function()
 					if not allowed or not chosen then return end
@@ -6426,6 +6428,11 @@ local function call(action, payload, harborFieldSite)
 			end
 			H.playQuestScenes(scenes)
 		end
+	end
+	-- Appearance actions return a narrow result rather than redrawing the whole player state.
+	if currentTab == "status" and H.captainPage == "appearance" and view then
+		if action == "EquipWardrobe" and result.wardrobe then view.wardrobe = result.wardrobe end
+		if action == "SetBundledAccessoryVisible" and result.wardrobeAccessory then view.wardrobeAccessory = result.wardrobeAccessory end
 	end
 	if result.message and result.message ~= "" then
 		message, messageOk = result.message, result.ok
@@ -10674,7 +10681,9 @@ end
 function RENDERERS.status()
 	local p, ship = view.player, view.ship
 	local page = H.captainPage or "captain"
-	if page == "settings" then page = "captain"; H.captainPage = page end
+	if page == "settings" or (page == "appearance" and (not view.captain or view.captain.step ~= "done")) then
+		page = "captain"; H.captainPage = page
+	end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "CaptainSectionIndex"
@@ -10732,7 +10741,7 @@ function RENDERERS.status()
 		end
 		return H.attachSectionTabs(bar)
 	end)
-	if page == "captain" then
+	if page == "captain" or page == "appearance" then
 		add(function()
 			local captain = view.captain or {}
 			local card = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 214), COLORS.paper)
@@ -10891,10 +10900,37 @@ function RENDERERS.status()
 			return card
 		end)
 	end
+	if page == "appearance" then
+		add(function()
+			return mkRow(content, "선장 꾸미기", "현재 착용 모습은 위에서 확인하세요. 출항 기록과 초상화는 바뀌지 않아요.", {
+				{ text = "선장 현황", color = COLORS.blue, onClick = function()
+					H.captainPage = "captain"
+					content.CanvasPosition = Vector2.zero
+					render()
+				end },
+			}, 68)
+		end)
+		add(function()
+			local fittingRoom = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 326), COLORS.paper)
+			fittingRoom.Name = "CaptainAppearanceControls"
+			H.mountItemBox(fittingRoom, H.captainAppearanceSection, { embedded = true, appearanceOnly = true })
+			return fittingRoom
+		end)
+		return
+	end
 	if page == "captain" then
 		-- Show the real current advice before optional appearance management.
 		H.counselRows(1)
 		if view.captain and view.captain.step == "done" and view.captain.portrait then
+			add(function()
+				return mkRow(content, "선장 꾸미기", "보유 복장과 기본 장신구를 바꿔요.", {
+					{ text = "꾸미기 열기", color = COLORS.blue, onClick = function()
+						H.captainPage = "appearance"
+						content.CanvasPosition = Vector2.zero
+						render()
+					end },
+				}, 68)
+			end)
 			add(function()
 				return mkRow(content, "선장 초상화", "현재 선택: " .. (view.captain.portrait:match("([^:]+)$") or "-"), {
 					{ text = "초상화 변경", color = COLORS.blue, onClick = function()
