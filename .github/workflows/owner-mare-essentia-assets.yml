@@ -303,7 +303,8 @@ jobs:
                   hold=public_root+'/inbox-hold/'+kind+'/'+fn
                   if (not sidecar or not 28<=model['size']<=MAX_MODEL or not 0<sidecar['size']<=MAX_PROOF
                       or key in active or ('["'+key+'"]') in bindings or key in dropbox_keys or key in git_sources
-                      or hold in public_paths or hold+'.license.json' in public_paths or source in deny_paths
+                      # A held model is excluded; the required tracked trusted receipt is not a held model.
+                      or hold in public_paths or hold+'.license.json' not in public_paths or source in deny_paths
                       or name.startswith(('weapon-','weapon_')) or name in {'wine','rum','p_wine','p_vintage_wine','p_sugar_rum','p_gunpowder'}):
                     continue
                   if examined>=12 or prepared>=2:break
@@ -314,7 +315,9 @@ jobs:
                     if (not isinstance(declared,dict) or declared.get('license')!='CC0-1.0'
                         or declared.get('redistributionAllowed') is False
                         or declared.get('intakeMode')=='PRIVATE_ARCHIVE_ONLY'
-                        or str(declared.get('registrationStatus','')).startswith('HOLD')):continue
+                        or declared.get('registrationApproved') is False
+                        or any(re.search(r'HOLD|BLOCKED|REJECTED|SANCTION|UNSAFE|PENDING',str(declared.get(field,'')),re.I)
+                               for field in ('status','registration','registrationStatus','reviewStatus','holdReason'))):continue
                     raw=exact_git_bytes(model,MAX_MODEL)
                     digest=hashlib.sha256(raw).hexdigest()
                     if digest in deny_hashes: continue
