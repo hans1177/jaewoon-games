@@ -771,7 +771,11 @@ function P.using(rt)
 				rightButton("OpenRouenOrchardDestination",chosen.journalButton,function()
 					ctx.onRouenOrchard(chosen.id,chosen.journalDestination)
 				end)
-			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" then
+			elseif selectedVisible and row.openKind=="firstWorkshop" and chosen==row.next and chosen.journalDestination and ctx.onFirstWorkshop then
+				rightButton("OpenFirstWorkshopDestination",chosen.journalButton,function()
+					ctx.onFirstWorkshop(chosen.id,chosen.journalDestination)
+				end)
+			elseif selectedVisible and openExisting and row.openKind~="firstWorkshop" and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			if row.openKind=="portugalFishery" then
