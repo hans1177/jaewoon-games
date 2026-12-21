@@ -3662,3 +3662,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `animals/` | zoo_manatee.glb | Mare Essentia project — original model authored by the OpenAI assistant · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | duck_v2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | goat_v2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | pac_sea_otter.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |

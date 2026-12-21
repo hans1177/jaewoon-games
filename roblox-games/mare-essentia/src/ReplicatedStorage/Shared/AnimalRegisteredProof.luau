@@ -19,6 +19,7 @@ return {
 	["Animals/pac_koala"] = { assetId = 70656061577768, sourceSha256 = "8bae3721e8412e38f7c79b4a793d0688e232f095fa9923d1750b23bbc7ab9c49", usePermissionGranted = true },
 	["Animals/pac_marine_iguana"] = { assetId = 87282438182866, sourceSha256 = "3b59745c41d4895161db325f15234136053b34d05e5b3e3b1ff31776a5cb33a8", usePermissionGranted = true },
 	["Animals/pac_platypus"] = { assetId = 109901205873592, sourceSha256 = "c221f5a1514899b83b3fa9c2e2efa2115438d0f23e02f87f0a78dac71095bfab", usePermissionGranted = true },
+	["Animals/pac_sea_otter"] = { assetId = 72073190949905, sourceSha256 = "cdd11172fd12ae50ae5cc63d08ecfa54f3444c6a5138163e5b138042aa6219f6", usePermissionGranted = true },
 	["Animals/pac_tasmanian_devil"] = { assetId = 137417114189368, sourceSha256 = "801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f", usePermissionGranted = true },
 	["Animals/zoo_albatross"] = { assetId = 77999072441606, sourceSha256 = "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a", usePermissionGranted = true },
 	["Animals/zoo_arctic_fox"] = { assetId = 85223356642060, sourceSha256 = "3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8", usePermissionGranted = true },
