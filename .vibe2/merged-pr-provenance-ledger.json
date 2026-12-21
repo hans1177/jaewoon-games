@@ -632186,11 +632186,172 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_fbe37bbf194cd8ff0ecb4170",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20515",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "59eb5784db5d59a975cf500be8c0ebfb29e89a38",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20515,
+        "baseBranch": "main",
+        "headBranch": "mare/discovery-late-exact-model-retry-20261222",
+        "baseSha": "59eb5784db5d59a975cf500be8c0ebfb29e89a38",
+        "headSha": "5c8eb61d167d49c9db4c884cce06eefd730ee3c1",
+        "mergeCommitSha": "61632b3c16006ef79b3dc29f4620cc0b907327f1",
+        "mergedAt": "2026-12-21T21:50:31Z",
+        "authorLogin": "hans1177",
+        "titleHash": "308a1f7ad3cd360de699caaaa09c5e209c964aa14b36e26c75b56c9776a2bf1d",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/discovery-late-exact-model-retry-20261222",
+        "candidateSha": "5c8eb61d167d49c9db4c884cce06eefd730ee3c1"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 20,
+        "addedLineCount": 2730,
+        "deletedLineCount": 267,
+        "changedFiles": [
+          ".github/workflows/vibe-town-props.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/animals/duck_v2.glb",
+          "roblox-games/mare-essentia/assets/animals/duck_v2.glb.license.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_41/f8624a8ac5fc4e4c8158900499143a6f649e0359552b106beee371c14fb34603.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_41/f8624a8ac5fc4e4c8158900499143a6f649e0359552b106beee371c14fb34603.png.review.json",
+          "roblox-games/mare-essentia/assets/terrain/field_incheon_flats_winter.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_incheon_flats_winter.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_nagasaki_kuroshio_winter.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_nagasaki_kuroshio_winter.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_runestone_field_winter.glb",
+          "roblox-games/mare-essentia/assets/terrain/field_runestone_field_winter.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json",
+          "roblox-games/mare-essentia/docs/VIBE_GENERATORS.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DiscoveryStage.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-essentia-upload-assets.mjs",
+          "tools/vibe_animal.py",
+          "tools/vibe_revision.py",
+          "tools/vibe_town_building.py",
+          "tools/vibe_town_landmark.py",
+          "tools/vibe_town_stage.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/vibe-town-props.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/animals/duck_v2.glb.license.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_41/f8624a8ac5fc4e4c8158900499143a6f649e0359552b106beee371c14fb34603.png.review.json",
+          "roblox-games/mare-essentia/assets/terrain/field_incheon_flats_winter.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_nagasaki_kuroshio_winter.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/field_runestone_field_winter.glb.license.json",
+          "roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DiscoveryStage.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-essentia-upload-assets.mjs",
+          "tools/vibe_animal.py",
+          "tools/vibe_revision.py",
+          "tools/vibe_town_building.py",
+          "tools/vibe_town_landmark.py",
+          "tools/vibe_town_stage.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20515",
+        "merge-commit:61632b3c16006ef79b3dc29f4620cc0b907327f1",
+        "base-main:59eb5784db5d59a975cf500be8c0ebfb29e89a38"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4601
+    "total": 4602
   }
 }
