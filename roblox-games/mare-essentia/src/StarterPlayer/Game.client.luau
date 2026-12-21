@@ -10837,38 +10837,21 @@ function RENDERERS.status()
 			local previewKind, previewKey, lastCharacter, lastPortrait, lastCopyReady, previewApplied
 			local function fitSharedPreview(model)
 				if not previewKey then return false end
+				local wardrobe = require(Shared:WaitForChild("MareWardrobe"))
+				local choice = wardrobe.roomChoice(previewKind, previewKey)
 				local assets = ReplicatedStorage:FindFirstChild("MareAssets")
-				local people = assets and assets:FindFirstChild("People")
-				local source = people and people:FindFirstChild(previewKey)
-				local accessory = source and (if source:IsA("Accessory") then source else source:FindFirstChildWhichIsA("Accessory", true))
-				local handle = accessory and accessory:FindFirstChild("Handle")
-				if not handle or not handle:IsA("MeshPart") or handle.MeshId == "" or handle.Transparency >= 0.95 or not handle.Archivable then return false end
-				local hair = previewKind == "hair"
-				local bodySlot = previewKey == "acc_guild_badge"
-				local anchor = model:FindFirstChild(if bodySlot then "UpperTorso" else "Head")
-				if not anchor or not anchor:IsA("BasePart") then return false end
-				for _, a in handle:GetChildren() do
-					if not a:IsA("Attachment") then continue end
-					local allowed = if hair then a.Name == "HairAttachment" elseif bodySlot then a.Name == "BodyFrontAttachment" or a.Name == "LeftCollarAttachment" or a.Name == "RightCollarAttachment" else a.Name == "HatAttachment" or a.Name == "HairAttachment"
-					local point = allowed and anchor:FindFirstChild(a.Name)
-					if not point or not point:IsA("Attachment") then continue end
-					local sample = handle:Clone()
-					for _, child in sample:GetChildren() do
-						if not child:IsA("SurfaceAppearance") and not child:IsA("Decal") and not child:IsA("Texture") then child:Destroy() end
-					end
-					sample.Name = "CaptainSharedFittingSample"
-					sample.Anchored, sample.CanCollide, sample.LocalTransparencyModifier = true, false, 0
-					sample.CFrame = anchor.CFrame * point.CFrame * a.CFrame:Inverse()
-					local replace = model:FindFirstChild(if hair then "CaptainHair" elseif bodySlot then "CaptainAccessory" else "CaptainHat")
-					if replace then replace:Destroy() end
-					if hair then
-						local hat = model:FindFirstChild("CaptainHat")
-						if hat then hat:Destroy() end
-					end
-					sample.Parent = model
-					return true
+				if not choice or not assets then return false end
+				local sample = wardrobe.fitRoomModel(model, assets:FindFirstChild("People"), AssetIds, choice, "CaptainSharedFittingSample")
+				if not sample then return false end
+				sample.Parent = model
+				if not wardrobe.roomModelMounted(sample, model, AssetIds, choice) then sample:Destroy(); return false end
+				local replace = model:FindFirstChild(if choice.slot == "hair" then "CaptainHair" elseif choice.slot == "hat" then "CaptainHat" else "CaptainAccessory")
+				if replace then replace:Destroy() end
+				if choice.slot == "hair" then
+					local hat = model:FindFirstChild("CaptainHat")
+					if hat then hat:Destroy() end
 				end
-				return false
+				return true
 			end
 			local function redrawAppearance(character, portrait, copyReady)
 				lastCharacter, lastPortrait, lastCopyReady = character, portrait, copyReady
@@ -10876,6 +10859,12 @@ function RENDERERS.status()
 				if world then world:Destroy(); world = nil end
 				boundsCf, boundsSize = nil, nil
 				preview.Visible = false
+				-- The base garment may still be loading. Allow a fit on the real official rig
+				-- only when a player explicitly previews a cosmetic, never as the normal portrait.
+				if not character and page == "appearance" and previewKey then
+					local live = player.Character
+					if live and live:GetAttribute("MareOfficialRigJoints") == 52 then character = live end
+				end
 				if not character then showArtwork(portrait); return end
 				local model
 				if character then
@@ -10884,7 +10873,8 @@ function RENDERERS.status()
 					local ok, clone = pcall(function() return character:Clone() end)
 					character.Archivable = wasArchivable
 					if ok and clone then
-						if clone:IsA("Model") and copyReady(clone) then model = clone else clone:Destroy() end
+						if clone:IsA("Model") and (copyReady(clone) or (page == "appearance" and previewKey
+							and clone:GetAttribute("MareOfficialRigJoints") == 52)) then model = clone else clone:Destroy() end
 					end
 				end
 				-- Viewport clones keep live Motor6D transforms unless explicitly reset.
@@ -10923,7 +10913,14 @@ function RENDERERS.status()
 					end
 					world = Instance.new("WorldModel")
 					world.Name, world.Parent = "CaptainPreviewWorld", preview
-					if page == "appearance" then previewApplied = fitSharedPreview(model) end
+					if page == "appearance" then
+						previewApplied = fitSharedPreview(model)
+						if previewKey and not previewApplied and not copyReady(model) then
+							model:Destroy(); world:Destroy(); world = nil
+							showArtwork(portrait)
+							return
+						end
+					end
 					model.Parent = world
 					model:PivotTo(CFrame.new())
 					boundsCf, boundsSize = model:GetBoundingBox()
