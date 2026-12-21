@@ -4758,9 +4758,9 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			if busy or inField or H.sceneBusy then return end
 			local label,mode=H.journalActivityFor(id)
 			if not label then return end
+			if mode=="explore" then H.startJournalFieldQuest(id, close); return end
 			local tab=({explore="explore",naval="battle",fleet="war",cards="gwent"})[mode]
 			if not tab then return end
-			if mode=="explore" then H.exploreSiteId=nil end
 			close()
 			openTab(tab,nil,nil,if mode=="naval" then "sortie" else nil,true)
 		end,
@@ -15573,12 +15573,34 @@ end
 -- Current-port activity shortcuts share the journal's quest identity and progress.
 function H.journalActivityFor(id)
 	if type(id)~="string" or not view then return nil end
-	for _,pair in {{"explore","지상 탐험 열기"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
+	for _,pair in {{"explore","퀘스트 현장 조사"},{"naval","해상전 열기"},{"fleet","함대전 열기"},{"cards","카드전 열기"}} do
 		for _,row in (view.portStoryActions and view.portStoryActions[pair[1]]) or {} do
 			if row.id==id then return pair[2],pair[1] end
 		end
 	end
 	return nil
+end
+
+-- Journal and the port activity list use the same quest-bound field entry.
+-- A clue or stale row cannot enter just because its ID appears in the journal.
+function H.startJournalFieldQuest(id, onEnter)
+	if busy or inField or H.sceneBusy or sailingNow or not view or not view.player or type(id)~="string" then return false end
+	local portId=view.player.portId
+	local current
+	for _, row in (view.portStoryActions and view.portStoryActions.explore) or {} do
+		if row.id==id then current=row; break end
+	end
+	if not current or type(current.siteId)~="string" then return false end
+	for _, site in view.sites or {} do
+		if site.id~=current.siteId or site.portId~=portId or not site.unlocked or type(site.left)~="number" or site.left<=0 then continue end
+		if current.court and not site.courtSurvey then return false end
+		if onEnter then onEnter() end
+		if current.court then H.startField(site,nil,nil,site.courtSurvey)
+		elseif current.acquisition then H.startField(site,{id=current.id,region=current.region})
+		else H.startField(site,nil,{id=current.id}) end
+		return true
+	end
+	return false
 end
 
 function H.renderLocalStoryActions(mode)
@@ -15611,13 +15633,7 @@ function H.renderLocalStoryActions(mode)
 				end
 				if not current then return end
 				if mode=="explore" then
-					for _, site in view.sites or {} do
-						if site.id~=current.siteId then continue end
-						if current.court then H.startField(site,nil,nil,site.courtSurvey)
-						elseif current.acquisition then H.startField(site,{id=current.id,region=current.region})
-						else H.startField(site,nil,{id=current.id}) end
-						break
-					end
+					H.startJournalFieldQuest(current.id)
 				elseif mode=="cards" then
 					H.cardAcquisitionRequest = {id=current.id,region=current.region}
 					H.openDeck(true,"battle")
