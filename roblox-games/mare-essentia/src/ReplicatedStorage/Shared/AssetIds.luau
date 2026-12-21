@@ -31,6 +31,7 @@ return {
 	["Animals/duck_v2"] = 124877900384992,
 	["Animals/elephant"] = 106617829123973,
 	["Animals/giraffe"] = 82249646263320,
+	["Animals/goat_v2"] = 93521036421316,
 	["Animals/goose"] = 127350823137171,
 	["Animals/guinea_fowl"] = 139491971215911,
 	["Animals/guinea_pig"] = 119023505576353,
