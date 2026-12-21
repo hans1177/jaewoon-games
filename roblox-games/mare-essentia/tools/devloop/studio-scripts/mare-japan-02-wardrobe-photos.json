@@ -1,0 +1,46 @@
+[
+  {
+    "type": "wait",
+    "ms": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local rs = game:GetService(\"RunService\")\nassert(rs:IsStudio() and game.GameId==0 and game.PlaceId==0,\"CAPTURE_LOCAL_STUDIO_ONLY\")\nlocal storage = game:GetService(\"ReplicatedStorage\")\nlocal gm=assert(storage:WaitForChild(\"GameAction\",24),\"MARE_ACTION_UNAVAILABLE\")\nlocal p=assert(game:GetService(\"Players\").LocalPlayer,\"MARE_LOCAL_PLAYER_MISSING\")\nlocal key=\"hv2:japan:02\"\nlocal function invoke(action, data)\n local r=gm:InvokeServer(action,data or {})\n assert(r and r.ok and r.view, \"CAPTURE_ROUTE_FAILED:\"..action..\":\"..tostring(r and r.message or \"no result\"))\n task.wait(.35)\n return r.view\nend\nlocal reply=gm:InvokeServer(\"State\",{})\nlocal v=reply and reply.view\nlocal nationName=assert(require(storage:WaitForChild(\"Shared\"):WaitForChild(\"Ports\")).Nations.japan).name\nif not v or not v.player or v.player.nation~=nationName then\n -- Studio creates an in-memory default campaign. Select Japan explicitly.\n v=invoke(\"NewGame\",{nationId=\"japan\",origin=\"merchant\",room=false,restart=true})\nend\nassert(v.player and v.player.nation==nationName,\"CAPTURE_NATION_NOT_JAPAN\")\nlocal c=v.captain\nassert(c,\"CAPTURE_CAPTAIN_STATE_MISSING\")\nif c.step==\"name\" then v=invoke(\"IntroName\",{name=\"Studio QA\"}); c=v.captain end\nif c.step==\"companion\" then v=invoke(\"IntroCompanion\"); c=v.captain end\nif c.step==\"portrait\" then v=invoke(\"IntroPortrait\",{portrait=key}); c=v.captain end\nif c.step==\"done\" and c.portrait~=key then v=invoke(\"CaptainPortraitChange\",{previous=c.portrait,portrait=key}); c=v.captain end\nassert(c.step==\"done\" and c.portrait==key,\"CAPTURE_WRONG_JAPAN_PORTRAIT\")\nreturn \"Authoritative captain: \"..c.portrait"
+  },
+  {
+    "type": "wait",
+    "ms": 5000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local p=game:GetService(\"Players\").LocalPlayer\nlocal deadline=os.clock()+32\nrepeat\n local m=p.Character\n if m and m:GetAttribute(\"CaptainDesiredPortrait\")==\"hv2:japan:02\" and m:FindFirstChild(\"Head\") and m:FindFirstChild(\"LeftHand\") and m:FindFirstChild(\"RightHand\") then\n  local outfit=m:FindFirstChild(\"CaptainOutfit\")\n  if outfit and outfit:GetAttribute(\"PortraitId\")==\"hv2:japan:02\" then return \"Live captain and selected outfit loaded\" end\n end\n task.wait(.5)\nuntil os.clock()>=deadline\nlocal m=p.Character\nassert(m and m:GetAttribute(\"CaptainDesiredPortrait\")==\"hv2:japan:02\",\"CAPTURE_CAPTAIN_NOT_READY\")\nreturn \"Live captain selected; registered outfit not confirmed. Capture actual fallback as-is.\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local r=game:GetService(\"RunService\")\nassert(r:IsStudio() and game.GameId==0 and game.PlaceId==0,\"CAPTURE_LOCAL_STUDIO_ONLY\")\nlocal p=game:GetService(\"Players\").LocalPlayer\nlocal m=assert(p.Character,\"CAPTURE_CHARACTER_MISSING\")\nassert(m:GetAttribute(\"CaptainDesiredPortrait\")==\"hv2:japan:02\",\"CAPTURE_WRONG_LIVE_PORTRAIT\")\nlocal root=assert(m:FindFirstChild(\"HumanoidRootPart\"))\nlocal head=assert(m:FindFirstChild(\"Head\"))\nlocal lf=assert(m:FindFirstChild(\"LeftFoot\"))\nlocal rf=assert(m:FindFirstChild(\"RightFoot\"))\nlocal lh=assert(m:FindFirstChild(\"LeftHand\"))\nlocal rh=assert(m:FindFirstChild(\"RightHand\"))\nlocal shared=game:GetService(\"ReplicatedStorage\"):WaitForChild(\"Shared\")\n-- The server portrait selection alone does not initialize the client port.\n-- Reuse the existing Studio capture staging pattern; keep the same avatar/outfit.\nlocal stage=require(shared.PortScene).build({portId=\"osaka\",portName=\"오사카\",shipId=\"galleon\",level=1,facilities={},storyCount=0,companions={}},function() end)\nassert(stage and stage.folder and stage.folder.Parent==workspace and typeof(stage.spawn)==\"CFrame\",\"CAPTURE_OSAKA_STAGE_MISSING\")\nroot.Anchored=true\nlocal pivotOffset=root.CFrame:ToObjectSpace(m:GetPivot())\nlocal groundParams=RaycastParams.new()\ngroundParams.FilterType=Enum.RaycastFilterType.Exclude\ngroundParams.FilterDescendantsInstances={m}\ngroundParams.RespectCanCollide=true\nlocal ground=workspace:Raycast(stage.spawn.Position+Vector3.new(0,14,0),Vector3.new(0,-38,0),groundParams)\nlocal floorY=math.min(lf.Position.Y-lf.Size.Y*.5,rf.Position.Y-rf.Size.Y*.5)\nlocal dy=if ground and ground.Normal.Y>.7 then ground.Position.Y+(root.Position.Y-floorY)+.08-stage.spawn.Position.Y else 0\nm:PivotTo((stage.spawn+Vector3.new(0,dy,0))*pivotOffset)\n-- Match normal port entry's local reveal; base Transparency and garment coverage remain untouched.\nfor _,d in m:GetDescendants() do\n if d:IsA(\"BasePart\") then d.LocalTransparencyModifier=0 end\nend\nfor _,g in p.PlayerGui:GetChildren() do if g:IsA(\"ScreenGui\") then g.Enabled=false end end\nlocal function frame(close)\n local c=assert(workspace.CurrentCamera,\"CAPTURE_CAMERA_MISSING\")\n local top=head.Position.Y+head.Size.Y*.5+.35\n local low=if close then math.min(lh.Position.Y-lh.Size.Y*.65,rh.Position.Y-rh.Size.Y*.65)-.2\n  else math.min(lf.Position.Y-lf.Size.Y*.55,rf.Position.Y-rf.Size.Y*.55)-.2\n local fov=if close then 32 else 35\n local mid=Vector3.new(root.Position.X,(top+low)*.5,root.Position.Z)\n local span=math.max((lh.Position-rh.Position).Magnitude+math.max(lh.Size.X,rh.Size.X)+1,3)\n local aspect=math.max(.8,c.ViewportSize.X/math.max(1,c.ViewportSize.Y))\n local half=math.tan(math.rad(fov*.5))\n local distance=math.max((top-low)*.66/half,span*.64/(half*aspect))\n local forward=root.CFrame.LookVector\n local cf=CFrame.lookAt(mid+Vector3.new(forward.X,0,forward.Z).Unit*distance,mid)\n workspace:SetAttribute(\"ShotCF\",cf)\n workspace:SetAttribute(\"ShotFov\",fov)\n c.CameraType=Enum.CameraType.Scriptable\n c.CFrame=cf\n c.Focus=CFrame.new(mid)\n c.FieldOfView=fov\nend\nframe(false)\nr:UnbindFromRenderStep(\"MareJapan02Shot\")\nr:BindToRenderStep(\"MareJapan02Shot\",Enum.RenderPriority.Last.Value+1,function()\n if p.Character==m and m.Parent then frame(workspace:GetAttribute(\"MareJapan02CaptureClose\")==true) end\nend)\nreturn \"Osaka Studio stage ready; Japan 02 revealed, front camera armed\""
+  },
+  {
+    "type": "wait",
+    "ms": 2300
+  },
+  {
+    "type": "capture",
+    "name": "japan_02_front_full_body"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(game:GetService(\"Players\").LocalPlayer.Character)\nassert(m:GetAttribute(\"CaptainDesiredPortrait\")==\"hv2:japan:02\",\"CAPTURE_WRONG_LIVE_PORTRAIT\")\nworkspace:SetAttribute(\"MareJapan02CaptureClose\",true)\nreturn \"Head and hands close-up camera armed\""
+  },
+  {
+    "type": "wait",
+    "ms": 2300
+  },
+  {
+    "type": "capture",
+    "name": "japan_02_head_and_hands"
+  }
+]
