@@ -56,6 +56,7 @@ jobs:
             roblox-games/mare-essentia/docs/auto_placement_needed.csv
             roblox-games/mare-essentia/assets-registered.json
             roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json
+            roblox-games/mare-essentia/assets/naval/vibe-field-manifest.json
           sparse-checkout-cone-mode: false
       - id: split
         env:
@@ -83,8 +84,13 @@ jobs:
               mp = pathlib.Path("roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json")
               made = {r["file"] for r in json.loads(mp.read_text())["files"]} if mp.exists() else set()
               plan = subprocess.check_output(["python3", "tools/vibe_field_sites.py", "--spec", "999"], text=True).strip()
-              todo = [x for x in plan.split(",") if x and f"Terrain/field_{x.split(':')[0]}" not in reg
-                      and f"field_{x.split(':')[0]}.glb" not in made]
+              def key(site):
+                  return ("Naval/" + site) if site.startswith("sea_") else ("Terrain/field_" + site)
+              nmp = pathlib.Path("roblox-games/mare-essentia/assets/naval/vibe-field-manifest.json")
+              if nmp.exists():
+                  made |= {r["file"] for r in json.loads(nmp.read_text())["files"]}
+              todo = [x for x in plan.split(",") if x and key(x.split(':')[0]) not in reg
+                      and key(x.split(':')[0]).split("/")[1] + ".glb" not in made]
               print("VIBE_FIELD_REMAINING=" + str(len(todo)))
               raw = ",".join(todo[:int(os.environ["LIMIT"] or 24)])
               if not raw:
@@ -94,7 +100,7 @@ jobs:
           items = [s.strip() for s in raw.split(",") if s.strip()]
           print("VIBE_FIELD_PLAN=" + ",".join(items))
           for s in items:
-              if not re.fullmatch(r"[a-z0-9_]+:[a-z_]+(:[a-z]+(:[a-z-]+)?)?", s):
+              if not re.fullmatch(r"[a-z0-9_]+:[a-z_]+(:[a-z]+(:[a-z+-]+)?)?", s):
                   raise SystemExit("BAD_SITE_SPEC " + s)
           n = min(6, max(1, len(items)))
           shards = [",".join(items[i::n]) for i in range(n)]
@@ -160,6 +166,7 @@ jobs:
             case "${crop:-}" in
               ""|-) ;;
               cliff|bluff|low) flags+=(--coast "$crop") ;;
+              cones|cones+terraces|+terraces) [[ "$crop" == *cones* ]] && flags+=(--cones); [[ "$crop" == *terraces* ]] && flags+=(--terraces) ;;
               *) flags+=(--crop "$crop") ;;
             esac
             [ "$PREVIEW" = "true" ] && flags+=(--preview)
@@ -218,7 +225,7 @@ jobs:
           import itertools
           out, bl = Path(sys.argv[1]), sys.argv[2]
           rows = {}
-          for f in sorted(out.glob("field_*.json")):
+          for f in sorted([*out.glob("field_*.json"), *out.glob("sea_*.json")]):
               r = json.loads(f.read_text())
               rows[r["site"]] = r
           def corr(a, b):
@@ -248,13 +255,14 @@ jobs:
                       args += ["--crop", r["crop"]]
                   if r.get("coast"):
                       args += ["--coast", r["coast"]]
+                  stem = site if site.startswith("sea_") else f"field_{site}"
                   ok = subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
                   if ok:
-                      rows[site] = json.loads((out / f"field_{site}.json").read_text())
+                      rows[site] = json.loads((out / f"{stem}.json").read_text())
                       rows[site]["autofix"] = f"reseeded {attempt}"
           bad = twins()
           for site, r in rows.items():
-              glb = out / f"field_{site}.glb"
+              glb = out / (f"{site}.glb" if site.startswith("sea_") else f"field_{site}.glb")
               r["qa"] = "PASS" if glb.exists() and site not in bad and r["triangles"] <= 2500 and r["bytes"] <= 2_000_000 else "FAIL"
           (out / "review.json").write_text(json.dumps(rows, ensure_ascii=False))
           print("VIBE_REVIEW=" + json.dumps({s: (r["qa"], r.get("autofix", "")) for s, r in rows.items()}, ensure_ascii=False))
@@ -294,13 +302,21 @@ jobs:
           review = json.loads((out / "review.json").read_text())
           registered = json.loads(Path("roblox-games/mare-essentia/assets-registered.json").read_text())
           registered = registered.get("assets", registered)
-          manifest_path = dest / "vibe-field-manifest.json"
-          manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"generator": "tools/vibe_field_backdrop.py", "files": []}
-          have = {row["file"] for row in manifest["files"]}
+          manifests = {}
+          def manifest_for(d):
+              if d not in manifests:
+                  mp = d / "vibe-field-manifest.json"
+                  manifests[d] = json.loads(mp.read_text()) if mp.exists() else {"generator": "tools/vibe_field_backdrop.py", "files": []}
+              return manifests[d]
           added = []
           for site, r in sorted(review.items()):
-              name = f"field_{site}.glb"
-              if r.get("qa") != "PASS" or (dest / name).exists() or name in have or f"Terrain/field_{site}" in registered:
+              naval = site.startswith("sea_")
+              name = f"{site}.glb" if naval else f"field_{site}.glb"
+              dest = Path("roblox-games/mare-essentia/assets/naval") if naval else Path(sys.argv[2])
+              key = ("Naval/" + site) if naval else f"Terrain/field_{site}"
+              manifest = manifest_for(dest)
+              have = {row["file"] for row in manifest["files"]}
+              if r.get("qa") != "PASS" or (dest / name).exists() or name in have or key in registered:
                   continue
               data = (out / name).read_bytes()
               sha = hashlib.sha256(data).hexdigest()
@@ -310,7 +326,7 @@ jobs:
                        "ownerDirective": "2026-12-21-vibe-field-generator", "license": "PROJECT_ORIGINAL_ART",
                        "projectOriginal": True, "derived": False, "registrationStatus": "OWNER_APPROVED_REGISTRATION",
                        "bytes": len(data), "triangles": r["triangles"], "sourceSha256": sha, "sha256": sha,
-                       "sourceGitBlobSha1": blob, "targetAssetKey": f"Terrain/field_{site}",
+                       "sourceGitBlobSha1": blob, "targetAssetKey": key,
                        "sourceScript": "tools/vibe_field_backdrop.py", "generatorCommit": head, "workflowRun": run,
                        "params": {k: r.get(k) for k in ("archetype", "palette", "crop", "coast", "seed")},
                        "automatedQa": {"result": "PASS", "triangles": r["triangles"], "bytes": len(data),
@@ -319,7 +335,8 @@ jobs:
               manifest["files"].append({"file": name, "sha256": sha, "gitBlobSha1": blob, "bytes": len(data),
                                         "triangles": r["triangles"], "qa": "PASS", "workflowRun": run})
               added.append(site)
-          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+          for d, m in manifests.items():
+              (d / "vibe-field-manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n")
           print(" ".join(added))
           PY
           )
@@ -337,7 +354,8 @@ jobs:
               if r.returncode:
                   raise SystemExit("VIBE_SUBMIT_API_FAILED " + path + " " + r.stderr[-300:])
               return json.loads(r.stdout)
-          changed = subprocess.check_output(["git", "status", "--porcelain", "--", dest], text=True).splitlines()
+          changed = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all", "--", dest,
+                                             "roblox-games/mare-essentia/assets/naval"], text=True).splitlines()
           entries = []
           for line in changed:
               path = line[3:].strip().strip('"')

@@ -181,6 +181,26 @@ def heights_jungle(X, Y, seed):
     return h, dict(water=0.8)
 
 
+def heights_sea_far(X, Y, seed):
+    # Horizon coastline for naval battles: land rises from the waterline (front) to a mountain range behind.
+    # No water mesh: the game supplies the sea. Volcanic cones when the sea's look asks for them.
+    g = np.random.default_rng(seed)
+    shore = D * g.uniform(0.12, 0.22) + np.sin(X / g.uniform(10, 20) + seed) * 3 + fbm(X / 8, Y / 8, seed, 3) * 3
+    land = smoothstep(shore - 1.5, shore + 6, Y)
+    hills = fbm(X / 18, Y / 18, seed + 2) * 6 + smoothstep(D * 0.45, D, Y) * ridged(X / 15, Y / 20, seed + 4) * g.uniform(16, 26)
+    h = land * (1.5 + hills) - (1 - land) * 1.5
+    if SEA_CONES:
+        for _ in range(int(g.integers(2, 4))):
+            cx, cy, rad, tall = g.uniform(-40, 40), D * g.uniform(0.55, 0.85), g.uniform(9, 16), g.uniform(14, 26)
+            r = np.sqrt((X - cx) ** 2 + (Y - cy) ** 2)
+            h = np.maximum(h, np.clip(1 - r / rad, 0, 1) ** 1.4 * tall - np.exp(-(r / 2.2) ** 2) * 3)
+    return h, dict(water=0.2, haze=True, terraces=SEA_TERRACES)
+
+
+SEA_CONES = False
+SEA_TERRACES = False
+
+
 def heights_river_forest(X, Y, seed):
     # Low rolling banks; a river winds from left to right through the middle ground.
     g = np.random.default_rng(seed)
@@ -252,6 +272,7 @@ ARCHETYPES = {
     "islands": dict(forest=0.35, fn=heights_islands, palette="nordic", trees=40, tree_kind="conifer", rocks=18),
     "fjord": dict(forest=0.45, fn=heights_fjord, palette="nordic", trees=60, tree_kind="conifer", rocks=12),
     "jungle": dict(forest=0.85, fn=heights_jungle, palette="tropical", trees=110, tree_kind="palm_mix", rocks=6, tree_scale=1.5, clump=0.25),
+    "sea_far": dict(forest=0.2, fn=heights_sea_far, palette="arid", trees=20, tree_kind="palm", rocks=4, regional_trees=True, no_water=True),
     "savanna": dict(forest=0.04, fn=heights_savanna, palette="savanna", trees=22, tree_kind="acacia", rocks=10),
 }
 
@@ -372,6 +393,10 @@ def bake_color(fn, seed, pal, info, res=1024):
         edge_dark = (1 - smoothstep(0.2, 0.6, fm))[..., None] * 0.25
         f = fm[..., None]
         col = col * (1 - f) + canopy * (1 - edge_dark) * f
+    if info.get("terraces"):
+        band = 0.5 + 0.5 * np.sin(H * 3.0)
+        mid = (smoothstep(3, 6, H) * (1 - smoothstep(14, 18, H)))[..., None]
+        col = col * (1 - mid * 0.35) + (np.array([96, 118, 60]) / 255.0 * (0.8 + 0.3 * band[..., None])) * mid * 0.35
     # cavity darkening: valleys a little darker, ridges a little lighter
     blur = fbm(X / 3, Y / 3, seed + 60, 2)
     lap = (np.roll(H, 3, 0) + np.roll(H, -3, 0) + np.roll(H, 3, 1) + np.roll(H, -3, 1) - 4 * H)
@@ -389,6 +414,10 @@ def bake_color(fn, seed, pal, info, res=1024):
         strip = strip * (0.88 + 0.14 * (0.5 + 0.5 * np.sin(SZ * 2.3 + sn[..., 0] * 4)))[..., None]
     top_moss = smoothstep(info["zrange"][1] * 0.8, info["zrange"][1], SZ)[..., None]
     strip = strip * (1 - top_moss * 0.5) + c("grass") * 0.8 * top_moss * 0.5
+    if info.get("haze"):
+        sky = np.array([0.66, 0.74, 0.84])
+        hz = (smoothstep(D * 0.35, D, Y) * 0.35)[..., None]
+        col = col * (1 - hz) + sky * hz
     return np.clip(np.concatenate([col, strip], axis=0), 0, 1)
 
 
@@ -442,7 +471,8 @@ def terrain_mesh(fn, seed, nx=101, ny=61):
     for j in range(ny - 1):
         for i in range(nx - 1):
             f = bm.faces.new((verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]))
-            steep = cell_slope[j:j + 2, i:i + 2].mean() > 1.15
+            # shore banks stay on the planar map; only real rock walls above the waterline use the cliff strip
+            steep = cell_slope[j:j + 2, i:i + 2].mean() > 1.15 and H[j:j + 2, i:i + 2].min() > info.get("water", -99) + 1.2
             for loop in f.loops:
                 p = loop.vert.co
                 if steep:
@@ -807,6 +837,8 @@ def main():
     ap.add_argument("--palette", choices=sorted(PALETTES), default=None)
     ap.add_argument("--crop", choices=sorted(CROPS), default=None)
     ap.add_argument("--coast", choices=["cliff", "bluff", "low"], default=None)
+    ap.add_argument("--cones", action="store_true", help="sea_far: volcanic cones")
+    ap.add_argument("--terraces", action="store_true", help="sea_far: terraced vineyards")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", default="build/field")
     ap.add_argument("--preview", action="store_true")
@@ -819,8 +851,10 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     arch = ARCHETYPES[a.archetype]
     pal = PALETTES[a.palette or arch["palette"]]
-    global COAST_STYLE
-    COAST_STYLE = a.coast
+    global COAST_STYLE, SEA_CONES, SEA_TERRACES
+    COAST_STYLE, SEA_CONES, SEA_TERRACES = a.coast, a.cones, a.terraces
+    # Naval horizon pieces keep their own key (sea_<area>_far); land backdrops are field_<site>.
+    stem = a.site if a.site.startswith("sea_") else f"field_{a.site}"
     base_fn = arch["fn"]
     flip = -1.0 if (seed * 7919) % 2 else 1.0  # mirror half of the sites left/right
 
@@ -844,7 +878,7 @@ def main():
     veg_mat = textured_material("vegetation_mat", image_from_array("vegetation_tex", atlas), rough=0.8)
     for v in vegs:
         v.data.materials.append(veg_mat)
-    wat = water_mesh(info.get("water", -99), pal, H, xs, ys, info["edge"], step=4)
+    wat = None if arch.get("no_water") else water_mesh(info.get("water", -99), pal, H, xs, ys, info["edge"], step=4)
     if wat:
         decimate_to(wat, water_budget)
     used = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in [*vegs, wat] if o)
@@ -852,7 +886,7 @@ def main():
     objs = [o for o in [ter, *vegs, wat] if o]
 
     # Y-up glTF; pivot at the bottom centre of the front edge, as the game grounds the model.
-    glb = out / f"field_{a.site}.glb"
+    glb = out / f"{stem}.glb"
     for o in objs:
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True,
@@ -877,9 +911,10 @@ def main():
         print("VIBE_FIELD_BACKDROP_FAILED=over budget " + json.dumps(dict(per_mesh, bytes=report["bytes"])))
         sys.exit(1)
     if a.preview:
-        preview(objs, out / f"field_{a.site}_far.png", far=True)
-        preview(objs, out / f"field_{a.site}_near.png", far=False)
-    (out / f"field_{a.site}.json").write_text(json.dumps(report))
+        preview(objs, out / f"{stem}_far.png", far=True)
+        preview(objs, out / f"{stem}_near.png", far=False)
+    report["file"] = f"{stem}.glb"
+    (out / f"{stem}.json").write_text(json.dumps(report))
     print("VIBE_FIELD_BACKDROP=" + json.dumps(report, separators=(",", ":")))
 
 

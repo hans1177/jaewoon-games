@@ -148,19 +148,20 @@ let backdropInboxFiles;
 // Vibe field backdrop generator outputs (owner directive 2026-12-21): only exact files listed in the
 // generator manifest, with the same SHA-256 / git blob / size and an automated QA PASS, are owner scope.
 // The manifest reaches main only through the existing candidate PR checks.
-let vibeFieldManifestCache = null;
-async function vibeFieldManifest() {
-  if (vibeFieldManifestCache) return vibeFieldManifestCache;
-  vibeFieldManifestCache = {};
+const vibeFieldManifestCache = {};
+async function vibeFieldManifest(dir = 'terrain') {
+  if (vibeFieldManifestCache[dir]) return vibeFieldManifestCache[dir];
+  const found = vibeFieldManifestCache[dir] = {};
+  const pattern = dir === 'naval' ? /^sea_[a-z0-9_]+_far\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
   try {
-    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', 'terrain', 'vibe-field-manifest.json'), 'utf8'));
+    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-field-manifest.json'), 'utf8'));
     for (const row of raw?.files || []) {
-      if (/^field_[a-z0-9_]+\.glb$/.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
+      if (pattern.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
           && /^[a-f0-9]{40}$/.test(row.gitBlobSha1 || '') && Number.isSafeInteger(row.bytes) && row.qa === 'PASS'
-          && Number.isSafeInteger(row.triangles) && row.triangles <= 2500) vibeFieldManifestCache[row.file] = row;
+          && Number.isSafeInteger(row.triangles) && row.triangles <= 2500) found[row.file] = row;
     }
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  return vibeFieldManifestCache;
+  return found;
 }
 
 async function backdropIntakeFiles() {
@@ -3068,7 +3069,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       "field_stockholm_mine.glb": {"digest":"78643c0dfee8ed3aab27524fe4dcbbac2ec20a92aad7ea64d5ee289dd2c591db","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeD.glb","digest":"e4fefd8d8d7deab42be61bd222bcd088330012f0025789146b81f25a46095ffd","blob":"0137c12d9b027702ec4a3c4ab089ce36e80d30cd","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeB.glb","digest":"caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b","blob":"52cdb4c8f63256a9756e9aced040808439c47e5b","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_tallE.glb","digest":"21f135fa85c5fde5f1136ceefe7f9c9103f292109a5b1d77a6675e97d7a782fb","blob":"4bf466f8c44efbd319dba1b2cd1ccbf86577a68b","license":"CC0-1.0"}]}
     };
     const approvedFieldDerivative = kind === 'Terrain' && Object.hasOwn(ownerFieldDerivatives, f) ? ownerFieldDerivatives[f] : null;
-    const vibeFieldEntry = kind === 'Terrain' && !approvedFieldDerivative ? (await vibeFieldManifest())[f] || null : null;
+    const vibeFieldEntry = kind === 'Terrain' && !approvedFieldDerivative ? (await vibeFieldManifest('terrain'))[f] || null
+      : kind === 'Naval' ? (await vibeFieldManifest('naval'))[f] || null : null;
     const backdropId = kind+'/'+name;
     const isBackdrop = BACKDROP_KEY.test(backdropId);
     if (isBackdrop && !backdropHasSlot(backdropId)) continue;
