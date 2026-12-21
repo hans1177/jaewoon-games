@@ -106,6 +106,10 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 2026-12-21 후속 보류 가축 수리: 낙타·칠면조는 기존 메시·스킨·PBR·기존 모션을 유지하고 공격·피격·사망 모션만 추가한 정확한 해시로 갱신한다. 이전 원본/증빙을 같은 보류 경로의 비등록 원본으로 보존한다. 실제 게임 재생과 시각 검수·등록·권한은 미확인이다.
 
+- 이전 수정 원본 `Animals/pac_sea_otter` `e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48`
+
+2026-12-21 해달 후속 수리: 5,041,800바이트 원본을 무손실 텍스처 재압축 및 스칼라 접근자 경계값 26개 수정으로 4,819,768바이트로 복구했다. 기존 128개 비이미지 버퍼뷰·텍스처 픽셀 3개·골격·모션 유지. 원본 보존 증빙의 경우 기존 모델 읽기 상한(20 MiB)까지만 허용하며, 등록 대상 자체 원본의 5,000,000바이트 제한은 변경하지 않는다. 해달 원본 증빙의 오리너구리 초안 계보는 그대로 보존한다. 현재 등록 오리너구리의 정본 해시와 초안 해시는 다르며 이전 초안의 실제 바이트 대조는 미확인이다. 시각·런타임·등록 승인 아님.
+
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
 - `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
 - `Animals/am_beaver` `76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9`
@@ -139,7 +143,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/pac_koala` `8bae3721e8412e38f7c79b4a793d0688e232f095fa9923d1750b23bbc7ab9c49`
 - `Animals/pac_marine_iguana` `3b59745c41d4895161db325f15234136053b34d05e5b3e3b1ff31776a5cb33a8`
 - `Animals/pac_platypus` `c221f5a1514899b83b3fa9c2e2efa2115438d0f23e02f87f0a78dac71095bfab`
-- `Animals/pac_sea_otter` `e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48`
+- `Animals/pac_sea_otter` `dfb76341c350c6201e61194ffc3caedbe5376ae8ee8e44dc0c0432fa64f6d23b`
 - `Animals/pac_tasmanian_devil` `801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f`
 - `Animals/pheasant` `e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc`
 - `Animals/quail` `8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c`
