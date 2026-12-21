@@ -551,16 +551,17 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		end
 		if room and character:GetAttribute("MareOfficialRigJoints") == 52 then
 			local fitted
-			if D.MareWardrobe.roomModelMounted(old, character, D.AssetIds, room) then fitted = old
+			local dyeKey = D.MareWardrobe.dyeRuntime({}, wardrobe).dyeKey
+			if D.MareWardrobe.roomModelMounted(old, character, D.AssetIds, room, dyeKey) then fitted = old
 			else
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local people = library and library:FindFirstChild("People")
 				local copy = D.MareWardrobe.fitRoomModel(character, people, D.AssetIds, room, slot.name,
-					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
-						fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic })
+					D.MareWardrobe.dyeRuntime({ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
+						fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic }, wardrobe))
 				if copy then
 					copy.Parent = character
-					if D.MareWardrobe.roomModelMounted(copy, character, D.AssetIds, room) then fitted = copy else copy:Destroy() end
+					if D.MareWardrobe.roomModelMounted(copy, character, D.AssetIds, room, dyeKey) then fitted = copy else copy:Destroy() end
 				end
 			end
 			if fitted then
@@ -1866,6 +1867,30 @@ local function onInvoke(player, action, payload)
 			end
 			if session.canSave and before ~= wardrobe.roomOutfit then session.dirty = true end
 			return roomReply(true, if desired then "복장 스타일을 골랐어요. 불러오지 못하면 기본 복장을 유지해요." else "기본 지역 복장으로 돌아가요.")
+		end
+		if category == "hairColor" then
+			-- [선장실 염색] 공용 헤어·수염에만 곱하는 색. 착용 중인 실물에 실제로 다시 붙었는지 확인한 뒤 저장한다.
+			local old = wardrobe.roomHairColor
+			state.wardrobe = wardrobe
+			wardrobe.roomHairColor = choice and choice.key or nil
+			local ok = pcall(applyCaptainAppearance, player, character, true)
+			local dyeKey = D.MareWardrobe.dyeRuntime({}, wardrobe).dyeKey
+			local function dyed(category2, field2)
+				local item = D.MareWardrobe.roomChoice(category2, wardrobe[field2])
+				if not item then return true end
+				local piece = character:FindFirstChild(D.MareWardrobe.roomSlotName(item))
+				return D.MareWardrobe.roomModelMounted(piece, character, D.AssetIds, item, dyeKey)
+			end
+			if not ok or not dyed("hair", "roomHair") or not dyed("beard", "roomBeard") then
+				wardrobe.roomHairColor = old
+				pcall(applyCaptainAppearance, player, character, true)
+				return roomReply(false, "염색을 확인하지 못해 이전 색을 유지했어요.")
+			end
+			if session.canSave and old ~= wardrobe.roomHairColor then session.dirty = true end
+			local hasStyle = wardrobe.roomHair or wardrobe.roomBeard
+			return roomReply(true, if not choice then "원래 머리색으로 돌아갔어요."
+				elseif hasStyle then choice.name .. "으로 염색했어요."
+				else choice.name .. " 색을 저장했어요. 공용 헤어·수염을 고르면 이 색으로 보여요.")
 		end
 		local other = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe.roomAccessory)
 		if choice and ((category == "hair" and other and other.slot == "hat")
