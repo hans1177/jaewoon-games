@@ -882,6 +882,8 @@ def resident_inventory(argv):
     kind='BEARD' if tokens & {'beard','mustache','goatee'} else 'HAIR'
    else:
     kind='HAT' if tokens & {'hat','hats','furhat','cap','caps','turban','headcloth','gele','bonnet','tricorn','gat','sakkat','kasa','kofia','kokoshnik','guanmao'} else 'ACCESSORY'
+   # This list matches the existing resident Pose slots for these original props.
+   # It never promotes a catalog key without the proof + geometry checks below.
    row={'source':key,'kind':kind,'nativeWearVerified':False,'registrationApproved':False}
    rows.append(row)
    if src.is_symlink() or not proof.is_file() or proof.is_symlink() or src.stat().st_size>20*1024*1024 or proof.stat().st_size>256*1024:
@@ -991,7 +993,21 @@ def resident_inventory(argv):
   row['vertices']=sum(m['vertices'] for m in measured['meshes'])
   row['boneCount']=len(measured['bones'])
   row['bounds']={'min':[min(m['min'][i] for m in measured['meshes']) for i in range(3)],'max':[max(m['max'][i] for m in measured['meshes']) for i in range(3)]}
-  row['nextAction']='OFFICIAL_AVATAR_SETUP_AND_ACCESSORY_FITTING' if row['kind'] in ('CLOTHING','SHOE') or row['meshCount']!=1 else 'OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
+  rigid_targets={
+   'acc_sailor_headband':'Head',
+   'acc_pearl_hairpin':'Head',
+   'acc_guild_badge':'UpperTorso',
+  }
+  stem=Path(row['source']).stem
+  target=rigid_targets.get(stem)
+  size=[hi-lo for lo,hi in zip(row['bounds']['min'],row['bounds']['max'])]
+  if target and row['boneCount']==0 and 1<=row['meshCount']<=24 and min(size)>0.0001:
+   # These exact props already follow one joint in the resident runtime.
+   # Several meshes do not make a rigid headband or badge a caged garment.
+   row['residentFitTarget']=target
+   row['nextAction']='OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
+  else:
+   row['nextAction']='OFFICIAL_AVATAR_SETUP_AND_ACCESSORY_FITTING' if row['kind'] in ('CLOTHING','SHOE') or row['meshCount']!=1 else 'OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
  summary={'stage':'RESIDENT_FIT_INVENTORY','rows':rows,'counts':dict(Counter(r['status'] for r in rows)),'kinds':dict(Counter(r['kind'] for r in rows)),
   'sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
   'workerFailures':len(unresolved),'initialWorkerFailures':initial_failures,'serialRetryCount':retried,'recoveredMeasurements':recovered,
