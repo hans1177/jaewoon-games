@@ -398,6 +398,15 @@ local function applyRefitAppearance(model: any, shipId: string, cannonId: string
 	return changed
 end
 
+-- [강화 외형 ★1~★5] 2026-12-22 오너 "5등급 구현 외형 구분". 새 저장·가격·능력치 없이 이미 산 대포·보강으로 정한다.
+-- 대포 순서(0~4) + 보강 단계(0~3)의 합: 0 → ★1, 1~2 → ★2, 3~4 → ★3, 5~6 → ★4, 7(증기포+철판) → ★5.
+local cannonRank: { [string]: number } = { basic = 0, culverin = 1, demi = 2, carronade = 3, steam_gun = 4 }
+local RefitStarNames = { "기본형", "개량형", "전열형", "정예형", "기함형" }
+local function refitStars(cannonId: string?, plating: number?): number
+	local score = (cannonRank[cannonId or "basic"] or 0) + math.clamp(math.floor(tonumber(plating) or 0), 0, 3)
+	return if score >= 7 then 5 elseif score >= 5 then 4 elseif score >= 3 then 3 elseif score >= 1 then 2 else 1
+end
+
 -- [돛 문장] 서버와 편집기가 공유하는 고정 목록. 외부 이미지 ID·임의 문자열은 저장하지 않는다.
 local SailPatterns = { anchor = "닻", compass = "나침반", sun = "태양", moon = "초승달", star = "별", cross = "십자", diamond = "마름모", chevron = "갈매기 문장", stripe = "사선 띠",
 	trident = "삼지창", crown = "왕관", ring = "고리", bezant = "금화", compass_rose = "나침도" }
@@ -539,6 +548,7 @@ return {
 	Plating = Plating,
 	refit = refit,
 	refitModelName = refitModelName,
+	refitStars = refitStars, RefitStarNames = RefitStarNames,
 	silhouetteModelName = silhouetteModelName,
 	applyRefitAppearance = applyRefitAppearance,
 	SailPatterns = SailPatterns, SailPatternOrder = SailPatternOrder, SailTargetOrder = SailTargetOrder, SailTargetNames = SailTargetNames, SailColors = SailColors, SailColorOrder = SailColorOrder, SailColorNames = SailColorNames, SailShips = SailShips,

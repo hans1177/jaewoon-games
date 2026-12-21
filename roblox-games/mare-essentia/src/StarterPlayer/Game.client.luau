@@ -14110,7 +14110,11 @@ local function renderYard(page)
 			H.yardRefitPreview = nil
 			selectedRefit = sh
 		end
-		local upgradeHeader = add(function() return mkHeader(content, string.format("대포 · 선체 개조 (등급 %d · %s)", rf.class, rf.className)) end)
+		local upgradeHeader = add(function()
+			local stars = ShipsData.refitStars(sh.cannonId, sh.plating)
+			return mkHeader(content, string.format("대포 · 선체 개조 (등급 %d · %s) · %s %s", rf.class, rf.className,
+				string.rep("★", stars) .. string.rep("☆", 5 - stars), ShipsData.RefitStarNames[stars]))
+		end)
 		upgradeHeader.Name = "YardSectionRefit"
 		local applied = H.yardRefitResult
 		if applied and applied.id == sh.id and applied.cannon == sh.cannonId and applied.plating == sh.plating then
