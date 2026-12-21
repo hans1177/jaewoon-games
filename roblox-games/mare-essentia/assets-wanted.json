@@ -1365,6 +1365,8 @@
      "Animals/zebra",
      "CardArt/af_35",
      "CardArt/af_36",
+     "CardArt/af_37",
+     "CardArt/af_38",
      "CardArt/af_ahmad_baba_1615",
      "CardArt/af_kilwa_mosque_vaults",
      "CardArt/af_sahel_justice_manuscript",
@@ -1456,18 +1458,37 @@
      "CardArt/chem_soap",
      "CardArt/clothing_wool_cloak",
      "CardArt/culture_oral_history",
+     "CardArt/ea_02",
      "CardArt/ea_03_24f",
      "CardArt/ea_04_24f",
      "CardArt/ea_05_24f",
+     "CardArt/ea_06",
+     "CardArt/ea_07",
      "CardArt/ea_08_24f",
      "CardArt/ea_09_24f",
      "CardArt/ea_10_24f",
+     "CardArt/ea_11",
      "CardArt/ea_12_24f",
      "CardArt/ea_13_24f",
      "CardArt/ea_14_24f",
      "CardArt/ea_15_24f",
      "CardArt/ea_16_24f",
      "CardArt/ea_17_24f",
+     "CardArt/ea_18",
+     "CardArt/ea_19",
+     "CardArt/ea_20",
+     "CardArt/ea_21",
+     "CardArt/ea_22",
+     "CardArt/ea_23",
+     "CardArt/ea_25",
+     "CardArt/ea_26",
+     "CardArt/ea_27",
+     "CardArt/ea_28",
+     "CardArt/ea_29",
+     "CardArt/ea_30",
+     "CardArt/ea_31",
+     "CardArt/ea_32",
+     "CardArt/ea_33",
      "CardArt/ea_donguibogam_1613",
      "CardArt/ea_hunminjeongeum_haerye",
      "CardArt/ea_jikji_movable_type",
@@ -1633,6 +1654,24 @@
      "CardArt/lang_manuscript_reading",
      "CardArt/lang_runes",
      "CardArt/law_code_interpretation",
+     "CardArt/me_01",
+     "CardArt/me_02",
+     "CardArt/me_03",
+     "CardArt/me_04",
+     "CardArt/me_05",
+     "CardArt/me_06",
+     "CardArt/me_07",
+     "CardArt/me_08",
+     "CardArt/me_09",
+     "CardArt/me_10",
+     "CardArt/me_11",
+     "CardArt/me_13",
+     "CardArt/me_14",
+     "CardArt/me_16",
+     "CardArt/me_17",
+     "CardArt/me_18",
+     "CardArt/me_19",
+     "CardArt/me_20",
      "CardArt/me_42",
      "CardArt/me_al_jazari_elephant_clock",
      "CardArt/me_ibn_sina_canon",
@@ -1754,6 +1793,8 @@
      "CardArt/relic_viking_ship",
      "CardArt/relic_woodblock",
      "CardArt/relic_zheng_he_fleet",
+     "CardArt/sa_30",
+     "CardArt/sa_31",
      "CardArt/sa_37",
      "CardArt/sa_38",
      "CardArt/sa_39",
@@ -2393,8 +2434,10 @@
      "Naval/sambuk-custom",
      "Naval/sambuk-v5",
      "Naval/sambuk-v5-mobile",
+     "Naval/sea_arabian_far",
      "Naval/sea_arabian_mid",
      "Naval/sea_arabian_near",
+     "Naval/sea_atlantic_islands_far",
      "Naval/sea_atlantic_islands_mid",
      "Naval/sea_atlantic_islands_near",
      "Naval/sea_baltic_far",
@@ -3727,13 +3770,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2390,
-    "STATIC_REFERENCE_FOUND": 918
+    "RESOLVE_DYNAMIC_SLOT": 2433,
+    "STATIC_REFERENCE_FOUND": 919
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2390,
+   "dynamicPrefixCandidateCount": 2433,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3767,11 +3810,11 @@
    "groups": {
     "Animals": {
      "dynamicPrefixCandidateCount": 30,
-     "literalOrPlacementReferenceCount": 67,
+     "literalOrPlacementReferenceCount": 68,
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 618,
+     "dynamicPrefixCandidateCount": 659,
      "literalOrPlacementReferenceCount": 274,
      "unresolvedReferenceCount": 0
     },
@@ -3811,7 +3854,7 @@
      "unresolvedReferenceCount": 0
     },
     "Naval": {
-     "dynamicPrefixCandidateCount": 292,
+     "dynamicPrefixCandidateCount": 294,
      "literalOrPlacementReferenceCount": 56,
      "unresolvedReferenceCount": 0
     },
@@ -3841,7 +3884,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 918,
+   "literalOrPlacementReferenceCount": 919,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -3873,8 +3916,8 @@
  },
  "registry": {
   "used": 392,
-  "registered": 3331,
-  "unused": 2939
+  "registered": 3375,
+  "unused": 2983
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -5569,7 +5612,7 @@
   "method": "COMPANY_ARCHIVE_EXACT_NAME_CC0_AND_PINNED_SOURCE_BYTES",
   "nativeRuntimeVerified": false,
   "automaticRuntimePromotionAllowed": false,
-  "targetCount": 49,
+  "targetCount": 48,
   "candidates": [
    {
     "name": "flamingo",
@@ -5661,147 +5704,6 @@
      "uncertain": false,
      "speciesMatch": false,
      "mobileGeometryWithinBudget": false
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
-   },
-   {
-    "name": "frigatebird",
-    "targets": [
-     "zoo_frigatebird"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/gobkit-free-frigatebird.glb",
-    "directModel": true,
-    "modelMembers": [
-     {
-      "member": "gobkit-free-frigatebird.glb",
-      "format": "GLB",
-      "bytes": 87732,
-      "sha256": "0d95d90b08ad9cc88dbe90556044d76a2c339a9269e878013ebf6fcbc2c51d36"
-     }
-    ],
-    "sourceSha256": "0d95d90b08ad9cc88dbe90556044d76a2c339a9269e878013ebf6fcbc2c51d36",
-    "bytes": 87732,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://gobkit.com/freebies/animal013/Frigatebird.glb",
-    "licenseEvidenceUrl": "https://gobkit.com/api/free",
-    "geometry": {
-     "triangles": 404,
-     "jointCount": 16,
-     "animationCount": 4,
-     "mobileGeometryWithinBudget": false,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_OUTSIDE_MOBILE_BUDGET",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "0d95d90b08ad9cc88dbe90556044d76a2c339a9269e878013ebf6fcbc2c51d36",
-     "triangles": 404,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "c0927a7a881c01e804e62ab0593fae4eeb63a67dfe97b351d7cd4924acd852ba",
-       "bytes": 231953
-      },
-      {
-       "name": "rear.png",
-       "sha256": "511c574749dfc9534fd19e2a0a03ebc0f9e072bcffd967258109170fff124e18",
-       "bytes": 235713
-      },
-      {
-       "name": "side.png",
-       "sha256": "25b36201df2dc56c9bd849bfbc98dba1cfee5ac54d958b739b597b5a5f03f9f4",
-       "bytes": 231825
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50473988509",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "lastQualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
-     "sourceMemberSha256": "0d95d90b08ad9cc88dbe90556044d76a2c339a9269e878013ebf6fcbc2c51d36",
-     "trianglesBefore": 404,
-     "trianglesAfter": 2424,
-     "sha256": "15d8f1678a5ddae820b6e604022ebea19a16f9f07b1b4eb33bc223fc826e9371",
-     "bytes": 173028,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "d42c0b19214feb783712e27f3f9236728c807174bc44ddb0d47909ccd1006ce1",
-       "bytes": 232354
-      },
-      {
-       "name": "rear.png",
-       "sha256": "c2c02d33fda3dbc2416f6ffdcfc4db88efe4eb9baa125f0caa2ef0ac6932c1d1",
-       "bytes": 236309
-      },
-      {
-       "name": "side.png",
-       "sha256": "c68f8f262112d61fed8201d1b02fb037157b89c1d14b460b665c8ac891ea0811",
-       "bytes": 231209
-      }
-     ],
-     "originalPreserved": true,
-     "runId": "46598137982",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "b21cfe09f518bcc1e0d73d9ef4e59d5c2b2e4eb6",
-     "sourceMemberSha256": "0d95d90b08ad9cc88dbe90556044d76a2c339a9269e878013ebf6fcbc2c51d36",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "model": "gemini-3.6-flash",
-     "provider": "gemini:gemini-3.6-flash",
-     "frameSha256": [
-      "c0927a7a881c01e804e62ab0593fae4eeb63a67dfe97b351d7cd4924acd852ba",
-      "511c574749dfc9534fd19e2a0a03ebc0f9e072bcffd967258109170fff124e18",
-      "25b36201df2dc56c9bd849bfbc98dba1cfee5ac54d958b739b597b5a5f03f9f4"
-     ],
-     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": false
-    },
-    "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_OBSERVED_ONLY",
-     "sourceRevision": "9d9a505a6132c37da7b4a0c18994c2bc40b498cb",
-     "sourceMemberSha256": "0d95d90b08ad9cc88dbe90556044d76a2c339a9269e878013ebf6fcbc2c51d36",
-     "candidateSha256": "15d8f1678a5ddae820b6e604022ebea19a16f9f07b1b4eb33bc223fc826e9371",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "provider": "gemini:gemini-3.6-flash",
-     "sourceFrameSha256": [
-      "14513ed6bc46213032ea06f87367d0ef3a6a21c522f6d18b2fe80296905474fc",
-      "4aa3339449404572f7001d01fdcd7211d25191a58308b51895fd72e47598e1af",
-      "56b57b3812d23b9f34f6e9b2f8d3899fdd3fb2f1a60b46f1beb778816699f0ef"
-     ],
-     "candidateFrameSha256": [
-      "d42c0b19214feb783712e27f3f9236728c807174bc44ddb0d47909ccd1006ce1",
-      "c2c02d33fda3dbc2416f6ffdcfc4db88efe4eb9baa125f0caa2ef0ac6932c1d1",
-      "c68f8f262112d61fed8201d1b02fb037157b89c1d14b460b665c8ac891ea0811"
-     ],
-     "responseSha256": "5f7f40ad6b57baf7c491ecc2cf2607e5748efc5b9d48c057ee31beb5d98c28a4",
-     "speciesPreserved": true,
-     "silhouettePreserved": true,
-     "materialsPreserved": true,
-     "visibleQualityImproved": true,
-     "contentSafe": true,
-     "uncertain": false
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -6304,22 +6206,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "fa5bfad2d1fa306254894846cd7be36e29043c946e4efe2a31652740a3d0f8a9",
-       "bytes": 285089
+       "sha256": "a8da8b6a1972c8ed158592564e020149fa3dba9913df9662cb3b2122af707873",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "611365ce183951713ea96e73e133f79e44bc59bece45bd27f0fafd9bb4c8c2ff",
-       "bytes": 274869
+       "sha256": "5ff54d76b9e667bba04c9b699bce3488cd320c5e8944c70cf7b4df42aa5b28a5",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "e29de794067bc8fbed84b27a186fbdce962afb83c79b24b3ad754f28696b0ece",
-       "bytes": 277192
+       "sha256": "7cb649824601fe7d4d462e580cee920bfe816bdee3711f3ee7d0cf59f1ce2b72",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50888187131",
+     "runId": "50891750675",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6330,7 +6232,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50888187131",
+     "runId": "50891750675",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6366,44 +6268,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "a8da8b6a1972c8ed158592564e020149fa3dba9913df9662cb3b2122af707873",
-       "bytes": 285114
-      },
-      {
-       "name": "rear.png",
-       "sha256": "5ff54d76b9e667bba04c9b699bce3488cd320c5e8944c70cf7b4df42aa5b28a5",
-       "bytes": 274928
-      },
-      {
-       "name": "side.png",
-       "sha256": "7cb649824601fe7d4d462e580cee920bfe816bdee3711f3ee7d0cf59f1ce2b72",
-       "bytes": 277258
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "seal",
@@ -6844,133 +6709,6 @@
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
-    "name": "zoo_frigatebird",
-    "targets": [
-     "Animals/zoo_frigatebird"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_frigatebird.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "86e0e6d34cf8e5106ca434f74d01146babdd38b5d24b63bdf5d85944078828e1",
-    "scientificIdentity": "Fregata magnificens",
-    "directModel": true,
-    "sourceSha256": "f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56",
-    "bytes": 426408,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 1916,
-     "jointCount": 28,
-     "animationCount": 16,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_frigatebird.glb",
-      "format": "GLB",
-      "bytes": 426408,
-      "sha256": "f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f8a5041ed89e02e8-f8a5041ed89e02e8",
-     "sourceMemberSha256": "f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56",
-     "triangles": 1916,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "57ceda64f392de64a6655635172400d88b4c560b8f2ca4f77c3f12644fc1f124",
-       "bytes": 212584
-      },
-      {
-       "name": "rear.png",
-       "sha256": "5ae2ef5c757148aa88b86e685387eb0d39468fd64e49b826c43276c8161c0ccf",
-       "bytes": 209120
-      },
-      {
-       "name": "side.png",
-       "sha256": "24c1421f39525325f550d150be2d029d0cf41fa061afa8685b461c5f881a2326",
-       "bytes": 218833
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "4b767b70240792f3a2c671c20f21ea9e34ecaf6c",
-     "sourceMemberSha256": "f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "33337c8776b0293f73e72258f4bb95f3b79d6923f8edc9efabd67baf012d1580",
-      "frameSha256": [
-       "57ceda64f392de64a6655635172400d88b4c560b8f2ca4f77c3f12644fc1f124",
-       "5ae2ef5c757148aa88b86e685387eb0d39468fd64e49b826c43276c8161c0ccf",
-       "24c1421f39525325f550d150be2d029d0cf41fa061afa8685b461c5f881a2326"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "57ceda64f392de64a6655635172400d88b4c560b8f2ca4f77c3f12644fc1f124",
-      "5ae2ef5c757148aa88b86e685387eb0d39468fd64e49b826c43276c8161c0ccf",
-      "24c1421f39525325f550d150be2d029d0cf41fa061afa8685b461c5f881a2326"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_frigatebird",
-     "sourceProofSha256": "86e0e6d34cf8e5106ca434f74d01146babdd38b5d24b63bdf5d85944078828e1",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_frigatebird",
-     "sourceSha256": "f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56",
-     "sourceProofSha256": "86e0e6d34cf8e5106ca434f74d01146babdd38b5d24b63bdf5d85944078828e1",
-     "sourceRevision": "4b767b70240792f3a2c671c20f21ea9e34ecaf6c",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "57ceda64f392de64a6655635172400d88b4c560b8f2ca4f77c3f12644fc1f124",
-      "5ae2ef5c757148aa88b86e685387eb0d39468fd64e49b826c43276c8161c0ccf",
-      "24c1421f39525325f550d150be2d029d0cf41fa061afa8685b461c5f881a2326"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    }
-   },
-   {
     "name": "zoo_manatee",
     "targets": [
      "Animals/zoo_manatee"
@@ -7201,15 +6939,15 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 217,
-    "plannedAnimalSlots": 2387,
+    "speciesCount": 218,
+    "plannedAnimalSlots": 2398,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 828,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 839,
      "MISSING_ORIGINAL": 1416,
      "SOURCE_INSPECTION_PENDING": 143
     },
@@ -18427,6 +18165,80 @@
        },
        {
         "assetKey": "Motion/zoo_flying_fish_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_frigatebird",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_frigatebird",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "flee_start",
+         "fly_flap",
+         "fly_glide",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "land",
+         "peck",
+         "run",
+         "takeoff",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 28
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_frigatebird_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_frigatebird_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
@@ -120435,8 +120247,8 @@
    "siteCount": 593,
    "questBriefCount": 37,
    "planned": 674,
-   "registeredModelRights": 150,
-   "heldUnverified": 31,
+   "registeredModelRights": 152,
+   "heldUnverified": 29,
    "missingOriginal": 493,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
@@ -120459,10 +120271,10 @@
       },
       "far": {
        "assetKey": "Naval/sea_arabian_far",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 2: 떠 있는 작은 조각 151개; 겹친 점 많음 5062 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
     },
@@ -120484,10 +120296,10 @@
       },
       "far": {
        "assetKey": "Naval/sea_atlantic_islands_far",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 3: 떠 있는 작은 조각 38개; 겹친 점 많음 3012; 텍스처 castle-kit original colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       }
      }
     },
@@ -125566,15 +125378,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "50886221187",
-   "sourceRevision": "e1a602897cc2fca46f4e11bfe3da6eef966bef95",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -128107,347 +127911,6 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
-    "name": "sea_arabian_far",
-    "sceneKind": "Naval",
-    "targets": [
-     "Naval/sea_arabian_far"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_arabian_far.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "requiredSubjectDetailsMissing": false,
-    "sourceProofSha256": "83e6aabb00154d131c11a6b2455d9f923e44fc6861ca65a5b1356cc552891955",
-    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
-    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
-    "modelMembers": [
-     {
-      "member": "sea_arabian_far.glb",
-      "format": "GLB",
-      "bytes": 394040,
-      "sha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6"
-     }
-    ],
-    "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-    "bytes": 394040,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
-    "geometry": {
-     "triangles": 3912,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": false,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-     "triangles": 3912,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "b7ebd918e82b71c85b5ea78ae7268a908fe289aaa0883f9e4bd6e5209ee89477",
-       "bytes": 218254
-      },
-      {
-       "name": "rear.png",
-       "sha256": "304b03149fa5e04deaf4875e11415e177a5ac6c8ac13b75a5d061311245b5257",
-       "bytes": 219225
-      },
-      {
-       "name": "side.png",
-       "sha256": "c3c29389bef75f0db3f3f8be7eb989475b592b08934b19903353e9cc461bfbc4",
-       "bytes": 208702
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "b7ebd918e82b71c85b5ea78ae7268a908fe289aaa0883f9e4bd6e5209ee89477",
-        "mean": 109.733,
-        "contrast": 7.276,
-        "flat": 0.9097,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000000000102f504020000000000000000000000000000000000000000000001020202010101f103000000000000000000000000000000000000000001020201010101000101f0040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f70716c6b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6a58576152456a7171717170716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d60554e4746445769595656625d6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706d69636667645a574d4e4e5d626c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070707070706f6e6d6d6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "304b03149fa5e04deaf4875e11415e177a5ac6c8ac13b75a5d061311245b5257",
-        "mean": 109.084,
-        "contrast": 9.861,
-        "flat": 0.9097,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000101020202f403000000000000000000000000000000000000000000010202020101010102ef04000000000000000000000000000000000000000102020101000001010101ee040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070716f706f6f6c6d706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6a49605c3f5e726e41446c706e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d585745453e3a3d6059332f43494d716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706e6b6a615f5d5551484143576c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707071707071716f6d6a676d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "c3c29389bef75f0db3f3f8be7eb989475b592b08934b19903353e9cc461bfbc4",
-        "mean": 110.222,
-        "contrast": 6.307,
-        "flat": 0.9653,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000000000000000000001fa01010000000000000000000000000000000000000000000000000101000001f901000000000000000000000000000000000000000000010101000000000000f8010000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c626f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706139576e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c5845315c716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d624f2d58706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c64666e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "49486497542",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
-     "sourceMemberSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "b7ebd918e82b71c85b5ea78ae7268a908fe289aaa0883f9e4bd6e5209ee89477",
-      "304b03149fa5e04deaf4875e11415e177a5ac6c8ac13b75a5d061311245b5257",
-      "c3c29389bef75f0db3f3f8be7eb989475b592b08934b19903353e9cc461bfbc4"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "subjectMatch": true,
-     "targetAssetKey": "Naval/sea_arabian_far",
-     "regionalAdaptationRequired": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY",
-     "nativeRuntimeVerified": false,
-     "derivedPortModel": true,
-     "sourceProofSha256": "83e6aabb00154d131c11a6b2455d9f923e44fc6861ca65a5b1356cc552891955",
-     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
-     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
-     "visualQuality": true,
-     "historicalFit": true
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "derivedPortModel": true,
-     "targetAssetKey": "Naval/sea_arabian_far",
-     "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-     "sourceRevision": "0b0ad64aefa8c6bae7a2384799e01c970b7a8a67",
-     "sourceProofSha256": "83e6aabb00154d131c11a6b2455d9f923e44fc6861ca65a5b1356cc552891955",
-     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
-     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "b7ebd918e82b71c85b5ea78ae7268a908fe289aaa0883f9e4bd6e5209ee89477",
-      "304b03149fa5e04deaf4875e11415e177a5ac6c8ac13b75a5d061311245b5257",
-      "c3c29389bef75f0db3f3f8be7eb989475b592b08934b19903353e9cc461bfbc4"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
-    "name": "sea_atlantic_islands_far",
-    "sceneKind": "Naval",
-    "targets": [
-     "Naval/sea_atlantic_islands_far"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_far.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "requiredSubjectDetailsMissing": false,
-    "sourceProofSha256": "c512dd9ef9f6b3314ece2d0cb3b638abf2abcde44201c0d77f485d3580414b8e",
-    "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
-    "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
-    "modelMembers": [
-     {
-      "member": "sea_atlantic_islands_far.glb",
-      "format": "GLB",
-      "bytes": 246828,
-      "sha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325"
-     }
-    ],
-    "sourceSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
-    "bytes": 246828,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
-    "geometry": {
-     "triangles": 2304,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
-     "triangles": 2304,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "bd343bb30d473d89d9be8fdcb09c65f8754f3e0b6a0f2004aeca0cf1acbadc2d",
-       "bytes": 218906
-      },
-      {
-       "name": "rear.png",
-       "sha256": "d6b24ebec0d21307243b0511e6c853373c39e2fd09443996aeaaae284cc88adf",
-       "bytes": 219667
-      },
-      {
-       "name": "side.png",
-       "sha256": "9dcc9bc2bcca90053a75af48a75e339fadb7c630bc0e1d4bde3d0fb371feea7f",
-       "bytes": 210316
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "bd343bb30d473d89d9be8fdcb09c65f8754f3e0b6a0f2004aeca0cf1acbadc2d",
-        "mean": 108.672,
-        "contrast": 10.992,
-        "flat": 0.8681,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000000010104030201010001ed04000000000000000000000000000000000000000000000102030101010101f003000000000000000000000000000000000000000000000001020303020201ee040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71706f7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706c5c66736b5a68706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f68473137504c2f4a7371706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f5a4341454239373731484a426272706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6a6967666c655750514b46404257626d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070707171706e6c68665e5f6b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707071716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "d6b24ebec0d21307243b0511e6c853373c39e2fd09443996aeaaae284cc88adf",
-        "mean": 108.194,
-        "contrast": 12.746,
-        "flat": 0.8889,
-        "flag": "",
-        "colorSignature": "00000001030402010101000101ec04000000000000000000000000000000000000000000010301010102010102ee04000000000000000000000000000000000000000000010103030202010101ed040000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071707070716a606d7070716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f665e604366675622486e675d6e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b58463f3434303b252e3d37254d6b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706e6358514f3b374850373a3832546f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071716f6d6a6b6a6262635862706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707071707071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "9dcc9bc2bcca90053a75af48a75e339fadb7c630bc0e1d4bde3d0fb371feea7f",
-        "mean": 109.675,
-        "contrast": 8.783,
-        "flat": 0.9306,
-        "flag": "단색(장면 없음?)",
-        "colorSignature": "00000001010101010101000001f602000000000000000000000000000000000000000000010101010101000001f701000000000000000000000000000000000000000000000100000101010101f6020000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705f526e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7067472660716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f634e3b2b2d58716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6a4c3c332c4e716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d60586269706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707170706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [
-       {
-        "sourceSha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
-        "target": "Naval/sea_arabian_far",
-        "basis": "APPROVED_REFERENCE",
-        "similarity": 0.8836
-       },
-       {
-        "sourceSha256": "cde89c16b1f82a5a5b18412abb35c951b22cdcfca718c145254b1c27522e9fa1",
-        "target": "Naval/sea_arabian_mid",
-        "basis": "APPROVED_REFERENCE",
-        "similarity": 0.8468
-       }
-      ],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "49488874501",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "ed2b5a31144762d43df5d23f21be6fff5b3b0f3f",
-     "sourceMemberSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "bd343bb30d473d89d9be8fdcb09c65f8754f3e0b6a0f2004aeca0cf1acbadc2d",
-      "d6b24ebec0d21307243b0511e6c853373c39e2fd09443996aeaaae284cc88adf",
-      "9dcc9bc2bcca90053a75af48a75e339fadb7c630bc0e1d4bde3d0fb371feea7f"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "subjectMatch": true,
-     "targetAssetKey": "Naval/sea_atlantic_islands_far",
-     "regionalAdaptationRequired": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY",
-     "nativeRuntimeVerified": false,
-     "derivedPortModel": true,
-     "sourceProofSha256": "c512dd9ef9f6b3314ece2d0cb3b638abf2abcde44201c0d77f485d3580414b8e",
-     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
-     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
-     "visualQuality": true,
-     "historicalFit": true
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "derivedPortModel": true,
-     "targetAssetKey": "Naval/sea_atlantic_islands_far",
-     "sourceSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
-     "sourceRevision": "ed2b5a31144762d43df5d23f21be6fff5b3b0f3f",
-     "sourceProofSha256": "c512dd9ef9f6b3314ece2d0cb3b638abf2abcde44201c0d77f485d3580414b8e",
-     "portBriefPath": "roblox-games/mare-essentia/docs/battle_backdrops/backdrop_prompts.csv",
-     "portBriefSha256": "5470d5c946297fbb7ab640882458aeef119f47653856968c424343293f6182a4",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "bd343bb30d473d89d9be8fdcb09c65f8754f3e0b6a0f2004aeca0cf1acbadc2d",
-      "d6b24ebec0d21307243b0511e6c853373c39e2fd09443996aeaaae284cc88adf",
-      "9dcc9bc2bcca90053a75af48a75e339fadb7c630bc0e1d4bde3d0fb371feea7f"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
     "name": "batavia_landmark_full",
     "sceneKind": "Town",
     "targets": [
@@ -129302,10 +128765,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "0a2249bdcf3dd9be-0a2249bdcf3dd9be",
      "sourceMemberSha256": "0a2249bdcf3dd9be22322e81db6c86f582a05bfb8c38471d085622e54211d583",
      "triangles": 3083,
      "frames": [
@@ -129326,10 +128787,6 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
      "nativeImageCheck": {
       "state": "MEASURED_NOT_SEMANTIC",
       "frames": [
@@ -129387,7 +128844,12 @@
        }
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
-     }
+     },
+     "runId": "50891750675",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -129454,7 +128916,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
     "name": "creole_house_1",
@@ -131519,7 +130982,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
