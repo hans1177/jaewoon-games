@@ -76,6 +76,11 @@ on:
         type: boolean
         required: false
         default: false
+      card_receipt_recovery:
+        description: '기존 승인 카드 원본 영수증 우선 복구 (동일 등록기·권한·원본 검사)'
+        type: boolean
+        required: false
+        default: false
       wardrobe_prepare:
         description: 'GitHub 리눅스 Blender로 기존 주민 복장·헤어·악세서리 비공개 실측 (등록·게시 없음)'
         type: boolean
@@ -672,7 +677,7 @@ jobs:
                 time.sleep(2**(attempt+1))
           PY
   register:
-    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) && (inputs.card_receipt_recovery != true || (github.event_name == 'workflow_dispatch' && github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.actor == 'hans1177' && github.triggering_actor == 'hans1177' && inputs.universe_id == '10775310508' && inputs.scheduled_recovery != true && inputs.animal_preview != true && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
@@ -711,6 +716,7 @@ jobs:
 
       # [무료 원본 검수] 마지막 커밋의 파일 목록 대신 실제 push 전후 트리를 비교한다.
       - name: Resolve source preview changes in push range
+        id: classify_asset_push
         if: ${{ github.event_name == 'push' && env.MARE_ANIMAL_PREVIEW != 'true' }}
         env:
           PUSH_BEFORE: ${{ github.event.before }}
@@ -742,19 +748,46 @@ jobs:
           git diff --no-renames --name-only -z "$PUSH_BEFORE" "$PUSH_AFTER" > "$changed_paths" || exit 0
           card_image=false
           card_only=true
+          receipt_only=true
+          card_ledger_changed=false
+          receipt_source_count=0
+          receipt_sidecar_count=0
+          declare -A receipt_sources=() receipt_sidecars=()
+          receipt_pattern='^roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/((eu|ea|me|nw|af|sa)_(0[1-9]|[1-4][0-9]))/([a-f0-9]{64})\.png(\.review\.json)?$'
           while IFS= read -r -d '' changed_path; do
             case "$changed_path" in
-              roblox-games/mare-essentia/assets/APPROVED_IMAGES.json) ;;
+              roblox-games/mare-essentia/assets/APPROVED_IMAGES.json) card_ledger_changed=true ;;
               *)
                 if [[ "$changed_path" =~ ^roblox-games/mare-essentia/assets/cardart/[a-zA-Z0-9_-]+\.(jpg|jpeg|png)(\.license\.json)?$ ]]; then
                   [[ "$changed_path" == *.license.json ]] || card_image=true
                 else
                   card_only=false
                 fi
+                if [[ "$changed_path" =~ $receipt_pattern ]]; then
+                  exact="${BASH_REMATCH[1]}/${BASH_REMATCH[4]}"
+                  if [[ "$changed_path" == *.review.json ]]; then
+                    receipt_sidecars["$exact"]=1
+                    receipt_sidecar_count=$((receipt_sidecar_count+1))
+                  else
+                    receipt_sources["$exact"]=1
+                    receipt_source_count=$((receipt_source_count+1))
+                  fi
+                else
+                  receipt_only=false
+                fi
                 ;;
             esac
           done < "$changed_paths"
           rm -f "$changed_paths"
+          if [[ "$receipt_only" == true && "$card_ledger_changed" == true && $receipt_source_count -gt 0 && $receipt_source_count -eq $receipt_sidecar_count ]]; then
+            for exact in "${!receipt_sources[@]}"; do
+              if [[ "${receipt_sidecars[$exact]:-0}" != 1 ]]; then receipt_only=false; fi
+            done
+            if [[ "$receipt_only" == true ]]; then
+              printf '%s\n' "${!receipt_sources[@]}" | sort > "$RUNNER_TEMP/mare-card-receipt-push-scope"
+              echo 'receipt_only=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
           if [[ "$card_only" == true && "$card_image" == true ]]; then
             echo 'MARE_CARD_ART_FAST=true' >> "$GITHUB_ENV"
             echo 'MARE_CARD_ART_FAST=YES'
@@ -771,6 +804,106 @@ jobs:
       # 다음 정기 실행이 통과한 후보 PR 을 병합하고, 봇 병합은 push 를 일으키지 않으므로 기존 등록기를 main 에서 다시 부른다.
       # 병합 가능한 후보나 검사 중인 후보가 있으면 기다린다. 충돌이 확인된 이전 PR은 원본 보존 상태로 두고 새 main 반입을 막지 않는다.
       # [인증] 전용 앱은 현재 저장소 후보 PR 작성에만 쓰고, 검사 통과 후 병합·등록은 기존 토큰 경로를 유지한다.
+
+      # Scheduling only: canonical uploader still re-checks provenance, replacement policy, and grants.
+      - name: Route existing verified card receipts before model preparation
+        if: ${{ steps.classify_asset_push.outputs.receipt_only == 'true' || inputs.card_receipt_recovery == true }}
+        env:
+          MARE_CARD_RECEIPT_EXPLICIT: ${{ inputs.card_receipt_recovery == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$MARE_CARD_RECEIPT_EXPLICIT" == true ]]; then
+            printf 'MARE_CARD_ART_FAST=true\nMARE_ANIMAL_PREVIEW=false\nMARE_MODELS_ONLY=true\nMARE_CARD_RECEIPT_EMPTY=true\n' >> "$GITHUB_ENV"
+          fi
+          python3 - <<'PYRECEIPT'
+          import hashlib,json,os,pathlib,re,struct
+          game=pathlib.Path('roblox-games/mare-essentia')
+          assets=game/'assets'
+          def doc(path):
+              return json.loads(path.read_text(encoding='utf-8'))
+          approval=doc(assets/'APPROVED_IMAGES.json')
+          registered=doc(game/'assets-registered.json')
+          sealed=doc(assets/'cardart/SEALED.json').get('sealed',{})
+          safety=doc(pathlib.Path('company-learning/platform-release-roadmap.json'))['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']
+          excluded=registered.get('excludedImageReceipts',{})
+          held_hashes={row.get('sourceSha256') for row in excluded.values()}
+          held_paths=set()
+          held_ids=set()
+          for row in safety['blockedAssets']:
+              held_hashes.update(row.get('sha256',[]))
+              held_paths.update(row.get('sourcePaths',[]))
+              held_ids.update(map(str,row.get('assetIds',[])))
+          explicit=os.environ['MARE_CARD_RECEIPT_EXPLICIT']=='true'
+          scope=None if explicit else set((pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-card-receipt-push-scope').read_text().splitlines())
+          checks=('subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights')
+          limit=20*1024*1024
+          def regular(path,maximum):
+              return not path.is_symlink() and path.is_file() and path.stat().st_size<=maximum
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          pending=set()
+          for key,row in approval.get('dropboxPending',{}).items():
+              match=re.fullmatch(r'CardArt/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))',key)
+              if not match or not isinstance(row,dict) or key in excluded:
+                  continue
+              name=match[1]
+              review=row.get('review')
+              digest=review.get('sourceSha256') if isinstance(review,dict) else None
+              if not re.fullmatch(r'[a-f0-9]{64}',str(digest)) or digest in held_hashes or name in sealed:
+                  continue
+              exact=f'{name}/{digest}'
+              if scope is not None and exact not in scope:
+                  continue
+              if (review.get('sourceFile')!=f'assets/cardart/src/{name}-original.png'
+                  or review.get('sourceType')!='IMAGE_GENERATION_MODEL'
+                  or review.get('reviewer')!='VIBE_AGENT_VISUAL_REVIEW' or review.get('license')!='PROJECT_ORIGINAL_ART'
+                  or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(review.get('reviewedAt','')))
+                  or not all(review.get(k) is True for k in checks)):
+                  continue
+              src=assets/'cardart/src/reviewed-dropbox'/name/(digest+'.png')
+              receipt=src.with_suffix('.png.review.json')
+              active=assets/'cardart'/(name+'.png')
+              if src.as_posix() in held_paths or active.as_posix() in held_paths:
+                  continue
+              old=registered['assets'].get(key)
+              old_sha=review.get('replacesSha256')
+              old_id=str(review.get('replacesAssetId',''))
+              replacing='replacesSha256' in review or 'replacesAssetId' in review
+              try:
+                  if not regular(src,limit) or not regular(receipt,32768):
+                      continue
+                  raw=src.read_bytes()
+                  if (not 50000<=len(raw)==row.get('bytes') or raw[:8]!=b'\x89PNG\r\n\x1a\n'
+                      or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6) or hashlib.sha256(raw).hexdigest()!=digest):
+                      continue
+                  w,h=struct.unpack_from('>II',raw,16)
+                  if (w!=row.get('width') or h!=row.get('height') or not 1049<=w<=4096 or not 1499<=h<=4096 or abs(w*10-h*7)>h*.05
+                      or doc(receipt)!={'card':key,'bytes':len(raw),'width':w,'height':h,'review':review}
+                      or any(active.with_suffix(ext).exists() for ext in ('.jpg','.jpeg'))):
+                      continue
+                  if replacing:
+                      if (not re.fullmatch(r'[a-f0-9]{64}',str(old_sha)) or digest==old_sha
+                          or not re.fullmatch(r'[1-9][0-9]*',old_id) or old_id in held_ids or not isinstance(old,dict)
+                          or old.get('assetType')!='Image' or str(old.get('assetId',''))!=old_id or old.get('source')!=active.as_posix()
+                          or old.get('sourceSha256')!=old_sha or old.get('usePermissionGranted') is not True
+                          or approval.get('approved',{}).get(key)!=old_sha or not regular(active,limit) or sha(active)!=old_sha):
+                          continue
+                  elif (old is not None or key in approval.get('approved',{}) or key in approval.get('modelOriginals',{})
+                        or active.is_symlink() or active.exists() and (not regular(active,limit) or sha(active)!=digest)):
+                      continue
+              except (OSError,ValueError,TypeError):
+                  continue
+              pending.add(exact)
+              if explicit:
+                  break
+          ready=safety.get('enabled') is True and (bool(pending) if explicit else bool(scope) and pending==scope)
+          if ready:
+              with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as out:
+                  out.write('MARE_CARD_ART_FAST=true\nMARE_ANIMAL_PREVIEW=false\nMARE_MODELS_ONLY=false\nMARE_CARD_RECEIPT_EMPTY=false\n')
+          print('MARE_CARD_RECEIPT_PREPARATION='+('READY' if ready else 'NO_ELIGIBLE_RECEIPT'))
+          PYRECEIPT
+
       - name: Create scoped Dropbox intake app token
         id: dropbox_intake_app
         if: ${{ env.MARE_CARD_ART_FAST != 'true' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true)) }}
@@ -1668,7 +1801,7 @@ jobs:
 
       - name: Check reviewed animal originals and rotate missing source search
         id: animal_practice
-        if: ${{ env.MARE_MODELS_ONLY == 'true' }}
+        if: ${{ env.MARE_MODELS_ONLY == 'true' && env.MARE_CARD_RECEIPT_EMPTY != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tools/mare-essentia-upload-assets.mjs --animal-source-preflight
@@ -1745,7 +1878,7 @@ jobs:
       # [원화 등록 복구] 메인에 승인된 실물 원화가 등록표보다 새로우면 정기 실행도 기존 전체 등록기를 사용한다.
       - name: Select existing full registration for pending approved card originals
         id: card_recovery
-        if: ${{ inputs.studio_regrant != true }}
+        if: ${{ inputs.studio_regrant != true && env.MARE_CARD_RECEIPT_EMPTY != 'true' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -2363,7 +2496,7 @@ jobs:
 
       - name: Commit registered asset IDs (API, main이 움직여도 안전)
         id: registered_commit
-        if: ${{ always() && (inputs.studio_reregister != true || steps.asset_registration.outcome == 'success') }}
+        if: ${{ env.MARE_CARD_RECEIPT_EMPTY != 'true' && always() && (inputs.studio_reregister != true || steps.asset_registration.outcome == 'success') }}
         env:
           GH_TOKEN: ${{ github.token }}
           MARE_SHIP_V5_OUTCOME: ${{ steps.ship_v5.outcome }}
