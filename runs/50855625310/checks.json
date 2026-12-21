@@ -1,29 +1,29 @@
 {
-  "runId": "50844284328",
+  "runId": "50855625310",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
-  "scriptSha256": "44169de5eee230f7436e549231677337ca77e3d427109a73e3c3b998d6ba0c5d",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "2434be53ac408c35ecef2a58b6b9d813e1e0560e",
-  "result": "PASS",
+  "sourceRevision": "dd89342cc80148e990e18d2f06f473c1396b76a4",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50844284328",
+    "name": "studio-frames-50855625310",
     "retentionDays": 1,
-    "runId": "50844284328"
+    "runId": "50855625310"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "de3b0f4a96ed19564676c4a10b41202b3254a426",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "420baa7a0516e50f8d0d20f97c97481502a0585e",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 26,
-    "completedSteps": 26,
+    "plannedSteps": 32,
+    "completedSteps": 32,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
-    "capturedFrames": 4,
+    "plannedFrames": 5,
+    "capturedFrames": 5,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "2434be53ac408c35ecef2a58b6b9d813e1e0560e",
+    "sourceRevision": "dd89342cc80148e990e18d2f06f473c1396b76a4",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -53,7 +53,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
         "requirement": "시설 메뉴 실제 전환",
         "marker": "QA_REAL_TAB_CLICK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -73,7 +73,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
         "requirement": "메뉴 도크와 탭 도달성",
         "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -538,34 +538,78 @@
     },
     {
       "step": 20,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 23,
+      "step": 22,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 23,
+      "type": "capture",
+      "name": "outfit-harbor-crimson",
+      "status": "PASS",
+      "screenshots": [
+        "outfit-harbor-crimson-0.jpg"
+      ]
+    },
+    {
       "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
       "type": "capture",
       "name": "outfit-default-front",
       "status": "PASS",
@@ -574,7 +618,7 @@
       ]
     },
     {
-      "step": 25,
+      "step": 31,
       "type": "luau",
       "name": "",
       "status": "PASS",
@@ -584,108 +628,133 @@
   "screenshotComparison": [
     {
       "name": "outfit-default-front-0.jpg",
-      "sha256": "6f844c20a9479a23266dbe406f823d4931b88000f558c16b0b01f5454ab9bea0",
+      "sha256": "f75dd9b868ebdf319f84181c0ba24c51c7807a86565a5506c4f31a17fdcaec57",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50838322197",
+        "runId": "50851258703",
         "name": "outfit-default-front-0.jpg",
-        "sha256": "7a88ef6235a52e6da125a539a0bdad9354cb97ec4ab79a75edd0cabaa56697a3",
+        "sha256": "76caebf3b30306346ef3f81c7691959237514f734cc82fc4679a0e02de13d324",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50838322197"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50851258703"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50844284328"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
     },
     {
       "name": "outfit-harbor-back-0.jpg",
-      "sha256": "3431b3800f9e47c5e55e030e6c645115f8e166a89a2526fc507a91aba5a481b9",
+      "sha256": "e58bd7a625853bf53248cd21763f4ab3ffa9afdbc05fadcbffba309d96993a85",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50838322197",
+        "runId": "50851258703",
         "name": "outfit-harbor-back-0.jpg",
-        "sha256": "fd4c70a6b56add4dfa6a3898215453fd0ad7d9e5afac705ef51f7fb85884125b",
+        "sha256": "3d46f4f99133bccab7785cb270b36c40c75b12b88d5bff77965cc1e9f126957f",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50838322197"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50851258703"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50844284328"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
+    },
+    {
+      "name": "outfit-harbor-crimson-0.jpg",
+      "sha256": "53b145e2bc4bb7ac8f5dfdb4850b91fde77586bfc33448ff20a4fe1a475d25a5",
+      "comparison": "CHANGED_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "50851258703",
+        "name": "outfit-harbor-crimson-0.jpg",
+        "sha256": "de7c8cf6ec22a0a9608801cdeeb6a1a14aa55587e3df25e2c66aa0e63d9c59e2",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50851258703"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
     },
     {
       "name": "outfit-harbor-front-0.jpg",
-      "sha256": "0c7022878bb8ddc97f31ee8f04a4f0a143dd4658a3a1b5f930794e36ad47406a",
+      "sha256": "6f037d6ec9a13ab2c8199ea6236b1183b765022743d5648ae58c5db0ab784393",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50838322197",
+        "runId": "50851258703",
         "name": "outfit-harbor-front-0.jpg",
-        "sha256": "6f712f11be192985b16df880046cbb6cfcf918ff2c8430b4f627f0ac0fd65021",
+        "sha256": "6a3b5da8ca17b45f77b1ab3651ce485f3511fc5e48efab896f9c403d98545464",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50838322197"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50851258703"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50844284328"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
     },
     {
       "name": "outfit-harbor-upper-0.jpg",
-      "sha256": "d2ab35e4753abbfd8970f1031af1f9fb7ec942480a9d341f65c2053767f72e86",
+      "sha256": "4d4e7f03f2419087ca0e10baf8a96b69fcb5b619c95b473e5d53a2ceedde77aa",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50838322197",
+        "runId": "50851258703",
         "name": "outfit-harbor-upper-0.jpg",
-        "sha256": "7cbd34bebc6b3a6e0cb68617f1161ee10ef815fac62c8c51825d251103130acf",
+        "sha256": "f3fa37898e0e61880f3c27bae747a6112450ed837f4fcfefe699ed398f6f4ad3",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50838322197"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50851258703"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50844284328"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 4,
+    "checked": 5,
     "invalid": 0,
-    "uniqueImages": 4,
+    "uniqueImages": 5,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
         "name": "outfit-default-front-0.jpg",
-        "bytes": 347251,
+        "bytes": 340626,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "outfit-harbor-back-0.jpg",
-        "bytes": 347726,
+        "bytes": 357989,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "outfit-harbor-crimson-0.jpg",
+        "bytes": 340598,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "outfit-harbor-front-0.jpg",
-        "bytes": 342797,
+        "bytes": 334474,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "outfit-harbor-upper-0.jpg",
-        "bytes": 346922,
+        "bytes": 347536,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -694,5 +763,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50838322197"
+  "previousRunId": "50851258703"
 }
