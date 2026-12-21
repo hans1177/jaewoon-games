@@ -23,14 +23,31 @@ Wardrobe.Room = {
 		{ key = "hair_low_bun", name = "낮게 올린 머리", slot = "hair" },
 		{ key = "hair_sailor_ponytail", name = "묶은 머리", slot = "hair" },
 	},
+	beard = {
+		{ key = "hair_mustache", name = "콧수염", slot = "beard" },
+		{ key = "hair_goatee", name = "턱수염", slot = "beard" },
+		{ key = "hair_beard_long", name = "긴 수염", slot = "beard" },
+	},
 	sharedAccessory = {
 		{ key = "acc_sailor_headband", name = "선원 머리띠", slot = "hat" },
 		{ key = "acc_pearl_hairpin", name = "진주 머리핀", slot = "hat" },
 		{ key = "acc_guild_badge", name = "길드 배지", slot = "accessory" },
 	},
 }
+local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "roomAccessory", outfit = "roomOutfit"}
+Wardrobe.SevilleDoublet = {
+	key = "seville_soft_doublet", source = "captain_source_spain_v37_soft_motion",
+	asset = 109728262550467, name = "세비야 더블릿",
+}
+function Wardrobe.roomField(category)
+	return roomFields[category]
+end
+function Wardrobe.roomSlotName(item)
+	local name = {hair = "CaptainHair", beard = "CaptainBeard", hat = "CaptainHat", accessory = "CaptainAccessory"}
+	return item and name[item.slot]
+end
 function Wardrobe.roomChoice(category, key)
-	if category ~= "hair" and category ~= "sharedAccessory" then return nil end
+	if category ~= "hair" and category ~= "beard" and category ~= "sharedAccessory" then return nil end
 	for _, item in Wardrobe.Room[category] do
 		if item.key == key then return item end
 	end
@@ -39,6 +56,10 @@ end
 -- Exact resident models also exist as multi-part registered meshes, not Accessory handles.
 -- Fit only these catalog entries. Dimensions and the crown/forehead rules follow the resident fits.
 local roomFit = {
+	-- Existing Iberian fits, now selected independently of the portrait.
+	hair_mustache = {.58,.18,.19,0,.06,-.438,"beard",75727312883022,"119623211582055",{57,38,27}},
+	hair_goatee = {.43,.32,.22,0,-.135,-.48,"beard",129933152719914,"128111933571340",{57,38,27}},
+	hair_beard_long = {.68,.43,.28,0,.02,-.375,"beard",130955439204554,"126684571945710",{123,110,95}},
 	hair_simpleparted = {1.15, 1.42, 1.18, 0, 0.65, 0, "short"},
 	hair_low_bun = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun"},
 	hair_sailor_ponytail = {1.15, 2.20, 1.18, 0, 0.67, 0, "long"},
@@ -47,7 +68,9 @@ local roomFit = {
 	acc_guild_badge = {0.36, 0.38, 0.38, 0.17, -0.31, -0.66, "badge"},
 }
 function Wardrobe.roomSource(people, ids, key)
-	local id = roomFit[key] and ids["People/" .. key]
+	local spec = roomFit[key]
+	local id = spec and ids["People/" .. key]
+	if spec and spec[8] and id ~= spec[8] then return nil end
 	local source = id and people and people:FindFirstChild(key)
 	return if source and (source:IsA("Model") or source:IsA("Accessory")) then source else nil, id
 end
@@ -64,7 +87,18 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 	for _, part in source:GetDescendants() do
 		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 or not part.Archivable then continue end
 		if #meshes >= 24 then output:Destroy(); return nil end
+		if spec[9] then
+			local meshId = tostring(part.MeshId):match("^rbxassetid://(%d+)$") or tostring(part.MeshId):match("[?&]id=(%d+)")
+			if #meshes ~= 0 or meshId ~= spec[9] then output:Destroy(); return nil end
+		end
 		local mesh = part:Clone()
+		if spec[10] then
+			local tint = runtime.color(spec[10][1], spec[10][2], spec[10][3])
+			mesh.Color = tint
+			if mesh.Material == Enum.Material.Fabric then mesh.Material = Enum.Material.SmoothPlastic end
+			local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
+			if appearance then appearance.Color = tint end
+		end
 		for _, child in mesh:GetChildren() do
 			if not child:IsA("SurfaceAppearance") and not child:IsA("Decal") and not child:IsA("Texture") then child:Destroy() end
 		end
@@ -89,6 +123,9 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 		elseif spec[7] ~= "short" then
 			yaw = math.pi
 		end
+	elseif spec[7] == "beard" then
+		y -= fitted.Y * 0.5
+		z -= fitted.Z * 0.5
 	elseif spec[7] == "band" then
 		y += fitted.Y * 0.5
 	elseif spec[7] == "pin" and z - fitted.Z * 0.5 < size.Z * -0.35 then
@@ -178,6 +215,9 @@ function Wardrobe.sanitize(saved)
 	local roomHair = Wardrobe.roomChoice("hair", saved.roomHair)
 	local roomAccessory = Wardrobe.roomChoice("sharedAccessory", saved.roomAccessory)
 	if roomHair then state.roomHair = roomHair.key end
+	local roomBeard = Wardrobe.roomChoice("beard", saved.roomBeard)
+	if roomBeard then state.roomBeard = roomBeard.key end
+	if saved.roomOutfit == Wardrobe.SevilleDoublet.key then state.roomOutfit = saved.roomOutfit end
 	if roomAccessory and (not roomHair or roomAccessory.slot ~= "hat") then state.roomAccessory = roomAccessory.key end
 	return state
 end
@@ -204,10 +244,20 @@ function Wardrobe.requireOwned(state, id, assetIds)
 	return true
 end
 
-function Wardrobe.view(assetIds, state)
+function Wardrobe.view(assetIds, state, sevilleAtHome)
 	local active = Wardrobe.selected(state)
 	local view = { Entries = {}, equipped = active and active.id or nil, cosmeticOnly = true }
-	if type(state) == "table" then view.roomHair, view.roomAccessory = state.roomHair, state.roomAccessory end
+	if type(state) == "table" then
+		view.roomHair, view.roomBeard, view.roomAccessory = state.roomHair, state.roomBeard, state.roomAccessory
+	end
+	local regional = Wardrobe.SevilleDoublet
+	if sevilleAtHome and assetIds["People/" .. regional.source] == regional.asset then
+		view.regionalOutfit = {
+			id = regional.key, name = regional.name, description = "지역 기본 복장 · 부드러운 소매",
+			selected = type(state) == "table" and state.roomOutfit == regional.key,
+			canSelect = active == nil,
+		}
+	end
 	local owned = type(state) == "table" and type(state.owned) == "table" and state.owned or {}
 	for _, item in Wardrobe.Entries do
 		local sourceAvailable = (assetIds["People/" .. item.source] or assetIds["People/" .. item.native]) ~= nil

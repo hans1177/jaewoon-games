@@ -5182,7 +5182,7 @@ do
 		panel.Size = if embedded then UDim2.fromScale(1, 1) else UDim2.fromScale(0.91, 0.93)
 		panel.BackgroundColor3, panel.BorderSizePixel, panel.Active, panel.ZIndex = NAVY, 0, true, 70
 		panel.Parent = parent
-		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" elseif appearanceOnly then (if initialSource == "hair" or initialSource == "sharedAccessory" then initialSource else "wardrobe") else (initialSource or "tavern"), nil, false
+		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" elseif appearanceOnly then (if initialSource == "hair" or initialSource == "beard" or initialSource == "sharedAccessory" then initialSource else "wardrobe") else (initialSource or "tavern"), nil, false
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local shop=require(Shared:WaitForChild("StoryBattleChest"))
 		local shopRegion,shopTier=(bookOf().faction or "europe"),1
@@ -5267,8 +5267,8 @@ do
 			local storyChest=storySource and view.cardAcquisition and view.cardAcquisition.battleChests[storySource]
 			local offer = if storySource then storyChest elseif source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe, onAccessory = source == "gear", source == "wardrobe", source == "accessory"
-			local onCommon = appearanceOnly and (source == "hair" or source == "sharedAccessory")
-			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onCommon then (if source == "hair" then "공용 헤어" else "공용 장신구") elseif appearanceOnly then "내 복장" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local onCommon = appearanceOnly and (source == "hair" or source == "beard" or source == "sharedAccessory")
+			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onCommon then (if source == "hair" then "헤어" elseif source == "beard" then "수염" else "액세서리") elseif appearanceOnly then "내 복장" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
@@ -5312,7 +5312,7 @@ do
 				boxBody.ZIndex = panel.ZIndex + 1
 				boxBody.Parent = panel
 			end
-			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "wardrobe", "복장" }, { "hair", "헤어" }, { "sharedAccessory", "장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
+			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "wardrobe", "복장" }, { "hair", "헤어" }, { "beard", "수염" }, { "sharedAccessory", "액세서리" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
 				local here = spec[1]
 				local active = if onGear or onWardrobe or onAccessory or onCommon then source == here else here == "tavern"
 				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
@@ -5370,7 +5370,7 @@ do
 				local Wardrobe = require(Shared:WaitForChild("MareWardrobe"))
 				local styles = Wardrobe.Room[source]
 				local worn = view and view.wardrobe
-				local wornKey = worn and (if source == "hair" then worn.roomHair else worn.roomAccessory)
+				local wornKey = worn and worn[Wardrobe.roomField(source)]
 				choiceLine(note or "전신을 보고 고른 뒤 착용하세요. 출항과 초상화는 그대로예요.", 0.215)
 				local chosen, shown = nil, {}
 				for _, style in styles do
@@ -5403,7 +5403,7 @@ do
 				local use = boxFooter("착용", function() if chosen and canPreview then setStyle(chosen.key) end end,
 					chosen ~= nil and canPreview and wornKey ~= (chosen and chosen.key))
 				use.Position, use.Size = UDim2.fromScale(0.23, 0.902), UDim2.fromScale(0.25, 0.09)
-				local reset = boxFooter("기본 외형", function() setStyle("default") end, wornKey ~= nil)
+				local reset = boxFooter(if source == "beard" then "수염 빼기" else "기본 외형", function() setStyle("default") end, wornKey ~= nil)
 				reset.Position, reset.Size = UDim2.fromScale(0.52, 0.902), UDim2.fromScale(0.25, 0.09)
 				return
 			end
@@ -5441,6 +5441,12 @@ do
 					{ id = "harbor_evening", name = "항구 연회복", description = "녹색 모직 · 세공 단추" },
 					{ id = "explorer_cloak", name = "탐험가 망토", description = "적갈색 망토 · 금속 걸쇠" },
 				}
+				local regional = appearanceOnly and wardrobe and wardrobe.regionalOutfit
+				if regional then
+					previews = table.clone(previews)
+					table.insert(previews, 1, { id = regional.id, name = regional.name, description = regional.description,
+						owned = true, canEquip = regional.canSelect, equipped = regional.selected and regional.canSelect, regional = true })
+				end
 				local chosen
 				for i, style in previews do
 					local artKey = style.previewAssetKey or ("CardArt/wardrobe_preview_" .. style.id)
@@ -5450,10 +5456,15 @@ do
 				end
 				local allowed = chosen ~= nil and chosen.owned == true and (chosen.canEquip == true or chosen.equipped == true)
 				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then (if appearanceOnly then "미보유 복장" else "유료 판매 준비 중")
-					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" else "착용 자산 준비 중"
+					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" elseif chosen.regional then "기본 복장 먼저 선택" else "착용 자산 준비 중"
 				boxFooter(label, function()
 					if not allowed or not chosen then return end
-					local result = request("EquipWardrobe", { id = if chosen.equipped then "default" else chosen.id })
+					if busy then return end
+					busy = true
+					local key = if chosen.equipped then "default" else chosen.id
+					local result = if chosen.regional then request("SetCaptainRoomStyle", { category = "outfit", key = key })
+						else request("EquipWardrobe", { id = key })
+					busy = false
 					if result and view and result.wardrobe then view.wardrobe = result.wardrobe end
 					if result and panel.Parent then draw(result.message) end
 				end, allowed)
@@ -10853,11 +10864,11 @@ function RENDERERS.status()
 				local assets = ReplicatedStorage:FindFirstChild("MareAssets")
 				if not choice or not assets then return false end
 				local sample = wardrobe.fitRoomModel(model, assets:FindFirstChild("People"), AssetIds, choice, "CaptainSharedFittingSample",
-					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles })
+					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB })
 				if not sample then return false end
 				sample.Parent = model
 				if not wardrobe.roomModelMounted(sample, model, AssetIds, choice) then sample:Destroy(); return false end
-				local replace = model:FindFirstChild(if choice.slot == "hair" then "CaptainHair" elseif choice.slot == "hat" then "CaptainHat" else "CaptainAccessory")
+				local replace = model:FindFirstChild(wardrobe.roomSlotName(choice))
 				if replace then replace:Destroy() end
 				if choice.slot == "hair" then
 					local hat = model:FindFirstChild("CaptainHat")
