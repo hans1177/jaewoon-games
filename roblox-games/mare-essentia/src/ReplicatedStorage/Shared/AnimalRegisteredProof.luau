@@ -1,6 +1,7 @@
 --!strict
 -- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)
 return {
+	["Animals/am_bald_eagle"] = { assetId = 110052600643567, sourceSha256 = "a151c612d90f9cc92d3af3a272871285ba114641ab9088fe20a7b9c657011264", usePermissionGranted = true },
 	["Animals/am_beaver"] = { assetId = 124109464998106, sourceSha256 = "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9", usePermissionGranted = true },
 	["Animals/am_bison"] = { assetId = 76146317940697, sourceSha256 = "a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317", usePermissionGranted = true },
 	["Animals/am_condor"] = { assetId = 117187266815123, sourceSha256 = "079a0a3598c87d99dfaaa208343ad784f4a80ef8e9fdfc14255f50af33f295ef", usePermissionGranted = true },
@@ -28,6 +29,7 @@ return {
 	["Animals/zoo_dolphin"] = { assetId = 71922578661563, sourceSha256 = "af17c083bf86d12138147bb95583b706a236460a9c11d73be813fcdef38e5e6f", usePermissionGranted = true },
 	["Animals/zoo_flying_fish"] = { assetId = 98921748909592, sourceSha256 = "3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a", usePermissionGranted = true },
 	["Animals/zoo_gannet"] = { assetId = 79859230712933, sourceSha256 = "af5394bd91c3a5c935ee536546c32ab85712bbf011d4d8c6d4d02aa288afc191", usePermissionGranted = true },
+	["Animals/zoo_giant_panda"] = { assetId = 77876041367947, sourceSha256 = "e6d7e11f65111e213c75508306a8475a9bbfb8da0b2972bfecbdebfb886b5a81", usePermissionGranted = true },
 	["Animals/zoo_herring"] = { assetId = 75096106466267, sourceSha256 = "5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99", usePermissionGranted = true },
 	["Animals/zoo_hippo"] = { assetId = 105879123247510, sourceSha256 = "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657", usePermissionGranted = true },
 	["Animals/zoo_komodo"] = { assetId = 130245801511331, sourceSha256 = "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d", usePermissionGranted = true },
