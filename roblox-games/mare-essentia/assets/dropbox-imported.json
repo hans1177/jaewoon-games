@@ -7172,13 +7172,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_malacca_far.glb": {
       "content_hash": "9a3eb3af19f01b4a76414a14ae848d8d8147d86ccea92d32033038eda3e4f1f3",
-      "at": "2026-12-21T18:30Z",
+      "at": "2026-12-21T18:52Z",
       "kind": "Naval",
       "proof_hash": [
         "ebfb464439ece99d5542409537b678105bea48ac80e95717cf13da6536557dee"
       ],
-      "status": "recheck",
-      "reason": "DROPBOX_HTTP_503"
+      "status": "pending_model_proof",
+      "file": "sea_malacca_far.glb",
+      "sha256": "e372772b3203f710d8069131698ae967580be38a0d990d28de7b0ae6e6a6a4c9",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Naval/sea_med_east_far.glb": {
       "content_hash": "af27037e3969b864e355e3f7133f75157e5cd0347166bb6c5dba3f226b5df532",
@@ -7194,7 +7196,7 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb": {
       "content_hash": "64a6e032d120920b6bf4b693b308a4451791f82df8d1d5b0060e0d1ba56ed5e5",
-      "at": "2026-12-21T18:30Z",
+      "at": "2026-12-21T18:52Z",
       "kind": "Naval",
       "proof_hash": [
         "c39063ecf581e28403f1fcf5490728a78d431b866d21e38f5ade6466f374c17b"
@@ -7202,7 +7204,7 @@
       "status": "pending_model_proof",
       "file": "sea_med_west_far.glb",
       "sha256": "171e87960f982e06e149e21a94f5bac3c9cd460156a8983545989b90dedb13ca",
-      "reason": "MODEL_PROOF_DOWNLOAD_FAILED"
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_far.glb": {
       "content_hash": "1d6b949b4c08f7cdb2ce9ff3a00eaa672544ddcd1a881652ba68f985ba7cc9d7",
@@ -7218,13 +7220,15 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb": {
       "content_hash": "582743c910bac0fc958a81f15f572881b6fd9b3b6907fb5bf645594268ea7e9c",
-      "at": "2026-12-21T18:30Z",
+      "at": "2026-12-21T18:52Z",
       "kind": "Naval",
       "proof_hash": [
         "c630f0dd64fdafba17ff2093bec9f94363559359f6b5cc9a854c2bcbcc5a3f60"
       ],
-      "status": "recheck",
-      "reason": "DROPBOX_HTTP_500"
+      "status": "pending_model_proof",
+      "file": "sea_north_pacific_far.glb",
+      "sha256": "641ff4c94fe058797e07d33f4f9a8779afda9fdb69c16e1cb872c36370ee46b0",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Naval/sea_north_sea_far.glb": {
       "content_hash": "c62e2a458e72bccb610eb0421298befe6b0fe127b9110a77617c169309dec676",
