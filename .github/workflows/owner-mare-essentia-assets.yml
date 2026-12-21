@@ -2528,6 +2528,7 @@ jobs:
               project_animal_files+=("$f" "$f.license.json")
             done
           fi
+          verified_outputs=()
           for f in "${london_files[@]}" "${monster_files[@]}" "${project_animal_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
             if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau ]]; then continue; fi
             # 승인 장부는 시각 검수 단계가 정상 종료한 경우만 저장한다.
@@ -2624,6 +2625,12 @@ jobs:
             fi
             if [ ! -e "$f" ]; then echo "SKIP_MISSING $f"; continue; fi
             if git ls-files --error-unmatch "$f" >/dev/null 2>&1 && git diff --quiet -- "$f"; then echo "SKIP_UNCHANGED $f"; continue; fi
+            # 이미 검증을 마친 파일만 main의 원자적 등록 스냅샷에 포함한다.
+            if [[ "$GITHUB_REF_NAME" == main ]]; then
+              verified_outputs+=("$f")
+              continue
+            fi
+            # 기존 main 외 호출은 파일 단위 반영 절차를 변경하지 않는다.
             # [등록 장부 저장] 체크아웃 원본을 기준으로 재시도하며 동시 수정은 덮어쓰지 않는다.
             sha="$(git rev-parse --verify "HEAD:$f" 2>/dev/null || true)"
             expected_blob="$(git hash-object "$f")"
@@ -2680,6 +2687,185 @@ jobs:
             fi
             echo "COMMITTED $f"
           done
+          if [[ "${#verified_outputs[@]}" -gt 0 ]]; then
+            python3 - "${verified_outputs[@]}" <<'PYREGISTER'
+          import base64
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+          import time
+          from urllib.parse import quote
+
+          class Conflict(RuntimeError):
+              pass
+
+          class ApiError(RuntimeError):
+              pass
+
+          def object_id(value):
+              if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}", value):
+                  raise ApiError("invalid Git object ID")
+              return value
+
+          def blob_id(data):
+              return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+          def load_outputs(paths):
+              root = Path.cwd()
+              out = {}
+              for name in dict.fromkeys(paths):
+                  file = root / name
+                  if (not name.startswith("roblox-games/mare-essentia/") or ".." in Path(name).parts
+                          or file.is_symlink() or not file.is_file()
+                          or not file.resolve().is_relative_to(root)):
+                      raise Conflict("invalid checked output path: " + name)
+                  row = subprocess.check_output(["git", "ls-tree", "-z", "HEAD", "--", name])
+                  original, mode = None, "100644"
+                  if row:
+                      meta, path = row.rstrip(b"\0").decode().split("\t", 1)
+                      mode, kind, original = meta.split()
+                      if mode not in ("100644", "100755") or kind != "blob" or path != name:
+                          raise Conflict("not a regular checked output: " + name)
+                      object_id(original)
+                  expected = blob_id(file.read_bytes())
+                  if original != expected:
+                      out[name] = (file, mode, original, expected)
+              return out
+
+          def write_outputs(api, branch, outputs):
+              ref = "git/ref/heads/" + quote(branch, safe="/")
+              trees = {}
+              blobs = set()
+              patch_acknowledged = False
+
+              def head():
+                  return object_id(api("GET", ref)["object"]["sha"])
+
+              def tree_at(tip):
+                  return object_id(api("GET", "git/commits/" + tip)["tree"]["sha"])
+
+              def list_tree(sha):
+                  if sha not in trees:
+                      result = api("GET", "git/trees/" + sha)
+                      if result.get("truncated") is not False:
+                          raise ApiError("incomplete Git tree")
+                      rows = result["tree"]
+                      values = {row["path"]: row for row in rows}
+                      if len(values) != len(rows):
+                          raise ApiError("duplicate entries in Git tree")
+                      trees[sha] = values
+                  return trees[sha]
+
+              def snapshot_paths(tree):
+                  def find(name):
+                      chunks = name.split("/")
+                      current = tree
+                      for i, part in enumerate(chunks):
+                          row = list_tree(current).get(part)
+                          if row is None:
+                              return None
+                          if i == len(chunks) - 1:
+                              return (row["mode"], row["type"], object_id(row["sha"]))
+                          if row["type"] != "tree" or row["mode"] != "040000":
+                              raise Conflict("output parent is not a directory: " + name)
+                          current = object_id(row["sha"])
+                      raise ApiError("empty output path")
+                  return {name: find(name) for name in outputs}
+
+              desired = {n: (mode, "blob", sha) for n, (_, mode, _, sha) in outputs.items()}
+              for attempt in range(5):
+                  try:
+                      tip = head()
+                      base = tree_at(tip)
+                      known = snapshot_paths(base)
+                      pending = []
+                      for name, (file, mode, original, expected) in outputs.items():
+                          if known[name] == desired[name]:
+                              continue
+                          baseline = (mode, "blob", original) if original else None
+                          if known[name] != baseline:
+                              raise Conflict("concurrent output edit: " + name)
+                          pending.append((name, file, mode, expected))
+                      if not pending:
+                          return tip
+                      if patch_acknowledged:
+                          raise Conflict("registration output changed after successful ref update")
+                      entries = []
+                      for name, file, mode, expected in pending:
+                          raw = file.read_bytes()
+                          if blob_id(raw) != expected:
+                              raise Conflict("local output changed after checks: " + name)
+                          if expected not in blobs:
+                              blob = api("POST", "git/blobs", {"encoding": "base64",
+                                         "content": base64.b64encode(raw).decode("ascii")})
+                              if object_id(blob["sha"]) != expected:
+                                  raise Conflict("uploaded blob hash mismatch: " + name)
+                              blobs.add(expected)
+                          entries.append({"path": name, "mode": mode, "type": "blob", "sha": expected})
+                      tree = object_id(api("POST", "git/trees", {"base_tree": base, "tree": entries})["sha"])
+                      if snapshot_paths(tree) != desired:
+                          raise Conflict("staged Git tree does not contain the exact complete batch")
+                      commit = object_id(api("POST", "git/commits", {
+                          "message": "Mare Essentia: save verified Roblox registration outputs",
+                          "parents": [tip], "tree": tree,
+                      })["sha"])
+                      # Same parent is required; a non-force update also catches the race after this read.
+                      if head() != tip:
+                          raise ApiError("branch moved before non-force update")
+                      api("PATCH", "git/refs/heads/" + quote(branch, safe="/"), {"sha": commit, "force": False})
+                      patch_acknowledged = True
+                      current = head()
+                      if snapshot_paths(tree_at(current)) == desired:
+                          return current
+                      raise Conflict("registration output changed after successful ref update")
+                  except ApiError as error:
+                      print(f"MARE_ASSET_ATOMIC_RETRY {attempt + 1}: {error}", file=sys.stderr)
+                      if attempt < 4:
+                          time.sleep((attempt + 1) * 2)
+              # A transient or delayed PATCH response can still have committed the batch.
+              current = head()
+              if snapshot_paths(tree_at(current)) != desired:
+                  raise Conflict("atomic registration outputs could not be verified")
+              return current
+
+          def main():
+              repo = os.environ["GITHUB_REPOSITORY"]
+              branch = os.environ["GITHUB_REF_NAME"]
+              if repo != "hans1177/jaewoon-games" or branch != "main":
+                  raise Conflict("registered output publication requires canonical main")
+              outputs = load_outputs(sys.argv[1:])
+              if not outputs:
+                  return
+              def api(method, target, payload=None):
+                  cmd = ["gh", "api", "-X", method, f"repos/{repo}/{target}"]
+                  if payload is not None:
+                      cmd += ["--input", "-"]
+                  try:
+                      result = subprocess.run(cmd, input=json.dumps(payload) if payload is not None else None,
+                                              capture_output=True, text=True, timeout=60)
+                      if result.returncode:
+                          status = re.search(r"HTTP [0-9]{3}", result.stderr)
+                          raise ApiError(f"{method} {target}: {status[0] if status else 'request failed'}")
+                      return json.loads(result.stdout)
+                  except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as error:
+                      raise ApiError(f"{method} {target}: {type(error).__name__}") from error
+              tip = write_outputs(api, branch, outputs)
+              print(f"MARE_ASSET_ATOMIC_COMMIT_VERIFIED {tip} paths={len(outputs)}")
+              for name in outputs:
+                  print(f"COMMITTED {name}")
+
+          if __name__ == "__main__":
+              try:
+                  main()
+              except (ApiError, Conflict) as error:
+                  print(f"::error::MARE_ASSET_ATOMIC_WRITE_FAILED:{error}", file=sys.stderr)
+                  sys.exit(1)
+          PYREGISTER
+          fi
           # 자체 제작 가축도 기존 원본 정리 목록을 사용한다. 번호와 사용권이 반영된 쌍만 정리한다.
           animal_files=()
           if [[ "${MARE_ASSET_OUTCOME}" == "success" ]]; then
@@ -2740,8 +2926,11 @@ jobs:
           animal_proof=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau
           changed=false
           if [[ "$MARE_ASSET_OUTCOME" == "success" ]] && ! git diff --quiet HEAD -- "$registry" "$ids" "$card_art_proof" "$animal_proof"; then
+            # 모든 연동 장부를 동일한 불변 main 커밋에서 읽는다.
+            handoff_ref="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
+            [[ "$handoff_ref" =~ ^[0-9a-f]{40}$ ]] || exit 1
             for f in "$registry" "$ids" "$card_art_proof" "$animal_proof"; do
-              actual="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=main" --jq .sha)"
+              actual="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=${handoff_ref}" --jq .sha)"
               expected="$(git hash-object "$f")"
               if [[ "$actual" != "$expected" ]]; then
                 echo "::error::MARE_ASSET_PUBLISH_HANDOFF_NOT_VERIFIED:$f"
