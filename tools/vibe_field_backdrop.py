@@ -241,17 +241,17 @@ def heights_volcano(X, Y, seed):
 
 
 ARCHETYPES = {
-    "river_forest": dict(fn=heights_river_forest, palette="willow", trees=95, tree_kind="willow", rocks=8, regional_trees=True),
-    "coast_cliff": dict(fn=heights_coast_cliff, palette="mediterranean", trees=55, tree_kind="pine", rocks=14, regional_trees=True),
-    "volcano": dict(fn=heights_volcano, palette="volcanic", trees=50, tree_kind="broadleaf", rocks=10),
-    "fields": dict(fn=heights_fields, palette="temperate", trees=30, tree_kind="cypress", rocks=4, regional_trees=True),
-    "mountain": dict(fn=heights_mountain, palette="alpine", trees=70, tree_kind="conifer", rocks=16),
-    "dunes": dict(fn=heights_dunes, palette="arid", trees=8, tree_kind="palm", rocks=6),
-    "wetland": dict(fn=heights_wetland, palette="temperate", trees=26, tree_kind="broadleaf", rocks=2, regional_trees=True),
-    "islands": dict(fn=heights_islands, palette="nordic", trees=40, tree_kind="conifer", rocks=18),
-    "fjord": dict(fn=heights_fjord, palette="nordic", trees=60, tree_kind="conifer", rocks=12),
-    "jungle": dict(fn=heights_jungle, palette="tropical", trees=110, tree_kind="palm_mix", rocks=6, tree_scale=1.5, clump=0.25),
-    "savanna": dict(fn=heights_savanna, palette="savanna", trees=22, tree_kind="acacia", rocks=10),
+    "river_forest": dict(forest=0.55, fn=heights_river_forest, palette="willow", trees=95, tree_kind="willow", rocks=8, regional_trees=True),
+    "coast_cliff": dict(forest=0.25, fn=heights_coast_cliff, palette="mediterranean", trees=55, tree_kind="pine", rocks=14, regional_trees=True),
+    "volcano": dict(forest=0.35, fn=heights_volcano, palette="volcanic", trees=50, tree_kind="broadleaf", rocks=10),
+    "fields": dict(forest=0.12, fn=heights_fields, palette="temperate", trees=30, tree_kind="cypress", rocks=4, regional_trees=True),
+    "mountain": dict(forest=0.45, fn=heights_mountain, palette="alpine", trees=70, tree_kind="conifer", rocks=16),
+    "dunes": dict(forest=0.0, fn=heights_dunes, palette="arid", trees=8, tree_kind="palm", rocks=6),
+    "wetland": dict(forest=0.12, fn=heights_wetland, palette="temperate", trees=26, tree_kind="broadleaf", rocks=2, regional_trees=True),
+    "islands": dict(forest=0.35, fn=heights_islands, palette="nordic", trees=40, tree_kind="conifer", rocks=18),
+    "fjord": dict(forest=0.45, fn=heights_fjord, palette="nordic", trees=60, tree_kind="conifer", rocks=12),
+    "jungle": dict(forest=0.85, fn=heights_jungle, palette="tropical", trees=110, tree_kind="palm_mix", rocks=6, tree_scale=1.5, clump=0.25),
+    "savanna": dict(forest=0.04, fn=heights_savanna, palette="savanna", trees=22, tree_kind="acacia", rocks=10),
 }
 
 # --------------------------------------------------------------- texture ---
@@ -260,13 +260,47 @@ ARCHETYPES = {
 PLANAR_V = 0.75  # planar top-down map uses v 0..0.75, the cliff strip uses v 0.75..1
 
 
+CANOPY_H = 1.8
+
+
+def forest_mask(X, Y, H, info, density, seed):
+    """Where woods grow: noise-shaped stands on gentle, dry, not-too-high ground."""
+    if density <= 0:
+        return np.zeros_like(H)
+    n = fbm(X / 11, Y / 11, seed + 301, 4)
+    thr = np.quantile(n, 1 - density) if density < 1 else n.min()
+    m = smoothstep(thr - 0.03, thr + 0.05, n)
+    dx = W / max(1, H.shape[1] - 1)
+    dy = D / max(1, H.shape[0] - 1)
+    gy, gx = np.gradient(H, dy, dx)
+    m = m * (1 - smoothstep(0.45, 0.9, np.sqrt(gx * gx + gy * gy)))
+    wl = info.get("water", -99)
+    m = m * smoothstep(wl + 0.6, wl + 1.6, H)
+    if "snow_line" in info:
+        m = m * (1 - smoothstep(info["snow_line"] - 9, info["snow_line"] - 4, H))
+    if info.get("ash"):
+        m = m * (1 - smoothstep(6, 10, H))
+    return m * smoothstep(D * 0.06, D * 0.14, Y)
+
+
+def with_forest(fn, density, seed):
+    """Raise the ground under woods by the canopy height so forests read as volumes on the horizon."""
+    def wrapped(X, Y, s):
+        h, inf = fn(X, Y, s)
+        m = forest_mask(X, Y, h, inf, density, seed)
+        crowns = fbm(X / 0.9, Y / 0.9, seed + 302, 2)
+        inf["forest"] = m
+        return h + m * (CANOPY_H + (crowns - 0.5) * 0.9), inf
+    return wrapped
+
+
 def bake_color(fn, seed, pal, info, res=1024):
     """Planar colour map (u=x, v=y) from height, slope and noise, plus a cliff strip (u=x, v=z)."""
     rows = int(res * PLANAR_V)
     ys, xs = np.mgrid[0:rows, 0:res]
     X = (xs / (res - 1) - 0.5) * W
     Y = (ys / (rows - 1)) * D
-    H, _ = fn(X, Y, seed)
+    H, tinfo = fn(X, Y, seed)
     gy, gx = np.gradient(H, D / rows, W / res)
     slope = np.sqrt(gx * gx + gy * gy)
     c = lambda k: np.array(pal[k], dtype=np.float64) / 255.0
@@ -300,6 +334,11 @@ def bake_color(fn, seed, pal, info, res=1024):
         edge_y = np.abs(((Y + fbm(X / 18, Y / 18, seed + 6) * 6) / 9) % 1 - 0.5) > 0.46
         hedge = (edge_x | edge_y)[..., None] * spec["hedge"]
         field = field * (1 - hedge) + c("leaf") * 0.9 * hedge
+        if spec.get("trees"):
+            gx2 = (X / 1.3) % 1 - 0.5
+            gy2 = (Y / 1.2) % 1 - 0.5
+            dot = (1 - smoothstep(0.18, 0.34, np.hypot(gx2, gy2)))[..., None] * (parcel < spec["share"])[..., None]
+            field = field * (1 - dot) + np.array([112, 124, 86]) / 255.0 * (0.85 + 0.2 * n2) * dot
         col = col * (1 - flat) + field * flat
     if info.get("dunes"):
         ripple = 0.5 + 0.5 * np.sin((X + Y * 0.4) * 2.4 + n2[..., 0] * 3)
@@ -321,6 +360,17 @@ def bake_color(fn, seed, pal, info, res=1024):
         col = col * (1 - upper) + (c("rock") * (0.85 + 0.25 * n2)) * upper
         rim = smoothstep(17, 20, H)[..., None]
         col = col * (1 - rim * 0.5) + c("dirt") * 0.6 * rim * 0.5
+    fm = tinfo.get("forest")
+    if fm is not None and fm.max() > 0:
+        # canopy: many overlapping crowns in two greens with sunlit tops and darker stand edges
+        cx = fbm(X / 0.55, Y / 0.55, seed + 310, 2)
+        cell = 0.5 + 0.5 * np.sin(X * 3.4 + np.sin(Y * 2.9) * 2) * np.sin(Y * 3.1 + np.sin(X * 2.3) * 2)
+        lit = np.clip(0.75 + 0.5 * (cell - 0.5) + 0.3 * (cx - 0.5), 0.45, 1.15)[..., None]
+        tone = smoothstep(0.35, 0.65, fbm(X / 4, Y / 4, seed + 311, 3))[..., None]
+        canopy = (c("leaf") * (1 - tone) + c("leaf2") * tone) * lit
+        edge_dark = (1 - smoothstep(0.2, 0.6, fm))[..., None] * 0.25
+        f = fm[..., None]
+        col = col * (1 - f) + canopy * (1 - edge_dark) * f
     # cavity darkening: valleys a little darker, ridges a little lighter
     blur = fbm(X / 3, Y / 3, seed + 60, 2)
     lap = (np.roll(H, 3, 0) + np.roll(H, -3, 0) + np.roll(H, 3, 1) + np.roll(H, -3, 1) - 4 * H)
@@ -442,8 +492,8 @@ def blob(bm, uvl, center, radius, squash, rng, uvxy, subdiv=2, jitter=0.22):
             loop[uvl].uv = uvxy
 
 
-def trunk(bm, uvl, base, height, radius, uvxy, lean=(0, 0)):
-    res = bmesh.ops.create_cone(bm, cap_ends=False, segments=6, radius1=radius, radius2=radius * 0.6, depth=height)
+def trunk(bm, uvl, base, height, radius, uvxy, lean=(0, 0), segments=6):
+    res = bmesh.ops.create_cone(bm, cap_ends=False, segments=segments, radius1=radius, radius2=radius * 0.6, depth=height)
     for v in res["verts"]:
         t = (v.co.z + height / 2) / height
         v.co = Vector((v.co.x + lean[0] * t * height, v.co.y + lean[1] * t * height, v.co.z + height / 2)) + Vector(base)
@@ -451,6 +501,88 @@ def trunk(bm, uvl, base, height, radius, uvxy, lean=(0, 0)):
         f.smooth = True
         for loop in f.loops:
             loop[uvl].uv = uvxy
+
+
+# One low-poly crown per species for the horizon budget: (crown radius, vertical squash, crown height, trunk height)
+LOW_TREES = {"willow": (1.5, 1.1, 2.6, 2.4), "pine": (1.6, 0.42, 3.5, 3.4), "conifer": (0.9, 2.6, 3.2, 1.2),
+             "cypress": (0.7, 4.2, 3.0, 0.8), "palm": (1.3, 0.25, 5.2, 5.4), "acacia": (2.0, 0.28, 3.0, 2.8),
+             "broadleaf": (1.3, 0.85, 2.6, 2.2)}
+
+
+def plan_trees(H, xs, ys, info, arch, seed, count):
+    """Every tree of the site: drawn into the canopy texture; the best silhouette ones become meshes."""
+    rng = np.random.default_rng(seed + 5)
+    wl = info.get("water", -99)
+    out, tries = [], 0
+    while len(out) < count and tries < count * 40:
+        tries += 1
+        x, y = rng.uniform(-W / 2 + 7, W / 2 - 7), rng.uniform(D * 0.1, D * 0.93)
+        z = height_at(H, xs, ys, x, y)
+        if z < wl + 0.8 or math.hypot(height_at(H, xs, ys, x + 1, y) - z, height_at(H, xs, ys, x, y + 1) - z) > 0.9:
+            continue
+        if info.get("ash") and z > 9:
+            continue
+        if value_noise(np.array([x / 9]), np.array([y / 9]), seed + 77)[0] < arch.get("clump", 0.42):
+            continue
+        out.append((x, y, z, rng.uniform(0.75, 1.3) * 0.5 * arch.get("tree_scale", 1.0)))
+    return out
+
+
+def paint_canopy(col, trees, pal, kind, seed):
+    """Soft crowns with a shadow on the planar part of the terrain texture (v 0..PLANAR_V)."""
+    res = col.shape[1]
+    rows = int(res * PLANAR_V)
+    rng = np.random.default_rng(seed + 9)
+    leaf = [np.array(pal["leaf"]) / 255.0, np.array(pal["leaf2"]) / 255.0, np.array(pal["leaf"]) / 255.0 * 0.72]
+    rad_k = LOW_TREES.get(kind, LOW_TREES["broadleaf"])[0]
+    for x, y, z, s in trees:
+        cx, cy = (x + W / 2) / W * (res - 1), y / D * (rows - 1)
+        r = max(1.5, rad_k * s * 1.25 * res / W)
+        x0, x1 = int(max(0, cx - r * 2)), int(min(res, cx + r * 2 + 1))
+        y0, y1 = int(max(0, cy - r * 2)), int(min(rows, cy + r * 2 + 1))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        shadow = np.clip(1 - np.hypot(xx - cx - r * 0.5, yy - cy + r * 0.4) / (r * 1.2), 0, 1)[..., None]
+        col[y0:y1, x0:x1] *= 1 - 0.35 * shadow
+        d = np.hypot(xx - cx, yy - cy) / r
+        crown = np.clip(1 - d, 0, 1)[..., None] ** 0.6
+        shade = 0.82 + 0.3 * np.clip((xx - cx) / r * -0.5 + (yy - cy) / r * 0.5, -0.5, 0.5)[..., None]
+        c = leaf[int(rng.integers(0, 3))] * shade
+        col[y0:y1, x0:x1] = col[y0:y1, x0:x1] * (1 - crown) + c * crown
+    return col
+
+
+def low_vegetation(trees, H, xs, ys, info, arch, pal, seed, budget):
+    """Mesh only the trees that read on the skyline (back rows and high ground), within the triangle budget."""
+    rng = np.random.default_rng(seed + 11)
+    kind = arch["tree_kind"]
+    if arch.get("regional_trees"):
+        kind = {"nordic": "conifer", "alpine": "conifer", "tropical": "palm", "arid": "palm",
+                "savanna": "acacia", "mediterranean": arch["tree_kind"]}.get(info.get("palette"), "broadleaf")
+    if kind == "palm_mix":
+        kind = "palm"
+    rad, squash, crown_h, trunk_h = LOW_TREES.get(kind, LOW_TREES["broadleaf"])
+    per_tree = 20 + 8
+    n = max(0, budget // per_tree)
+    ranked = sorted(trees, key=lambda t: -(t[2] + t[1] * 0.35))[:n]
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    _, swatch = atlas_image(pal)
+    greens = [swatch["leaf"], swatch["leaf2"], swatch["leaf3"]]
+    for x, y, z, s in ranked:
+        trunk(bm, uvl, (x, y, z - 0.2), trunk_h * s, 0.22 * s, swatch["bark"], segments=4,
+              lean=(rng.uniform(-.15, .15), 0) if kind == "palm" else (0, 0))
+        blob(bm, uvl, (x, y, z + crown_h * s), rad * s, squash, rng, greens[int(rng.integers(0, 3))], subdiv=1, jitter=0.18)
+    if not bm.faces:
+        bm.free()
+        return [], 0, kind
+    me = bpy.data.meshes.new("vegetation")
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("Vegetation", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return [ob], len(ranked), kind
 
 
 def vegetation(H, xs, ys, info, arch, pal, seed):
@@ -571,7 +703,23 @@ def vegetation(H, xs, ys, info, arch, pal, seed):
     return obs, placed
 
 
-def water_mesh(level, pal, H=None, xs=None, ys=None, edge=None):
+def decimate_to(ob, target):
+    tris = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    if tris <= target:
+        return tris
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    mod = ob.modifiers.new("budget", "DECIMATE")
+    mod.decimate_type = "COLLAPSE"
+    mod.ratio = target / tris
+    mod.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+def water_mesh(level, pal, H=None, xs=None, ys=None, edge=None, step=1):
     if level < -50:
         return None
     me = bpy.data.meshes.new("water")
@@ -584,11 +732,11 @@ def water_mesh(level, pal, H=None, xs=None, ys=None, edge=None):
             cache[(i, j)] = bm.verts.new((xs[i], ys[j], level))
         return cache[(i, j)]
     cells = 0
-    for j in range(len(ys) - 1):
-        for i in range(len(xs) - 1):
-            corner = H[j:j + 2, i:i + 2]
-            if corner.min() < level and edge[j:j + 2, i:i + 2].min() > 0.35:
-                f = bm.faces.new((vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)))
+    for j in range(0, len(ys) - step, step):
+        for i in range(0, len(xs) - step, step):
+            corner = H[j:j + step + 1, i:i + step + 1]
+            if corner.min() < level and edge[j:j + step + 1, i:i + step + 1].min() > 0.35:
+                f = bm.faces.new((vert(i, j), vert(i + step, j), vert(i + step, j + step), vert(i, j + step)))
                 for loop in f.loops:
                     loop[uvl].uv = (0.5, float(np.clip(loop.vert.co.y / D, 0.02, 0.98)))
                 cells += 1
@@ -661,6 +809,8 @@ def main():
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", default="build/field")
     ap.add_argument("--preview", action="store_true")
+    ap.add_argument("--budget", type=int, default=2400,
+                    help="total triangles; the Mare registrar accepts horizon backdrops up to 2,500")
     a = ap.parse_args(argv)
     seed = a.seed if a.seed is not None else sum(ord(ch) * (i + 1) for i, ch in enumerate(a.site)) % 9973
     out = Path(a.out)
@@ -680,15 +830,24 @@ def main():
         inf["palette"] = a.palette or arch["palette"]
         return h, inf
 
+    fn = with_forest(fn, arch.get("forest", 0.0), seed)
     ter, H, info, xs, ys = terrain_mesh(fn, seed)
     col = bake_color(fn, seed, pal, info)
+    planned = plan_trees(H, xs, ys, info, arch, seed, int(arch["trees"] * 2.2))
+    water_budget = 160
+    veg_budget = int(a.budget * 0.3)
+    vegs, trees, kind = low_vegetation(planned, H, xs, ys, info, arch, pal, seed, veg_budget)
+    col = paint_canopy(col, [t for t in planned if t[3] > 0.55], pal, kind, seed)  # a few lone trees outside woods
     ter.data.materials.append(textured_material("terrain_mat", image_from_array("terrain_tex", col)))
-    vegs, trees = vegetation(H, xs, ys, info, arch, pal, seed)
     atlas, _ = atlas_image(pal)
     veg_mat = textured_material("vegetation_mat", image_from_array("vegetation_tex", atlas), rough=0.8)
     for v in vegs:
         v.data.materials.append(veg_mat)
-    wat = water_mesh(info.get("water", -99), pal, H, xs, ys, info["edge"])
+    wat = water_mesh(info.get("water", -99), pal, H, xs, ys, info["edge"], step=4)
+    if wat:
+        decimate_to(wat, water_budget)
+    used = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in [*vegs, wat] if o)
+    decimate_to(ter, max(600, a.budget - used))
     objs = [o for o in [ter, *vegs, wat] if o]
 
     # Y-up glTF; pivot at the bottom centre of the front edge, as the game grounds the model.
@@ -700,11 +859,12 @@ def main():
                               export_apply=True)
     per_mesh = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}
     tris = sum(per_mesh.values())
-    report = dict(site=a.site, archetype=a.archetype, palette=a.palette or arch["palette"], crop=a.crop, coast=a.coast, seed=seed, triangles=tris, trees=trees,
+    report = dict(site=a.site, archetype=a.archetype, palette=a.palette or arch["palette"], crop=a.crop, coast=a.coast, seed=seed,
+                  triangles=tris, trees=trees, paintedTrees=len(planned), budget=a.budget,
                   bytes=glb.stat().st_size, meshes=len(objs), maxMeshTriangles=max(per_mesh.values()))
     # Roblox mesh import limit: keep every single mesh under 20k triangles.
-    if report["maxMeshTriangles"] > 20000:
-        print("VIBE_FIELD_BACKDROP_FAILED=mesh over 20000 triangles " + json.dumps(per_mesh))
+    if report["maxMeshTriangles"] > 20000 or tris > a.budget + 100 or report["bytes"] > 2_000_000:
+        print("VIBE_FIELD_BACKDROP_FAILED=over budget " + json.dumps(dict(per_mesh, bytes=report["bytes"])))
         sys.exit(1)
     if a.preview:
         preview(objs, out / f"field_{a.site}_far.png", far=True)
