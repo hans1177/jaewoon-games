@@ -26,8 +26,10 @@ def main():
     manifest = json.loads(mpath.read_text()) if mpath.exists() else {"generator": "tools/vibe_town_prop.py", "files": []}
     have = {row["file"] for row in manifest["files"]}
     staged = []
-    for report_path in sorted(out.glob("*_street_lamp.json")):
+    for report_path in sorted(out.glob("*.json")):
         r = json.loads(report_path.read_text())
+        if not str(r.get("asset", "")).startswith("Town/"):
+            continue
         name = r["asset"].split("/")[1] + ".glb"
         if r.get("problems") or name in have or r["asset"] in registry or (DEST / name).exists() \
                 or (GAME / "assets" / "inbox-hold" / "Town" / name).exists():
@@ -40,10 +42,10 @@ def main():
                  "projectOriginal": True, "derived": False, "registrationStatus": "OWNER_APPROVED_REGISTRATION",
                  "commercialUseAllowed": True, "externalSources": [], "targetAssetKey": r["asset"],
                  "bytes": len(data), "triangles": r["triangles"], "sourceSha256": sha, "sha256": sha, "sourceGitBlobSha1": blob,
-                 "sourceScript": "tools/vibe_town_prop.py", "generatorCommit": head, "workflowRun": run,
-                 "params": {"port": r["port"], "style": r["style"], "height": r["height"]},
-                 "prompt": "docs/port_asset_prompts.csv (category=lamp)",
-                 "automatedQa": {"result": "PASS", "triangles": r["triangles"], "bytes": len(data), "glassNode": "LampGlass"}}
+                 "sourceScript": "tools/vibe_town_stall.py" if "_stall_" in name else "tools/vibe_town_prop.py", "generatorCommit": head, "workflowRun": run,
+                 "params": {k: r[k] for k in ("port", "style", "height", "good") if k in r},
+                 "prompt": "docs/port_asset_prompts.csv (category=" + ("goods" if "_stall_" in name else "lamp") + ")",
+                 "automatedQa": {"result": "PASS", "triangles": r["triangles"], "bytes": len(data)}}
         DEST.mkdir(parents=True, exist_ok=True)
         (DEST / name).write_bytes(data)
         (DEST / (name + ".license.json")).write_text(json.dumps(proof, ensure_ascii=False, indent=2) + "\n")
