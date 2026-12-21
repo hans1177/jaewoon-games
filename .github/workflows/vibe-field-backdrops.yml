@@ -4,8 +4,11 @@
 # submit=true 면 검수 통과분만 기존 mare-dropbox-inbox-<번호> 후보 PR로 올린다. 병합·등록·AssetIds 반영은 기존
 # owner-mare-essentia-assets 흐름이 검사 통과 후 맡고, 게임은 AssetIds 에 생긴 Terrain/field_<지점>을 그대로 불러온다.
 name: Vibe Field Backdrops
-run-name: Vibe Field Backdrops · ${{ inputs.sites || format('plan {0}', inputs.limit) }}
+run-name: Vibe Field Backdrops · ${{ github.event_name == 'schedule' && 'scheduled next 24' || inputs.sites || format('plan {0}', inputs.limit) }}
 on:
+  # [무인 순환] 3시간마다 아직 없는 지점 24곳을 만들고 검수 통과분을 후보 PR로 제출한다.
+  schedule:
+    - cron: '23 */3 * * *'
   workflow_dispatch:
     inputs:
       sites:
@@ -39,6 +42,9 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       shards: ${{ steps.split.outputs.shards }}
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,12 +54,21 @@ jobs:
             roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau
             roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortCultures.luau
             roblox-games/mare-essentia/docs/auto_placement_needed.csv
+            roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json
           sparse-checkout-cone-mode: false
       - id: split
         env:
           SITES: ${{ inputs.sites }}
-          LIMIT: ${{ inputs.limit }}
+          LIMIT: ${{ inputs.limit || '24' }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
         run: |
+          # 앞 회차 후보 PR이 아직 열려 있으면 이번 정기 회차는 쉰다(중복 제출·쌓임 방지).
+          if [ "$EVENT" = schedule ]; then
+            open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '[.[]|select(.title|startswith("Mare Essentia: vibe field backdrops"))]|length')
+            if [ "$open" != "0" ]; then echo "VIBE_FIELD_WAIT_OPEN_CANDIDATE=$open"; echo "shards=[]" >> "$GITHUB_OUTPUT"; exit 0; fi
+          fi
           set -euo pipefail
           # 최대 6개 묶음으로 나눠 병렬 실행한다. 이름은 소문자·숫자·밑줄만 허용.
           python3 - <<'PY'
@@ -61,7 +76,21 @@ jobs:
           import subprocess
           raw = os.environ["SITES"].strip()
           if not raw:
-              raw = subprocess.check_output(["python3", "tools/vibe_field_sites.py", "--spec", str(int(os.environ["LIMIT"] or 12))], text=True).strip()
+              # skip sites that already have a file, a registry row or a manifest entry
+              import pathlib
+              reg = json.loads(pathlib.Path("roblox-games/mare-essentia/assets-registered.json").read_text())
+              reg = reg.get("assets", reg)
+              mp = pathlib.Path("roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json")
+              made = {r["file"] for r in json.loads(mp.read_text())["files"]} if mp.exists() else set()
+              plan = subprocess.check_output(["python3", "tools/vibe_field_sites.py", "--spec", "999"], text=True).strip()
+              todo = [x for x in plan.split(",") if x and f"Terrain/field_{x.split(':')[0]}" not in reg
+                      and f"field_{x.split(':')[0]}.glb" not in made]
+              print("VIBE_FIELD_REMAINING=" + str(len(todo)))
+              raw = ",".join(todo[:int(os.environ["LIMIT"] or 24)])
+              if not raw:
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                      f.write("shards=[]\n")
+                  raise SystemExit(0)
           items = [s.strip() for s in raw.split(",") if s.strip()]
           print("VIBE_FIELD_PLAN=" + ",".join(items))
           for s in items:
@@ -74,6 +103,7 @@ jobs:
           PY
   build:
     needs: plan
+    if: ${{ needs.plan.outputs.shards != '[]' && needs.plan.outputs.shards != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -116,7 +146,7 @@ jobs:
         shell: bash
         env:
           SHARD: ${{ matrix.shard }}
-          PREVIEW: ${{ inputs.preview }}
+          PREVIEW: ${{ inputs.preview || 'true' }}
         run: |
           set -uo pipefail
           out="$RUNNER_TEMP/field"
@@ -152,7 +182,7 @@ jobs:
 
   review:
     needs: build
-    if: ${{ always() && needs.build.result != 'cancelled' }}
+    if: ${{ always() && needs.build.result != 'cancelled' && needs.build.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     permissions:
@@ -237,7 +267,7 @@ jobs:
           retention-days: 1
       - name: Create candidate PR app token
         id: app
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit || github.event_name == 'schedule' }}
         continue-on-error: true
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
@@ -247,7 +277,7 @@ jobs:
           permission-pull-requests: write
       # [자동 승인 제출] PASS 이고 저장소·등록표에 아직 없는 지점만 올린다. 기존 원본은 덮어쓰지 않는다.
       - name: Submit passing backdrops as a candidate PR
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit || github.event_name == 'schedule' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
