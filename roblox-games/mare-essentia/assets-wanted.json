@@ -3499,7 +3499,7 @@
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
     "RESOLVE_DYNAMIC_SLOT": 2161,
-    "STATIC_REFERENCE_FOUND": 910
+    "STATIC_REFERENCE_FOUND": 912
    },
    "state": "STATIC_ONLY"
   },
@@ -3538,7 +3538,7 @@
    "groups": {
     "Animals": {
      "dynamicPrefixCandidateCount": 28,
-     "literalOrPlacementReferenceCount": 59,
+     "literalOrPlacementReferenceCount": 61,
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
@@ -3612,7 +3612,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 910,
+   "literalOrPlacementReferenceCount": 912,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -3644,8 +3644,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3094,
-  "unused": 2703
+  "registered": 3096,
+  "unused": 2705
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -5378,10 +5378,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "a151c612d90f9cc9-a151c612d90f9cc9",
      "sourceMemberSha256": "a151c612d90f9cc92d3af3a272871285ba114641ab9088fe20a7b9c657011264",
      "triangles": 1916,
      "frames": [
@@ -5402,10 +5400,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50774262846",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -5467,7 +5466,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "beaver",
@@ -6910,22 +6910,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5589ac6b1f58f191fab0ef0cd49dbd1bd5464f77a30bf30cd10a9b2c787612c0",
+       "sha256": "d1088ed1d9f0431a0524bce598ff55039dc9975c132dca930b4a9aa6e8839142",
        "bytes": 234535
       },
       {
        "name": "rear.png",
-       "sha256": "e8a856b0b2e696f5481eecc5de51637463f4815e29099a410de72f4d450df018",
+       "sha256": "b6be2edcfef503367e080b1c49610bf893878603008121e9a24902c70df0fc03",
        "bytes": 236844
       },
       {
        "name": "side.png",
-       "sha256": "e2a1804bb52decedc579b6a8cd43da5b5631136eb54cca97fb099de3187c6554",
+       "sha256": "fac98297269ff9451b11395153a22319b7df6bd4ace7b20eddaff76e4fe6db8f",
        "bytes": 238952
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50772566090",
+     "runId": "50774262846",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6936,7 +6936,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50772566090",
+     "runId": "50774262846",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6944,26 +6944,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+     "sourceRevision": "90884d569c50aabb81fcd5c1debc1924ec562f1f",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "ebcc479359654c3bc7b63f7781bead6e2f126804f0b06ff5ebbca67b0790d0dc",
+      "inputSha256": "61b2b466b2df9b572ad986ef548ba291f4551932cc80f3c4b6a448576a61f975",
       "frameSha256": [
-       "d1088ed1d9f0431a0524bce598ff55039dc9975c132dca930b4a9aa6e8839142",
-       "b6be2edcfef503367e080b1c49610bf893878603008121e9a24902c70df0fc03",
-       "fac98297269ff9451b11395153a22319b7df6bd4ace7b20eddaff76e4fe6db8f"
+       "cfb252c09aa11332e670e69cf3b5804932f32fc30eb5d3c1fa9bc92c73c1fde3",
+       "3fd7259c8dd423a2bd79794928b8c7f7317cec086e8ebb53f21fe777c47e2a85",
+       "81a50a94f6c732896f2d096e9f02faa664cd891629b3ee50534a2b6ccdba7e46"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "d1088ed1d9f0431a0524bce598ff55039dc9975c132dca930b4a9aa6e8839142",
-      "b6be2edcfef503367e080b1c49610bf893878603008121e9a24902c70df0fc03",
-      "fac98297269ff9451b11395153a22319b7df6bd4ace7b20eddaff76e4fe6db8f"
+      "cfb252c09aa11332e670e69cf3b5804932f32fc30eb5d3c1fa9bc92c73c1fde3",
+      "3fd7259c8dd423a2bd79794928b8c7f7317cec086e8ebb53f21fe777c47e2a85",
+      "81a50a94f6c732896f2d096e9f02faa664cd891629b3ee50534a2b6ccdba7e46"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6981,18 +6981,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d1088ed1d9f0431a0524bce598ff55039dc9975c132dca930b4a9aa6e8839142",
-       "bytes": 234535
+       "sha256": "cfb252c09aa11332e670e69cf3b5804932f32fc30eb5d3c1fa9bc92c73c1fde3",
+       "bytes": 234494
       },
       {
        "name": "rear.png",
-       "sha256": "b6be2edcfef503367e080b1c49610bf893878603008121e9a24902c70df0fc03",
-       "bytes": 236844
+       "sha256": "3fd7259c8dd423a2bd79794928b8c7f7317cec086e8ebb53f21fe777c47e2a85",
+       "bytes": 236792
       },
       {
        "name": "side.png",
-       "sha256": "fac98297269ff9451b11395153a22319b7df6bd4ace7b20eddaff76e4fe6db8f",
-       "bytes": 238952
+       "sha256": "81a50a94f6c732896f2d096e9f02faa664cd891629b3ee50534a2b6ccdba7e46",
+       "bytes": 238879
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -8215,260 +8215,6 @@
     "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
-    "name": "zoo_beaver",
-    "targets": [
-     "Animals/zoo_beaver"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_beaver.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "598c7876c0706483fdad8d82ce9e27e64306a538908c0767d99e54300c3e7f96",
-    "scientificIdentity": "Castor fiber (Eurasian beaver)",
-    "directModel": true,
-    "sourceSha256": "01f214c8b34389692887d5176feb3359370e823e00cd97202570952192eea57b",
-    "bytes": 588100,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 1856,
-     "jointCount": 31,
-     "animationCount": 14,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_beaver.glb",
-      "format": "GLB",
-      "bytes": 588100,
-      "sha256": "01f214c8b34389692887d5176feb3359370e823e00cd97202570952192eea57b"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "01f214c8b34389692887d5176feb3359370e823e00cd97202570952192eea57b",
-     "triangles": 1856,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "7407cc0c0e881a079a437e4a95aba1d9bcdea9daf53e72603b6f17f29eaf0a3d",
-       "bytes": 218253
-      },
-      {
-       "name": "rear.png",
-       "sha256": "922a06ba8ad0d94db2708880ef384751e3f2531a4ea383a039b3f42194c5dd25",
-       "bytes": 213968
-      },
-      {
-       "name": "side.png",
-       "sha256": "f208012587d681c9f8f770cca843e9cbc5db5c0b3ad5dfd9413399d7312553b0",
-       "bytes": 217638
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50772566090",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "b76131c6cddef3287fe4a28f0324eec6fbcb7875",
-     "sourceMemberSha256": "01f214c8b34389692887d5176feb3359370e823e00cd97202570952192eea57b",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "234ef2e290302921ff94993427e855848c6b4143d4c89c9b625e455d727662f8",
-      "frameSha256": [
-       "7407cc0c0e881a079a437e4a95aba1d9bcdea9daf53e72603b6f17f29eaf0a3d",
-       "922a06ba8ad0d94db2708880ef384751e3f2531a4ea383a039b3f42194c5dd25",
-       "f208012587d681c9f8f770cca843e9cbc5db5c0b3ad5dfd9413399d7312553b0"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "7407cc0c0e881a079a437e4a95aba1d9bcdea9daf53e72603b6f17f29eaf0a3d",
-      "922a06ba8ad0d94db2708880ef384751e3f2531a4ea383a039b3f42194c5dd25",
-      "f208012587d681c9f8f770cca843e9cbc5db5c0b3ad5dfd9413399d7312553b0"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_beaver",
-     "sourceProofSha256": "598c7876c0706483fdad8d82ce9e27e64306a538908c0767d99e54300c3e7f96",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_beaver",
-     "sourceSha256": "01f214c8b34389692887d5176feb3359370e823e00cd97202570952192eea57b",
-     "sourceProofSha256": "598c7876c0706483fdad8d82ce9e27e64306a538908c0767d99e54300c3e7f96",
-     "sourceRevision": "b76131c6cddef3287fe4a28f0324eec6fbcb7875",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "7407cc0c0e881a079a437e4a95aba1d9bcdea9daf53e72603b6f17f29eaf0a3d",
-      "922a06ba8ad0d94db2708880ef384751e3f2531a4ea383a039b3f42194c5dd25",
-      "f208012587d681c9f8f770cca843e9cbc5db5c0b3ad5dfd9413399d7312553b0"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
-    "name": "zoo_gannet",
-    "targets": [
-     "Animals/zoo_gannet"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_gannet.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "c807899ec5c4ebb76e933fa4d1f1129e5c7250276f48f53a59df755fab999a70",
-    "scientificIdentity": "Morus bassanus (northern gannet)",
-    "directModel": true,
-    "sourceSha256": "af5394bd91c3a5c935ee536546c32ab85712bbf011d4d8c6d4d02aa288afc191",
-    "bytes": 687268,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 1916,
-     "jointCount": 28,
-     "animationCount": 16,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_gannet.glb",
-      "format": "GLB",
-      "bytes": 687268,
-      "sha256": "af5394bd91c3a5c935ee536546c32ab85712bbf011d4d8c6d4d02aa288afc191"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "af5394bd91c3a5c935ee536546c32ab85712bbf011d4d8c6d4d02aa288afc191",
-     "triangles": 1916,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "0c579b63921ee68085690d326fabf6ef509140c238d40e6957f4b5801e968bed",
-       "bytes": 209733
-      },
-      {
-       "name": "rear.png",
-       "sha256": "b8e3b57f4d9d518d07f5c54e41e36964a51b30a609f69b88866970568b0fdab2",
-       "bytes": 206693
-      },
-      {
-       "name": "side.png",
-       "sha256": "e3d382989fe712fb30d4759c6f60bbc6a3cf2a051280b34ff37e32e6dd371ed5",
-       "bytes": 206851
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50772566090",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "b76131c6cddef3287fe4a28f0324eec6fbcb7875",
-     "sourceMemberSha256": "af5394bd91c3a5c935ee536546c32ab85712bbf011d4d8c6d4d02aa288afc191",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "c0b457f5a93aee4d69fc2537df8c9dbc6b225d265f483496f5881e6b2d2352b7",
-      "frameSha256": [
-       "0c579b63921ee68085690d326fabf6ef509140c238d40e6957f4b5801e968bed",
-       "b8e3b57f4d9d518d07f5c54e41e36964a51b30a609f69b88866970568b0fdab2",
-       "e3d382989fe712fb30d4759c6f60bbc6a3cf2a051280b34ff37e32e6dd371ed5"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "0c579b63921ee68085690d326fabf6ef509140c238d40e6957f4b5801e968bed",
-      "b8e3b57f4d9d518d07f5c54e41e36964a51b30a609f69b88866970568b0fdab2",
-      "e3d382989fe712fb30d4759c6f60bbc6a3cf2a051280b34ff37e32e6dd371ed5"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_gannet",
-     "sourceProofSha256": "c807899ec5c4ebb76e933fa4d1f1129e5c7250276f48f53a59df755fab999a70",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_gannet",
-     "sourceSha256": "af5394bd91c3a5c935ee536546c32ab85712bbf011d4d8c6d4d02aa288afc191",
-     "sourceProofSha256": "c807899ec5c4ebb76e933fa4d1f1129e5c7250276f48f53a59df755fab999a70",
-     "sourceRevision": "b76131c6cddef3287fe4a28f0324eec6fbcb7875",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "0c579b63921ee68085690d326fabf6ef509140c238d40e6957f4b5801e968bed",
-      "b8e3b57f4d9d518d07f5c54e41e36964a51b30a609f69b88866970568b0fdab2",
-      "e3d382989fe712fb30d4759c6f60bbc6a3cf2a051280b34ff37e32e6dd371ed5"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
-   },
-   {
     "name": "zoo_giant_panda",
     "targets": [
      "Animals/zoo_giant_panda"
@@ -8504,10 +8250,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "e6d7e11f65111e21-e6d7e11f65111e21",
      "sourceMemberSha256": "e6d7e11f65111e213c75508306a8475a9bbfb8da0b2972bfecbdebfb886b5a81",
      "triangles": 1744,
      "frames": [
@@ -8528,10 +8272,11 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "50774262846",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -8593,7 +8338,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "MOBILE_BUDGET_MET"
    },
    {
     "name": "zoo_gull",
@@ -8631,7 +8377,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "1e98a2d83328ea3e-1e98a2d83328ea3e",
+     "sourceMemberSha256": "1e98a2d83328ea3e42a127b01478b4caa25783bbc0f0c83296997ab9bbfe8561",
+     "triangles": 1916,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "a0bdb8b73746651cccc5c7bd9ff088c1dba1773e4d1c7df494d46f1dc1b6d6a0",
+       "bytes": 208129
+      },
+      {
+       "name": "rear.png",
+       "sha256": "a60a607d03a5e934d9eac4997cacaa954e9190566be961129a406a216940364f",
+       "bytes": 205871
+      },
+      {
+       "name": "side.png",
+       "sha256": "f93583a1497eef3339aaeceba06e224b8ce3015cdf941bbf5c1b0e65962fe391",
+       "bytes": 205428
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "90884d569c50aabb81fcd5c1debc1924ec562f1f",
+     "sourceMemberSha256": "1e98a2d83328ea3e42a127b01478b4caa25783bbc0f0c83296997ab9bbfe8561",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "b8260eb7b93a1c8f41a26f790393df65a5ea68681a175c5b24522c58b5948ce4",
+      "frameSha256": [
+       "a0bdb8b73746651cccc5c7bd9ff088c1dba1773e4d1c7df494d46f1dc1b6d6a0",
+       "a60a607d03a5e934d9eac4997cacaa954e9190566be961129a406a216940364f",
+       "f93583a1497eef3339aaeceba06e224b8ce3015cdf941bbf5c1b0e65962fe391"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "a0bdb8b73746651cccc5c7bd9ff088c1dba1773e4d1c7df494d46f1dc1b6d6a0",
+      "a60a607d03a5e934d9eac4997cacaa954e9190566be961129a406a216940364f",
+      "f93583a1497eef3339aaeceba06e224b8ce3015cdf941bbf5c1b0e65962fe391"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/zoo_gull",
+     "sourceProofSha256": "69801c04f29df029a06ceecb9062d6ceb460b2f803f12f5cf0b49a1e9f240413",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/zoo_gull",
+     "sourceSha256": "1e98a2d83328ea3e42a127b01478b4caa25783bbc0f0c83296997ab9bbfe8561",
+     "sourceProofSha256": "69801c04f29df029a06ceecb9062d6ceb460b2f803f12f5cf0b49a1e9f240413",
+     "sourceRevision": "90884d569c50aabb81fcd5c1debc1924ec562f1f",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "a0bdb8b73746651cccc5c7bd9ff088c1dba1773e4d1c7df494d46f1dc1b6d6a0",
+      "a60a607d03a5e934d9eac4997cacaa954e9190566be961129a406a216940364f",
+      "f93583a1497eef3339aaeceba06e224b8ce3015cdf941bbf5c1b0e65962fe391"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "zoo_lobster",
@@ -8669,7 +8504,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "f4ee83fc2f83ba9e-f4ee83fc2f83ba9e",
+     "sourceMemberSha256": "f4ee83fc2f83ba9eafb4b0900c4e56557dbfd5349dad1ce0f70262e71f4f7517",
+     "triangles": 2582,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "74121c7cb6bbe92110422a19440c7a1b04dc2ac18bdfe6b3c8760aff2c9aa1a4",
+       "bytes": 216481
+      },
+      {
+       "name": "rear.png",
+       "sha256": "391d50ad75f717543155f41349ea139cbf3982781c3a377b9665c9efaba79a16",
+       "bytes": 213805
+      },
+      {
+       "name": "side.png",
+       "sha256": "77fb60f59112a6dc436e5e866df00c2f458408ae63d7d1eb568247b7c312509b",
+       "bytes": 211894
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "90884d569c50aabb81fcd5c1debc1924ec562f1f",
+     "sourceMemberSha256": "f4ee83fc2f83ba9eafb4b0900c4e56557dbfd5349dad1ce0f70262e71f4f7517",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "d8ba6019c390a77333f4ba7187d409acf9ece5ef45ffc486964ff7bfac54a9c3",
+      "frameSha256": [
+       "74121c7cb6bbe92110422a19440c7a1b04dc2ac18bdfe6b3c8760aff2c9aa1a4",
+       "391d50ad75f717543155f41349ea139cbf3982781c3a377b9665c9efaba79a16",
+       "77fb60f59112a6dc436e5e866df00c2f458408ae63d7d1eb568247b7c312509b"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "74121c7cb6bbe92110422a19440c7a1b04dc2ac18bdfe6b3c8760aff2c9aa1a4",
+      "391d50ad75f717543155f41349ea139cbf3982781c3a377b9665c9efaba79a16",
+      "77fb60f59112a6dc436e5e866df00c2f458408ae63d7d1eb568247b7c312509b"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "speciesMatch": true,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/zoo_lobster",
+     "sourceProofSha256": "757a551dd2d9a36226c910e3c9bf791b1a4ad1fdae94d352ca8dfbb2acdb977f",
+     "subjectMatch": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "targetAssetKey": "Animals/zoo_lobster",
+     "sourceSha256": "f4ee83fc2f83ba9eafb4b0900c4e56557dbfd5349dad1ce0f70262e71f4f7517",
+     "sourceProofSha256": "757a551dd2d9a36226c910e3c9bf791b1a4ad1fdae94d352ca8dfbb2acdb977f",
+     "sourceRevision": "90884d569c50aabb81fcd5c1debc1924ec562f1f",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "74121c7cb6bbe92110422a19440c7a1b04dc2ac18bdfe6b3c8760aff2c9aa1a4",
+      "391d50ad75f717543155f41349ea139cbf3982781c3a377b9665c9efaba79a16",
+      "77fb60f59112a6dc436e5e866df00c2f458408ae63d7d1eb568247b7c312509b"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    }
    },
    {
     "name": "zoo_oyster",
@@ -9009,10 +8933,10 @@
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 207,
-    "plannedAnimalSlots": 2277,
+    "speciesCount": 209,
+    "plannedAnimalSlots": 2299,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 698,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 720,
      "MISSING_ORIGINAL": 1436,
      "SOURCE_INSPECTION_PENDING": 143
     },
@@ -19541,6 +19465,78 @@
       ]
      },
      {
+      "species": "zoo_beaver",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_beaver",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "flee_start",
+         "gallop",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "run",
+         "sniff",
+         "swim_slow",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 31
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_beaver_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_beaver_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "zoo_bengal_tiger",
       "sources": [
        {
@@ -19825,6 +19821,80 @@
        },
        {
         "assetKey": "Motion/zoo_flying_fish_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_gannet",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_gannet",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "flee_start",
+         "fly_flap",
+         "fly_glide",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "land",
+         "peck",
+         "run",
+         "takeoff",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 28
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_gannet_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_gannet_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
        }
       ]
@@ -27769,8 +27839,8 @@
    "state": "BRIEF_SOURCE_COVERAGE_ONLY",
    "portCount": 181,
    "planned": 13914,
-   "registeredModelRights": 184,
-   "heldUnverified": 49,
+   "registeredModelRights": 198,
+   "heldUnverified": 35,
    "missingOriginal": 13681,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
@@ -32287,8 +32357,8 @@
     {
      "portId": "amsterdam",
      "planned": 91,
-     "registeredModelRights": 3,
-     "heldUnverified": 1,
+     "registeredModelRights": 4,
+     "heldUnverified": 0,
      "missingOriginal": 87,
      "stages": {
       "1": {
@@ -32301,7 +32371,7 @@
       },
       "3": {
        "planned": 29,
-       "registeredModelRights": 1
+       "registeredModelRights": 2
       },
       "4": {
        "planned": 9,
@@ -32676,7 +32746,7 @@
       },
       {
        "assetKey": "Town/amsterdam_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -43944,8 +44014,8 @@
     {
      "portId": "busan",
      "planned": 85,
-     "registeredModelRights": 3,
-     "heldUnverified": 1,
+     "registeredModelRights": 4,
+     "heldUnverified": 0,
      "missingOriginal": 81,
      "stages": {
       "1": {
@@ -43958,7 +44028,7 @@
       },
       "3": {
        "planned": 27,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -44320,7 +44390,7 @@
       },
       {
        "assetKey": "Town/busan_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -46565,8 +46635,8 @@
     {
      "portId": "calicut",
      "planned": 83,
-     "registeredModelRights": 0,
-     "heldUnverified": 1,
+     "registeredModelRights": 1,
+     "heldUnverified": 0,
      "missingOriginal": 82,
      "stages": {
       "1": {
@@ -46579,7 +46649,7 @@
       },
       "3": {
        "planned": 26,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -46929,7 +46999,7 @@
       },
       {
        "assetKey": "Town/calicut_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -48634,8 +48704,8 @@
     {
      "portId": "canton",
      "planned": 88,
-     "registeredModelRights": 1,
-     "heldUnverified": 1,
+     "registeredModelRights": 2,
+     "heldUnverified": 0,
      "missingOriginal": 86,
      "stages": {
       "1": {
@@ -48648,7 +48718,7 @@
       },
       "3": {
        "planned": 28,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -49010,7 +49080,7 @@
       },
       {
        "assetKey": "Town/canton_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -52904,8 +52974,8 @@
     {
      "portId": "copenhagen",
      "planned": 90,
-     "registeredModelRights": 1,
-     "heldUnverified": 1,
+     "registeredModelRights": 2,
+     "heldUnverified": 0,
      "missingOriginal": 88,
      "stages": {
       "1": {
@@ -52918,7 +52988,7 @@
       },
       "3": {
        "planned": 28,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -53292,7 +53362,7 @@
       },
       {
        "assetKey": "Town/copenhagen_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -62036,8 +62106,8 @@
     {
      "portId": "gothenburg",
      "planned": 86,
-     "registeredModelRights": 0,
-     "heldUnverified": 1,
+     "registeredModelRights": 1,
+     "heldUnverified": 0,
      "missingOriginal": 85,
      "stages": {
       "1": {
@@ -62050,7 +62120,7 @@
       },
       "3": {
        "planned": 26,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -62406,7 +62476,7 @@
       },
       {
        "assetKey": "Town/gothenburg_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -68662,8 +68732,8 @@
     {
      "portId": "istanbul",
      "planned": 95,
-     "registeredModelRights": 3,
-     "heldUnverified": 1,
+     "registeredModelRights": 4,
+     "heldUnverified": 0,
      "missingOriginal": 91,
      "stages": {
       "1": {
@@ -68676,7 +68746,7 @@
       },
       "3": {
        "planned": 31,
-       "registeredModelRights": 1
+       "registeredModelRights": 2
       },
       "4": {
        "planned": 9,
@@ -69063,7 +69133,7 @@
       },
       {
        "assetKey": "Town/istanbul_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -73240,8 +73310,8 @@
     {
      "portId": "lisbon",
      "planned": 96,
-     "registeredModelRights": 1,
-     "heldUnverified": 4,
+     "registeredModelRights": 2,
+     "heldUnverified": 3,
      "missingOriginal": 91,
      "stages": {
       "1": {
@@ -73254,7 +73324,7 @@
       },
       "3": {
        "planned": 32,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -73655,7 +73725,7 @@
       },
       {
        "assetKey": "Town/lisbon_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -83062,8 +83132,8 @@
     {
      "portId": "nagasaki",
      "planned": 88,
-     "registeredModelRights": 0,
-     "heldUnverified": 1,
+     "registeredModelRights": 1,
+     "heldUnverified": 0,
      "missingOriginal": 87,
      "stages": {
       "1": {
@@ -83076,7 +83146,7 @@
       },
       "3": {
        "planned": 28,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -83438,7 +83508,7 @@
       },
       {
        "assetKey": "Town/nagasaki_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -99288,8 +99358,8 @@
     {
      "portId": "rouen",
      "planned": 89,
-     "registeredModelRights": 0,
-     "heldUnverified": 1,
+     "registeredModelRights": 1,
+     "heldUnverified": 0,
      "missingOriginal": 88,
      "stages": {
       "1": {
@@ -99302,7 +99372,7 @@
       },
       "3": {
        "planned": 28,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -99670,7 +99740,7 @@
       },
       {
        "assetKey": "Town/rouen_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -103322,8 +103392,8 @@
     {
      "portId": "seville",
      "planned": 86,
-     "registeredModelRights": 0,
-     "heldUnverified": 2,
+     "registeredModelRights": 1,
+     "heldUnverified": 1,
      "missingOriginal": 84,
      "stages": {
       "1": {
@@ -103336,7 +103406,7 @@
       },
       "3": {
        "planned": 28,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -103704,7 +103774,7 @@
       },
       {
        "assetKey": "Town/seville_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -117961,8 +118031,8 @@
     {
      "portId": "venice",
      "planned": 89,
-     "registeredModelRights": 1,
-     "heldUnverified": 1,
+     "registeredModelRights": 2,
+     "heldUnverified": 0,
      "missingOriginal": 87,
      "stages": {
       "1": {
@@ -117975,7 +118045,7 @@
       },
       "3": {
        "planned": 28,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -118343,7 +118413,7 @@
       },
       {
        "assetKey": "Town/venice_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -118545,8 +118615,8 @@
     {
      "portId": "veracruz",
      "planned": 92,
-     "registeredModelRights": 77,
-     "heldUnverified": 2,
+     "registeredModelRights": 78,
+     "heldUnverified": 1,
      "missingOriginal": 13,
      "stages": {
       "1": {
@@ -118559,7 +118629,7 @@
       },
       "3": {
        "planned": 28,
-       "registeredModelRights": 23
+       "registeredModelRights": 24
       },
       "4": {
        "planned": 9,
@@ -118991,7 +119061,7 @@
       },
       {
        "assetKey": "Town/veracruz_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -119729,8 +119799,8 @@
     {
      "portId": "zanzibar",
      "planned": 81,
-     "registeredModelRights": 0,
-     "heldUnverified": 1,
+     "registeredModelRights": 1,
+     "heldUnverified": 0,
      "missingOriginal": 80,
      "stages": {
       "1": {
@@ -119743,7 +119813,7 @@
       },
       "3": {
        "planned": 25,
-       "registeredModelRights": 0
+       "registeredModelRights": 1
       },
       "4": {
        "planned": 9,
@@ -120087,7 +120157,7 @@
       },
       {
        "assetKey": "Town/zanzibar_street_lamp",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -131462,18 +131532,18 @@
   },
   "officialSourceDedupe": {
    "knownSourceUrls": 77,
-   "knownSourceHashes": 2223
+   "knownSourceHashes": 2239
   },
   "sceneDatasetSources": {
-   "malabar_house_1": "NO_CC0_DATASET_MATCH",
-   "swahili_house_1": "NO_CC0_DATASET_MATCH",
-   "china_house_1": "NO_CC0_DATASET_MATCH"
+   "hanse_house_1": "NO_CC0_DATASET_MATCH",
+   "nordic_house_1": "NO_CC0_DATASET_MATCH",
+   "stone_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "50774262846",
+   "runId": "50776681067",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "50749504647",
@@ -131499,9 +131569,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "malabar_house_1": "NO_CC0_DATASET_MATCH",
-    "swahili_house_1": "NO_CC0_DATASET_MATCH",
-    "china_house_1": "NO_CC0_DATASET_MATCH"
+    "hanse_house_1": "NO_CC0_DATASET_MATCH",
+    "nordic_house_1": "NO_CC0_DATASET_MATCH",
+    "stone_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
