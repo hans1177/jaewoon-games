@@ -50,6 +50,11 @@ const matchers = {
   ],
   graphics: [
     /(^|\/)(graphics|visual|ui|animation|animated|asset|art)(-|_|\/|\.)/i,
+    // [바이브 3D 제작기] 2026-12-22 오너 "바이브 제작 경험치 축적": 생성기·자산(glb·검수 영수증·매니페스트)도 그래픽 경험.
+    /^tools\/vibe_[a-z0-9_]+\.py$/,
+    /\.glb(\.license\.json)?$/i,
+    /(^|\/)vibe-field-manifest\.json$/,
+    /^roblox-games\/[^/]+\/assets\/(animals|town|naval|terrain|cardart|people|cargo|interior)\//,
     /^ASSET_RULES\.md$/,
     /^\.github\/agents\/graphics\.agent\.md$/
   ],
