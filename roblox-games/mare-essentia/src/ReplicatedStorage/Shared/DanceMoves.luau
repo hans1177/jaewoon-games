@@ -34,7 +34,7 @@ end
 -- 동작 원소: (u = 박자 안 위치 0..1, beat = 몇 번째 박자) -> 자세
 local MOVES: { [string]: (number, number) -> Pose } = {}
 
-MOVES.bounce = function(u, beat)
+MOVES.bounce = function(u: number, beat: number): Pose
 	local p: Pose = {}
 	local dip = (1 - c(u)) * 0.5
 	legs(p, 18 * dip, 18 * dip)
@@ -49,7 +49,7 @@ MOVES.bounce = function(u, beat)
 	return p
 end
 
-MOVES.sway = function(u, beat)
+MOVES.sway = function(u: number, beat: number): Pose
 	local p: Pose = {}
 	local side = s((beat + u) / 2)
 	legs(p, 8 + 6 * math.max(0, side), 8 + 6 * math.max(0, -side))
@@ -63,7 +63,7 @@ MOVES.sway = function(u, beat)
 	return p
 end
 
-MOVES.jig = function(u, beat)   -- 뱃사람 혼파이프: 팔짱 끼고 한 발씩 앞으로 차기 + 깡충
+MOVES.jig = function(u: number, beat: number): Pose   -- 뱃사람 혼파이프: 팔짱 끼고 한 발씩 앞으로 차기 + 깡충
 	local p: Pose = {}
 	local hop = math.max(0, s(u * 0.5)) -- 박자 앞부분에 뜀
 	local left = beat % 2 == 0
@@ -79,7 +79,7 @@ MOVES.jig = function(u, beat)   -- 뱃사람 혼파이프: 팔짱 끼고 한 발
 	return p
 end
 
-MOVES.heel = function(u, beat)  -- 플라멩코: 곡선으로 올린 팔, 손목 돌림, 뒤꿈치 구르기, 꼿꼿한 상체
+MOVES.heel = function(u: number, beat: number): Pose  -- 플라멩코: 곡선으로 올린 팔, 손목 돌림, 뒤꿈치 구르기, 꼿꼿한 상체
 	local p: Pose = {}
 	local stamp = math.max(0, 1 - u * 4)
 	local left = beat % 2 == 0
@@ -96,7 +96,7 @@ MOVES.heel = function(u, beat)  -- 플라멩코: 곡선으로 올린 팔, 손목
 	return p
 end
 
-MOVES.spin = function(u, beat)  -- 수피 회전: 오른손 위(하늘), 왼손 아래(땅), 몸 전체 회전
+MOVES.spin = function(u: number, beat: number): Pose  -- 수피 회전: 오른손 위(하늘), 왼손 아래(땅), 몸 전체 회전
 	local p: Pose = {}
 	legs(p, 6, 6)
 	p.LowerTorso = { 0, -((beat % 2) + u) * 180, 0 }
@@ -110,7 +110,7 @@ MOVES.spin = function(u, beat)  -- 수피 회전: 오른손 위(하늘), 왼손 
 	return p
 end
 
-MOVES.bon = function(u, beat)   -- 본오도리: 앞으로 걸으며 두 손을 번갈아 밀고 위로, 박수
+MOVES.bon = function(u: number, beat: number): Pose   -- 본오도리: 앞으로 걸으며 두 손을 번갈아 밀고 위로, 박수
 	local p: Pose = {}
 	local phase = beat % 4
 	local dip = (1 - c(u)) * 0.5
@@ -132,7 +132,7 @@ MOVES.bon = function(u, beat)   -- 본오도리: 앞으로 걸으며 두 손을 
 	return p
 end
 
-MOVES.fan = function(u, beat)   -- 부채춤 느낌: 천천히 팔을 가로로 쓸고 무릎 낮추기
+MOVES.fan = function(u: number, beat: number): Pose   -- 부채춤 느낌: 천천히 팔을 가로로 쓸고 무릎 낮추기
 	local p: Pose = {}
 	local w = s((beat + u) / 4)
 	local dip = (1 - c((beat + u) / 2)) * 0.5
@@ -149,7 +149,7 @@ MOVES.fan = function(u, beat)   -- 부채춤 느낌: 천천히 팔을 가로로 
 	return p
 end
 
-MOVES.samba = function(u, beat) -- 빠른 엉덩이 흔들기 + 스텝 터치 + 팔 펌프
+MOVES.samba = function(u: number, beat: number): Pose -- 빠른 엉덩이 흔들기 + 스텝 터치 + 팔 펌프
 	local p: Pose = {}
 	local side = if beat % 2 == 0 then 1 else -1
 	local hip = s(u * 2)
@@ -164,7 +164,7 @@ MOVES.samba = function(u, beat) -- 빠른 엉덩이 흔들기 + 스텝 터치 + 
 	return p
 end
 
-MOVES.waltz = function(u, beat) -- 왈츠 박스 스텝(홀로): 1박 깊게, 2·3박 올라섬, 팔은 상대를 안은 틀
+MOVES.waltz = function(u: number, beat: number): Pose -- 왈츠 박스 스텝(홀로): 1박 깊게, 2·3박 올라섬, 팔은 상대를 안은 틀
 	local p: Pose = {}
 	local b = beat % 3
 	local down = if b == 0 then (1 - c(u)) * 0.5 else 0
@@ -180,7 +180,7 @@ MOVES.waltz = function(u, beat) -- 왈츠 박스 스텝(홀로): 1박 깊게, 2�
 	return p
 end
 
-MOVES.clap = function(u, beat)
+MOVES.clap = function(u: number, beat: number): Pose
 	local p: Pose = {}
 	local clap = math.abs(s(u))
 	legs(p, 6, 6)
@@ -192,7 +192,7 @@ MOVES.clap = function(u, beat)
 	return p
 end
 
-MOVES.cheer = function(u, beat)
+MOVES.cheer = function(u: number, beat: number): Pose
 	local p: Pose = {}
 	local pump = (1 - c(u)) * 0.5
 	legs(p, 12 * pump, 12 * pump)
@@ -206,7 +206,7 @@ MOVES.cheer = function(u, beat)
 	return p
 end
 
-MOVES.wave = function(u, beat)
+MOVES.wave = function(u: number, beat: number): Pose
 	local p: Pose = {}
 	legs(p, 4, 4)
 	p.RightUpperArm = { -150, 0, 25 }
@@ -216,7 +216,7 @@ MOVES.wave = function(u, beat)
 	return p
 end
 
-MOVES.bow = function(u, beat)   -- 정중한 인사: 오른손 가슴, 왼팔 옆으로, 허리 숙임
+MOVES.bow = function(u: number, beat: number): Pose   -- 정중한 인사: 오른손 가슴, 왼팔 옆으로, 허리 숙임
 	local p: Pose = {}
 	local d = sin(math.min(1, (beat + u) / 2) * pi)
 	legs(p, 6 * d, 6 * d)
@@ -230,7 +230,7 @@ MOVES.bow = function(u, beat)   -- 정중한 인사: 오른손 가슴, 왼팔 �
 	return p
 end
 
-MOVES.salute = function(u, beat)
+MOVES.salute = function(u: number, beat: number): Pose
 	local p: Pose = {}
 	local a = ease(math.min(1, (beat + u) / 1))
 	legs(p, 0, 0)
@@ -242,7 +242,7 @@ MOVES.salute = function(u, beat)
 	return p
 end
 
-MOVES.toast = function(u, beat) -- 건배: 오른팔을 들어 올렸다 마시는 동작
+MOVES.toast = function(u: number, beat: number): Pose -- 건배: 오른팔을 들어 올렸다 마시는 동작
 	local p: Pose = {}
 	local t = (beat + u) / 4
 	local raise = if t < 0.4 then ease(t / 0.4) else if t < 0.6 then 1 else 1 - ease((t - 0.6) / 0.4)
@@ -255,7 +255,7 @@ MOVES.toast = function(u, beat) -- 건배: 오른팔을 들어 올렸다 마시�
 	return p
 end
 
-MOVES.stomp = function(u, beat) -- 바닥 구르기(하카·전사 춤 느낌의 힘 있는 발 구르기, 무릎 넓게)
+MOVES.stomp = function(u: number, beat: number): Pose -- 바닥 구르기(하카·전사 춤 느낌의 힘 있는 발 구르기, 무릎 넓게)
 	local p: Pose = {}
 	local left = beat % 2 == 0
 	local hit = math.max(0, 1 - u * 3)
