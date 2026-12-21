@@ -937,7 +937,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 			if string.match(asset, "_street_lamp$") and m:FindFirstChild("LampGlass", true) and ext.Y > 0.01 then
 				ratio = (if asset == "nagasaki_street_lamp" then 5 else 10) / ext.Y
 			elseif string.find(asset, "_stall_", 1, true) and m:FindFirstChild("Stall", true) then
-				ratio = 8 / axis
+				ratio = 6.5 / axis   -- 공방 앞 한 칸(기존 소품 3.2) 자리: 실측 8은 벽을 파고들어 6.5로 맞춤
 			elseif string.match(asset, "_plaza_center$") and m:FindFirstChild("Plaza", true) then
 				ratio = 18 / axis
 			end
