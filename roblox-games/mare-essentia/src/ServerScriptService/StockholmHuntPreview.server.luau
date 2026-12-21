@@ -1,7 +1,9 @@
 -- Explicit local verification entry only. Studio alone does not opt in.
 -- Set both attributes on ServerStorage in the running Studio server after
 -- asset load: MareStockholmPreviewUserId and MareStockholmPreviewRequest
--- (a fresh GUID). Clear either attribute to cancel. Never creates a remote,
+-- (a fresh GUID). Set UserId first, then the GUID to start the preview.
+-- Clear either attribute to cancel; use a different GUID for a fresh visit.
+-- Never creates a remote,
 -- gameplay receipt, approval or production route.
 local RunService = game:GetService("RunService")
 if not RunService:IsStudio() then return end
