@@ -538,6 +538,15 @@ if args.animal_quality_candidate:
                     offsets = []
                     protected = set()
                     longest = 0.0
+                    # 실제 원본의 스킨 가중치로 관절 전이부를 식별한다.
+                    # 종 이름이나 외형으로 뼈를 추측하지 않고 관절을 가로지르는 보정을 제한한다.
+                    deform = bm.verts.layers.deform.active
+                    bone_names = {bone.name for arm in arms for bone in arm.data.bones if bone.use_deform}
+                    bone_groups = {group.index for group in obj.vertex_groups if group.name in bone_names}
+                    rigged = any(mod.type == 'ARMATURE' for mod in obj.modifiers)
+                    joint_transition = 0
+                    joint_locked = 0
+                    joint_limits = []
                     for index, edge in enumerate(edges):
                         a, b = edge.verts
                         delta = b.co - a.co
@@ -549,7 +558,24 @@ if args.animal_quality_candidate:
                                  or not all(f.smooth for f in faces)
                                  or faces[0].material_index != faces[1].material_index
                                  or faces[0].normal.dot(faces[1].normal) < math.cos(math.radians(40)))
-                        if sharp or length <= 1e-9:
+                        joint_limit = 1.0
+                        if rigged:
+                            # 같은 뼈의 영향 비율이 낮은 변은 관절이 움직이는 연결부다.
+                            # 보정 거리만 줄이고 원본 뼈·가중치·키프레임은 변경하지 않는다.
+                            if deform is None or not bone_groups:
+                                joint_limit = 0.0
+                            else:
+                                wa = {k: v for k, v in a[deform].items() if k in bone_groups and v > 0}
+                                wb = {k: v for k, v in b[deform].items() if k in bone_groups and v > 0}
+                                sa, sb = sum(wa.values()), sum(wb.values())
+                                overlap = (sum(min(wa[k] / sa, wb[k] / sb) for k in wa.keys() & wb.keys())
+                                           if sa > 1e-9 and sb > 1e-9 else 0.0)
+                                # 강한 전이부는 완전히 고정, 같은 뼈의 표면은 원래 곡면 보정 유지.
+                                joint_limit = max(0.0, min(1.0, (overlap - 0.35) / 0.65)) ** 2
+                            joint_transition += int(joint_limit < 0.999)
+                            joint_locked += int(joint_limit <= 1e-9)
+                        joint_limits.append(joint_limit)
+                        if sharp or length <= 1e-9 or joint_limit <= 1e-9:
                             protected.update(edge.verts)
                             offsets.append(None)
                             continue
@@ -558,12 +584,13 @@ if args.animal_quality_candidate:
                                   - a.normal * delta.dot(a.normal)) / 8.0
                         if offset.length > length * 0.08:
                             offset = offset.normalized() * (length * 0.08)
-                        offsets.append(offset)
+                        offsets.append(offset * joint_limit)
                     protected_count = len(protected)
                     midpoints.balance()
                     split = bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1,
                                                       use_grid_fill=True, smooth=0.0)
                     curved = 0
+                    joint_limited_midpoints = 0
                     # 세분화는 기존 정점 객체 참조를 무효화한다. 새 분할 정점만 사용하고
                     # 중복 위치는 경계 찢어짐 방지를 위해 그대로 둔다.
                     for vertex in split['geom_split']:
@@ -576,10 +603,14 @@ if args.animal_quality_candidate:
                         if offset is not None and offset.length > 1e-9:
                             vertex.co += offset
                             curved += 1
+                            joint_limited_midpoints += int(joint_limits[matches[0][1]] < 0.999)
                     surface_measurements[obj.name] = {
                         'protectedOriginalVertices': protected_count,
                         'preservedOriginalVertices': original_count,
-                        'curvedMidpoints': curved}
+                        'curvedMidpoints': curved,
+                        'jointTransitionEdges': joint_transition,
+                        'jointLockedEdges': joint_locked,
+                        'jointLimitedMidpoints': joint_limited_midpoints}
                     bm.normal_update()
                     bm.to_mesh(obj.data)
                     obj.data.update()
