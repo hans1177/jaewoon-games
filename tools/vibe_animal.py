@@ -1757,6 +1757,7 @@ def build_quad(sp):
     tags = {}
     # torso: neck base (front) to rump (back); rounded rump, shoulder hump (panda) or pear shape (beaver)
     beaver = sp["name"] == "zoo_beaver"
+    wolf = sp["name"] == "pred_grey_wolf"
     st = []
     n_st = 22   # [디테일] 몸통 고리 18→22
     for i in range(n_st):
@@ -1777,7 +1778,14 @@ def build_quad(sp):
                 w *= 1.0 + 0.1 * math.sin(math.pi * t)
                 h *= 0.78
         sag = -0.08 * g * math.sin(math.pi * t)          # belly sags between the legs
-        st.append((Vector((0, y, z - 0.05 * g * t + sag * 0.3)), max(g * w, 0.02 * L), max(g * h, 0.02 * L)))
+        center_z = z - 0.05 * g * t + sag * 0.3
+        if wolf:
+            chest = math.exp(-((t - .24) / .22) ** 2)
+            waist = math.exp(-((t - .67) / .18) ** 2)
+            w *= .90 + .13 * chest - .24 * waist
+            h *= .92 + .20 * chest - .26 * waist
+            center_z += g * (.11 * waist - .06 * chest)
+        st.append((Vector((0, y, center_z)), max(g * w, 0.02 * L), max(g * h, 0.02 * L)))
     loft(bm, uv, tags, "body", st, 22, (0.0, 0.5, 0.0, 1.0))
     # head: rounded skull with a short muzzle
     hl = sp["head"] * L
@@ -1796,6 +1804,13 @@ def build_quad(sp):
             r *= math.sqrt(max(0.05, 1 - ((t - 0.8) / 0.2) ** 2))
         rise = 0.12 * hl * min(1, t / 0.45)
         st.append((Vector((0, y, hz + rise)), r * (1.1 if not beaver else 1.0), r * (0.98 if t > 0.35 else 0.78)))
+    if wolf:
+        # Nose, tapered rostrum, stop, brow, cheek and occiput in UV order.
+        profiles = (.12, .17, .21, .25, .35, .43, .46, .46, .42, .35, .23, .10)
+        heights = (.085, .105, .12, .14, .20, .29, .38, .41, .38, .32, .23, .10)
+        rise = (-.09, -.07, -.055, -.04, .015, .075, .11, .12, .11, .09, .06, .045)
+        st = [(Vector((0, hy0 + hl * (1 - i / 11), hz + rise[i] * hl)),
+               profiles[i] * hl, heights[i] * hl) for i in range(12)]
     loft(bm, uv, tags, "head", st, 16, (0.5, 0.75, 0.0, 1.0))
     # neck bridge between torso and head
     nb0, nb1 = Vector((0, P["neck_y"] - 0.02 * L, z)), Vector((0, hy0 + 0.05 * hl, hz + 0.05 * hl))
@@ -1808,6 +1823,12 @@ def build_quad(sp):
         er = sp["ears"] * L
         skull = hl * (0.5 if not beaver else 0.42)
         base = Vector((s * skull * 0.62, hy0 + 0.22 * hl, hz + 0.12 * hl + skull * 0.78))
+        if wolf:
+            base = Vector((s * hl * .24, hy0 + hl * .37, hz + hl * .37))
+            tube(bm, uv, [base, base + Vector((s * er * .15, 0, er * .48)),
+                           base + Vector((s * er * .24, -er * .18, er * 1.22))],
+                 [er * .56, er * .46, er * .07], (0.76, 0.08, 0.0, 0.19), 8, "ear" + side, tags)
+            continue
         tall = 1.9 if sp.get("ear_pointed") else 1.0     # 여우·사슴: 세운 긴 귀
         base = base + Vector((0, 0, er * (tall - 1) * 0.6))
         loft(bm, uv, tags, "ear" + side, [(base + Vector((0, 0.012 * L, 0)), er * 0.75, er * 0.7 * tall),
@@ -1824,7 +1845,14 @@ def build_quad(sp):
     er_ = max(0.012 * L, r_e * 0.14) * sp.get("eye_size", 1.0)
     for s in (-1, 1):
         ang = math.radians(28)
-        cen = Vector((s * r_e * 1.05 * math.cos(ang), ye, ze + r_e * 0.95 * math.sin(ang)))
+        if wolf:
+            a = te * 11 - 4
+            width = hl * (profiles[4] * (1-a) + profiles[5] * a)
+            height = hl * (heights[4] * (1-a) + heights[5] * a)
+            eye_z = hz + hl * (rise[4] * (1-a) + rise[5] * a)
+            cen = Vector((s * width * math.cos(ang), ye, eye_z + height * math.sin(ang)))
+        else:
+            cen = Vector((s * r_e * 1.05 * math.cos(ang), ye, ze + r_e * 0.95 * math.sin(ang)))
         tube(bm, uv, [cen - Vector((s * er_ * 0.5, 0, 0)), cen, cen + Vector((s * er_ * 0.35, 0, 0))], [er_ * 0.7, er_, er_ * 0.6],
              (0.5 + 0.25 * 0.31 - 0.002, 0.004, 0.378, 0.004), 8, "head", tags)
     HORN_UV = (0.76, 0.13, 0.2, 0.05)
@@ -1872,6 +1900,11 @@ def build_quad(sp):
                      knee.lerp(ankle, 0.5), ankle]
             radii = [rl * 0.9 * thigh, rl * thigh, rl * 0.98 * thigh, rl * 0.85, rl * 0.74, rl * 0.68 * sl ** 0.5,
                      rl * 0.58 * sl, rl * 0.55 * sl]
+            if wolf:
+                root = Vector((s * lx * .56, ly, z + .20 * g))
+                upper = [root, top, top.lerp(knee, .42), knee, knee.lerp(ankle, .50), ankle]
+                radii = [rl * 1.17, rl * (1.42 if front else 1.63), rl * 1.04,
+                         rl * .61, rl * .43, rl * .42]
             tube(bm, uv, upper, radii, (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=False)
             foot_len = foot_length(sp, front)
             tube(bm, uv, [ankle, Vector((s * lx * 1.05, ly + foot_len * 0.45, 0.03 * L)),
@@ -1883,6 +1916,12 @@ def build_quad(sp):
     if sp["tail"] == "paddle":   # flat scaly beaver tail
         st = [(Vector((0, ty - 0.02 * L - 0.3 * L * t, z * 0.5 - 0.05 * L * t)), 0.03 * L + 0.07 * L * math.sin(math.pi * min(1, t * 1.1)) ** 0.7,
                0.02 * L) for t in (i / 7 for i in range(8))]
+        loft(bm, uv, tags, "tail", st, 10, (0.9, 1.0, 0.0, 1.0))
+    elif wolf:
+        st = [(Vector((0, ty - .27 * L * t, z - L * (.17 * t + .08 * t * t))),
+               (.021 + .034 * math.sin(math.pi * t) ** .8) * L * (1 - .72 * t ** 3),
+               (.025 + .029 * math.sin(math.pi * t) ** .8) * L * (1 - .74 * t ** 3))
+              for t in (i / 8 for i in range(9))]
         loft(bm, uv, tags, "tail", st, 10, (0.9, 1.0, 0.0, 1.0))
     elif sp["tail"] == "brush":      # 여우·담비: 길고 풍성한 꼬리
         st = [(Vector((0, ty - 0.32 * L * t, z - 0.25 * L * t + 0.05 * L * t * t)),
