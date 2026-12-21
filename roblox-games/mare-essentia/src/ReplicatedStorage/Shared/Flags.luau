@@ -81,7 +81,7 @@ function Flags.build(parent, nationId, w, h)
 end
 
 -- [돛 문장] 기존 원화와 제한된 문장 기호만 그린다. 외부 입력 이미지나 신규 3D 파츠 없음.
-function Flags.drawSailDesign(parent, raw, defs, ids, preview, material, onSail)
+function Flags.drawSailDesign(parent, raw, defs, ids, preview, material, onSail, sails)
 	local design = defs.sanitizeSailDesign(raw)
 	if not design then return end
 	local function color(id)
@@ -139,6 +139,22 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material, onSail)
 		end
 	end
 	local fieldColor = if design.base == "original" then Color3.fromRGB(255, 245, 222) else color(design.base)
+	-- [낱돛 배치] sails = {{캔버스 x, 캔버스 y, 폭, 높이}, ...}: 합쳐진 돛 메시의 각 돛 위에 같은 문양을 그린다.
+	local hosts = { panel }
+	if sails and #sails > 0 then
+		hosts = {}
+		for k, sail in sails do
+			local host = Instance.new("Frame")
+			host.Name = "SailPanel_" .. k
+			host.BackgroundTransparency = 1
+			host.AnchorPoint = Vector2.new(.5, .5)
+			host.Position = UDim2.fromScale(sail[1], sail[2])
+			host.Size = UDim2.fromScale(sail[3] * .7, sail[4] * .55)
+			host.Parent = panel
+			table.insert(hosts, host)
+		end
+	end
+	for _, host in hosts do
 	for i, layer in design.layers do
 		if layer.target and layer.target ~= material then continue end
 		local artId = if layer.pattern == "anchor" then ids["Menu/chart_anchor"] elseif layer.pattern == "compass" then ids["Menu/chart_compass"] else nil
@@ -223,8 +239,9 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material, onSail)
 			aspect.AspectType = Enum.AspectType.FitWithinMaxSize
 			aspect.Parent = item
 			item.ZIndex = i + 1
-			item.Parent = panel
+			item.Parent = host
 		end
+	end
 	end
 	return panel
 end
@@ -325,7 +342,18 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 		local wide = if thinX then s.Z else s.X
 		if thin > math.min(wide, s.Y) * .35 then continue end
 		local faces = if thinX then {Enum.NormalId.Left,Enum.NormalId.Right} else {Enum.NormalId.Front,Enum.NormalId.Back}
+		-- 낱돛 위치(SailPanels, 메시 경계 비율)를 면별 캔버스 좌표로: 앞/오른쪽 면은 좌우가 뒤집힌다.
+		local okPanels, panelData = pcall(function() return require(script.Parent:WaitForChild("SailPanels", 2) :: any) end)
+		local rows = okPanels and type(panelData) == "table" and panelData[shipId] and panelData[shipId][material]
 		for _, face in faces do
+			local sails
+			if rows then
+				sails = {}
+				local mirrored = face == Enum.NormalId.Front or face == Enum.NormalId.Right
+				for _, r in rows do
+					table.insert(sails, { if mirrored then 1 - r[1] else r[1], 1 - r[2], r[3], r[4] })
+				end
+			end
 			local gui = Instance.new("SurfaceGui")
 			gui.Name = "MareSailDesign"
 			gui.Face = face
@@ -334,7 +362,7 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 			gui.LightInfluence = 1
 			gui.CanvasSize = Vector2.new(math.clamp(math.floor(256 * wide / math.max(s.Y, .01)), 64, 512), 256)
 			gui.Parent = piece
-			Flags.drawSailDesign(gui, design, defs, ids, false, material, true)
+			Flags.drawSailDesign(gui, design, defs, ids, false, material, true, sails)
 		end
 		count += 1
 	end
