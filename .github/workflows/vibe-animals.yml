@@ -40,6 +40,8 @@ jobs:
           sparse-checkout: |
             tools/vibe_animal.py
             tools/vibe_animal_stage.py
+            tools/vibe_monster_stage.py
+            roblox-games/mare-essentia/assets/monsters/*.json
             roblox-games/mare-essentia/assets-registered.json
             roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md
             roblox-games/mare-essentia/assets/inbox-hold/Animals/*.json
@@ -114,6 +116,9 @@ jobs:
         run: |
           set -euo pipefail
           staged=$(python3 tools/vibe_animal_stage.py "$RUNNER_TEMP/animals" "$GITHUB_RUN_ID" "$(git rev-parse HEAD)")
+          # 몹 지시서(포식동물·거대 곤충·신화) pred_/insect_/myth_ 는 Monsters 원본으로
+          staged="$staged $(python3 tools/vibe_monster_stage.py "$RUNNER_TEMP/animals" "$GITHUB_RUN_ID" "$(git rev-parse HEAD)")"
+          staged="$(echo $staged)"
           if [ -z "$staged" ]; then echo "VIBE_ANIMAL_SUBMIT_NOTHING_NEW"; exit 0; fi
           branch="mare-dropbox-inbox-${GITHUB_RUN_ID}"
           python3 - "$branch" "$(git rev-parse HEAD)" <<'PY'
@@ -128,7 +133,8 @@ jobs:
                   raise SystemExit("VIBE_SUBMIT_API_FAILED " + path + " " + r.stderr[-300:])
               return json.loads(r.stdout)
           changed = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all", "--",
-                                             "roblox-games/mare-essentia/assets/inbox-hold/Animals"], text=True).splitlines()
+                                             "roblox-games/mare-essentia/assets/inbox-hold/Animals",
+                                             "roblox-games/mare-essentia/assets/monsters"], text=True).splitlines()
           entries = []
           for line in changed:
               path = line[3:].strip().strip('"')

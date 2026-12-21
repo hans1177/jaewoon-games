@@ -1664,6 +1664,32 @@ def quad_texture(sp, res=1024):
         if sp.get("tail_tip"):
             tlcol = np.where(tlcol_tip[..., None], c("tail_tip"), tlcol)
     col = np.where((ua < 0.5)[..., None], tcol, np.where((ua < 0.75)[..., None], hcol, np.where((ua < 0.9)[..., None], lcol, tlcol)))
+    # [포식동물 무늬] 줄무늬(호랑이)·꽃무늬(재규어·표범·구름표범)·반점(하이에나·서벌·오셀롯) — 몸통·머리·다리·꼬리 공통 좌표에 그린다
+    pat = sp.get("coat")
+    if pat:
+        ink = c("dark")
+        bodyish = ua < 0.9
+        if pat == "stripes":
+            wave = np.sin(v * 2 * np.pi * sp.get("coat_n", 14) + 2.2 * np.sin(ua * 40) + 3 * blot)
+            mark = (wave > 0.72 - 0.25 * (1 - up)) & bodyish & (up > 0.2)
+        elif pat in ("rosettes", "clouds"):
+            n = sp.get("coat_n", 18)
+            jit = smooth(rng.normal(0, 1, (res, res)), 4) * 0.12
+            gu, gv = ua * n * 1.6 + jit, v * n + np.floor(ua * n * 1.6) * 0.5 + jit
+            d = np.hypot((gu % 1) - 0.5, (gv % 1) - 0.5)
+            mark = ((d > (0.24 if pat == "rosettes" else 0.18)) & (d < (0.34 if pat == "rosettes" else 0.42))) & bodyish
+        else:   # spots
+            n = sp.get("coat_n", 20)
+            jit = smooth(rng.normal(0, 1, (res, res)), 4) * 0.15
+            d = np.hypot(((ua * n * 1.6 + jit) % 1) - 0.5, ((v * n + np.floor(ua * n * 1.6) * 0.5 + jit) % 1) - 0.5)
+            mark = (d < 0.2 + 0.05 * blot) & bodyish & (up > 0.15)
+        if pat == "rosettes":
+            hcolmask = ((d < 0.24) & bodyish)[..., None]
+            col = np.where(hcolmask, col * 0.84, col)
+        col = np.where(mark[..., None], ink, col)
+    if sp.get("ear_tufts"):     # 스라소니·카라칼: 검은 귀끝 털
+        tuft = (ua >= 0.75) & (ua < 0.84) & (v < 0.04)
+        col = np.where(tuft[..., None], c("dark"), col)
     furry = (ua < 0.9) & ~nose & ~eye
     col = np.where(furry[..., None], col * (1 + 0.07 * hair[..., None]), col)
     height = np.where(furry, 0.45 * hair, 0.1 * fine)
@@ -1863,6 +1889,10 @@ def build_quad(sp):
                0.03 * L + 0.05 * L * math.sin(math.pi * min(1, t * 1.05)) ** 0.6, 0.03 * L + 0.05 * L * math.sin(math.pi * min(1, t * 1.05)) ** 0.6)
               for t in (i / 7 for i in range(8))]
         loft(bm, uv, tags, "tail", st, 10, (0.9, 1.0, 0.0, 1.0))
+    elif sp["tail"] == "cat":        # 고양이과·늑대: 긴 꼬리(끝이 살짝 들림)
+        st = [(Vector((0, ty - 0.5 * L * t, z - 0.3 * L * t + 0.12 * L * t * t)), 0.03 * L * (1 - 0.35 * t) * sp.get("tail_w", 1.0),
+               0.03 * L * (1 - 0.35 * t) * sp.get("tail_w", 1.0)) for t in (i / 9 for i in range(10))]
+        loft(bm, uv, tags, "tail", st, 8, (0.9, 1.0, 0.0, 1.0))
     elif sp["tail"] == "lizard":     # 이구아나·카멜레온: 길게 가늘어지는 꼬리(카멜레온은 끝이 말림)
         curl = sp.get("curl", 0.0)
         st = []
@@ -1917,7 +1947,7 @@ def build_quad_rig(sp, cz):
         base = (s * skull * 0.62, hy0 + 0.22 * hl, hz + 0.12 * hl + skull * 0.78)
         bone(f"Ear_{side}", base, (base[0] + s * 0.02 * L, base[1], base[2] + sp["ears"] * L * 1.3), "Head")
     ty = P["rump_y"] - 0.02 * L
-    tl = {"paddle": 0.32 * L, "brush": 0.4 * L, "tuft": 0.28 * L, "lizard": 0.55 * L}.get(sp["tail"], 0.08 * L)
+    tl = {"paddle": 0.32 * L, "brush": 0.4 * L, "tuft": 0.28 * L, "lizard": 0.55 * L, "cat": 0.5 * L}.get(sp["tail"], 0.08 * L)
     tz0 = z * 0.5 if sp["tail"] == "paddle" else z + 0.02 * L
     for k in range(4):
         a = Vector((0, ty - tl * k / 4, tz0 - 0.04 * L * k / 4))
@@ -2375,9 +2405,11 @@ CRUSTS.update({
 })
 
 
-def _quad(length, leg, head, snout, ears, tail, girth, fur, dark, nose, sci, **kw):
-    return dict(length=length, height=0, leg=leg, head=head, snout=snout, ears=ears, tail=tail, girth=girth, fur=fur, dark=dark,
-                nose=nose, teeth=kw.pop("teeth", None), plan="quad", scientific=sci, **kw)
+def _quad(length, leg, head, snout, ears, tail_kind, girth, fur, dark, nose, sci, **kw):
+    d = dict(length=length, height=0, leg=leg, head=head, snout=snout, ears=ears, tail=tail_kind, girth=girth, fur=fur, dark=dark,
+             nose=nose, teeth=None, plan="quad", scientific=sci)
+    d.update(kw)     # 묶음 기본값(CAT·DOG 등)의 tail 등은 키워드가 이긴다
+    return d
 
 
 QUADS.update({
@@ -2436,6 +2468,110 @@ QUADS.update({
     "zoo_chameleon": _quad(1.6, .14, .2, .04, .006, "lizard", .09, (110, 170, 70), (70, 120, 50), (60, 80, 40),
                            "Furcifer pardalis (panther chameleon)", muzzle=.1, curl=1.0, belly=(230, 200, 90), legs_c=(100, 150, 70),
                            shoulder=.2, scaly=True),
+})
+
+
+
+
+# [몹 지시서 REGIONAL_PREDATOR_BRIEF 실제 포식동물] Monsters/pred_<종> — 카드 id를 새로 만들지 않는다(지시서), 관찰·현장 조우용 몬스터 원본.
+CAT = dict(tail="cat", muzzle=.18, ear_pointed=True, slender=.85, limb=.32)
+DOG = dict(tail="brush", muzzle=.42, ear_pointed=True, slender=.8, limb=.28)
+BEAR = dict(tail="stub", muzzle=.32, shoulder=.28, limb=.5)
+CROC = dict(tail="lizard", muzzle=.62, wide=1.35, scaly=True, limb=.5, eye_size=1.4)
+MUST = dict(tail="brush", muzzle=.25, ear_pointed=False, limb=.34)
+_PRED_QUADS = {
+    "pred_grey_wolf": _quad(4.0, .27, .22, .08, .055, "brush", .11, (128, 122, 112), (60, 56, 52), (24, 22, 20), "Canis lupus (grey wolf)",
+                            **dict(DOG, belly=(206, 200, 188), muzzle_c=(220, 214, 200), fore=(150, 142, 128))),
+    "pred_iberian_lynx": _quad(2.6, .26, .2, .05, .06, "stub", .11, (184, 140, 92), (40, 32, 26), (40, 30, 26), "Lynx pardinus (Iberian lynx)",
+                               **dict(CAT, tail="stub", coat="spots", coat_n=26, ear_tufts=True, belly=(232, 222, 200))),
+    "pred_clouded_leopard": _quad(3.2, .18, .2, .055, .035, "cat", .11, (176, 150, 110), (52, 44, 36), (40, 32, 28),
+                                  "Neofelis diardi (Sunda clouded leopard)", **dict(CAT, coat="clouds", coat_n=9, tail_w=1.3, belly=(214, 204, 180))),
+    "pred_spotted_hyena": _quad(3.4, .26, .24, .07, .045, "stub", .14, (176, 150, 108), (52, 42, 32), (30, 24, 22),
+                                "Crocuta crocuta (spotted hyena)", **dict(DOG, tail="tuft", shoulder=.3, coat="spots", coat_n=14, ear_pointed=False)),
+    "pred_brown_bear": _quad(4.6, .22, .2, .07, .035, "stub", .2, (110, 78, 50), (70, 50, 34), (30, 24, 20), "Ursus arctos (coastal brown bear)",
+                             **dict(BEAR, belly=(96, 68, 44))),
+    "pred_dingo": _quad(3.2, .26, .22, .075, .055, "brush", .1, (206, 150, 82), (60, 44, 30), (30, 24, 20), "Canis dingo (dingo)",
+                        **dict(DOG, belly=(240, 226, 196), tail_tip=(246, 240, 228), muzzle_c=(236, 220, 190))),
+    "pred_wolverine": _quad(2.4, .14, .2, .06, .03, "brush", .13, (70, 50, 36), (40, 30, 24), (24, 20, 18), "Gulo gulo (wolverine)",
+                            **dict(MUST, fore=(66, 48, 34), belly=(64, 46, 34))),
+    "pred_golden_jackal": _quad(2.6, .26, .21, .07, .06, "brush", .09, (190, 150, 96), (70, 56, 40), (30, 24, 20), "Canis aureus (golden jackal)",
+                                **dict(DOG, belly=(232, 218, 190))),
+    "pred_wildcat": _quad(1.8, .2, .2, .045, .05, "cat", .1, (150, 136, 112), (50, 44, 38), (40, 32, 30), "Felis silvestris (European wildcat)",
+                          **dict(CAT, coat="stripes", coat_n=10, tail_w=1.5, belly=(210, 196, 170))),
+    "pred_pine_marten": _quad(1.6, .12, .2, .06, .05, "brush", .1, (110, 74, 44), (60, 40, 26), (24, 20, 18), "Martes martes (pine marten)",
+                              **dict(MUST, ear_pointed=True, fore=(232, 196, 110))),
+    "pred_least_weasel": _quad(0.9, .1, .2, .05, .04, "brush", .08, (150, 100, 56), (80, 54, 32), (24, 20, 18), "Mustela nivalis (least weasel)",
+                               **dict(MUST, belly=(244, 238, 226), tail_w=0.6)),
+    "pred_snow_leopard": _quad(3.2, .2, .2, .05, .035, "cat", .11, (210, 206, 196), (70, 70, 72), (60, 54, 52), "Panthera uncia (snow leopard)",
+                               **dict(CAT, coat="rosettes", coat_n=16, tail_w=1.6, belly=(236, 234, 228))),
+    "pred_dhole": _quad(2.8, .25, .21, .07, .05, "brush", .1, (184, 92, 44), (50, 36, 28), (30, 24, 20), "Cuon alpinus (dhole)",
+                        **dict(DOG, belly=(232, 210, 180), tail_tip=(40, 30, 26))),
+    "pred_leopard_cat": _quad(1.6, .2, .2, .045, .05, "cat", .09, (196, 160, 104), (40, 32, 26), (40, 30, 26),
+                              "Prionailurus bengalensis (leopard cat)", **dict(CAT, coat="spots", coat_n=22, belly=(236, 228, 210))),
+    "pred_sloth_bear": _quad(3.6, .2, .2, .07, .04, "stub", .18, (36, 32, 30), (24, 22, 20), (170, 150, 130), "Melursus ursinus (sloth bear)",
+                             **dict(BEAR, muzzle_c=(190, 170, 150), fore=(30, 28, 26))),
+    "pred_arabian_leopard": _quad(3.2, .22, .2, .05, .04, "cat", .1, (214, 186, 140), (52, 42, 34), (40, 32, 28),
+                                  "Panthera pardus nimr (Arabian leopard)", **dict(CAT, coat="rosettes", coat_n=22, belly=(240, 232, 214))),
+    "pred_african_wild_dog": _quad(3.0, .28, .21, .07, .075, "brush", .1, (140, 110, 70), (30, 26, 22), (24, 20, 18),
+                                   "Lycaon pictus (African wild dog)", **dict(DOG, coat="clouds", coat_n=6, tail_tip=(244, 240, 230))),
+    "pred_serval": _quad(2.4, .33, .17, .045, .075, "cat", .09, (212, 170, 96), (30, 26, 22), (40, 30, 26), "Leptailurus serval (serval)",
+                         **dict(CAT, coat="spots", coat_n=16, tail_w=0.9, belly=(240, 230, 206))),
+    "pred_caracal": _quad(2.4, .27, .19, .045, .07, "cat", .1, (184, 120, 70), (30, 26, 22), (40, 30, 26), "Caracal caracal (caracal)",
+                          **dict(CAT, ear_tufts=True, tail_w=0.9, belly=(236, 226, 206))),
+    "pred_honey_badger": _quad(2.0, .12, .2, .06, .02, "stub", .13, (40, 36, 34), (30, 28, 26), (24, 22, 20), "Mellivora capensis (honey badger)",
+                               **dict(MUST, tail="stub", fore=(226, 222, 212))),
+    "pred_puma": _quad(3.6, .24, .19, .05, .04, "cat", .11, (180, 140, 98), (60, 48, 38), (40, 32, 28), "Puma concolor (puma)",
+                       **dict(CAT, tail_w=1.3, belly=(232, 220, 200), muzzle_c=(236, 228, 214))),
+    "pred_black_bear": _quad(3.8, .22, .2, .07, .04, "stub", .18, (36, 32, 30), (26, 24, 22), (30, 24, 20), "Ursus americanus (American black bear)",
+                             **dict(BEAR, shoulder=.1, muzzle_c=(170, 140, 104))),
+    "pred_coyote": _quad(2.8, .27, .21, .07, .06, "brush", .09, (160, 134, 104), (70, 60, 50), (30, 24, 20), "Canis latrans (coyote)",
+                         **dict(DOG, belly=(226, 214, 192), tail_tip=(40, 34, 30))),
+    "pred_american_badger": _quad(2.2, .1, .2, .06, .025, "stub", .14, (140, 126, 110), (50, 44, 40), (24, 20, 18), "Taxidea taxus (American badger)",
+                                  **dict(MUST, tail="stub", wide=1.3, muzzle_c=(240, 236, 228))),
+    "pred_river_otter": _quad(2.6, .08, .18, .05, .015, "lizard", .09, (96, 70, 48), (60, 44, 32), (24, 20, 18), "Lontra canadensis (North American river otter)",
+                              **dict(MUST, belly=(150, 120, 92), muzzle_c=(170, 150, 126))),
+    "pred_ocelot": _quad(2.2, .2, .19, .045, .045, "cat", .1, (200, 160, 100), (36, 30, 24), (40, 30, 26), "Leopardus pardalis (ocelot)",
+                         **dict(CAT, coat="clouds", coat_n=12, belly=(240, 232, 214))),
+    "pred_giant_otter": _quad(3.6, .08, .18, .05, .015, "lizard", .1, (86, 62, 44), (52, 38, 28), (24, 20, 18), "Pteronura brasiliensis (giant otter)",
+                              **dict(MUST, fore=(220, 200, 170))),
+    "pred_bush_dog": _quad(1.8, .12, .22, .06, .035, "stub", .11, (120, 78, 44), (60, 40, 26), (24, 20, 18), "Speothos venaticus (bush dog)",
+                           **dict(DOG, tail="stub", ear_pointed=False, fore=(190, 140, 84))),
+    "pred_culpeo": _quad(2.6, .25, .22, .08, .06, "brush", .09, (176, 120, 76), (60, 54, 50), (30, 24, 20), "Lycalopex culpaeus (culpeo)",
+                         **dict(DOG, belly=(226, 210, 186), tail_tip=(40, 34, 30), fore=(150, 140, 130))),
+    "pred_spotted_quoll": _quad(1.6, .12, .22, .06, .05, "cat", .09, (110, 70, 46), (240, 236, 228), (40, 30, 26),
+                                "Dasyurus maculatus (spotted-tailed quoll)", **dict(CAT, coat="spots", coat_n=12, muzzle=.35, tail_w=0.8)),
+    "pred_nile_crocodile": _quad(8.0, .07, .28, .05, .004, "lizard", .09, (96, 100, 66), (60, 62, 44), (40, 40, 30),
+                                 "Crocodylus niloticus (Nile crocodile)", **dict(CROC, belly=(206, 196, 150))),
+    "pred_american_alligator": _quad(7.0, .07, .27, .06, .004, "lizard", .09, (52, 56, 46), (30, 32, 28), (30, 30, 26),
+                                     "Alligator mississippiensis (American alligator)", **dict(CROC, belly=(190, 186, 160))),
+    "pred_saltwater_crocodile": _quad(9.0, .07, .28, .05, .004, "lizard", .09, (110, 108, 76), (66, 64, 46), (40, 40, 30),
+                                      "Crocodylus porosus (saltwater crocodile)", **dict(CROC, belly=(214, 206, 168))),
+    "pred_black_caiman": _quad(7.0, .07, .27, .055, .004, "lizard", .09, (40, 40, 36), (24, 24, 22), (24, 24, 22),
+                               "Melanosuchus niger (black caiman)", **dict(CROC, belly=(180, 174, 140), coat="stripes", coat_n=8)),
+}
+for _k, _v in _PRED_QUADS.items():
+    _v.setdefault("legs_c", tuple(int(c * 0.9) for c in _v["fur"]))   # 다리는 털색 기본(검은 다리 방지)
+QUADS.update(_PRED_QUADS)
+BIRDS.update({
+    "pred_harpy_eagle": _bird(3.2, 6.4, .1, .7, .2, "broad", "talon", (238, 236, 230), (60, 62, 66), (150, 152, 156), (64, 66, 70),
+                              (30, 30, 34), (70, 72, 76), (40, 40, 44), (226, 190, 70), (120, 80, 40), "Harpia harpyja (harpy eagle)"),
+    "pred_eagle_owl": _bird(2.4, 5.0, .06, .7, .14, "broad", "talon", (196, 146, 84), (120, 84, 50), (150, 104, 62), (126, 88, 54),
+                            (70, 50, 32), (120, 84, 50), (40, 36, 32), (200, 170, 120), (240, 130, 30), "Bubo bubo (Eurasian eagle-owl)"),
+    "pred_secretary_bird": _bird(3.0, 6.6, .08, .6, .5, "broad", "talon", (236, 236, 232), (180, 184, 188), (200, 204, 208), (170, 174, 178),
+                                 (24, 24, 26), (30, 30, 32), (60, 60, 64), (230, 160, 110), (90, 70, 50),
+                                 "Sagittarius serpentarius (secretarybird)", neck=.12),
+    "pred_wedge_tailed_eagle": _bird(3.2, 7.2, .1, .6, .18, "broad", "talon", (60, 46, 34), (50, 38, 28), (70, 54, 40), (54, 42, 30),
+                                     (30, 24, 20), (60, 46, 34), (226, 214, 190), (226, 214, 190), (120, 80, 40), "Aquila audax (wedge-tailed eagle)"),
+})
+SPECIES.update({
+    "pred_southern_african_python": dict(SPECIES["am_anaconda"], like="am_anaconda", length=7.0, back=(120, 100, 70), flank=(150, 128, 92),
+                                         belly=(220, 206, 170), accent=(50, 36, 24), scientific="Python natalensis (southern African rock python)"),
+    "pred_eastern_brown_snake": dict(SPECIES["am_anaconda"], like="zoo_sea_snake", length=3.0, blotches=False, back=(130, 96, 60),
+                                     flank=(150, 112, 72), belly=(214, 196, 150), accent=(90, 64, 40), scientific="Pseudonaja textilis (eastern brown snake)"),
+    "pred_longfin_eel": dict(SPECIES["am_anaconda"], like="zoo_sea_snake", length=3.0, blotches=False, back=(60, 64, 46), flank=(90, 92, 70),
+                             belly=(190, 186, 160), accent=(40, 40, 30), scientific="Anguilla dieffenbachii (New Zealand longfin eel)"),
+    "pred_australian_fur_seal": dict(SPECIES["zoo_seal"], like="zoo_dugong", length=7.0, back=(90, 76, 60), flank=(116, 98, 78),
+                                     belly=(150, 130, 104), scientific="Arctocephalus pusillus doriferus (Australian fur seal)"),
 })
 
 

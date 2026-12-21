@@ -152,7 +152,7 @@ const vibeFieldManifestCache = {};
 async function vibeFieldManifest(dir = 'terrain') {
   if (vibeFieldManifestCache[dir]) return vibeFieldManifestCache[dir];
   const found = vibeFieldManifestCache[dir] = {};
-  const pattern = dir === 'naval' ? /^(?:sea_[a-z0-9_]+_far|refitkit_[a-z0-9_]+)\.glb$/ : dir === 'town' ? /^[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+)\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
+  const pattern = dir === 'monsters' ? /^(?:pred|insect|myth)_[a-z0-9_]+\.glb$/ : dir === 'naval' ? /^(?:sea_[a-z0-9_]+_far|refitkit_[a-z0-9_]+)\.glb$/ : dir === 'town' ? /^[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+)\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
   const maxTriangles = dir === 'town' ? 1500 : 2500;
   try {
     const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-field-manifest.json'), 'utf8'));
@@ -3020,7 +3020,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04"
     };
     const ownerApprovedMonster = kind === 'Monsters' && Object.hasOwn(ownerApprovedMonsterHashes, f);
-    const ownerOriginalBoss = kind === 'Monsters' && (ownerApprovedMonster || ['boss_g47.glb','boss_g48.glb','umibozu_apparition.glb'].includes(f));
+    // [바이브 몹] 2026-12-22 몹 지시서(포식동물·거대 곤충·신화): 생성기 매니페스트의 정확한 해시만 기존 보스 원본 경로로 받는다.
+    const vibeMonsterEntry = kind === 'Monsters' && /^(?:pred|insect|myth)_[a-z0-9_]+\.glb$/.test(f) ? (await vibeFieldManifest('monsters'))[f] || null : null;
+    const ownerOriginalBoss = kind === 'Monsters' && (ownerApprovedMonster || !!vibeMonsterEntry || ['boss_g47.glb','boss_g48.glb','umibozu_apparition.glb'].includes(f));
     const image = kind === 'Menu' || kind === 'Goods' || kind === 'Portraits' || kind === 'CardArt' || kind === 'Materials';
     if (image && modelsOnly) continue;
     if (image ? !['.png', '.jpg', '.jpeg'].includes(ext) : ext !== '.glb' && ext !== '.fbx') continue;
@@ -3128,6 +3130,12 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         || proof.commercialUseAllowed !== true || proof.bytes !== bytes.length
         || proof.sourceSha256 !== crypto.createHash('sha256').update(bytes).digest('hex')) {
         throw new Error('MARE_OWNER_BOSS_ORIGINAL_PROOF_INVALID:' + f);
+      }
+      if (vibeMonsterEntry && (proof.source !== 'vibe-monster-generator' || proof.ownerDirective !== '2026-12-22-vibe-monster-generator'
+        || proof.sourceSha256 !== vibeMonsterEntry.sha256 || proof.sourceGitBlobSha1 !== vibeMonsterEntry.gitBlobSha1
+        || proof.bytes !== vibeMonsterEntry.bytes || blockedHashes.has(proof.sourceSha256))) {
+        console.log('MARE_VIBE_MONSTER_MANIFEST_MISMATCH', f);
+        continue;
       }
       if (ownerApprovedMonster) {
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');

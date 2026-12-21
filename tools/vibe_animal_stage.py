@@ -56,7 +56,7 @@ def main():
         r = json.loads(report_path.read_text())
         sid = r.get("species")
         ident = NAMES.get(sid) or r.get("scientific")   # 새 종은 생성기 보고서의 학명을 쓴다
-        if not sid or r.get("problems") or not ident:
+        if not sid or r.get("problems") or not ident or sid.startswith(("pred_", "insect_", "myth_")):   # 몬스터는 vibe_monster_stage.py
             continue
         name = sid + ".glb"
         key = "Animals/" + sid
