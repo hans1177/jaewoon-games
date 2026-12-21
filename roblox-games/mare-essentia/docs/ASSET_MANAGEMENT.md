@@ -94,6 +94,12 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 2026-12-21 오너 후속 품질 향상·입고 지시에 따라 오랑우탄과 바바리원숭이의 기존 자체 원본을 형식·해부학 표면·종별 털/얼굴 컬러/노멀/거칠기 아틀라스로 가공한 정확한 두 해시만 공개 검수 대상으로 교체한다. 이전 원본·파생 계보는 증빙과 Git 이력에 보존하며, 시각 검수 및 Roblox 등록·사용권 확인은 기존 절차에서 수행한다.
 
+2026-12-21 오너 후속 지시 — 미등록 보류 동물 수정·재입고 및 향후 자동 교체 허용. 기존 공개 검수 승인 키의 실제 자체 제작 원본만 대상으로 한다. 동일 키·정확한 이전 원본/증빙 해시·실제 수정 결과를 대조하고, 작업자가 기존 PR에서 해당 키의 GLB/증빙 및 아래 정확한 해시를 함께 갱신한다. 예전 해시와 계보를 증빙에 보존하고 등록·시각 승인 값을 승계하지 않는다. 이미 발급된 번호가 있는 자산·차단·권리 불명·다른 종/키·출처 미확인 후보는 자동 교체 제외한다. 개별 재입고 확인을 반복하지 않되 기존 원본 검수·중앙 보안·등록·사용권 검증을 유지한다. 이 지시는 기존 PR 기반 교체 권한이며 별도 자동 등록 승인이나 Dropbox 덮어쓰기 권한이 아니다. 소라게는 기존 5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42에서 삼각면 4060→2800으로 가공한 c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade만 공개 검수 대상으로 교체한다.
+
+동일 키 수정본의 원본은 현재 보류 폴더의 등록되지 않는 `<이름>.glb.<이전 SHA-256>.original` 및 동일 이름의 `.license.json`에 정확한 원본 바이트/증빙을 보존한다. 기존 출처 검사는 수정본의 `originalFiles[].archivePath`, 아래 보존 원본 해시 및 본판의 실제 보관 바이트·권리를 대조한다. 이 이전 해시 목록은 공개 검수 신규 대상이나 등록 승인이 아니다. 해당 파일은 등록용 GLB로 해석하지 않는다.
+
+- 이전 수정 원본 `Animals/zoo_crab_hermit` `5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42`
+
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
 - `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
 - `Animals/am_beaver` `76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9`
@@ -168,7 +174,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_barracuda` `0ce124d573940d65efdd14c57b17b2f06a045e3c801693168d8836cd59227349`
 - `Animals/zoo_mackerel` `d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3`
 - `Animals/zoo_flying_fish` `3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a`
-- `Animals/zoo_crab_hermit` `5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42`
+- `Animals/zoo_crab_hermit` `c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade`
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->
 
 #### 자체 제작 가축 등록 (중앙 619 예외)
