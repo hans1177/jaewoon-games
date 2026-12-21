@@ -87,6 +87,33 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction') local x=r:InvokeServer('SetCaptainRoomStyle',{category='outfitDye',key='odye_crimson'}) task.wait(2.5) local o=game.Players.LocalPlayer.Character:FindFirstChild('CaptainOutfit') return 'OUTFIT_DYE ok='..tostring(x and x.ok)..' msg='..tostring(x and x.message)..' attr='..tostring(o and o:GetAttribute('MareOutfitDye'))"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local root=c and c:FindFirstChild('HumanoidRootPart') local cam=workspace.CurrentCamera pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) if root then cam.CameraType=Enum.CameraType.Scriptable local f=root.CFrame local eye=f.Position+f.LookVector*7+f.RightVector*2.4499999999999997+Vector3.new(0,1.2,0) cam.CFrame=CFrame.lookAt(eye,f.Position+Vector3.new(0,0.72,0)) end return 'CAM full'"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "outfit-harbor-crimson"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction') local x=r:InvokeServer('SetCaptainRoomStyle',{category='outfitDye',key='default'}) task.wait(1) return 'OUTFIT_UNDYE ok='..tostring(x and x.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction') local x=r:InvokeServer('EquipWardrobe',{id='admiral_dress'}) task.wait(2.5) local c=game.Players.LocalPlayer.Character local s=r:InvokeServer('State',{}) local w=s and s.view and s.view.wardrobe local own='' if w and w.Entries then for _,e in ipairs(w.Entries) do own=own..e.id..'='..tostring(e.owned)..'/'..tostring(e.canEquip)..' ' end end return 'OUTFIT admiral_dress ok='..tostring(x and x.ok)..' msg='..tostring(x and x.message)..' worn='..tostring(c and c:GetAttribute('MareWardrobeEquipped'))..' '..own"
  },
  {

@@ -179,6 +179,14 @@ local function schoolControls(gui, offer, send)
 	local cargo = if offer.cargoChoice == true then button("SchoolCargo", 0.33, 0.34) else nil
 	if cargo then cargo.Text, cargo.Visible = "생선 적재", false end
 	local control = { status = offer, busy = false, stopped = false }
+	-- A tap requests only a local steering target, never a fishing action or reward.
+	function control:selectSteerSide(direction)
+		if self.status.manualOnly and self.status.stage == "active" and self.seenAt
+			and not (self.stopped or self.silent or self.finishUntil or self.timedOut)
+			and workspace:GetServerTimeNow() < self.status.untilTime then
+			self.steerSide = direction
+		end
+	end
 	local lane, intent, side, pace
 	local function finish(confirmed, message)
 		if not offer.manualOnly or control.silent then control.stopped = true; return end
@@ -188,6 +196,7 @@ local function schoolControls(gui, offer, send)
 	local function request(verb, chosen, speed, use, netId)
 		if control.busy or control.stopped or control.finishUntil or not gui.Parent
 			or os.clock() < (control.retryAt or 0) then return end
+		if verb == "leave" then control.steerSide = nil end
 		control.busy = true
 		control.sent = (control.sent or 0) + 1
 		local sent = control.sent
@@ -320,7 +329,7 @@ local function schoolControls(gui, offer, send)
 		else
 			local big = if r.largeSide < 0 then "왼쪽" else "오른쪽"
 			local small = if r.largeSide > 0 then "왼쪽" else "오른쪽"
-			signal = if r.manualOnly then big .. " 큰 떼 / " .. small .. " 작은 떼 · 좌우 버튼을 길게 누르거나 조타 막대를 끌어요."
+			signal = if r.manualOnly then big .. " 큰 떼 / " .. small .. " 작은 떼 · ◀ ▶를 한 번 눌러 조타하거나 막대를 끌어요."
 				else big .. " 큰 떼: 가속 · " .. small .. " 작은 떼: 서행. 먼저 원하는 쪽으로 조타하세요."
 			local large = lane == r.largeSide
 			if lane then intent, side, pace = "lead", lane, if large then "fast" else "steady" end
@@ -1954,6 +1963,17 @@ function VoyageScene.play(info)
 				whale.schoolWhale, plume.schoolWhale, mist.schoolWhale = true, true, true
 				school = schoolControls(gui, offer, info.fishSchoolAction)
 				school.whale, school.plume, school.mist = whale, plume, mist
+				if offer.manualOnly then
+					table.insert(helmConns, UserInputService.WindowFocusReleased:Connect(function()
+						school.steerSide = nil
+					end))
+					for side, button in sideBtns do
+						local direction = if side == "l" then -1 else 1
+						button.Activated:Connect(function()
+							if not autoRing then school:selectSteerSide(direction) end
+						end)
+					end
+				end
 			else
 				-- Unavailable model never produces an interactive or fake whale.
 				plume.m:Destroy(); mist.m:Destroy()
@@ -2313,8 +2333,15 @@ function VoyageScene.play(info)
 					end
 				end
 			end
+			if school and school.steerSide and (autoRing or not schoolHold or school.finishUntil or school.timedOut
+				or dragTarget or push * school.steerSide < 0 or floatPush ~= 0) then
+				school.steerSide = nil
+			end
 			if dragTarget then
 				push = math.clamp((dragTarget - lat) * 3, -1, 1)
+			elseif push == 0 and school and school.steerSide then
+				-- Keep the same ship physics and lane threshold; the player still leads, casts and recalls.
+				push = math.clamp((school.steerSide * 0.82 - lat) * 3, -1, 1)
 			elseif push == 0 and trackTarget ~= nil then
 				-- A deliberate approach tap moves the same ship/lateral helm as the existing controls.
 				push = math.clamp((trackTarget - lat) * 3, -1, 1)

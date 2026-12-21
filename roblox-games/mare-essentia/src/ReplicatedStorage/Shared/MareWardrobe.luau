@@ -64,6 +64,27 @@ Wardrobe.HairColors = {
 	{ key = "dye_silver", name = "은발", rgb = { 182, 180, 176 } },
 	{ key = "dye_snow", name = "백발", rgb = { 226, 222, 214 } },
 }
+-- [선장 예복 염색] 예복의 겉감(양모)만 다시 물들인다. 자수·금실·조끼·안감은 원래 색 그대로.
+Wardrobe.OutfitDyes = {
+	{ key = "odye_navy", name = "남색", rgb = { 40, 52, 78 } },
+	{ key = "odye_crimson", name = "진홍", rgb = { 128, 30, 36 } },
+	{ key = "odye_burgundy", name = "포도주색", rgb = { 92, 32, 46 } },
+	{ key = "odye_forest", name = "숲녹색", rgb = { 52, 80, 54 } },
+	{ key = "odye_teal", name = "청록", rgb = { 32, 88, 92 } },
+	{ key = "odye_rust", name = "적갈색", rgb = { 128, 66, 46 } },
+	{ key = "odye_charcoal", name = "먹색", rgb = { 42, 40, 44 } },
+	{ key = "odye_ivory", name = "상아색", rgb = { 214, 202, 176 } },
+}
+local outfitPrimary = { ink_navy_wool = true, forest_wool = true, rust_wool_outside = true }
+function Wardrobe.pieceDye(name, dyeKey)
+	if type(dyeKey) ~= "string" or dyeKey == "" then return nil end
+	local material = string.lower(name):match("^wardrobe_[a-z]+_([a-z_]+)")
+	if not material or not outfitPrimary[material] then return nil end
+	for _, dye in Wardrobe.OutfitDyes do
+		if dye.key == dyeKey then return dye.rgb end
+	end
+	return nil
+end
 -- [선장실 추천 조합] 한 번에 입는 조합. 각 단계는 기존 서버 검증 요청(SetCaptainRoomStyle·EquipWardrobe)을 그대로 쓴다.
 -- outfit은 보유한 예복일 때만 입는다(명성 보상). hat을 쓰는 조합은 공용 헤어를 먼저 벗는다(모자·헤어 하나씩 규칙).
 Wardrobe.Presets = {
@@ -100,7 +121,7 @@ function Wardrobe.presetSteps(preset, wardrobe)
 	end
 	return steps
 end
-local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "roomAccessory", outfit = "roomOutfit", hairColor = "roomHairColor"}
+local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "roomAccessory", outfit = "roomOutfit", hairColor = "roomHairColor", outfitDye = "roomOutfitDye"}
 Wardrobe.SevilleBaseStyle = "seville_regional_default"
 Wardrobe.SevilleDoublet = {
 	key = "seville_soft_doublet", source = "captain_source_spain_v37_soft_motion",
@@ -114,6 +135,12 @@ function Wardrobe.roomSlotName(item)
 	return item and name[item.slot]
 end
 function Wardrobe.roomChoice(category, key)
+	if category == "outfitDye" then
+		for _, dye in Wardrobe.OutfitDyes do
+			if dye.key == key then return dye end
+		end
+		return nil
+	end
 	if category == "hairColor" then
 		for _, dye in Wardrobe.HairColors do
 			if dye.key == key then return dye end
@@ -156,7 +183,9 @@ local roomFit = {
 	acc_europe_tricorn = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.950, .275, -1.030, .950, .945, .753, .345, .37, {40, 39, 37}, {30, 27, 26}}},
 	acc_feather_hat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.653, .150, -.571, .653, 1.445, .571, .295, .37},
 		-- 흰 텍스처 × glTF 색 배율 원본: Roblox 수입이 배율을 버려 회색으로 보인다(Studio 실측). 부위별 배율 복원.
-		factor = { [""] = {161, 107, 38}, ["_1"] = {110, 31, 46}, ["_2"] = {204, 191, 158}, ["_3"] = {79, 51, 31} }},
+		-- 수입 이름이 원본 메시 이름과 달라(Studio 재촬영 50842327521에서도 회색) 부위를 모양 비율로 찾는다.
+		factorShapes = { {.418, .872, .148, {161, 107, 38}}, {.958, .135, .894, {110, 31, 46}},
+			{.489, .581, .237, {204, 191, 158}}, {1.306, .62, 1.142, {79, 51, 31}} }},
 	acc_nordic_furhat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.570, .260, -.541, .570, .857, .541, .315, .34, {47, 65, 83}, {108, 76, 50}}},
 	acc_ottoman_turban = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.649, .280, -.621, .607, .980, .633, .330, .35, {201, 193, 174}}},
 	acc_korea_gat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.975, .274, -.975, .975, 1.019, .975, .354, .38, {39, 36, 34}, {30, 27, 26}}, tint = true},
@@ -198,7 +227,17 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 			if appearance then appearance.Color = tint end
 		end
 		local hatSpec = spec.hat
-		local factor = spec.factor and spec.factor[string.sub(string.lower(mesh.Name), #item.key + 1)]
+		local factor
+		if spec.factorShapes then
+			local sz = mesh.Size
+			local m = math.max(sz.Magnitude, 1e-6)
+			local best = math.huge
+			for _, shape in spec.factorShapes do
+				local sm = math.sqrt(shape[1] ^ 2 + shape[2] ^ 2 + shape[3] ^ 2)
+				local d = (sz.X / m - shape[1] / sm) ^ 2 + (sz.Y / m - shape[2] / sm) ^ 2 + (sz.Z / m - shape[3] / sm) ^ 2
+				if d < best then best, factor = d, shape[4] end
+			end
+		end
 		if factor then
 			local tint = runtime.color(factor[1], factor[2], factor[3])
 			mesh.Color = tint
@@ -364,6 +403,8 @@ function Wardrobe.sanitize(saved)
 	if roomBeard then state.roomBeard = roomBeard.key end
 	local roomDye = Wardrobe.roomChoice("hairColor", saved.roomHairColor)
 	if roomDye then state.roomHairColor = roomDye.key end
+	local outfitDye = Wardrobe.roomChoice("outfitDye", saved.roomOutfitDye)
+	if outfitDye then state.roomOutfitDye = outfitDye.key end
 	if saved.roomOutfit == Wardrobe.SevilleDoublet.key or saved.roomOutfit == Wardrobe.SevilleBaseStyle then
 		state.roomOutfit = saved.roomOutfit
 	end
@@ -414,6 +455,7 @@ function Wardrobe.view(assetIds, state, sevilleAtHome)
 	if type(state) == "table" then
 		view.roomHair, view.roomBeard, view.roomAccessory = state.roomHair, state.roomBeard, state.roomAccessory
 		view.roomHairColor = state.roomHairColor
+		view.roomOutfitDye = state.roomOutfitDye
 	end
 	local regional = Wardrobe.SevilleDoublet
 	if sevilleAtHome and assetIds["People/" .. regional.source] == regional.asset then

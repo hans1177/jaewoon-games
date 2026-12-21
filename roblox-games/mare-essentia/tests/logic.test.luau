@@ -6456,6 +6456,15 @@ do
 	local allDesign = D.Ships.sanitizeSailDesign(design)
 	allDesign.layers[1].target = "all"
 	check("돛: 이전 전체 문양 키 보존", D.Ships.sailDesignKey(allDesign) == oldKey)
+	-- [돛 문장 v2] 바탕 분할·추천 문장
+	local divided = D.Ships.sanitizeSailDesign({base="navy",division="bordure",divColor="gold",layers={{pattern="crown",color="gold",x=50,y=40,size=30,rotation=0}}})
+	check("돛: 바탕 분할 보존", divided ~= nil and divided.division == "bordure" and divided.divColor == "gold")
+	check("돛: 분할 원래 색 거부", D.Ships.sanitizeSailDesign({base="navy",division="pale",divColor="original",layers={}}) == nil)
+	check("돛: 모르는 분할 거부", D.Ships.sanitizeSailDesign({base="navy",division="lion",divColor="gold",layers={}}) == nil)
+	check("돛: 분할 키 구분", D.Ships.sailDesignKey(divided) ~= D.Ships.sailDesignKey({base="navy",layers={{pattern="crown",color="gold",x=50,y=40,size=30,rotation=0}}}))
+	for _, preset in D.Ships.SailPresets do
+		check("돛: 추천 문장 유효 " .. preset.id, D.Ships.sanitizeSailDesign(preset.design) ~= nil)
+	end
 	local grouped = {base="cream",layers={{pattern="cross",color="navy",x=50,y=50,size=35,rotation=0,target="sail2"},{pattern="diamond",color="gold",x=50,y=50,size=25,rotation=0}}}
 	check("돛: 재질 대상 문장 저장", act(st,"SetSailDesign",{shipId="caravel",design=grouped,all=true}) == true)
 	local groupLoaded = S.State.sanitize(S.State.serialize(st))

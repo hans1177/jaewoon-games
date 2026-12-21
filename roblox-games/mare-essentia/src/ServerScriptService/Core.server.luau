@@ -288,6 +288,7 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 		local chest, waist, hood
 		for _, part in parts do
 			local joint, rgb = D.MareWardrobe.resolvePiece(part.Name)
+			rgb = D.MareWardrobe.pieceDye(part.Name, character:GetAttribute("MareOutfitDye")) or rgb
 			if not joint or not part:IsA("MeshPart") then copy:Destroy(); return nil end
 			wardrobePieces[part] = { joint = joint, rgb = rgb }
 			chest = chest or joint == "UpperTorso"
@@ -474,7 +475,11 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 			local raw = part.Color
 			if rgb and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
 				and part.TextureID == "" and part.MaterialVariant == "" and not part:FindFirstChildOfClass("SurfaceAppearance") then
-				if math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255 then
+				-- Studio 실측(run 50837643142): 색 배율만 있는 원본(텍스처 없음)이 기본 회색이 아니라 흰색으로 수입돼
+				-- 연회복이 하얗게 보였다. 기본 회색과 흰색 둘 다 원래 천색으로 복원한다.
+				local defaultGray = math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255
+				local importedWhite = raw.R >= 0.94 and raw.G >= 0.94 and raw.B >= 0.94
+				if defaultGray or importedWhite then
 					part.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
 				end
 				part.Material = if rgb[4] then Enum.Material.Metal else Enum.Material.Fabric
@@ -699,7 +704,8 @@ local function tryWardrobe(character, human, item, old)
 	local template, handle, nativeId = findCaptainWearable(item.native)
 	local nativeReady = template and handle and handle:FindFirstChildWhichIsA("WrapLayer")
 		and template.AccessoryType == Enum.AccessoryType.Jacket
-	if captainMounted(old,character) and old:GetAttribute("MareWardrobeId") == item.id then
+	local dyeNow = character:GetAttribute("MareOutfitDye") or ""
+	if captainMounted(old,character) and old:GetAttribute("MareWardrobeId") == item.id and (old:GetAttribute("MareOutfitDye") or "") == dyeNow then
 		local appliedId = old:GetAttribute("RegisteredAssetId")
 		if (nativeReady and old:IsA("Accessory") and appliedId == nativeId and CaptainSpawnAppearance.isAttached(old,character))
 			or (not nativeReady and old:IsA("Model") and appliedId == sourceId) then return old end
@@ -713,6 +719,7 @@ local function tryWardrobe(character, human, item, old)
 		if ok and CaptainSpawnAppearance.isAttached(copy,character) then fitted = copy else copy:Destroy() end
 	end
 	if not fitted and captainMounted(old,character) and old:GetAttribute("MareWardrobeId") == item.id
+		and (old:GetAttribute("MareOutfitDye") or "") == dyeNow
 		and old:IsA("Model") and old:GetAttribute("RegisteredAssetId") == sourceId then
 		return old
 	end
@@ -720,6 +727,7 @@ local function tryWardrobe(character, human, item, old)
 	if fitted and not captainMounted(fitted,character) then fitted:Destroy(); fitted = nil end
 	if fitted then
 		fitted:SetAttribute("MareWardrobeId", item.id)
+		fitted:SetAttribute("MareOutfitDye", dyeNow)
 		if old and old ~= fitted then old:Destroy() end
 	end
 	return fitted
@@ -838,6 +846,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	character:SetAttribute("MareSevilleOutfitStyle", if sevillePilot
 		and (chosenStyle == style.key or legacySoft) and D.AssetIds["People/" .. style.source] == style.asset then style.key else nil)
 	if chosenWardrobe then
+		character:SetAttribute("MareOutfitDye", (state.wardrobe and state.wardrobe.roomOutfitDye) or "")
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
 			captainWearLog(character,"MOUNTED",portrait,chosenWardrobe.source,fitted:GetAttribute("RegisteredAssetId"),fitted,"wardrobe")
@@ -1874,6 +1883,25 @@ local function onInvoke(player, action, payload)
 			end
 			if session.canSave and before ~= wardrobe.roomOutfit then session.dirty = true end
 			return roomReply(true, if desired then "복장 스타일을 골랐어요. 불러오지 못하면 기본 복장을 유지해요." else "기본 지역 복장으로 돌아가요.")
+		end
+		if category == "outfitDye" then
+			-- [예복 염색] 예복 겉감만. 입은 예복이 있으면 다시 입혀 실제 색 속성을 확인한 뒤 저장한다.
+			local old = wardrobe.roomOutfitDye
+			state.wardrobe = wardrobe
+			wardrobe.roomOutfitDye = choice and choice.key or nil
+			local wearing = D.MareWardrobe.selected(wardrobe)
+			if wearing then
+				local ok = pcall(applyCaptainAppearance, player, character, true)
+				local outfit = character:FindFirstChild("CaptainOutfit")
+				if not ok or not outfit or (outfit:GetAttribute("MareOutfitDye") or "") ~= (wardrobe.roomOutfitDye or "") then
+					wardrobe.roomOutfitDye = old
+					pcall(applyCaptainAppearance, player, character, true)
+					return roomReply(false, "예복 색을 확인하지 못해 이전 색을 유지했어요.")
+				end
+			end
+			if session.canSave and old ~= wardrobe.roomOutfitDye then session.dirty = true end
+			return roomReply(true, if not choice then "예복을 원래 색으로 돌렸어요."
+				elseif wearing then choice.name .. "으로 물들였어요." else choice.name .. " 색을 저장했어요. 예복을 입으면 이 색으로 보여요.")
 		end
 		if category == "hairColor" then
 			-- [선장실 염색] 공용 헤어·수염에만 곱하는 색. 착용 중인 실물에 실제로 다시 붙었는지 확인한 뒤 저장한다.

@@ -487,15 +487,21 @@ return function(D, S)
 				table.insert(events, extra)
 			end
 		end
-		-- Do not combine a deliberate school with dangerous, rare, or plot-specific events.
-		-- Merchant is safe: its original choice remains pending for arrival.
+		-- These independent encounters keep their original scene and settlement plus a separate tracked shoal.
+		-- Never reroll events or combine fishing with a hazard, story, or priority wildlife encounter.
+		-- Merchant dialogue remains pending for arrival; the three passive sightings never create a pending choice.
 		local safe = { none = true, calm = true, school = true, tailwind = true, current = true,
-			merchant = true, drift = true, rescue = true, rainbow = true, pigeon = true, bottle = true, meteor = true }
+			merchant = true, drift = true, rescue = true, rainbow = true, pigeon = true, bottle = true, meteor = true,
+			dolphins = true, wreck = true, island = true }
 		local safeLivelihood = manualLivelihood == true
+		local blockedLivelihoodKind
 		local manualSchool = p.fishSchool == true and event.kind == "school"
 			and (not pursuit or (pursuit.open and trackedSchoolAssets(ctx)))
 		for i, rolled in events do
-			if not safe[rolled.kind] then safeLivelihood = false end
+			if not safe[rolled.kind] then
+				safeLivelihood = false
+				blockedLivelihoodKind = blockedLivelihoodKind or rolled.kind
+			end
 			if i > 1 and rolled.kind ~= "school" then manualSchool = false end
 		end
 		if safeLivelihood then manualSchool = trackedSchoolAssets(ctx) end
@@ -516,8 +522,10 @@ return function(D, S)
 			end
 		end
 		if p.basicFishery == true and not schoolRun then
+			local blocked = blockedLivelihoodKind and D.Voyage.EventRecords[blockedLivelihoodKind]
+			local reason = if blocked then " (" .. blocked.title .. ")" else ""
 			table.insert(msgs, if p.storyQuestId then "이번에는 지정 이야기 항해를 먼저 진행해요. 생계 조업은 다른 안전한 항로에서 시작하세요."
-				elseif manualLivelihood and not safeLivelihood then "다른 해상 사건으로 이번 항해의 생계 조업을 건너뛰어요."
+				elseif manualLivelihood and not safeLivelihood then "다른 해상 사건으로 이번 항해의 생계 조업을 건너뛰어요." .. reason .. " 도착한 뒤 안전한 짧은 항로에서 다시 어군을 찾아보세요."
 				else "이번 생계 조업의 실제 어군을 준비하지 못했어요. 보급품 공간과 항구 조업 조건을 확인하세요.")
 		end
 		for i, ev in events do
