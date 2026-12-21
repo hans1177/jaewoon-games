@@ -151,6 +151,8 @@ end
 local gui = Instance.new("ScreenGui")
 gui.Name = "MareDanceUI"
 gui.ResetOnSpawn = false
+-- Keep the feature available for a future menu, but never overlay the walking HUD.
+gui.Enabled = false
 gui.DisplayOrder = 5
 gui.Parent = player:WaitForChild("PlayerGui")
 
