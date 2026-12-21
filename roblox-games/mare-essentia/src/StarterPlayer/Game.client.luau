@@ -1117,7 +1117,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 	vf.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
 	-- 미등록 표본은 원화만 표시하고 실제 모델이 준비될 때 카메라와 월드를 만든다.
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-	local groupName = if kind == "WardrobeAccessory" then "People" else kind
+	local groupName = if kind == "WardrobeAccessory" then "People" elseif kind == "GearRelic" then "Relics" else kind
 	local group = groupName and lib and lib:FindFirstChild(groupName)
 	local currentModel, readyConnection, fallback = nil, nil, nil
 	if compareRefit then
@@ -1304,7 +1304,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			fallback = nameTile
 		end
 		-- [지연 전환] 교역품·선박 모두 등록 원본이 늦게 도착하면 썸네일을 3D로 교체한다.
-		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory") and group and asset and knownId then
+		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory" or kind == "GearRelic") and group and asset and knownId then
 			readyConnection = group.ChildAdded:Connect(function(child)
 				if child.Name == asset then showRegisteredModel(child) end
 			end)
@@ -11781,12 +11781,23 @@ function RENDERERS.status()
 			end
 			local accent = grow:FindFirstChild("AccentBar")
 			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if g.equipped then Color3.fromRGB(47, 122, 58) elseif not g.owned and (view.player.fame < g.minFame or view.player.coins < g.price) then COLORS.red elseif g.owned and equippedCount >= view.gear.slots then COLORS.red else UI_BRASS end
-			local gi = ({
-				sextant = { "Relics", "compass-base" }, brass_telescope = { "Relics", "magnifying-glass" }, ledger = { "Relics", "journal-closed" },
-				medicine_chest = { "Cargo", "mortar" }, lucky_charm = { "Cargo", "gem-medium" }, naval_chart = { "Relics", "map-rolled" },
+			-- Registered exact Gear originals take precedence over the old display stand-ins.
+			-- Registration is the only key source, and the view never grants/equips a model.
+			local art = ({
+				sextant = { "sextant", "Relics", "compass-base" },
+				brass_telescope = { "brass-telescope", "Relics", "magnifying-glass" },
+				ledger = { "ledger", "Relics", "journal-closed" },
+				medicine_chest = { "medicine-chest", "Cargo", "mortar" },
+				lucky_charm = { "lucky-charm", "Cargo", "gem-medium" },
+				naval_chart = { "naval-chart", "Relics", "map-rolled" },
 			})[g.id]
-			if gi then
-				withIcon(grow, gi[1], gi[2], nil, 44)
+			if art then
+				local registeredId = AssetIds["Relics/" .. art[1]]
+				if type(registeredId) == "number" and registeredId > 0 then
+					withIcon(grow, "GearRelic", art[1], nil, 44)
+				else
+					withIcon(grow, art[2], art[3], nil, 44)
+				end
 			end
 			return grow
 		end)
