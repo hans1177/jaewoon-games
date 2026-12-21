@@ -128,3 +128,8 @@ python3 tools/vibe_town_stage.py build/town
 - 항구 파생 모델 16개: 이전 작업자가 남긴 `requiredSubjectDetailsMissing`(역사 고증·충돌·PBR 미비) 보류를 오너가 면제(`ownerDetailWaiver`). 면제는 그 보류만 풀고, 기존 자율 화면 검수(VIBE_AGENT_VISUAL_REVIEW)·차단 목록·등록기 해시/권리 검사는 그대로 통과해야 등록된다.
 - 바다 원경 2개(`sea_arabian_far`·`sea_atlantic_islands_far`): `assets/naval`의 미등록 케니 사본(보류본과 같은 해시)을 빼고 바이브 원경 생성기로 다시 만든다(보류 원본은 inbox-hold에 그대로).
 - 탐험 지형: 자연 지형 13개는 바이브 원경 생성기로 생성·제출(`vibe-field-backdrops.yml` sites 지정). 건물 중심 9곳(리스본 항해자 기록관·런던탑 등)은 "건물은 마지막" 순서에 따라 보류.
+
+### 네발 디테일 고도화 (2026-12-22 "동물 디테일 고도화")
+- 몸통 고리 18→22, 다리 8고리(허벅지·어깨 근육 1.3배 → 무릎 → 가는 정강이 `slender`), 다리 윗단은 몸통 안에서 시작(열린 단면 숨김).
+- 발굽 `hoof`(짧고 뭉툭한 발, 사슴·순록·멧돼지), 입체 안구(텍스처 눈과 같은 자리), 눈테두리, 밝은 주둥이 끝 `muzzle_c`, 귓속 `ear_in`·귀등 `ear_c`, 등줄기 짙게.
+- 삼각형 약 2,300~2,600(상한 3,000 안).

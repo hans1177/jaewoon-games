@@ -1604,6 +1604,7 @@ def quad_texture(sp, res=1024):
         tcol = tcol * (0.85 + 0.2 * up[..., None])     # beaver: darker back... lighter belly flipped below
         pale = c("belly") * (1 + 0.04 * blot[..., None]) if sp.get("belly") else tcol * 1.15
         tcol = np.where((up < 0.25)[..., None], pale, tcol)
+        tcol = tcol * (1 - 0.14 * np.clip((up - 0.88) / 0.12, 0, 1))[..., None]   # [디테일] 등줄기 짙게
         if sp.get("shell"):          # 거북: 등딱지 비늘판(육각) + 이음선, 배는 배딱지 색
             hx = np.hypot((u * 8) % 1 - 0.5, (v * 5 + np.floor(u * 8) * 0.5) % 1 - 0.5)
             seam = hx > 0.46
@@ -1628,6 +1629,11 @@ def quad_texture(sp, res=1024):
     hcol = np.where(eye[..., None], np.array([0.02, 0.02, 0.02]), hcol)
     hl = np.hypot((v - 0.375) / 0.008, (sideh - 0.305) / 0.006) < 1
     hcol = np.where(hl[..., None], np.array([0.9, 0.9, 0.9]), hcol)
+    if sp.get("muzzle_c"):          # [디테일] 밝은 주둥이 끝(사슴·순록·낙타)
+        mz = np.clip((0.16 - v) / 0.06, 0, 1)[..., None] * ((ua >= 0.5) & (ua < 0.75))[..., None]
+        hcol = hcol * (1 - mz) + c("muzzle_c") * mz
+    ring_ = (np.abs(np.hypot((v - 0.38) / 0.04, (sideh - 0.31) / 0.03) - 1.0) < 0.3) & ~eye
+    hcol = np.where(ring_[..., None], hcol * 0.7, hcol)      # 눈테두리
     mouth = (np.abs(sideh - 0.08) < 0.006) & (v < 0.18)
     hcol = np.where(mouth[..., None], c("nose"), hcol)
     if sp.get("teeth"):
@@ -1636,6 +1642,12 @@ def quad_texture(sp, res=1024):
     # limbs, ears (0.75 .. 0.9): dark for the panda, fur for the beaver; feet pads darker
     lcol = np.where(np.full_like(v, panda, dtype=bool)[..., None], c("dark"), c("dark") * 1.1)
     lcol = np.where((v > 0.85)[..., None], c("nose") * 1.3, lcol)
+    earz = (ua >= 0.75) & (ua < 0.84) & (v < 0.2)
+    if not panda:                   # [디테일] 귀 바깥은 털색(여우처럼 검은 귀등은 ear_c)
+        lcol = np.where(earz[..., None], c("ear_c") if sp.get("ear_c") else c("fur") * (1 + 0.05 * blot[..., None]), lcol)
+    if sp.get("ear_in"):            # [디테일] 귓속 밝은 털
+        inner = (ua >= 0.75) & (ua < 0.8) & (v < 0.2)
+        lcol = np.where(inner[..., None], c("ear_in"), lcol)
     if not panda and sp.get("legs_c"):
         lcol = np.where((v <= 0.85)[..., None], c("legs_c") * (1 + 0.05 * blot[..., None]), lcol)
     if sp.get("horn"):
@@ -1703,6 +1715,13 @@ def quad_points(sp):
                 front_y=0.2 * L, back_y=-0.26 * L)
 
 
+def foot_length(sp, front):
+    L = sp["length"]
+    if sp.get("hoof"):                       # 발굽: 짧고 뭉툭
+        return 0.035 * L
+    return 0.08 * L * (1.6 if (sp["name"] == "zoo_beaver" and not front) else 1)
+
+
 def build_quad(sp):
     P = quad_points(sp)
     L, z = P["L"], P["z"]
@@ -1713,7 +1732,7 @@ def build_quad(sp):
     # torso: neck base (front) to rump (back); rounded rump, shoulder hump (panda) or pear shape (beaver)
     beaver = sp["name"] == "zoo_beaver"
     st = []
-    n_st = 18
+    n_st = 22   # [디테일] 몸통 고리 18→22
     for i in range(n_st):
         t = i / (n_st - 1)
         y = P["neck_y"] + (P["rump_y"] - P["neck_y"]) * t
@@ -1733,7 +1752,7 @@ def build_quad(sp):
                 h *= 0.78
         sag = -0.08 * g * math.sin(math.pi * t)          # belly sags between the legs
         st.append((Vector((0, y, z - 0.05 * g * t + sag * 0.3)), max(g * w, 0.02 * L), max(g * h, 0.02 * L)))
-    loft(bm, uv, tags, "body", st, 18, (0.0, 0.5, 0.0, 1.0))
+    loft(bm, uv, tags, "body", st, 22, (0.0, 0.5, 0.0, 1.0))
     # head: rounded skull with a short muzzle
     hl = sp["head"] * L
     hz = z + 0.35 * g + sp.get("neck_up", 0.0) * L
@@ -1768,6 +1787,20 @@ def build_quad(sp):
         loft(bm, uv, tags, "ear" + side, [(base + Vector((0, 0.012 * L, 0)), er * 0.75, er * 0.7 * tall),
                                           (base, er, er * 0.95 * tall), (base - Vector((0, 0.015 * L, 0)), er * 0.8, er * 0.75 * tall)],
              10, (0.76, 0.84, 0.0, 0.2))
+    # [디테일] 눈: 머리 표면에 살짝 튀어나온 안구(텍스처 눈 위치와 같은 자리, 같은 검은 uv)
+    m_ = sp.get("muzzle", 0.0)
+    te = 0.38
+    tt_ = max(0.0, (te - m_) / (1 - m_)) if m_ else te
+    skull_e = hl * (0.5 if not beaver else 0.42)
+    r_e = sp["snout"] * L * 0.55 + (skull_e - sp["snout"] * L * 0.55) * min(1, tt_ / 0.5) ** 0.7
+    ye = hy0 + hl * (1 - te)
+    ze = hz + 0.12 * hl * min(1, te / 0.45)
+    er_ = max(0.012 * L, r_e * 0.14) * sp.get("eye_size", 1.0)
+    for s in (-1, 1):
+        ang = math.radians(28)
+        cen = Vector((s * r_e * 1.05 * math.cos(ang), ye, ze + r_e * 0.95 * math.sin(ang)))
+        tube(bm, uv, [cen - Vector((s * er_ * 0.5, 0, 0)), cen, cen + Vector((s * er_ * 0.35, 0, 0))], [er_ * 0.7, er_, er_ * 0.6],
+             (0.5 + 0.25 * 0.31 - 0.002, 0.004, 0.378, 0.004), 8, "head", tags)
     HORN_UV = (0.76, 0.13, 0.2, 0.05)
     skull_r = hl * (0.5 if not beaver else 0.42)
     crown = Vector((0, hy0 + 0.3 * hl, hz + 0.12 * hl + skull_r * 0.85))
@@ -1807,12 +1840,18 @@ def build_quad(sp):
             ankle = Vector((s * lx * 1.05, ly + 0.01 * L, 0.06 * P["leg"] + 0.02 * L))
             rl = g * sp.get("limb", 0.5 if sp["name"] == "zoo_giant_panda" else 0.36)
             mid = top.lerp(knee, 0.5)
-            tube(bm, uv, [top + Vector((0, 0, 0.1 * g)), top, mid, knee, ankle],
-                 [rl * 0.9, rl, rl * 0.92, rl * 0.72, rl * 0.6], (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=False)
-            foot_len = 0.08 * L * (1.6 if (sp["name"] == "zoo_beaver" and not front) else 1)
+            sl = sp.get("slender", 1.0)          # 사슴·낙타: 무릎 아래가 가는 다리
+            thigh = 1.0 if sp["name"] in ("zoo_giant_panda", "zoo_beaver") else 1.3   # [디테일] 허벅지·어깨 근육
+            upper = [Vector((s * lx * 0.55, ly, z + 0.05 * g)), top, top.lerp(knee, 0.3),   # 첫 고리는 몸통 안(열린 단면 숨김) mid, top.lerp(knee, 0.75), knee,
+                     knee.lerp(ankle, 0.5), ankle]
+            radii = [rl * 0.9 * thigh, rl * thigh, rl * 0.98 * thigh, rl * 0.85, rl * 0.74, rl * 0.68 * sl ** 0.5,
+                     rl * 0.58 * sl, rl * 0.55 * sl]
+            tube(bm, uv, upper, radii, (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=False)
+            foot_len = foot_length(sp, front)
             tube(bm, uv, [ankle, Vector((s * lx * 1.05, ly + foot_len * 0.45, 0.03 * L)),
                           Vector((s * lx * 1.05, ly + foot_len, 0.02 * L))],
-                 [rl * 0.6, rl * 0.62, rl * 0.45], (0.76, 0.13, 0.85, 0.15), 10, tag, tags)
+                 [rl * 0.6 * sl, rl * (0.7 if sp.get("hoof") else 0.62) * sl, rl * (0.55 if sp.get("hoof") else 0.45) * sl],
+                 (0.76, 0.13, 0.85, 0.15), 10, tag, tags)
     # tail
     ty = P["rump_y"] - 0.02 * L
     if sp["tail"] == "paddle":   # flat scaly beaver tail
@@ -1890,7 +1929,7 @@ def build_quad_rig(sp, cz):
             top = Vector((s * lx, ly, z - 0.2 * g))
             knee = Vector((s * lx * 1.05, ly + (0.0 if front else -0.03 * L), P["leg"] * 0.5))
             ankle = Vector((s * lx * 1.05, ly + 0.01 * L, 0.06 * P["leg"] + 0.02 * L))
-            foot_len = 0.08 * L * (1.6 if (sp["name"] == "zoo_beaver" and not front) else 1)
+            foot_len = foot_length(sp, front)
             toe = Vector((s * lx * 1.05, ly + foot_len * 0.5, 0.025 * L))
             tip = Vector((s * lx * 1.05, ly + foot_len, 0.015 * L))
             bone(f"{nm}_{side}_Upper", top, knee, "Spine3" if front else "Hips")
@@ -2343,22 +2382,22 @@ def _quad(length, leg, head, snout, ears, tail, girth, fur, dark, nose, sci, **k
 
 QUADS.update({
     "zoo_camel": _quad(5.6, .36, .17, .07, .02, "tuft", .13, (196, 160, 110), (150, 116, 76), (70, 52, 40),
-                       "Camelus dromedarius (dromedary)", muzzle=.3, hump=.6, neck_up=.2, neck_r=.3, limb=.3, belly=(214, 188, 140),
+                       "Camelus dromedarius (dromedary)", slender=.75, muzzle_c=(222, 200, 160), ear_in=(214, 190, 150), ear_pointed=True, muzzle=.3, hump=.6, neck_up=.2, neck_r=.3, limb=.3, belly=(214, 188, 140),
                        legs_c=(186, 152, 104), tail_tip=(110, 84, 56)),
     "zoo_reindeer": _quad(4.2, .3, .18, .06, .035, "stub", .13, (116, 98, 80), (70, 58, 48), (40, 34, 30),
-                          "Rangifer tarandus (reindeer)", muzzle=.3, ear_pointed=True, neck_up=.1, antlers=.32, brow=True, fore=(226, 220, 206),
+                          "Rangifer tarandus (reindeer)", limb=.3, slender=.75, hoof=True, muzzle_c=(70, 60, 52), ear_in=(200, 190, 176), muzzle=.3, ear_pointed=True, neck_up=.1, antlers=.32, brow=True, fore=(226, 220, 206),
                           belly=(214, 208, 194), horn=(184, 160, 124), legs_c=(96, 82, 68)),
     "pac_sea_otter": _quad(2.6, .08, .2, .05, .015, "brush", .12, (86, 62, 44), (60, 44, 32), (30, 26, 24),
                            "Enhydra lutris (sea otter)", fore=(196, 176, 146), belly=(110, 84, 62), limb=.4),
     "am_red_deer": _quad(4.6, .32, .2, .07, .04, "stub", .13, (146, 92, 56), (90, 60, 40), (40, 32, 28),
-                         "Cervus elaphus (red deer)", muzzle=.32, ear_pointed=True, neck_up=.12, antlers=.36, belly=(210, 186, 150), horn=(170, 140, 100),
+                         "Cervus elaphus (red deer)", limb=.27, slender=.7, hoof=True, muzzle_c=(60, 46, 38), ear_in=(220, 200, 176), muzzle=.32, ear_pointed=True, neck_up=.12, antlers=.36, belly=(210, 186, 150), horn=(170, 140, 100),
                          legs_c=(120, 80, 50), fore=(120, 80, 52)),
     "am_wild_boar": _quad(3.2, .17, .27, .1, .04, "stub", .17, (74, 62, 52), (44, 38, 32), (50, 40, 38),
-                          "Sus scrofa (wild boar)", muzzle=.45, shoulder=.28, tusks=.11, teeth=(236, 228, 210), legs_c=(44, 38, 32), limb=.32),
+                          "Sus scrofa (wild boar)", hoof=True, slender=.85, muzzle=.45, shoulder=.28, tusks=.11, teeth=(236, 228, 210), legs_c=(44, 38, 32), limb=.32),
     "am_sable": _quad(1.6, .12, .2, .06, .045, "brush", .1, (62, 44, 32), (40, 28, 22), (24, 20, 18),
-                      "Martes zibellina (sable)", muzzle=.25, ear_pointed=True, fore=(170, 130, 80), legs_c=(44, 32, 24)),
+                      "Martes zibellina (sable)", ear_in=(170, 130, 80), muzzle=.25, ear_pointed=True, fore=(170, 130, 80), legs_c=(44, 32, 24)),
     "am_red_fox": _quad(2.0, .18, .22, .09, .06, "brush", .11, (200, 102, 42), (40, 30, 26), (30, 24, 22),
-                        "Vulpes vulpes (red fox)", muzzle=.4, ear_pointed=True, belly=(238, 232, 222), legs_c=(46, 34, 28), tail_tip=(242, 240, 234)),
+                        "Vulpes vulpes (red fox)", muzzle_c=(240, 236, 228), ear_c=(36, 28, 24), ear_in=(240, 232, 220), limb=.3, slender=.8, muzzle=.4, ear_pointed=True, belly=(238, 232, 222), legs_c=(46, 34, 28), tail_tip=(242, 240, 234)),
 })
 
 
