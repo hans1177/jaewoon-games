@@ -152,7 +152,7 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 			item = Instance.new("Frame")
 			local c, z, pat = color(layer.color), i + 1, layer.pattern
 			if pat == "sun" then
-				for k = 0, 11 do rect(item, .5, .5, .07, .98, k * 15, c, z) end
+				for k = 0, 11 do rect(item, .5, .5, .09, .98, k * 15, c, z) end
 				rect(item, .5, .5, .56, .56, 0, c, z + 1, true)
 			elseif pat == "moon" then
 				rect(item, .5, .5, .86, .86, 0, c, z, true)
@@ -160,9 +160,10 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 			elseif pat == "star" then
 				for k = 0, 4 do
 					local a = math.rad(k * 72)
-					rect(item, .5 + .2 * math.sin(a), .52 - .2 * math.cos(a), .16, .5, k * 72, c, z)
+					rect(item, .5 + .2 * math.sin(a), .53 - .2 * math.cos(a), .22, .48, k * 72, c, z)
+					rect(item, .5 + .34 * math.sin(a), .53 - .34 * math.cos(a), .1, .22, k * 72, c, z)
 				end
-				rect(item, .5, .52, .3, .3, 0, c, z, true)
+				rect(item, .5, .53, .42, .42, 0, c, z, true)
 			elseif pat == "trident" then
 				rect(item, .5, .58, .08, .84, 0, c, z)
 				rect(item, .5, .3, .6, .07, 0, c, z)
