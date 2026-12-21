@@ -2399,6 +2399,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			specs = table.clone(specs)
 			for _, suffix in { "_legs" } do
 				local name = bodyPrefix .. suffix
+				-- This exact Ranger original has no weighted calf bones. Keep the registered
+				-- moving trousers for Seville guards and sailors while retaining their original top.
+				if sevilleTorso and name == "female_ranger_legs"
+					and (profile == "citizen_guard_female" or profile == "citizen_sailor_female")
+					and AssetIds["People/female_ranger_legs"] == 108485734659615
+					and AssetIds["People/female_peasant_legs"] == 120661924560347 then
+					local basicLegs = peopleNow and peopleNow:FindFirstChild("female_peasant_legs")
+					if residentWearableReady(basicLegs) then
+						name = "female_peasant_legs"
+						sevilleTrouserAsset, sevilleTrouserMesh = name, "Female_Peasant_Legs"
+					end
+				end
 				-- 무관절로 수입된 등록 부위도 생략하지 않고 실제 맞춤 실패로 기록한다.
 				if AssetIds["People/" .. name] then
 					table.insert(specs, { name, "UpperTorso", 1.18, 1.52, 1.25, -0.08 })
