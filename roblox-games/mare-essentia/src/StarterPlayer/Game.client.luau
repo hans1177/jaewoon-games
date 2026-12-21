@@ -3316,6 +3316,17 @@ do
 		if cap then cap.Text = if overview then "걷기" else "전경" end
 		applyView()
 	end)
+	-- 촬영용: 항구 전경이면 걷기 시점으로 바꾼다(이미 걷기면 그대로). 결과는 DevResult 로 남는다.
+	H.devCalls.WalkView = function()
+		if overview then
+			overview = false
+			H.updateScreenAtmosphere()
+			local cap = walk:FindFirstChild("MenuName")
+			if cap then cap.Text = "전경" end
+			applyView()
+		end
+		return "overview=" .. tostring(overview) .. " camera=" .. tostring(workspace.CurrentCamera.CameraType)
+	end
 end
 gear.Activated:Connect(function()
 	Sfx.play("sfx_click")
