@@ -372,7 +372,9 @@ local function prepare(char, old, source, sourceKey, profile)
   if not eligible(char, old, sourceKey, profile) or source.Parent ~= people or root.Parent ~= char or human.Parent ~= char
    or upper.Parent ~= char or (rows and m.Parent ~= char) then close(); return end
   local cam = workspace.CurrentCamera
-  local wearing = cam and cam.CameraType == Enum.CameraType.Custom and cam.CameraSubject == human and not root.Anchored
+  -- Worn in every view: the harbour overview (Scriptable camera, anchored root), story shots and the
+  -- walking camera. Gating on the walking camera left the captain in the bare grey body elsewhere.
+  local wearing = cam ~= nil
   if not wearing then
    if rows then restore() end
    local reason = if not cam then "NO_CAMERA" elseif cam.CameraType ~= Enum.CameraType.Custom then "CAMERA_" .. cam.CameraType.Name
@@ -415,7 +417,7 @@ local function prepare(char, old, source, sourceKey, profile)
   if closed or not rows or not m:IsDescendantOf(workspace) then return end
   if not eligible(char,old,sourceKey,profile) then close(); return end
   local camera=workspace.CurrentCamera
-  if not camera or camera.CameraType~=Enum.CameraType.Custom or camera.CameraSubject~=human or root.Anchored then restore(); return end
+  if not camera then restore(); return end
   if not ((torso.Position-upper.Position).Magnitude<2.5) then close("POSITION: torso misaligned"); return end
   for _,piece in cloth do
    if not piece:IsDescendantOf(m) or piece.Anchored or piece.Transparency>=0.95
