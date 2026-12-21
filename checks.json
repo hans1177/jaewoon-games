@@ -1,24 +1,24 @@
 {
-  "runId": "50846952443",
+  "runId": "50849940982",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
-  "scriptSha256": "34758835cc179dcec1241cb204fe7c0c564cedc949f9190a82971fa6cfeef8a8",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+  "scriptSha256": "372e369bc2da11147538e5cb028fdc9743aa90773ccf900a15a7d5ecb0030c8d",
   "portBatch": null,
-  "sourceRevision": "49dfba74d6601f53ed4edda8f467456df18cf59b",
+  "sourceRevision": "d3115ea0a80df702ea1acfea9fc2d2124a80967e",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50846952443",
+    "name": "studio-frames-50849940982",
     "retentionDays": 1,
-    "runId": "50846952443"
+    "runId": "50849940982"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "d503731657267464e39416256f39d00a5d8c4a52",
+  "mainShaAtArchive": "87da23f45a49daeac67e36b1f50bac896479082c",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 34,
-    "completedSteps": 34,
+    "plannedSteps": 33,
+    "completedSteps": 33,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "49dfba74d6601f53ed4edda8f467456df18cf59b",
+    "sourceRevision": "d3115ea0a80df702ea1acfea9fc2d2124a80967e",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -53,7 +53,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
         "requirement": "시설 메뉴 실제 전환",
         "marker": "QA_REAL_TAB_CLICK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -73,7 +73,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
         "requirement": "메뉴 도크와 탭 도달성",
         "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -434,13 +434,10 @@
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "sail-caravel-royal",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "sail-caravel-royal-0.jpg",
-        "sail-caravel-royal-other-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 7,
@@ -451,94 +448,95 @@
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "sail-caravel-royal-other",
-      "status": "PASS",
-      "screenshots": [
-        "sail-caravel-royal-other-0.jpg"
-      ]
-    },
-    {
-      "step": 10,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 10,
+      "type": "capture",
+      "name": "room-look-curls-copper",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-curls-copper-0.jpg"
+      ]
+    },
+    {
       "step": 11,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "wait",
+      "type": "capture",
+      "name": "room-look-long-snow",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-long-snow-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 14,
-      "type": "capture",
-      "name": "sail-dhow-sea_lord",
-      "status": "PASS",
-      "screenshots": [
-        "sail-dhow-sea_lord-0.jpg",
-        "sail-dhow-sea_lord-other-0.jpg"
-      ]
-    },
-    {
       "step": 15,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
       "type": "capture",
-      "name": "sail-dhow-sea_lord-other",
+      "name": "room-look-buns-honey",
       "status": "PASS",
       "screenshots": [
-        "sail-dhow-sea_lord-other-0.jpg"
+        "room-look-buns-honey-0.jpg"
       ]
     },
     {
-      "step": 18,
+      "step": 17,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 19,
+      "step": 18,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "room-look-braid-ebony",
+      "status": "PASS",
+      "screenshots": [
+        "room-look-braid-ebony-0.jpg"
+      ]
     },
     {
       "step": 20,
@@ -557,11 +555,10 @@
     {
       "step": 22,
       "type": "capture",
-      "name": "sail-bermuda_sloop-templar",
+      "name": "room-look-tricorn",
       "status": "PASS",
       "screenshots": [
-        "sail-bermuda_sloop-templar-0.jpg",
-        "sail-bermuda_sloop-templar-other-0.jpg"
+        "room-look-tricorn-0.jpg"
       ]
     },
     {
@@ -581,10 +578,10 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "sail-bermuda_sloop-templar-other",
+      "name": "room-look-feather",
       "status": "PASS",
       "screenshots": [
-        "sail-bermuda_sloop-templar-other-0.jpg"
+        "room-look-feather-0.jpg"
       ]
     },
     {
@@ -603,140 +600,188 @@
     },
     {
       "step": 28,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "room-look-gat",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "room-look-gat-0.jpg"
+      ]
     },
     {
       "step": 29,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 30,
-      "type": "capture",
-      "name": "sail-treasure_ship-navigator",
-      "status": "PASS",
-      "screenshots": [
-        "sail-treasure_ship-navigator-0.jpg",
-        "sail-treasure_ship-navigator-other-0.jpg"
-      ]
-    },
-    {
-      "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 33,
+      "step": 31,
       "type": "capture",
-      "name": "sail-treasure_ship-navigator-other",
+      "name": "room-look-turban",
       "status": "PASS",
       "screenshots": [
-        "sail-treasure_ship-navigator-other-0.jpg"
+        "room-look-turban-0.jpg"
       ]
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "sail-bermuda_sloop-templar-0.jpg",
-      "sha256": "fe9c2db08958070dfc3971f24a1c4528b51523d16a25d3e5d6130c676a9caea6",
-      "comparison": "NO_BASELINE",
+      "name": "room-look-braid-ebony-0.jpg",
+      "sha256": "227b31cf043f231e2e1d2579cf1409b451b1bc256ec1e80528f55495e31aae74",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50849230193",
+        "name": "room-look-braid-ebony-0.jpg",
+        "sha256": "3f40ae2e9f067be3becfe1069d0cd0de5f155ef7d65d819dbb70f4ad3c7cec35",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
     },
     {
-      "name": "sail-bermuda_sloop-templar-other-0.jpg",
-      "sha256": "4f9237f6ff555e4149008bbda5400a09ac5c846e312c4a83380103081270c599",
-      "comparison": "NO_BASELINE",
+      "name": "room-look-buns-honey-0.jpg",
+      "sha256": "ed84ff472f11fa6dbf0810b7cde35e28149555547c6645b540a0f430e5088a8e",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50849230193",
+        "name": "room-look-buns-honey-0.jpg",
+        "sha256": "a085394bec292f9f99533734df1bab05d379715930635d8c464f329207af2f75",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
     },
     {
-      "name": "sail-caravel-royal-0.jpg",
-      "sha256": "e986c4207813619a18bb3a81f92cc186eb126ba104b604f3ae03b43ee52204c5",
-      "comparison": "NO_BASELINE",
+      "name": "room-look-curls-copper-0.jpg",
+      "sha256": "34a672476372c5e6394dbe5f39c39d1a18238cd1029c955f4be901e8c32b1861",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50849230193",
+        "name": "room-look-curls-copper-0.jpg",
+        "sha256": "7a98ff91511f48d09096524c6952320467f735dec65e72a1b4d962e7b9f9b160",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
     },
     {
-      "name": "sail-caravel-royal-other-0.jpg",
-      "sha256": "3fc952e449bb03b3c3d72ef97b9c040c4e4a1c234a08fe76c5b678aa4fa456f9",
-      "comparison": "NO_BASELINE",
+      "name": "room-look-feather-0.jpg",
+      "sha256": "2dc1add1c4f3d24741c1e00514f96268ad124051b3db888b632ad4276278fa9c",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50849230193",
+        "name": "room-look-feather-0.jpg",
+        "sha256": "61e79c2972e4e3ac903d4b6342a5c5167b024a0866ed04dbad8dbc84affa7468",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
     },
     {
-      "name": "sail-dhow-sea_lord-0.jpg",
-      "sha256": "385bb417efb9631b9b61c7a45ce8ca7cf3eceee9b94d9311761b209f228768ff",
-      "comparison": "NO_BASELINE",
+      "name": "room-look-gat-0.jpg",
+      "sha256": "8d57675df84df12ded29c563c6ae7340e5d417940a3a2424ee11c3ec7aed54b8",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50849230193",
+        "name": "room-look-gat-0.jpg",
+        "sha256": "6f5ecc34d95a568a82a501718664a88b6f21f7e7856ce532aa4d34552fb0d0b8",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
     },
     {
-      "name": "sail-dhow-sea_lord-other-0.jpg",
-      "sha256": "4a7bbe0a28ebb230a0648dfde7d27a55113ebbfaf9f293b1c9904246eb93111b",
-      "comparison": "NO_BASELINE",
+      "name": "room-look-long-snow-0.jpg",
+      "sha256": "b1973150352259bc57462ad14c0d0a1ce2651cd51195dc264b63bc0bc07e9296",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50849230193",
+        "name": "room-look-long-snow-0.jpg",
+        "sha256": "30f50c91df1fddf8ec6f3b8caa1a03ecf3461497b777d2d5831b742718edd62a",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
     },
     {
-      "name": "sail-treasure_ship-navigator-0.jpg",
-      "sha256": "b5716ea9f4ca06f63bfbd93d94955c5f87a2d4d71a3c3a73b6a14bd612c98afe",
-      "comparison": "NO_BASELINE",
+      "name": "room-look-tricorn-0.jpg",
+      "sha256": "360edfbb97925459b87bea9be4a58821ba5d4a8ad3fa13a4902380a880b65539",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50849230193",
+        "name": "room-look-tricorn-0.jpg",
+        "sha256": "6abb2fa5cc072baac058b04f23bf4d1b0ede75104276f9374eb12a5429e485f8",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
     },
     {
-      "name": "sail-treasure_ship-navigator-other-0.jpg",
-      "sha256": "9e4f7539fe947730f726598dc166ffcfe2942570f2bf19dd209bb346ec52738a",
-      "comparison": "NO_BASELINE",
+      "name": "room-look-turban-0.jpg",
+      "sha256": "9a8ee6857c3e8e9c994c7191e6a9d4c9ba89e3adde603647ca6275e72e6df052",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50849230193",
+        "name": "room-look-turban-0.jpg",
+        "sha256": "bcbd2e634578d0b4c3457ec9ef76a8f5eecba987864c5554c46a1518c352c129",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849940982"
     }
   ],
   "screenshotFrameAudit": {
@@ -747,57 +792,57 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "sail-bermuda_sloop-templar-0.jpg",
-        "bytes": 256157,
+        "name": "room-look-braid-ebony-0.jpg",
+        "bytes": 329588,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-bermuda_sloop-templar-other-0.jpg",
-        "bytes": 332726,
+        "name": "room-look-buns-honey-0.jpg",
+        "bytes": 359228,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-caravel-royal-0.jpg",
-        "bytes": 307186,
+        "name": "room-look-curls-copper-0.jpg",
+        "bytes": 383623,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-caravel-royal-other-0.jpg",
-        "bytes": 349105,
+        "name": "room-look-feather-0.jpg",
+        "bytes": 379539,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-dhow-sea_lord-0.jpg",
-        "bytes": 302015,
+        "name": "room-look-gat-0.jpg",
+        "bytes": 382518,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-dhow-sea_lord-other-0.jpg",
-        "bytes": 346994,
+        "name": "room-look-long-snow-0.jpg",
+        "bytes": 380917,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-treasure_ship-navigator-0.jpg",
-        "bytes": 336673,
+        "name": "room-look-tricorn-0.jpg",
+        "bytes": 322486,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-treasure_ship-navigator-other-0.jpg",
-        "bytes": 353491,
+        "name": "room-look-turban-0.jpg",
+        "bytes": 324912,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -806,5 +851,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "50849230193"
 }

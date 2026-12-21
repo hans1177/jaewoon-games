@@ -1,110 +1,115 @@
 {
- "sourceRevision": "49dfba74d6601f53ed4edda8f467456df18cf59b",
+ "sourceRevision": "d3115ea0a80df702ea1acfea9fc2d2124a80967e",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "bound\ntext"
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "SAIL_BUILT caravel\ntext"
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "SAIL_RESULT caravel key=caravel|navy/bordure:gold|crown:gold:50:38:30:0|sun:gold:50:64:25:0 meshes=1\ntext"
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
   },
   {
    "step": 6,
-   "capture": "sail-caravel-royal",
-   "files": 1
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
   },
   {
    "step": 7,
    "ctx": "Client",
-   "out": "SAIL_SHOT2\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
   },
   {
-   "step": 9,
-   "capture": "sail-caravel-royal-other",
-   "files": 1
+   "step": 8,
+   "ctx": "Client",
+   "out": "ROOM look-curls-copper sharedAccessory=true(이 테스트의 기본 외형으로 돌아갔어요.) hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(구릿빛으로 염색했어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=hair_court_curls/dye_copper BEARD=hair_beard_curly/dye_copper HAT=-\ntext"
   },
   {
    "step": 10,
-   "ctx": "Client",
-   "out": "SAIL_BUILT dhow\ntext"
+   "capture": "room-look-curls-copper",
+   "files": 1
   },
   {
-   "step": 12,
+   "step": 11,
    "ctx": "Client",
-   "out": "SAIL_RESULT dhow key=dhow|teal/bend:white|trident:gold:50:50:45:0 meshes=1\ntext"
+   "out": "ROOM look-long-snow hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(백발으로 염색했어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=hair_long/dye_snow BEARD=hair_beard_long/dye_snow HAT=-\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "room-look-long-snow",
+   "files": 1
   },
   {
    "step": 14,
-   "capture": "sail-dhow-sea_lord",
-   "files": 1
+   "ctx": "Client",
+   "out": "ROOM look-buns-honey beard=true(이 테스트의 기본 외형으로 돌아갔어요.) hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(꿀빛 금발으로 염색했어요.) HAIR=hair_buns/dye_honey BEARD=- HAT=-\ntext"
   },
   {
-   "step": 15,
-   "ctx": "Client",
-   "out": "SAIL_SHOT2\ntext"
+   "step": 16,
+   "capture": "room-look-buns-honey",
+   "files": 1
   },
   {
    "step": 17,
-   "capture": "sail-dhow-sea_lord-other",
-   "files": 1
+   "ctx": "Client",
+   "out": "ROOM look-braid-ebony hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(흑단으로 염색했어요.) HAIR=hair_side_braid/dye_ebony BEARD=- HAT=-\ntext"
   },
   {
-   "step": 18,
-   "ctx": "Client",
-   "out": "SAIL_BUILT bermuda_sloop\ntext"
+   "step": 19,
+   "capture": "room-look-braid-ebony",
+   "files": 1
   },
   {
    "step": 20,
    "ctx": "Client",
-   "out": "SAIL_RESULT bermuda_sloop key=bermuda_sloop|white/cross:red meshes=0\ntext"
+   "out": "ROOM look-tricorn hair=true(이 테스트의 기본 외형으로 돌아갔어요.) hairColor=true(원래 머리색으로 돌아갔어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_europe_tricorn/\ntext"
   },
   {
    "step": 22,
-   "capture": "sail-bermuda_sloop-templar",
+   "capture": "room-look-tricorn",
    "files": 1
   },
   {
    "step": 23,
    "ctx": "Client",
-   "out": "SAIL_SHOT2\ntext"
+   "out": "ROOM look-feather sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_feather_hat/\ntext"
   },
   {
    "step": 25,
-   "capture": "sail-bermuda_sloop-templar-other",
+   "capture": "room-look-feather",
    "files": 1
   },
   {
    "step": 26,
    "ctx": "Client",
-   "out": "SAIL_BUILT treasure_ship\ntext"
+   "out": "ROOM look-gat sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_korea_gat/\ntext"
   },
   {
    "step": 28,
-   "ctx": "Client",
-   "out": "SAIL_RESULT treasure_ship key=treasure_ship|cream/chief:navy|compass_rose:navy:50:58:40:0 meshes=1\ntext"
+   "capture": "room-look-gat",
+   "files": 1
   },
   {
-   "step": 30,
-   "capture": "sail-treasure_ship-navigator",
-   "files": 1
+   "step": 29,
+   "ctx": "Client",
+   "out": "ROOM look-turban sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_ottoman_turban/\ntext"
   },
   {
    "step": 31,
-   "ctx": "Client",
-   "out": "SAIL_SHOT2\ntext"
+   "capture": "room-look-turban",
+   "files": 1
   },
   {
-   "step": 33,
-   "capture": "sail-treasure_ship-navigator-other",
-   "files": 1
+   "step": 32,
+   "ctx": "Client",
+   "out": "ROOM_RESET ok\ntext"
   }
  ],
  "errors": [],
@@ -113,172 +118,167 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35010
+   "elapsedMs": 35011
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 10754
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 6917
+   "elapsedMs": 27396
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 6007
+   "elapsedMs": 12002
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 110
+   "elapsedMs": 1364
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 1514
+   "elapsedMs": 3012
   },
   {
    "step": 6,
-   "type": "capture",
-   "elapsedMs": 1363
+   "type": "luau",
+   "elapsedMs": 120
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 89
+   "elapsedMs": 2150
   },
   {
    "step": 8,
-   "type": "wait",
-   "elapsedMs": 1513
+   "type": "luau",
+   "elapsedMs": 5913
   },
   {
    "step": 9,
-   "type": "capture",
-   "elapsedMs": 1636
+   "type": "wait",
+   "elapsedMs": 1208
   },
   {
    "step": 10,
-   "type": "luau",
-   "elapsedMs": 8911
+   "type": "capture",
+   "elapsedMs": 1517
   },
   {
    "step": 11,
-   "type": "wait",
-   "elapsedMs": 6005
+   "type": "luau",
+   "elapsedMs": 5225
   },
   {
    "step": 12,
-   "type": "luau",
-   "elapsedMs": 94
+   "type": "wait",
+   "elapsedMs": 1204
   },
   {
    "step": 13,
-   "type": "wait",
-   "elapsedMs": 1501
+   "type": "capture",
+   "elapsedMs": 1752
   },
   {
    "step": 14,
-   "type": "capture",
-   "elapsedMs": 1607
+   "type": "luau",
+   "elapsedMs": 4995
   },
   {
    "step": 15,
-   "type": "luau",
-   "elapsedMs": 109
+   "type": "wait",
+   "elapsedMs": 1213
   },
   {
    "step": 16,
-   "type": "wait",
-   "elapsedMs": 1506
+   "type": "capture",
+   "elapsedMs": 1672
   },
   {
    "step": 17,
-   "type": "capture",
-   "elapsedMs": 1658
+   "type": "luau",
+   "elapsedMs": 3965
   },
   {
    "step": 18,
-   "type": "luau",
-   "elapsedMs": 7901
+   "type": "wait",
+   "elapsedMs": 1206
   },
   {
    "step": 19,
-   "type": "wait",
-   "elapsedMs": 6015
+   "type": "capture",
+   "elapsedMs": 2088
   },
   {
    "step": 20,
    "type": "luau",
-   "elapsedMs": 102
+   "elapsedMs": 6439
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1510
+   "elapsedMs": 1208
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 1057
+   "elapsedMs": 1947
   },
   {
    "step": 23,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 2794
   },
   {
    "step": 24,
    "type": "wait",
-   "elapsedMs": 1515
+   "elapsedMs": 1215
   },
   {
    "step": 25,
    "type": "capture",
-   "elapsedMs": 1236
+   "elapsedMs": 2071
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 7249
+   "elapsedMs": 3147
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 6003
+   "elapsedMs": 1205
   },
   {
    "step": 28,
-   "type": "luau",
-   "elapsedMs": 296
+   "type": "capture",
+   "elapsedMs": 1957
   },
   {
    "step": 29,
-   "type": "wait",
-   "elapsedMs": 1507
+   "type": "luau",
+   "elapsedMs": 3173
   },
   {
    "step": 30,
-   "type": "capture",
-   "elapsedMs": 1362
+   "type": "wait",
+   "elapsedMs": 1216
   },
   {
    "step": 31,
-   "type": "luau",
-   "elapsedMs": 81
+   "type": "capture",
+   "elapsedMs": 1651
   },
   {
    "step": 32,
-   "type": "wait",
-   "elapsedMs": 1513
-  },
-  {
-   "step": 33,
-   "type": "capture",
-   "elapsedMs": 1396
+   "type": "luau",
+   "elapsedMs": 3065
   }
  ],
  "consoleCapture": {
@@ -288,8 +288,8 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 34,
-  "completedSteps": 34,
+  "plannedSteps": 33,
+  "completedSteps": 33,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
@@ -299,222 +299,216 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-15212",
-  "sourceRevision": "49dfba74d6601f53ed4edda8f467456df18cf59b",
-  "startedAt": "2026-12-21T16:32:40.325Z",
-  "endedAt": "2026-12-21T16:34:35.518Z",
-  "durationSeconds": 115.4,
+  "recordingId": "studio-window-23720",
+  "sourceRevision": "d3115ea0a80df702ea1acfea9fc2d2124a80967e",
+  "startedAt": "2026-12-21T16:48:53.381Z",
+  "endedAt": "2026-12-21T16:51:28.965Z",
+  "durationSeconds": 155.55,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "11480/577",
-  "bytes": 21583081,
-  "sha256": "287b402a63f01ad22eb6cba640fe5fd63f1eaffa4d869948429501bafd13a63b",
+  "frameRate": "61900/3111",
+  "bytes": 13102700,
+  "sha256": "89717dfcc81a60eb596485d79fd284e0233118650e6dd6982b4c7c5d6342e01d",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.724
+    "seconds": 0.726
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.734
+    "seconds": 35.737
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 35.818
+    "seconds": 46.491
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 42.735
+    "seconds": 73.887
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 48.742
+    "seconds": 85.889
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 48.852
+    "seconds": 87.253
    },
    {
     "step": 6,
-    "type": "capture",
-    "name": "sail-caravel-royal",
-    "seconds": 50.367
+    "type": "luau",
+    "name": "",
+    "seconds": 90.265
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 51.73
+    "seconds": 90.385
    },
    {
     "step": 8,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 51.825
+    "seconds": 92.538
    },
    {
     "step": 9,
-    "type": "capture",
-    "name": "sail-caravel-royal-other",
-    "seconds": 53.338
+    "type": "wait",
+    "name": "",
+    "seconds": 98.451
    },
    {
     "step": 10,
-    "type": "luau",
-    "name": "",
-    "seconds": 54.974
+    "type": "capture",
+    "name": "room-look-curls-copper",
+    "seconds": 99.659
    },
    {
     "step": 11,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 63.885
+    "seconds": 101.176
    },
    {
     "step": 12,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 69.89
+    "seconds": 106.401
    },
    {
     "step": 13,
-    "type": "wait",
-    "name": "",
-    "seconds": 69.984
+    "type": "capture",
+    "name": "room-look-long-snow",
+    "seconds": 107.605
    },
    {
     "step": 14,
-    "type": "capture",
-    "name": "sail-dhow-sea_lord",
-    "seconds": 71.485
+    "type": "luau",
+    "name": "",
+    "seconds": 109.357
    },
    {
     "step": 15,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 73.092
+    "seconds": 114.352
    },
    {
     "step": 16,
-    "type": "wait",
-    "name": "",
-    "seconds": 73.201
+    "type": "capture",
+    "name": "room-look-buns-honey",
+    "seconds": 115.565
    },
    {
     "step": 17,
-    "type": "capture",
-    "name": "sail-dhow-sea_lord-other",
-    "seconds": 74.707
+    "type": "luau",
+    "name": "",
+    "seconds": 117.237
    },
    {
     "step": 18,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 76.365
+    "seconds": 121.202
    },
    {
     "step": 19,
-    "type": "wait",
-    "name": "",
-    "seconds": 84.266
+    "type": "capture",
+    "name": "room-look-braid-ebony",
+    "seconds": 122.408
    },
    {
     "step": 20,
     "type": "luau",
     "name": "",
-    "seconds": 90.281
+    "seconds": 124.496
    },
    {
     "step": 21,
     "type": "wait",
     "name": "",
-    "seconds": 90.383
+    "seconds": 130.935
    },
    {
     "step": 22,
     "type": "capture",
-    "name": "sail-bermuda_sloop-templar",
-    "seconds": 91.893
+    "name": "room-look-tricorn",
+    "seconds": 132.143
    },
    {
     "step": 23,
     "type": "luau",
     "name": "",
-    "seconds": 92.95
+    "seconds": 134.09
    },
    {
     "step": 24,
     "type": "wait",
     "name": "",
-    "seconds": 93.033
+    "seconds": 136.884
    },
    {
     "step": 25,
     "type": "capture",
-    "name": "sail-bermuda_sloop-templar-other",
-    "seconds": 94.548
+    "name": "room-look-feather",
+    "seconds": 138.099
    },
    {
     "step": 26,
     "type": "luau",
     "name": "",
-    "seconds": 95.784
+    "seconds": 140.17
    },
    {
     "step": 27,
     "type": "wait",
     "name": "",
-    "seconds": 103.033
+    "seconds": 143.317
    },
    {
     "step": 28,
-    "type": "luau",
-    "name": "",
-    "seconds": 109.036
+    "type": "capture",
+    "name": "room-look-gat",
+    "seconds": 144.522
    },
    {
     "step": 29,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 109.333
+    "seconds": 146.479
    },
    {
     "step": 30,
-    "type": "capture",
-    "name": "sail-treasure_ship-navigator",
-    "seconds": 110.84
+    "type": "wait",
+    "name": "",
+    "seconds": 149.652
    },
    {
     "step": 31,
-    "type": "luau",
-    "name": "",
-    "seconds": 112.202
+    "type": "capture",
+    "name": "room-look-turban",
+    "seconds": 150.868
    },
    {
     "step": 32,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 112.283
-   },
-   {
-    "step": 33,
-    "type": "capture",
-    "name": "sail-treasure_ship-navigator-other",
-    "seconds": 113.796
+    "seconds": 152.519
    }
   ],
   "backend": "studio-window-only",
