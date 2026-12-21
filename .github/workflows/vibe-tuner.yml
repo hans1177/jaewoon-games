@@ -37,6 +37,7 @@ jobs:
             tools/vibe_animal.py
             tools/vibe_tuner.py
             tools/vibe_object_score.py
+            tools/vibe_gemini.py
             tools/vibe_tuned
           sparse-checkout-cone-mode: false
       - name: Restore cached Blender
@@ -66,11 +67,14 @@ jobs:
           printf 'VIBE_BLENDER_BINARY=%s\n' "$dir/blender" >> "$GITHUB_ENV"
       - name: Tune
         shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED || 'YES' }}
         run: |
           set -euo pipefail
           sp="${{ inputs.species }}"
           if [[ -n "$sp" ]]; then sel=(--species "$sp"); else sel=(--auto "${{ inputs.auto || '4' }}"); fi
-          python3 tools/vibe_tuner.py --blender "$VIBE_BLENDER_BINARY" "${sel[@]}" --trials "${{ inputs.trials || '6' }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/vibe_tuner.py --blender "$VIBE_BLENDER_BINARY" "${sel[@]}" --trials "${{ inputs.trials || '6' }}" --gemini | tee -a "$GITHUB_STEP_SUMMARY"
       - name: App token
         id: app
         continue-on-error: true
