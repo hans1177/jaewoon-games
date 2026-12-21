@@ -3195,8 +3195,6 @@ function H.setFieldHudIsolation(on)
 		H.fieldHudPreviousEnabled = gui.Enabled
 		gui.Enabled = false
 		hudTopGui.Enabled = false
-		local dockWalk = player.PlayerGui:FindFirstChild("DockWalkHud")
-		if dockWalk and dockWalk:IsA("ScreenGui") then dockWalk.Enabled = false end
 	elseif H.fieldHudIsolated then
 		H.fieldHudIsolated = false
 		gui.Enabled = H.fieldHudPreviousEnabled == true
@@ -28384,41 +28382,6 @@ H.closeX.Activated:Connect(function()
 	menuToggle.Visible = true
 end)
 
--- [입항 후 항구] 위치 표시만 유지한다. 시설은 기존 NPC와 메뉴에서 이용한다.
-do
-	function H.showDockWalkHud(portId)
-		local pg = player:FindFirstChildOfClass("PlayerGui")
-		local scene = workspace:FindFirstChild("PortScene")
-		if not pg or not scene or scene:GetAttribute("CityPortVisualIdentity") ~= portId then return end
-		if not (view and view.player and view.player.portId == portId and not newGameMode and not inField and not sailingNow) then return end
-		local old = pg:FindFirstChild("DockWalkHud")
-		if old then old:Destroy() end
-		local layer = overlayGui("DockWalkHud", 14)
-		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
-		local ribbon = mkBox(layer, UDim2.fromOffset(12, 96), UDim2.fromOffset(140, 35), COLORS.leather, 0.18)
-		ribbon.Name = "DockWalkPortName"
-		corner(ribbon, 5)
-		hudStroke(ribbon, 1)
-		local title = mkLabel(ribbon, view.player.portName, 20, Color3.fromRGB(255, 240, 211), true)
-		title.Size, title.AutomaticSize = UDim2.fromScale(1, 1), Enum.AutomaticSize.None
-		title.TextXAlignment, title.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
-		title.TextWrapped, title.TextTruncate = false, Enum.TextTruncate.AtEnd
-		local function update()
-			if not (view and view.player and view.player.portId == portId) or not scene.Parent then layer:Destroy(); return end
-			layer.Enabled = hud.Visible and not main.Visible and not sailingNow and not inField and not newGameMode
-				and not H.facilityRoom and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not pg:FindFirstChild("TradeHallGui")
-				and not pg:FindFirstChild("SailingChartFull")
-		end
-		local elapsed = 0
-		local conn = game:GetService("RunService").Heartbeat:Connect(function(dt)
-			elapsed += dt
-			if elapsed >= 0.12 then elapsed = 0; update() end
-		end)
-		layer.Destroying:Connect(function() conn:Disconnect() end)
-		update()
-	end
-end
-
 -- Explicit interior entry, kept separate from the default full-screen facility service.
 function H.enterFacilityRoom(tab, label, visit, openService)
 	if H.facilityRoom then return true end
@@ -28695,7 +28658,6 @@ syncScene = function()
 					and not H.visitFacility and not H.facilityFullscreenGroup then
 					main.Visible = false; menuToggle.Visible = true
 				end
-				H.showDockWalkHud(p.portId)
 			end
 			if syncScene then syncScene() end
 		end,
