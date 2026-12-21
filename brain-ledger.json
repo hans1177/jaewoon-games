@@ -434,126 +434,62 @@
   },
   "localVisual": {
     "status": "MEASURED_NOT_SEMANTIC",
-    "runId": "49134457222",
-    "sourceRevision": "76dfdad1b5223cedb1e555df776a536af7c04e37",
-    "scriptSha256": "f495d43ed2d3622b0cea74853e6306fd809c8bed8626b154d786f59a12c827c2",
-    "identity": "9fe55c5171144a3315ebf420c569d15817c2e47b9c989520d453f25200c9c144",
+    "runId": "50728005358",
+    "sourceRevision": "24d743356f800172e2952fc537b7bbd57ebf27e3",
+    "scriptSha256": "853236b6df1508e6a05962cc674fcb147359d9ca8d0b37df437f18dc3888b2aa",
+    "identity": "937338d02d22b5a9e86cf121c353482ec9ce94852b70e7929a339f2440969c8e",
     "baselinePassed": false,
     "frames": {
-      "vil_1_0-0.jpg": {
-        "sha256": "5502d68f0d418a08d7512eb2242661ba47ac95adc3342cae6e23a74fa812ba10",
-        "width": 1311,
-        "height": 490,
-        "mean": 177.918,
-        "contrast": 53.467,
-        "flat": 0.3125,
+      "captain-back-0.jpg": {
+        "sha256": "97e509b4e2f0db93bf0220f869acd667ccee5515f2d33aa661f1270dfcbc527f",
+        "width": 848,
+        "height": 395,
+        "mean": 129.655,
+        "contrast": 39.154,
+        "flat": 0.2083,
         "flag": "",
-        "layout": "bcb7b1b5bfb9b4bfb2a9abaaafb8a7a2aab2a39da8a39a9a9ca0a1a1a2a3a5a5cac6bfb5b6c0c1bcb8acaaa9aab4b0a7aba39fa1a19e9e9fa1a2a4a5a6a7a7a8bbc2c8c7c1bbc0c0c0bab1afababb0aca7a6a5a3a2a2a3a5a6b1b3aba8a9aaacbab5b6bdc7c9c5c2c1c5c3b9b0afb0aeabaaaaa9a8a8a8a9aaaeb1aeadaeb0b1b0bcbfbdb9babcbdc2bfc0bebabab5b1b0afafaeb2b1adb2b1b1b5b5b5b4b5b689979baab3babababdbebfc0bdbdbfb9b6b5b5b38082b8839aac686987b550917c7f82868a929da9b5bdc1bdb8b5babab9b8bc751921a22b5d7c0e1244800f4b626366696d7074798089a2c3bfbebebdbbc085211718491c303b1317283f142c555555565758595b5d5d7ec4c3c4c5c4c7a823151418441c2d321417253c1527aeb1b4b7b9bcbebfc2c2cadad8d7d6d5d5c998663b385e40444c33363e4a2e3ee2e0dfdddcdbdad9d8d7d5d4d4d4d5d4d4d6dadbd3d0d3d1d1d2cececfd0cacdd5d4d3d3d6d5d2d3d4d3d4d4d0d3d5d3d4d4d4d4d3d6d6d5d6d4d5d7d5d3d5d4d5d2d0d1d5d3d4d6d8d5d1d1d2d4d6d6d6d3d4d4d3d3d6d3d2d1d1d4d6d6d7d5d2d4d5d5d3d2d4d0d2d4d3d3d6d5d3d5d4d4d2d0d1d5d5d6d5d4d5d2d1d1d0d2d5d6d6d9d4d2cfcbd0d5d1d4d7d5d5d9d7d1d1d1ced3d4d2d1d2cfd0d4d5d3d3cfd3d6d8d9d6d2d4d5d3d5d9d7cfd3dad6d4d3d3d6d3d1d2caced7dbd9d9d9d4d1d8dad8d3d4d5d8d4ccced5d4d2ced2d4d5d6d9dddcd4d2cdcdd6dbdad6d5d6d2d5d5d1cad0d7d3cecbced0cdcecfd1d8d8d5d9dcdbd9d4cecfd3d4d1d4d5d4",
+        "layout": "7c9da0a09ea0a1a4a3a29b9897999e98999e9f9c9d9c9c9ea3a7afb0a9a5a5a47494a4a1a1a3a69f9e9c9c9b999ba19c9d9e9f9e9d9ea3a6aaaab0aea9a9a8a47685a8ababa7a5a2a09f9e9e9d9e9f9ea0a1a2a3a3a3a7aaa5a6a8a9aaa8a9ac7575a0aba9a7a0a0a3a6a6a6a4a3a6aca7a3a5a5a5a9aaa8a6aaacadabacaeae79719db0abaf795b5e69787d86909da8a7a6a8a8a9aaaaabaea9a6a0aeaeadad84777e82848e6b4e4d424f4e424e76aeaaa7a8aaaaabadaeae929998adadaba9827a695d5e3f4d3e5253475d6a42556282b1afb0b2a498aaa187a5a1afaaaeac7576645f6a4f514d4743596775565456709798999e83467090807763839ac0be74796359655252544f4d4e597e877575665e5c6d7160464653554d3e3e548795737c635b6163675e7373625c80877a6e7c807d756565595f675866484445454c6a7c604d4c4f535b7779564e7e8e8581868889767c745b6e75666a5951545d7163794c2d384e5a5656594b5b608086728a85837d645a5f656866645c55798894535a5356618d6a54575b5e82969d8d84828387887d685465625a615c567c80755c5b5c5a6d89716a707ab2ac838c847b85888685776b66625e586a72596a6d7161666d72797a7d868d93bda67e8ba1a1928d99838282766c6a636363586c7b917c7b7d7e808286919796cfc19690a691938e7e7f94847f80756a6b6b6a6f677583848485858584858685c3be8a889b878ca574799f807c7e807f7468686d6e65898683838384868d8e87acac877a8380a76f6d87767c7c7b7c7e7f7e75646369",
         "rgb": [
-          138.731,
-          189.189,
-          223.233
+          106.033,
+          137.518,
+          151.109
         ],
         "flatBorders": 0
       },
-      "vil_1_1-0.jpg": {
-        "sha256": "4ff97035618ea225c277c99589cc22224a60f94e5d0f65793eda7b239fca729c",
-        "width": 1311,
-        "height": 490,
-        "mean": 210.09,
-        "contrast": 14.725,
-        "flat": 0.2639,
+      "captain-closeup-0.jpg": {
+        "sha256": "5f05054b9a474447a13ca203e76d54b07d18d44718fdf05e9578ad6e5aab3718",
+        "width": 848,
+        "height": 395,
+        "mean": 130.02,
+        "contrast": 39.18,
+        "flat": 0.2083,
         "flag": "",
-        "layout": "d5d6d4d3d3d6d4d3d3d4d4d4d4d5d6c7c6d5d3d2d4d4d4d5d5d8dde0e1e2e1e1d4d5d4d3d6d5d3d3d3d6d4d3d2d3d3d3d5d3d4d6d2d2d4d5d4d4d4d5d8dee0e1d2d3d3d5d7d4d3d2d3d6d5d2d2d2d5d4d6d4d2d2d5d4d3d5d3d1d4d3d4d4d3d6d8d5d4d4d4d5d3d2d3d4d5d4d3d1d4d3d4d4d2d3d2d4d5d3d3d1d2d4d9d4d0d3d3d2d2d1d1d7d6d3d1d6d7d5d4d6d2d1d5d9d4cfd1d2d2d4d4d3d4d5d7d5d1d4d3d3d4cfd4d4d5d0d3d5d4d6d6d2d1d2d7d3d3d5d0d4d2d2d4d5d4ced0d3d6d4d0d2d5d1d6d5d3d0d3d8d8d7d4d0cdcfd3d2d7d6d1d0d5d2d2d0d5d4d3d8d9d6d2d3d8d3d4d2d3cdd3d9d5d5d2d3d8dbd8d3cdcfd5d9d5d0d0ced1d6d4d4d6d6d3d6d1d5d8d5cfccd2d3d5ddd1d2d5d9d3ced2d4d5dad4d1d5d5ced3cfd2d8dad3d0cfd1d3d2d5d5d5cecac293a1d2d1d0d0d1d6d9d8d4d6dcdacecfd2d4d3d7d2d0d4d5d3cfd8dbd1ac86847377d0d6d1d4cfd3d8d5d1ced4d3d1d8d9d8d6d3d7d8d8d4d5d9d6d3d2af5f66799fd1d8d5d7d3d2d2ced3d4d6d4cfd5dbdbdbdadacfcdcecfd2d1d2d8c19cc7daded7d9d9d9d9d1cbcccdd6d6d2d2d2d3d9dbd7d0ccd2d7d3d0d7d3d1d6e2dbd7d2d1d7ddd8d3d0cdcbcccdd2cfd3d3d5d5d3d3cfcfd5d9d2d4d2cdd2d5d9d2cfd2d1d3d6d1d1d1d2d2d2d3d1d2ced1d7d9d1cfd0ced7d8d4d1cccfd2d0d0d4d5dadbd5d5cfcfcfcdced5dad9d5d2cfd2d6d7d5d6d6dbd8d4d0c8cfd1cccbd2d6dadbd6d7d0cdd4d4d3d2dadad6d7d8d3d6d9d6d7d9dbdcd7cccad0d2cfccd0d8dcd9d7d7ceccd2d7d8cfd3dad5d7d9d7dbdcd7",
+        "layout": "84a1a0a09ea0a1a4a3a29b9897999e98999e9f9c9d9c9c9ea3a7afb0a9a5a5a4789ea3a1a1a3a69f9e9c9c9b999ba19c9d9e9f9e9d9ea3a6aaaab0aea9a9a8a47493a9ababa7a4a2a09f9e9e9d9e9f9ea0a1a2a3a3a3a7aaa5a6a8a9aaa8a9ac747ea8aaa9a7a1a1a4a6a6a6a4a3a6aca7a3a5a5a5a9aaa8a6a9abacabacaeae7974a9afadae755d616d7b8089929ea7a7a6a8a8a9aaaaacadafacadaeaeadad857386858892694f4b42504d424f7aafaba7a8aaaaaaacafa69a94aaacacabab8a75655e55404d3e5352435e6741586386b1afb0b0abaeb0929c9dadb0afad9d7e70675d6c4c514c47455a6c71545255749b9b9a9b6a76927d8c819a92aabdb77c7062556b4e53544d4c506580867275655c5c6e74513c575d5642515a75969e807662576760665f746d615d86897c6d7e7e7b74626150575c5d4a3f3e4760807a785b4d5650585e7f775354898c888584868477836a5b7b666f5a4e484f4d5b7578412e39495a555a584f546287857f8a8685745e5d626e69775f5853667c8f5e5c4d526a835e5456585d848f928a8280828584725c5b72595e5952679582825b5b5c5a7c8c64656d73778d98957a7f85878785756958625767715c616e727b5d61666c797b7c8297ba8b7e7c919a908a8c8781827a706f60526c5c6c717e84787a7d7d7d80848eabbc8d858e9f9ea18e94837e83847e78716d6f5568658c848081828485858482b2bbad81899f9a81a68172a18c7e7c7e7e776f6f776b6d67898784838384878abfd09d7a7d957f94987a6e90817e7b7b7d7f7d75666d6c77",
         "rgb": [
-          179.569,
-          219.223,
-          244.194
+          106.445,
+          137.931,
+          151.089
         ],
         "flatBorders": 0
       },
-      "vil_1_2-0.jpg": {
-        "sha256": "d2e420c59e0b316bed6c98ee6356a1443be1f25c330c6524077c1f0fb1c2e085",
-        "width": 1311,
-        "height": 490,
-        "mean": 155.741,
-        "contrast": 67.248,
-        "flat": 0.3819,
+      "captain-front-0.jpg": {
+        "sha256": "2e52292d08a9042fe25c41491547e8ca46a1b33eb6c5f8bbf7c95353af5c5165",
+        "width": 848,
+        "height": 395,
+        "mean": 130.545,
+        "contrast": 39.413,
+        "flat": 0.2014,
         "flag": "",
-        "layout": "aaaba9a8a8a8a7a7a6a6a6a5a4a4a4a1a5b2aba6a8aaaaa8a9acababaaa9acb0aeacaaa9a9aaa8a9aba9a8a7a7a6a6a7a7a7a9a8a9aba9abacacadacaeb1b2b2b2b1afadacacacabaaa9a9aaababaaabababaaa9aaabaaacacacacadb3b4b0b0b1b1b0aeacacacadadadacacb0aeacacabacabaaacacaeaeafadadb19897b2b1b8b6b3afacadacadadadadadadaeafaeb0b0aeaca3a595a7775f74b24648afa26a839daeb3b2b1b1b1acb1b1b1aea2958376686e475e4d78362048922733897615191b56bbb7b7babbb0b6b7723447796e3c262d25304e40262528242329201c1a2535639fa5bad0d0c6abaa8755577b80512023283b4f3326232f26222e2e2ca8becfd7d6d6d6d5d4d5d6d6d9da7e65655a9957454f544a2f2228201b1f191dd9d7d5d5d3d3d4d4d3d4d4d4d5d37766606fb536373966ccbeaba69969655c47d2d5d3d4d4d2d4d5d4d3d3d4d4d7745553868a30362a4bcfd9d8dad9d9d9d8d1d4d4d3d5d2d5d5d2d4d2d4d3d8ad474c42443d333b2d35c4d6d4d4d4d4d2d5d5d1d1d3d4d3d5d7d3d4d5d3d2db902f4334262f2d2a2b4fd4d4d2d3d3d5d4d2d6d6d7d3d1d4d5d6d5d2d4d3d2dbb93f2e281e282b292b71d7d2d2d4d3d0d1d3d6d2d2d2d4d3d4d8d2d2d4d3d0d4d15d2b2a21282a262395d8d2d5d4d3d6d4d5d7d5d8d8d5d4d4d7d5d1d0d0ced3bc2c332b202a2a203dc7d7d2d4d6d4d3d3d3d1d4d4d6d9d4ced1d7d4ccced2d2cd452b312729262494d7d3d4d1d5d1cdceced3d1d1d6dad5cfcdd2d5d3d4d9d4cc5629332e2743afd8d1d1d7cfc6d5cdd1d4d5",
+        "layout": "9ea0a0a09ea0a1a4a3a29b9897999e98999e9f9c9d9c9c9ea3a7afb0a9a5a5a492a4a2a1a1a3a69f9e9c9c9b999ba19c9d9e9f9e9d9ea3a6aaaab0aea9a9a8a481a6a7ababa7a4a1a09f9e9e9d9e9f9ea0a1a2a3a3a3a7aaa5a6a8a9aaa8a9ac749babaaa8a6a1a3a5a6a6a6a4a3a6aca7a3a5a5a5a9aaa8a6a9abacabacaeae708fb4adaeab6c5f61717d828c94a0a7a7a6a8a8a9aaaaabaeafaeadadaeadad767b87878b9460504642514a435084afaaa7a8aaaaaaaca69c99aeacabadaeac7d6c5e6741444a3f544f3f655f415c648fb1afb0afaeb1949ca2b1b0b1a6858e796565646249514b4452566c65505354789d9d9d797a937c89889497a3abae9c7a61615c684953534b4c4f7380816f74615a60755f3c5764574355756f7a948e7d6561586961636175645e6f8d877772827e80655b50545c60453d434e687c7d7e64574d5a525b6885634e728e898681888d7a7f725975646f564a4d4f566f8e7e5c3131415058565d5255527e8a7c8c88847f625d606965755e535e718d8c8063524b5e80665555585b7d858c8f827f808385745f5b6e585b595381948282865b5c5a7591685f686d75949e977c85848688887869595f53666e56666f757a8a5f6368778a8c92848c8f86818b94898886838380796d695b536d5d72757f7f70787c7c7bb4bfa99198928c8fa4a09b92927a7d808480706b6d69566a6d955d6c82838386a1b8a38386838a9ea27fa88d73978781827f7d786d6b7173656c5e7589868194c6c9998a8e878298878ba0926a988786827d7b7c7d7466666e6e6f7f",
         "rgb": [
-          122.051,
-          166.322,
-          190.123
-        ],
-        "flatBorders": 0
-      },
-      "vil_1_back-0.jpg": {
-        "sha256": "921c596e2d0a6ede029012e19cd95cfb5d1d18958d3ae16f6ce3f5560ee04458",
-        "width": 1311,
-        "height": 490,
-        "mean": 154.295,
-        "contrast": 80.895,
-        "flat": 0.1667,
-        "flag": "",
-        "layout": "8c9696b2c3c5c4c0bdbebebcbcbabaafafbf8f414194c77278cc81665b93bf607e808385acbfbebebfc0c0bfbebdbdc2b66a2c1f0c63c0283ebc36181468921b606162629bc3bfbfc0c1c1c0c1c1c4a0401d1f1a0f36601628611b14114147135f626769a0d8d4d5d5d6d6d5d4d1d471141c1e1a121c27161b22191a151e1e15d0d4d9dce0e3e3e3e2dfdbd8d6d5d6d588281d1b12283918232e1c1d15292416e4e3e3e3e1dedbd7d5d4d4d3d4d3d5d5deb743150b282d10272d131c13332014e1dfdcd9d5d3d2d4d4d4d4d4d4d5bd8b70ac6e7390a8ae93aab29aa29cb6aca1d7d4d4d4d4d4d3d4d4d3d4d3d1d76d4d3e5f5564d5dbd8dbdad7dadbdad7d8d9d5d4d4d3d5d4d4d3d3d3d6d4d3d93c19444227198adad4d4d3d4d3d5d4d6d4d4d2d4d4d5d5d3d4d3d4d4d6d5dadc590440411d106eddd0d5d6d4d5d3d4d8d4d2d3d5d5d2d0d4d3d6d4d5d6cabbb25c3e453b302946bad7d3d3d6d9d4d4d1cfcfd5d4d3d1d4d1d4d6cfd9b3474346393d3c2b3a29116cded1d5d6d5d2d6d5d3d4d5d6d4d2d1d3d8d6d1d76f2b2d222d2c2c282e250770ddd2d4d1ccd1d8d7d2d5d7d8d1d1d2d2d6d2d3ca351715112c2c2d22151f077bdad7dad9d2d3d3d4d3d7cfd1d2d4d6dad6d0ccd0450b12193761502819252799dfd7d0d0d2d0ced2d3d4d6d9d8d0d5d2d2d4ced8710c151920503f1a44c2cbd4d8dad3cecfced1d6d8d9ced2cecfd5cfd1d2d0d6a11518161720190f52e0dbd7cfd7d6d1d0d3d3d7d9d7d3d3d6d6d7d2d0d0d5d9ca27141525a06a0752d6d1d3d3d1d1d3d7d7d5cfd2d0",
-        "rgb": [
-          131.284,
-          161.317,
-          179.165
-        ],
-        "flatBorders": 0
-      },
-      "vil_1_decal_off-0.jpg": {
-        "sha256": "6128410fd5da62bf5a6b4617f75e1dba40edcd345e9c183f21e1c7cf6abff2cf",
-        "width": 1311,
-        "height": 490,
-        "mean": 203.901,
-        "contrast": 35.73,
-        "flat": 0.3194,
-        "flag": "",
-        "layout": "292427261b23241e20231e63ced5d5c8c6d5d4d6dadee1e1e1e1e1e1e1e1e1e127322a444731404d3a3976d0d6d3d4d4d5d4d4d4d3d4d6dadde0e1e1e1e1e1e0b7c0bec9cfc5ccd2ccced7d6d4d3d4d4d4d5d4d3d4d4d3d3d5d5d9dde0e2e2e1d8d7d6d5d5d7d4d3d6d5d5d4d3d3d5d4d3d4d5d4d2d4d4d3d3d4d4d4d5d8dcded3d4d5d3d3d6d3d5d4d4d6d4d2d3d6d4d2d2d3d3d3d4d3d5d5d2d3d4d6d4d3d5d5d3d4d4d3d3d3d3d3d2d4d6d3d3d5d4d4d0d5d4d5d6d1d2d3d4d3d2d5d4d4d5d4d3d6d7d4d4d3d3d3d1d5d4d1d4d6d6d4d5d3d0d3d5d3d3d3d3d5d6d5d3d2d0d5d3d5d5d5d1d0d4d4d4d4d2d2d6d6d6d6d2d1d4d8d7d3d0d1d2d3d3d2d4d3d2d5d5d2d4d0d0d2d4d4d6d4ced1d9d6d5d2d0cdd0d3d3d6d5d1d3d4d2d6d5d3d3d3d7d3d3d2d1d2d0d2d4d3d0d3d5d9d8d5d5dad8d7d1d4d5d1cfd6d0d1d4d3d6d2d4d3d5d4d7d7d7d6d2d6dacdb5bea7b2d4d8d6d1cecfd0d6d7d5d3d3d2d0d3d2d7d4d0d4dad1cecfd6d6d5bf767a7187d3d1d0ced2d6d4d7dbd7ced0d0cdcfd4d6d5d2d1d0ced4d3cfd3d5c76e72768dd3d6d1d3cfd4d9d9d7d3d4d5d7d4cdd5d3d3d7d7d4d0d8d4d4d2d2d3d4d8dbdbd6d7d5d7d0d2d7d7d4d2d2dbddd9cdd3d2d7d7d5d7d8d9d3cfcdd2d6dad4d4d1d7dbdad9d7d2d1cfd2d2ced3d5d3d1d4d4d2d4d2dadcdcd3cacfd0cfd2d2d3d1d1d9dad5d4cdcbcdced5d6d6d6cfd0d4d1d7d3cfd9d8d6cfccd0d0ccd0d5d9dcd5d5d1d0d1d1cecacacfd7d5d4d0d1d6d7ddd7d3d5d1d0cecccecfcacfd7dbdad5d7d0cfcfd1d1d1ceced0d2d0d1d5",
-        "rgb": [
-          174.651,
-          212.748,
-          236.165
-        ],
-        "flatBorders": 0
-      },
-      "vil_1_hair_only-0.jpg": {
-        "sha256": "19e3c60d9eca470e03f6d44668a3b702f705a9876c725327b0cce59d2d4dbae4",
-        "width": 1311,
-        "height": 490,
-        "mean": 201.33,
-        "contrast": 36.193,
-        "flat": 0.2431,
-        "flag": "",
-        "layout": "bababababab662656babaa69606060615f5f5f5f5d615c625c645c60625b5f68cfd1d3d5d7d8a8a3a9c9d29b8d88837e7975716d686562605c5c585857555555d5d5d5d6d7d9dfe2e4e2e3e6e7e6e5e4e2e1dfdcdad7d4d0ccc8c3bfbab4afa9d4d4d4d4d3d3d3d3d4d5d7d9dcdedfe1e2e2e2e2e2e3e3e3e4e4e5e5e6e6e6e7d4d5d3d3d4d5d4d3d4d4d4d3d3d4d5d7d9dadddfe0e2e1e1e1e2e2e2e2e1e2e1d3d4d4d3d4d4d5d4d5d3d4d4d3d4d4d3d4d4d4d4d5d8d9dcdedfe1e2e0e2e3e1d3d3d6d4d3d3d3d3d3d3d3d4d2d4d3d4d4d5d2d2d5d6d1d4d3d5d4d8dadee0e0d4d3d6d6d4d2d2d1d4d5d4d6d3d2d2d2d4d3d4d3d3d3d4d4d2d5d4d5d5d2d4d6d0d3d4d6d5d4d5d1d4d3d1d4d8d3d1d2d4d2d4d3d4d2d7d7d2d4d3d3d5d5d5d4d3d3d3d5d8d5d5d4d4d2d1d7d4d4d7d2d1d4d1cfd0d5d2d7d7d3d3d3d1ced3d6d3d0d2d6d5d5d6d6d4cecdd2d5d2d0d1d8d8d1d7d4cfd3d5d4d0d2dad8d0d1d6d0d2d4d5d8d7d7d3d0d4d9dbd7cfd1d5d7d7d3d7d5d2dadbd9ced1d7d8d3d1d3cfd0d2d8dad4d6d7d0cad0d6d2cfd0d3d9d5d1d2d5d1d3d7d6d0d2d4d5d9d4d3cfccd2d5d4d3dcdaa784aed6d0d3d3d0d3cecfd4d4d1d3d6d4d1d2d4d1cfd2cfcbccced5d1c8a896856886d8d7d5d8d7cfcbcbced1d2cfd2d7d7d4d5d8d5cfcfd5d4d8d4cfa16f715f7dc0d7d9dadbd4d1d1d1d5d9d6d6d6d8dbd4cfd6d9dbd5d6dadbcdd0ab616eb6dbdcd4d5dad7d0d1ceced3d9d9d6d7d0d3d4ced1d3d7d9d7dbd4cfd6c99cd3ded8d3ced1d4d3cecfd3d6d3d0d7d1cfced2d7d5d3d3d1d5",
-        "rgb": [
-          171.761,
-          209.974,
-          235.315
-        ],
-        "flatBorders": 0
-      },
-      "vil_1_head_only-0.jpg": {
-        "sha256": "426c86435ca2077d061b417bc007d3cc1cad16788a2ada6ad600b32836a4ccc8",
-        "width": 1311,
-        "height": 490,
-        "mean": 181.718,
-        "contrast": 38.702,
-        "flat": 0.2569,
-        "flag": "",
-        "layout": "a6a6a6a5a5a9aea7a5a9a8a6a4a5a8a0a5b6b8afb6b8b4acabaaabaaabacacada9a8a9a8a8a7a8abaeafb3b9b6b0adb1b9bdb9bab5bcbfb3acacafb1afaeaeaeacabababababaaaaacb0b1b9bfc1bfb8b5b5b8bfbdbcbababab6bbb9b2b2b3b3b1b0b3b8b6b2b1b2b1b3b7bdc1c0bfbbb9b4b2b9c1c0c1c5c8c7bfb8b6b9bcbeb5b3b3b4b5b7b8bababdc2c2c2c3c6c5c7c6c1bebfc3c1bfc0c0c2bfbfc0bdbdb7b6b7b6b7b7bcc0bfbfbcbcc0bfbbbbbec0c4c9c7c2c1c4bfbec4c3bfbcbab8a191a7b1a59a9eb9bfbcc3c5c4c4c1bcbab8b8b7b8b7b8bebcbebebcb8b5b5b48c9b92929c8c909aa194a99cacabb2b7b9bec1c0bfbebfc0c0c1bebdbcb9b6b7799c7c7da57e95968696888e8a8b8b8e8e91959aa0a6acb3b2bdc6c5c4c2c0c066826468886d7e7a6e7f6d776e7172747678797b7d7e8083838fbcbebdbdbebe5c625a5c606f635b5a5b5a5b5a5a5a5a5a5b5b5b5c5c5d5e5e6cb9c0bfbfc0c15a5c5c5d606d6662656568696b6d6f717376777a7c7f80848590d0d9d8d7d7d8c9cbcdced1d1d4d5d7d8dadbdddedfe0e1e2e3e3e4e5e5e5e5e4e1e0dfdedddce4e5e4e4e4e4e4e3e3e3e3e2e2e2e1dfdededcdadad9d8d7d5d4d4d4d4d3d3d4e1e0e0dfdddcdddbdad9d8d7d5d6d4d3d3d3d4d4d4d4d4d3d4d3d4d4d3d4d4d5d7d4d4d4d3d5d4d4d2d2d2d2d2d4d4d3d4d5d4d5d3d3d4d4d3d3d3d3d5d6d3d2d4d4d2d3d3d4d3d4d5d2d3d4d5d2d7d7d0d3d6d2d3d2d4d5d5d4d5d5d5d6d3d2d3d8d7d5d6d6d2d1d7d7d5d2cfced3d4d2d5d3d2d2d7d6d1d2d5d4d5d2d4d7d7",
-        "rgb": [
-          138.661,
-          193.515,
-          234.185
+          107.393,
+          138.349,
+          151.064
         ],
         "flatBorders": 0
       }
     },
-    "uniqueImages": 7,
+    "uniqueImages": 3,
     "compared": 0,
     "flags": 0,
     "findings": []
