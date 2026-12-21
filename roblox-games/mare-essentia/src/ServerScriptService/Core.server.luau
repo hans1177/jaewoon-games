@@ -1809,7 +1809,9 @@ local function onInvoke(player, action, payload)
 			return { ok = ok, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) }
 		end
 		local captain = state.captain
-		if not captain or captain.step ~= "done" or not captain.portrait or not session.canSave or session.saveSuperseded or session.closing then
+		local localFit = game.GameId == 0 and game:GetService("RunService"):IsStudio()
+		if not captain or captain.step ~= "done" or not captain.portrait
+			or (not session.canSave and not localFit) or session.saveSuperseded or session.closing then
 			return roomReply(false, "저장할 수 있는 선장으로 접속한 뒤 선택해 주세요.")
 		end
 		local category = payload.category
@@ -1846,7 +1848,10 @@ local function onInvoke(player, action, payload)
 			pcall(applyCaptainAppearance, player, character, true)
 			return roomReply(false, "부착을 확인하지 못해 이전 선택을 유지했어요.")
 		end
-		if old ~= wardrobe[field] then session.dirty = true end
+		if session.canSave and old ~= wardrobe[field] then session.dirty = true end
+		if not session.canSave then
+			return roomReply(true, if choice then "이 테스트에서만 착용했어요. 저장하지 않았어요." else "이 테스트의 기본 외형으로 돌아갔어요.")
+		end
 		return roomReply(true, if choice then "착용했어요." else "기본 외형으로 돌아갔어요.")
 	end
 	if action == "SetBundledAccessoryVisible" then
