@@ -62,6 +62,7 @@ return {
 	["Animals/zoo_beaver"] = 73400787247669,
 	["Animals/zoo_bengal_tiger"] = 100190113200744,
 	["Animals/zoo_cod"] = 116966900507265,
+	["Animals/zoo_crab_hermit"] = 100517532375792,
 	["Animals/zoo_dolphin"] = 71922578661563,
 	["Animals/zoo_flying_fish"] = 98921748909592,
 	["Animals/zoo_gannet"] = 79859230712933,
