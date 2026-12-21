@@ -90,10 +90,12 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 오너가 현재 Dropbox 동물 70종 원본의 공개 깃허브 반입 및 로블록스 등록 추진을 명시 허용했다. 아래 정확한 키와 SHA-256에 한해 기존 비공개 보관 택을 공개 **검수 대기**로 전환할 수 있다. 69개 해시는 기존 Dropbox 인입 장부의 실제 원본 해시, 거북 1개는 실제 직접 제작 GLB 해시다. 새 바이트·다른 키·권리 불명·실물 검수 실패·차단 후보는 허용하지 않는다. 이 목록은 공개 반입 승인이지 시각·형상·로블록스 등록 승인이나 게임 연결 증거가 아니다. 2026-12-20 후속 부족분 제작·입고 지시에 따라 바라쿠다·고등어 자체 원본 2종의 정확한 해시를 추가했다. 기존 공개 검수 절차와 등록 전 검증은 유지한다. 기존 프로젝트 원본 예외·원본 보존·중복·무료 조건은 유지한다.
 
+2026-12-21 오너 후속 진행 승인: 들소 원본의 glTF 스칼라 접근자 경계값 26개만 배열 형식으로 정정했다. 기존 바이너리 청크(메시·텍스처·스킨·모션)와 키는 동일하며 기존 해시 c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695의 복구본 a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317만 공개 검수 대상으로 교체한다. 로블록스 등록·시각 승인·런타임 검증은 별도로 유지한다.
+
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
 - `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
 - `Animals/am_beaver` `76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9`
-- `Animals/am_bison` `c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695`
+- `Animals/am_bison` `a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317`
 - `Animals/am_condor` `079a0a3598c87d99dfaaa208343ad784f4a80ef8e9fdfc14255f50af33f295ef`
 - `Animals/am_flamingo_carib` `70b95a97807f4ff17a70731a16ebb8ad2a42a0fa4436546ac130cc525df95b07`
 - `Animals/am_hummingbird` `3898813568e396de51dc2d321848e4f96882e5ad583b107fed669cf1513ad934`
