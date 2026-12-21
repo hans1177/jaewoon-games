@@ -5387,10 +5387,7 @@ do
 					choiceLine(previewNote, 0.805)
 				end
 				local function setStyle(key)
-					if busy then return end
-					busy = true
 					local result = request("SetCaptainRoomStyle", { category = source, key = key })
-					busy = false
 					if result and result.wardrobe and view then view.wardrobe = result.wardrobe end
 					if panel.Parent then
 						if result and result.ok then
@@ -5423,10 +5420,7 @@ do
 				choiceLine(if bundled.hidden then "표시 설정: 숨김 · 현재 국가 기본 복장 전용"
 					else "표시 설정: 켬 · 교체하거나 구매하는 물품이 아니에요.", 0.74)
 				boxFooter(if bundled.hidden then "장신구 표시" else "장신구 숨기기", function()
-					if busy then return end
-					busy = true
 					local result = request("SetBundledAccessoryVisible", { visible = bundled.hidden })
-					busy = false
 					if result and view and result.wardrobeAccessory then view.wardrobeAccessory = result.wardrobeAccessory end
 					if panel.Parent then draw(if result then result.message else "아직 변경을 확인하지 못했어요.") end
 				end, true)
@@ -5459,12 +5453,9 @@ do
 					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" elseif chosen.regional then "기본 복장 먼저 선택" else "착용 자산 준비 중"
 				boxFooter(label, function()
 					if not allowed or not chosen then return end
-					if busy then return end
-					busy = true
 					local key = if chosen.equipped then "default" else chosen.id
 					local result = if chosen.regional then request("SetCaptainRoomStyle", { category = "outfit", key = key })
 						else request("EquipWardrobe", { id = key })
-					busy = false
 					if result and view and result.wardrobe then view.wardrobe = result.wardrobe end
 					if result and panel.Parent then draw(result.message) end
 				end, allowed)
