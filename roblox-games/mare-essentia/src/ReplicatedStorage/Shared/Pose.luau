@@ -2586,7 +2586,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		local rightAsset = if regionalPair then right else "outfit_boot"
 		if regionalPair then
 			cultureSlots[leftAsset], cultureSlots[rightAsset] = "outfit_boot", "outfit_boot"
-			if citizenResident and sevilleTorso and exactShoeNation == "spain" then
+			-- Seville selects Spain through the Iberian resident route above.
+			if citizenResident and sevilleTorso and shoeNation == "spain" then
 				sevilleShoes = { LeftLowerLeg = leftAsset, RightLowerLeg = rightAsset }
 			end
 		end
