@@ -180,3 +180,6 @@ python3 tools/vibe_town_stage.py build/town
 - `StarterPlayer/DanceEmote.client.luau`: "춤" 버튼 → 목록, 내 캐릭터 Motor6D에 매 프레임 층으로 얹기(Animator 자세 위, 누적 없음), 움직이면 정지. 박자마다 지역 효과 파티클(음표·색종이·붉은/분홍 꽃잎·회전 먼지·등불·반짝이·흙먼지) — 엔진 내장 입자 텍스처라 별도 등록 없음.
 - Studio 검사 `mare-dance.json`(속성 `MareDanceRequest`/`MareDanceState`).
 - 다음: 축제 기간 항구 주민 군무(Harbor.festivalAt), 동물·몹 생성기 동작(Blender 클립)에 같은 원소 방식 확장, 다른 플레이어에게 보이도록 서버 복제(속성 → 각 클라이언트 재생).
+## 파이프라인 최적화 (2026-12-22 오너 "자산 가공·자동 등록·PR 병합 최적화")
+- 새 절은 이 파일 끝에 덧붙이지 말고 `docs/vibe/<주제>.md`로 쓴다(여러 PR이 같은 끝줄을 건드려 매번 충돌하던 원인).
+- 상세: [docs/vibe/pipeline.md](vibe/pipeline.md)
