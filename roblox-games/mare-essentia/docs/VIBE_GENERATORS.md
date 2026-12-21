@@ -97,3 +97,10 @@ python3 tools/vibe_town_stage.py build/town
 - 도구 `tools/vibe_material_audit.py`: `ROBLOX_COLOR_LOSS` 줄로 위험 조각 보고(FACTOR_ONLY / PALE_TEXTURE_X_FACTOR). `--fix`는 배율을 텍스처에 구워(선형 공간 곱) 배율을 흰색으로 바꾼 사본을 만든다(UV 없으면 상수 UV 추가).
 - 제작기 게이트: `vibe_town_stage.py`·`vibe_animal_stage.py`·`vibe_ship_cannon.py --stage`는 위험 조각이 있으면 등록하지 않는다(현재 바이브 산출물 0건).
 - 기존 자산 현황(2026-12-22 전수): town 349/586, naval 239/319, terrain 247/299, cargo 50/168, people 45/180 파일에 배율 의존 재질. 선박·건물처럼 게임 코드가 재질 이름으로 색을 다시 칠하는 계열은 실제 손실이 아닐 수 있다 → 손실이 Studio에서 확인된 자산부터 `--fix` 사본 재등록 또는 코드 복원.
+
+## 빈 슬롯 자동 등록 (2026-12-22 오너 "모두 자동 등록")
+
+- 대상: 자동 채우기 현황판의 "원본 있음·등록 대기" 41개.
+- 항구 파생 모델 16개: 이전 작업자가 남긴 `requiredSubjectDetailsMissing`(역사 고증·충돌·PBR 미비) 보류를 오너가 면제(`ownerDetailWaiver`). 면제는 그 보류만 풀고, 기존 자율 화면 검수(VIBE_AGENT_VISUAL_REVIEW)·차단 목록·등록기 해시/권리 검사는 그대로 통과해야 등록된다.
+- 바다 원경 2개(`sea_arabian_far`·`sea_atlantic_islands_far`): `assets/naval`의 미등록 케니 사본(보류본과 같은 해시)을 빼고 바이브 원경 생성기로 다시 만든다(보류 원본은 inbox-hold에 그대로).
+- 탐험 지형: 자연 지형 13개는 바이브 원경 생성기로 생성·제출(`vibe-field-backdrops.yml` sites 지정). 건물 중심 9곳(리스본 항해자 기록관·런던탑 등)은 "건물은 마지막" 순서에 따라 보류.
