@@ -12,7 +12,7 @@ on:
       limit:
         description: '이번에 보낼 항구 소품 수(0 = 계획만)'
         required: false
-        default: '24'
+        default: '40'
         type: string
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
       - name: Route missing slots to generators
         env:
           GH_TOKEN: ${{ github.token }}
-          LIMIT: ${{ inputs.limit || '24' }}
+          LIMIT: ${{ inputs.limit || '40' }}
         run: |
           set -euo pipefail
           [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "::error::bad limit"; exit 1; }
