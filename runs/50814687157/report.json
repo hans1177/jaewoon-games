@@ -1,0 +1,769 @@
+{
+ "sourceRevision": "176a98469036d8fcf0fb64988966424e59ddab08",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "ASSET_POLL amsterdam ready=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "ASSET_POLL amsterdam ready=true\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "ASSET_POLL amsterdam ready=true\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "BUILT amsterdam assetWait=0\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "TOWN_PROPS amsterdam lamps=2 glass=2 lights=2 maxLampH=10.0 stalls=1 plazaAsset=amsterdam_plaza_center waited=0 | lamp amsterdam_street_lamp 1.2x10.0x1.2 ; lamp amsterdam_street_lamp 1.2x10.0x1.2 ; stall amsterdam_stall_cheese 6.5x4.1x3.3 ; plaza amsterdam_plaza_center 13.0x5.0x13.0\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "SHOT amsterdam-lamp\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "amsterdam-lamp",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "SHOT amsterdam-stall\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "amsterdam-stall",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "SHOT amsterdam-plaza\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "amsterdam-plaza",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "ASSET_POLL nagasaki ready=false\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "ASSET_POLL nagasaki ready=false\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "ASSET_POLL nagasaki ready=false\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "BUILT nagasaki assetWait=2\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "TOWN_PROPS nagasaki lamps=2 glass=2 lights=2 maxLampH=5.0 stalls=1 plazaAsset=nagasaki_plaza_center waited=0 | lamp nagasaki_street_lamp 2.2x5.0x2.0 ; lamp nagasaki_street_lamp 2.2x5.0x2.0 ; stall nagasaki_stall_copper 6.5x3.8x3.4 ; plaza nagasaki_plaza_center 13.0x1.0x13.0\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "SHOT nagasaki-lamp\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "nagasaki-lamp",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "SHOT nagasaki-stall\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "nagasaki-stall",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "SHOT nagasaki-plaza\ntext"
+  },
+  {
+   "step": 31,
+   "capture": "nagasaki-plaza",
+   "files": 1
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "ASSET_POLL istanbul ready=true\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "ASSET_POLL istanbul ready=true\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "ASSET_POLL istanbul ready=true\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "BUILT istanbul assetWait=0\ntext"
+  },
+  {
+   "step": 37,
+   "ctx": "Client",
+   "out": "TOWN_PROPS istanbul lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=1 plazaAsset=istanbul_plaza_center waited=0 | lamp istanbul_street_lamp 1.8x10.0x1.8 ; stall istanbul_stall_silk 6.5x4.1x3.4 ; plaza istanbul_plaza_center 13.0x4.7x13.0\ntext"
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "SHOT istanbul-lamp\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "istanbul-lamp",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "SHOT istanbul-stall\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "istanbul-stall",
+   "files": 1
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "SHOT istanbul-plaza\ntext"
+  },
+  {
+   "step": 46,
+   "capture": "istanbul-plaza",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35009
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 15208
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 9015
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 211
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 96
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 808
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 1683
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 109
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 811
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1910
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 114
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 814
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 2158
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 35494
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 35346
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 35684
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 17651
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 9006
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 209
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 99
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 807
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 76
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 806
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 1708
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 99
+  },
+  {
+   "step": 30,
+   "type": "wait",
+   "elapsedMs": 801
+  },
+  {
+   "step": 31,
+   "type": "capture",
+   "elapsedMs": 1418
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 80
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 118
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 7549
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 9013
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 204
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 117
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 809
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1723
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 42,
+   "type": "wait",
+   "elapsedMs": 814
+  },
+  {
+   "step": 43,
+   "type": "capture",
+   "elapsedMs": 2245
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 91
+  },
+  {
+   "step": 45,
+   "type": "wait",
+   "elapsedMs": 814
+  },
+  {
+   "step": 46,
+   "type": "capture",
+   "elapsedMs": 2669
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 47,
+  "completedSteps": 47,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 9,
+  "capturedFrames": 9,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-10748",
+  "sourceRevision": "176a98469036d8fcf0fb64988966424e59ddab08",
+  "startedAt": "2026-12-21T13:49:48.468Z",
+  "endedAt": "2026-12-21T13:53:44.608Z",
+  "durationSeconds": 236.4,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "11765/591",
+  "bytes": 15219968,
+  "sha256": "e8a16a379e6df975adce08412e9b46d0d101535c33adaec723bd3e6803222670",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.74
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.749
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.83
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.912
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.996
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.077
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 51.285
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 60.3
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 60.514
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 60.61
+   },
+   {
+    "step": 10,
+    "type": "capture",
+    "name": "amsterdam-lamp",
+    "seconds": 61.418
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.101
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 63.21
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "amsterdam-stall",
+    "seconds": 64.021
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 65.931
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 66.045
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "amsterdam-plaza",
+    "seconds": 66.859
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 69.017
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 104.511
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 139.857
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 175.541
+   },
+   {
+    "step": 21,
+    "type": "wait",
+    "name": "",
+    "seconds": 193.192
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 202.198
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 202.407
+   },
+   {
+    "step": 24,
+    "type": "wait",
+    "name": "",
+    "seconds": 202.506
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "nagasaki-lamp",
+    "seconds": 203.313
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 204.817
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 204.893
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "nagasaki-stall",
+    "seconds": 205.699
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 207.407
+   },
+   {
+    "step": 30,
+    "type": "wait",
+    "name": "",
+    "seconds": 207.506
+   },
+   {
+    "step": 31,
+    "type": "capture",
+    "name": "nagasaki-plaza",
+    "seconds": 208.307
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 209.725
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 209.805
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 209.923
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 210.006
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 217.555
+   },
+   {
+    "step": 37,
+    "type": "luau",
+    "name": "",
+    "seconds": 226.568
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 226.772
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 226.889
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "istanbul-lamp",
+    "seconds": 227.698
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 229.421
+   },
+   {
+    "step": 42,
+    "type": "wait",
+    "name": "",
+    "seconds": 229.505
+   },
+   {
+    "step": 43,
+    "type": "capture",
+    "name": "istanbul-stall",
+    "seconds": 230.319
+   },
+   {
+    "step": 44,
+    "type": "luau",
+    "name": "",
+    "seconds": 232.564
+   },
+   {
+    "step": 45,
+    "type": "wait",
+    "name": "",
+    "seconds": 232.655
+   },
+   {
+    "step": 46,
+    "type": "capture",
+    "name": "istanbul-plaza",
+    "seconds": 233.469
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_guild_row",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_town_hall",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_guild_row",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_town_hall",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_workshop_copper",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=4 unique=149 sceneryExpected=18 sceneryFailed=0 missingLandmark=istanbul_landmark_full",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=nagasaki level=4 unique=144 sceneryExpected=6 sceneryFailed=0 missingLandmark=nagasaki_landmark_full"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
