@@ -85,7 +85,7 @@ def main():
         # [재질 색 손실 검사] Roblox 수입이 버리는 색(배율만·흰 텍스처×배율)이 있으면 등록하지 않는다.
         loss = color_loss(data)
         if loss:
-            print('VIBE_MATERIAL_GATE_FAIL', name, len(loss))
+            print('VIBE_MATERIAL_GATE_FAIL', name, len(loss), file=sys.stderr)
             continue
         HOLD.mkdir(parents=True, exist_ok=True)
         (HOLD / name).write_bytes(data)
