@@ -2944,7 +2944,9 @@ def animal_source_practice():
                         "name": asset_name, "targets": [key], "source": source,
                         "projectOriginal": True, "sourceProvenanceVerified": True,
                         "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
-                        "scientificIdentity": str(proof.get("scientificIdentity") or asset_name)[:160],
+                        "scientificIdentity": next((identity.strip()[:160] for identity in
+                            (proof.get("scientificIdentity"), proof.get("taxon"))
+                            if isinstance(identity, str) and identity.strip()), asset_name),
                         "directModel": True, "sourceSha256": digest, "bytes": len(data), "license": proof["license"],
                         "sourceUrl": proof["source"], "geometry": geometry,
                         "modelMembers": [{"member": os.path.basename(source), "format": "GLB",
