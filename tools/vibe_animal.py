@@ -191,7 +191,7 @@ def detail_maps(sp, height, res=512):
     """Roughness/metal map (glTF: G = roughness, B = metal) and a tangent-space normal map from the height field."""
     step = max(1, height.shape[0] // res)
     h = smooth(height[::step, ::step], 1)
-    wet = {"zoo_dolphin": 0.26, "zoo_whale": 0.34, "zoo_tuna": 0.22, "zoo_dugong": 0.5, "zoo_stingray": 0.45, "zoo_lobster": 0.3, "zoo_oyster": 0.55}.get(sp["name"], 0.6 if sp["name"] in BIRDS else 0.4)
+    wet = {"zoo_dolphin": 0.26, "zoo_whale": 0.34, "zoo_tuna": 0.22, "zoo_dugong": 0.5, "zoo_stingray": 0.45, "zoo_lobster": 0.3, "zoo_oyster": 0.55, "zoo_giant_panda": 0.8, "zoo_beaver": 0.65}.get(sp["name"], 0.6 if sp["name"] in BIRDS else 0.4)
     metal = 0.0
     mr = np.stack([np.ones_like(h), np.clip(wet + 0.1 * h, 0.05, 1), np.full_like(h, metal)], axis=2)
     gy, gx = np.gradient(h * 2.5)
@@ -1501,17 +1501,347 @@ def oyster_motion(arm, sp):
     clip("Flee_Start", range(0, 13, 2), lambda f: gape(6 * (1 - min(1, f / 3))))
 
 
+# --------------------------------------------------------------------------- four-legged (QUAD) ---
+QUADS = {
+    "zoo_giant_panda": dict(length=5.6, height=2.7, leg=0.26, head=0.25, snout=0.07, ears=0.06, tail="stub", girth=0.21,
+                            fur=(236, 232, 222), dark=(28, 26, 26), nose=(20, 20, 20), teeth=None, plan="quad",
+                            scientific="Ailuropoda melanoleuca (giant panda)"),
+    "zoo_beaver": dict(length=3.6, height=1.2, leg=0.12, head=0.2, snout=0.06, ears=0.025, tail="paddle", girth=0.16,
+                       fur=(146, 102, 64), dark=(96, 66, 42), nose=(30, 24, 22), teeth=(222, 128, 40), plan="quad",
+                       scientific="Castor fiber (Eurasian beaver)"),
+}
+
+
+def quad_texture(sp, res=1024):
+    v, ua = np.mgrid[0:res, 0:res] / (res - 1)
+    c = lambda k: np.array(sp[k], dtype=float) / 255.0
+    rng = np.random.default_rng(sum(map(ord, sp["name"])))
+    fine = smooth(rng.normal(0, 1, (res, res)), 1)
+    blot = smooth(rng.normal(0, 1, (res, res)), 10)
+    hair = smooth(rng.normal(0, 1, (res, res)), 1) * 0.5 + np.sin(v * 900 + fine * 3) * 0.5   # fur strands along v
+    u = np.clip(ua / 0.5, 0, 1)
+    up = 0.5 - 0.5 * np.cos(u * 2 * np.pi)
+    side = np.where(u < 0.5, u, 1 - u)
+    panda = sp["name"] == "zoo_giant_panda"
+    # torso (u < 0.5, v 0 neck .. 1 rump)
+    tcol = c("fur") * (1 + 0.06 * blot[..., None])
+    if panda:   # black shoulder band from the front legs over the back
+        band = (v > 0.12) & (v < 0.3 + 0.04 * np.sin(u * 12))
+        tcol = np.where(band[..., None], c("dark"), tcol)
+    else:
+        tcol = tcol * (0.85 + 0.2 * up[..., None])     # beaver: darker back... lighter belly flipped below
+        tcol = np.where((up < 0.25)[..., None], tcol * 1.15, tcol)
+    # head (0.5 <= u < 0.75, v 0 snout .. 1 back of head)
+    uh = (ua - 0.5) / 0.25
+    sideh = np.where(uh < 0.5, uh, 1 - uh)
+    hcol = c("fur") * (1 + 0.05 * blot[..., None])
+    if panda:
+        patch = np.hypot((v - 0.38) / 0.09, (sideh - 0.31) / 0.06) < 1
+        hcol = np.where(patch[..., None], c("dark"), hcol)
+    else:
+        hcol = hcol * 0.92
+    nose = (v < 0.07) & (np.abs(sideh - 0.5) < 0.18)
+    hcol = np.where(nose[..., None], c("nose"), hcol)
+    eye = np.hypot((v - 0.38) / 0.025, (sideh - 0.31) / 0.018) < 1
+    hcol = np.where(eye[..., None], np.array([0.02, 0.02, 0.02]), hcol)
+    hl = np.hypot((v - 0.375) / 0.008, (sideh - 0.305) / 0.006) < 1
+    hcol = np.where(hl[..., None], np.array([0.9, 0.9, 0.9]), hcol)
+    mouth = (np.abs(sideh - 0.08) < 0.006) & (v < 0.18)
+    hcol = np.where(mouth[..., None], c("nose"), hcol)
+    if sp.get("teeth"):
+        tooth = (v < 0.05) & (sideh < 0.08)
+        hcol = np.where(tooth[..., None], c("teeth"), hcol)
+    # limbs, ears (0.75 .. 0.9): dark for the panda, fur for the beaver; feet pads darker
+    lcol = np.where(np.full_like(v, panda, dtype=bool)[..., None], c("dark"), c("dark") * 1.1)
+    lcol = np.where((v > 0.85)[..., None], c("nose") * 1.3, lcol)
+    # tail (0.9 .. 1): panda white stub, beaver scaly paddle
+    if sp["tail"] == "paddle":
+        scale = (np.abs(((v * 40) % 1) - 0.5) < 0.06) | (np.abs((((ua - 0.9) * 400 + np.floor(v * 40) * 0.5) % 1) - 0.5) < 0.06)
+        tlcol = np.where(scale[..., None], np.array([0.12, 0.11, 0.11]), np.array([0.2, 0.18, 0.17]))
+    else:
+        tlcol = c("fur")
+    col = np.where((ua < 0.5)[..., None], tcol, np.where((ua < 0.75)[..., None], hcol, np.where((ua < 0.9)[..., None], lcol, tlcol)))
+    furry = (ua < 0.9) & ~nose & ~eye
+    col = np.where(furry[..., None], col * (1 + 0.07 * hair[..., None]), col)
+    height = np.where(furry, 0.45 * hair, 0.1 * fine)
+    if sp["tail"] == "paddle":
+        height = np.where(ua >= 0.9, 0.8 * scale, height)
+    return np.clip(col, 0, 1) ** 2.2, height
+
+
+def loft(bm, uv, tags, tag, stations, ring_n, uvbox, cap=(True, True)):
+    """stations: list of (centre Vector, rx, rz); rings around Y-ish axis. uvbox = (u0, u1, v0, v1)."""
+    rings = []
+    for (cen, rx, rz) in stations:
+        ring = []
+        for k in range(ring_n):
+            a = -math.pi / 2 + k / ring_n * 2 * math.pi
+            vv = bm.verts.new(cen + Vector((rx * math.cos(a), 0, rz * math.sin(a))))
+            tags[vv] = tag
+            ring.append(vv)
+        rings.append(ring)
+    n = len(rings)
+    u0, u1, v0, v1 = uvbox
+    for i in range(n - 1):
+        for k in range(ring_n):
+            k2 = (k + 1) % ring_n
+            f = bm.faces.new((rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]))
+            f.smooth = True
+            for loop, (ii, kk) in zip(f.loops, [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]):
+                loop[uv].uv = (u0 + (u1 - u0) * kk / ring_n, v0 + (v1 - v0) * ii / (n - 1))
+    for idx, rev, on in ((0, True, cap[0]), (n - 1, False, cap[1])):
+        if not on:
+            continue
+        ring = rings[idx]
+        cc = bm.verts.new(sum((x.co for x in ring), Vector()) / ring_n)
+        tags[cc] = tag
+        for k in range(ring_n):
+            a, b = ring[k], ring[(k + 1) % ring_n]
+            f = bm.faces.new((cc, b, a) if rev else (cc, a, b))
+            f.smooth = True
+            for loop in f.loops:
+                loop[uv].uv = ((u0 + u1) / 2, v0 if rev else v1)
+    return rings
+
+
+def quad_points(sp):
+    L, H = sp["length"], sp["height"]
+    leg = sp["leg"] * L
+    sh_z = leg + sp["girth"] * L * 0.9          # spine height
+    return dict(L=L, leg=leg, z=sh_z, neck_y=0.28 * L, rump_y=-0.36 * L, fx=0.11 * L, bx=0.12 * L,
+                front_y=0.2 * L, back_y=-0.26 * L)
+
+
+def build_quad(sp):
+    P = quad_points(sp)
+    L, z = P["L"], P["z"]
+    g = sp["girth"] * L
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    tags = {}
+    # torso: neck base (front) to rump (back); rounded rump, shoulder hump (panda) or pear shape (beaver)
+    beaver = sp["name"] == "zoo_beaver"
+    st = []
+    n_st = 18
+    for i in range(n_st):
+        t = i / (n_st - 1)
+        y = P["neck_y"] + (P["rump_y"] - P["neck_y"]) * t
+        end = max(0.0, (t - 0.8) / 0.2)
+        roundoff = math.sqrt(max(0.0, 1 - end * end)) if t < 0.999 else 0.15
+        front = 0.72 + 0.28 * min(1.0, t / 0.25) ** 0.6
+        if beaver:
+            w = (0.7 + 0.45 * t) * front * roundoff
+            h = (0.75 + 0.35 * t) * front * roundoff
+        else:
+            hump = 0.12 * math.exp(-((t - 0.22) / 0.12) ** 2)
+            w = (1.0 + 0.08 * math.sin(math.pi * t)) * front * roundoff
+            h = (0.95 + hump + 0.1 * math.sin(math.pi * t)) * front * roundoff
+        sag = -0.08 * g * math.sin(math.pi * t)          # belly sags between the legs
+        st.append((Vector((0, y, z - 0.05 * g * t + sag * 0.3)), max(g * w, 0.02 * L), max(g * h, 0.02 * L)))
+    loft(bm, uv, tags, "body", st, 18, (0.0, 0.5, 0.0, 1.0))
+    # head: rounded skull with a short muzzle
+    hl = sp["head"] * L
+    hz = z + 0.35 * g
+    hy0 = P["neck_y"] + 0.15 * hl
+    st = []
+    for i in range(12):
+        t = i / 11
+        y = hy0 + hl * (1 - t)
+        snout = sp["snout"] * L
+        skull = hl * (0.5 if not beaver else 0.42)
+        r = snout * 0.55 + (skull - snout * 0.55) * min(1, t / 0.5) ** 0.7
+        if t > 0.8:
+            r *= math.sqrt(max(0.05, 1 - ((t - 0.8) / 0.2) ** 2))
+        rise = 0.12 * hl * min(1, t / 0.45)
+        st.append((Vector((0, y, hz + rise)), r * (1.1 if not beaver else 1.0), r * (0.98 if t > 0.35 else 0.78)))
+    loft(bm, uv, tags, "head", st, 16, (0.5, 0.75, 0.0, 1.0))
+    # neck bridge between torso and head
+    loft(bm, uv, tags, "neck", [(Vector((0, P["neck_y"] - 0.02 * L, z)), g * 0.7, g * 0.7),
+                                (Vector((0, hy0 + 0.05 * hl, hz + 0.05 * hl)), hl * 0.38, hl * 0.38)],
+         12, (0.0, 0.5, 0.0, 0.08), cap=(False, False))
+    # ears: rounded discs facing forward
+    for s, side in ((-1, "L"), (1, "R")):
+        er = sp["ears"] * L
+        skull = hl * (0.5 if not beaver else 0.42)
+        base = Vector((s * skull * 0.62, hy0 + 0.22 * hl, hz + 0.12 * hl + skull * 0.78))
+        loft(bm, uv, tags, "ear" + side, [(base + Vector((0, 0.012 * L, 0)), er * 0.75, er * 0.7),
+                                          (base, er, er * 0.95), (base - Vector((0, 0.015 * L, 0)), er * 0.8, er * 0.75)],
+             10, (0.76, 0.84, 0.0, 0.2))
+    # legs: upper, lower, foot
+    for front, ly, lx in ((True, P["front_y"], P["fx"]), (False, P["back_y"], P["bx"])):
+        for s, side in ((-1, "L"), (1, "R")):
+            tag = ("front" if front else "back") + side
+            top = Vector((s * lx, ly, z - 0.2 * g))
+            knee = Vector((s * lx * 1.05, ly + (0.0 if front else -0.03 * L), P["leg"] * 0.5))
+            ankle = Vector((s * lx * 1.05, ly + 0.01 * L, 0.06 * P["leg"] + 0.02 * L))
+            rl = g * (0.5 if sp["name"] == "zoo_giant_panda" else 0.36)
+            mid = top.lerp(knee, 0.5)
+            tube(bm, uv, [top + Vector((0, 0, 0.1 * g)), top, mid, knee, ankle],
+                 [rl * 0.9, rl, rl * 0.92, rl * 0.72, rl * 0.6], (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=False)
+            foot_len = 0.08 * L * (1.6 if (sp["name"] == "zoo_beaver" and not front) else 1)
+            tube(bm, uv, [ankle, Vector((s * lx * 1.05, ly + foot_len * 0.45, 0.03 * L)),
+                          Vector((s * lx * 1.05, ly + foot_len, 0.02 * L))],
+                 [rl * 0.6, rl * 0.62, rl * 0.45], (0.76, 0.13, 0.85, 0.15), 10, tag, tags)
+    # tail
+    ty = P["rump_y"] - 0.02 * L
+    if sp["tail"] == "paddle":   # flat scaly beaver tail
+        st = [(Vector((0, ty - 0.02 * L - 0.3 * L * t, z * 0.5 - 0.05 * L * t)), 0.03 * L + 0.07 * L * math.sin(math.pi * min(1, t * 1.1)) ** 0.7,
+               0.02 * L) for t in (i / 7 for i in range(8))]
+        loft(bm, uv, tags, "tail", st, 10, (0.9, 1.0, 0.0, 1.0))
+    else:
+        st = [(Vector((0, ty - 0.06 * L * t, z + 0.02 * L - 0.04 * L * t)), 0.04 * L * (1 - 0.6 * t), 0.035 * L * (1 - 0.6 * t))
+              for t in (0, 0.5, 1.0)]
+        loft(bm, uv, tags, "tail", st, 8, (0.9, 1.0, 0.0, 1.0))
+    return bm, uv, z, tags
+
+
+def build_quad_rig(sp, cz):
+    P = quad_points(sp)
+    L, z = P["L"], P["z"]
+    g = sp["girth"] * L
+    hl = sp["head"] * L
+    hz = z + 0.35 * g
+    hy0 = P["neck_y"] + 0.15 * hl
+    arm_data = bpy.data.armatures.new("Rig")
+    arm = bpy.data.objects.new("Rig", arm_data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_data.edit_bones
+
+    def bone(name, head, tail, parent=None):
+        b = eb.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        if parent:
+            b.parent = eb[parent]
+    ys = [P["rump_y"] + 0.05 * L, -0.15 * L, 0.0, 0.14 * L, P["neck_y"]]
+    bone("Root", (0, 0, 0), (0, 0.05 * L, 0))
+    bone("Hips", (0, ys[0], z), (0, ys[1], z), "Root")
+    bone("Spine1", (0, ys[1], z), (0, ys[2], z), "Hips")
+    bone("Spine2", (0, ys[2], z), (0, ys[3], z), "Spine1")
+    bone("Spine3", (0, ys[3], z), (0, ys[4], z), "Spine2")
+    bone("Neck1", (0, ys[4], z), (0, hy0 - 0.05 * hl, (z + hz) / 2 + 0.05 * hl), "Spine3")
+    bone("Neck2", (0, hy0 - 0.05 * hl, (z + hz) / 2 + 0.05 * hl), (0, hy0 + 0.2 * hl, hz + 0.1 * hl), "Neck1")
+    bone("Head", (0, hy0 + 0.2 * hl, hz + 0.1 * hl), (0, hy0 + hl, hz), "Neck2")
+    bone("Jaw", (0, hy0 + 0.35 * hl, hz - 0.15 * hl), (0, hy0 + 0.9 * hl, hz - 0.12 * hl), "Head")
+    for s, side in ((-1, "L"), (1, "R")):
+        skull = hl * (0.5 if sp["name"] != "zoo_beaver" else 0.42)
+        base = (s * skull * 0.62, hy0 + 0.22 * hl, hz + 0.12 * hl + skull * 0.78)
+        bone(f"Ear_{side}", base, (base[0] + s * 0.02 * L, base[1], base[2] + sp["ears"] * L * 1.3), "Head")
+    ty = P["rump_y"] - 0.02 * L
+    tl = 0.32 * L if sp["tail"] == "paddle" else 0.08 * L
+    tz0 = z * 0.5 if sp["tail"] == "paddle" else z + 0.02 * L
+    for k in range(4):
+        a = Vector((0, ty - tl * k / 4, tz0 - 0.04 * L * k / 4))
+        b2 = Vector((0, ty - tl * (k + 1) / 4, tz0 - 0.04 * L * (k + 1) / 4))
+        bone(f"Tail{k + 1}", a, b2, "Hips" if k == 0 else f"Tail{k}")
+    for front, ly, lx in ((True, P["front_y"], P["fx"]), (False, P["back_y"], P["bx"])):
+        nm = "FrontLeg" if front else "BackLeg"
+        for s, side in ((-1, "L"), (1, "R")):
+            top = Vector((s * lx, ly, z - 0.2 * g))
+            knee = Vector((s * lx * 1.05, ly + (0.0 if front else -0.03 * L), P["leg"] * 0.5))
+            ankle = Vector((s * lx * 1.05, ly + 0.01 * L, 0.06 * P["leg"] + 0.02 * L))
+            foot_len = 0.08 * L * (1.6 if (sp["name"] == "zoo_beaver" and not front) else 1)
+            toe = Vector((s * lx * 1.05, ly + foot_len * 0.5, 0.025 * L))
+            tip = Vector((s * lx * 1.05, ly + foot_len, 0.015 * L))
+            bone(f"{nm}_{side}_Upper", top, knee, "Spine3" if front else "Hips")
+            bone(f"{nm}_{side}_Lower", knee, ankle, f"{nm}_{side}_Upper")
+            bone(f"{nm}_{side}_Foot", ankle, toe, f"{nm}_{side}_Lower")
+            bone(f"{nm}_{side}_Toe", toe, tip, f"{nm}_{side}_Foot")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm
+
+
+def quad_parts():
+    parts = {"body": ["Hips", "Spine1", "Spine2", "Spine3"], "neck": ["Spine3", "Neck1", "Neck2"],
+             "head": ["Head", "Jaw", "Neck2"], "tail": ["Tail1", "Tail2", "Tail3", "Tail4"]}
+    for side in "LR":
+        parts["ear" + side] = [f"Ear_{side}"]
+        parts["front" + side] = [f"FrontLeg_{side}_Upper", f"FrontLeg_{side}_Lower", f"FrontLeg_{side}_Foot", f"FrontLeg_{side}_Toe"]
+        parts["back" + side] = [f"BackLeg_{side}_Upper", f"BackLeg_{side}_Lower", f"BackLeg_{side}_Foot", f"BackLeg_{side}_Toe"]
+    return parts
+
+
+def quad_motion(arm, sp):
+    L = sp["length"]
+    beaver = sp["name"] == "zoo_beaver"
+    clip = lambda name, frames, fn, markers=(): key_clip(arm, name, frames, lambda f: world_pose(arm, fn(f)), markers)
+
+    def gait(f, n, amp=24, bob=0.01):
+        ph = 2 * math.pi * f / n
+        spec = {}
+        for nm, off in (("FrontLeg_L", 0), ("BackLeg_R", 0.05), ("FrontLeg_R", math.pi), ("BackLeg_L", math.pi + 0.05)):
+            spec[f"{nm}_Upper"] = [(X3, amp * math.sin(ph + off))]
+            spec[f"{nm}_Lower"] = [(X3, -max(0.0, amp * 0.8 * math.sin(ph + off + 1.2)))]
+            spec[f"{nm}_Foot"] = [(X3, max(0.0, amp * 0.6 * math.sin(ph + off + 2.0)))]
+        spec["Spine2"] = [(Z3, 3 * math.sin(ph))]
+        spec["Neck1"] = [(X3, 3 * math.sin(2 * ph))]
+        spec["Tail1"] = [(Z3, 8 * math.sin(ph))]
+        spec["__root_loc"] = (0, 0, bob * L * abs(math.sin(ph)))
+        return spec
+    clip("Idle", range(0, 121, 10), lambda f: {"Spine2": [(X3, 1.5 * math.sin(2 * math.pi * f / 120))],
+                                               "Ear_L": [(Y3, 6 * max(0, math.sin(2 * math.pi * f / 40)) ** 8)],
+                                               "Tail1": [(Z3, 4 * math.sin(2 * math.pi * f / 120))]})
+    clip("Idle_Look", range(0, 73, 6), lambda f: {"Neck1": [(Z3, 25 * math.sin(math.pi * f / 72))], "Head": [(Z3, 15 * math.sin(math.pi * f / 72))]})
+
+    def graze(f):
+        k = math.sin(math.pi * f / 60)
+        chew = 6 * max(0, math.sin(2 * math.pi * f / 10)) * k
+        return {"Neck1": [(X3, -30 * k)], "Neck2": [(X3, -15 * k)], "Head": [(X3, -10 * k)], "Jaw": [(X3, -chew)]}
+    clip("Graze", range(0, 61, 4), graze)
+    clip("Sniff", range(0, 37, 3), lambda f: {"Neck1": [(X3, -10)], "Head": [(X3, 4 * math.sin(2 * math.pi * f / 6))]})
+    clip("Walk", range(0, 37, 3), lambda f: gait(f, 36), [(0, "Step"), (9, "Step"), (18, "Step"), (27, "Step")])
+    clip("Run", range(0, 19, 2), lambda f: gait(f, 18, 34, 0.03), [(0, "Step"), (9, "Step")])
+    clip("Gallop", range(0, 19, 2), lambda f: gait(f, 18, 38, 0.04), [(0, "Step"), (9, "Step")])
+    clip("Alert", range(0, 25, 4), lambda f: {"Neck1": [(X3, 18 * min(1, f / 8))], "Ear_L": [(X3, 20 * min(1, f / 8))],
+                                              "Ear_R": [(X3, 20 * min(1, f / 8))], "Tail1": [(X3, 25 * min(1, f / 8))]})
+    clip("Flee_Start", range(0, 13, 2), lambda f: {**gait(f, 12, 40, 0.05), "Neck1": [(X3, -10)],
+                                                  "__root_loc": (0, -0.02 * L * f / 12, 0.04 * L * math.sin(math.pi * f / 12))})
+
+    def threat(f):
+        k = min(1, f / 10)
+        if beaver:   # tail slap on the ground / water
+            return {"Tail1": [(X3, 45 * k * math.cos(math.pi * max(0, f - 20) / 10) if f > 20 else 45 * k)], "Neck1": [(X3, 10 * k)]}
+        return {"Neck1": [(X3, -15 * k)], "Head": [(X3, 10 * k)], "Jaw": [(X3, -22 * k)],
+                "FrontLeg_L_Upper": [(X3, 25 * k)], "Spine3": [(X3, 6 * k)]}
+    clip("Threat", range(0, 31, 3), threat, [(25, "Splash")] if beaver else [(6, "Roar")])
+
+    def attack(f):   # 0.47 s wind-up, then a bite (beaver) or a paw swipe (panda)
+        if f < 14:
+            k = f / 14
+            return ({"Neck1": [(X3, 15 * k)], "Jaw": [(X3, -25 * k)]} if beaver else
+                    {"FrontLeg_R_Upper": [(X3, 60 * k), (Y3, -20 * k)], "Spine3": [(X3, 10 * k)], "Jaw": [(X3, -15 * k)]})
+        k = min(1, (f - 14) / 4)
+        back = max(0.0, 1 - (f - 20) / 10) if f > 20 else 1
+        return ({"Neck1": [(X3, (15 - 35 * k) * back)], "Jaw": [(X3, -25 * (1 - k) * back)]} if beaver else
+                {"FrontLeg_R_Upper": [(X3, (60 - 90 * k) * back), (Y3, (-20 + 40 * k) * back)], "Spine3": [(X3, (10 - 14 * k) * back)]})
+    clip("Attack", range(0, 31, 2), attack, [(18, "Hit")])
+    clip("Hit", range(0, 13, 2), lambda f: {"Spine2": [(Y3, 10 * math.sin(math.pi * f / 12))], "Neck1": [(X3, 12 * math.sin(math.pi * f / 12))]})
+
+    def death(f):
+        k = min(1, f / 36)
+        spec = {"Root": [(Y3, 88 * k)], "__root_loc": (0, 0, 0.0)}      # rolls onto its side and stays down
+        for nm in ("FrontLeg_L", "FrontLeg_R", "BackLeg_L", "BackLeg_R"):
+            spec[f"{nm}_Upper"] = [(X3, 15 * k)]
+        spec["Neck1"] = [(X3, -20 * k)]
+        return spec
+    clip("Death", range(0, 49, 4), death)
+    if beaver:
+        clip("Swim_Slow", range(0, 37, 3), lambda f: {**gait(f, 36, 18, 0.0), "Tail1": [(X3, 10 * math.sin(2 * math.pi * f / 36))],
+                                                      "Tail2": [(X3, 12 * math.sin(2 * math.pi * f / 36 - 0.8))]}, [(0, "Splash")])
+
+
 # --------------------------------------------------------------------------- main ---
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS) + sorted(CRUSTS))
+    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS) + sorted(CRUSTS) + sorted(QUADS))
     ap.add_argument("--out", default="build/animals")
     ap.add_argument("--preview", action="store_true")
     a = ap.parse_args(argv)
     bird = a.species in BIRDS
-    crust = CRUSTS.get(a.species, {}).get("plan")      # "arthro" | "shell" | None
-    sp = dict((BIRDS if bird else CRUSTS if crust else SPECIES)[a.species], name=a.species)
+    crust = (CRUSTS.get(a.species) or QUADS.get(a.species) or {}).get("plan")      # "arthro" | "shell" | "quad" | None
+    sp = dict((BIRDS if bird else CRUSTS if a.species in CRUSTS else QUADS if crust else SPECIES)[a.species], name=a.species)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1519,7 +1849,7 @@ def main():
     scene.render.fps = FPS
 
     if bird or crust:
-        bm, uv, cz, tags = (build_bird if bird else build_lobster if crust == "arthro" else build_oyster)(sp)
+        bm, uv, cz, tags = (build_bird if bird else build_lobster if crust == "arthro" else build_quad if crust == "quad" else build_oyster)(sp)
         bm.verts.index_update()
         tags_by_index = {v.index: tags[v] for v in bm.verts}
     else:
@@ -1530,13 +1860,13 @@ def main():
     bm.free()
     body = bpy.data.objects.new(a.species, me)
     scene.collection.objects.link(body)
-    skin, height = (bird_texture if bird else lobster_texture if crust == "arthro" else oyster_texture if crust
+    skin, height = (bird_texture if bird else lobster_texture if crust == "arthro" else quad_texture if crust == "quad" else oyster_texture if crust
                     else build_texture)(sp)
     mr_arr, n_arr = detail_maps(sp, height)
     body.data.materials.append(material(image_from_array(a.species + "_skin", skin),
                                         image_from_array(a.species + "_mr", mr_arr), image_from_array(a.species + "_normal", n_arr)))
 
-    arm = (build_bird_rig if bird else build_lobster_rig if crust == "arthro" else build_oyster_rig if crust else build_rig)(sp, cz)
+    arm = (build_bird_rig if bird else build_lobster_rig if crust == "arthro" else build_quad_rig if crust == "quad" else build_oyster_rig if crust else build_rig)(sp, cz)
     for o in scene.objects:
         o.select_set(False)
     body.select_set(True)
@@ -1548,10 +1878,10 @@ def main():
         bird_motion(arm, sp)
     elif crust:
         bpy.ops.object.parent_set(type="ARMATURE")
-        parts = lobster_parts() if crust == "arthro" else {"lower": ["Shell_Lower"], "upper": ["Shell_Upper"],
+        parts = lobster_parts() if crust == "arthro" else quad_parts() if crust == "quad" else {"lower": ["Shell_Lower"], "upper": ["Shell_Upper"],
                                                              "flesh": ["Mantle", "Shell_Lower"]}
         part_weights(body, arm, tags_by_index, parts)
-        (lobster_motion if crust == "arthro" else oyster_motion)(arm, sp)
+        (lobster_motion if crust == "arthro" else quad_motion if crust == "quad" else oyster_motion)(arm, sp)
     else:
         bpy.ops.object.parent_set(type="ARMATURE_AUTO")
         fill_unweighted(body, arm)
@@ -1591,7 +1921,7 @@ def main():
     if unweighted:
         problems.append(f"{unweighted} unweighted vertices")
     need = {"Idle", "Idle_Look", "Alert", "Flee_Start", "Threat", "Attack", "Hit", "Death", "Walk", "Run"}
-    need |= {"Peck", "Fly_Flap"} if bird else {"Sniff"} if crust == "arthro" else set() if crust else {"Swim_Slow"}
+    need |= {"Peck", "Fly_Flap"} if bird else {"Sniff"} if crust == "arthro" else {"Graze", "Gallop"} if crust == "quad" else set() if crust else {"Swim_Slow"}
     if not need <= set(report["clips"]):
         problems.append("missing clips " + ",".join(sorted(need - set(report["clips"]))))
     report["problems"] = problems
