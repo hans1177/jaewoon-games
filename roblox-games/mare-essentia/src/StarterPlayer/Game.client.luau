@@ -26761,7 +26761,21 @@ function RENDERERS.board()
 		elseif kitchen and kitchen.portId == view.player.portId then
 			add(function()
 				local phase, title, body, button, action, payload = kitchen.phase, "암스테르담 주방"
-				if phase == "recipe" then
+				if phase == "running" then
+					local function kitchenButton(label, op, enabled)
+						return {text=label,color=COLORS.gold,enabled=enabled,onClick=function()
+							call(op,{revision=kitchen.revision})
+						end}
+					end
+					local orderLine = if kitchen.orderAvailable then "오늘 유료 주문 1건 · 현지 재료 시세 기준" else "오늘 주문 마감"
+					local detail = string.format("%s\n치즈 %d/1 · 우유 %d/1 · 완성 %d그릇\n받을 매출 %d코인 · 조리 경험치 %d · 운영 경험치 %d",
+						orderLine,kitchen.cheese,kitchen.milk,kitchen.prepared,kitchen.pendingRevenue or 0,kitchen.xp,kitchen.operatingXp or 0)
+					return mkRow(content,title,detail,{
+						kitchenButton("수프 조리","TavernCook",kitchen.cheese>=1 and kitchen.milk>=1 and kitchen.prepared<4),
+						kitchenButton("주문 대접","TavernServeOrder",kitchen.orderAvailable==true and kitchen.prepared>0),
+						kitchenButton("매출 받기","TavernCollect",kitchen.canCollect==true),
+					},144)
+				elseif phase == "recipe" then
 					body = "레시피 잠김 · 치즈 한 개를 주점 주인에게 건네 조리법을 배워요."
 					button, action, payload = if kitchen.lessonReady then "레시피 카드 받기" else "치즈 한 개 건네기",
 						if kitchen.lessonReady then "Claim" else "TurnIn", {questId=kitchen.recipeQuestId}
@@ -26775,7 +26789,7 @@ function RENDERERS.board()
 					body = "운영권 의뢰 완료 · 이 주점의 첫 주방을 등록할 수 있어요."
 					button, action = "주방 운영 시작", "TavernOpenKitchen"
 				else
-					body = if phase == "running" then "주방 운영 등록 · 유료 주문은 아직 준비 중이에요." else "첫 손님의 수프 · 보유 화물에서 재료를 써요."
+					body = "첫 손님의 수프 · 보유 화물에서 재료를 써요."
 					button, action = "수프 한 그릇 조리", "TavernCook"
 				end
 				if kitchen.learned then
