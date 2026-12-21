@@ -10,9 +10,9 @@
 |---|---|---|---|
 | `tools/vibe_field_backdrop.py` + `tools/vibe_field_sites.py` | 지상 탐험 원경 `Terrain/field_<지점>`, 해전 먼 해안 `Naval/sea_<해역>_far` | ≤2,500 삼각형, ≤2MB | 워크플로 **Vibe Field Backdrops** (3시간마다 자동, 수동 실행 가능) |
 | `tools/vibe_animal.py` + `tools/vibe_animal_stage.py` | 동물 `Animals/<카드id>` (zoo_/am_/pac_) — 헤엄(SWIM)·새(FLYER)·갑각류(ARTHRO)·조개·네발(QUAD) | 1,000~3,000 삼각형, 뼈 ≤50, 필수 동작 | 워크플로 **Vibe Animals** (수동) |
-| `tools/vibe_town_prop.py` | 가로등 `Town/<항구>_street_lamp` (발광 유리 메시 `LampGlass`) | ≤1,500 | 로컬 블렌더 (워크플로는 계획 2단계) |
-| `tools/vibe_town_stall.py` | 장터 가판대 `Town/<항구>_stall_<품목>` (부품 `Stall`) | ≤1,500 | 로컬 블렌더 |
-| `tools/vibe_town_plaza.py` | 광장 중심물 `Town/<항구>_plaza_center` (부품 `Plaza`) | ≤1,500 | 로컬 블렌더 |
+| `tools/vibe_town_prop.py` | 가로등 `Town/<항구>_street_lamp` (발광 유리 메시 `LampGlass`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
+| `tools/vibe_town_stall.py` | 장터 가판대 `Town/<항구>_stall_<품목>`·`<묶음>_stall_<계열>` (부품 `Stall`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
+| `tools/vibe_town_plaza.py` | 광장 중심물 `Town/<항구>_plaza_center` (부품 `Plaza`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
 | `tools/vibe_town_stage.py` | 위 Town 결과를 `assets/town` + 매니페스트로 제출 | — | 로컬 |
 | `tools/vibe_character_authoring.py` + 워크플로 **Vibe Rig Motion Texture** | 사람 골격·모션·텍스처 검사 | 관절≥38, ≤60k | 워크플로 |
 
@@ -45,7 +45,9 @@
 3. Actions → **Vibe Animals** → `species`에 카드id(쉼표), `submit=true`.
 4. 로컬: `blender -b --factory-startup --python tools/vibe_animal.py -- --species zoo_dolphin --out build/animals --preview` → `python3 tools/vibe_animal_stage.py build/animals`.
 
-### 3-3. 항구 소품 더 만들기 (지금은 로컬)
+### 3-3. 항구 소품 더 만들기
+- Actions → **Vibe Town Props** → `items`에 `lamp:<항구|묶음>`, `stall:<항구|묶음>_stall_<품목|계열>`, `plaza:<항구|묶음>`(쉼표), `submit=true`. 미리보기는 결과물(3일).
+- 로컬:
 ```
 blender -b --factory-startup --python tools/vibe_town_prop.py  -- --port venice --out build/town --preview
 blender -b --factory-startup --python tools/vibe_town_stall.py -- --asset venice_stall_glass --out build/town --preview
@@ -77,7 +79,7 @@ python3 tools/vibe_town_stage.py build/town
 | 단계 | 내용 | 완료 기준 |
 |---|---|---|
 | 1 | **공용 소품으로 수 줄이기(적용됨)**: 항구 전용 → 문화권 → **문화권 묶음 6개**(west·south·levant·tropical·eastasia·japan) 순서로 찾는다(`PortScene.cultureSlot`). 가판대는 품목 116종을 **진열 계열 10개**(barrel·cloth·ceramic·metal·timber·fish·hides·curio·sack·crate, `PortScene.stallFamily`)로 묶어 `<묶음>_stall_<계열>`. 가로등 6 + 광장 6 + 가판대 60 = **72개로 181항구 전부** (항구별로 만들면 약 730개) | 등록 + Studio 3개 묶음 확인 |
-| 2 | 소품 제작 워크플로 **Vibe Town Props** (계획·생성·검수·제출 자동, 원경처럼 정기 실행) | 사람 실행 없이 PR·등록 |
+| 2 | 소품 제작 워크플로 **Vibe Town Props** (적용됨: 생성·검수·미리보기·후보 PR 제출) | 사람 실행 없이 PR·등록 |
 | 3 | 동물 확장: 나머지 부족 카드 체형 추가(파충류 SERPENT, 곤충 ARTHRO 날개, 고래류 세분), 동물 워크플로 정기 실행, 갈매기·가재·굴 외형 검사 재시도 | 부족 동물 0 |
 | 4 | 품질 고도화: 털·깃 카드 메시, 얼굴 디테일, 소품 LOD, 원경 실루엣 다양화, 자동 비교(미리보기 유사도로 쌍둥이 재생성) | 미리보기 검수 PASS율·Studio 프레임 |
 | 5 | 항해 배경 `Naval/voyage_<해역>_near/mid/far` (81, 선택) | 등록 |

@@ -32,6 +32,7 @@ def main():
             continue
         name = r["asset"].split("/")[1] + ".glb"
         if r.get("problems") or name in have or r["asset"] in registry or (DEST / name).exists() \
+                or (DEST / (name + ".license.json")).exists() \
                 or (GAME / "assets" / "inbox-hold" / "Town" / name).exists():
             continue
         data = (out / name).read_bytes()
