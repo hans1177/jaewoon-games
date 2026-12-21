@@ -111,7 +111,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/camel` `47fa7d78144d700e1f3626f7efe39a5b11d3e57fe4dd74437760312985a090c0`
 - `Animals/cheetah` `113d5d066d6cd4b81dbe4f4ab8b7dfa7e9b708395623f9d121b7b5cc0d4cd348`
 - `Animals/deer` `4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec`
-- `Animals/duck_v2` `e18efb47bc52db98d86494d4e647383c33a13b5ec010e7c05b7316e7a9393d73`
+- `Animals/duck_v2` `f19cdf8560add387a905a2dec7c0026a6a685be956344b4680821e492dc4ba74`
 - `Animals/giraffe` `b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5`
 - `Animals/goat_v2` `3af7409875682001d7d5b2df2f16e2ea2acd3bb3793c31ebc5acb3bc0c61633c`
 - `Animals/goose` `2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479`
@@ -127,7 +127,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/pac_koala` `8bae3721e8412e38f7c79b4a793d0688e232f095fa9923d1750b23bbc7ab9c49`
 - `Animals/pac_marine_iguana` `3b59745c41d4895161db325f15234136053b34d05e5b3e3b1ff31776a5cb33a8`
 - `Animals/pac_platypus` `c221f5a1514899b83b3fa9c2e2efa2115438d0f23e02f87f0a78dac71095bfab`
-- `Animals/pac_sea_otter` `e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48`
+- `Animals/pac_sea_otter` `cdd11172fd12ae50ae5cc63d08ecfa54f3444c6a5138163e5b138042aa6219f6`
 - `Animals/pac_tasmanian_devil` `801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f`
 - `Animals/pheasant` `e3bf11c57f1d3d57038f50e2c5df17397b1fa008888532bb7102d14ba8e54bcc`
 - `Animals/quail` `8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c`
@@ -143,7 +143,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_barbary_ape` `f2b96c98141541c21fd02e4cdd5fef68e8a258bf1c74645a5148c02f716e5362`
 - `Animals/zoo_bengal_tiger` `76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29`
 - `Animals/zoo_cod` `1cebdb983ea2279c055af6e9c0364e2101a0d546765f03903b56de457a8d3621`
-- `Animals/zoo_dugong` `1448c09486dd571b79c662e5956c3bef89a6efbb38b9c95eadfd8c0d1fdd9e61`
+- `Animals/zoo_dugong` `0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab`
 - `Animals/zoo_elk` `792ff5244ddf8d44a05db141735041ba226b380aeb3ea2e2b5988c3e383a31ce`
 - `Animals/zoo_herring` `5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99`
 - `Animals/zoo_hippo` `654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657`
@@ -172,11 +172,12 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_flamingo` `dac936b7b205c15ba71a0bb47b5533fd0164d6b57f9425067b383a795091c0a8`
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->
 
-2026-12-22 오너 승인: 비행 중 목 변형을 보정한 직접 제작 홍학의 위 정확한 해시를 공개 검수에 추가한다. Roblox 등록과 게임 내 확인은 기존 검증을 따른다. 
+2026-12-22 오너 승인: 비행 중 목 변형을 보정한 직접 제작 홍학과 듀공·가축오리·해달의 위 정확한 해시를 공개 검수에 추가한다. Roblox 등록과 게임 내 확인은 기존 검증을 따른다. 
 
 2026-12-21 오너 승인: 청어의 기존 자체 원본 표면 이음새 55곳을 보정한 정확한 신규 해시만 공개 검수 대상으로 교체한다. 이미 등록된 원본은 덮어쓰지 않고, 미등록 보류본만 새 원본·출처 쌍으로 교체한다. 과거 원본의 계보는 기존 Git 이력에서 해당 바이트와 증빙을 읽어 확인하며 별도 백업 파일을 만들지 않는다. 다음 목록은 **계보 확인 전용**이며 신규 반입·등록 승인 목록이 아니다.
 
 <!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_BEGIN -->
+- `Animals/pac_platypus` `5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2` `07f2bef625bb8b237adb1892575b8e222018ac2f`
 - `Animals/zoo_herring` `36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8` `741540dfd29bcc33ac777d63442481e6ccbece0e`
 - `Animals/zoo_salmon` `27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44` `fcd376cc46ebd74ea82e7cd2622cbc4b6fa2559f`
 - `Animals/am_bison` `c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695` `af1085b27819ce56df27aff135d9f8d9eb6f740e`
