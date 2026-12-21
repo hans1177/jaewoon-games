@@ -30,4 +30,8 @@ return {
 		title="세비야 길드 서기의 번역 메모 · 물금이 두 개 난 장부",line="“물 높이라고만 옮겼는데, 하나는 배 옆에, 하나는 강둑에 그은 눈금이었소.” 세비야 문서 보관소에서 두 표기의 번역 기록을 먼저 확인해요."},
 	{facility="scholar",port="amsterdam",quest="q_side_amsterdam_waterline_1",journal="discovery:local_amsterdam_waterline",category="history",site="auto_relic_amsterdam_low",card="relic_hourglass",
 		title="암스테르담 학자의 관측 메모 · 한밤중의 빈 모래시계",line="“모래가 다 떨어진 건 맞아도 한 번인지 두 번인지는 모릅니다.” 암스테르담 유물 조사에서 모래시계 기록을 먼저 읽어요."},
+	{facility="tavern",port="london",quest="q_side_london_stage_1",journal="discovery:local_london_stage",category="history",site="auto_art_london_low",card="art_theater",
+		title="런던 주점의 극단 전단 · 지워진 분필, 늦은 박수",line="“귀신이라면 공연 끝에만 박수를 칠 리 없지.” 극단의 전단을 따라 런던 공방과 화랑에서 무대 기록을 먼저 보자."},
+	{facility="tavern",port="copenhagen",quest="q_side_copenhagen_eider_watch_1",journal="discovery:local_copenhagen_eider_watch",category="history",site="copenhagen_birch",card="bot_birch",
+		title="코펜하겐 주점의 섬 방문 메모 · 빈 둥지의 약속",line="“자작나무 표식 안쪽은 비어 있을 때만 들어가기로 했어요.” 덴마크 자작나무 숲에서 표식 재료를 먼저 알아본다."},
 }
