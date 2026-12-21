@@ -1,29 +1,29 @@
 {
-  "runId": "50849230193",
+  "runId": "50856590334",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
+  "scriptSha256": "3265f5e96d94121d5b2d7e64c5eddc765d7bd5a5d949a1eac3eebb9467e0153c",
   "portBatch": null,
-  "sourceRevision": "0918cdac0e869218051effd4160316d75a755fd1",
-  "result": "FAIL",
+  "sourceRevision": "420baa7a0516e50f8d0d20f97c97481502a0585e",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50849230193",
+    "name": "studio-frames-50856590334",
     "retentionDays": 1,
-    "runId": "50849230193"
+    "runId": "50856590334"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "d3115ea0a80df702ea1acfea9fc2d2124a80967e",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "420baa7a0516e50f8d0d20f97c97481502a0585e",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 33,
-    "completedSteps": 33,
+    "plannedSteps": 32,
+    "completedSteps": 32,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 8,
-    "capturedFrames": 8,
+    "plannedFrames": 5,
+    "capturedFrames": 5,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "0918cdac0e869218051effd4160316d75a755fd1",
+    "sourceRevision": "420baa7a0516e50f8d0d20f97c97481502a0585e",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -462,127 +462,123 @@
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "room-look-curls-copper",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "room-look-curls-copper-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 11,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "capture",
+      "name": "outfit-harbor-front",
+      "status": "PASS",
+      "screenshots": [
+        "outfit-harbor-front-0.jpg"
+      ]
+    },
+    {
+      "step": 13,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 13,
-      "type": "capture",
-      "name": "room-look-long-snow",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-long-snow-0.jpg"
-      ]
-    },
-    {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "wait",
+      "type": "capture",
+      "name": "outfit-harbor-upper",
+      "status": "PASS",
+      "screenshots": [
+        "outfit-harbor-upper-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
-      "type": "capture",
-      "name": "room-look-buns-honey",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-buns-honey-0.jpg"
-      ]
-    },
-    {
       "step": 17,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
-      "type": "wait",
+      "type": "capture",
+      "name": "outfit-harbor-back",
+      "status": "PASS",
+      "screenshots": [
+        "outfit-harbor-back-0.jpg"
+      ]
+    },
+    {
+      "step": 19,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 19,
-      "type": "capture",
-      "name": "room-look-braid-ebony",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-braid-ebony-0.jpg"
-      ]
-    },
-    {
       "step": 20,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "room-look-tricorn",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-tricorn-0.jpg"
-      ]
-    },
-    {
-      "step": 23,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 24,
+      "step": 22,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 25,
+      "step": 23,
       "type": "capture",
-      "name": "room-look-feather",
+      "name": "outfit-harbor-crimson",
       "status": "PASS",
       "screenshots": [
-        "room-look-feather-0.jpg"
+        "outfit-harbor-crimson-0.jpg"
       ]
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 26,
@@ -600,38 +596,29 @@
     },
     {
       "step": 28,
-      "type": "capture",
-      "name": "room-look-gat",
-      "status": "PASS",
-      "screenshots": [
-        "room-look-gat-0.jpg"
-      ]
-    },
-    {
-      "step": 29,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 30,
+      "step": 29,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 31,
+      "step": 30,
       "type": "capture",
-      "name": "room-look-turban",
+      "name": "outfit-default-front",
       "status": "PASS",
       "screenshots": [
-        "room-look-turban-0.jpg"
+        "outfit-default-front-0.jpg"
       ]
     },
     {
-      "step": 32,
+      "step": 31,
       "type": "luau",
       "name": "",
       "status": "PASS",
@@ -640,153 +627,134 @@
   ],
   "screenshotComparison": [
     {
-      "name": "room-look-braid-ebony-0.jpg",
-      "sha256": "3f40ae2e9f067be3becfe1069d0cd0de5f155ef7d65d819dbb70f4ad3c7cec35",
-      "comparison": "NO_BASELINE",
+      "name": "outfit-default-front-0.jpg",
+      "sha256": "5342642866d0b6026fb09564e4c7b11a476c7e8347ce6055a5437dc8f0f2695e",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50855625310",
+        "name": "outfit-default-front-0.jpg",
+        "sha256": "f75dd9b868ebdf319f84181c0ba24c51c7807a86565a5506c4f31a17fdcaec57",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
     },
     {
-      "name": "room-look-buns-honey-0.jpg",
-      "sha256": "a085394bec292f9f99533734df1bab05d379715930635d8c464f329207af2f75",
-      "comparison": "NO_BASELINE",
+      "name": "outfit-harbor-back-0.jpg",
+      "sha256": "2a47942c0da3fa43e4193bb3a664c92f2f19f964f932f2d24d3040177f175c26",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50855625310",
+        "name": "outfit-harbor-back-0.jpg",
+        "sha256": "e58bd7a625853bf53248cd21763f4ab3ffa9afdbc05fadcbffba309d96993a85",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
     },
     {
-      "name": "room-look-curls-copper-0.jpg",
-      "sha256": "7a98ff91511f48d09096524c6952320467f735dec65e72a1b4d962e7b9f9b160",
-      "comparison": "NO_BASELINE",
+      "name": "outfit-harbor-crimson-0.jpg",
+      "sha256": "c963e20da4aa00b837a376cfc2ac13415fea43814aebc7623a5f01861af477c4",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50855625310",
+        "name": "outfit-harbor-crimson-0.jpg",
+        "sha256": "53b145e2bc4bb7ac8f5dfdb4850b91fde77586bfc33448ff20a4fe1a475d25a5",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
     },
     {
-      "name": "room-look-feather-0.jpg",
-      "sha256": "61e79c2972e4e3ac903d4b6342a5c5167b024a0866ed04dbad8dbc84affa7468",
-      "comparison": "NO_BASELINE",
+      "name": "outfit-harbor-front-0.jpg",
+      "sha256": "b7928df9ea969a49db66ee179d84117fc84805dbd7a27b680dab9b5bb746c0a5",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50855625310",
+        "name": "outfit-harbor-front-0.jpg",
+        "sha256": "6f037d6ec9a13ab2c8199ea6236b1183b765022743d5648ae58c5db0ab784393",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
     },
     {
-      "name": "room-look-gat-0.jpg",
-      "sha256": "6f5ecc34d95a568a82a501718664a88b6f21f7e7856ce532aa4d34552fb0d0b8",
-      "comparison": "NO_BASELINE",
+      "name": "outfit-harbor-upper-0.jpg",
+      "sha256": "5142d23720cf12c860282eb737cd52d56bd0ab2429c71519d90222073d63365b",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50855625310",
+        "name": "outfit-harbor-upper-0.jpg",
+        "sha256": "4d4e7f03f2419087ca0e10baf8a96b69fcb5b619c95b473e5d53a2ceedde77aa",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
-    },
-    {
-      "name": "room-look-long-snow-0.jpg",
-      "sha256": "30f50c91df1fddf8ec6f3b8caa1a03ecf3461497b777d2d5831b742718edd62a",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
-    },
-    {
-      "name": "room-look-tricorn-0.jpg",
-      "sha256": "6abb2fa5cc072baac058b04f23bf4d1b0ede75104276f9374eb12a5429e485f8",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
-    },
-    {
-      "name": "room-look-turban-0.jpg",
-      "sha256": "bcbd2e634578d0b4c3457ec9ef76a8f5eecba987864c5554c46a1518c352c129",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50849230193"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 8,
+    "checked": 5,
     "invalid": 0,
-    "uniqueImages": 8,
+    "uniqueImages": 5,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "room-look-braid-ebony-0.jpg",
-        "bytes": 327164,
+        "name": "outfit-default-front-0.jpg",
+        "bytes": 335068,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-buns-honey-0.jpg",
-        "bytes": 328438,
+        "name": "outfit-harbor-back-0.jpg",
+        "bytes": 356110,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-curls-copper-0.jpg",
-        "bytes": 325685,
+        "name": "outfit-harbor-crimson-0.jpg",
+        "bytes": 343951,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-feather-0.jpg",
-        "bytes": 329045,
+        "name": "outfit-harbor-front-0.jpg",
+        "bytes": 336708,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "room-look-gat-0.jpg",
-        "bytes": 380240,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "room-look-long-snow-0.jpg",
-        "bytes": 333473,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "room-look-tricorn-0.jpg",
-        "bytes": 318168,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "room-look-turban-0.jpg",
-        "bytes": 328762,
+        "name": "outfit-harbor-upper-0.jpg",
+        "bytes": 347888,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -795,5 +763,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50843477308"
+  "previousRunId": "50855625310"
 }

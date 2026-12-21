@@ -1,0 +1,510 @@
+{
+ "sourceRevision": "420baa7a0516e50f8d0d20f97c97481502a0585e",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "OUTFIT harbor_evening diag=wardrobe_LowerTorso_olive_brocade mat=Plastic tex=false sa=false mv=false rgb=163,162,165 ok=true msg=의상을 입었어요. worn=harbor_evening admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "CAM full\ntext"
+  },
+  {
+   "step": 12,
+   "capture": "outfit-harbor-front",
+   "files": 1
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "CAM upper\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "outfit-harbor-upper",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "CAM back\ntext"
+  },
+  {
+   "step": 18,
+   "capture": "outfit-harbor-back",
+   "files": 1
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "OUTFIT_DYE ok=true msg=진홍으로 물들였어요. attr=odye_crimson\ntext"
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "CAM full\ntext"
+  },
+  {
+   "step": 23,
+   "capture": "outfit-harbor-crimson",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "OUTFIT_UNDYE ok=true\ntext"
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "OUTFIT admiral_dress ok=false msg=보유한 의상만 착용할 수 있어요. worn=harbor_evening admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "OUTFIT default ok=true msg=기본 선장 의상으로 돌아갔어요. worn=nil admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "CAM default\ntext"
+  },
+  {
+   "step": 30,
+   "capture": "outfit-default-front",
+   "files": 1
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "OUTFIT_RESET\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35002
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 11591
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 27730
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 12006
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 1560
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3003
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 129
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 2122
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 4608
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 3009
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 75
+  },
+  {
+   "step": 11,
+   "type": "wait",
+   "elapsedMs": 1204
+  },
+  {
+   "step": 12,
+   "type": "capture",
+   "elapsedMs": 1281
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 1207
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 1384
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 74
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 1202
+  },
+  {
+   "step": 18,
+   "type": "capture",
+   "elapsedMs": 1624
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 2941
+  },
+  {
+   "step": 20,
+   "type": "wait",
+   "elapsedMs": 1511
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 89
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 1210
+  },
+  {
+   "step": 23,
+   "type": "capture",
+   "elapsedMs": 1424
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 1466
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 4233
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 4383
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2506
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 78
+  },
+  {
+   "step": 29,
+   "type": "wait",
+   "elapsedMs": 1205
+  },
+  {
+   "step": 30,
+   "type": "capture",
+   "elapsedMs": 1731
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 80
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 32,
+  "completedSteps": 32,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 5,
+  "capturedFrames": 5,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-17944",
+  "sourceRevision": "420baa7a0516e50f8d0d20f97c97481502a0585e",
+  "startedAt": "2026-12-21T17:22:23.302Z",
+  "endedAt": "2026-12-21T17:24:35.786Z",
+  "durationSeconds": 132.55,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "52900/2651",
+  "bytes": 7379683,
+  "sha256": "db4c86e9802935979cf42b3da608fd2265b5908953e414b67a4c9732490a1417",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.73
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.732
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 47.323
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 75.053
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.059
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 88.619
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.622
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.751
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.876
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 98.484
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.493
+   },
+   {
+    "step": 11,
+    "type": "wait",
+    "name": "",
+    "seconds": 101.568
+   },
+   {
+    "step": 12,
+    "type": "capture",
+    "name": "outfit-harbor-front",
+    "seconds": 102.772
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 104.053
+   },
+   {
+    "step": 14,
+    "type": "wait",
+    "name": "",
+    "seconds": 104.135
+   },
+   {
+    "step": 15,
+    "type": "capture",
+    "name": "outfit-harbor-upper",
+    "seconds": 105.342
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 106.726
+   },
+   {
+    "step": 17,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.8
+   },
+   {
+    "step": 18,
+    "type": "capture",
+    "name": "outfit-harbor-back",
+    "seconds": 108.002
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.626
+   },
+   {
+    "step": 20,
+    "type": "wait",
+    "name": "",
+    "seconds": 112.567
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 114.078
+   },
+   {
+    "step": 22,
+    "type": "wait",
+    "name": "",
+    "seconds": 114.167
+   },
+   {
+    "step": 23,
+    "type": "capture",
+    "name": "outfit-harbor-crimson",
+    "seconds": 115.377
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 116.801
+   },
+   {
+    "step": 25,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.267
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 122.5
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 126.883
+   },
+   {
+    "step": 28,
+    "type": "luau",
+    "name": "",
+    "seconds": 129.389
+   },
+   {
+    "step": 29,
+    "type": "wait",
+    "name": "",
+    "seconds": 129.467
+   },
+   {
+    "step": 30,
+    "type": "capture",
+    "name": "outfit-default-front",
+    "seconds": 130.672
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.403
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
