@@ -89,8 +89,20 @@ jobs:
               nmp = pathlib.Path("roblox-games/mare-essentia/assets/naval/vibe-field-manifest.json")
               if nmp.exists():
                   made |= {r["file"] for r in json.loads(nmp.read_text())["files"]}
+              def in_repo(site):
+                  # another worker's original already waiting in assets/<kind> or inbox-hold: do not compete with it
+                  name = key(site).split("/")[1] + ".glb"
+                  kind = "naval" if site.startswith("sea_") else "terrain"
+                  hold = "Naval" if site.startswith("sea_") else "Terrain"
+                  for path in (f"roblox-games/mare-essentia/assets/{kind}/{name}", f"roblox-games/mare-essentia/assets/inbox-hold/{hold}/{name}"):
+                      r = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/contents/{path}", "--silent"],
+                                         capture_output=True)
+                      if r.returncode == 0:
+                          return True
+                  return False
               todo = [x for x in plan.split(",") if x and key(x.split(':')[0]) not in reg
                       and key(x.split(':')[0]).split("/")[1] + ".glb" not in made]
+              todo = [x for x in todo[:int(os.environ["LIMIT"] or 24) * 2] if not in_repo(x.split(':')[0])]
               print("VIBE_FIELD_REMAINING=" + str(len(todo)))
               raw = ",".join(todo[:int(os.environ["LIMIT"] or 24)])
               if not raw:
