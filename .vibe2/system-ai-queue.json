@@ -395241,44 +395241,117 @@
       "learningCandidate": true,
       "createdAt": "2026-12-21T04:19:47.755Z",
       "updatedAt": "2026-12-21T04:19:47.755Z"
+    },
+    {
+      "id": "recovery-recovery-e84dd43c46495bf86ebd",
+      "status": "queued",
+      "priority": "critical",
+      "department": "recovery",
+      "taskType": "bottleneck-repair",
+      "gameId": "fantasy-survival",
+      "goal": "Analyze the exact failed WEB deployment stage VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS for fantasy-survival using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
+      "responsibleFiles": [
+        ".github/workflows/magic-forest-pages.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/magic-forest-pages.yml",
+        "web-games/fantasy-survival"
+      ],
+      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "relatedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:9710c3a20fc1b00b083ea933a9765fb9b9bb2aeb:fantasy-survival"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:9710c3a20fc1b00b083ea933a9765fb9b9bb2aeb:fantasy-survival"
+      ],
+      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+      "recurrenceCount": 1,
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "9710c3a20fc1b00b083ea933a9765fb9b9bb2aeb",
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "saveMigrationValidationRequired": false,
+        "multiplayerLifecycleValidationRequired": false,
+        "multiplayerUserAssistanceRequired": false,
+        "multiplayerMinimumAutomatedClients": 0,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
+      },
+      "acceptanceCriteria": [
+        "repair only assigned responsible files",
+        "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
+        "identify the causal responsible system before widening scope",
+        "produce a real responsible-source mutation before rerunning the same failed signature",
+        "unchanged-source revalidation is forbidden",
+        "rerun the original player-visible failure scenario after source mutation",
+        "validate affected game-state invariants",
+        "run impact-scoped regression",
+        "full regression fan-in remains required before acceptance",
+        "preserve verified checkpoint and gameplay semantics",
+        "no central policy write",
+        "no self acceptance"
+      ],
+      "verificationCommands": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "dependencies": [],
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
+      "evidence": [
+        "deployment-failure-run:50729950513:1",
+        "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+        "deployment-platform:WEB",
+        "deployment-game:fantasy-survival",
+        "deployment-head-sha:9710c3a20fc1b00b083ea933a9765fb9b9bb2aeb",
+        "deployment-production-class:DEVELOPMENT_CONFIRMED",
+        "deployment-failed-job:POST_PUBLICATION_3D_SMOKE",
+        "deployment-failed-step:VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/50729950513",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED",
+        "recovery-queue:recovery-e84dd43c46495bf86ebd",
+        "recovery-exact-stage:DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "system-ai-scoped-game-repair:NO",
+        "game-repair-mode:FOCUSED_REPAIR",
+        "game-repair-repeat-count:1",
+        "game-repair-save-migration:NOT_APPLICABLE",
+        "game-repair-multiplayer-lifecycle:NOT_APPLICABLE",
+        "learning-route:existing-vibe-learning-motor",
+        "primary-ai-collaboration-task:recovery-recovery-e84dd43c46495bf86ebd"
+      ],
+      "supervisorReviewRequired": true,
+      "workerSelfAcceptance": false,
+      "learningCandidate": true,
+      "createdAt": "2026-12-21T04:53:40.795Z",
+      "updatedAt": "2026-12-21T04:53:40.795Z"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49213670759",
-      "head": "891db4a2f204f5badd782dd5f510ca597817e430",
-      "createdAt": "2026-12-14T04:38:06.000Z"
-    },
-    {
-      "runId": "49214212225",
-      "head": "0b11ef99e3345d573329a6c788ab5cfa3c9a8290",
-      "createdAt": "2026-12-14T04:42:51.000Z"
-    },
-    {
-      "runId": "49214451279",
-      "head": "5bcd3eafcba01b78b93578c7facd4a7855eb161d",
-      "createdAt": "2026-12-14T04:44:57.000Z"
-    },
-    {
-      "runId": "49214704145",
-      "head": "b8f98cf1a309efbf067da71d590671fb047e5906",
-      "createdAt": "2026-12-14T04:47:05.000Z"
-    },
-    {
-      "runId": "49215296221",
-      "head": "8fd3bc74a50f11b2ad063c836b347d620de4b3e5",
-      "createdAt": "2026-12-14T04:52:22.000Z"
-    },
-    {
-      "runId": "49215303245",
-      "head": "84930a7369afc4eba6369d7ce9e55244ea4eae15",
-      "createdAt": "2026-12-14T04:52:26.000Z"
-    },
-    {
-      "runId": "49215319434",
-      "head": "49aeae5a5ef26d7464e7575ca85de3d69f8af36e",
-      "createdAt": "2026-12-14T04:52:34.000Z"
-    },
     {
       "runId": "49216078408",
       "head": "0695feb3a1db13dfc61bbad541f036d0ec3345fb",
@@ -396883,6 +396956,11 @@
       "runId": "50727999627",
       "head": "24d743356f800172e2952fc537b7bbd57ebf27e3",
       "createdAt": "2026-12-21T04:25:47.000Z"
+    },
+    {
+      "runId": "50730859639",
+      "head": "3b806bf2de55c0ecd8357f44a92161f2eb550574",
+      "createdAt": "2026-12-21T04:50:19.000Z"
     }
   ]
 }
