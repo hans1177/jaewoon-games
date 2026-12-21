@@ -402739,14 +402739,125 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-29616f9092a5c90e3f4d16ba",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/autonomous-department-integrator.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/award-department-experience.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/autonomous-department-integrator.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8f88a76aa6e3a194a38efc2dc55081dde7ba03d7",
+        "qa-auto-source-head:66d8032e32f82bbdcf920e2e0a02d5b4f9eabaee",
+        "qa-auto-source-blob:ee5956cf7cd7fe34563d9f1989273ec98919305c:tools/award-department-experience.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/autonomous-department-integrator.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-7fb689fc6817258573030642",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+        "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:c4b98195bc7e4a5ff9c8cd9ca28af9db80b47ed6",
+        "qa-auto-source-head:5b6a297bb4ca7c75a622c739712051e4eb0a080a",
+        "qa-auto-source-blob:1ab6698713761d14200a2d5ecf3c69542d6b062a:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+        "qa-auto-source-blob:19581814f7c7076739e57d2c71d3f21b2ffcc081:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-1d7bda84b72acd3bdfef8d07",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe_autofill.py",
+        "tools/vibe_field_backdrop.py",
+        "tools/vibe_town_prop.py",
+        "tools/vibe_town_stall.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:c4b98195bc7e4a5ff9c8cd9ca28af9db80b47ed6",
+        "qa-auto-source-head:5b6a297bb4ca7c75a622c739712051e4eb0a080a",
+        "qa-auto-source-blob:4e7f1090bdacda5b6232094d64277961272423b8:tools/vibe_autofill.py",
+        "qa-auto-source-blob:f9138420050eb3bc59d011db709107af3bfd33d0:tools/vibe_field_backdrop.py",
+        "qa-auto-source-blob:084cc0cd63223c737fd32107ceef35a444ebad62:tools/vibe_town_prop.py",
+        "qa-auto-source-blob:8e13ebbbdeca04e13885f167cf36e3c3088f3544:tools/vibe_town_stall.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49389503037",
-      "head": "a74a6e09c3e80484019e30ab3382a62439bb2697",
-      "createdAt": "2026-12-14T20:49:56.000Z"
-    },
     {
       "runId": "49391066004",
       "head": "ae53a6da65faf76b926179ae8694e3e452345d6a",
@@ -404218,6 +404329,11 @@
       "createdAt": "2026-12-21T19:38:14.000Z"
     },
     {
+      "runId": "50889332203",
+      "head": "5b6a297bb4ca7c75a622c739712051e4eb0a080a",
+      "createdAt": "2026-12-21T20:14:48.000Z"
+    },
+    {
       "runId": "50891995954",
       "head": "1e5d287dbdcc58fc1ce599d0cb5f950e95377d20",
       "createdAt": "2026-12-21T20:28:57.000Z"
@@ -404226,6 +404342,11 @@
       "runId": "50893402591",
       "head": "8f88a76aa6e3a194a38efc2dc55081dde7ba03d7",
       "createdAt": "2026-12-21T20:36:19.000Z"
+    },
+    {
+      "runId": "50893475547",
+      "head": "66d8032e32f82bbdcf920e2e0a02d5b4f9eabaee",
+      "createdAt": "2026-12-21T20:36:42.000Z"
     }
   ]
 }
