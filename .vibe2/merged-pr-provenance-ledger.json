@@ -628862,11 +628862,136 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_34f3ddbc8f3bd9ab16d02d2d",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20478",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "1e1598845110378d0513afdcf954d43a14e7f63f",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20478,
+        "baseBranch": "main",
+        "headBranch": "mare/fix-initial-high-resolution-card-20261222",
+        "baseSha": "1e1598845110378d0513afdcf954d43a14e7f63f",
+        "headSha": "5903c10851733ff276ef5cb301ba656ac75cfe82",
+        "mergeCommitSha": "1e5d287dbdcc58fc1ce599d0cb5f950e95377d20",
+        "mergedAt": "2026-12-21T20:28:53Z",
+        "authorLogin": "hans1177",
+        "titleHash": "b459ba4344f2932849db5d08df330d60befe575edff9697d54e59f7190841fed",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/fix-initial-high-resolution-card-20261222",
+        "candidateSha": "5903c10851733ff276ef5cb301ba656ac75cfe82"
+      },
+      "changeStats": {
+        "changedFileCount": 8,
+        "codingRelevantFileCount": 3,
+        "addedLineCount": 74,
+        "deletedLineCount": 48,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_38/aca117363ed1d7b6e3cfe2a0bbd57bc8936c9c0c141670be167288861ac7a252.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_38/aca117363ed1d7b6e3cfe2a0bbd57bc8936c9c0c141670be167288861ac7a252.png.review.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/assets/unused_assets.md",
+          "roblox-games/mare-essentia/docs/auto_placement_needed.csv",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_38/aca117363ed1d7b6e3cfe2a0bbd57bc8936c9c0c141670be167288861ac7a252.png.review.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20478",
+        "merge-commit:1e5d287dbdcc58fc1ce599d0cb5f950e95377d20",
+        "base-main:1e1598845110378d0513afdcf954d43a14e7f63f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4580
+    "total": 4581
   }
 }
