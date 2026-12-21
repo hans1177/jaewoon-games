@@ -32,7 +32,7 @@ on:
   # [동물 원본] 5분마다 동물·항구·해전·지상전 원본을 기존 절차에서 찾는다.
   schedule:
     - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
-    # 기존 비공개 복장 작업: 검증된 새 실패만 4시간마다 재가공한다.
+    # 기존 자산 가공 주기에서 변경된 주민 원본도 비공개로 준비한다.
     - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
@@ -220,23 +220,6 @@ jobs:
           sparse-checkout: |
             .vibe2/experience.json
           sparse-checkout-cone-mode: false
-      - name: Measure registered resident wardrobe in private runner storage
-        if: ${{ env.MARE_RESIDENT_PREPARE == 'true' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          code=0
-          "$VIBE2_BLENDER_BINARY" --background --factory-startup --disable-autoexec --python-exit-code 1 \
-            --python roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py -- \
-            --resident-inventory --private-output "$WARDROBE_PRIVATE/resident" \
-            --learning-root "$GITHUB_WORKSPACE/wardrobe-learning" >"$WARDROBE_PRIVATE/resident-blender.log" 2>&1 || code=$?
-          if [[ -f "$WARDROBE_PRIVATE/resident/resident-fit-inventory.json" ]]; then
-            sed -nE '/^MARE_RESIDENT_FIT_(INVENTORY|RECOVERY)=\{[a-zA-Z0-9_",: {}-]+\}$/p' "$WARDROBE_PRIVATE/resident-blender.log"
-          else
-            echo 'MARE_RESIDENT_FIT_OUTPUT_MISSING'
-            exit 1
-          fi
-          exit "$code"
       # Official-reference cage mode stays on hold; its source/derivative redistribution is separate.
       - name: Fetch selected existing assets with their original receipts
         if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
@@ -676,6 +659,65 @@ jobs:
                 if str(exc) not in ('DROPBOX_HTTP_429','DROPBOX_HTTP_409_PATH_TOO_MANY_WRITE_OPERATIONS') or attempt==4:raise
                 time.sleep(2**(attempt+1))
           PY
+      # Same existing two-hour runner; the cache contains only a success marker.
+      # Never cache assets, renders, per-item measurements, or native-wear evidence.
+      - name: Fingerprint current resident processing inputs
+        id: resident_inputs
+        if: ${{ env.MARE_ASSET_AUTO == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          key=$(
+            {
+              git ls-tree -r HEAD -- roblox-games/mare-essentia/assets/people roblox-games/mare-essentia/assets/inbox/People roblox-games/mare-essentia/assets/inbox-hold/People roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1 company-learning/platform-release-roadmap.json
+              python3 -I -B -c 'import json; d=json.load(open("roblox-games/mare-essentia/assets-registered.json"))["assets"]; print(json.dumps({k:v for k,v in d.items() if k.startswith("People/")},sort_keys=True))'
+              "$VIBE2_BLENDER_BINARY" --version
+              printf '\nprivate-resident-processing-v1\n'
+            } | sha256sum | cut -d ' ' -f 1
+          )
+          [[ "$key" =~ ^[a-f0-9]{64}$ ]]
+          printf 'key=mare-resident-preparation-v1-%s\n' "$key" >> "$GITHUB_OUTPUT"
+      - name: Check whether these resident originals were already prepared
+        id: resident_completed
+        if: ${{ env.MARE_ASSET_AUTO == 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/mare-resident-complete
+          key: ${{ steps.resident_inputs.outputs.key }}
+          lookup-only: true
+      - name: Prepare existing resident wardrobe in private runner storage
+        id: resident_measure
+        if: ${{ env.MARE_RESIDENT_PREPARE == 'true' || (env.MARE_ASSET_AUTO == 'true' && steps.resident_completed.outputs.cache-hit != 'true') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=0
+          budget=()
+          if [[ "$MARE_ASSET_AUTO" == true ]]; then budget=(timeout --kill-after=15s 10m); fi
+          "${budget[@]}" "$VIBE2_BLENDER_BINARY" --background --factory-startup --disable-autoexec --python-exit-code 1 \
+            --python roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py -- \
+            --resident-inventory --private-output "$WARDROBE_PRIVATE/resident" \
+            --learning-root "$GITHUB_WORKSPACE/wardrobe-learning" >"$WARDROBE_PRIVATE/resident-blender.log" 2>&1 || code=$?
+          if [[ -f "$WARDROBE_PRIVATE/resident/resident-fit-inventory.json" ]]; then
+            sed -nE '/^MARE_RESIDENT_FIT_(INVENTORY|RECOVERY)=\{[a-zA-Z0-9_",: {}-]+\}$/p' "$WARDROBE_PRIVATE/resident-blender.log"
+          else
+            echo 'MARE_RESIDENT_FIT_OUTPUT_MISSING'
+            if [[ "$code" == 0 ]]; then code=1; fi
+          fi
+          if [[ "$MARE_ASSET_AUTO" != true ]]; then exit "$code"; fi
+          if [[ "$code" != 0 ]]; then
+            echo '기존 주민 복장 준비 미완료. 자동 재시도 대상이며 착용 검증과는 별개.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          install -d -m 700 "$RUNNER_TEMP/mare-resident-complete"
+          printf 'completed\n' > "$RUNNER_TEMP/mare-resident-complete/marker"
+          echo 'complete=true' >> "$GITHUB_OUTPUT"
+      - name: Remember successful resident preparation without asset data
+        if: ${{ env.MARE_ASSET_AUTO == 'true' && steps.resident_measure.outputs.complete == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/mare-resident-complete
+          key: ${{ steps.resident_inputs.outputs.key }}
   register:
     if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) && (inputs.card_receipt_recovery != true || (github.event_name == 'workflow_dispatch' && github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.actor == 'hans1177' && github.triggering_actor == 'hans1177' && inputs.universe_id == '10775310508' && inputs.scheduled_recovery != true && inputs.animal_preview != true && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
