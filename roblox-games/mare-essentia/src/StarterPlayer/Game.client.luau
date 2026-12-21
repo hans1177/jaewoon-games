@@ -5171,7 +5171,7 @@ do
 		panel.Size = if embedded then UDim2.fromScale(1, 1) else UDim2.fromScale(0.91, 0.93)
 		panel.BackgroundColor3, panel.BorderSizePixel, panel.Active, panel.ZIndex = NAVY, 0, true, 70
 		panel.Parent = parent
-		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" elseif appearanceOnly then (if initialSource == "accessory" then "accessory" else "wardrobe") else (initialSource or "tavern"), nil, false
+		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" elseif appearanceOnly then (if initialSource == "hair" or initialSource == "sharedAccessory" then initialSource else "wardrobe") else (initialSource or "tavern"), nil, false
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local shop=require(Shared:WaitForChild("StoryBattleChest"))
 		local shopRegion,shopTier=(bookOf().faction or "europe"),1
@@ -5256,7 +5256,8 @@ do
 			local storyChest=storySource and view.cardAcquisition and view.cardAcquisition.battleChests[storySource]
 			local offer = if storySource then storyChest elseif source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe, onAccessory = source == "gear", source == "wardrobe", source == "accessory"
-			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif appearanceOnly then (if onAccessory then "내 장신구" else "내 복장") elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local onCommon = appearanceOnly and (source == "hair" or source == "sharedAccessory")
+			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onCommon then (if source == "hair" then "공용 헤어" else "공용 장신구") elseif appearanceOnly then "내 복장" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
@@ -5300,14 +5301,17 @@ do
 				boxBody.ZIndex = panel.ZIndex + 1
 				boxBody.Parent = panel
 			end
-			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "wardrobe", "복장" }, { "accessory", "장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
+			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "wardrobe", "복장" }, { "hair", "헤어" }, { "sharedAccessory", "장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
 				local here = spec[1]
-				local active = if onGear or onWardrobe or onAccessory then source == here else here == "tavern"
+				local active = if onGear or onWardrobe or onAccessory or onCommon then source == here else here == "tavern"
 				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
 					UDim2.new(1, -3, 0, H.mobileUI.TouchMin), function()
 						if busy then return end
 						source, selected = here, nil
-						if appearanceOnly then H.captainAppearanceSection = here end
+						if appearanceOnly then
+							H.captainAppearanceSection = here
+							if options.tryShared then options.tryShared(nil, nil) end
+						end
 						draw()
 					end, true, active)
 				tab.Name = "ItemBoxTab_" .. here
@@ -5350,6 +5354,35 @@ do
 						if card.Parent then TS:Create(card, TweenInfo.new(0.23, Enum.EasingStyle.Quad), { Position = final, Rotation = 0 }):Play() end
 					end)
 				end
+			end
+			if onCommon then
+				local styles = if source == "hair" then {
+					{ "hair_simpleparted", "가르마 머리" }, { "hair_low_bun", "낮게 올린 머리" },
+					{ "hair_sailor_ponytail", "묶은 머리" },
+				} else {
+					{ "acc_sailor_headband", "선원 머리띠" }, { "acc_pearl_hairpin", "진주 머리핀" },
+					{ "acc_guild_badge", "길드 배지" },
+				}
+				choiceLine(note or "종류를 고르고 위 전신에서 확인하세요. 아직 저장되지 않아요.", 0.215)
+				local chosen, shown = nil, {}
+				for _, style in styles do
+					if AssetIds["People/" .. style[1]] then table.insert(shown, style) end
+				end
+				for i, style in shown do
+					offerCard(i, #shown, style[1], style[2], "기존 등록 모델")
+					if selected == style[1] then chosen = style end
+				end
+				if chosen and options.tryShared then
+					choiceLine(options.tryShared(source, chosen[1]), 0.81)
+				end
+				local reset = boxFooter("현재 착용 보기", function()
+					selected = nil
+					if options.tryShared then options.tryShared(nil, nil) end
+					draw()
+				end, chosen ~= nil)
+				reset.Position = UDim2.fromScale(0.23, 0.904)
+				reset.Size = UDim2.fromScale(0.54, 0.09)
+				return
 			end
 			if onAccessory then
 				local bundled = view and view.wardrobeAccessory
@@ -10741,6 +10774,7 @@ function RENDERERS.status()
 		end
 		return H.attachSectionTabs(bar)
 	end)
+	local tryShared
 	if page == "captain" or page == "appearance" then
 		add(function()
 			local captain = view.captain or {}
@@ -10788,7 +10822,45 @@ function RENDERERS.status()
 			approvedPortrait:GetPropertyChangedSignal("IsLoaded"):Connect(function()
 				pending.Visible = not preview.Visible and not (approvedPortrait.Visible and approvedPortrait.IsLoaded)
 			end)
+			local previewKind, previewKey, lastCharacter, lastPortrait, lastCopyReady, previewApplied
+			local function fitSharedPreview(model)
+				if not previewKey then return false end
+				local assets = ReplicatedStorage:FindFirstChild("MareAssets")
+				local people = assets and assets:FindFirstChild("People")
+				local source = people and people:FindFirstChild(previewKey)
+				local accessory = source and (if source:IsA("Accessory") then source else source:FindFirstChildWhichIsA("Accessory", true))
+				local handle = accessory and accessory:FindFirstChild("Handle")
+				if not handle or not handle:IsA("MeshPart") or handle.MeshId == "" or handle.Transparency >= 0.95 or not handle.Archivable then return false end
+				local hair = previewKind == "hair"
+				local bodySlot = previewKey == "acc_guild_badge"
+				local anchor = model:FindFirstChild(if bodySlot then "UpperTorso" else "Head")
+				if not anchor or not anchor:IsA("BasePart") then return false end
+				for _, a in handle:GetChildren() do
+					if not a:IsA("Attachment") then continue end
+					local allowed = if hair then a.Name == "HairAttachment" elseif bodySlot then a.Name == "BodyFrontAttachment" or a.Name == "LeftCollarAttachment" or a.Name == "RightCollarAttachment" else a.Name == "HatAttachment" or a.Name == "HairAttachment"
+					local point = allowed and anchor:FindFirstChild(a.Name)
+					if not point or not point:IsA("Attachment") then continue end
+					local sample = handle:Clone()
+					for _, child in sample:GetChildren() do
+						if not child:IsA("SurfaceAppearance") and not child:IsA("Decal") and not child:IsA("Texture") then child:Destroy() end
+					end
+					sample.Name = "CaptainSharedFittingSample"
+					sample.Anchored, sample.CanCollide, sample.LocalTransparencyModifier = true, false, 0
+					sample.CFrame = anchor.CFrame * point.CFrame * a.CFrame:Inverse()
+					local replace = model:FindFirstChild(if hair then "CaptainHair" elseif bodySlot then "CaptainAccessory" else "CaptainHat")
+					if replace then replace:Destroy() end
+					if hair then
+						local hat = model:FindFirstChild("CaptainHat")
+						if hat then hat:Destroy() end
+					end
+					sample.Parent = model
+					return true
+				end
+				return false
+			end
 			local function redrawAppearance(character, portrait, copyReady)
+				lastCharacter, lastPortrait, lastCopyReady = character, portrait, copyReady
+				previewApplied = false
 				if world then world:Destroy(); world = nil end
 				boundsCf, boundsSize = nil, nil
 				preview.Visible = false
@@ -10839,6 +10911,7 @@ function RENDERERS.status()
 					end
 					world = Instance.new("WorldModel")
 					world.Name, world.Parent = "CaptainPreviewWorld", preview
+					if page == "appearance" then previewApplied = fitSharedPreview(model) end
 					model.Parent = world
 					model:PivotTo(CFrame.new())
 					boundsCf, boundsSize = model:GetBoundingBox()
@@ -10852,6 +10925,15 @@ function RENDERERS.status()
 				local current = view and view.captain
 				return current and current.portrait
 			end, redrawAppearance, task.defer, Enum.HumanoidRigType.R15)
+			if page == "appearance" then
+				tryShared = function(kind, key)
+					if previewKind ~= kind or previewKey ~= key or key and not previewApplied then
+						previewKind, previewKey = kind, key
+						if lastCopyReady then redrawAppearance(lastCharacter, lastPortrait, lastCopyReady) end
+					end
+					return if previewApplied then "전신 미리보기 · 저장 안 됨" else "현재 이 모델의 부착점을 확인하지 못했어요."
+				end
+			end
 			local textBox = Instance.new("Frame")
 			textBox.BackgroundTransparency = 1
 			textBox.Position = UDim2.new(0.42, 0, 0, 10)
@@ -10913,7 +10995,7 @@ function RENDERERS.status()
 		add(function()
 			local fittingRoom = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 326), COLORS.paper)
 			fittingRoom.Name = "CaptainAppearanceControls"
-			H.mountItemBox(fittingRoom, H.captainAppearanceSection, { embedded = true, appearanceOnly = true })
+			H.mountItemBox(fittingRoom, H.captainAppearanceSection, { embedded = true, appearanceOnly = true, tryShared = tryShared })
 			return fittingRoom
 		end)
 		return
@@ -10923,7 +11005,7 @@ function RENDERERS.status()
 		H.counselRows(1)
 		if view.captain and view.captain.step == "done" and view.captain.portrait then
 			add(function()
-				return mkRow(content, "선장 꾸미기", "보유 복장과 기본 장신구를 바꿔요.", {
+				return mkRow(content, "선장 꾸미기", "보유 복장을 바꾸고 공용 헤어와 장신구를 미리 봐요.", {
 					{ text = "꾸미기 열기", color = COLORS.blue, onClick = function()
 						H.captainPage = "appearance"
 						content.CanvasPosition = Vector2.zero
