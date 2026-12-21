@@ -1,42 +1,55 @@
 {
-  "runId": "50801514624",
+  "runId": "50805059030",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
-  "scriptSha256": "a23cabb9af3ba102f1d2cc066f80306e88745f3fe160ba2c177d0f0fd6aaa918",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
+  "scriptSha256": "e479f6ac309600b0e8b0d9ff305b4f2b7499a0e08bac5a16aba841ce6ac79416",
   "portBatch": null,
-  "sourceRevision": "eb4e2a032f0cd9d5464c2ad4f0bfce4b6b06a2b9",
-  "result": "PASS",
+  "sourceRevision": "767864ff2091b3e9b1364a1caca216b6088c2d57",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50801514624",
+    "name": "studio-frames-50805059030",
     "retentionDays": 1,
-    "runId": "50801514624"
+    "runId": "50805059030"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "80493977d47518c370e2457c21347f0caa19e4a1",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "767864ff2091b3e9b1364a1caca216b6088c2d57",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
   "summary": {
-    "plannedSteps": 16,
-    "completedSteps": 16,
+    "plannedSteps": 38,
+    "completedSteps": 15,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
-    "abortedEarly": false
+    "plannedFrames": 9,
+    "capturedFrames": 3,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step14:MCP timeout: tools/call"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          14
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 23,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "eb4e2a032f0cd9d5464c2ad4f0bfce4b6b06a2b9",
+    "sourceRevision": "767864ff2091b3e9b1364a1caca216b6088c2d57",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -413,7 +426,7 @@
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -434,40 +447,42 @@
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 8,
+      "step": 7,
       "type": "capture",
-      "name": "nagasaki-top",
+      "name": "amsterdam-lamp",
       "status": "PASS",
       "screenshots": [
-        "nagasaki-top-0.jpg"
+        "amsterdam-lamp-0.jpg"
       ]
     },
     {
-      "step": 9,
+      "step": 8,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "amsterdam-stall",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "amsterdam-stall-0.jpg"
+      ]
     },
     {
       "step": 11,
@@ -478,97 +493,297 @@
     },
     {
       "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 14,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
+      "step": 13,
       "type": "capture",
-      "name": "amsterdam-top",
+      "name": "amsterdam-plaza",
       "status": "PASS",
       "screenshots": [
-        "amsterdam-top-0.jpg"
+        "amsterdam-plaza-0.jpg"
       ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "nagasaki-lamp",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "capture",
+      "name": "nagasaki-stall",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "nagasaki-plaza",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "capture",
+      "name": "istanbul-lamp",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "capture",
+      "name": "istanbul-stall",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "capture",
+      "name": "istanbul-plaza",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "amsterdam-top-0.jpg",
-      "sha256": "d4dced58da55a363004eab729ca764a1966b9523c0bba10dc4463fb296deb625",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
+      "name": "amsterdam-lamp-0.jpg",
+      "sha256": "4e5593b7591c9a9a4f6517d4b5698fc4c14930d13d4acb6bdd260a35716c1163",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 784,
+      "height": 360,
       "baseline": {
-        "runId": "50797420421",
-        "name": "amsterdam-top-0.jpg",
-        "sha256": "64bf2d900726b08b462398231a44f153787f92714b88b603ff386284b2353698",
+        "runId": "50788629671",
+        "name": "amsterdam-lamp-0.jpg",
+        "sha256": "5fcab67aa58057f8a37933d7e355206db877006e40802b60df6d50a003d9a7a3",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50788629671"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50801514624"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
     },
     {
-      "name": "nagasaki-top-0.jpg",
-      "sha256": "0035ddf8c5998f80b6a90cb087ca1788a99d7a3fafc11b1242394fe71be5fe76",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
+      "name": "amsterdam-plaza-0.jpg",
+      "sha256": "e18c92926203a9bea281c831f3d3707b329a6e2d50cb130a8a5ee88817138be2",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 784,
+      "height": 360,
       "baseline": {
-        "runId": "50797420421",
-        "name": "nagasaki-top-0.jpg",
-        "sha256": "dd2c3d85184143e8156a3435d219589541ce7a923cc8f0cb20d95d560b112624",
+        "runId": "50788629671",
+        "name": "amsterdam-plaza-0.jpg",
+        "sha256": "9c73fb356ad544acba6be70c4c9ac257b3263cd5d9e08d623e279571adeda864",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50788629671"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50801514624"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
+    },
+    {
+      "name": "amsterdam-stall-0.jpg",
+      "sha256": "fa457cfc6edf95aa591b3afe7453aa687c2da0a5cba6b50d7cc1a199cbcc28ee",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 784,
+      "height": 360,
+      "baseline": {
+        "runId": "50788629671",
+        "name": "amsterdam-stall-0.jpg",
+        "sha256": "86fda925e85e56fc07ba729761512cb5bd0f29cd00ad6af307b339c8494497e2",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50788629671"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
+    },
+    {
+      "name": "first-attempt-amsterdam-plaza-0.jpg",
+      "sha256": "ed5f8d2976f153e50c592ee711de2688db651c2f0eeeb7ad74cf13b77116f191",
+      "comparison": "NO_BASELINE",
+      "width": 784,
+      "height": 360,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 4,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 4,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "amsterdam-top-0.jpg",
-        "bytes": 282309,
-        "width": 1666,
-        "height": 685,
+        "name": "amsterdam-lamp-0.jpg",
+        "bytes": 110561,
+        "width": 784,
+        "height": 360,
         "status": "PASS"
       },
       {
-        "name": "nagasaki-top-0.jpg",
-        "bytes": 189423,
-        "width": 1666,
-        "height": 685,
+        "name": "amsterdam-plaza-0.jpg",
+        "bytes": 117904,
+        "width": 784,
+        "height": 360,
+        "status": "PASS"
+      },
+      {
+        "name": "amsterdam-stall-0.jpg",
+        "bytes": 128134,
+        "width": 784,
+        "height": 360,
+        "status": "PASS"
+      },
+      {
+        "name": "first-attempt-amsterdam-plaza-0.jpg",
+        "bytes": 117133,
+        "width": 784,
+        "height": 360,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50797420421"
+  "previousRunId": "50788629671"
 }
