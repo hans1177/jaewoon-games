@@ -52,7 +52,7 @@ blender -b --factory-startup --python tools/vibe_town_stall.py -- --asset venice
 blender -b --factory-startup --python tools/vibe_town_plaza.py -- --port venice --out build/town --preview
 python3 tools/vibe_town_stage.py build/town
 ```
-새 항구는 각 파일의 표(`PORTS`, `PORT_STYLE`, 광장 분기)에 추가한다. 품목 진열은 `vibe_town_stall.py`의 `goods_for`.
+**새로 만들기 전에 공용 묶음으로 충분한지 먼저 본다.** 항구 전용은 대표 항구(지시서 15곳)만. 새 항구는 각 파일의 표(`PORTS`, `PORT_STYLE`, 광장 분기)에 추가한다. 품목 진열은 `vibe_town_stall.py`의 `goods_for`.
 
 ### 3-4. Studio 실물 확인
 - Actions → **devloop-studio** → `game=mare-essentia`, `script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json`.
@@ -69,13 +69,14 @@ python3 tools/vibe_town_stage.py build/town
 - 원경: 지상 원경 자동 순환 중(3시간마다). 첫 12곳 등록 완료.
 - 동물: 11종 제작. 등록 8 — 돌고래·참치·혹등고래·노랑가오리·가넷·흰머리수리·판다·비버. 대기 3 — 갈매기·바닷가재·굴(AI 외형 검사).
 - 소품: 가로등 14 등록(Studio에서 높이·조명 확인), 가판대 56·광장 14 등록, 크기 Studio 반영.
+- 공용 소품 72개(묶음 6 × 가로등·광장·가판대 10계열) 제출 — 항구 전용·문화권 것이 없을 때 자동 사용.
 - 확인 안 됨: 나가사키 4단계 검사에서 소품 0개(원인 조사 중), 동물 게임 포획 연결(승인 장부 필요).
 
 ## 5. 고도화 계획
 
 | 단계 | 내용 | 완료 기준 |
 |---|---|---|
-| 1 | **문화권 공용 소품**: `<문화권>_street_lamp`·`_plaza_center`·`_stall_<품목>`(22문화권, 가판대 약 400) — `cultureSlot`이 항구 전용이 없을 때 문화권 것을 쓰므로 181항구 전부 채움 | 등록 + Studio 3개 문화권 확인 |
+| 1 | **공용 소품으로 수 줄이기(적용됨)**: 항구 전용 → 문화권 → **문화권 묶음 6개**(west·south·levant·tropical·eastasia·japan) 순서로 찾는다(`PortScene.cultureSlot`). 가판대는 품목 116종을 **진열 계열 10개**(barrel·cloth·ceramic·metal·timber·fish·hides·curio·sack·crate, `PortScene.stallFamily`)로 묶어 `<묶음>_stall_<계열>`. 가로등 6 + 광장 6 + 가판대 60 = **72개로 181항구 전부** (항구별로 만들면 약 730개) | 등록 + Studio 3개 묶음 확인 |
 | 2 | 소품 제작 워크플로 **Vibe Town Props** (계획·생성·검수·제출 자동, 원경처럼 정기 실행) | 사람 실행 없이 PR·등록 |
 | 3 | 동물 확장: 나머지 부족 카드 체형 추가(파충류 SERPENT, 곤충 ARTHRO 날개, 고래류 세분), 동물 워크플로 정기 실행, 갈매기·가재·굴 외형 검사 재시도 | 부족 동물 0 |
 | 4 | 품질 고도화: 털·깃 카드 메시, 얼굴 디테일, 소품 LOD, 원경 실루엣 다양화, 자동 비교(미리보기 유사도로 쌍둥이 재생성) | 미리보기 검수 PASS율·Studio 프레임 |

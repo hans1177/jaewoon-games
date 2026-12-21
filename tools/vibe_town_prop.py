@@ -22,6 +22,13 @@ import numpy as np
 from mathutils import Vector
 
 PORTS = {
+    # culture groups (PortScene PROP_GROUP) cover every port without its own lamp
+    "west": dict(style="iron_north", height=12, crown="ball", seed=21),
+    "south": dict(style="iron_iberia", height=12, crown="ball", seed=22),
+    "levant": dict(style="ottoman", height=11, crown="ball", seed=23),
+    "tropical": dict(style="iron_colonial", height=11, crown="spike", seed=24, carved=True),
+    "eastasia": dict(style="paper", height=10, seed=25, paper=((200, 60, 30), (200, 60, 30))),
+    "japan": dict(style="toro", height=6, seed=26),
     "amsterdam": dict(style="iron_north", height=12, crown="ball", seed=1),
     "rouen": dict(style="iron_north", height=12, crown="spike", seed=2, hexagonal=True),
     "copenhagen": dict(style="iron_north", height=12, crown="crown", seed=3),
