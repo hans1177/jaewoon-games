@@ -152,6 +152,33 @@ function Mount.apply(model: any, shipId: string, cannonId: string?, plating: num
 	end
 	-- [★ 외형] ★4 금박 장식(선수상·선미 조각·창틀), ★5 금박 + 선미 등불(따뜻한 빛). 텍스처 있는 부위는 건드리지 않는다.
 	local stars = ShipDefs.refitStars(cannon.id, level)
+	-- [★ 띠] 뱃전 아래 가는 띠(제작기가 V5 선체를 84~90% 높이로 잘라 만든 refitkit_trim_<배>): ★3 칠한 띠, ★4 이상 금박.
+	if row and row.trim and stars >= 3 and naval then
+		local template = naval:FindFirstChild("refitkit_trim_" .. shipId)
+		local ref = part(row.trim.ref)
+		local source = template and template:FindFirstChildWhichIsA("MeshPart", true)
+		if source and ref then
+			local strip = source:Clone()
+			local s = ref.Size
+			local scale = row.trim.s
+			local swap = s.X < s.Z
+			strip.Size = if swap then Vector3.new(scale[3] * s.X, scale[2] * s.Y, scale[1] * s.Z)
+				else Vector3.new(scale[1] * s.X, scale[2] * s.Y, scale[3] * s.Z)
+			strip.CFrame = ref.CFrame * CFrame.new(localOffset(ref, row.trim.f, swap))
+			strip.Material = if stars >= 4 then Enum.Material.Foil else Enum.Material.WoodPlanks
+			strip.Color = if stars >= 4 then Color3.fromRGB(214, 168, 72) else Color3.fromRGB(150, 44, 36)
+			strip.Anchored = ref.Anchored
+			strip.CanCollide, strip.CanQuery, strip.CanTouch, strip.Massless = false, false, false, true
+			if not ref.Anchored then
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0, weld.Part1, weld.Parent = ref, strip, strip
+			end
+			strip:SetAttribute("ShipRefitKitPart", true)
+			strip.Name = "ShipRefitKitTrim"
+			strip.Parent = ref.Parent
+			placed += 1
+		end
+	end
 	local shipPrefix = string.lower(shipId) .. "_"
 	for _, piece in model:GetDescendants() do
 		if not piece:IsA("MeshPart") then continue end
