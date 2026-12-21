@@ -1535,6 +1535,7 @@ function NavalBattle.play(opts)
 	end
 	if opts.shipRefit and opts.shipId then
 		ShipDefs.applyRefitAppearance(me.model, opts.shipId, opts.shipRefit.cannonId, opts.shipRefit.plating, Color3.fromRGB)
+		pcall(ShipDefs.applyRefitKit, me.model, opts.shipId, opts.shipRefit.cannonId, opts.shipRefit.plating)
 		require(script.Parent.Flags).applySailDesign(me.model, opts.shipId, opts.shipRefit.sailDesign, ShipDefs, AssetIds)
 	end
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]

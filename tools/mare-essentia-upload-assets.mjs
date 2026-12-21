@@ -152,7 +152,7 @@ const vibeFieldManifestCache = {};
 async function vibeFieldManifest(dir = 'terrain') {
   if (vibeFieldManifestCache[dir]) return vibeFieldManifestCache[dir];
   const found = vibeFieldManifestCache[dir] = {};
-  const pattern = dir === 'naval' ? /^sea_[a-z0-9_]+_far\.glb$/ : dir === 'town' ? /^[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+)\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
+  const pattern = dir === 'naval' ? /^(?:sea_[a-z0-9_]+_far|refitkit_[a-z0-9_]+)\.glb$/ : dir === 'town' ? /^[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+)\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
   const maxTriangles = dir === 'town' ? 1500 : 2500;
   try {
     const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-field-manifest.json'), 'utf8'));
@@ -3073,6 +3073,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const vibeFieldEntry = kind === 'Terrain' && !approvedFieldDerivative ? (await vibeFieldManifest('terrain'))[f] || null
       : kind === 'Naval' ? (await vibeFieldManifest('naval'))[f] || null
       : kind === 'Town' ? (await vibeFieldManifest('town'))[f] || null : null;
+    // 선박 강화 키트(공용 포신·함종별 선체 띠): 승인 V5 원본에서 바이브 제작기가 만든 정확 해시만.
+    const vibeShipKit = kind === 'Naval' && !!vibeFieldEntry && /^refitkit_[a-z0-9_]+\.glb$/.test(f);
     const backdropId = kind+'/'+name;
     const isBackdrop = BACKDROP_KEY.test(backdropId);
     if (isBackdrop && !backdropHasSlot(backdropId)) continue;
@@ -3440,6 +3442,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
             && sourceLicense.sourceSha256 === 'd0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb'
           || vibeFieldEntry && (kind === 'Town'
               ? sourceLicense?.source === 'vibe-town-prop-generator' && sourceLicense.ownerDirective === '2026-12-21-vibe-town-generator'
+              : vibeShipKit
+              ? sourceLicense?.source === 'vibe-ship-kit-generator' && sourceLicense.ownerDirective === '2026-12-21-vibe-ship-generator'
               : sourceLicense?.source === 'vibe-field-backdrop-generator' && sourceLicense.ownerDirective === '2026-12-21-vibe-field-generator')
             && sourceLicense.sourceSha256 === vibeFieldEntry.sha256 && sourceLicense.sourceGitBlobSha1 === vibeFieldEntry.gitBlobSha1
             && sourceLicense.bytes === vibeFieldEntry.bytes
@@ -3470,7 +3474,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
         if (compressedGlb || !ownerScope || sourceLicense?.license !== 'PROJECT_ORIGINAL_ART'
-            || sourceLicense.projectOriginal !== true || sourceLicense.derived !== Boolean(approvedFieldDerivative || exactNavalLod)
+            || sourceLicense.projectOriginal !== true || sourceLicense.derived !== Boolean(approvedFieldDerivative || exactNavalLod || (vibeShipKit && sourceLicense.derived === true))
             || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
             || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
             || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest) || blockedPaths.has(file)
