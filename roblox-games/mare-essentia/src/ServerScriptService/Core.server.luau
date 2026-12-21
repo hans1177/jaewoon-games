@@ -1992,6 +1992,9 @@ local function onInvoke(player, action, payload)
 			return { ok = success, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe, state.nationId == "spain" and state.portId == D.Ports.Nations.spain.startPort) }
 		end
 		local id = type(payload) == "table" and payload.id or nil
+		local granted
+		state.wardrobe, granted = D.MareWardrobe.grantEarned(state.wardrobe, state.fame)
+		if granted and session.canSave then session.dirty = true end
 		local ok, reason = D.MareWardrobe.requireOwned(state.wardrobe, id, D.AssetIds)
 		if not ok then return wardrobeReply(false, reason) end
 		local before = state.wardrobe and state.wardrobe.equipped or nil

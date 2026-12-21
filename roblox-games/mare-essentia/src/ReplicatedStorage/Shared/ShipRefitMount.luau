@@ -45,14 +45,62 @@ function Mount.apply(model: any, shipId: string, cannonId: string?, plating: num
 		if swap then return Vector3.new(f[3] * s.X, f[2] * s.Y, f[1] * s.Z) end
 		return Vector3.new(f[1] * s.X, f[2] * s.Y, f[3] * s.Z)
 	end
+	-- 모델 경계 상자 중심을 target에 맞춘다(수입 모델의 피벗 위치와 무관).
+	local function placeBox(m: any, target: CFrame)
+		local box = m:GetBoundingBox()
+		m:PivotTo(target * box:ToObjectSpace(m:GetPivot()))
+	end
+	local function attach(m: any, ref: any, name: string)
+		for _, piece in m:GetDescendants() do
+			if piece:IsA("BasePart") then
+				piece.Anchored = ref.Anchored
+				piece.CanCollide, piece.CanQuery, piece.CanTouch, piece.Massless = false, false, false, true
+				if not ref.Anchored then
+					local weld = Instance.new("WeldConstraint")
+					weld.Part0, weld.Part1, weld.Parent = ref, piece, piece
+				end
+			end
+		end
+		m:SetAttribute("ShipRefitKitPart", true)
+		m.Name = name
+		m.Parent = ref.Parent
+		placed += 1
+	end
+	-- [포문 덮개] 보강 1단계 이상이면 현측 포문마다 열린 덮개(바깥 타르 참나무·안쪽 붉은 칠·쇠 경첩·줄)를 단다.
+	-- 원본 경계(tools/vibe_ship_cannon.py): 폭 1, 경첩=원점, 중심 (0, .5675, .3785).
+	if row and row.guns and row.plate and level >= 1 and naval then
+		local lid = naval:FindFirstChild("refitkit_portlid")
+		local ref = part(row.guns.ref)
+		if lid and lid:IsA("Model") and ref then
+			local s = ref.Size
+			local swap = (row.guns.refSize[1] >= row.guns.refSize[3]) ~= (s.X >= s.Z)
+			local _, lSize = lid:GetBoundingBox()
+			local up = ref.CFrame.UpVector
+			for _, mount in row.guns.mounts do
+				if mount.axis ~= "z" then continue end
+				local dirLocal = if swap then Vector3.new(mount.side, 0, 0) else Vector3.new(0, 0, mount.side)
+				local port = math.max(mount.rad * 2 * s.Y, 0.05) * 2.2
+				local origin = ref.CFrame * localOffset(ref, mount.f, swap)
+				local dir = ref.CFrame:VectorToWorldSpace(dirLocal)
+				local hinge = origin + up * (port * 0.5)
+				local center = hinge + up * (0.5675 * port) + dir * (0.3785 * port)
+				local copy = lid:Clone()
+				copy:ScaleTo(copy:GetScale() * port / math.max(lSize.X, 0.001))
+				placeBox(copy, CFrame.lookAt(center, center - dir, up))
+				attach(copy, ref, "ShipRefitKitPortLid")
+			end
+		end
+	end
 	if row and row.guns and cannon.id ~= "basic" and naval then
-		local template = naval:FindFirstChild("refitkit_cannon_" .. cannon.id)
+		-- v2(상용 디테일 포신)가 등록돼 있으면 우선, 없으면 v1.
+		local template = naval:FindFirstChild("refitkit_cannon2_" .. cannon.id) or naval:FindFirstChild("refitkit_cannon_" .. cannon.id)
 		local ref = part(row.guns.ref)
 		if template and template:IsA("Model") and ref then
 			local s = ref.Size
 			local swap = (row.guns.refSize[1] >= row.guns.refSize[3]) ~= (s.X >= s.Z)
 			local _, tSize = template:GetBoundingBox()
 			local tLen = math.max(tSize.X, tSize.Y, tSize.Z)
+			local guns = 0
 			for _, mount in row.guns.mounts do
 				local acrossBeam = mount.axis == "z"
 				local dirLocal = if acrossBeam ~= swap then Vector3.new(0, 0, mount.side) else Vector3.new(mount.side, 0, 0)
@@ -64,23 +112,11 @@ function Mount.apply(model: any, shipId: string, cannonId: string?, plating: num
 				local center = origin + dir * (length * 0.25)
 				local gun = template:Clone()
 				gun:ScaleTo(gun:GetScale() * length / tLen)
-				gun:PivotTo(CFrame.lookAt(center, center - dir))
-				for _, piece in gun:GetDescendants() do
-					if piece:IsA("BasePart") then
-						piece.Anchored = ref.Anchored
-						piece.CanCollide, piece.CanQuery, piece.CanTouch, piece.Massless = false, false, false, true
-						if not ref.Anchored then
-							local weld = Instance.new("WeldConstraint")
-							weld.Part0, weld.Part1, weld.Parent = ref, piece, piece
-						end
-					end
-				end
-				gun:SetAttribute("ShipRefitKitPart", true)
-				gun.Name = "ShipRefitKitCannon"
-				gun.Parent = ref.Parent
-				placed += 1
+				placeBox(gun, CFrame.lookAt(center, center - dir, ref.CFrame.UpVector))
+				attach(gun, ref, "ShipRefitKitCannon")
+				guns += 1
 			end
-			if placed > 0 then
+			if guns > 0 then
 				ref:SetAttribute("ShipRefitKitHidden", ref.Transparency)
 				ref.Transparency = 1
 			end
