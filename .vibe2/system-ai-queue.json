@@ -394419,6 +394419,42 @@
       "impactComponents": null,
       "createdAt": "2026-12-21T02:14:12.107Z",
       "updatedAt": "2026-12-21T02:14:12.107Z"
+    },
+    {
+      "id": "sys-qa-source-sync-206f93cd46429136e1ce9029",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b33e8133f8adc77c7a7dbafe88116c8faad0cfec",
+        "qa-auto-source-head:f47d398bba524e50b6b6b792767894a28ae05da8",
+        "qa-auto-source-blob:e8c1fe3dfd5dd2c2a1a411b561b5dcc83990f3bc:roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -396086,6 +396122,11 @@
       "runId": "50711433802",
       "head": "def4b3733edd27d766e2029b819b723e2f365eff",
       "createdAt": "2026-12-21T02:02:20.000Z"
+    },
+    {
+      "runId": "50713086260",
+      "head": "f47d398bba524e50b6b6b792767894a28ae05da8",
+      "createdAt": "2026-12-21T02:16:16.000Z"
     }
   ]
 }
