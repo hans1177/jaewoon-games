@@ -6839,22 +6839,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "20711359f986a6a9bb86bb984d3688080b2dbc8d5d89343c0c7027b3186278ba",
-       "bytes": 234535
+       "sha256": "94290b5365b0eec16580fe4a31dbdd610f698b8307da0d33da97ec62dcd464dc",
+       "bytes": 234494
       },
       {
        "name": "rear.png",
-       "sha256": "c321fe65dc450d9481d858e0e0446e07f08e50b059881278959328c5b02a4e94",
-       "bytes": 236844
+       "sha256": "57f5e7b34cd4c9ac2f5e24234479cd2df0f3d05821adfbbbc2efc9b63bf426cd",
+       "bytes": 236792
       },
       {
        "name": "side.png",
-       "sha256": "3e12aed9d01130d632969b3858ec6839b62cb4c103cffa3398c41c98420813af",
-       "bytes": 238952
+       "sha256": "a94ad6197e3221ff35a7f062a3784f12bebac972cacd70036b91f28c9404bfad",
+       "bytes": 238879
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50779117635",
+     "runId": "50779360220",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6865,7 +6865,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50779117635",
+     "runId": "50779360220",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6873,26 +6873,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "029386e6d8da2161e7e89347cd7937824ab30654",
+     "sourceRevision": "16975060a7764fe8f6ada4e5c7ef4924ac3499db",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "61b2b466b2df9b572ad986ef548ba291f4551932cc80f3c4b6a448576a61f975",
+      "inputSha256": "ebcc479359654c3bc7b63f7781bead6e2f126804f0b06ff5ebbca67b0790d0dc",
       "frameSha256": [
-       "94290b5365b0eec16580fe4a31dbdd610f698b8307da0d33da97ec62dcd464dc",
-       "57f5e7b34cd4c9ac2f5e24234479cd2df0f3d05821adfbbbc2efc9b63bf426cd",
-       "a94ad6197e3221ff35a7f062a3784f12bebac972cacd70036b91f28c9404bfad"
+       "b17cc12e07a0b79e362b6ef384749e9cd7ef64309383b2471fee278ec5cfdecd",
+       "abe845fc3942d53e6d11f15127e662f4c729fe7693952cb4e0f8a5855cc5c2d9",
+       "cc316686ec2e74a249d08d739d5502e11851ea06eea64a212119cb319db58d83"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "94290b5365b0eec16580fe4a31dbdd610f698b8307da0d33da97ec62dcd464dc",
-      "57f5e7b34cd4c9ac2f5e24234479cd2df0f3d05821adfbbbc2efc9b63bf426cd",
-      "a94ad6197e3221ff35a7f062a3784f12bebac972cacd70036b91f28c9404bfad"
+      "b17cc12e07a0b79e362b6ef384749e9cd7ef64309383b2471fee278ec5cfdecd",
+      "abe845fc3942d53e6d11f15127e662f4c729fe7693952cb4e0f8a5855cc5c2d9",
+      "cc316686ec2e74a249d08d739d5502e11851ea06eea64a212119cb319db58d83"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6910,18 +6910,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "94290b5365b0eec16580fe4a31dbdd610f698b8307da0d33da97ec62dcd464dc",
-       "bytes": 234494
+       "sha256": "b17cc12e07a0b79e362b6ef384749e9cd7ef64309383b2471fee278ec5cfdecd",
+       "bytes": 234535
       },
       {
        "name": "rear.png",
-       "sha256": "57f5e7b34cd4c9ac2f5e24234479cd2df0f3d05821adfbbbc2efc9b63bf426cd",
-       "bytes": 236792
+       "sha256": "abe845fc3942d53e6d11f15127e662f4c729fe7693952cb4e0f8a5855cc5c2d9",
+       "bytes": 236844
       },
       {
        "name": "side.png",
-       "sha256": "a94ad6197e3221ff35a7f062a3784f12bebac972cacd70036b91f28c9404bfad",
-       "bytes": 238879
+       "sha256": "cc316686ec2e74a249d08d739d5502e11851ea06eea64a212119cb319db58d83",
+       "bytes": 238952
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -8048,8 +8048,8 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_albatross.glb",
     "projectOriginal": true,
     "sourceProvenanceVerified": true,
-    "sourceProofSha256": "6010db31dd3277845654934da04c3e49c5ea21d4baf00ad72d5eef747bfee1b1",
-    "scientificIdentity": "zoo_albatross",
+    "sourceProofSha256": "8ac1bc56b41c3787071da8b3ef53e3ac3be9d960ecd4816efea9e63ba4894250",
+    "scientificIdentity": "Wandering albatross (Diomedea exulans)",
     "directModel": true,
     "sourceSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
     "bytes": 2823348,
@@ -8076,71 +8076,6 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
-     "triangles": 2988,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "f09955c29c3aed5c3ccf018b16947030df540b402cde8164a8b02a3a0153cd81",
-       "bytes": 209048
-      },
-      {
-       "name": "rear.png",
-       "sha256": "75a54b7e0a899a765d4c6070cc7a11b2db561c181684e8fe62f82380b56b9ffe",
-       "bytes": 204149
-      },
-      {
-       "name": "side.png",
-       "sha256": "bd3e9f1a86eec3d720c6666957908f7019ce4d7e2fde70c542293684fa055494",
-       "bytes": 203777
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50779117635",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "VISUAL_OBSERVATION_UNCERTAIN",
-     "sourceRevision": "029386e6d8da2161e7e89347cd7937824ab30654",
-     "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "ef607076a39e57f1b0cf55bdc4fac4d21e15099b3400c258c748efc3d157b86b",
-      "frameSha256": [
-       "e5c6a311e7cd0fe28ea034f14d5c51026e32c2bd85646d0f6083f8cefcc407a7",
-       "585e537d548532b0a06997e3f66bd88b6fb1e1359723a20705ecaf6eed093762",
-       "7b59afaa8829f5457d9a52abe9c7bd3988bfbb486c0269a17bab3e49f82d95ee"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "e5c6a311e7cd0fe28ea034f14d5c51026e32c2bd85646d0f6083f8cefcc407a7",
-      "585e537d548532b0a06997e3f66bd88b6fb1e1359723a20705ecaf6eed093762",
-      "7b59afaa8829f5457d9a52abe9c7bd3988bfbb486c0269a17bab3e49f82d95ee"
-     ],
-     "responseSha256": "d8842c507de496afde1c90096f7498bdc2c652961f7eeeda04da9900ad7e7646",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": true,
-     "speciesMatch": false,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_albatross",
-     "sourceProofSha256": "6010db31dd3277845654934da04c3e49c5ea21d4baf00ad72d5eef747bfee1b1",
-     "subjectMatch": false,
-     "visualQuality": true,
-     "historicalFit": false,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
     "geometryQualityState": "MOBILE_BUDGET_MET",
     "sourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
@@ -8150,18 +8085,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "e5c6a311e7cd0fe28ea034f14d5c51026e32c2bd85646d0f6083f8cefcc407a7",
-       "bytes": 208969
+       "sha256": "f2247aa07d70d50d07a955711f47da9f751dab889a9635bf413ded3c3a1fbbd2",
+       "bytes": 209048
       },
       {
        "name": "rear.png",
-       "sha256": "585e537d548532b0a06997e3f66bd88b6fb1e1359723a20705ecaf6eed093762",
-       "bytes": 204106
+       "sha256": "3378ed3dc14f188d9e20eefafca521f17db4e43a2227052f79c320eb73ddd5b9",
+       "bytes": 204149
       },
       {
        "name": "side.png",
-       "sha256": "7b59afaa8829f5457d9a52abe9c7bd3988bfbb486c0269a17bab3e49f82d95ee",
-       "bytes": 203726
+       "sha256": "87c8041a81194b1ce4ef23837a76b09e92ef4431cc9eeb8b1a33ce7774210099",
+       "bytes": 203777
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -8169,37 +8104,74 @@
      "restoredTextureReferences": 0,
      "registrationApproved": false,
      "visualQualityApproved": false
+    },
+    "sourceVisualObservation": {
+     "state": "VISUAL_OBSERVATION_UNCERTAIN",
+     "sourceRevision": "16975060a7764fe8f6ada4e5c7ef4924ac3499db",
+     "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "localInput": {
+      "layout": "FRONT_REAR_SIDE_3X1",
+      "tilePixels": 384,
+      "inputSha256": "451738b465ddec536b41a40c95bc8407fc8af90be28b888bdc3696568a91306a",
+      "frameSha256": [
+       "f2247aa07d70d50d07a955711f47da9f751dab889a9635bf413ded3c3a1fbbd2",
+       "3378ed3dc14f188d9e20eefafca521f17db4e43a2227052f79c320eb73ddd5b9",
+       "87c8041a81194b1ce4ef23837a76b09e92ef4431cc9eeb8b1a33ce7774210099"
+      ]
+     },
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "f2247aa07d70d50d07a955711f47da9f751dab889a9635bf413ded3c3a1fbbd2",
+      "3378ed3dc14f188d9e20eefafca521f17db4e43a2227052f79c320eb73ddd5b9",
+      "87c8041a81194b1ce4ef23837a76b09e92ef4431cc9eeb8b1a33ce7774210099"
+     ],
+     "responseSha256": "d8842c507de496afde1c90096f7498bdc2c652961f7eeeda04da9900ad7e7646",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": true,
+     "speciesMatch": false,
+     "mobileGeometryWithinBudget": true,
+     "targetAssetKey": "Animals/zoo_albatross",
+     "sourceProofSha256": "8ac1bc56b41c3787071da8b3ef53e3ac3be9d960ecd4816efea9e63ba4894250",
+     "subjectMatch": false,
+     "visualQuality": true,
+     "historicalFit": false,
+     "nativeRuntimeVerified": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY"
     }
    },
    {
-    "name": "zoo_oyster",
+    "name": "zoo_elk",
     "targets": [
-     "Animals/zoo_oyster"
+     "Animals/zoo_elk"
     ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_oyster.glb",
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_elk.glb",
     "projectOriginal": true,
     "sourceProvenanceVerified": true,
-    "sourceProofSha256": "032e659228eeaac1a614306dee667a7ef6659abad3debf7e0b9d0744a84fcf0a",
-    "scientificIdentity": "Ostrea edulis (European flat oyster)",
+    "sourceProofSha256": "d646170751853348ae17d1cea3ca2f2640c8d31a99af41c595a3a0d419a6854c",
+    "scientificIdentity": "zoo_elk",
     "directModel": true,
-    "sourceSha256": "0d862b0cb3a19f04ed5210a41f5cfe24d3f1e6f2af68943dd9e9abefef628841",
-    "bytes": 359024,
+    "sourceSha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1",
+    "bytes": 3728920,
     "license": "PROJECT_ORIGINAL_ART",
     "sourceUrl": "owner-directed-original-production",
     "geometry": {
-     "triangles": 2772,
-     "jointCount": 5,
-     "animationCount": 11,
+     "triangles": 2778,
+     "jointCount": 31,
+     "animationCount": 13,
      "mobileGeometryWithinBudget": true,
      "speciesVerified": false,
      "visualQualityApproved": false
     },
     "modelMembers": [
      {
-      "member": "zoo_oyster.glb",
+      "member": "zoo_elk.glb",
       "format": "GLB",
-      "bytes": 359024,
-      "sha256": "0d862b0cb3a19f04ed5210a41f5cfe24d3f1e6f2af68943dd9e9abefef628841"
+      "bytes": 3728920,
+      "sha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1"
      }
     ],
     "speciesVerified": false,
@@ -8207,96 +8179,20 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "0d862b0cb3a19f04ed5210a41f5cfe24d3f1e6f2af68943dd9e9abefef628841",
-     "triangles": 2772,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "e9cc76337ebe30434937fb342aa52c69dc7bd5a4a939aaa39afe5817784c4193",
-       "bytes": 243173
-      },
-      {
-       "name": "rear.png",
-       "sha256": "18fa3ba50c7fb2869eb34b5567d3072258f65b9e9a51cc7b8d64b4138d6f257f",
-       "bytes": 239486
-      },
-      {
-       "name": "side.png",
-       "sha256": "4161cd64865fe24434ec111b91ffb310ab5f447d74e97f9f9363f6df78df9351",
-       "bytes": 228773
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50779117635",
-     "historicalOnly": true,
+    "geometryQualityState": "MOBILE_BUDGET_MET",
+    "sourcePreview": {
+     "state": "RENDER_FAILED_RETRY",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "20ade4cda98d7a63d1672abbb1d78c3422398fb9",
-     "sourceMemberSha256": "0d862b0cb3a19f04ed5210a41f5cfe24d3f1e6f2af68943dd9e9abefef628841",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "de951193b47c39d006d3f727bf4806feced20e3684fc00978cc7c4521438d01a",
-      "frameSha256": [
-       "e9cc76337ebe30434937fb342aa52c69dc7bd5a4a939aaa39afe5817784c4193",
-       "18fa3ba50c7fb2869eb34b5567d3072258f65b9e9a51cc7b8d64b4138d6f257f",
-       "4161cd64865fe24434ec111b91ffb310ab5f447d74e97f9f9363f6df78df9351"
-      ]
+     "sourceMemberSha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1",
+     "failureDiagnostic": {
+      "stage": "IMPORT",
+      "exitCode": 1,
+      "exceptionType": "RuntimeError",
+      "scriptLine": 96
      },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "e9cc76337ebe30434937fb342aa52c69dc7bd5a4a939aaa39afe5817784c4193",
-      "18fa3ba50c7fb2869eb34b5567d3072258f65b9e9a51cc7b8d64b4138d6f257f",
-      "4161cd64865fe24434ec111b91ffb310ab5f447d74e97f9f9363f6df78df9351"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_oyster",
-     "sourceProofSha256": "032e659228eeaac1a614306dee667a7ef6659abad3debf7e0b9d0744a84fcf0a",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_oyster",
-     "sourceSha256": "0d862b0cb3a19f04ed5210a41f5cfe24d3f1e6f2af68943dd9e9abefef628841",
-     "sourceProofSha256": "032e659228eeaac1a614306dee667a7ef6659abad3debf7e0b9d0744a84fcf0a",
-     "sourceRevision": "20ade4cda98d7a63d1672abbb1d78c3422398fb9",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "e9cc76337ebe30434937fb342aa52c69dc7bd5a4a939aaa39afe5817784c4193",
-      "18fa3ba50c7fb2869eb34b5567d3072258f65b9e9a51cc7b8d64b4138d6f257f",
-      "4161cd64865fe24434ec111b91ffb310ab5f447d74e97f9f9363f6df78df9351"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "MOBILE_BUDGET_MET"
+     "failureReason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
    },
    {
     "name": "penguin",
@@ -8583,10 +8479,6 @@
    {
     "name": "scan-seahorse.glb.license.json",
     "state": "HELD_SOURCE_UNVERIFIED"
-   },
-   {
-    "name": "zoo_elk.glb.license.json",
-    "state": "HELD_SOURCE_UNVERIFIED"
    }
   ],
   "archiveInventoryState": "AVAILABLE",
@@ -8598,10 +8490,10 @@
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 213,
-    "plannedAnimalSlots": 2343,
+    "speciesCount": 214,
+    "plannedAnimalSlots": 2354,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 764,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 775,
      "MISSING_ORIGINAL": 1436,
      "SOURCE_INSPECTION_PENDING": 143
     },
@@ -20561,6 +20453,75 @@
       ]
      },
      {
+      "species": "zoo_oyster",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_oyster",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "alert",
+         "attack",
+         "death",
+         "flee_start",
+         "graze",
+         "hit",
+         "idle",
+         "idle_look",
+         "run",
+         "threat",
+         "walk"
+        ],
+        "jointCount": 5
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_oyster_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_alert",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_flee_start",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_threat",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_attack",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_hit",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_oyster_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
       "species": "zoo_peacock",
       "sources": [
        {
@@ -27793,8 +27754,8 @@
    "state": "BRIEF_SOURCE_COVERAGE_ONLY",
    "portCount": 181,
    "planned": 13914,
-   "registeredModelRights": 198,
-   "heldUnverified": 91,
+   "registeredModelRights": 254,
+   "heldUnverified": 35,
    "missingOriginal": 13625,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
@@ -32311,8 +32272,8 @@
     {
      "portId": "amsterdam",
      "planned": 91,
-     "registeredModelRights": 4,
-     "heldUnverified": 4,
+     "registeredModelRights": 8,
+     "heldUnverified": 0,
      "missingOriginal": 83,
      "stages": {
       "1": {
@@ -32321,7 +32282,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 0
+       "registeredModelRights": 4
       },
       "3": {
        "planned": 29,
@@ -32543,25 +32504,25 @@
       },
       {
        "assetKey": "Town/amsterdam_stall_cheese",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/amsterdam_stall_porcelain",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/amsterdam_stall_spice",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/amsterdam_stall_tea",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -43968,8 +43929,8 @@
     {
      "portId": "busan",
      "planned": 85,
-     "registeredModelRights": 4,
-     "heldUnverified": 4,
+     "registeredModelRights": 8,
+     "heldUnverified": 0,
      "missingOriginal": 77,
      "stages": {
       "1": {
@@ -43978,7 +43939,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 1
+       "registeredModelRights": 5
       },
       "3": {
        "planned": 27,
@@ -44194,25 +44155,25 @@
       },
       {
        "assetKey": "Town/busan_stall_cotton",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/busan_stall_fish",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/busan_stall_ginseng",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/busan_stall_rice",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -46589,8 +46550,8 @@
     {
      "portId": "calicut",
      "planned": 83,
-     "registeredModelRights": 1,
-     "heldUnverified": 4,
+     "registeredModelRights": 5,
+     "heldUnverified": 0,
      "missingOriginal": 78,
      "stages": {
       "1": {
@@ -46599,7 +46560,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 0
+       "registeredModelRights": 4
       },
       "3": {
        "planned": 26,
@@ -46809,25 +46770,25 @@
       },
       {
        "assetKey": "Town/calicut_stall_cinnamon",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/calicut_stall_cotton",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/calicut_stall_ivory",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/calicut_stall_pepper",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -48658,8 +48619,8 @@
     {
      "portId": "canton",
      "planned": 88,
-     "registeredModelRights": 2,
-     "heldUnverified": 4,
+     "registeredModelRights": 6,
+     "heldUnverified": 0,
      "missingOriginal": 82,
      "stages": {
       "1": {
@@ -48668,7 +48629,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 0
+       "registeredModelRights": 4
       },
       "3": {
        "planned": 28,
@@ -48884,25 +48845,25 @@
       },
       {
        "assetKey": "Town/canton_stall_lacquer",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/canton_stall_porcelain",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/canton_stall_silk",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/canton_stall_tea",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -52928,8 +52889,8 @@
     {
      "portId": "copenhagen",
      "planned": 90,
-     "registeredModelRights": 2,
-     "heldUnverified": 4,
+     "registeredModelRights": 6,
+     "heldUnverified": 0,
      "missingOriginal": 84,
      "stages": {
       "1": {
@@ -52938,7 +52899,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 0
+       "registeredModelRights": 4
       },
       "3": {
        "planned": 28,
@@ -53166,25 +53127,25 @@
       },
       {
        "assetKey": "Town/copenhagen_stall_amber",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/copenhagen_stall_beer",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/copenhagen_stall_fish",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/copenhagen_stall_whale_oil",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -62060,8 +62021,8 @@
     {
      "portId": "gothenburg",
      "planned": 86,
-     "registeredModelRights": 1,
-     "heldUnverified": 3,
+     "registeredModelRights": 4,
+     "heldUnverified": 0,
      "missingOriginal": 82,
      "stages": {
       "1": {
@@ -62070,7 +62031,7 @@
       },
       "2": {
        "planned": 17,
-       "registeredModelRights": 0
+       "registeredModelRights": 3
       },
       "3": {
        "planned": 26,
@@ -62292,19 +62253,19 @@
       },
       {
        "assetKey": "Town/gothenburg_stall_fish",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/gothenburg_stall_iron",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/gothenburg_stall_timber",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -68686,8 +68647,8 @@
     {
      "portId": "istanbul",
      "planned": 95,
-     "registeredModelRights": 4,
-     "heldUnverified": 7,
+     "registeredModelRights": 11,
+     "heldUnverified": 0,
      "missingOriginal": 84,
      "stages": {
       "1": {
@@ -68696,7 +68657,7 @@
       },
       "2": {
        "planned": 21,
-       "registeredModelRights": 0
+       "registeredModelRights": 7
       },
       "3": {
        "planned": 31,
@@ -68919,43 +68880,43 @@
       },
       {
        "assetKey": "Town/istanbul_stall_carpet",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/istanbul_stall_coffee",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/istanbul_stall_pearls",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/istanbul_stall_porcelain",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/istanbul_stall_saffron",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/istanbul_stall_silk",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/istanbul_stall_spice",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -73264,8 +73225,8 @@
     {
      "portId": "lisbon",
      "planned": 96,
-     "registeredModelRights": 2,
-     "heldUnverified": 7,
+     "registeredModelRights": 6,
+     "heldUnverified": 3,
      "missingOriginal": 87,
      "stages": {
       "1": {
@@ -73274,7 +73235,7 @@
       },
       "2": {
        "planned": 19,
-       "registeredModelRights": 0
+       "registeredModelRights": 4
       },
       "3": {
        "planned": 32,
@@ -73504,19 +73465,19 @@
       },
       {
        "assetKey": "Town/lisbon_stall_pepper",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/lisbon_stall_porcelain",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/lisbon_stall_salt",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -73529,7 +73490,7 @@
       },
       {
        "assetKey": "Town/lisbon_stall_sugar",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -83086,8 +83047,8 @@
     {
      "portId": "nagasaki",
      "planned": 88,
-     "registeredModelRights": 1,
-     "heldUnverified": 4,
+     "registeredModelRights": 5,
+     "heldUnverified": 0,
      "missingOriginal": 83,
      "stages": {
       "1": {
@@ -83096,7 +83057,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 0
+       "registeredModelRights": 4
       },
       "3": {
        "planned": 28,
@@ -83312,25 +83273,25 @@
       },
       {
        "assetKey": "Town/nagasaki_stall_copper",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/nagasaki_stall_lacquer",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/nagasaki_stall_porcelain",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/nagasaki_stall_silver",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -99312,8 +99273,8 @@
     {
      "portId": "rouen",
      "planned": 89,
-     "registeredModelRights": 1,
-     "heldUnverified": 4,
+     "registeredModelRights": 5,
+     "heldUnverified": 0,
      "missingOriginal": 84,
      "stages": {
       "1": {
@@ -99322,7 +99283,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 0
+       "registeredModelRights": 4
       },
       "3": {
        "planned": 28,
@@ -99544,25 +99505,25 @@
       },
       {
        "assetKey": "Town/rouen_stall_cloth",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/rouen_stall_salt",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/rouen_stall_tin",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/rouen_stall_wine",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -103346,8 +103307,8 @@
     {
      "portId": "seville",
      "planned": 86,
-     "registeredModelRights": 1,
-     "heldUnverified": 5,
+     "registeredModelRights": 5,
+     "heldUnverified": 1,
      "missingOriginal": 80,
      "stages": {
       "1": {
@@ -103356,7 +103317,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 0
+       "registeredModelRights": 4
       },
       "3": {
        "planned": 28,
@@ -103572,25 +103533,25 @@
       },
       {
        "assetKey": "Town/seville_stall_leather",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/seville_stall_pepper",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/seville_stall_sugar",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/seville_stall_wine",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -117985,8 +117946,8 @@
     {
      "portId": "venice",
      "planned": 89,
-     "registeredModelRights": 2,
-     "heldUnverified": 3,
+     "registeredModelRights": 5,
+     "heldUnverified": 0,
      "missingOriginal": 84,
      "stages": {
       "1": {
@@ -117995,7 +117956,7 @@
       },
       "2": {
        "planned": 17,
-       "registeredModelRights": 0
+       "registeredModelRights": 3
       },
       "3": {
        "planned": 28,
@@ -118217,19 +118178,19 @@
       },
       {
        "assetKey": "Town/venice_stall_coffee",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/venice_stall_glass",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/venice_stall_silk",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -118569,8 +118530,8 @@
     {
      "portId": "veracruz",
      "planned": 92,
-     "registeredModelRights": 78,
-     "heldUnverified": 5,
+     "registeredModelRights": 82,
+     "heldUnverified": 1,
      "missingOriginal": 9,
      "stages": {
       "1": {
@@ -118579,7 +118540,7 @@
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 12
+       "registeredModelRights": 16
       },
       "3": {
        "planned": 28,
@@ -118849,25 +118810,25 @@
       },
       {
        "assetKey": "Town/veracruz_stall_cochineal",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/veracruz_stall_cocoa",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/veracruz_stall_silver",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/veracruz_stall_vanilla",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -119753,8 +119714,8 @@
     {
      "portId": "zanzibar",
      "planned": 81,
-     "registeredModelRights": 1,
-     "heldUnverified": 3,
+     "registeredModelRights": 4,
+     "heldUnverified": 0,
      "missingOriginal": 77,
      "stages": {
       "1": {
@@ -119763,7 +119724,7 @@
       },
       "2": {
        "planned": 17,
-       "registeredModelRights": 0
+       "registeredModelRights": 3
       },
       "3": {
        "planned": 25,
@@ -119973,19 +119934,19 @@
       },
       {
        "assetKey": "Town/zanzibar_stall_ambergris",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/zanzibar_stall_cloves",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
       {
        "assetKey": "Town/zanzibar_stall_ivory",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
        "tier": 2
       },
@@ -131486,18 +131447,18 @@
   },
   "officialSourceDedupe": {
    "knownSourceUrls": 77,
-   "knownSourceHashes": 2243
+   "knownSourceHashes": 2300
   },
   "sceneDatasetSources": {
-   "japan_house_1": "NO_CC0_DATASET_MATCH",
-   "korea_house_1": "NO_CC0_DATASET_MATCH",
-   "italy_house_1": "NO_CC0_DATASET_MATCH"
+   "stone_house_1": "NO_CC0_DATASET_MATCH",
+   "brick_house_1": "NO_CC0_DATASET_MATCH",
+   "med_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "50779360220",
+   "runId": "50781650666",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "50749504647",
@@ -131523,9 +131484,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "japan_house_1": "NO_CC0_DATASET_MATCH",
-    "korea_house_1": "NO_CC0_DATASET_MATCH",
-    "italy_house_1": "NO_CC0_DATASET_MATCH"
+    "stone_house_1": "NO_CC0_DATASET_MATCH",
+    "brick_house_1": "NO_CC0_DATASET_MATCH",
+    "med_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
@@ -131535,7 +131496,12 @@
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
    "renderedCount": 2,
-   "renderFailures": [],
+   "renderFailures": [
+    {
+     "name": "zoo_elk",
+     "reason": "SOURCE_PREVIEW_PYTHON_EXCEPTION"
+    }
+   ],
    "deferredTextureOriginals": [
     {
      "name": "hippo",
