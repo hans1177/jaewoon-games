@@ -80,6 +80,7 @@ return {
 	["Animals/zoo_macaque"] = 98352893226454,
 	["Animals/zoo_mackerel"] = 132289879902869,
 	["Animals/zoo_mahi"] = 120915607457952,
+	["Animals/zoo_manatee"] = 78800184386900,
 	["Animals/zoo_orangutan"] = 84701749467198,
 	["Animals/zoo_orca"] = 126286309943214,
 	["Animals/zoo_oryx"] = 106705515024046,
