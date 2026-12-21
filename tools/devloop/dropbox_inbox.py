@@ -1618,9 +1618,14 @@ def main():
                                 created = []
                                 try:
                                     for target, payload in ((candidate, data), (proof_candidate, raw_proof)):
-                                        with open(target, "wb" if prior_pair is not None else "xb") as handle:
-                                            created.append(target)
-                                            handle.write(payload)
+                                        if prior_pair is not None:
+                                            with open(target, "wb") as handle:
+                                                created.append(target)
+                                                handle.write(payload)
+                                        else:
+                                            with open(target, "xb") as handle:
+                                                created.append(target)
+                                                handle.write(payload)
                                 except BaseException:
                                     if prior_pair is not None:
                                         for target, payload in zip((candidate, proof_candidate), prior_pair):
