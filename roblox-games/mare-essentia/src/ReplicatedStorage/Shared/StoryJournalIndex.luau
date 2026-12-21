@@ -592,10 +592,12 @@ function J.focusQuest(stories, id)
 	return match
 end
 
+local INDEPENDENT_CATEGORY={battle=true,explore=true,history=true,legend=true}
+
 function J.filtered(stories,filter)
 	local out={}
 	for _, r in stories do
-		if (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category) then
+		if (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category or (filter.category=="independent" and INDEPENDENT_CATEGORY[r.category])) then
 			for _, path in r.variants or {r} do
 				if (not filter.status or path.status==filter.status) and (not filter.localOnly or path.here) then
 					table.insert(out,r)

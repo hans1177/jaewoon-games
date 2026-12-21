@@ -26,7 +26,7 @@ function P.using(rt)
 	local CATEGORY_LABEL={main="본편",companion="동료",research="연구",battle="독립",explore="독립",history="독립",legend="독립"}
 	local MUTED=Color3.fromRGB(114,139,133)
 	local STATUS={{false,"모든 상태"},{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
-	local GROUPS={{false,"모든 분야"},{"main","본편"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"}}
+	local GROUPS={{false,"모든 분야"},{"main","본편"},{"companion","동료"},{"research","연구"},{"independent","독립 사건"},{"history","역사"},{"legend","전설"}}
 	local AREAS={{false,"모든 대륙"},{"europe","유럽"},{"east_asia","동아시아"},{"new_world","신대륙"},{"middle_east","중동"},
 		{"southeast_asia","남·동남아"},{"africa","아프리카"},{"pacific","오세아니아"},{"shared","공통 해역"}}
 	local function block(parent,name,position,size,color)
