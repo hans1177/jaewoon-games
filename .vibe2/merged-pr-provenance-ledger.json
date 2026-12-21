@@ -636824,11 +636824,167 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_2150e9553f179b9960200f93",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20569",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "af72a289e1f9729b5653fcdf6599785efdcf2006",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20569,
+        "baseBranch": "main",
+        "headBranch": "mare/gemini-amsterdam-kitchen-journal",
+        "baseSha": "af72a289e1f9729b5653fcdf6599785efdcf2006",
+        "headSha": "20ed7af0e359ed575d16db65b97ffc97e33e5274",
+        "mergeCommitSha": "b8a7601497f8d14696b698360422ffcf8aa21e80",
+        "mergedAt": "2026-12-21T23:48:50Z",
+        "authorLogin": "hans1177",
+        "titleHash": "b44feab6211cba045c6172a3511def705b53e637931a417d0167d4cf495c92b1",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/gemini-amsterdam-kitchen-journal",
+        "candidateSha": "20ed7af0e359ed575d16db65b97ffc97e33e5274"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 15,
+        "addedLineCount": 694,
+        "deletedLineCount": 55,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          ".github/workflows/pr-steward.yml",
+          ".github/workflows/vibe-autofill.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/me_26.png",
+          "roblox-games/mare-essentia/assets/cardart/me_27.png",
+          "roblox-games/mare-essentia/assets/cardart/me_28.png",
+          "roblox-games/mare-essentia/assets/cardart/me_29.png",
+          "roblox-games/mare-essentia/assets/cardart/me_30.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_26/f79630958423daaa342f1618acb385c27b843a8d70ea1bd3914bfb3c267c77d3.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_26/f79630958423daaa342f1618acb385c27b843a8d70ea1bd3914bfb3c267c77d3.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_27/173857838b6019ffb702de76dfa775ec3abc7bac6b367c5ee280801ff171e72d.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_27/173857838b6019ffb702de76dfa775ec3abc7bac6b367c5ee280801ff171e72d.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_28/3479bec4d3bdcd572800569c9932afb234eeba805e2c8993371fe80e9b8880ee.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_28/3479bec4d3bdcd572800569c9932afb234eeba805e2c8993371fe80e9b8880ee.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_29/52ce4ef93e4e65d7741c8500d2c49d9d47b13454d92b60eaf4a5c0d7149e3730.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_29/52ce4ef93e4e65d7741c8500d2c49d9d47b13454d92b60eaf4a5c0d7149e3730.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_30/ee1491bb40a746e459c69089f7f949a7ff379766864376a8c2b00a80c32bb420.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_30/ee1491bb40a746e459c69089f7f949a7ff379766864376a8c2b00a80c32bb420.png.review.json",
+          "roblox-games/mare-essentia/docs/VIBE_GENERATORS.md",
+          "roblox-games/mare-essentia/docs/vibe/pipeline.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-essentia-upload-assets.mjs",
+          "tools/vibe_material_audit.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          ".github/workflows/pr-steward.yml",
+          ".github/workflows/vibe-autofill.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_26/f79630958423daaa342f1618acb385c27b843a8d70ea1bd3914bfb3c267c77d3.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_27/173857838b6019ffb702de76dfa775ec3abc7bac6b367c5ee280801ff171e72d.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_28/3479bec4d3bdcd572800569c9932afb234eeba805e2c8993371fe80e9b8880ee.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_29/52ce4ef93e4e65d7741c8500d2c49d9d47b13454d92b60eaf4a5c0d7149e3730.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_30/ee1491bb40a746e459c69089f7f949a7ff379766864376a8c2b00a80c32bb420.png.review.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/mare-essentia-upload-assets.mjs",
+          "tools/vibe_material_audit.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20569",
+        "merge-commit:b8a7601497f8d14696b698360422ffcf8aa21e80",
+        "base-main:af72a289e1f9729b5653fcdf6599785efdcf2006"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4632
+    "total": 4633
   }
 }
