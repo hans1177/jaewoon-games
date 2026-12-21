@@ -1,21 +1,21 @@
 {
-  "runId": "50746545092",
+  "runId": "50749504647",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
   "scriptSha256": "b7d3299f47511f2c4d9a2241ade8aebaff7480bdac930fefd16ab173a5dcd73c",
   "portBatch": null,
-  "sourceRevision": "026b3f33062a69f13677f6d48d3c16bf8bd8332b",
-  "result": "FAIL",
+  "sourceRevision": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50746545092",
+    "name": "studio-frames-50749504647",
     "retentionDays": 1,
-    "runId": "50746545092"
+    "runId": "50749504647"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "026b3f33062a69f13677f6d48d3c16bf8bd8332b",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainShaAtArchive": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
     "plannedSteps": 18,
     "completedSteps": 18,
@@ -32,27 +32,11 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"code\":0,\"message\":\"\"}]} ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
-      }
-    ],
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "026b3f33062a69f13677f6d48d3c16bf8bd8332b",
+    "sourceRevision": "f6697523607e563904b4e08c8ef3bc56b1714856",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -538,36 +522,57 @@
   "screenshotComparison": [
     {
       "name": "captain-back-0.jpg",
-      "sha256": "12c5ac9e9ee71d1215ccb47d7c9870eece7dc2f68e8025a92c9160da3a04e316",
-      "comparison": "NO_BASELINE",
+      "sha256": "305f3f4678de54fe86ed253b8a4733daa48a65a5698a0ef862691bc6f158ace6",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50746545092",
+        "name": "captain-back-0.jpg",
+        "sha256": "12c5ac9e9ee71d1215ccb47d7c9870eece7dc2f68e8025a92c9160da3a04e316",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50749504647"
     },
     {
       "name": "captain-closeup-0.jpg",
-      "sha256": "755ebae6ccaf915220cd1e5914ef89ca996327f27d52b1ea8558337895ef91ee",
-      "comparison": "NO_BASELINE",
+      "sha256": "20fd4cd250a0bc10bd69193f49d55b36b594d901ad9db137031e6232bc391b63",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50746545092",
+        "name": "captain-closeup-0.jpg",
+        "sha256": "755ebae6ccaf915220cd1e5914ef89ca996327f27d52b1ea8558337895ef91ee",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50749504647"
     },
     {
       "name": "captain-front-0.jpg",
-      "sha256": "47557ce8b3285ebddbdad45fe8aee7f5a6ecfc44373ffe4bfaab56d580fc8a3e",
-      "comparison": "NO_BASELINE",
+      "sha256": "baaa9873e036c90de71281d36cbf9c4cd83af37e49d1c30def236b3a69c518c0",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50746545092",
+        "name": "captain-front-0.jpg",
+        "sha256": "47557ce8b3285ebddbdad45fe8aee7f5a6ecfc44373ffe4bfaab56d580fc8a3e",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50749504647"
     }
   ],
   "screenshotFrameAudit": {
@@ -579,21 +584,21 @@
     "images": [
       {
         "name": "captain-back-0.jpg",
-        "bytes": 387432,
+        "bytes": 400767,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "captain-closeup-0.jpg",
-        "bytes": 381986,
+        "bytes": 398677,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "captain-front-0.jpg",
-        "bytes": 431776,
+        "bytes": 428030,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -602,5 +607,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50742392972"
+  "previousRunId": "50746545092"
 }
