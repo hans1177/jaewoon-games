@@ -1,0 +1,32 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/seville_street_lamp",
+  "bytes": 141092,
+  "triangles": 496,
+  "sourceSha256": "4879204b2007db0c8ed15491be3aa16f91b22efb2fc71aff86c87df6f355d411",
+  "sha256": "4879204b2007db0c8ed15491be3aa16f91b22efb2fc71aff86c87df6f355d411",
+  "sourceGitBlobSha1": "d4922547918b6d2b372a3ce4088c5d791922a548",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "c836bd36df6778490f7f5cee9b86cd8e9f708631",
+  "workflowRun": "local",
+  "params": {
+    "port": "seville",
+    "style": "iron_iberia",
+    "height": 12
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 496,
+    "bytes": 141092,
+    "glassNode": "LampGlass"
+  }
+}
