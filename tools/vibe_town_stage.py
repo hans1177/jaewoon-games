@@ -17,6 +17,8 @@ from vibe_material_audit import color_loss  # noqa: E402
 
 GAME = Path("roblox-games/mare-essentia")
 DEST = GAME / "assets" / "town"
+BUILDING = lambda n: any(t in n for t in ("_house_", "_bld_", "_workshop_"))   # vibe_town_building.py 산출물
+LANDMARK = lambda n: "_landmark_" in n                                          # vibe_town_landmark.py 산출물
 
 
 def main():
@@ -47,9 +49,12 @@ def main():
                  "commercialUseAllowed": True, "externalSources": [], "targetAssetKey": r["asset"],
                  "bytes": len(data), "triangles": r["triangles"], "sourceSha256": sha, "sha256": sha, "sourceGitBlobSha1": blob,
                  "sourceScript": ("tools/vibe_town_stall.py" if "_stall_" in name else "tools/vibe_town_plaza.py"
-                                  if "_plaza_center" in name else "tools/vibe_town_prop.py"), "generatorCommit": head, "workflowRun": run,
-                 "params": {k: r[k] for k in ("port", "style", "height", "good") if k in r},
+                                  if "_plaza_center" in name else "tools/vibe_town_landmark.py" if LANDMARK(name)
+                                  else "tools/vibe_town_building.py" if BUILDING(name)
+                                  else "tools/vibe_town_prop.py"), "generatorCommit": head, "workflowRun": run,
+                 "params": {k: r[k] for k in ("port", "style", "height", "good", "kind", "archetype") if k in r},
                  "prompt": "docs/port_asset_prompts.csv (category=" + ("goods" if "_stall_" in name else "plaza" if "_plaza_center" in name
+                                                                 else "landmark" if LANDMARK(name) else "building" if BUILDING(name)
                                                                  else "lamp") + ")",
                  "automatedQa": {"result": "PASS", "triangles": r["triangles"], "bytes": len(data)}}
         # [재질 색 손실 검사] Roblox 수입이 버리는 색(배율만·흰 텍스처×배율)이 있으면 등록하지 않는다.

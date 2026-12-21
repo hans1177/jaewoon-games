@@ -1,5 +1,5 @@
 # 바이브 항구 소품 생성기 (오너 지시 2026-12-21 "모두 자동화해 사람없이"): 가로등·가판대·광장을 블렌더 4.2 LTS 로 만든다.
-# items: lamp:<항구|묶음>, stall:<항구|묶음>_stall_<품목|계열>, plaza:<항구|묶음> (쉼표). 미리보기는 3일 결과물.
+# items: lamp:<항구|묶음>, stall:<항구|묶음>_stall_<품목|계열>, plaza:<항구|묶음>, bld:<묶음>_<house_N|bld_*|workshop_계열>, lm:<항구>_landmark_<base|full> (쉼표). 미리보기는 3일 결과물.
 # submit=true 면 검수 PASS·아직 없는 것만 tools/vibe_town_stage.py 로 assets/town(+정확 해시 매니페스트) 후보 PR을 올리고,
 # 병합 뒤 기존 owner-mare-essentia-assets 등록기가 Roblox 등록·AssetIds 를 맡는다. 게임은 같은 키를 바로 읽는다.
 name: Vibe Town Props
@@ -18,7 +18,7 @@ on:
         default: false
         type: boolean
   pull_request:
-    paths: ['tools/vibe_town_prop.py', 'tools/vibe_town_stall.py', 'tools/vibe_town_plaza.py', '.github/workflows/vibe-town-props.yml']
+    paths: ['tools/vibe_town_prop.py', 'tools/vibe_town_stall.py', 'tools/vibe_town_plaza.py', 'tools/vibe_town_building.py', 'tools/vibe_town_landmark.py', '.github/workflows/vibe-town-props.yml']
 permissions:
   contents: read
 concurrency:
@@ -41,6 +41,8 @@ jobs:
             tools/vibe_material_audit.py
             tools/vibe_town_stall.py
             tools/vibe_town_plaza.py
+            tools/vibe_town_building.py
+            tools/vibe_town_landmark.py
             tools/vibe_town_stage.py
             roblox-games/mare-essentia/docs/port_asset_prompts.csv
             roblox-games/mare-essentia/assets-registered.json
@@ -87,6 +89,8 @@ jobs:
               lamp)  args=(tools/vibe_town_prop.py -- --port "$name") ;;
               stall) args=(tools/vibe_town_stall.py -- --asset "$name") ;;
               plaza) args=(tools/vibe_town_plaza.py -- --port "$name") ;;
+              bld)   args=(tools/vibe_town_building.py -- --asset "$name") ;;   # 문화권 묶음 집·시설·공방
+              lm)    args=(tools/vibe_town_landmark.py -- --asset "$name") ;;   # 항구 랜드마크 <항구>_landmark_base|full
               *) echo "::error::bad kind $it"; fail=1; continue ;;
             esac
             "$VIBE_BLENDER_BINARY" -b --factory-startup --python "${args[@]}" --out "$out" --preview > "$out/$kind-$name.log" 2>&1
