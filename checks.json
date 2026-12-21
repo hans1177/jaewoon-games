@@ -1,26 +1,26 @@
 {
-  "runId": "50728005358",
+  "runId": "50730864805",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-  "scriptSha256": "853236b6df1508e6a05962cc674fcb147359d9ca8d0b37df437f18dc3888b2aa",
+  "scriptSha256": "654ab8a3903775619ecf5d330a4f1d95f3e559f2bd9554947bd5183f0e7203b1",
   "portBatch": null,
-  "sourceRevision": "24d743356f800172e2952fc537b7bbd57ebf27e3",
-  "result": "FAIL",
+  "sourceRevision": "3b806bf2de55c0ecd8357f44a92161f2eb550574",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50728005358",
+    "name": "studio-frames-50730864805",
     "retentionDays": 1,
-    "runId": "50728005358"
+    "runId": "50730864805"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "24d743356f800172e2952fc537b7bbd57ebf27e3",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainShaAtArchive": "3b806bf2de55c0ecd8357f44a92161f2eb550574",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 15,
-    "completedSteps": 15,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
+    "plannedSteps": 18,
+    "completedSteps": 18,
+    "plannedClicks": 1,
+    "successfulClicks": 1,
     "skippedOptionalClicks": 0,
     "plannedFrames": 3,
     "capturedFrames": 3,
@@ -32,32 +32,11 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-21 04:29:08Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-21 04:29:09Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-      }
-    ],
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "24d743356f800172e2952fc537b7bbd57ebf27e3",
+    "sourceRevision": "3b806bf2de55c0ecd8357f44a92161f2eb550574",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -437,33 +416,31 @@
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "captain_walk_view",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 7,
-      "type": "capture",
-      "name": "captain-front",
+      "step": 6,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "captain-front-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 8,
@@ -482,10 +459,10 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "captain-closeup",
+      "name": "captain-front",
       "status": "PASS",
       "screenshots": [
-        "captain-closeup-0.jpg"
+        "captain-front-0.jpg"
       ]
     },
     {
@@ -505,6 +482,29 @@
     {
       "step": 13,
       "type": "capture",
+      "name": "captain-closeup",
+      "status": "PASS",
+      "screenshots": [
+        "captain-closeup-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
       "name": "captain-back",
       "status": "PASS",
       "screenshots": [
@@ -512,7 +512,7 @@
       ]
     },
     {
-      "step": 14,
+      "step": 17,
       "type": "luau",
       "name": "",
       "status": "PASS",
@@ -522,36 +522,57 @@
   "screenshotComparison": [
     {
       "name": "captain-back-0.jpg",
-      "sha256": "97e509b4e2f0db93bf0220f869acd667ccee5515f2d33aa661f1270dfcbc527f",
-      "comparison": "NO_BASELINE",
+      "sha256": "c9e5b6037e97c047340fb1e1eb97a2bac16bd0fa8bbe009d5fbd471ff7d57add",
+      "comparison": "CHANGED_BYTES",
       "width": 848,
       "height": 395,
-      "baseline": null,
+      "baseline": {
+        "runId": "50728005358",
+        "name": "captain-back-0.jpg",
+        "sha256": "97e509b4e2f0db93bf0220f869acd667ccee5515f2d33aa661f1270dfcbc527f",
+        "width": 848,
+        "height": 395,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728005358"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728005358"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50730864805"
     },
     {
       "name": "captain-closeup-0.jpg",
-      "sha256": "5f05054b9a474447a13ca203e76d54b07d18d44718fdf05e9578ad6e5aab3718",
-      "comparison": "NO_BASELINE",
+      "sha256": "2af1760b4420b638a7d97e303d9752089cc7ac6d00f86f95a934b4ef061a378f",
+      "comparison": "CHANGED_BYTES",
       "width": 848,
       "height": 395,
-      "baseline": null,
+      "baseline": {
+        "runId": "50728005358",
+        "name": "captain-closeup-0.jpg",
+        "sha256": "5f05054b9a474447a13ca203e76d54b07d18d44718fdf05e9578ad6e5aab3718",
+        "width": 848,
+        "height": 395,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728005358"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728005358"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50730864805"
     },
     {
       "name": "captain-front-0.jpg",
-      "sha256": "2e52292d08a9042fe25c41491547e8ca46a1b33eb6c5f8bbf7c95353af5c5165",
-      "comparison": "NO_BASELINE",
+      "sha256": "4ae080457b9c755204d24eaacdecfbcd532dd46ce84c155ced353009adcb4862",
+      "comparison": "CHANGED_BYTES",
       "width": 848,
       "height": 395,
-      "baseline": null,
+      "baseline": {
+        "runId": "50728005358",
+        "name": "captain-front-0.jpg",
+        "sha256": "2e52292d08a9042fe25c41491547e8ca46a1b33eb6c5f8bbf7c95353af5c5165",
+        "width": 848,
+        "height": 395,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728005358"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728005358"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50730864805"
     }
   ],
   "screenshotFrameAudit": {
@@ -563,21 +584,21 @@
     "images": [
       {
         "name": "captain-back-0.jpg",
-        "bytes": 141291,
+        "bytes": 141265,
         "width": 848,
         "height": 395,
         "status": "PASS"
       },
       {
         "name": "captain-closeup-0.jpg",
-        "bytes": 140971,
+        "bytes": 143083,
         "width": 848,
         "height": 395,
         "status": "PASS"
       },
       {
         "name": "captain-front-0.jpg",
-        "bytes": 143331,
+        "bytes": 142236,
         "width": 848,
         "height": 395,
         "status": "PASS"
@@ -586,5 +607,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "50728005358"
 }

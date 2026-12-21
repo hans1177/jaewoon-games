@@ -1,55 +1,79 @@
 {
- "sourceRevision": "24d743356f800172e2952fc537b7bbd57ebf27e3",
+ "sourceRevision": "3b806bf2de55c0ecd8357f44a92161f2eb550574",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "NEWGAME japan ok=true\ntext"
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO step=name name=true comp=true portrait=false\ntext"
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
   },
   {
    "step": 4,
-   "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=nil wear=nil tone=nil painted=nil head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=false edoGarment=false hat=false shoes=false\ntext"
+   "click": "captain_walk_view",
+   "at": "466,36",
+   "out": "466,36 CLICK=walk\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 466,
+      "y": 36
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
-   "step": 5,
+   "step": 6,
    "ctx": "Client",
-   "out": "POSE dist=10 turn=0\ntext"
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=true\ntext"
   },
   {
    "step": 7,
-   "capture": "captain-front",
-   "files": 1
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=214,165,125 hand=214,165,125 torso=108,81,56 outfit=true edoGarment=false hat=true shoes=true\ntext"
   },
   {
    "step": 8,
    "ctx": "Client",
-   "out": "POSE dist=4.5 turn=20\ntext"
+   "out": "IN_FRAME ok POSE dist=10 turn=0\ntext"
   },
   {
    "step": 10,
-   "capture": "captain-closeup",
+   "capture": "captain-front",
    "files": 1
   },
   {
    "step": 11,
    "ctx": "Client",
-   "out": "POSE dist=10 turn=150\ntext"
+   "out": "IN_FRAME ok POSE dist=4.5 turn=20\ntext"
   },
   {
    "step": 13,
-   "capture": "captain-back",
+   "capture": "captain-closeup",
    "files": 1
   },
   {
    "step": 14,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=nil wear=nil tone=nil painted=nil head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=false edoGarment=false hat=false shoes=false\ntext"
+   "out": "IN_FRAME ok POSE dist=10 turn=150\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "captain-back",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=214,165,125 hand=214,165,125 torso=108,81,56 outfit=true edoGarment=false hat=true shoes=true\ntext"
   }
  ],
  "errors": [],
@@ -58,115 +82,105 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35005
+   "elapsedMs": 35011
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 4718
+   "elapsedMs": 9147
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 12231
+   "elapsedMs": 26631
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 12014
+   "elapsedMs": 12005
   },
   {
    "step": 4,
-   "type": "luau",
-   "elapsedMs": 27469
+   "type": "click_from_luau",
+   "elapsedMs": 678
   },
   {
    "step": 5,
-   "type": "luau",
-   "elapsedMs": 716
+   "type": "wait",
+   "elapsedMs": 3006
   },
   {
    "step": 6,
-   "type": "wait",
-   "elapsedMs": 1508
+   "type": "luau",
+   "elapsedMs": 77
   },
   {
    "step": 7,
-   "type": "capture",
-   "elapsedMs": 639
+   "type": "luau",
+   "elapsedMs": 2200
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 848
+   "elapsedMs": 1217
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 1512
+   "elapsedMs": 1514
   },
   {
    "step": 10,
    "type": "capture",
-   "elapsedMs": 689
+   "elapsedMs": 873
   },
   {
    "step": 11,
    "type": "luau",
-   "elapsedMs": 698
+   "elapsedMs": 1197
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 1511
+   "elapsedMs": 1514
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 754
+   "elapsedMs": 869
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 86
+   "elapsedMs": 1279
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 1516
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 908
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 93
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "contexts": [
-   "Client",
-   "Server"
-  ],
-  "errorCount": 4,
-  "warningCount": 33,
-  "errors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-21 04:29:08Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-21 04:29:09Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   }
-  ]
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
  },
  "summary": {
-  "plannedSteps": 15,
-  "completedSteps": 15,
-  "plannedClicks": 0,
-  "successfulClicks": 0,
+  "plannedSteps": 18,
+  "completedSteps": 18,
+  "plannedClicks": 1,
+  "successfulClicks": 1,
   "skippedOptionalClicks": 0,
   "plannedFrames": 3,
   "capturedFrames": 3,
@@ -174,141 +188,154 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-20372",
-  "sourceRevision": "24d743356f800172e2952fc537b7bbd57ebf27e3",
-  "startedAt": "2026-12-21T04:26:47.731Z",
-  "endedAt": "2026-12-21T04:28:29.526Z",
-  "durationSeconds": 101.15,
+  "recordingId": "studio-window-13940",
+  "sourceRevision": "3b806bf2de55c0ecd8357f44a92161f2eb550574",
+  "startedAt": "2026-12-21T04:53:13.979Z",
+  "endedAt": "2026-12-21T04:54:55.362Z",
+  "durationSeconds": 100.4,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 3383048,
-  "sha256": "3d8cdf1bb2a509f3bae582e0c187b87687f4e538214e48c7c55539b6546a18f3",
+  "frameRate": "5000/251",
+  "bytes": 3804454,
+  "sha256": "f27ef5e7009848cd9254c8bd9fcec038c9b14d7c2ef9a5871c6051963cb14822",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 1.391
+    "seconds": 1.643
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 36.396
+    "seconds": 36.654
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 41.114
+    "seconds": 45.801
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 53.345
+    "seconds": 72.432
    },
    {
     "step": 4,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 65.359
+    "seconds": 84.437
    },
    {
     "step": 5,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 92.828
+    "seconds": 85.115
    },
    {
     "step": 6,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 93.544
+    "seconds": 88.121
    },
    {
     "step": 7,
-    "type": "capture",
-    "name": "captain-front",
-    "seconds": 95.052
+    "type": "luau",
+    "name": "",
+    "seconds": 88.198
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 95.696
+    "seconds": 90.401
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 96.544
+    "seconds": 91.618
    },
    {
     "step": 10,
     "type": "capture",
-    "name": "captain-closeup",
-    "seconds": 98.056
+    "name": "captain-front",
+    "seconds": 93.132
    },
    {
     "step": 11,
     "type": "luau",
     "name": "",
-    "seconds": 98.745
+    "seconds": 94.005
    },
    {
     "step": 12,
     "type": "wait",
     "name": "",
-    "seconds": 99.443
+    "seconds": 95.202
    },
    {
     "step": 13,
     "type": "capture",
-    "name": "captain-back",
-    "seconds": 100.954
+    "name": "captain-closeup",
+    "seconds": 96.716
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 101.708
+    "seconds": 97.585
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 98.864
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "captain-back",
+    "seconds": 100.38
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.288
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [],
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_stall_rice",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_workshop_rice",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=osaka level=3 unique=67 sceneryExpected=7 sceneryFailed=1 missingLandmark=osaka_landmark_base"
+ ],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,
   "continuedFailures": 0,
   "remainingSteps": 0,
-  "consoleErrors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-21 04:29:08Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-21 04:29:09Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   }
-  ],
+  "consoleErrors": [],
   "otherErrors": []
  }
 }
