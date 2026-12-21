@@ -15556,6 +15556,55 @@ function H.renderExplorationArea()
 			return row
 		end)
 	end
+	if area == "land" and type(view.landHunt) == "table" and #view.landHunt > 0 then
+		add(function() return mkHeader(content, "사냥") end)
+		local reasons = {
+			native_pending = "정확한 야생동물 · 실제 사냥 현장 · 정산 연결 대기",
+			destination_pending = "종별 재료와 인수처 연결 대기",
+			discover = "현장에서 해당 동물학 지식을 먼저 조사하세요.",
+			invest = "희귀 일대일 사냥은 항구 발전 후 열려요.",
+			busy = "진행 중인 현장부터 마치세요.",
+			no_rare_offer = "이번에는 확인된 희귀 흔적이 없어요.",
+			offer = "확인된 희귀 흔적 · 사냥에 참가할 수 있어요.",
+		}
+		local outing = view.landHuntActive
+		for _, hunt in view.landHunt do
+			add(function()
+				local activeHunt = outing and outing.siteId == hunt.siteId and outing
+				local actions, detail = {}, reasons[hunt.status] or "현장 연결 대기"
+				local function actionButton(label, verb, id)
+					table.insert(actions, {text = label, color = COLORS.gold, onClick = function()
+						if busy or inField or sailingNow or not view or view.player.portId ~= portId then return end
+						call("LandHunt", if verb == "choose" then {verb = verb, siteId = hunt.siteId, offerId = id} else {verb = verb, id = id})
+					end})
+				end
+				if activeHunt then
+					detail = if activeHunt.status == "result" then "서버가 확인한 사냥 결과 · 인수 방식을 선택하세요."
+						elseif activeHunt.status == "settlement_pending" then "직전 결과 정산 확인 중"
+						elseif activeHunt.status == "expired" then "현장 참여 시간이 끝났어요." else "진행 중인 사냥 현장"
+					if activeHunt.status == "result" then
+						if activeHunt.materials then actionButton("재료 인수", "materials", activeHunt.id) end
+						if activeHunt.study then actionButton("연구 인계", "study", activeHunt.id) end
+					elseif activeHunt.status == "settlement_pending" then
+						if activeHunt.disposition == "materials" or activeHunt.disposition == "study" then
+							actionButton("정산 다시 확인", activeHunt.disposition, activeHunt.id)
+						end
+					else
+						if activeHunt.status == "active" then
+							table.insert(actions, {text = "현장 결과 확인", color = COLORS.blue, onClick = function()
+								if not busy and not inField and not sailingNow then call("LandHunt", {verb = "status"}) end
+							end})
+						end
+						actionButton("현장 나가기", "leave", activeHunt.id)
+					end
+				elseif hunt.status == "offer" and hunt.offerId then
+					actionButton("희귀 사냥 참가", "choose", hunt.offerId)
+				end
+				local site = Panel.site(view, hunt.siteId)
+				return mkRow(content, if site then site.name .. " · 사냥" else "지역 사냥", detail, actions, 108)
+			end)
+		end
+	end
 	local remaining = 0
 	if area == "land" then
 		-- Other already-live discoveries remain accessible; these rows only open

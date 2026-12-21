@@ -1030,6 +1030,7 @@ end
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
 local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
 	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
+	if session.state and session.state._landHuntReceiptsInvalid then return nil,"hunt_invalid" end
 	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid or session.state._appleOrchardStudyInvalid) then return nil, "farm_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
@@ -1676,6 +1677,12 @@ local function onInvoke(player, action, payload)
 	if session.saveSuperseded then
 		return { ok = false, message = "다른 접속에서 저장이 갱신됐어요. 다시 접속해 주세요." }
 	end
+	if session.state and session.state._landHuntReceiptsInvalid then
+		return {ok=false,message="사냥 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
+	end
+	if session.pendingLandHuntSettlement and action ~= "LandHunt" then
+		return {ok=false,message="사냥 재료 장부 확인 중이에요. 직전 정산을 다시 확인해 주세요."}
+	end
 	if session.state and session.state._tavernKitchenInvalid then
 		return {ok=false,message="주방 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
 	end
@@ -2069,6 +2076,51 @@ local function onInvoke(player, action, payload)
 		if ok and changed then session.dirty = true end
 		return { ok = ok and success == true, message = if ok then message or "" else "흔적을 확인하지 못했어요.",
 			fisheryTracks = if ok then tracks else nil, entry = if ok then entry else nil }
+	end
+	-- Hunting uses only the existing server-owned exact encounter/settlement contract.
+	-- ctx.landHunt is intentionally absent until a verified private arena and durable provider exist.
+	if action == "LandHunt" then
+		if not ctx.landHunt or not S.LandHuntOperations then
+			return {ok = false, message = "정확한 야생동물·사냥 현장 및 정산 연결을 기다리고 있어요."}
+		end
+		if not store or not session.canSave or session.saveSuperseded or session.saving or session.closing
+			or session.inFlight ~= 1 or (not session.pendingLandHuntSettlement and D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)) then
+			return {ok = false, message = "사냥 결과의 저장을 확인할 수 없어요."}
+		end
+		if type(payload) == "table" and payload.verb == "status" then
+			return reply(state, true, "")
+		end
+		local host = table.clone(ctx.landHunt)
+		host.settleOnce = function(current, plan)
+			if current ~= state or plan.disposition ~= "materials" then return nil end
+			local pending = session.pendingLandHuntSettlement
+			if not pending then
+				local snapshot, entry = S.LandHuntMaterials.prepare(D, S, current, plan)
+				if not snapshot then return entry end -- exact already-durable receipt or nil
+				pending = {snapshot = snapshot, entry = entry}
+				session.pendingLandHuntSettlement = pending
+			elseif pending.entry.captureId ~= plan.captureId then return nil end
+			session.saving = true
+			local written, stored = pcall(writePlayerSnapshot, player, session, pending.snapshot, nil, nil, nil, nil, nil,
+				{landHunt = pending.entry})
+			session.saving = false
+			local receipt = written and S.LandHuntMaterials.confirm(D, stored, pending.entry)
+			if not receipt or sessions[player] ~= session then return nil end
+			current.cargo, current.basis = table.clone(stored.cargo), table.clone(stored.basis)
+			current.stats.landHuntReceipts = S.LandHuntMaterials.restore(D, stored.stats.landHuntReceipts, current.campaignId)
+			session.pendingLandHuntSettlement = nil
+			session.dirty = false
+			return receipt
+		end
+		-- No direct client reward claim: only the contract can invoke the above settlement
+		-- after obtaining a matching provider-owned encounter result.
+		local ok, success, receipt = pcall(S.LandHuntOperations.input, state, payload, host)
+		if not ok then warn("[Core] land hunt provider:", success) end
+		local response = reply(state, ok and success == true,
+			if not ok then "사냥 현장을 확인하지 못했어요." elseif not success then
+			"사냥을 진행할 수 없어요 · " .. tostring(receipt) else "사냥 진행 상태를 확인했어요.")
+		response.landHuntReceipt = if ok and success then receipt else nil
+		return response
 	end
 	-- Optional land tracks do not run the generic quest/economy/save action loop.
 	if action == "FieldWildlifeDecision" then

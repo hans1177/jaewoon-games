@@ -712,6 +712,17 @@ return function(D, S)
 
 		-- 탐험 지점
 		view.fieldWildlifeTrack = if S.FieldWildlifeTracks then S.FieldWildlifeTracks.view(state, ctx) else nil
+		-- This read-only status is visible even when exact native and settlement providers are absent.
+		if S.LandHuntOperations then
+			view.landHunt = {}
+			for siteId, profile in S.LandHuntOperations.profiles do
+				if profile.portId == state.portId then
+					local row = S.LandHuntOperations.view(state, siteId, ctx.landHunt)
+					if row then table.insert(view.landHunt, row) end
+				end
+			end
+			view.landHuntActive = S.LandHuntOperations.active(state, ctx.landHunt)
+		end
 	view.mineralDiscovery = if S.MineralDiscovery then S.MineralDiscovery.view(state, ctx) else nil
 		view.sites = {}
 		local court = S.Facility.courtCurrent(state, true)
