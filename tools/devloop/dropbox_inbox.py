@@ -544,12 +544,28 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                             or any(parent[k] != parent_name for k in ("file", "path") if k in parent)
                             or any(parent[k] != parent_hash for k in ("sha256", "sourceSha256") if k in parent)
                             or ("license" in parent and parent["license"] != "PROJECT_ORIGINAL_ART")
-                            or parent_hash == digest
-                            or allowed_parents.get("Animals/" + parent_name[:-4]) != parent_hash):
+                            or parent_hash == digest or parent_hash in blocked):
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parent_key = "Animals/" + parent_name[:-4]
+                    # 동일 키 보류 수정은 현재 승인 해시와 별도로 정본에 보존한 이전 원본을 대조한다.
+                    # 보관 확장자는 등록 대상 GLB가 아니며 이전 승인 값은 승계하지 않는다.
+                    archive = parent.get("archivePath")
+                    bases = ["roblox-games/mare-essentia/assets/" + folder + "/" + parent_name
+                             for folder in ("inbox-hold/Animals", "inbox/Animals", "animals")]
+                    if archive is not None:
+                        expected_archive = ("roblox-games/mare-essentia/assets/inbox-hold/Animals/"
+                                            + fn + "." + parent_hash + ".original")
+                        if (parent_key != key or archive != expected_archive or archive in blocked_paths):
+                            return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                        with open(os.path.join(GAME, "docs", "ASSET_MANAGEMENT.md"), encoding="utf-8") as handle:
+                            history = set(re.findall(r"(?m)^- 이전 수정 원본 `(Animals/[a-z0-9_-]+)` `([0-9a-f]{64})`$", handle.read()))
+                        if (key, parent_hash) not in history:
+                            return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                        bases = [archive]
+                    elif allowed_parents.get(parent_key) != parent_hash:
                         return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
                     matched = False
-                    for directory in ("inbox-hold/Animals", "inbox/Animals", "animals"):
-                        base = "roblox-games/mare-essentia/assets/" + directory + "/" + parent_name
+                    for base in bases:
                         try:
                             prior = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base], timeout=20, stderr=subprocess.DEVNULL)
                             prior_proof = json.loads(subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base + ".license.json"], timeout=20, stderr=subprocess.DEVNULL))
@@ -557,7 +573,13 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                                     and prior_proof.get("sourceSha256") == parent_hash
                                     and prior_proof.get("sourceGitBlobSha1") == blob_sha(prior)
                                     and prior_proof.get("projectOriginal") is True and prior_proof.get("license") == "PROJECT_ORIGINAL_ART"
-                                    and prior_proof.get("externalInputs") == []):
+                                    and prior_proof.get("externalInputs") == []
+                                    and (archive is None or (prior_proof.get("targetAssetKey") == key
+                                         and prior_proof.get("source") == "owner-directed-original-production"
+                                         and prior_proof.get("registrationApproved") is False
+                                         and prior_proof.get("commercialUseAllowed") is True
+                                         and prior_proof.get("redistributionAllowed") is True
+                                         and prior_proof.get("bytes") == len(prior)))):
                                 matched = True
                                 break
                         except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
