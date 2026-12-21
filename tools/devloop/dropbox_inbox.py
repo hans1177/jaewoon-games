@@ -348,11 +348,17 @@ def blob_sha(data):
 
 
 # ---------- 모델 출처 증빙 ----------
-def owner_public_animal_review_hashes():
+def owner_public_animal_review_hashes(*, historical=False):
     """오너의 공개 반입 승인은 정확한 원본 해시만 허용한다. 등록 승인이 아니다."""
     try:
         with open(os.path.join(GAME, "docs", "ASSET_MANAGEMENT.md"), encoding="utf-8") as handle:
             doc = handle.read()
+        if historical:
+            section = doc.split("<!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_BEGIN -->")[1].split(
+                "<!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_END -->")[0]
+            rows = re.findall(r"(?m)^- `(Animals/[a-z0-9_-]+)` `([0-9a-f]{64})` `([0-9a-f]{40})`$", section)
+            result = {(key, digest): revision for key, digest, revision in rows}
+            return result if len(rows) == len(result) else {}
         section = doc.split("<!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->")[1].split(
             "<!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->")[0]
         rows = re.findall(r"(?m)^- `(Animals/[a-z0-9_-]+)` `([0-9a-f]{64})`$", section)
@@ -534,28 +540,49 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                         return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
                     parents = inputs
                 allowed_parents = owner_public_animal_review_hashes()
+                historical_parents = owner_public_animal_review_hashes(historical=True)
+                hold_prefix = "roblox-games/mare-essentia/assets/inbox-hold/Animals/"
                 for parent in parents:
                     if not isinstance(parent, dict):
                         return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
-                    parent_name = parent.get("path", parent.get("file"))
+                    parent_path = parent.get("path", parent.get("file"))
                     parent_hash = parent.get("sha256", parent.get("sourceSha256"))
-                    if (not isinstance(parent_name, str) or not re.fullmatch(r"[a-z0-9_-]+\.glb", parent_name)
+                    if not isinstance(parent_path, str):
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parent_name = parent_path.removeprefix(hold_prefix)
+                    if (not re.fullmatch(r"[a-z0-9_-]+\.glb", parent_name)
                             or not isinstance(parent_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", parent_hash)
-                            or any(parent[k] != parent_name for k in ("file", "path") if k in parent)
+                            or any(parent[k] != parent_path for k in ("file", "path") if k in parent)
                             or any(parent[k] != parent_hash for k in ("sha256", "sourceSha256") if k in parent)
                             or ("license" in parent and parent["license"] != "PROJECT_ORIGINAL_ART")
-                            or parent_hash == digest
-                            or allowed_parents.get("Animals/" + parent_name[:-4]) != parent_hash):
+                            or parent_hash == digest or parent_hash in blocked
+                            or any("roblox-games/mare-essentia/assets/" + folder + "/" + parent_name in blocked_paths
+                                   for folder in ("inbox-hold/Animals", "inbox/Animals", "animals"))):
                         return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parent_key = "Animals/" + parent_name[:-4]
+                    revision = historical_parents.get((parent_key, parent_hash))
+                    if allowed_parents.get(parent_key) != parent_hash and not revision:
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    # 과거 버전은 오너가 명시한 고정 Git 이력으로만 확인한다.
+                    # 새 파일의 자체 선언이나 Dropbox 백업에 의존하지 않는다.
                     matched = False
-                    for directory in ("inbox-hold/Animals", "inbox/Animals", "animals"):
-                        base = "roblox-games/mare-essentia/assets/" + directory + "/" + parent_name
+                    references = [("HEAD", "roblox-games/mare-essentia/assets/" + directory + "/" + parent_name)
+                                  for directory in ("inbox-hold/Animals", "inbox/Animals", "animals")]
+                    if revision:
+                        references.append((revision, hold_prefix + parent_name))
+                    for ref, base in references:
                         try:
-                            prior = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base], timeout=20, stderr=subprocess.DEVNULL)
-                            prior_proof = json.loads(subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base + ".license.json"], timeout=20, stderr=subprocess.DEVNULL))
+                            if ref != "HEAD" and subprocess.run(
+                                    ["git", "-C", REPO, "cat-file", "-e", ref + "^{commit}"],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode:
+                                subprocess.run(["git", "-C", REPO, "fetch", "--no-tags", "--depth=1", "origin", ref],
+                                               timeout=90, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            prior = subprocess.check_output(["git", "-C", REPO, "show", ref + ":" + base], timeout=20, stderr=subprocess.DEVNULL)
+                            prior_proof = json.loads(subprocess.check_output(["git", "-C", REPO, "show", ref + ":" + base + ".license.json"], timeout=20, stderr=subprocess.DEVNULL))
                             if (len(prior) <= 5_000_000 and hashlib.sha256(prior).hexdigest() == parent_hash
                                     and prior_proof.get("sourceSha256") == parent_hash
                                     and prior_proof.get("sourceGitBlobSha1") == blob_sha(prior)
+                                    and (not parent.get("gitBlobSha1") or parent["gitBlobSha1"] == blob_sha(prior))
                                     and prior_proof.get("projectOriginal") is True and prior_proof.get("license") == "PROJECT_ORIGINAL_ART"
                                     and prior_proof.get("externalInputs") == []):
                                 matched = True
@@ -1553,22 +1580,58 @@ def main():
                                 and not checked_proof.get("productionVerified")
                                 and not checked_proof.get("actualRobloxRuntimeVerified")
                                 and data_blob not in known):
-                            # 보류본은 실행·등록 대상이 아니다. 승인 증빙이나 기존 보류본을 덮어쓰지 않는다.
+                            # 보류본은 실행·등록 대상이 아니다. 정확한 승인 계보의 미등록 보류본만 교체한다.
                             hold = os.path.join(GAME, "assets", "inbox-hold", kind)
                             candidate = os.path.join(hold, out_name)
+                            prior_pair = None
+                            proof_candidate = candidate + ".license.json"
+                            fresh_pair = not os.path.lexists(candidate) and not os.path.lexists(proof_candidate)
+                            if (kind == "Animals" and not registered.get("assetId")
+                                    and all(os.path.isfile(v) and not os.path.islink(v)
+                                            for v in (candidate, proof_candidate))):
+                                try:
+                                    with open(candidate, "rb") as handle:
+                                        prior_data = handle.read(MAX_MODEL + 1)
+                                    with open(proof_candidate, "rb") as handle:
+                                        prior_raw = handle.read(MAX_PROOF + 1)
+                                    prior = json.loads(prior_raw)
+                                    prior_digest = hashlib.sha256(prior_data).hexdigest()
+                                    target_key = kind + "/" + out_name[:-4]
+                                    parent_names = (out_name, "roblox-games/mare-essentia/assets/inbox-hold/Animals/" + out_name)
+                                    if (prior_data != data and len(prior_data) <= 5_000_000 and len(prior_raw) <= MAX_PROOF
+                                            and prior.get("targetAssetKey") == target_key
+                                            and prior.get("sourceSha256") == prior_digest
+                                            and prior.get("sourceGitBlobSha1") == blob_sha(prior_data)
+                                            and prior.get("registrationStatus") == "HOLD_VISUAL_FIT_QA"
+                                            and prior.get("registrationApproved") is False
+                                            and prior.get("visualQualityApproved") is not True
+                                            and owner_public_animal_review_hashes(historical=True).get((target_key, prior_digest))
+                                            and any(isinstance(parent, dict) and parent.get("path", parent.get("file")) in parent_names
+                                                    and parent.get("sha256", parent.get("sourceSha256")) == prior_digest
+                                                    for parent in checked_proof.get("originalFiles", []))):
+                                        prior_pair = (prior_data, prior_raw)
+                                except (OSError, ValueError, TypeError, AttributeError):
+                                    pass
                             if (os.path.realpath(hold) == os.path.abspath(hold)
-                                    and not os.path.lexists(candidate) and not os.path.lexists(candidate + ".license.json")):
+                                    and (fresh_pair or prior_pair is not None)):
                                 os.makedirs(hold, exist_ok=True)
                                 created = []
                                 try:
-                                    for target, payload in ((candidate, data), (candidate + ".license.json", raw_proof)):
-                                        with open(target, "xb") as handle:
+                                    for target, payload in ((candidate, data), (proof_candidate, raw_proof)):
+                                        with open(target, "wb" if prior_pair is not None else "xb") as handle:
                                             created.append(target)
                                             handle.write(payload)
                                 except BaseException:
-                                    for target in reversed(created):
-                                        os.remove(target)
+                                    if prior_pair is not None:
+                                        for target, payload in zip((candidate, proof_candidate), prior_pair):
+                                            with open(target, "wb") as handle:
+                                                handle.write(payload)
+                                    else:
+                                        for target in reversed(created):
+                                            os.remove(target)
                                     raise
+                                if prior_pair is not None:
+                                    log("DROPBOX_ANIMAL_SOURCE_REVIEW_REPLACED", kind + "/" + out_name, digest)
                                 if kind == "Animals" and checked_proof.get("publicReviewOwnerDirective") == "2026-12-20":
                                     public_review_staged += 1
                                 log("DROPBOX_ANIMAL_SOURCE_REVIEW_STAGED" if kind == "Animals" else "DROPBOX_SCENERY_SOURCE_REVIEW_STAGED",
