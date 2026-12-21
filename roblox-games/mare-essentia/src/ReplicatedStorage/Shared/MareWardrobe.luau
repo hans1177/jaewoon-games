@@ -112,16 +112,16 @@ local roomFit = {
 	hair_shoulder_waves = {1.15, 2.20, 1.18, 0, 0.67, 0, "long"},
 	hair_side_braid = {1.15, 2.20, 1.18, 0, 0.67, 0, "long"},
 	-- 추가 수염: 주민 수염 상한(NPC_BEARD_FIT)과 같은 크기, 윗경계는 기존 선장 수염과 같은 +0.19 보정.
-	hair_beard = {.76, .58, .74, 0, -.10, -.42, "beard"},
-	hair_beard_curly = {.86, .72, .55, 0, .07, -.36, "beard"},
-	hair_beard_coiled = {.82, .48, .36, 0, .02, -.43, "beard"},
-	hair_beard_split = {.50, .88, .22, 0, -.08, -.46, "beard"},
+	hair_beard = {.76, .58, .74, 0, -.10, -.42, "beard", nil, nil, {57, 38, 27}},
+	hair_beard_curly = {.66, .50, .40, 0, -.04, -.40, "beard", nil, nil, {57, 38, 27}},
+	hair_beard_coiled = {.82, .48, .36, 0, .02, -.43, "beard", nil, nil, {57, 38, 27}},
+	hair_beard_split = {.50, .88, .22, 0, -.08, -.46, "beard", nil, nil, {57, 38, 27}},
 	-- 모자: ResidentHeadwear(주민 실측 경계)와 같은 값. {minX,minY,minZ,maxX,maxY,maxZ,원본 이음선,머리 이음선}
 	acc_europe_tricorn = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.950, .275, -1.030, .950, .945, .753, .345, .37, {40, 39, 37}, {30, 27, 26}}},
 	acc_feather_hat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.653, .150, -.571, .653, 1.445, .571, .295, .37}},
 	acc_nordic_furhat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.570, .260, -.541, .570, .857, .541, .315, .34, {47, 65, 83}, {108, 76, 50}}},
 	acc_ottoman_turban = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.649, .280, -.621, .607, .980, .633, .330, .35, {201, 193, 174}}},
-	acc_korea_gat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.975, .274, -.975, .975, 1.019, .975, .354, .38, {39, 36, 34}, {30, 27, 26}}},
+	acc_korea_gat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.975, .274, -.975, .975, 1.019, .975, .354, .38, {39, 36, 34}, {30, 27, 26}}, tint = true},
 	acc_japan_kasa = {0, 0, 0, 0, 0, 0, "headwear", hat = {-1.094, .297, -1.094, 1.094, .731, 1.094, .346, .40, {160, 129, 75}, {113, 84, 48}}},
 	acc_desert_headscarf = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.746, -.942, -.357, .742, .940, .767, .510, .44, {201, 193, 174}}},
 }
@@ -160,7 +160,13 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 			if appearance then appearance.Color = tint end
 		end
 		local hatSpec = spec.hat
-		if hatSpec and hatSpec[9] and mesh.TextureID == "" and not mesh:FindFirstChildOfClass("SurfaceAppearance")
+		if hatSpec and hatSpec[9] and spec.tint then
+			-- 흰 원본 텍스처로 수입되는 모자(갓): 주민과 같은 천색을 곱한다. 원본 텍스처는 그대로.
+			local tint = runtime.color(hatSpec[9][1], hatSpec[9][2], hatSpec[9][3])
+			mesh.Color = tint
+			local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
+			if appearance then appearance.Color = tint end
+		elseif hatSpec and hatSpec[9] and mesh.TextureID == "" and not mesh:FindFirstChildOfClass("SurfaceAppearance")
 			and math.max(mesh.Color.R, mesh.Color.G, mesh.Color.B) - math.min(mesh.Color.R, mesh.Color.G, mesh.Color.B) < 0.06 then
 			-- 텍스처 없는 기본 회색 수입본만: 주민 모자와 같은 원래 천색·테두리색으로 되돌린다.
 			local label = string.lower(mesh.Name)
