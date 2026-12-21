@@ -250,7 +250,7 @@ def detail_maps(sp, height, res=512):
     """Roughness/metal map (glTF: G = roughness, B = metal) and a tangent-space normal map from the height field."""
     step = max(1, height.shape[0] // res)
     h = smooth(height[::step, ::step], 1)
-    wet = {"zoo_dolphin": 0.26, "zoo_whale": 0.34, "zoo_tuna": 0.22, "zoo_dugong": 0.5, "zoo_stingray": 0.45, "zoo_lobster": 0.3, "zoo_oyster": 0.55, "zoo_giant_panda": 0.8, "zoo_beaver": 0.65}.get(sp["name"], 0.6 if sp["name"] in BIRDS else 0.4)
+    wet = {"zoo_dolphin": 0.26, "zoo_whale": 0.34, "zoo_tuna": 0.22, "zoo_dugong": 0.5, "zoo_stingray": 0.45, "zoo_lobster": 0.3, "zoo_oyster": 0.55, "zoo_giant_panda": 0.8, "zoo_beaver": 0.65, "pred_grey_wolf": 0.83}.get(sp["name"], 0.6 if sp["name"] in BIRDS else 0.4)
     metal = 0.0
     mr = np.stack([np.ones_like(h), np.clip(wet + 0.1 * h, 0.05, 1), np.full_like(h, metal)], axis=2)
     gy, gx = np.gradient(h * 2.5)
@@ -1815,9 +1815,13 @@ def build_quad(sp):
     # neck bridge between torso and head
     nb0, nb1 = Vector((0, P["neck_y"] - 0.02 * L, z)), Vector((0, hy0 + 0.05 * hl, hz + 0.05 * hl))
     nr = sp.get("neck_r", 0.38)
+    if wolf:
+        nb0 = Vector((0, P["neck_y"] - .105 * L, z + .03 * g))
+        nb1 = Vector((0, hy0 + .41 * hl, hz + .055 * hl))
+        nr = .31
     loft(bm, uv, tags, "neck", [(nb0, g * 0.7, g * 0.7), (nb0.lerp(nb1, 0.5), (g * 0.7 + hl * nr) * 0.45, (g * 0.7 + hl * nr) * 0.5),
                                 (nb1, hl * nr, hl * nr)],
-         12, (0.0, 0.5, 0.0, 0.08), cap=(False, False))
+         12, (0.0, 0.5, 0.0, 0.08), cap=(wolf, wolf))
     # ears: rounded discs facing forward
     for s, side in ((-1, "L"), (1, "R")):
         er = sp["ears"] * L
@@ -1901,11 +1905,11 @@ def build_quad(sp):
             radii = [rl * 0.9 * thigh, rl * thigh, rl * 0.98 * thigh, rl * 0.85, rl * 0.74, rl * 0.68 * sl ** 0.5,
                      rl * 0.58 * sl, rl * 0.55 * sl]
             if wolf:
-                root = Vector((s * lx * .56, ly, z + .20 * g))
+                root = Vector((s * lx * .28, ly + (.025 if not front else 0) * L, z + .015 * g))
                 upper = [root, top, top.lerp(knee, .42), knee, knee.lerp(ankle, .50), ankle]
                 radii = [rl * 1.17, rl * (1.42 if front else 1.63), rl * 1.04,
                          rl * .61, rl * .43, rl * .42]
-            tube(bm, uv, upper, radii, (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=False)
+            tube(bm, uv, upper, radii, (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=wolf)
             foot_len = foot_length(sp, front)
             tube(bm, uv, [ankle, Vector((s * lx * 1.05, ly + foot_len * 0.45, 0.03 * L)),
                           Vector((s * lx * 1.05, ly + foot_len, 0.02 * L))],
@@ -1918,7 +1922,7 @@ def build_quad(sp):
                0.02 * L) for t in (i / 7 for i in range(8))]
         loft(bm, uv, tags, "tail", st, 10, (0.9, 1.0, 0.0, 1.0))
     elif wolf:
-        st = [(Vector((0, ty - .27 * L * t, z - L * (.17 * t + .08 * t * t))),
+        st = [(Vector((0, ty + .045 * L * (1 - t) ** 3 - .27 * L * t, z - L * (.17 * t + .08 * t * t))),
                (.021 + .034 * math.sin(math.pi * t) ** .8) * L * (1 - .72 * t ** 3),
                (.025 + .029 * math.sin(math.pi * t) ** .8) * L * (1 - .74 * t ** 3))
               for t in (i / 8 for i in range(9))]
