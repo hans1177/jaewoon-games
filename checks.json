@@ -1,24 +1,24 @@
 {
-  "runId": "50797420421",
+  "runId": "50801514624",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
-  "scriptSha256": "0471c5db015363af66672d21664b6f6ef523afa089b040d0cfca134d1c8e4f2a",
+  "scriptSha256": "a23cabb9af3ba102f1d2cc066f80306e88745f3fe160ba2c177d0f0fd6aaa918",
   "portBatch": null,
-  "sourceRevision": "306c17ab4ad7fc74e70e2155abed0e49d7010cee",
-  "result": "FAIL",
+  "sourceRevision": "eb4e2a032f0cd9d5464c2ad4f0bfce4b6b06a2b9",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50797420421",
+    "name": "studio-frames-50801514624",
     "retentionDays": 1,
-    "runId": "50797420421"
+    "runId": "50801514624"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a5feae14f8b73e8b80599da07c8aa27f882a82b4",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainShaAtArchive": "80493977d47518c370e2457c21347f0caa19e4a1",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 12,
-    "completedSteps": 12,
+    "plannedSteps": 16,
+    "completedSteps": 16,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -32,17 +32,11 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      }
-    ],
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "306c17ab4ad7fc74e70e2155abed0e49d7010cee",
+    "sourceRevision": "eb4e2a032f0cd9d5464c2ad4f0bfce4b6b06a2b9",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -433,33 +427,33 @@
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "nagasaki-top",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "nagasaki-top-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "nagasaki-top",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "nagasaki-top-0.jpg"
+      ]
     },
     {
       "step": 9,
@@ -470,13 +464,41 @@
     },
     {
       "step": 10,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
       "type": "capture",
       "name": "amsterdam-top",
       "status": "PASS",
@@ -488,39 +510,39 @@
   "screenshotComparison": [
     {
       "name": "amsterdam-top-0.jpg",
-      "sha256": "64bf2d900726b08b462398231a44f153787f92714b88b603ff386284b2353698",
+      "sha256": "d4dced58da55a363004eab729ca764a1966b9523c0bba10dc4463fb296deb625",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50796249423",
+        "runId": "50797420421",
         "name": "amsterdam-top-0.jpg",
-        "sha256": "04bd2b098c846afdcb2dc15babdd3ebb8028b5c7cf86463c24a8d8c16656a488",
+        "sha256": "64bf2d900726b08b462398231a44f153787f92714b88b603ff386284b2353698",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50796249423"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50801514624"
     },
     {
       "name": "nagasaki-top-0.jpg",
-      "sha256": "dd2c3d85184143e8156a3435d219589541ce7a923cc8f0cb20d95d560b112624",
+      "sha256": "0035ddf8c5998f80b6a90cb087ca1788a99d7a3fafc11b1242394fe71be5fe76",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50796249423",
+        "runId": "50797420421",
         "name": "nagasaki-top-0.jpg",
-        "sha256": "2b693350fe0cdfbd30bab3349c941cf52cc0ce6bd844861e9c379bac30e855b2",
+        "sha256": "dd2c3d85184143e8156a3435d219589541ce7a923cc8f0cb20d95d560b112624",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50796249423"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50801514624"
     }
   ],
   "screenshotFrameAudit": {
@@ -532,14 +554,14 @@
     "images": [
       {
         "name": "amsterdam-top-0.jpg",
-        "bytes": 283446,
+        "bytes": 282309,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "nagasaki-top-0.jpg",
-        "bytes": 188673,
+        "bytes": 189423,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -548,5 +570,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50796249423"
+  "previousRunId": "50797420421"
 }

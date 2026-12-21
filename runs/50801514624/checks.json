@@ -1,29 +1,29 @@
 {
-  "runId": "50749504647",
+  "runId": "50801514624",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-  "scriptSha256": "b7d3299f47511f2c4d9a2241ade8aebaff7480bdac930fefd16ab173a5dcd73c",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
+  "scriptSha256": "a23cabb9af3ba102f1d2cc066f80306e88745f3fe160ba2c177d0f0fd6aaa918",
   "portBatch": null,
-  "sourceRevision": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "sourceRevision": "eb4e2a032f0cd9d5464c2ad4f0bfce4b6b06a2b9",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50749504647",
+    "name": "studio-frames-50801514624",
     "retentionDays": 1,
-    "runId": "50749504647"
+    "runId": "50801514624"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "mainShaAtArchive": "80493977d47518c370e2457c21347f0caa19e4a1",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 18,
-    "completedSteps": 18,
+    "plannedSteps": 16,
+    "completedSteps": 16,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 3,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,9 +36,9 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "f6697523607e563904b4e08c8ef3bc56b1714856",
+    "sourceRevision": "eb4e2a032f0cd9d5464c2ad4f0bfce4b6b06a2b9",
     "exactScript": false,
-    "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
+    "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -63,7 +63,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "9761bd0b86ac12a922771cf5b759c155b2d034a5",
+        "documentBlob": "e15383716d9397651aecff993376ecc99704fb55",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -193,6 +193,10 @@
       }
     ],
     "inventory": [
+      {
+        "document": "roblox-games/mare-essentia/docs/VIBE_GENERATORS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
         "status": "PARTIAL_MAPPING_ONLY"
@@ -409,7 +413,7 @@
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -423,7 +427,7 @@
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -437,33 +441,33 @@
     },
     {
       "step": 7,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 8,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 9,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 10,
+      "step": 8,
       "type": "capture",
-      "name": "captain-front",
+      "name": "nagasaki-top",
       "status": "PASS",
       "screenshots": [
-        "captain-front-0.jpg"
+        "nagasaki-top-0.jpg"
       ]
+    },
+    {
+      "step": 9,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 11,
@@ -474,131 +478,90 @@
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "captain-closeup",
-      "status": "PASS",
-      "screenshots": [
-        "captain-closeup-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
+      "step": 14,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 15,
       "type": "capture",
-      "name": "captain-back",
+      "name": "amsterdam-top",
       "status": "PASS",
       "screenshots": [
-        "captain-back-0.jpg"
+        "amsterdam-top-0.jpg"
       ]
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "captain-back-0.jpg",
-      "sha256": "305f3f4678de54fe86ed253b8a4733daa48a65a5698a0ef862691bc6f158ace6",
+      "name": "amsterdam-top-0.jpg",
+      "sha256": "d4dced58da55a363004eab729ca764a1966b9523c0bba10dc4463fb296deb625",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50746545092",
-        "name": "captain-back-0.jpg",
-        "sha256": "12c5ac9e9ee71d1215ccb47d7c9870eece7dc2f68e8025a92c9160da3a04e316",
+        "runId": "50797420421",
+        "name": "amsterdam-top-0.jpg",
+        "sha256": "64bf2d900726b08b462398231a44f153787f92714b88b603ff386284b2353698",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50749504647"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50801514624"
     },
     {
-      "name": "captain-closeup-0.jpg",
-      "sha256": "20fd4cd250a0bc10bd69193f49d55b36b594d901ad9db137031e6232bc391b63",
+      "name": "nagasaki-top-0.jpg",
+      "sha256": "0035ddf8c5998f80b6a90cb087ca1788a99d7a3fafc11b1242394fe71be5fe76",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50746545092",
-        "name": "captain-closeup-0.jpg",
-        "sha256": "755ebae6ccaf915220cd1e5914ef89ca996327f27d52b1ea8558337895ef91ee",
+        "runId": "50797420421",
+        "name": "nagasaki-top-0.jpg",
+        "sha256": "dd2c3d85184143e8156a3435d219589541ce7a923cc8f0cb20d95d560b112624",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50749504647"
-    },
-    {
-      "name": "captain-front-0.jpg",
-      "sha256": "baaa9873e036c90de71281d36cbf9c4cd83af37e49d1c30def236b3a69c518c0",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "50746545092",
-        "name": "captain-front-0.jpg",
-        "sha256": "47557ce8b3285ebddbdad45fe8aee7f5a6ecfc44373ffe4bfaab56d580fc8a3e",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50749504647"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50801514624"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 3,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "captain-back-0.jpg",
-        "bytes": 400767,
+        "name": "amsterdam-top-0.jpg",
+        "bytes": 282309,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "captain-closeup-0.jpg",
-        "bytes": 398677,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "captain-front-0.jpg",
-        "bytes": 428030,
+        "name": "nagasaki-top-0.jpg",
+        "bytes": 189423,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -607,5 +570,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50746545092"
+  "previousRunId": "50797420421"
 }
