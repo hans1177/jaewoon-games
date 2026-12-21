@@ -6219,22 +6219,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "714092bd922ca36cccf50d34c6a58fa72316832ad87a1e836370a31e06c69dde",
+       "sha256": "621100e23dbc5c488c39527135b4b7a299dfce041cfc31ff330576305fd10b63",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "912dde565377cdca97dd6d7595bf46c48963beb0aa94a6fad848ac5adc4ac9f9",
+       "sha256": "84dd4dd37408cf9e2827d3d0ae19ff8a6ae145704cc8e65981345f02a7b4fa45",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "8b187420991e72eca9b71bc2cbeb610b88196ad02e1a0851b74c227f00c0d46a",
+       "sha256": "bb4caa0d648626cef72823c8f2a90cf6c50d6929c6d0217a1af8fb4409d462c2",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50811145977",
+     "runId": "50813787056",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6245,7 +6245,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50811145977",
+     "runId": "50813787056",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6253,7 +6253,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
+     "sourceRevision": "3c1ac6c475f95d6cff46ec7cdb36de0a832496d9",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6262,17 +6262,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "621100e23dbc5c488c39527135b4b7a299dfce041cfc31ff330576305fd10b63",
-       "84dd4dd37408cf9e2827d3d0ae19ff8a6ae145704cc8e65981345f02a7b4fa45",
-       "bb4caa0d648626cef72823c8f2a90cf6c50d6929c6d0217a1af8fb4409d462c2"
+       "ba6e8e9b0863e3e54406be61131e7624a1767208b6a5593180f6041d14e9138c",
+       "3ca025342b22782c91a1e015fa7ed4add20e0b5cbfd18025a9bd7b90e04016da",
+       "55cc64c762971293c870e9a8c21f99bfffa90c9974b0f64543fd3fba86ff5f20"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "621100e23dbc5c488c39527135b4b7a299dfce041cfc31ff330576305fd10b63",
-      "84dd4dd37408cf9e2827d3d0ae19ff8a6ae145704cc8e65981345f02a7b4fa45",
-      "bb4caa0d648626cef72823c8f2a90cf6c50d6929c6d0217a1af8fb4409d462c2"
+      "ba6e8e9b0863e3e54406be61131e7624a1767208b6a5593180f6041d14e9138c",
+      "3ca025342b22782c91a1e015fa7ed4add20e0b5cbfd18025a9bd7b90e04016da",
+      "55cc64c762971293c870e9a8c21f99bfffa90c9974b0f64543fd3fba86ff5f20"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6290,17 +6290,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "621100e23dbc5c488c39527135b4b7a299dfce041cfc31ff330576305fd10b63",
+       "sha256": "ba6e8e9b0863e3e54406be61131e7624a1767208b6a5593180f6041d14e9138c",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "84dd4dd37408cf9e2827d3d0ae19ff8a6ae145704cc8e65981345f02a7b4fa45",
+       "sha256": "3ca025342b22782c91a1e015fa7ed4add20e0b5cbfd18025a9bd7b90e04016da",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "bb4caa0d648626cef72823c8f2a90cf6c50d6929c6d0217a1af8fb4409d462c2",
+       "sha256": "55cc64c762971293c870e9a8c21f99bfffa90c9974b0f64543fd3fba86ff5f20",
        "bytes": 277258
       }
      ],
@@ -125204,24 +125204,39 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "50812711693",
-   "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
+   "runId": "50814687157",
+   "sourceRevision": "176a98469036d8fcf0fb64988966424e59ddab08",
    "missingLandmarkKeys": [
-    "Town/amsterdam_landmark_full"
+    "Town/istanbul_landmark_full",
+    "Town/nagasaki_landmark_full"
    ],
    "missingAssetKeys": [
-    "Town/amsterdam_bld_bakery",
-    "Town/amsterdam_bld_dock_shed",
-    "Town/amsterdam_bld_guild_row",
-    "Town/amsterdam_bld_lighthouse",
-    "Town/amsterdam_bld_market_stalls",
-    "Town/amsterdam_bld_school",
-    "Town/amsterdam_bld_temple",
-    "Town/amsterdam_bld_town_hall",
-    "Town/amsterdam_bld_warehouse",
-    "Town/amsterdam_house_1",
-    "Town/amsterdam_landmark_full",
-    "Town/amsterdam_workshop_cheese"
+    "Town/istanbul_bld_bakery",
+    "Town/istanbul_bld_dock_shed",
+    "Town/istanbul_bld_guild_row",
+    "Town/istanbul_bld_lighthouse",
+    "Town/istanbul_bld_market_stalls",
+    "Town/istanbul_bld_school",
+    "Town/istanbul_bld_temple",
+    "Town/istanbul_bld_town_hall",
+    "Town/istanbul_bld_warehouse",
+    "Town/istanbul_house_1",
+    "Town/istanbul_house_2",
+    "Town/istanbul_landmark_full",
+    "Town/istanbul_workshop_silk",
+    "Town/nagasaki_bld_bakery",
+    "Town/nagasaki_bld_dock_shed",
+    "Town/nagasaki_bld_guild_row",
+    "Town/nagasaki_bld_lighthouse",
+    "Town/nagasaki_bld_market_stalls",
+    "Town/nagasaki_bld_school",
+    "Town/nagasaki_bld_temple",
+    "Town/nagasaki_bld_town_hall",
+    "Town/nagasaki_bld_warehouse",
+    "Town/nagasaki_house_1",
+    "Town/nagasaki_house_2",
+    "Town/nagasaki_landmark_full",
+    "Town/nagasaki_workshop_copper"
    ],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
@@ -130061,43 +130076,58 @@
    "knownSourceHashes": 2391
   },
   "sceneDatasetSources": {
-   "japan_house_1": "NO_CC0_DATASET_MATCH",
-   "korea_house_1": "NO_CC0_DATASET_MATCH",
-   "italy_house_1": "NO_CC0_DATASET_MATCH"
+   "tropic_house_1": "NO_CC0_DATASET_MATCH",
+   "ottoman_house_1": "NO_CC0_DATASET_MATCH",
+   "seasia_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "50813787056",
+   "runId": "50816617890",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "50812711693",
-    "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
+    "runId": "50814687157",
+    "sourceRevision": "176a98469036d8fcf0fb64988966424e59ddab08",
     "missingLandmarkKeys": [
-     "Town/amsterdam_landmark_full"
+     "Town/istanbul_landmark_full",
+     "Town/nagasaki_landmark_full"
     ],
     "missingAssetKeys": [
-     "Town/amsterdam_bld_bakery",
-     "Town/amsterdam_bld_dock_shed",
-     "Town/amsterdam_bld_guild_row",
-     "Town/amsterdam_bld_lighthouse",
-     "Town/amsterdam_bld_market_stalls",
-     "Town/amsterdam_bld_school",
-     "Town/amsterdam_bld_temple",
-     "Town/amsterdam_bld_town_hall",
-     "Town/amsterdam_bld_warehouse",
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_landmark_full",
-     "Town/amsterdam_workshop_cheese"
+     "Town/istanbul_bld_bakery",
+     "Town/istanbul_bld_dock_shed",
+     "Town/istanbul_bld_guild_row",
+     "Town/istanbul_bld_lighthouse",
+     "Town/istanbul_bld_market_stalls",
+     "Town/istanbul_bld_school",
+     "Town/istanbul_bld_temple",
+     "Town/istanbul_bld_town_hall",
+     "Town/istanbul_bld_warehouse",
+     "Town/istanbul_house_1",
+     "Town/istanbul_house_2",
+     "Town/istanbul_landmark_full",
+     "Town/istanbul_workshop_silk",
+     "Town/nagasaki_bld_bakery",
+     "Town/nagasaki_bld_dock_shed",
+     "Town/nagasaki_bld_guild_row",
+     "Town/nagasaki_bld_lighthouse",
+     "Town/nagasaki_bld_market_stalls",
+     "Town/nagasaki_bld_school",
+     "Town/nagasaki_bld_temple",
+     "Town/nagasaki_bld_town_hall",
+     "Town/nagasaki_bld_warehouse",
+     "Town/nagasaki_house_1",
+     "Town/nagasaki_house_2",
+     "Town/nagasaki_landmark_full",
+     "Town/nagasaki_workshop_copper"
     ],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "japan_house_1": "NO_CC0_DATASET_MATCH",
-    "korea_house_1": "NO_CC0_DATASET_MATCH",
-    "italy_house_1": "NO_CC0_DATASET_MATCH"
+    "tropic_house_1": "NO_CC0_DATASET_MATCH",
+    "ottoman_house_1": "NO_CC0_DATASET_MATCH",
+    "seasia_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
