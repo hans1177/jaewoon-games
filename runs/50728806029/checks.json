@@ -1,21 +1,21 @@
 {
-  "runId": "49915414824",
+  "runId": "50728806029",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
-  "scriptSha256": "f17a8e43f2a50f056ac7fa02a36c6c26d7fcf7b907af27e399d3d1e4cfc46d2f",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-japan-02-wardrobe-photos.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
-  "result": "PASS",
+  "sourceRevision": "048a98a9ba171a9e450d9501f2c8e71bed673798",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-49915414824",
+    "name": "studio-frames-50728806029",
     "retentionDays": 1,
-    "runId": "49915414824"
+    "runId": "50728806029"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "5d16c7233808c2e8640464f4e0d1ac13460d3048",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
     "plannedSteps": 10,
     "completedSteps": 10,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
+    "sourceRevision": "048a98a9ba171a9e450d9501f2c8e71bed673798",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -402,40 +402,40 @@
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 4,
-      "type": "capture",
-      "name": "holes_lisbon_port",
-      "status": "PASS",
-      "screenshots": [
-        "holes_lisbon_port-0.jpg"
-      ]
-    },
-    {
-      "step": 5,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 6,
+      "step": 4,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "capture",
+      "name": "japan_02_front_full_body",
+      "status": "PASS",
+      "screenshots": [
+        "japan_02_front_full_body-0.jpg"
+      ]
     },
     {
       "step": 7,
@@ -446,43 +446,57 @@
     },
     {
       "step": 8,
-      "type": "capture",
-      "name": "holes_ground_scan",
-      "status": "PASS",
-      "screenshots": [
-        "holes_ground_scan-0.jpg"
-      ]
-    },
-    {
-      "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "capture",
+      "name": "japan_02_head_and_hands",
+      "status": "PASS",
+      "screenshots": [
+        "japan_02_head_and_hands-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "holes_ground_scan-0.jpg",
-      "sha256": "12803d3786d37e56ebad617f841432a184635404ec009355b6b24a0fbae450be",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 735,
-      "baseline": null,
+      "name": "japan_02_front_full_body-0.jpg",
+      "sha256": "d4682df093b8f21137f7bee8294400988a75d19b672c2705c6b26f46c2c08a20",
+      "comparison": "CHANGED_BYTES",
+      "width": 848,
+      "height": 395,
+      "baseline": {
+        "runId": "50726042550",
+        "name": "japan_02_front_full_body-0.jpg",
+        "sha256": "c1f43d39544fba7debce535a716281e58daf7286b64a7b8328852614c239ae54",
+        "width": 848,
+        "height": 395,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50726042550"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49915414824"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728806029"
     },
     {
-      "name": "holes_lisbon_port-0.jpg",
-      "sha256": "ed1f5228c7988ab27ffd57a7b0b2bc42120cfbfd07ff3be5310b64fb66f0f99c",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 735,
-      "baseline": null,
+      "name": "japan_02_head_and_hands-0.jpg",
+      "sha256": "6fea99606340b8ec57a729a848e4da0b8c1209663b2f4168b2a4019968804f05",
+      "comparison": "CHANGED_BYTES",
+      "width": 848,
+      "height": 395,
+      "baseline": {
+        "runId": "50726042550",
+        "name": "japan_02_head_and_hands-0.jpg",
+        "sha256": "153ffa84cdeec8cc7ebed037c5e12a3816283fbbed453f33391e1742728e3fdf",
+        "width": 848,
+        "height": 395,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50726042550"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/49915414824"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728806029"
     }
   ],
   "screenshotFrameAudit": {
@@ -493,22 +507,22 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "holes_ground_scan-0.jpg",
-        "bytes": 307939,
-        "width": 1666,
-        "height": 735,
+        "name": "japan_02_front_full_body-0.jpg",
+        "bytes": 112569,
+        "width": 848,
+        "height": 395,
         "status": "PASS"
       },
       {
-        "name": "holes_lisbon_port-0.jpg",
-        "bytes": 449053,
-        "width": 1666,
-        "height": 735,
+        "name": "japan_02_head_and_hands-0.jpg",
+        "bytes": 101551,
+        "width": 848,
+        "height": 395,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "49701379685"
+  "previousRunId": "50726042550"
 }

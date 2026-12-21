@@ -58,6 +58,33 @@
       "path": "runs/50728005358"
     },
     {
+      "runId": "50728806029",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-japan-02-wardrobe-photos.json",
+      "portBatch": null,
+      "at": "2026-12-21T04:37:47.189Z",
+      "sourceRevision": "048a98a9ba171a9e450d9501f2c8e71bed673798",
+      "captureArtifact": {
+        "name": "studio-frames-50728806029",
+        "retentionDays": 1,
+        "runId": "50728806029"
+      },
+      "result": "FAIL",
+      "frames": 2,
+      "changedFrames": 2,
+      "summary": {
+        "plannedSteps": 10,
+        "completedSteps": 10,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 2,
+        "abortedEarly": false
+      },
+      "path": "runs/50728806029"
+    },
+    {
       "runId": "50728727971",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
@@ -191,33 +218,6 @@
         "abortedEarly": false
       },
       "path": "runs/49951982668"
-    },
-    {
-      "runId": "49915414824",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
-      "portBatch": null,
-      "at": "2026-12-16T22:04:17.891Z",
-      "sourceRevision": "a00c7e11a1d8234e6b1e7232aad91da556bec149",
-      "captureArtifact": {
-        "name": "studio-frames-49915414824",
-        "retentionDays": 1,
-        "runId": "49915414824"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 10,
-        "completedSteps": 10,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/49915414824"
     },
     {
       "runId": "49709476403",
