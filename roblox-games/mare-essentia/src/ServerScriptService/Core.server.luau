@@ -197,6 +197,7 @@ local CAPTAIN_WEARABLE_NATIONS = {
 }
 local CAPTAIN_SEPARATE_SLOTS = {
 	{ suffix = "hair", name = "CaptainHair", attachments = { HairAttachment = true } },
+	{ suffix = "beard", name = "CaptainBeard" },
 	{ suffix = "hat", name = "CaptainHat", attachments = { HatAttachment = true, HairAttachment = true } },
 	{ suffix = "accessory", name = "CaptainAccessory", attachments = { NeckAttachment = true, BodyFrontAttachment = true, WaistFrontAttachment = true, WaistCenterAttachment = true, LeftCollarAttachment = true, RightCollarAttachment = true } },
 	{ suffix = "shoe_left", name = "CaptainLeftShoe", attachments = { LeftFootAttachment = true }, shoe = true },
@@ -529,6 +530,7 @@ end
 
 local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe)
 	local roomHair = D.MareWardrobe.roomChoice("hair", wardrobe and wardrobe.roomHair)
+	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
 	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
 	local sharedHairMounted = false
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
@@ -541,7 +543,12 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		end
 		local isHair = slot.suffix == "hair"
 		-- Reuse the original resident model; don't remove the old piece before the new welds are verified.
-		local room = if isHair then roomHair elseif roomAccessory and roomAccessory.slot == slot.suffix then roomAccessory else nil
+		local room = if isHair then roomHair elseif slot.suffix == "beard" then roomBeard
+			elseif roomAccessory and roomAccessory.slot == slot.suffix then roomAccessory else nil
+		if slot.suffix == "beard" and not room then
+			if old then old:Destroy() end
+			continue
+		end
 		if room and character:GetAttribute("MareOfficialRigJoints") == 52 then
 			local fitted
 			if D.MareWardrobe.roomModelMounted(old, character, D.AssetIds, room) then fitted = old
@@ -549,7 +556,8 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local people = library and library:FindFirstChild("People")
 				local copy = D.MareWardrobe.fitRoomModel(character, people, D.AssetIds, room, slot.name,
-					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles })
+					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
+						fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic })
 				if copy then
 					copy.Parent = character
 					if D.MareWardrobe.roomModelMounted(copy, character, D.AssetIds, room) then fitted = copy else copy:Destroy() end
@@ -564,6 +572,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				continue
 			end
 		end
+		if slot.suffix == "beard" then continue end -- preserve the previous beard if the replacement is unavailable
 		local key = if isHair then character:GetAttribute("MareSharedHairKey") else "captain_" .. (nationId or "none") .. "_" .. slot.suffix
 		if not key then
 			if isHair and old then old:Destroy() end
@@ -754,6 +763,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 			if piece and piece:GetAttribute("MareCaptainSlot") == true then piece:Destroy() end
 		end
 		character:SetAttribute("CaptainSevilleV33Pilot", nil)
+		character:SetAttribute("MareSevilleOutfitStyle", nil)
 		character:SetAttribute("CaptainPortraitLook", nil)
 		character:SetAttribute("CaptainDesiredSource", nil)
 		character:SetAttribute("CaptainDesiredAsset", nil)
@@ -815,11 +825,17 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 				"activePortrait",portrait,"gender",gender,"sourceKey",sourceKey,"assetId",sourceId,"reason",reason)
 		end
 	end
-	-- Use the same registered body for Seville starter portraits; equipped outfits and other ports keep their existing flow.
-	character:SetAttribute("CaptainSevilleV33Pilot", if sevilleV37RuntimePlace()
+	-- The regional kit and its optional finish follow the wardrobe, not the portrait.
+	local sevillePilot = sevilleV37RuntimePlace()
 		and D.AssetIds["People/captain_source_spain_v37"] == 87425917944754
-		and nationId == "spain" and nation and state.portId == nation.startPort
-		and v2Nation == "spain" and v2Index and not chosenWardrobe then true else nil)
+		and nationId == "spain" and nation and state.portId == nation.startPort and not chosenWardrobe
+	local style = D.MareWardrobe.SevilleDoublet
+	character:SetAttribute("CaptainSevilleV33Pilot", if sevillePilot then true else nil)
+	local chosenStyle = state.wardrobe and state.wardrobe.roomOutfit
+	-- Preserve the already shipped appearance for old saves until a style is chosen.
+	local legacySoft = chosenStyle == nil and v2Nation == "spain" and (v2Index == "01" or v2Index == "03")
+	character:SetAttribute("MareSevilleOutfitStyle", if sevillePilot
+		and (chosenStyle == style.key or legacySoft) and D.AssetIds["People/" .. style.source] == style.asset then style.key else nil)
 	if chosenWardrobe then
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
@@ -1797,19 +1813,21 @@ local function onInvoke(player, action, payload)
 	if action == "SetCaptainRoomStyle" then
 		-- Only the owner's established captain, exact free cosmetic keys, and the existing save.
 		local function roomReply(ok, message)
-			return { ok = ok, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) }
+			return { ok = ok, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe, state.nationId == "spain" and state.portId == D.Ports.Nations.spain.startPort) }
 		end
 		local captain = state.captain
 		local localFit = game.GameId == 0 and game:GetService("RunService"):IsStudio()
-		if not captain or captain.step ~= "done" or not captain.portrait
+		if not captain or S.Intro.step(state) ~= "done" or not captain.portrait
 			or (not session.canSave and not localFit) or session.saveSuperseded or session.closing then
 			return roomReply(false, "저장할 수 있는 선장으로 접속한 뒤 선택해 주세요.")
 		end
 		local category = payload.category
-		local field = if category == "hair" then "roomHair" elseif category == "sharedAccessory" then "roomAccessory" else nil
+		local field = D.MareWardrobe.roomField(category)
 		local key = payload.key
 		local choice = D.MareWardrobe.roomChoice(category, key)
-		if not field or (not choice and key ~= "default") then return roomReply(false, "등록된 꾸미기만 선택할 수 있어요.") end
+		if not field or (category ~= "outfit" and not choice and key ~= "default") then
+			return roomReply(false, "등록된 꾸미기만 선택할 수 있어요.")
+		end
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if not humanoid or not character.Parent or humanoid.RigType ~= Enum.HumanoidRigType.R15
@@ -1817,6 +1835,38 @@ local function onInvoke(player, action, payload)
 			return roomReply(false, "선장의 블록 몸체가 준비된 뒤 선택해 주세요.")
 		end
 		local wardrobe = state.wardrobe or { owned = {} }
+		if category == "outfit" then
+			local style = D.MareWardrobe.SevilleDoublet
+			if state.nationId ~= "spain" or state.portId ~= D.Ports.Nations.spain.startPort then
+				return roomReply(false, "세비야 선장실에서 고를 수 있는 지역 복장이에요.")
+			end
+			if key ~= "default" then
+				if key ~= style.key or D.MareWardrobe.selected(wardrobe)
+					or character:GetAttribute("CaptainSevilleV33Pilot") ~= true then
+					return roomReply(false, "기본 지역 복장으로 돌아간 뒤 선택해 주세요.")
+				end
+				local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
+				local people = shelf and shelf:FindFirstChild("People")
+				local original = people and people:FindFirstChild(style.source)
+				if D.AssetIds["People/" .. style.source] ~= style.asset or not original or not original:IsA("Model") then
+					return roomReply(false, "등록 복장이 아직 준비되지 않았어요.")
+				end
+			end
+			local before = wardrobe.roomOutfit
+			local previousStyle = character:GetAttribute("MareSevilleOutfitStyle")
+			local desired = if key == "default" then nil else style.key
+			state.wardrobe = wardrobe
+			wardrobe.roomOutfit = desired or D.MareWardrobe.SevilleBaseStyle
+			-- The existing client fitter replaces only the regional garment after readiness checks.
+			character:SetAttribute("MareSevilleOutfitStyle", desired)
+			if player.Character ~= character then
+				wardrobe.roomOutfit = before
+				character:SetAttribute("MareSevilleOutfitStyle", previousStyle)
+				return roomReply(false, "선장이 다시 나타난 뒤 선택해 주세요.")
+			end
+			if session.canSave and before ~= wardrobe.roomOutfit then session.dirty = true end
+			return roomReply(true, if desired then "복장 스타일을 골랐어요. 불러오지 못하면 기본 복장을 유지해요." else "기본 지역 복장으로 돌아가요.")
+		end
 		local other = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe.roomAccessory)
 		if choice and ((category == "hair" and other and other.slot == "hat")
 			or (choice.slot == "hat" and wardrobe.roomHair)) then
@@ -1831,7 +1881,7 @@ local function onInvoke(player, action, payload)
 		wardrobe[field] = choice and choice.key or nil
 		local ok = pcall(applyCaptainAppearance, player, character, true)
 		local function hasChoice(item)
-			local piece = character:FindFirstChild(if item.slot == "hair" then "CaptainHair" elseif item.slot == "hat" then "CaptainHat" else "CaptainAccessory")
+			local piece = character:FindFirstChild(D.MareWardrobe.roomSlotName(item))
 			return D.MareWardrobe.roomModelMounted(piece, character, D.AssetIds, item)
 		end
 		local previous = D.MareWardrobe.roomChoice(category, old)
@@ -1907,7 +1957,7 @@ local function onInvoke(player, action, payload)
 		local function wardrobeReply(success, message)
 			-- The general reply() advances markets, diplomacy and pending scenes.
 			-- A wearable operation returns only the owner-safe cosmetic snapshot.
-			return { ok = success, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) }
+			return { ok = success, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe, state.nationId == "spain" and state.portId == D.Ports.Nations.spain.startPort) }
 		end
 		local id = type(payload) == "table" and payload.id or nil
 		local ok, reason = D.MareWardrobe.requireOwned(state.wardrobe, id, D.AssetIds)
@@ -2181,7 +2231,7 @@ do
 			if not nation or not player.Character then continue end
 			local family = ({ korea = "joseon", china = "ming", japan = "edo" })[nation]
 			if player.Character:GetAttribute("MareSharedHairKey") == assetName
-				or (state.wardrobe and (state.wardrobe.roomHair == assetName or state.wardrobe.roomAccessory == assetName))
+				or (state.wardrobe and (state.wardrobe.roomHair == assetName or state.wardrobe.roomBeard == assetName or state.wardrobe.roomAccessory == assetName))
 				or D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
 				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
