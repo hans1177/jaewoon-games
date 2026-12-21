@@ -1,115 +1,160 @@
 {
- "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
+ "sourceRevision": "a91dcfb901d6701b6dfa05ea378855e7f938a16f",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+   "out": "bound\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+   "out": "KIT_POLL carronade ready=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "KIT_POLL carronade ready=true\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+   "out": "KIT_BUILT carronade\ntext"
   },
   {
    "step": 6,
    "ctx": "Client",
-   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+   "out": "KIT_RESULT carronade key=galleon:carronade:3 parts=37 guns=36 plates=1 hidden=1 gun=0.44x0.59x0.47 ship=52.0x44.5x19.8\ntext"
   },
   {
    "step": 7,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "SHOT\ntext"
   },
   {
-   "step": 8,
-   "ctx": "Client",
-   "out": "ROOM look-curls-copper sharedAccessory=true(이 테스트의 기본 외형으로 돌아갔어요.) hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(구릿빛으로 염색했어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=hair_court_curls/dye_copper BEARD=hair_beard_curly/dye_copper HAT=-\ntext"
+   "step": 9,
+   "capture": "galleon-carronade-p3-side",
+   "files": 1
   },
   {
    "step": 10,
-   "capture": "room-look-curls-copper",
-   "files": 1
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
   },
   {
-   "step": 11,
-   "ctx": "Client",
-   "out": "ROOM look-long-snow hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(백발으로 염색했어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=hair_long/dye_snow BEARD=hair_beard_long/dye_snow HAT=-\ntext"
+   "step": 12,
+   "capture": "galleon-carronade-p3-other",
+   "files": 1
   },
   {
    "step": 13,
-   "capture": "room-look-long-snow",
-   "files": 1
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
   },
   {
-   "step": 14,
-   "ctx": "Client",
-   "out": "ROOM look-buns-honey beard=true(이 테스트의 기본 외형으로 돌아갔어요.) hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(꿀빛 금발으로 염색했어요.) HAIR=hair_buns/dye_honey BEARD=- HAT=-\ntext"
+   "step": 15,
+   "capture": "galleon-carronade-p3-gun",
+   "files": 1
   },
   {
    "step": 16,
-   "capture": "room-look-buns-honey",
-   "files": 1
+   "ctx": "Client",
+   "out": "KIT_POLL culverin ready=true\ntext"
   },
   {
    "step": 17,
    "ctx": "Client",
-   "out": "ROOM look-braid-ebony hair=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) hairColor=true(흑단으로 염색했어요.) HAIR=hair_side_braid/dye_ebony BEARD=- HAT=-\ntext"
+   "out": "KIT_POLL culverin ready=true\ntext"
   },
   {
-   "step": 19,
-   "capture": "room-look-braid-ebony",
-   "files": 1
+   "step": 18,
+   "ctx": "Client",
+   "out": "KIT_BUILT culverin\ntext"
   },
   {
    "step": 20,
    "ctx": "Client",
-   "out": "ROOM look-tricorn hair=true(이 테스트의 기본 외형으로 돌아갔어요.) hairColor=true(원래 머리색으로 돌아갔어요.) beard=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_europe_tricorn/\ntext"
+   "out": "KIT_RESULT culverin key=galleon:culverin:2 parts=37 guns=36 plates=1 hidden=1 gun=0.32x0.32x1.34 ship=52.0x44.5x19.8\ntext"
   },
   {
-   "step": 22,
-   "capture": "room-look-tricorn",
-   "files": 1
+   "step": 21,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
   },
   {
    "step": 23,
-   "ctx": "Client",
-   "out": "ROOM look-feather sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_feather_hat/\ntext"
+   "capture": "galleon-culverin-p2-side",
+   "files": 1
   },
   {
-   "step": 25,
-   "capture": "room-look-feather",
-   "files": 1
+   "step": 24,
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
   },
   {
    "step": 26,
-   "ctx": "Client",
-   "out": "ROOM look-gat sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_korea_gat/\ntext"
+   "capture": "galleon-culverin-p2-other",
+   "files": 1
   },
   {
-   "step": 28,
-   "capture": "room-look-gat",
-   "files": 1
+   "step": 27,
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
   },
   {
    "step": 29,
+   "capture": "galleon-culverin-p2-gun",
+   "files": 1
+  },
+  {
+   "step": 30,
    "ctx": "Client",
-   "out": "ROOM look-turban sharedAccessory=true(이 테스트에서만 착용했어요. 저장하지 않았어요.) HAIR=- BEARD=hair_beard_split/ HAT=acc_ottoman_turban/\ntext"
+   "out": "KIT_POLL steam_gun ready=true\ntext"
   },
   {
    "step": 31,
-   "capture": "room-look-turban",
-   "files": 1
+   "ctx": "Client",
+   "out": "KIT_POLL steam_gun ready=true\ntext"
   },
   {
    "step": 32,
    "ctx": "Client",
-   "out": "ROOM_RESET ok\ntext"
+   "out": "KIT_BUILT steam_gun\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "KIT_RESULT steam_gun key=galleon:steam_gun:1 parts=37 guns=36 plates=1 hidden=1 gun=0.91x0.39x0.86 ship=52.0x44.5x19.8\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "galleon-steam_gun-p1-side",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "galleon-steam_gun-p1-other",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "galleon-steam_gun-p1-gun",
+   "files": 1
   }
  ],
  "errors": [],
@@ -118,167 +163,222 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35006
+   "elapsedMs": 35011
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 13508
+   "elapsedMs": 85
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 33967
+   "elapsedMs": 27374
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 12002
+   "type": "luau",
+   "elapsedMs": 60
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 1596
+   "elapsedMs": 11715
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 3007
+   "elapsedMs": 6001
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 117
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 2196
+   "elapsedMs": 83
   },
   {
    "step": 8,
-   "type": "luau",
-   "elapsedMs": 6945
+   "type": "wait",
+   "elapsedMs": 804
   },
   {
    "step": 9,
-   "type": "wait",
-   "elapsedMs": 1205
+   "type": "capture",
+   "elapsedMs": 1502
   },
   {
    "step": 10,
-   "type": "capture",
-   "elapsedMs": 1674
+   "type": "luau",
+   "elapsedMs": 71
   },
   {
    "step": 11,
-   "type": "luau",
-   "elapsedMs": 5244
+   "type": "wait",
+   "elapsedMs": 813
   },
   {
    "step": 12,
-   "type": "wait",
-   "elapsedMs": 1212
+   "type": "capture",
+   "elapsedMs": 1265
   },
   {
    "step": 13,
-   "type": "capture",
-   "elapsedMs": 1993
+   "type": "luau",
+   "elapsedMs": 124
   },
   {
    "step": 14,
-   "type": "luau",
-   "elapsedMs": 5105
+   "type": "wait",
+   "elapsedMs": 801
   },
   {
    "step": 15,
-   "type": "wait",
-   "elapsedMs": 1205
+   "type": "capture",
+   "elapsedMs": 1816
   },
   {
    "step": 16,
-   "type": "capture",
-   "elapsedMs": 1719
+   "type": "luau",
+   "elapsedMs": 117
   },
   {
    "step": 17,
    "type": "luau",
-   "elapsedMs": 4230
+   "elapsedMs": 98
   },
   {
    "step": 18,
-   "type": "wait",
-   "elapsedMs": 1211
+   "type": "luau",
+   "elapsedMs": 6434
   },
   {
    "step": 19,
-   "type": "capture",
-   "elapsedMs": 2030
+   "type": "wait",
+   "elapsedMs": 6008
   },
   {
    "step": 20,
    "type": "luau",
-   "elapsedMs": 6688
+   "elapsedMs": 124
   },
   {
    "step": 21,
-   "type": "wait",
-   "elapsedMs": 1202
+   "type": "luau",
+   "elapsedMs": 134
   },
   {
    "step": 22,
-   "type": "capture",
-   "elapsedMs": 2231
+   "type": "wait",
+   "elapsedMs": 810
   },
   {
    "step": 23,
-   "type": "luau",
-   "elapsedMs": 3034
+   "type": "capture",
+   "elapsedMs": 1452
   },
   {
    "step": 24,
-   "type": "wait",
-   "elapsedMs": 1205
+   "type": "luau",
+   "elapsedMs": 255
   },
   {
    "step": 25,
-   "type": "capture",
-   "elapsedMs": 1752
+   "type": "wait",
+   "elapsedMs": 801
   },
   {
    "step": 26,
-   "type": "luau",
-   "elapsedMs": 2513
+   "type": "capture",
+   "elapsedMs": 2067
   },
   {
    "step": 27,
-   "type": "wait",
-   "elapsedMs": 1213
+   "type": "luau",
+   "elapsedMs": 99
   },
   {
    "step": 28,
-   "type": "capture",
-   "elapsedMs": 2670
+   "type": "wait",
+   "elapsedMs": 800
   },
   {
    "step": 29,
-   "type": "luau",
-   "elapsedMs": 2913
+   "type": "capture",
+   "elapsedMs": 1277
   },
   {
    "step": 30,
-   "type": "wait",
-   "elapsedMs": 1212
+   "type": "luau",
+   "elapsedMs": 405
   },
   {
    "step": 31,
-   "type": "capture",
-   "elapsedMs": 2061
+   "type": "luau",
+   "elapsedMs": 499
   },
   {
    "step": 32,
    "type": "luau",
-   "elapsedMs": 3610
+   "elapsedMs": 11151
+  },
+  {
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 6011
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 157
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 135
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 802
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 1588
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 112
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 813
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1724
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 93
+  },
+  {
+   "step": 42,
+   "type": "wait",
+   "elapsedMs": 803
+  },
+  {
+   "step": 43,
+   "type": "capture",
+   "elapsedMs": 854
   }
  ],
  "consoleCapture": {
@@ -288,227 +388,293 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 33,
-  "completedSteps": 33,
+  "plannedSteps": 44,
+  "completedSteps": 44,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 8,
-  "capturedFrames": 8,
+  "plannedFrames": 9,
+  "capturedFrames": 9,
   "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-21688",
-  "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
-  "startedAt": "2026-12-21T15:13:02.011Z",
-  "endedAt": "2026-12-21T15:15:50.189Z",
-  "durationSeconds": 168.45,
+  "recordingId": "studio-window-17896",
+  "sourceRevision": "a91dcfb901d6701b6dfa05ea378855e7f938a16f",
+  "startedAt": "2026-12-21T15:29:11.700Z",
+  "endedAt": "2026-12-21T15:31:25.686Z",
+  "durationSeconds": 133.85,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "67100/3369",
-  "bytes": 11391858,
-  "sha256": "517b6917687b8a1213c76c34b4326b0c64c41c75ab1b67630816d2f5746bb3ac",
+  "frameRate": "53060/2677",
+  "bytes": 15735153,
+  "sha256": "aaa5ba6dd6d895bee30b66395fdb7da0f0d2c35ff5237a5b84ea601697993a4f",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.734
+    "seconds": 0.718
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.74
+    "seconds": 35.729
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 49.248
+    "seconds": 35.814
    },
    {
     "step": 3,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 83.215
+    "seconds": 63.188
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 95.217
+    "seconds": 63.248
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 96.813
+    "seconds": 74.963
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 99.82
+    "seconds": 80.964
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 99.9
+    "seconds": 81.081
    },
    {
     "step": 8,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 102.1
+    "seconds": 81.167
    },
    {
     "step": 9,
-    "type": "wait",
-    "name": "",
-    "seconds": 109.045
+    "type": "capture",
+    "name": "galleon-carronade-p3-side",
+    "seconds": 81.971
    },
    {
     "step": 10,
-    "type": "capture",
-    "name": "room-look-curls-copper",
-    "seconds": 110.25
+    "type": "luau",
+    "name": "",
+    "seconds": 83.473
    },
    {
     "step": 11,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 111.924
+    "seconds": 83.544
    },
    {
     "step": 12,
-    "type": "wait",
-    "name": "",
-    "seconds": 117.168
+    "type": "capture",
+    "name": "galleon-carronade-p3-other",
+    "seconds": 84.357
    },
    {
     "step": 13,
-    "type": "capture",
-    "name": "room-look-long-snow",
-    "seconds": 118.38
+    "type": "luau",
+    "name": "",
+    "seconds": 85.622
    },
    {
     "step": 14,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 120.373
+    "seconds": 85.746
    },
    {
     "step": 15,
-    "type": "wait",
-    "name": "",
-    "seconds": 125.478
+    "type": "capture",
+    "name": "galleon-carronade-p3-gun",
+    "seconds": 86.547
    },
    {
     "step": 16,
-    "type": "capture",
-    "name": "room-look-buns-honey",
-    "seconds": 126.683
+    "type": "luau",
+    "name": "",
+    "seconds": 88.363
    },
    {
     "step": 17,
     "type": "luau",
     "name": "",
-    "seconds": 128.402
+    "seconds": 88.48
    },
    {
     "step": 18,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 132.632
+    "seconds": 88.578
    },
    {
     "step": 19,
-    "type": "capture",
-    "name": "room-look-braid-ebony",
-    "seconds": 133.843
+    "type": "wait",
+    "name": "",
+    "seconds": 95.012
    },
    {
     "step": 20,
     "type": "luau",
     "name": "",
-    "seconds": 135.873
+    "seconds": 101.02
    },
    {
     "step": 21,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 142.561
+    "seconds": 101.144
    },
    {
     "step": 22,
-    "type": "capture",
-    "name": "room-look-tricorn",
-    "seconds": 143.763
+    "type": "wait",
+    "name": "",
+    "seconds": 101.278
    },
    {
     "step": 23,
-    "type": "luau",
-    "name": "",
-    "seconds": 145.994
+    "type": "capture",
+    "name": "galleon-culverin-p2-side",
+    "seconds": 102.088
    },
    {
     "step": 24,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 149.028
+    "seconds": 103.54
    },
    {
     "step": 25,
-    "type": "capture",
-    "name": "room-look-feather",
-    "seconds": 150.233
+    "type": "wait",
+    "name": "",
+    "seconds": 103.795
    },
    {
     "step": 26,
-    "type": "luau",
-    "name": "",
-    "seconds": 151.985
+    "type": "capture",
+    "name": "galleon-culverin-p2-other",
+    "seconds": 104.596
    },
    {
     "step": 27,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 154.498
+    "seconds": 106.663
    },
    {
     "step": 28,
-    "type": "capture",
-    "name": "room-look-gat",
-    "seconds": 155.711
+    "type": "wait",
+    "name": "",
+    "seconds": 106.762
    },
    {
     "step": 29,
-    "type": "luau",
-    "name": "",
-    "seconds": 158.381
+    "type": "capture",
+    "name": "galleon-culverin-p2-gun",
+    "seconds": 107.562
    },
    {
     "step": 30,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 161.294
+    "seconds": 108.839
    },
    {
     "step": 31,
-    "type": "capture",
-    "name": "room-look-turban",
-    "seconds": 162.506
+    "type": "luau",
+    "name": "",
+    "seconds": 109.244
    },
    {
     "step": 32,
     "type": "luau",
     "name": "",
-    "seconds": 164.567
+    "seconds": 109.743
+   },
+   {
+    "step": 33,
+    "type": "wait",
+    "name": "",
+    "seconds": 120.894
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 126.905
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 127.062
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 127.197
+   },
+   {
+    "step": 37,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-side",
+    "seconds": 127.999
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 129.587
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 129.699
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-other",
+    "seconds": 130.512
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.236
+   },
+   {
+    "step": 42,
+    "type": "wait",
+    "name": "",
+    "seconds": 132.329
+   },
+   {
+    "step": 43,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-gun",
+    "seconds": 133.132
    }
   ],
   "backend": "studio-window-only",

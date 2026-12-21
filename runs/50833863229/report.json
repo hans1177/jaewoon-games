@@ -1,0 +1,692 @@
+{
+ "sourceRevision": "a91dcfb901d6701b6dfa05ea378855e7f938a16f",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "KIT_POLL carronade ready=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "KIT_POLL carronade ready=true\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "KIT_BUILT carronade\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "KIT_RESULT carronade key=galleon:carronade:3 parts=37 guns=36 plates=1 hidden=1 gun=0.44x0.59x0.47 ship=52.0x44.5x19.8\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "galleon-carronade-p3-side",
+   "files": 1
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
+  },
+  {
+   "step": 12,
+   "capture": "galleon-carronade-p3-other",
+   "files": 1
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "galleon-carronade-p3-gun",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "KIT_POLL culverin ready=true\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "KIT_POLL culverin ready=true\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "KIT_BUILT culverin\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "KIT_RESULT culverin key=galleon:culverin:2 parts=37 guns=36 plates=1 hidden=1 gun=0.32x0.32x1.34 ship=52.0x44.5x19.8\ntext"
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
+  },
+  {
+   "step": 23,
+   "capture": "galleon-culverin-p2-side",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
+  },
+  {
+   "step": 26,
+   "capture": "galleon-culverin-p2-other",
+   "files": 1
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "galleon-culverin-p2-gun",
+   "files": 1
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "KIT_POLL steam_gun ready=true\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "KIT_POLL steam_gun ready=true\ntext"
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "KIT_BUILT steam_gun\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "KIT_RESULT steam_gun key=galleon:steam_gun:1 parts=37 guns=36 plates=1 hidden=1 gun=0.91x0.39x0.86 ship=52.0x44.5x19.8\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "galleon-steam_gun-p1-side",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "galleon-steam_gun-p1-other",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "galleon-steam_gun-p1-gun",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35011
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 85
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 27374
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 60
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 11715
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 6001
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 117
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 804
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 1502
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 71
+  },
+  {
+   "step": 11,
+   "type": "wait",
+   "elapsedMs": 813
+  },
+  {
+   "step": 12,
+   "type": "capture",
+   "elapsedMs": 1265
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 124
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 801
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 1816
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 117
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 98
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 6434
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 6008
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 124
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 134
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 810
+  },
+  {
+   "step": 23,
+   "type": "capture",
+   "elapsedMs": 1452
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 255
+  },
+  {
+   "step": 25,
+   "type": "wait",
+   "elapsedMs": 801
+  },
+  {
+   "step": 26,
+   "type": "capture",
+   "elapsedMs": 2067
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 99
+  },
+  {
+   "step": 28,
+   "type": "wait",
+   "elapsedMs": 800
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 1277
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 405
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 499
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 11151
+  },
+  {
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 6011
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 157
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 135
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 802
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 1588
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 112
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 813
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1724
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 93
+  },
+  {
+   "step": 42,
+   "type": "wait",
+   "elapsedMs": 803
+  },
+  {
+   "step": 43,
+   "type": "capture",
+   "elapsedMs": 854
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 44,
+  "completedSteps": 44,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 9,
+  "capturedFrames": 9,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-17896",
+  "sourceRevision": "a91dcfb901d6701b6dfa05ea378855e7f938a16f",
+  "startedAt": "2026-12-21T15:29:11.700Z",
+  "endedAt": "2026-12-21T15:31:25.686Z",
+  "durationSeconds": 133.85,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "53060/2677",
+  "bytes": 15735153,
+  "sha256": "aaa5ba6dd6d895bee30b66395fdb7da0f0d2c35ff5237a5b84ea601697993a4f",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.718
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.729
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.814
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.188
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.248
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 74.963
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 80.964
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 81.081
+   },
+   {
+    "step": 8,
+    "type": "wait",
+    "name": "",
+    "seconds": 81.167
+   },
+   {
+    "step": 9,
+    "type": "capture",
+    "name": "galleon-carronade-p3-side",
+    "seconds": 81.971
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 83.473
+   },
+   {
+    "step": 11,
+    "type": "wait",
+    "name": "",
+    "seconds": 83.544
+   },
+   {
+    "step": 12,
+    "type": "capture",
+    "name": "galleon-carronade-p3-other",
+    "seconds": 84.357
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 85.622
+   },
+   {
+    "step": 14,
+    "type": "wait",
+    "name": "",
+    "seconds": 85.746
+   },
+   {
+    "step": 15,
+    "type": "capture",
+    "name": "galleon-carronade-p3-gun",
+    "seconds": 86.547
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.363
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.48
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.578
+   },
+   {
+    "step": 19,
+    "type": "wait",
+    "name": "",
+    "seconds": 95.012
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.02
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.144
+   },
+   {
+    "step": 22,
+    "type": "wait",
+    "name": "",
+    "seconds": 101.278
+   },
+   {
+    "step": 23,
+    "type": "capture",
+    "name": "galleon-culverin-p2-side",
+    "seconds": 102.088
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.54
+   },
+   {
+    "step": 25,
+    "type": "wait",
+    "name": "",
+    "seconds": 103.795
+   },
+   {
+    "step": 26,
+    "type": "capture",
+    "name": "galleon-culverin-p2-other",
+    "seconds": 104.596
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 106.663
+   },
+   {
+    "step": 28,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.762
+   },
+   {
+    "step": 29,
+    "type": "capture",
+    "name": "galleon-culverin-p2-gun",
+    "seconds": 107.562
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 108.839
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.244
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.743
+   },
+   {
+    "step": 33,
+    "type": "wait",
+    "name": "",
+    "seconds": 120.894
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 126.905
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 127.062
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 127.197
+   },
+   {
+    "step": 37,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-side",
+    "seconds": 127.999
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 129.587
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 129.699
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-other",
+    "seconds": 130.512
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.236
+   },
+   {
+    "step": 42,
+    "type": "wait",
+    "name": "",
+    "seconds": 132.329
+   },
+   {
+    "step": 43,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-gun",
+    "seconds": 133.132
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
