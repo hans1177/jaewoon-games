@@ -520,7 +520,8 @@ function J.collect(ctx,view)
 				openKind="firstWorkshop",complete=passed==4,teaser="런던의 첫 직물을 짜서 암스테르담 주문처에 납품하세요."})
 		end
 	end
-	local recipe, lessonDone = TavernRecipes.progress(view.tavernKitchen, here)
+	local kitchen = view.tavernKitchen
+	local recipe, lessonDone = TavernRecipes.progress(kitchen, here)
 	local lessonQuest = recipe and ctx.Quests.ById[recipe.questId]
 	if recipe and lessonQuest and lessonQuest.portId == here and normalPort(ctx, here) then
 		local titles = {"주점 주인에게 배우기", "첫 한 그릇 조리", "첫 손님에게 대접"}
@@ -540,8 +541,49 @@ function J.collect(ctx,view)
 			end
 			table.insert(stages,n)
 		end
-		add({key="tavern-recipe:"..here,name=recipe.dish.." · 주점 첫 수업",region="shared",category="research",
-			nodes=stages,openKind="tavernRecipe",teaser=lessonQuest.summary,complete=lessonDone==3})
+		-- Read-only continuation for Amsterdam's licensed paid kitchen (#20543); never cooks, serves or collects.
+		local permitQuestId = kitchen.permitQuestId
+		local permitQuest = type(permitQuestId)=="string" and ctx.Quests.ById[permitQuestId]
+		local amsterdamRunning = here=="amsterdam" and kitchen.portId=="amsterdam" and not kitchen.regional
+			and kitchen.phase=="running" and permitQuestId=="q_tavern_amsterdam_first_order" and permitQuest~=nil
+			and A.questStatus(view,permitQuestId,permitQuest)=="done"
+		local entryName = recipe.dish.." · 주점 첫 수업"
+		local entryTeaser = lessonQuest.summary
+		if amsterdamRunning then
+			local function nonNegInt(v)
+				return if type(v)=="number" and v==v and v>=0 and v<math.huge and v%1==0 then v else 0
+			end
+			local orderAvailable = kitchen.orderAvailable==true
+			local pendingRevenue = nonNegInt(kitchen.pendingRevenue)
+			local canCollect = kitchen.canCollect==true and pendingRevenue>0
+			local operatingXp = nonNegInt(kitchen.operatingXp)
+			local orderLine = if orderAvailable then "오늘 유료 주문 1건 가능" else "오늘 주문 마감"
+			local payoutLine = if canCollect then string.format("받을 매출 %d코인 수금 가능",pendingRevenue)
+				elseif pendingRevenue>0 then string.format("받을 매출 %d코인 (수금 조건 확인)",pendingRevenue)
+				else "받을 매출 0코인"
+			local orderStatus = if operatingXp>0 then "done" elseif orderAvailable then "available" else "active"
+			local orderNode = node(recipe.questId..":4",4,"첫 유료 주문",here,orderStatus,
+				string.format("%s · %s · 운영 경험치 %d",orderLine,payoutLine,operatingXp))
+			orderNode.goal = if operatingXp>0 then string.format("운영 경험치 %d · %s",operatingXp,orderLine)
+				elseif orderAvailable then "기존 주방 화면에서 수프를 준비해 오늘의 첫 유료 주문을 대접하세요."
+				else "오늘 주문은 마감됐어요. 주방 화면에서 현재 운영 상태를 확인하세요."
+			table.insert(stages,orderNode)
+			-- Server saves do not persist a first-collection flag, so never mark this ledger step done.
+			local ledgerStatus = if canCollect then "available" elseif pendingRevenue>0 or operatingXp>0 then "active" else "available"
+			local ledgerText = if canCollect then string.format("%s · %s · 운영 경험치 %d. 기존 주방 화면에서 매출을 확인하고 받을 수 있어요.",orderLine,payoutLine,operatingXp)
+				elseif pendingRevenue>0 then string.format("%s · %s · 운영 경험치 %d. 지금은 수금할 수 없어요. 코인 보유 한도 등 수금 조건을 주방 장부에서 확인하세요.",orderLine,payoutLine,operatingXp)
+				elseif operatingXp>0 then string.format("%s · 받을 매출 0코인 · 운영 경험치 %d. 수금 완료 이력은 별도로 기록되지 않아 주방 장부에서 확인하세요.",orderLine,operatingXp)
+				else string.format("%s · 받을 매출 0코인 · 운영 경험치 0. 아직 기록된 수금 가능 매출이 없어요.",orderLine)
+			local ledgerNode = node(recipe.questId..":5",5,"매출 장부",here,ledgerStatus,ledgerText)
+			ledgerNode.goal = if canCollect then string.format("주방 장부에서 받을 매출 %d코인을 확인하세요.",pendingRevenue)
+				elseif pendingRevenue>0 then "코인 보유 한도 등 수금 조건을 확인한 뒤 주방 장부에서 매출을 확인하세요."
+				else string.format("%s · 주방 장부에서 운영 상태를 확인하세요.",orderLine)
+			table.insert(stages,ledgerNode)
+			entryName = recipe.dish.." · 암스테르담 주방"
+			entryTeaser = "허가받은 암스테르담 주방의 오늘 유료 주문과 매출 장부를 확인하세요."
+		end
+		add({key="tavern-recipe:"..here,name=entryName,region="shared",category="research",
+			nodes=stages,openKind="tavernRecipe",teaser=entryTeaser,complete=lessonDone==3 and not amsterdamRunning})
 	end
 	local mineCase=view.stockholmIronEpisode
 	if mineCase and mineCase.id==IronEpisode.id and normalPort(ctx,IronEpisode.port) then
