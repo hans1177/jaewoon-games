@@ -2627,7 +2627,7 @@ jobs:
             if git ls-files --error-unmatch "$f" >/dev/null 2>&1 && git diff --quiet -- "$f"; then echo "SKIP_UNCHANGED $f"; continue; fi
             # 이미 검증을 마친 파일만 main의 원자적 등록 스냅샷에 포함한다.
             if [[ "$GITHUB_REF_NAME" == main ]]; then
-              verified_outputs+=("$f")
+              verified_outputs+=("$f" "$(git hash-object "$f")")
               continue
             fi
             # 기존 main 외 호출은 파일 단위 반영 절차를 변경하지 않는다.
@@ -2714,10 +2714,18 @@ jobs:
           def blob_id(data):
               return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
 
-          def load_outputs(paths):
+          def load_outputs(arguments):
               root = Path.cwd()
               out = {}
-              for name in dict.fromkeys(paths):
+              checked = {}
+              if len(arguments) % 2:
+                  raise Conflict("registration output path/hash pair is missing")
+              for name, verified in zip(arguments[::2], arguments[1::2]):
+                  object_id(verified)
+                  if name in checked and checked[name] != verified:
+                      raise Conflict("output changed during eligibility checks: " + name)
+                  checked[name] = verified
+              for name, verified in checked.items():
                   file = root / name
                   if (not name.startswith("roblox-games/mare-essentia/") or ".." in Path(name).parts
                           or file.is_symlink() or not file.is_file()
@@ -2732,6 +2740,8 @@ jobs:
                           raise Conflict("not a regular checked output: " + name)
                       object_id(original)
                   expected = blob_id(file.read_bytes())
+                  if expected != verified:
+                      raise Conflict("output changed after eligibility checks: " + name)
                   if original != expected:
                       out[name] = (file, mode, original, expected)
               return out
