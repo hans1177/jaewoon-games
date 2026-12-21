@@ -100,6 +100,12 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 - 이전 수정 원본 `Animals/zoo_crab_hermit` `5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42`
 
+- 이전 수정 원본 `Animals/camel` `81a05d4f3e5bb9678f9d88d92c03f1231ca852f3d23015538c3e6b92d9670b2d`
+
+- 이전 수정 원본 `Animals/turkey` `8dd5950c7481eb22f050f528e8a5c3375d35ecf98400f614ba452e32ade9d7f1`
+
+2026-12-21 후속 보류 가축 수리: 낙타·칠면조는 기존 메시·스킨·PBR·기존 모션을 유지하고 공격·피격·사망 모션만 추가한 정확한 해시로 갱신한다. 이전 원본/증빙을 같은 보류 경로의 비등록 원본으로 보존한다. 실제 게임 재생과 시각 검수·등록·권한은 미확인이다.
+
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
 - `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
 - `Animals/am_beaver` `76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9`
@@ -114,7 +120,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/am_toucan` `cdcc3656af4b13dabd6722dd2964daf94edc9d7eee65994702f3f4accfe784a6`
 - `Animals/am_turtle_green` `83f2ed20befffefed6d06e5264130137bce946a7730f3344feefad81622a166b`
 - `Animals/brown_bear` `1e05833a4f8f1477440e52dc7cda4c3282be65792cdd1cbf73e69f0c66c4208e`
-- `Animals/camel` `81a05d4f3e5bb9678f9d88d92c03f1231ca852f3d23015538c3e6b92d9670b2d`
+- `Animals/camel` `5fd7657feeecb49f811411d2dba5c1b4035d2d4c34f69aca60ff79b7589864fe`
 - `Animals/cheetah` `113d5d066d6cd4b81dbe4f4ab8b7dfa7e9b708395623f9d121b7b5cc0d4cd348`
 - `Animals/deer` `4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec`
 - `Animals/duck_v2` `e18efb47bc52db98d86494d4e647383c33a13b5ec010e7c05b7316e7a9393d73`
@@ -139,7 +145,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/quail` `8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c`
 - `Animals/reindeer` `087452681d0446049080311fe48eaf9b0d2a56498f38b4216006001a9b4b542c`
 - `Animals/rhino` `e1b3cf916e3fb27dee34677bc784f765c650722d14209304982a0087ad41bf21`
-- `Animals/turkey` `8dd5950c7481eb22f050f528e8a5c3375d35ecf98400f614ba452e32ade9d7f1`
+- `Animals/turkey` `ef3b4c794b095f7ed6ff8f4738e164fcef9beae7b964e7bd4f371f0d1128a45c`
 - `Animals/water_buffalo` `dcfb126b561774944d5e42157ceee0c3e7ada295758cf4495634c6ca81e10231`
 - `Animals/wolf` `fb27a470c100ab8bbe09367969819354348c0476c0c1025ed75e8b407b3ab3a3`
 - `Animals/yak` `e85fdb0b43849233b791b712a41906f88f09c692ad4efcebc2618632c45b781c`
