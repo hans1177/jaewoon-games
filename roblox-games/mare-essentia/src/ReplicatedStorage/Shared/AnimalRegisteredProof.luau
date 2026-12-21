@@ -30,6 +30,7 @@ return {
 	["Animals/zoo_cod"] = { assetId = 116966900507265, sourceSha256 = "1cebdb983ea2279c055af6e9c0364e2101a0d546765f03903b56de457a8d3621", usePermissionGranted = true },
 	["Animals/zoo_crab_hermit"] = { assetId = 100517532375792, sourceSha256 = "c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade", usePermissionGranted = true },
 	["Animals/zoo_dolphin"] = { assetId = 71922578661563, sourceSha256 = "af17c083bf86d12138147bb95583b706a236460a9c11d73be813fcdef38e5e6f", usePermissionGranted = true },
+	["Animals/zoo_dugong"] = { assetId = 128780919668347, sourceSha256 = "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab", usePermissionGranted = true },
 	["Animals/zoo_elk"] = { assetId = 101676769612061, sourceSha256 = "792ff5244ddf8d44a05db141735041ba226b380aeb3ea2e2b5988c3e383a31ce", usePermissionGranted = true },
 	["Animals/zoo_flying_fish"] = { assetId = 98921748909592, sourceSha256 = "3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a", usePermissionGranted = true },
 	["Animals/zoo_frigatebird"] = { assetId = 121870770158378, sourceSha256 = "f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56", usePermissionGranted = true },

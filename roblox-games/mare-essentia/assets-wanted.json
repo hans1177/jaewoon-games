@@ -3796,7 +3796,7 @@
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
     "RESOLVE_DYNAMIC_SLOT": 2458,
-    "STATIC_REFERENCE_FOUND": 921
+    "STATIC_REFERENCE_FOUND": 922
    },
    "state": "STATIC_ONLY"
   },
@@ -3835,7 +3835,7 @@
    "groups": {
     "Animals": {
      "dynamicPrefixCandidateCount": 32,
-     "literalOrPlacementReferenceCount": 70,
+     "literalOrPlacementReferenceCount": 71,
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
@@ -3909,7 +3909,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 921,
+   "literalOrPlacementReferenceCount": 922,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -3941,8 +3941,8 @@
  },
  "registry": {
   "used": 392,
-  "registered": 3402,
-  "unused": 3010
+  "registered": 3403,
+  "unused": 3011
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -5637,7 +5637,7 @@
   "method": "COMPANY_ARCHIVE_EXACT_NAME_CC0_AND_PINNED_SOURCE_BYTES",
   "nativeRuntimeVerified": false,
   "automaticRuntimePromotionAllowed": false,
-  "targetCount": 46,
+  "targetCount": 45,
   "candidates": [
    {
     "name": "flamingo",
@@ -6080,22 +6080,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "de1849a9ac1b4993f65f7a81b5a1c251ec2b618750fccf531c88a3d5aeb17af4",
-       "bytes": 285114
+       "sha256": "d826b05a6dbf39b1c0edc5f49e5515ffb55b71417cc300395b022ace62323e2d",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "3809ba671b966502e85ba9dc6cb9887970257825a90bfe511bc040d1e847919c",
-       "bytes": 274928
+       "sha256": "16b3d66b49503b52f6db38da6e172bd319be5b9455e08f368d43b70b94f0240b",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "a958efa11ac35e0edcef4edacdb3455eab060e9b52ef73084e7305e4b5117e15",
-       "bytes": 277258
+       "sha256": "9835e0e5aa2a26c062e2fe3ac3ef5c3b8e89614bdd003413c141069a074ff0ee",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50910792585",
+     "runId": "50916840348",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6106,7 +6106,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50910792585",
+     "runId": "50916840348",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6142,44 +6142,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "d826b05a6dbf39b1c0edc5f49e5515ffb55b71417cc300395b022ace62323e2d",
-       "bytes": 285089
-      },
-      {
-       "name": "rear.png",
-       "sha256": "16b3d66b49503b52f6db38da6e172bd319be5b9455e08f368d43b70b94f0240b",
-       "bytes": 274869
-      },
-      {
-       "name": "side.png",
-       "sha256": "9835e0e5aa2a26c062e2fe3ac3ef5c3b8e89614bdd003413c141069a074ff0ee",
-       "bytes": 277192
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "seal",
@@ -6516,133 +6479,6 @@
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
-    "name": "zoo_dugong",
-    "targets": [
-     "Animals/zoo_dugong"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_dugong.glb",
-    "projectOriginal": true,
-    "sourceProvenanceVerified": true,
-    "sourceProofSha256": "a008ca3cdfe4070f0ab40b68899a891be2cd9184e8fe5185a711df45cb6ba46f",
-    "scientificIdentity": "Dugong dugon",
-    "directModel": true,
-    "sourceSha256": "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab",
-    "bytes": 2990624,
-    "license": "PROJECT_ORIGINAL_ART",
-    "sourceUrl": "owner-directed-original-production",
-    "geometry": {
-     "triangles": 2816,
-     "jointCount": 12,
-     "animationCount": 11,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "modelMembers": [
-     {
-      "member": "zoo_dugong.glb",
-      "format": "GLB",
-      "bytes": 2990624,
-      "sha256": "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab"
-     }
-    ],
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "MOBILE_BUDGET_MET",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "0ead3db6edacd66d-0ead3db6edacd66d",
-     "sourceMemberSha256": "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab",
-     "triangles": 2816,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "87e34a7b924949d4a6755d2ac570918a6bcaa91f9f6959da94dd1e6b1916ba34",
-       "bytes": 246191
-      },
-      {
-       "name": "rear.png",
-       "sha256": "f942c57599eb814dbcc2544390657a6655fa0a446356e0c05a91fd3e7b62bd37",
-       "bytes": 245565
-      },
-      {
-       "name": "side.png",
-       "sha256": "b9a5d918b7d272bc59ebc69bf4ae3ace6874bd19ddda09453234d842e756faf5",
-       "bytes": 223966
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "66c1532ecf0b1fe742765bdf4b959b52b6943285",
-     "sourceMemberSha256": "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 384,
-      "inputSha256": "718b3c804e73774fe21f9bdf9178d7745186abeebbe8006608988c15b5ec41b8",
-      "frameSha256": [
-       "87e34a7b924949d4a6755d2ac570918a6bcaa91f9f6959da94dd1e6b1916ba34",
-       "f942c57599eb814dbcc2544390657a6655fa0a446356e0c05a91fd3e7b62bd37",
-       "b9a5d918b7d272bc59ebc69bf4ae3ace6874bd19ddda09453234d842e756faf5"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "87e34a7b924949d4a6755d2ac570918a6bcaa91f9f6959da94dd1e6b1916ba34",
-      "f942c57599eb814dbcc2544390657a6655fa0a446356e0c05a91fd3e7b62bd37",
-      "b9a5d918b7d272bc59ebc69bf4ae3ace6874bd19ddda09453234d842e756faf5"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": true,
-     "targetAssetKey": "Animals/zoo_dugong",
-     "sourceProofSha256": "a008ca3cdfe4070f0ab40b68899a891be2cd9184e8fe5185a711df45cb6ba46f",
-     "subjectMatch": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "nativeRuntimeVerified": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY"
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "targetAssetKey": "Animals/zoo_dugong",
-     "sourceSha256": "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab",
-     "sourceProofSha256": "a008ca3cdfe4070f0ab40b68899a891be2cd9184e8fe5185a711df45cb6ba46f",
-     "sourceRevision": "66c1532ecf0b1fe742765bdf4b959b52b6943285",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "87e34a7b924949d4a6755d2ac570918a6bcaa91f9f6959da94dd1e6b1916ba34",
-      "f942c57599eb814dbcc2544390657a6655fa0a446356e0c05a91fd3e7b62bd37",
-      "b9a5d918b7d272bc59ebc69bf4ae3ace6874bd19ddda09453234d842e756faf5"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    }
-   },
-   {
     "name": "zoo_flamingo",
     "targets": [
      "Animals/zoo_flamingo"
@@ -6911,16 +6747,16 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
    "motionImplementation": {
-    "speciesCount": 221,
-    "plannedAnimalSlots": 2431,
+    "speciesCount": 222,
+    "plannedAnimalSlots": 2442,
     "states": {
-     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 857,
-     "MISSING_ORIGINAL": 1431,
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 860,
+     "MISSING_ORIGINAL": 1439,
      "SOURCE_INSPECTION_PENDING": 143
     },
     "residentWorkTargets": [
@@ -18141,6 +17977,75 @@
        {
         "assetKey": "Motion/zoo_dolphin_death",
         "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "zoo_dugong",
+      "sources": [
+       {
+        "assetKey": "Animals/zoo_dugong",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "body_roll",
+         "dive",
+         "graze_seagrass",
+         "idle",
+         "idle_look",
+         "surface",
+         "swim_fast",
+         "swim_glide",
+         "swim_slow",
+         "turn_l",
+         "turn_r"
+        ],
+        "jointCount": 12
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/zoo_dugong_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_idle_look",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/zoo_dugong_death",
+        "state": "MISSING_ORIGINAL"
        }
       ]
      },
@@ -125564,15 +125469,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "50886221187",
-   "sourceRevision": "e1a602897cc2fca46f4e11bfe3da6eef966bef95",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -131750,10 +131647,8 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
-    "sourcePreview": {
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "71d04cf0e5a25451-71d04cf0e5a25451",
      "sourceMemberSha256": "71d04cf0e5a254513e87f1c72fd8ef66eadd8983fd24b9503d2ca35ca6422c49",
      "triangles": 868,
      "frames": [
@@ -131774,10 +131669,6 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
      "nativeImageCheck": {
       "state": "MEASURED_NOT_SEMANTIC",
       "frames": [
@@ -131835,7 +131726,12 @@
        }
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
-     }
+     },
+     "runId": "50916840348",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
@@ -131902,7 +131798,8 @@
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
      "nativeRuntimeVerified": false
-    }
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    }
   ],
   "lastPreviewRun": {
@@ -131936,7 +131833,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }

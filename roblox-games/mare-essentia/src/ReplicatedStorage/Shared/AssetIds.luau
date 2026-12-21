@@ -70,6 +70,7 @@ return {
 	["Animals/zoo_cod"] = 116966900507265,
 	["Animals/zoo_crab_hermit"] = 100517532375792,
 	["Animals/zoo_dolphin"] = 71922578661563,
+	["Animals/zoo_dugong"] = 128780919668347,
 	["Animals/zoo_elk"] = 101676769612061,
 	["Animals/zoo_flying_fish"] = 98921748909592,
 	["Animals/zoo_frigatebird"] = 121870770158378,
