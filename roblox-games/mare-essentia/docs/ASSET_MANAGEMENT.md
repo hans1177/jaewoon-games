@@ -94,6 +94,8 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 2026-12-21 오너 후속 품질 향상·입고 지시에 따라 오랑우탄과 바바리원숭이의 기존 자체 원본을 형식·해부학 표면·종별 털/얼굴 컬러/노멀/거칠기 아틀라스로 가공한 정확한 두 해시만 공개 검수 대상으로 교체한다. 이전 원본·파생 계보는 증빙과 Git 이력에 보존하며, 시각 검수 및 Roblox 등록·사용권 확인은 기존 절차에서 수행한다.
 
+2026-12-22 오너 승인: 직접 제작한 염소 새 원형과 기존 범고래 계보가 확인된 일각고래 개정본의 아래 해시를 공개 검수 대상으로 교체한다. Roblox 등록·사용권 및 게임 내 동작은 별도로 검증한다.
+
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
 - `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
 - `Animals/am_beaver` `76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9`
@@ -113,7 +115,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/deer` `4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec`
 - `Animals/duck_v2` `e18efb47bc52db98d86494d4e647383c33a13b5ec010e7c05b7316e7a9393d73`
 - `Animals/giraffe` `b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5`
-- `Animals/goat_v2` `3af7409875682001d7d5b2df2f16e2ea2acd3bb3793c31ebc5acb3bc0c61633c`
+- `Animals/goat_v2` `aff8f6f2866cb3b552fc590d00c365fdc3c3111e8f24081cc5c365b8240b3fdd`
 - `Animals/goose` `2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479`
 - `Animals/guinea_fowl` `58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348`
 - `Animals/guinea_pig` `609725681aa614823e35a5226870aa5e507dc08dff3d0e61de1a8814f8c79f2d`
@@ -150,7 +152,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_komodo` `f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d`
 - `Animals/zoo_macaque` `5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3`
 - `Animals/zoo_mahi` `196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637`
-- `Animals/zoo_narwhal` `5c4392133cf7cd63e9e548f01623c3360a2e255a7771223861ab1b6b5663ec22`
+- `Animals/zoo_narwhal` `f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a`
 - `Animals/zoo_orangutan` `7c937a32c75204c2ec5c3584b404699fb4e911be6b62412ea95405a42edc2563`
 - `Animals/zoo_orca` `7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db`
 - `Animals/zoo_oryx` `30f4fad93464941599eb3c0c3fb78fc06e4e4684591fd5a9a85ef1d6242bb438`
