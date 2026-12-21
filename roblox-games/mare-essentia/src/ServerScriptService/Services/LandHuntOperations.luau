@@ -235,6 +235,7 @@ function Hunt.privateHost(D, stateYear, native)
 	end
 
 	local function closeOuting(state, slot, outing)
+		outing.closing = true
 		slot.busy = true
 		local ok, closed = pcall(native.close, state, p, outing.id)
 		slot.busy = false
@@ -303,7 +304,7 @@ function Hunt.privateHost(D, stateYear, native)
 		if slot.busy then return false end
 		local now = timeNow(host)
 		if slot.outing then
-			if not contextMatches(state, slot) or (now and now >= slot.outing.expiresAt) then
+			if slot.outing.closing or not contextMatches(state, slot) or (now and now >= slot.outing.expiresAt) then
 				return closeOuting(state, slot, slot.outing)
 			end
 			return false
