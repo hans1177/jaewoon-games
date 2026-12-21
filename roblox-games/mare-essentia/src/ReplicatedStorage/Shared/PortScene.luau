@@ -7439,6 +7439,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false
 									glow.Parent = mount
 								end
+							elseif originalLamp and lampAsset == originalLamp then
+								-- [바이브 가로등] 생성기 원본은 발광 유리를 "LampGlass" 메시로 분리해 둔다. 같은 야간 조명 규모를 그 위치에만 단다.
+								local glass = lamp:FindFirstChild("LampGlass", true)
+								if glass and glass:IsA("BasePart") then
+									local mount = Instance.new("Attachment")
+									mount.Name = "OilLampGlow"
+									mount.Parent = glass
+									local glow = Instance.new("PointLight")
+									glow.Color = Color3.fromRGB(255, 205, 130)
+									glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false
+									glow.Parent = mount
+								end
 							end
 							lamp:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 						if old then old:Destroy() end
