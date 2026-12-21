@@ -92,6 +92,8 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 2026-12-21 오너 후속 진행 승인: 들소 원본의 glTF 스칼라 접근자 경계값 26개만 배열 형식으로 정정했다. 기존 바이너리 청크(메시·텍스처·스킨·모션)와 키는 동일하며 기존 해시 c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695의 복구본 a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317만 공개 검수 대상으로 교체한다. 로블록스 등록·시각 승인·런타임 검증은 별도로 유지한다.
 
+2026-12-21 오너 후속 품질 향상·입고 지시에 따라 오랑우탄과 바바리원숭이의 기존 자체 원본을 형식·해부학 표면·종별 털/얼굴 컬러/노멀/거칠기 아틀라스로 가공한 정확한 두 해시만 공개 검수 대상으로 교체한다. 이전 원본·파생 계보는 증빙과 Git 이력에 보존하며, 시각 검수 및 Roblox 등록·사용권 확인은 기존 절차에서 수행한다.
+
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
 - `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
 - `Animals/am_beaver` `76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9`
@@ -138,7 +140,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zebra` `77b8cad7a48fa2517f8c08eea4b205dfe22cbb850de80d454e8281a98ce4a476`
 - `Animals/zoo_albatross` `654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a`
 - `Animals/zoo_arctic_fox` `3916ec369d3c3637482e65f6d77104916be57f5a75f1aac89fdcacab26461cd8`
-- `Animals/zoo_barbary_ape` `ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4`
+- `Animals/zoo_barbary_ape` `f2b96c98141541c21fd02e4cdd5fef68e8a258bf1c74645a5148c02f716e5362`
 - `Animals/zoo_bengal_tiger` `76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29`
 - `Animals/zoo_cod` `1cebdb983ea2279c055af6e9c0364e2101a0d546765f03903b56de457a8d3621`
 - `Animals/zoo_dugong` `1448c09486dd571b79c662e5956c3bef89a6efbb38b9c95eadfd8c0d1fdd9e61`
@@ -149,7 +151,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_macaque` `5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3`
 - `Animals/zoo_mahi` `196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637`
 - `Animals/zoo_narwhal` `5c4392133cf7cd63e9e548f01623c3360a2e255a7771223861ab1b6b5663ec22`
-- `Animals/zoo_orangutan` `fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754`
+- `Animals/zoo_orangutan` `7c937a32c75204c2ec5c3584b404699fb4e911be6b62412ea95405a42edc2563`
 - `Animals/zoo_orca` `7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db`
 - `Animals/zoo_oryx` `30f4fad93464941599eb3c0c3fb78fc06e4e4684591fd5a9a85ef1d6242bb438`
 - `Animals/zoo_ostrich` `9413902f5fc082d348f15cda0758128b4661bb980e5b95342968fbd53a3916e7`
