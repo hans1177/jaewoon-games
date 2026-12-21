@@ -64,25 +64,52 @@ def main():
              and item.get("assetType") == "Model"}
     # 등록된 동일 종은 재수급하지 않는다. 연결·검수 완료로 판단하지 않는다.
     acquired_discovery = set()
+    # 종별 제작 정본에서 명시된 동종 별칭만 수급 중복 방지 대상으로 삼는다.
+    # 원본 재사용 후보일 뿐 실제 지역 배치나 포획 승인은 아니다.
+    discovery_aliases = {}
+    try:
+        with open(os.path.join(GAME, "docs", "zoology", "card_production.tsv"), encoding="utf-8") as handle:
+            for row in csv.DictReader(handle, delimiter="\t"):
+                alias, target = row.get("card_id", ""), row.get("canonical_asset_target", "")
+                if (row.get("registry_field") == "Zoology" and row.get("registry_kind") == "animal"
+                        and row.get("entity_status") == "alias" and alias != target
+                        and re.fullmatch(r"(?:am|pac|zoo)_[a-z0-9_]+", alias)
+                        and re.fullmatch(r"(?:am|pac|zoo)_[a-z0-9_]+", target)):
+                    discovery_aliases.setdefault(target, set()).add(alias)
+    except (OSError, ValueError):
+        pass
     for key in ready:
         if not re.fullmatch(r"Animals/[a-zA-Z0-9_-]+", key):
             continue
         item = reg[key]
         digest = item.get("sourceSha256", "")
-        if item.get("license") != "CC0-1.0" or not re.fullmatch(r"[a-f0-9]{64}", str(digest)):
+        name = key.split("/", 1)[1]
+        license_name = item.get("license")
+        if (license_name not in ("CC0-1.0", "PROJECT_ORIGINAL_ART")
+                or not re.fullmatch(r"[a-f0-9]{64}", str(digest))):
             continue
-        model = os.path.join(GAME, "assets", "animals", key.split("/", 1)[1] + ".glb")
+        model = os.path.join(GAME, "assets", "animals", name + ".glb")
         try:
             with open(model + ".license.json", encoding="utf-8") as handle:
                 proof = json.load(handle)
-            card = proof.get("discoveryCardId")
-            if (not isinstance(card, str) or not re.fullmatch(r"(?:am|pac|zoo)_[a-z0-9_]+", card)
-                    or proof.get("license") != "CC0-1.0" or proof.get("sourceSha256") != digest):
+            if proof.get("license") != license_name or proof.get("sourceSha256") != digest:
+                continue
+            cards = set()
+            if license_name == "CC0-1.0":
+                card = proof.get("discoveryCardId")
+                if isinstance(card, str) and re.fullmatch(r"(?:am|pac|zoo)_[a-z0-9_]+", card):
+                    cards.add(card)
+                    cards.update(discovery_aliases.get(card, ()))
+            elif (proof.get("targetAssetKey") == key and proof.get("projectOriginal") is True
+                  and proof.get("registrationApproved") is True and proof.get("visualQualityApproved") is True
+                  and proof.get("reviewedSha256") == digest):
+                cards.update(discovery_aliases.get(name, ()))
+            if not cards:
                 continue
             with open(model, "rb") as handle:
                 if hashlib.sha256(handle.read()).hexdigest() != digest:
                     continue
-            acquired_discovery.add(card)
+            acquired_discovery.update(cards)
         except (OSError, ValueError, AttributeError, TypeError):
             continue
 
