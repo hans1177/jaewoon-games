@@ -12,7 +12,10 @@ parser.add_argument('--output-dir',default='build/vibe-character')
 args=parser.parse_args(argv)
 out=Path(args.output_dir).resolve();out.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-scene=bpy.context.scene;scene.render.engine='BLENDER_EEVEE_NEXT'
+scene=bpy.context.scene
+# EEVEE Next is Blender 4.2+. Ubuntu's packaged Blender 4.0 only has the classic EEVEE name.
+try:scene.render.engine='BLENDER_EEVEE_NEXT'
+except TypeError:scene.render.engine='BLENDER_EEVEE'
 scene.render.resolution_x=1024;scene.render.resolution_y=1024
 scene.render.resolution_percentage=100
 scene.frame_start=1;scene.frame_end=96;scene.render.fps=30
