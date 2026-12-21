@@ -984,6 +984,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          CARD_WORKFLOW_BRANCH: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || '' }}
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
@@ -1006,6 +1007,11 @@ jobs:
           # 중앙 검증기는 기존 책임 파일을 그대로 실행한다.
           safe_env = {k:v for k,v in os.environ.items() if not k.startswith('DROPBOX_')}
           subprocess.run(['node','tools/company-shared-context.mjs'], env=safe_env, check=True)
+          retry_branch=os.environ.get('CARD_WORKFLOW_BRANCH','')
+          if re.fullmatch(r'mare-dropbox-card-batch-[a-f0-9]{24}',retry_branch):
+              # Resume the checked branch, not a new batch made from a reordered queue.
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('branch='+retry_branch+'\n')
+              raise SystemExit(0)
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
                   return None
@@ -1158,7 +1164,7 @@ jobs:
               break
           if batch:
               identity=hashlib.sha256(b''.join(row[1] for row in batch)).hexdigest()[:24]
-              branch='mare-dropbox-batch-'+identity
+              branch='mare-dropbox-card-batch-'+identity
               remote=subprocess.run(['git','ls-remote','--exit-code','--heads','origin','refs/heads/'+branch],capture_output=True,env=safe_env)
               if remote.returncode == 2:
                   base=subprocess.check_output(['git','rev-parse','HEAD'],text=True,env=safe_env).strip()
@@ -1185,7 +1191,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$CARD_BRANCH" =~ ^mare-dropbox-batch-[a-f0-9]{24}$ ]]; then
+          if [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-batch-[a-f0-9]{24}$ ]]; then
             card=first-time-batch
           else
             [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-((eu|ea|me|nw|af|sa)_[0-9]{2}|ui_[a-z0-9_]+)-[a-f0-9]{12}(-i[a-f0-9]{12})?$ ]]
@@ -1193,6 +1199,13 @@ jobs:
           fi
           pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
           if [[ -z "$pr" ]]; then
+            if [[ "$card" == first-time-batch ]]; then
+              merged_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state merged --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
+              if [[ -n "$merged_pr" ]]; then
+                echo "CARD_DROPBOX_BATCH_ALREADY_MERGED"
+                exit 0
+              fi
+            fi
             if [[ -z "$MARE_INBOX_APP_TOKEN" ]]; then
               echo "CARD_DROPBOX_PR_APP_UNAVAILABLE; next intake run will retry" >&2
               exit 1
@@ -1327,7 +1340,7 @@ jobs:
                   pair,receipt=verify(name,True)
                   expected.update(pair)
                   identities.append(receipt)
-              if expected!=set(file_status) or os.environ['CARD_BRANCH']!='mare-dropbox-batch-'+hashlib.sha256(b''.join(identities)).hexdigest()[:24]:
+              if expected!=set(file_status) or os.environ['CARD_BRANCH']!='mare-dropbox-card-batch-'+hashlib.sha256(b''.join(identities)).hexdigest()[:24]:
                   raise SystemExit('CARD_DROPBOX_BATCH_IDENTITY_INVALID')
           else:
               verify(os.environ['CARD_NAME'],False)
