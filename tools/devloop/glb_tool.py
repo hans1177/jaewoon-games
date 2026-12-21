@@ -125,6 +125,44 @@ class Glb:
             out = np.maximum(out / mx, -1.0)
         return out if comps > 1 else out[:, 0]
 
+    def repair_animation_time_bounds(self):
+        """애니메이션 SCALAR 시간 경계의 배열 표기만 복구; 실제 버퍼 값은 보존한다."""
+        fields = []
+        if np is None or len(self.j.get("buffers", [])) != 1 or self.j["buffers"][0].get("byteLength") != len(self.bin):
+            return fields
+        inputs = {s["input"] for anim in self.j.get("animations", [])
+                  for s in anim.get("samplers", []) if type(s.get("input")) is int}
+        accessors = self.j.get("accessors", [])
+        for i in sorted(inputs):
+            if not 0 <= i < len(accessors):
+                continue
+            a = accessors[i]
+            keys = [key for key in ("min", "max") if type(a.get(key)) in (int, float)]
+            if (not keys or a.get("type") != "SCALAR" or a.get("componentType") != 5126
+                    or a.get("normalized") or a.get("sparse") or a.get("extensions")
+                    or type(a.get("count")) is not int or not 1 <= a["count"] <= 100000
+                    or type(a.get("bufferView")) is not int
+                    or not 0 <= a["bufferView"] < len(self.j.get("bufferViews", []))):
+                continue
+            view = self.j["bufferViews"][a["bufferView"]]
+            base = view.get("byteOffset", 0) + a.get("byteOffset", 0)
+            stride = view.get("byteStride", 4)
+            end = base + (a["count"]-1)*stride + 4
+            if (view.get("buffer") != 0 or stride < 4 or stride % 4 or base < view.get("byteOffset", 0)
+                    or end > min(len(self.bin), view.get("byteOffset", 0) + view["byteLength"])):
+                continue
+            values = self.accessor(i)
+            if not np.isfinite(values).all() or np.any(np.diff(values) <= 0) or values[0] < 0:
+                continue
+            # 관찰된 숫자가 실제 시간의 최솟값/최댓값일 때만 표기 오류로 간주한다.
+            for key in keys:
+                value = a[key]
+                measured = float(values[0] if key == "min" else values[-1])
+                if math.isfinite(value) and math.isclose(measured, value, rel_tol=1e-7, abs_tol=1e-7):
+                    a[key] = [value]
+                    fields.append({"accessor": i, "field": key})
+        return fields
+
     def to_bytes(self):
         js = json.dumps(self.j, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         js += b" " * ((4 - len(js) % 4) % 4)
@@ -789,6 +827,9 @@ def fix(src, out, kind=None, yaw=0, height=None, tex=None):
     sc = Scene(g)
     V, F, _ = mesh_world_geometry(g, sc)
     notes = []
+    repaired = g.repair_animation_time_bounds()
+    if repaired:
+        notes.append(f"애니메이션 시간 경계 배열 {len(repaired)}필드 복구")
     if len(V):
         lo, hi = V.min(0), V.max(0)
         bottom = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
