@@ -55,7 +55,8 @@ def main():
     for report_path in sorted(out.glob("*.json")):
         r = json.loads(report_path.read_text())
         sid = r.get("species")
-        if not sid or r.get("problems") or sid not in NAMES:
+        ident = NAMES.get(sid) or r.get("scientific")   # 새 종은 생성기 보고서의 학명을 쓴다
+        if not sid or r.get("problems") or not ident:
             continue
         name = sid + ".glb"
         key = "Animals/" + sid
@@ -67,7 +68,7 @@ def main():
         blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
         proof = {
             "source": "owner-directed-original-production", "author": "Mare Essentia project original (vibe animal generator)",
-            "license": "PROJECT_ORIGINAL_ART", "targetAssetKey": key, "scientificIdentity": NAMES[sid],
+            "license": "PROJECT_ORIGINAL_ART", "targetAssetKey": key, "scientificIdentity": ident,
             "ownerDirective": "2026-12-14", "generatorDirective": "2026-12-21-vibe-animal-generator",
             "publicReviewOwnerDirective": "2026-12-20", "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
             "projectOriginal": True, "derived": False, "commercialUseAllowed": True, "redistributionAllowed": True,
