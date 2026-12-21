@@ -61,6 +61,7 @@ return {
 	["Animals/zoo_bengal_tiger"] = 100190113200744,
 	["Animals/zoo_cod"] = 116966900507265,
 	["Animals/zoo_flying_fish"] = 98921748909592,
+	["Animals/zoo_herring"] = 75096106466267,
 	["Animals/zoo_hippo"] = 105879123247510,
 	["Animals/zoo_komodo"] = 130245801511331,
 	["Animals/zoo_macaque"] = 98352893226454,

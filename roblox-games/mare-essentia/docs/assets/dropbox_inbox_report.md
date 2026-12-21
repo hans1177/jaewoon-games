@@ -1,15 +1,16 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-21 01:09 UTC
+갱신: 2026-12-21 06:25 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 28 |
+| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 27 |
 | Animals | MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID | 3 |
 | Animals | MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED | 1 |
 | Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
+| Animals | MODEL_TRUSTED_REVIEW_REQUIRED | 1 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
 | CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
@@ -27,11 +28,11 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-21T06:25Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-21T01:09Z | `/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T01:09Z | `/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T00:27Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_cod.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_macaque.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/am_condor.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |

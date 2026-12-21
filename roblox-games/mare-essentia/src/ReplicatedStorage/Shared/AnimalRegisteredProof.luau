@@ -25,6 +25,7 @@ return {
 	["Animals/zoo_bengal_tiger"] = { assetId = 100190113200744, sourceSha256 = "76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29", usePermissionGranted = true },
 	["Animals/zoo_cod"] = { assetId = 116966900507265, sourceSha256 = "1cebdb983ea2279c055af6e9c0364e2101a0d546765f03903b56de457a8d3621", usePermissionGranted = true },
 	["Animals/zoo_flying_fish"] = { assetId = 98921748909592, sourceSha256 = "3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a", usePermissionGranted = true },
+	["Animals/zoo_herring"] = { assetId = 75096106466267, sourceSha256 = "5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99", usePermissionGranted = true },
 	["Animals/zoo_hippo"] = { assetId = 105879123247510, sourceSha256 = "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657", usePermissionGranted = true },
 	["Animals/zoo_komodo"] = { assetId = 130245801511331, sourceSha256 = "f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d", usePermissionGranted = true },
 	["Animals/zoo_macaque"] = { assetId = 98352893226454, sourceSha256 = "5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3", usePermissionGranted = true },
