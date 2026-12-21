@@ -208,7 +208,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:50730864805:3b806bf2de55c0ecd8357f44a92161f2eb550574"
+    "mare-essentia": "studio:50733611820:519c5749e2222e04b6d18ffbec7a1b5a7403d84b"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -325,12 +325,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Edit datamodel is not available in Play mode | text",
+      "text": "Studio 점검이 중간에 멈춤: step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAPTAIN",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797554590015,
-      "seen": 70
+      "lastAt": 1797830430340,
+      "seen": 71
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -686,7 +686,7 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1797471352610,
-  "lastDecisionAt": 1797829910254,
+  "lastDecisionAt": 1797830430341,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
