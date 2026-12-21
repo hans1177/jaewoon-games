@@ -10841,7 +10841,8 @@ function RENDERERS.status()
 				local choice = wardrobe.roomChoice(previewKind, previewKey)
 				local assets = ReplicatedStorage:FindFirstChild("MareAssets")
 				if not choice or not assets then return false end
-				local sample = wardrobe.fitRoomModel(model, assets:FindFirstChild("People"), AssetIds, choice, "CaptainSharedFittingSample")
+				local sample = wardrobe.fitRoomModel(model, assets:FindFirstChild("People"), AssetIds, choice, "CaptainSharedFittingSample",
+					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles })
 				if not sample then return false end
 				sample.Parent = model
 				if not wardrobe.roomModelMounted(sample, model, AssetIds, choice) then sample:Destroy(); return false end

@@ -52,13 +52,13 @@ function Wardrobe.roomSource(people, ids, key)
 	return if source and (source:IsA("Model") or source:IsA("Accessory")) then source else nil, id
 end
 
-function Wardrobe.fitRoomModel(character, people, ids, item, slotName)
+function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 	local spec = item and roomFit[item.key]
 	if not spec or not character or character:GetAttribute("MareOfficialRigJoints") ~= 52 then return nil end
 	local anchor = character:FindFirstChild(if item.slot == "accessory" then "UpperTorso" else "Head")
 	local source, id = Wardrobe.roomSource(people, ids, item.key)
 	if not anchor or not anchor:IsA("BasePart") or not source then return nil end
-	local output = Instance.new("Model")
+	local output = runtime.make("Model")
 	output.Name = slotName
 	local meshes = {}
 	for _, part in source:GetDescendants() do
@@ -97,9 +97,9 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName)
 		z = math.min(z, size.Z * -0.5 - fitted.Z * 0.5 - 0.02)
 	end
 	local pivot = output:GetPivot()
-	output:PivotTo(anchor.CFrame * CFrame.new(spec[4] * size.X, y, z) * CFrame.Angles(0, yaw, 0) * bounds:ToObjectSpace(pivot))
+	output:PivotTo(anchor.CFrame * runtime.frame(spec[4] * size.X, y, z) * runtime.angles(0, yaw, 0) * bounds:ToObjectSpace(pivot))
 	for _, mesh in meshes do
-		local weld = Instance.new("WeldConstraint")
+		local weld = runtime.make("WeldConstraint")
 		weld.Part0, weld.Part1, weld.Parent = anchor, mesh, mesh
 		mesh.Anchored = false
 	end

@@ -548,7 +548,8 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			else
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local people = library and library:FindFirstChild("People")
-				local copy = D.MareWardrobe.fitRoomModel(character, people, D.AssetIds, room, slot.name)
+				local copy = D.MareWardrobe.fitRoomModel(character, people, D.AssetIds, room, slot.name,
+					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles })
 				if copy then
 					copy.Parent = character
 					if D.MareWardrobe.roomModelMounted(copy, character, D.AssetIds, room) then fitted = copy else copy:Destroy() end
