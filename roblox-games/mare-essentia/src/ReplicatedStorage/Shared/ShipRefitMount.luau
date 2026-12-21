@@ -159,6 +159,17 @@ function Mount.apply(model: any, shipId: string, cannonId: string?, plating: num
 		if string.sub(name, 1, #shipPrefix) ~= shipPrefix and piece.Parent then name = string.lower(piece.Parent.Name) end
 		if string.sub(name, 1, #shipPrefix) ~= shipPrefix then continue end
 		local role = string.match(string.sub(name, #shipPrefix + 1), "^([%w]+)_")
+		if role == "sails" then
+			-- [★2 새 돛천] 텍스처·문장(SurfaceGui) 없는 돛만 밝은 새 돛천으로. ★1로 내려가면 원래 색.
+			local savedSail = piece:GetAttribute("ShipStarSailColor")
+			if savedSail then piece.Color = savedSail; piece:SetAttribute("ShipStarSailColor", nil) end
+			if stars >= 2 and piece.TextureID == "" and not piece:FindFirstChildOfClass("SurfaceAppearance")
+				and not piece:FindFirstChild("MareSailDesign") then
+				piece:SetAttribute("ShipStarSailColor", piece.Color)
+				piece.Color = piece.Color:Lerp(Color3.fromRGB(250, 246, 234), 0.45)
+			end
+			continue
+		end
 		if role ~= "ornament" and not (role == "windows" and stars >= 5) then continue end
 		local saved = piece:GetAttribute("ShipStarOriginalColor")
 		if saved then piece.Color, piece.Material = saved, (Enum.Material :: any)[piece:GetAttribute("ShipStarOriginalMaterial")] end
