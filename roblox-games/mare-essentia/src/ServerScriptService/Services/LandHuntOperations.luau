@@ -329,16 +329,17 @@ end
 
 -- Optional construction for a trusted Stockholm scene owner. Staged assets
 -- are inputs to that authority, never a readiness or private-start receipt.
-function Hunt.stockholmStagedHost(D, stateYear, native, ownerForState)
-	if type(ownerForState) ~= "function" or type(native) ~= "table"
+-- A future trusted caller supplies ActionArena.stageStockholmHunt from the
+-- server composition root; the detached host never resolves Roblox globals.
+function Hunt.stockholmStagedHost(D, stateYear, native, ownerForState, stageStockholmHunt)
+	if type(ownerForState) ~= "function" or type(stageStockholmHunt) ~= "function" or type(native) ~= "table"
 		or type(native.start) ~= "function" or type(native.close) ~= "function" then return nil end
-	local Arena = require(script.Parent.Parent.ActionArena)
 	local adapted = table.clone(native)
 	local prepared = setmetatable({}, {__mode = "k"})
 
 	function adapted.start(state, profile, gearId, offer, id)
 		if prepared[state] then return nil end
-		local stage = Arena.stageStockholmHunt(ownerForState(state), id)
+		local stage = stageStockholmHunt(ownerForState(state), id)
 		if not stage then return nil end
 		prepared[state] = {id = id, stage = stage}
 		-- Only the real scene owner's return can satisfy privateHost.
