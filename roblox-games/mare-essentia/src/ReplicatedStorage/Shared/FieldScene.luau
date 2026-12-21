@@ -3643,6 +3643,13 @@ function FieldScene.start(opts)
 			local siteId = opts.siteId
 			if type(siteId) == "string" and string.match(siteId, "^[a-z0-9_]+$") then
 				local asset = "field_" .. siteId
+				-- [계절 원경] 2026-12-22 오너 "아이디어 모두 적용": 위도 계절이 겨울이고 바이브 겨울 변형이 등록돼 있으면 우선.
+				local okWinter, winter = pcall(function()
+					local port = require(script.Parent:WaitForChild("Ports")).Ports[opts.portId]
+					return type(opts.day) == "number" and port ~= nil
+						and require(script.Parent:WaitForChild("Voyage")).season(opts.day, port.lat or 0) == 1
+				end)
+				if okWinter and winter and AssetIds["Terrain/" .. asset .. "_winter"] then asset ..= "_winter" end
 				if AssetIds["Terrain/" .. asset] then
 					-- [전용 원경 접지] 전장 크기에 비례한 X는 기존 원경 복셀 지반을 벗어날 수 있다.
 					-- 지반 중심의 제한된 좌표에서 실제 지면을 확인한 뒤 기존 지연 배치로 전달한다.

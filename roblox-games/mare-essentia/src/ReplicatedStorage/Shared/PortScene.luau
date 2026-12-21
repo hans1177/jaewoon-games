@@ -9821,14 +9821,22 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 				local okRegion, regionId = pcall(function()
 					return require(script.Parent:WaitForChild("Regions")).of(PortData.Ports[info.portId]).id
 				end)
-				local regional = ({
-					far_east = { "zoo_giant_panda", "zoo_bengal_tiger", "zoo_macaque", "zoo_komodo" },
-					indian = { "zoo_bengal_tiger", "zoo_hippo", "zoo_komodo", "zoo_macaque" },
-					w_africa = { "zoo_hippo", "zoo_barbary_ape", "zoo_bengal_tiger", "zoo_crab_hermit" },
-					europe = { "zoo_elk", "zoo_arctic_fox", "zoo_barbary_ape", "zoo_beaver" },
-					new_world = { "am_jaguar", "am_bison", "am_moose", "am_sloth" },
-					pacific = { "pac_kangaroo", "pac_koala", "pac_emu", "pac_tasmanian_devil" },
+				-- 후보는 앞에서부터 등록된 실물 4종을 고른다(새 바이브 동물이 등록되면 자동으로 들어온다).
+				local regionalAll = ({
+					far_east = { "zoo_giant_panda", "zoo_crane", "zoo_bengal_tiger", "zoo_macaque", "zoo_komodo", "zoo_koi" },
+					indian = { "zoo_bengal_tiger", "zoo_camel", "zoo_hippo", "zoo_komodo", "zoo_macaque", "zoo_flamingo" },
+					w_africa = { "zoo_hippo", "zoo_camel", "zoo_flamingo", "zoo_barbary_ape", "zoo_bengal_tiger", "zoo_crab_hermit" },
+					europe = { "zoo_elk", "zoo_reindeer", "am_red_deer", "zoo_arctic_fox", "zoo_stork", "am_wild_boar", "zoo_barbary_ape", "zoo_beaver" },
+					new_world = { "am_jaguar", "am_bison", "zoo_parrot", "am_moose", "am_red_fox", "am_sloth" },
+					pacific = { "pac_kangaroo", "pac_koala", "zoo_bird_paradise", "pac_emu", "pac_sea_otter", "pac_tasmanian_devil" },
 				})[if okRegion then regionId else ""]
+				local regional = nil
+				if regionalAll then
+					regional = {}
+					for _, id in regionalAll do
+						if #regional < 4 and AssetIds["Animals/" .. id] then table.insert(regional, id) end
+					end
+				end
 				for k = 1, 4 do
 					local real = regional and regional[k]
 					local species = if real and AssetIds["Animals/" .. real] then real else beasts[k]

@@ -2776,7 +2776,15 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
     await fs.copyFile(sourcePath, targetPath);
     console.log('MODEL_ORIGINAL_APPROVED_REPLACEMENT_STAGED', id, previous.assetId, hash);
   } else if (!current) {
-    if (replacingExisting) throw new Error('MODEL_ORIGINAL_REPLACEMENT_TARGET_MISSING:' + id);
+    if (replacingExisting) {
+      // A reviewed portrait can be the first source for a card, not a replacement.
+      // A missing local file is never a reason to replace an existing registry entry.
+      const previous = JSON.parse(await fs.readFile(JSON_OUT, 'utf8')).assets?.[id];
+      const firstPortrait = replacingPortrait && review.replacesSha256 === undefined
+        && review.replacesAssetId === undefined && previous === undefined;
+      if (!firstPortrait) throw new Error('MODEL_ORIGINAL_REPLACEMENT_TARGET_MISSING:' + id);
+      console.log('MODEL_ORIGINAL_FIRST_PORTRAIT', id, hash);
+    }
     await fs.copyFile(sourcePath, targetPath);
     console.log('MODEL_ORIGINAL_PROMOTED', id, hash);
   } else console.log(legacyIndexed ? 'MODEL_ORIGINAL_LEGACY_PALETTE_HELD' : 'MODEL_ORIGINAL_VERIFIED', id);

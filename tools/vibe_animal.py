@@ -50,6 +50,53 @@ SPECIES = {
                          back=(156, 128, 90), flank=(166, 138, 100), belly=(232, 226, 216), accent=(62, 48, 32), spots=True, breach=False),
 }
 
+# [동물 모두 제작 2026-12-22] 같은 몸 설계(like)를 쓰는 종: 형태 수치·색만 다르고 특수 문양·젖음은 원형을 따른다.
+FISH = [(0, .006), (.04, .045), (.12, .09), (.25, .12), (.4, .125), (.56, .105), (.72, .065), (.84, .03), (.9, .02), (1, .014)]
+DEEP = [(0, .01), (.05, .07), (.14, .15), (.28, .2), (.42, .21), (.58, .17), (.72, .1), (.84, .04), (.9, .024), (1, .016)]
+SPECIES.update({
+    "am_cod_grand": dict(length=4.2, profile=FISH, hw=1.1, tail="lunate", dorsal=(0.3, 0.07, "falcate"), dorsal2=(0.5, 0.06),
+                         anal=(0.55, 0.06), pectoral=(0.24, 0.1, "rounded"), eye=(0.08, 0.6),
+                         back=(92, 88, 58), flank=(170, 160, 118), belly=(230, 226, 212), accent=(206, 196, 150), breach=False,
+                         scientific="Gadus morhua (Atlantic cod, Grand Banks)"),
+    "am_piranha": dict(length=1.3, profile=DEEP, hw=1.3, tail="lunate", dorsal=(0.38, 0.1, "falcate"), anal=(0.6, 0.08),
+                       pectoral=(0.24, 0.08, "rounded"), eye=(0.1, 0.62),
+                       back=(70, 82, 92), flank=(150, 160, 166), belly=(204, 64, 44), accent=(214, 90, 60), breach=False,
+                       scientific="Pygocentrus nattereri (red-bellied piranha)"),
+    "pac_great_barrier_fish": dict(length=2.2, profile=DEEP, hw=1.25, tail="lunate", dorsal=(0.3, 0.08, "spiny"), anal=(0.6, 0.07),
+                                   pectoral=(0.26, 0.1, "rounded"), eye=(0.1, 0.6),
+                                   back=(36, 150, 140), flank=(70, 186, 170), belly=(232, 176, 196), accent=(240, 210, 80), breach=False,
+                                   scientific="Scarus ghobban (blue-barred parrotfish, Great Barrier Reef)"),
+    "zoo_koi": dict(length=2.4, profile=FISH, hw=1.15, tail="lunate", dorsal=(0.35, 0.08, "falcate"), anal=(0.62, 0.06),
+                    pectoral=(0.24, 0.1, "rounded"), eye=(0.08, 0.58),
+                    back=(232, 118, 36), flank=(244, 168, 92), belly=(248, 242, 232), accent=(30, 26, 24), breach=False,
+                    scientific="Cyprinus rubrofuscus (koi carp)"),
+    "pac_humpback": dict(SPECIES["zoo_whale"], like="zoo_whale", scientific="Megaptera novaeangliae (humpback whale, Pacific)"),
+    "zoo_blue_whale": dict(SPECIES["zoo_whale"], like="zoo_whale", length=70.0,
+                           profile=[(0, .008), (.03, .04), (.1, .075), (.2, .095), (.33, .1), (.48, .09), (.64, .065), (.78, .035),
+                                    (.9, .018), (1, .012)],
+                           dorsal=(0.78, 0.02, "falcate"), pectoral=(0.22, 0.12, "rounded"), tubercles=False, serrated=False,
+                           back=(84, 100, 122), flank=(112, 128, 148), belly=(190, 196, 206), accent=(150, 160, 178),
+                           scientific="Balaenoptera musculus (blue whale)"),
+    "zoo_manta": dict(SPECIES["zoo_stingray"], like="zoo_stingray", length=10.0, disc=(0.3, 0.55), spots=False,
+                      back=(32, 34, 40), flank=(44, 46, 54), belly=(232, 232, 236), accent=(20, 20, 24),
+                      scientific="Mobula birostris (giant oceanic manta ray)"),
+    "zoo_skate": dict(SPECIES["zoo_stingray"], like="zoo_stingray", length=5.0, disc=(0.3, 0.34),
+                      back=(140, 120, 96), flank=(150, 130, 104), belly=(234, 228, 218), accent=(90, 72, 52),
+                      scientific="Raja clavata (thornback skate)"),
+    "zoo_manatee": dict(SPECIES["zoo_dugong"], like="zoo_dugong", length=11.5, fluke=(0.22, 0.1, 0.0),
+                        back=(120, 118, 112), flank=(140, 138, 130), belly=(168, 164, 156),
+                        scientific="Trichechus senegalensis (West African manatee)"),
+    "am_manatee_carib": dict(SPECIES["zoo_dugong"], like="zoo_dugong", length=11.0, fluke=(0.22, 0.1, 0.0),
+                             back=(112, 110, 106), flank=(132, 130, 124), belly=(160, 156, 150),
+                             scientific="Trichechus manatus (West Indian manatee)"),
+    "zoo_seal": dict(SPECIES["zoo_dugong"], like="zoo_dugong", length=6.0, fluke=(0.14, 0.06, 0.0), pectoral=(0.2, 0.08, "paddle"),
+                     back=(96, 100, 106), flank=(150, 152, 150), belly=(196, 192, 182), accent=(60, 62, 66), bristles=True, scars=False,
+                     scientific="Phoca vitulina (harbour seal)"),
+    "zoo_sea_lion": dict(SPECIES["zoo_dugong"], like="zoo_dugong", length=7.5, fluke=(0.14, 0.06, 0.0), pectoral=(0.22, 0.12, "paddle"),
+                         back=(112, 80, 52), flank=(140, 104, 70), belly=(170, 136, 96), accent=(70, 50, 34), bristles=True, scars=False,
+                         scientific="Zalophus californianus (California sea lion)"),
+})
+
 RING = 24      # vertices around the body
 STATIONS = 44  # rings along the body
 BODY_U = 0.86  # atlas u range used by the body; fins use 0.88..1
@@ -138,6 +185,18 @@ def build_texture(sp, res=1024):
             sc = (d < 0.004) & (np.abs(v - v0) < ln)
             col = np.where(sc[..., None], col * 1.18, col)
             height += sc * 0.6
+    if sp.get("bands"):        # 바다뱀: 몸을 감는 검은 고리
+        bd = (np.sin(v * 2 * np.pi * sp["bands"]) > 0.35) & (v > 0.06)
+        col = np.where(bd[..., None], c("accent"), col)
+    if sp.get("blotches"):     # 아나콘다: 등의 검은 타원 반점 두 줄 + 옆줄 고리 반점
+        cell = np.hypot(((side * 6) % 1) - 0.5, ((v * 26 + np.floor(side * 6) * 0.5) % 1) - 0.5)
+        sp_ = (cell < 0.26 + 0.05 * blot) & (v > 0.06)
+        col = np.where(sp_[..., None], c("accent"), col)
+        height = height + 0.5 * sp_
+    if sp.get("scales"):
+        sc = np.hypot(((side * 80) % 1) - 0.5, ((v * 160 + np.floor(side * 80) * 0.5) % 1) - 0.5) < 0.38
+        height = height + 0.35 * sc
+        col = col * (1 - 0.06 * (~sc)[..., None])
     if n == "zoo_stingray":
         top = (up > 0.32)[..., None]
         col = col * (1 - top) + c("back") * (1 + 0.15 * blot[..., None]) * top
@@ -624,6 +683,16 @@ def preview(path, sp, cz, only=None):
 # --------------------------------------------------------------------------- birds (FLYER) ---
 # length = beak tip to tail tip, span = wing tip to wing tip (studs). Rest pose has spread wings (glide);
 # Idle/Walk fold them. Colours: body/belly, back (mantle), head, wing, tip (primaries), tail, beak, legs, iris.
+SNAKE = [(0, .006), (.015, .02), (.04, .027), (.07, .024), (.1, .03), (.3, .04), (.55, .042), (.8, .03), (.93, .014), (1, .003)]
+SPECIES.update({
+    "am_anaconda": dict(length=9.0, profile=SNAKE, hw=1.05, tail="none", eye=(0.03, 0.7),
+                        back=(112, 124, 62), flank=(140, 146, 74), belly=(214, 200, 112), accent=(24, 24, 16), blotches=True, scales=True,
+                        breach=False, scientific="Eunectes murinus (green anaconda)"),
+    "zoo_sea_snake": dict(length=4.0, profile=[(p, r * 0.8) for p, r in SNAKE[:-2]] + [(.93, .022), (1, .02)], hw=1.0, tail="none",
+                          eye=(0.03, 0.7), back=(120, 150, 184), flank=(150, 176, 204), belly=(214, 220, 196), accent=(22, 22, 26),
+                          bands=26, scales=True, breach=False, scientific="Laticauda colubrina (banded sea krait)"),
+})
+
 BIRDS = {
     "zoo_gannet": dict(length=3.4, span=6.4, beak=0.17, hook=0.0, leg=0.13, wing="narrow", foot="webbed",
                        belly=(244, 244, 240), back=(240, 240, 236), head=(240, 214, 140), wing_c=(242, 242, 238),
@@ -643,14 +712,15 @@ BODY_UB = 0.7      # body atlas u range for birds; wings 0.7..0.92 (u = span), e
 
 def bird_profile(sp):
     b = sp["beak"]
-    return [(0, .004), (b * 0.5, .018 + .01 * sp["hook"]), (b, .035), (b + .03, .062), (b + .09, .068), (b + .15, .05),
-            (b + .21, .07), (.42, .13), (.58, .135), (.72, .1), (.8, .05), (.9, .03), (1, .02)]
+    nk = max(0.45, 1 - 1.6 * sp.get("neck", 0.0))     # 긴 목(학·황새·플라밍고): 목을 가늘게
+    return [(0, .004), (b * 0.5, .018 + .01 * sp["hook"]), (b, .035 * sp.get("bill_w", 1.0)), (b + .03, .062), (b + .09, .068 * nk),
+            (b + .15, .05 * nk), (b + .21, .07 * (0.5 + 0.5 * nk)), (.42, .13), (.58, .135), (.72, .1), (.8, .05), (.9, .03), (1, .02)]
 
 
 def bird_centre(sp, t):
     """Height offset of the body centreline (head and neck raised, tail slightly up), in units of length."""
     b = sp["beak"]
-    head = 0.14 * max(0.0, min(1.0, (b + 0.3 - t) / 0.18))
+    head = (0.14 + sp.get("neck", 0.0)) * max(0.0, min(1.0, (b + 0.3 - t) / 0.18))
     beak_drop = -0.02 * max(0.0, 1 - t / max(b, 1e-3)) * (1 + 2 * sp["hook"])
     tail = 0.03 * max(0.0, (t - 0.78) / 0.22)
     return head + beak_drop + tail
@@ -1519,6 +1589,8 @@ def quad_texture(sp, res=1024):
     fine = smooth(rng.normal(0, 1, (res, res)), 1)
     blot = smooth(rng.normal(0, 1, (res, res)), 10)
     hair = smooth(rng.normal(0, 1, (res, res)), 1) * 0.5 + np.sin(v * 900 + fine * 3) * 0.5   # fur strands along v
+    if sp.get("scaly"):   # 파충류: 털 대신 비늘
+        hair = (np.hypot((ua * 90) % 1 - 0.5, (v * 70 + np.floor(ua * 90) * 0.5) % 1 - 0.5) < 0.36) * 1.0 - 0.5
     u = np.clip(ua / 0.5, 0, 1)
     up = 0.5 - 0.5 * np.cos(u * 2 * np.pi)
     side = np.where(u < 0.5, u, 1 - u)
@@ -1530,7 +1602,18 @@ def quad_texture(sp, res=1024):
         tcol = np.where(band[..., None], c("dark"), tcol)
     else:
         tcol = tcol * (0.85 + 0.2 * up[..., None])     # beaver: darker back... lighter belly flipped below
-        tcol = np.where((up < 0.25)[..., None], tcol * 1.15, tcol)
+        pale = c("belly") * (1 + 0.04 * blot[..., None]) if sp.get("belly") else tcol * 1.15
+        tcol = np.where((up < 0.25)[..., None], pale, tcol)
+        tcol = tcol * (1 - 0.14 * np.clip((up - 0.88) / 0.12, 0, 1))[..., None]   # [디테일] 등줄기 짙게
+        if sp.get("shell"):          # 거북: 등딱지 비늘판(육각) + 이음선, 배는 배딱지 색
+            hx = np.hypot((u * 8) % 1 - 0.5, (v * 5 + np.floor(u * 8) * 0.5) % 1 - 0.5)
+            seam = hx > 0.46
+            shellc = c("shell") * (1 + 0.15 * blot[..., None]) * (1 - 0.25 * hx[..., None])
+            shellc = np.where(seam[..., None], c("shell") * 0.45, shellc)
+            tcol = np.where((up > 0.3)[..., None], shellc, c("belly") if sp.get("belly") else tcol)
+        if sp.get("fore"):           # 들소 갈기·순록 목 흰털: 앞몸 색
+            k = np.clip((0.4 - v) / 0.15, 0, 1)[..., None]
+            tcol = tcol * (1 - k) + c("fore") * (1 + 0.06 * blot[..., None]) * k
     # head (0.5 <= u < 0.75, v 0 snout .. 1 back of head)
     uh = (ua - 0.5) / 0.25
     sideh = np.where(uh < 0.5, uh, 1 - uh)
@@ -1546,6 +1629,11 @@ def quad_texture(sp, res=1024):
     hcol = np.where(eye[..., None], np.array([0.02, 0.02, 0.02]), hcol)
     hl = np.hypot((v - 0.375) / 0.008, (sideh - 0.305) / 0.006) < 1
     hcol = np.where(hl[..., None], np.array([0.9, 0.9, 0.9]), hcol)
+    if sp.get("muzzle_c"):          # [디테일] 밝은 주둥이 끝(사슴·순록·낙타)
+        mz = np.clip((0.16 - v) / 0.06, 0, 1)[..., None] * ((ua >= 0.5) & (ua < 0.75))[..., None]
+        hcol = hcol * (1 - mz) + c("muzzle_c") * mz
+    ring_ = (np.abs(np.hypot((v - 0.38) / 0.04, (sideh - 0.31) / 0.03) - 1.0) < 0.3) & ~eye
+    hcol = np.where(ring_[..., None], hcol * 0.7, hcol)      # 눈테두리
     mouth = (np.abs(sideh - 0.08) < 0.006) & (v < 0.18)
     hcol = np.where(mouth[..., None], c("nose"), hcol)
     if sp.get("teeth"):
@@ -1554,12 +1642,27 @@ def quad_texture(sp, res=1024):
     # limbs, ears (0.75 .. 0.9): dark for the panda, fur for the beaver; feet pads darker
     lcol = np.where(np.full_like(v, panda, dtype=bool)[..., None], c("dark"), c("dark") * 1.1)
     lcol = np.where((v > 0.85)[..., None], c("nose") * 1.3, lcol)
+    earz = (ua >= 0.75) & (ua < 0.84) & (v < 0.2)
+    if not panda:                   # [디테일] 귀 바깥은 털색(여우처럼 검은 귀등은 ear_c)
+        lcol = np.where(earz[..., None], c("ear_c") if sp.get("ear_c") else c("fur") * (1 + 0.05 * blot[..., None]), lcol)
+    if sp.get("ear_in"):            # [디테일] 귓속 밝은 털
+        inner = (ua >= 0.75) & (ua < 0.8) & (v < 0.2)
+        lcol = np.where(inner[..., None], c("ear_in"), lcol)
+    if not panda and sp.get("legs_c"):
+        lcol = np.where((v <= 0.85)[..., None], c("legs_c") * (1 + 0.05 * blot[..., None]), lcol)
+    if sp.get("horn"):
+        horn = (ua >= 0.75) & (ua < 0.9) & (v >= 0.2) & (v < 0.25)
+        lcol = np.where(horn[..., None], c("horn") * (1 + 0.08 * fine[..., None]), lcol)
     # tail (0.9 .. 1): panda white stub, beaver scaly paddle
+    if sp.get("tail_tip"):
+        tlcol_tip = (v > 0.8)
     if sp["tail"] == "paddle":
         scale = (np.abs(((v * 40) % 1) - 0.5) < 0.06) | (np.abs((((ua - 0.9) * 400 + np.floor(v * 40) * 0.5) % 1) - 0.5) < 0.06)
         tlcol = np.where(scale[..., None], np.array([0.12, 0.11, 0.11]), np.array([0.2, 0.18, 0.17]))
     else:
-        tlcol = c("fur")
+        tlcol = c("fur") * np.ones_like(v)[..., None]
+        if sp.get("tail_tip"):
+            tlcol = np.where(tlcol_tip[..., None], c("tail_tip"), tlcol)
     col = np.where((ua < 0.5)[..., None], tcol, np.where((ua < 0.75)[..., None], hcol, np.where((ua < 0.9)[..., None], lcol, tlcol)))
     furry = (ua < 0.9) & ~nose & ~eye
     col = np.where(furry[..., None], col * (1 + 0.07 * hair[..., None]), col)
@@ -1612,6 +1715,13 @@ def quad_points(sp):
                 front_y=0.2 * L, back_y=-0.26 * L)
 
 
+def foot_length(sp, front):
+    L = sp["length"]
+    if sp.get("hoof"):                       # 발굽: 짧고 뭉툭
+        return 0.035 * L
+    return 0.08 * L * (1.6 if (sp["name"] == "zoo_beaver" and not front) else 1)
+
+
 def build_quad(sp):
     P = quad_points(sp)
     L, z = P["L"], P["z"]
@@ -1622,7 +1732,7 @@ def build_quad(sp):
     # torso: neck base (front) to rump (back); rounded rump, shoulder hump (panda) or pear shape (beaver)
     beaver = sp["name"] == "zoo_beaver"
     st = []
-    n_st = 18
+    n_st = 22   # [디테일] 몸통 고리 18→22
     for i in range(n_st):
         t = i / (n_st - 1)
         y = P["neck_y"] + (P["rump_y"] - P["neck_y"]) * t
@@ -1633,40 +1743,94 @@ def build_quad(sp):
             w = (0.7 + 0.45 * t) * front * roundoff
             h = (0.75 + 0.35 * t) * front * roundoff
         else:
-            hump = 0.12 * math.exp(-((t - 0.22) / 0.12) ** 2)
-            w = (1.0 + 0.08 * math.sin(math.pi * t)) * front * roundoff
+            hump = sp.get("shoulder", 0.12) * math.exp(-((t - 0.22) / 0.12) ** 2)
+            hump += sp.get("hump", 0.0) * math.exp(-((t - 0.48) / 0.14) ** 2)      # 낙타 혹
+            w = (1.0 + 0.08 * math.sin(math.pi * t)) * front * roundoff * sp.get("wide", 1.0)
             h = (0.95 + hump + 0.1 * math.sin(math.pi * t)) * front * roundoff
+            if sp.get("shell"):      # 등딱지: 납작한 돔(가장자리까지 둥글게)
+                w *= 1.0 + 0.1 * math.sin(math.pi * t)
+                h *= 0.78
         sag = -0.08 * g * math.sin(math.pi * t)          # belly sags between the legs
         st.append((Vector((0, y, z - 0.05 * g * t + sag * 0.3)), max(g * w, 0.02 * L), max(g * h, 0.02 * L)))
-    loft(bm, uv, tags, "body", st, 18, (0.0, 0.5, 0.0, 1.0))
+    loft(bm, uv, tags, "body", st, 22, (0.0, 0.5, 0.0, 1.0))
     # head: rounded skull with a short muzzle
     hl = sp["head"] * L
-    hz = z + 0.35 * g
-    hy0 = P["neck_y"] + 0.15 * hl
+    hz = z + 0.35 * g + sp.get("neck_up", 0.0) * L
+    hy0 = P["neck_y"] + 0.15 * hl + 0.5 * sp.get("neck_up", 0.0) * L
     st = []
     for i in range(12):
         t = i / 11
         y = hy0 + hl * (1 - t)
         snout = sp["snout"] * L
         skull = hl * (0.5 if not beaver else 0.42)
-        r = snout * 0.55 + (skull - snout * 0.55) * min(1, t / 0.5) ** 0.7
+        m = sp.get("muzzle", 0.0)       # 돼지·사슴·여우: 앞쪽 m 구간은 주둥이 굵기 유지(긴 주둥이)
+        tt = max(0.0, (t - m) / (1 - m)) if m else t
+        r = snout * 0.55 + (skull - snout * 0.55) * min(1, tt / 0.5) ** 0.7
         if t > 0.8:
             r *= math.sqrt(max(0.05, 1 - ((t - 0.8) / 0.2) ** 2))
         rise = 0.12 * hl * min(1, t / 0.45)
         st.append((Vector((0, y, hz + rise)), r * (1.1 if not beaver else 1.0), r * (0.98 if t > 0.35 else 0.78)))
     loft(bm, uv, tags, "head", st, 16, (0.5, 0.75, 0.0, 1.0))
     # neck bridge between torso and head
-    loft(bm, uv, tags, "neck", [(Vector((0, P["neck_y"] - 0.02 * L, z)), g * 0.7, g * 0.7),
-                                (Vector((0, hy0 + 0.05 * hl, hz + 0.05 * hl)), hl * 0.38, hl * 0.38)],
+    nb0, nb1 = Vector((0, P["neck_y"] - 0.02 * L, z)), Vector((0, hy0 + 0.05 * hl, hz + 0.05 * hl))
+    nr = sp.get("neck_r", 0.38)
+    loft(bm, uv, tags, "neck", [(nb0, g * 0.7, g * 0.7), (nb0.lerp(nb1, 0.5), (g * 0.7 + hl * nr) * 0.45, (g * 0.7 + hl * nr) * 0.5),
+                                (nb1, hl * nr, hl * nr)],
          12, (0.0, 0.5, 0.0, 0.08), cap=(False, False))
     # ears: rounded discs facing forward
     for s, side in ((-1, "L"), (1, "R")):
         er = sp["ears"] * L
         skull = hl * (0.5 if not beaver else 0.42)
         base = Vector((s * skull * 0.62, hy0 + 0.22 * hl, hz + 0.12 * hl + skull * 0.78))
-        loft(bm, uv, tags, "ear" + side, [(base + Vector((0, 0.012 * L, 0)), er * 0.75, er * 0.7),
-                                          (base, er, er * 0.95), (base - Vector((0, 0.015 * L, 0)), er * 0.8, er * 0.75)],
+        tall = 1.9 if sp.get("ear_pointed") else 1.0     # 여우·사슴: 세운 긴 귀
+        base = base + Vector((0, 0, er * (tall - 1) * 0.6))
+        loft(bm, uv, tags, "ear" + side, [(base + Vector((0, 0.012 * L, 0)), er * 0.75, er * 0.7 * tall),
+                                          (base, er, er * 0.95 * tall), (base - Vector((0, 0.015 * L, 0)), er * 0.8, er * 0.75 * tall)],
              10, (0.76, 0.84, 0.0, 0.2))
+    # [디테일] 눈: 머리 표면에 살짝 튀어나온 안구(텍스처 눈 위치와 같은 자리, 같은 검은 uv)
+    m_ = sp.get("muzzle", 0.0)
+    te = 0.38
+    tt_ = max(0.0, (te - m_) / (1 - m_)) if m_ else te
+    skull_e = hl * (0.5 if not beaver else 0.42)
+    r_e = sp["snout"] * L * 0.55 + (skull_e - sp["snout"] * L * 0.55) * min(1, tt_ / 0.5) ** 0.7
+    ye = hy0 + hl * (1 - te)
+    ze = hz + 0.12 * hl * min(1, te / 0.45)
+    er_ = max(0.012 * L, r_e * 0.14) * sp.get("eye_size", 1.0)
+    for s in (-1, 1):
+        ang = math.radians(28)
+        cen = Vector((s * r_e * 1.05 * math.cos(ang), ye, ze + r_e * 0.95 * math.sin(ang)))
+        tube(bm, uv, [cen - Vector((s * er_ * 0.5, 0, 0)), cen, cen + Vector((s * er_ * 0.35, 0, 0))], [er_ * 0.7, er_, er_ * 0.6],
+             (0.5 + 0.25 * 0.31 - 0.002, 0.004, 0.378, 0.004), 8, "head", tags)
+    HORN_UV = (0.76, 0.13, 0.2, 0.05)
+    skull_r = hl * (0.5 if not beaver else 0.42)
+    crown = Vector((0, hy0 + 0.3 * hl, hz + 0.12 * hl + skull_r * 0.85))
+    if sp.get("antlers"):            # 사슴·순록: 갈래 뿔
+        A = sp["antlers"] * L
+        for s in (-1, 1):
+            b0 = crown + Vector((s * skull_r * 0.35, 0, 0))
+            beam = [b0, b0 + Vector((s * 0.25 * A, -0.1 * A, 0.35 * A)), b0 + Vector((s * 0.5 * A, -0.25 * A, 0.7 * A)),
+                    b0 + Vector((s * 0.6 * A, -0.15 * A, 1.0 * A))]
+            tube(bm, uv, beam, [0.05 * A, 0.04 * A, 0.032 * A, 0.018 * A], HORN_UV, 6, "head", tags)
+            for k, f in enumerate((0.25, 0.55, 0.8)):
+                base = beam[0].lerp(beam[-1], f) + Vector((0, 0, 0.1 * A * f))
+                tube(bm, uv, [base, base + Vector((s * 0.05 * A, 0.22 * A, 0.18 * A + 0.05 * A * k))],
+                     [0.025 * A, 0.012 * A], HORN_UV, 5, "head", tags)
+            if sp.get("brow"):       # 순록: 이마 앞으로 내민 눈썹가지
+                tube(bm, uv, [beam[0], beam[0] + Vector((s * 0.05 * A, 0.3 * A, 0.12 * A))], [0.03 * A, 0.012 * A], HORN_UV, 5, "head", tags)
+    if sp.get("horns"):              # 들소: 짧게 휘어 오른 뿔
+        Hn = sp["horns"] * L
+        for s in (-1, 1):
+            b0 = crown + Vector((s * skull_r * 0.6, 0.05 * hl, -0.1 * skull_r))
+            tube(bm, uv, [b0, b0 + Vector((s * 0.5 * Hn, 0, 0.1 * Hn)), b0 + Vector((s * 0.8 * Hn, 0.1 * Hn, 0.6 * Hn))],
+                 [0.18 * Hn, 0.12 * Hn, 0.03 * Hn], HORN_UV, 7, "head", tags)
+    if sp.get("tusks"):              # 멧돼지·바다코끼리: 엄니
+        Tk = sp["tusks"] * L
+        for s in (-1, 1):
+            b0 = Vector((s * 0.035 * L, hy0 + hl * 0.88, hz - 0.08 * hl))
+            path = ([b0, b0 + Vector((s * 0.1 * Tk, 0.2 * Tk, -0.6 * Tk)), b0 + Vector((s * 0.05 * Tk, 0.35 * Tk, -1.0 * Tk))]
+                    if sp.get("tusk_down") else
+                    [b0, b0 + Vector((s * 0.2 * Tk, 0.5 * Tk, 0.25 * Tk)), b0 + Vector((s * 0.3 * Tk, 0.6 * Tk, 0.8 * Tk))])
+            tube(bm, uv, path, [0.12 * Tk, 0.08 * Tk, 0.02 * Tk], (0.501, 0.01, 0.0, 0.04), 6, "head", tags)
     # legs: upper, lower, foot
     for front, ly, lx in ((True, P["front_y"], P["fx"]), (False, P["back_y"], P["bx"])):
         for s, side in ((-1, "L"), (1, "R")):
@@ -1674,20 +1838,44 @@ def build_quad(sp):
             top = Vector((s * lx, ly, z - 0.2 * g))
             knee = Vector((s * lx * 1.05, ly + (0.0 if front else -0.03 * L), P["leg"] * 0.5))
             ankle = Vector((s * lx * 1.05, ly + 0.01 * L, 0.06 * P["leg"] + 0.02 * L))
-            rl = g * (0.5 if sp["name"] == "zoo_giant_panda" else 0.36)
+            rl = g * sp.get("limb", 0.5 if sp["name"] == "zoo_giant_panda" else 0.36)
             mid = top.lerp(knee, 0.5)
-            tube(bm, uv, [top + Vector((0, 0, 0.1 * g)), top, mid, knee, ankle],
-                 [rl * 0.9, rl, rl * 0.92, rl * 0.72, rl * 0.6], (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=False)
-            foot_len = 0.08 * L * (1.6 if (sp["name"] == "zoo_beaver" and not front) else 1)
+            sl = sp.get("slender", 1.0)          # 사슴·낙타: 무릎 아래가 가는 다리
+            thigh = 1.0 if sp["name"] in ("zoo_giant_panda", "zoo_beaver") else 1.3   # [디테일] 허벅지·어깨 근육
+            upper = [Vector((s * lx * 0.55, ly, z + 0.05 * g)), top, top.lerp(knee, 0.3),   # 첫 고리는 몸통 안(열린 단면 숨김) mid, top.lerp(knee, 0.75), knee,
+                     knee.lerp(ankle, 0.5), ankle]
+            radii = [rl * 0.9 * thigh, rl * thigh, rl * 0.98 * thigh, rl * 0.85, rl * 0.74, rl * 0.68 * sl ** 0.5,
+                     rl * 0.58 * sl, rl * 0.55 * sl]
+            tube(bm, uv, upper, radii, (0.76, 0.13, 0.25, 0.55), 10, tag, tags, cap=False)
+            foot_len = foot_length(sp, front)
             tube(bm, uv, [ankle, Vector((s * lx * 1.05, ly + foot_len * 0.45, 0.03 * L)),
                           Vector((s * lx * 1.05, ly + foot_len, 0.02 * L))],
-                 [rl * 0.6, rl * 0.62, rl * 0.45], (0.76, 0.13, 0.85, 0.15), 10, tag, tags)
+                 [rl * 0.6 * sl, rl * (0.7 if sp.get("hoof") else 0.62) * sl, rl * (0.55 if sp.get("hoof") else 0.45) * sl],
+                 (0.76, 0.13, 0.85, 0.15), 10, tag, tags)
     # tail
     ty = P["rump_y"] - 0.02 * L
     if sp["tail"] == "paddle":   # flat scaly beaver tail
         st = [(Vector((0, ty - 0.02 * L - 0.3 * L * t, z * 0.5 - 0.05 * L * t)), 0.03 * L + 0.07 * L * math.sin(math.pi * min(1, t * 1.1)) ** 0.7,
                0.02 * L) for t in (i / 7 for i in range(8))]
         loft(bm, uv, tags, "tail", st, 10, (0.9, 1.0, 0.0, 1.0))
+    elif sp["tail"] == "brush":      # 여우·담비: 길고 풍성한 꼬리
+        st = [(Vector((0, ty - 0.32 * L * t, z - 0.25 * L * t + 0.05 * L * t * t)),
+               0.03 * L + 0.05 * L * math.sin(math.pi * min(1, t * 1.05)) ** 0.6, 0.03 * L + 0.05 * L * math.sin(math.pi * min(1, t * 1.05)) ** 0.6)
+              for t in (i / 7 for i in range(8))]
+        loft(bm, uv, tags, "tail", st, 10, (0.9, 1.0, 0.0, 1.0))
+    elif sp["tail"] == "lizard":     # 이구아나·카멜레온: 길게 가늘어지는 꼬리(카멜레온은 끝이 말림)
+        curl = sp.get("curl", 0.0)
+        st = []
+        for i in range(10):
+            t = i / 9
+            ang = curl * max(0.0, (t - 0.5) / 0.5) * 4.0
+            st.append((Vector((0, ty - 0.55 * L * t + curl * 0.1 * L * math.sin(ang), z - 0.15 * L * t - curl * 0.1 * L * (1 - math.cos(ang)))),
+                       0.045 * L * (1 - 0.9 * t), 0.04 * L * (1 - 0.9 * t)))
+        loft(bm, uv, tags, "tail", st, 8, (0.9, 1.0, 0.0, 1.0))
+    elif sp["tail"] == "tuft":       # 낙타·들소: 가는 꼬리 끝 술
+        st = [(Vector((0, ty - 0.03 * L * t, z - 0.28 * L * t)), 0.015 * L * (1 + 1.3 * max(0, t - 0.75) / 0.25), 0.015 * L * (1 + 1.3 * max(0, t - 0.75) / 0.25))
+              for t in (0, 0.3, 0.6, 0.8, 1.0)]
+        loft(bm, uv, tags, "tail", st, 8, (0.9, 1.0, 0.0, 1.0))
     else:
         st = [(Vector((0, ty - 0.06 * L * t, z + 0.02 * L - 0.04 * L * t)), 0.04 * L * (1 - 0.6 * t), 0.035 * L * (1 - 0.6 * t))
               for t in (0, 0.5, 1.0)]
@@ -1700,8 +1888,8 @@ def build_quad_rig(sp, cz):
     L, z = P["L"], P["z"]
     g = sp["girth"] * L
     hl = sp["head"] * L
-    hz = z + 0.35 * g
-    hy0 = P["neck_y"] + 0.15 * hl
+    hz = z + 0.35 * g + sp.get("neck_up", 0.0) * L
+    hy0 = P["neck_y"] + 0.15 * hl + 0.5 * sp.get("neck_up", 0.0) * L
     arm_data = bpy.data.armatures.new("Rig")
     arm = bpy.data.objects.new("Rig", arm_data)
     bpy.context.scene.collection.objects.link(arm)
@@ -1729,7 +1917,7 @@ def build_quad_rig(sp, cz):
         base = (s * skull * 0.62, hy0 + 0.22 * hl, hz + 0.12 * hl + skull * 0.78)
         bone(f"Ear_{side}", base, (base[0] + s * 0.02 * L, base[1], base[2] + sp["ears"] * L * 1.3), "Head")
     ty = P["rump_y"] - 0.02 * L
-    tl = 0.32 * L if sp["tail"] == "paddle" else 0.08 * L
+    tl = {"paddle": 0.32 * L, "brush": 0.4 * L, "tuft": 0.28 * L, "lizard": 0.55 * L}.get(sp["tail"], 0.08 * L)
     tz0 = z * 0.5 if sp["tail"] == "paddle" else z + 0.02 * L
     for k in range(4):
         a = Vector((0, ty - tl * k / 4, tz0 - 0.04 * L * k / 4))
@@ -1741,7 +1929,7 @@ def build_quad_rig(sp, cz):
             top = Vector((s * lx, ly, z - 0.2 * g))
             knee = Vector((s * lx * 1.05, ly + (0.0 if front else -0.03 * L), P["leg"] * 0.5))
             ankle = Vector((s * lx * 1.05, ly + 0.01 * L, 0.06 * P["leg"] + 0.02 * L))
-            foot_len = 0.08 * L * (1.6 if (sp["name"] == "zoo_beaver" and not front) else 1)
+            foot_len = foot_length(sp, front)
             toe = Vector((s * lx * 1.05, ly + foot_len * 0.5, 0.025 * L))
             tip = Vector((s * lx * 1.05, ly + foot_len, 0.015 * L))
             bone(f"{nm}_{side}_Upper", top, knee, "Spine3" if front else "Hips")
@@ -1831,17 +2019,438 @@ def quad_motion(arm, sp):
                                                       "Tail2": [(X3, 12 * math.sin(2 * math.pi * f / 36 - 0.8))]}, [(0, "Splash")])
 
 
+# --------------------------------------------------------------------------- chain bodies (CHAIN) ---
+# [동물 모두 제작 2026-12-22] 두족류·해파리·해마·해삼·앵무조개: 몸 = 경로를 따라가는 관(tube), 팔·촉수 = 가지 관.
+# 경로·반지름은 종별 함수가 L 단위로 만든다. 뼈는 몸 경로 마디(Body1..N, 마지막이 머리)와 가지마다 4마디.
+def chain_shape(sp):
+    L = sp["length"]
+    kind = sp["kind"]
+    V = lambda x, y, z: Vector((x * L, y * L, z * L))
+    body, limbs = [], []
+    if kind in ("octopus", "cuttle"):
+        cz = 0.22 if kind == "octopus" else 0.16
+        if kind == "octopus":
+            prof = [(-0.5, .03, .05), (-0.45, .12, .07), (-0.36, .17, .06), (-0.27, .18, .04), (-0.18, .15, .02), (-0.11, .1, 0),
+                    (-0.06, .11, 0), (-0.02, .1, -0.01), (0.02, .07, -0.02)]
+        else:
+            prof = [(-0.5, .02, 0), (-0.45, .08, 0), (-0.35, .12, 0), (-0.2, .13, 0), (-0.06, .12, 0), (0.02, .09, 0), (0.07, .085, 0),
+                    (0.11, .06, 0)]
+        body = [(V(0, y, cz + dz), r * L) for y, r, dz in prof]
+        n = 8
+        ln = sp.get("arm_len", 0.5)
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5) / n
+            ca, sa = math.cos(a), math.sin(a)
+            r0 = (0.06 if kind == "octopus" else 0.05)
+            pts, rad = [], []
+            for j in range(8):
+                s = j / 7
+                out = r0 + (0.32 * ln if kind == "octopus" else 0.08 * ln) * s
+                fwd = 0.02 + ln * 0.85 * s
+                droop = -(cz - 0.02) * min(1, s * 1.6) if kind == "octopus" else -0.03 * s
+                curl = 0.06 * ln * math.sin(math.pi * s) * (1 if i % 2 else -1)
+                pts.append(V(ca * out + curl * -sa, fwd, cz + sa * out * (0.4 if kind == "octopus" else 1) + droop))
+                rad.append(L * (0.035 if kind == "octopus" else 0.022) * (1 - 0.85 * s) + 0.002 * L)
+            limbs.append((pts, rad, (-sa, 0, ca)))
+        if kind == "cuttle":     # 긴 사냥 촉수 2개
+            for s0 in (-1, 1):
+                pts = [V(s0 * 0.03, 0.1 + 0.05 * k, cz - 0.01 * k) for k in range(8)]
+                limbs.append((pts, [0.012 * L * (1 - 0.5 * k / 7) for k in range(8)], (1, 0, 0)))
+            sp["skirt"] = True
+    elif kind == "nautilus":
+        cz = 0.4
+        c0 = V(0, -0.12, cz)
+        for k in range(22):
+            th = 2 * math.pi * (0.8 + 1.25 * k / 21)
+            R = 0.03 * math.exp(0.18 * th)
+            body.append((c0 + V(0, -R * math.sin(th), R * math.cos(th)), 0.55 * R * L))
+        body.reverse()                                         # 안쪽 고리 → 입구, 입구가 마지막(머리)
+        mouth = body[-1][0]
+        for i in range(12):
+            a = 2 * math.pi * i / 12
+            pts = [mouth + V(0.06 * math.cos(a) * (0.4 + k / 5), 0.04 + 0.06 * k, 0.06 * math.sin(a) * (0.4 + k / 5) - 0.01 * k)
+                   for k in range(5)]
+            limbs.append((pts, [0.016 * L * (1 - 0.7 * k / 4) for k in range(5)], (-math.sin(a), 0, math.cos(a))))
+    elif kind == "jelly":         # 고깔해파리: 떠 있는 공기주머니 + 늘어진 촉수
+        cz = 0.85
+        prof = [(-0.4, .03), (-0.32, .1), (-0.15, .14), (0.05, .15), (0.25, .12), (0.38, .06), (0.42, .02)]
+        body = [(V(0, y, cz + 0.06 * math.sin(math.pi * (y + 0.4) / 0.82)), r * L) for y, r in prof]
+        for i in range(14):
+            y0 = -0.25 + 0.5 * i / 13
+            x0 = 0.05 * (1 if i % 2 else -1)
+            ln = 0.55 + 0.25 * ((i * 37) % 7) / 7
+            pts = [V(x0 + 0.02 * math.sin(k + i), y0 - 0.04 * k / 6, cz - 0.08 - ln * k / 6) for k in range(7)]
+            limbs.append((pts, [0.012 * L * (1 - 0.7 * k / 6) for k in range(7)], (0, 1, 0)))
+    elif kind == "cucumber":
+        cz = 0.1
+        body = [(V(0.02 * math.sin(3 * t), -0.5 + t, cz + 0.02 * math.sin(2 * t)), L * (0.02 + 0.1 * math.sin(math.pi * min(1, t * 1.05)) ** 0.5))
+                for t in (k / 13 for k in range(14))]
+        head = body[-1][0]
+        for i in range(8):
+            a = 2 * math.pi * i / 8
+            pts = [head + V(0.04 * math.cos(a) * k / 3, 0.03 * k, 0.04 * math.sin(a) * k / 3) for k in range(4)]
+            limbs.append((pts, [0.012 * L * (1 - 0.6 * k / 3) for k in range(4)], (-math.sin(a), 0, math.cos(a))))
+    elif kind == "seahorse":      # 세운 몸: 감긴 꼬리 → 배 → 목 굽음 → 머리, 주둥이는 가지
+        path = [(0.0, -0.02, 0.1), (0.06, 0.03, 0.08), (0.06, 0.06, 0.14), (0.0, 0.02, 0.2), (-0.04, -0.03, 0.3), (-0.06, -0.04, 0.45),
+                (-0.05, -0.02, 0.58), (0.0, 0.02, 0.68), (0.0, 0.06, 0.76), (0.0, 0.08, 0.84), (0.0, 0.1, 0.9)]
+        radii = [0.012, 0.016, 0.02, 0.03, 0.05, 0.085, 0.09, 0.07, 0.05, 0.055, 0.06]
+        body = [(V(0, y, z), radii[i] * L) for i, (_, y, z) in enumerate(path)]
+        h = body[-1][0]
+        limbs.append(([h, h + V(0, 0.07, -0.02), h + V(0, 0.15, -0.04), h + V(0, 0.2, -0.05)], [0.03 * L, 0.018 * L, 0.016 * L, 0.018 * L],
+                      (1, 0, 0)))
+        crown = body[-1][0]
+        limbs.append(([crown, crown + V(0, -0.02, 0.05), crown + V(0, -0.03, 0.08), crown + V(0, -0.03, 0.1)],
+                      [0.025 * L, 0.02 * L, 0.012 * L, 0.006 * L], (1, 0, 0)))
+        cz = 0.5
+    return body, limbs, cz * L
+
+
+def chain_texture(sp, res=1024):
+    v, u = np.mgrid[0:res, 0:res] / (res - 1)
+    c = lambda k: np.array(sp[k], dtype=float) / 255.0
+    rng = np.random.default_rng(sum(map(ord, sp["name"])))
+    fine = smooth(rng.normal(0, 1, (res, res)), 1)
+    blot = smooth(rng.normal(0, 1, (res, res)), 10)
+    ub = u / 0.6                                    # 몸: u 0..0.6 = 둘레, v = 꼬리→머리
+    up = 0.5 - 0.5 * np.cos(ub * 2 * np.pi)
+    body = c("body") * (1 + 0.12 * blot[..., None])
+    body = body * (1 - 0.3 * (1 - up))[..., None] + c("belly") * (0.3 * (1 - up))[..., None]
+    pat = sp.get("pattern")
+    height = 0.2 * fine
+    if pat == "spots":
+        cell = np.hypot((ub * 16) % 1 - 0.5, (v * 24 + np.floor(ub * 16) * 0.37) % 1 - 0.5)
+        dot = cell < 0.2 + 0.06 * blot
+        body = np.where(dot[..., None], c("accent"), body)
+        height = height + 0.6 * dot
+    elif pat == "stripes":                          # 앵무조개 호랑이 줄무늬(입구 쪽은 흰색)
+        st = (np.sin(v * 70 + 3 * np.sin(ub * 6)) > 0.2) & (v < 0.75)
+        body = np.where(st[..., None], c("accent"), body)
+    elif pat == "zebra":                            # 갑오징어 등 얼룩
+        st = np.sin(ub * 60 + 8 * blot) > 0.5
+        body = np.where((st & (up > 0.5))[..., None], body * 0.7 + c("accent") * 0.3, body)
+    elif pat == "papillae":
+        cell = np.hypot((ub * 22) % 1 - 0.5, (v * 30 + np.floor(ub * 22) * 0.5) % 1 - 0.5)
+        dot = (cell < 0.22) & (up > 0.35)
+        body = np.where(dot[..., None], c("accent"), body)
+        height = height + 1.0 * dot
+    elif pat == "rings":                            # 해마 몸 마디
+        rg = np.abs(((v * 34) % 1) - 0.5) < 0.08
+        body = np.where(rg[..., None], body * 0.75, body)
+        height = height + 0.8 * rg
+    body = np.where((u < 0.6)[..., None], body, 0)
+    ul = (u - 0.6) / 0.37                           # 가지: u 0.6..0.97
+    limb = c("limb") * (1 + 0.1 * blot[..., None])
+    if sp.get("suckers"):
+        sk = (ul < 0.35) & (np.hypot(((ul * 6) % 1) - 0.5, ((v * 40) % 1) - 0.5) < 0.3)
+        limb = np.where(sk[..., None], c("sucker"), limb)
+        height = np.where((u >= 0.6) & (u < 0.97), 0.7 * sk, height)
+    col = np.where((u < 0.6)[..., None], body, np.where((u < 0.97)[..., None], limb, np.array(sp.get("eye_c", (0.02, 0.02, 0.02)))))
+    return np.clip(col, 0, 1) ** 2.2, height
+
+
+def tube_x(bm, uv, pts, radii, uvp, sides, tag, tags):
+    """tube()와 같지만 고리 기준축을 X에 고정(평행 이동) — YZ 평면의 나선·S자 몸이 꼬이지 않는다."""
+    rings = []
+    n = len(pts)
+    for i, (p, r) in enumerate(zip(pts, radii)):
+        p = Vector(p)
+        d = (Vector(pts[min(i + 1, n - 1)]) - Vector(pts[max(i - 1, 0)])).normalized()
+        a = Vector((1, 0, 0)) - d * d.x
+        a = a.normalized() if a.length > 1e-4 else d.orthogonal().normalized()
+        b = d.cross(a).normalized()
+        ring = [bm.verts.new(p + (a * math.cos(k * 2 * math.pi / sides) + b * math.sin(k * 2 * math.pi / sides)) * r) for k in range(sides)]
+        for v in ring:
+            tags[v] = tag
+        rings.append(ring)
+    for i in range(n - 1):
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            f = bm.faces.new((rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]))
+            f.smooth = True
+            for loop, (ii, kk) in zip(f.loops, [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]):
+                loop[uv].uv = (uvp[0] + uvp[1] * kk / sides, uvp[2] + uvp[3] * ii / (n - 1))
+    for idx, sgn in ((0, -1), (n - 1, 1)):
+        ring = rings[idx]
+        nb_ = Vector(pts[idx]) + (Vector(pts[idx]) - Vector(pts[idx - sgn])).normalized() * radii[idx] * 0.6
+        c = bm.verts.new(nb_)
+        tags[c] = tag
+        for k in range(sides):
+            a_, b_ = ring[k], ring[(k + 1) % sides]
+            f = bm.faces.new((c, b_, a_) if sgn < 0 else (c, a_, b_))
+            f.smooth = True
+            for loop in f.loops:
+                loop[uv].uv = (uvp[0] + uvp[1] * 0.5, uvp[2] + (0 if sgn < 0 else uvp[3]))
+    return rings
+
+
+def build_chain(sp):
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    tags = {}
+    body, limbs, cz = chain_shape(sp)
+    n_res = sp.get("res", 0)
+    if n_res > len(body):         # 몸 경로를 촘촘하게(선형 보간) — 작은 종도 삼각형 하한을 채우고 곡선이 매끄럽게
+        fine_b = []
+        for k in range(n_res):
+            x = k * (len(body) - 1) / (n_res - 1)
+            i = min(int(x), len(body) - 2)
+            f = x - i
+            fine_b.append((body[i][0].lerp(body[i + 1][0], f), body[i][1] * (1 - f) + body[i + 1][1] * f))
+        body = fine_b
+    tube_x(bm, uv, [p for p, _ in body], [r for _, r in body], (0.0, 0.6, 0.0, 1.0), sp.get("sides", 14), "body", tags)
+    for i, (pts, rad, _) in enumerate(limbs):
+        tube(bm, uv, pts, rad, (0.6, 0.37, 0.0, 1.0), 6, f"limb{i}", tags)
+    if sp.get("eyes"):          # 눈: 머리 양옆의 작은 캡슐
+        k = max(0, len(body) - 1 - sp["eyes"])
+        p, r = body[k]
+        for s in (-1, 1):
+            e = p + Vector((s * r * 0.9, 0, r * 0.25))
+            tube(bm, uv, [e - Vector((s * r * 0.12, 0, 0)), e + Vector((s * r * 0.12, 0, 0))], [r * 0.22, r * 0.2],
+                 (0.975, 0.02, 0.4, 0.2), 8, "head", tags)
+    if sp.get("skirt"):         # 갑오징어 지느러미 치마
+        for s in (-1, 1):
+            outline = [(0, 0)] + [(sp["length"] * 0.45 * k / 8, sp["length"] * 0.05 * math.sin(math.pi * k / 8) + 0.004 * sp["length"]) for k in range(9)] + [(sp["length"] * 0.45, 0)]
+            o = body[1][0] + Vector((s * body[3][1] * 0.95, 0, 0))
+            before = set(bm.verts)
+            foil(bm, uv, o, (0, 1, 0), (s, 0, 0), outline if s > 0 else outline[::-1], 0.004 * sp["length"], n=10, lite=True,
+                 uvbox=(0.62, 0.95, 0.0, 0.3))
+            for vv in bm.verts:
+                if vv not in before:
+                    tags[vv] = "body"
+    sp["_chain"] = (body, limbs)
+    return bm, uv, cz, tags
+
+
+def build_chain_rig(sp, cz):
+    body, limbs = sp["_chain"]
+    arm_data = bpy.data.armatures.new("Rig")
+    arm = bpy.data.objects.new("Rig", arm_data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_data.edit_bones
+
+    def bone(name, head, tail, parent=None):
+        b = eb.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        if (b.tail - b.head).length < 1e-4:
+            b.tail = b.head + Vector((0, 0.01, 0))
+        if parent:
+            b.parent = eb[parent]
+    L = sp["length"]
+    bone("Root", (0, 0, 0), (0, 0.05 * L, 0))
+    nb = min(6, len(body) - 1)
+    idx = [round(k * (len(body) - 1) / nb) for k in range(nb + 1)]
+    names = []
+    for k in range(nb):
+        nm = "Head" if k == nb - 1 else f"Body{k + 1}"
+        bone(nm, body[idx[k]][0], body[idx[k + 1]][0], names[-1] if names else "Root")
+        names.append(nm)
+    sp["_body_bones"] = names
+    for i, (pts, _, _) in enumerate(limbs):
+        m = len(pts) - 1
+        cut = [round(k * m / 3) for k in range(4)] if m >= 3 else list(range(m + 1))
+        prev = "Head"
+        for k in range(len(cut) - 1):
+            bone(f"Limb{i}_{k + 1}", pts[cut[k]], pts[cut[k + 1]], prev)
+            prev = f"Limb{i}_{k + 1}"
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm
+
+
+def chain_parts(sp):
+    body, limbs = sp["_chain"]
+    bb = sp["_body_bones"]
+    parts = {"body": bb, "head": ["Head"]}
+    for i, (pts, _, _) in enumerate(limbs):
+        n = min(3, len(pts) - 1)
+        parts[f"limb{i}"] = [f"Limb{i}_{k + 1}" for k in range(n)] + ["Head"]
+    return parts
+
+
+def chain_motion(arm, sp):
+    body, limbs = sp["_chain"]
+    bb = sp["_body_bones"]
+    kind = sp["kind"]
+    clip = lambda name, frames, fn, markers=(): key_clip(arm, name, frames, lambda f: world_pose(arm, fn(f)), markers)
+    nl = len(limbs)
+
+    def limbs_pose(f, n, amp, spread=0.0, phase=0.7):
+        spec = {}
+        for i, (pts, _, ax) in enumerate(limbs):
+            for k in range(min(3, len(pts) - 1)):
+                ph = 2 * math.pi * f / n - k * phase + i * 0.6
+                spec[f"Limb{i}_{k + 1}"] = [(ax, amp * math.sin(ph) + spread * (1 if k == 0 else 0.4))]
+        return spec
+
+    def body_wave(f, n, amp, axis=Z3):
+        return {b: [(axis, amp * math.sin(2 * math.pi * f / n - k * 0.8))] for k, b in enumerate(bb)}
+    sway_axis = X3 if kind in ("seahorse", "jelly") else Z3
+    clip("Idle", range(0, 121, 10), lambda f: {**limbs_pose(f, 120, 8), **body_wave(f, 120, 2, sway_axis)})
+    clip("Idle_Look", range(0, 73, 6), lambda f: {**limbs_pose(f, 72, 6), "Head": [(Z3, 20 * math.sin(math.pi * f / 72))]})
+    clip("Alert", range(0, 25, 4), lambda f: {**limbs_pose(0, 24, 0, -18 * min(1, f / 8)), "Head": [(X3, 6 * min(1, f / 8))]})
+    clip("Swim_Slow", range(0, 49, 4), lambda f: {**limbs_pose(f, 48, 16, 0, 0.5), **body_wave(f, 48, 4, sway_axis)})
+    clip("Walk", range(0, 37, 3), lambda f: {**limbs_pose(f, 36, 14), **body_wave(f, 36, 3, sway_axis)}, [(0, "Step"), (18, "Step")])
+    clip("Run", range(0, 19, 2), lambda f: {**limbs_pose(f, 18, 20, 0, 0.4), **body_wave(f, 18, 5, sway_axis)}, [(0, "Step"), (9, "Step")])
+
+    def jet(f):   # 수축(팔 모음) → 뻗기 + 앞으로 튀어나감
+        k = math.sin(math.pi * min(1, f / 12))
+        return {**limbs_pose(0, 12, 0, -25 * k), "__root_loc": (0, -0.15 * sp["length"] * f / 12, 0)}
+    clip("Flee_Start", range(0, 13, 2), jet)
+    clip("Threat", range(0, 31, 3), lambda f: {**limbs_pose(f, 10, 5, 35 * min(1, f / 10)), "Head": [(X3, 8 * min(1, f / 10))]},
+         [(6, "Roar")])
+
+    def attack(f):
+        if f < 14:
+            return limbs_pose(0, 14, 0, 30 * f / 14)
+        k = min(1, (f - 14) / 4)
+        back = max(0.0, 1 - (f - 20) / 10) if f > 20 else 1
+        return limbs_pose(0, 14, 0, (30 - 60 * k) * back)
+    clip("Attack", range(0, 31, 2), attack, [(18, "Hit")])
+    clip("Hit", range(0, 13, 2), lambda f: {**body_wave(f, 12, 10, Y3), **limbs_pose(f, 12, 12)})
+
+    def death(f):
+        k = min(1, f / 36)
+        spec = limbs_pose(0, 36, 0, 20 * k)
+        spec["Root"] = [(Y3, (80 if kind in ("octopus", "cuttle", "seahorse") else 10) * k)]
+        return spec
+    clip("Death", range(0, 49, 4), death)
+
+
+# [동물 모두 제작 2026-12-22] 새·갑각·조개·네발 원형에 종 추가(사냥·조업·동물원 후보 포함).
+def _bird(length, span, beak, hook, leg, wing, foot, belly, back, head, wing_c, tip, tail, beak_c, legs, iris, sci, **kw):
+    return dict(length=length, span=span, beak=beak, hook=hook, leg=leg, wing=wing, foot=foot, belly=belly, back=back, head=head,
+                wing_c=wing_c, tip=tip, tail=tail, beak_c=beak_c, legs=legs, iris=iris, scientific=sci, **kw)
+
+
+BIRDS.update({
+    "zoo_crane": _bird(3.0, 6.6, .15, 0, .42, "broad", "talon", (176, 180, 186), (158, 162, 170), (36, 36, 40), (166, 170, 176),
+                       (30, 30, 32), (70, 70, 74), (196, 186, 150), (44, 44, 48), (200, 120, 40), "Grus grus (common crane)", neck=.22),
+    "zoo_stork": _bird(3.0, 6.4, .2, 0, .4, "broad", "talon", (244, 244, 240), (240, 240, 236), (244, 244, 240), (240, 240, 236),
+                       (24, 24, 26), (240, 240, 236), (214, 50, 40), (214, 70, 56), (60, 50, 40), "Ciconia ciconia (white stork)", neck=.16),
+    "zoo_flamingo": _bird(3.2, 5.6, .12, .55, .52, "broad", "webbed", (244, 156, 170), (240, 140, 156), (246, 170, 182), (232, 96, 120),
+                          (22, 22, 24), (240, 150, 164), (236, 214, 210), (226, 112, 130), (236, 210, 80),
+                          "Phoenicopterus roseus (greater flamingo)", neck=.3),
+    "zoo_flamingo_lake": _bird(2.6, 5.0, .1, .65, .5, "broad", "webbed", (236, 120, 146), (230, 108, 136), (236, 128, 150), (214, 70, 104),
+                               (22, 22, 24), (232, 118, 142), (120, 30, 40), (210, 80, 104), (200, 60, 40),
+                               "Phoeniconaias minor (lesser flamingo)", neck=.3),
+    "zoo_lagoon_birds": _bird(2.0, 4.0, .16, 0, .38, "broad", "talon", (246, 246, 244), (244, 244, 242), (246, 246, 244), (244, 244, 242),
+                              (236, 236, 234), (244, 244, 242), (30, 30, 32), (30, 30, 32), (236, 210, 80),
+                              "Egretta garzetta (little egret, lagoon flock)", neck=.2),
+    "zoo_pelican": _bird(4.0, 7.6, .3, .1, .14, "broad", "webbed", (246, 244, 240), (238, 236, 232), (246, 244, 240), (236, 234, 230),
+                         (26, 26, 28), (240, 238, 234), (244, 176, 70), (236, 150, 80), (60, 40, 30),
+                         "Pelecanus onocrotalus (great white pelican)", bill_w=1.7, neck=.06),
+    "zoo_puffin": _bird(1.4, 2.6, .1, .3, .12, "narrow", "webbed", (246, 246, 244), (26, 26, 30), (226, 226, 222), (28, 28, 32),
+                        (20, 20, 24), (26, 26, 30), (236, 96, 40), (240, 120, 50), (60, 40, 30), "Fratercula arctica (Atlantic puffin)",
+                        bill_w=1.8),
+    "zoo_tern": _bird(1.7, 3.8, .12, 0, .1, "gull", "webbed", (246, 246, 244), (196, 202, 210), (24, 24, 26), (200, 206, 214),
+                      (60, 62, 66), (240, 240, 238), (220, 40, 36), (220, 60, 50), (30, 30, 32), "Sterna hirundo (common tern)"),
+    "zoo_cormorant": _bird(3.0, 5.0, .13, .35, .12, "broad", "webbed", (34, 36, 34), (40, 46, 40), (30, 32, 30), (44, 48, 42),
+                           (20, 22, 20), (26, 28, 26), (226, 190, 70), (24, 24, 24), (50, 160, 110), "Phalacrocorax carbo (great cormorant)",
+                           neck=.1),
+    "zoo_eider": _bird(2.2, 3.8, .11, 0, .1, "gull", "webbed", (30, 30, 32), (244, 242, 236), (238, 236, 230), (240, 238, 232),
+                       (26, 26, 28), (28, 28, 30), (170, 190, 150), (120, 130, 110), (60, 40, 30), "Somateria mollissima (common eider)",
+                       bill_w=1.4),
+    "zoo_frigatebird": _bird(3.6, 9.2, .17, .6, .06, "narrow", "talon", (28, 28, 32), (30, 30, 36), (28, 28, 32), (32, 32, 38),
+                             (18, 18, 22), (24, 24, 28), (150, 150, 156), (60, 50, 50), (40, 30, 30),
+                             "Fregata magnificens (magnificent frigatebird)"),
+    "zoo_parrot": _bird(1.6, 2.4, .08, .9, .1, "broad", "talon", (214, 36, 32), (210, 34, 30), (222, 40, 34), (40, 90, 196),
+                        (30, 60, 170), (206, 40, 36), (236, 232, 220), (80, 80, 86), (240, 220, 120), "Ara macao (scarlet macaw)"),
+    "zoo_bird_paradise": _bird(1.3, 2.2, .1, .3, .1, "broad", "talon", (110, 64, 36), (120, 70, 40), (236, 210, 70), (126, 76, 44),
+                               (90, 52, 30), (246, 214, 90), (150, 190, 200), (90, 90, 110), (236, 220, 120),
+                               "Paradisaea apoda (greater bird-of-paradise)"),
+})
+
+CRUSTS.update({
+    "am_lobster_spiny": dict(CRUSTS["zoo_lobster"], like="zoo_lobster", length=2.4, back=(150, 70, 40), belly=(222, 190, 140),
+                             spots=(240, 226, 170), claw=(160, 80, 46), legs=(190, 120, 70), antenna=(200, 110, 60),
+                             scientific="Panulirus argus (Caribbean spiny lobster)"),
+    "zoo_lobster_blue": dict(CRUSTS["zoo_lobster"], like="zoo_lobster", back=(30, 70, 150), belly=(150, 180, 210), spots=(120, 170, 220),
+                             claw=(36, 84, 170), legs=(60, 110, 190), antenna=(80, 120, 200),
+                             scientific="Homarus gammarus, rare blue morph"),
+    "zoo_pearl_oyster": dict(CRUSTS["zoo_oyster"], like="zoo_oyster", length=1.4, outer=(120, 108, 92), purple=(80, 96, 110),
+                             inner=(236, 234, 240), flesh=(200, 190, 170), scientific="Pinctada margaritifera (black-lip pearl oyster)"),
+    "zoo_giant_clam": dict(CRUSTS["zoo_oyster"], like="zoo_oyster", length=3.6, outer=(214, 208, 196), purple=(170, 160, 150),
+                           inner=(240, 238, 232), flesh=(40, 120, 150), scientific="Tridacna gigas (giant clam)"),
+})
+
+
+def _quad(length, leg, head, snout, ears, tail, girth, fur, dark, nose, sci, **kw):
+    return dict(length=length, height=0, leg=leg, head=head, snout=snout, ears=ears, tail=tail, girth=girth, fur=fur, dark=dark,
+                nose=nose, teeth=kw.pop("teeth", None), plan="quad", scientific=sci, **kw)
+
+
+QUADS.update({
+    "zoo_camel": _quad(5.6, .36, .17, .07, .02, "tuft", .13, (196, 160, 110), (150, 116, 76), (70, 52, 40),
+                       "Camelus dromedarius (dromedary)", slender=.75, muzzle_c=(222, 200, 160), ear_in=(214, 190, 150), ear_pointed=True, muzzle=.3, hump=.6, neck_up=.2, neck_r=.3, limb=.3, belly=(214, 188, 140),
+                       legs_c=(186, 152, 104), tail_tip=(110, 84, 56)),
+    "zoo_reindeer": _quad(4.2, .3, .18, .06, .035, "stub", .13, (116, 98, 80), (70, 58, 48), (40, 34, 30),
+                          "Rangifer tarandus (reindeer)", limb=.3, slender=.75, hoof=True, muzzle_c=(70, 60, 52), ear_in=(200, 190, 176), muzzle=.3, ear_pointed=True, neck_up=.1, antlers=.32, brow=True, fore=(226, 220, 206),
+                          belly=(214, 208, 194), horn=(184, 160, 124), legs_c=(96, 82, 68)),
+    "pac_sea_otter": _quad(2.6, .08, .2, .05, .015, "brush", .12, (86, 62, 44), (60, 44, 32), (30, 26, 24),
+                           "Enhydra lutris (sea otter)", fore=(196, 176, 146), belly=(110, 84, 62), limb=.4),
+    "am_red_deer": _quad(4.6, .32, .2, .07, .04, "stub", .13, (146, 92, 56), (90, 60, 40), (40, 32, 28),
+                         "Cervus elaphus (red deer)", limb=.27, slender=.7, hoof=True, muzzle_c=(60, 46, 38), ear_in=(220, 200, 176), muzzle=.32, ear_pointed=True, neck_up=.12, antlers=.36, belly=(210, 186, 150), horn=(170, 140, 100),
+                         legs_c=(120, 80, 50), fore=(120, 80, 52)),
+    "am_wild_boar": _quad(3.2, .17, .27, .1, .04, "stub", .17, (74, 62, 52), (44, 38, 32), (50, 40, 38),
+                          "Sus scrofa (wild boar)", hoof=True, slender=.85, muzzle=.45, shoulder=.28, tusks=.11, teeth=(236, 228, 210), legs_c=(44, 38, 32), limb=.32),
+    "am_sable": _quad(1.6, .12, .2, .06, .045, "brush", .1, (62, 44, 32), (40, 28, 22), (24, 20, 18),
+                      "Martes zibellina (sable)", ear_in=(170, 130, 80), muzzle=.25, ear_pointed=True, fore=(170, 130, 80), legs_c=(44, 32, 24)),
+    "am_red_fox": _quad(2.0, .18, .22, .09, .06, "brush", .11, (200, 102, 42), (40, 30, 26), (30, 24, 22),
+                        "Vulpes vulpes (red fox)", muzzle_c=(240, 236, 228), ear_c=(36, 28, 24), ear_in=(240, 232, 220), limb=.3, slender=.8, muzzle=.4, ear_pointed=True, belly=(238, 232, 222), legs_c=(46, 34, 28), tail_tip=(242, 240, 234)),
+})
+
+
+
+
+CHAINS = {
+    "zoo_octopus": dict(plan="chain", kind="octopus", length=3.0, arm_len=0.55, body=(176, 84, 60), belly=(214, 150, 120),
+                        accent=(120, 50, 40), limb=(190, 100, 74), sucker=(236, 206, 186), pattern="spots", suckers=True, eyes=2,
+                        scientific="Octopus vulgaris (common octopus)"),
+    "zoo_cuttlefish": dict(plan="chain", kind="cuttle", length=2.4, arm_len=0.3, body=(150, 120, 96), belly=(222, 210, 190),
+                           accent=(70, 54, 44), limb=(170, 140, 110), sucker=(226, 210, 190), pattern="zebra", suckers=True, eyes=2,
+                           scientific="Sepia officinalis (common cuttlefish)"),
+    "zoo_nautilus": dict(plan="chain", kind="nautilus", length=1.6, body=(238, 230, 214), belly=(244, 238, 226), accent=(150, 80, 50),
+                         limb=(214, 170, 140), sucker=(214, 170, 140), pattern="stripes", eyes=0,
+                         scientific="Nautilus pompilius (chambered nautilus)"),
+    "am_manowar_jelly": dict(plan="chain", kind="jelly", length=2.2, body=(150, 140, 220), belly=(200, 170, 230), accent=(230, 120, 200),
+                             limb=(90, 110, 200), sucker=(90, 110, 200), pattern=None, eyes=0,
+                             scientific="Physalia physalis (Portuguese man o' war)"),
+    "zoo_sea_cucumber": dict(plan="chain", kind="cucumber", length=1.8, body=(96, 70, 52), belly=(150, 120, 90), accent=(60, 40, 30),
+                             limb=(200, 180, 150), sucker=(200, 180, 150), pattern="papillae", eyes=0, res=30, sides=18,
+                             scientific="Holothuria scabra (sandfish sea cucumber, trepang)"),
+    "zoo_seahorse": dict(plan="chain", kind="seahorse", length=1.2, body=(214, 160, 60), belly=(236, 200, 110), accent=(160, 110, 40),
+                         limb=(214, 160, 60), sucker=(214, 160, 60), pattern="rings", eyes=1, res=30, sides=18,
+                         scientific="Hippocampus hippocampus (short-snouted seahorse)"),
+}
+
+QUADS.update({
+    "zoo_sea_turtle": _quad(3.4, .05, .17, .05, .004, "stub", .13, (150, 146, 110), (110, 104, 80), (50, 46, 40),
+                            "Chelonia mydas (green sea turtle)", muzzle=.2, wide=1.6, shell=(150, 120, 74), belly=(232, 220, 170),
+                            legs_c=(150, 146, 110), limb=.55, scaly=True),
+    "pac_giant_tortoise": _quad(4.0, .1, .14, .05, .004, "stub", .16, (130, 124, 110), (96, 90, 80), (50, 48, 44),
+                                "Chelonoidis niger (Galapagos giant tortoise)", muzzle=.2, wide=1.4, shoulder=.35, shell=(120, 112, 96),
+                                belly=(140, 128, 100), legs_c=(130, 124, 110), limb=.6, neck_up=.06, scaly=True),
+    "am_iguana": _quad(3.0, .09, .17, .05, .006, "lizard", .07, (96, 140, 70), (60, 90, 50), (50, 60, 40),
+                       "Iguana iguana (green iguana)", muzzle=.25, belly=(170, 190, 120), legs_c=(90, 120, 66), shoulder=.05, scaly=True),
+    "zoo_chameleon": _quad(1.6, .14, .2, .04, .006, "lizard", .09, (110, 170, 70), (70, 120, 50), (60, 80, 40),
+                           "Furcifer pardalis (panther chameleon)", muzzle=.1, curl=1.0, belly=(230, 200, 90), legs_c=(100, 150, 70),
+                           shoulder=.2, scaly=True),
+})
+
+
 # --------------------------------------------------------------------------- main ---
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS) + sorted(CRUSTS) + sorted(QUADS))
+    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS) + sorted(CRUSTS) + sorted(QUADS) + sorted(CHAINS))
     ap.add_argument("--out", default="build/animals")
     ap.add_argument("--preview", action="store_true")
     a = ap.parse_args(argv)
     bird = a.species in BIRDS
-    crust = (CRUSTS.get(a.species) or QUADS.get(a.species) or {}).get("plan")      # "arthro" | "shell" | "quad" | None
-    sp = dict((BIRDS if bird else CRUSTS if a.species in CRUSTS else QUADS if crust else SPECIES)[a.species], name=a.species)
+    crust = (CRUSTS.get(a.species) or QUADS.get(a.species) or CHAINS.get(a.species) or {}).get("plan")  # arthro|shell|quad|chain|None
+    base = (BIRDS if bird else CRUSTS if a.species in CRUSTS else QUADS if crust == "quad" else CHAINS if crust == "chain" else SPECIES)[a.species]
+    sp = dict(base, name=base.get("like", a.species))   # like: 원형 종의 문양·젖음 규칙을 그대로 쓴다
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1849,7 +2458,8 @@ def main():
     scene.render.fps = FPS
 
     if bird or crust:
-        bm, uv, cz, tags = (build_bird if bird else build_lobster if crust == "arthro" else build_quad if crust == "quad" else build_oyster)(sp)
+        bm, uv, cz, tags = (build_bird if bird else build_lobster if crust == "arthro" else build_quad if crust == "quad"
+                            else build_chain if crust == "chain" else build_oyster)(sp)
         bm.verts.index_update()
         tags_by_index = {v.index: tags[v] for v in bm.verts}
     else:
@@ -1860,13 +2470,14 @@ def main():
     bm.free()
     body = bpy.data.objects.new(a.species, me)
     scene.collection.objects.link(body)
-    skin, height = (bird_texture if bird else lobster_texture if crust == "arthro" else quad_texture if crust == "quad" else oyster_texture if crust
-                    else build_texture)(sp)
+    skin, height = (bird_texture if bird else lobster_texture if crust == "arthro" else quad_texture if crust == "quad"
+                    else chain_texture if crust == "chain" else oyster_texture if crust else build_texture)(sp)
     mr_arr, n_arr = detail_maps(sp, height)
     body.data.materials.append(material(image_from_array(a.species + "_skin", skin),
                                         image_from_array(a.species + "_mr", mr_arr), image_from_array(a.species + "_normal", n_arr)))
 
-    arm = (build_bird_rig if bird else build_lobster_rig if crust == "arthro" else build_quad_rig if crust == "quad" else build_oyster_rig if crust else build_rig)(sp, cz)
+    arm = (build_bird_rig if bird else build_lobster_rig if crust == "arthro" else build_quad_rig if crust == "quad"
+           else build_chain_rig if crust == "chain" else build_oyster_rig if crust else build_rig)(sp, cz)
     for o in scene.objects:
         o.select_set(False)
     body.select_set(True)
@@ -1878,10 +2489,10 @@ def main():
         bird_motion(arm, sp)
     elif crust:
         bpy.ops.object.parent_set(type="ARMATURE")
-        parts = lobster_parts() if crust == "arthro" else quad_parts() if crust == "quad" else {"lower": ["Shell_Lower"], "upper": ["Shell_Upper"],
+        parts = lobster_parts() if crust == "arthro" else quad_parts() if crust == "quad" else chain_parts(sp) if crust == "chain" else {"lower": ["Shell_Lower"], "upper": ["Shell_Upper"],
                                                              "flesh": ["Mantle", "Shell_Lower"]}
         part_weights(body, arm, tags_by_index, parts)
-        (lobster_motion if crust == "arthro" else quad_motion if crust == "quad" else oyster_motion)(arm, sp)
+        (lobster_motion if crust == "arthro" else quad_motion if crust == "quad" else chain_motion if crust == "chain" else oyster_motion)(arm, sp)
     else:
         bpy.ops.object.parent_set(type="ARMATURE_AUTO")
         fill_unweighted(body, arm)
@@ -1908,7 +2519,7 @@ def main():
                        and all(k in prim["attributes"] for k in ("JOINTS_0", "WEIGHTS_0", "TEXCOORD_0")))
     report = dict(species=a.species, length=sp["length"], triangles=tris, bones=len(doc["skins"][0]["joints"]),
                   clips=sorted(c["name"] for c in doc["animations"]), unweightedVertices=unweighted,
-                  bytes=len(raw), fullyMapped=mapped, images=len(doc.get("images", [])))
+                  bytes=len(raw), fullyMapped=mapped, images=len(doc.get("images", [])), scientific=sp.get("scientific"))
     problems = []
     if not 1000 <= tris <= 3000:
         problems.append(f"triangles {tris} outside 1000-3000")
@@ -1921,7 +2532,7 @@ def main():
     if unweighted:
         problems.append(f"{unweighted} unweighted vertices")
     need = {"Idle", "Idle_Look", "Alert", "Flee_Start", "Threat", "Attack", "Hit", "Death", "Walk", "Run"}
-    need |= {"Peck", "Fly_Flap"} if bird else {"Sniff"} if crust == "arthro" else {"Graze", "Gallop"} if crust == "quad" else set() if crust else {"Swim_Slow"}
+    need |= {"Peck", "Fly_Flap"} if bird else {"Sniff"} if crust == "arthro" else {"Graze", "Gallop"} if crust == "quad" else {"Swim_Slow"} if crust == "chain" else set() if crust else {"Swim_Slow"}
     if not need <= set(report["clips"]):
         problems.append("missing clips " + ",".join(sorted(need - set(report["clips"]))))
     report["problems"] = problems
