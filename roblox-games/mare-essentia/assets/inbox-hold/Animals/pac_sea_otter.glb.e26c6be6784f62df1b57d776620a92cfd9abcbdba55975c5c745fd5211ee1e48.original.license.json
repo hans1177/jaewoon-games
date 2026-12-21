@@ -1,0 +1,56 @@
+{
+  "targetAssetKey": "Animals/pac_sea_otter",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical contour loft and PBR atlas, internal QUAD rig adaptation",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "file": "pac_platypus.glb",
+      "sha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2"
+    }
+  ],
+  "modification": "New sea otter anatomical mesh and material atlas; repositioned joints and reused original draft motion curves.",
+  "externalInputs": [],
+  "sourceSha256": "e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48",
+  "sha256": "e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48",
+  "sourceGitBlobSha1": "f85cc9b1787ad6597c5ae94f1b488e5e936eb4ce",
+  "bytes": 5041800,
+  "triangles": 2716,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Run",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Dive",
+    "Forage"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "notes": "Enhydra lutris draft. New elongated body, pale head, muzzle cheeks, whiskers, short tapered tail, forepaws and broad hind feet. Separate contour surface joins, UV fit, rigid ring weighting, inherited animation curves, foot contact and native runtime remain unverified. No new species-specific motion claim. Archive only.",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "publicArchiveRightsNote": "2026-12-20 exact owner-public-review hash; original project receipt retained, no registration approval."
+}

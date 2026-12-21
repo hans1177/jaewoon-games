@@ -569,7 +569,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                         try:
                             prior = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base], timeout=20, stderr=subprocess.DEVNULL)
                             prior_proof = json.loads(subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + base + ".license.json"], timeout=20, stderr=subprocess.DEVNULL))
-                            if (len(prior) <= 5_000_000 and hashlib.sha256(prior).hexdigest() == parent_hash
+                            if (len(prior) <= (MAX_MODEL if archive is not None else 5_000_000)
+                                    and hashlib.sha256(prior).hexdigest() == parent_hash
                                     and prior_proof.get("sourceSha256") == parent_hash
                                     and prior_proof.get("sourceGitBlobSha1") == blob_sha(prior)
                                     and prior_proof.get("projectOriginal") is True and prior_proof.get("license") == "PROJECT_ORIGINAL_ART"
