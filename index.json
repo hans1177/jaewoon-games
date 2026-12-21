@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "50733611820",
+    "runId": "50736217690",
     "kind": "studio",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
     "portBatch": null,
-    "at": "2026-12-21T05:18:20.141Z",
-    "sourceRevision": "519c5749e2222e04b6d18ffbec7a1b5a7403d84b",
+    "at": "2026-12-21T05:40:22.416Z",
+    "sourceRevision": "683b3c5d5a66440ea3be3cbf7d4bace812a4898c",
     "captureArtifact": {
-      "name": "studio-frames-50733611820",
+      "name": "studio-frames-50736217690",
       "retentionDays": 1,
-      "runId": "50733611820"
+      "runId": "50736217690"
     },
-    "result": "FAIL",
-    "frames": 0,
+    "result": "PASS",
+    "frames": 3,
     "changedFrames": 0,
     "summary": {
       "plannedSteps": 18,
-      "completedSteps": 9,
+      "completedSteps": 18,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
       "plannedFrames": 3,
-      "capturedFrames": 0,
-      "abortedEarly": true
+      "capturedFrames": 3,
+      "abortedEarly": false
     },
-    "path": "runs/50733611820"
+    "path": "runs/50736217690"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "50736217690",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
+      "portBatch": null,
+      "at": "2026-12-21T05:40:22.416Z",
+      "sourceRevision": "683b3c5d5a66440ea3be3cbf7d4bace812a4898c",
+      "captureArtifact": {
+        "name": "studio-frames-50736217690",
+        "retentionDays": 1,
+        "runId": "50736217690"
+      },
+      "result": "PASS",
+      "frames": 3,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 18,
+        "completedSteps": 18,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 3,
+        "capturedFrames": 3,
+        "abortedEarly": false
+      },
+      "path": "runs/50736217690"
+    },
     {
       "runId": "50733611820",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50729621424"
-    },
-    {
-      "runId": "50728806029",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-japan-02-wardrobe-photos.json",
-      "portBatch": null,
-      "at": "2026-12-21T04:37:47.189Z",
-      "sourceRevision": "048a98a9ba171a9e450d9501f2c8e71bed673798",
-      "captureArtifact": {
-        "name": "studio-frames-50728806029",
-        "retentionDays": 1,
-        "runId": "50728806029"
-      },
-      "result": "FAIL",
-      "frames": 2,
-      "changedFrames": 2,
-      "summary": {
-        "plannedSteps": 10,
-        "completedSteps": 10,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/50728806029"
     },
     {
       "runId": "50194232188",
