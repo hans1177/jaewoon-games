@@ -5269,8 +5269,8 @@ do
 			local storyChest=storySource and view.cardAcquisition and view.cardAcquisition.battleChests[storySource]
 			local offer = if storySource then storyChest elseif source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe, onAccessory = source == "gear", source == "wardrobe", source == "accessory"
-			local onCommon = appearanceOnly and (source == "preset" or source == "hair" or source == "beard" or source == "hairColor" or source == "sharedAccessory")
-			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onCommon then (if source == "hair" then "헤어" elseif source == "beard" then "수염" elseif source == "hairColor" then "염색" elseif source == "preset" then "추천 조합" else "모자·장신구") elseif appearanceOnly then "내 복장" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local onCommon = appearanceOnly and (source == "preset" or source == "hair" or source == "beard" or source == "hairColor" or source == "outfitDye" or source == "sharedAccessory")
+			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onCommon then (if source == "hair" then "헤어" elseif source == "beard" then "수염" elseif source == "hairColor" then "염색" elseif source == "outfitDye" then "예복 염색" elseif source == "preset" then "추천 조합" else "모자·장신구") elseif appearanceOnly then "내 복장" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
@@ -5314,7 +5314,7 @@ do
 				boxBody.ZIndex = panel.ZIndex + 1
 				boxBody.Parent = panel
 			end
-			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "preset", "추천 조합" }, { "wardrobe", "복장" }, { "hair", "헤어" }, { "beard", "수염" }, { "hairColor", "염색" }, { "sharedAccessory", "모자·장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
+			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "preset", "추천 조합" }, { "wardrobe", "복장" }, { "hair", "헤어" }, { "beard", "수염" }, { "hairColor", "염색" }, { "outfitDye", "예복 염색" }, { "sharedAccessory", "모자·장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
 				local here = spec[1]
 				local active = if onGear or onWardrobe or onAccessory or onCommon then source == here else here == "tavern"
 				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
@@ -5407,10 +5407,12 @@ do
 					wear.Position, wear.Size = UDim2.fromScale(0.3, 0.902), UDim2.fromScale(0.4, 0.09)
 					return
 				end
-				if source == "hairColor" then
-					-- [선장실 염색] 색 견본을 누르고 바로 염색. 공용 헤어·수염 실물에 곱하는 색이라 언제든 되돌릴 수 있다.
-					choiceLine(note or "공용 헤어·수염에 같은 색을 입혀요. 원래 색으로 언제든 돌아갈 수 있어요.", 0.205)
-					local dyes = Wardrobe.HairColors
+				if source == "hairColor" or source == "outfitDye" then
+					-- [선장실 염색] 색 견본을 누르고 바로 염색. 헤어·수염 또는 예복 겉감에만 입히는 색이라 언제든 되돌릴 수 있다.
+					local forOutfit = source == "outfitDye"
+					choiceLine(note or (if forOutfit then "받은 예복의 겉감을 물들여요. 자수·금실은 그대로예요."
+						else "공용 헤어·수염에 같은 색을 입혀요. 원래 색으로 언제든 돌아갈 수 있어요."), 0.205)
+					local dyes = if forOutfit then Wardrobe.OutfitDyes else Wardrobe.HairColors
 					local picked
 					for i, dye in dyes do
 						local card = offerCard(i, #dyes, dye.key, if wornKey == dye.key then dye.name .. " · 사용 중" else dye.name, "")
@@ -5428,7 +5430,7 @@ do
 						end
 					end
 					local function setDye(key)
-						local result = request("SetCaptainRoomStyle", { category = "hairColor", key = key })
+						local result = request("SetCaptainRoomStyle", { category = source, key = key })
 						if result and result.wardrobe and view then view.wardrobe = result.wardrobe end
 						if panel.Parent then
 							if result and result.ok then selected = nil end

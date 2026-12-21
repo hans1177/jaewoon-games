@@ -64,6 +64,27 @@ Wardrobe.HairColors = {
 	{ key = "dye_silver", name = "은발", rgb = { 182, 180, 176 } },
 	{ key = "dye_snow", name = "백발", rgb = { 226, 222, 214 } },
 }
+-- [선장 예복 염색] 예복의 겉감(양모)만 다시 물들인다. 자수·금실·조끼·안감은 원래 색 그대로.
+Wardrobe.OutfitDyes = {
+	{ key = "odye_navy", name = "남색", rgb = { 40, 52, 78 } },
+	{ key = "odye_crimson", name = "진홍", rgb = { 128, 30, 36 } },
+	{ key = "odye_burgundy", name = "포도주색", rgb = { 92, 32, 46 } },
+	{ key = "odye_forest", name = "숲녹색", rgb = { 52, 80, 54 } },
+	{ key = "odye_teal", name = "청록", rgb = { 32, 88, 92 } },
+	{ key = "odye_rust", name = "적갈색", rgb = { 128, 66, 46 } },
+	{ key = "odye_charcoal", name = "먹색", rgb = { 42, 40, 44 } },
+	{ key = "odye_ivory", name = "상아색", rgb = { 214, 202, 176 } },
+}
+local outfitPrimary = { ink_navy_wool = true, forest_wool = true, rust_wool_outside = true }
+function Wardrobe.pieceDye(name, dyeKey)
+	if type(dyeKey) ~= "string" or dyeKey == "" then return nil end
+	local material = string.lower(name):match("^wardrobe_[a-z]+_([a-z_]+)")
+	if not material or not outfitPrimary[material] then return nil end
+	for _, dye in Wardrobe.OutfitDyes do
+		if dye.key == dyeKey then return dye.rgb end
+	end
+	return nil
+end
 -- [선장실 추천 조합] 한 번에 입는 조합. 각 단계는 기존 서버 검증 요청(SetCaptainRoomStyle·EquipWardrobe)을 그대로 쓴다.
 -- outfit은 보유한 예복일 때만 입는다(명성 보상). hat을 쓰는 조합은 공용 헤어를 먼저 벗는다(모자·헤어 하나씩 규칙).
 Wardrobe.Presets = {
@@ -100,7 +121,7 @@ function Wardrobe.presetSteps(preset, wardrobe)
 	end
 	return steps
 end
-local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "roomAccessory", outfit = "roomOutfit", hairColor = "roomHairColor"}
+local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "roomAccessory", outfit = "roomOutfit", hairColor = "roomHairColor", outfitDye = "roomOutfitDye"}
 Wardrobe.SevilleBaseStyle = "seville_regional_default"
 Wardrobe.SevilleDoublet = {
 	key = "seville_soft_doublet", source = "captain_source_spain_v37_soft_motion",
@@ -114,6 +135,12 @@ function Wardrobe.roomSlotName(item)
 	return item and name[item.slot]
 end
 function Wardrobe.roomChoice(category, key)
+	if category == "outfitDye" then
+		for _, dye in Wardrobe.OutfitDyes do
+			if dye.key == key then return dye end
+		end
+		return nil
+	end
 	if category == "hairColor" then
 		for _, dye in Wardrobe.HairColors do
 			if dye.key == key then return dye end
@@ -364,6 +391,8 @@ function Wardrobe.sanitize(saved)
 	if roomBeard then state.roomBeard = roomBeard.key end
 	local roomDye = Wardrobe.roomChoice("hairColor", saved.roomHairColor)
 	if roomDye then state.roomHairColor = roomDye.key end
+	local outfitDye = Wardrobe.roomChoice("outfitDye", saved.roomOutfitDye)
+	if outfitDye then state.roomOutfitDye = outfitDye.key end
 	if saved.roomOutfit == Wardrobe.SevilleDoublet.key or saved.roomOutfit == Wardrobe.SevilleBaseStyle then
 		state.roomOutfit = saved.roomOutfit
 	end
@@ -414,6 +443,7 @@ function Wardrobe.view(assetIds, state, sevilleAtHome)
 	if type(state) == "table" then
 		view.roomHair, view.roomBeard, view.roomAccessory = state.roomHair, state.roomBeard, state.roomAccessory
 		view.roomHairColor = state.roomHairColor
+		view.roomOutfitDye = state.roomOutfitDye
 	end
 	local regional = Wardrobe.SevilleDoublet
 	if sevilleAtHome and assetIds["People/" .. regional.source] == regional.asset then
