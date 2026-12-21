@@ -464,6 +464,40 @@ function Appearance.restoreFlatColor(part,key,id,fromRGB)
 	return true
 end
 
+-- The shared block body has no authored skin. Without this the captain's head and hands stay the
+-- plain gray of the unpainted rig (residents get theirs in Pose.createR15). Same four tones as residents,
+-- picked by a stable hash of the saved portrait so the same captain always keeps the same tone.
+local SKIN_TONES={{242,205,170},{214,165,125},{176,125,90},{128,88,62}}
+local BARE_CLOTH={196,184,160}
+local SKIN_PARTS={"Head","LeftHand","RightHand","LeftLowerLeg","RightLowerLeg","LeftFoot","RightFoot"}
+local CLOTH_PARTS={"UpperTorso","LowerTorso","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm","LeftUpperLeg","RightUpperLeg"}
+function Appearance.skinToneIndex(seed)
+	local text=tostring(seed or "")
+	local h=0
+	for i=1,#text do h=(h*31+string.byte(text,i))%2147483647 end
+	return h%#SKIN_TONES+1
+end
+-- Colors only the rig's own parts. Skin where the body shows through any garment (head, hands, shins,
+-- feet); a neutral undyed cloth tone under it so a late or failed garment never leaves a gray body.
+-- Returns the tone index and how many parts were painted. Parts that are not there yet are skipped.
+function Appearance.paintBody(character,seed,fromRGB)
+	if not character or not fromRGB then return 0,0 end
+	local index=Appearance.skinToneIndex(seed)
+	local skin,painted=SKIN_TONES[index],0
+	local function paint(names,rgb)
+		for _,name in names do
+			local part=character:FindFirstChild(name)
+			if part and part:IsA("BasePart") then
+				part.Color=fromRGB(rgb[1],rgb[2],rgb[3])
+				painted+=1
+			end
+		end
+	end
+	paint(SKIN_PARTS,skin)
+	paint(CLOTH_PARTS,BARE_CLOTH)
+	return index,painted
+end
+
 -- Roblox may parent an Accessory without connecting it. A real matching Attachment creates an AccessoryWeld
 -- inside the Handle. Trust only a linkage to this same current character, not a stale source template weld.
 function Appearance.isAttached(accessory,character)

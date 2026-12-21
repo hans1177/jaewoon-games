@@ -746,6 +746,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	character:SetAttribute("CaptainLoadedPortrait", if state and state.nationId == "japan" then session.loadedPortraitKey else nil)
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
+		-- No portrait chosen yet: still give the bare body skin so it is never the rig's plain gray.
+		CaptainSpawnAppearance.paintBody(character, player.UserId, Color3.fromRGB)
 		if old then old:Destroy() end
 		for _, slot in CAPTAIN_SEPARATE_SLOTS do
 			local piece = character:FindFirstChild(slot.name)
@@ -766,6 +768,10 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or not chest or not waist or not head then return "RIG_PENDING" end
 	if human.RigType ~= Enum.HumanoidRigType.R15 then return end
+	-- Before any garment or fallback: head, hands and shins get skin; the body under clothes a plain cloth tone.
+	local tone, painted = CaptainSpawnAppearance.paintBody(character, portrait, Color3.fromRGB)
+	character:SetAttribute("CaptainSkinTone", tone)
+	character:SetAttribute("CaptainBodyPainted", painted)
 	local nationId = state.nationId
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
 	local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, nationId)
