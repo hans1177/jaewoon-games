@@ -1,21 +1,21 @@
 {
-  "runId": "50830717953",
+  "runId": "50842327521",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
-  "scriptSha256": "372e369bc2da11147538e5cb028fdc9743aa90773ccf900a15a7d5ecb0030c8d",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
-  "result": "PASS",
+  "sourceRevision": "a19a5c93d74858831e2f5ec90a9cd46a6fb120a6",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50830717953",
+    "name": "studio-frames-50842327521",
     "retentionDays": 1,
-    "runId": "50830717953"
+    "runId": "50842327521"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "de99154c0d69a5be3d22a1a53c594837bab9e686",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
     "plannedSteps": 33,
     "completedSteps": 33,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "16dee831937dda1bf0cd98aa4ddd74e7bad2941c",
+    "sourceRevision": "a19a5c93d74858831e2f5ec90a9cd46a6fb120a6",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -53,7 +53,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "20592fc98c0706b2001376b5ea6194c0263297ed",
+        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
         "requirement": "시설 메뉴 실제 전환",
         "marker": "QA_REAL_TAB_CLICK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -73,7 +73,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "20592fc98c0706b2001376b5ea6194c0263297ed",
+        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
         "requirement": "메뉴 도크와 탭 도달성",
         "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -641,91 +641,147 @@
   "screenshotComparison": [
     {
       "name": "room-look-braid-ebony-0.jpg",
-      "sha256": "e02836b247427b79f85f195bd3e1c5ace16d0f91c42df74ea77a35eeab36f762",
-      "comparison": "NO_BASELINE",
+      "sha256": "d22e61da0bfd5f3adcc8fc47a5048edc1a6fa57c02d74d6990c2be079a04dcd7",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50836230755",
+        "name": "room-look-braid-ebony-0.jpg",
+        "sha256": "62728b41f1ec198ebce24913c59bc7840fc239811c83d81f70e2663c613e66e6",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50836230755"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50842327521"
     },
     {
       "name": "room-look-buns-honey-0.jpg",
-      "sha256": "c2ea085ed3ed279b7c066a1a787f495f74efa279623d71144910b4d9ba784983",
-      "comparison": "NO_BASELINE",
+      "sha256": "222fe1ef289529a221dcd655e4dc63fed27c05ac95aa992a22a60dbe68937a88",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50836230755",
+        "name": "room-look-buns-honey-0.jpg",
+        "sha256": "a0c2bd3104cb19f6c9ea9f5005cc326c12b0ec98ea17995d1ebcf3127e701fdf",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50836230755"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50842327521"
     },
     {
       "name": "room-look-curls-copper-0.jpg",
-      "sha256": "915e114822193810f0ae37d15ef36baa3bc65ce299e34d4c6236b7291ed1cb1f",
-      "comparison": "NO_BASELINE",
+      "sha256": "ee5bc95ae1d0ab5944a7073d1efbb0e2efd31f72341359a01b767b2ced7d1cac",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50836230755",
+        "name": "room-look-curls-copper-0.jpg",
+        "sha256": "b96f9c00f151c22eb4630219eac1c94bc2da354927a32de6e282a83ed8979039",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50836230755"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50842327521"
     },
     {
       "name": "room-look-feather-0.jpg",
-      "sha256": "32c96bdf4ac54d4cb5c766d42103124cdf18de1d0717fe32fd7bc5c8853ee9d9",
-      "comparison": "NO_BASELINE",
+      "sha256": "2af46451c22845eb8f995adc048264af9ee0b8219213e58aa024cced5877ce0e",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50836230755",
+        "name": "room-look-feather-0.jpg",
+        "sha256": "9192ad6c95c0f32c4d23acf035626c2f3fc685d88bc6cfded596acccb8990b60",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50836230755"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50842327521"
     },
     {
       "name": "room-look-gat-0.jpg",
-      "sha256": "4849f96482d40f1afb69cb3e2960816a1ac3255b88dfd6d690ed9f80321617d3",
-      "comparison": "NO_BASELINE",
+      "sha256": "2c980d09bfbabb469053a5ce0140995b0ee95c42776783a2522082323373f503",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50836230755",
+        "name": "room-look-gat-0.jpg",
+        "sha256": "12fea83a930ff4a364f1a081a38d111119a44a0d8816a15816fedb6d52ba656c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50836230755"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50842327521"
     },
     {
       "name": "room-look-long-snow-0.jpg",
-      "sha256": "93af1afc775c2113782d5afe02c8f3bf03e9be3485934a8eac0ed98abdc12a84",
-      "comparison": "NO_BASELINE",
+      "sha256": "7641eb0805385c06ff4d387f645600e150b3b9f60d3d73c86a0ed44500c54ed2",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50836230755",
+        "name": "room-look-long-snow-0.jpg",
+        "sha256": "5480bc9e04f709adf7478231b7b4c78bd4274adcacb6ba7f4c7e8fbea7854382",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50836230755"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50842327521"
     },
     {
       "name": "room-look-tricorn-0.jpg",
-      "sha256": "bcf022bcb0c515758798ae01fc3edc5608aabb9f47fdc2aa575880ef74580b3e",
-      "comparison": "NO_BASELINE",
+      "sha256": "f09122d9bce9c630caf54fbf0abb6b31f99a79d3b976be1e42a738016bc142b5",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50836230755",
+        "name": "room-look-tricorn-0.jpg",
+        "sha256": "e9d08e218cd1acb4f11a242b74ffe5fab2da911529f9fcdbb31eba893233a356",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50836230755"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50842327521"
     },
     {
       "name": "room-look-turban-0.jpg",
-      "sha256": "9db1214294651324cf8314f3f848ae8d5a5f3d72591726a2f3e6cdc0f1413c39",
-      "comparison": "NO_BASELINE",
+      "sha256": "16169c48f5ee0659498367c3e154eccd3919f967ae3868b97a47753a6a965cae",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50836230755",
+        "name": "room-look-turban-0.jpg",
+        "sha256": "205ed664a6c2c0a11e5ef44f5accdb2680172573cf39bef67b928a8037a07cb1",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50836230755"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50830717953"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50842327521"
     }
   ],
   "screenshotFrameAudit": {
@@ -737,56 +793,56 @@
     "images": [
       {
         "name": "room-look-braid-ebony-0.jpg",
-        "bytes": 330223,
+        "bytes": 325151,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "room-look-buns-honey-0.jpg",
-        "bytes": 324986,
+        "bytes": 329420,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "room-look-curls-copper-0.jpg",
-        "bytes": 329581,
+        "bytes": 323383,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "room-look-feather-0.jpg",
-        "bytes": 326616,
+        "bytes": 326535,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "room-look-gat-0.jpg",
-        "bytes": 321595,
+        "bytes": 325949,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "room-look-long-snow-0.jpg",
-        "bytes": 325528,
+        "bytes": 324359,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "room-look-tricorn-0.jpg",
-        "bytes": 317729,
+        "bytes": 320262,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "room-look-turban-0.jpg",
-        "bytes": 370448,
+        "bytes": 343745,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -795,5 +851,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "50836230755"
 }
