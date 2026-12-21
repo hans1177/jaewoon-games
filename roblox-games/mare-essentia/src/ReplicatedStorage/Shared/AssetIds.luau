@@ -28,6 +28,7 @@ return {
 	["Animals/dog-pug"] = 82468177068339,
 	["Animals/donkey"] = 134314895007483,
 	["Animals/donkey-rig"] = 102370585629158,
+	["Animals/duck_v2"] = 124877900384992,
 	["Animals/elephant"] = 106617829123973,
 	["Animals/giraffe"] = 82249646263320,
 	["Animals/goose"] = 127350823137171,
