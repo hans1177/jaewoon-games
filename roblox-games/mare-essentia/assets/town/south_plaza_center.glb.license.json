@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_plaza_center",
+  "bytes": 209612,
+  "triangles": 1492,
+  "sourceSha256": "6051edf6b81b59320df67869713d6fed74f09471e4f6156ffbdc7870d9c8a506",
+  "sha256": "6051edf6b81b59320df67869713d6fed74f09471e4f6156ffbdc7870d9c8a506",
+  "sourceGitBlobSha1": "c0069f3e575b1da2bdd4cc808aa08f074e5b63aa",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "south",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1492,
+    "bytes": 209612
+  }
+}

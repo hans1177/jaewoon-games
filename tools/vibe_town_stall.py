@@ -25,6 +25,9 @@ CSV = Path(__file__).resolve().parent.parent / "roblox-games/mare-essentia/docs/
 
 # style per port, canvas colours (sRGB)
 PORT_STYLE = {
+    "west": ("north", (40, 80, 60), (236, 228, 210)), "south": ("iberia", (170, 60, 40), (238, 226, 196)),
+    "levant": ("ottoman", (40, 90, 120), (170, 40, 40)), "tropical": ("thatch", (200, 120, 40), (40, 110, 100)),
+    "eastasia": ("china", (176, 30, 30), (220, 170, 50)), "japan": ("japan", (40, 50, 90), (230, 226, 214)),
     "london": ("north", (150, 36, 34), (232, 222, 200)), "amsterdam": ("north", (220, 120, 30), (240, 232, 214)),
     "rouen": ("north", (40, 70, 130), (236, 228, 210)), "copenhagen": ("north", (160, 30, 40), (236, 232, 222)),
     "gothenburg": ("north", (30, 80, 140), (220, 186, 60)), "venice": ("med", (130, 30, 40), (226, 196, 120)),
@@ -34,6 +37,11 @@ PORT_STYLE = {
     "canton": ("china", (176, 30, 30), (220, 170, 50)), "busan": ("korea", (230, 226, 212), (60, 80, 120)),
     "veracruz": ("colonial", (40, 120, 110), (232, 210, 160)),
 }
+
+# shared stalls: culture group x display family (PortScene stallFamily) instead of one stall per port and good
+GROUPS = ("west", "south", "levant", "tropical", "eastasia", "japan")
+FAMILY_GOOD = {"barrel": "wine", "cloth": "cloth", "ceramic": "porcelain", "metal": "silver", "timber": "timber", "fish": "fish",
+               "hides": "leather", "curio": "pearls", "sack": "spice", "crate": "crate"}
 
 # swatch palette (8 x 8 solid colours): name -> sRGB
 SWATCH = {
@@ -468,9 +476,13 @@ def main():
     ap.add_argument("--preview", action="store_true")
     a = ap.parse_args(argv)
     rows = {r["asset_id"]: r for r in csv.DictReader(open(CSV, encoding="utf-8")) if r["category"] == "goods" and "_stall_" in r["asset_id"]}
-    if a.asset not in rows:
-        raise SystemExit("unknown stall asset " + a.asset)
     port, good = a.asset.split("_stall_")
+    if port in GROUPS:
+        if good not in FAMILY_GOOD:
+            raise SystemExit("unknown stall family " + good)
+        good = FAMILY_GOOD[good]   # shared family stall shows a representative display
+    elif a.asset not in rows:
+        raise SystemExit("unknown stall asset " + a.asset)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -505,7 +517,7 @@ def main():
         problems.append(f"triangles {tris} > 1500")
     if len(raw) > 2_000_000:
         problems.append("over 2 MB")
-    report = dict(port=port, good=good, asset=f"Town/{a.asset}", style=PORT_STYLE[port][0], triangles=tris, bytes=len(raw),
+    report = dict(port=port, good=a.asset.split("_stall_")[1], asset=f"Town/{a.asset}", style=PORT_STYLE[port][0], triangles=tris, bytes=len(raw),
                   dimensions=[round(x, 2) for x in ob.dimensions], problems=problems)
     if a.preview:
         preview(out / f"{a.asset}.png")

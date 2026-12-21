@@ -20,7 +20,9 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vibe_town_prop as lamp  # noqa: E402
 
-PORTS = ["london", "amsterdam", "rouen", "copenhagen", "gothenburg", "venice", "istanbul", "zanzibar", "calicut",
+# culture groups shared by many ports (PortScene PROP_GROUP): reuse one port design each
+GROUP_DESIGN = {"west": "london", "south": "seville", "levant": "istanbul", "tropical": "busan", "eastasia": "busan", "japan": "venice"}
+PORTS = list(GROUP_DESIGN) + ["london", "amsterdam", "rouen", "copenhagen", "gothenburg", "venice", "istanbul", "zanzibar", "calicut",
          "nagasaki", "veracruz", "canton", "seville", "busan", "lisbon"]
 TILES = {"cobble": (0, 0), "stone": (1, 0), "wood": (2, 0), "water": (3, 0), "swatch": (0, 1), "azulejo": (1, 1),
          "leaves": (2, 1), "bark": (3, 1)}
@@ -47,7 +49,8 @@ def atlas(port, res=1024):
     rng = np.random.default_rng(sum(map(ord, port)))
     col = np.zeros((res // 2, res, 3))
     height = np.zeros((res // 2, res))
-    stone_c = {"istanbul": (206, 196, 176), "calicut": (150, 120, 96), "nagasaki": (140, 138, 132), "busan": (150, 146, 140),
+    stone_c = {"west": (160, 156, 146), "south": (220, 204, 170), "levant": (210, 198, 170), "tropical": (180, 150, 116),
+               "eastasia": (150, 146, 140), "japan": (140, 138, 132), "istanbul": (206, 196, 176), "calicut": (150, 120, 96), "nagasaki": (140, 138, 132), "busan": (150, 146, 140),
                "seville": (214, 196, 160), "lisbon": (220, 212, 196), "veracruz": (210, 190, 160)}.get(port, (170, 164, 152))
     for name, (cx, cy) in TILES.items():
         v, u = np.mgrid[0:t, 0:t] / t
@@ -163,6 +166,8 @@ def boat(B, x, y, length, kind):
 
 
 def build(port):
+    group = port
+    port = GROUP_DESIGN.get(port, port)
     B = P()
     # cobbled square with a kerb
     quay = port in ("amsterdam", "gothenburg", "copenhagen", "nagasaki", "canton", "zanzibar", "lisbon")
@@ -244,7 +249,7 @@ def build(port):
         for s in (-1, 1):
             B.item("iron", B.tube, [(s * 1.2, 0, 2.0), (s * 1.2, 0, 3.6), (s * 0.6, 0, 4.1), (0, 0, 4.2)], 0.06, "stone", 4)
         B.item("iron", B.lathe, [(0.18, 3.7), (0.18, 3.9)], "stone", 6)
-        for k in range(4):          # flag poles of the piazza
+        for k in range(4 if group == "venice" else 0):   # flag poles of the Venetian piazza only
             a = k * math.pi / 2 + math.pi / 4
             B.tube([(7 * math.cos(a), 7 * math.sin(a), 0.15), (7 * math.cos(a), 7 * math.sin(a), 6.5)], 0.08, "wood", 5)
     elif port == "istanbul":        # sadirvan: octagonal ablution fountain under a wide eave on columns
@@ -267,8 +272,11 @@ def build(port):
             B.lathe([(0.4, 0.15), (0.25, 0.6), (0.2, 3.4), (0.5, 3.5), (0.05, 3.9)], "stone", 6, offset=(x, y, 0))
     elif port == "busan":           # zelkova tree with a stone ring seat and a market mat
         B.lathe([(2.3, 0.15), (2.3, 0.7), (1.9, 0.7)], "stone", 10, cap_top=True)
-        tree(B, 0, 0, 9.0, 3.2)
-        B.item("mat", B.quad, [(3.5, -5.5, 0.17), (7.5, -5.5, 0.17), (7.5, -2.5, 0.17), (3.5, -2.5, 0.17)], "swatch", uvs=[(0, 0)] * 4)
+        if group == "tropical":     # tall palm-like crown instead of a broad zelkova
+            tree(B, 0, 0, 10.0, 2.2)
+        else:
+            tree(B, 0, 0, 9.0, 3.2)
+        B.item("mat" if group != "eastasia" else "red", B.quad, [(3.5, -5.5, 0.17), (7.5, -5.5, 0.17), (7.5, -2.5, 0.17), (3.5, -2.5, 0.17)], "swatch", uvs=[(0, 0)] * 4)
     return B
 
 
