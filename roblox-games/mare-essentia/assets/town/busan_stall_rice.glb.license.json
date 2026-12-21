@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/busan_stall_rice",
+  "bytes": 156788,
+  "triangles": 951,
+  "sourceSha256": "ab349c9efc8707e3d87531e0ede4387bf6221495911a3c205cb451394951d273",
+  "sha256": "ab349c9efc8707e3d87531e0ede4387bf6221495911a3c205cb451394951d273",
+  "sourceGitBlobSha1": "4e28ba9a7a0947addb1d61b359dbdeff1d97fc4b",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "busan",
+    "style": "korea",
+    "good": "rice"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 951,
+    "bytes": 156788
+  }
+}

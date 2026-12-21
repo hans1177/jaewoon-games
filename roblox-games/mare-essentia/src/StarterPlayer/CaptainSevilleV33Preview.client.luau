@@ -105,6 +105,25 @@ local function eligible(character, old)
   and old:GetAttribute("RegisteredAssetId") == 70900542964633
 end
 
+-- Both callers have already validated the exact registered parent and its fit.
+-- Only reduce the two authored shoulder meshes; never change a partial pair.
+local function lowerDoubletShoulders(pieces)
+ local first, second
+ for _, piece in pieces do
+  if piece.Name == "Separate doublet shoulder wing" then
+   if first then return end
+   first = piece
+  elseif piece.Name == "Separate doublet shoulder wing.001" then
+   if second then return end
+   second = piece
+  end
+ end
+ if not first or not second or first.MeshId == "" or second.MeshId == "" then return end
+ local profile = Vector3.new(.90, .60, .90)
+ first.Size *= profile
+ second.Size *= profile
+end
+
 local function release()
  if not live then return end
  live.frame:Disconnect()
@@ -232,6 +251,7 @@ local function mount(character, old, source)
  align()
  local rows = Skin.capture(garment, character, neutral)
  if not rows or #rows ~= 11 then garment:Destroy(); return end
+ lowerDoubletShoulders(pieces)
  local mapsReady, mapsApplied = false, false
  if compatibleMaps and sourceMaps["rbxassetid://135672695749624"]
   and sourceMaps["rbxassetid://107420948245456"] and sourceMaps["rbxassetid://123573054866078"] then
@@ -317,6 +337,7 @@ local function mount(character, old, source)
     local joint, issue = Skin.attachNativeImport(revised, root, 15, Instance.new)
     assert(joint, issue)
     Skin.apply(revisedRows)
+    lowerDoubletShoulders(meshes)
     local previous = {}
     revised.Name = "CaptainSevilleSoftMotion"
     revised.Parent = character

@@ -148,19 +148,21 @@ let backdropInboxFiles;
 // Vibe field backdrop generator outputs (owner directive 2026-12-21): only exact files listed in the
 // generator manifest, with the same SHA-256 / git blob / size and an automated QA PASS, are owner scope.
 // The manifest reaches main only through the existing candidate PR checks.
-let vibeFieldManifestCache = null;
-async function vibeFieldManifest() {
-  if (vibeFieldManifestCache) return vibeFieldManifestCache;
-  vibeFieldManifestCache = {};
+const vibeFieldManifestCache = {};
+async function vibeFieldManifest(dir = 'terrain') {
+  if (vibeFieldManifestCache[dir]) return vibeFieldManifestCache[dir];
+  const found = vibeFieldManifestCache[dir] = {};
+  const pattern = dir === 'naval' ? /^sea_[a-z0-9_]+_far\.glb$/ : dir === 'town' ? /^[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+)\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
+  const maxTriangles = dir === 'town' ? 1500 : 2500;
   try {
-    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', 'terrain', 'vibe-field-manifest.json'), 'utf8'));
+    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-field-manifest.json'), 'utf8'));
     for (const row of raw?.files || []) {
-      if (/^field_[a-z0-9_]+\.glb$/.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
+      if (pattern.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
           && /^[a-f0-9]{40}$/.test(row.gitBlobSha1 || '') && Number.isSafeInteger(row.bytes) && row.qa === 'PASS'
-          && Number.isSafeInteger(row.triangles) && row.triangles <= 2500) vibeFieldManifestCache[row.file] = row;
+          && Number.isSafeInteger(row.triangles) && row.triangles <= maxTriangles) found[row.file] = row;
     }
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  return vibeFieldManifestCache;
+  return found;
 }
 
 async function backdropIntakeFiles() {
@@ -3068,7 +3070,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       "field_stockholm_mine.glb": {"digest":"78643c0dfee8ed3aab27524fe4dcbbac2ec20a92aad7ea64d5ee289dd2c591db","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeD.glb","digest":"e4fefd8d8d7deab42be61bd222bcd088330012f0025789146b81f25a46095ffd","blob":"0137c12d9b027702ec4a3c4ab089ce36e80d30cd","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeB.glb","digest":"caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b","blob":"52cdb4c8f63256a9756e9aced040808439c47e5b","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_tallE.glb","digest":"21f135fa85c5fde5f1136ceefe7f9c9103f292109a5b1d77a6675e97d7a782fb","blob":"4bf466f8c44efbd319dba1b2cd1ccbf86577a68b","license":"CC0-1.0"}]}
     };
     const approvedFieldDerivative = kind === 'Terrain' && Object.hasOwn(ownerFieldDerivatives, f) ? ownerFieldDerivatives[f] : null;
-    const vibeFieldEntry = kind === 'Terrain' && !approvedFieldDerivative ? (await vibeFieldManifest())[f] || null : null;
+    const vibeFieldEntry = kind === 'Terrain' && !approvedFieldDerivative ? (await vibeFieldManifest('terrain'))[f] || null
+      : kind === 'Naval' ? (await vibeFieldManifest('naval'))[f] || null
+      : kind === 'Town' ? (await vibeFieldManifest('town'))[f] || null : null;
     const backdropId = kind+'/'+name;
     const isBackdrop = BACKDROP_KEY.test(backdropId);
     if (isBackdrop && !backdropHasSlot(backdropId)) continue;
@@ -3229,7 +3233,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         }
       }
     }
-    const portOriginalModel = !stagedLondon && kind === 'Town' && /^[a-z][a-z0-9_]*_(?:house_[123]|landmark_(?:base|full)|signature_[123]|plaza_center|street_lamp|stall_[a-z0-9_]+|workshop_[a-z0-9_]+)\.glb$/.test(sourceFileName);
+    // Vibe town generator originals (exact manifest hash) use the owner-scope proof below, not the CC0 port route.
+    const portOriginalModel = !stagedLondon && kind === 'Town' && !vibeFieldEntry && /^[a-z][a-z0-9_]*_(?:house_[123]|landmark_(?:base|full)|signature_[123]|plaza_center|street_lamp|stall_[a-z0-9_]+|workshop_[a-z0-9_]+)\.glb$/.test(sourceFileName);
     const townOriginal = kind === 'Town' && ['greenhouse-source.glb','clock-tower-source.glb','scarecrow-source.glb','bread-oven-source.glb','stage-curtain-source.glb','observatory-dome-source.glb','opera-curtain-double-source.glb','opera-curtain-single-source.glb','london-rope-twist-02-source.glb','london-wooden-ladder-source.glb','london-wood-stake-source.glb','london-brick-source.glb','london-scroll-01-source.glb','london-wheelbarrow-source.glb','london-building-scaffolding-source.glb','london-firewood-01-source.glb','london-wood-barrel-source.glb','london-clothes-peg-source.glb','london-noticeboard-source.glb','london-shovel-01-source.glb','london-chicken-coop-source.glb','london-awning-02-source.glb','london-column-leg-bench-source.glb','london-pick-axe-source.glb','london-saw-horse-source.glb','london-wooden-mallet-source.glb','london-wooden-produce-crate-source.glb','london-curved-stone-bench-source.glb','london-finger-post-sign-01-source.glb','london-flower-pot-source.glb','london-rustic-wood-hand-basket-source.glb','london-statue-base-source.glb','london-architrave-heritage-source.glb','london-awning-01-source.glb','london-brick-hammer-source.glb','london-brick-trowel-source.glb','london-cartwheel-source.glb','london-chisel-source.glb','london-english-bond-brick-source.glb','london-iron-flambeaux-01-source.glb','london-stone-archway-01-source.glb','london-stone-archway-02-source.glb','london-wall-open-scaffold-source.glb','london-water-drip-source.glb','london-wooden-gate-01-source.glb'].includes(sourceFileName);
     const derivedVegetation = kind === 'Terrain' && f.startsWith('veg_');
     const harborAnimalOriginal = kind === 'Animals' && sourceFileName === 'pigeon.glb';
@@ -3357,7 +3362,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         sourceLicense=candidate;
       }
     }
-    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative || vibeFieldEntry)))) {
+    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || pendingBackdrop || (kind === 'Town' && vibeFieldEntry) || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative || vibeFieldEntry)))) {
       try { sourceLicense = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, sourceFileName + '.license.json'), 'utf8')); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       // [검증 대기 원본 보호] 3D 도시 파생 모델은 CC0 원본 기록만 있고 검수·등록이
@@ -3433,8 +3438,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           || originalNavalBackdrop && sourceFileName === 'sea_north_sea_far.glb'
             && sourceLicense?.ownerDirective === '2026-12-12-backdrop-gaps'
             && sourceLicense.sourceSha256 === 'd0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb'
-          || vibeFieldEntry && sourceLicense?.source === 'vibe-field-backdrop-generator'
-            && sourceLicense.ownerDirective === '2026-12-21-vibe-field-generator'
+          || vibeFieldEntry && (kind === 'Town'
+              ? sourceLicense?.source === 'vibe-town-prop-generator' && sourceLicense.ownerDirective === '2026-12-21-vibe-town-generator'
+              : sourceLicense?.source === 'vibe-field-backdrop-generator' && sourceLicense.ownerDirective === '2026-12-21-vibe-field-generator')
             && sourceLicense.sourceSha256 === vibeFieldEntry.sha256 && sourceLicense.sourceGitBlobSha1 === vibeFieldEntry.gitBlobSha1
             && sourceLicense.bytes === vibeFieldEntry.bytes
           || originalFieldBackdrop && sourceLicense?.source === 'owner-directed-original-field-scenery'
@@ -3820,7 +3826,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: (reviewedDropboxImage || ownerOriginalBoss || ownerOriginalAnimal) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss || ownerOriginalAnimal) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Town' && vibeFieldEntry) || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'field_ultimate.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'

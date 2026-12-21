@@ -931,6 +931,17 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		if axis < 0.01 then error("빈 모델") end
 		-- 야자나무는 잎이 넓어 가로 기준으로 줄이면 줄기가 뒤틀려 보인다: 높이 기준으로 맞춘다.
 		local ratio = desiredSize * (if isPalm then 1.5 else 1) / axis
+		-- [바이브 도시 소품 실측] 생성기 원본은 지시서(port_asset_prompts.csv) 스터드 크기로 만든다.
+		-- 가는 가로등을 바닥 폭으로 맞추면 수십 스터드로 커지므로 이 세 종류만 원래 비율의 목표 크기로 맞춘다.
+		if kind == "Town" then
+			if string.match(asset, "_street_lamp$") and m:FindFirstChild("LampGlass", true) and ext.Y > 0.01 then
+				ratio = (if ext.Y < axis * 3 then 5 else 10) / ext.Y   -- 땅딸막한 석등은 5, 기둥형은 10
+			elseif string.find(asset, "_stall_", 1, true) and m:FindFirstChild("Stall", true) then
+				ratio = 6.5 / axis   -- 공방 앞 한 칸(기존 소품 3.2) 자리: 실측 8은 벽을 파고들어 6.5로 맞춤
+			elseif string.match(asset, "_plaza_center$") and m:FindFirstChild("Plaza", true) then
+				ratio = 13 / axis   -- 광장 슬롯 주변 건물·울타리와 겹치지 않는 폭 (Studio 실측: 18은 암스테르담 탑과 겹침)
+			end
+		end
 		-- [실제 Studio 경고 복구] 원경의 비충돌 절벽·언덕은 수입 원본 단위가 커도/작아도 목표 폭으로 보정한다.
 		-- 181개 항구가 사용하는 기존 Terrain·Castle 원본만 대상으로 하고 일반 시설·배·충돌 모델의 제한은 그대로 둔다.
 		local distantBackdrop = not solid and (desiredSize >= 80 and (kind == "Terrain" or kind == "Castle")
@@ -1094,6 +1105,30 @@ end
 
 -- [문화권 공통 대체 · 2026-11-28] 항구 전용 <항구>_<슬롯> 이 없으면 같은 문화권 공통 <문화권>_<슬롯> 을 쓴다.
 -- 주택·가로등·우물·시장·방앗간·광장·공방·가판대만. 대표 경관(landmark)은 다른 곳 것을 쓰지 않는다(사칭 금지).
+-- [소품 수 줄이기] 항구 전용 → 문화권 → 문화권 묶음(6, PortCultures.PROP_GROUP) 순서로 같은 슬롯을 찾는다.
+-- 가판대는 품목(116종)을 진열 계열(10종)로 묶어 묶음 × 계열 60개로 181항구 전부를 덮는다.
+local STALL_FAMILY_WORDS = {
+	{ "barrel", { "wine", "beer", "rum", "sake", "oil" } },
+	{ "cloth", { "silk", "cloth", "cotton", "wool", "linen", "carpet", "dye", "indigo" } },
+	{ "ceramic", { "porcelain", "glass", "lacquer" } },
+	{ "metal", { "tin", "silver", "copper", "iron", "gold", "coin", "smelt", "gunpowder" } },
+	{ "timber", { "timber", "wood", "mahogany", "ebony", "brazilwood", "camphor", "plank" } },
+	{ "fish", { "fish", "whale" } },
+	{ "hides", { "leather", "fur", "seal", "feather" } },
+	{ "curio", { "amber", "pearl", "coral", "ivory", "gem", "jade", "jewel", "marble", "perfume", "incense", "kauri", "resin", "gum" } },
+	{ "sack", { "spice", "pepper", "clove", "coffee", "cocoa", "rice", "salt", "sugar", "maize", "date", "raisin", "nutmeg",
+		"saffron", "guano", "nitrate", "fertilizer", "cochineal", "tea", "cinnamon", "vanilla", "ginseng", "medicine", "olive", "cheese" } },
+}
+local function stallFamily(good: string): string
+	for _, row in STALL_FAMILY_WORDS do
+		for _, word in row[2] do
+			if string.find(good, word, 1, true) then return row[1] end
+		end
+	end
+	return "crate"
+end
+PortScene.stallFamily = stallFamily
+
 function PortScene.cultureSlot(name: string?): string?
 	if not name or AssetIds["Town/" .. name] or not scenePortId then return name end
 	local prefix = scenePortId .. "_"
@@ -1102,6 +1137,12 @@ function PortScene.cultureSlot(name: string?): string?
 	if string.find(slot, "landmark", 1, true) then return name end
 	local alt = tostring(currentKey) .. "_" .. slot
 	if AssetIds["Town/" .. alt] then return alt end
+	local group = Cultures.PROP_GROUP[tostring(currentKey)]
+	if group then
+		local groupSlot = if string.sub(slot, 1, 6) == "stall_" then "stall_" .. stallFamily(string.sub(slot, 7)) else slot
+		local shared = group .. "_" .. groupSlot
+		if AssetIds["Town/" .. shared] then return shared end
+	end
 	-- 기존 문화권 대체도 없을 때만 원본 수급 대상. 게임 배치 동작은 그대로 유지한다.
 	if RunService:IsStudio() then sceneMissingTownSlots[name] = true end
 	return name
@@ -7434,6 +7475,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									mount.Name = "OilLampGlow"
 									mount.Parent = anchor
 									mount.WorldPosition = lampBox.Position + Vector3.new(0, lampSize.Y * 0.39, 0)
+									local glow = Instance.new("PointLight")
+									glow.Color = Color3.fromRGB(255, 205, 130)
+									glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false
+									glow.Parent = mount
+								end
+							elseif originalLamp and lampAsset == originalLamp then
+								-- [바이브 가로등] 생성기 원본은 발광 유리를 "LampGlass" 메시로 분리해 둔다. 같은 야간 조명 규모를 그 위치에만 단다.
+								local glass = lamp:FindFirstChild("LampGlass", true)
+								if glass and glass:IsA("BasePart") then
+									local mount = Instance.new("Attachment")
+									mount.Name = "OilLampGlow"
+									mount.Parent = glass
 									local glow = Instance.new("PointLight")
 									glow.Color = Color3.fromRGB(255, 205, 130)
 									glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false

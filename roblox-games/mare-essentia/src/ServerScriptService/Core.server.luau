@@ -831,8 +831,11 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		and nationId == "spain" and nation and state.portId == nation.startPort and not chosenWardrobe
 	local style = D.MareWardrobe.SevilleDoublet
 	character:SetAttribute("CaptainSevilleV33Pilot", if sevillePilot then true else nil)
-	character:SetAttribute("MareSevilleOutfitStyle", if sevillePilot and state.wardrobe
-		and state.wardrobe.roomOutfit == style.key and D.AssetIds["People/" .. style.source] == style.asset then style.key else nil)
+	local chosenStyle = state.wardrobe and state.wardrobe.roomOutfit
+	-- Preserve the already shipped appearance for old saves until a style is chosen.
+	local legacySoft = chosenStyle == nil and v2Nation == "spain" and (v2Index == "01" or v2Index == "03")
+	character:SetAttribute("MareSevilleOutfitStyle", if sevillePilot
+		and (chosenStyle == style.key or legacySoft) and D.AssetIds["People/" .. style.source] == style.asset then style.key else nil)
 	if chosenWardrobe then
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
@@ -1853,7 +1856,7 @@ local function onInvoke(player, action, payload)
 			local previousStyle = character:GetAttribute("MareSevilleOutfitStyle")
 			local desired = if key == "default" then nil else style.key
 			state.wardrobe = wardrobe
-			wardrobe.roomOutfit = desired
+			wardrobe.roomOutfit = desired or D.MareWardrobe.SevilleBaseStyle
 			-- The existing client fitter replaces only the regional garment after readiness checks.
 			character:SetAttribute("MareSevilleOutfitStyle", desired)
 			if player.Character ~= character then
@@ -1861,7 +1864,7 @@ local function onInvoke(player, action, payload)
 				character:SetAttribute("MareSevilleOutfitStyle", previousStyle)
 				return roomReply(false, "선장이 다시 나타난 뒤 선택해 주세요.")
 			end
-			if session.canSave and before ~= desired then session.dirty = true end
+			if session.canSave and before ~= wardrobe.roomOutfit then session.dirty = true end
 			return roomReply(true, if desired then "복장 스타일을 골랐어요. 불러오지 못하면 기본 복장을 유지해요." else "기본 지역 복장으로 돌아가요.")
 		end
 		local other = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe.roomAccessory)

@@ -35,6 +35,7 @@ Wardrobe.Room = {
 	},
 }
 local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "roomAccessory", outfit = "roomOutfit"}
+Wardrobe.SevilleBaseStyle = "seville_regional_default"
 Wardrobe.SevilleDoublet = {
 	key = "seville_soft_doublet", source = "captain_source_spain_v37_soft_motion",
 	asset = 109728262550467, name = "세비야 더블릿",
@@ -217,7 +218,9 @@ function Wardrobe.sanitize(saved)
 	if roomHair then state.roomHair = roomHair.key end
 	local roomBeard = Wardrobe.roomChoice("beard", saved.roomBeard)
 	if roomBeard then state.roomBeard = roomBeard.key end
-	if saved.roomOutfit == Wardrobe.SevilleDoublet.key then state.roomOutfit = saved.roomOutfit end
+	if saved.roomOutfit == Wardrobe.SevilleDoublet.key or saved.roomOutfit == Wardrobe.SevilleBaseStyle then
+		state.roomOutfit = saved.roomOutfit
+	end
 	if roomAccessory and (not roomHair or roomAccessory.slot ~= "hat") then state.roomAccessory = roomAccessory.key end
 	return state
 end

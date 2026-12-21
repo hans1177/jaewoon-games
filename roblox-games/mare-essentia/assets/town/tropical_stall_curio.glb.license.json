@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/tropical_stall_curio",
+  "bytes": 156204,
+  "triangles": 704,
+  "sourceSha256": "5f037b706ed50263248b4a4f9e2fcb479083e8e82675eb198a760254ecdb6242",
+  "sha256": "5f037b706ed50263248b4a4f9e2fcb479083e8e82675eb198a760254ecdb6242",
+  "sourceGitBlobSha1": "ae57f164525cd00d83ed08bce3620cda8c4aaa81",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "tropical",
+    "style": "thatch",
+    "good": "curio"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 704,
+    "bytes": 156204
+  }
+}

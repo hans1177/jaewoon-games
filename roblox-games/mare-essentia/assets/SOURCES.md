@@ -3642,3 +3642,19 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `animals/` | zoo_barbary_ape.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_orangutan.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_herring.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_dolphin.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_stingray.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_tuna.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_whale.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_beaver.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_gannet.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | am_bald_eagle.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_giant_panda.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_gull.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_lobster.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_oyster.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_crab_hermit.glb | Mare Essentia / ChatGPT · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_albatross.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_elk.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | camel.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | turkey.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |

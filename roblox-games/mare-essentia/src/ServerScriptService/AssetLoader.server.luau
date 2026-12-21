@@ -415,7 +415,12 @@ if core and #queue > 0 then
 					local nation = portData.Ports[portId].country
 					if nation then activeNations[nation] = true end
 					local culture = cultures.REGION[portId]
-					if culture then activeCultures[culture] = true end
+					if culture then
+						activeCultures[culture] = true
+						-- 공용 소품 묶음(west_street_lamp 등)도 현재 항구 문화권과 같은 우선순위로 불러온다.
+						local group = cultures.PROP_GROUP and cultures.PROP_GROUP[culture]
+						if group then activeCultures[group] = true end
+					end
 				end
 			end
 			local active = next(activePorts) ~= nil
