@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-21 18:30 UTC
+갱신: 2026-12-21 18:53 UTC
 
 ## 전체 대기·재검사
 
@@ -13,11 +13,8 @@
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
-| Naval | DROPBOX_HTTP_500 | 1 |
-| Naval | DROPBOX_HTTP_503 | 1 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
-| Naval | MODEL_PROOF_DOWNLOAD_FAILED | 1 |
-| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 11 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 14 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
 | Town | MODEL_PROOF_INVALID | 1 |
@@ -28,9 +25,9 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-21T18:30Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_far.glb` | 재검사 | DROPBOX_HTTP_503 |
-| 2026-12-21T18:30Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_DOWNLOAD_FAILED |
-| 2026-12-21T18:30Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb` | 재검사 | DROPBOX_HTTP_500 |
+| 2026-12-21T18:52Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-21T18:52Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-21T18:52Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-21T16:28Z | `/Vibe2Transfer/inbox/Animals/duck_v2.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T16:28Z | `/Vibe2Transfer/inbox/Animals/zoo_flamingo.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T16:28Z | `/Vibe2Transfer/inbox/Animals/zoo_pelican.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
