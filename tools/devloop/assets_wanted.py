@@ -4336,7 +4336,8 @@ def render_animal_review_candidates(report, out):
                         if (evidence["stage"] == "IMPORT" and row.get("projectOriginal") is True
                                 and row.get("sourceProvenanceVerified") is True
                                 and row.get("directModel") is True and not row.get("sceneKind")
-                                and member["format"] == "GLB" and row.get("license") == "CC0-1.0"):
+                                and member["format"] == "GLB"
+                                and row.get("license") in ("CC0-1.0", "PROJECT_ORIGINAL_ART")):
                             from glb_tool import Glb
                             original = Glb(data)
                             before_binary = original.bin

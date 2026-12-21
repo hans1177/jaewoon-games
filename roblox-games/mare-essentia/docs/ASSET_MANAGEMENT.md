@@ -144,7 +144,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_bengal_tiger` `76019c82b7b2a976e863292e4e6bbc00b3657ea9f6ddefb267c04dee4a1aea29`
 - `Animals/zoo_cod` `1cebdb983ea2279c055af6e9c0364e2101a0d546765f03903b56de457a8d3621`
 - `Animals/zoo_dugong` `1448c09486dd571b79c662e5956c3bef89a6efbb38b9c95eadfd8c0d1fdd9e61`
-- `Animals/zoo_elk` `ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1`
+- `Animals/zoo_elk` `792ff5244ddf8d44a05db141735041ba226b380aeb3ea2e2b5988c3e383a31ce`
 - `Animals/zoo_herring` `5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99`
 - `Animals/zoo_hippo` `654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657`
 - `Animals/zoo_komodo` `f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d`
@@ -181,6 +181,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/pac_tasmanian_devil` `359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b` `f5480bd62b51f1058b93d6730024cb9187c2b16b`
 - `Animals/zoo_barbary_ape` `ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4` `af1085b27819ce56df27aff135d9f8d9eb6f740e`
 - `Animals/zoo_crab_hermit` `5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42` `b2ddb096e2145dfdfbe7e96536905c848d948b4a`
+- `Animals/zoo_elk` `ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1` `dbeb12f137c8865bf92af42be89989f428b7d757`
 <!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_END -->
 
 #### 자체 제작 가축 등록 (중앙 619 예외)
