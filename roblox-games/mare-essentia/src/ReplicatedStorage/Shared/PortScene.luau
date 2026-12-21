@@ -939,7 +939,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 			elseif string.find(asset, "_stall_", 1, true) and m:FindFirstChild("Stall", true) then
 				ratio = 6.5 / axis   -- 공방 앞 한 칸(기존 소품 3.2) 자리: 실측 8은 벽을 파고들어 6.5로 맞춤
 			elseif string.match(asset, "_plaza_center$") and m:FindFirstChild("Plaza", true) then
-				ratio = 18 / axis
+				ratio = 13 / axis   -- 광장 슬롯 주변 건물·울타리와 겹치지 않는 폭 (Studio 실측: 18은 암스테르담 탑과 겹침)
 			end
 		end
 		-- [실제 Studio 경고 복구] 원경의 비충돌 절벽·언덕은 수입 원본 단위가 커도/작아도 목표 폭으로 보정한다.
