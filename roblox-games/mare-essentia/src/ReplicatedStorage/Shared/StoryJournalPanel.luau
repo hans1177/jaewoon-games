@@ -4,6 +4,24 @@ local Index=require(script.Parent.StoryJournalIndex)
 local StoryNarrative=require(script.Parent.QuestNarrative)
 local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local P={}
+local CHAPTER_PRIORITY={active=1,available=2,done=3,clue=4}
+
+-- Branch alternatives share a single numbered chip. A locked sibling must
+-- never stand in for the selected or currently playable branch.
+local function chapterRepresentatives(row,chosen)
+	local byChapter={}
+	local function priority(n)
+		if n.status=="clue" then return CHAPTER_PRIORITY.clue end
+		if n.id==chosen.id then return -2 end
+		if n.id==row.next.id then return -1 end
+		return CHAPTER_PRIORITY[n.status] or CHAPTER_PRIORITY.clue
+	end
+	for _, n in row.nodes do
+		local previous=byChapter[n.index]
+		if not previous or priority(n)<priority(previous) then byChapter[n.index]=n end
+	end
+	return byChapter
+end
 function P.using(rt)
 	local Instance,Color3,Enum,UDim,UDim2,Vector2,task=rt.Instance,rt.Color3,rt.Enum,rt.UDim,rt.UDim2,rt.Vector2,rt.task
 	local NAVY=Color3.fromRGB(40,29,21)
@@ -606,15 +624,14 @@ function P.using(rt)
 			end
 			local track=list(sc,"StoryProgressChapters",UDim2.new(),UDim2.new(1,-7,0,46),"x")
 			idx+=1;track.LayoutOrder=idx
-			local used={}
-			for _, n in row.nodes do
-				if not used[n.index] then
-					used[n.index]=true
-					local label=tostring(n.index).."장 · "..(if n.status=="clue" then "잠김" else (STATUS_LABEL[n.status] or "기록"))
-					local chapter=btn(track,"StoryChapterProgress_"..n.index,label,UDim2.new(),UDim2.fromOffset(92,44),n.id==chosen.id,function() pick(n,host.key,row.key) end)
-					chapter.Active=n.status~="clue"
-					chapter.LayoutOrder=n.index
-				end
+			local chapters=chapterRepresentatives(row,chosen)
+			for index=1,row.total do
+				local n=chapters[index]
+				if not n then continue end
+				local label=tostring(index).."장 · "..(if n.status=="clue" then "잠김" else (STATUS_LABEL[n.status] or "기록"))
+				local chapter=btn(track,"StoryChapterProgress_"..index,label,UDim2.new(),UDim2.fromOffset(92,44),n.id==chosen.id,function() pick(n,host.key,row.key) end)
+				chapter.Active=n.status~="clue"
+				chapter.LayoutOrder=index
 			end
 			do
 				rightButton("ShowStoryReadOnlyMap","현장 지도 보기",function()
