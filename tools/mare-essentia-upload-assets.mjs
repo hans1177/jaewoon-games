@@ -5047,6 +5047,10 @@ function cardArtProofMatches(id, row, proof) {
       && isPositiveAssetId(proof.replacesAssetId) && String(proof.replacesAssetId) !== String(row.assetId)
       && sha256LooksValid(proof.replacesSha256) && proof.replacesSha256 !== row.sourceSha256;
   }
+  if (proof.kind === 'europeOriginal') {
+    return /^eu_(?:0[1-9]|[1-4][0-9])$/.test(name)
+      && proof.replacesAssetId === undefined && proof.replacesSha256 === undefined;
+  }
   return proof.kind === 'zoologyOriginal';
 }
 async function persistCardArtProof(id, row, proof) {
@@ -5066,10 +5070,13 @@ for (const id of reviewedDropboxSources.keys()) {
   const review = modelOriginals[id];
   const row = registry.assets[id];
   if (!review || !row || approvedImages[id] !== review.sourceSha256) continue;
-  await persistCardArtProof(id, row, {
+  const replacing = 'replacesAssetId' in review || 'replacesSha256' in review;
+  await persistCardArtProof(id, row, replacing ? {
     kind: 'europeReplacement', assetId: String(row.assetId),
     sourceSha256: review.sourceSha256, replacesAssetId: String(review.replacesAssetId || ''),
     replacesSha256: review.replacesSha256 || '',
+  } : {
+    kind: 'europeOriginal', assetId: String(row.assetId), sourceSha256: review.sourceSha256,
   });
 }
 for (const item of plan) {
