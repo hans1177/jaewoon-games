@@ -305,6 +305,8 @@ def main():
         if fn in have or (NAVAL / fn).exists():
             continue
         assert tris <= 3000, (name, tris)
+        from vibe_material_audit import color_loss
+        assert not color_loss(data), (name, "ROBLOX_COLOR_LOSS")
         sha = hashlib.sha256(data).hexdigest()
         blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
         (NAVAL / fn).write_bytes(data)

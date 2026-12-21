@@ -860,6 +860,20 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		character:SetAttribute("MareOutfitDye", (state.wardrobe and state.wardrobe.roomOutfitDye) or "")
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
+			-- [예복 몸판] Studio 진단(run 50851258703): 예복 조각은 원래 색으로 복원됐지만 블록 몸체보다 작아 안쪽에 묻히고,
+			-- 보이는 것은 몸체의 기본 천색(아이보리)이었다. 각 관절에서 가장 큰 예복 조각의 색으로 몸판을 칠한다.
+			local best = {}
+			for _, piece in fitted:GetDescendants() do
+				if piece:IsA("MeshPart") and piece.Transparency < 0.95 then
+					local joint = D.MareWardrobe.resolvePiece(piece.Name)
+					local volume = piece.Size.X * piece.Size.Y * piece.Size.Z
+					if joint and (not best[joint] or volume > best[joint][1]) then best[joint] = { volume, piece.Color } end
+				end
+			end
+			for joint, row in best do
+				local body = character:FindFirstChild(joint)
+				if body and body:IsA("BasePart") and joint ~= "Head" then body.Color = row[2] end
+			end
 			captainWearLog(character,"MOUNTED",portrait,chosenWardrobe.source,fitted:GetAttribute("RegisteredAssetId"),fitted,"wardrobe")
 			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted, nil, state.wardrobe)
 			character:SetAttribute("CaptainPortraitLook", portrait)

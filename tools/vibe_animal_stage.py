@@ -14,6 +14,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vibe_material_audit import color_loss  # noqa: E402
+
 GAME = Path("roblox-games/mare-essentia")
 HOLD = GAME / "assets" / "inbox-hold" / "Animals"
 NAMES = {"zoo_dolphin": "Delphinus/Tursiops (dolphin)", "zoo_tuna": "Thunnus thynnus (Atlantic bluefin tuna)",
@@ -64,6 +67,11 @@ def main():
             "automatedQa": {"result": "PASS", "triangles": r["triangles"], "bones": r["bones"], "clips": r["clips"],
                             "fullyMapped": r.get("fullyMapped"), "unweightedVertices": r.get("unweightedVertices")},
         }
+        # [재질 색 손실 검사] Roblox 수입이 버리는 색(배율만·흰 텍스처×배율)이 있으면 등록하지 않는다.
+        loss = color_loss(data)
+        if loss:
+            print('VIBE_MATERIAL_GATE_FAIL', name, len(loss))
+            continue
         HOLD.mkdir(parents=True, exist_ok=True)
         (HOLD / name).write_bytes(data)
         (HOLD / (name + ".license.json")).write_text(json.dumps(proof, ensure_ascii=False, indent=2) + "\n")

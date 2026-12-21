@@ -63,14 +63,15 @@ return function(D, S)
 	-- [돛 문장] 서버 소유의 기함/선단에만 적용. 능력치·경제·등록 ID는 변경하지 않는다.
 	function handlers.SetSailDesign(state, p)
 		if not currentPort(state).shipyard then return false, "조선소가 있는 항구에서만 편집할 수 있어요" end
-		if type(p) ~= "table" or p.shipId ~= state.ship.id or not D.Ships.SailShips[state.ship.id] then return false, "문양을 적용할 수 없는 선박이에요" end
+		if type(p) ~= "table" or p.shipId ~= state.ship.id or not D.Ships.Ships[state.ship.id] then return false, "문양을 적용할 수 없는 선박이에요" end
 		if p.all ~= nil and type(p.all) ~= "boolean" then return false, "잘못된 요청" end
 		local design = D.Ships.sanitizeSailDesign(p.design)
 		if not design then return false, "문양 설정이 잘못되었어요" end
 		state.ship.sailDesign = design
 		if p.all == true then
 			for _, f in state.fleet do
-				if D.Ships.SailShips[f.id] then f.sailDesign = D.Ships.sanitizeSailDesign(design) end
+				-- 돛대 깃발은 36척 모두에 보인다(돛 면 투영은 평면 돛 19척만).
+				f.sailDesign = D.Ships.sanitizeSailDesign(design)
 			end
 		end
 		return true, if p.all == true then "돛 문장을 기함과 적용 가능한 선단에 저장했어요" else "기함의 돛 문장을 저장했어요"

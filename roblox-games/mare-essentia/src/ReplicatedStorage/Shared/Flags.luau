@@ -81,7 +81,7 @@ function Flags.build(parent, nationId, w, h)
 end
 
 -- [돛 문장] 기존 원화와 제한된 문장 기호만 그린다. 외부 입력 이미지나 신규 3D 파츠 없음.
-function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
+function Flags.drawSailDesign(parent, raw, defs, ids, preview, material, onSail, sails)
 	local design = defs.sanitizeSailDesign(raw)
 	if not design then return end
 	local function color(id)
@@ -115,7 +115,9 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 		return shape
 	end
 	-- [바탕 분할] 문장학 분할을 두 번째 색으로 칠한다(문양 아래 층).
-	if design.division then
+	-- 실제 돛 면(onSail)은 SurfaceGui가 메시 윤곽이 아닌 경계 상자에 그려져 분할이 허공에 뜬다(Studio 50846952443).
+	-- 분할은 미리보기와 돛대 깃발에만 그린다.
+	if design.division and not onSail then
 		local dc = color(design.divColor)
 		local split = Instance.new("Frame")
 		split.Name = "SailDivision"
@@ -137,6 +139,22 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 		end
 	end
 	local fieldColor = if design.base == "original" then Color3.fromRGB(255, 245, 222) else color(design.base)
+	-- [낱돛 배치] sails = {{캔버스 x, 캔버스 y, 폭, 높이}, ...}: 합쳐진 돛 메시의 각 돛 위에 같은 문양을 그린다.
+	local hosts = { panel }
+	if sails and #sails > 0 then
+		hosts = {}
+		for k, sail in sails do
+			local host = Instance.new("Frame")
+			host.Name = "SailPanel_" .. k
+			host.BackgroundTransparency = 1
+			host.AnchorPoint = Vector2.new(.5, .5)
+			host.Position = UDim2.fromScale(sail[1], sail[2])
+			host.Size = UDim2.fromScale(sail[3] * .7, sail[4] * .55)
+			host.Parent = panel
+			table.insert(hosts, host)
+		end
+	end
+	for _, host in hosts do
 	for i, layer in design.layers do
 		if layer.target and layer.target ~= material then continue end
 		local artId = if layer.pattern == "anchor" then ids["Menu/chart_anchor"] elseif layer.pattern == "compass" then ids["Menu/chart_compass"] else nil
@@ -221,8 +239,9 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 			aspect.AspectType = Enum.AspectType.FitWithinMaxSize
 			aspect.Parent = item
 			item.ZIndex = i + 1
-			item.Parent = panel
+			item.Parent = host
 		end
+	end
 	end
 	return panel
 end
@@ -230,9 +249,66 @@ end
 -- 승인 선박의 실제 돛 메시 복제본만 처리한다. UV/텍스처 원본은 변경하지 않는다.
 -- 평면 투영 가능한 얇은 돛에만 문장을 표시한다. 굴곡이 큰 합쳐진 돛은 원본 유지.
 function Flags.applySailDesign(model, shipId, raw, defs, ids)
-	local design = if defs.SailShips[shipId] then defs.sanitizeSailDesign(raw) else nil
+	-- [돛대 깃발] 36척 모두: 기존 깃발 천(<배>_flags_<색>, 평면 페넌트)을 숨기고 같은 자리에 문장 깃발을 단다.
+	-- 돛 면 투영은 얇은 평면 돛 19척에만.
+	local design = defs.sanitizeSailDesign(raw)
 	local key = shipId .. "|" .. defs.sailDesignKey(design)
 	if model:GetAttribute("SailDesignKey") == key then return end
+	local flagCount = 0
+	do
+		local flagPrefix = shipId:lower() .. "_flags_"
+		for _, piece in model:GetDescendants() do
+			if piece:IsA("BasePart") and piece.Name == "MareSailEnsign" then piece:Destroy()
+			elseif piece:IsA("BasePart") and piece:GetAttribute("MareEnsignHidden") ~= nil then
+				piece.Transparency = piece:GetAttribute("MareEnsignHidden")
+				piece:SetAttribute("MareEnsignHidden", nil)
+			end
+		end
+		for _, piece in (if design then model:GetDescendants() else {}) do
+			if not piece:IsA("MeshPart") or flagCount >= 3 then continue end
+			local name = piece.Name:lower()
+			if name:sub(1, #flagPrefix) ~= flagPrefix and piece.Parent then name = piece.Parent.Name:lower() end
+			if name:sub(1, #flagPrefix) ~= flagPrefix then continue end
+			local material = name:sub(#flagPrefix + 1)
+			if material == "wood" or material == "gold" or material == "hull2" or material == "lightgold" then continue end
+			local s = piece.Size
+			local thinZ = s.Z <= s.X
+			local long = if thinZ then s.X else s.Z
+			if long < 0.5 or math.min(s.X, s.Z) > long * 0.2 then continue end
+			-- 페넌트 길이를 폭으로, 3:2 깃발. 깃대 쪽 윗변을 페넌트 윗변에 맞춘다.
+			local w = long * 1.05
+			local h = w * 0.64
+			local flag = Instance.new("Part")
+			flag.Name = "MareSailEnsign"
+			flag.Size = if thinZ then Vector3.new(w, h, 0.04) else Vector3.new(0.04, h, w)
+			flag.CFrame = piece.CFrame * CFrame.new(0, s.Y * 0.5 - h * 0.5, 0)
+			flag.Color = Color3.fromRGB(240, 232, 214)
+			flag.Material = Enum.Material.Fabric
+			flag.Anchored = piece.Anchored
+			flag.CanCollide, flag.CanQuery, flag.CanTouch, flag.Massless = false, false, false, true
+			flag.CastShadow = false
+			if not piece.Anchored then
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0, weld.Part1, weld.Parent = piece, flag, flag
+			end
+			for _, face in (if thinZ then {Enum.NormalId.Front, Enum.NormalId.Back} else {Enum.NormalId.Left, Enum.NormalId.Right}) do
+				local gui = Instance.new("SurfaceGui")
+				gui.Name = "MareSailDesign"
+				gui.Face = face
+				gui.Adornee = flag
+				gui.LightInfluence = 1
+				gui.CanvasSize = Vector2.new(300, 192)
+				gui.Parent = flag
+				Flags.drawSailDesign(gui, design, defs, ids, true, nil)
+			end
+			flag.Parent = piece.Parent
+			piece:SetAttribute("MareEnsignHidden", piece.Transparency)
+			piece.Transparency = 1
+			flagCount += 1
+		end
+	end
+	model:SetAttribute("SailEnsignCount", flagCount)
+	if not defs.SailShips[shipId] then design = nil end
 	local prefix = shipId:lower() .. "_"
 	local count = 0
 	for _, piece in model:GetDescendants() do
@@ -266,7 +342,18 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 		local wide = if thinX then s.Z else s.X
 		if thin > math.min(wide, s.Y) * .35 then continue end
 		local faces = if thinX then {Enum.NormalId.Left,Enum.NormalId.Right} else {Enum.NormalId.Front,Enum.NormalId.Back}
+		-- 낱돛 위치(SailPanels, 메시 경계 비율)를 면별 캔버스 좌표로: 앞/오른쪽 면은 좌우가 뒤집힌다.
+		local okPanels, panelData = pcall(function() return require(script.Parent:WaitForChild("SailPanels", 2) :: any) end)
+		local rows = okPanels and type(panelData) == "table" and panelData[shipId] and panelData[shipId][material]
 		for _, face in faces do
+			local sails
+			if rows then
+				sails = {}
+				local mirrored = face == Enum.NormalId.Front or face == Enum.NormalId.Right
+				for _, r in rows do
+					table.insert(sails, { if mirrored then 1 - r[1] else r[1], 1 - r[2], r[3], r[4] })
+				end
+			end
 			local gui = Instance.new("SurfaceGui")
 			gui.Name = "MareSailDesign"
 			gui.Face = face
@@ -275,7 +362,7 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 			gui.LightInfluence = 1
 			gui.CanvasSize = Vector2.new(math.clamp(math.floor(256 * wide / math.max(s.Y, .01)), 64, 512), 256)
 			gui.Parent = piece
-			Flags.drawSailDesign(gui, design, defs, ids, false, material)
+			Flags.drawSailDesign(gui, design, defs, ids, false, material, true, sails)
 		end
 		count += 1
 	end

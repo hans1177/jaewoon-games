@@ -14110,7 +14110,11 @@ local function renderYard(page)
 			H.yardRefitPreview = nil
 			selectedRefit = sh
 		end
-		local upgradeHeader = add(function() return mkHeader(content, string.format("대포 · 선체 개조 (등급 %d · %s)", rf.class, rf.className)) end)
+		local upgradeHeader = add(function()
+			local stars = ShipsData.refitStars(sh.cannonId, sh.plating)
+			return mkHeader(content, string.format("대포 · 선체 개조 (등급 %d · %s) · %s %s", rf.class, rf.className,
+				string.rep("★", stars) .. string.rep("☆", 5 - stars), ShipsData.RefitStarNames[stars]))
+		end)
 		upgradeHeader.Name = "YardSectionRefit"
 		local applied = H.yardRefitResult
 		if applied and applied.id == sh.id and applied.cannon == sh.cannonId and applied.plating == sh.plating then
@@ -14253,10 +14257,11 @@ local function renderYard(page)
 			add(function() return mkLabel(content, "선체 보강: 최고 단계 · 추가 개조 없음", 14, COLORS.green, true) end)
 		end
 		-- [돛 디자인 공방] 기존 개조 장부 안에서 편집·미리보기·저장을 처리한다.
-		if ShipsData.SailShips[sh.id] then
+		if ShipsData.Ships[sh.id] then
 			local open=H.yardSailOpen==sh.id
 			add(function()
-				local row=mkRow(content,"돛 디자인 공방","함선 성능과 개조 비용에는 영향을 주지 않는 기존 외형 설정",{
+				local row=mkRow(content,"돛 디자인 공방",if ShipsData.SailShips[sh.id] then "돛과 돛대 깃발에 문장을 달아요 · 성능·비용 영향 없음"
+					else "이 배는 돛이 굽어 돛대 깃발에 문장을 달아요 · 성능·비용 영향 없음",{
 					{text=if open then "접기" else "꾸미기",color=COLORS.paper,onClick=function()
 						H.yardSailOpen=if open then nil else sh.id
 						if tradeHallRefresh then tradeHallRefresh() else render() end
