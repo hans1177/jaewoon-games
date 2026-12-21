@@ -5522,6 +5522,10 @@ do
 					offerCard(i, #previews, style.id, style.name, detail, AssetIds[artKey])
 					if selected == style.id then chosen = style end
 				end
+				if appearanceOnly and chosen and options.tryShared then
+					local previewNote = options.tryShared("outfit", chosen.id)
+					choiceLine(previewNote, 0.775)
+				end
 				local allowed = chosen ~= nil and chosen.owned == true and (chosen.canEquip == true or chosen.equipped == true)
 				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then (if chosen.minFame then string.format("명성 %d 필요", chosen.minFame) elseif appearanceOnly then "미보유 복장" else "유료 판매 준비 중")
 					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" elseif chosen.regional then "기본 복장 먼저 선택" else "착용 자산 준비 중"
@@ -5531,6 +5535,10 @@ do
 					local result = if chosen.regional then request("SetCaptainRoomStyle", { category = "outfit", key = key })
 						else request("EquipWardrobe", { id = key })
 					if result and view and result.wardrobe then view.wardrobe = result.wardrobe end
+					if result and result.ok and appearanceOnly then
+						selected = nil
+						if options.tryShared then options.tryShared(nil, nil) end
+					end
 					if result and panel.Parent then draw(result.message) end
 				end, allowed)
 				return
@@ -10925,6 +10933,58 @@ function RENDERERS.status()
 			local function fitSharedPreview(model)
 				if not previewKey then return false end
 				local wardrobe = require(Shared:WaitForChild("MareWardrobe"))
+				if previewKind == "outfit" then
+					local item
+					for _, entry in wardrobe.Entries do
+						if entry.id == previewKey then item = entry; break end
+					end
+					if not item or model:GetAttribute("MareOfficialRigJoints") ~= 52 then return false end
+					local library = ReplicatedStorage:FindFirstChild("MareAssets")
+					local people = library and library:FindFirstChild("People")
+					local nativeId = AssetIds["People/" .. item.native]
+					local source = nativeId and people and people:FindFirstChild(item.native)
+					local template = source and (if source:IsA("Accessory") then source else source:FindFirstChildWhichIsA("Accessory", true))
+					local handle = template and template:FindFirstChild("Handle")
+					local human = model:FindFirstChildOfClass("Humanoid")
+					local oldOutfit = model:FindFirstChild("CaptainOutfit")
+					local appearance = require(Shared.CaptainSpawnAppearance)
+					local candidate
+					if human and template and template.AccessoryType == Enum.AccessoryType.Jacket and handle and handle:IsA("MeshPart")
+						and handle.MeshId ~= "" and handle.Transparency < 0.95 and handle:FindFirstChildWhichIsA("WrapLayer") then
+						local accessory = template:Clone()
+						accessory.Name = "CaptainOutfitPreview"
+						for _, d in accessory:GetDescendants() do
+							if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("JointInstance") then d:Destroy() end
+						end
+						local ok = pcall(human.AddAccessory, human, accessory)
+						if ok and appearance.isAttached(accessory, model) then candidate = accessory else accessory:Destroy() end
+					end
+					if not candidate then
+						local sourceId = AssetIds["People/" .. item.source]
+						local fixed
+						if sourceId then
+							local fit = require(Shared.CaptainNeutralGarmentFit)
+							local ok, sample = pcall(fit.source, { AssetIds = AssetIds, MareWardrobe = wardrobe }, ReplicatedStorage,
+								appearance, {CFrame=CFrame,Vector3=Vector3,Color3=Color3,Enum=Enum,Instance=Instance},
+								model, item.source, "CaptainOutfitPreview", nil, item)
+							if ok then fixed = sample end
+						end
+						if fixed then
+							local meshes, safe = 0, true
+							for _, part in fixed:GetDescendants() do
+								if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < 0.95 then
+									local weld = part:FindFirstChildOfClass("WeldConstraint")
+									if not weld or not weld.Part0 or weld.Part0.Parent ~= model or weld.Part1 ~= part then safe=false; break end
+									meshes += 1
+								end
+							end
+							if safe and meshes > 0 and fixed:GetAttribute("RegisteredAssetId") == sourceId then candidate = fixed else fixed:Destroy() end
+						end
+					end
+					if not candidate then return false end
+					if oldOutfit and oldOutfit ~= candidate then oldOutfit:Destroy() end
+					return true
+				end
 				local choice = wardrobe.roomChoice(previewKind, previewKey)
 				local assets = ReplicatedStorage:FindFirstChild("MareAssets")
 				if not choice or not assets then return false end
@@ -11002,6 +11062,7 @@ function RENDERERS.status()
 					end
 					world = Instance.new("WorldModel")
 					world.Name, world.Parent = "CaptainPreviewWorld", preview
+					model.Parent = world
 					if page == "appearance" then
 						previewApplied = fitSharedPreview(model)
 						if previewKey and not previewApplied and not copyReady(model) then
@@ -11010,7 +11071,6 @@ function RENDERERS.status()
 							return
 						end
 					end
-					model.Parent = world
 					model:PivotTo(CFrame.new())
 					boundsCf, boundsSize = model:GetBoundingBox()
 					fitCamera()
