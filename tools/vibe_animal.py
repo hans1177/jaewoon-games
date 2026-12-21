@@ -12,6 +12,7 @@ Axes: Blender +Y is the animal's front; the glTF export turns that into Roblox -
 """
 import argparse
 import json
+import os
 import math
 import sys
 from pathlib import Path
@@ -670,6 +671,7 @@ def preview(path, sp, cz, only=None):
     scene.cycles.samples = 24
     scene.view_settings.view_transform = "AgX"
     scene.render.resolution_x, scene.render.resolution_y = 800, 450
+    scene.render.film_transparent = bool(os.environ.get("VIBE_PREVIEW_ALPHA"))   # 점수기(물체 픽셀만)용 투명 배경
     views = {"": (1.0, 0.75, 0.7), "_side": (1.45, -0.05, 0.08), "_top": (0.35, 0.25, 1.5)}
     if only:
         views = {only: views[""]}
@@ -3017,6 +3019,14 @@ def main():
     base = (BIRDS if bird else CRUSTS if a.species in CRUSTS else QUADS if crust == "quad" else CHAINS if crust == "chain"
             else INSECTS if crust == "hexa" else SPECIES)[a.species]
     sp = dict(base, name=base.get("like", a.species))   # like: 원형 종의 문양·젖음 규칙을 그대로 쓴다
+    # [바이브 자율 튜닝] AI 없이 점수로 고른 수치(tools/vibe_tuned/animal.json)와 시험용 VIBE_TUNE(JSON)을 얹는다.
+    try:
+        tuned = json.loads((Path(__file__).resolve().parent / "vibe_tuned" / "animal.json").read_text()).get(a.species, {})
+    except (OSError, ValueError):
+        tuned = {}
+    for k, v in {**tuned.get("params", {}), **json.loads(os.environ.get("VIBE_TUNE") or "{}")}.items():
+        if k in sp and isinstance(sp[k], (int, float)) and not isinstance(sp[k], bool) and isinstance(v, (int, float)):
+            sp[k] = v
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
