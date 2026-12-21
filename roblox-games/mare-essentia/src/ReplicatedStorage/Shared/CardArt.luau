@@ -89,8 +89,9 @@ for key, assetId in AssetIds do
 	local proof = cardId and RegisteredProof[cardId] or nil
 	local proofKind = if proof and proof.assetId == assetId then proof.kind else nil
 	local reviewedReplacement = proofKind == "europeReplacement"
-	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or reviewedReplacement) then
-		local exactProjectProof = reviewedReplacement or proofKind == "zoologyOriginal"
+	local reviewedOriginal = proofKind == "europeOriginal"
+	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or reviewedReplacement or reviewedOriginal) then
+		local exactProjectProof = reviewedReplacement or reviewedOriginal or proofKind == "zoologyOriginal"
 			or ExactReviewedRegionalCreditIds[cardId] == assetId
 		local c = Credits[cardId]
 		-- [5대륙 카드 원화] 기존 원본 SVG에서 제작·승인된 이미지에 위키백과 출처를 잘못 붙이지 않는다.
