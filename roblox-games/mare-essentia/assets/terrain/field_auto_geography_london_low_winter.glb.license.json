@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 239500,
+  "triangles": 2400,
+  "sourceSha256": "33b474fe754e51c792ef4504e74a9d7311b213d4ba2d9eed84cf0cb0fdcaeb9d",
+  "sha256": "33b474fe754e51c792ef4504e74a9d7311b213d4ba2d9eed84cf0cb0fdcaeb9d",
+  "sourceGitBlobSha1": "e725c4aa7bab93bad295fcb796e647696df60a01",
+  "targetAssetKey": "Terrain/field_auto_geography_london_low_winter",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "03c4382b8c447e8cdf47c83a753ecbda9d0bfe72",
+  "workflowRun": "50890292393",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "winter",
+    "crop": null,
+    "coast": null,
+    "seed": 7205
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 239500,
+    "autofix": ""
+  },
+  "externalSources": []
+}

@@ -94,7 +94,16 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 
 2026-12-21 오너 후속 품질 향상·입고 지시에 따라 오랑우탄과 바바리원숭이의 기존 자체 원본을 형식·해부학 표면·종별 털/얼굴 컬러/노멀/거칠기 아틀라스로 가공한 정확한 두 해시만 공개 검수 대상으로 교체한다. 이전 원본·파생 계보는 증빙과 Git 이력에 보존하며, 시각 검수 및 Roblox 등록·사용권 확인은 기존 절차에서 수행한다.
 
+2026-12-22 오너 명시 승인: 출처와 로컬 실물 확인을 마친 점박이물범·서인도매너티 수정본의 아래 해시만 공개 검수 대상으로 추가한다. Roblox 등록·사용권·게임 적용은 기존 검증으로 별도 확인한다.
+
+2026-12-22 오너 명시 승인: 로컬 실물 확인과 출처 대조를 통과한 퍼핀·큰흰펠리컨·아메리카군함조 수정본의 아래 해시를 공개 검수 대상으로 추가한다. Roblox 등록·사용권·게임 적용은 기존 검증으로 확인한다.
+
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->
+- `Animals/zoo_puffin` `c4c78d88405e5fdc8c2666ac2263a34908afa39a41d732575d4f6d3fbccaf209`
+- `Animals/zoo_pelican` `2c6f88f6fe1a4166fb73b687c8d61ce426d0d7ac36df69ed1c7e8900d871bf7a`
+- `Animals/zoo_frigatebird` `f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56`
+- `Animals/zoo_seal` `72364bf8a7d1306a79cc6649470e95fb616143376e18d4dcf3d4d66530645e9e`
+- `Animals/zoo_manatee` `16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39`
 - `Animals/alpaca` `f9dda27fc2be52eff8e8474a25fbffb2376b0164f79f4d2d57ebe75d13b144f5`
 - `Animals/am_beaver` `76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9`
 - `Animals/am_bison` `a46227367263b41c58ae73bc8ff9dcb6b2ab2dceb4e87e624b49328079026317`
@@ -113,7 +122,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/deer` `4a4eec9d29389da2e4ac7a0b2e33b972597c3992cad723e82355e3f01e8702ec`
 - `Animals/duck_v2` `e18efb47bc52db98d86494d4e647383c33a13b5ec010e7c05b7316e7a9393d73`
 - `Animals/giraffe` `b84c7c8d74ca148fd12e28cbcf4f88ac339163ab98de7f156586a5d1c8f50ec5`
-- `Animals/goat_v2` `3af7409875682001d7d5b2df2f16e2ea2acd3bb3793c31ebc5acb3bc0c61633c`
+- `Animals/goat_v2` `aff8f6f2866cb3b552fc590d00c365fdc3c3111e8f24081cc5c365b8240b3fdd`
 - `Animals/goose` `2acc2fb2d5890f5f1e350a026ca239dafd4bd901535c100983d9f4196a5cc479`
 - `Animals/guinea_fowl` `58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348`
 - `Animals/guinea_pig` `609725681aa614823e35a5226870aa5e507dc08dff3d0e61de1a8814f8c79f2d`
@@ -150,7 +159,7 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_komodo` `f9e2c30e21291da15a943f9ac63002bc36ba06c7814157b0f8534663dbf34d9d`
 - `Animals/zoo_macaque` `5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3`
 - `Animals/zoo_mahi` `196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637`
-- `Animals/zoo_narwhal` `5c4392133cf7cd63e9e548f01623c3360a2e255a7771223861ab1b6b5663ec22`
+- `Animals/zoo_narwhal` `f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a`
 - `Animals/zoo_orangutan` `7c937a32c75204c2ec5c3584b404699fb4e911be6b62412ea95405a42edc2563`
 - `Animals/zoo_orca` `7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db`
 - `Animals/zoo_oryx` `30f4fad93464941599eb3c0c3fb78fc06e4e4684591fd5a9a85ef1d6242bb438`
@@ -170,6 +179,8 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_flying_fish` `3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a`
 - `Animals/zoo_crab_hermit` `c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade`
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->
+
+2026-12-22 오너 승인으로 기존 가축 염소 및 일각고래 공개 검수 행을 직접 제작·검증한 수정 해시로 교체한다. 소스 검수·Roblox 등록·권한·게임 확인은 별도다.
 
 2026-12-21 오너 승인: 청어의 기존 자체 원본 표면 이음새 55곳을 보정한 정확한 신규 해시만 공개 검수 대상으로 교체한다. 이미 등록된 원본은 덮어쓰지 않고, 미등록 보류본만 새 원본·출처 쌍으로 교체한다. 과거 원본의 계보는 기존 Git 이력에서 해당 바이트와 증빙을 읽어 확인하며 별도 백업 파일을 만들지 않는다. 다음 목록은 **계보 확인 전용**이며 신규 반입·등록 승인 목록이 아니다.
 

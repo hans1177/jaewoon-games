@@ -15229,6 +15229,7 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 		reserveWeapon = Weapons.originSidearm(view and view.captain and view.captain.origin and view.captain.origin.id,
 			view and view.player and view.player.year).id, -- 집안별 2번 무기, 별도 저장 불필요
 		year = view and view.player and view.player.year, -- 실제 역사 시대로 활·총기 발화방식 결정
+		day = view and view.player and view.player.day, -- [계절 원경] 겨울이면 field_<지점>_winter 우선(시각 전용)
 		name = s.name,
 		portId = s.portId,
 		siteId = s.id, -- 기존 Sites의 지역·도감 후보를 탐험 시각 연출에 그대로 연결한다.
