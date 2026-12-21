@@ -1,29 +1,29 @@
 {
-  "runId": "50729621424",
+  "runId": "50738792645",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-japan-02-wardrobe-photos.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
+  "scriptSha256": "34d84fe14ea258ccdbc648f148c38965f3d44a6ba24aabb6ea60fb77b70b9339",
   "portBatch": null,
-  "sourceRevision": "890bf134c6817becdb613de24937d3eb932b4b19",
+  "sourceRevision": "8e6469065a872cee7df90393d783160d8834f299",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50729621424",
+    "name": "studio-frames-50738792645",
     "retentionDays": 1,
-    "runId": "50729621424"
+    "runId": "50738792645"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "dfb2707458bda7c87860f881fa8cb42b938f1a3b",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "8e6469065a872cee7df90393d783160d8834f299",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 10,
+    "plannedSteps": 18,
+    "completedSteps": 18,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 3,
+    "capturedFrames": 3,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,11 +32,17 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [],
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "890bf134c6817becdb613de24937d3eb932b4b19",
+    "sourceRevision": "8e6469065a872cee7df90393d783160d8834f299",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -402,14 +408,14 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -430,12 +436,10 @@
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "japan_02_front_full_body",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "japan_02_front_full_body-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 7,
@@ -446,83 +450,168 @@
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
       "type": "capture",
-      "name": "japan_02_head_and_hands",
+      "name": "captain-front",
       "status": "PASS",
       "screenshots": [
-        "japan_02_head_and_hands-0.jpg"
+        "captain-front-0.jpg"
       ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "capture",
+      "name": "captain-closeup",
+      "status": "PASS",
+      "screenshots": [
+        "captain-closeup-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "captain-back",
+      "status": "PASS",
+      "screenshots": [
+        "captain-back-0.jpg"
+      ]
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "japan_02_front_full_body-0.jpg",
-      "sha256": "c93b65abadd41199b6722a32047e229363792ffec1ccea54b353b6b822655a7b",
-      "comparison": "CHANGED_BYTES",
-      "width": 848,
-      "height": 395,
+      "name": "captain-back-0.jpg",
+      "sha256": "7813db9b84bcf7e0ec075a451844f1d42c8ef1a4d45c2e8318fb711ae8c22720",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 1666,
+      "height": 685,
       "baseline": {
-        "runId": "50728806029",
-        "name": "japan_02_front_full_body-0.jpg",
-        "sha256": "d4682df093b8f21137f7bee8294400988a75d19b672c2705c6b26f46c2c08a20",
+        "runId": "50736217690",
+        "name": "captain-back-0.jpg",
+        "sha256": "60dee7cb89133eadc1b10684fb4fd834adf25067f5a3c9fa9154511304e3d60f",
         "width": 848,
         "height": 395,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728806029"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50736217690"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50729621424"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50738792645"
     },
     {
-      "name": "japan_02_head_and_hands-0.jpg",
-      "sha256": "5d664ee6b3683d60ff1ce001c16d4663d90b90095e2743988397fa819da8d084",
-      "comparison": "CHANGED_BYTES",
-      "width": 848,
-      "height": 395,
+      "name": "captain-closeup-0.jpg",
+      "sha256": "93ab787465c09fd73072a7d0e6749bbd2ec0373e3572dfad8cfda1f08d83e374",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 1666,
+      "height": 685,
       "baseline": {
-        "runId": "50728806029",
-        "name": "japan_02_head_and_hands-0.jpg",
-        "sha256": "6fea99606340b8ec57a729a848e4da0b8c1209663b2f4168b2a4019968804f05",
+        "runId": "50736217690",
+        "name": "captain-closeup-0.jpg",
+        "sha256": "21a73911985437e173c80a6169be6cbb23531f349e991b8f899f16d1f2b9c4dd",
         "width": 848,
         "height": 395,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50728806029"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50736217690"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50729621424"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50738792645"
+    },
+    {
+      "name": "captain-front-0.jpg",
+      "sha256": "bf84c73a80751ca974f5b93d2a48209c7fc2c6f056489b552e6fe2caf8c9d30f",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "50736217690",
+        "name": "captain-front-0.jpg",
+        "sha256": "0cbda9461ecf18f8fa8319814491c1b72748b9a844ec7aa00e150725dba6b4e4",
+        "width": 848,
+        "height": 395,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50736217690"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50738792645"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 3,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 3,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "japan_02_front_full_body-0.jpg",
-        "bytes": 106852,
-        "width": 848,
-        "height": 395,
+        "name": "captain-back-0.jpg",
+        "bytes": 377611,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan_02_head_and_hands-0.jpg",
-        "bytes": 99979,
-        "width": 848,
-        "height": 395,
+        "name": "captain-closeup-0.jpg",
+        "bytes": 382014,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "captain-front-0.jpg",
+        "bytes": 425491,
+        "width": 1666,
+        "height": 685,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50728806029"
+  "previousRunId": "50736217690"
 }

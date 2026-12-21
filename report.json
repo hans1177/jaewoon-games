@@ -1,5 +1,5 @@
 {
- "sourceRevision": "683b3c5d5a66440ea3be3cbf7d4bace812a4898c",
+ "sourceRevision": "8e6469065a872cee7df90393d783160d8834f299",
  "log": [
   {
    "step": 1,
@@ -24,7 +24,7 @@
   {
    "step": 7,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=214,165,125 hand=214,165,125 torso=108,81,56 outfit=true edoGarment=false hat=true shoes=true\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true\ntext"
   },
   {
    "step": 8,
@@ -59,7 +59,7 @@
   {
    "step": 17,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=214,165,125 hand=214,165,125 torso=108,81,56 outfit=true edoGarment=false hat=true shoes=true\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true\ntext"
   }
  ],
  "errors": [],
@@ -68,99 +68,109 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35008
+   "elapsedMs": 35014
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 7665
+   "elapsedMs": 12180
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 24398
+   "elapsedMs": 42868
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 12004
+   "elapsedMs": 12005
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 2646
+   "elapsedMs": 1424
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 3010
+   "elapsedMs": 3004
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 189
+   "elapsedMs": 130
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 2117
+   "elapsedMs": 2149
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 3579
+   "elapsedMs": 3679
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 1510
+   "elapsedMs": 1507
   },
   {
    "step": 10,
    "type": "capture",
-   "elapsedMs": 801
+   "elapsedMs": 1859
   },
   {
    "step": 11,
    "type": "luau",
-   "elapsedMs": 3556
+   "elapsedMs": 3649
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 1502
+   "elapsedMs": 1503
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 758
+   "elapsedMs": 1701
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 3574
+   "elapsedMs": 3746
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 1511
+   "elapsedMs": 1502
   },
   {
    "step": 16,
    "type": "capture",
-   "elapsedMs": 710
+   "elapsedMs": 1647
   },
   {
    "step": 17,
    "type": "luau",
-   "elapsedMs": 96
+   "elapsedMs": 167
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "errorCount": 0,
-  "warningCount": 0,
-  "errors": []
+  "contexts": [
+   "Client",
+   "Server"
+  ],
+  "errorCount": 1,
+  "warningCount": 72,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ]
  },
  "summary": {
   "plannedSteps": 18,
@@ -174,154 +184,144 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-4408",
-  "sourceRevision": "683b3c5d5a66440ea3be3cbf7d4bace812a4898c",
-  "startedAt": "2026-12-21T05:38:13.316Z",
-  "endedAt": "2026-12-21T05:39:58.687Z",
-  "durationSeconds": 105.5,
+  "recordingId": "studio-window-17568",
+  "sourceRevision": "8e6469065a872cee7df90393d783160d8834f299",
+  "startedAt": "2026-12-21T05:56:39.735Z",
+  "endedAt": "2026-12-21T05:58:50.220Z",
+  "durationSeconds": 130.5,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "4194/211",
-  "bytes": 2371119,
-  "sha256": "dd5de3f2fa38d8221097bfc513a2e9169bef6f27eb246845b6c591ae193e97a6",
+  "frameRate": "5192/261",
+  "bytes": 5619462,
+  "sha256": "986dd96618f48a223579f994c56637508d782383cb1d387f4f2961d3ed19df8e",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.732
+    "seconds": 0.744
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.74
+    "seconds": 35.758
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 43.405
+    "seconds": 47.938
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 67.803
+    "seconds": 90.806
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 79.807
+    "seconds": 102.811
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 82.453
+    "seconds": 104.235
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 85.463
+    "seconds": 107.239
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 85.652
+    "seconds": 107.369
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 87.773
+    "seconds": 109.523
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 91.352
+    "seconds": 113.202
    },
    {
     "step": 10,
     "type": "capture",
     "name": "captain-front",
-    "seconds": 92.862
+    "seconds": 114.709
    },
    {
     "step": 11,
     "type": "luau",
     "name": "",
-    "seconds": 93.663
+    "seconds": 116.568
    },
    {
     "step": 12,
     "type": "wait",
     "name": "",
-    "seconds": 97.219
+    "seconds": 120.217
    },
    {
     "step": 13,
     "type": "capture",
     "name": "captain-closeup",
-    "seconds": 98.721
+    "seconds": 121.72
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 99.479
+    "seconds": 123.421
    },
    {
     "step": 15,
     "type": "wait",
     "name": "",
-    "seconds": 103.053
+    "seconds": 127.167
    },
    {
     "step": 16,
     "type": "capture",
     "name": "captain-back",
-    "seconds": 104.564
+    "seconds": 128.669
    },
    {
     "step": 17,
     "type": "luau",
     "name": "",
-    "seconds": 105.274
+    "seconds": 130.316
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_bakery",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_dock_shed",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_lighthouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_market_stalls",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_school",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_temple",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_warehouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_well",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_house_1",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_house_2",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_plaza_center",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_stall_rice",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_street_lamp",
-  "[QA] ASSET_SOURCE_DEMAND Town/osaka_workshop_rice",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=osaka level=3 unique=69 sceneryExpected=7 sceneryFailed=1 missingLandmark=osaka_landmark_base"
- ],
+ "assetDemandObservations": [],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,
   "continuedFailures": 0,
   "remainingSteps": 0,
-  "consoleErrors": [],
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ],
   "otherErrors": []
  }
 }
