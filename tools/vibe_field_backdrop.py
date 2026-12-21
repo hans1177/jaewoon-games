@@ -206,14 +206,15 @@ def heights_coast_cliff(X, Y, seed):
         cliff, steep, tilt = r.uniform(7, 13), r.uniform(2.5, 5), r.uniform(-2, 6)
     elif style == "bluff":    # rounded headland hills
         cliff, steep, tilt = r.uniform(5, 10), r.uniform(8, 16), r.uniform(2, 12)
-    else:                     # low rocky shore rising gently inland
-        cliff, steep, tilt = r.uniform(1.5, 4), r.uniform(14, 26), r.uniform(4, 14)
+    else:                     # low shore: dunes/marsh edge rising gently to low hills inland
+        cliff, steep, tilt = r.uniform(0.8, 2.5), r.uniform(14, 26), r.uniform(1, 5)
     shore = D * base + np.sin(X / wave + seed) * amp + fbm(X / 9, Y / 9, seed, 3) * 5
     for _ in range(int(r.integers(0, 3))):  # headlands pushing into the sea
         hx, hw, ha = r.uniform(-35, 35), r.uniform(6, 16), r.uniform(4, 12)
         shore = shore - np.exp(-((X - hx) / hw) ** 2) * ha
     land = smoothstep(shore - 1.0, shore + steep, Y) ** 1.6
-    plateau = cliff + fbm(X / 30, Y / 30, seed + 3) * 6 + ridged(X / 16, Y / 16, seed) * 5 + (Y / D) * tilt
+    relief = {"cliff": 1.0, "bluff": 0.8}.get(str(style), 0.3)
+    plateau = cliff + (fbm(X / 30, Y / 30, seed + 3) * 6 + ridged(X / 16, Y / 16, seed) * 5) * relief + (Y / D) * tilt
     talus = (1 - smoothstep(shore, shore + 3, Y)) * smoothstep(shore - 4, shore, Y) * 1.2
     h = land * plateau + talus - (1 - smoothstep(shore - 4, shore, Y)) * 2.5
     for _ in range(int(r.integers(0, 3))):  # calanque coves cut into the cliff

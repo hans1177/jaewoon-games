@@ -91,7 +91,7 @@ def classify(site, name, port, region):
                 row["crop"] = crop_for(name)
             if arch == "coast_cliff":
                 row["coast"] = ("cliff" if re.search(r"(절벽|바위|칼랑크|희망봉|기둥|해식)", name)
-                                else "low" if re.search(r"(해변|모래|포구|만$|만 |해안$)", name) else "bluff")
+                                else "bluff" if re.search(r"(곶|만$|만 |해협)", name) else "low")
             return row, "keyword"
     if re.search(r"(유물|전설|조사|탐사|소문|모으기|기록|열람|사본|대화|답사|관찰|연구|회의|학자|방문|문자판|강의|문서)", name):
         return None, "generic"
