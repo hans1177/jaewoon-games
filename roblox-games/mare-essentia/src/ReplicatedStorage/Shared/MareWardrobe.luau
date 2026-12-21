@@ -64,6 +64,42 @@ Wardrobe.HairColors = {
 	{ key = "dye_silver", name = "은발", rgb = { 182, 180, 176 } },
 	{ key = "dye_snow", name = "백발", rgb = { 226, 222, 214 } },
 }
+-- [선장실 추천 조합] 한 번에 입는 조합. 각 단계는 기존 서버 검증 요청(SetCaptainRoomStyle·EquipWardrobe)을 그대로 쓴다.
+-- outfit은 보유한 예복일 때만 입는다(명성 보상). hat을 쓰는 조합은 공용 헤어를 먼저 벗는다(모자·헤어 하나씩 규칙).
+Wardrobe.Presets = {
+	{ id = "admiral", name = "제독", detail = "가르마 · 은발 · 콧수염", outfit = "admiral_dress",
+		hair = "hair_simpleparted", beard = "hair_mustache", hairColor = "dye_silver" },
+	{ id = "corsair", name = "사략선장", detail = "삼각 모자 · 갈래 수염 · 흑단", outfit = "explorer_cloak",
+		hat = "acc_europe_tricorn", beard = "hair_beard_split", hairColor = "dye_ebony" },
+	{ id = "merchant", name = "대상인", detail = "궁정 곱슬 · 밤색 · 짧은 구레나룻", outfit = "harbor_evening",
+		hair = "hair_court_curls", beard = "hair_beard", hairColor = "dye_chestnut" },
+	{ id = "explorer", name = "탐험가", detail = "깃털 모자 · 턱수염 · 구릿빛", outfit = "explorer_cloak",
+		hat = "acc_feather_hat", beard = "hair_goatee", hairColor = "dye_copper" },
+	{ id = "scholar", name = "학자", detail = "긴 생머리 · 긴 수염 · 백발", outfit = "harbor_evening",
+		hair = "hair_long", beard = "hair_beard_long", hairColor = "dye_snow" },
+	{ id = "sailor", name = "갑판 선장", detail = "묶은 머리 · 선원 머리띠 · 적갈색",
+		hair = "hair_sailor_ponytail", hairColor = "dye_auburn", beard = "default" },
+}
+-- 조합을 요청 순서로 펼친다: {category, key} 또는 {"outfit", id}.
+function Wardrobe.presetSteps(preset, wardrobe)
+	local steps = {}
+	if preset.hat then
+		table.insert(steps, { "hair", "default" })
+	else
+		table.insert(steps, { "sharedAccessory", "default" })
+	end
+	if preset.hair then table.insert(steps, { "hair", preset.hair }) end
+	if preset.hat then table.insert(steps, { "sharedAccessory", preset.hat }) end
+	if preset.beard then table.insert(steps, { "beard", preset.beard }) end
+	if preset.hairColor then table.insert(steps, { "hairColor", preset.hairColor }) end
+	local owned = type(wardrobe) == "table" and wardrobe.Entries
+	if preset.outfit and owned then
+		for _, entry in owned do
+			if entry.id == preset.outfit and entry.canEquip and not entry.equipped then table.insert(steps, { "outfit", preset.outfit }) end
+		end
+	end
+	return steps
+end
 local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "roomAccessory", outfit = "roomOutfit", hairColor = "roomHairColor"}
 Wardrobe.SevilleBaseStyle = "seville_regional_default"
 Wardrobe.SevilleDoublet = {
@@ -118,7 +154,9 @@ local roomFit = {
 	hair_beard_split = {.50, .88, .22, 0, -.08, -.46, "beard", nil, nil, {57, 38, 27}},
 	-- 모자: ResidentHeadwear(주민 실측 경계)와 같은 값. {minX,minY,minZ,maxX,maxY,maxZ,원본 이음선,머리 이음선}
 	acc_europe_tricorn = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.950, .275, -1.030, .950, .945, .753, .345, .37, {40, 39, 37}, {30, 27, 26}}},
-	acc_feather_hat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.653, .150, -.571, .653, 1.445, .571, .295, .37}},
+	acc_feather_hat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.653, .150, -.571, .653, 1.445, .571, .295, .37},
+		-- 흰 텍스처 × glTF 색 배율 원본: Roblox 수입이 배율을 버려 회색으로 보인다(Studio 실측). 부위별 배율 복원.
+		factor = { [""] = {161, 107, 38}, ["_1"] = {110, 31, 46}, ["_2"] = {204, 191, 158}, ["_3"] = {79, 51, 31} }},
 	acc_nordic_furhat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.570, .260, -.541, .570, .857, .541, .315, .34, {47, 65, 83}, {108, 76, 50}}},
 	acc_ottoman_turban = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.649, .280, -.621, .607, .980, .633, .330, .35, {201, 193, 174}}},
 	acc_korea_gat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.975, .274, -.975, .975, 1.019, .975, .354, .38, {39, 36, 34}, {30, 27, 26}}, tint = true},
@@ -160,7 +198,13 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 			if appearance then appearance.Color = tint end
 		end
 		local hatSpec = spec.hat
-		if hatSpec and hatSpec[9] and spec.tint then
+		local factor = spec.factor and spec.factor[string.sub(string.lower(mesh.Name), #item.key + 1)]
+		if factor then
+			local tint = runtime.color(factor[1], factor[2], factor[3])
+			mesh.Color = tint
+			local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
+			if appearance then appearance.Color = tint end
+		elseif hatSpec and hatSpec[9] and spec.tint then
 			-- 흰 원본 텍스처로 수입되는 모자(갓): 주민과 같은 천색을 곱한다. 원본 텍스처는 그대로.
 			local tint = runtime.color(hatSpec[9][1], hatSpec[9][2], hatSpec[9][3])
 			mesh.Color = tint
