@@ -3042,6 +3042,7 @@
      "Terrain/field_angkor_jungle",
      "Terrain/field_antwerp_flax_fields",
      "Terrain/field_antwerp_monastery_herbs",
+     "Terrain/field_antwerp_willow_river",
      "Terrain/field_athens_parthenon",
      "Terrain/field_bergen_cliffs",
      "Terrain/field_bergen_fjord",
@@ -3049,22 +3050,31 @@
      "Terrain/field_boyne_valley",
      "Terrain/field_brittany_stones",
      "Terrain/field_calicut_pepper",
+     "Terrain/field_copenhagen_shore",
      "Terrain/field_dublin_cranberry",
      "Terrain/field_dublin_stones",
      "Terrain/field_dunkirk_flats",
      "Terrain/field_gdansk_amber_beach",
      "Terrain/field_gdansk_harbor",
+     "Terrain/field_genoa_olive",
      "Terrain/field_giants_causeway",
+     "Terrain/field_gibraltar_cave",
+     "Terrain/field_gibraltar_cliff",
      "Terrain/field_gibraltar_rock",
+     "Terrain/field_gibraltar_strait",
      "Terrain/field_gothenburg_beaver_lake",
      "Terrain/field_gothenburg_eider",
      "Terrain/field_gothenburg_forest",
      "Terrain/field_london_chalk",
      "Terrain/field_london_fields",
+     "Terrain/field_marseille_calanques",
+     "Terrain/field_marseille_salt",
+     "Terrain/field_provence_fields",
      "Terrain/field_rouen_cathedral",
      "Terrain/field_rouen_coast",
      "Terrain/field_rouen_mont_saint_michel",
      "Terrain/field_rouen_powder",
+     "Terrain/field_runestone_field",
      "Terrain/field_salisbury_plain",
      "Terrain/field_seville_alhambra",
      "Terrain/field_seville_cathedral",
@@ -3072,7 +3082,9 @@
      "Terrain/field_stockholm_mine",
      "Terrain/field_stockholm_skerries",
      "Terrain/field_uppsala_mounds",
+     "Terrain/field_venice_lagoon",
      "Terrain/field_venice_murano",
+     "Terrain/field_vesuvius_slopes",
      "Terrain/ground-pathbend",
      "Terrain/haunted-gravestone-broken",
      "Terrain/kenney_grass_leafs",
@@ -3472,13 +3484,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2135,
+    "RESOLVE_DYNAMIC_SLOT": 2147,
     "STATIC_REFERENCE_FOUND": 904
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2135,
+   "dynamicPrefixCandidateCount": 2147,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3576,7 +3588,7 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 134,
+     "dynamicPrefixCandidateCount": 146,
      "literalOrPlacementReferenceCount": 156,
      "unresolvedReferenceCount": 0
     },
@@ -3618,8 +3630,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3062,
-  "unused": 2671
+  "registered": 3074,
+  "unused": 2683
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -6757,22 +6769,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "8b6c33ba87910236ad4d9a5963211ebaa941b223c7ffec1c666844e762bef7cd",
-       "bytes": 234494
+       "sha256": "3bd7a064e6f505ef2ebac76459f4f9d9ceb2beba84dbfcf642e7efec14cdf2b8",
+       "bytes": 234535
       },
       {
        "name": "rear.png",
-       "sha256": "f9c1e82d7d76faa1ee1470e215fa7c8d03eedc26001d88fd3226b1f1630881ae",
-       "bytes": 236792
+       "sha256": "f29eab4f82d20001843a3f83209165c5469c1f97f53251b6ca1474509ee9185a",
+       "bytes": 236844
       },
       {
        "name": "side.png",
-       "sha256": "38b5d603f8bdfcff21bbb9f517dec521af9c0f1907c8c3586f46c367c25353f7",
-       "bytes": 238879
+       "sha256": "07b1e4733605ad6aacf0dad7b1ada2c0a1c78a38b42dcb8d117fe51b5a2c59d8",
+       "bytes": 238952
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50751950335",
+     "runId": "50752381133",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6783,7 +6795,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50751950335",
+     "runId": "50752381133",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6791,7 +6803,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "9ff71d154a775eb9ddcbb2ca99d6403ec401e53e",
+     "sourceRevision": "920efa8d3ee29e25913b3659032ee2f0eb5fcf13",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6800,17 +6812,17 @@
       "tilePixels": 384,
       "inputSha256": "ebcc479359654c3bc7b63f7781bead6e2f126804f0b06ff5ebbca67b0790d0dc",
       "frameSha256": [
-       "3bd7a064e6f505ef2ebac76459f4f9d9ceb2beba84dbfcf642e7efec14cdf2b8",
-       "f29eab4f82d20001843a3f83209165c5469c1f97f53251b6ca1474509ee9185a",
-       "07b1e4733605ad6aacf0dad7b1ada2c0a1c78a38b42dcb8d117fe51b5a2c59d8"
+       "5c56b9e6d0ca85d3b5382f09502ce3c107222b676a862ec717e125f1fce9f9f7",
+       "8ecf818853838cbdb14a2f53bfb11ec95910b73b8f47607b4cebc3018a449fa5",
+       "6863133785773c28fa0b46a93cf07eab1bb0b7b14cd7c1e1baf42023b68ec562"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "3bd7a064e6f505ef2ebac76459f4f9d9ceb2beba84dbfcf642e7efec14cdf2b8",
-      "f29eab4f82d20001843a3f83209165c5469c1f97f53251b6ca1474509ee9185a",
-      "07b1e4733605ad6aacf0dad7b1ada2c0a1c78a38b42dcb8d117fe51b5a2c59d8"
+      "5c56b9e6d0ca85d3b5382f09502ce3c107222b676a862ec717e125f1fce9f9f7",
+      "8ecf818853838cbdb14a2f53bfb11ec95910b73b8f47607b4cebc3018a449fa5",
+      "6863133785773c28fa0b46a93cf07eab1bb0b7b14cd7c1e1baf42023b68ec562"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6828,17 +6840,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "3bd7a064e6f505ef2ebac76459f4f9d9ceb2beba84dbfcf642e7efec14cdf2b8",
+       "sha256": "5c56b9e6d0ca85d3b5382f09502ce3c107222b676a862ec717e125f1fce9f9f7",
        "bytes": 234535
       },
       {
        "name": "rear.png",
-       "sha256": "f29eab4f82d20001843a3f83209165c5469c1f97f53251b6ca1474509ee9185a",
+       "sha256": "8ecf818853838cbdb14a2f53bfb11ec95910b73b8f47607b4cebc3018a449fa5",
        "bytes": 236844
       },
       {
        "name": "side.png",
-       "sha256": "07b1e4733605ad6aacf0dad7b1ada2c0a1c78a38b42dcb8d117fe51b5a2c59d8",
+       "sha256": "6863133785773c28fa0b46a93cf07eab1bb0b7b14cd7c1e1baf42023b68ec562",
        "bytes": 238952
       }
      ],
@@ -8001,22 +8013,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b51219d3b71786b4633bd60bc5960957ec535e96ebc5d5808468f6faf271d356",
-       "bytes": 208969
+       "sha256": "9c7e645d1e38b7f2b2b806a45b558ec458677c65e9f911fabf5d8bca134cbc8e",
+       "bytes": 209048
       },
       {
        "name": "rear.png",
-       "sha256": "ff32838edc8ec6351ce94690e68ee07bed64a05938544dd4b2f5c4e985855469",
-       "bytes": 204106
+       "sha256": "31cfbe2b5e49afb05e7ecc7158005e8898d41b1b680036928625f0aa48cefc20",
+       "bytes": 204149
       },
       {
        "name": "side.png",
-       "sha256": "51e3c20da50cc8f1dc90680519dd269fd85a1ca0a83ca8b6b1d5b14343301420",
-       "bytes": 203726
+       "sha256": "27931bf6fe839b65ceec5886a56ecb224de2f23f513524384c9bf4bce1a295bf",
+       "bytes": 203777
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50751950335",
+     "runId": "50752381133",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8024,7 +8036,7 @@
     },
     "sourceVisualObservation": {
      "state": "VISUAL_OBSERVATION_UNCERTAIN",
-     "sourceRevision": "9ff71d154a775eb9ddcbb2ca99d6403ec401e53e",
+     "sourceRevision": "920efa8d3ee29e25913b3659032ee2f0eb5fcf13",
      "sourceMemberSha256": "654f3c5fb4af688ac0363902c9ac40ea94999072d8cb33cfeef0fac0026a812a",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8033,17 +8045,17 @@
       "tilePixels": 384,
       "inputSha256": "451738b465ddec536b41a40c95bc8407fc8af90be28b888bdc3696568a91306a",
       "frameSha256": [
-       "9c7e645d1e38b7f2b2b806a45b558ec458677c65e9f911fabf5d8bca134cbc8e",
-       "31cfbe2b5e49afb05e7ecc7158005e8898d41b1b680036928625f0aa48cefc20",
-       "27931bf6fe839b65ceec5886a56ecb224de2f23f513524384c9bf4bce1a295bf"
+       "f7e0e8e736b9f083447203e3f24eec08e7fa1ddb2643f7d32af5be571d685fad",
+       "5e7681806c73649c3072a186baf438d3b0ef18cb7bdb36a417331e6836a6a6b6",
+       "9c7ae06b4799a98902bf29ed821fdd10e250ced0ab2549b592f65e9b2353fb2a"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "9c7e645d1e38b7f2b2b806a45b558ec458677c65e9f911fabf5d8bca134cbc8e",
-      "31cfbe2b5e49afb05e7ecc7158005e8898d41b1b680036928625f0aa48cefc20",
-      "27931bf6fe839b65ceec5886a56ecb224de2f23f513524384c9bf4bce1a295bf"
+      "f7e0e8e736b9f083447203e3f24eec08e7fa1ddb2643f7d32af5be571d685fad",
+      "5e7681806c73649c3072a186baf438d3b0ef18cb7bdb36a417331e6836a6a6b6",
+      "9c7ae06b4799a98902bf29ed821fdd10e250ced0ab2549b592f65e9b2353fb2a"
      ],
      "responseSha256": "d8842c507de496afde1c90096f7498bdc2c652961f7eeeda04da9900ad7e7646",
      "contentSafe": true,
@@ -8068,17 +8080,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9c7e645d1e38b7f2b2b806a45b558ec458677c65e9f911fabf5d8bca134cbc8e",
+       "sha256": "f7e0e8e736b9f083447203e3f24eec08e7fa1ddb2643f7d32af5be571d685fad",
        "bytes": 209048
       },
       {
        "name": "rear.png",
-       "sha256": "31cfbe2b5e49afb05e7ecc7158005e8898d41b1b680036928625f0aa48cefc20",
+       "sha256": "5e7681806c73649c3072a186baf438d3b0ef18cb7bdb36a417331e6836a6a6b6",
        "bytes": 204149
       },
       {
        "name": "side.png",
-       "sha256": "27931bf6fe839b65ceec5886a56ecb224de2f23f513524384c9bf4bce1a295bf",
+       "sha256": "9c7ae06b4799a98902bf29ed821fdd10e250ced0ab2549b592f65e9b2353fb2a",
        "bytes": 203777
       }
      ],
@@ -120574,8 +120586,8 @@
    "questBriefCount": 37,
    "planned": 674,
    "registeredModelRights": 126,
-   "heldUnverified": 43,
-   "missingOriginal": 505,
+   "heldUnverified": 55,
+   "missingOriginal": 493,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "seas": [
@@ -121470,9 +121482,9 @@
     {
      "siteId": "antwerp_willow_river",
      "assetKey": "Terrain/field_antwerp_willow_river",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "athens_acropolis",
@@ -123306,9 +123318,9 @@
     {
      "siteId": "copenhagen_shore",
      "assetKey": "Terrain/field_copenhagen_shore",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "copenhagen_sound",
@@ -123538,9 +123550,9 @@
     {
      "siteId": "genoa_olive",
      "assetKey": "Terrain/field_genoa_olive",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "giants_causeway",
@@ -123552,16 +123564,16 @@
     {
      "siteId": "gibraltar_cave",
      "assetKey": "Terrain/field_gibraltar_cave",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "gibraltar_cliff",
      "assetKey": "Terrain/field_gibraltar_cliff",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "gibraltar_rock",
@@ -123573,9 +123585,9 @@
     {
      "siteId": "gibraltar_strait",
      "assetKey": "Terrain/field_gibraltar_strait",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "glasgow_clyde",
@@ -124107,16 +124119,16 @@
     {
      "siteId": "marseille_calanques",
      "assetKey": "Terrain/field_marseille_calanques",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "marseille_salt",
      "assetKey": "Terrain/field_marseille_salt",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "messina_strait",
@@ -124605,9 +124617,9 @@
     {
      "siteId": "provence_fields",
      "assetKey": "Terrain/field_provence_fields",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "quebec_citadel",
@@ -124739,9 +124751,9 @@
     {
      "siteId": "runestone_field",
      "assetKey": "Terrain/field_runestone_field",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "saffron_fields",
@@ -125348,9 +125360,9 @@
     {
      "siteId": "venice_lagoon",
      "assetKey": "Terrain/field_venice_lagoon",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "venice_murano",
@@ -125376,9 +125388,9 @@
     {
      "siteId": "vesuvius_slopes",
      "assetKey": "Terrain/field_vesuvius_slopes",
-     "connectionState": "EXACT_SOURCE_NOT_FOUND",
+     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
      "nativeRuntimeVerified": false,
-     "state": "MISSING_ORIGINAL"
+     "state": "HELD_UNVERIFIED"
     },
     {
      "siteId": "viking_harbor",
@@ -130563,15 +130575,15 @@
    "knownSourceHashes": 2207
   },
   "sceneDatasetSources": {
-   "tropic_house_1": "NO_CC0_DATASET_MATCH",
-   "ottoman_house_1": "NO_CC0_DATASET_MATCH",
-   "seasia_house_1": "NO_CC0_DATASET_MATCH"
+   "swahili_house_1": "NO_CC0_DATASET_MATCH",
+   "china_house_1": "NO_CC0_DATASET_MATCH",
+   "colonial_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "50752381133",
+   "runId": "50753342315",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "50749504647",
@@ -130597,9 +130609,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "tropic_house_1": "NO_CC0_DATASET_MATCH",
-    "ottoman_house_1": "NO_CC0_DATASET_MATCH",
-    "seasia_house_1": "NO_CC0_DATASET_MATCH"
+    "swahili_house_1": "NO_CC0_DATASET_MATCH",
+    "china_house_1": "NO_CC0_DATASET_MATCH",
+    "colonial_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
