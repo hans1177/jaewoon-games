@@ -324,7 +324,8 @@ local function mount(character, old, source)
     local joint, issue = Skin.attachNativeImport(revised, root, 15, Instance.new)
     assert(joint, issue)
     Skin.apply(revisedRows)
-    if character:GetAttribute("CaptainDesiredPortrait") == "hv2:spain:03" then
+    local shoulderPortrait = character:GetAttribute("CaptainDesiredPortrait")
+    if shoulderPortrait == "hv2:spain:02" or shoulderPortrait == "hv2:spain:03" then
      local left = revised:FindFirstChild("Separate doublet shoulder wing", true)
      local right = revised:FindFirstChild("Separate doublet shoulder wing.001", true)
      if left and right and left:IsA("MeshPart") and right:IsA("MeshPart") then
