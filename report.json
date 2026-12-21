@@ -1,110 +1,160 @@
 {
- "sourceRevision": "420baa7a0516e50f8d0d20f97c97481502a0585e",
+ "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+   "out": "bound\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+   "out": "KIT_POLL carronade ready=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "KIT_POLL carronade ready=true\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+   "out": "KIT_BUILT carronade\ntext"
   },
   {
    "step": 6,
    "ctx": "Client",
-   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+   "out": "KIT_RESULT carronade key=galleon:carronade:3 parts=73 guns=36 plates=1 hidden=1 lids=36 stars=4 v2=true gun=0.52x0.57x1.30 ship=52.0x44.5x19.8\ntext"
   },
   {
    "step": 7,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "SHOT\ntext"
   },
   {
-   "step": 8,
-   "ctx": "Client",
-   "out": "OUTFIT harbor_evening diag=wardrobe_LowerTorso_olive_brocade mat=Plastic tex=false sa=false mv=false rgb=163,162,165 ok=true msg=의상을 입었어요. worn=harbor_evening admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+   "step": 9,
+   "capture": "galleon-carronade-p3-side",
+   "files": 1
   },
   {
    "step": 10,
    "ctx": "Client",
-   "out": "CAM full\ntext"
+   "out": "SHOT3\ntext"
   },
   {
    "step": 12,
-   "capture": "outfit-harbor-front",
+   "capture": "galleon-carronade-p3-other",
    "files": 1
   },
   {
    "step": 13,
    "ctx": "Client",
-   "out": "CAM upper\ntext"
+   "out": "SHOT2\ntext"
   },
   {
    "step": 15,
-   "capture": "outfit-harbor-upper",
+   "capture": "galleon-carronade-p3-gun",
    "files": 1
   },
   {
    "step": 16,
    "ctx": "Client",
-   "out": "CAM back\ntext"
+   "out": "KIT_POLL culverin ready=true\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "KIT_POLL culverin ready=true\ntext"
   },
   {
    "step": 18,
-   "capture": "outfit-harbor-back",
-   "files": 1
+   "ctx": "Client",
+   "out": "KIT_BUILT culverin\ntext"
   },
   {
-   "step": 19,
+   "step": 20,
    "ctx": "Client",
-   "out": "OUTFIT_DYE ok=true msg=진홍으로 물들였어요. attr=odye_crimson\ntext"
+   "out": "KIT_RESULT culverin key=galleon:culverin:2 parts=73 guns=36 plates=1 hidden=1 lids=36 stars=3 v2=true gun=0.69x0.62x2.91 ship=52.0x44.5x20.9\ntext"
   },
   {
    "step": 21,
    "ctx": "Client",
-   "out": "CAM full\ntext"
+   "out": "SHOT\ntext"
   },
   {
    "step": 23,
-   "capture": "outfit-harbor-crimson",
+   "capture": "galleon-culverin-p2-side",
    "files": 1
   },
   {
    "step": 24,
    "ctx": "Client",
-   "out": "OUTFIT_UNDYE ok=true\ntext"
-  },
-  {
-   "step": 25,
-   "ctx": "Client",
-   "out": "OUTFIT admiral_dress ok=false msg=보유한 의상만 착용할 수 있어요. worn=harbor_evening admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+   "out": "SHOT3\ntext"
   },
   {
    "step": 26,
-   "ctx": "Client",
-   "out": "OUTFIT default ok=true msg=기본 선장 의상으로 돌아갔어요. worn=nil admiral_dress=false/false harbor_evening=true/true explorer_cloak=false/false \ntext"
+   "capture": "galleon-culverin-p2-other",
+   "files": 1
   },
   {
-   "step": 28,
+   "step": 27,
    "ctx": "Client",
-   "out": "CAM default\ntext"
+   "out": "SHOT2\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "galleon-culverin-p2-gun",
+   "files": 1
   },
   {
    "step": 30,
-   "capture": "outfit-default-front",
-   "files": 1
+   "ctx": "Client",
+   "out": "KIT_POLL steam_gun ready=true\ntext"
   },
   {
    "step": 31,
    "ctx": "Client",
-   "out": "OUTFIT_RESET\ntext"
+   "out": "KIT_POLL steam_gun ready=true\ntext"
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "KIT_BUILT steam_gun\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "KIT_RESULT steam_gun key=galleon:steam_gun:1 parts=73 guns=36 plates=1 hidden=1 lids=36 stars=4 v2=true gun=1.09x0.71x1.97 ship=52.0x44.5x19.8\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "SHOT\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "galleon-steam_gun-p1-side",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "SHOT3\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "galleon-steam_gun-p1-other",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "SHOT2\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "galleon-steam_gun-p1-gun",
+   "files": 1
   }
  ],
  "errors": [],
@@ -118,157 +168,217 @@
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 11591
+   "elapsedMs": 83
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 27730
+   "elapsedMs": 23283
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 12006
+   "type": "luau",
+   "elapsedMs": 83
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 1560
+   "elapsedMs": 9933
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 3003
+   "elapsedMs": 6002
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 129
+   "elapsedMs": 115
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 2122
+   "elapsedMs": 82
   },
   {
    "step": 8,
-   "type": "luau",
-   "elapsedMs": 4608
+   "type": "wait",
+   "elapsedMs": 812
   },
   {
    "step": 9,
-   "type": "wait",
-   "elapsedMs": 3009
+   "type": "capture",
+   "elapsedMs": 1412
   },
   {
    "step": 10,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 105
   },
   {
    "step": 11,
    "type": "wait",
-   "elapsedMs": 1204
+   "elapsedMs": 815
   },
   {
    "step": 12,
    "type": "capture",
-   "elapsedMs": 1281
+   "elapsedMs": 1493
   },
   {
    "step": 13,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 92
   },
   {
    "step": 14,
    "type": "wait",
-   "elapsedMs": 1207
+   "elapsedMs": 810
   },
   {
    "step": 15,
    "type": "capture",
-   "elapsedMs": 1384
+   "elapsedMs": 1881
   },
   {
    "step": 16,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 92
   },
   {
    "step": 17,
-   "type": "wait",
-   "elapsedMs": 1202
+   "type": "luau",
+   "elapsedMs": 100
   },
   {
    "step": 18,
-   "type": "capture",
-   "elapsedMs": 1624
+   "type": "luau",
+   "elapsedMs": 7566
   },
   {
    "step": 19,
-   "type": "luau",
-   "elapsedMs": 2941
+   "type": "wait",
+   "elapsedMs": 6007
   },
   {
    "step": 20,
-   "type": "wait",
-   "elapsedMs": 1511
+   "type": "luau",
+   "elapsedMs": 93
   },
   {
    "step": 21,
    "type": "luau",
-   "elapsedMs": 89
+   "elapsedMs": 116
   },
   {
    "step": 22,
    "type": "wait",
-   "elapsedMs": 1210
+   "elapsedMs": 802
   },
   {
    "step": 23,
    "type": "capture",
-   "elapsedMs": 1424
+   "elapsedMs": 1269
   },
   {
    "step": 24,
    "type": "luau",
-   "elapsedMs": 1466
+   "elapsedMs": 115
   },
   {
    "step": 25,
-   "type": "luau",
-   "elapsedMs": 4233
+   "type": "wait",
+   "elapsedMs": 808
   },
   {
    "step": 26,
-   "type": "luau",
-   "elapsedMs": 4383
+   "type": "capture",
+   "elapsedMs": 1498
   },
   {
    "step": 27,
-   "type": "wait",
-   "elapsedMs": 2506
+   "type": "luau",
+   "elapsedMs": 92
   },
   {
    "step": 28,
-   "type": "luau",
-   "elapsedMs": 78
+   "type": "wait",
+   "elapsedMs": 812
   },
   {
    "step": 29,
-   "type": "wait",
-   "elapsedMs": 1205
+   "type": "capture",
+   "elapsedMs": 893
   },
   {
    "step": 30,
-   "type": "capture",
-   "elapsedMs": 1731
+   "type": "luau",
+   "elapsedMs": 277
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 117
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 9466
+  },
+  {
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 6016
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 101
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 812
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 1326
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 67
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 801
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1738
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 75
+  },
+  {
+   "step": 42,
+   "type": "wait",
+   "elapsedMs": 812
+  },
+  {
+   "step": 43,
+   "type": "capture",
+   "elapsedMs": 896
   }
  ],
  "consoleCapture": {
@@ -278,221 +388,293 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 32,
-  "completedSteps": 32,
+  "plannedSteps": 44,
+  "completedSteps": 44,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 5,
-  "capturedFrames": 5,
+  "plannedFrames": 9,
+  "capturedFrames": 9,
   "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-17944",
-  "sourceRevision": "420baa7a0516e50f8d0d20f97c97481502a0585e",
-  "startedAt": "2026-12-21T17:22:23.302Z",
-  "endedAt": "2026-12-21T17:24:35.786Z",
-  "durationSeconds": 132.55,
+  "recordingId": "studio-window-15824",
+  "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
+  "startedAt": "2026-12-21T18:50:19.073Z",
+  "endedAt": "2026-12-21T18:52:25.440Z",
+  "durationSeconds": 125.75,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "52900/2651",
-  "bytes": 7379683,
-  "sha256": "db4c86e9802935979cf42b3da608fd2265b5908953e414b67a4c9732490a1417",
+  "frameRate": "9996/503",
+  "bytes": 15204989,
+  "sha256": "a36d6a7d02deb9a5d97c8d5782557b10e0c44fc51894a844a61075ddd342f51f",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.73
+    "seconds": 1.491
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.732
+    "seconds": 36.493
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 47.323
+    "seconds": 36.576
    },
    {
     "step": 3,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 75.053
+    "seconds": 59.859
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 87.059
+    "seconds": 59.942
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 88.619
+    "seconds": 69.875
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 91.622
+    "seconds": 75.877
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 91.751
+    "seconds": 75.992
    },
    {
     "step": 8,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 93.876
+    "seconds": 76.079
    },
    {
     "step": 9,
-    "type": "wait",
-    "name": "",
-    "seconds": 98.484
+    "type": "capture",
+    "name": "galleon-carronade-p3-side",
+    "seconds": 76.891
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 101.493
+    "seconds": 78.303
    },
    {
     "step": 11,
     "type": "wait",
     "name": "",
-    "seconds": 101.568
+    "seconds": 78.408
    },
    {
     "step": 12,
     "type": "capture",
-    "name": "outfit-harbor-front",
-    "seconds": 102.772
+    "name": "galleon-carronade-p3-other",
+    "seconds": 79.223
    },
    {
     "step": 13,
     "type": "luau",
     "name": "",
-    "seconds": 104.053
+    "seconds": 80.716
    },
    {
     "step": 14,
     "type": "wait",
     "name": "",
-    "seconds": 104.135
+    "seconds": 80.808
    },
    {
     "step": 15,
     "type": "capture",
-    "name": "outfit-harbor-upper",
-    "seconds": 105.342
+    "name": "galleon-carronade-p3-gun",
+    "seconds": 81.618
    },
    {
     "step": 16,
     "type": "luau",
     "name": "",
-    "seconds": 106.726
+    "seconds": 83.499
    },
    {
     "step": 17,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 106.8
+    "seconds": 83.591
    },
    {
     "step": 18,
-    "type": "capture",
-    "name": "outfit-harbor-back",
-    "seconds": 108.002
+    "type": "luau",
+    "name": "",
+    "seconds": 83.691
    },
    {
     "step": 19,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 109.626
+    "seconds": 91.257
    },
    {
     "step": 20,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 112.567
+    "seconds": 97.264
    },
    {
     "step": 21,
     "type": "luau",
     "name": "",
-    "seconds": 114.078
+    "seconds": 97.357
    },
    {
     "step": 22,
     "type": "wait",
     "name": "",
-    "seconds": 114.167
+    "seconds": 97.473
    },
    {
     "step": 23,
     "type": "capture",
-    "name": "outfit-harbor-crimson",
-    "seconds": 115.377
+    "name": "galleon-culverin-p2-side",
+    "seconds": 98.275
    },
    {
     "step": 24,
     "type": "luau",
     "name": "",
-    "seconds": 116.801
+    "seconds": 99.544
    },
    {
     "step": 25,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 118.267
+    "seconds": 99.659
    },
    {
     "step": 26,
-    "type": "luau",
-    "name": "",
-    "seconds": 122.5
+    "type": "capture",
+    "name": "galleon-culverin-p2-other",
+    "seconds": 100.467
    },
    {
     "step": 27,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 126.883
+    "seconds": 101.965
    },
    {
     "step": 28,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 129.389
+    "seconds": 102.057
    },
    {
     "step": 29,
-    "type": "wait",
-    "name": "",
-    "seconds": 129.467
+    "type": "capture",
+    "name": "galleon-culverin-p2-gun",
+    "seconds": 102.869
    },
    {
     "step": 30,
-    "type": "capture",
-    "name": "outfit-default-front",
-    "seconds": 130.672
+    "type": "luau",
+    "name": "",
+    "seconds": 103.762
    },
    {
     "step": 31,
     "type": "luau",
     "name": "",
-    "seconds": 132.403
+    "seconds": 104.039
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 104.156
+   },
+   {
+    "step": 33,
+    "type": "wait",
+    "name": "",
+    "seconds": 113.622
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.638
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.739
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 119.839
+   },
+   {
+    "step": 37,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-side",
+    "seconds": 120.651
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.977
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 122.044
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-other",
+    "seconds": 122.845
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 124.583
+   },
+   {
+    "step": 42,
+    "type": "wait",
+    "name": "",
+    "seconds": 124.658
+   },
+   {
+    "step": 43,
+    "type": "capture",
+    "name": "galleon-steam_gun-p1-gun",
+    "seconds": 125.47
    }
   ],
   "backend": "studio-window-only",
