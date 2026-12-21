@@ -628440,11 +628440,146 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_240a03d6f8ec0fe7fa777b47",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20469",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ec115c4f4175024ed9d9586e0999f04ce70d3a45",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20469,
+        "baseBranch": "main",
+        "headBranch": "mare/review-verified-animal-revisions-20261222",
+        "baseSha": "ec115c4f4175024ed9d9586e0999f04ce70d3a45",
+        "headSha": "1e7f370a5fc20398d6af534504d28ae668302a50",
+        "mergeCommitSha": "c4b98195bc7e4a5ff9c8cd9ca28af9db80b47ed6",
+        "mergedAt": "2026-12-21T20:13:27Z",
+        "authorLogin": "hans1177",
+        "titleHash": "b0d058ec38b309abeb8b13ddc513ab05d42394e081f39777c219ff061dd6cd84",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/review-verified-animal-revisions-20261222",
+        "candidateSha": "1e7f370a5fc20398d6af534504d28ae668302a50"
+      },
+      "changeStats": {
+        "changedFileCount": 14,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 1230,
+        "deletedLineCount": 20,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_37/a4e0a08b5f62e0c77cff901e62de2da1c6f2b35ed10ae60b64ab622ee8bd0381.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_37/a4e0a08b5f62e0c77cff901e62de2da1c6f2b35ed10ae60b64ab622ee8bd0381.png.review.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_frigatebird.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_frigatebird.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_manatee.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_manatee.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_pelican.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_pelican.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_puffin.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_puffin.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_seal.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_seal.glb.license.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/af_37/a4e0a08b5f62e0c77cff901e62de2da1c6f2b35ed10ae60b64ab622ee8bd0381.png.review.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_frigatebird.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_manatee.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_pelican.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_puffin.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_seal.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20469",
+        "merge-commit:c4b98195bc7e4a5ff9c8cd9ca28af9db80b47ed6",
+        "base-main:ec115c4f4175024ed9d9586e0999f04ce70d3a45"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4578
+    "total": 4579
   }
 }
