@@ -150,6 +150,36 @@ function Mount.apply(model: any, shipId: string, cannonId: string?, plating: num
 			placed += 1
 		end
 	end
+	-- [★ 외형] ★4 금박 장식(선수상·선미 조각·창틀), ★5 금박 + 선미 등불(따뜻한 빛). 텍스처 있는 부위는 건드리지 않는다.
+	local stars = ShipDefs.refitStars(cannon.id, level)
+	local shipPrefix = string.lower(shipId) .. "_"
+	for _, piece in model:GetDescendants() do
+		if not piece:IsA("MeshPart") then continue end
+		local name = string.lower(piece.Name)
+		if string.sub(name, 1, #shipPrefix) ~= shipPrefix and piece.Parent then name = string.lower(piece.Parent.Name) end
+		if string.sub(name, 1, #shipPrefix) ~= shipPrefix then continue end
+		local role = string.match(string.sub(name, #shipPrefix + 1), "^([%w]+)_")
+		if role ~= "ornament" and not (role == "windows" and stars >= 5) then continue end
+		local saved = piece:GetAttribute("ShipStarOriginalColor")
+		if saved then piece.Color, piece.Material = saved, (Enum.Material :: any)[piece:GetAttribute("ShipStarOriginalMaterial")] end
+		for _, light in piece:GetChildren() do
+			if light.Name == "ShipStarLantern" then light:Destroy() end
+		end
+		if stars < 4 or piece.TextureID ~= "" or piece:FindFirstChildOfClass("SurfaceAppearance") then continue end
+		if not saved then
+			piece:SetAttribute("ShipStarOriginalColor", piece.Color)
+			piece:SetAttribute("ShipStarOriginalMaterial", piece.Material.Name)
+		end
+		piece.Color = if role == "windows" then Color3.fromRGB(255, 214, 140) else Color3.fromRGB(214, 168, 72)
+		piece.Material = if role == "windows" then Enum.Material.Neon else Enum.Material.Foil
+		if role == "windows" then
+			local light = Instance.new("PointLight")
+			light.Name = "ShipStarLantern"
+			light.Color, light.Brightness, light.Range = Color3.fromRGB(255, 196, 120), 1.6, 14
+			light.Parent = piece
+		end
+	end
+	model:SetAttribute("ShipRefitStars", stars)
 	model:SetAttribute("ShipRefitKitKey", key)
 	model:SetAttribute("ShipRefitKitParts", placed)
 	return placed
