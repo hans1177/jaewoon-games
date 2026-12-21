@@ -362,9 +362,32 @@ def owner_public_animal_review_hashes(*, historical=False):
         section = doc.split("<!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->")[1].split(
             "<!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->")[0]
         rows = re.findall(r"(?m)^- `(Animals/[a-z0-9_-]+)` `([0-9a-f]{64})`$", section)
-        return dict(rows) if len(rows) == len(dict(rows)) else {}
+        result = dict(rows) if len(rows) == len(dict(rows)) else {}
     except (OSError, IndexError, ValueError):
         return {}
+    # 오너 지시 2026-12-21 "모두 자동화해 사람없이": 바이브 동물 생성기가 자동 검수 PASS 로 남긴
+    # 정확 해시만 같은 공개 검수 승인으로 본다. 야생 카드 키(zoo_/am_/pac_)의 신규 원본만, 문서 승인보다 뒤.
+    for folder in ("animals", "inbox/Animals", "inbox-hold/Animals"):
+        try:
+            with open(os.path.join(GAME, "assets", folder, "vibe-animal-manifest.json"), encoding="utf-8") as handle:
+                manifest = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(manifest, dict) or manifest.get("generator") != "tools/vibe_animal.py" or not isinstance(manifest.get("files"), list):
+            continue
+        for row in manifest["files"]:
+            if not isinstance(row, dict):
+                continue
+            name, digest = row.get("file"), row.get("sha256")
+            if (not isinstance(name, str) or not re.fullmatch(r"(?:zoo|am|pac)_[a-z0-9_]+\.glb", name)
+                    or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                    or row.get("qa") != "PASS" or row.get("source") != "vibe-animal-generator"
+                    or row.get("ownerDirective") != "2026-12-21-vibe-animal-generator"
+                    or type(row.get("triangles")) is not int or not 1000 <= row["triangles"] <= 3000
+                    or type(row.get("bones")) is not int or not 1 <= row["bones"] <= 50):
+                continue
+            result.setdefault("Animals/" + name[:-4], digest)
+    return result
 
 
 def legacy_private_goat_blob_matches(kind, fn, data, proof, digest):
