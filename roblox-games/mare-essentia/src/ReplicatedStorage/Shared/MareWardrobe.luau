@@ -149,7 +149,7 @@ local roomFit = {
 	hair_side_braid = {1.15, 2.20, 1.18, 0, 0.67, 0, "long"},
 	-- 추가 수염: 주민 수염 상한(NPC_BEARD_FIT)과 같은 크기, 윗경계는 기존 선장 수염과 같은 +0.19 보정.
 	hair_beard = {.76, .58, .74, 0, -.10, -.42, "beard", nil, nil, {57, 38, 27}},
-	hair_beard_curly = {.66, .50, .40, 0, -.04, -.40, "beard", nil, nil, {57, 38, 27}},
+	hair_beard_curly = {.56, .40, .28, 0, -.10, -.43, "beard", nil, nil, {57, 38, 27}},
 	hair_beard_coiled = {.82, .48, .36, 0, .02, -.43, "beard", nil, nil, {57, 38, 27}},
 	hair_beard_split = {.50, .88, .22, 0, -.08, -.46, "beard", nil, nil, {57, 38, 27}},
 	-- 모자: ResidentHeadwear(주민 실측 경계)와 같은 값. {minX,minY,minZ,maxX,maxY,maxZ,원본 이음선,머리 이음선}
