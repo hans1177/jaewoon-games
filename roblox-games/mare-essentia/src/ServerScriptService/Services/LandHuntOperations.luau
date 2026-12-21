@@ -94,16 +94,9 @@ local function materialPlan(D, p, profile)
 	return table.freeze(out)
 end
 
-local function approved(D, p, host)
+local function approvalRecord(D, p)
 	local rec = D.LandHuntApprovals and D.LandHuntApprovals[p.siteId]
-	if type(rec) ~= "table" or not host or type(host.now) ~= "function"
-		or type(host.nativeReady) ~= "function" or type(host.openEncounter) ~= "function"
-		or type(host.rareOffer) ~= "function"
-		or type(host.encounterResult) ~= "function"
-		or (type(host.settleOnce) ~= "function" and host.materialSettlementReady ~= true)
-		or type(host.leaveEncounter) ~= "function"
-		or type(host.gearReady) ~= "function" or type(host.activeGear) ~= "function"
-		or rec.siteId ~= p.siteId or rec.cardId ~= p.cardId or rec.species ~= p.species
+	if type(rec) ~= "table" or rec.siteId ~= p.siteId or rec.cardId ~= p.cardId or rec.species ~= p.species
 		or rec.sceneId ~= p.sceneId or rec.arenaId ~= p.arena or rec.arenaMode ~= "private_1v1"
 		or rec.usePermissionGranted ~= true or rec.nativeArenaVerified ~= true
 		or rec.nativeEncounterVerified ~= true or not exactHash(rec.sourceSha256)
@@ -117,6 +110,19 @@ local function approved(D, p, host)
 		if not receipt or receipt.assetId ~= rec.animalId or receipt.sourceSha256 ~= rec.sourceSha256
 			or receipt.usePermissionGranted ~= true then return nil end
 	end
+	return rec
+end
+
+local function approved(D, p, host)
+	if not host or type(host.now) ~= "function"
+		or type(host.nativeReady) ~= "function" or type(host.openEncounter) ~= "function"
+		or type(host.rareOffer) ~= "function"
+		or type(host.encounterResult) ~= "function"
+		or (type(host.settleOnce) ~= "function" and host.materialSettlementReady ~= true)
+		or type(host.leaveEncounter) ~= "function"
+		or type(host.gearReady) ~= "function" or type(host.activeGear) ~= "function" then return nil end
+	local rec = approvalRecord(D, p)
+	if not rec then return nil end
 	local ok, native = pcall(host.nativeReady, p, rec)
 	return if ok and native == true then rec else nil
 end
@@ -148,6 +154,168 @@ local function gearFor(D, state, p, year, host)
 	if not assetNumber(id) then return nil end
 	local ok, present = pcall(host.gearReady, state, p, key, id)
 	return if ok and present == true then weapon.id else nil
+end
+
+-- Server-only adapter foundation. Native callbacks must be owned by the exact
+-- regional scene (never by a FieldCheckpoint, prompt or client result). No
+-- outcome or settlement callback is installed here; Core does not mount this host.
+function Hunt.privateHost(D, stateYear, native)
+	if type(stateYear) ~= "function" or type(native) ~= "table" then return nil end
+	for _, name in {"now", "nonce", "ready", "sighting", "start", "close", "activeGear", "gearReady"} do
+		if type(native[name]) ~= "function" then return nil end
+	end
+	local p = profiles.stockholm_woods
+	local slots = setmetatable({}, {__mode = "k"})
+	local host = {now = native.now, activeGear = native.activeGear, gearReady = native.gearReady}
+
+	local function contextMatches(state, slot)
+		return slots[state] == slot and state.campaignId == slot.campaign and state.day == slot.day
+			and canPlay(state, p) and not slot.cancelled
+	end
+
+	function host.nativeReady(profile, rec)
+		-- Production must use the generated exact registration receipt, even
+		-- though the older detached service fixtures can omit the catalog.
+		return profile == p and D.AnimalRegisteredProof ~= nil
+			and rec == approvalRecord(D, p) and native.ready(p, rec) == true
+	end
+
+	local function slotFor(state)
+		local slot = slots[state]
+		if slot and (slot.cancelled or slot.busy or slot.outing or contextMatches(state, slot)) then return slot end
+		slot = {campaign = state.campaignId, day = state.day, seen = {}, ids = {}, count = 0}
+		slots[state] = slot
+		return slot
+	end
+
+	-- Called by the server scene upon a real rare sighting. A status read
+	-- never rolls a sighting. One witness can produce at most one offer.
+	function host.issueOffer(state)
+		if not canPlay(state, p) or not whole(state.day) then return nil end
+		local slot = slotFor(state)
+		if slot.busy or slot.outing or not contextMatches(state, slot) or slot.count >= 64 then return nil end
+		slot.busy = true
+		local ok, offer = pcall(function()
+			local now = timeNow(host)
+			local rec = approvalRecord(D, p)
+			if not now or not rec or not host.nativeReady(p, rec) then return nil end
+			if slot.offer and slot.offer.expiresAt > now and slot.offer.sourceSha256 == rec.sourceSha256
+				and slot.offer.materialVersion == rec.materialVersion then return slot.offer end
+			local seen = native.sighting(state, p)
+			now = timeNow(host)
+			if not now or not contextMatches(state, slot) or approvalRecord(D, p) ~= rec
+				or type(seen) ~= "table" or not validId(seen.id) or slot.seen[seen.id]
+				or seen.verified ~= true or seen.rarity ~= "rare" or seen.campaignId ~= slot.campaign
+				or seen.day ~= slot.day or seen.siteId ~= p.siteId or seen.sceneId ~= p.sceneId
+				or seen.arenaId ~= p.arena or seen.species ~= p.species or seen.assetId ~= p.animalId
+				or seen.sourceSha256 ~= rec.sourceSha256 or type(seen.expiresAt) ~= "number"
+				or not (seen.expiresAt > now and seen.expiresAt < math.huge) then return nil end
+			local id = native.nonce()
+			if not validId(id) or slot.ids[id] or not contextMatches(state, slot) then return nil end
+			slot.ids[id] = true
+			slot.seen[seen.id] = true
+			slot.count += 1
+			return table.freeze({id = id, campaignId = slot.campaign, day = slot.day,
+				siteId = p.siteId, sceneId = p.sceneId, arenaId = p.arena, witnessId = seen.id,
+				sourceSha256 = rec.sourceSha256, materialVersion = rec.materialVersion, rarity = "rare", verified = true, status = "offered",
+				expiresAt = math.min(seen.expiresAt, now + LIFETIME)})
+		end)
+		slot.busy = false
+		if not ok or not contextMatches(state, slot) or not offer then return nil end
+		slot.offer = offer
+		return offer
+	end
+
+	function host.rareOffer(state, profile)
+		local slot = slots[state]
+		local now = timeNow(host)
+		local offer = slot and slot.offer
+		return if profile == p and now and offer and not slot.busy and not slot.outing
+			and contextMatches(state, slot) and offer.expiresAt > now then offer else nil
+	end
+
+	local function closeOuting(state, slot, outing)
+		outing.closing = true
+		slot.busy = true
+		local ok, closed = pcall(native.close, state, p, outing.id)
+		slot.busy = false
+		if not ok or closed ~= true then return false end
+		if slots[state] == slot and slot.outing == outing then slot.outing = nil end
+		return true
+	end
+
+	function host.openEncounter(state, profile, gearId, offerId)
+		local offer = host.rareOffer(state, profile)
+		local slot = slots[state]
+		if not offer or slot.offer ~= offer or slot.busy or offer.id ~= offerId or type(gearId) ~= "string" then return nil end
+		slot.busy = true
+		local ok, ack = pcall(function()
+			local rec = approvalRecord(D, p)
+			if not rec or offer.sourceSha256 ~= rec.sourceSha256 or offer.materialVersion ~= rec.materialVersion
+				or not host.nativeReady(p, rec) then return nil end
+			local year = stateYear(state)
+			local level = state.careers and state.careers.adventure and state.careers.adventure.level
+			local paid, threshold = investment(D, state, p)
+			if not whole(level) or level < p.adventure or not surveyed(state, p) or not whole(threshold)
+				or paid < threshold or not D.PortEras.isOpen(p.portId, year)
+				or gearFor(D, state, p, year, host) ~= gearId then return nil end
+			local id = native.nonce()
+			local now = timeNow(host)
+			if not now or not validId(id) or slot.ids[id] or not contextMatches(state, slot)
+				or approvalRecord(D, p) ~= rec or offer.expiresAt <= now then return nil end
+			-- Consume before entering the native provider. Even if it yields
+			-- or throws, there is a single ID to close and no second start.
+			slot.offer = nil
+			slot.ids[id] = true
+			slot.outing = {id = id, expiresAt = now + LIFETIME}
+			local start = native.start(state, p, gearId, offer, id)
+			now = timeNow(host)
+			if not now or not contextMatches(state, slot) or approvalRecord(D, p) ~= rec
+				or now >= slot.outing.expiresAt or type(start) ~= "table" or start.id ~= id
+				or start.campaignId ~= slot.campaign or start.siteId ~= p.siteId or start.arenaId ~= p.arena
+				or start.sceneId ~= p.sceneId or start.species ~= p.species or start.assetId ~= p.animalId
+				or start.sourceSha256 ~= rec.sourceSha256 or start.offerId ~= offer.id or start.nativeStarted ~= true
+				or start.private1v1 ~= true then return nil end
+			return table.freeze({id = start.id, campaignId = start.campaignId, siteId = start.siteId,
+				arenaId = start.arenaId, assetId = start.assetId, offerId = start.offerId,
+				nativeStarted = start.nativeStarted, private1v1 = start.private1v1, offerConsumed = true})
+		end)
+		slot.busy = false
+		if ok and ack then return ack end
+		if slot.outing then closeOuting(state, slot, slot.outing) end
+		return nil
+	end
+
+	function host.leaveEncounter(state, id)
+		local slot = slots[state]
+		local outing = slot and slot.outing
+		return outing ~= nil and not slot.busy and outing.id == id and closeOuting(state, slot, outing)
+	end
+
+	-- Only the server owner calls this on departure or timeout. A failed
+	-- close deliberately retains the reservation so a retry can reconcile it.
+	function host.cleanup(state, departing)
+		local slot = slots[state]
+		if not slot then
+			if departing == true then slots[state] = {cancelled = true} end
+			return true
+		end
+		if departing == true then slot.cancelled = true end
+		if slot.busy then return false end
+		local now = timeNow(host)
+		if slot.outing then
+			if slot.outing.closing or not contextMatches(state, slot) or (now and now >= slot.outing.expiresAt) then
+				return closeOuting(state, slot, slot.outing)
+			end
+			return false
+		end
+		-- Keep a weak-key tombstone for this disconnected owner state so late
+		-- scene callbacks cannot issue new offers. A new login has a new state.
+		if not slot.cancelled and not contextMatches(state, slot) then slots[state] = nil end
+		return true
+	end
+
+	return table.freeze(host)
 end
 
 local function exactResult(result, entry)
