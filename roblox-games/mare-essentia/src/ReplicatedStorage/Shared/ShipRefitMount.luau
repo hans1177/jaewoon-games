@@ -6,7 +6,8 @@ local Mount = {}
 -- [선박 강화 실물 키트] 함종×대포×보강 720개 완성 모델 대신 공용 포신 4종 + 함종별 선체 띠 1개(총 40개)를 붙인다.
 -- 좌표는 ShipRefitKit(자동 생성)의 기준 MeshPart 크기 비율이라 배율과 무관하다. 능력치·저장·가격은 바꾸지 않는다.
 -- 키트 원본이 아직 로드되지 않았으면 아무것도 하지 않고 기존 색 구분(applyRefitAppearance)만 남는다.
-local KIT_LENGTH = { culverin = 1.7, demi = 1.2, carronade = 0.75, steam_gun = 1.15 }
+-- Studio 실측(run 50833863229, 갈레온): 기존 배율은 포문 틀(약 1.3 스터드)보다 포신이 너무 작았다 → 2.2배.
+local KIT_LENGTH = { culverin = 3.7, demi = 2.6, carronade = 1.65, steam_gun = 2.5 }
 local KIT_PLATE = {
 	[1] = { material = "WoodPlanks", color = { 96, 63, 41 } },
 	[2] = { material = "Metal", color = { 168, 98, 58 } },
