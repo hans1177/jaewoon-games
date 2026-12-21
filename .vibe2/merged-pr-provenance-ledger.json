@@ -632814,11 +632814,173 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5544aef4c3cfb75fdd627584",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20520",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "9eb0fe0dc1d00b927467fb46641bbb27cfb5fb83",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20520,
+        "baseBranch": "main",
+        "headBranch": "mare/card-batch-skip-stale-slots-20261222",
+        "baseSha": "9eb0fe0dc1d00b927467fb46641bbb27cfb5fb83",
+        "headSha": "0f85387a8e74938e644b48a42ec8f3e6ea45ac63",
+        "mergeCommitSha": "d092d754e006bd4a12d7916627e182276c979510",
+        "mergedAt": "2026-12-21T22:07:54Z",
+        "authorLogin": "hans1177",
+        "titleHash": "5677174c09c5988bc3de4aaa59ff3cb87818acf5988b6e01d3f8ab565f914baa",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/card-batch-skip-stale-slots-20261222",
+        "candidateSha": "0f85387a8e74938e644b48a42ec8f3e6ea45ac63"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 21,
+        "addedLineCount": 1719,
+        "deletedLineCount": 428,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/af_41.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_35/7ce469a45aa5cdd5bbc4b23383014b8a7a29c65e833115e176236ec0b51048c6.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_35/7ce469a45aa5cdd5bbc4b23383014b8a7a29c65e833115e176236ec0b51048c6.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_36/fec61102392de9ad29f2189167c127fe4969cb90bcceeb3e49529d53ceeaf9f9.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_36/fec61102392de9ad29f2189167c127fe4969cb90bcceeb3e49529d53ceeaf9f9.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_38/898648c05521e35ee2a4a68294de0d677055af23a76ee67597d4f926f6b4c48c.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_38/898648c05521e35ee2a4a68294de0d677055af23a76ee67597d4f926f6b4c48c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_40/65a460e005e1fc33d7e6b24d11fb17a5427eb858cc53b63ff361e31f7600608c.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_40/65a460e005e1fc33d7e6b24d11fb17a5427eb858cc53b63ff361e31f7600608c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_44/a72660fad17964bf6b59ca976ec112e23b677271c80bc496582f4ea70f46f578.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_44/a72660fad17964bf6b59ca976ec112e23b677271c80bc496582f4ea70f46f578.png.review.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainNeutralGarmentFit.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DiscoveryStage.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HarborStoryLeads.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/ActionArena.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/vibe_animal.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_35/7ce469a45aa5cdd5bbc4b23383014b8a7a29c65e833115e176236ec0b51048c6.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_36/fec61102392de9ad29f2189167c127fe4969cb90bcceeb3e49529d53ceeaf9f9.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_38/898648c05521e35ee2a4a68294de0d677055af23a76ee67597d4f926f6b4c48c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_40/65a460e005e1fc33d7e6b24d11fb17a5427eb858cc53b63ff361e31f7600608c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/ea_44/a72660fad17964bf6b59ca976ec112e23b677271c80bc496582f4ea70f46f578.png.review.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainNeutralGarmentFit.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisition.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DiscoveryStage.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HarborStoryLeads.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/ActionArena.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/vibe_animal.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20520",
+        "merge-commit:d092d754e006bd4a12d7916627e182276c979510",
+        "base-main:9eb0fe0dc1d00b927467fb46641bbb27cfb5fb83"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4605
+    "total": 4606
   }
 }
