@@ -1,6 +1,32 @@
 --!nonstrict
 -- Registered garment fitting shared by existing server wear and detached preview.
 local Fit = {}
+local function captainSourceFront(Vector3, anchor, garment, x, y, front)
+	if not garment or not garment:IsA("Model") then return front end
+	local limit = front + anchor.Size.Z * 0.45
+	local origin = anchor.CFrame:PointToWorldSpace(Vector3.new(x, y, 0))
+	for _, part in garment:GetDescendants() do
+		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 then continue end
+		local weld = part:FindFirstChildOfClass("WeldConstraint")
+		if not weld or weld.Part0 ~= anchor or weld.Part1 ~= part then continue end
+		local p = part.CFrame:PointToObjectSpace(origin)
+		local direction = part.CFrame:VectorToObjectSpace(anchor.CFrame.LookVector)
+		local half = part.Size * 0.5
+		local near, far = 0, math.huge
+		for _, axis in { "X", "Y", "Z" } do
+			local d, o, h = direction[axis], p[axis], half[axis]
+			if math.abs(d) < 1e-5 then
+				if math.abs(o) > h then far = -1; break end
+			else
+				local a, b = (-h - o) / d, (h - o) / d
+				near, far = math.max(near, math.min(a, b)), math.min(far, math.max(a, b))
+				if near > far then break end
+			end
+		end
+		if near <= far and near <= limit then front = math.max(front, math.min(far, limit)) end
+	end
+	return front
+end
 function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character, key, name, bodyName, wardrobeSpec, garment)
 	local CFrame, Vector3, Color3, Enum, Instance = rt.CFrame, rt.Vector3, rt.Color3, rt.Enum, rt.Instance
 	local id = D.AssetIds["People/" .. key]
@@ -150,7 +176,7 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 		scale = anchor.Size.X * 0.29 / size.X
 		local x = seat.X + (if waist then anchor.Size.X * 0.22 else 0)
 		local y = seat.Y - (if waist then size.Y * scale * 0.25 else 0)
-		local front = captainSourceFront(anchor, garment, x, y, math.max(-seat.Z, anchor.Size.Z * 0.5))
+		local front = captainSourceFront(Vector3, anchor, garment, x, y, math.max(-seat.Z, anchor.Size.Z * 0.5))
 		-- Seat the back of the original prop, rather than its centre, on the cloth.
 		dest = anchor.CFrame * CFrame.new(x, y, -front - size.Z * scale * 0.5)
 	else

@@ -219,33 +219,6 @@ local CAPTAIN_CHEST_CHARMS = { china = true, japan = true, malabar = true, ottom
 
 -- The raw garment pieces are welded to the body, not queryable by physics.
 -- Find their visible front bounds on the same moving joint at the accessory seat.
-local function captainSourceFront(anchor, garment, x, y, front)
-	if not garment or not garment:IsA("Model") then return front end
-	local limit = front + anchor.Size.Z * 0.45
-	local origin = anchor.CFrame:PointToWorldSpace(Vector3.new(x, y, 0))
-	for _, part in garment:GetDescendants() do
-		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 then continue end
-		local weld = part:FindFirstChildOfClass("WeldConstraint")
-		if not weld or weld.Part0 ~= anchor or weld.Part1 ~= part then continue end
-		local p = part.CFrame:PointToObjectSpace(origin)
-		local direction = part.CFrame:VectorToObjectSpace(anchor.CFrame.LookVector)
-		local half = part.Size * 0.5
-		local near, far = 0, math.huge
-		for _, axis in { "X", "Y", "Z" } do
-			local d, o, h = direction[axis], p[axis], half[axis]
-			if math.abs(d) < 1e-5 then
-				if math.abs(o) > h then far = -1; break end
-			else
-				local a, b = (-h - o) / d, (h - o) / d
-				near, far = math.max(near, math.min(a, b)), math.min(far, math.max(a, b))
-				if near > far then break end
-			end
-		end
-		if near <= far and near <= limit then front = math.max(front, math.min(far, limit)) end
-	end
-	return front
-end
-
 local CaptainSpawnAppearance = require(ReplicatedStorage.Shared.CaptainSpawnAppearance)
 
 -- Game-only alternative to layered clothing: put the original mesh sections on the live R15 body.
