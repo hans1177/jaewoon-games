@@ -24,6 +24,7 @@ Routes (one line each in the board):
 """
 import argparse
 import csv
+import sys
 import datetime
 import glob
 import json
@@ -34,6 +35,7 @@ import subprocess
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GAME = os.path.join(REPO, "roblox-games", "mare-essentia")
 CSV = os.path.join(GAME, "docs", "auto_placement_needed.csv")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 BOARD = os.path.join(GAME, "docs", "assets", "vibe_autofill_board.md")
 MAJOR = ("london", "lisbon", "amsterdam", "seville", "venice", "istanbul", "alexandria", "goa", "calicut", "malacca",
          "canton", "nagasaki", "havana", "cape_town", "zanzibar", "batavia", "manila", "boston")
@@ -122,15 +124,54 @@ def winter_sites(limit):
     return out
 
 
+BLD_GROUPS = ("west", "south", "levant", "tropical", "eastasia", "japan")
+BLD_KINDS = ("house_1", "house_2", "house_3", "bld_well", "bld_market_stalls", "bld_mill", "bld_chapel", "bld_temple",
+             "bld_dock_shed", "bld_warehouse", "bld_lighthouse") + tuple("workshop_" + f for f in (
+                 "press", "brewery", "loom", "kiln", "smithy", "carver", "tannery", "fishery", "drying", "saltworks", "dairy"))
+
+
+def building_items(routes):
+    """문화권 묶음 건물(132)은 항구 빈칸 대신 묶음 이름으로, 랜드마크는 항구 이름 그대로(vibe_town_landmark)."""
+    reg = registered()
+    shared = [f"{g}_{k}" for g in BLD_GROUPS for k in BLD_KINDS if f"Town/{g}_{k}" not in reg and not on_disk("Town", f"{g}_{k}")]
+    rank = lambda n: (0 if n.startswith(MAJOR) else 1, n)
+    marks = sorted((n for n in routes["building"] if re.search(r"_landmark_(base|full)$", n)), key=rank)
+    return ["bld:" + n for n in shared], ["lm:" + n for n in marks]
+
+
+def refresh_items():
+    """[개정판] 제작기 버전이 올라간 등록 자산 → 다시 만들어 <이름>_rN 으로 등록(AssetLoader가 같은 이름으로 교체)."""
+    try:
+        import vibe_revision
+    except ImportError:
+        return []
+    out = []
+    for row in vibe_revision.outdated():
+        if row["dir"] != "town":
+            continue
+        n = row["name"]
+        kind = ("stall" if "_stall_" in n else "plaza" if n.endswith("_plaza_center") else "lm" if "_landmark_" in n
+                else "bld" if any(t in n for t in ("_house_", "_bld_", "_workshop_")) else "lamp")
+        out.append(f"{kind}:" + (n.rsplit("_street_lamp", 1)[0] if kind == "lamp" else n.rsplit("_plaza_center", 1)[0] if kind == "plaza" else n))
+    return out
+
+
 def town_items(routes, limit):
-    # interleave: one lamp per three stalls so every port gets its street lamp early
+    # interleave: one lamp per three stalls so every port gets its street lamp early; then shared buildings, landmarks,
+    # then revisions of already registered assets whose generator improved
     items, lamps, stalls = [], list(routes["lamp"]), list(routes["stall"])
-    while (lamps or stalls) and len(items) < limit:
+    blds, marks = building_items(routes)
+    while (lamps or stalls) and len(items) < limit * 0.5:
         if lamps:
             items.append("lamp:" + lamps.pop(0).rsplit("_street_lamp", 1)[0])
         for _ in range(3):
-            if stalls and len(items) < limit:
+            if stalls and len(items) < limit * 0.5:
                 items.append("stall:" + stalls.pop(0))
+    for pool in (blds, marks, refresh_items(), ["lamp:" + x.rsplit("_street_lamp", 1)[0] for x in lamps] + ["stall:" + x for x in stalls]):
+        for it in pool:
+            if len(items) >= limit:
+                return items
+            items.append(it)
     return items
 
 
@@ -138,7 +179,7 @@ def board(routes, dispatched):
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     label = {"lamp": "가로등 → vibe-town-props(항구 씨앗 변형)", "stall": "특산 가판대 → vibe-town-props(진열 품목 그대로)",
              "plaza_group": "광장 → 문화권 묶음 공용으로 이미 채움", "field_schedule": "탐험 지형 → vibe-field-backdrops 3시간 순환",
-             "sea_schedule": "바다 원경 → vibe-field-backdrops 3시간 순환", "building": "건물(집·랜드마크·공방) → 생성기 없음(건물은 마지막)",
+             "sea_schedule": "바다 원경 → vibe-field-backdrops 3시간 순환", "building": "건물 → 문화권 묶음 132(vibe_town_building) + 항구 랜드마크(vibe_town_landmark)",
              "animal_generator_needed": "동물 → 생성기 종 추가 필요", "other": "기타"}
     md = ["# 바이브 자동 채우기 라우터", "", f"갱신: {now} · `tools/vibe_autofill.py` (6시간마다 `vibe-autofill.yml`)", "",
           "> 슬롯 이름 = 자산 이름이라 등록되는 순간 게임이 그 이름으로 찾아 연결한다(항구 `PortScene.cultureSlot`, 탐험 `FieldScene`, 해전 `NavalBattle`).", "",

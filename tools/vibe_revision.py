@@ -19,7 +19,7 @@ GENERATOR_VERSIONS = {
     "tools/vibe_town_prop.py": 1, "tools/vibe_town_stall.py": 1, "tools/vibe_town_plaza.py": 1,
     "tools/vibe_town_building.py": 1, "tools/vibe_town_landmark.py": 1,
     "tools/vibe_animal.py": 2,          # 2 = 네발 근육·발굽·입체 눈(2026-12-22 디테일)
-    "tools/vibe_ship_refit_kit.py": 1, "tools/vibe_ship_cannon.py": 2, "tools/vibe_field_backdrop.py": 1,
+    "tools/vibe_ship_refit_kit.py": 1, "tools/vibe_ship_cannon.py": 1, "tools/vibe_field_backdrop.py": 1,
     "tools/vibe_wardrobe.py": 1,
 }
 REV = re.compile(r"^(.+)_r([2-9])$")
