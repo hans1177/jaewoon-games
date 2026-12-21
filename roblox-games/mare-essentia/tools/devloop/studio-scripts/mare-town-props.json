@@ -10,11 +10,6 @@
  },
  {
   "type": "luau",
-  "ctx": "Server",
-  "code": "local core=game:GetService('ServerScriptService'):FindFirstChild('Core') if core then core:SetAttribute('MareAssetPort_qa','amsterdam') end return 'ACTIVE_PORT amsterdam '..tostring(core~=nil)"
- },
- {
-  "type": "luau",
   "ctx": "Client",
   "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end return 'ASSET_POLL amsterdam ready='..tostring(T and T:FindFirstChild('amsterdam_plaza_center')~=nil and T:FindFirstChild('amsterdam_street_lamp')~=nil)"
  },
@@ -83,11 +78,6 @@
  },
  {
   "type": "luau",
-  "ctx": "Server",
-  "code": "local core=game:GetService('ServerScriptService'):FindFirstChild('Core') if core then core:SetAttribute('MareAssetPort_qa','nagasaki') end return 'ACTIVE_PORT nagasaki '..tostring(core~=nil)"
- },
- {
-  "type": "luau",
   "ctx": "Client",
   "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end return 'ASSET_POLL nagasaki ready='..tostring(T and T:FindFirstChild('nagasaki_plaza_center')~=nil and T:FindFirstChild('nagasaki_street_lamp')~=nil)"
  },
@@ -153,11 +143,6 @@
  {
   "type": "capture",
   "name": "nagasaki-plaza"
- },
- {
-  "type": "luau",
-  "ctx": "Server",
-  "code": "local core=game:GetService('ServerScriptService'):FindFirstChild('Core') if core then core:SetAttribute('MareAssetPort_qa','istanbul') end return 'ACTIVE_PORT istanbul '..tostring(core~=nil)"
  },
  {
   "type": "luau",
