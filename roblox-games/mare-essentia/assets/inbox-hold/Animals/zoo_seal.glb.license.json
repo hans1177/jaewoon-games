@@ -1,0 +1,96 @@
+{
+  "targetAssetKey": "Animals/zoo_seal",
+  "candidateTargetIds": [
+    "zoo_seal"
+  ],
+  "scientificName": "Phoca largha",
+  "author": "Mare Essentia project (ChatGPT-assisted procedural Blender model, animation and texture)",
+  "date": "2026-12-22",
+  "dateTimezone": "Asia/Seoul",
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-production",
+  "sourceAcquisition": "PROJECT_AUTHORED_PROCEDURAL_CANDIDATE",
+  "tool": "Blender 5.3 / owner-directed procedural geometry, rig, motions and fur atlas",
+  "derived": false,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sha256": "72364bf8a7d1306a79cc6649470e95fb616143376e18d4dcf3d4d66530645e9e",
+  "sourceSha256": "72364bf8a7d1306a79cc6649470e95fb616143376e18d4dcf3d4d66530645e9e",
+  "sourceGitBlobSha1": "e58793061084fa72de1a10a1eb7c8b7d93f85ae7",
+  "bytes": 2529420,
+  "triangles": 2988,
+  "jointCount": 21,
+  "animations": [
+    "Idle",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Haulout_Crawl"
+  ],
+  "animationCount": 4,
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registration": "PENDING_SOURCE_AND_VISUAL_REVIEW",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "archiveApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "assetUsePermissionGranted": false,
+  "speciesVerified": false,
+  "originalModelHandcraftedVerified": false,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "previousIntakeSource": {
+    "path": "Animals/zoo_seal.glb",
+    "sha256": "1bd6cb1eeced5361de8683ca413cd63542a2ce90bf7f07c25a739c0720a89c82",
+    "gitBlobSha1": "931c333412170bb2e815f60db45064611905c75c",
+    "license": "CC0-1.0",
+    "usedAsGeometryTextureOrAnimationInput": false
+  },
+  "modification": "Replacement candidate from new geometry, new hand-parameterized procedural texture and original rig and motion; the archived prior candidate is preserved unchanged. NOAA Fisheries appearance information and exact Mare card identification used only as reference; no third-party files reused.",
+  "anatomicalReferences": [
+    "https://www.fisheries.noaa.gov/species/spotted-seal",
+    "https://github.com/hans1177/jaewoon-games/blob/9298271d964bcaad6076dea5ffdd6f72cab54c88/roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtCredits.luau"
+  ],
+  "localReview": {
+    "staticRenderSide": "seal_side.png",
+    "staticRenderThreeQuarter": "seal_head_three_quarter.png",
+    "staticRenderTop": "seal_top.png",
+    "weightSumsInvalid": 0,
+    "motionPathsChecked": [
+      "Idle chest/head",
+      "Swim_Slow rear-flipper and pelvis propulsion",
+      "Swim_Fast rear-flipper and pelvis propulsion",
+      "Haulout_Crawl torso and flippers"
+    ],
+    "studioUsed": false
+  },
+  "ownerDirective": "2026-12-14",
+  "taxon": "Phoca largha",
+  "scientificIdentity": "Phoca largha",
+  "revisionEvidence": {
+    "baseCandidateSha256": "032f619f616ff43f36d59b43b8cedfdf39abed73b05f0405fedc059b77f877fa",
+    "exactPriorGeometrySkinAndMotionBytesPreserved": true,
+    "change": "New owner-directed normal and variable roughness maps for seal pelage; existing base color, geometry, skinning and motion unchanged."
+  },
+  "materialTextureDimensions": {
+    "baseColor": [
+      1024,
+      1024
+    ],
+    "normal": [
+      1024,
+      1024
+    ],
+    "metallicRoughness": [
+      1024,
+      1024
+    ]
+  },
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}
