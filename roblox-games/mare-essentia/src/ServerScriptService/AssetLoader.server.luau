@@ -210,6 +210,11 @@ local earlyMobParts = {
 	["People/female_ranger_acc_pauldrons"] = true,
 	["People/male_peasant_body"] = true,
 	["People/female_peasant_body"] = true,
+	["People/male_peasant_arms"] = true,
+	["People/male_peasant_legs"] = true,
+	["People/female_peasant_arms"] = true,
+	["People/female_peasant_legs"] = true,
+	["People/captain_source_captain_spain_hat"] = true,
 	["People/hair_beard"] = true,
 	["People/hair_buns"] = true,
 	["People/hair_long"] = true,
@@ -410,7 +415,12 @@ if core and #queue > 0 then
 					local nation = portData.Ports[portId].country
 					if nation then activeNations[nation] = true end
 					local culture = cultures.REGION[portId]
-					if culture then activeCultures[culture] = true end
+					if culture then
+						activeCultures[culture] = true
+						-- 공용 소품 묶음(west_street_lamp 등)도 현재 항구 문화권과 같은 우선순위로 불러온다.
+						local group = cultures.PROP_GROUP and cultures.PROP_GROUP[culture]
+						if group then activeCultures[group] = true end
+					end
 				end
 			end
 			local active = next(activePorts) ~= nil
@@ -760,7 +770,9 @@ for _ = 1, 12 do
 					-- not an accessory cage. Keep the authored graph on the existing asset shelf.
 					local nativeEdo = item.key == "People/captain_source_edo_m" and item.id == 114182035150475
 						or (item.key == "People/captain_source_edo_f" and item.id == 74602038251488)
-					if item.kind == "People" and not nativeEdo then
+					local nativeSevilleSoft = item.key == "People/captain_source_spain_v37_soft_motion"
+						and item.id == 109728262550467
+					if item.kind == "People" and not nativeEdo and not nativeSevilleSoft then
 						-- 동일 등록번호의 실제 원본에 부착점·케이지가 있을 때만 공용 착용 구조로 정규화한다.
 						-- 기존 Model 선반 이름은 유지해 주민/선장/몬스터가 같은 원본을 참조한다.
 						local convertedOk, converted = pcall(OfficialAdvancedRig.convertWearable, model, item.name, nil, nil, Instance.new, Enum.AccessoryType)

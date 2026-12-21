@@ -8,8 +8,9 @@ local LIFETIME = 180
 local profiles = table.freeze({
 	stockholm_woods = table.freeze({
 		portId = "stockholm", siteId = "stockholm_woods", cardId = "zoo_elk",
-		-- The similarly named zoo_elk source is Cervus canadensis; only exact Alces alces is eligible.
-		species = "alces_alces", animalKey = "Animals/am_moose", sceneId = "stockholm_woods_elk",
+		-- Match the approved Alces alces model used by the Stockholm observation, not the zoo_elk wapiti asset.
+		species = "alces_alces", animalKey = "Animals/am_moose", animalId = 120974461884533,
+		sceneId = "stockholm_woods_elk",
 		arena = "stockholm_woods_elk_rare",
 		terrainKey = "Terrain/field_stockholm_woods", terrainId = 140008174830480,
 		adventure = 1, investmentLevel = 2,
@@ -107,8 +108,15 @@ local function approved(D, p, host)
 		or rec.usePermissionGranted ~= true or rec.nativeArenaVerified ~= true
 		or rec.nativeEncounterVerified ~= true or not exactHash(rec.sourceSha256)
 		or not whole(rec.materialVersion) or rec.materialVersion == 0
-		or D.AssetIds[p.animalKey] ~= rec.animalId or not assetNumber(rec.animalId)
+		or rec.animalId ~= p.animalId or D.AssetIds[p.animalKey] ~= p.animalId
 		or rec.terrainId ~= p.terrainId or D.AssetIds[p.terrainKey] ~= p.terrainId then return nil end
+	-- Live Core supplies the generated exact-registration receipt. Pure service
+	-- callers without the runtime catalog retain their explicit host contract.
+	if D.AnimalRegisteredProof then
+		local receipt = D.AnimalRegisteredProof[p.animalKey]
+		if not receipt or receipt.assetId ~= rec.animalId or receipt.sourceSha256 ~= rec.sourceSha256
+			or receipt.usePermissionGranted ~= true then return nil end
+	end
 	local ok, native = pcall(host.nativeReady, p, rec)
 	return if ok and native == true then rec else nil
 end

@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/busan_stall_cotton",
+  "bytes": 136220,
+  "triangles": 308,
+  "sourceSha256": "9da0217ec76e4edc52d833b2ddd003b109e3ae354f6cb1aecb62883b9bd04c3a",
+  "sha256": "9da0217ec76e4edc52d833b2ddd003b109e3ae354f6cb1aecb62883b9bd04c3a",
+  "sourceGitBlobSha1": "d553933489b9b90226a1b8ccbec2995d5e8039cd",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "busan",
+    "style": "korea",
+    "good": "cotton"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 308,
+    "bytes": 136220
+  }
+}

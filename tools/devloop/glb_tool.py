@@ -125,6 +125,44 @@ class Glb:
             out = np.maximum(out / mx, -1.0)
         return out if comps > 1 else out[:, 0]
 
+    def repair_animation_time_bounds(self):
+        """애니메이션 SCALAR 시간 경계의 배열 표기만 복구; 실제 버퍼 값은 보존한다."""
+        fields = []
+        if np is None or len(self.j.get("buffers", [])) != 1 or self.j["buffers"][0].get("byteLength") != len(self.bin):
+            return fields
+        inputs = {s["input"] for anim in self.j.get("animations", [])
+                  for s in anim.get("samplers", []) if type(s.get("input")) is int}
+        accessors = self.j.get("accessors", [])
+        for i in sorted(inputs):
+            if not 0 <= i < len(accessors):
+                continue
+            a = accessors[i]
+            keys = [key for key in ("min", "max") if type(a.get(key)) in (int, float)]
+            if (not keys or a.get("type") != "SCALAR" or a.get("componentType") != 5126
+                    or a.get("normalized") or a.get("sparse") or a.get("extensions")
+                    or type(a.get("count")) is not int or not 1 <= a["count"] <= 100000
+                    or type(a.get("bufferView")) is not int
+                    or not 0 <= a["bufferView"] < len(self.j.get("bufferViews", []))):
+                continue
+            view = self.j["bufferViews"][a["bufferView"]]
+            base = view.get("byteOffset", 0) + a.get("byteOffset", 0)
+            stride = view.get("byteStride", 4)
+            end = base + (a["count"]-1)*stride + 4
+            if (view.get("buffer") != 0 or stride < 4 or stride % 4 or base < view.get("byteOffset", 0)
+                    or end > min(len(self.bin), view.get("byteOffset", 0) + view["byteLength"])):
+                continue
+            values = self.accessor(i)
+            if not np.isfinite(values).all() or np.any(np.diff(values) <= 0) or values[0] < 0:
+                continue
+            # 관찰된 숫자가 실제 시간의 최솟값/최댓값일 때만 표기 오류로 간주한다.
+            for key in keys:
+                value = a[key]
+                measured = float(values[0] if key == "min" else values[-1])
+                if math.isfinite(value) and math.isclose(measured, value, rel_tol=1e-7, abs_tol=1e-7):
+                    a[key] = [value]
+                    fields.append({"accessor": i, "field": key})
+        return fields
+
     def to_bytes(self):
         js = json.dumps(self.j, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         js += b" " * ((4 - len(js) % 4) % 4)
@@ -789,6 +827,9 @@ def fix(src, out, kind=None, yaw=0, height=None, tex=None):
     sc = Scene(g)
     V, F, _ = mesh_world_geometry(g, sc)
     notes = []
+    repaired = g.repair_animation_time_bounds()
+    if repaired:
+        notes.append(f"애니메이션 시간 경계 배열 {len(repaired)}필드 복구")
     if len(V):
         lo, hi = V.min(0), V.max(0)
         bottom = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
@@ -1184,6 +1225,83 @@ def rename_bones(src, out, to="r15"):
             left.append(old)
     open(out, "wb").write(g.to_bytes())
     return done, left
+
+
+def texture_workload(paths):
+    """Estimate source texture work for one explicitly listed batch, not a Roblox request quota."""
+    from PIL import Image
+
+    if not paths or any(not p.lower().endswith(".glb") or not os.path.isfile(p) for p in paths):
+        raise ValueError("텍스처 계획에는 실제 GLB 파일을 명시해야 함(폴더·누락 금지)")
+    unique_images, all_sets, reports = {}, set(), []
+    for file in dict.fromkeys(paths):
+        g = Glb.load(file)
+        images, tex = g.j.get("images", []), g.j.get("textures", [])
+        cache, unresolved, sets, used = {}, set(), set(), set()
+        reference_count = 0
+
+        def texture_refs(obj, prefix=""):
+            if not isinstance(obj, dict):
+                return
+            for name, value in obj.items():
+                slot = f"{prefix}.{name}" if prefix else name
+                if name.endswith("Texture") and isinstance(value, dict) and "index" in value:
+                    yield slot, value["index"]
+                elif name != "extras" and isinstance(value, dict):
+                    yield from texture_refs(value, slot)
+
+        for material in g.j.get("materials", []):
+            signature = []
+            for slot, index in texture_refs(material):
+                reference_count += 1
+                if type(index) is not int or not 0 <= index < len(tex):
+                    unresolved.add(slot)
+                    continue
+                texture = tex[index]
+                # Alternate encoder extensions can select a different source. Do not guess.
+                if texture.get("extensions") or type(texture.get("source")) is not int:
+                    unresolved.add(slot)
+                    continue
+                source = texture["source"]
+                if source not in cache:
+                    cache[source] = None
+                    if 0 <= source < len(images):
+                        image = images[source]
+                        vi = image.get("bufferView")
+                        views = g.j.get("bufferViews", [])
+                        if (type(vi) is int and 0 <= vi < len(views)
+                                and views[vi].get("buffer", 0) == 0 and "uri" not in image):
+                            data = g.view_bytes(vi)
+                            try:
+                                with Image.open(io.BytesIO(data)) as im:
+                                    w, h = im.size
+                                digest = hashlib.sha256(data).hexdigest()
+                                unique_images[digest] = (len(data), (w * h * 16 + 2) // 3)
+                                cache[source] = digest
+                            except (OSError, ValueError):
+                                pass
+                digest = cache[source]
+                if digest is None:
+                    unresolved.add(slot)
+                    continue
+                used.add(digest)
+                signature.append((slot, digest))
+            if signature:
+                sets.add(tuple(sorted(signature)))
+        all_sets.update(sets)
+        reports.append({
+            "file": file, "mapReferences": reference_count,
+            "uniqueEmbeddedImages": len(used), "distinctKnownMapSets": len(sets),
+            "unresolvedSlots": sorted(unresolved),
+        })
+    return {
+        "files": reports, "uniqueEmbeddedImages": len(unique_images),
+        "uniqueEncodedBytes": sum(v[0] for v in unique_images.values()),
+        "estimatedRgbaMipBytes": sum(v[1] for v in unique_images.values()),
+        "distinctKnownMapSets": len(all_sets),
+        "incomplete": any(r["unresolvedSlots"] for r in reports),
+        "robloxQuota": "not_measured",
+    }
 
 
 def budget(paths, resident=False):
@@ -5178,6 +5296,14 @@ def main(argv):
             print("정밀 가공 보류:", e, file=sys.stderr)
             return 1
     if cmd == "budget":
+        if len(argv) > 1 and argv[1] == "--texture-plan":
+            try:
+                report = texture_workload(argv[2:])
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+                return 1 if report["incomplete"] else 0
+            except (ValueError, OSError, ImportError) as e:
+                print("텍스처 계획 보류:", e, file=sys.stderr)
+                return 1
         resident = len(argv) > 1 and argv[1] == "--resident"
         try:
             if len(argv) > 1 and argv[1] == "--resident-profiles":

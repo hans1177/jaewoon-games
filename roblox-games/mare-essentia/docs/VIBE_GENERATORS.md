@@ -1,0 +1,92 @@
+# 바이브 엔진 자체 제작기 — 사용법·규칙·고도화 계획 (2026-12-21 오너 지시)
+
+> ChatGPT·Claude·Codex·Gemini 등 누구든 **원화(2D 그림)를 뺀 3D 자산**을 새로 만들거나 고칠 때 이 문서를 먼저 읽는다.
+> 외부 AI 생성 모델 없이 블렌더 4.2 LTS 스크립트가 직접 만든다. 저장소 루트 `AGENTS.md`·`docs/RULES.md`가 항상 우선한다.
+> 오너 지시: "모두 자동화해 사람없이", "동물먼저", "건물은 마지막".
+
+## 1. 제작기 목록
+
+| 제작기 | 만드는 것 (Roblox 키) | 예산 | 실행 |
+|---|---|---|---|
+| `tools/vibe_field_backdrop.py` + `tools/vibe_field_sites.py` | 지상 탐험 원경 `Terrain/field_<지점>`, 해전 먼 해안 `Naval/sea_<해역>_far` | ≤2,500 삼각형, ≤2MB | 워크플로 **Vibe Field Backdrops** (3시간마다 자동, 수동 실행 가능) |
+| `tools/vibe_animal.py` + `tools/vibe_animal_stage.py` | 동물 `Animals/<카드id>` (zoo_/am_/pac_) — 헤엄(SWIM)·새(FLYER)·갑각류(ARTHRO)·조개·네발(QUAD) | 1,000~3,000 삼각형, 뼈 ≤50, 필수 동작 | 워크플로 **Vibe Animals** (수동) |
+| `tools/vibe_town_prop.py` | 가로등 `Town/<항구>_street_lamp` (발광 유리 메시 `LampGlass`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
+| `tools/vibe_town_stall.py` | 장터 가판대 `Town/<항구>_stall_<품목>`·`<묶음>_stall_<계열>` (부품 `Stall`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
+| `tools/vibe_town_plaza.py` | 광장 중심물 `Town/<항구>_plaza_center` (부품 `Plaza`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
+| `tools/vibe_ship_refit_kit.py` | 선박 강화 키트 `Naval/refitkit_cannon_*`(4) + `refitkit_plate_<함종>`(31) + `ShipRefitKit.luau` | ≤2,500 | 로컬(파이썬, 블렌더 불필요) `--stage` |
+| `tools/vibe_town_stage.py` | 위 Town 결과를 `assets/town` + 매니페스트로 제출 | — | 로컬 |
+| `tools/vibe_character_authoring.py` + 워크플로 **Vibe Rig Motion Texture** | 사람 골격·모션·텍스처 검사 | 관절≥38, ≤60k | 워크플로 |
+
+규격 정본: 동물은 `docs/discoveries/ANIMAL_RIG_MOTION.md`, 소품은 `docs/port_asset_prompts.csv`(category=lamp·goods·plaza), 원경은 `docs/battle_backdrops/`.
+
+## 2. 자동 흐름 (사람 없이)
+
+```
+생성(블렌더) → 자체 검수(예산·뼈·동작·맵·겹침) → 미리보기 PNG
+  → 제출: 원본 GLB + .license.json(PROJECT_ORIGINAL_ART, 정확 해시) + vibe-*-manifest.json(정확 해시·QA PASS)
+  → PR 병합(기존 gates/qa 통과 시)
+  → owner-mare-essentia-assets: 등록기(tools/mare-essentia-upload-assets.mjs)가 매니페스트 정확 해시만 인정해 Roblox 등록
+  → AssetIds.luau 자동 갱신 → 게임이 같은 키를 그대로 읽음
+```
+
+- **원경·소품**: 매니페스트 해시 = 오너 범위 등록 승인 (`ownerDirective` `2026-12-21-vibe-field-generator` / `2026-12-21-vibe-town-generator`).
+- **동물**: 매니페스트 해시 = 공개 검수 승인. 그다음 기존 AI 외형 검사(`sourceVisualContentReview`, 로컬 qwen3-vl 등)를 통과해야 등록된다. 동물은 `assets/inbox-hold/Animals`에 넣는다.
+- 게임 연결은 키 이름이 전부다. 이름을 틀리면 게임이 읽지 않는다.
+
+## 3. ChatGPT 사용법
+
+### 3-1. 원경 더 만들기
+1. GitHub → Actions → **Vibe Field Backdrops** → Run workflow.
+2. `sites` 비우면 계획 앞에서부터 `limit`개. 특정 지점은 `지점:유형[:팔레트]` (예: `naples_vesuvius:volcano:volcanic`). 유형: river_forest·coast_cliff·volcano·fields·mountain·dunes·wetland·islands·fjord·jungle·savanna·sea_far.
+3. `submit=true`면 PASS만 후보 PR(`mare-dropbox-inbox-<번호>`)로 올라가고 자동 병합·등록된다. 미리보기는 Actions 결과물(1일)에서 본다.
+
+### 3-2. 동물 더 만들기
+1. 먼저 키가 비어 있는지 확인: `AssetIds.luau`, `assets-registered.json`, `docs/ASSET_MANAGEMENT.md`의 오너 해시 목록, `assets/{animals,inbox/Animals,inbox-hold/Animals}`. **어디든 있으면 만들지 않는다(다른 작업자 원본과 경쟁 금지).**
+2. 새 종은 `tools/vibe_animal.py`의 표(`SPECIES` 헤엄 / `BIRDS` 새 / `CRUSTS` 갑각류·조개 / `QUADS` 네발)에 한 줄 추가하고, `tools/vibe_animal_stage.py`의 `NAMES`에 학명을 넣는다.
+3. Actions → **Vibe Animals** → `species`에 카드id(쉼표), `submit=true`.
+4. 로컬: `blender -b --factory-startup --python tools/vibe_animal.py -- --species zoo_dolphin --out build/animals --preview` → `python3 tools/vibe_animal_stage.py build/animals`.
+
+### 3-3. 항구 소품 더 만들기
+- Actions → **Vibe Town Props** → `items`에 `lamp:<항구|묶음>`, `stall:<항구|묶음>_stall_<품목|계열>`, `plaza:<항구|묶음>`(쉼표), `submit=true`. 미리보기는 결과물(3일).
+- 로컬:
+```
+blender -b --factory-startup --python tools/vibe_town_prop.py  -- --port venice --out build/town --preview
+blender -b --factory-startup --python tools/vibe_town_stall.py -- --asset venice_stall_glass --out build/town --preview
+blender -b --factory-startup --python tools/vibe_town_plaza.py -- --port venice --out build/town --preview
+python3 tools/vibe_town_stage.py build/town
+```
+**새로 만들기 전에 공용 묶음으로 충분한지 먼저 본다.** 항구 전용은 대표 항구(지시서 15곳)만. 새 항구는 각 파일의 표(`PORTS`, `PORT_STYLE`, 광장 분기)에 추가한다. 품목 진열은 `vibe_town_stall.py`의 `goods_for`.
+
+### 3-4. Studio 실물 확인
+- Actions → **devloop-studio** → `game=mare-essentia`, `script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json`.
+- 항구를 4단계로 지어 가로등 높이·`LampGlass`·조명 수, 가판대·광장 배치와 크기를 기록하고 근접 촬영한다(main에서 실행, 브랜치는 STALE로 거부됨).
+
+### 3-5. 하지 말 것
+- 매니페스트·`.license.json`을 손으로 고치거나 해시를 지어내지 않는다(제출 스크립트만 쓴다).
+- 예산 초과본, 미리보기를 안 본 결과, 다른 작업자가 이미 가진 키는 제출하지 않는다.
+- 동물 `SeaLifeCaptureApprovals`의 `nativeCaptureVerified`는 Studio에서 실제 포획을 확인하기 전에 채우지 않는다.
+- 생성기 소품 크기는 PortScene `importedModel`이 실측으로 맞춘다(가로등 높이 10·석등 5, 가판대 폭 6.5, 광장 폭 13). 이 값을 바꾸면 Studio로 재확인한다.
+- 건물(주택·랜드마크·공방·방앗간)은 마지막 단계다. 먼저 만들지 않는다.
+
+## 4. 현재 상태 (2026-12-21)
+- 원경: 지상 원경 자동 순환 중(3시간마다). 첫 12곳 등록 완료.
+- 동물: 11종 제작·전부 등록 — 돌고래·참치·혹등고래·노랑가오리·가넷·흰머리수리·판다·비버·갈매기·바닷가재·굴.
+- 소품: 가로등 14 등록(Studio에서 높이·조명 확인), 가판대 56·광장 14 등록, 크기 Studio 반영.
+- 공용 소품 72개(묶음 6 × 가로등·광장·가판대 10계열) 등록 — 항구 전용·문화권 것이 없을 때 자동 사용. 현재 항구 문화권 묶음은 우선 로드.
+- 나가사키 소품 0개: 원인은 검사 때 모델 로드 순서(활성 항구 아님). 검사가 로드 대기 후 빌드하도록 고쳐 석등·가판대·광장 표시 확인.
+- 확인 안 됨: 동물 게임 포획 연결(승인 장부 필요), 공용 묶음 대체(검사 `mare-town-groups.json`).
+
+## 5. 고도화 계획
+
+| 단계 | 내용 | 완료 기준 |
+|---|---|---|
+| 1 | **공용 소품으로 수 줄이기(적용됨)**: 항구 전용 → 문화권 → **문화권 묶음 6개**(west·south·levant·tropical·eastasia·japan) 순서로 찾는다(`PortScene.cultureSlot`). 가판대는 품목 116종을 **진열 계열 10개**(barrel·cloth·ceramic·metal·timber·fish·hides·curio·sack·crate, `PortScene.stallFamily`)로 묶어 `<묶음>_stall_<계열>`. 가로등 6 + 광장 6 + 가판대 60 = **72개로 181항구 전부** (항구별로 만들면 약 730개) | 등록 + Studio 3개 묶음 확인 |
+| 2 | 소품 제작 워크플로 **Vibe Town Props** (적용됨: 생성·검수·미리보기·후보 PR 제출) | 사람 실행 없이 PR·등록 |
+| 3 | 동물 확장: 나머지 부족 카드 체형 추가(파충류 SERPENT, 곤충 ARTHRO 날개, 고래류 세분), 동물 워크플로 정기 실행, 갈매기·가재·굴 외형 검사 재시도 | 부족 동물 0 |
+| 4 | 품질 고도화: 털·깃 카드 메시, 얼굴 디테일, 소품 LOD, 원경 실루엣 다양화, 자동 비교(미리보기 유사도로 쌍둥이 재생성) | 미리보기 검수 PASS율·Studio 프레임 |
+| 4-1 | **선박 강화 실물(적용됨)**: 720 완성 모델 → 공용 키트 35개(`docs/ships/grades.md` 강화 실물 키트). 다음: ★2 돛 개량(보조돛)·★5 금박/문장 키트, 조선소 건조 연출(공용 골조·비계 키트로 건조 단계 표시) | Studio 3조합 확인 |
+| 5 | 항해 배경 `Naval/voyage_<해역>_near/mid/far` (81, 선택) | 등록 |
+| 6 | **건물(마지막)**: 주택 1·2·3, 우물·시장묶음·방앗간, 공방, 랜드마크 — 모듈식 벽·지붕·창 조합 생성기 | 등록 + Studio 겹침·접지 검사 |
+| 상시 | 실패 유형 자동 수정(예산 초과→감소, 쌍둥이→재시드), Studio 실측 결과를 생성기 기본값에 반영 | 회귀 없음 |
+
+진행할 때마다 4절 상태를 갱신한다.

@@ -348,6 +348,84 @@ def blob_sha(data):
 
 
 # ---------- 모델 출처 증빙 ----------
+def owner_public_animal_review_hashes(*, historical=False):
+    """오너의 공개 반입 승인은 정확한 원본 해시만 허용한다. 등록 승인이 아니다."""
+    try:
+        with open(os.path.join(GAME, "docs", "ASSET_MANAGEMENT.md"), encoding="utf-8") as handle:
+            doc = handle.read()
+        if historical:
+            section = doc.split("<!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_BEGIN -->")[1].split(
+                "<!-- MARE_OWNER_ANIMAL_PARENT_HISTORY_END -->")[0]
+            rows = re.findall(r"(?m)^- `(Animals/[a-z0-9_-]+)` `([0-9a-f]{64})` `([0-9a-f]{40})`$", section)
+            result = {(key, digest): revision for key, digest, revision in rows}
+            return result if len(rows) == len(result) else {}
+        section = doc.split("<!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_BEGIN -->")[1].split(
+            "<!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->")[0]
+        rows = re.findall(r"(?m)^- `(Animals/[a-z0-9_-]+)` `([0-9a-f]{64})`$", section)
+        result = dict(rows) if len(rows) == len(dict(rows)) else {}
+    except (OSError, IndexError, ValueError):
+        return {}
+    # 오너 지시 2026-12-21 "모두 자동화해 사람없이": 바이브 동물 생성기가 자동 검수 PASS 로 남긴
+    # 정확 해시만 같은 공개 검수 승인으로 본다. 야생 카드 키(zoo_/am_/pac_)의 신규 원본만, 문서 승인보다 뒤.
+    for folder in ("animals", "inbox/Animals", "inbox-hold/Animals"):
+        try:
+            with open(os.path.join(GAME, "assets", folder, "vibe-animal-manifest.json"), encoding="utf-8") as handle:
+                manifest = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(manifest, dict) or manifest.get("generator") != "tools/vibe_animal.py" or not isinstance(manifest.get("files"), list):
+            continue
+        for row in manifest["files"]:
+            if not isinstance(row, dict):
+                continue
+            name, digest = row.get("file"), row.get("sha256")
+            if (not isinstance(name, str) or not re.fullmatch(r"(?:zoo|am|pac)_[a-z0-9_]+\.glb", name)
+                    or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                    or row.get("qa") != "PASS" or row.get("source") != "vibe-animal-generator"
+                    or row.get("ownerDirective") != "2026-12-21-vibe-animal-generator"
+                    or type(row.get("triangles")) is not int or not 1000 <= row["triangles"] <= 3000
+                    or type(row.get("bones")) is not int or not 1 <= row["bones"] <= 50):
+                continue
+            result.setdefault("Animals/" + name[:-4], digest)
+    return result
+
+
+def legacy_private_goat_blob_matches(kind, fn, data, proof, digest):
+    """The original private goat receipt labels the parent blob as sourceGitBlobSha1."""
+    if (kind != "Animals" or fn != "goat_v2.glb" or proof.get("license") != "CC0-1.0"
+            or proof.get("targetAssetKey") != "Animals/goat_v2"
+            or proof.get("intakeMode") != "PRIVATE_ARCHIVE_ONLY" or proof.get("derived") is not True
+            or proof.get("registrationStatus") != "HOLD_SOURCE_REVIEW"
+            or proof.get("archiveApproved") is not True or proof.get("registrationApproved") is not False
+            or owner_public_animal_review_hashes().get("Animals/goat_v2") != digest
+            or proof.get("derivedGitBlobSha1") != blob_sha(data)):
+        return False
+    parents = proof.get("originalFiles")
+    path = "roblox-games/mare-essentia/assets/inbox-hold/Animals/gobkit-free-goat.glb"
+    if not isinstance(parents, list) or len(parents) != 1 or not isinstance(parents[0], dict):
+        return False
+    parent = parents[0]
+    if (parent.get("path") != path or parent.get("repository") != "hans1177/jaewoon-games"
+            or parent.get("commit") != "71f81a2b010db10378c19f008b5be42db4af1889"
+            or parent.get("license") != "CC0-1.0"
+            or parent.get("gitBlobSha1") != proof.get("sourceGitBlobSha1")
+            or parent.get("sha256") != proof.get("sourceDerivedSha256")):
+        return False
+    try:
+        prior = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + path],
+                                        stderr=subprocess.DEVNULL, timeout=20)
+        sidecar = json.loads(subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + path + ".license.json"],
+                                                     stderr=subprocess.DEVNULL, timeout=20))
+        return (len(prior) <= MAX_MODEL and blob_sha(prior) == parent.get("gitBlobSha1")
+                and hashlib.sha256(prior).hexdigest() == parent.get("sha256")
+                and sidecar.get("downloadedBlobSha") == parent.get("gitBlobSha1")
+                and sidecar.get("sourceSha256") == parent.get("sha256")
+                and sidecar.get("license") == "CC0-1.0" and sidecar.get("commercialUseAllowed") is True
+                and sidecar.get("source") == proof.get("source"))
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError):
+        return False
+
+
 def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_processing=False):
     """원본 증빙을 보존하고 기존 검수 기록과 실제 해시를 대조한다."""
     try:
@@ -359,7 +437,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                 or (proof.get("sourceSha256") or proof.get("sha256")) != digest
                 or any(proof.get(k) is not None and proof[k] != digest for k in ("sha256", "sourceSha256"))
                 or proof.get("bytes", proof.get("sourceSizeBytes")) != len(data)
-                or (proof.get("sourceGitBlobSha1") is not None and proof["sourceGitBlobSha1"] != blob_sha(data))):
+                or (proof.get("sourceGitBlobSha1") is not None and proof["sourceGitBlobSha1"] != blob_sha(data)
+                    and not legacy_private_goat_blob_matches(kind, fn, data, proof, digest))):
             raise ValueError("MODEL_PROOF_HASH_OR_SIZE")
         if len(data) < 20 or data[:8] != b"glTF\x02\x00\x00\x00" or int.from_bytes(data[8:12], "little") != len(data):
             raise ValueError("MODEL_PROOF_GLB_HEADER")
@@ -403,8 +482,22 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                 raise ValueError("MODEL_PRIVATE_ANIMAL_GEOMETRY_INVALID")
             # 미완성 모션/재질은 가공 대상이다. 출처·권리·시각 승인값은 변경하지 않는다.
             return proof, None
-        # 비공개 보관은 등록/공개 전송 의사가 아니다. 동일 원본 증빙을 확인한 후에도 보관 상태만 유지한다.
-        if proof.get("intakeMode") == "PRIVATE_ARCHIVE_ONLY":
+        # 오너가 정확한 현재 원본을 공개 검수로 전환하도록 명시 승인했다.
+        # 외부 입력·권리 제한·다른 바이트는 절대 비공개 상태를 해제하지 않는다.
+        key = kind + "/" + fn[:-4]
+        released = (kind == "Animals" and owner_public_animal_review_hashes().get(key) == digest
+                    and proof.get("targetAssetKey") == key and proof.get("source") == "owner-directed-original-production"
+                    and proof.get("license") == "PROJECT_ORIGINAL_ART" and proof.get("projectOriginal") is True
+                    and proof.get("externalInputs") == [] and proof.get("commercialUseAllowed") is not False
+                    and proof.get("redistributionAllowed") is not False
+                    and proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "APPROVED_SOURCE_VISUAL_FIT"))
+        if released:
+            # 원래 보관 증빙과 동일한 해시를 유지한다. 공개 승인 이력만 정규화한다.
+            if proof.get("intakeMode") == "PRIVATE_ARCHIVE_ONLY":
+                proof["priorIntakeMode"] = "PRIVATE_ARCHIVE_ONLY"
+            proof.update(intakeMode="OWNER_AUTHORIZED_PUBLIC_REVIEW", publicReviewOwnerDirective="2026-12-20",
+                         commercialUseAllowed=True, redistributionAllowed=True)
+        elif proof.get("intakeMode") in ("PRIVATE_ARCHIVE_ONLY", "OWNER_AUTHORIZED_PUBLIC_REVIEW"):
             return proof, "MODEL_PRIVATE_ARCHIVE_ONLY"
         # 오너 직접 등록 승인 몬스터: 승인된 실제 원본 6종만 기존 입고를 허용한다.
         if proof.get("source") == "owner-directed-original-monster":
@@ -434,10 +527,11 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
             key = kind + "/" + fn[:-4]
             if (rule.get("enabled") is not True or rule.get("scope", {}).get("gameId") != "mare-essentia"
                     or rule.get("scope", {}).get("platform") != "ROBLOX"
-                    or kind != "Animals" or fn not in {"goat.glb", "camel.glb", "turkey.glb"}
+                    or kind != "Animals" or (fn not in {"goat.glb", "camel.glb", "turkey.glb"} and not released)
                     or proof.get("license") != "PROJECT_ORIGINAL_ART" or proof.get("targetAssetKey") != key
                     or proof.get("ownerDirective") != "2026-12-14" or proof.get("projectOriginal") is not True
-                    or proof.get("derived") is not False or proof.get("commercialUseAllowed") is not True
+                    or (proof.get("derived") is not False and not (proof.get("derived") is True and released))
+                    or proof.get("commercialUseAllowed") is not True
                     or proof.get("redistributionAllowed") is not True or proof.get("externalInputs") != []
                     or not proof.get("tool") or not proof.get("date") or proof.get("sourceSha256") != digest
                     or proof.get("sourceGitBlobSha1") != blob_sha(data) or proof.get("bytes") != len(data)
@@ -445,6 +539,83 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                     or any("roblox-games/mare-essentia/assets/" + folder + "/" + fn in blocked_paths
                            for folder in ("animals", "inbox/Animals", "inbox-hold/Animals"))):
                 raise ValueError("MODEL_PROJECT_ORIGINAL_PROOF_INVALID")
+            if proof.get("derived") is True:
+                # 기존 내부 원본을 실제 본판에서 확인한 경우만 파생 계보를 인정한다.
+                parents = proof.get("originalFiles")
+                # Older authoring receipts pin the same provenance under file/sourceSha256,
+                # or a single derivedFrom/derivedFromSha256 pair. Never infer a missing hash.
+                if parents is None and "originalFiles" not in proof:
+                    ref = proof.get("derivedFrom")
+                    if isinstance(ref, str) and re.fullmatch(r"Animals/[a-z0-9_-]+", ref):
+                        parents = [{"path": ref.removeprefix("Animals/") + ".glb",
+                                    "sha256": proof.get("derivedFromSha256")}]
+                if not isinstance(parents, list) or not parents or len(parents) > 16:
+                    return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                # Some original receipts list the parent names separately from their
+                # contemporaneous exact-hash inputs. Require both lists to agree.
+                if all(isinstance(name, str) for name in parents):
+                    inputs = proof.get("projectInternalInputs")
+                    if (not isinstance(inputs, list) or len(inputs) != len(parents)
+                            or len(set(parents)) != len(parents)
+                            or not all(isinstance(entry, dict) and isinstance(entry.get("file"), str)
+                                       and isinstance(entry.get("sha256"), str) for entry in inputs)
+                            or {entry["file"] for entry in inputs} != set(parents)):
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parents = inputs
+                allowed_parents = owner_public_animal_review_hashes()
+                historical_parents = owner_public_animal_review_hashes(historical=True)
+                hold_prefix = "roblox-games/mare-essentia/assets/inbox-hold/Animals/"
+                for parent in parents:
+                    if not isinstance(parent, dict):
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parent_path = parent.get("path", parent.get("file"))
+                    parent_hash = parent.get("sha256", parent.get("sourceSha256"))
+                    if not isinstance(parent_path, str):
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parent_name = parent_path.removeprefix(hold_prefix)
+                    if (not re.fullmatch(r"[a-z0-9_-]+\.glb", parent_name)
+                            or not isinstance(parent_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", parent_hash)
+                            or any(parent[k] != parent_path for k in ("file", "path") if k in parent)
+                            or any(parent[k] != parent_hash for k in ("sha256", "sourceSha256") if k in parent)
+                            or ("license" in parent and parent["license"] != "PROJECT_ORIGINAL_ART")
+                            or parent_hash == digest or parent_hash in blocked
+                            or any("roblox-games/mare-essentia/assets/" + folder + "/" + parent_name in blocked_paths
+                                   for folder in ("inbox-hold/Animals", "inbox/Animals", "animals"))):
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    parent_key = "Animals/" + parent_name[:-4]
+                    revision = historical_parents.get((parent_key, parent_hash))
+                    if allowed_parents.get(parent_key) != parent_hash and not revision:
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+                    # 과거 버전은 오너가 명시한 고정 Git 이력으로만 확인한다.
+                    # 새 파일의 자체 선언이나 Dropbox 백업에 의존하지 않는다.
+                    matched = False
+                    references = [("HEAD", "roblox-games/mare-essentia/assets/" + directory + "/" + parent_name)
+                                  for directory in ("inbox-hold/Animals", "inbox/Animals", "animals")]
+                    if revision:
+                        references.append((revision, hold_prefix + parent_name))
+                    for ref, base in references:
+                        try:
+                            if ref != "HEAD" and subprocess.run(
+                                    ["git", "-C", REPO, "cat-file", "-e", ref + "^{commit}"],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode:
+                                subprocess.run(["git", "-C", REPO, "fetch", "--no-tags", "--depth=1", "origin", ref],
+                                               timeout=90, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            prior = subprocess.check_output(["git", "-C", REPO, "show", ref + ":" + base], timeout=20, stderr=subprocess.DEVNULL)
+                            prior_proof = json.loads(subprocess.check_output(["git", "-C", REPO, "show", ref + ":" + base + ".license.json"], timeout=20, stderr=subprocess.DEVNULL))
+                            if (len(prior) <= 5_000_000 and hashlib.sha256(prior).hexdigest() == parent_hash
+                                    and prior_proof.get("sourceSha256") == parent_hash
+                                    and prior_proof.get("sourceGitBlobSha1") == blob_sha(prior)
+                                    and (not parent.get("gitBlobSha1") or parent["gitBlobSha1"] == blob_sha(prior))
+                                    and prior_proof.get("projectOriginal") is True and prior_proof.get("license") == "PROJECT_ORIGINAL_ART"
+                                    and prior_proof.get("externalInputs") == []):
+                                matched = True
+                                break
+                        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+                            pass
+                    if not matched:
+                        return proof, "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+            if model_container_problem(fn, data):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
             size, tag = struct.unpack_from("<II", data, 12)
             end = 20 + size
             if size % 4 or tag != 0x4e4f534a or end + 8 > len(data):
@@ -454,26 +625,43 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                 raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
             model = json.loads(data[20:end])
             triangles = 0
+            textured = 0
+            legacy_farm = fn in {"goat.glb", "camel.glb", "turkey.glb"}
             for mesh in model["meshes"]:
                 for primitive in mesh["primitives"]:
                     count = model["accessors"][primitive["indices"]]["count"]
                     material = model["materials"][primitive["material"]]
                     if (primitive.get("mode", 4) != 4 or type(count) is not int or count <= 0 or count % 3
                             or not all(k in primitive["attributes"] for k in ("JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"))
-                            or "baseColorTexture" not in material["pbrMetallicRoughness"]
-                            or "metallicRoughnessTexture" not in material["pbrMetallicRoughness"]
-                            or "normalTexture" not in material):
+                            ):
                         raise ValueError("MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID")
+                    pbr = material.get("pbrMetallicRoughness", {})
+                    mapped = all(k in pbr for k in ("baseColorTexture", "metallicRoughnessTexture")) and "normalTexture" in material
+                    if legacy_farm and not mapped:
+                        raise ValueError("MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID")
+                    if mapped:
+                        textured += count // 3
                     triangles += count // 3
             joints = len(model["skins"][0]["joints"])
             clips = {clip["name"] for clip in model["animations"]}
             required = {"Idle", "Walk", "Alert", "Idle_Look", "Flee_Start", "Threat", "Attack", "Hit", "Death"}
             required |= {"Peck", "Run"} if fn == "turkey.glb" else {"Graze", "Gallop"}
+            declared_clips = proof.get("animations", [])
+            declared_clips = {a.get("name") if isinstance(a, dict) else a for a in declared_clips}
             if (not 1000 <= triangles <= 3000 or triangles != proof.get("triangles")
-                    or not (22 if fn == "turkey.glb" else 30) <= joints <= 50 or joints != proof.get("rigBones")
-                    or not required <= clips or not model.get("images")
+                    or not (22 if fn == "turkey.glb" else 30 if legacy_farm else 1) <= joints <= 50
+                    or joints != proof.get("rigBones", proof.get("jointCount"))
+                    or (legacy_farm and not required <= clips)
+                    or (not legacy_farm and (not clips or clips != declared_clips or textured <= 0))
+                    or not model.get("images")
                     or any("uri" in x for field in ("buffers", "images") for x in model.get(field, []))):
                 raise ValueError("MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID")
+            # 기존 대상 일치 검수: 북유럽 zoo_elk는 무스(Alces alces)이며,
+            # 북미 와피티 원본의 이전 시각 승인도 이 슬롯의 등록 근거가 될 수 없다.
+            if not transfer_only and key == "Animals/zoo_elk" and any(
+                    re.search(r"cervus\s+canadensis|wapiti", str(proof.get(field, "")), re.I)
+                    for field in ("scientificIdentity", "taxon")):
+                return proof, "MODEL_TRUSTED_REVIEW_REQUIRED"
             if transfer_only:
                 return proof, None
             # 기존 본판 검수 증빙이 갱신되면 드롭박스 원본을 재전송하지 않는다.
@@ -510,7 +698,64 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False, private_proce
                 except (subprocess.SubprocessError, OSError, ValueError, TypeError, AttributeError):
                     continue
             if len(reviewed_pairs) == 1:
-                return next(iter(reviewed_pairs.values())), None
+                stored = next(iter(reviewed_pairs.values()))
+                if not released:
+                    return stored, None
+                # 신규 공개전환본은 장부의 실제 관찰 전까지 sidecar 승인 선언만으로 통과시키지 않는다.
+                # 이미 등록·사용권까지 확정된 동일 바이트는 기존 정본을 보존한다.
+                try:
+                    existing_registry = json.loads(subprocess.check_output(
+                        ["git", "-C", REPO, "show", "HEAD:roblox-games/mare-essentia/assets-registered.json"],
+                        timeout=20, stderr=subprocess.DEVNULL))["assets"].get(key, {})
+                    if (existing_registry.get("assetId") and existing_registry.get("assetType") == "Model"
+                            and existing_registry.get("usePermissionGranted") is True
+                            and existing_registry.get("sourceSha256") == digest
+                            and existing_registry.get("license") == "PROJECT_ORIGINAL_ART"):
+                        return stored, None
+                except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError):
+                    pass
+            # 같은 정본 해시와 본판 실제 로컬 시각검수 결과만 신규 승격한다.
+            if released and proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "APPROVED_SOURCE_VISUAL_FIT"):
+                try:
+                    path = "roblox-games/mare-essentia/assets/inbox-hold/Animals/" + fn
+                    original = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + path], timeout=20, stderr=subprocess.DEVNULL)
+                    receipt = subprocess.check_output(["git", "-C", REPO, "show", "HEAD:" + path + ".license.json"], timeout=20, stderr=subprocess.DEVNULL)
+                    ledger = json.loads(subprocess.check_output(["git", "-C", REPO, "show", "HEAD:roblox-games/mare-essentia/assets-wanted.json"], timeout=20, stderr=subprocess.DEVNULL))
+                    rows = [r for r in ledger.get("animalSourcePractice", {}).get("candidates", [])
+                            if r.get("projectOriginal") is True and r.get("sourceProvenanceVerified") is True and r.get("source") == path
+                            and r.get("targets") == [key] and r.get("sourceSha256") == digest
+                            and r.get("sourceProofSha256") == hashlib.sha256(receipt).hexdigest()]
+                    held_proof = json.loads(receipt)
+                    if (original != data or {k: v for k, v in held_proof.items() if k not in review_fields} != provenance
+                            or len(rows) != 1):
+                        raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
+                    row = rows[0]
+                    review = row.get("sourceVisualContentReview", {})
+                    obs = row.get("sourceVisualObservation", {})
+                    frames = review.get("frameSha256", [])
+                    if (review.get("reviewScope") != "SOURCE_REGISTRATION_ONLY"
+                            or review.get("method") != "VIBE_AGENT_VISUAL_REVIEW" or review.get("reviewer") != "vibe"
+                            or not str(review.get("provider", "")).startswith("local:")
+                            or review.get("registrationApproved") is not True or review.get("nativeRuntimeVerified") is not False
+                            or review.get("targetAssetKey") != key or review.get("sourceSha256") != digest
+                            or review.get("sourceProofSha256") != row["sourceProofSha256"]
+                            or obs.get("state") != "SOURCE_VISUAL_OBSERVED_ONLY" or obs.get("sourceMemberSha256") != digest
+                            or obs.get("targetAssetKey") != key
+                            or review.get("uncertain") is not False or obs.get("uncertain") is not False
+                            or any(review.get(k) is not True or obs.get(k) is not True for k in ("subjectMatch", "contentSafe", "silhouetteClear", "visualQuality", "historicalFit"))
+                            or any(review.get(k) != obs.get(k) for k in ("sourceRevision", "frameSha256", "responseSha256", "sourceProofSha256"))
+                            or not re.fullmatch(r"[a-f0-9]{40}", review.get("sourceRevision", ""))
+                            or not re.fullmatch(r"[a-f0-9]{64}", review.get("responseSha256", ""))
+                            or not isinstance(frames, list) or len(frames) != 3 or len(set(frames)) != 3
+                            or not all(re.fullmatch(r"[a-f0-9]{64}", h) for h in frames)):
+                        raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
+                    if proof.get("registrationStatus") == "APPROVED_SOURCE_VISUAL_FIT" and proof.get("sourceVisualContentReview") != review:
+                        raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
+                    return dict(proof, registrationStatus="APPROVED_SOURCE_VISUAL_FIT", registrationApproved=True,
+                                reviewedSha256=digest, visualQualityApproved=True, historicalFitVerified=True,
+                                sourceVisualContentReview=review), None
+                except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+                    pass
             return proof, "MODEL_TRUSTED_REVIEW_REQUIRED"
         if proof.get("license") == "PROJECT_ORIGINAL_ART":
             if (kind != "People" or not re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
@@ -1099,8 +1344,29 @@ def read_listed_bytes(src, path, limit, listed_size, listed_hash, local_source):
         return None, "INBOX_SOURCE_RECEIPT_INVALID", None
     if listed_size > limit:
         return None, "DROPBOX_RESPONSE_LIMIT", None
+    # 등록·검수 대기 원본이 이미 있으면 현재 드롭박스 목록의 크기와 콘텐츠 해시로 대조한다.
+    raw = None
+    if not local_source and path.startswith(ROOT_FOLDER + "/"):
+        parts = path[len(ROOT_FOLDER) + 1:].split("/")
+        if (len(parts) == 2 and parts[0] in MODEL_KINDS | IMAGE_KINDS
+                and re.fullmatch(r"[a-z0-9_-]+[.](?:glb|png|jpg|jpeg)(?:[.]license[.]json)?", parts[1])):
+            kind, filename = parts
+            for directory in ("inbox-hold/" + kind, "inbox/" + kind, kind.lower()):
+                candidate = os.path.join(GAME, "assets", directory, filename)
+                try:
+                    if (os.path.realpath(candidate) != os.path.abspath(candidate)
+                            or not os.path.isfile(candidate) or os.path.getsize(candidate) != listed_size):
+                        continue
+                    with open(candidate, "rb") as handle:
+                        cached = handle.read(listed_size + 1)
+                    if len(cached) == listed_size and dropbox_hash(cached) == listed_hash:
+                        raw = cached
+                        break
+                except OSError:
+                    continue
     try:
-        raw = src.download(path, limit)
+        if raw is None:
+            raw = src.download(path, limit)
     except RuntimeError as err:
         return None, str(err), None
     except OSError:
@@ -1231,7 +1497,9 @@ def main():
                         proof_entries.append(candidate)
             proof_hash = [item.get("content_hash") for item in proof_entries]
             prev = state["files"].get(path)
-            if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
+            owner_release_recheck = (model and kind == "Animals" and prev and prev.get("status") == "private_archive_only"
+                                     and owner_public_animal_review_hashes().get("Animals/" + stem) == prev.get("sha256"))
+            if prev and not owner_release_recheck and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
                     not model or (prev.get("status") in ("accepted", "already_approved", "private_archive_only") and prev.get("proof_hash") == proof_hash)):
                 if prev.get("status") != "pending_review":
                     continue
@@ -1265,6 +1533,7 @@ def main():
 
     workers = 1 if "--serial-preflight" in sys.argv else PREFLIGHT_WORKERS
     log("DROPBOX_INBOX_READ_PARALLELISM", workers)
+    public_review_staged = 0
     for context, ((result, why, digest, data_blob), listed_proof, proof_error) in ordered_preflight(inputs(), workers):
         e, path, kind, fn, stem, model, zoo_key, proof_entries, proof_hash, prev = context
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
@@ -1321,7 +1590,8 @@ def main():
                 if raw_proof is not None:
                     try:
                         checked_proof, reason = check_model_proof(kind, fn, data, raw_proof)
-                        if not reason and checked_proof != json.loads(raw_proof):
+                        if (not reason or (reason == "MODEL_TRUSTED_REVIEW_REQUIRED" and checked_proof
+                                          and checked_proof.get("publicReviewOwnerDirective") == "2026-12-20")) and checked_proof != json.loads(raw_proof):
                             raw_proof = (json.dumps(checked_proof, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
                         if (not dry and reason == "MODEL_TRUSTED_REVIEW_REQUIRED" and checked_proof
                                 and ((kind in {"Town", "Naval", "Terrain", "Castle", "Interior"}
@@ -1330,7 +1600,8 @@ def main():
                                          and checked_proof.get("registrationStatus") == "HOLD_VISUAL_FIT_QA"
                                          and not registered.get("assetId")
                                          and checked_proof.get("redistributionAllowed") is True
-                                         and checked_proof.get("intakeMode") != "PRIVATE_ARCHIVE_ONLY"))
+                                         and checked_proof.get("intakeMode") != "PRIVATE_ARCHIVE_ONLY"
+                                         and (checked_proof.get("publicReviewOwnerDirective") != "2026-12-20" or public_review_staged < 12)))
                                 and checked_proof.get("visualQualityApproved") is not True
                                 and checked_proof.get("historicalFitVerified") is not True
                                 and not checked_proof.get("reviewedSha256")
@@ -1338,22 +1609,65 @@ def main():
                                 and not checked_proof.get("productionVerified")
                                 and not checked_proof.get("actualRobloxRuntimeVerified")
                                 and data_blob not in known):
-                            # 보류본은 실행·등록 대상이 아니다. 승인 증빙이나 기존 보류본을 덮어쓰지 않는다.
+                            # 보류본은 실행·등록 대상이 아니다. 정확한 승인 계보의 미등록 보류본만 교체한다.
                             hold = os.path.join(GAME, "assets", "inbox-hold", kind)
                             candidate = os.path.join(hold, out_name)
+                            prior_pair = None
+                            proof_candidate = candidate + ".license.json"
+                            fresh_pair = not os.path.lexists(candidate) and not os.path.lexists(proof_candidate)
+                            if (kind == "Animals" and not registered.get("assetId")
+                                    and all(os.path.isfile(v) and not os.path.islink(v)
+                                            for v in (candidate, proof_candidate))):
+                                try:
+                                    with open(candidate, "rb") as handle:
+                                        prior_data = handle.read(MAX_MODEL + 1)
+                                    with open(proof_candidate, "rb") as handle:
+                                        prior_raw = handle.read(MAX_PROOF + 1)
+                                    prior = json.loads(prior_raw)
+                                    prior_digest = hashlib.sha256(prior_data).hexdigest()
+                                    target_key = kind + "/" + out_name[:-4]
+                                    parent_names = (out_name, "roblox-games/mare-essentia/assets/inbox-hold/Animals/" + out_name)
+                                    if (prior_data != data and len(prior_data) <= 5_000_000 and len(prior_raw) <= MAX_PROOF
+                                            and prior.get("targetAssetKey") == target_key
+                                            and prior.get("sourceSha256") == prior_digest
+                                            and prior.get("sourceGitBlobSha1") == blob_sha(prior_data)
+                                            and prior.get("registrationStatus") == "HOLD_VISUAL_FIT_QA"
+                                            and prior.get("registrationApproved") is False
+                                            and prior.get("visualQualityApproved") is not True
+                                            and owner_public_animal_review_hashes(historical=True).get((target_key, prior_digest))
+                                            and any(isinstance(parent, dict) and parent.get("path", parent.get("file")) in parent_names
+                                                    and parent.get("sha256", parent.get("sourceSha256")) == prior_digest
+                                                    for parent in checked_proof.get("originalFiles", []))):
+                                        prior_pair = (prior_data, prior_raw)
+                                except (OSError, ValueError, TypeError, AttributeError):
+                                    pass
                             if (os.path.realpath(hold) == os.path.abspath(hold)
-                                    and not os.path.lexists(candidate) and not os.path.lexists(candidate + ".license.json")):
+                                    and (fresh_pair or prior_pair is not None)):
                                 os.makedirs(hold, exist_ok=True)
                                 created = []
                                 try:
-                                    for target, payload in ((candidate, data), (candidate + ".license.json", raw_proof)):
-                                        with open(target, "xb") as handle:
-                                            created.append(target)
-                                            handle.write(payload)
+                                    for target, payload in ((candidate, data), (proof_candidate, raw_proof)):
+                                        if prior_pair is not None:
+                                            with open(target, "wb") as handle:
+                                                created.append(target)
+                                                handle.write(payload)
+                                        else:
+                                            with open(target, "xb") as handle:
+                                                created.append(target)
+                                                handle.write(payload)
                                 except BaseException:
-                                    for target in reversed(created):
-                                        os.remove(target)
+                                    if prior_pair is not None:
+                                        for target, payload in zip((candidate, proof_candidate), prior_pair):
+                                            with open(target, "wb") as handle:
+                                                handle.write(payload)
+                                    else:
+                                        for target in reversed(created):
+                                            os.remove(target)
                                     raise
+                                if prior_pair is not None:
+                                    log("DROPBOX_ANIMAL_SOURCE_REVIEW_REPLACED", kind + "/" + out_name, digest)
+                                if kind == "Animals" and checked_proof.get("publicReviewOwnerDirective") == "2026-12-20":
+                                    public_review_staged += 1
                                 log("DROPBOX_ANIMAL_SOURCE_REVIEW_STAGED" if kind == "Animals" else "DROPBOX_SCENERY_SOURCE_REVIEW_STAGED",
                                     kind + "/" + out_name, digest)
                     except RuntimeError:
@@ -1514,7 +1828,7 @@ def main():
                 # 실패 시 후속 후보는 계속 처리하되 자동 승인/등록 완료로 표시하지 않는다.
                 state["files"][path].update(status="recheck", reason=registrar_error)
             else:
-                state["files"][path].update(status="pending_model_proof" if kind == "People" and raw_proof is not None else "rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
+                state["files"][path].update(status="pending_model_proof" if kind in ("People", "Animals") and raw_proof is not None else "rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
             if previous_proof is not None:
                 if os.path.isfile(staged_model):
                     with open(staged_proof, "wb") as handle:

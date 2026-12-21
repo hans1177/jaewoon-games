@@ -1335,12 +1335,12 @@ return function(D)
 			stats.tavernTierBox.ids = table.clone(paid.ids)
 			if paid.payment then stats.tavernTierBox.payment = table.clone(paid.payment) end
 		end
-		-- A disconnect before opting in settles the normal crew catch in the
-		-- snapshot, not in the running attempt. Active nets are never saved;
-		-- already recalled units are already ordinary ship supplies.
+		-- A disconnect before opting in settles only the legacy normal crew catch
+		-- in the snapshot, not the new manual-only livelihood offer. Active nets
+		-- are never saved; already recalled units are already ordinary ship supplies.
 		local ship = state.ship
 		local school = state._voyageSchool
-		if school and school.stage == "offer" and school.destination == state.portId then
+		if school and not school.manualOnly and school.stage == "offer" and school.destination == state.portId then
 			ship = table.clone(ship)
 			ship.supplies = math.min(MAX_SUPPLIES, ship.supplies + school.amount)
 		end

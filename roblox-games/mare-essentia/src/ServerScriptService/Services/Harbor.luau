@@ -33,20 +33,19 @@ return function(D, S)
 	local function fishery(state, portId)
 		portId = portId or state.portId
 		local port = D.Ports.Ports[portId]
-		if not port or port.coastal == false or not table.find(port.produces, "fish") then return nil end
+		if not port or port.coastal == false then return nil end
 		local year = S.State.year(state)
 		if not D.PortEras.isOpen(portId, year) then return nil end
 		local region = D.Regions.of(port).id
 		local position = table.find(H.producesOf(port.produces, region, year), "fish")
-		if not position then return nil end
 		local level = levelAt(state, portId)
 		local effective = H.effLevel(level, S.Knowledge.techSum(state, portId))
 		local forced = S.Knowledge.disciplineOpens(state, portId, "fish")
-		local productionActive = H.role(port, region, year, effective, "fish", forced) == "produce"
+		local productionActive = position ~= nil and H.role(port, region, year, effective, "fish", forced) == "produce"
 		local minimum = 2 -- 기존 일반 항구 발전표의 첫 승급 단계
-		local required = if productionActive then minimum else math.max(minimum, H.unlockLevel(position))
+		local required = if productionActive or not position then minimum else math.max(minimum, H.unlockLevel(position))
 		return {
-			portId = portId, open = level >= minimum and productionActive,
+			portId = portId, basicOpen = true, advancedEligible = position ~= nil, open = level >= minimum and productionActive,
 			level = level, requiredLevel = required, invested = invested(state, portId),
 			nextAt = H.THRESHOLDS[required], productionActive = productionActive,
 		}

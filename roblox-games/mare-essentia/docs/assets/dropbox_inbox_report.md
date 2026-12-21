@@ -1,21 +1,20 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-17 04:16 UTC
+갱신: 2026-12-21 12:14 UTC
 
 ## 전체 대기·재검사
 
 | 종류 | 차단 사유 | 건수 |
 |---|---|---:|
-| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 52 |
-| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 11 |
-| Animals | MODEL_PROOF_HASH_OR_SIZE | 1 |
+| Animals | MODEL_PRIVATE_ARCHIVE_ONLY | 31 |
+| Animals | MODEL_PROJECT_ORIGINAL_PROOF_INVALID | 2 |
 | CardArt | ZOOLOGY_EXISTING_SOURCE_REPLACEMENT_REVIEW_REQUIRED | 6 |
-| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 80 |
+| CardArt | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED | 81 |
 | CardArt | pending_review | 180 |
 | Icons | pending_review | 3 |
 | Interior | MODEL_TRUSTED_REVIEW_REQUIRED | 13 |
 | Naval | MODEL_PARENT_RIGHTS | 3 |
-| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 31 |
+| Naval | MODEL_TRUSTED_REVIEW_REQUIRED | 14 |
 | People | MODEL_RESIDENT_REVIEW_REQUIRED | 8 |
 | Terrain | MODEL_TRUSTED_REVIEW_REQUIRED | 8 |
 | Town | MODEL_PROOF_INVALID | 1 |
@@ -26,83 +25,83 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-17T04:15Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 90개; 겹친 점 많음 5524 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T03:55Z | `/Vibe2Transfer/inbox/Naval/sea_iberian_atlantic_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 18개; 뒤집힌 면 의심 1104변; 겹친 점 많음 8717 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T03:35Z | `/Vibe2Transfer/inbox/Naval/sea_iberian_atlantic_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 43개; 겹친 점 많음 1459 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T03:35Z | `/Vibe2Transfer/inbox/Naval/sea_north_sea_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 55개; 뒤집힌 면 의심 213변; 겹친 점 많음 5511 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T03:13Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 355개; 뒤집힌 면 의심 718변; 겹친 점 많음 29442 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T03:13Z | `/Vibe2Transfer/inbox/Naval/sea_pacific_south_america_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 77개; 뒤집힌 면 의심 226변; 겹친 점 많음 6042 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T02:51Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 185개; 겹친 점 많음 4493 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T02:51Z | `/Vibe2Transfer/inbox/Naval/sea_channel_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 151개; 뒤집힌 면 의심 1416변; 겹친 점 많음 12353 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T02:12Z | `/Vibe2Transfer/inbox/Naval/sea_caribbean_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 227개; 뒤집힌 면 의심 220변; 겹친 점 많음 11905 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T01:39Z | `/Vibe2Transfer/inbox/Naval/sea_gulf_mexico_mid.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 99개; 뒤집힌 면 의심 823변; 겹친 점 많음 10179 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T01:39Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_mid.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 22개; 뒤집힌 면 의심 897변 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T01:19Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_far.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1026개; 겹친 점 많음 17123; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/wx_great_storm.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/goods_linen.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_cheese.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_wine.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/lang_manuscript_reading.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_salt_trade.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_pepper.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/ast_solar_eclipse.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/good_coffee.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/culture_oral_history.png` | 후보 반입 |  |
-| 2026-12-17T00:38Z | `/Vibe2Transfer/inbox/CardArt/bot_rice_paddy.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_reindeer.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_arctic_fox.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_albatross.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_hippo.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_bengal_tiger.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_flamingo_lake.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_camel.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_octopus.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_elephant.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_manta.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_sea_turtle.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_whale_shark.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_seahorse.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_skate.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_crane.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_cuttlefish.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/zoo_crab_hermit.png` | 동물 원화 시각 검수 대기 | ZOOLOGY_VIBE_VISUAL_REVIEW_REQUIRED |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_great_zimbabwe.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_taj_agra.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_hampi.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_sanchi.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_iron_pillar.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_borobudur.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_bagan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_malacca_fort.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_angkor.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_himeji.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_zheng_he_fleet.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_scroll_painting.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_forbidden_city.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_tenochtitlan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_chichen_itza.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_teotihuacan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_tides.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_sextant.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_viking_ship.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_swedish_iron.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_dejima.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/relic_woodblock.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_garnet.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_agate.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_zanzibar_stone.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_copper_native.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_limestone_cenote.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_pepper_vine.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_silver_ore.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_banyan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_clove_tree.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/am_aztec_calendar.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_copper_ingot.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_coconut.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/bot_mangrove.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_falun_copper.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/site_cochin_nets.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/geo_harmattan.png` | 후보 반입 |  |
-| 2026-12-17T00:09Z | `/Vibe2Transfer/inbox/CardArt/min_quartz.png` | 후보 반입 |  |
+| 2026-12-21T12:14Z | `/Vibe2Transfer/inbox/Animals/camel.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T12:14Z | `/Vibe2Transfer/inbox/Animals/turkey.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T11:55Z | `/Vibe2Transfer/inbox/Animals/zoo_elk.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T11:00Z | `/Vibe2Transfer/inbox/Animals/zoo_crab_hermit.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T06:55Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1개; 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 필수 애니 이름 없음: Walk, Attack, Hit, Death (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-21T01:09Z | `/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T01:09Z | `/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-21T00:27Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_cod.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_macaque.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/am_condor.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/am_flamingo_carib.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/am_hummingbird.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/am_toucan.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:12Z | `/Vibe2Transfer/inbox/Animals/pac_kiwi.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:12Z | `/Vibe2Transfer/inbox/Animals/zoo_albatross.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:11Z | `/Vibe2Transfer/inbox/Animals/zoo_salmon.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T15:11Z | `/Vibe2Transfer/inbox/Animals/pac_platypus.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T14:37Z | `/Vibe2Transfer/inbox/Animals/am_moose.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T14:37Z | `/Vibe2Transfer/inbox/Animals/am_macaw.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T14:10Z | `/Vibe2Transfer/inbox/Animals/pac_tasmanian_devil.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T13:50Z | `/Vibe2Transfer/inbox/Animals/zoo_sperm_whale.glb` | 후보 반입 | 경고 3: 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Idle, Walk, Attack, Hit, Death (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T13:29Z | `/Vibe2Transfer/inbox/Animals/zoo_swordfish.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T13:29Z | `/Vibe2Transfer/inbox/Animals/zoo_squid_giant.glb` | 후보 반입 | 경고 5: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 mantle_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 mantle_normal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T13:28Z | `/Vibe2Transfer/inbox/Animals/zoo_peacock.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 4개; 텍스처 PeafowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T13:28Z | `/Vibe2Transfer/inbox/Animals/zoo_ostrich.glb` | 후보 반입 | 경고 2: 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.03초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T13:28Z | `/Vibe2Transfer/inbox/Animals/zoo_polar_bear.glb` | 후보 반입 | 경고 2: 텍스처 Fur base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T13:28Z | `/Vibe2Transfer/inbox/Animals/zoo_penguin.glb` | 후보 반입 | 경고 5: 뒤집힌 면 의심 408변; 텍스처 FeatherNormal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 FeatherRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T12:59Z | `/Vibe2Transfer/inbox/Animals/zoo_orca.glb` | 후보 반입 | 경고 3: 텍스처 orca_normal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 orca_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T12:42Z | `/Vibe2Transfer/inbox/Animals/zoo_mahi.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 body_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T12:23Z | `/Vibe2Transfer/inbox/Animals/zoo_mackerel.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 mackerel_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T12:07Z | `/Vibe2Transfer/inbox/Animals/zoo_flying_fish.glb` | 후보 반입 | 경고 3: 텍스처 flying_fish_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Walk (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T11:49Z | `/Vibe2Transfer/inbox/Animals/zoo_barracuda.glb` | 후보 반입 | 경고 3: 텍스처 barracuda_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 이름이 표준이 아님(rename-bones 로 바꿈); 필수 애니 이름 없음: Walk (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T11:48Z | `/Vibe2Transfer/inbox/Animals/zoo_bengal_tiger.glb` | 후보 반입 | 경고 1: 텍스처 TigerRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T11:48Z | `/Vibe2Transfer/inbox/Animals/zoo_arctic_fox.glb` | 후보 반입 | 경고 2: 텍스처 Arctic fox winter fur 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T11:16Z | `/Vibe2Transfer/inbox/Animals/zebra.glb` | 후보 반입 | 경고 1: 텍스처 ZebraRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T11:01Z | `/Vibe2Transfer/inbox/Animals/water_buffalo.glb` | 후보 반입 | 경고 1: 텍스처 BuffaloRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T11:01Z | `/Vibe2Transfer/inbox/Animals/yak.glb` | 후보 반입 | 경고 1: 텍스처 YakRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T11:01Z | `/Vibe2Transfer/inbox/Animals/rhino.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 12개; 텍스처 RhinoRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T11:01Z | `/Vibe2Transfer/inbox/Animals/wolf.glb` | 후보 반입 | 경고 2: 텍스처 Fur base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_manatee.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_flamingo.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_frigatebird.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_seal.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_pelican.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T10:39Z | `/Vibe2Transfer/inbox/Animals/zoo_puffin.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T10:38Z | `/Vibe2Transfer/inbox/Animals/reindeer.glb` | 후보 반입 | 경고 2: 뒤집힌 면 의심 404변; 텍스처 ReindeerRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T10:38Z | `/Vibe2Transfer/inbox/Animals/quail.glb` | 후보 반입 | 경고 2: 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.17초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T10:38Z | `/Vibe2Transfer/inbox/Animals/zoo_sea_eagle.glb` | 후보 반입 | 경고 10: 떠 있는 작은 조각 52개; 텍스처 body_normal 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 head_color 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T10:16Z | `/Vibe2Transfer/inbox/Animals/brown_bear.glb` | 후보 반입 | 경고 2: 텍스처 Fur base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T10:16Z | `/Vibe2Transfer/inbox/Animals/pac_marine_iguana.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 18개; 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T10:16Z | `/Vibe2Transfer/inbox/Animals/pac_kangaroo.glb` | 후보 반입 | 경고 4: 원점이 발밑 가운데가 아님(fix 로 고침); 떠 있는 작은 조각 10개; 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T10:16Z | `/Vibe2Transfer/inbox/Animals/pac_koala.glb` | 후보 반입 | 경고 2: 텍스처 Koala fur albedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Koala roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T09:53Z | `/Vibe2Transfer/inbox/Animals/lion.glb` | 후보 반입 | 경고 1: 텍스처 LionRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T09:53Z | `/Vibe2Transfer/inbox/Animals/leopard.glb` | 후보 반입 | 경고 1: 텍스처 LeopardRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T09:37Z | `/Vibe2Transfer/inbox/Animals/am_jaguar.glb` | 후보 반입 | 경고 1: 텍스처 JaguarRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T09:37Z | `/Vibe2Transfer/inbox/Animals/zoo_walrus.glb` | 후보 반입 | 경고 3: 텍스처 walrus_basecolor 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 walrus_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러  (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T09:37Z | `/Vibe2Transfer/inbox/Animals/zoo_whale_shark.glb` | 후보 반입 | 경고 4: 뒤집힌 면 의심 132변; 텍스처 image1 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로  (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T09:37Z | `/Vibe2Transfer/inbox/Animals/am_turtle_green.glb` | 후보 반입 | 경고 4: 텍스처 shell_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 skin_rough 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 뼈 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T09:15Z | `/Vibe2Transfer/inbox/Animals/am_sloth.glb` | 후보 반입 | 경고 1: 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T08:43Z | `/Vibe2Transfer/inbox/Animals/guinea_pig.glb` | 후보 반입 | 경고 2: 뒤집힌 면 의심 495변; 텍스처 GuineaPigRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T08:43Z | `/Vibe2Transfer/inbox/Animals/cheetah.glb` | 후보 반입 | 경고 1: 텍스처 CheetahRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T08:43Z | `/Vibe2Transfer/inbox/Animals/hyena.glb` | 후보 반입 | 경고 1: 텍스처 HyenaRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T08:43Z | `/Vibe2Transfer/inbox/Animals/deer.glb` | 후보 반입 | 경고 2: 텍스처 Fur_BaseColor 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Fur_Roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T08:27Z | `/Vibe2Transfer/inbox/Animals/zoo_gannet.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-20T06:56Z | `/Vibe2Transfer/inbox/Animals/zoo_hippo.glb` | 후보 반입 | 경고 2: 텍스처 RhinoAlbedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 RhinoRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T06:56Z | `/Vibe2Transfer/inbox/Animals/zoo_komodo.glb` | 후보 반입 | 경고 2: 텍스처 image0 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T06:37Z | `/Vibe2Transfer/inbox/Animals/goat_v2.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
+| 2026-12-20T05:31Z | `/Vibe2Transfer/inbox/Animals/pac_emu.glb` | 후보 반입 | 경고 3: 뒤집힌 면 의심 236변; 텍스처 EmuRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.1초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T05:31Z | `/Vibe2Transfer/inbox/Animals/am_beaver.glb` | 후보 반입 | 경고 3: 텍스처 Beaver fur and tail 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 Beaver roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T05:03Z | `/Vibe2Transfer/inbox/Animals/pheasant.glb` | 후보 반입 | 경고 3: 원점이 발밑 가운데가 아님(fix 로 고침); 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.03초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T05:03Z | `/Vibe2Transfer/inbox/Animals/muscovy_duck.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 2개; 텍스처 MuscovyRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.03초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/goose.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 2개; 텍스처 GooseAlbedo 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 GooseRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된  (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/alpaca.glb` | 후보 반입 | 경고 1: 텍스처 AlpacaRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/guinea_fowl.glb` | 후보 반입 | 경고 2: 텍스처 GuineaFowlRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 애니 Peck: 예고 짧음(가장 빠른 순간 0.14초 < 0.45) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T04:45Z | `/Vibe2Transfer/inbox/Animals/giraffe.glb` | 후보 반입 | 경고 1: 텍스처 GiraffeRoughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T04:02Z | `/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb` | 모델 증빙·검수 대기 | MODEL_PROJECT_ORIGINAL_PROOF_INVALID |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 156개; 겹친 점 많음 3660 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-20T03:20Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_far.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 172개; 겹친 점 많음 5580 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |

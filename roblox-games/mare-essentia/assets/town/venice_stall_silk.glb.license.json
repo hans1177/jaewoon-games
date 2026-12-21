@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/venice_stall_silk",
+  "bytes": 131280,
+  "triangles": 337,
+  "sourceSha256": "e3e738664f4cd029d19182556b3f1492608251e41f54b57d3abefc784870c2eb",
+  "sha256": "e3e738664f4cd029d19182556b3f1492608251e41f54b57d3abefc784870c2eb",
+  "sourceGitBlobSha1": "2da283cbe2158882f4311a297f9200336c3b2403",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "venice",
+    "style": "med",
+    "good": "silk"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 337,
+    "bytes": 131280
+  }
+}

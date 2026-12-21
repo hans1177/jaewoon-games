@@ -112,7 +112,8 @@ return function(D, S)
 
 		view.captain = S.Intro.viewOf(state)
 		if D.MareWardrobe then
-			view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe)
+			view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe,
+				state.nationId == "spain" and state.portId == D.Ports.Nations.spain.startPort)
 			view.wardrobeAccessory = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId)
 		end
 		local og = state.origin and D.Specialties.OriginById[state.origin]

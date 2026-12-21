@@ -55,6 +55,11 @@ return function(D)
 		if not finite(animal) or animal == 0 or animal % 1 ~= 0 or animal ~= proof.assetId
 			or not finite(terrain) or terrain == 0 or terrain % 1 ~= 0 or terrain ~= proof.terrainAssetId then return nil end
 		-- This is a read-only native/provider check, never a launch or payment.
+		if D.AnimalRegisteredProof then
+			local receipt = D.AnimalRegisteredProof[animalKey]
+			if not receipt or receipt.assetId ~= animal or receipt.sourceSha256 ~= proof.sourceSha256
+				or receipt.usePermissionGranted ~= true then return nil end
+		end
 		local ok, ready = pcall(host.ready, profile.siteId, profile.sceneId, animalKey, animal, terrainKey, terrain)
 		return if ok and ready == true then host else nil
 	end

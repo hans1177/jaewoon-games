@@ -77,7 +77,7 @@ on:
         required: false
         default: false
       wardrobe_prepare:
-        description: 'GitHub 제공 실행기의 Blender로 공식 신체·의상 케이지와 기존 19종의 비공개 정렬 측정 (등록·게시 없음)'
+        description: 'GitHub 리눅스 Blender로 기존 주민 복장·헤어·악세서리 비공개 실측 (등록·게시 없음)'
         type: boolean
         required: false
         default: false
@@ -110,13 +110,16 @@ jobs:
       github.repository == 'hans1177/jaewoon-games' &&
       github.ref == 'refs/heads/main' &&
       github.actor == 'hans1177' && github.triggering_actor == 'hans1177' &&
-      ((github.event_name == 'workflow_dispatch' && inputs.asset_prepare != '' && inputs.wardrobe_prepare != true &&
+      ((github.event_name == 'workflow_dispatch' &&
+        ((inputs.asset_prepare != '' && inputs.wardrobe_prepare != true) ||
+         (inputs.asset_prepare == '' && inputs.wardrobe_prepare == true)) &&
         inputs.studio_regrant != true && inputs.studio_reregister != true &&
         inputs.register_v5 != true && inputs.upgrade_cargo_quality != true &&
         inputs.animal_preview != true && inputs.scheduled_recovery != true &&
         inputs.publish_after_register != true) ||
        (github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *'))
     env:
+      MARE_RESIDENT_PREPARE: ${{ github.event_name == 'workflow_dispatch' && inputs.wardrobe_prepare == true }}
       MARE_ASSET_PREPARE: ${{ inputs.asset_prepare }}
       MARE_ASSET_AUTO: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *' }}
     permissions:
@@ -174,9 +177,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_DIRECTORY_FAILED' }
           "WARDROBE_PRIVATE=$private" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       - name: Create storage readiness marker without asset data
+        if: ${{ env.MARE_RESIDENT_PREPARE != 'true' }}
         shell: bash
         run: printf 'mare-vibe-artifact-storage-v1\n' > "$RUNNER_TEMP/mare-vibe-storage-ready.txt"
       - name: Connect candidate storage before any preparation
+        if: ${{ env.MARE_RESIDENT_PREPARE != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: mare-vibe-storage-ready
@@ -210,6 +215,23 @@ jobs:
           sparse-checkout: |
             .vibe2/experience.json
           sparse-checkout-cone-mode: false
+      - name: Measure registered resident wardrobe in private runner storage
+        if: ${{ env.MARE_RESIDENT_PREPARE == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=0
+          "$VIBE2_BLENDER_BINARY" --background --factory-startup --disable-autoexec --python-exit-code 1 \
+            --python roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py -- \
+            --resident-inventory --private-output "$WARDROBE_PRIVATE/resident" \
+            --learning-root "$GITHUB_WORKSPACE/wardrobe-learning" >"$WARDROBE_PRIVATE/resident-blender.log" 2>&1 || code=$?
+          if [[ -f "$WARDROBE_PRIVATE/resident/resident-fit-inventory.json" ]]; then
+            sed -nE '/^MARE_RESIDENT_FIT_(INVENTORY|RECOVERY)=\{[a-zA-Z0-9_",: {}-]+\}$/p' "$WARDROBE_PRIVATE/resident-blender.log"
+          else
+            echo 'MARE_RESIDENT_FIT_OUTPUT_MISSING'
+            exit 1
+          fi
+          exit "$code"
       # Official-reference cage mode stays on hold; its source/derivative redistribution is separate.
       - name: Fetch selected existing assets with their original receipts
         if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
@@ -566,6 +588,7 @@ jobs:
           '@ | python3 -I -B -
           if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_FAILED' }
       - name: Stage only permitted candidate models and a minimal public summary
+        if: ${{ env.MARE_RESIDENT_PREPARE != 'true' }}
         id: stage_public_candidate
         shell: bash
         run: |
@@ -607,6 +630,7 @@ jobs:
           print('MARE_PUBLIC_CANDIDATES='+str(len(out)),flush=True)
           PY
       - name: Store public review candidates in GitHub Actions
+        if: ${{ env.MARE_RESIDENT_PREPARE != 'true' }}
         id: store_public_candidate
         uses: actions/upload-artifact@v4
         with:
@@ -704,7 +728,7 @@ jobs:
               exit 0
             fi
           done
-          if ! changed="$(git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py .github/workflows/owner-mare-essentia-assets.yml)"; then
+          if ! changed="$(git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py tools/mare-essentia-upload-assets.mjs .github/workflows/owner-mare-essentia-assets.yml)"; then
             echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
             exit 0
           fi
@@ -1934,18 +1958,9 @@ jobs:
             fi
             python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Monsters --prefix="$name.glb"
           done
-          # 기존 가축 원본 승격: 검수 완료 쌍만 처리한다.
-          for name in goat camel turkey; do
-            src="roblox-games/mare-essentia/assets/inbox/Animals/$name.glb"
-            dest="roblox-games/mare-essentia/assets/animals/$name.glb"
-            [[ -f "$src" && -f "$src.license.json" ]] || continue
-            jq -e '.source=="owner-directed-original-production" and .registrationStatus=="APPROVED_SOURCE_VISUAL_FIT"' "$src.license.json" >/dev/null || continue
-            if [[ -e "$dest" || -e "$dest.license.json" ]]; then
-              cmp -s "$src" "$dest" && cmp -s "$src.license.json" "$dest.license.json" || { echo "::error::MARE_ANIMAL_DESTINATION_CONFLICT:$name"; exit 1; }
-              continue
-            fi
-            python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Animals --prefix="$name.glb"
-          done
+          # 승인된 동물을 한 번에 승격한다. 기존 검수·중복·해시 조건은 그대로,
+          # 개별 거부는 inbox에 유지하고 다른 동물과 항구 등록을 중단하지 않는다.
+          python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Animals --allow-partial
           python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Town --port-assets --allow-partial
           if compgen -G 'roblox-games/mare-essentia/assets/inbox/Terrain/veg_*.glb' >/dev/null; then
             python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Terrain --prefix=veg_
@@ -2212,11 +2227,15 @@ jobs:
             --background --factory-startup --disable-autoexec --python-exit-code 1 \
             --python-expr 'import bpy, numpy, os; bpy.ops.wm.read_factory_settings(use_empty=True); assert "FINISHED" in bpy.ops.import_scene.gltf(filepath=os.path.join(os.environ["HOME"], "probe.gltf")); assert any(o.type == "MESH" for o in bpy.data.objects); print("MARE_BLENDER_GLTF_PREFLIGHT=PASS")'
 
-      # [항구 시각검수] 기존 무료 CPU 모델 준비기를 동일 실행기에서 사용한다.
-      # 로컬 승인된 자체 제작 항구 모델만 대상이며 무료 외부 원본 검수 경로는 변경하지 않는다.
+      # [동물·항구 시각검수] 기존 무료 CPU 모델 준비기를 동일 실행기에서 재사용한다.
+      # 동물 관찰은 기존 로컬 추론 오너 동의가 있고 앞선 준비 모델이 없을 때만 준비한다.
       - name: Select pending derived port visual review
         id: port_vision_needed
         if: ${{ always() && steps.blender_preview.outcome == 'success' && steps.source_persist.outcome == 'success' && github.event.repository.visibility == 'public' && inputs.studio_reregister != true }}
+        env:
+          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL: ${{ steps.dropbox_zoology_vision_ready.outputs.model }}
         shell: bash
         run: |
           set -euo pipefail
@@ -2225,10 +2244,17 @@ jobs:
           root = pathlib.Path("roblox-games/mare-essentia")
           registry = json.loads((root / "assets-registered.json").read_text())["assets"]
           ledger = json.loads((root / "assets-wanted.json").read_text())
+          animal_audit = ledger.get("animalSourcePractice", {})
           approved = {(row.get("sceneKind"),row["name"]): row.get("sourceVisualContentReview", {})
-                      for row in ledger.get("animalSourcePractice", {}).get("sceneCandidates", [])
+                      for row in animal_audit.get("sceneCandidates", [])
                       if row.get("derivedPortModel") is True}
-          needed = False
+          # 이전 렌더는 모델 준비 여부에만 사용한다. 실제 관찰은 이번 렌더의 해시 검증을 그대로 거친다.
+          needed = (os.environ.get("MARE_ANIMAL_PREVIEW") == "true"
+                    and os.environ.get("VIBE2_LOCAL_AI_OWNER_APPROVED") == "true"
+                    and not os.environ.get("VIBE2_VISION_MODEL", "").strip()
+                    and os.environ.get("MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL") != "qwen3-vl:2b-instruct"
+                    and any(row.get("projectOriginal") is True or row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW"
+                            for row in animal_audit.get("candidates", [])))
           for kind in ("Town", "Naval"):
               for folder in ("inbox-hold", "inbox"):
                   for file in (root / "assets" / folder / kind).glob("*.glb.license.json"):
@@ -2281,7 +2307,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags | jq -e 'any(.models[]?; .name == "qwen3-vl:2b-instruct")' >/dev/null
+          curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:11434/api/tags \
+            | jq -e 'any(.models[]?; .name == "qwen3-vl:2b-instruct")' >/dev/null
+          curl --noproxy '*' -fsS --max-time 5 -H 'Content-Type: application/json' \
+            --data '{"model":"qwen3-vl:2b-instruct"}' http://127.0.0.1:11434/api/show \
+            | jq -e '(.capabilities | index("vision")) != null' >/dev/null
           echo "model=qwen3-vl:2b-instruct" >> "$GITHUB_OUTPUT"
           echo "MARE_PORT_LOCAL_VISION_READY=qwen3-vl:2b-instruct"
 
@@ -2292,7 +2322,7 @@ jobs:
           MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}
           MARE_SOURCE_PERSIST_OUTCOME: ${{ steps.source_persist.outcome }}
           MARE_DERIVED_PORT_VISION_MODEL: ${{ steps.port_vision_ready.outputs.model }}
-          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL || steps.dropbox_zoology_vision_ready.outputs.model || steps.port_vision_ready.outputs.model }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
           VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED }}
           GEMINI_API_KEY: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED == 'YES' && secrets.GEMINI_API_KEY || '' }}
@@ -2487,8 +2517,19 @@ jobs:
               fi
             done
           fi
-          for f in "${london_files[@]}" "${monster_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
-            if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau ]]; then continue; fi
+          project_animal_files=()
+          if [[ "$MARE_ASSET_OUTCOME" == "success" ]]; then
+            for f in "$asset_root"/animals/*.glb; do
+              [[ -f "$f" && -f "$f.license.json" ]] || continue
+              jq -e '.source=="owner-directed-original-production" and .registrationStatus=="APPROVED_SOURCE_VISUAL_FIT"' "$f.license.json" >/dev/null || continue
+              name="${f##*/}"; name="${name%.glb}"
+              digest="$(sha256sum "$f" | cut -d' ' -f1)"
+              jq -e --arg key "Animals/$name" --arg digest "$digest" --arg source "$f" '.assets[$key] | .assetType=="Model" and .license=="PROJECT_ORIGINAL_ART" and .sourceSha256==$digest and .source==$source and .usePermissionGranted==true and (.assetId|tostring|test("^[1-9][0-9]*$"))' roblox-games/mare-essentia/assets-registered.json >/dev/null || continue
+              project_animal_files+=("$f" "$f.license.json")
+            done
+          fi
+          for f in "${london_files[@]}" "${monster_files[@]}" "${project_animal_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
+            if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau ]]; then continue; fi
             # 승인 장부는 시각 검수 단계가 정상 종료한 경우만 저장한다.
             if [[ "$f" == "$asset_root"/APPROVED_IMAGES.json && "$MARE_IMAGE_REVIEW_OUTCOME" != "success" ]]; then continue; fi
             if [[ ( "$f" == roblox-games/mare-essentia/assets/naval/nau-source.glb || "$f" == roblox-games/mare-essentia/assets/naval/nau-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/rowboat-source.glb || "$f" == roblox-games/mare-essentia/assets/naval/jahazi-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/kotia-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/mtepe-custom.glb* ) && ( "${MARE_ASSET_OUTCOME}" != "success" || "${MARE_NAU_CHECK_OUTCOME}" != "success" ) ]]; then
@@ -2550,7 +2591,7 @@ jobs:
           PYTOWN
             fi
             # [발견물] 실제 원본과 로블록스 번호·Universe 사용권을 모두 대조한다.
-            if [[ "$f" == "$asset_root"/animals/@(discovery_*|goat|camel|turkey).glb* ]]; then
+            if [[ "$f" == "$asset_root"/animals/*.glb* ]]; then
               if [[ ! -e "$f" ]]; then continue; fi
               if [[ "${MARE_ASSET_OUTCOME}" != "success" ]]; then
                 echo "SKIP_UNVERIFIED_DISCOVERY_MODEL $f"
@@ -2642,8 +2683,9 @@ jobs:
           # 자체 제작 가축도 기존 원본 정리 목록을 사용한다. 번호와 사용권이 반영된 쌍만 정리한다.
           animal_files=()
           if [[ "${MARE_ASSET_OUTCOME}" == "success" ]]; then
-            for name in goat camel turkey; do
-              dest="$asset_root/animals/$name.glb"
+            for dest in "$asset_root"/animals/*.glb; do
+              [[ -f "$dest" ]] || continue
+              name="${dest##*/}"; name="${name%.glb}"
               src="$asset_root/inbox/Animals/$name.glb"
               git ls-files --error-unmatch "$src" >/dev/null 2>&1 || continue
               [[ -f "$dest" && -f "$dest.license.json" ]] || continue
@@ -2695,9 +2737,10 @@ jobs:
           registry=roblox-games/mare-essentia/assets-registered.json
           ids=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau
           card_art_proof=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau
+          animal_proof=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau
           changed=false
-          if [[ "$MARE_ASSET_OUTCOME" == "success" ]] && ! git diff --quiet HEAD -- "$registry" "$ids" "$card_art_proof"; then
-            for f in "$registry" "$ids" "$card_art_proof"; do
+          if [[ "$MARE_ASSET_OUTCOME" == "success" ]] && ! git diff --quiet HEAD -- "$registry" "$ids" "$card_art_proof" "$animal_proof"; then
+            for f in "$registry" "$ids" "$card_art_proof" "$animal_proof"; do
               actual="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=main" --jq .sha)"
               expected="$(git hash-object "$f")"
               if [[ "$actual" != "$expected" ]]; then

@@ -8876,16 +8876,29 @@ function FieldScene.start(opts)
 	comboLabel.Position = UDim2.fromScale(0.5, 0.27)
 	comboLabel.Size = UDim2.new(0.82, 0, 0, math.min(112, math.floor(workspace.CurrentCamera.ViewportSize.Y * 0.18)))
 	comboLabel.Font = Enum.Font.Bangers
+	comboLabel.Rotation = 0
 	comboLabel.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)
 	comboLabel.TextStrokeTransparency = 1
 	comboLabel.TextTransparency = 1
 	comboLabel.Active = false
 	comboLabel.ZIndex = 29
 	comboLabel.Visible = false
+	-- 기존 연타 속도만 같은 중앙 HUD 안에 표시한다. 추가 배경/원형 장식이나 독립 연출은 만들지 않는다.
+	pl.comboInfo = label(comboLabel, "", 14, Color3.fromRGB(255, 238, 205))
+	pl.comboInfo.Name = "FieldHitStreakSpeed"
+	pl.comboInfo.Font = Enum.Font.GothamBlack
+	pl.comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
+	pl.comboInfo.Position = UDim2.new(0.5, 0, 1, 9)
+	pl.comboInfo.Size = UDim2.new(1, 0, 0, 18)
+	pl.comboInfo.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)
+	pl.comboInfo.TextStrokeTransparency = 0.15
+	pl.comboInfo.Active = false
+	pl.comboInfo.ZIndex = 29
+	pl.comboInfo.Visible = false
 	local comboPopScale = Instance.new("UIScale")
 	comboPopScale.Parent = comboLabel
 	local comboToken, comboTween, comboPopTween = 0, nil, nil
-	local function showCombo(text: string, milestone: boolean?, accent: Color3?)
+	local function showCombo(text: string, milestone: boolean?, accent: Color3?, pace: number?)
 		if finished or not comboLabel.Parent then return end
 		comboToken += 1
 		local token = comboToken
@@ -8898,6 +8911,9 @@ function FieldScene.start(opts)
 		comboLabel.Text = text
 		local targetSize = math.min(size, math.max(12, math.floor(viewport.X * 0.80 / math.max(1, utf8.len(text) or #text))))
 		comboLabel.TextSize = targetSize
+		pl.comboInfo.TextSize = math.clamp(math.floor(viewport.Y * 0.04), 12, 18)
+		pl.comboInfo.Visible = pace ~= nil
+		pl.comboInfo.Text = if pace ~= nil then string.format("초당 %.1f타", pace) else ""
 		comboLabel.TextColor3 = accent or Color3.fromRGB(255, 226, 112)
 		comboLabel.TextTransparency, comboLabel.TextStrokeTransparency = 0, 0.15
 		comboLabel.Visible = true
@@ -8907,6 +8923,7 @@ function FieldScene.start(opts)
 		comboPopTween:Play()
 		task.delay(if milestone then 0.75 else 0.43, function()
 			if finished or comboToken ~= token or not comboLabel.Parent then return end
+			pl.comboInfo.Visible = false
 			comboTween = TweenService:Create(comboLabel, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.fromScale(0.5, centerY - 0.045),
 			})
@@ -8960,6 +8977,7 @@ function FieldScene.start(opts)
 		if streakN <= 0 then return end
 		local ended = streakN
 		streakN = 0
+		pl.comboInfo.Visible = false
 		pl.autoNormalHits = 0
 		refreshAutoHitPips()
 		streakRecordShown = false
@@ -9495,7 +9513,7 @@ function FieldScene.start(opts)
 					if isRecord then sfx("sfx_card_ring", 0.52, 1.24) end
 				end
 				if streakN >= 2 then
-					showCombo(string.format("%d연타!", streakN), streakN % 5 == 0, accent)
+					showCombo(string.format("%d연타!", streakN), streakN % 5 == 0, accent, pace)
 				end
 			end
 		end

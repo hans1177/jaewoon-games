@@ -98,6 +98,23 @@ PY
      ! grep -Evq '^roblox-games/mare-essentia/(assets/(cardart/[a-zA-Z0-9_-]+\.(png|jpe?g)(\.license\.json)?|APPROVED_IMAGES\.json|SOURCES\.md|dropbox-imported\.json)|docs/assets/dropbox_inbox_report\.md)$' "$scope_file"; then
     qa_scope=asset_registration
   fi
+  # 보류 동물 원본의 기존 모델·증빙 쌍과 자산 지시서만 수정한 PR은 기존 자산 등록 검사로 분류한다.
+  # 워크플로가 검증한 수정(M) 파일 목록만 사용한다. 혼합·누락·신규·삭제는 기존 전체 범위로 남긴다.
+  if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
+     grep -Fxq 'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md' "$scope_file" &&
+     grep -Eq '^roblox-games/mare-essentia/assets/inbox-hold/Animals/[a-zA-Z0-9_-]+\.glb$' "$scope_file" &&
+     ! grep -Evq '^roblox-games/mare-essentia/(assets/inbox-hold/Animals/[a-zA-Z0-9_-]+\.glb(\.license\.json)?|docs/ASSET_MANAGEMENT\.md)$' "$scope_file"; then
+    held_pairs_only=1
+    while IFS= read -r changed || [[ -n "$changed" ]]; do
+      case "$changed" in
+        *.glb)
+          grep -Fxq -- "$changed.license.json" "$scope_file" || { held_pairs_only=0; break; };;
+        *.glb.license.json)
+          grep -Fxq -- "${changed%.license.json}" "$scope_file" || { held_pairs_only=0; break; };;
+      esac
+    done < "$scope_file"
+    if (( held_pairs_only )); then qa_scope=asset_registration; fi
+  fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
   # 등록 회귀·색상·저장·타입·전투·주민·항구 스모크 검사는 유지한다.
   if [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/assets-wanted.json ]]; then
@@ -211,7 +228,7 @@ cp "$ROOT"/src/ReplicatedStorage/Shared/*.luau "$TMP/Shared/"
 cp "$ROOT"/src/ServerScriptService/Services/*.luau "$TMP/Services/"
 cp "$ROOT"/tests/*.luau "$TMP/"
 # Roblox 엔진 전용 장면과 카드 UI는 CLI 타입 검사 대상에서 제외한다.
-rm -f "$TMP"/Shared/PortScene.luau "$TMP"/Shared/VoyageScene.luau "$TMP"/Shared/FieldScene.luau "$TMP"/Shared/CommonVFX.luau "$TMP"/Shared/CommonMotion.luau "$TMP"/Shared/FieldMotion.luau "$TMP"/Shared/FieldMonsterVisual.luau "$TMP"/Shared/Pose.luau "$TMP"/Shared/Flags.luau "$TMP"/Shared/NavalBattle.luau "$TMP"/Shared/Sfx.luau "$TMP"/Shared/CardGallery.luau "$TMP"/Shared/DeckBuilder.luau "$TMP"/Shared/PortCultures.luau "$TMP"/Shared/CardSymbols.luau "$TMP"/Shared/CardTheme.luau "$TMP"/Shared/DiscoveryStage.luau "$TMP"/Shared/PlacementOverrides.luau "$TMP"/Shared/BattleButtonFx.luau "$TMP"/Shared/DevChecks.luau
+rm -f "$TMP"/Shared/PortScene.luau "$TMP"/Shared/VoyageScene.luau "$TMP"/Shared/FieldScene.luau "$TMP"/Shared/CommonVFX.luau "$TMP"/Shared/CommonMotion.luau "$TMP"/Shared/FieldMotion.luau "$TMP"/Shared/FieldMonsterVisual.luau "$TMP"/Shared/Pose.luau "$TMP"/Shared/Flags.luau "$TMP"/Shared/NavalBattle.luau "$TMP"/Shared/Sfx.luau "$TMP"/Shared/CardGallery.luau "$TMP"/Shared/DeckBuilder.luau "$TMP"/Shared/PortCultures.luau "$TMP"/Shared/CardSymbols.luau "$TMP"/Shared/CardTheme.luau "$TMP"/Shared/DiscoveryStage.luau "$TMP"/Shared/PlacementOverrides.luau "$TMP"/Shared/BattleButtonFx.luau "$TMP"/Shared/DevChecks.luau "$TMP"/Shared/ShipRefitMount.luau
 
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$TMP"/Shared/*.luau "$TMP"/Services/*.luau
 

@@ -1,0 +1,123 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Jaewoon Games / ChatGPT original modeling",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "targetAssetKey": "Animals/zoo_mahi",
+  "date": "2026-12-18",
+  "tool": "Blender 4.3-compatible Python modeling, hand-authored loft topology, original procedural PBR textures; Blender glTF exporter",
+  "scientificIdentity": "Coryphaena hippurus (adult male common dolphinfish)",
+  "referenceOnly": [
+    "https://www.fisheries.noaa.gov/species/atlantic-mahi-mahi"
+  ],
+  "sourceSha256": "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637",
+  "sourceGitBlobSha1": "384ed1b614742a51b5a62ddbc32aff56a0e4fc05",
+  "sha256": "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637",
+  "bytes": 3674292,
+  "triangles": 2572,
+  "jointCount": 10,
+  "weightedVertices": 1567,
+  "animationCount": 5,
+  "animations": [
+    {
+      "name": "Cruise",
+      "durationSeconds": 1.0333,
+      "channels": 30
+    },
+    {
+      "name": "Burst",
+      "durationSeconds": 0.5667,
+      "channels": 30
+    },
+    {
+      "name": "TurnLeft",
+      "durationSeconds": 1.1667,
+      "channels": 30
+    },
+    {
+      "name": "TurnRight",
+      "durationSeconds": 1.1667,
+      "channels": 30
+    },
+    {
+      "name": "SurfaceGlide",
+      "durationSeconds": 1.4333,
+      "channels": 30
+    }
+  ],
+  "embeddedPbrMaps": [
+    {
+      "name": "body_normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "e815152b1e0220ae66fd49f2b9fc01d0f16460b144a66a1cc3b8579e6f31fff6"
+    },
+    {
+      "name": "body_color",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "ae64f84a84d8bdce5770000c6175956e46dac709526b74fcd5758856ba39bae6"
+    },
+    {
+      "name": "body_roughness",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "50eea0332336b75e215e658f344b53bc494becb002de10f454305506449f06ef"
+    },
+    {
+      "name": "dorsal_color",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "384e1489aea05f8c86db48c7438c319109c817f57b6173fcc5302084e47ef675"
+    }
+  ],
+  "visualReview": "Blender original still preview inspected: adult male blunt forehead, compressed elongated body, long continuous blue dorsal rays, golden flank with blue spots, paired pectoral and pelvic fins, forked tail. Roblox native import, motion and in-game placement not reviewed.",
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "registrationApproved": true,
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "note": "Original source intake only; no registration approval or asset ID claimed.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "reviewedSha256": "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_mahi",
+    "sourceSha256": "196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637",
+    "sourceProofSha256": "94017f0b27b4b7a68203aa06d7428ca18c4c9d904b9fe8a5f689d1eef4486bc0",
+    "sourceRevision": "9c791b8b432a39e4b3f9e997fc95252a849030c0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "3684bca43d7b5142af028d1955c59d6d926ec0b69259ef1e8ab3db560bb5d546",
+      "f1286217ba7a1dc2605a92a95e066007e2fa2b2625336c8570b2b250a11f651b",
+      "5617ccc4b3a9529745049096218319394d0985b5004bc6407c83598ea1b7936b"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

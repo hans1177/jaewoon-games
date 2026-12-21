@@ -50,6 +50,12 @@
         "$path": "src/ServerScriptService"
       }
     },
+    "Players": {
+      "$className": "Players",
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
@@ -59,7 +65,8 @@
         }
       },
       "$properties": {
-        "AvatarJointUpgrade": "Enabled"
+        "AvatarJointUpgrade": "Enabled",
+        "LoadCharacterAppearance": false
       }
     },
     "StarterGui": {

@@ -931,6 +931,17 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		if axis < 0.01 then error("빈 모델") end
 		-- 야자나무는 잎이 넓어 가로 기준으로 줄이면 줄기가 뒤틀려 보인다: 높이 기준으로 맞춘다.
 		local ratio = desiredSize * (if isPalm then 1.5 else 1) / axis
+		-- [바이브 도시 소품 실측] 생성기 원본은 지시서(port_asset_prompts.csv) 스터드 크기로 만든다.
+		-- 가는 가로등을 바닥 폭으로 맞추면 수십 스터드로 커지므로 이 세 종류만 원래 비율의 목표 크기로 맞춘다.
+		if kind == "Town" then
+			if string.match(asset, "_street_lamp$") and m:FindFirstChild("LampGlass", true) and ext.Y > 0.01 then
+				ratio = (if ext.Y < axis * 3 then 5 else 10) / ext.Y   -- 땅딸막한 석등은 5, 기둥형은 10
+			elseif string.find(asset, "_stall_", 1, true) and m:FindFirstChild("Stall", true) then
+				ratio = 6.5 / axis   -- 공방 앞 한 칸(기존 소품 3.2) 자리: 실측 8은 벽을 파고들어 6.5로 맞춤
+			elseif string.match(asset, "_plaza_center$") and m:FindFirstChild("Plaza", true) then
+				ratio = 13 / axis   -- 광장 슬롯 주변 건물·울타리와 겹치지 않는 폭 (Studio 실측: 18은 암스테르담 탑과 겹침)
+			end
+		end
 		-- [실제 Studio 경고 복구] 원경의 비충돌 절벽·언덕은 수입 원본 단위가 커도/작아도 목표 폭으로 보정한다.
 		-- 181개 항구가 사용하는 기존 Terrain·Castle 원본만 대상으로 하고 일반 시설·배·충돌 모델의 제한은 그대로 둔다.
 		local distantBackdrop = not solid and (desiredSize >= 80 and (kind == "Terrain" or kind == "Castle")
@@ -1094,6 +1105,30 @@ end
 
 -- [문화권 공통 대체 · 2026-11-28] 항구 전용 <항구>_<슬롯> 이 없으면 같은 문화권 공통 <문화권>_<슬롯> 을 쓴다.
 -- 주택·가로등·우물·시장·방앗간·광장·공방·가판대만. 대표 경관(landmark)은 다른 곳 것을 쓰지 않는다(사칭 금지).
+-- [소품 수 줄이기] 항구 전용 → 문화권 → 문화권 묶음(6, PortCultures.PROP_GROUP) 순서로 같은 슬롯을 찾는다.
+-- 가판대는 품목(116종)을 진열 계열(10종)로 묶어 묶음 × 계열 60개로 181항구 전부를 덮는다.
+local STALL_FAMILY_WORDS = {
+	{ "barrel", { "wine", "beer", "rum", "sake", "oil" } },
+	{ "cloth", { "silk", "cloth", "cotton", "wool", "linen", "carpet", "dye", "indigo" } },
+	{ "ceramic", { "porcelain", "glass", "lacquer" } },
+	{ "metal", { "tin", "silver", "copper", "iron", "gold", "coin", "smelt", "gunpowder" } },
+	{ "timber", { "timber", "wood", "mahogany", "ebony", "brazilwood", "camphor", "plank" } },
+	{ "fish", { "fish", "whale" } },
+	{ "hides", { "leather", "fur", "seal", "feather" } },
+	{ "curio", { "amber", "pearl", "coral", "ivory", "gem", "jade", "jewel", "marble", "perfume", "incense", "kauri", "resin", "gum" } },
+	{ "sack", { "spice", "pepper", "clove", "coffee", "cocoa", "rice", "salt", "sugar", "maize", "date", "raisin", "nutmeg",
+		"saffron", "guano", "nitrate", "fertilizer", "cochineal", "tea", "cinnamon", "vanilla", "ginseng", "medicine", "olive", "cheese" } },
+}
+local function stallFamily(good: string): string
+	for _, row in STALL_FAMILY_WORDS do
+		for _, word in row[2] do
+			if string.find(good, word, 1, true) then return row[1] end
+		end
+	end
+	return "crate"
+end
+PortScene.stallFamily = stallFamily
+
 function PortScene.cultureSlot(name: string?): string?
 	if not name or AssetIds["Town/" .. name] or not scenePortId then return name end
 	local prefix = scenePortId .. "_"
@@ -1102,6 +1137,12 @@ function PortScene.cultureSlot(name: string?): string?
 	if string.find(slot, "landmark", 1, true) then return name end
 	local alt = tostring(currentKey) .. "_" .. slot
 	if AssetIds["Town/" .. alt] then return alt end
+	local group = Cultures.PROP_GROUP[tostring(currentKey)]
+	if group then
+		local groupSlot = if string.sub(slot, 1, 6) == "stall_" then "stall_" .. stallFamily(string.sub(slot, 7)) else slot
+		local shared = group .. "_" .. groupSlot
+		if AssetIds["Town/" .. shared] then return shared end
+	end
 	-- 기존 문화권 대체도 없을 때만 원본 수급 대상. 게임 배치 동작은 그대로 유지한다.
 	if RunService:IsStudio() then sceneMissingTownSlots[name] = true end
 	return name
@@ -2013,6 +2054,7 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 			if refitName and preferredName == refitName then shipMesh:SetAttribute("MareShipRefitModel", refitName) end
 			if refit then
 				ShipDefs.applyRefitAppearance(shipMesh, shipId, refit.cannonId, refit.plating, Color3.fromRGB)
+				pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, shipMesh, shipId, refit.cannonId, refit.plating)
 				require(script.Parent.Flags).applySailDesign(shipMesh, shipId, refit.sailDesign, ShipDefs, AssetIds)
 			end
 		end
@@ -2415,7 +2457,7 @@ local function residentSpeech(w, kind, routine, now: number, near: boolean)
 	end
 end
 
-local function residentBubble(w, show: boolean, now: number)
+local function residentBubble(w, show: boolean, now: number, detailed: boolean?)
 	local bb = w.bubble
 	if not show then
 		if bb and bb.Enabled then bb.Enabled = false end
@@ -2426,8 +2468,8 @@ local function residentBubble(w, show: boolean, now: number)
 		if not head or not head:IsA("BasePart") then return end
 		bb = Instance.new("BillboardGui")
 		bb.Name = "ResidentBubble"
-		bb.Size = UDim2.fromOffset(224, 88)
-		bb.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+		bb.Size = if detailed then UDim2.fromOffset(224, 88) else UDim2.fromOffset(184, 52)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, if detailed then 2.6 else 1.8, 0)
 		bb.AlwaysOnTop = true
 		bb.LightInfluence = 0
 		bb.MaxDistance = 220
@@ -2459,11 +2501,31 @@ local function residentBubble(w, show: boolean, now: number)
 		w.bubbleText = nil
 	end
 	bb.Enabled = true
+	if w.bubbleDetailed ~= detailed then
+		w.bubbleDetailed = detailed
+		w.bubbleText, w.bubbleAt = nil, nil
+		bb.Size = if detailed then UDim2.fromOffset(224, 88) else UDim2.fromOffset(184, 52)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, if detailed then 2.6 else 1.8, 0)
+	end
 	if w.bubbleAt and now < w.bubbleAt then return end
 	w.bubbleAt = now + 0.5
 	local life, needs = w.life, w.lifeNeeds or { hunger = 80, energy = 80, social = 80, fun = 80 }
 	local routine = w.lastRoutine or "work"
 	local kind = if routine == "commute" then nil else w.lastActivity
+	if not detailed then
+		local action = if w.lifeVisitActive then "이웃집 방문 중"
+			elseif routine == "work" and w.lifeWorksiteRole and not (w.lifeWorksite and w.lifeWorksite.Parent) then "일반 작업"
+			else ResidentLife.describe(life, routine, kind, needs, w.lifeRow)
+		local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>\n%s",
+			life.name, life.subName or RESIDENT_JOB_KO[life.job] or "", action)
+		if w.bubbleText ~= text then
+			w.bubbleText = text
+			local label = bb:FindFirstChild("Info", true)
+			if label then label.Text = text end
+			w.model:SetAttribute("ResidentBubbleText", text)
+		end
+		return
+	end
 	-- 오늘 목표 진행: 오늘 일한 시간(일·장사·집안일) 비율
 	local hour = game:GetService("Lighting").ClockTime
 	local worked, total = 0, 0
@@ -2966,7 +3028,15 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 							click.MaxActivationDistance = 400
 							click.Parent = body
 							click.MouseClick:Connect(function()
-								this.bubbleUntil = if (this.bubbleUntil or 0) > os.clock() then 0 else os.clock() + 10
+								local opened = (this.bubbleUntil or 0) > os.clock()
+								for _, other in walkers do
+									if other ~= this and (other.bubbleUntil or 0) > 0 then
+										other.bubbleUntil = 0
+										if other.bubble and other.bubble.Parent then other.bubble.Enabled = false end
+									end
+								end
+								this.bubbleUntil = if opened then 0 else os.clock() + 10
+								if opened and this.bubble and this.bubble.Parent then this.bubble.Enabled = false end
 							end)
 						end
 						if info.auditResidents then
@@ -7406,6 +7476,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									mount.Name = "OilLampGlow"
 									mount.Parent = anchor
 									mount.WorldPosition = lampBox.Position + Vector3.new(0, lampSize.Y * 0.39, 0)
+									local glow = Instance.new("PointLight")
+									glow.Color = Color3.fromRGB(255, 205, 130)
+									glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false
+									glow.Parent = mount
+								end
+							elseif originalLamp and lampAsset == originalLamp then
+								-- [바이브 가로등] 생성기 원본은 발광 유리를 "LampGlass" 메시로 분리해 둔다. 같은 야간 조명 규모를 그 위치에만 단다.
+								local glass = lamp:FindFirstChild("LampGlass", true)
+								if glass and glass:IsA("BasePart") then
+									local mount = Instance.new("Attachment")
+									mount.Name = "OilLampGlow"
+									mount.Parent = glass
 									local glow = Instance.new("PointLight")
 									glow.Color = Color3.fromRGB(255, 205, 130)
 									glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false
@@ -11999,8 +12081,27 @@ function PortScene.build(info, onFacility)
 		local fullMotion = RunService:IsStudio() or not motionEye
 		-- 근거리 일과 주민만 6스터드 격자로 모은다. 원거리·동물·정지 모션과 별도 공간 질의는 제외한다.
 		local trafficCells = {}
+		local infoFocus, infoDistance, infoExplicitAt = nil, math.huge, 0
 		for index, resident in walkers do
 			local pos = resident.lastPos
+			if resident.life and resident.model.Parent and pos then
+				local requested = resident.bubbleUntil or 0
+				if requested > now and requested > infoExplicitAt then
+					infoFocus, infoExplicitAt = resident, requested
+				elseif infoExplicitAt == 0 and motionCamera and animalPlayerPosition then
+					local distance = (animalPlayerPosition - pos).Magnitude
+					if distance < 18 and distance < infoDistance then
+						local point, visible = motionCamera:WorldToViewportPoint(pos + Vector3.new(0, 4, 0))
+						local viewport = motionCamera.ViewportSize
+						-- Do not cover the central player or squeeze a card against the screen edge.
+						if visible and point.X > viewport.X * 0.12 and point.X < viewport.X * 0.88
+							and math.abs(point.X - viewport.X * 0.5) > math.min(120, viewport.X * 0.24)
+							and point.Y > 55 and point.Y < viewport.Y * 0.76 then
+							infoFocus, infoDistance = resident, distance
+						end
+					end
+				end
+			end
 			if resident.mode == "schedule" and resident.model.Parent and pos
 				and (fullMotion or (motionEye - pos).Magnitude < motionRange) then
 				local key = math.floor(pos.X / 6) .. ":" .. math.floor(pos.Z / 6)
@@ -12365,9 +12466,10 @@ function PortScene.build(info, onFacility)
 					end
 					if w.life then
 						-- 눌렀거나, 가까이 있거나(30스터드), 촬영 점검 중이면 말풍선을 보인다
-						local eye = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
-						residentBubble(w, (w.bubbleUntil or 0) > now or folder:GetAttribute("ResidentBubblesAll") == true
-							or (eye ~= nil and (eye - where).Magnitude < 30), now)
+						-- A selected resident wins; otherwise at most one nearby card outside the player view.
+						-- The existing explicit all-resident inspection retains the detailed card.
+						local detailedResidents = folder:GetAttribute("ResidentBubblesAll") == true
+						residentBubble(w, w == infoFocus or detailedResidents, now, detailedResidents)
 					end
 					-- [근무 소품] 작업·장터·출퇴근에만 보이고 집·주점·휴식에는 숨긴다.
 					-- 시각 상태가 바뀔 때만 실제 MeshPart 투명도를 조절해 모바일 프레임당 순회를 피한다.
@@ -15636,6 +15738,7 @@ function PortScene.build(info, onFacility)
 					if ok and replacement and refit and target ~= refitName then
 						ok = pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
+							pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, replacement, info.shipId, refit.cannonId, refit.plating)
 							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, refit.sailDesign, ShipDefs, AssetIds)
 						end)
 					end
@@ -15644,6 +15747,7 @@ function PortScene.build(info, onFacility)
 						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds, preferLight)
 						ok = latestName == refitName and pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
+							pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, replacement, info.shipId, latest.cannonId, latest.plating)
 							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)
 						end)
 					end
@@ -15782,6 +15886,7 @@ function PortScene.build(info, onFacility)
 		if refit then info.shipRefit = refit; shipVisual.nextAt = 0 end
 		if ship.Parent and ship:GetAttribute("MareShipV5Model") and refit then
 			ShipDefs.applyRefitAppearance(ship, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
+			pcall(require(script.Parent:WaitForChild("ShipRefitMount")).apply, ship, info.shipId, refit.cannonId, refit.plating)
 			require(script.Parent.Flags).applySailDesign(ship, info.shipId, refit.sailDesign, ShipDefs, AssetIds)
 		end
 	end

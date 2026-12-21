@@ -932,6 +932,7 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 			elseif role == "ally-melee" then 0.85 else 1
 		local rightLead = role == "grunt" and (h.weaponBeat or 1) % 2 == 0
 		local lead, back = if rightLead then "R" else "L", if rightLead then "L" else "R"
+		local roll = if rightLead then 1 else -1
 		bend("Shin" .. lead, -0.13 * land * weight, 0, 0)
 		bend("Foot" .. lead, 0.16 * land * weight, 0, 0)
 		bend("Foot" .. back, -0.07 * land * weight, 0, 0)

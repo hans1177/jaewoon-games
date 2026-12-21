@@ -16,6 +16,247 @@ Wardrobe.Entries = {
 		native = "outfit_captain_itembox_explorer_cloak", hideHat = true,
 		frame = { lo = { -0.684255, -0.28, -0.26256 }, hi = { 0.679649, 2.049158, 0.508731 }, bodyBottom = -0.28, bodyTop = 1.54 } },
 }
+-- Exact existing models, same options in every nation; purchases and portraits remain separate.
+Wardrobe.Room = {
+	hair = {
+		{ key = "hair_simpleparted", name = "가르마 머리", slot = "hair" },
+		{ key = "hair_court_curls", name = "궁정 곱슬", slot = "hair" },
+		{ key = "hair_buzzed", name = "짧게 친 머리", slot = "hair" },
+		{ key = "hair_low_bun", name = "낮게 올린 머리", slot = "hair" },
+		{ key = "hair_buns", name = "양갈래 올림", slot = "hair" },
+		{ key = "hair_braided_crown", name = "땋아 올린 머리", slot = "hair" },
+		{ key = "hair_sailor_ponytail", name = "묶은 머리", slot = "hair" },
+		{ key = "hair_long", name = "긴 생머리", slot = "hair" },
+		{ key = "hair_shoulder_waves", name = "어깨 웨이브", slot = "hair" },
+		{ key = "hair_side_braid", name = "옆 땋은 머리", slot = "hair" },
+	},
+	beard = {
+		{ key = "hair_mustache", name = "콧수염", slot = "beard" },
+		{ key = "hair_goatee", name = "턱수염", slot = "beard" },
+		{ key = "hair_beard", name = "짧은 구레나룻", slot = "beard" },
+		{ key = "hair_beard_curly", name = "곱슬 수염", slot = "beard" },
+		{ key = "hair_beard_coiled", name = "말린 수염", slot = "beard" },
+		{ key = "hair_beard_split", name = "갈래 수염", slot = "beard" },
+		{ key = "hair_beard_long", name = "긴 수염", slot = "beard" },
+	},
+	sharedAccessory = {
+		{ key = "acc_europe_tricorn", name = "삼각 모자", slot = "hat" },
+		{ key = "acc_feather_hat", name = "깃털 모자", slot = "hat" },
+		{ key = "acc_nordic_furhat", name = "모피 모자", slot = "hat" },
+		{ key = "acc_ottoman_turban", name = "터번", slot = "hat" },
+		{ key = "acc_korea_gat", name = "갓", slot = "hat" },
+		{ key = "acc_japan_kasa", name = "삿갓", slot = "hat" },
+		{ key = "acc_desert_headscarf", name = "사막 두건", slot = "hat" },
+		{ key = "acc_sailor_headband", name = "선원 머리띠", slot = "hat" },
+		{ key = "acc_pearl_hairpin", name = "진주 머리핀", slot = "hat" },
+		{ key = "acc_guild_badge", name = "길드 배지", slot = "accessory" },
+	},
+}
+-- [선장실 염색] 헤어·수염 공용. 흰·연한 원본 텍스처에 곱하는 배율이라 원본 모델은 그대로다.
+Wardrobe.HairColors = {
+	{ key = "dye_ebony", name = "흑단", rgb = { 30, 26, 24 } },
+	{ key = "dye_umber", name = "짙은 갈색", rgb = { 62, 42, 30 } },
+	{ key = "dye_chestnut", name = "밤색", rgb = { 104, 62, 36 } },
+	{ key = "dye_auburn", name = "적갈색", rgb = { 128, 54, 32 } },
+	{ key = "dye_copper", name = "구릿빛", rgb = { 168, 82, 40 } },
+	{ key = "dye_honey", name = "꿀빛 금발", rgb = { 200, 156, 88 } },
+	{ key = "dye_ash", name = "잿빛 금발", rgb = { 172, 156, 126 } },
+	{ key = "dye_silver", name = "은발", rgb = { 182, 180, 176 } },
+	{ key = "dye_snow", name = "백발", rgb = { 226, 222, 214 } },
+}
+local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "roomAccessory", outfit = "roomOutfit", hairColor = "roomHairColor"}
+Wardrobe.SevilleBaseStyle = "seville_regional_default"
+Wardrobe.SevilleDoublet = {
+	key = "seville_soft_doublet", source = "captain_source_spain_v37_soft_motion",
+	asset = 109728262550467, name = "세비야 더블릿",
+}
+function Wardrobe.roomField(category)
+	return roomFields[category]
+end
+function Wardrobe.roomSlotName(item)
+	local name = {hair = "CaptainHair", beard = "CaptainBeard", hat = "CaptainHat", accessory = "CaptainAccessory"}
+	return item and name[item.slot]
+end
+function Wardrobe.roomChoice(category, key)
+	if category == "hairColor" then
+		for _, dye in Wardrobe.HairColors do
+			if dye.key == key then return dye end
+		end
+		return nil
+	end
+	if category ~= "hair" and category ~= "beard" and category ~= "sharedAccessory" then return nil end
+	for _, item in Wardrobe.Room[category] do
+		if item.key == key then return item end
+	end
+	return nil
+end
+-- Exact resident models also exist as multi-part registered meshes, not Accessory handles.
+-- Fit only these catalog entries. Dimensions and the crown/forehead rules follow the resident fits.
+local roomFit = {
+	-- Existing Iberian fits, now selected independently of the portrait.
+	hair_mustache = {.58,.18,.19,0,.06,-.438,"beard",75727312883022,"119623211582055",{57,38,27}},
+	hair_goatee = {.43,.32,.22,0,-.135,-.48,"beard",129933152719914,"128111933571340",{57,38,27}},
+	hair_beard_long = {.68,.43,.28,0,.02,-.375,"beard",130955439204554,"126684571945710",{123,110,95}},
+	hair_simpleparted = {1.15, 1.42, 1.18, 0, 0.65, 0, "short"},
+	hair_low_bun = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun", back = true},
+	hair_sailor_ponytail = {1.15, 2.20, 1.18, 0, 0.67, 0, "long", back = true},
+	acc_sailor_headband = {1.12, 1.12, 1.13, 0, 0.38, 0, "band"},
+	acc_pearl_hairpin = {0.36, 0.39, 0.40, 0.32, 0.36, -0.12, "pin"},
+	acc_guild_badge = {0.36, 0.38, 0.38, 0.17, -0.31, -0.66, "badge"},
+	-- 추가 헤어: 기존 3종과 같은 정수리·뒷머리 규칙(짧은 머리 / 올림 / 긴 머리).
+	hair_court_curls = {1.15, 1.42, 1.18, 0, 0.65, 0, "short"},
+	hair_buzzed = {1.13, 1.30, 1.16, 0, 0.62, 0, "short"},
+	hair_buns = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun"},
+	hair_braided_crown = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun"},
+	hair_long = {1.15, 2.20, 1.18, 0, 0.67, 0, "long"},
+	hair_shoulder_waves = {1.15, 2.20, 1.18, 0, 0.67, 0, "long"},
+	hair_side_braid = {1.15, 2.20, 1.18, 0, 0.67, 0, "long"},
+	-- 추가 수염: 주민 수염 상한(NPC_BEARD_FIT)과 같은 크기, 윗경계는 기존 선장 수염과 같은 +0.19 보정.
+	hair_beard = {.76, .58, .74, 0, -.10, -.42, "beard"},
+	hair_beard_curly = {.86, .72, .55, 0, .07, -.36, "beard"},
+	hair_beard_coiled = {.82, .48, .36, 0, .02, -.43, "beard"},
+	hair_beard_split = {.50, .88, .22, 0, -.08, -.46, "beard"},
+	-- 모자: ResidentHeadwear(주민 실측 경계)와 같은 값. {minX,minY,minZ,maxX,maxY,maxZ,원본 이음선,머리 이음선}
+	acc_europe_tricorn = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.950, .275, -1.030, .950, .945, .753, .345, .37, {40, 39, 37}, {30, 27, 26}}},
+	acc_feather_hat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.653, .150, -.571, .653, 1.445, .571, .295, .37}},
+	acc_nordic_furhat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.570, .260, -.541, .570, .857, .541, .315, .34, {47, 65, 83}, {108, 76, 50}}},
+	acc_ottoman_turban = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.649, .280, -.621, .607, .980, .633, .330, .35, {201, 193, 174}}},
+	acc_korea_gat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.975, .274, -.975, .975, 1.019, .975, .354, .38, {39, 36, 34}, {30, 27, 26}}},
+	acc_japan_kasa = {0, 0, 0, 0, 0, 0, "headwear", hat = {-1.094, .297, -1.094, 1.094, .731, 1.094, .346, .40, {160, 129, 75}, {113, 84, 48}}},
+	acc_desert_headscarf = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.746, -.942, -.357, .742, .940, .767, .510, .44, {201, 193, 174}}},
+}
+function Wardrobe.roomSource(people, ids, key)
+	local spec = roomFit[key]
+	local id = spec and ids["People/" .. key]
+	if spec and spec[8] and id ~= spec[8] then return nil end
+	local source = id and people and people:FindFirstChild(key)
+	return if source and (source:IsA("Model") or source:IsA("Accessory")) then source else nil, id
+end
+
+function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
+	local spec = item and roomFit[item.key]
+	if not spec or not character or character:GetAttribute("MareOfficialRigJoints") ~= 52 then return nil end
+	local anchor = character:FindFirstChild(if item.slot == "accessory" then "UpperTorso" else "Head")
+	local source, id = Wardrobe.roomSource(people, ids, item.key)
+	if not anchor or not anchor:IsA("BasePart") or not source then return nil end
+	local output = runtime.make("Model")
+	output.Name = slotName
+	local meshes = {}
+	for _, part in source:GetDescendants() do
+		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 or not part.Archivable then continue end
+		if #meshes >= 24 then output:Destroy(); return nil end
+		if spec[9] then
+			local meshId = tostring(part.MeshId):match("^rbxassetid://(%d+)$") or tostring(part.MeshId):match("[?&]id=(%d+)")
+			if #meshes ~= 0 or meshId ~= spec[9] then output:Destroy(); return nil end
+		end
+		local mesh = part:Clone()
+		local dyeRgb = if item.slot == "hair" or item.slot == "beard" then runtime.dye else nil
+		local tintRgb = dyeRgb or spec[10]
+		if tintRgb then
+			local tint = runtime.color(tintRgb[1], tintRgb[2], tintRgb[3])
+			mesh.Color = tint
+			if runtime.fabric and runtime.smoothPlastic and mesh.Material == runtime.fabric then mesh.Material = runtime.smoothPlastic end
+			local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
+			if appearance then appearance.Color = tint end
+		end
+		local hatSpec = spec.hat
+		if hatSpec and hatSpec[9] and mesh.TextureID == "" and not mesh:FindFirstChildOfClass("SurfaceAppearance")
+			and math.max(mesh.Color.R, mesh.Color.G, mesh.Color.B) - math.min(mesh.Color.R, mesh.Color.G, mesh.Color.B) < 0.06 then
+			-- 텍스처 없는 기본 회색 수입본만: 주민 모자와 같은 원래 천색·테두리색으로 되돌린다.
+			local label = string.lower(mesh.Name)
+			local trim = hatSpec[10] and (label:find("binding", 1, true) or label:find("band", 1, true) or label:find("edge", 1, true))
+			local rgb = if trim then hatSpec[10] else hatSpec[9]
+			mesh.Color = runtime.color(rgb[1], rgb[2], rgb[3])
+			if runtime.smoothPlastic then mesh.Material = runtime.smoothPlastic end
+		end
+		for _, child in mesh:GetChildren() do
+			if not child:IsA("SurfaceAppearance") and not child:IsA("Decal") and not child:IsA("Texture") then child:Destroy() end
+		end
+		mesh.Anchored, mesh.CanCollide, mesh.CanTouch, mesh.CanQuery, mesh.Massless = true, false, false, false, true
+		mesh.LocalTransparencyModifier = 0
+		mesh.Parent = output
+		table.insert(meshes, mesh)
+	end
+	if #meshes == 0 then output:Destroy(); return nil end
+	local _, extent = output:GetBoundingBox()
+	if math.min(extent.X, extent.Y, extent.Z) <= 0.0001 then output:Destroy(); return nil end
+	local size = anchor.Size
+	local hat = spec.hat
+	local ratio
+	if hat then
+		-- 주민 모자와 같은 균일 배율: 챙·늘어진 천을 유지하고 얕은 R15 머리 깊이에 눌리지 않게 한다.
+		ratio = math.min(size.X * (hat[4] - hat[1]) * 1.04 / extent.X, size.Y * (hat[5] - hat[2]) * 1.10 / extent.Y,
+			size.Z * (hat[6] - hat[3]) * 1.10 / extent.Z)
+	else
+		ratio = math.min(size.X * spec[1] / extent.X, size.Y * spec[2] / extent.Y, size.Z * spec[3] / extent.Z)
+	end
+	if not (ratio > 0 and ratio < 100) then output:Destroy(); return nil end
+	output:ScaleTo(output:GetScale() * ratio)
+	local bounds, fitted = output:GetBoundingBox()
+	local y, z, yaw = spec[5] * size.Y, spec[6] * size.Z, 0
+	local offsetX = spec[4] * size.X
+	if item.slot == "hair" then
+		y -= fitted.Y * 0.5
+		if spec[7] == "short" and spec[5] * size.Y - fitted.Y < size.Y * 0.20 then
+			z += math.clamp(fitted.Z * 0.5 - z - size.Z * 0.42, 0, size.Z * 0.18)
+		elseif spec.back then
+			-- 원본이 뒤를 보고 수입된 두 헤어만(주민 RESIDENT_BACK_HAIR_YAW와 같은 목록).
+			yaw = math.pi
+		end
+	elseif spec[7] == "beard" then
+		y -= fitted.Y * 0.5
+		z -= fitted.Z * 0.5
+	elseif spec[7] == "band" then
+		y += fitted.Y * 0.5
+	elseif spec[7] == "pin" and z - fitted.Z * 0.5 < size.Z * -0.35 then
+		y = math.clamp(y - fitted.Y * 0.5, size.Y * 0.20, size.Y * 0.42) + fitted.Y * 0.5
+	elseif spec[7] == "badge" then
+		z = math.min(z, size.Z * -0.5 - fitted.Z * 0.5 - 0.02)
+	elseif hat then
+		local dx, dy, dz = hat[4] - hat[1], hat[5] - hat[2], hat[6] - hat[3]
+		local cx, cy, cz = (hat[1] + hat[4]) * 0.5, (hat[2] + hat[5]) * 0.5 - hat[7], (hat[3] + hat[6]) * 0.5
+		y = size.Y * hat[8] + cy * fitted.Y / dy
+		z = cz * fitted.Z / dz
+		offsetX = cx * fitted.X / dx
+	end
+	local pivot = output:GetPivot()
+	output:PivotTo(anchor.CFrame * runtime.frame(offsetX, y, z) * runtime.angles(0, yaw, 0) * bounds:ToObjectSpace(pivot))
+	for _, mesh in meshes do
+		local weld = runtime.make("WeldConstraint")
+		weld.Part0, weld.Part1, weld.Parent = anchor, mesh, mesh
+		mesh.Anchored = false
+	end
+	output:SetAttribute("RegisteredAssetId", id)
+	output:SetAttribute("MareCaptainRoomModel", true)
+	output:SetAttribute("MareCaptainSlot", true)
+	output:SetAttribute("CaptainSlotKey", item.key)
+	output:SetAttribute("CaptainSlotDye", if (item.slot == "hair" or item.slot == "beard") and runtime.dyeKey then runtime.dyeKey else "")
+	return output
+end
+
+function Wardrobe.roomModelMounted(piece, character, ids, item, dyeKey)
+	if not piece or not piece:IsA("Model") or piece.Parent ~= character
+		or piece:GetAttribute("MareCaptainRoomModel") ~= true or piece:GetAttribute("CaptainSlotKey") ~= item.key
+		or (dyeKey ~= nil and (item.slot == "hair" or item.slot == "beard") and (piece:GetAttribute("CaptainSlotDye") or "") ~= dyeKey)
+		or piece:GetAttribute("RegisteredAssetId") ~= ids["People/" .. item.key] then return false end
+	local anchor = character:FindFirstChild(if item.slot == "accessory" then "UpperTorso" else "Head")
+	if not anchor or not anchor:IsA("BasePart") then return false end
+	local count = 0
+	for _, mesh in piece:GetChildren() do
+		local weld = mesh:FindFirstChildOfClass("WeldConstraint")
+		if not mesh:IsA("MeshPart") or mesh.Anchored or mesh.MeshId == "" or not weld
+			or not weld.Enabled or weld.Part0 ~= anchor or weld.Part1 ~= mesh then return false end
+		count += 1
+	end
+	return count > 0
+end
+-- 저장된 염색을 fitRoomModel runtime 값으로: dye(rgb 표)·dyeKey(검증용 "" = 원본색).
+function Wardrobe.dyeRuntime(runtime, state)
+	local dye = type(state) == "table" and Wardrobe.roomChoice("hairColor", state.roomHairColor)
+	runtime.dye = dye and dye.rgb or nil
+	runtime.dyeKey = dye and dye.key or ""
+	return runtime
+end
 Wardrobe.ById = {}
 local assetByName = {}
 for _, item in Wardrobe.Entries do
@@ -66,6 +307,17 @@ function Wardrobe.sanitize(saved)
 	if type(saved.hiddenBundledNation) == "string" and captainAccessoryNations[saved.hiddenBundledNation] then
 		state.hiddenBundledNation = saved.hiddenBundledNation
 	end
+	local roomHair = Wardrobe.roomChoice("hair", saved.roomHair)
+	local roomAccessory = Wardrobe.roomChoice("sharedAccessory", saved.roomAccessory)
+	if roomHair then state.roomHair = roomHair.key end
+	local roomBeard = Wardrobe.roomChoice("beard", saved.roomBeard)
+	if roomBeard then state.roomBeard = roomBeard.key end
+	local roomDye = Wardrobe.roomChoice("hairColor", saved.roomHairColor)
+	if roomDye then state.roomHairColor = roomDye.key end
+	if saved.roomOutfit == Wardrobe.SevilleDoublet.key or saved.roomOutfit == Wardrobe.SevilleBaseStyle then
+		state.roomOutfit = saved.roomOutfit
+	end
+	if roomAccessory and (not roomHair or roomAccessory.slot ~= "hat") then state.roomAccessory = roomAccessory.key end
 	return state
 end
 
@@ -91,9 +343,21 @@ function Wardrobe.requireOwned(state, id, assetIds)
 	return true
 end
 
-function Wardrobe.view(assetIds, state)
+function Wardrobe.view(assetIds, state, sevilleAtHome)
 	local active = Wardrobe.selected(state)
 	local view = { Entries = {}, equipped = active and active.id or nil, cosmeticOnly = true }
+	if type(state) == "table" then
+		view.roomHair, view.roomBeard, view.roomAccessory = state.roomHair, state.roomBeard, state.roomAccessory
+		view.roomHairColor = state.roomHairColor
+	end
+	local regional = Wardrobe.SevilleDoublet
+	if sevilleAtHome and assetIds["People/" .. regional.source] == regional.asset then
+		view.regionalOutfit = {
+			id = regional.key, name = regional.name, description = "지역 기본 복장 · 부드러운 소매",
+			selected = type(state) == "table" and state.roomOutfit == regional.key,
+			canSelect = active == nil,
+		}
+	end
 	local owned = type(state) == "table" and type(state.owned) == "table" and state.owned or {}
 	for _, item in Wardrobe.Entries do
 		local sourceAvailable = (assetIds["People/" .. item.source] or assetIds["People/" .. item.native]) ~= nil

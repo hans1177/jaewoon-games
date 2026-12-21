@@ -114,6 +114,7 @@ function Track.new(gui, folder, terrain, raw, request, native)
 	local function close(leave)
 		if scene.done then return end
 		scene.done = true
+		scene.approachTarget, scene.approachId = nil, nil
 		scene.generation += 1
 		for i = 1, 2 do clearMarkers(i) end
 		if destroying then destroying:Disconnect(); destroying = nil end
@@ -131,7 +132,7 @@ function Track.new(gui, folder, terrain, raw, request, native)
 				b.Text = if r.closed then "사라진 흔적" elseif r.discovered then entryLabels[r.kind]
 					else side .. " " .. labels[r.signal] .. (if near[r.id] then " 확인" else " 접근")
 				b.BackgroundColor3 = if r.discovered then native.color(83, 65, 45) else seaInk
-				b.Interactable = not (scene.busy or r.closed) and (r.discovered or near[r.id] == true)
+				b.Interactable = not (scene.busy or r.closed)
 			end
 		end
 	end
@@ -205,7 +206,7 @@ function Track.new(gui, folder, terrain, raw, request, native)
 		status.Name, status.Size, status.BackgroundTransparency = "TrackHint", native.ud2(1, 0, 0, 29), 1
 		status.TextColor3, status.TextStrokeTransparency, status.Font = cream, 0.24, native.bold
 		status.TextSize, status.TextWrapped, status.ZIndex = 13, true, 12
-		status.Text = "배를 흔적 쪽으로 몰아 확인하거나, 그대로 지나가세요."
+		status.Text = "접근 버튼 또는 조타로 흔적에 다가간 뒤 확인하세요."
 		for _, r in offer.cues do
 			if hint(r) then status.Text = hint(r); break end
 		end
@@ -225,6 +226,14 @@ function Track.new(gui, folder, terrain, raw, request, native)
 				buttons[i] = b
 				b.Activated:Connect(function()
 					local r = offer.cues[index]
+					if scene.done or scene.busy or r.closed then return end
+					if not r.discovered and not near[r.id] then
+						scene.approachId = r.id
+						scene.approachTarget = r.side * (12 + (index - 1) * 4 + (if r.phase == "second" then 2 else 0)) / 22
+						status.Text = "흔적 쪽으로 조타 중 · 확인 버튼이 뜨면 누르세요."
+						return
+					end
+					scene.approachId, scene.approachTarget = nil, nil
 					send(if r.discovered then "choose" else "discover", r)
 				end)
 			end
@@ -236,7 +245,7 @@ function Track.new(gui, folder, terrain, raw, request, native)
 		if existing and existing.signal == signal then return existing end
 		clearMarkers(i)
 		local shape = signs[signal]
-		local item = { signal = signal, anchors = {}, beams = {}, visible = nil, startDistance = distance }
+		local item = { signal = signal, anchors = {}, beams = {}, visible = nil, startDistance = distance, startTime = os.clock() }
 		markers[i] = item
 		for _ = 1, #shape do
 			local a = native.instance("Attachment", terrain)
@@ -276,7 +285,9 @@ function Track.new(gui, folder, terrain, raw, request, native)
 			local phase = t + i * 0.48
 			local drift = if still then 0 elseif row.signal == "split" then 3 * math.sin(phase * 1.35) else 1.5 * math.sin(phase * 0.9)
 			local dip = not still and row.signal == "v_wake" and (phase % 3.8) > 2.9
-			local lead = math.max(24, 68 + (i - 1) * 9 - (distance - item.startDistance) * 0.40)
+			-- The ship holds course progress while inspecting a wake. Let the distant water indication
+			-- naturally approach alongside it; the lateral and physical distance checks still gate confirmation.
+			local lead = math.max(24, 68 + (i - 1) * 9 - math.max((distance - item.startDistance) * 0.40, (now - item.startTime) * 12))
 			local center, forward = native.pathAhead(lead)
 			local right = native.v3(-forward.Z, 0, forward.X)
 			-- Stay inside the existing ±22-stud helm band; never derive the wake from the player's lateral movement.
@@ -286,6 +297,10 @@ function Track.new(gui, folder, terrain, raw, request, native)
 			local closeEnough = not dip and lead <= 57 and gapX * gapX + gapZ * gapZ <= 58 * 58
 				and math.abs(gapX * right.X + gapZ * right.Z) <= 8
 			if near[row.id] ~= closeEnough then near[row.id], refresh = closeEnough, true end
+			if closeEnough and self.approachId == row.id then
+				self.approachId, self.approachTarget = nil, nil
+				status.Text = "흔적에 가까워졌어요. 확인한 뒤 조업 대상을 선택하세요."
+			end
 			-- A split shoal wheels around its central wake; the small V only dips and returns.
 			local swing = if not still and row.signal == "split" then 0.44 * math.sin(phase * 1.08) else 0
 			local wakeFwd = forward * math.cos(swing) + right * math.sin(swing)

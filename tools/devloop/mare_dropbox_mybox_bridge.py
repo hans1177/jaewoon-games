@@ -74,24 +74,51 @@ def folder(parent, name):
     return child
 
 
+def receipt_path(dest, file_id, rev):
+    return dest / (sha256((file_id + ":" + rev).encode()) + ".receipt.json")
+
+
+def receipt_matches(dest, row, info):
+    kind, filename, registered_sha, asset_id = info
+    file_id, rev, dbhash, size = fingerprint(row)
+    receipt = receipt_path(dest, file_id, rev)
+    if verified_path(receipt, allow_missing=True) is None:
+        return False
+    if receipt.stat().st_size > 8192:
+        raise ValueError("receipt size")
+    prior = json.loads(receipt.read_bytes())
+    digest = prior.get("sha256", "")
+    if (not isinstance(digest, str) or not HASH.fullmatch(digest)
+            or prior.get("registeredSourceSha256", digest) != registered_sha
+            or prior.get("bytes") != size or prior.get("assetId") != asset_id
+            or prior.get("dropboxContentHash") != dbhash):
+        raise ValueError("receipt conflict")
+    expected_name = digest[:16] + "-" + filename
+    if prior.get("myboxFile") != expected_name:
+        raise ValueError("receipt destination mismatch")
+    path = dest / expected_name
+    info = verified_path(path, allow_missing=True)
+    return bool(info and info.st_size == size and sha256(path.read_bytes()) == digest)
+
+
 def archive_one(db, target, row, info, source_commit):
-    kind, filename, digest, asset_id = info
+    kind, filename, registered_sha, asset_id = info
     ident = fingerprint(row)
     file_id, rev, dbhash, size = ident
     before = db.rpc("files/get_metadata", {"path": file_id})
     if fingerprint(before) != ident or before.get("path_lower") != row.get("path_lower"):
         raise ValueError("Dropbox revision changed")
     dest = folder(target, kind)
-    path = dest / (digest[:16] + "-" + filename)
-    verified_path(path, allow_missing=True)
-    if path.exists():
-        raw = path.read_bytes() if path.stat().st_size == size else b""
-        state = "already"
-    else:
-        raw = db.download(file_id, size)
-        state = "copied"
-    if len(raw) != size or sha256(raw) != digest or dropbox_hash(raw) != dbhash:
-        raise ValueError("identity mismatch")
+    if receipt_matches(dest, row, info):
+        return "already"
+    raw = db.download(file_id, size)
+    if len(raw) != size or dropbox_hash(raw) != dbhash:
+        raise ValueError("Dropbox original identity mismatch")
+    # A Dropbox PNG can be converted to a different JPG for Roblox. The intake
+    # revision's Dropbox content hash pins the original; local SHA pins readback.
+    original_sha = sha256(raw)
+    path = dest / (original_sha[:16] + "-" + filename)
+    state = "already" if existing(path, raw) else "copied"
     if state == "copied":
         save_no_replace(path, raw)
     if not existing(path, raw):
@@ -102,20 +129,13 @@ def archive_one(db, target, row, info, source_commit):
     content = {
         "schema": "mare-dropbox-mybox-receipt/v1", "sourceCommit": source_commit,
         "dropboxPath": after.get("path_display"), "dropboxFileId": file_id, "revision": rev,
-        "dropboxContentHash": dbhash, "sha256": digest, "bytes": size, "assetId": asset_id,
+        "dropboxContentHash": dbhash, "sha256": original_sha,
+        "registeredSourceSha256": registered_sha, "bytes": size, "assetId": asset_id,
         "myboxFile": path.name, "readback": "VERIFIED", "dropboxDeletion": "NOT_REQUESTED",
         "cloudSync": "UNVERIFIED",
     }
-    # One immutable receipt per exact Dropbox revision, only after local readback.
-    suffix = sha256((file_id + ":" + rev).encode())
-    receipt = path.with_name(suffix + ".receipt.json")
-    if verified_path(receipt, allow_missing=True) is None:
-        save_no_replace(receipt, (json.dumps(content, sort_keys=True) + "\n").encode())
-    else:
-        prior = json.loads(receipt.read_bytes())
-        if {k: v for k, v in prior.items() if k != "sourceCommit"} != {
-                k: v for k, v in content.items() if k != "sourceCommit"}:
-            raise ValueError("receipt conflict")
+    receipt = receipt_path(dest, file_id, rev)
+    save_no_replace(receipt, (json.dumps(content, sort_keys=True) + "\n").encode())
     return state
 
 
@@ -165,13 +185,7 @@ def main():
             # specific Dropbox revision and N bytes in the private deletion review.
             sub = target / data[0]
             verified_path(sub, want_directory=True, allow_missing=True)
-            filename = data[2][:16] + "-" + data[1]
-            marker = sha256((row["id"] + ":" + row["rev"]).encode())
-            archived = sub / filename
-            if (verified_path(sub / (marker + ".receipt.json"), allow_missing=True)
-                    and verified_path(archived, allow_missing=True)
-                    and archived.stat().st_size == size
-                    and sha256(archived.read_bytes()) == data[2]):
+            if sub.is_dir() and receipt_matches(sub, row, data):
                 results["recorded"] += 1
                 continue
             results["attempted"] += 1
