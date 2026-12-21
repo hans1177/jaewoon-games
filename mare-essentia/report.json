@@ -1,11 +1,11 @@
 {
  "round": 4,
- "checked": 2037,
+ "checked": 2038,
  "total": 2206,
  "average": 98.3,
  "byCategory": {
   "cardart": {
-   "n": 985,
+   "n": 986,
    "avg": 97.4
   },
   "goods": {
@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1797804025,
+ "updated": 1797814776,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -479,6 +479,54 @@
    },
    "at": 1797804026,
    "state": "RETRY_REQUIRED"
+  },
+  "refs/heads/mare/mybox-stage/silver-mine": {
+   "revision": "d435f36d89ec6aed1553466759e244d107073127",
+   "models": {
+    "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_silver_mine.glb": {
+     "state": "RENDERED",
+     "at": 1797814777,
+     "visualQualityApproved": false,
+     "registrationApproved": false,
+     "sourceSha256": "a7b4ef6d2fe7cbcacca3c18d7b935e0217858aa606612fc834a8014c98420a55",
+     "sourceProofSha256": "acc6fe8baf37899e5dbe7860581c02e981e00878c5f61745477915d3e995f2dc",
+     "triangles": 2084,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "df7fe10bb9ce969996b102ff3cbdaa380e0a5d2651242e8288863524c5d3c7d4",
+       "bytes": 225302,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 274.5,
+       "contrast": 7.5
+      },
+      {
+       "name": "rear.png",
+       "sha256": "758abd6a905600534f824541c80959c010f9f0efceb9bca117309e60a05a268c",
+       "bytes": 218083,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 287.3,
+       "contrast": 11.2
+      },
+      {
+       "name": "side.png",
+       "sha256": "84b307b6b427cc66e1939ef9a4490093e16640654bcbe4a554a61dad79f522cf",
+       "bytes": 210414,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 264.4,
+       "contrast": 6.1
+      }
+     ],
+     "numericObservation": "NO_NUMERIC_ANOMALY",
+     "semanticReview": "UNVERIFIED",
+     "nativeRuntimeVerified": false
+    }
+   },
+   "at": 1797814776,
+   "state": "RENDERED"
   }
  }
 }
