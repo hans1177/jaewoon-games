@@ -1,6 +1,6 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-21 01:09 UTC
+갱신: 2026-12-21 06:09 UTC
 
 ## 전체 대기·재검사
 
@@ -27,11 +27,11 @@
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-21T06:09Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T01:09Z | `/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T01:09Z | `/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-21T00:27Z | `/Vibe2Transfer/inbox/Animals/am_bison.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_cod.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
-| 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_herring.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_oryx.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/zoo_macaque.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
 | 2026-12-20T15:57Z | `/Vibe2Transfer/inbox/Animals/am_condor.glb` | 비공개 보관 전용(등록 제외) | MODEL_PRIVATE_ARCHIVE_ONLY |
