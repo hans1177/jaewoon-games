@@ -1,19 +1,19 @@
 {
-  "runId": "50783099501",
+  "runId": "50786039934",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
   "scriptSha256": "1f8bc03db7774e1ff3a706ef5cfb09f72760156143e319a62942943eb7b60277",
   "portBatch": null,
-  "sourceRevision": "526c66a07578b499bda28d5c7b3815767444350d",
+  "sourceRevision": "4dc59225f806d5ce9f8ad346ad680da9e72e1ea2",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50783099501",
+    "name": "studio-frames-50786039934",
     "retentionDays": 1,
-    "runId": "50783099501"
+    "runId": "50786039934"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "526c66a07578b499bda28d5c7b3815767444350d",
+  "mainShaAtArchive": "9da7be4256583b5bae59e73507d76d1605297978",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "526c66a07578b499bda28d5c7b3815767444350d",
+    "sourceRevision": "4dc59225f806d5ce9f8ad346ad680da9e72e1ea2",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -674,102 +674,165 @@
   "screenshotComparison": [
     {
       "name": "amsterdam-lamp-0.jpg",
-      "sha256": "3236a8b93920ef694070cf7c2c761f2fa9ead80bc0d439a8bb336441ce989f0c",
-      "comparison": "NO_BASELINE",
+      "sha256": "95658cdcb5de1be13b1cdfd26c896ad2735257ff9cf1d47406383baef95abad3",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "amsterdam-lamp-0.jpg",
+        "sha256": "3236a8b93920ef694070cf7c2c761f2fa9ead80bc0d439a8bb336441ce989f0c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     },
     {
       "name": "amsterdam-plaza-0.jpg",
-      "sha256": "187cf2d35b193e5e22d8c2526d26079949f8fe3d6b42d1bbc18e604320072df1",
-      "comparison": "NO_BASELINE",
+      "sha256": "6f4bab89a8291fc4c11de56c5e9cc1582fb9d9e8a33f3fe12561af09dbd168c3",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "amsterdam-plaza-0.jpg",
+        "sha256": "187cf2d35b193e5e22d8c2526d26079949f8fe3d6b42d1bbc18e604320072df1",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     },
     {
       "name": "amsterdam-stall-0.jpg",
-      "sha256": "255bdbc24c61a25802f958dcbe8b6c83913490532702a8640c1d396fe0e1853a",
-      "comparison": "NO_BASELINE",
+      "sha256": "b2dda43d424e0b0175c2addd0e3e76f2b8376bc2bb8304b87e6e65483d2404da",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "amsterdam-stall-0.jpg",
+        "sha256": "255bdbc24c61a25802f958dcbe8b6c83913490532702a8640c1d396fe0e1853a",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     },
     {
       "name": "istanbul-lamp-0.jpg",
-      "sha256": "3f9f4ec7336d1664b8bfd50a8defd5aa0aa4d009f8eaea400c0524da5eb1fd20",
-      "comparison": "NO_BASELINE",
+      "sha256": "747ce6dfacb5f2f2d294a9a83f344ddaffc9136c842117c8b42220ad962a2661",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "istanbul-lamp-0.jpg",
+        "sha256": "3f9f4ec7336d1664b8bfd50a8defd5aa0aa4d009f8eaea400c0524da5eb1fd20",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     },
     {
       "name": "istanbul-plaza-0.jpg",
-      "sha256": "17d04af34ed4368461efa9ae11b028f0e2854ea78b549bdf8ca9eac5b08151cb",
-      "comparison": "NO_BASELINE",
+      "sha256": "375fa42674c74fc59da642564cfd85c6beaffa1822e28024d17ff18c013d66b7",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "istanbul-plaza-0.jpg",
+        "sha256": "17d04af34ed4368461efa9ae11b028f0e2854ea78b549bdf8ca9eac5b08151cb",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     },
     {
       "name": "istanbul-stall-0.jpg",
-      "sha256": "b810cc03c9ae706356cf750e921845361fa24321a3e1b15d568d246c01ffe094",
-      "comparison": "NO_BASELINE",
+      "sha256": "dd7d2a56eea9322b4a3b4e6a4b32822be2ddf947be6813561616922d2ad630d0",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "istanbul-stall-0.jpg",
+        "sha256": "b810cc03c9ae706356cf750e921845361fa24321a3e1b15d568d246c01ffe094",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     },
     {
       "name": "nagasaki-lamp-0.jpg",
-      "sha256": "ee0d596fc55a755d018b044b05f7abb19a08b0907ca8a0e89af27da78131b261",
-      "comparison": "NO_BASELINE",
+      "sha256": "f398e9ea4ddbaf84a6cafda58792fd73bb2535875e50b7e2c785bcf87af40505",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "nagasaki-lamp-0.jpg",
+        "sha256": "ee0d596fc55a755d018b044b05f7abb19a08b0907ca8a0e89af27da78131b261",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     },
     {
       "name": "nagasaki-plaza-0.jpg",
-      "sha256": "d00e7b5529adae4bc7688a98b9bd48c683063ff3f340785af4c27419c92fc73a",
-      "comparison": "NO_BASELINE",
+      "sha256": "b40885d48b2f3306d4e8bc24a61e8b23b81d0d4c570ff43ec068b6cf15656339",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "nagasaki-plaza-0.jpg",
+        "sha256": "d00e7b5529adae4bc7688a98b9bd48c683063ff3f340785af4c27419c92fc73a",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     },
     {
       "name": "nagasaki-stall-0.jpg",
-      "sha256": "e86c7a82e203344187840d15245d1d7398a5b9dc66738c8bba8ed16b992d83be",
-      "comparison": "NO_BASELINE",
+      "sha256": "34db50cb82c43558794e9b011abb875c89794ae198e4b3e15c670e2837edbcf0",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50783099501",
+        "name": "nagasaki-stall-0.jpg",
+        "sha256": "e86c7a82e203344187840d15245d1d7398a5b9dc66738c8bba8ed16b992d83be",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50783099501"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50786039934"
     }
   ],
   "screenshotFrameAudit": {
@@ -781,63 +844,63 @@
     "images": [
       {
         "name": "amsterdam-lamp-0.jpg",
-        "bytes": 300645,
+        "bytes": 297848,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "amsterdam-plaza-0.jpg",
-        "bytes": 325178,
+        "bytes": 351508,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "amsterdam-stall-0.jpg",
-        "bytes": 388243,
+        "bytes": 377756,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "istanbul-lamp-0.jpg",
-        "bytes": 302093,
+        "bytes": 297563,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "istanbul-plaza-0.jpg",
-        "bytes": 445357,
+        "bytes": 353145,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "istanbul-stall-0.jpg",
-        "bytes": 350648,
+        "bytes": 348508,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "nagasaki-lamp-0.jpg",
-        "bytes": 456995,
+        "bytes": 445301,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "nagasaki-plaza-0.jpg",
-        "bytes": 440633,
+        "bytes": 441315,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "nagasaki-stall-0.jpg",
-        "bytes": 450072,
+        "bytes": 438665,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -846,5 +909,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "50783099501"
 }

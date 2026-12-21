@@ -1,5 +1,5 @@
 {
- "sourceRevision": "526c66a07578b499bda28d5c7b3815767444350d",
+ "sourceRevision": "4dc59225f806d5ce9f8ad346ad680da9e72e1ea2",
  "log": [
   {
    "step": 1,
@@ -14,7 +14,7 @@
   {
    "step": 4,
    "ctx": "Client",
-   "out": "TOWN_PROPS amsterdam lamps=2 glass=2 lights=2 maxLampH=10.0 stalls=1 plazaAsset=OPEN_SQUARE | lamp amsterdam_street_lamp 1.2x10.0x1.2 ; lamp amsterdam_street_lamp 1.2x10.0x1.2 ; stall amsterdam_stall_cheese 8.0x5.1x4.1\ntext"
+   "out": "TOWN_PROPS amsterdam lamps=2 glass=2 lights=2 maxLampH=10.0 stalls=1 plazaAsset=amsterdam_plaza_center | lamp amsterdam_street_lamp 1.2x10.0x1.2 ; lamp amsterdam_street_lamp 1.2x10.0x1.2 ; stall amsterdam_stall_cheese 6.5x4.1x3.3 ; plaza amsterdam_plaza_center 18.0x7.0x18.0\ntext"
   },
   {
    "step": 5,
@@ -39,7 +39,7 @@
   {
    "step": 11,
    "ctx": "Client",
-   "out": "SKIP amsterdam-plaza\ntext"
+   "out": "SHOT amsterdam-plaza\ntext"
   },
   {
    "step": 13,
@@ -94,7 +94,7 @@
   {
    "step": 28,
    "ctx": "Client",
-   "out": "TOWN_PROPS istanbul lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=1 plazaAsset=OPEN_SQUARE | lamp istanbul_street_lamp 1.8x10.0x1.8 ; stall istanbul_stall_silk 8.0x5.1x4.2\ntext"
+   "out": "TOWN_PROPS istanbul lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=1 plazaAsset=istanbul_plaza_center | lamp istanbul_street_lamp 1.8x10.0x1.8 ; stall istanbul_stall_silk 6.5x4.1x3.4 ; plaza istanbul_plaza_center 18.0x6.5x18.0\ntext"
   },
   {
    "step": 29,
@@ -119,7 +119,7 @@
   {
    "step": 35,
    "ctx": "Client",
-   "out": "SKIP istanbul-plaza\ntext"
+   "out": "SHOT istanbul-plaza\ntext"
   },
   {
    "step": 37,
@@ -133,152 +133,152 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35008
+   "elapsedMs": 35012
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 170
+   "elapsedMs": 84
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 14625
+   "elapsedMs": 11119
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 9015
+   "elapsedMs": 9001
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 343
+   "elapsedMs": 278
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 149
+   "elapsedMs": 85
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 808
+   "elapsedMs": 800
   },
   {
    "step": 7,
    "type": "capture",
-   "elapsedMs": 2392
+   "elapsedMs": 2057
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 110
+   "elapsedMs": 102
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 807
+   "elapsedMs": 803
   },
   {
    "step": 10,
    "type": "capture",
-   "elapsedMs": 3121
+   "elapsedMs": 2344
   },
   {
    "step": 11,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 90
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 814
+   "elapsedMs": 805
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 2283
+   "elapsedMs": 2027
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 7385
+   "elapsedMs": 7647
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 9015
+   "elapsedMs": 9013
   },
   {
    "step": 16,
    "type": "luau",
-   "elapsedMs": 253
+   "elapsedMs": 353
   },
   {
    "step": 17,
    "type": "luau",
-   "elapsedMs": 132
+   "elapsedMs": 151
   },
   {
    "step": 18,
    "type": "wait",
-   "elapsedMs": 800
+   "elapsedMs": 811
   },
   {
    "step": 19,
    "type": "capture",
-   "elapsedMs": 1813
+   "elapsedMs": 2652
   },
   {
    "step": 20,
    "type": "luau",
-   "elapsedMs": 154
+   "elapsedMs": 170
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 803
+   "elapsedMs": 807
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 1812
+   "elapsedMs": 2413
   },
   {
    "step": 23,
    "type": "luau",
-   "elapsedMs": 151
+   "elapsedMs": 102
   },
   {
    "step": 24,
    "type": "wait",
-   "elapsedMs": 812
+   "elapsedMs": 809
   },
   {
    "step": 25,
    "type": "capture",
-   "elapsedMs": 1720
+   "elapsedMs": 2138
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 7118
+   "elapsedMs": 8464
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 9001
+   "elapsedMs": 9013
   },
   {
    "step": 28,
    "type": "luau",
-   "elapsedMs": 317
+   "elapsedMs": 252
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 115
+   "elapsedMs": 167
   },
   {
    "step": 30,
@@ -288,37 +288,37 @@
   {
    "step": 31,
    "type": "capture",
-   "elapsedMs": 2095
+   "elapsedMs": 1766
   },
   {
    "step": 32,
    "type": "luau",
-   "elapsedMs": 98
+   "elapsedMs": 93
   },
   {
    "step": 33,
    "type": "wait",
-   "elapsedMs": 815
+   "elapsedMs": 813
   },
   {
    "step": 34,
    "type": "capture",
-   "elapsedMs": 2563
+   "elapsedMs": 2295
   },
   {
    "step": 35,
    "type": "luau",
-   "elapsedMs": 108
+   "elapsedMs": 76
   },
   {
    "step": 36,
    "type": "wait",
-   "elapsedMs": 810
+   "elapsedMs": 814
   },
   {
    "step": 37,
    "type": "capture",
-   "elapsedMs": 2422
+   "elapsedMs": 2248
   }
  ],
  "consoleCapture": {
@@ -339,246 +339,246 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-1752",
-  "sourceRevision": "526c66a07578b499bda28d5c7b3815767444350d",
-  "startedAt": "2026-12-21T10:47:51.627Z",
-  "endedAt": "2026-12-21T10:49:56.117Z",
-  "durationSeconds": 121.7,
+  "recordingId": "studio-window-10652",
+  "sourceRevision": "4dc59225f806d5ce9f8ad346ad680da9e72e1ea2",
+  "startedAt": "2026-12-21T11:05:12.321Z",
+  "endedAt": "2026-12-21T11:07:11.584Z",
+  "durationSeconds": 119.3,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "23980/1217",
-  "bytes": 31572536,
-  "sha256": "b6bc9355cc43dabe8a9b83a6a38052d70d67dee86ce536fa3e6c3cef25ce0af5",
+  "frameRate": "23740/1193",
+  "bytes": 23452394,
+  "sha256": "f1559a515a590f74874482f19d4f2f2f7f28a7e874cd48b1eb139b20328b7eaf",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 3.63
+    "seconds": 0.775
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 38.638
+    "seconds": 35.787
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 38.808
+    "seconds": 35.871
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 53.433
+    "seconds": 46.99
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 62.448
+    "seconds": 55.991
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 62.791
+    "seconds": 56.269
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 62.94
+    "seconds": 56.354
    },
    {
     "step": 7,
     "type": "capture",
     "name": "amsterdam-lamp",
-    "seconds": 63.748
+    "seconds": 57.154
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 66.146
+    "seconds": 59.217
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 66.256
+    "seconds": 59.319
    },
    {
     "step": 10,
     "type": "capture",
     "name": "amsterdam-stall",
-    "seconds": 67.063
+    "seconds": 60.122
    },
    {
     "step": 11,
     "type": "luau",
     "name": "",
-    "seconds": 70.184
+    "seconds": 62.466
    },
    {
     "step": 12,
     "type": "wait",
     "name": "",
-    "seconds": 70.272
+    "seconds": 62.556
    },
    {
     "step": 13,
     "type": "capture",
     "name": "amsterdam-plaza",
-    "seconds": 71.086
+    "seconds": 63.361
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 73.369
+    "seconds": 65.388
    },
    {
     "step": 15,
     "type": "wait",
     "name": "",
-    "seconds": 80.754
+    "seconds": 73.035
    },
    {
     "step": 16,
     "type": "luau",
     "name": "",
-    "seconds": 89.769
+    "seconds": 82.048
    },
    {
     "step": 17,
     "type": "luau",
     "name": "",
-    "seconds": 90.022
+    "seconds": 82.401
    },
    {
     "step": 18,
     "type": "wait",
     "name": "",
-    "seconds": 90.154
+    "seconds": 82.552
    },
    {
     "step": 19,
     "type": "capture",
     "name": "nagasaki-lamp",
-    "seconds": 90.954
+    "seconds": 83.363
    },
    {
     "step": 20,
     "type": "luau",
     "name": "",
-    "seconds": 92.767
+    "seconds": 86.015
    },
    {
     "step": 21,
     "type": "wait",
     "name": "",
-    "seconds": 92.921
+    "seconds": 86.185
    },
    {
     "step": 22,
     "type": "capture",
     "name": "nagasaki-stall",
-    "seconds": 93.724
+    "seconds": 86.992
    },
    {
     "step": 23,
     "type": "luau",
     "name": "",
-    "seconds": 95.536
+    "seconds": 89.405
    },
    {
     "step": 24,
     "type": "wait",
     "name": "",
-    "seconds": 95.687
+    "seconds": 89.507
    },
    {
     "step": 25,
     "type": "capture",
     "name": "nagasaki-plaza",
-    "seconds": 96.499
+    "seconds": 90.316
    },
    {
     "step": 26,
     "type": "luau",
     "name": "",
-    "seconds": 98.219
+    "seconds": 92.454
    },
    {
     "step": 27,
     "type": "wait",
     "name": "",
-    "seconds": 105.337
+    "seconds": 100.918
    },
    {
     "step": 28,
     "type": "luau",
     "name": "",
-    "seconds": 114.338
+    "seconds": 109.931
    },
    {
     "step": 29,
     "type": "luau",
     "name": "",
-    "seconds": 114.655
+    "seconds": 110.183
    },
    {
     "step": 30,
     "type": "wait",
     "name": "",
-    "seconds": 114.77
+    "seconds": 110.35
    },
    {
     "step": 31,
     "type": "capture",
     "name": "istanbul-lamp",
-    "seconds": 115.577
+    "seconds": 111.157
    },
    {
     "step": 32,
     "type": "luau",
     "name": "",
-    "seconds": 117.672
+    "seconds": 112.923
    },
    {
     "step": 33,
     "type": "wait",
     "name": "",
-    "seconds": 117.77
+    "seconds": 113.016
    },
    {
     "step": 34,
     "type": "capture",
     "name": "istanbul-stall",
-    "seconds": 118.585
+    "seconds": 113.829
    },
    {
     "step": 35,
     "type": "luau",
     "name": "",
-    "seconds": 121.148
+    "seconds": 116.124
    },
    {
     "step": 36,
     "type": "wait",
     "name": "",
-    "seconds": 121.256
+    "seconds": 116.2
    },
    {
     "step": 37,
     "type": "capture",
     "name": "istanbul-plaza",
-    "seconds": 122.066
+    "seconds": 117.014
    }
   ],
   "backend": "studio-window-only",
@@ -596,7 +596,6 @@
   "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_warehouse",
   "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_well",
   "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_house_1",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_plaza_center",
   "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_workshop_cheese",
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
@@ -610,7 +609,6 @@
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_well",
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_plaza_center",
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
   "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_bakery",
   "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_dock_shed",
@@ -624,11 +622,10 @@
   "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_bld_well",
   "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_house_1",
   "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_house_2",
-  "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_plaza_center",
   "[QA] ASSET_SOURCE_DEMAND Town/nagasaki_workshop_copper",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=amsterdam level=4 unique=43 sceneryExpected=4 sceneryFailed=2 missingLandmark=amsterdam_landmark_full",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=4 unique=81 sceneryExpected=18 sceneryFailed=16 missingLandmark=istanbul_landmark_full",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=nagasaki level=4 unique=68 sceneryExpected=6 sceneryFailed=2 missingLandmark=nagasaki_landmark_full"
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=amsterdam level=4 unique=44 sceneryExpected=4 sceneryFailed=2 missingLandmark=amsterdam_landmark_full",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=4 unique=82 sceneryExpected=18 sceneryFailed=16 missingLandmark=istanbul_landmark_full",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=nagasaki level=4 unique=73 sceneryExpected=6 sceneryFailed=2 missingLandmark=nagasaki_landmark_full"
  ],
  "compositeErrors": {
   "groups": [],
