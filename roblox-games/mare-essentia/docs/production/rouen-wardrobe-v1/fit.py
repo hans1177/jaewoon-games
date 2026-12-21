@@ -149,6 +149,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  largest=0.0
  eligible=0; missed=0; outside_budget=0; ray_limit=0; exhausted=0
  precision_retries=0; precision_recovered=0; extended_rays=0
+ # Keep exact surface-supported minima and original normal directions.
+ # These are scoped to this source garment and never reused for another body.
+ supported={}
  rework=alignment.get('learningRework') if isinstance(alignment,dict) else None
  clearance=0.0
  if rework is not None:
@@ -214,12 +217,46 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
    # 실제 교차점과 기존 최대 이동 한도를 보존하며 착용 합격으로 취급하지 않는다.
    offset=min(max_offset,farthest+eps+clearance)
    v.co=inv@(origin+normal*offset)
+   supported[v.index]=(origin.copy(),normal.copy(),offset)
    moved+=1
    largest=max(largest,offset)
  if moved==0:
   if eligible and outside_budget+missed==eligible and outside_budget:raise ValueError('WARDROBE_OFFSET_BUDGET_EXCEEDED')
   if exhausted:raise ValueError('WARDROBE_RAY_ITERATION_EXHAUSTED')
   raise ValueError('WARDROBE_NO_OUTWARD_INTERSECTIONS')
+ # [관통 억제] 광선이 실제 원본 표면을 찾은 정점 사이에서만 보간한다.
+ # 한 정점의 실측 최소 여유를 줄이지 않고, 급격히 작은 인접 오프셋을
+ # 두 차례 완화한다. 반대편 면, 미확인 영역, 다른 신체 슬롯으로
+ # 변형이 번지는 것을 막고 기존 이동 한도/공식 위상을 유지한다.
+ neighbors={index:[] for index in supported}
+ for edge in outer.data.edges:
+  a,b=edge.vertices
+  if a not in supported or b not in supported:continue
+  pa,na,_=supported[a];pb,nb,_=supported[b]
+  if na.dot(nb)<.55:continue
+  length=(pa-pb).length
+  if length<=eps or length>max_offset:continue
+  weight=1./length
+  neighbors[a].append((b,weight));neighbors[b].append((a,weight))
+ offsets={idx:sample[2] for idx,sample in supported.items()}
+ smoothed=set()
+ for _ in range(2):
+  next_offsets=dict(offsets)
+  for idx,adjacent in neighbors.items():
+   if not adjacent:continue
+   total=sum(weight for _,weight in adjacent)
+   avg=sum(offsets[other]*weight for other,weight in adjacent)/total
+   # Outward-only, small correction; retain learned clearance and exact ray
+   # evidence. Limit smoothing to 3% of the existing offset budget per vertex.
+   extra_cap=min(max_offset,supported[idx][2]+max_offset*.03)
+   raised=min(extra_cap,max(offsets[idx],offsets[idx]+.35*(avg-offsets[idx])))
+   if raised>offsets[idx]+eps:
+    next_offsets[idx]=raised;smoothed.add(idx)
+  offsets=next_offsets
+ for idx in smoothed:
+  origin,normal,_=supported[idx]
+  outer.data.vertices[idx].co=inv@(origin+normal*offsets[idx])
+  largest=max(largest,offsets[idx])
  outer.data.update()
  for cage in (inner,outer):
   cage.display_type='WIRE'
@@ -241,6 +278,8 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
    'raysOutsideSourceBounds':missed,'raysOutsideOffsetBudget':outside_budget,
    'raysLimitedByOffsetBudget':ray_limit,'rayIterationLimitReached':exhausted,
    'extendedRays':extended_rays,'precisionRetries':precision_retries,'precisionRecovered':precision_recovered,
+   'surfaceSupportedNeighborRelaxationVertices':len(smoothed),
+   'neighborRelaxationMaxExtraOffset':max((offsets[i]-supported[i][2] for i in smoothed),default=0.0),
    'maxOffsetBudget':max_offset,'learningState':'PENDING_NATIVE_EVIDENCE'},
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
