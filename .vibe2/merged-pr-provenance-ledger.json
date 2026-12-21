@@ -635863,11 +635863,168 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_2e3541292b956028c4755ff3",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20554",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "18fbce28fb97bd7be1906f665149de9039d39e5f",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20554,
+        "baseBranch": "main",
+        "headBranch": "mare/offline-misc-gear-models",
+        "baseSha": "18fbce28fb97bd7be1906f665149de9039d39e5f",
+        "headSha": "26549a032426b0d2d52c0d58714e028faa27fb3f",
+        "mergeCommitSha": "8cb20599654bd108a0e4df2ed97513656a2a18f5",
+        "mergedAt": "2026-12-21T23:23:08Z",
+        "authorLogin": "hans1177",
+        "titleHash": "159b705241efe2a78518cf6cf24d477decb70cdf618c2cdc4cdc3e17099d831f",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/offline-misc-gear-models",
+        "candidateSha": "26549a032426b0d2d52c0d58714e028faa27fb3f"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 867,
+        "deletedLineCount": 57,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/me_21.png",
+          "roblox-games/mare-essentia/assets/cardart/me_22.png",
+          "roblox-games/mare-essentia/assets/cardart/me_23.png",
+          "roblox-games/mare-essentia/assets/cardart/me_24.png",
+          "roblox-games/mare-essentia/assets/cardart/me_25.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_21/72fff0bb1f220d8b9e69f3fc7b072ce674bc7c7172e5eb5c36fadcc578be7be0.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_21/72fff0bb1f220d8b9e69f3fc7b072ce674bc7c7172e5eb5c36fadcc578be7be0.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_22/44cccfc603eafb039a1a5e94b0475d4d6cf527579e2a958736b7cb1ce0d59f02.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_22/44cccfc603eafb039a1a5e94b0475d4d6cf527579e2a958736b7cb1ce0d59f02.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_23/cc284a9ac9e953b219d3e9facbeae3e01200f686cc0e2290f05cbef9735dbe3b.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_23/cc284a9ac9e953b219d3e9facbeae3e01200f686cc0e2290f05cbef9735dbe3b.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_24/568171ad58d01f72510922bb438161b29b5b2250e0233daa4ed70416cfd48838.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_24/568171ad58d01f72510922bb438161b29b5b2250e0233daa4ed70416cfd48838.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_25/fb8458f41ff038b009271fa0997b3c587f604a675bcaff26abcf04b3bc60211b.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_25/fb8458f41ff038b009271fa0997b3c587f604a675bcaff26abcf04b3bc60211b.png.review.json",
+          "roblox-games/mare-essentia/docs/vibe/misc-gear.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/vibe_misc_gear.py"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_21/72fff0bb1f220d8b9e69f3fc7b072ce674bc7c7172e5eb5c36fadcc578be7be0.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_22/44cccfc603eafb039a1a5e94b0475d4d6cf527579e2a958736b7cb1ce0d59f02.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_23/cc284a9ac9e953b219d3e9facbeae3e01200f686cc0e2290f05cbef9735dbe3b.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_24/568171ad58d01f72510922bb438161b29b5b2250e0233daa4ed70416cfd48838.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/me_25/fb8458f41ff038b009271fa0997b3c587f604a675bcaff26abcf04b3bc60211b.png.review.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalPanel.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "tools/vibe_misc_gear.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20554",
+        "merge-commit:8cb20599654bd108a0e4df2ed97513656a2a18f5",
+        "base-main:18fbce28fb97bd7be1906f665149de9039d39e5f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4625
+    "total": 4626
   }
 }
