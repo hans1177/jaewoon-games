@@ -1,0 +1,123 @@
+{
+  "targetAssetKey": "Animals/pac_sea_otter",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical contour loft and PBR atlas, internal QUAD rig adaptation",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "file": "pac_platypus.glb",
+      "sha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2",
+      "gitBlobSha1": "6ab368cd77618c6c28159c35189234a4b431c32a",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "New sea otter anatomical mesh and material atlas; repositioned joints and reused original draft motion curves. Lossless encoding repair and local movement of the two existing buried eye components into the visible head surface; no new geometry, no input texture, unchanged joints and motions.",
+  "externalInputs": [],
+  "sourceSha256": "cdd11172fd12ae50ae5cc63d08ecfa54f3444c6a5138163e5b138042aa6219f6",
+  "sha256": "cdd11172fd12ae50ae5cc63d08ecfa54f3444c6a5138163e5b138042aa6219f6",
+  "sourceGitBlobSha1": "29c0c836b89fb3721790461591ca4aaa7b768a17",
+  "bytes": 4851384,
+  "triangles": 2716,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Run",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Dive",
+    "Forage"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": false,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Enhydra lutris draft. New elongated body, pale head, muzzle cheeks, whiskers, short tapered tail, forepaws and broad hind feet. Separate contour surface joins, UV fit, rigid ring weighting, inherited animation curves, foot contact and native runtime remain unverified. No new species-specific motion claim. Archive only.; lossless glTF repair: 26 scalar animation accessor bounds normalized to one-element JSON arrays and checked against actual values; binary unchanged.",
+  "previousIntakeSource": {
+    "path": "Animals/pac_sea_otter.glb",
+    "sha256": "e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48",
+    "gitBlobSha1": "f85cc9b1787ad6597c5ae94f1b488e5e936eb4ce",
+    "license": "PROJECT_ORIGINAL_ART"
+  },
+  "exactLosslessDerivative": {
+    "input": {
+      "sourceSha256": "2dfde2da110eecf0910f7417b8bc4e5234a8ae2890da3369da2186a74185b4e3",
+      "sourceGitBlobSha1": "0d11cc9770852d84597bf812cfd9762f9b3bfee7",
+      "bytes": 5041852
+    },
+    "method": "PNG lossless deflate and GLB buffer repack only",
+    "allDecodedPixelsPreserved": true,
+    "nonImageBuffersPreserved": true
+  },
+  "historicalParentEvidence": {
+    "targetAssetKey": "Animals/pac_platypus",
+    "revision": "07f2bef625bb8b237adb1892575b8e222018ac2f",
+    "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb",
+    "proofPath": "roblox-games/mare-essentia/assets/inbox-hold/Animals/pac_platypus.glb.license.json",
+    "historicalOwnerExactReviewListPath": "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+    "sourceSha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2",
+    "sourceGitBlobSha1": "6ab368cd77618c6c28159c35189234a4b431c32a",
+    "bytes": 2691596,
+    "sourceProjectOriginal": true,
+    "sourceExternalInputs": []
+  },
+  "scientificIdentity": "Enhydra lutris",
+  "taxon": "Enhydra lutris",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "eyeVisibilityRepair": {
+    "inputSha256": "7f324a2264e4ced584095b9cd438ff2e077102df93497d41bf480a8cfa95842f",
+    "inputGitBlobSha1": "40c8112158635a358dd2e47e351a6410597b70d4",
+    "meshChangeOnly": "Rigid translations of existing two eye components so the eye lenses emerge from the head mesh; approximately 0.01869/0.01872 source units, measured along outward rays cast against the existing head surface.",
+    "positionVerticesChanged": 88,
+    "uvNormalsSkinAnimationsTexturesUnchanged": true,
+    "noNewExternalInputs": true
+  },
+  "reviewedSha256": "cdd11172fd12ae50ae5cc63d08ecfa54f3444c6a5138163e5b138042aa6219f6",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/pac_sea_otter",
+    "sourceSha256": "cdd11172fd12ae50ae5cc63d08ecfa54f3444c6a5138163e5b138042aa6219f6",
+    "sourceProofSha256": "db5709672fc63b760fa991f93d65d342be354d19f89ae33133cd19c997c3124e",
+    "sourceRevision": "96125274d0263982afa0ee575184423c34a6ff55",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "145c14c792b99aa778e27e50701d71f364e365b4d83fba7e056c74e4bed3c99b",
+      "b5e5ae290f53948c75d4a1967b4bd1d35e1b38fd70bcf326dd8d9e9f07b36882",
+      "05f21faaa0340d87f0e2600bd90f515d2fe74fa12646568c08f2263b3ca2dbc6"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

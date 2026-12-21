@@ -485,6 +485,41 @@ function J.collect(ctx,view)
 		add({key="production:rouen_orchard",name=RouenOrchard.title,region="europe",category="research",nodes=ns,
 			openKind="rouenOrchard",teaser=RouenOrchard.teaser})
 	end
+	local workshop = view.workshopOperator
+	local firstWorkshop = workshop and workshop.quest
+	local workshopStudy = workshop and workshop.initialResearch
+	-- Read-only view of real research, the sealed sample and the server-confirmed permit.
+	if firstWorkshop and firstWorkshop.id=="workshop_first_cloth_delivery" and workshopStudy and workshopStudy.configured
+		and normalPort(ctx,"london") and normalPort(ctx,"amsterdam")
+		and (here=="london" or here=="amsterdam" or firstWorkshop.stage~="clue") then
+		local passed = ({clue=if workshopStudy.verifiedHere then 1 else 0,order=2,packed=3,licensed=4})[firstWorkshop.stage]
+		if passed then
+			local steps = {
+				{"런던에서 양모 직조 연구","london","런던 서재에서 양모 직조를 연구하고 보고하세요.","scholar","런던 서재 열기"},
+				{"첫 직물 주문 받기","london","연구 보고 뒤 런던 교역소에서 첫 견본 주문을 받으세요.","market","런던 교역소 열기"},
+				{"견본 직물 두 상자 짜기","london","화물에 양모 4개를 실은 상태로 런던에서 견본을 짜세요.","market","견본 작업 열기"},
+				{"암스테르담에 견본 납품","amsterdam","암스테르담 교역소에 봉인된 두 상자를 넘기면 런던 첫 공방이 열려요.","market","납품 창 열기"},
+			}
+			local stages={}
+			for i, step in ipairs(steps) do
+				local now=i==passed+1
+				local status=if i<=passed then "done" elseif now and passed>=2 then "active"
+					elseif now and here==step[2] then "available" else "clue"
+				local n=node(firstWorkshop.id..":"..tostring(i),i,step[1],step[2],status,
+					if status~="clue" then step[3] else nil)
+				if now then
+					n.goal=step[3]
+					if i==3 and here==step[2] then n.goal ..= " · 양모 "..tostring(workshop.trialWool or 0).."/4" end
+					if here==step[2] and (i==1 or i==3 or firstWorkshop.action) then
+						n.journalDestination,n.journalButton = step[4],step[5]
+					end
+				end
+				table.insert(stages,n)
+			end
+			add({key="production:first_workshop",name=firstWorkshop.name,region="europe",category="research",nodes=stages,
+				openKind="firstWorkshop",complete=passed==4,teaser="런던의 첫 직물을 짜서 암스테르담 주문처에 납품하세요."})
+		end
+	end
 	local recipe, lessonDone = TavernRecipes.progress(view.tavernKitchen, here)
 	local lessonQuest = recipe and ctx.Quests.ById[recipe.questId]
 	if recipe and lessonQuest and lessonQuest.portId == here and normalPort(ctx, here) then
@@ -592,10 +627,12 @@ function J.focusQuest(stories, id)
 	return match
 end
 
+local INDEPENDENT_CATEGORY={battle=true,explore=true,history=true,legend=true}
+
 function J.filtered(stories,filter)
 	local out={}
 	for _, r in stories do
-		if (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category) then
+		if (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category or (filter.category=="independent" and INDEPENDENT_CATEGORY[r.category])) then
 			for _, path in r.variants or {r} do
 				if (not filter.status or path.status==filter.status) and (not filter.localOnly or path.here) then
 					table.insert(out,r)

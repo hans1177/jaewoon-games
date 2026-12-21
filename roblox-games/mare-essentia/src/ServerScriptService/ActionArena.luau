@@ -196,7 +196,8 @@ function Arena.stageStockholmHunt(owner, encounterId)
 		or not encounterId:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$") then return nil end
 	local existing = stockholmStaged[owner]
 	if existing then
-		return if existing.encounterId == encounterId then existing.staged else nil
+		return if existing.encounterId == encounterId and existing.staged and existing.staged.isCurrent()
+			then existing.staged else nil
 	end
 	local lease = {encounterId = encounterId}
 	stockholmStaged[owner] = lease
@@ -232,7 +233,21 @@ function Arena.stageStockholmHunt(owner, encounterId)
 		local woods = terrain:Clone()
 		woods.Parent = folder
 		folder.Parent = storage
-		return table.freeze({folder = folder, moose = moose, terrain = woods, clear = close})
+		-- The scene may clone these source models. Moving them out of the
+		-- lease or losing their staging identity invalidates the proof input.
+		local function isCurrent()
+			return stockholmStaged[owner] == lease and owner.Parent == Players
+				and folder ~= nil and folder.Parent == storage
+				and folder:GetAttribute("MareStockholmHuntStagingOnly") == true
+				and folder:GetAttribute("EncounterId") == encounterId
+				and folder:GetAttribute("OwnerUserId") == owner.UserId
+				and moose.Parent == folder and woods.Parent == folder
+				and moose:GetAttribute("MareStockholmHuntAssetKey") == "Animals/am_moose"
+				and moose:GetAttribute("MareStockholmHuntAssetId") == STOCKHOLM_ACTOR.id
+				and woods:GetAttribute("MareStockholmHuntAssetKey") == "Terrain/field_stockholm_woods"
+				and woods:GetAttribute("MareStockholmHuntAssetId") == STOCKHOLM_TERRAIN.id
+		end
+		return table.freeze({folder = folder, moose = moose, terrain = woods, clear = close, isCurrent = isCurrent})
 	end)
 	if not ok or not prepared then close(); return nil end
 	lease.staged = prepared

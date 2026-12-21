@@ -480,15 +480,21 @@ return function(D, S)
 		end
 	end
 
-	-- Sailing calls this after its verified direct arrival, not as a separate remote.
-	local function recordPortugalVoyage(state, id, from, to)
+	-- Read-only before departure; arrival additionally verifies the route actually sailed.
+	local function portugalVoyageQuest(state, id, from, to)
 		if not (portugal and id==portugal.Voyage and from==portugal.Origin and to==portugal.Destination
-			and state.portId==to and state.voyageRoute==from..">"..to and type(D.SeaRoutes.hasNativeRoute)=="function"
-			and D.SeaRoutes.hasNativeRoute(from,to) and not state.quests.active[id] and not state.quests.done[id]) then return false end
+			and type(D.SeaRoutes.hasNativeRoute)=="function"
+			and D.SeaRoutes.hasNativeRoute(from,to) and not state.quests.active[id] and not state.quests.done[id]) then return nil end
 		local q=D.Quests.ById[id]
 		local year=S.State.year(state)
 		if not (q and q.kind=="starter_event" and q.portId==to and state.quests.done[portugal.First]
-			and D.PortEras.isOpen(from,year) and D.PortEras.isOpen(to,year)) then return false end
+			and D.PortEras.isOpen(from,year) and D.PortEras.isOpen(to,year)) then return nil end
+		return q
+	end
+
+	local function recordPortugalVoyage(state, id, from, to)
+		local q=portugalVoyageQuest(state,id,from,to)
+		if not q or state.portId~=to or state.voyageRoute~=from..">"..to then return false end
 		local a=acceptRecord(state,q)
 		a.directMode=true
 		a.delivered=1
@@ -1075,7 +1081,7 @@ return function(D, S)
 
 	return { handlers = handlers, stockholmIronView=stockholmIronView, stockholmIronLore=stockholmIronLore, recordTavernGuest=recordTavernGuest, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
-		recordPortugalVoyage=recordPortugalVoyage, recordPortugalSchool=recordPortugalSchool,
+		portugalVoyageQuest=portugalVoyageQuest, recordPortugalVoyage=recordPortugalVoyage, recordPortugalSchool=recordPortugalSchool,
 		courtGround=courtGround,startCourtGround=startCourtGround,recordCourtGround=recordCourtGround,
 		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end

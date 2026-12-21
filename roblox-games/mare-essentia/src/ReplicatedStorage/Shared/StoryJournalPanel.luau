@@ -4,6 +4,24 @@ local Index=require(script.Parent.StoryJournalIndex)
 local StoryNarrative=require(script.Parent.QuestNarrative)
 local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local P={}
+local CHAPTER_PRIORITY={active=1,available=2,done=3,clue=4}
+
+-- Branch alternatives share a single numbered chip. A locked sibling must
+-- never stand in for the selected or currently playable branch.
+local function chapterRepresentatives(row,chosen)
+	local byChapter={}
+	local function priority(n)
+		if n.status=="clue" then return CHAPTER_PRIORITY.clue end
+		if n.id==chosen.id then return -2 end
+		if n.id==row.next.id then return -1 end
+		return CHAPTER_PRIORITY[n.status] or CHAPTER_PRIORITY.clue
+	end
+	for _, n in row.nodes do
+		local previous=byChapter[n.index]
+		if not previous or priority(n)<priority(previous) then byChapter[n.index]=n end
+	end
+	return byChapter
+end
 function P.using(rt)
 	local Instance,Color3,Enum,UDim,UDim2,Vector2,task=rt.Instance,rt.Color3,rt.Enum,rt.UDim,rt.UDim2,rt.Vector2,rt.task
 	local NAVY=Color3.fromRGB(40,29,21)
@@ -26,7 +44,7 @@ function P.using(rt)
 	local CATEGORY_LABEL={main="본편",companion="동료",research="연구",battle="독립",explore="독립",history="독립",legend="독립"}
 	local MUTED=Color3.fromRGB(114,139,133)
 	local STATUS={{false,"모든 상태"},{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
-	local GROUPS={{false,"모든 분야"},{"main","본편"},{"companion","동료"},{"research","연구"},{"history","역사"},{"legend","전설"}}
+	local GROUPS={{false,"모든 분야"},{"main","본편"},{"companion","동료"},{"research","연구"},{"independent","독립 사건"},{"history","역사"},{"legend","전설"}}
 	local AREAS={{false,"모든 대륙"},{"europe","유럽"},{"east_asia","동아시아"},{"new_world","신대륙"},{"middle_east","중동"},
 		{"southeast_asia","남·동남아"},{"africa","아프리카"},{"pacific","오세아니아"},{"shared","공통 해역"}}
 	local function block(parent,name,position,size,color)
@@ -442,11 +460,18 @@ function P.using(rt)
 			shownList=recorded
 			restore(drawControls(wasFilterMode,wasWide),oldFilters)
 			local tall=not wasWide
+			local firstCatch=view.quests and view.quests.firstBasicFisherySupplies
+			local receiptHeight=0
+			if type(firstCatch)=="number" and firstCatch>=1 and firstCatch<=25 and firstCatch%1==0 then
+				receiptHeight=24
+				txt(mounted,"FirstBasicFisheryReceipt","첫 조업 기록 · 보급품 +"..tostring(firstCatch),14,false,PALE,
+					UDim2.fromOffset(9,51),UDim2.new(1,-18,0,22))
+			end
 
 			if not row then
 				shownDetail=nil
 				local empty=txt(mounted,"EmptyActualStories","현재 조건에 맞는 이야기 기록이 없어요.",18,false,PALE,
-					UDim2.fromOffset(13,58),UDim2.new(if tall then 1 else LEFT,-26,0,48))
+					UDim2.fromOffset(13,58+receiptHeight),UDim2.new(if tall then 1 else LEFT,-26,0,48))
 				if entering then slide(empty,4,.16)
 				elseif transition=="filter" and listChanged then playMotion(empty,.15,{TextTransparency=.33},{TextTransparency=0}) end
 				return
@@ -459,8 +484,8 @@ function P.using(rt)
 			shownDetail=detailKey
 			local animateDetail=detailChanged and (transition=="detail" or transition=="filter")
 			local selectedVisible=chosen.status~="clue"
-			local contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53),UDim2.new(1,0,1,-54),NAVY)
-			local shelfHeight=math.clamp(math.floor((mounted.AbsoluteSize.Y-54)*.35),100,188)
+			local contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53+receiptHeight),UDim2.new(1,0,1,-54-receiptHeight),NAVY)
+			local shelfHeight=math.clamp(math.floor((mounted.AbsoluteSize.Y-54-receiptHeight)*.35),100,188)
 			if entering then slide(contents,6,.18) end
 			local function area(name,pos,size,order)
 				local f=block(contents,name,pos,size,PANEL);f.LayoutOrder=order;border(f);return f
@@ -480,7 +505,7 @@ function P.using(rt)
 							local canvasHeight=math.max(0,#rows*68-6)
 							-- Fixed 62px rows + 6px gaps: seed the actual canvas before the deferred scroll.
 							sc.CanvasSize=UDim2.fromOffset(0,canvasHeight)
-							local windowHeight=if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-89)
+							local windowHeight=if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-89-receiptHeight)
 							listPosition=Vector2.new(0,math.clamp((i-1)*68,0,math.max(0,canvasHeight-windowHeight)))
 							break
 						end
@@ -488,7 +513,7 @@ function P.using(rt)
 				end
 				-- Bounded to the visible list around the retained scroll, not every recorded story.
 				local firstRow=math.floor((listPosition and listPosition.Y or 0)/68)+1
-				local visibleRows=math.ceil((if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-100))/68)+1
+				local visibleRows=math.ceil((if tall then shelfHeight-34 else math.max(0,mounted.AbsoluteSize.Y-100-receiptHeight))/68)+1
 				local endRow=math.min(#rows,math.max(1,firstRow)+visibleRows-1)
 				if firstRow>endRow then firstRow=math.max(1,endRow-visibleRows+1) end
 				for i, item in rows do
@@ -599,15 +624,14 @@ function P.using(rt)
 			end
 			local track=list(sc,"StoryProgressChapters",UDim2.new(),UDim2.new(1,-7,0,46),"x")
 			idx+=1;track.LayoutOrder=idx
-			local used={}
-			for _, n in row.nodes do
-				if not used[n.index] then
-					used[n.index]=true
-					local label=tostring(n.index).."장 · "..(if n.status=="clue" then "잠김" else (STATUS_LABEL[n.status] or "기록"))
-					local chapter=btn(track,"StoryChapterProgress_"..n.index,label,UDim2.new(),UDim2.fromOffset(92,44),n.id==chosen.id,function() pick(n,host.key,row.key) end)
-					chapter.Active=n.status~="clue"
-					chapter.LayoutOrder=n.index
-				end
+			local chapters=chapterRepresentatives(row,chosen)
+			for index=1,row.total do
+				local n=chapters[index]
+				if not n then continue end
+				local label=tostring(index).."장 · "..(if n.status=="clue" then "잠김" else (STATUS_LABEL[n.status] or "기록"))
+				local chapter=btn(track,"StoryChapterProgress_"..index,label,UDim2.new(),UDim2.fromOffset(92,44),n.id==chosen.id,function() pick(n,host.key,row.key) end)
+				chapter.Active=n.status~="clue"
+				chapter.LayoutOrder=index
 			end
 			do
 				rightButton("ShowStoryReadOnlyMap","현장 지도 보기",function()
@@ -747,7 +771,11 @@ function P.using(rt)
 				rightButton("OpenRouenOrchardDestination",chosen.journalButton,function()
 					ctx.onRouenOrchard(chosen.id,chosen.journalDestination)
 				end)
-			elseif selectedVisible and openExisting and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" then
+			elseif selectedVisible and row.openKind=="firstWorkshop" and chosen==row.next and chosen.journalDestination and ctx.onFirstWorkshop then
+				rightButton("OpenFirstWorkshopDestination",chosen.journalButton,function()
+					ctx.onFirstWorkshop(chosen.id,chosen.journalDestination)
+				end)
+			elseif selectedVisible and openExisting and row.openKind~="firstWorkshop" and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			if row.openKind=="portugalFishery" then

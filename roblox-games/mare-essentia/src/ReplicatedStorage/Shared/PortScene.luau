@@ -1129,6 +1129,32 @@ local function stallFamily(good: string): string
 end
 PortScene.stallFamily = stallFamily
 
+-- [공방 묶음] 2026-12-22 오너 "건축물 너무 많으면 줄여(가공 포함)": 상품·가공품·브랜드 공방 875칸을
+-- 문화권 묶음 × 공정 11종(압착·양조·직조·가마·대장·조각·무두질·어물·건조·염전·낙농)으로 공유한다.
+-- 항구·문화권 전용 공방이 있으면 그것이 먼저다(cultureSlot 순서 그대로).
+local WORKSHOP_FAMILY_WORDS = {
+	{ "dairy", { "cheese" } },
+	{ "press", { "olive", "wine", "raisin", "palm_oil" } },
+	{ "brewery", { "beer", "rum", "sake", "sugar", "maize" } },
+	{ "loom", { "cloth", "cotton", "wool", "linen", "silk", "carpet", "indigo", "cochineal", "dye" } },
+	{ "kiln", { "glass", "porcelain" } },
+	{ "smithy", { "iron", "copper", "tin", "gold", "silver", "coal", "jewel", "gem", "jade", "coin", "smelt" } },
+	{ "carver", { "ivory", "ebony", "mahogany", "sandalwood", "timber", "wood", "brazilwood", "logwood", "marble", "amber",
+		"coral", "lacquer", "kauri" } },
+	{ "tannery", { "leather", "fur", "sealskin", "feather" } },
+	{ "fishery", { "fish", "whale", "ambergris", "pearl" } },
+	{ "saltworks", { "salt", "nitrate", "guano", "fertilizer", "gunpowder" } },
+}
+local function workshopFamily(good: string): string
+	for _, row in WORKSHOP_FAMILY_WORDS do
+		for _, word in row[2] do
+			if string.find(good, word, 1, true) then return row[1] end
+		end
+	end
+	return "drying" -- 향신료·차·커피·코코아·인삼·향료·수지·대추·쌀 등 건조·배합 공방
+end
+PortScene.workshopFamily = workshopFamily
+
 function PortScene.cultureSlot(name: string?): string?
 	if not name or AssetIds["Town/" .. name] or not scenePortId then return name end
 	local prefix = scenePortId .. "_"
@@ -1139,7 +1165,9 @@ function PortScene.cultureSlot(name: string?): string?
 	if AssetIds["Town/" .. alt] then return alt end
 	local group = Cultures.PROP_GROUP[tostring(currentKey)]
 	if group then
-		local groupSlot = if string.sub(slot, 1, 6) == "stall_" then "stall_" .. stallFamily(string.sub(slot, 7)) else slot
+		local groupSlot = if string.sub(slot, 1, 6) == "stall_" then "stall_" .. stallFamily(string.sub(slot, 7))
+			elseif string.sub(slot, 1, 9) == "workshop_" then "workshop_" .. workshopFamily(string.sub(slot, 10))
+			else slot
 		local shared = group .. "_" .. groupSlot
 		if AssetIds["Town/" .. shared] then return shared end
 	end

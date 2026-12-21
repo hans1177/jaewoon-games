@@ -100,9 +100,14 @@ const seaAreaBlock = (await fs.readFile(shared+'SeaAreas.luau','utf8')).match(/S
 const runtimeSeaAreas = new Set(Array.from(seaAreaBlock.matchAll(/^\s*([a-z0-9_]+)\s*=/gm), m=>m[1]));
 function backdropHasSlot(id) {
   if (!BACKDROP_KEY.test(id)) return false;
-  return id.startsWith('Terrain/')
-    ? runtimeFieldSites.has(id.slice('Terrain/field_'.length))
-    : runtimeSeaAreas.has(/^Naval\/sea_(.+)_(?:near|mid|far)$/.exec(id)?.[1]);
+  if (id.startsWith('Terrain/')) {
+    const site = id.slice('Terrain/field_'.length);
+    if (runtimeFieldSites.has(site)) return true;
+    // FieldScene selects a winter variant only for the exact base site.
+    // Slot existence does not approve source bytes; the existing provenance and rights gates still apply.
+    return site.endsWith('_winter') && runtimeFieldSites.has(site.slice(0, -'_winter'.length));
+  }
+  return runtimeSeaAreas.has(/^Naval\/sea_(.+)_(?:near|mid|far)$/.exec(id)?.[1]);
 }
 function backdropCanBind(id, row) {
   return backdropHasSlot(id) && row?.assetType === 'Model' && row.usePermissionGranted === true
@@ -152,14 +157,19 @@ const vibeFieldManifestCache = {};
 async function vibeFieldManifest(dir = 'terrain') {
   if (vibeFieldManifestCache[dir]) return vibeFieldManifestCache[dir];
   const found = vibeFieldManifestCache[dir] = {};
-  const pattern = dir === 'naval' ? /^(?:sea_[a-z0-9_]+_far|refitkit_[a-z0-9_]+)\.glb$/ : dir === 'town' ? /^[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+)\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
+  const pattern = dir === 'naval' ? /^(?:sea_[a-z0-9_]+_far|refitkit_[a-z0-9_]+)\.glb$/ : dir === 'town' ? /^(?:[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+|house_[123]|bld_[a-z_]+|workshop_[a-z]+)|[a-z][a-z0-9_]*_landmark_(?:base|full))\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
+  // [바이브 건물] 문화권 묶음 집·시설·공방(west|south|levant|tropical|eastasia|japan)은 3,000 삼각형까지.
   const maxTriangles = dir === 'town' ? 1500 : 2500;
+  const buildingMax = 3000;
   try {
     const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-field-manifest.json'), 'utf8'));
     for (const row of raw?.files || []) {
       if (pattern.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
           && /^[a-f0-9]{40}$/.test(row.gitBlobSha1 || '') && Number.isSafeInteger(row.bytes) && row.qa === 'PASS'
-          && Number.isSafeInteger(row.triangles) && row.triangles <= maxTriangles) found[row.file] = row;
+          && Number.isSafeInteger(row.triangles)
+          && row.triangles <= (dir === 'town' && (/^(?:west|south|levant|tropical|eastasia|japan)_(?:house_|bld_|workshop_)/.test(row.file)
+              || /_landmark_(?:base|full)\.glb$/.test(row.file))
+            ? buildingMax : maxTriangles)) found[row.file] = row;
     }
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
   return found;
