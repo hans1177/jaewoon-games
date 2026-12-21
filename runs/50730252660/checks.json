@@ -1,41 +1,41 @@
 {
-  "runId": "50725095560",
+  "runId": "50730252660",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-japan-02-wardrobe-photos.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-seville-f02-motion-review.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "007c213674e33cb56425467c9c3de40d4f6d8c5f",
+  "sourceRevision": "c8347a4b3205da192125ea985c4bdb4ef0cde3f4",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50725095560",
+    "name": "studio-frames-50730252660",
     "retentionDays": 1,
-    "runId": "50725095560"
+    "runId": "50730252660"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "843578b6d714f3e5bf648dc6cc2733f2cc794e88",
+  "mainShaAtArchive": "9710c3a20fc1b00b083ea933a9765fb9b9bb2aeb",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 2,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
+    "plannedSteps": 21,
+    "completedSteps": 5,
+    "plannedClicks": 2,
+    "successfulClicks": 1,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
+    "plannedFrames": 5,
     "capturedFrames": 0,
     "abortedEarly": true
   },
   "errors": [
-    "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:9: CAPTURE_ROUTE_FAILED:IntroPortrait:알 수 없는 초상화예요 | text"
+    "step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 5: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:14: SEVILLE_F02_SOFT_MOTION_NOT_READY | text"
   ],
   "compositeErrors": {
     "groups": [
       {
-        "signature": "CAPTURE_ROUTE_FAILED",
+        "signature": "SEVILLE_F02_SOFT_MOTION_NOT_READY",
         "count": 1,
         "steps": [
-          1
+          4
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,12 +44,12 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 8,
+    "remainingSteps": 16,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "007c213674e33cb56425467c9c3de40d4f6d8c5f",
+    "sourceRevision": "c8347a4b3205da192125ea985c4bdb4ef0cde3f4",
     "exactScript": false,
     "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -410,32 +410,32 @@
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 2,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "click_from_luau",
+      "name": "걷기",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 5,
@@ -447,7 +447,7 @@
     {
       "step": 6,
       "type": "capture",
-      "name": "japan_02_front_full_body",
+      "name": "seville_f02_moving_front",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -468,7 +468,84 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "japan_02_head_and_hands",
+      "name": "seville_f02_turning_side",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "capture",
+      "name": "seville_f02_settled_after_turn",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "click_from_luau",
+      "name": "과달키비르 입장",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "capture",
+      "name": "seville_f02_attack_action",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "seville_f02_dodge_action",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     }
