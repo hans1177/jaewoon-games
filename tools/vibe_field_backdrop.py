@@ -108,12 +108,17 @@ PALETTES = {
                  snow=(236, 238, 240), wsh=(70, 160, 170), wdp=(28, 90, 120), leaf=(96, 110, 60), leaf2=(124, 126, 70), bark=(110, 86, 62)),
     "savanna": dict(grass=(170, 156, 84), dry=(200, 176, 108), dirt=(160, 110, 72), rock=(150, 120, 96), sand=(214, 186, 134),
                     snow=(236, 238, 240), wsh=(80, 150, 150), wdp=(30, 84, 100), leaf=(84, 108, 52), leaf2=(110, 124, 60), bark=(96, 74, 56)),
+    # [계절 원경] 겨울 변형: 눈 덮인 풀밭·회갈 마른풀·짙은 침엽·차가운 물 (field_<지점>_winter)
+    "winter": dict(grass=(222, 228, 234), dry=(188, 190, 192), dirt=(132, 124, 116), rock=(120, 122, 128), sand=(206, 204, 198),
+                   snow=(244, 246, 250), wsh=(96, 128, 142), wdp=(40, 64, 84), leaf=(44, 66, 56), leaf2=(70, 92, 80), bark=(76, 64, 56)),
     "alpine": dict(grass=(92, 120, 70), dry=(140, 134, 96), dirt=(110, 96, 80), rock=(118, 116, 116), sand=(170, 162, 140),
                    snow=(240, 244, 248), wsh=(80, 130, 150), wdp=(34, 70, 96), leaf=(46, 76, 52), leaf2=(62, 92, 58), bark=(76, 62, 50)),
 }
 
 
 CROPS = {
+    "snowfield": dict(a=(214, 220, 226), b=(190, 186, 176), share=0.55, rows=0.2, hedge=0.5),   # [계절 원경] 눈 덮인 밭·드러난 그루터기
+
     # a = main crop colour, b = second crop/fallow colour, share = parcels of crop a,
     # rows = how strongly rows show, hedge = hedgerow strength, trees = orchard grid trees
     "lavender": dict(a=(128, 112, 152), b=(176, 160, 104), share=0.45, rows=1.0, hedge=0.0),
@@ -862,6 +867,8 @@ def main():
         h, inf = _f(X * flip, Y, s)
         if a.crop:
             inf["crop"] = a.crop
+        if (a.palette or arch["palette"]) == "winter":
+            inf["crop"] = "snowfield"
         inf["palette"] = a.palette or arch["palette"]
         return h, inf
 

@@ -477,12 +477,34 @@ def main():
     a = ap.parse_args(argv)
     rows = {r["asset_id"]: r for r in csv.DictReader(open(CSV, encoding="utf-8")) if r["category"] == "goods" and "_stall_" in r["asset_id"]}
     port, good = a.asset.split("_stall_")
+    if port not in PORT_STYLE:
+        # [자동 항구 변형] 문화권 묶음 양식 + 항구 씨앗 색(차양 두 색을 묶음 팔레트 안에서 돌린다)
+        group = lamp.port_group(port)
+        style, ca, cb = PORT_STYLE[group]
+        seed = lamp.port_seed(port)
+        palette = [v[1] for v in PORT_STYLE.values() if v[0] == style] + [v[2] for v in PORT_STYLE.values() if v[0] == style]
+        PORT_STYLE[port] = (style, palette[seed % len(palette)], palette[(seed // 3 + 1) % len(palette)])
     if port in GROUPS:
         if good not in FAMILY_GOOD:
             raise SystemExit("unknown stall family " + good)
         good = FAMILY_GOOD[good]   # shared family stall shows a representative display
     elif a.asset not in rows:
-        raise SystemExit("unknown stall asset " + a.asset)
+        # [자동 항구 변형] 배치 장부(auto_placement_needed.csv)의 특산 가판대 슬롯도 만든다.
+        needed = CSV.parent / "auto_placement_needed.csv"
+        names = {r["name"] for r in csv.DictReader(open(needed, encoding="utf-8")) if r.get("group") == "Town"}
+        if a.asset not in names:
+            raise SystemExit("unknown stall asset " + a.asset)
+        known = ("wine", "beer", "whale_oil", "spice", "pepper", "cloves", "coffee", "cocoa", "cochineal", "rice", "salt", "coal", "tea",
+                 "silk", "cloth", "cotton", "wool", "carpet", "porcelain", "glass", "lacquer", "tin", "silver", "copper", "iron", "timber",
+                 "fish", "cheese", "sugar", "vanilla", "cinnamon", "ginseng", "saffron", "pearls", "amber", "ambergris", "ivory", "leather")
+        if good.startswith("p_"):
+            good = good[2:]
+        if good not in known:
+            # 복합 이름(cloth_cotton·jewelry_gold 등)은 아는 진열 품목 토큰으로
+            good = next((t for t in reversed(good.split("_")) if t in known), next((t for t in good.split("_") if t in known), good))
+        good = {"fur": "leather", "hides": "leather", "furs": "leather", "rum": "wine", "olive_oil": "wine", "wax": "cheese",
+                "indigo": "cochineal", "dyes": "cochineal", "gold": "silver", "gems": "pearls", "coral": "pearls", "jewelry": "pearls",
+                "incense": "spice", "dates": "sugar", "nutmeg": "cloves", "opium": "tea"}.get(good, good)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
