@@ -5,7 +5,7 @@
 name: PR Steward
 on:
   workflow_run:
-    workflows: ['Devloop Gates (Mare Essentia)', 'Vibe QA', 'All Games Development Sync']
+    workflows: ['Devloop Gates (Mare Essentia)']   # 검사 최소화: 무거운 관문 완료 때만 + 10분 순찰
     types: [completed]
   schedule:
     - cron: '*/10 * * * *'
