@@ -6219,22 +6219,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "84961515787c0051979295db16d3edf221dafd6d8a3a9ea258b34d24b51425d4",
-       "bytes": 285089
+       "sha256": "15e9ed405fda95c2ac13b41a225c9ba9e63da63d6ac560ac799718facac542ac",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "77fdfc962cac3ee61eb59cc093cc4f6e82f8beb935d618f6b3d30a1bf39fc621",
-       "bytes": 274869
+       "sha256": "177853eaf800fd58e4eef0fb54e16c0a76980eb8740e9f67230489ee1b73ce4c",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "98a0fea998c40741f0fd5b523dcd13fc6fcb4f0ec1db1f0f42ffb45523c892c6",
-       "bytes": 277192
+       "sha256": "3331c4c2c6c2ab44f77ba0a4fc563504ead3097c6406fe15f326a3b50b88b998",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50822414498",
+     "runId": "50825387307",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6245,7 +6245,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50822414498",
+     "runId": "50825387307",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6253,7 +6253,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "a597a622e7f8857c5e3ebbf7181c61b4a18589b6",
+     "sourceRevision": "e1556cc9c4f54bfddd0c64370f69d1fee1534340",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6262,17 +6262,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "15e9ed405fda95c2ac13b41a225c9ba9e63da63d6ac560ac799718facac542ac",
-       "177853eaf800fd58e4eef0fb54e16c0a76980eb8740e9f67230489ee1b73ce4c",
-       "3331c4c2c6c2ab44f77ba0a4fc563504ead3097c6406fe15f326a3b50b88b998"
+       "ac07508cd3d576b9c90d9af8d17b83260da56d22ae6a7f35a6191ac30931d71b",
+       "dd6c9e73300e6cec3eff91bec286330d1de845ec26781c87220d7060a3a28e03",
+       "9260e68b55e2ccef03ff4de8e3dd99c1c848c1674fecad5770c21144807630e4"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "15e9ed405fda95c2ac13b41a225c9ba9e63da63d6ac560ac799718facac542ac",
-      "177853eaf800fd58e4eef0fb54e16c0a76980eb8740e9f67230489ee1b73ce4c",
-      "3331c4c2c6c2ab44f77ba0a4fc563504ead3097c6406fe15f326a3b50b88b998"
+      "ac07508cd3d576b9c90d9af8d17b83260da56d22ae6a7f35a6191ac30931d71b",
+      "dd6c9e73300e6cec3eff91bec286330d1de845ec26781c87220d7060a3a28e03",
+      "9260e68b55e2ccef03ff4de8e3dd99c1c848c1674fecad5770c21144807630e4"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6290,17 +6290,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "15e9ed405fda95c2ac13b41a225c9ba9e63da63d6ac560ac799718facac542ac",
+       "sha256": "ac07508cd3d576b9c90d9af8d17b83260da56d22ae6a7f35a6191ac30931d71b",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "177853eaf800fd58e4eef0fb54e16c0a76980eb8740e9f67230489ee1b73ce4c",
+       "sha256": "dd6c9e73300e6cec3eff91bec286330d1de845ec26781c87220d7060a3a28e03",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "3331c4c2c6c2ab44f77ba0a4fc563504ead3097c6406fe15f326a3b50b88b998",
+       "sha256": "9260e68b55e2ccef03ff4de8e3dd99c1c848c1674fecad5770c21144807630e4",
        "bytes": 277258
       }
      ],
@@ -130061,15 +130061,15 @@
    "knownSourceHashes": 2391
   },
   "sceneDatasetSources": {
-   "colonial_house_1": "NO_CC0_DATASET_MATCH",
-   "creole_house_2": "NO_CC0_DATASET_MATCH",
-   "japan_house_1": "NO_CC0_DATASET_MATCH"
+   "brick_house_1": "NO_CC0_DATASET_MATCH",
+   "med_house_1": "NO_CC0_DATASET_MATCH",
+   "tropic_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "50825387307",
+   "runId": "50828380172",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "50820523534",
@@ -130095,9 +130095,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "colonial_house_1": "NO_CC0_DATASET_MATCH",
-    "creole_house_2": "NO_CC0_DATASET_MATCH",
-    "japan_house_1": "NO_CC0_DATASET_MATCH"
+    "brick_house_1": "NO_CC0_DATASET_MATCH",
+    "med_house_1": "NO_CC0_DATASET_MATCH",
+    "tropic_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
