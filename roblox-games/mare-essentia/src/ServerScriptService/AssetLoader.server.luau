@@ -793,6 +793,13 @@ for _ = 1, 12 do
 						ReplicatedStorage:SetAttribute("MareOfficialRigScope", "LIBRARY_ONLY")
 						if not okRig then warn("[MareEssentia] official R15+ validation error", complete) end
 					end
+					-- Stamp the exact successful platform load for the server-only Stockholm staging candidate.
+					-- A matching shelf name alone is not proof that this registered model was loaded.
+					if (item.key == "Animals/am_moose" and item.id == 120974461884533)
+						or (item.key == "Terrain/field_stockholm_woods" and item.id == 140008174830480) then
+						model:SetAttribute("MareStockholmHuntAssetKey", item.key)
+						model:SetAttribute("MareStockholmHuntAssetId", item.id)
+					end
 					model.Parent = group
 					if item.captainGarment then
 						print("[CaptainWear][Server] LOAD_OK", game.PlaceVersion, item.key, item.id, model.Name)
