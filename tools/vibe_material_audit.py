@@ -21,8 +21,12 @@ import struct
 import sys
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
+try:   # 스테이지 단계(시스템 파이썬, numpy·PIL 없음)에서도 색 배율 전용 검사는 돌아가게 지연 의존
+    import numpy as np
+    from PIL import Image
+except ImportError:  # pragma: no cover - 러너 기본 파이썬
+    np = None
+    Image = None
 
 WHITE = 0.98       # factor channels above this are "no tint"
 PALE = 0.60        # texture mean above this (all channels) is a tint-me texture
@@ -97,6 +101,8 @@ def audit(doc, binary):
             tex = pbr.get("baseColorTexture")
             if tex is None:
                 yield mesh.get("name", f"mesh{mi}"), pi, m, "FACTOR_ONLY", factor, None
+                continue
+            if Image is None:   # 텍스처 평균색 검사는 numpy·PIL 있을 때만(배율만 쓰는 손실은 위에서 이미 걸림)
                 continue
             im = image_of(doc, binary, tex["index"])
             mean = None if im is None else (np.asarray(im)[..., :3].reshape(-1, 3).mean(0) / 255).round(3).tolist()
