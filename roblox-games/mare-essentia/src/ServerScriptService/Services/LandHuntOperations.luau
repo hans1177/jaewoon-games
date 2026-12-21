@@ -307,6 +307,10 @@ function Hunt.privateHost(D, stateYear, native)
 				or not now or now >= outing.expiresAt or not contextMatches(state, slot) then return nil end
 			local rec = approvalRecord(D, p)
 			if not rec or rec.sourceSha256 ~= outing.sourceSha256 or rec.materialVersion ~= outing.materialVersion then return nil end
+			if type(native.isEncounterCurrent) == "function" then
+				local ok, current = pcall(native.isEncounterCurrent, state, p, id)
+				if not ok or current ~= true then return nil end
+			end
 			if outing.result then return outing.result end
 			slot.busy = true
 			local ok, result = pcall(native.captureResult, state, p, id)
@@ -376,20 +380,37 @@ function Hunt.stockholmStagedHost(D, stateYear, native, ownerForState, stageStoc
 	local adapted = table.clone(native)
 	local prepared = setmetatable({}, {__mode = "k"})
 
+	local function stageCurrent(state, lease)
+		if not lease or prepared[state] ~= lease or lease.sceneClosed then return false end
+		local ok, current = pcall(lease.stage.isCurrent)
+		return ok and current == true
+	end
+
 	function adapted.start(state, profile, gearId, offer, id)
 		if prepared[state] then return nil end
 		local stage = stageStockholmHunt(ownerForState(state), id)
-		if not stage then return nil end
-		prepared[state] = {id = id, stage = stage}
-		-- Only the real scene owner's return can satisfy privateHost.
-		return native.start(state, profile, gearId, offer, id, stage)
+		if type(stage) ~= "table" or type(stage.clear) ~= "function" then return nil end
+		local lease = {id = id, stage = stage}
+		prepared[state] = lease
+		if not stageCurrent(state, lease) then return nil end
+		-- Only the real scene owner's return can satisfy privateHost, and only
+		-- while the same staged Roblox asset pair is still owned by this outing.
+		lease.sceneInvoked = true
+		local started = native.start(state, profile, gearId, offer, id, stage)
+		return if stageCurrent(state, lease) then started else nil
+	end
+
+	function adapted.isEncounterCurrent(state, profile, id)
+		local lease = prepared[state]
+		return lease ~= nil and lease.id == id and stageCurrent(state, lease)
 	end
 
 	if type(native.captureResult) == "function" then
 		function adapted.captureResult(state, profile, id)
 			local lease = prepared[state]
-			if not lease or lease.id ~= id or lease.sceneClosed then return nil end
-			return native.captureResult(state, profile, id, lease.stage)
+			if not lease or lease.id ~= id or not stageCurrent(state, lease) then return nil end
+			local result = native.captureResult(state, profile, id, lease.stage)
+			return if stageCurrent(state, lease) then result else nil
 		end
 	end
 
@@ -400,7 +421,7 @@ function Hunt.stockholmStagedHost(D, stateYear, native, ownerForState, stageStoc
 		-- Keep the reservation after a failed/uncertain close so a later
 		-- retry can reconcile it; never free a different encounter's lease.
 		if not lease.sceneClosed then
-			if native.close(state, profile, id) ~= true then return false end
+			if lease.sceneInvoked and native.close(state, profile, id) ~= true then return false end
 			lease.sceneClosed = true
 		end
 		if lease.stage.clear() ~= true then return false end
