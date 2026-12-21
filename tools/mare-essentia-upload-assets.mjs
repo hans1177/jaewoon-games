@@ -170,6 +170,20 @@ async function vibeFieldManifest(dir = 'terrain') {
   return found;
 }
 
+const vibeRefineManifestCache = {};
+async function vibeRefineManifest(dir) {
+  if (vibeRefineManifestCache[dir]) return vibeRefineManifestCache[dir];
+  const found = vibeRefineManifestCache[dir] = {};
+  try {
+    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-refine-manifest.json'), 'utf8'));
+    for (const row of raw?.files || []) {
+      if (/^[A-Za-z0-9_.-]+_r[2-9]\.glb$/.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
+          && /^[a-f0-9]{40}$/.test(row.gitBlobSha1 || '') && Number.isSafeInteger(row.bytes) && row.qa === 'PASS') found[row.file] = row;
+    }
+  } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  return found;
+}
+
 async function backdropIntakeFiles() {
   return backdropInboxFiles ??= JSON.parse(await fs.readFile(ROOT+'/assets/dropbox-imported.json','utf8')).files || {};
 }
@@ -3010,6 +3024,32 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const compressedGlb = f.toLowerCase().endsWith('.glb.gz');
     const ext = compressedGlb ? '.glb' : path.extname(f).toLowerCase();
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
+    // [바이브 가공 개정판] 2026-12-22 오너 "내가 넣거나 외부 원본 상관없이 모든 자산(원화 제외) 자동 가공 업데이트".
+    // tools/vibe_refine.py 가 원본 GLB의 색 배율 굽기·노멀맵·큰 텍스처 축소만 한 <이름>_rN 은 정확한 매니페스트 해시와
+    // 원본 등록·권리 승계(ND 제외) 확인 후 원본과 같은 라이선스로 등록한다. AssetLoader가 최신 개정판을 <이름>에 올린다.
+    const refineMatch = !compressedGlb && ext === '.glb' && /^(.+)_r([2-9])$/.exec(name);
+    if (refineMatch) {
+      const refineEntry = (await vibeRefineManifest(dir))[f];
+      if (refineEntry) {
+        const baseKey = kind + '/' + refineMatch[1];
+        let proof = null;
+        try { proof = JSON.parse(await fs.readFile(sourcePath + '.license.json', 'utf8')); } catch {}
+        const bytes = await fs.readFile(sourcePath);
+        const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+        const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+        if (!animalRegistry[baseKey]?.assetId || !proof || proof.source !== 'vibe-refine'
+          || proof.ownerDirective !== '2026-12-22-vibe-refine-all' || proof.revisionOf !== baseKey || !proof.license
+          || /\bND\b|NoDeriv/i.test(String(proof.license)) || proof.sourceSha256 !== digest || proof.sourceGitBlobSha1 !== blob
+          || proof.bytes !== bytes.length || refineEntry.sha256 !== digest || refineEntry.gitBlobSha1 !== blob
+          || blockedHashes.has(digest) || blockedHashes.has(proof.originalSha256) || bytes.length > 20_000_000
+          || bytes.toString('ascii', 0, 4) !== 'glTF' || animalRegistry[kind + '/' + name]?.assetId) {
+          if (!animalRegistry[kind + '/' + name]?.assetId) console.log('MARE_VIBE_REFINE_PROOF_INVALID', kind + '/' + name);
+          continue;
+        }
+        plan.push({kind, name, file: sourcePath, ext, compressed: false, sourceLicense: proof, assetType: 'Model', license: proof.license});
+        continue;
+      }
+    }
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
     if (isExcludedCompanionPortrait(kind + '/' + name)) continue;
     // Leave the old JPEG in the repository; plan only the reviewed replacement for opted-in knowledge IDs.
