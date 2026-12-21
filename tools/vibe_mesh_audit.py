@@ -521,16 +521,65 @@ if args.animal_quality_candidate:
                 raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
             selected = [(obj, 1, len(obj.data.polygons) * 4) for obj in meshes]
             triangle_grid = True
+        surface_measurements = {}
         for obj, level, _ in selected:
             if triangle_grid:
                 import bmesh
                 bm = bmesh.new()
                 try:
                     bm.from_mesh(obj.data)
-                    # 모든 원본 모서리를 함께 나눠 틈이 생기지 않게 한다.
-                    # BMesh가 기존 UV·재질·정점 그룹 데이터를 보간한다.
-                    bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=1,
-                                              use_grid_fill=True, smooth=0.25)
+                    # 원본 정점·날카로운 실루엣은 고정하고 곡면의 새 정점만 보정한다.
+                    # 뿔·부리·지느러미·재질 경계까지 일괄 스무딩하면 종의 특징이 흐려진다.
+                    bm.normal_update()
+                    from mathutils.kdtree import KDTree
+                    original_count = len(bm.verts)
+                    edges = list(bm.edges)
+                    midpoints = KDTree(len(edges))
+                    offsets = []
+                    protected = set()
+                    longest = 0.0
+                    for index, edge in enumerate(edges):
+                        a, b = edge.verts
+                        delta = b.co - a.co
+                        length = delta.length
+                        longest = max(longest, length)
+                        midpoints.insert((a.co + b.co) * 0.5, index)
+                        faces = list(edge.link_faces)
+                        sharp = (len(faces) != 2 or not edge.smooth or edge.seam
+                                 or not all(f.smooth for f in faces)
+                                 or faces[0].material_index != faces[1].material_index
+                                 or faces[0].normal.dot(faces[1].normal) < math.cos(math.radians(40)))
+                        if sharp or length <= 1e-9:
+                            protected.update(edge.verts)
+                            offsets.append(None)
+                            continue
+                        # 양 끝의 접평면을 사용한 곡선 중점. 원본 방향과 얇은 구조를 보존한다.
+                        offset = (b.normal * delta.dot(b.normal)
+                                  - a.normal * delta.dot(a.normal)) / 8.0
+                        if offset.length > length * 0.08:
+                            offset = offset.normalized() * (length * 0.08)
+                        offsets.append(offset)
+                    protected_count = len(protected)
+                    midpoints.balance()
+                    split = bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1,
+                                                      use_grid_fill=True, smooth=0.0)
+                    curved = 0
+                    # 세분화는 기존 정점 객체 참조를 무효화한다. 새 분할 정점만 사용하고
+                    # 중복 위치는 경계 찢어짐 방지를 위해 그대로 둔다.
+                    for vertex in split['geom_split']:
+                        if not isinstance(vertex, bmesh.types.BMVert):
+                            continue
+                        matches = midpoints.find_range(vertex.co, max(1e-8, longest * 1e-6))
+                        if len(matches) != 1:
+                            continue
+                        offset = offsets[matches[0][1]]
+                        if offset is not None and offset.length > 1e-9:
+                            vertex.co += offset
+                            curved += 1
+                    surface_measurements[obj.name] = {
+                        'protectedOriginalVertices': protected_count,
+                        'preservedOriginalVertices': original_count,
+                        'curvedMidpoints': curved}
                     bm.normal_update()
                     bm.to_mesh(obj.data)
                     obj.data.update()
@@ -592,12 +641,14 @@ if args.animal_quality_candidate:
         if len(exported_doc.get('scenes', [])) != 1 or exported_doc.get('cameras'):
             raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
         repair.update(created=True, reason='ANIMAL_QUALITY_CANDIDATE_EXPORTED',
-                      method=('CATMULL_CLARK_BUDGETED_TWO_LEVELS' if any(level == 2 for _, level, _ in selected)
+                      method=('FEATURE_PRESERVING_TRIANGLE_GRID' if triangle_grid else
+                              'CATMULL_CLARK_BUDGETED_TWO_LEVELS' if any(level == 2 for _, level, _ in selected)
                               else 'CATMULL_CLARK_BUDGETED_ONE_LEVEL'),
                       sourceSha256=result['sourcePreview']['sourceSha256'],
                       sha256=hashlib.sha256(candidate.read_bytes()).hexdigest(),
                       trianglesBefore=result['triangles'], trianglesAfter=actual,
                       modifiedMeshes=[o.name for o, _, _ in selected],
+                      surfaceMeasurements=surface_measurements,
                       subdivisionLevels={o.name: level for o, level, _ in selected})
     except (OSError, RuntimeError, ValueError, TypeError, AttributeError, KeyError) as error:
         if candidate_safe and candidate.is_file():
