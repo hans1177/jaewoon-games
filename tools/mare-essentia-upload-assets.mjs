@@ -4367,6 +4367,27 @@ async function allowsPinnedCompanionImage(id,item,bytes,digest,prior) {
   } catch { return false; }
 }
 
+// Only source-local image errors are isolated. Unknown/global trust failures
+// still throw, and nothing in this helper can submit or retry a Roblox POST.
+async function readRegistrationSource(item, id) {
+  try {
+    const stored = await fs.readFile(item.file);
+    return item.compressed ? gunzipSync(stored) : stored;
+  } catch (error) {
+    if (item.assetType !== 'Image') throw error;
+    const reason = ({ENOENT: 'SOURCE_MISSING', ENOTDIR: 'SOURCE_PATH_INVALID',
+      EISDIR: 'SOURCE_NOT_FILE', Z_DATA_ERROR: 'SOURCE_COMPRESSED_INVALID',
+      Z_BUF_ERROR: 'SOURCE_COMPRESSED_TRUNCATED'})[error?.code];
+    if (!reason) throw error;
+    holdRegistrationImage(id, reason);
+    return null;
+  }
+}
+function holdRegistrationImage(id, reason) {
+  failures.push(id + ': ' + reason);
+  console.log('MARE_IMAGE_REGISTRATION_HOLD', JSON.stringify({id, reason, phase: 'pre-submit'}));
+}
+
 async function registerPlannedItem(item) {
   if (accountBlocked || (studioReregister && failures.length)) return;
   const id = item.kind + '/' + item.name;
@@ -4395,8 +4416,11 @@ async function registerPlannedItem(item) {
   } else if (item.officialPackMember) {
     storedBytes = item.officialBytes;
     if (!Buffer.isBuffer(storedBytes) || storedBytes.length !== item.sourceLicense.sourceSizeBytes) { failures.push(id+': OFFICIAL_PACK_BYTES_INVALID'); return; }
-  } else storedBytes = await fs.readFile(item.file);
-  const originalBytes = item.compressed ? gunzipSync(storedBytes) : storedBytes;
+  }
+  const originalBytes = storedBytes !== undefined
+    ? (item.compressed ? gunzipSync(storedBytes) : storedBytes)
+    : await readRegistrationSource(item, id);
+  if (!originalBytes) return;
   const sourceSha256 = crypto.createHash('sha256').update(originalBytes).digest('hex');
   if (item.sourceLicense && ((item.stagedLondon || (item.kind === 'Terrain' && item.name.startsWith('veg_'))) ? item.sourceLicense.sha256 : item.sourceLicense.sourceSha256) !== sourceSha256) {
     failures.push(id + ': ORIGINAL_MODEL_SHA256_MISMATCH');
@@ -4412,7 +4436,7 @@ async function registerPlannedItem(item) {
     return;
   }
   if (item.kind==='Portraits' && !(await allowsPinnedCompanionImage(id,item,originalBytes,sourceSha256,registry.assets[id]))) {
-    console.log('MARE_COMPANION_DIRECT_REVIEW_REQUIRED',id);
+    holdRegistrationImage(id, 'COMPANION_DIRECT_REVIEW_REQUIRED');
     return;
   }
   // [동물 원본] 등록된 이름의 다른 해시를 자동 교체하거나 중복 발급하지 않는다.
@@ -4578,7 +4602,8 @@ async function registerPlannedItem(item) {
   if (item.assetType !== 'Model' && !registry.assets[id]?.assetId) {
     const hash = crypto.createHash('sha256').update(originalBytes).digest('hex');
     if (approvedImages[id] !== hash) {
-      if (previousTypeAssets.has(id)) failures.push(id + ': IMAGE_REPLACEMENT_APPROVAL_MISSING');
+      holdRegistrationImage(id, previousTypeAssets.has(id)
+        ? 'IMAGE_REPLACEMENT_APPROVAL_MISSING' : approvedImages[id] ? 'IMAGE_APPROVAL_HASH_MISMATCH' : 'IMAGE_APPROVAL_MISSING');
       console.log('SKIP_IMAGE_NOT_HUMAN_APPROVED', id);
       return;
     }
