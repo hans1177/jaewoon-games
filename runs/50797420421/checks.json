@@ -1,29 +1,29 @@
 {
-  "runId": "50746545092",
+  "runId": "50797420421",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-  "scriptSha256": "b7d3299f47511f2c4d9a2241ade8aebaff7480bdac930fefd16ab173a5dcd73c",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
+  "scriptSha256": "0471c5db015363af66672d21664b6f6ef523afa089b040d0cfca134d1c8e4f2a",
   "portBatch": null,
-  "sourceRevision": "026b3f33062a69f13677f6d48d3c16bf8bd8332b",
+  "sourceRevision": "306c17ab4ad7fc74e70e2155abed0e49d7010cee",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50746545092",
+    "name": "studio-frames-50797420421",
     "retentionDays": 1,
-    "runId": "50746545092"
+    "runId": "50797420421"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "026b3f33062a69f13677f6d48d3c16bf8bd8332b",
+  "mainShaAtArchive": "a5feae14f8b73e8b80599da07c8aa27f882a82b4",
   "failureStage": "STUDIO_GAME_RUNTIME",
   "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 18,
-    "completedSteps": 18,
+    "plannedSteps": 12,
+    "completedSteps": 12,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 3,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -37,24 +37,14 @@
         "type": "studio-console-error",
         "actionId": null,
         "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"code\":0,\"message\":\"\"}]} ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
       }
     ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "026b3f33062a69f13677f6d48d3c16bf8bd8332b",
+    "sourceRevision": "306c17ab4ad7fc74e70e2155abed0e49d7010cee",
     "exactScript": false,
-    "mapBlob": "b25ae2907cc96690d60a851c3038d7c4a4830eb0",
+    "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -79,7 +69,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "9761bd0b86ac12a922771cf5b759c155b2d034a5",
+        "documentBlob": "e15383716d9397651aecff993376ecc99704fb55",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -209,6 +199,10 @@
       }
     ],
     "inventory": [
+      {
+        "document": "roblox-games/mare-essentia/docs/VIBE_GENERATORS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
         "status": "PARTIAL_MAPPING_ONLY"
@@ -425,7 +419,7 @@
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -446,10 +440,12 @@
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "nagasaki-top",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "nagasaki-top-0.jpg"
+      ]
     },
     {
       "step": 7,
@@ -467,133 +463,83 @@
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "captain-front",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "captain-front-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
       "type": "capture",
-      "name": "captain-closeup",
+      "name": "amsterdam-top",
       "status": "PASS",
       "screenshots": [
-        "captain-closeup-0.jpg"
+        "amsterdam-top-0.jpg"
       ]
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "capture",
-      "name": "captain-back",
-      "status": "PASS",
-      "screenshots": [
-        "captain-back-0.jpg"
-      ]
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "captain-back-0.jpg",
-      "sha256": "12c5ac9e9ee71d1215ccb47d7c9870eece7dc2f68e8025a92c9160da3a04e316",
-      "comparison": "NO_BASELINE",
+      "name": "amsterdam-top-0.jpg",
+      "sha256": "64bf2d900726b08b462398231a44f153787f92714b88b603ff386284b2353698",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50796249423",
+        "name": "amsterdam-top-0.jpg",
+        "sha256": "04bd2b098c846afdcb2dc15babdd3ebb8028b5c7cf86463c24a8d8c16656a488",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50796249423"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
     },
     {
-      "name": "captain-closeup-0.jpg",
-      "sha256": "755ebae6ccaf915220cd1e5914ef89ca996327f27d52b1ea8558337895ef91ee",
-      "comparison": "NO_BASELINE",
+      "name": "nagasaki-top-0.jpg",
+      "sha256": "dd2c3d85184143e8156a3435d219589541ce7a923cc8f0cb20d95d560b112624",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50796249423",
+        "name": "nagasaki-top-0.jpg",
+        "sha256": "2b693350fe0cdfbd30bab3349c941cf52cc0ce6bd844861e9c379bac30e855b2",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50796249423"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
-    },
-    {
-      "name": "captain-front-0.jpg",
-      "sha256": "47557ce8b3285ebddbdad45fe8aee7f5a6ecfc44373ffe4bfaab56d580fc8a3e",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50746545092"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 3,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "captain-back-0.jpg",
-        "bytes": 387432,
+        "name": "amsterdam-top-0.jpg",
+        "bytes": 283446,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "captain-closeup-0.jpg",
-        "bytes": 381986,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "captain-front-0.jpg",
-        "bytes": 431776,
+        "name": "nagasaki-top-0.jpg",
+        "bytes": 188673,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -602,5 +548,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50742392972"
+  "previousRunId": "50796249423"
 }
