@@ -3,7 +3,7 @@
 name: Vibe Refine
 on:
   schedule:
-    - cron: '17 3,15 * * *'
+    - cron: '17 */4 * * *'   # 하루 6번(4시간마다)
   workflow_dispatch:
     inputs:
       limit:
