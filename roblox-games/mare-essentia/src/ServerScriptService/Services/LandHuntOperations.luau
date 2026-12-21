@@ -166,6 +166,7 @@ function Hunt.privateHost(D, stateYear, native)
 	end
 	local p = profiles.stockholm_woods
 	local slots = setmetatable({}, {__mode = "k"})
+	local lastClosed = setmetatable({}, {__mode = "k"})
 	local host = {now = native.now, activeGear = native.activeGear, gearReady = native.gearReady}
 
 	local function contextMatches(state, slot)
@@ -240,7 +241,10 @@ function Hunt.privateHost(D, stateYear, native)
 		local ok, closed = pcall(native.close, state, p, outing.id)
 		slot.busy = false
 		if not ok or closed ~= true then return false end
-		if slots[state] == slot and slot.outing == outing then slot.outing = nil end
+		if slots[state] == slot and slot.outing == outing then
+			lastClosed[state] = outing.id
+			slot.outing = nil
+		end
 		return true
 	end
 
@@ -289,7 +293,12 @@ function Hunt.privateHost(D, stateYear, native)
 	function host.leaveEncounter(state, id)
 		local slot = slots[state]
 		local outing = slot and slot.outing
-		return outing ~= nil and not slot.busy and outing.id == id and closeOuting(state, slot, outing)
+		if outing then
+			return not slot.busy and outing.id == id and closeOuting(state, slot, outing)
+		end
+		-- The outer operation may acknowledge an expired outing after the
+		-- host already cleaned it. Never close or acknowledge a newer outing.
+		return type(id) == "string" and lastClosed[state] == id
 	end
 
 	-- Only the server owner calls this on departure or timeout. A failed
@@ -316,6 +325,42 @@ function Hunt.privateHost(D, stateYear, native)
 	end
 
 	return table.freeze(host)
+end
+
+-- Optional construction for a trusted Stockholm scene owner. Staged assets
+-- are inputs to that authority, never a readiness or private-start receipt.
+function Hunt.stockholmStagedHost(D, stateYear, native, ownerForState)
+	if type(ownerForState) ~= "function" or type(native) ~= "table"
+		or type(native.start) ~= "function" or type(native.close) ~= "function" then return nil end
+	local Arena = require(script.Parent.Parent.ActionArena)
+	local adapted = table.clone(native)
+	local prepared = setmetatable({}, {__mode = "k"})
+
+	function adapted.start(state, profile, gearId, offer, id)
+		if prepared[state] then return nil end
+		local stage = Arena.stageStockholmHunt(ownerForState(state), id)
+		if not stage then return nil end
+		prepared[state] = {id = id, stage = stage}
+		-- Only the real scene owner's return can satisfy privateHost.
+		return native.start(state, profile, gearId, offer, id, stage)
+	end
+
+	function adapted.close(state, profile, id)
+		local lease = prepared[state]
+		if not lease then return true end
+		if lease.id ~= id then return false end
+		-- Keep the reservation after a failed/uncertain close so a later
+		-- retry can reconcile it; never free a different encounter's lease.
+		if not lease.sceneClosed then
+			if native.close(state, profile, id) ~= true then return false end
+			lease.sceneClosed = true
+		end
+		if lease.stage.clear() ~= true then return false end
+		prepared[state] = nil
+		return true
+	end
+
+	return Hunt.privateHost(D, stateYear, adapted)
 end
 
 local function exactResult(result, entry)
