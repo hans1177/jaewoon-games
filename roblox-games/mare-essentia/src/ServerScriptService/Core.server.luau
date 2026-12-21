@@ -787,7 +787,10 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		end
 	end
 	-- A reversible common outfit pilot, independent of saved portrait/wardrobe choices.
-	character:SetAttribute("MareCommonCaptainGender", if gender == "male" or gender == "female" then gender else nil)
+	-- Japan keeps its own registered Edo garment (CaptainEdoNativeGarment skips any captain marked for the
+	-- common pilot), so a Japanese captain is not put into the shared Western vest.
+	local nativeEdo = nationId == "japan" and type(D.AssetIds["People/captain_source_edo_" .. (if gender == "female" then "f" else "m")]) == "number"
+	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo then gender else nil)
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
 	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
