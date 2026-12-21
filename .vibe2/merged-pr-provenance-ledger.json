@@ -617551,11 +617551,138 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_692439812b363fdcf4a182fe",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20278",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "3eecc07696dcefd2ea9952b744db4d2ef8f46a35",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20278,
+        "baseBranch": "main",
+        "headBranch": "mare/animal-auto-surface-repair-20261221",
+        "baseSha": "3eecc07696dcefd2ea9952b744db4d2ef8f46a35",
+        "headSha": "493319b4117d3d5c5104fff0da6d147ba943d402",
+        "mergeCommitSha": "5ee8e8eabe00f28ff17213a3a1810b40333aabff",
+        "mergedAt": "2026-12-21T06:21:02Z",
+        "authorLogin": "hans1177",
+        "titleHash": "3cede47c0cb9120fc9922b289e8f75f1d293f9a911630f4a56177cece1c3e74c",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/animal-auto-surface-repair-20261221",
+        "candidateSha": "493319b4117d3d5c5104fff0da6d147ba943d402"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 628,
+        "deletedLineCount": 195,
+        "changedFiles": [
+          ".github/workflows/vibe-field-backdrops.yml",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/vibe_field_backdrop.py",
+          "tools/vibe_field_sites.py",
+          "tools/vibe_mesh_audit.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/vibe-field-backdrops.yml",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/vibe_field_backdrop.py",
+          "tools/vibe_field_sites.py",
+          "tools/vibe_mesh_audit.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20278",
+        "merge-commit:5ee8e8eabe00f28ff17213a3a1810b40333aabff",
+        "base-main:3eecc07696dcefd2ea9952b744db4d2ef8f46a35"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4513
+    "total": 4514
   }
 }
