@@ -47,8 +47,10 @@ jobs:
             tools/vibe_town_landmark.py
             tools/vibe_town_stage.py
             roblox-games/mare-essentia/docs/port_asset_prompts.csv
+            roblox-games/mare-essentia/docs/auto_placement_needed.csv
             roblox-games/mare-essentia/assets-registered.json
             roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortCultures.luau
             roblox-games/mare-essentia/assets/town/*.json
             roblox-games/mare-essentia/assets/inbox-hold/Town/*.json
           sparse-checkout-cone-mode: false
