@@ -95,7 +95,7 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 		if spec[10] then
 			local tint = runtime.color(spec[10][1], spec[10][2], spec[10][3])
 			mesh.Color = tint
-			if mesh.Material == Enum.Material.Fabric then mesh.Material = Enum.Material.SmoothPlastic end
+			if runtime.fabric and runtime.smoothPlastic and mesh.Material == runtime.fabric then mesh.Material = runtime.smoothPlastic end
 			local appearance = mesh:FindFirstChildOfClass("SurfaceAppearance")
 			if appearance then appearance.Color = tint end
 		end
