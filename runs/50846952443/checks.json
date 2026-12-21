@@ -1,29 +1,29 @@
 {
-  "runId": "50838322197",
+  "runId": "50846952443",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
+  "scriptSha256": "34758835cc179dcec1241cb204fe7c0c564cedc949f9190a82971fa6cfeef8a8",
   "portBatch": null,
-  "sourceRevision": "4ea60571ba26c88fbe6834d57647c746ac1f139d",
-  "result": "FAIL",
+  "sourceRevision": "49dfba74d6601f53ed4edda8f467456df18cf59b",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50838322197",
+    "name": "studio-frames-50846952443",
     "retentionDays": 1,
-    "runId": "50838322197"
+    "runId": "50846952443"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "08220c093e64721b04499ee292149f21c16b9b8c",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "d503731657267464e39416256f39d00a5d8c4a52",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 26,
-    "completedSteps": 26,
+    "plannedSteps": 34,
+    "completedSteps": 34,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
-    "capturedFrames": 4,
+    "plannedFrames": 8,
+    "capturedFrames": 8,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4ea60571ba26c88fbe6834d57647c746ac1f139d",
+    "sourceRevision": "49dfba74d6601f53ed4edda8f467456df18cf59b",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -53,7 +53,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "4ac716f695e23fdc8bb1c87e6b08c1a2134e9cbc",
+        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
         "requirement": "시설 메뉴 실제 전환",
         "marker": "QA_REAL_TAB_CLICK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -73,7 +73,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
-        "documentBlob": "4ac716f695e23fdc8bb1c87e6b08c1a2134e9cbc",
+        "documentBlob": "cb439a17170123417f98d92377e4a1c2b60c6e45",
         "requirement": "메뉴 도크와 탭 도달성",
         "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -434,10 +434,13 @@
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "sail-caravel-royal",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sail-caravel-royal-0.jpg",
+        "sail-caravel-royal-other-0.jpg"
+      ]
     },
     {
       "step": 7,
@@ -448,17 +451,19 @@
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "sail-caravel-royal-other",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sail-caravel-royal-other-0.jpg"
+      ]
     },
     {
       "step": 10,
@@ -476,62 +481,61 @@
     },
     {
       "step": 12,
-      "type": "capture",
-      "name": "outfit-harbor-front",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "outfit-harbor-front-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 13,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "wait",
+      "type": "capture",
+      "name": "sail-dhow-sea_lord",
+      "status": "PASS",
+      "screenshots": [
+        "sail-dhow-sea_lord-0.jpg",
+        "sail-dhow-sea_lord-other-0.jpg"
+      ]
+    },
+    {
+      "step": 15,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
-      "type": "capture",
-      "name": "outfit-harbor-upper",
-      "status": "PASS",
-      "screenshots": [
-        "outfit-harbor-upper-0.jpg"
-      ]
-    },
-    {
       "step": 16,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "wait",
+      "type": "capture",
+      "name": "sail-dhow-sea_lord-other",
+      "status": "PASS",
+      "screenshots": [
+        "sail-dhow-sea_lord-other-0.jpg"
+      ]
+    },
+    {
+      "step": 18,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 18,
-      "type": "capture",
-      "name": "outfit-harbor-back",
-      "status": "PASS",
-      "screenshots": [
-        "outfit-harbor-back-0.jpg"
-      ]
-    },
-    {
       "step": 19,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -552,140 +556,248 @@
     },
     {
       "step": 22,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "sail-bermuda_sloop-templar",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sail-bermuda_sloop-templar-0.jpg",
+        "sail-bermuda_sloop-templar-other-0.jpg"
+      ]
     },
     {
       "step": 23,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
-      "type": "capture",
-      "name": "outfit-default-front",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "outfit-default-front-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 25,
+      "type": "capture",
+      "name": "sail-bermuda_sloop-templar-other",
+      "status": "PASS",
+      "screenshots": [
+        "sail-bermuda_sloop-templar-other-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "sail-treasure_ship-navigator",
+      "status": "PASS",
+      "screenshots": [
+        "sail-treasure_ship-navigator-0.jpg",
+        "sail-treasure_ship-navigator-other-0.jpg"
+      ]
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "capture",
+      "name": "sail-treasure_ship-navigator-other",
+      "status": "PASS",
+      "screenshots": [
+        "sail-treasure_ship-navigator-other-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "outfit-default-front-0.jpg",
-      "sha256": "7a88ef6235a52e6da125a539a0bdad9354cb97ec4ab79a75edd0cabaa56697a3",
-      "comparison": "CHANGED_BYTES",
+      "name": "sail-bermuda_sloop-templar-0.jpg",
+      "sha256": "fe9c2db08958070dfc3971f24a1c4528b51523d16a25d3e5d6130c676a9caea6",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50837643142",
-        "name": "outfit-default-front-0.jpg",
-        "sha256": "50ec92c52e4d0233f16dbf1938010d4521c749ad56ecca7f9a16a30cd7e825a1",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50837643142"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50838322197"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
     },
     {
-      "name": "outfit-harbor-back-0.jpg",
-      "sha256": "fd4c70a6b56add4dfa6a3898215453fd0ad7d9e5afac705ef51f7fb85884125b",
-      "comparison": "CHANGED_BYTES",
+      "name": "sail-bermuda_sloop-templar-other-0.jpg",
+      "sha256": "4f9237f6ff555e4149008bbda5400a09ac5c846e312c4a83380103081270c599",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50837643142",
-        "name": "outfit-harbor-back-0.jpg",
-        "sha256": "9df8c497167312048a45b436912a78f7c419d268ca5ef5998de20b3330701fa6",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50837643142"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50838322197"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
     },
     {
-      "name": "outfit-harbor-front-0.jpg",
-      "sha256": "6f712f11be192985b16df880046cbb6cfcf918ff2c8430b4f627f0ac0fd65021",
-      "comparison": "CHANGED_BYTES",
+      "name": "sail-caravel-royal-0.jpg",
+      "sha256": "e986c4207813619a18bb3a81f92cc186eb126ba104b604f3ae03b43ee52204c5",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50837643142",
-        "name": "outfit-harbor-front-0.jpg",
-        "sha256": "12b41865732762a52d9097718e921ee5f70c1e6a06a6ec0dcee96feb7b90de4e",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50837643142"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50838322197"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
     },
     {
-      "name": "outfit-harbor-upper-0.jpg",
-      "sha256": "7cbd34bebc6b3a6e0cb68617f1161ee10ef815fac62c8c51825d251103130acf",
-      "comparison": "CHANGED_BYTES",
+      "name": "sail-caravel-royal-other-0.jpg",
+      "sha256": "3fc952e449bb03b3c3d72ef97b9c040c4e4a1c234a08fe76c5b678aa4fa456f9",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50837643142",
-        "name": "outfit-harbor-upper-0.jpg",
-        "sha256": "338680f05e851c502aa0242441a5deb4a2a0b086f778e17f8c73ea3c5ab8fe43",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50837643142"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50838322197"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+    },
+    {
+      "name": "sail-dhow-sea_lord-0.jpg",
+      "sha256": "385bb417efb9631b9b61c7a45ce8ca7cf3eceee9b94d9311761b209f228768ff",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+    },
+    {
+      "name": "sail-dhow-sea_lord-other-0.jpg",
+      "sha256": "4a7bbe0a28ebb230a0648dfde7d27a55113ebbfaf9f293b1c9904246eb93111b",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+    },
+    {
+      "name": "sail-treasure_ship-navigator-0.jpg",
+      "sha256": "b5716ea9f4ca06f63bfbd93d94955c5f87a2d4d71a3c3a73b6a14bd612c98afe",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
+    },
+    {
+      "name": "sail-treasure_ship-navigator-other-0.jpg",
+      "sha256": "9e4f7539fe947730f726598dc166ffcfe2942570f2bf19dd209bb346ec52738a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50846952443"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 4,
+    "checked": 8,
     "invalid": 0,
-    "uniqueImages": 4,
+    "uniqueImages": 8,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "outfit-default-front-0.jpg",
-        "bytes": 336764,
+        "name": "sail-bermuda_sloop-templar-0.jpg",
+        "bytes": 256157,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "outfit-harbor-back-0.jpg",
-        "bytes": 367111,
+        "name": "sail-bermuda_sloop-templar-other-0.jpg",
+        "bytes": 332726,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "outfit-harbor-front-0.jpg",
-        "bytes": 341036,
+        "name": "sail-caravel-royal-0.jpg",
+        "bytes": 307186,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "outfit-harbor-upper-0.jpg",
-        "bytes": 347100,
+        "name": "sail-caravel-royal-other-0.jpg",
+        "bytes": 349105,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "sail-dhow-sea_lord-0.jpg",
+        "bytes": 302015,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "sail-dhow-sea_lord-other-0.jpg",
+        "bytes": 346994,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "sail-treasure_ship-navigator-0.jpg",
+        "bytes": 336673,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "sail-treasure_ship-navigator-other-0.jpg",
+        "bytes": 353491,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -694,5 +806,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50837643142"
+  "previousRunId": null
 }
