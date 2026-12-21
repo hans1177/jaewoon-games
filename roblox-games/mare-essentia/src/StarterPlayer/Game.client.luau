@@ -5267,8 +5267,8 @@ do
 			local storyChest=storySource and view.cardAcquisition and view.cardAcquisition.battleChests[storySource]
 			local offer = if storySource then storyChest elseif source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe, onAccessory = source == "gear", source == "wardrobe", source == "accessory"
-			local onCommon = appearanceOnly and (source == "hair" or source == "beard" or source == "sharedAccessory")
-			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onCommon then (if source == "hair" then "헤어" elseif source == "beard" then "수염" else "액세서리") elseif appearanceOnly then "내 복장" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local onCommon = appearanceOnly and (source == "hair" or source == "beard" or source == "hairColor" or source == "sharedAccessory")
+			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onCommon then (if source == "hair" then "헤어" elseif source == "beard" then "수염" elseif source == "hairColor" then "염색" else "모자·장신구") elseif appearanceOnly then "내 복장" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
@@ -5312,7 +5312,7 @@ do
 				boxBody.ZIndex = panel.ZIndex + 1
 				boxBody.Parent = panel
 			end
-			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "wardrobe", "복장" }, { "hair", "헤어" }, { "beard", "수염" }, { "sharedAccessory", "액세서리" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
+			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "wardrobe", "복장" }, { "hair", "헤어" }, { "beard", "수염" }, { "hairColor", "염색" }, { "sharedAccessory", "모자·장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
 				local here = spec[1]
 				local active = if onGear or onWardrobe or onAccessory or onCommon then source == here else here == "tavern"
 				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
@@ -5342,11 +5342,14 @@ do
 			local function offerCard(index, count, id, title, detail, artId, atlasOffset, atlasSize)
 				local active = selected == id
 				local twoRows = appearanceOnly and source == "wardrobe" and count == 4
-				local size = if twoRows then UDim2.fromScale(0.42, 0.218) else UDim2.fromScale(0.275, 0.47)
+				-- [선장실 격자] 공용 꾸미기가 4개를 넘으면 4열 격자로 모두 보인다(가로 한 줄 넘침 방지).
+				local grid = onCommon and count > 4
+				local size = if grid then UDim2.fromScale(0.215, 0.152) elseif twoRows then UDim2.fromScale(0.42, 0.218) else UDim2.fromScale(0.275, 0.47)
 				local card = mkButton(boxBody, "", if active then COLORS.gold else COLORS.leather, size, function()
 					if not busy then selected = id; draw() end
 				end, true, active)
-				local final = if twoRows then UDim2.fromScale(0.06 + ((index - 1) % 2) * 0.46, 0.343 + math.floor((index - 1) / 2) * 0.245)
+				local final = if grid then UDim2.fromScale(0.04 + ((index - 1) % 4) * 0.235, 0.31 + math.floor((index - 1) / 4) * 0.168)
+					elseif twoRows then UDim2.fromScale(0.06 + ((index - 1) % 2) * 0.46, 0.343 + math.floor((index - 1) / 2) * 0.245)
 					else UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.343)
 				card.Position = final
 				if artId then
@@ -5358,23 +5361,58 @@ do
 				end
 				local titleLabel = mkLabel(card, (if active then "✓ " else "") .. title, 17, if active then INK else Color3.fromRGB(255, 238, 204), true, nil, 16)
 				titleLabel.Position, titleLabel.Size, titleLabel.ZIndex, titleLabel.TextScaled =
-					UDim2.fromScale(0.04, if artId then 0.60 else 0.19), UDim2.fromScale(0.92, if artId then 0.15 else 0.22), card.ZIndex + 5, true
+					UDim2.fromScale(0.04, if artId then 0.60 elseif grid then 0.10 else 0.19), UDim2.fromScale(0.92, if artId then 0.15 elseif grid then 0.42 else 0.22), card.ZIndex + 5, true
 				local body = mkLabel(card, detail, 13, if active then INK else Color3.fromRGB(234, 218, 185), false, nil, 16)
 				body.Position, body.Size, body.ZIndex, body.TextScaled =
-					UDim2.fromScale(0.04, if artId then 0.756 else 0.43), UDim2.fromScale(0.92, if artId then 0.215 else 0.39), card.ZIndex + 5, true
+					UDim2.fromScale(0.04, if artId then 0.756 elseif grid then 0.56 else 0.43), UDim2.fromScale(0.92, if artId then 0.215 elseif grid then 0.34 else 0.39), card.ZIndex + 5, true
 				if reveal and not reduced then
 					card.Position, card.Rotation = UDim2.fromScale(0.3625, 0.45), (index - (count + 1) * 0.5) * 16
 					task.delay((index - 1) * 0.035, function()
 						if card.Parent then TS:Create(card, TweenInfo.new(0.23, Enum.EasingStyle.Quad), { Position = final, Rotation = 0 }):Play() end
 					end)
 				end
+				return card
 			end
 			if onCommon then
 				local Wardrobe = require(Shared:WaitForChild("MareWardrobe"))
-				local styles = Wardrobe.Room[source]
 				local worn = view and view.wardrobe
 				local wornKey = worn and worn[Wardrobe.roomField(source)]
-				choiceLine(note or "전신을 보고 고른 뒤 착용하세요. 출항과 초상화는 그대로예요.", 0.215)
+				if source == "hairColor" then
+					-- [선장실 염색] 색 견본을 누르고 바로 염색. 공용 헤어·수염 실물에 곱하는 색이라 언제든 되돌릴 수 있다.
+					choiceLine(note or "공용 헤어·수염에 같은 색을 입혀요. 원래 색으로 언제든 돌아갈 수 있어요.", 0.205)
+					local dyes = Wardrobe.HairColors
+					local picked
+					for i, dye in dyes do
+						local card = offerCard(i, #dyes, dye.key, if wornKey == dye.key then dye.name .. " · 사용 중" else dye.name, "")
+						if selected == dye.key then picked = dye end
+						if card then
+							local chip = Instance.new("Frame")
+							chip.Name = "DyeSwatch"
+							chip.AnchorPoint, chip.Position, chip.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.56), UDim2.fromScale(0.5, 0.32)
+							chip.BackgroundColor3 = Color3.fromRGB(dye.rgb[1], dye.rgb[2], dye.rgb[3])
+							chip.ZIndex = card.ZIndex + 4
+							Instance.new("UICorner", chip).CornerRadius = UDim.new(0.5, 0)
+							local edge = Instance.new("UIStroke")
+							edge.Color, edge.Thickness, edge.Parent = Color3.fromRGB(240, 214, 160), if selected == dye.key then 3 else 1.5, chip
+							chip.Parent = card
+						end
+					end
+					local function setDye(key)
+						local result = request("SetCaptainRoomStyle", { category = "hairColor", key = key })
+						if result and result.wardrobe and view then view.wardrobe = result.wardrobe end
+						if panel.Parent then
+							if result and result.ok then selected = nil end
+							draw(if result then result.message else "염색 결과를 확인하지 못했어요.")
+						end
+					end
+					local use = boxFooter("염색", function() if picked then setDye(picked.key) end end, picked ~= nil and wornKey ~= (picked and picked.key))
+					use.Position, use.Size = UDim2.fromScale(0.23, 0.902), UDim2.fromScale(0.25, 0.09)
+					local reset = boxFooter("원래 색", function() setDye("default") end, wornKey ~= nil)
+					reset.Position, reset.Size = UDim2.fromScale(0.52, 0.902), UDim2.fromScale(0.25, 0.09)
+					return
+				end
+				local styles = Wardrobe.Room[source]
+				choiceLine(note or "전신을 보고 고른 뒤 착용하세요. 출항과 초상화는 그대로예요.", 0.205)
 				local chosen, shown = nil, {}
 				for _, style in styles do
 					if AssetIds["People/" .. style.key] then table.insert(shown, style) end
@@ -10858,8 +10896,8 @@ function RENDERERS.status()
 				local assets = ReplicatedStorage:FindFirstChild("MareAssets")
 				if not choice or not assets then return false end
 				local sample = wardrobe.fitRoomModel(model, assets:FindFirstChild("People"), AssetIds, choice, "CaptainSharedFittingSample",
-					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
-						fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic })
+					wardrobe.dyeRuntime({ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
+						fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic }, view and view.wardrobe))
 				if not sample then return false end
 				sample.Parent = model
 				if not wardrobe.roomModelMounted(sample, model, AssetIds, choice) then sample:Destroy(); return false end
