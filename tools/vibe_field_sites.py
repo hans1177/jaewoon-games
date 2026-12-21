@@ -59,6 +59,17 @@ def load():
     return sites, region, missing
 
 
+CROP_RULES = [("lavender", r"라벤더"), ("olive", r"올리브"), ("vineyard", r"(포도|와인)"), ("rice", r"(논|쌀|벼|계단식)"),
+              ("sugarcane", r"(사탕수수|제당)"), ("tea", r"(차밭|찻잎|다원)"), ("wheat", r"(밀밭|보리|곡물|밀 )")]
+
+
+def crop_for(name):
+    for crop, pat in CROP_RULES:
+        if re.search(pat, name):
+            return crop
+    return "meadow"
+
+
 def classify(site, name, port, region):
     if BUILT.search(name):
         return None, "built"
@@ -75,7 +86,13 @@ def classify(site, name, port, region):
                 palette = "alpine"
             if arch == "river_forest" and palette == "temperate" and "버드나무" in name:
                 palette = "willow"
-            return dict(site=site, name=name, port=port, archetype=arch, palette=palette), "keyword"
+            row = dict(site=site, name=name, port=port, archetype=arch, palette=palette)
+            if arch == "fields":
+                row["crop"] = crop_for(name)
+            if arch == "coast_cliff":
+                row["coast"] = ("cliff" if re.search(r"(절벽|바위|칼랑크|희망봉|기둥|해식)", name)
+                                else "bluff" if re.search(r"(곶|만$|만 |해협)", name) else "low")
+            return row, "keyword"
     if re.search(r"(유물|전설|조사|탐사|소문|모으기|기록|열람|사본|대화|답사|관찰|연구|회의|학자|방문|문자판|강의|문서)", name):
         return None, "generic"
     # Only clearly outdoor names fall back to the region's typical landscape.
@@ -108,7 +125,8 @@ def main():
     if a.json:
         print(json.dumps(plan, ensure_ascii=False, indent=1))
     elif a.spec:
-        print(",".join(f'{r["site"]}:{r["archetype"]}:{r["palette"]}' for r in plan[:a.spec]))
+        print(",".join(f'{r["site"]}:{r["archetype"]}:{r["palette"]}:{r.get("crop") or r.get("coast") or "-"}'
+                       for r in plan[:a.spec]))
     else:
         print("missing", len(missing), "natural", len(plan), "skipped", dict(skipped))
         print("archetypes", dict(Counter(r["archetype"] for r in plan)))
