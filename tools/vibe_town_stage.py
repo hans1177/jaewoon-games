@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vibe_material_audit import color_loss  # noqa: E402
+import vibe_revision  # noqa: E402
 
 GAME = Path("roblox-games/mare-essentia")
 DEST = GAME / "assets" / "town"
@@ -35,23 +36,29 @@ def main():
         r = json.loads(report_path.read_text())
         if not str(r.get("asset", "")).startswith("Town/"):
             continue
-        name = r["asset"].split("/")[1] + ".glb"
-        if r.get("problems") or name in have or r["asset"] in registry or (DEST / name).exists() \
-                or (DEST / (name + ".license.json")).exists() \
-                or (GAME / "assets" / "inbox-hold" / "Town" / name).exists():
+        src = r["asset"].split("/")[1] + ".glb"
+        if r.get("problems") or (GAME / "assets" / "inbox-hold" / "Town" / src).exists():
             continue
-        data = (out / name).read_bytes()
+        script = ("tools/vibe_town_stall.py" if "_stall_" in src else "tools/vibe_town_plaza.py" if "_plaza_center" in src
+                  else "tools/vibe_town_landmark.py" if LANDMARK(src) else "tools/vibe_town_building.py" if BUILDING(src)
+                  else "tools/vibe_town_prop.py")
+        # [개정판] 이미 등록된 키는 예전 제작기 버전일 때만 <이름>_rN 으로(덮어쓰지 않음)
+        target = vibe_revision.target_name("town", src[:-4], script, registry)
+        if not target:
+            continue
+        name = target + ".glb"
+        if name in have or (DEST / name).exists() or (DEST / (name + ".license.json")).exists():
+            continue
+        data = (out / src).read_bytes()
         sha = hashlib.sha256(data).hexdigest()
         blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
         proof = {"source": "vibe-town-prop-generator", "author": "Mare Essentia project original (vibe town generator)",
                  "ownerDirective": "2026-12-21-vibe-town-generator", "license": "PROJECT_ORIGINAL_ART",
                  "projectOriginal": True, "derived": False, "registrationStatus": "OWNER_APPROVED_REGISTRATION",
-                 "commercialUseAllowed": True, "externalSources": [], "targetAssetKey": r["asset"],
+                 "commercialUseAllowed": True, "externalSources": [], "targetAssetKey": "Town/" + name[:-4], "generatorVersion": vibe_revision.version_of(script),
+                 "revisionOf": ("Town/" + src[:-4]) if name != src else None,
                  "bytes": len(data), "triangles": r["triangles"], "sourceSha256": sha, "sha256": sha, "sourceGitBlobSha1": blob,
-                 "sourceScript": ("tools/vibe_town_stall.py" if "_stall_" in name else "tools/vibe_town_plaza.py"
-                                  if "_plaza_center" in name else "tools/vibe_town_landmark.py" if LANDMARK(name)
-                                  else "tools/vibe_town_building.py" if BUILDING(name)
-                                  else "tools/vibe_town_prop.py"), "generatorCommit": head, "workflowRun": run,
+                 "sourceScript": script, "generatorCommit": head, "workflowRun": run,
                  "params": {k: r[k] for k in ("port", "style", "height", "good", "kind", "archetype") if k in r},
                  "prompt": "docs/port_asset_prompts.csv (category=" + ("goods" if "_stall_" in name else "plaza" if "_plaza_center" in name
                                                                  else "landmark" if LANDMARK(name) else "building" if BUILDING(name)
@@ -66,7 +73,8 @@ def main():
         (DEST / name).write_bytes(data)
         (DEST / (name + ".license.json")).write_text(json.dumps(proof, ensure_ascii=False, indent=2) + "\n")
         manifest["files"].append({"file": name, "sha256": sha, "gitBlobSha1": blob, "bytes": len(data),
-                                  "triangles": r["triangles"], "qa": "PASS", "workflowRun": run})
+                                  "triangles": r["triangles"], "qa": "PASS", "workflowRun": run,
+                                  "generatorVersion": vibe_revision.version_of(script)})
         staged.append(name[:-4])
     if staged:
         mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
