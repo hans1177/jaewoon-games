@@ -16,6 +16,115 @@ Wardrobe.Entries = {
 		native = "outfit_captain_itembox_explorer_cloak", hideHat = true,
 		frame = { lo = { -0.684255, -0.28, -0.26256 }, hi = { 0.679649, 2.049158, 0.508731 }, bodyBottom = -0.28, bodyTop = 1.54 } },
 }
+-- Exact existing models, same options in every nation; purchases and portraits remain separate.
+Wardrobe.Room = {
+	hair = {
+		{ key = "hair_simpleparted", name = "가르마 머리", slot = "hair" },
+		{ key = "hair_low_bun", name = "낮게 올린 머리", slot = "hair" },
+		{ key = "hair_sailor_ponytail", name = "묶은 머리", slot = "hair" },
+	},
+	sharedAccessory = {
+		{ key = "acc_sailor_headband", name = "선원 머리띠", slot = "hat" },
+		{ key = "acc_pearl_hairpin", name = "진주 머리핀", slot = "hat" },
+		{ key = "acc_guild_badge", name = "길드 배지", slot = "accessory" },
+	},
+}
+function Wardrobe.roomChoice(category, key)
+	if category ~= "hair" and category ~= "sharedAccessory" then return nil end
+	for _, item in Wardrobe.Room[category] do
+		if item.key == key then return item end
+	end
+	return nil
+end
+-- Exact resident models also exist as multi-part registered meshes, not Accessory handles.
+-- Fit only these catalog entries. Dimensions and the crown/forehead rules follow the resident fits.
+local roomFit = {
+	hair_simpleparted = {1.15, 1.42, 1.18, 0, 0.65, 0, "short"},
+	hair_low_bun = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun"},
+	hair_sailor_ponytail = {1.15, 2.20, 1.18, 0, 0.67, 0, "long"},
+	acc_sailor_headband = {1.12, 1.12, 1.13, 0, 0.38, 0, "band"},
+	acc_pearl_hairpin = {0.36, 0.39, 0.40, 0.32, 0.36, -0.12, "pin"},
+	acc_guild_badge = {0.36, 0.38, 0.38, 0.17, -0.31, -0.66, "badge"},
+}
+function Wardrobe.roomSource(people, ids, key)
+	local id = roomFit[key] and ids["People/" .. key]
+	local source = id and people and people:FindFirstChild(key)
+	return if source and (source:IsA("Model") or source:IsA("Accessory")) then source else nil, id
+end
+
+function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
+	local spec = item and roomFit[item.key]
+	if not spec or not character or character:GetAttribute("MareOfficialRigJoints") ~= 52 then return nil end
+	local anchor = character:FindFirstChild(if item.slot == "accessory" then "UpperTorso" else "Head")
+	local source, id = Wardrobe.roomSource(people, ids, item.key)
+	if not anchor or not anchor:IsA("BasePart") or not source then return nil end
+	local output = runtime.make("Model")
+	output.Name = slotName
+	local meshes = {}
+	for _, part in source:GetDescendants() do
+		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 or not part.Archivable then continue end
+		if #meshes >= 24 then output:Destroy(); return nil end
+		local mesh = part:Clone()
+		for _, child in mesh:GetChildren() do
+			if not child:IsA("SurfaceAppearance") and not child:IsA("Decal") and not child:IsA("Texture") then child:Destroy() end
+		end
+		mesh.Anchored, mesh.CanCollide, mesh.CanTouch, mesh.CanQuery, mesh.Massless = true, false, false, false, true
+		mesh.LocalTransparencyModifier = 0
+		mesh.Parent = output
+		table.insert(meshes, mesh)
+	end
+	if #meshes == 0 then output:Destroy(); return nil end
+	local _, extent = output:GetBoundingBox()
+	if math.min(extent.X, extent.Y, extent.Z) <= 0.0001 then output:Destroy(); return nil end
+	local size = anchor.Size
+	local ratio = math.min(size.X * spec[1] / extent.X, size.Y * spec[2] / extent.Y, size.Z * spec[3] / extent.Z)
+	if not (ratio > 0 and ratio < 100) then output:Destroy(); return nil end
+	output:ScaleTo(output:GetScale() * ratio)
+	local bounds, fitted = output:GetBoundingBox()
+	local y, z, yaw = spec[5] * size.Y, spec[6] * size.Z, 0
+	if item.slot == "hair" then
+		y -= fitted.Y * 0.5
+		if spec[7] == "short" and spec[5] * size.Y - fitted.Y < size.Y * 0.20 then
+			z += math.clamp(fitted.Z * 0.5 - z - size.Z * 0.42, 0, size.Z * 0.18)
+		elseif spec[7] ~= "short" then
+			yaw = math.pi
+		end
+	elseif spec[7] == "band" then
+		y += fitted.Y * 0.5
+	elseif spec[7] == "pin" and z - fitted.Z * 0.5 < size.Z * -0.35 then
+		y = math.clamp(y - fitted.Y * 0.5, size.Y * 0.20, size.Y * 0.42) + fitted.Y * 0.5
+	elseif spec[7] == "badge" then
+		z = math.min(z, size.Z * -0.5 - fitted.Z * 0.5 - 0.02)
+	end
+	local pivot = output:GetPivot()
+	output:PivotTo(anchor.CFrame * runtime.frame(spec[4] * size.X, y, z) * runtime.angles(0, yaw, 0) * bounds:ToObjectSpace(pivot))
+	for _, mesh in meshes do
+		local weld = runtime.make("WeldConstraint")
+		weld.Part0, weld.Part1, weld.Parent = anchor, mesh, mesh
+		mesh.Anchored = false
+	end
+	output:SetAttribute("RegisteredAssetId", id)
+	output:SetAttribute("MareCaptainRoomModel", true)
+	output:SetAttribute("MareCaptainSlot", true)
+	output:SetAttribute("CaptainSlotKey", item.key)
+	return output
+end
+
+function Wardrobe.roomModelMounted(piece, character, ids, item)
+	if not piece or not piece:IsA("Model") or piece.Parent ~= character
+		or piece:GetAttribute("MareCaptainRoomModel") ~= true or piece:GetAttribute("CaptainSlotKey") ~= item.key
+		or piece:GetAttribute("RegisteredAssetId") ~= ids["People/" .. item.key] then return false end
+	local anchor = character:FindFirstChild(if item.slot == "accessory" then "UpperTorso" else "Head")
+	if not anchor or not anchor:IsA("BasePart") then return false end
+	local count = 0
+	for _, mesh in piece:GetChildren() do
+		local weld = mesh:FindFirstChildOfClass("WeldConstraint")
+		if not mesh:IsA("MeshPart") or mesh.Anchored or mesh.MeshId == "" or not weld
+			or not weld.Enabled or weld.Part0 ~= anchor or weld.Part1 ~= mesh then return false end
+		count += 1
+	end
+	return count > 0
+end
 Wardrobe.ById = {}
 local assetByName = {}
 for _, item in Wardrobe.Entries do
@@ -66,6 +175,10 @@ function Wardrobe.sanitize(saved)
 	if type(saved.hiddenBundledNation) == "string" and captainAccessoryNations[saved.hiddenBundledNation] then
 		state.hiddenBundledNation = saved.hiddenBundledNation
 	end
+	local roomHair = Wardrobe.roomChoice("hair", saved.roomHair)
+	local roomAccessory = Wardrobe.roomChoice("sharedAccessory", saved.roomAccessory)
+	if roomHair then state.roomHair = roomHair.key end
+	if roomAccessory and (not roomHair or roomAccessory.slot ~= "hat") then state.roomAccessory = roomAccessory.key end
 	return state
 end
 
@@ -94,6 +207,7 @@ end
 function Wardrobe.view(assetIds, state)
 	local active = Wardrobe.selected(state)
 	local view = { Entries = {}, equipped = active and active.id or nil, cosmeticOnly = true }
+	if type(state) == "table" then view.roomHair, view.roomAccessory = state.roomHair, state.roomAccessory end
 	local owned = type(state) == "table" and type(state.owned) == "table" and state.owned or {}
 	for _, item in Wardrobe.Entries do
 		local sourceAvailable = (assetIds["People/" .. item.source] or assetIds["People/" .. item.native]) ~= nil

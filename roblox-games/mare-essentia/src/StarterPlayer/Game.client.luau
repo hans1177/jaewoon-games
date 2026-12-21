@@ -5161,6 +5161,7 @@ do
 			or (view.captain and view.captain.step ~= "done") or not parent or not parent.Parent then return end
 		options = options or {}
 		local storySource = options.storySource
+		local appearanceOnly = options.appearanceOnly == true
 		local cardOnly, embedded = options.cardOnly == true or storySource ~= nil, options.embedded == true
 		local CBk = require(Shared:WaitForChild("CardBook"))
 		local function bookOf() return (view and view.cardbook) or {} end
@@ -5170,7 +5171,7 @@ do
 		panel.Size = if embedded then UDim2.fromScale(1, 1) else UDim2.fromScale(0.91, 0.93)
 		panel.BackgroundColor3, panel.BorderSizePixel, panel.Active, panel.ZIndex = NAVY, 0, true, 70
 		panel.Parent = parent
-		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" else (initialSource or "tavern"), nil, false
+		local source, selected, busy = if storySource then "story" elseif cardOnly then "tavern" elseif appearanceOnly then (if initialSource == "hair" or initialSource == "sharedAccessory" then initialSource else "wardrobe") else (initialSource or "tavern"), nil, false
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local shop=require(Shared:WaitForChild("StoryBattleChest"))
 		local shopRegion,shopTier=(bookOf().faction or "europe"),1
@@ -5255,13 +5256,14 @@ do
 			local storyChest=storySource and view.cardAcquisition and view.cardAcquisition.battleChests[storySource]
 			local offer = if storySource then storyChest elseif source == "legacy" and pendingLegacy then { ids = legacy } else ledger[source]
 			local onGear, onWardrobe, onAccessory = source == "gear", source == "wardrobe", source == "accessory"
-			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
+			local onCommon = appearanceOnly and (source == "hair" or source == "sharedAccessory")
+			local head = mkLabel(panel, if storyChest then shop.Names[storyChest.tier].." 배틀 카드 상자" elseif source=="tavern" then "주점 카드 상인" elseif source=="practice" then "연습전 상자" elseif onCommon then (if source == "hair" then "공용 헤어" else "공용 장신구") elseif appearanceOnly then "내 복장" elseif onAccessory then "선장 액세서리" else "물품 상자", 22, Color3.fromRGB(247, 222, 167), true, nil, 22)
 			head.Position, head.Size = UDim2.fromScale(0.04, 0.015), UDim2.fromScale(0.51, 0.115)
 			head.TextScaled, head.ZIndex = true, 72
 			local balance = view and view.player and view.player.coins or 0
 			local money = mkLabel(panel, string.format("잔액 %s코인", H.commas(balance)), 16, Color3.fromRGB(248, 217, 144), true, nil, 16)
 			money.Position, money.Size = UDim2.fromScale(if embedded then 0.69 else 0.56, 0.025), UDim2.fromScale(if embedded then 0.27 else 0.22, 0.10)
-			money.TextScaled, money.ZIndex = true, 72
+			money.TextScaled, money.ZIndex, money.Visible = true, 72, not appearanceOnly
 			if not embedded then
 				local close = mkButton(panel, "닫기", COLORS.leather, UDim2.fromScale(0.17, 0.12), function() panel:Destroy() end)
 				close.Position, close.TextScaled = UDim2.fromScale(0.80, 0.02), true
@@ -5299,13 +5301,17 @@ do
 				boxBody.ZIndex = panel.ZIndex + 1
 				boxBody.Parent = panel
 			end
-			for index, spec in if cardOnly then {} else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
+			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "wardrobe", "복장" }, { "hair", "헤어" }, { "sharedAccessory", "장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
 				local here = spec[1]
-				local active = if onGear or onWardrobe or onAccessory then source == here else here == "tavern"
+				local active = if onGear or onWardrobe or onAccessory or onCommon then source == here else here == "tavern"
 				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
 					UDim2.new(1, -3, 0, H.mobileUI.TouchMin), function()
 						if busy then return end
 						source, selected = here, nil
+						if appearanceOnly then
+							H.captainAppearanceSection = here
+							if options.tryShared then options.tryShared(nil, nil) end
+						end
 						draw()
 					end, true, active)
 				tab.Name = "ItemBoxTab_" .. here
@@ -5349,6 +5355,47 @@ do
 					end)
 				end
 			end
+			if onCommon then
+				local Wardrobe = require(Shared:WaitForChild("MareWardrobe"))
+				local styles = Wardrobe.Room[source]
+				local worn = view and view.wardrobe
+				local wornKey = worn and (if source == "hair" then worn.roomHair else worn.roomAccessory)
+				choiceLine(note or "전신을 보고 고른 뒤 착용하세요. 출항과 초상화는 그대로예요.", 0.215)
+				local chosen, shown = nil, {}
+				for _, style in styles do
+					if AssetIds["People/" .. style.key] then table.insert(shown, style) end
+				end
+				for i, style in shown do
+					offerCard(i, #shown, style.key, style.name, if wornKey == style.key then "착용 중" else "기존 등록 모델")
+					if selected == style.key then chosen = style end
+				end
+				local canPreview = false
+				if chosen and options.tryShared then
+					local previewNote
+					previewNote, canPreview = options.tryShared(source, chosen.key)
+					choiceLine(previewNote, 0.805)
+				end
+				local function setStyle(key)
+					if busy then return end
+					busy = true
+					local result = request("SetCaptainRoomStyle", { category = source, key = key })
+					busy = false
+					if result and result.wardrobe and view then view.wardrobe = result.wardrobe end
+					if panel.Parent then
+						if result and result.ok then
+							selected = nil
+							if options.tryShared then options.tryShared(nil, nil) end
+						end
+						draw(if result then result.message else "착용 결과를 확인하지 못했어요.")
+					end
+				end
+				local use = boxFooter("착용", function() if chosen and canPreview then setStyle(chosen.key) end end,
+					chosen ~= nil and canPreview and wornKey ~= (chosen and chosen.key))
+				use.Position, use.Size = UDim2.fromScale(0.23, 0.902), UDim2.fromScale(0.25, 0.09)
+				local reset = boxFooter("기본 외형", function() setStyle("default") end, wornKey ~= nil)
+				reset.Position, reset.Size = UDim2.fromScale(0.52, 0.902), UDim2.fromScale(0.25, 0.09)
+				return
+			end
 			if onAccessory then
 				local bundled = view and view.wardrobeAccessory
 				if not bundled then
@@ -5375,7 +5422,7 @@ do
 				return
 			end
 			if onWardrobe then
-				choiceLine(note or "의상 상자 · 미리 보고 고른 한 벌 · 외형 전용", 0.245)
+				choiceLine(note or (if appearanceOnly then "보유한 복장만 바꿀 수 있어요. 초상화와 장비 능력치는 그대로예요." else "의상 상자 · 미리 보고 고른 한 벌 · 외형 전용"), 0.245)
 				local wardrobe = view and view.wardrobe
 				-- 구매·지급이 없다. 서버가 등록과 기존 보유를 확인한 의상만 직접 입을 수 있다.
 				local previews = (wardrobe and wardrobe.Entries) or {
@@ -5391,7 +5438,7 @@ do
 					if selected == style.id then chosen = style end
 				end
 				local allowed = chosen ~= nil and chosen.owned == true and (chosen.canEquip == true or chosen.equipped == true)
-				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then "유료 판매 준비 중"
+				local label = if not chosen then "미리 볼 의상 선택" elseif not chosen.owned then (if appearanceOnly then "미보유 복장" else "유료 판매 준비 중")
 					elseif chosen.equipped then "기본 복장으로" elseif chosen.canEquip then "선택 의상 입기" else "착용 자산 준비 중"
 				boxFooter(label, function()
 					if not allowed or not chosen then return end
@@ -6426,6 +6473,11 @@ local function call(action, payload, harborFieldSite)
 			end
 			H.playQuestScenes(scenes)
 		end
+	end
+	-- Appearance actions return a narrow result rather than redrawing the whole player state.
+	if currentTab == "status" and H.captainPage == "appearance" and view then
+		if (action == "EquipWardrobe" or action == "SetCaptainRoomStyle") and result.wardrobe then view.wardrobe = result.wardrobe end
+		if action == "SetBundledAccessoryVisible" and result.wardrobeAccessory then view.wardrobeAccessory = result.wardrobeAccessory end
 	end
 	if result.message and result.message ~= "" then
 		message, messageOk = result.message, result.ok
@@ -10674,7 +10726,9 @@ end
 function RENDERERS.status()
 	local p, ship = view.player, view.ship
 	local page = H.captainPage or "captain"
-	if page == "settings" then page = "captain"; H.captainPage = page end
+	if page == "settings" or (page == "appearance" and (not view.captain or view.captain.step ~= "done")) then
+		page = "captain"; H.captainPage = page
+	end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "CaptainSectionIndex"
@@ -10732,7 +10786,8 @@ function RENDERERS.status()
 		end
 		return H.attachSectionTabs(bar)
 	end)
-	if page == "captain" then
+	local tryShared
+	if page == "captain" or page == "appearance" then
 		add(function()
 			local captain = view.captain or {}
 			local card = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 214), COLORS.paper)
@@ -10779,10 +10834,38 @@ function RENDERERS.status()
 			approvedPortrait:GetPropertyChangedSignal("IsLoaded"):Connect(function()
 				pending.Visible = not preview.Visible and not (approvedPortrait.Visible and approvedPortrait.IsLoaded)
 			end)
+			local previewKind, previewKey, lastCharacter, lastPortrait, lastCopyReady, previewApplied
+			local function fitSharedPreview(model)
+				if not previewKey then return false end
+				local wardrobe = require(Shared:WaitForChild("MareWardrobe"))
+				local choice = wardrobe.roomChoice(previewKind, previewKey)
+				local assets = ReplicatedStorage:FindFirstChild("MareAssets")
+				if not choice or not assets then return false end
+				local sample = wardrobe.fitRoomModel(model, assets:FindFirstChild("People"), AssetIds, choice, "CaptainSharedFittingSample",
+					{ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles })
+				if not sample then return false end
+				sample.Parent = model
+				if not wardrobe.roomModelMounted(sample, model, AssetIds, choice) then sample:Destroy(); return false end
+				local replace = model:FindFirstChild(if choice.slot == "hair" then "CaptainHair" elseif choice.slot == "hat" then "CaptainHat" else "CaptainAccessory")
+				if replace then replace:Destroy() end
+				if choice.slot == "hair" then
+					local hat = model:FindFirstChild("CaptainHat")
+					if hat then hat:Destroy() end
+				end
+				return true
+			end
 			local function redrawAppearance(character, portrait, copyReady)
+				lastCharacter, lastPortrait, lastCopyReady = character, portrait, copyReady
+				previewApplied = false
 				if world then world:Destroy(); world = nil end
 				boundsCf, boundsSize = nil, nil
 				preview.Visible = false
+				-- The base garment may still be loading. Allow a fit on the real official rig
+				-- only when a player explicitly previews a cosmetic, never as the normal portrait.
+				if not character and page == "appearance" and previewKey then
+					local live = player.Character
+					if live and live:GetAttribute("MareOfficialRigJoints") == 52 then character = live end
+				end
 				if not character then showArtwork(portrait); return end
 				local model
 				if character then
@@ -10791,7 +10874,8 @@ function RENDERERS.status()
 					local ok, clone = pcall(function() return character:Clone() end)
 					character.Archivable = wasArchivable
 					if ok and clone then
-						if clone:IsA("Model") and copyReady(clone) then model = clone else clone:Destroy() end
+						if clone:IsA("Model") and (copyReady(clone) or (page == "appearance" and previewKey
+							and clone:GetAttribute("MareOfficialRigJoints") == 52)) then model = clone else clone:Destroy() end
 					end
 				end
 				-- Viewport clones keep live Motor6D transforms unless explicitly reset.
@@ -10830,6 +10914,14 @@ function RENDERERS.status()
 					end
 					world = Instance.new("WorldModel")
 					world.Name, world.Parent = "CaptainPreviewWorld", preview
+					if page == "appearance" then
+						previewApplied = fitSharedPreview(model)
+						if previewKey and not previewApplied and not copyReady(model) then
+							model:Destroy(); world:Destroy(); world = nil
+							showArtwork(portrait)
+							return
+						end
+					end
 					model.Parent = world
 					model:PivotTo(CFrame.new())
 					boundsCf, boundsSize = model:GetBoundingBox()
@@ -10843,6 +10935,15 @@ function RENDERERS.status()
 				local current = view and view.captain
 				return current and current.portrait
 			end, redrawAppearance, task.defer, Enum.HumanoidRigType.R15)
+			if page == "appearance" then
+				tryShared = function(kind, key)
+					if previewKind ~= kind or previewKey ~= key or key and not previewApplied then
+						previewKind, previewKey = kind, key
+						if lastCopyReady then redrawAppearance(lastCharacter, lastPortrait, lastCopyReady) end
+					end
+					return if previewApplied then "전신 미리보기 · 저장 안 됨" else "현재 이 모델의 부착점을 확인하지 못했어요.", previewApplied
+				end
+			end
 			local textBox = Instance.new("Frame")
 			textBox.BackgroundTransparency = 1
 			textBox.Position = UDim2.new(0.42, 0, 0, 10)
@@ -10853,7 +10954,17 @@ function RENDERERS.status()
 			layout.SortOrder = Enum.SortOrder.LayoutOrder
 			layout.Parent = textBox
 			mkLabel(textBox, captain.name or player.DisplayName, 22, INK, true, 1)
-			mkLabel(textBox, p.nation .. " · " .. tostring(p.year) .. "년", 15, INK_SOFT, false, 2)
+			if captain.step == "done" and captain.portrait then
+				local button = mkButton(textBox, if page == "appearance" then "선장 현황" else "선장 꾸미기",
+					COLORS.blue, UDim2.new(1, -12, 0, H.mobileUI.TouchMin), function()
+						H.captainPage = if page == "appearance" then "captain" else "appearance"
+						content.CanvasPosition = Vector2.zero
+						render()
+					end, true)
+				button.Name = "CaptainAppearanceShortcut"
+				button.LayoutOrder, button.TextScaled = 2, true
+			end
+			mkLabel(textBox, p.nation .. " · " .. tostring(p.year) .. "년", 15, INK_SOFT, false, 3)
 			if captain.origin then mkLabel(textBox, captain.origin.name, 15, INK, true, 3) end
 			mkLabel(textBox, "명성 " .. H.commas(p.fame or 0), 16, INK, true, 4)
 			mkLabel(textBox, "최고 연타 " .. tostring(view.fieldStreakBest or 0), 16, INK_SOFT, false, 5)
@@ -10890,6 +11001,15 @@ function RENDERERS.status()
 			task.defer(fitCharacter)
 			return card
 		end)
+	end
+	if page == "appearance" then
+		add(function()
+			local fittingRoom = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 326), COLORS.paper)
+			fittingRoom.Name = "CaptainAppearanceControls"
+			H.mountItemBox(fittingRoom, H.captainAppearanceSection, { embedded = true, appearanceOnly = true, tryShared = tryShared })
+			return fittingRoom
+		end)
+		return
 	end
 	if page == "captain" then
 		-- Show the real current advice before optional appearance management.
