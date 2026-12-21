@@ -58,6 +58,33 @@
       "path": "runs/50846952443"
     },
     {
+      "runId": "50849230193",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
+      "portBatch": null,
+      "at": "2026-12-21T16:47:20.843Z",
+      "sourceRevision": "0918cdac0e869218051effd4160316d75a755fd1",
+      "captureArtifact": {
+        "name": "studio-frames-50849230193",
+        "retentionDays": 1,
+        "runId": "50849230193"
+      },
+      "result": "FAIL",
+      "frames": 8,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 33,
+        "completedSteps": 33,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 8,
+        "capturedFrames": 8,
+        "abortedEarly": false
+      },
+      "path": "runs/50849230193"
+    },
+    {
       "runId": "50844284328",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50842327521"
-    },
-    {
-      "runId": "50836230755",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-room.json",
-      "portBatch": null,
-      "at": "2026-12-21T15:42:24.983Z",
-      "sourceRevision": "dac7d626629ea70c768e85a04a8c79e4f54f0d2b",
-      "captureArtifact": {
-        "name": "studio-frames-50836230755",
-        "retentionDays": 1,
-        "runId": "50836230755"
-      },
-      "result": "PASS",
-      "frames": 8,
-      "changedFrames": 8,
-      "summary": {
-        "plannedSteps": 33,
-        "completedSteps": 33,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 8,
-        "capturedFrames": 8,
-        "abortedEarly": false
-      },
-      "path": "runs/50836230755"
     },
     {
       "runId": "50194232188",
