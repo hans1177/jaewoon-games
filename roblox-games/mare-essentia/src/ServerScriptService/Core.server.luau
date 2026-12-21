@@ -474,7 +474,11 @@ local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, ga
 			local raw = part.Color
 			if rgb and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
 				and part.TextureID == "" and part.MaterialVariant == "" and not part:FindFirstChildOfClass("SurfaceAppearance") then
-				if math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255 then
+				-- Studio 실측(run 50837643142): 색 배율만 있는 원본(텍스처 없음)이 기본 회색이 아니라 흰색으로 수입돼
+				-- 연회복이 하얗게 보였다. 기본 회색과 흰색 둘 다 원래 천색으로 복원한다.
+				local defaultGray = math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255
+				local importedWhite = raw.R >= 0.94 and raw.G >= 0.94 and raw.B >= 0.94
+				if defaultGray or importedWhite then
 					part.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
 				end
 				part.Material = if rgb[4] then Enum.Material.Metal else Enum.Material.Fabric
