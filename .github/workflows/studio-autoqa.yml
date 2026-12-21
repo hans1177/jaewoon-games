@@ -347,6 +347,9 @@ jobs:
                     candidate=MOTION ;;
                   roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json)
                     candidate=FIELD ;;
+                  # [주인공 외형] 주인공 옷·피부·장착 코드만 바뀌면 일본 02번 주인공 정면·근접·후면을 찍는다.
+                  roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Captain*.luau|roblox-games/mare-essentia/src/StarterPlayer/Captain*.client.luau|roblox-games/mare-essentia/src/StarterGui/Captain*.client.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json)
+                    candidate=CAPTAIN ;;
                   *) candidate=FULL ;;
                 esac
                 if [ "$candidate" = FULL ] || { [ -n "$scope" ] && [ "$scope" != "$candidate" ]; }; then
@@ -366,6 +369,7 @@ jobs:
               MENUS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json ;;
               MOTION) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-motionlab.json ;;
               FIELD) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json ;;
+              CAPTAIN) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json ;;
               *) scope=FULL ;;
             esac
             # [동일 장면 재검증] 기존 자동 수정본 병합에 한해 촬영 근거와 현행 스크립트 해시를 확인한다.
