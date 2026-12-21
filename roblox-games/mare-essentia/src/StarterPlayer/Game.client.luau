@@ -5341,10 +5341,13 @@ do
 			end
 			local function offerCard(index, count, id, title, detail, artId, atlasOffset, atlasSize)
 				local active = selected == id
-				local card = mkButton(boxBody, "", if active then COLORS.gold else COLORS.leather, UDim2.fromScale(0.275, 0.47), function()
+				local twoRows = appearanceOnly and source == "wardrobe" and count == 4
+				local size = if twoRows then UDim2.fromScale(0.42, 0.218) else UDim2.fromScale(0.275, 0.47)
+				local card = mkButton(boxBody, "", if active then COLORS.gold else COLORS.leather, size, function()
 					if not busy then selected = id; draw() end
 				end, true, active)
-				local final = UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.343)
+				local final = if twoRows then UDim2.fromScale(0.06 + ((index - 1) % 2) * 0.46, 0.343 + math.floor((index - 1) / 2) * 0.245)
+					else UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.343)
 				card.Position = final
 				if artId then
 					local art = Instance.new("ImageLabel")
