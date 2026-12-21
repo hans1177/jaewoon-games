@@ -239,7 +239,7 @@ local function schoolControls(gui, offer, send)
 		if intent then
 			local r = control.status
 			request(intent, side, pace, if intent == "begin" and cargo then "supply" else nil,
-				if intent == "recall" and r.use == "cargo" then r.netId else nil)
+				if intent == "recall" and (r.use == "cargo" or r.manualOnly) then r.netId else nil)
 		end
 	end)
 	if cargo then
