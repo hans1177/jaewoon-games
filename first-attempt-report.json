@@ -1,5 +1,5 @@
 {
- "sourceRevision": "49ec5eec71d113a50fb814355c075d964867f13b",
+ "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
  "log": [
   {
    "step": 1,
@@ -25,17 +25,17 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35005
+   "elapsedMs": 35013
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 77
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 4832
+   "elapsedMs": 4983
   }
  ],
  "consoleCapture": {
@@ -57,7 +57,7 @@
  "abortDiagnostics": {
   "step": 2,
   "type": "luau",
-  "elapsedMs": 2318,
+  "elapsedMs": 2203,
   "context": "Server",
   "lastScreenshot": null,
   "lastClick": null,
@@ -75,36 +75,36 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-18672",
-  "sourceRevision": "49ec5eec71d113a50fb814355c075d964867f13b",
-  "startedAt": "2026-12-21T13:21:58.642Z",
-  "endedAt": "2026-12-21T13:22:39.302Z",
-  "durationSeconds": 40.6,
+  "recordingId": "studio-window-7364",
+  "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
+  "startedAt": "2026-12-21T13:38:28.025Z",
+  "endedAt": "2026-12-21T13:39:08.837Z",
+  "durationSeconds": 40.55,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "4055/203",
-  "bytes": 652443,
-  "sha256": "a91bb5a53f9cd3eddf0fa244c76889966a4831812741ba2438347f3fe198b545",
+  "frameRate": "20/1",
+  "bytes": 390902,
+  "sha256": "33bc99fe93c2ec5f86aef248c3b030d1e7a0b54f0b3f6d88688d34260de4908f",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.737
+    "seconds": 0.738
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.742
+    "seconds": 35.751
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 35.827
+    "seconds": 35.828
    }
   ],
   "backend": "studio-window-only",

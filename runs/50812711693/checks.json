@@ -1,48 +1,55 @@
 {
-  "runId": "50797420421",
+  "runId": "50812711693",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-diag.json",
-  "scriptSha256": "0471c5db015363af66672d21664b6f6ef523afa089b040d0cfca134d1c8e4f2a",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
+  "scriptSha256": "a277254092aa4e53b3711fca97b1d79e275d0004fa81a58a170e3f9c004ff8e9",
   "portBatch": null,
-  "sourceRevision": "306c17ab4ad7fc74e70e2155abed0e49d7010cee",
+  "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50797420421",
+    "name": "studio-frames-50812711693",
     "retentionDays": 1,
-    "runId": "50797420421"
+    "runId": "50812711693"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a5feae14f8b73e8b80599da07c8aa27f882a82b4",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainShaAtArchive": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_MCP_PLAYCLIENT_UNREACHABLE",
   "summary": {
-    "plannedSteps": 12,
-    "completedSteps": 12,
+    "plannedSteps": 50,
+    "completedSteps": 19,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
-    "abortedEarly": false
+    "plannedFrames": 9,
+    "capturedFrames": 3,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step18:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
-    "continuedFailures": 0,
-    "remainingSteps": 0,
-    "consoleErrors": [
+    "groups": [
       {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          18
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
       }
     ],
+    "failedSteps": 1,
+    "continuedFailures": 0,
+    "remainingSteps": 31,
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "306c17ab4ad7fc74e70e2155abed0e49d7010cee",
+    "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -433,23 +440,21 @@
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "nagasaki-top",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "nagasaki-top-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -478,75 +483,373 @@
     {
       "step": 11,
       "type": "capture",
-      "name": "amsterdam-top",
+      "name": "amsterdam-lamp",
       "status": "PASS",
       "screenshots": [
-        "amsterdam-top-0.jpg"
+        "amsterdam-lamp-0.jpg"
       ]
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "capture",
+      "name": "amsterdam-stall",
+      "status": "PASS",
+      "screenshots": [
+        "amsterdam-stall-0.jpg"
+      ]
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "capture",
+      "name": "amsterdam-plaza",
+      "status": "PASS",
+      "screenshots": [
+        "amsterdam-plaza-0.jpg"
+      ]
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
+    },
+    {
+      "step": 19,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "capture",
+      "name": "nagasaki-lamp",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "nagasaki-stall",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "capture",
+      "name": "nagasaki-plaza",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "capture",
+      "name": "istanbul-lamp",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 44,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 46,
+      "type": "capture",
+      "name": "istanbul-stall",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 47,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 48,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 49,
+      "type": "capture",
+      "name": "istanbul-plaza",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "amsterdam-top-0.jpg",
-      "sha256": "64bf2d900726b08b462398231a44f153787f92714b88b603ff386284b2353698",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
+      "name": "amsterdam-lamp-0.jpg",
+      "sha256": "ba14a23d1b3aae67c353d6c901b878833f1d36eb1ee171ff00957f489608c232",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 784,
+      "height": 360,
       "baseline": {
-        "runId": "50796249423",
-        "name": "amsterdam-top-0.jpg",
-        "sha256": "04bd2b098c846afdcb2dc15babdd3ebb8028b5c7cf86463c24a8d8c16656a488",
+        "runId": "50809616578",
+        "name": "amsterdam-lamp-0.jpg",
+        "sha256": "db196b9d13b5834c367db3dcc5927b35a76ff1b864081d890795ac10ebe537d3",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50796249423"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50809616578"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50812711693"
     },
     {
-      "name": "nagasaki-top-0.jpg",
-      "sha256": "dd2c3d85184143e8156a3435d219589541ce7a923cc8f0cb20d95d560b112624",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
+      "name": "amsterdam-plaza-0.jpg",
+      "sha256": "1439df7c9df363033c261737b026aabca1d9add2e96b0976ec171d3daaffa29f",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 784,
+      "height": 360,
       "baseline": {
-        "runId": "50796249423",
-        "name": "nagasaki-top-0.jpg",
-        "sha256": "2b693350fe0cdfbd30bab3349c941cf52cc0ce6bd844861e9c379bac30e855b2",
+        "runId": "50809616578",
+        "name": "amsterdam-plaza-0.jpg",
+        "sha256": "add11f666d172acc485250d3cf56b66edd146744dc8eb284be877919fd10d253",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50796249423"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50809616578"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50797420421"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50812711693"
+    },
+    {
+      "name": "amsterdam-stall-0.jpg",
+      "sha256": "b62e38a2e0703058e86f182419957ad39b0ff67647d909d237c5b1f856ec3a8f",
+      "comparison": "DIMENSIONS_CHANGED",
+      "width": 784,
+      "height": 360,
+      "baseline": {
+        "runId": "50809616578",
+        "name": "amsterdam-stall-0.jpg",
+        "sha256": "791d1643fd80b9339b32c060276f76c3a89267b2a42bb612c23595f721369361",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50809616578"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50812711693"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 3,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 3,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "amsterdam-top-0.jpg",
-        "bytes": 283446,
-        "width": 1666,
-        "height": 685,
+        "name": "amsterdam-lamp-0.jpg",
+        "bytes": 116788,
+        "width": 784,
+        "height": 360,
         "status": "PASS"
       },
       {
-        "name": "nagasaki-top-0.jpg",
-        "bytes": 188673,
-        "width": 1666,
-        "height": 685,
+        "name": "amsterdam-plaza-0.jpg",
+        "bytes": 117254,
+        "width": 784,
+        "height": 360,
+        "status": "PASS"
+      },
+      {
+        "name": "amsterdam-stall-0.jpg",
+        "bytes": 109911,
+        "width": 784,
+        "height": 360,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50796249423"
+  "previousRunId": "50809616578"
 }
