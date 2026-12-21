@@ -1,0 +1,1415 @@
+{
+ "sourceRevision": "87f29f1f9566fac808a075d506af6bb3d6e5c59d",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "ASSET_POLL bergen ready=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "ASSET_POLL bergen ready=true\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "ASSET_POLL bergen ready=true\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "BUILT bergen assetWait=0\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "TOWN_PROPS bergen lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=1 plazaAsset=west_plaza_center waited=0 | lamp west_street_lamp 1.2x10.0x1.2 ; stall west_stall_fish 6.5x4.1x3.4 ; plaza west_plaza_center 13.0x5.5x13.0\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "SHOT bergen-lamp\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "bergen-lamp",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "SHOT bergen-stall\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "bergen-stall",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "SHOT bergen-plaza\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "bergen-plaza",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "ASSET_POLL porto ready=true\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "ASSET_POLL porto ready=true\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "ASSET_POLL porto ready=true\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "BUILT porto assetWait=0\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "TOWN_PROPS porto lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=1 plazaAsset=south_plaza_center waited=0 | lamp south_street_lamp 2.3x10.0x1.1 ; stall south_stall_barrel 6.5x4.1x3.3 ; plaza south_plaza_center 13.0x3.0x13.0\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "SHOT porto-lamp\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "porto-lamp",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "SHOT porto-stall\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "porto-stall",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "SHOT porto-plaza\ntext"
+  },
+  {
+   "step": 31,
+   "capture": "porto-plaza",
+   "files": 1
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "ASSET_POLL macau ready=true\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "ASSET_POLL macau ready=true\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "ASSET_POLL macau ready=true\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "BUILT macau assetWait=0\ntext"
+  },
+  {
+   "step": 37,
+   "ctx": "Client",
+   "out": "TOWN_PROPS macau lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=0 plazaAsset=eastasia_plaza_center waited=0 | lamp eastasia_street_lamp 3.1x10.0x2.2 ; plaza eastasia_plaza_center 13.0x6.0x13.0\ntext"
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "SHOT macau-lamp\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "macau-lamp",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "SKIP macau-stall\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "macau-stall",
+   "files": 1
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "SHOT macau-plaza\ntext"
+  },
+  {
+   "step": 46,
+   "capture": "macau-plaza",
+   "files": 1
+  },
+  {
+   "step": 47,
+   "ctx": "Client",
+   "out": "ASSET_POLL mombasa ready=true\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "ASSET_POLL mombasa ready=true\ntext"
+  },
+  {
+   "step": 49,
+   "ctx": "Client",
+   "out": "ASSET_POLL mombasa ready=true\ntext"
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "BUILT mombasa assetWait=0\ntext"
+  },
+  {
+   "step": 52,
+   "ctx": "Client",
+   "out": "TOWN_PROPS mombasa lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=1 plazaAsset=tropical_plaza_center waited=0 | lamp tropical_street_lamp 1.3x10.0x1.3 ; stall tropical_stall_curio 6.5x4.1x3.4 ; plaza tropical_plaza_center 13.0x6.7x13.0\ntext"
+  },
+  {
+   "step": 53,
+   "ctx": "Client",
+   "out": "SHOT mombasa-lamp\ntext"
+  },
+  {
+   "step": 55,
+   "capture": "mombasa-lamp",
+   "files": 1
+  },
+  {
+   "step": 56,
+   "ctx": "Client",
+   "out": "SHOT mombasa-stall\ntext"
+  },
+  {
+   "step": 58,
+   "capture": "mombasa-stall",
+   "files": 1
+  },
+  {
+   "step": 59,
+   "ctx": "Client",
+   "out": "SHOT mombasa-plaza\ntext"
+  },
+  {
+   "step": 61,
+   "capture": "mombasa-plaza",
+   "files": 1
+  },
+  {
+   "step": 62,
+   "ctx": "Client",
+   "out": "ASSET_POLL tunis ready=true\ntext"
+  },
+  {
+   "step": 63,
+   "ctx": "Client",
+   "out": "ASSET_POLL tunis ready=true\ntext"
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "ASSET_POLL tunis ready=true\ntext"
+  },
+  {
+   "step": 65,
+   "ctx": "Client",
+   "out": "BUILT tunis assetWait=0\ntext"
+  },
+  {
+   "step": 67,
+   "ctx": "Client",
+   "out": "TOWN_PROPS tunis lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=1 plazaAsset=levant_plaza_center waited=0 | lamp levant_street_lamp 1.8x10.0x1.8 ; stall levant_stall_barrel 6.5x4.1x3.3 ; plaza levant_plaza_center 13.0x4.7x13.0\ntext"
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "SHOT tunis-lamp\ntext"
+  },
+  {
+   "step": 70,
+   "capture": "tunis-lamp",
+   "files": 1
+  },
+  {
+   "step": 71,
+   "ctx": "Client",
+   "out": "SHOT tunis-stall\ntext"
+  },
+  {
+   "step": 73,
+   "capture": "tunis-stall",
+   "files": 1
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "SHOT tunis-plaza\ntext"
+  },
+  {
+   "step": 76,
+   "capture": "tunis-plaza",
+   "files": 1
+  },
+  {
+   "step": 77,
+   "ctx": "Client",
+   "out": "ASSET_POLL osaka ready=true\ntext"
+  },
+  {
+   "step": 78,
+   "ctx": "Client",
+   "out": "ASSET_POLL osaka ready=true\ntext"
+  },
+  {
+   "step": 79,
+   "ctx": "Client",
+   "out": "ASSET_POLL osaka ready=true\ntext"
+  },
+  {
+   "step": 80,
+   "ctx": "Client",
+   "out": "BUILT osaka assetWait=0\ntext"
+  },
+  {
+   "step": 82,
+   "ctx": "Client",
+   "out": "TOWN_PROPS osaka lamps=1 glass=1 lights=1 maxLampH=5.0 stalls=1 plazaAsset=japan_plaza_center waited=0 | lamp japan_street_lamp 2.2x5.0x2.0 ; stall japan_stall_sack 6.5x3.8x3.5 ; plaza japan_plaza_center 13.0x2.8x13.0\ntext"
+  },
+  {
+   "step": 83,
+   "ctx": "Client",
+   "out": "SHOT osaka-lamp\ntext"
+  },
+  {
+   "step": 85,
+   "capture": "osaka-lamp",
+   "files": 1
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "SHOT osaka-stall\ntext"
+  },
+  {
+   "step": 88,
+   "capture": "osaka-stall",
+   "files": 1
+  },
+  {
+   "step": 89,
+   "ctx": "Client",
+   "out": "SHOT osaka-plaza\ntext"
+  },
+  {
+   "step": 91,
+   "capture": "osaka-plaza",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35004
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 87
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 18282
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 9718
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 9001
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 314
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 813
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 792
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 92
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 803
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 726
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 54
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 813
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 786
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 68
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 8463
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 9016
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 251
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 86
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 813
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 831
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 87
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 809
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 913
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 95
+  },
+  {
+   "step": 30,
+   "type": "wait",
+   "elapsedMs": 811
+  },
+  {
+   "step": 31,
+   "type": "capture",
+   "elapsedMs": 880
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 109
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 168
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 10122
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 9013
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 330
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 88
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 811
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 942
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 108
+  },
+  {
+   "step": 42,
+   "type": "wait",
+   "elapsedMs": 809
+  },
+  {
+   "step": 43,
+   "type": "capture",
+   "elapsedMs": 1051
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 108
+  },
+  {
+   "step": 45,
+   "type": "wait",
+   "elapsedMs": 803
+  },
+  {
+   "step": 46,
+   "type": "capture",
+   "elapsedMs": 1001
+  },
+  {
+   "step": 47,
+   "type": "luau",
+   "elapsedMs": 95
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 133
+  },
+  {
+   "step": 49,
+   "type": "luau",
+   "elapsedMs": 117
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 8666
+  },
+  {
+   "step": 51,
+   "type": "wait",
+   "elapsedMs": 9013
+  },
+  {
+   "step": 52,
+   "type": "luau",
+   "elapsedMs": 269
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "elapsedMs": 85
+  },
+  {
+   "step": 54,
+   "type": "wait",
+   "elapsedMs": 802
+  },
+  {
+   "step": 55,
+   "type": "capture",
+   "elapsedMs": 1494
+  },
+  {
+   "step": 56,
+   "type": "luau",
+   "elapsedMs": 436
+  },
+  {
+   "step": 57,
+   "type": "wait",
+   "elapsedMs": 804
+  },
+  {
+   "step": 58,
+   "type": "capture",
+   "elapsedMs": 821
+  },
+  {
+   "step": 59,
+   "type": "luau",
+   "elapsedMs": 109
+  },
+  {
+   "step": 60,
+   "type": "wait",
+   "elapsedMs": 812
+  },
+  {
+   "step": 61,
+   "type": "capture",
+   "elapsedMs": 1044
+  },
+  {
+   "step": 62,
+   "type": "luau",
+   "elapsedMs": 94
+  },
+  {
+   "step": 63,
+   "type": "luau",
+   "elapsedMs": 250
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 99
+  },
+  {
+   "step": 65,
+   "type": "luau",
+   "elapsedMs": 10335
+  },
+  {
+   "step": 66,
+   "type": "wait",
+   "elapsedMs": 9008
+  },
+  {
+   "step": 67,
+   "type": "luau",
+   "elapsedMs": 224
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 150
+  },
+  {
+   "step": 69,
+   "type": "wait",
+   "elapsedMs": 804
+  },
+  {
+   "step": 70,
+   "type": "capture",
+   "elapsedMs": 886
+  },
+  {
+   "step": 71,
+   "type": "luau",
+   "elapsedMs": 95
+  },
+  {
+   "step": 72,
+   "type": "wait",
+   "elapsedMs": 804
+  },
+  {
+   "step": 73,
+   "type": "capture",
+   "elapsedMs": 819
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 110
+  },
+  {
+   "step": 75,
+   "type": "wait",
+   "elapsedMs": 813
+  },
+  {
+   "step": 76,
+   "type": "capture",
+   "elapsedMs": 1154
+  },
+  {
+   "step": 77,
+   "type": "luau",
+   "elapsedMs": 98
+  },
+  {
+   "step": 78,
+   "type": "luau",
+   "elapsedMs": 101
+  },
+  {
+   "step": 79,
+   "type": "luau",
+   "elapsedMs": 87
+  },
+  {
+   "step": 80,
+   "type": "luau",
+   "elapsedMs": 15130
+  },
+  {
+   "step": 81,
+   "type": "wait",
+   "elapsedMs": 9009
+  },
+  {
+   "step": 82,
+   "type": "luau",
+   "elapsedMs": 256
+  },
+  {
+   "step": 83,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 84,
+   "type": "wait",
+   "elapsedMs": 806
+  },
+  {
+   "step": 85,
+   "type": "capture",
+   "elapsedMs": 749
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 95
+  },
+  {
+   "step": 87,
+   "type": "wait",
+   "elapsedMs": 801
+  },
+  {
+   "step": 88,
+   "type": "capture",
+   "elapsedMs": 794
+  },
+  {
+   "step": 89,
+   "type": "luau",
+   "elapsedMs": 105
+  },
+  {
+   "step": 90,
+   "type": "wait",
+   "elapsedMs": 804
+  },
+  {
+   "step": 91,
+   "type": "capture",
+   "elapsedMs": 768
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 92,
+  "completedSteps": 92,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 18,
+  "capturedFrames": 18,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-788",
+  "sourceRevision": "87f29f1f9566fac808a075d506af6bb3d6e5c59d",
+  "startedAt": "2026-12-21T14:20:49.377Z",
+  "endedAt": "2026-12-21T14:24:16.553Z",
+  "durationSeconds": 207.15,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "82160/4143",
+  "bytes": 5963436,
+  "sha256": "2d419f8bfc473deace75d78f967fed31e1d90c006444cc1a4deacef8fbf3021a",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.735
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.739
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.826
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 54.108
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 54.191
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 54.274
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 63.992
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 72.993
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 73.31
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 73.393
+   },
+   {
+    "step": 10,
+    "type": "capture",
+    "name": "bergen-lamp",
+    "seconds": 74.206
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 74.998
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 75.09
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "bergen-stall",
+    "seconds": 75.893
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 76.619
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 76.673
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "bergen-plaza",
+    "seconds": 77.486
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.272
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.356
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.44
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.508
+   },
+   {
+    "step": 21,
+    "type": "wait",
+    "name": "",
+    "seconds": 86.971
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.987
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.238
+   },
+   {
+    "step": 24,
+    "type": "wait",
+    "name": "",
+    "seconds": 96.324
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "porto-lamp",
+    "seconds": 97.137
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.968
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 98.055
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "porto-stall",
+    "seconds": 98.864
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.777
+   },
+   {
+    "step": 30,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.872
+   },
+   {
+    "step": 31,
+    "type": "capture",
+    "name": "porto-plaza",
+    "seconds": 100.683
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.563
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.672
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.772
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.94
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 112.063
+   },
+   {
+    "step": 37,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.076
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.406
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 121.494
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "macau-lamp",
+    "seconds": 122.305
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.247
+   },
+   {
+    "step": 42,
+    "type": "wait",
+    "name": "",
+    "seconds": 123.355
+   },
+   {
+    "step": 43,
+    "type": "capture",
+    "name": "macau-stall",
+    "seconds": 124.164
+   },
+   {
+    "step": 44,
+    "type": "luau",
+    "name": "",
+    "seconds": 125.215
+   },
+   {
+    "step": 45,
+    "type": "wait",
+    "name": "",
+    "seconds": 125.323
+   },
+   {
+    "step": 46,
+    "type": "capture",
+    "name": "macau-plaza",
+    "seconds": 126.126
+   },
+   {
+    "step": 47,
+    "type": "luau",
+    "name": "",
+    "seconds": 127.127
+   },
+   {
+    "step": 48,
+    "type": "luau",
+    "name": "",
+    "seconds": 127.222
+   },
+   {
+    "step": 49,
+    "type": "luau",
+    "name": "",
+    "seconds": 127.355
+   },
+   {
+    "step": 50,
+    "type": "luau",
+    "name": "",
+    "seconds": 127.472
+   },
+   {
+    "step": 51,
+    "type": "wait",
+    "name": "",
+    "seconds": 136.138
+   },
+   {
+    "step": 52,
+    "type": "luau",
+    "name": "",
+    "seconds": 145.151
+   },
+   {
+    "step": 53,
+    "type": "luau",
+    "name": "",
+    "seconds": 145.42
+   },
+   {
+    "step": 54,
+    "type": "wait",
+    "name": "",
+    "seconds": 145.505
+   },
+   {
+    "step": 55,
+    "type": "capture",
+    "name": "mombasa-lamp",
+    "seconds": 146.307
+   },
+   {
+    "step": 56,
+    "type": "luau",
+    "name": "",
+    "seconds": 147.801
+   },
+   {
+    "step": 57,
+    "type": "wait",
+    "name": "",
+    "seconds": 148.237
+   },
+   {
+    "step": 58,
+    "type": "capture",
+    "name": "mombasa-stall",
+    "seconds": 149.041
+   },
+   {
+    "step": 59,
+    "type": "luau",
+    "name": "",
+    "seconds": 149.862
+   },
+   {
+    "step": 60,
+    "type": "wait",
+    "name": "",
+    "seconds": 149.971
+   },
+   {
+    "step": 61,
+    "type": "capture",
+    "name": "mombasa-plaza",
+    "seconds": 150.783
+   },
+   {
+    "step": 62,
+    "type": "luau",
+    "name": "",
+    "seconds": 151.827
+   },
+   {
+    "step": 63,
+    "type": "luau",
+    "name": "",
+    "seconds": 151.921
+   },
+   {
+    "step": 64,
+    "type": "luau",
+    "name": "",
+    "seconds": 152.171
+   },
+   {
+    "step": 65,
+    "type": "luau",
+    "name": "",
+    "seconds": 152.27
+   },
+   {
+    "step": 66,
+    "type": "wait",
+    "name": "",
+    "seconds": 162.605
+   },
+   {
+    "step": 67,
+    "type": "luau",
+    "name": "",
+    "seconds": 171.613
+   },
+   {
+    "step": 68,
+    "type": "luau",
+    "name": "",
+    "seconds": 171.837
+   },
+   {
+    "step": 69,
+    "type": "wait",
+    "name": "",
+    "seconds": 171.987
+   },
+   {
+    "step": 70,
+    "type": "capture",
+    "name": "tunis-lamp",
+    "seconds": 172.791
+   },
+   {
+    "step": 71,
+    "type": "luau",
+    "name": "",
+    "seconds": 173.677
+   },
+   {
+    "step": 72,
+    "type": "wait",
+    "name": "",
+    "seconds": 173.772
+   },
+   {
+    "step": 73,
+    "type": "capture",
+    "name": "tunis-stall",
+    "seconds": 174.576
+   },
+   {
+    "step": 74,
+    "type": "luau",
+    "name": "",
+    "seconds": 175.395
+   },
+   {
+    "step": 75,
+    "type": "wait",
+    "name": "",
+    "seconds": 175.505
+   },
+   {
+    "step": 76,
+    "type": "capture",
+    "name": "tunis-plaza",
+    "seconds": 176.318
+   },
+   {
+    "step": 77,
+    "type": "luau",
+    "name": "",
+    "seconds": 177.472
+   },
+   {
+    "step": 78,
+    "type": "luau",
+    "name": "",
+    "seconds": 177.57
+   },
+   {
+    "step": 79,
+    "type": "luau",
+    "name": "",
+    "seconds": 177.671
+   },
+   {
+    "step": 80,
+    "type": "luau",
+    "name": "",
+    "seconds": 177.758
+   },
+   {
+    "step": 81,
+    "type": "wait",
+    "name": "",
+    "seconds": 192.888
+   },
+   {
+    "step": 82,
+    "type": "luau",
+    "name": "",
+    "seconds": 201.897
+   },
+   {
+    "step": 83,
+    "type": "luau",
+    "name": "",
+    "seconds": 202.153
+   },
+   {
+    "step": 84,
+    "type": "wait",
+    "name": "",
+    "seconds": 202.253
+   },
+   {
+    "step": 85,
+    "type": "capture",
+    "name": "osaka-lamp",
+    "seconds": 203.059
+   },
+   {
+    "step": 86,
+    "type": "luau",
+    "name": "",
+    "seconds": 203.808
+   },
+   {
+    "step": 87,
+    "type": "wait",
+    "name": "",
+    "seconds": 203.903
+   },
+   {
+    "step": 88,
+    "type": "capture",
+    "name": "osaka-stall",
+    "seconds": 204.704
+   },
+   {
+    "step": 89,
+    "type": "luau",
+    "name": "",
+    "seconds": 205.498
+   },
+   {
+    "step": 90,
+    "type": "wait",
+    "name": "",
+    "seconds": 205.603
+   },
+   {
+    "step": 91,
+    "type": "capture",
+    "name": "osaka-plaza",
+    "seconds": 206.407
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_guild_row",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_town_hall",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/osaka_workshop_rice",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=osaka level=4 unique=139 sceneryExpected=7 sceneryFailed=0 missingLandmark=osaka_landmark_full"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

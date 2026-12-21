@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "50814687157",
+    "runId": "50820523534",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-groups.json",
     "portBatch": null,
-    "at": "2026-12-21T13:54:12.560Z",
-    "sourceRevision": "176a98469036d8fcf0fb64988966424e59ddab08",
+    "at": "2026-12-21T14:24:47.826Z",
+    "sourceRevision": "87f29f1f9566fac808a075d506af6bb3d6e5c59d",
     "captureArtifact": {
-      "name": "studio-frames-50814687157",
+      "name": "studio-frames-50820523534",
       "retentionDays": 1,
-      "runId": "50814687157"
+      "runId": "50820523534"
     },
     "result": "PASS",
-    "frames": 9,
-    "changedFrames": 0,
+    "frames": 18,
+    "changedFrames": 18,
     "summary": {
-      "plannedSteps": 47,
-      "completedSteps": 47,
+      "plannedSteps": 92,
+      "completedSteps": 92,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 9,
-      "capturedFrames": 9,
+      "plannedFrames": 18,
+      "capturedFrames": 18,
       "abortedEarly": false
     },
-    "path": "runs/50814687157"
+    "path": "runs/50820523534"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "50820523534",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-groups.json",
+      "portBatch": null,
+      "at": "2026-12-21T14:24:47.826Z",
+      "sourceRevision": "87f29f1f9566fac808a075d506af6bb3d6e5c59d",
+      "captureArtifact": {
+        "name": "studio-frames-50820523534",
+        "retentionDays": 1,
+        "runId": "50820523534"
+      },
+      "result": "PASS",
+      "frames": 18,
+      "changedFrames": 18,
+      "summary": {
+        "plannedSteps": 92,
+        "completedSteps": 92,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 18,
+        "capturedFrames": 18,
+        "abortedEarly": false
+      },
+      "path": "runs/50820523534"
+    },
     {
       "runId": "50814687157",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/50811386794"
-    },
-    {
-      "runId": "50805207052",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
-      "portBatch": null,
-      "at": "2026-12-21T13:07:22.950Z",
-      "sourceRevision": "767864ff2091b3e9b1364a1caca216b6088c2d57",
-      "captureArtifact": {
-        "name": "studio-frames-50805207052",
-        "retentionDays": 1,
-        "runId": "50805207052"
-      },
-      "result": "FAIL",
-      "frames": 4,
-      "changedFrames": 4,
-      "summary": {
-        "plannedSteps": 38,
-        "completedSteps": 15,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 9,
-        "capturedFrames": 3,
-        "abortedEarly": true
-      },
-      "path": "runs/50805207052"
     },
     {
       "runId": "50194232188",
