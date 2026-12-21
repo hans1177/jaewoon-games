@@ -1201,6 +1201,12 @@ local function processTavernKitchen(player, session, state, action, payload)
 	if not pending then
 		before=S.State.serialize(state)
 		local status
+		local function kitchenQuote(_,port,id)
+			local good=D.Ports.Goods[id]
+			if not good or port~=state.portId then return nil end
+			local ev=ctx.market:eventMult(port,id)*S.History.mult(state,port,id)*S.Econ.marketFactor(state,port,id)
+			return D.TradeMath.getPrice(port,id,ctx.market:get(port,id),ev*S.Knowledge.supplyMult(state,port,id))
+		end
 		draft,status=service.prepare(before,{action=action,revision=payload.revision,id=HttpService:GenerateGUID(false)},{
 			validQuest=function(id,port,kind,goodId)
 				local q=D.Quests.ById[id]
@@ -1215,17 +1221,17 @@ local function processTavernKitchen(player, session, state, action, payload)
 				local good=D.Ports.Goods[id]
 				return good~=nil and good.id==id
 			end,
-			quote=function(_,port,id)
-				local good=D.Ports.Goods[id]
-				if not good or port~=state.portId then return nil end
-				local ev=ctx.market:eventMult(port,id)*S.History.mult(state,port,id)*S.Econ.marketFactor(state,port,id)
-				return D.TradeMath.getPrice(port,id,ctx.market:get(port,id),ev*S.Knowledge.supplyMult(state,port,id))
+			quote=kitchenQuote,
+			order=function(snapshot,port,dish)
+				return service.marketOrder(snapshot,port,dish,kitchenQuote)
 			end,
 			removeCargo=S.State.removeCargo,
 		})
 		if not draft or status~="READY" then
 			local reasons={RECIPE_QUEST_REQUIRED="주점 레시피 의뢰를 먼저 완료해 주세요.",PERMIT_QUEST_REQUIRED="첫 손님 의뢰를 완료해야 운영권이 열려요.",
 				MISSING_INGREDIENTS_OR_QUOTE="치즈와 우유 또는 현재 현지 시세를 확인해 주세요.",CAPACITY_OR_MARKET="주방에 완성된 요리를 먼저 확인해 주세요.",
+				NO_ORDER="오늘 주문을 이미 냈거나 준비된 수프가 없어요.", ORDER_UNVERIFIED="현재 주문 시세를 확인할 수 없어요.",
+				NO_PENDING_PAYOUT="받을 매출이 없거나 코인 보유 한도에 도달했어요.",
 				MISSING_REGIONAL_INGREDIENTS="현지 조리법에 필요한 화물을 먼저 준비해 주세요.",
 				REGIONAL_LESSON_ONLY="이 주점은 조리법과 첫 무료 시식만 열려 있어요.",REGIONAL_SAMPLE_LIMIT="이 조리법의 첫 시식을 이미 준비했어요."}
 			return {ok=false,message=reasons[status] or "주방 기록이나 현재 조건을 다시 확인해 주세요.",view=S.View.build(state,ctx)}
@@ -1249,6 +1255,7 @@ local function processTavernKitchen(player, session, state, action, payload)
 	session.pendingTavernKitchen=nil
 	state.tavernKitchen=confirmed
 	if action=="TavernCook" then state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats end
+	if action=="TavernCollect" then state.coins=stored.coins end
 	local recipe=service.recipeForPort(state.portId)
 	if recipe then
 		local beforeKitchen=pending.before.tavernKitchen
@@ -1263,7 +1270,9 @@ local function processTavernKitchen(player, session, state, action, payload)
 	end
 	local note=if action=="TavernCook" then "치즈 우유 수프 한 그릇 완성 · 요리 경험치 +1"
 		elseif action=="TavernServeGuest" then "손님에게 한 그릇을 대접했어요. 주점에서 운영권 의뢰를 완료하세요."
-		else "암스테르담 주방 운영권 등록 · 유료 주문은 아직 열리지 않았어요."
+		elseif action=="TavernServeOrder" then "오늘 유료 주문을 대접했어요. 매출이 주방 장부에 기록됐어요."
+		elseif action=="TavernCollect" then "주방 매출을 받았어요."
+		else "암스테르담 주방 운영권 등록 · 하루 한 건의 유료 주문을 받을 수 있어요."
 	return {ok=true,message=note,view=S.View.build(state,ctx)}
 end
 
@@ -1772,7 +1781,7 @@ local function onInvoke(player, action, payload)
 	end
 	if S.FarmOperations.actions[action] then return processFarmOperations(player, session, action, payload) end
 	if S.MarketOperator.handlers[action] then return processMarketOperator(player, session, action, payload) end
-	if action=="TavernCook" or action=="TavernServeGuest" or action=="TavernOpenKitchen" then
+	if S.TavernKitchen.actions[action] then
 		return processTavernKitchen(player,session,state,action,payload)
 	end
 	if action=="Claim" and payload.questId=="q_tavern_amsterdam_first_order" then S.Quest.recordTavernGuest(state) end
