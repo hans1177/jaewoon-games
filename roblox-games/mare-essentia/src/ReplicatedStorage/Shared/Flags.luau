@@ -96,6 +96,47 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 	panel.BorderSizePixel = 0
 	panel.ClipsDescendants = true
 	panel.Parent = parent
+	-- 사각형 하나(중심 x,y · 크기 w,h · 회전 · 원형 여부)를 그린다. 모든 문장은 이 기하만 쓴다.
+	local function rect(host, x, y, w, h, rot, c, z, round)
+		local shape = Instance.new("Frame")
+		shape.BorderSizePixel = 0
+		shape.BackgroundColor3 = c
+		shape.AnchorPoint = Vector2.new(.5, .5)
+		shape.Position = UDim2.fromScale(x, y)
+		shape.Size = UDim2.fromScale(w, h)
+		shape.Rotation = rot
+		shape.ZIndex = z
+		if round then
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(.5, 0)
+			corner.Parent = shape
+		end
+		shape.Parent = host
+		return shape
+	end
+	-- [바탕 분할] 문장학 분할을 두 번째 색으로 칠한다(문양 아래 층).
+	if design.division then
+		local dc = color(design.divColor)
+		local split = Instance.new("Frame")
+		split.Name = "SailDivision"
+		split.Size, split.BackgroundTransparency, split.ZIndex = UDim2.fromScale(1, 1), 1, 1
+		split.ClipsDescendants = true
+		split.Parent = panel
+		local d = design.division
+		if d == "pale" then rect(split, .75, .5, .5, 1, 0, dc, 1)
+		elseif d == "fess" then rect(split, .5, .75, 1, .5, 0, dc, 1)
+		elseif d == "quarterly" then rect(split, .75, .25, .5, .5, 0, dc, 1); rect(split, .25, .75, .5, .5, 0, dc, 1)
+		elseif d == "bend" then rect(split, .5, .5, 1.6, .26, 35, dc, 1)
+		elseif d == "chief" then rect(split, .5, .14, 1, .28, 0, dc, 1)
+		elseif d == "bordure" then
+			rect(split, .5, .04, 1, .08, 0, dc, 1); rect(split, .5, .96, 1, .08, 0, dc, 1)
+			rect(split, .04, .5, .08, 1, 0, dc, 1); rect(split, .96, .5, .08, 1, 0, dc, 1)
+		elseif d == "stripes" then rect(split, .5, .2, 1, .2, 0, dc, 1); rect(split, .5, .8, 1, .2, 0, dc, 1)
+		elseif d == "saltire" then rect(split, .5, .5, 1.6, .16, 32, dc, 1); rect(split, .5, .5, 1.6, .16, -32, dc, 1)
+		elseif d == "cross" then rect(split, .5, .5, 1, .18, 0, dc, 1); rect(split, .42, .5, .12, 1, 0, dc, 1)
+		end
+	end
+	local fieldColor = if design.base == "original" then Color3.fromRGB(255, 245, 222) else color(design.base)
 	for i, layer in design.layers do
 		if layer.target and layer.target ~= material then continue end
 		local artId = if layer.pattern == "anchor" then ids["Menu/chart_anchor"] elseif layer.pattern == "compass" then ids["Menu/chart_compass"] else nil
@@ -105,12 +146,49 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 			item.Image = "rbxassetid://" .. tostring(artId)
 			item.ImageColor3 = color(layer.color)
 			item.ScaleType = Enum.ScaleType.Fit
-		elseif layer.pattern == "sun" or layer.pattern == "moon" or layer.pattern == "star" then
-			item = Instance.new("TextLabel")
-			item.Text = if layer.pattern == "sun" then "☀" elseif layer.pattern == "moon" then "☾" else "★"
-			item.Font = Enum.Font.GothamBold
-			item.TextScaled = true
-			item.TextColor3 = color(layer.color)
+		elseif layer.pattern == "sun" or layer.pattern == "moon" or layer.pattern == "star" or layer.pattern == "trident"
+			or layer.pattern == "crown" or layer.pattern == "ring" or layer.pattern == "bezant" or layer.pattern == "compass_rose" then
+			-- [문장 도형 v2] 글꼴 기호 대신 실제 문장 형태를 기하로 짓는다.
+			item = Instance.new("Frame")
+			local c, z, pat = color(layer.color), i + 1, layer.pattern
+			if pat == "sun" then
+				for k = 0, 11 do rect(item, .5, .5, .07, .98, k * 15, c, z) end
+				rect(item, .5, .5, .56, .56, 0, c, z + 1, true)
+			elseif pat == "moon" then
+				rect(item, .5, .5, .86, .86, 0, c, z, true)
+				rect(item, .66, .42, .74, .74, 0, fieldColor, z + 1, true)
+			elseif pat == "star" then
+				for k = 0, 4 do
+					local a = math.rad(k * 72)
+					rect(item, .5 + .2 * math.sin(a), .52 - .2 * math.cos(a), .16, .5, k * 72, c, z)
+				end
+				rect(item, .5, .52, .3, .3, 0, c, z, true)
+			elseif pat == "trident" then
+				rect(item, .5, .58, .08, .84, 0, c, z)
+				rect(item, .5, .3, .6, .07, 0, c, z)
+				for _, x in {.2, .5, .8} do rect(item, x, .17, .08, .28, 0, c, z) end
+			elseif pat == "crown" then
+				rect(item, .5, .74, .8, .16, 0, c, z)
+				rect(item, .5, .6, .8, .1, 0, c, z)
+				for _, x in {.18, .5, .82} do rect(item, x, .46, .2, .2, 45, c, z); rect(item, x, .26, .12, .12, 0, c, z, true) end
+			elseif pat == "ring" then
+				local ring = rect(item, .5, .5, .82, .82, 0, c, z, true)
+				ring.BackgroundTransparency = 1
+				local edge = Instance.new("UIStroke")
+				edge.Color, edge.Thickness, edge.ApplyStrokeMode = c, 6, Enum.ApplyStrokeMode.Border
+				edge.Parent = ring
+			elseif pat == "bezant" then
+				rect(item, .5, .5, .8, .8, 0, c, z, true)
+				rect(item, .5, .5, .58, .58, 0, c:Lerp(Color3.new(0, 0, 0), .25), z + 1, true)
+				rect(item, .5, .5, .44, .44, 0, c, z + 2, true)
+			else -- compass_rose: 8방위 침 + 중앙 원
+				for k = 0, 7 do
+					local long = k % 2 == 0
+					rect(item, .5, .5, if long then .12 else .08, if long then 1 else .66, k * 45, c, z)
+				end
+				rect(item, .5, .5, .26, .26, 0, fieldColor, z + 1, true)
+				rect(item, .5, .5, .14, .14, 0, c, z + 2, true)
+			end
 		elseif layer.pattern == "cross" or layer.pattern == "diamond" or layer.pattern == "chevron" or layer.pattern == "stripe" then
 			-- 문장 도형을 기존 UI 기하로 구성한다. 외부 이미지·글꼴 의존 없음.
 			item = Instance.new("Frame")

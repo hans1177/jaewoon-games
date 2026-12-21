@@ -14302,6 +14302,33 @@ local function renderYard(page)
 						end },
 					}, 86)
 				end)
+				add(function()
+					-- [돛 문장 v2] 추천 완성 문장 8종 + 문장학 바탕 분할(두 색)
+					local presetIndex = H.yardSailPreset or 0
+					local presetName = if presetIndex > 0 then ShipsData.SailPresets[presetIndex].name else "직접 꾸미기"
+					local division = draft.division or "none"
+					return mkRow(content, "추천 문장 · " .. presetName, "바탕 분할: " .. ShipsData.SailDivisions[division]
+						.. (if division ~= "none" then " · " .. ShipsData.SailColorNames[draft.divColor or "gold"] else ""), {
+						{ text = "추천 문장", color = COLORS.gold, onClick = function()
+							local nextIndex = presetIndex % #ShipsData.SailPresets + 1
+							H.yardSailPreset = nextIndex
+							H.yardSailDraft.design = ShipsData.sanitizeSailDesign(ShipsData.SailPresets[nextIndex].design)
+							redraw()
+						end },
+						{ text = "분할 변경", color = COLORS.blue, onClick = function()
+							local nextDivision = nextOf(ShipsData.SailDivisionOrder, division)
+							draft.division = if nextDivision == "none" then nil else nextDivision
+							if draft.division and not draft.divColor then draft.divColor = if draft.base == "gold" then "navy" else "gold" end
+							redraw()
+						end },
+						{ text = "분할 색", color = COLORS.blue, enabled = division ~= "none", onClick = function()
+							local nextColor = nextOf(ShipsData.SailColorOrder, draft.divColor or "gold")
+							if nextColor == "original" then nextColor = nextOf(ShipsData.SailColorOrder, nextColor) end
+							draft.divColor = nextColor
+							redraw()
+						end },
+					}, 96)
+				end)
 				for i, layer in draft.layers do
 					add(function()
 						return mkRow(content, string.format("%d번 문양 · %s", i, ShipsData.SailPatterns[layer.pattern]), ShipsData.SailColorNames[layer.color] .. " · " .. ShipsData.SailTargetNames[layer.target or "all"], {
