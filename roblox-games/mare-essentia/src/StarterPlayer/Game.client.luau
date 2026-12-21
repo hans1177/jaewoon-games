@@ -1228,6 +1228,12 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			cam.CFrame = CFrame.lookAt(focus + Vector3.new(0.12, 0.08, 1).Unit * (size.Y * 0.88), focus)
 		else
 			local direction = Vector3.new(0.85, 0.65, 1.2).Unit
+			if kind == "Naval" and shipRefit and shipRefit.yardAngle then
+				-- Use the exact clone's long axis, since registered hulls do not all face one axis.
+				local longX = size.X > size.Z
+				local side = shipRefit.yardAngle == "side"
+				direction = (if longX == side then Vector3.new(0, 0.12, 1) else Vector3.new(1, 0.12, 0)).Unit
+			end
 			-- [모바일 교역품] 작은 정사각형 화면은 메시의 실제 투영 외곽을 기준으로 빈 여백을 줄인다.
 			-- 8개 모서리의 원근 거리로 맞추므로 기다란 병·천·상자도 잘리지 않는다.
 			if kind == "Cargo" and px < 90 then
@@ -1252,6 +1258,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		cam.Parent = vf
 		vf.CurrentCamera = cam
 		world.Parent = vf
+		if shipRefit and shipRefit.yardAngle then vf:SetAttribute("YardExactModelReady", true) end
 		currentModel = model
 		if lazy and weight <= 256 then
 			H.itemPreviewLive[vf] = { model = model, template = template, tint = tint, weight = weight }
@@ -1260,7 +1267,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		if fallback then fallback:Destroy(); fallback = nil end
 		if readyConnection then readyConnection:Disconnect(); readyConnection = nil end
 		-- [모바일 성능] 작은 거래 카드(96px 포함)는 정지 표본, 큰 전시장(144px 이상)만 회전한다.
-		if px >= 144 and kind ~= "WardrobeAccessory" then
+		if px >= 144 and kind ~= "WardrobeAccessory" and not (shipRefit and shipRefit.yardAngle) then
 			addItemMotion({ gui = vf, model = model, center = cf.Position, base = model:GetPivot() })
 		end
 		return true
@@ -14105,6 +14112,21 @@ local function renderYard(page)
 	if not page or page == "refit" then
 
 		local rf = view.refit
+		local previewScroll = content
+		local function refreshRefit(focus)
+			if tradeHallRefresh then tradeHallRefresh() else render() end
+			if focus and previewScroll:IsA("ScrollingFrame") then
+				task.defer(function()
+					game:GetService("RunService").Heartbeat:Wait()
+					if not previewScroll.Parent then return end
+					local target = previewScroll:FindFirstChild(focus)
+					if target then
+						local y = target.AbsolutePosition.Y - previewScroll.AbsolutePosition.Y + previewScroll.CanvasPosition.Y
+						previewScroll.CanvasPosition = Vector2.new(0, math.clamp(y, 0, math.max(0, previewScroll.AbsoluteCanvasSize.Y - previewScroll.AbsoluteWindowSize.Y)))
+					end
+				end)
+			end
+		end
 		local selectedRefit = H.yardRefitPreview
 		if not selectedRefit or selectedRefit.id ~= sh.id or selectedRefit.baseCannon ~= sh.cannonId or selectedRefit.basePlating ~= sh.plating then
 			H.yardRefitPreview = nil
@@ -14132,6 +14154,7 @@ local function renderYard(page)
 			if icon then
 				withIcon(row, icon[1], icon[2], icon[3], 128, nil, selectedRefit)
 			end
+			row.Name = "YardRefitComparison"
 			local visual = row:FindFirstChild("RowIcon")
 			local textArea = row:FindFirstChild("RowText")
 			if selectedRefit.partSlot and textArea then
@@ -14209,7 +14232,7 @@ local function renderYard(page)
 						onClick = function() call("BuyCannon", { cannonId = c.id }) end },
 					{ text = "외형 보기", color = COLORS.paper, onClick = function()
 						H.yardRefitPreview = { id = sh.id, cannonId = c.id, plating = sh.plating, baseCannon = sh.cannonId, basePlating = sh.plating, partSlot = "cannons" }
-						if tradeHallRefresh then tradeHallRefresh() else render() end
+						refreshRefit("YardRefitComparison")
 					end },
 				}, 144)
 				local box = crow:FindFirstChild("RowText")
@@ -14247,7 +14270,7 @@ local function renderYard(page)
 						onClick = function() call("BuyPlating", {}) end },
 					{ text = "외형 보기", color = COLORS.paper, onClick = function()
 						H.yardRefitPreview = { id = sh.id, cannonId = sh.cannonId, plating = (sh.plating or 0) + 1, baseCannon = sh.cannonId, basePlating = sh.plating, partSlot = "armor" }
-						if tradeHallRefresh then tradeHallRefresh() else render() end
+						refreshRefit("YardRefitComparison")
 					end },
 				}, 135)
 				withIcon(row, "Naval", "ship-large", Color3.fromRGB(110, 96, 82), 88)
@@ -14259,6 +14282,52 @@ local function renderYard(page)
 		-- [돛 디자인 공방] 기존 개조 장부 안에서 편집·미리보기·저장을 처리한다.
 		if ShipsData.Ships[sh.id] then
 			local open=H.yardSailOpen==sh.id
+			local shape = H.yardSailShape
+			local shapeOpen = shape and shape.id == sh.id
+			add(function()
+				return mkRow(content, "돛 외형 · 등록된 기함 원본", "현재 배에 달린 실제 돛과 돛대를 두 각도에서 확인해요. 돛 메시 교체·장착 옵션은 없어요.", {
+					{ text = if shapeOpen then "접기" else "돛 외형 보기", color = COLORS.paper, onClick = function()
+						H.yardSailShape = if shapeOpen then nil else { id = sh.id, angle = "side" }
+						refreshRefit(if shapeOpen then nil else "YardSailGeometryPreview")
+					end },
+				}, 80)
+			end)
+			if shapeOpen then
+				add(function()
+					local touch = game:GetService("UserInputService").TouchEnabled
+					local full, mobile = sh.id .. "-v5", sh.id .. "-v5-mobile"
+					local exact = if touch and AssetIds["Naval/" .. mobile] then mobile
+						elseif AssetIds["Naval/" .. full] then full elseif AssetIds["Naval/" .. mobile] then mobile else nil
+					if not exact then
+						local missing = mkRow(content, "돛 외형 미리보기 불가", "이 함종의 정확한 등록 모델이 없어요. 다른 배나 공용 모형으로 대신 표시하지 않아요.", nil, 80)
+						missing.Name = "YardSailGeometryPreview"
+						return missing
+					end
+					local panel = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 250), COLORS.paper)
+					panel.Name = "YardSailGeometryPreview"
+					corner(panel, 8)
+					local icon = modelIcon(panel, "Naval", exact, nil, 176, sh.name, nil, nil, {
+						id = sh.id, cannonId = sh.cannonId, plating = sh.plating, yardAngle = shape.angle,
+					})
+					icon.AnchorPoint = Vector2.new(0.5, 0)
+					icon.Position = UDim2.new(0.5, 0, 0, 10)
+					local angleLabel = if shape.angle == "side" then "측면 · 길이 방향 보기" else "길이 방향 · 측면 보기"
+					local swap = mkButton(panel, angleLabel, COLORS.paper, UDim2.new(1, -12, 0, 44), function()
+						if icon:GetAttribute("YardExactModelReady") ~= true then return end
+						shape.angle = if shape.angle == "side" then "end" else "side"
+						refreshRefit(false)
+					end, true)
+					swap.Position = UDim2.fromOffset(6, 196)
+					local function updateAngle()
+						local ready = icon:GetAttribute("YardExactModelReady") == true
+						swap.Interactable = ready
+						swap.Text = if ready then angleLabel else "정확한 3D 모델 대기 중"
+					end
+					icon:GetAttributeChangedSignal("YardExactModelReady"):Connect(updateAngle)
+					updateAngle()
+					return panel
+				end)
+			end
 			add(function()
 				local row=mkRow(content,"돛 디자인 공방",if ShipsData.SailShips[sh.id] then "돛과 돛대 깃발에 문장을 달아요 · 성능·비용 영향 없음"
 					else "이 배는 돛이 굽어 돛대 깃발에 문장을 달아요 · 성능·비용 영향 없음",{
