@@ -169,7 +169,10 @@ Dropbox는 읽기만 한다. 재기동 시 같은 파일을 중복 저장하지 
 - `Animals/zoo_mackerel` `d8f9e763cae8f038dfc94edd60afdc01bac106b07799637b71a31bc4ddbb67d3`
 - `Animals/zoo_flying_fish` `3e46bda38e2ceb09320e0d997075b25cf586823cfab9e85d9b455727d3dc031a`
 - `Animals/zoo_crab_hermit` `c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade`
+- `Animals/zoo_flamingo` `dac936b7b205c15ba71a0bb47b5533fd0164d6b57f9425067b383a795091c0a8`
 <!-- MARE_OWNER_PUBLIC_ANIMAL_REVIEW_END -->
+
+2026-12-22 오너 승인: 비행 중 목 변형을 보정한 직접 제작 홍학의 위 정확한 해시를 공개 검수에 추가한다. Roblox 등록과 게임 내 확인은 기존 검증을 따른다. 
 
 2026-12-21 오너 승인: 청어의 기존 자체 원본 표면 이음새 55곳을 보정한 정확한 신규 해시만 공개 검수 대상으로 교체한다. 이미 등록된 원본은 덮어쓰지 않고, 미등록 보류본만 새 원본·출처 쌍으로 교체한다. 과거 원본의 계보는 기존 Git 이력에서 해당 바이트와 증빙을 읽어 확인하며 별도 백업 파일을 만들지 않는다. 다음 목록은 **계보 확인 전용**이며 신규 반입·등록 승인 목록이 아니다.
 
