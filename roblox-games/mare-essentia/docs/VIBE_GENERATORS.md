@@ -13,6 +13,7 @@
 | `tools/vibe_town_prop.py` | 가로등 `Town/<항구>_street_lamp` (발광 유리 메시 `LampGlass`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
 | `tools/vibe_town_stall.py` | 장터 가판대 `Town/<항구>_stall_<품목>`·`<묶음>_stall_<계열>` (부품 `Stall`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
 | `tools/vibe_town_plaza.py` | 광장 중심물 `Town/<항구>_plaza_center` (부품 `Plaza`) | ≤1,500 | 워크플로 **Vibe Town Props** 또는 로컬 |
+| `tools/vibe_ship_refit_kit.py` | 선박 강화 키트 `Naval/refitkit_cannon_*`(4) + `refitkit_plate_<함종>`(31) + `ShipRefitKit.luau` | ≤2,500 | 로컬(파이썬, 블렌더 불필요) `--stage` |
 | `tools/vibe_town_stage.py` | 위 Town 결과를 `assets/town` + 매니페스트로 제출 | — | 로컬 |
 | `tools/vibe_character_authoring.py` + 워크플로 **Vibe Rig Motion Texture** | 사람 골격·모션·텍스처 검사 | 관절≥38, ≤60k | 워크플로 |
 
@@ -83,6 +84,7 @@ python3 tools/vibe_town_stage.py build/town
 | 2 | 소품 제작 워크플로 **Vibe Town Props** (적용됨: 생성·검수·미리보기·후보 PR 제출) | 사람 실행 없이 PR·등록 |
 | 3 | 동물 확장: 나머지 부족 카드 체형 추가(파충류 SERPENT, 곤충 ARTHRO 날개, 고래류 세분), 동물 워크플로 정기 실행, 갈매기·가재·굴 외형 검사 재시도 | 부족 동물 0 |
 | 4 | 품질 고도화: 털·깃 카드 메시, 얼굴 디테일, 소품 LOD, 원경 실루엣 다양화, 자동 비교(미리보기 유사도로 쌍둥이 재생성) | 미리보기 검수 PASS율·Studio 프레임 |
+| 4-1 | **선박 강화 실물(적용됨)**: 720 완성 모델 → 공용 키트 35개(`docs/ships/grades.md` 강화 실물 키트). 다음: ★2 돛 개량(보조돛)·★5 금박/문장 키트, 조선소 건조 연출(공용 골조·비계 키트로 건조 단계 표시) | Studio 3조합 확인 |
 | 5 | 항해 배경 `Naval/voyage_<해역>_near/mid/far` (81, 선택) | 등록 |
 | 6 | **건물(마지막)**: 주택 1·2·3, 우물·시장묶음·방앗간, 공방, 랜드마크 — 모듈식 벽·지붕·창 조합 생성기 | 등록 + Studio 겹침·접지 검사 |
 | 상시 | 실패 유형 자동 수정(예산 초과→감소, 쌍둥이→재시드), Studio 실측 결과를 생성기 기본값에 반영 | 회귀 없음 |

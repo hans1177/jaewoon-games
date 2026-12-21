@@ -1169,8 +1169,10 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			if refitName and template.Name == refitName then model:SetAttribute("MareShipRefitModel", refitName) end
 			if compareRefit then
 				ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.baseCannon, shipRefit.basePlating, Color3.fromRGB)
+				pcall(require(ReplicatedStorage.Shared.ShipRefitMount).apply, model, shipRefit.id, shipRefit.baseCannon, shipRefit.basePlating)
 			else
 				ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.cannonId, shipRefit.plating, Color3.fromRGB)
+				pcall(require(ReplicatedStorage.Shared.ShipRefitMount).apply, model, shipRefit.id, shipRefit.cannonId, shipRefit.plating)
 			end
 		end
 		local cam = Instance.new("Camera")
