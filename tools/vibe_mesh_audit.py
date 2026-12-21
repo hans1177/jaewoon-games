@@ -447,13 +447,45 @@ if args.source_preview_dir:
     size = max(all_hi[i] - all_lo[i] for i in range(3))
     if not math.isfinite(size) or size <= 0:
         raise ValueError('SOURCE_PREVIEW_EMPTY_BOUNDS')
-    cam.data.ortho_scale = size * 1.85
+    # Fit each direction to the full projected source, not the largest world axis.
+    # Wide wings or elongated bodies otherwise leave the other views unreadably small.
+    # For large scenes use conservative world box corners; no geometry is hidden.
+    points = []
+    if sum(len(obj.data.vertices) for obj in meshes) <= 100000:
+        for obj in meshes:
+            evaluated = obj.evaluated_get(dg)
+            measured = evaluated.to_mesh()
+            try:
+                if len(points) + len(measured.vertices) > 100000:
+                    points = []
+                    break
+                points.extend(evaluated.matrix_world @ vertex.co - center for vertex in measured.vertices)
+            finally:
+                evaluated.to_mesh_clear()
+    if not points:
+        points = [Vector((x, y, z)) - center for lo, hi in boxes.values()
+                  for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
+    if not points or not all(math.isfinite(value) for point in points for value in point):
+        raise ValueError('SOURCE_PREVIEW_NO_FINITE_MESH')
     cam.data.clip_start = max(1e-6, size * 0.001)
     cam.data.clip_end = max(100, size * 20)
     frames = []
     for name, vector in [('front', (1, -2, 1)), ('rear', (-1, 2, 1)), ('side', (2, 0, 0.5))]:
-        cam.location = center + Vector(vector).normalized() * size * 3
-        cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        direction = Vector(vector).normalized()
+        rotation = (-direction).to_track_quat('-Z', 'Y')
+        right = rotation @ Vector((1, 0, 0))
+        up = rotation @ Vector((0, 1, 0))
+        screen_x = [point.dot(right) for point in points]
+        screen_y = [point.dot(up) for point in points]
+        x_lo, x_hi = min(screen_x), max(screen_x)
+        y_lo, y_hi = min(screen_y), max(screen_y)
+        extent = max(x_hi - x_lo, y_hi - y_lo)
+        if not math.isfinite(extent) or extent <= 0:
+            raise ValueError('SOURCE_PREVIEW_EMPTY_BOUNDS')
+        target = center + right * ((x_lo + x_hi) / 2) + up * ((y_lo + y_hi) / 2)
+        cam.data.ortho_scale = extent * 1.22
+        cam.location = target + direction * size * 3
+        cam.rotation_euler = rotation.to_euler()
         png = out / (name + '.png')
         scene.render.filepath = str(png)
         print("MARE_SOURCE_PREVIEW_STAGE RENDER_" + name.upper(), flush=True)
