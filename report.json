@@ -1,5 +1,5 @@
 {
- "sourceRevision": "767864ff2091b3e9b1364a1caca216b6088c2d57",
+ "sourceRevision": "49ec5eec71d113a50fb814355c075d964867f13b",
  "log": [
   {
    "step": 1,
@@ -8,55 +8,75 @@
   },
   {
    "step": 2,
+   "ctx": "Server",
+   "out": "ACTIVE_PORT amsterdam false\ntext"
+  },
+  {
+   "step": 3,
    "ctx": "Client",
-   "out": "BUILT amsterdam assetWait=0\ntext"
+   "out": "ASSET_POLL amsterdam ready=true\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "TOWN_PROPS amsterdam lamps=1 glass=1 lights=1 maxLampH=10.0 stalls=1 plazaAsset=amsterdam_plaza_center waited=0 | lamp amsterdam_street_lamp 1.2x10.0x1.2 ; stall amsterdam_stall_cheese 6.5x4.1x3.3 ; plaza amsterdam_plaza_center 13.0x5.0x13.0\ntext"
+   "out": "ASSET_POLL amsterdam ready=true\ntext"
   },
   {
    "step": 5,
    "ctx": "Client",
-   "out": "SHOT amsterdam-lamp\ntext"
+   "out": "ASSET_POLL amsterdam ready=true\ntext"
   },
   {
-   "step": 7,
-   "capture": "amsterdam-lamp",
-   "files": 1
+   "step": 6,
+   "ctx": "Client",
+   "out": "BUILT amsterdam assetWait=0\ntext"
   },
   {
    "step": 8,
    "ctx": "Client",
+   "out": "TOWN_PROPS amsterdam lamps=2 glass=2 lights=2 maxLampH=10.0 stalls=1 plazaAsset=amsterdam_plaza_center waited=0 | lamp amsterdam_street_lamp 1.2x10.0x1.2 ; lamp amsterdam_street_lamp 1.2x10.0x1.2 ; stall amsterdam_stall_cheese 6.5x4.1x3.3 ; plaza amsterdam_plaza_center 13.0x5.0x13.0\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "SHOT amsterdam-lamp\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "amsterdam-lamp",
+   "files": 1
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
    "out": "SHOT amsterdam-stall\ntext"
   },
   {
-   "step": 10,
+   "step": 14,
    "capture": "amsterdam-stall",
    "files": 1
   },
   {
-   "step": 11,
+   "step": 15,
    "ctx": "Client",
    "out": "SHOT amsterdam-plaza\ntext"
   },
   {
-   "step": 13,
+   "step": 17,
    "capture": "amsterdam-plaza",
    "files": 1
   }
  ],
  "errors": [
-  "step14:MCP timeout: tools/call"
+  "step18:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
  ],
  "stepFailures": [
   {
-   "step": 14,
+   "step": 18,
    "type": "luau",
-   "context": "Client",
+   "context": "Server",
    "signature": "UNCLASSIFIED_STEP_FAILURE",
-   "detail": "MCP timeout: tools/call",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -65,85 +85,108 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35009
+   "elapsedMs": 35008
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 87
+   "elapsedMs": 82
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 9564
+   "elapsedMs": 3199
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 9015
+   "type": "luau",
+   "elapsedMs": 67
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 335
+   "elapsedMs": 82
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 117
+   "elapsedMs": 84
   },
   {
    "step": 6,
-   "type": "wait",
-   "elapsedMs": 805
+   "type": "luau",
+   "elapsedMs": 15170
   },
   {
    "step": 7,
-   "type": "capture",
-   "elapsedMs": 939
+   "type": "wait",
+   "elapsedMs": 9013
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 133
+   "elapsedMs": 346
   },
   {
    "step": 9,
-   "type": "wait",
-   "elapsedMs": 815
+   "type": "luau",
+   "elapsedMs": 98
   },
   {
    "step": 10,
-   "type": "capture",
-   "elapsedMs": 978
+   "type": "wait",
+   "elapsedMs": 808
   },
   {
    "step": 11,
-   "type": "luau",
-   "elapsedMs": 91
+   "type": "capture",
+   "elapsedMs": 2154
   },
   {
    "step": 12,
+   "type": "luau",
+   "elapsedMs": 104
+  },
+  {
+   "step": 13,
+   "type": "wait",
+   "elapsedMs": 808
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 2475
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 16,
    "type": "wait",
    "elapsedMs": 810
   },
   {
-   "step": 13,
+   "step": 17,
    "type": "capture",
-   "elapsedMs": 1080
+   "elapsedMs": 2574
   },
   {
-   "step": 14,
+   "step": 18,
    "type": "luau",
-   "elapsedMs": 45012
+   "elapsedMs": 4282
   }
  ],
  "consoleCapture": {
-  "captured": false
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
  },
  "summary": {
-  "plannedSteps": 38,
-  "completedSteps": 15,
+  "plannedSteps": 50,
+  "completedSteps": 19,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
@@ -152,132 +195,179 @@
   "abortedEarly": true
  },
  "abortDiagnostics": {
-  "step": 14,
+  "step": 18,
   "type": "luau",
-  "elapsedMs": 45010,
-  "context": "Client",
+  "elapsedMs": 2069,
+  "context": "Server",
   "lastScreenshot": "amsterdam-plaza",
   "lastClick": null,
-  "probes": {},
-  "transportUnavailable": true
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": false,
+    "error": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+   }
+  },
+  "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-10620",
-  "sourceRevision": "767864ff2091b3e9b1364a1caca216b6088c2d57",
-  "startedAt": "2026-12-21T13:05:00.059Z",
-  "endedAt": "2026-12-21T13:06:45.599Z",
-  "durationSeconds": 105.5,
+  "recordingId": "studio-window-24172",
+  "sourceRevision": "49ec5eec71d113a50fb814355c075d964867f13b",
+  "startedAt": "2026-12-21T13:23:15.676Z",
+  "endedAt": "2026-12-21T13:24:33.677Z",
+  "durationSeconds": 78.2,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "4218/211",
-  "bytes": 3488443,
-  "sha256": "02740783dbb0be959a0169ffa39c7ed5fb69e6d3bd7c0cd935bc224ba5322e14",
+  "frameRate": "7760/391",
+  "bytes": 7493376,
+  "sha256": "dfc643d8a2e5ce08699606f6e5c782a6ff59b67fd3c419d98ade6909690874e9",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.742
+    "seconds": 0.73
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.751
+    "seconds": 35.738
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 35.838
+    "seconds": 35.82
    },
    {
     "step": 3,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 45.402
+    "seconds": 39.019
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 54.417
+    "seconds": 39.086
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 54.752
+    "seconds": 39.168
    },
    {
     "step": 6,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 54.869
+    "seconds": 39.252
    },
    {
     "step": 7,
-    "type": "capture",
-    "name": "amsterdam-lamp",
-    "seconds": 55.674
+    "type": "wait",
+    "name": "",
+    "seconds": 54.422
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 56.619
+    "seconds": 63.441
    },
    {
     "step": 9,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 56.752
+    "seconds": 63.787
    },
    {
     "step": 10,
-    "type": "capture",
-    "name": "amsterdam-stall",
-    "seconds": 57.567
+    "type": "wait",
+    "name": "",
+    "seconds": 63.885
    },
    {
     "step": 11,
-    "type": "luau",
-    "name": "",
-    "seconds": 58.545
+    "type": "capture",
+    "name": "amsterdam-lamp",
+    "seconds": 64.693
    },
    {
     "step": 12,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 58.636
+    "seconds": 66.847
    },
    {
     "step": 13,
-    "type": "capture",
-    "name": "amsterdam-plaza",
-    "seconds": 59.446
+    "type": "wait",
+    "name": "",
+    "seconds": 66.951
    },
    {
     "step": 14,
+    "type": "capture",
+    "name": "amsterdam-stall",
+    "seconds": 67.759
+   },
+   {
+    "step": 15,
     "type": "luau",
     "name": "",
-    "seconds": 60.526
+    "seconds": 70.234
+   },
+   {
+    "step": 16,
+    "type": "wait",
+    "name": "",
+    "seconds": 70.334
+   },
+   {
+    "step": 17,
+    "type": "capture",
+    "name": "amsterdam-plaza",
+    "seconds": 71.144
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 73.718
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [],
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_guild_row",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_town_hall",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_workshop_cheese",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=amsterdam level=4 unique=63 sceneryExpected=4 sceneryFailed=1 missingLandmark=amsterdam_landmark_full"
+ ],
  "compositeErrors": {
   "groups": [
    {
     "signature": "UNCLASSIFIED_STEP_FAILURE",
     "count": 1,
     "steps": [
-     14
+     18
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -286,7 +376,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 23,
+  "remainingSteps": 31,
   "consoleErrors": [],
   "otherErrors": []
  }
