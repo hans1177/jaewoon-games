@@ -296,7 +296,7 @@ def scene_measurement(file,include_cage_uv=False,measure_body_pattern=False):
  if file.suffix.lower()=='.fbx':bpy.ops.import_scene.fbx(filepath=str(file),use_anim=False)
  else:bpy.ops.import_scene.gltf(filepath=str(file))
  bpy.context.view_layer.update()
- meshes=[]; bones=[]; cage_uv={}; body_parts={}; ambiguous_parts=set()
+ meshes=[]; bones=[]; cage_uv={}; body_parts={}; ambiguous_parts=set(); head_part=None; head_ambiguous=False
  shapes={bone.custom_shape for arm in bpy.context.scene.objects if arm.type=='ARMATURE'
          for bone in arm.pose.bones if bone.custom_shape is not None}
  for obj in bpy.context.scene.objects:
@@ -308,7 +308,10 @@ def scene_measurement(file,include_cage_uv=False,measure_body_pattern=False):
    if measure_body_pattern:
     # Only anatomical surface names, never cages, accessories or bone displays.
     name=obj.name.lower().removesuffix('_geo')
-    if name in ('uppertorso','lowertorso','leftupperarm','rightupperarm','leftlowerarm','rightlowerarm'):
+    if name=='head':
+     if head_part is not None:head_ambiguous=True
+     else:head_part=(pts,[tuple(p.vertices) for p in obj.data.polygons])
+    elif name in ('uppertorso','lowertorso','leftupperarm','rightupperarm','leftlowerarm','rightlowerarm'):
      if name in body_parts:ambiguous_parts.add(name)
      else:body_parts[name]=(pts,[tuple(p.vertices) for p in obj.data.polygons])
    if include_cage_uv and obj.name.lower().endswith(('_innercage','_outercage')) and obj.data.uv_layers:
@@ -336,6 +339,47 @@ def scene_measurement(file,include_cage_uv=False,measure_body_pattern=False):
   # 측정 실패는 기존 케이지 가공을 중단시키지 않고 치수 입력만 보류한다.
   pattern={'state':'UNAVAILABLE','sourceSha256':result['sha256'],
     'method':'BODY_SURFACE_SECTION_AND_ARM_REST_AXIS','nativeWearVerified':False,'registrationApproved':False}
+  # The same true polygon-section operation serves torso and head. Optional
+  # bounds retain the actual section center for asymmetric headwear fitting.
+  def section(part,axis,origin,level,u,v,bounds=False):
+   pts,faces=part;hits=[]
+   for f in faces:
+    for i,idx in enumerate(f):
+     a=pts[idx]-origin;b=pts[f[(i+1)%len(f)]]-origin
+     da=a.dot(axis)-level;db=b.dot(axis)-level
+     if abs(da)<=1e-8:hits.append(a)
+     if da*db<0:hits.append(a+(b-a)*(da/(da-db)))
+   if len(hits)<4:raise ValueError('BODY_SECTION_NOT_RESOLVED')
+   limits=tuple((min(p.dot(k) for p in hits),max(p.dot(k) for p in hits)) for k in (u,v))
+   return limits if bounds else tuple(hi-lo for lo,hi in limits)
+  z=Vector((0,0,1));x=Vector((1,0,0));y=Vector((0,1,0));origin=Vector((0,0,0))
+  # Independent of garment proportions. Exact head surface only, not hair,
+  # hats, cage clearance, guessed attachment transforms or a whole-body box.
+  head={'state':'UNAVAILABLE','sourceSha256':result['sha256'],
+    'method':'HEAD_SURFACE_SECTIONS_IN_IMPORTED_REST','nativeWearVerified':False,
+    'registrationApproved':False,'officialAttachmentVerified':False}
+  try:
+   if head_part is None or head_ambiguous:raise ValueError('HEAD_SURFACE_IDENTITY_INCOMPLETE')
+   pts=head_part[0]
+   if any(not math.isfinite(float(value)) for point in pts for value in point):
+    raise ValueError('HEAD_SURFACE_NONFINITE')
+   lo=[min(p[i] for p in pts) for i in range(3)];hi=[max(p[i] for p in pts) for i in range(3)]
+   dims=[b-a for a,b in zip(lo,hi)]
+   if not all(.05<=size<=3. for size in dims):raise ValueError('HEAD_DIMENSIONS_UNSUPPORTED')
+   rings=[]
+   for fraction in (.50,.65,.80,.90):
+    height=lo[2]+dims[2]*fraction
+    (xmin,xmax),(ymin,ymax)=section(head_part,z,origin,height,x,y,bounds=True)
+    if min(xmax-xmin,ymax-ymin)<=1e-8:raise ValueError('HEAD_SECTION_DEGENERATE')
+    rings.append({'heightFraction':fraction,'height':height,'width':xmax-xmin,'depth':ymax-ymin,
+       'center':[(xmin+xmax)/2,(ymin+ymax)/2,height]})
+   head.update({'state':'MEASURED_INPUT_ONLY','coordinateFrame':'BLENDER_IMPORTED_BODY_REST',
+      'headDimensions':dict(zip(('headWidth','headDepth','headHeight'),dims)),
+      'bounds':{'min':lo,'max':hi},'sections':rings,
+      'clearanceVerified':False,'attachmentIntent':'HatAttachment'})
+  except (ValueError,ArithmeticError) as exc:
+   head['reason']=str(exc)
+  result['headwearPatternInput']=head
   try:
    required={'uppertorso','lowertorso','leftupperarm','rightupperarm','leftlowerarm','rightlowerarm'}
    if set(body_parts)!=required or ambiguous_parts:raise ValueError('BODY_SURFACE_IDENTITY_INCOMPLETE')
@@ -350,19 +394,6 @@ def scene_measurement(file,include_cage_uv=False,measure_body_pattern=False):
    bottom=min(p.z for p in lower[0]);top=max(p.z for p in upper[0])
    h=top-bottom
    if not math.isfinite(h) or not .05<=h<=5:raise ValueError('BODY_TORSO_SCALE_UNSUPPORTED')
-   # Actual polygon edge intersection with a section plane, not a guessed
-   # bounding box of the entire character or a cage clearance measurement.
-   def section(part,axis,origin,level,u,v):
-    pts,faces=part;hits=[]
-    for f in faces:
-     for i,idx in enumerate(f):
-      a=pts[idx]-origin;b=pts[f[(i+1)%len(f)]]-origin
-      da=a.dot(axis)-level;db=b.dot(axis)-level
-      if abs(da)<=1e-8:hits.append(a)
-      if da*db<0:hits.append(a+(b-a)*(da/(da-db)))
-    if len(hits)<4:raise ValueError('BODY_SECTION_NOT_RESOLVED')
-    return tuple(max(p.dot(k) for p in hits)-min(p.dot(k) for p in hits) for k in (u,v))
-   z=Vector((0,0,1));x=Vector((1,0,0));y=Vector((0,1,0));origin=Vector((0,0,0))
    def torso_section(part,fraction):
     lo=min(p.z for p in part[0]);hi=max(p.z for p in part[0])
     return section(part,z,origin,lo+(hi-lo)*fraction,x,y)
