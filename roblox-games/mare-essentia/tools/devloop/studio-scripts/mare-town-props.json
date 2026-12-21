@@ -10,8 +10,28 @@
  },
  {
   "type": "luau",
+  "ctx": "Server",
+  "code": "local core=game:GetService('ServerScriptService'):FindFirstChild('Core') if core then core:SetAttribute('MareAssetPort_qa','amsterdam') end return 'ACTIVE_PORT amsterdam '..tostring(core~=nil)"
+ },
+ {
+  "type": "luau",
   "ctx": "Client",
-  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<120 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='amsterdam',portName='amsterdam',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT amsterdam assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end return 'ASSET_POLL amsterdam ready='..tostring(T and T:FindFirstChild('amsterdam_plaza_center')~=nil and T:FindFirstChild('amsterdam_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end return 'ASSET_POLL amsterdam ready='..tostring(T and T:FindFirstChild('amsterdam_plaza_center')~=nil and T:FindFirstChild('amsterdam_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end return 'ASSET_POLL amsterdam ready='..tostring(T and T:FindFirstChild('amsterdam_plaza_center')~=nil and T:FindFirstChild('amsterdam_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<20 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='amsterdam',portName='amsterdam',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT amsterdam assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
  },
  {
   "type": "wait",
@@ -63,8 +83,28 @@
  },
  {
   "type": "luau",
+  "ctx": "Server",
+  "code": "local core=game:GetService('ServerScriptService'):FindFirstChild('Core') if core then core:SetAttribute('MareAssetPort_qa','nagasaki') end return 'ACTIVE_PORT nagasaki '..tostring(core~=nil)"
+ },
+ {
+  "type": "luau",
   "ctx": "Client",
-  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<120 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='nagasaki',portName='nagasaki',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT nagasaki assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end return 'ASSET_POLL nagasaki ready='..tostring(T and T:FindFirstChild('nagasaki_plaza_center')~=nil and T:FindFirstChild('nagasaki_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end return 'ASSET_POLL nagasaki ready='..tostring(T and T:FindFirstChild('nagasaki_plaza_center')~=nil and T:FindFirstChild('nagasaki_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end return 'ASSET_POLL nagasaki ready='..tostring(T and T:FindFirstChild('nagasaki_plaza_center')~=nil and T:FindFirstChild('nagasaki_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<20 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='nagasaki',portName='nagasaki',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT nagasaki assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
  },
  {
   "type": "wait",
@@ -116,8 +156,28 @@
  },
  {
   "type": "luau",
+  "ctx": "Server",
+  "code": "local core=game:GetService('ServerScriptService'):FindFirstChild('Core') if core then core:SetAttribute('MareAssetPort_qa','istanbul') end return 'ACTIVE_PORT istanbul '..tostring(core~=nil)"
+ },
+ {
+  "type": "luau",
   "ctx": "Client",
-  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<120 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='istanbul',portName='istanbul',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT istanbul assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end return 'ASSET_POLL istanbul ready='..tostring(T and T:FindFirstChild('istanbul_plaza_center')~=nil and T:FindFirstChild('istanbul_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end return 'ASSET_POLL istanbul ready='..tostring(T and T:FindFirstChild('istanbul_plaza_center')~=nil and T:FindFirstChild('istanbul_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end return 'ASSET_POLL istanbul ready='..tostring(T and T:FindFirstChild('istanbul_plaza_center')~=nil and T:FindFirstChild('istanbul_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<20 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='istanbul',portName='istanbul',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT istanbul assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
  },
  {
   "type": "wait",
