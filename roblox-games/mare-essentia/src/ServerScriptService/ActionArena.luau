@@ -321,6 +321,9 @@ function Arena.stageStockholmHuntScene(owner, encounterId)
 	return table.freeze({
 		folder = stage.folder, moose = stage.moose, terrain = stage.terrain, clear = stage.clear,
 		presentPreview = presentPreview,
+		spawnFor = function(requester, id, bodyRadius)
+			return if authorized(requester, id) then compiled.spawnOnFlat(bodyRadius) else nil
+		end,
 		-- A future owner-only transport can request this from code that gets
 		-- requester from Roblox, not from a payload. No Instance is exposed.
 		snapshotFor = function(requester, id)
