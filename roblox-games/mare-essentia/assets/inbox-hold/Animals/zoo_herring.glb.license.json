@@ -4,7 +4,7 @@
   "author": "Mare Essentia project (ChatGPT-assisted original production)",
   "source": "owner-directed-original-production",
   "ownerDirective": "2026-12-14",
-  "date": "2026-12-15",
+  "date": "2026-12-21",
   "tool": "Python anatomical loft, new fin and eye mesh, RGB PBR atlas; reused project salmon swim skeleton and draft rotation clips",
   "projectOriginal": true,
   "derived": true,
@@ -16,11 +16,18 @@
       "gitBlobSha1": "19fa9aca5a1040774f700283adbe63553212c69c",
       "license": "PROJECT_ORIGINAL_ART",
       "reuse": "swim rig and draft clips only; new mesh and texture"
+    },
+    {
+      "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/zoo_herring.glb",
+      "sha256": "36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8",
+      "gitBlobSha1": "263a3a0e4efbf494613edafec10706d03eeab463",
+      "license": "PROJECT_ORIGINAL_ART",
+      "reuse": "Exact original mesh skin, animation, textures; UV seam normal correction only"
     }
   ],
-  "sourceSha256": "36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8",
-  "sha256": "36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8",
-  "sourceGitBlobSha1": "263a3a0e4efbf494613edafec10706d03eeab463",
+  "sourceSha256": "5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99",
+  "sha256": "5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99",
+  "sourceGitBlobSha1": "af2a8261df76b4f078a346d02aa4dced58f5c79e",
   "bytes": 1908980,
   "triangles": 2400,
   "rigBones": 18,
@@ -54,7 +61,7 @@
   "nativeRuntimeVerified": false,
   "archiveApproved": true,
   "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
-  "notes": "New species-specific body and fin mesh, no external media; reused project swim rig and rotation clips. Native scale, contact, deformation, texture seams and visual review not verified. Not approved for registration. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
+  "notes": "New species-specific body and fin mesh, no external media; reused project swim rig and rotation clips. Native scale, contact, deformation, texture seams and visual review not verified. Not approved for registration. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval. 2026-12-21: corrected UV seam normals while preserving original position, indices, UVs, skinning, texture and animation payloads. UV degeneracy remains for separate repair; visual and native runtime approval not asserted.",
   "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
   "publicReviewOwnerDirective": "2026-12-20",
   "commercialUseAllowed": true,
@@ -76,5 +83,35 @@
     ],
     "visualQualityApproved": false,
     "nativeRuntimeVerified": false
+  },
+  "surfaceRepair": {
+    "seamGroupsCorrected": 55,
+    "verticesCorrected": 138,
+    "tangentFrameNotAddedDueToDegenerateUvs": true,
+    "degenerateUvTriangles": 290,
+    "originalGeometrySkinAnimationTextureBinaryPreserved": true,
+    "originalSha256": "36671d047b1413fd1dea0cd45c7ce51c710579ab0d97633feb4820cd688785c8",
+    "blenderImportVerified": true,
+    "previewViews": [
+      {
+        "name": "front.png",
+        "sha256": "8e58eb8c990b4881838fd72937cfade2450342c72443b58e6a7608664fdbf465",
+        "bytes": 236532
+      },
+      {
+        "name": "rear.png",
+        "sha256": "12fb1f6d4e62152c24897599b05df3f5bb0e74b920764a8c00b80d71c963eeeb",
+        "bytes": 235608
+      },
+      {
+        "name": "side.png",
+        "sha256": "028da7fd043b87a7c564ac9df0b55dc71a8963e82d40024a102ee5d1977d2016",
+        "bytes": 242833
+      }
+    ],
+    "unweightedVertices": 0,
+    "unnormalizedVertices": 0,
+    "triangles": 2400,
+    "verifiedAnimationCount": 13
   }
 }
