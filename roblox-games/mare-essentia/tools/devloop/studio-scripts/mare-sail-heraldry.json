@@ -20,7 +20,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('SailDesignKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'SAIL_RESULT caravel NOSHIP' end local cf,size=ship:GetBoundingBox() local d=math.max(size.X,size.Z) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(d*0.15,size.Y*0.15,-d*1.0),cf.Position+Vector3.new(0,size.Y*0.15,0))) return 'SAIL_RESULT caravel key='..tostring(ship:GetAttribute('SailDesignKey'))..' meshes='..tostring(ship:GetAttribute('SailDesignMeshCount'))"
+  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('SailDesignKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'SAIL_RESULT caravel NOSHIP' end local cf,size=ship:GetBoundingBox() local d=math.max(size.X,size.Z) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(d*0.15,size.Y*0.15,-d*1.0),cf.Position+Vector3.new(0,size.Y*0.15,0))) return 'SAIL_RESULT caravel key='..tostring(ship:GetAttribute('SailDesignKey'))..' meshes='..tostring(ship:GetAttribute('SailDesignMeshCount'))..' ensign='..tostring(ship:GetAttribute('SailEnsignCount'))"
  },
  {
   "type": "wait",
@@ -55,7 +55,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('SailDesignKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'SAIL_RESULT dhow NOSHIP' end local cf,size=ship:GetBoundingBox() local d=math.max(size.X,size.Z) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(d*0.15,size.Y*0.15,-d*1.0),cf.Position+Vector3.new(0,size.Y*0.15,0))) return 'SAIL_RESULT dhow key='..tostring(ship:GetAttribute('SailDesignKey'))..' meshes='..tostring(ship:GetAttribute('SailDesignMeshCount'))"
+  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('SailDesignKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'SAIL_RESULT dhow NOSHIP' end local cf,size=ship:GetBoundingBox() local d=math.max(size.X,size.Z) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(d*0.15,size.Y*0.15,-d*1.0),cf.Position+Vector3.new(0,size.Y*0.15,0))) return 'SAIL_RESULT dhow key='..tostring(ship:GetAttribute('SailDesignKey'))..' meshes='..tostring(ship:GetAttribute('SailDesignMeshCount'))..' ensign='..tostring(ship:GetAttribute('SailEnsignCount'))"
  },
  {
   "type": "wait",
@@ -81,7 +81,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='london',portName='london',level=3,shipId='bermuda_sloop',shipRefit={cannonId='basic',plating=0,sailDesign={base='white',division='cross',divColor='red',layers={}}},hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table','SAIL_BUILD_FAILED:'..tostring(built)) return 'SAIL_BUILT bermuda_sloop'"
+  "code": "local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='london',portName='london',level=3,shipId='galleon',shipRefit={cannonId='basic',plating=0,sailDesign={base='white',division='cross',divColor='red',layers={}}},hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table','SAIL_BUILD_FAILED:'..tostring(built)) return 'SAIL_BUILT galleon'"
  },
  {
   "type": "wait",
@@ -90,7 +90,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('SailDesignKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'SAIL_RESULT bermuda_sloop NOSHIP' end local cf,size=ship:GetBoundingBox() local d=math.max(size.X,size.Z) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(d*0.15,size.Y*0.15,-d*1.0),cf.Position+Vector3.new(0,size.Y*0.15,0))) return 'SAIL_RESULT bermuda_sloop key='..tostring(ship:GetAttribute('SailDesignKey'))..' meshes='..tostring(ship:GetAttribute('SailDesignMeshCount'))"
+  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('SailDesignKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'SAIL_RESULT galleon NOSHIP' end local cf,size=ship:GetBoundingBox() local d=math.max(size.X,size.Z) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(d*0.15,size.Y*0.15,-d*1.0),cf.Position+Vector3.new(0,size.Y*0.15,0))) return 'SAIL_RESULT galleon key='..tostring(ship:GetAttribute('SailDesignKey'))..' meshes='..tostring(ship:GetAttribute('SailDesignMeshCount'))..' ensign='..tostring(ship:GetAttribute('SailEnsignCount'))"
  },
  {
   "type": "wait",
@@ -98,7 +98,7 @@
  },
  {
   "type": "capture",
-  "name": "sail-bermuda_sloop-templar"
+  "name": "sail-galleon-templar"
  },
  {
   "type": "luau",
@@ -111,7 +111,7 @@
  },
  {
   "type": "capture",
-  "name": "sail-bermuda_sloop-templar-other"
+  "name": "sail-galleon-templar-other"
  },
  {
   "type": "luau",
@@ -125,7 +125,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('SailDesignKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'SAIL_RESULT treasure_ship NOSHIP' end local cf,size=ship:GetBoundingBox() local d=math.max(size.X,size.Z) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(d*0.15,size.Y*0.15,-d*1.0),cf.Position+Vector3.new(0,size.Y*0.15,0))) return 'SAIL_RESULT treasure_ship key='..tostring(ship:GetAttribute('SailDesignKey'))..' meshes='..tostring(ship:GetAttribute('SailDesignMeshCount'))"
+  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('SailDesignKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'SAIL_RESULT treasure_ship NOSHIP' end local cf,size=ship:GetBoundingBox() local d=math.max(size.X,size.Z) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+Vector3.new(d*0.15,size.Y*0.15,-d*1.0),cf.Position+Vector3.new(0,size.Y*0.15,0))) return 'SAIL_RESULT treasure_ship key='..tostring(ship:GetAttribute('SailDesignKey'))..' meshes='..tostring(ship:GetAttribute('SailDesignMeshCount'))..' ensign='..tostring(ship:GetAttribute('SailEnsignCount'))"
  },
  {
   "type": "wait",

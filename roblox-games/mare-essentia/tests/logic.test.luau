@@ -6447,7 +6447,7 @@ do
 	for _ = 1,6 do table.insert(invalid.layers, design.layers[1]) end
 	check("돛: 여섯 겹 거부", act(st,"SetSailDesign",{shipId="caravel",design=invalid}) == false)
 	check("돛: NaN 거부", D.Ships.sanitizeSailDesign({base="cream",layers={{pattern="anchor",color="navy",x=0/0,y=50,size=35,rotation=0}}}) == nil)
-	check("돛: 선단 복사", act(st,"SetSailDesign",{shipId="caravel",design=design,all=true}) == true and st.fleet[1].sailDesign ~= st.ship.sailDesign and st.fleet[2].sailDesign == nil)
+	check("돛: 선단 복사", act(st,"SetSailDesign",{shipId="caravel",design=design,all=true}) == true and st.fleet[1].sailDesign ~= st.ship.sailDesign and st.fleet[2].sailDesign ~= nil)
 	local loaded = S.State.sanitize(S.State.serialize(st))
 	check("돛: 재접속 기함·선단 복원", loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].rotation == 15)
 	check("돛: 서버 화면 동기화", S.View.build(loaded,ctx).ship.sailDesign.layers[1].color == "navy")
