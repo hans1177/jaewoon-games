@@ -305,7 +305,7 @@ def catmull(points, n):
     return out
 
 
-def foil(bm, uv, origin, ax_c, ax_s, outline, thick, n=14, lite=False):
+def foil(bm, uv, origin, ax_c, ax_s, outline, thick, n=14, lite=False, uvbox=None):
     """Lens-shaped fin: outline in (chord, span) units on the axes ax_c / ax_s; thickness peaks inside and
     pinches to a sharp edge. UV on the fin atlas (dark or light strip), v = chord."""
     o, ac, asp = Vector(origin), Vector(ax_c), Vector(ax_s)
@@ -320,6 +320,9 @@ def foil(bm, uv, origin, ax_c, ax_s, outline, thick, n=14, lite=False):
     u0 = 0.945 if lite else 0.885
     to3 = lambda p, off=0.0: o + ac * p[0] + asp * p[1] + normal * off
     uvof = lambda p: (u0 + 0.05 * (p[1] - smin) / srange, (p[0] - cmin) / crange)
+    if uvbox:  # explicit atlas box: span -> u, chord -> v
+        ua, ub, va, vb = uvbox
+        uvof = lambda p: (ua + (ub - ua) * abs(p[1]) / max(abs(smin), abs(smin + srange), 1e-9), va + (vb - va) * (p[0] - cmin) / crange)
     edge = [bm.verts.new(to3(p)) for p in pts]
     faces = []
     for sgn in (1, -1):
@@ -577,9 +580,9 @@ def add_motion(arm, sp):
 
 
 # --------------------------------------------------------------------------- preview ---
-def preview(path, sp, cz):
+def preview(path, sp, cz, only=None):
     scene = bpy.context.scene
-    L = sp["length"]
+    L = max(sp["length"], sp.get("span", 0) * 0.7)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     scene.collection.objects.link(cam)
     cam.data.lens = 40
@@ -598,6 +601,8 @@ def preview(path, sp, cz):
     scene.view_settings.view_transform = "AgX"
     scene.render.resolution_x, scene.render.resolution_y = 800, 450
     views = {"": (1.0, 0.75, 0.7), "_side": (1.45, -0.05, 0.08), "_top": (0.35, 0.25, 1.5)}
+    if only:
+        views = {only: views[""]}
     for suffix, (cx, cy, hz) in views.items():  # three-quarter, side and top views
         cam.location = Vector((cx * L, cy * L, cz + hz * L))
         cam.rotation_euler = (Vector((0, -0.05 * L, cz)) - cam.location).to_track_quat("-Z", "Y").to_euler()
@@ -605,42 +610,465 @@ def preview(path, sp, cz):
         bpy.ops.render.render(write_still=True)
 
 
+# --------------------------------------------------------------------------- birds (FLYER) ---
+# length = beak tip to tail tip, span = wing tip to wing tip (studs). Rest pose has spread wings (glide);
+# Idle/Walk fold them. Colours: body/belly, back (mantle), head, wing, tip (primaries), tail, beak, legs, iris.
+BIRDS = {
+    "zoo_gannet": dict(length=3.4, span=6.4, beak=0.17, hook=0.0, leg=0.13, wing="narrow", foot="webbed",
+                       belly=(244, 244, 240), back=(240, 240, 236), head=(240, 214, 140), wing_c=(242, 242, 238),
+                       tip=(26, 26, 28), tail=(236, 236, 232), beak_c=(176, 196, 210), legs=(64, 68, 70), iris=(190, 214, 230),
+                       face=(40, 44, 48), scientific="Morus bassanus (northern gannet)"),
+    "zoo_gull": dict(length=2.3, span=5.0, beak=0.12, hook=0.15, leg=0.16, wing="gull", foot="webbed",
+                     belly=(246, 246, 244), back=(170, 178, 190), head=(246, 246, 244), wing_c=(170, 178, 190),
+                     tip=(24, 24, 26), tail=(244, 244, 242), beak_c=(238, 196, 58), legs=(228, 170, 160), iris=(238, 220, 120),
+                     mirrors=True, gonys=True, scientific="Larus argentatus (European herring gull)"),
+    "am_bald_eagle": dict(length=3.1, span=7.0, beak=0.1, hook=0.5, leg=0.17, wing="broad", foot="talon",
+                          belly=(104, 74, 48), back=(92, 64, 40), head=(244, 242, 236), wing_c=(98, 68, 44),
+                          tip=(62, 44, 30), tail=(242, 240, 234), beak_c=(240, 194, 52), legs=(240, 194, 52), iris=(240, 214, 90),
+                          scientific="Haliaeetus leucocephalus (bald eagle)"),
+}
+BODY_UB = 0.7      # body atlas u range for birds; wings 0.7..0.92 (u = span), extras 0.92..1
+
+
+def bird_profile(sp):
+    b = sp["beak"]
+    return [(0, .004), (b * 0.5, .018 + .01 * sp["hook"]), (b, .035), (b + .03, .062), (b + .09, .068), (b + .15, .05),
+            (b + .21, .07), (.42, .13), (.58, .135), (.72, .1), (.8, .05), (.9, .03), (1, .02)]
+
+
+def bird_centre(sp, t):
+    """Height offset of the body centreline (head and neck raised, tail slightly up), in units of length."""
+    b = sp["beak"]
+    head = 0.14 * max(0.0, min(1.0, (b + 0.3 - t) / 0.18))
+    beak_drop = -0.02 * max(0.0, 1 - t / max(b, 1e-3)) * (1 + 2 * sp["hook"])
+    tail = 0.03 * max(0.0, (t - 0.78) / 0.22)
+    return head + beak_drop + tail
+
+
+def bird_texture(sp, res=1024):
+    v, ua = np.mgrid[0:res, 0:res] / (res - 1)
+    c = lambda k: np.array(sp[k], dtype=float) / 255.0
+    rng = np.random.default_rng(sum(map(ord, sp["name"])))
+    fine = smooth(rng.normal(0, 1, (res, res)), 1)
+    u = np.clip(ua / BODY_UB, 0, 1)
+    up = 0.5 - 0.5 * np.cos(u * 2 * np.pi)
+    side = np.where(u < 0.5, u, 1 - u)
+    b = sp["beak"]
+    height = 0.12 * fine
+    # body: belly below, mantle above, head colour forward of the neck, beak at the very front
+    back_mix = np.clip((up - 0.55) / 0.15, 0, 1)[..., None]
+    col = c("belly") * (1 - back_mix) + c("back") * back_mix
+    head_mix = np.clip((b + 0.2 - v) / 0.05, 0, 1)[..., None]
+    col = col * (1 - head_mix) + c("head") * head_mix
+    tail_mix = np.clip((v - 0.8) / 0.05, 0, 1)[..., None]
+    col = col * (1 - tail_mix) + c("tail") * tail_mix
+    # contour feathers: small overlapping scallops on the body
+    scal = np.sin(v * 260 + np.sin(u * 180) * 2) * np.sin(u * 200)
+    height += 0.35 * (scal > 0.6) * (v > b + 0.05)
+    col = col * (1 - 0.06 * (scal > 0.6)[..., None])
+    beak = (v < b)[..., None]
+    col = np.where(beak, c("beak_c"), col)
+    if sp.get("gonys"):  # red spot on the lower bill
+        spot = (np.abs(v - b * 0.3) < 0.012) & (up < 0.25)
+        col = np.where(spot[..., None], np.array([0.85, 0.15, 0.1]), col)
+    if sp.get("face"):   # gannet: dark bare skin around the eye and along the bill base
+        mask = (np.hypot((v - (b + 0.035)) / 0.03, (side - 0.27) / 0.06) < 1) | ((np.abs(v - b) < 0.008) & (up > 0.2))
+        col = np.where(mask[..., None], c("face"), col)
+    eye_t = b + 0.035
+    for s_eye in (0.27, 0.73):
+        d = np.hypot((u - s_eye) * 4.0, (v - eye_t) * 11.0)
+        col = np.where((d < 0.07)[..., None], c("iris"), col)
+        col = np.where((d < 0.035)[..., None], np.array([0.02, 0.02, 0.02]), col)
+        col = np.where((np.hypot((u - s_eye) * 4.0 + 0.012, (v - eye_t) * 11.0 - 0.015) < 0.01)[..., None], np.array([0.95, 0.95, 0.95]), col)
+        height += (d < 0.07) * 0.6
+    height -= (np.abs(v - b) < 0.004) * 0.8  # bill base seam
+    # wings: span along u (0 shoulder .. 1 tip), chord along v (0 leading .. 1 trailing)
+    wing = (ua >= 0.7) & (ua < 0.92)
+    s = np.clip((ua - 0.7) / 0.22, 0, 1)
+    tipm = np.clip((s - 0.68) / 0.06, 0, 1)
+    if sp["name"] == "am_bald_eagle":
+        tipm *= 0.6
+    wcol = c("wing_c") * (1 - tipm[..., None]) + c("tip") * tipm[..., None]
+    covert = (v < 0.35)[..., None]
+    wcol = np.where(covert, wcol * 1.04, wcol)
+    if sp.get("mirrors"):  # white spots near the black tips and a white trailing edge
+        mir = (np.hypot((s - 0.93) / 0.03, (v - 0.55) / 0.12) < 1) | ((v > 0.86) & (s < 0.7))
+        wcol = np.where(mir[..., None], np.array([0.96, 0.96, 0.96]), wcol)
+    feather = np.sin(s * 2 * np.pi * (14 + 10 * (s > 0.6))) * (v > 0.4)
+    wcol = wcol * (1 - 0.08 * (feather > 0.7)[..., None])
+    col = np.where(wing[..., None], wcol, col)
+    height = np.where(wing, 0.5 * (feather > 0.7) + 0.2 * (np.abs(v - 0.4) < 0.01) + 0.1 * fine, height)
+    # extras: tail fan (v < 0.5), legs and feet (v >= 0.5)
+    extra = ua >= 0.92
+    ecol = np.where((v < 0.5)[..., None], c("tail") * (1 - 0.1 * (np.sin((ua - 0.92) * 900) > 0.8))[..., None], c("legs"))
+    col = np.where(extra[..., None], ecol, col)
+    height = np.where(extra, 0.3 * (np.sin(v * 400) > 0.7) * (v >= 0.5) + 0.3 * (np.sin((ua - 0.92) * 900) > 0.8) * (v < 0.5), height)
+    col = col * (1 + 0.03 * fine[..., None])
+    return np.clip(col, 0, 1) ** 2.2, height
+
+
+def bird_wing_outline(kind):
+    """(chord, span) fractions; leading edge first, then the trailing edge back to the shoulder."""
+    if kind == "narrow":   # gannet: long, slim, pointed
+        return [(0, 0), (-0.05, 0.3), (-0.02, 0.58), (0.1, 0.82), (0.3, 1.0), (0.42, 0.9), (0.5, 0.75), (0.62, 0.55),
+                (0.78, 0.32), (0.92, 0.12), (0.95, 0.0)]
+    if kind == "broad":    # eagle: wide planks with splayed primaries ("fingers")
+        return [(0, 0), (-0.06, 0.3), (-0.06, 0.55), (0.0, 0.78), (0.15, 0.97), (0.3, 0.9), (0.36, 1.0), (0.5, 0.88),
+                (0.56, 0.96), (0.7, 0.82), (0.8, 0.86), (0.92, 0.72), (1.0, 0.5), (1.0, 0.25), (0.95, 0.0)]
+    return [(0, 0), (-0.05, 0.3), (-0.03, 0.56), (0.08, 0.8), (0.28, 1.0), (0.42, 0.92), (0.5, 0.82), (0.58, 0.7),
+            (0.72, 0.52), (0.86, 0.3), (0.95, 0.1), (0.95, 0.0)]
+
+
+def build_bird(sp):
+    """Bird mesh; returns bm, uv, centre height and a per-vertex part tag list."""
+    L = sp["length"]
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    tags = {}
+    prof = bird_profile(sp)
+    hip_z = sp["leg"] * L + 0.11 * L        # legs lift the belly off the floor
+    cz = hip_z
+    ring_n, st_n = 16, 40
+    rings = []
+    for i in range(st_n):
+        t = i / (st_n - 1)
+        y = (0.42 - t) * L
+        r = max(float(np.interp(t, *zip(*prof))) * L, 0.003 * L)
+        hw = 0.55 if t > 0.8 else 1.0
+        zc = cz + bird_centre(sp, t) * L
+        ring = []
+        for k in range(ring_n):
+            a = -math.pi / 2 + k / ring_n * 2 * math.pi
+            ca, sa = math.cos(a), math.sin(a)
+            x = r * (1.25 if t > 0.8 else 1.0) * ca
+            z = r * hw * sa
+            if t < sp["beak"] and sp["hook"] and sa > 0:   # hooked upper bill
+                z += r * 0.4 * sp["hook"] * (1 - t / sp["beak"])
+            v = bm.verts.new((x, y, zc + z))
+            tags[v] = "body"
+            ring.append(v)
+        rings.append(ring)
+    for i in range(st_n - 1):
+        for k in range(ring_n):
+            k2 = (k + 1) % ring_n
+            f = bm.faces.new((rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]))
+            for loop, (ii, kk) in zip(f.loops, [(i, k), (i, k2 if k2 else ring_n), (i + 1, k2 if k2 else ring_n), (i + 1, k)]):
+                loop[uv].uv = (kk / ring_n * BODY_UB, ii / (st_n - 1))
+            f.smooth = True
+    for ring, rev in ((rings[0], True), (rings[-1], False)):
+        c = bm.verts.new(sum((v.co for v in ring), Vector()) / ring_n)
+        tags[c] = "body"
+        for k in range(ring_n):
+            a, b = ring[k], ring[(k + 1) % ring_n]
+            f = bm.faces.new((c, b, a) if rev else (c, a, b))
+            for loop in f.loops:
+                loop[uv].uv = (BODY_UB * 0.5, 0.003 if rev else 0.997)
+            f.smooth = True
+
+    def tagged(before, tag):
+        for v in bm.verts:
+            if v not in before:
+                tags[v] = tag
+
+    # wings, spread (glide pose)
+    r_sh = 0.12 * L
+    S = sp["span"] / 2 - r_sh
+    C = 0.24 * L * (1.25 if sp["wing"] == "broad" else 0.85 if sp["wing"] == "narrow" else 1.0)
+    for s, tag in ((-1, "wingL"), (1, "wingR")):
+        before = set(bm.verts)
+        o = (s * r_sh * 0.8, (0.42 - 0.36) * L, cz + 0.06 * L)
+        outline = [(c * C, q * S) for c, q in bird_wing_outline(sp["wing"])]
+        foil(bm, uv, o, (0, -1, 0), (s, 0, 0.04), outline if s > 0 else outline[::-1], 0.012 * L, n=30,
+             uvbox=(0.7, 0.92, 0.0, 1.0))
+        tagged(before, tag)
+    # tail fan
+    before = set(bm.verts)
+    tl = 0.22 * L
+    tw = 0.1 * L * (1.4 if sp["name"] == "am_bald_eagle" else 1.0)
+    fan = [(0, -tw * 0.5), (tl * 0.9, -tw), (tl, -tw * 0.5), (tl * 1.02, 0), (tl, tw * 0.5), (tl * 0.9, tw), (0, tw * 0.5)]
+    if sp["name"] == "zoo_gannet":
+        fan[3] = (tl * 1.2, 0)   # wedge tail
+    foil(bm, uv, (0, (0.42 - 0.84) * L, cz + bird_centre(sp, 0.84) * L), (0, -1, 0), (1, 0, 0), fan, 0.006 * L, n=14,
+         uvbox=(0.925, 0.995, 0.02, 0.48))
+    tagged(before, "tail")
+    # legs: tapered tarsus tubes and feet
+    for s, tag in ((-1, "legL"), (1, "legR")):
+        before = set(bm.verts)
+        hx, hy = s * 0.05 * L, (0.42 - 0.56) * L
+        top, bot = Vector((hx, hy, cz - 0.05 * L)), Vector((hx, hy + 0.01 * L, 0.025 * L))
+        prev = None
+        for j in range(4):
+            p = top.lerp(bot, j / 3)
+            rr = (0.022 if j == 0 else 0.012) * L
+            ring = [bm.verts.new(p + Vector((rr * math.cos(a), rr * math.sin(a), 0))) for a in (k * math.pi / 3 for k in range(6))]
+            if prev:
+                for k in range(6):
+                    f = bm.faces.new((prev[k], prev[(k + 1) % 6], ring[(k + 1) % 6], ring[k]))
+                    f.smooth = True
+                    for loop in f.loops:
+                        loop[uv].uv = (0.96, 0.75)
+            prev = ring
+        if sp["foot"] == "webbed":
+            outline = [(0, -0.01 * L), (0.09 * L, -0.06 * L), (0.075 * L, -0.02 * L), (0.1 * L, 0), (0.075 * L, 0.02 * L),
+                       (0.09 * L, 0.06 * L), (0, 0.01 * L)]
+        else:  # talons: three forward toes and a hind toe
+            outline = [(-0.05 * L, 0), (0, -0.012 * L), (0.07 * L, -0.05 * L), (0.02 * L, -0.008 * L), (0.09 * L, 0),
+                       (0.02 * L, 0.008 * L), (0.07 * L, 0.05 * L), (0, 0.012 * L)]
+        foil(bm, uv, (hx, hy + 0.01 * L, 0.008 * L), (0, 1, 0), (1, 0, 0), outline, 0.008 * L, n=10,
+             uvbox=(0.93, 0.99, 0.55, 0.95))
+        tagged(before, tag)
+    return bm, uv, cz, tags
+
+
+def build_bird_rig(sp, cz):
+    L = sp["length"]
+    arm_data = bpy.data.armatures.new("Rig")
+    arm = bpy.data.objects.new("Rig", arm_data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_data.edit_bones
+    P = lambda t: Vector((0, (0.42 - t) * L, cz + bird_centre(sp, t) * L))
+
+    def bone(name, head, tail, parent=None):
+        b = eb.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        b.roll = 0
+        if parent:
+            b.parent = eb[parent]
+        return b
+    b = sp["beak"]
+    bone("Root", (0, 0, 0), (0, 0.05 * L, 0))
+    bone("Hips", P(0.66), P(0.54), "Root")
+    bone("Spine1", P(0.54), P(0.45), "Hips")
+    bone("Spine2", P(0.45), P(0.36), "Spine1")
+    bone("Neck1", P(0.36), P(b + 0.17), "Spine2")
+    bone("Neck2", P(b + 0.17), P(b + 0.12), "Neck1")
+    bone("Neck3", P(b + 0.12), P(b + 0.08), "Neck2")
+    bone("Head", P(b + 0.08), P(b), "Neck3")
+    bone("Beak", P(b), P(0.0), "Head")
+    bone("TailFan", P(0.78), P(1.0) + Vector((0, -0.08 * L, 0)), "Hips")
+    r_sh = 0.12 * L
+    S = sp["span"] / 2 - r_sh
+    for s, side in ((-1, "L"), (1, "R")):
+        sh = Vector((s * r_sh * 0.8, (0.42 - 0.36) * L + 0.02 * L, cz + 0.06 * L))
+        pts = [sh + Vector((s * S * f, -0.02 * L * f, 0.04 * S * f)) for f in (0.0, 0.35, 0.62, 0.8)]
+        bone(f"Wing_{side}1", pts[0], pts[1], "Spine2")
+        bone(f"Wing_{side}2", pts[1], pts[2], f"Wing_{side}1")
+        bone(f"Wing_{side}3", pts[2], pts[3], f"Wing_{side}2")
+        for k, back in enumerate((0.05, 0.12, 0.2)):
+            tip = sh + Vector((s * S * (1.0 - 0.05 * k), -back * L - 0.06 * L, 0.04 * S))
+            bone(f"Primary_{side}{k + 1}", pts[3], tip, f"Wing_{side}3")
+        hx, hy = s * 0.05 * L, (0.42 - 0.56) * L
+        bone(f"Leg_{side}_Upper", (hx, hy - 0.02 * L, cz - 0.02 * L), (hx, hy + 0.02 * L, cz - 0.06 * L), "Hips")
+        bone(f"Leg_{side}_Lower", (hx, hy + 0.02 * L, cz - 0.06 * L), (hx, hy + 0.01 * L, 0.03 * L), f"Leg_{side}_Upper")
+        bone(f"Leg_{side}_Foot", (hx, hy + 0.01 * L, 0.03 * L), (hx, hy + 0.1 * L, 0.01 * L), f"Leg_{side}_Lower")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm
+
+
+def bird_weights(body, arm, tags_by_index):
+    """Distance-weighted skinning restricted to the bones of each part, so wings never pull the body."""
+    groups = {}
+    segs = {b.name: (arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local) for b in arm.data.bones}
+    body_b = ["Hips", "Spine1", "Spine2", "Neck1", "Neck2", "Neck3", "Head", "Beak", "TailFan"]
+    parts = {"body": body_b, "tail": ["TailFan"]}
+    for side in "LR":
+        parts["wing" + side] = ["Spine2", f"Wing_{side}1", f"Wing_{side}2", f"Wing_{side}3",
+                                f"Primary_{side}1", f"Primary_{side}2", f"Primary_{side}3"]
+        parts["leg" + side] = [f"Leg_{side}_Upper", f"Leg_{side}_Lower", f"Leg_{side}_Foot"]
+    for v in body.data.vertices:
+        p = body.matrix_world @ v.co
+        scored = []
+        for name in parts[tags_by_index[v.index]]:
+            h, t = segs[name]
+            d = t - h
+            k = max(0.0, min(1.0, (p - h).dot(d) / max(d.length_squared, 1e-9)))
+            scored.append(((h + d * k - p).length, name))
+        scored.sort()
+        top = scored[:2]
+        ws = [1 / (dd * dd + 1e-4) ** 2 for dd, _ in top]
+        tot = sum(ws)
+        for (dd, name), w in zip(top, ws):
+            grp = groups.get(name) or body.vertex_groups.new(name=name)
+            groups[name] = grp
+            grp.add([v.index], w / tot, "REPLACE")
+
+
+def world_pose(arm, spec):
+    """{bone: [(world axis, degrees), ...]} -> {bone: Euler XYZ in the bone's rest frame}."""
+    out = {}
+    for name, rots in spec.items():
+        if name.startswith("__"):
+            out[name] = rots
+            continue
+        q = Quaternion()
+        for axis, deg in rots:
+            q = Quaternion(Vector(axis), math.radians(deg)) @ q
+        m = arm.data.bones[name].matrix_local.to_3x3()
+        local = (m.inverted() @ q.to_matrix() @ m).to_quaternion()
+        e = local.to_euler("XYZ")
+        out[name] = (e.x, e.y, e.z)
+    return out
+
+
+X3, Y3, Z3 = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+
+
+def bird_motion(arm, sp):
+    L = sp["length"]
+    clip = lambda name, frames, fn, markers=(): key_clip(arm, name, frames, lambda f: world_pose(arm, fn(f)), markers)
+
+    def folded(extra=0.0):
+        spec = {}
+        for side, s in (("L", 1), ("R", -1)):
+            # sweep the wing back along the body, then roll it so it hangs flat against the flank
+            spec[f"Wing_{side}1"] = [(Z3, s * (86 + extra)), (Y3, s * 38), (X3, 8)]
+            spec[f"Wing_{side}2"] = [(Z3, s * 4)]
+            spec[f"Wing_{side}3"] = [(Z3, s * 3)]
+            for k in range(1, 4):
+                spec[f"Primary_{side}{k}"] = [(Z3, -s * (2 * k))]
+        return spec
+
+    def flap(ph, amp=55, sweep=0.0):
+        spec = {}
+        for side, s in (("L", 1), ("R", -1)):
+            a = amp * math.sin(ph)
+            spec[f"Wing_{side}1"] = [(Y3, s * a), (Z3, s * sweep)]
+            spec[f"Wing_{side}2"] = [(Y3, s * 0.4 * amp * math.sin(ph - 0.6))]
+            spec[f"Wing_{side}3"] = [(Y3, s * 0.3 * amp * math.sin(ph - 1.1))]
+            for k in range(1, 4):
+                spec[f"Primary_{side}{k}"] = [(Y3, s * 0.2 * amp * math.sin(ph - 1.4 - 0.2 * k))]
+        return spec
+
+    tucked = {f"Leg_{s}_Upper": [(X3, -70)] for s in "LR"}
+    tucked.update({f"Leg_{s}_Foot": [(X3, -60)] for s in "LR"})
+
+    def stand(f=0, n=1, breathe=0.0):
+        spec = folded()
+        spec["Spine1"] = [(X3, breathe * math.sin(2 * math.pi * f / n))]
+        return spec
+
+    clip("Idle", range(0, 121, 10), lambda f: {**stand(f, 120, 1.5), "Neck2": [(X3, 2 * math.sin(2 * math.pi * f / 120))]})
+    clip("Idle_Look", range(0, 73, 6), lambda f: {**stand(), "Neck3": [(Z3, 40 * math.sin(math.pi * f / 72))],
+                                                   "Head": [(Z3, 20 * math.sin(math.pi * f / 72))]})
+
+    def peck(f):
+        k = math.sin(math.pi * f / 30)
+        return {**stand(), "Neck1": [(X3, -35 * k)], "Neck2": [(X3, -20 * k)], "Head": [(X3, -20 * k)]}
+    clip("Peck", range(0, 31, 3), peck, [(15, "Hit")])
+    clip("Graze", range(0, 31, 3), peck)
+
+    def walk(f, n, stride=28):
+        ph = 2 * math.pi * f / n
+        spec = stand()
+        spec["Leg_L_Upper"] = [(X3, stride * math.sin(ph))]
+        spec["Leg_R_Upper"] = [(X3, -stride * math.sin(ph))]
+        spec["Leg_L_Foot"] = [(X3, max(0, 25 * math.sin(ph + 1.2)))]
+        spec["Leg_R_Foot"] = [(X3, max(0, -25 * math.sin(ph + 1.2)))]
+        spec["Hips"] = [(Y3, 6 * math.sin(ph))]
+        spec["Neck1"] = [(X3, 6 * math.sin(2 * ph))]
+        spec["__root_loc"] = (0, 0, 0.015 * L * abs(math.sin(ph)))
+        return spec
+    clip("Walk", range(0, 37, 3), lambda f: walk(f, 36), [(0, "Step"), (18, "Step")])
+    clip("Run", range(0, 19, 2), lambda f: {**walk(f, 18, 40), **{k: v for k, v in flap(2 * math.pi * f / 18, 20).items()}},
+         [(0, "Step"), (9, "Step")])
+    clip("Alert", range(0, 25, 4), lambda f: {**stand(), "Neck1": [(X3, 18 * min(1, f / 8))], "Head": [(X3, -10 * min(1, f / 8))]})
+    clip("Flee_Start", range(0, 13, 2), lambda f: {**flap(math.pi / 2 * min(1, f / 6), 60), **tucked,
+                                                  "__root_loc": (0, 0, 0.3 * L * (f / 12) ** 2)})
+
+    def threat(f):
+        k = math.sin(math.pi * min(1, f / 15) / 2)
+        spec = flap(math.pi / 2, 50 * k, sweep=-20 * k)
+        spec.update({"Neck1": [(X3, -25 * k)], "Head": [(X3, 15 * k)], "TailFan": [(X3, 20 * k)]})
+        return spec
+    clip("Threat", range(0, 31, 3), threat)
+
+    def attack(f):  # 0.47 s wind-up, then a fast stab with the bill
+        if f < 14:
+            k = f / 14
+            return {**stand(), "Neck1": [(X3, 25 * k)], "Neck2": [(X3, 15 * k)], "Head": [(X3, -10 * k)]}
+        k = min(1, (f - 14) / 4)
+        back = max(0.0, 1 - (f - 20) / 10) if f > 20 else 1
+        return {**stand(), "Neck1": [(X3, (25 - 70 * k) * back)], "Neck2": [(X3, (15 - 25 * k) * back)],
+                "Head": [(X3, (-10 - 15 * k) * back)]}
+    clip("Attack", range(0, 31, 2), attack, [(18, "Hit")])
+    clip("Hit", range(0, 13, 2), lambda f: {**stand(), "Spine1": [(Y3, 15 * math.sin(math.pi * f / 12))],
+                                           "Neck1": [(X3, 20 * math.sin(math.pi * f / 12))]})
+
+    def death(f):
+        k = min(1, f / 30)
+        spec = flap(math.pi / 2, 30 * k)
+        spec["Root"] = [(Y3, 85 * k)]                 # falls onto its side and stays down
+        spec["Neck1"] = [(X3, -30 * k)]
+        spec.update({k2: [(X3, -40 * k)] for k2 in ("Leg_L_Upper", "Leg_R_Upper")})
+        spec["__root_loc"] = (0, 0, -0.05 * L * k)
+        return spec
+    clip("Death", range(0, 49, 4), death)
+
+    def fly(f, n=18):
+        ph = 2 * math.pi * f / n
+        spec = {**flap(ph, 55), **tucked}
+        spec["Root"] = [(X3, -4 * math.cos(ph))]
+        spec["__root_loc"] = (0, 0, 0.6 * L + 0.03 * L * math.cos(ph))
+        return spec
+    clip("Fly_Flap", range(0, 19, 2), fly, [(4, "WingBeat"), (13, "WingBeat")])
+    clip("Fly_Glide", range(0, 61, 10), lambda f: {**flap(0.15 * math.sin(2 * math.pi * f / 60), 20), **tucked,
+                                                   "Root": [(Y3, 6 * math.sin(2 * math.pi * f / 60))],
+                                                   "__root_loc": (0, 0, 0.6 * L)})
+    clip("TakeOff", range(0, 31, 2), lambda f: {**flap(2 * math.pi * f / 10, 60), **(tucked if f > 12 else {}),
+                                               "__root_loc": (0, 0.2 * L * (f / 30), 0.6 * L * (f / 30) ** 1.5)}, [(5, "WingBeat"), (15, "WingBeat")])
+    clip("Land", range(0, 25, 2), lambda f: {**flap(math.pi / 2, 50 * (1 - f / 24), sweep=-25), **(tucked if f < 12 else {}),
+                                            "__root_loc": (0, 0, 0.6 * L * (1 - f / 24) ** 2)}, [(24, "Step")])
+
+
 # --------------------------------------------------------------------------- main ---
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--species", required=True, choices=sorted(SPECIES))
+    ap.add_argument("--species", required=True, choices=sorted(SPECIES) + sorted(BIRDS))
     ap.add_argument("--out", default="build/animals")
     ap.add_argument("--preview", action="store_true")
     a = ap.parse_args(argv)
-    sp = dict(SPECIES[a.species], name=a.species)
+    bird = a.species in BIRDS
+    sp = dict((BIRDS if bird else SPECIES)[a.species], name=a.species)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = FPS
 
-    bm, uv, cz = build_body(sp)
-    add_fins(bm, uv, sp, cz)
+    if bird:
+        bm, uv, cz, tags = build_bird(sp)
+        bm.verts.index_update()
+        tags_by_index = {v.index: tags[v] for v in bm.verts}
+    else:
+        bm, uv, cz = build_body(sp)
+        add_fins(bm, uv, sp, cz)
     me = bpy.data.meshes.new(a.species)
     bm.to_mesh(me)
     bm.free()
     body = bpy.data.objects.new(a.species, me)
     scene.collection.objects.link(body)
-    skin, height = build_texture(sp)
+    skin, height = bird_texture(sp) if bird else build_texture(sp)
     mr_arr, n_arr = detail_maps(sp, height)
     body.data.materials.append(material(image_from_array(a.species + "_skin", skin),
                                         image_from_array(a.species + "_mr", mr_arr), image_from_array(a.species + "_normal", n_arr)))
 
-    arm = build_rig(sp, cz)
+    arm = build_bird_rig(sp, cz) if bird else build_rig(sp, cz)
     for o in scene.objects:
         o.select_set(False)
     body.select_set(True)
     arm.select_set(True)
     bpy.context.view_layer.objects.active = arm
-    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
-    fill_unweighted(body, arm)
-    add_motion(arm, sp)
+    if bird:
+        bpy.ops.object.parent_set(type="ARMATURE")
+        bird_weights(body, arm, tags_by_index)
+        bird_motion(arm, sp)
+    else:
+        bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+        fill_unweighted(body, arm)
+        add_motion(arm, sp)
 
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
     unweighted = sum(1 for v in body.data.vertices if not v.groups or max(g.weight for g in v.groups) < 1e-3)
@@ -675,7 +1103,8 @@ def main():
         problems.append("over 5 MB")
     if unweighted:
         problems.append(f"{unweighted} unweighted vertices")
-    need = {"Idle", "Idle_Look", "Swim_Slow", "Alert", "Flee_Start", "Threat", "Attack", "Hit", "Death", "Walk", "Run"}
+    need = {"Idle", "Idle_Look", "Alert", "Flee_Start", "Threat", "Attack", "Hit", "Death", "Walk", "Run"}
+    need |= {"Peck", "Fly_Flap"} if bird else {"Swim_Slow"}
     if not need <= set(report["clips"]):
         problems.append("missing clips " + ",".join(sorted(need - set(report["clips"]))))
     report["problems"] = problems
@@ -686,6 +1115,11 @@ def main():
             pb.location = (0, 0, 0)
         bpy.context.scene.frame_set(1)
         preview(out / f"{a.species}.png", sp, cz)
+        if bird:  # also show the standing pose with folded wings
+            idle = bpy.data.actions["Idle"]
+            arm.animation_data.action = idle
+            bpy.context.scene.frame_set(1)
+            preview(out / f"{a.species}.png", sp, cz, only="_idle")
     (out / f"{a.species}.json").write_text(json.dumps(report))
     print("VIBE_ANIMAL=" + json.dumps(report, separators=(",", ":")))
     if problems:
