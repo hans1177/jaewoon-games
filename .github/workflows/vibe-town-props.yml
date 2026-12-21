@@ -38,6 +38,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools/vibe_town_prop.py
+            tools/vibe_material_audit.py
             tools/vibe_town_stall.py
             tools/vibe_town_plaza.py
             tools/vibe_town_stage.py
