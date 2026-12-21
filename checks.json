@@ -1,5 +1,5 @@
 {
-  "runId": "50805059030",
+  "runId": "50805207052",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town-props.json",
@@ -8,12 +8,12 @@
   "sourceRevision": "767864ff2091b3e9b1364a1caca216b6088c2d57",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50805059030",
+    "name": "studio-frames-50805207052",
     "retentionDays": 1,
-    "runId": "50805059030"
+    "runId": "50805207052"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "767864ff2091b3e9b1364a1caca216b6088c2d57",
+  "mainShaAtArchive": "7c7f48bf42db58e629bc91f8d6bd7cb60735e018",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
   "summary": {
@@ -682,68 +682,75 @@
   "screenshotComparison": [
     {
       "name": "amsterdam-lamp-0.jpg",
-      "sha256": "4e5593b7591c9a9a4f6517d4b5698fc4c14930d13d4acb6bdd260a35716c1163",
-      "comparison": "DIMENSIONS_CHANGED",
+      "sha256": "100a48644536543d19a1bb5fb00b9b561a0e7ca0a8671ef4f4d7ce5c2f228fe3",
+      "comparison": "CHANGED_BYTES",
       "width": 784,
       "height": 360,
       "baseline": {
-        "runId": "50788629671",
+        "runId": "50805059030",
         "name": "amsterdam-lamp-0.jpg",
-        "sha256": "5fcab67aa58057f8a37933d7e355206db877006e40802b60df6d50a003d9a7a3",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50788629671"
+        "sha256": "4e5593b7591c9a9a4f6517d4b5698fc4c14930d13d4acb6bdd260a35716c1163",
+        "width": 784,
+        "height": 360,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805207052"
     },
     {
       "name": "amsterdam-plaza-0.jpg",
-      "sha256": "e18c92926203a9bea281c831f3d3707b329a6e2d50cb130a8a5ee88817138be2",
-      "comparison": "DIMENSIONS_CHANGED",
+      "sha256": "a0bac1694c82f52fca2b62f93c7a070af5649de75edfd52aff7eaab6b30c24e9",
+      "comparison": "CHANGED_BYTES",
       "width": 784,
       "height": 360,
       "baseline": {
-        "runId": "50788629671",
+        "runId": "50805059030",
         "name": "amsterdam-plaza-0.jpg",
-        "sha256": "9c73fb356ad544acba6be70c4c9ac257b3263cd5d9e08d623e279571adeda864",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50788629671"
+        "sha256": "e18c92926203a9bea281c831f3d3707b329a6e2d50cb130a8a5ee88817138be2",
+        "width": 784,
+        "height": 360,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805207052"
     },
     {
       "name": "amsterdam-stall-0.jpg",
-      "sha256": "fa457cfc6edf95aa591b3afe7453aa687c2da0a5cba6b50d7cc1a199cbcc28ee",
-      "comparison": "DIMENSIONS_CHANGED",
+      "sha256": "ec8b1d8a3c9875089149cafadb5f08f0dd082c23c8ca5c500c2f56825d378fd0",
+      "comparison": "CHANGED_BYTES",
       "width": 784,
       "height": 360,
       "baseline": {
-        "runId": "50788629671",
+        "runId": "50805059030",
         "name": "amsterdam-stall-0.jpg",
-        "sha256": "86fda925e85e56fc07ba729761512cb5bd0f29cd00ad6af307b339c8494497e2",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50788629671"
+        "sha256": "fa457cfc6edf95aa591b3afe7453aa687c2da0a5cba6b50d7cc1a199cbcc28ee",
+        "width": 784,
+        "height": 360,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805207052"
     },
     {
       "name": "first-attempt-amsterdam-plaza-0.jpg",
-      "sha256": "ed5f8d2976f153e50c592ee711de2688db651c2f0eeeb7ad74cf13b77116f191",
-      "comparison": "NO_BASELINE",
+      "sha256": "cac4919e7bf8fafc8c0fb4a3281c0a11826516cfa8a595ab761b7378c24a52bb",
+      "comparison": "CHANGED_BYTES",
       "width": 784,
       "height": 360,
-      "baseline": null,
+      "baseline": {
+        "runId": "50805059030",
+        "name": "first-attempt-amsterdam-plaza-0.jpg",
+        "sha256": "ed5f8d2976f153e50c592ee711de2688db651c2f0eeeb7ad74cf13b77116f191",
+        "width": 784,
+        "height": 360,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805059030"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50805207052"
     }
   ],
   "screenshotFrameAudit": {
@@ -755,28 +762,28 @@
     "images": [
       {
         "name": "amsterdam-lamp-0.jpg",
-        "bytes": 110561,
+        "bytes": 111303,
         "width": 784,
         "height": 360,
         "status": "PASS"
       },
       {
         "name": "amsterdam-plaza-0.jpg",
-        "bytes": 117904,
+        "bytes": 117859,
         "width": 784,
         "height": 360,
         "status": "PASS"
       },
       {
         "name": "amsterdam-stall-0.jpg",
-        "bytes": 128134,
+        "bytes": 127768,
         "width": 784,
         "height": 360,
         "status": "PASS"
       },
       {
         "name": "first-attempt-amsterdam-plaza-0.jpg",
-        "bytes": 117133,
+        "bytes": 117591,
         "width": 784,
         "height": 360,
         "status": "PASS"
@@ -785,5 +792,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50788629671"
+  "previousRunId": "50805059030"
 }

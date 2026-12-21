@@ -65,77 +65,77 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35014
+   "elapsedMs": 35010
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 69
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 9533
+   "elapsedMs": 11779
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 9012
+   "elapsedMs": 9007
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 306
+   "elapsedMs": 260
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 165
+   "elapsedMs": 134
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 802
+   "elapsedMs": 813
   },
   {
    "step": 7,
    "type": "capture",
-   "elapsedMs": 932
+   "elapsedMs": 726
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 114
+   "elapsedMs": 71
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 814
+   "elapsedMs": 813
   },
   {
    "step": 10,
    "type": "capture",
-   "elapsedMs": 892
+   "elapsedMs": 770
   },
   {
    "step": 11,
    "type": "luau",
-   "elapsedMs": 125
+   "elapsedMs": 118
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 801
+   "elapsedMs": 804
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 871
+   "elapsedMs": 805
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 45025
+   "elapsedMs": 45020
   }
  ],
  "consoleCapture": {
@@ -154,7 +154,7 @@
  "abortDiagnostics": {
   "step": 14,
   "type": "luau",
-  "elapsedMs": 45011,
+  "elapsedMs": 45017,
   "context": "Client",
   "lastScreenshot": "amsterdam-plaza",
   "lastClick": null,
@@ -163,108 +163,108 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-15900",
+  "recordingId": "studio-window-21972",
   "sourceRevision": "767864ff2091b3e9b1364a1caca216b6088c2d57",
-  "startedAt": "2026-12-21T12:56:18.672Z",
-  "endedAt": "2026-12-21T12:58:03.914Z",
-  "durationSeconds": 105.4,
+  "startedAt": "2026-12-21T13:02:36.821Z",
+  "endedAt": "2026-12-21T13:04:23.772Z",
+  "durationSeconds": 107.1,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "10515/527",
-  "bytes": 3471116,
-  "sha256": "286dd8044ccf6b74c033047379ee04d98b3dbbacc1b902d930ef1b62039f9496",
+  "frameRate": "3050/153",
+  "bytes": 3630071,
+  "sha256": "7b2cad6eb3e46fa709d16a88d68fbce1490beed2c07b839c92873d11d7bf6c6d",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.748
+    "seconds": 0.744
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.762
+    "seconds": 35.754
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 35.843
+    "seconds": 35.823
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 45.376
+    "seconds": 47.602
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 54.388
+    "seconds": 56.609
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 54.694
+    "seconds": 56.87
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 54.86
+    "seconds": 57.004
    },
    {
     "step": 7,
     "type": "capture",
     "name": "amsterdam-lamp",
-    "seconds": 55.662
+    "seconds": 57.817
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 56.598
+    "seconds": 58.548
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 56.712
+    "seconds": 58.619
    },
    {
     "step": 10,
     "type": "capture",
     "name": "amsterdam-stall",
-    "seconds": 57.526
+    "seconds": 59.432
    },
    {
     "step": 11,
     "type": "luau",
     "name": "",
-    "seconds": 58.418
+    "seconds": 60.202
    },
    {
     "step": 12,
     "type": "wait",
     "name": "",
-    "seconds": 58.543
+    "seconds": 60.32
    },
    {
     "step": 13,
     "type": "capture",
     "name": "amsterdam-plaza",
-    "seconds": 59.344
+    "seconds": 61.124
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 60.215
+    "seconds": 61.929
    }
   ],
   "backend": "studio-window-only",
