@@ -6,7 +6,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='japan',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME japan ok='..tostring(a and a.ok)"
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='japan',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='japan'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
  },
  {
   "type": "luau",
@@ -40,7 +40,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end return 'POSE dist=10 turn=0' "
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=0 and v.Y>=0 and v.X<=vp.X and v.Y<=vp.Y end local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local ok=seen(head) and seen(root) and hum~=nil and cam.CameraSubject==hum if not ok then error('CAPTAIN_NOT_IN_FRAME head='..tostring(seen(head))..' root='..tostring(seen(root))..' follows='..tostring(hum~=nil and cam.CameraSubject==hum)..' cam='..tostring(cam.CameraType)) end return 'IN_FRAME ok POSE dist=10 turn=0' "
  },
  {
   "type": "wait",
@@ -53,7 +53,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end pl.CameraMinZoomDistance=4.5 pl.CameraMaxZoomDistance=4.5 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(20),0) end return 'POSE dist=4.5 turn=20' "
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end pl.CameraMinZoomDistance=4.5 pl.CameraMaxZoomDistance=4.5 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(20),0) end task.wait(0.5) local vp=cam.ViewportSize local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=0 and v.Y>=0 and v.X<=vp.X and v.Y<=vp.Y end local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local ok=seen(head) and seen(root) and hum~=nil and cam.CameraSubject==hum if not ok then error('CAPTAIN_NOT_IN_FRAME head='..tostring(seen(head))..' root='..tostring(seen(root))..' follows='..tostring(hum~=nil and cam.CameraSubject==hum)..' cam='..tostring(cam.CameraType)) end return 'IN_FRAME ok POSE dist=4.5 turn=20' "
  },
  {
   "type": "wait",
@@ -66,7 +66,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(150),0) end return 'POSE dist=10 turn=150' "
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(150),0) end task.wait(0.5) local vp=cam.ViewportSize local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=0 and v.Y>=0 and v.X<=vp.X and v.Y<=vp.Y end local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local ok=seen(head) and seen(root) and hum~=nil and cam.CameraSubject==hum if not ok then error('CAPTAIN_NOT_IN_FRAME head='..tostring(seen(head))..' root='..tostring(seen(root))..' follows='..tostring(hum~=nil and cam.CameraSubject==hum)..' cam='..tostring(cam.CameraType)) end return 'IN_FRAME ok POSE dist=10 turn=150' "
  },
  {
   "type": "wait",
