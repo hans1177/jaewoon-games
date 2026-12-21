@@ -20,6 +20,21 @@ local function label(data)
 	return if data.orchard then "과수원 돌보기 (보급품 1개)" else "작물 돌보기 (보급품 1개)"
 end
 
+local function orchardNote(data)
+	local work = data.orchardWork
+	if not data.orchard or type(work) ~= "table" then return nil end
+	if work.blocked == "supplies" then return "오늘 돌볼 수 있어요. 보급품 1개를 준비하세요." end
+	if work.blocked == "cargo" then return string.format("사과가 익었어요. 수확물을 실을 빈 화물칸 %d개가 필요해요.", work.cargoSpaceNeeded) end
+	if work.daysLeft == 0 then return nil end
+	if work.phase == "care" then
+		return string.format("돌봄까지 게임 %d일 · %d일째 보급품 1개로 돌볼 수 있어요.", work.daysLeft, work.targetDay)
+	end
+	if work.phase == "ripening" then
+		return string.format("사과가 익는 중 · 게임 %d일 뒤(%d일째)에 수확할 수 있어요.", work.daysLeft, work.targetDay)
+	end
+	return nil
+end
+
 function Panel.guide(data)
 	if type(data) ~= "table" or not data.siteId then return nil end
 	if data.research and data.research ~= "ready" then
@@ -28,6 +43,8 @@ function Panel.guide(data)
 			then { title = "농장 지식을 얻는 법", detail = data.notice, readOnly = true } else nil
 	end
 	if data.actionReady ~= true then return nil end
+	local orchardTiming = orchardNote(data)
+	if orchardTiming then return { title = "과수원 관리 일정", detail = orchardTiming, readOnly = true } end
 	if data.canPermit then return { title = "농장 운영권 의뢰", detail = "현지 농장지기의 실습을 끝내 첫 운영권을 받으세요." } end
 	if data.quest and data.quest.siteId == data.siteId then
 		return { title = "농장 운영권 의뢰", detail = phaseNote(data) or "현재 농장 장부를 확인하세요." }
@@ -58,15 +75,17 @@ function Panel.render(parent, data, ui)
 		elseif data.canPermit then actionText="운영권 실습" end
 	end
 	if actionText then table.insert(text,"지금 할 일 · "..actionText) end
+	local orchardTiming = orchardNote(data)
+	if orchardTiming then table.insert(text, orchardTiming) end
 	table.insert(text,data.name .. " · " .. tostring(data.specialtyName) .. " · " .. tostring(data.productName))
 	table.insert(text,string.format("운영 자리 %d/%d · 농장 경험 %d", data.count, data.unlocked, data.xp))
 	if data.nextXp then table.insert(text, "다음 자리 필요 경험 " .. tostring(data.nextXp)) end
 	if data.quest then
-		if data.quest.siteId == data.siteId and phaseNote(data) then table.insert(text, phaseNote(data))
+		if data.quest.siteId == data.siteId and not orchardTiming and phaseNote(data) then table.insert(text, phaseNote(data))
 		elseif data.quest.siteId ~= data.siteId then table.insert(text, "실습 농장: " .. data.quest.siteName) end
 	end
 	if data.notice then table.insert(text, data.notice) end
-	if data.readyDay and not data.canGather then table.insert(text, "수확 가능 게임 날: " .. tostring(data.readyDay)) end
+	if data.readyDay and not data.canGather and not orchardTiming then table.insert(text, "수확 가능 게임 날: " .. tostring(data.readyDay)) end
 	local options = {}
 	local function add(enabled, action, word)
 		if enabled ~= true then return end
