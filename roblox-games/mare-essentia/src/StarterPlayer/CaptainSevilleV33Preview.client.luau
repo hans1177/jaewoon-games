@@ -234,6 +234,21 @@ local function mount(character, old, source)
  align()
  local rows = Skin.capture(garment, character, neutral)
  if not rows or #rows ~= 11 then garment:Destroy(); return end
+ -- Keep both authored shoulder ornaments but trim their relief on this exact
+ -- registered doublet. Never resize a partial pair or the alternate soft garment.
+ local wing, otherWing
+ for _, piece in pieces do
+  if piece.Name == "Separate doublet shoulder wing" and piece.MeshId == "rbxassetid://127550226826302" then
+   wing = piece
+  elseif piece.Name == "Separate doublet shoulder wing.001" and piece.MeshId == "rbxassetid://104380513755916" then
+   otherWing = piece
+  end
+ end
+ if wing and otherWing then
+  local profile = Vector3.new(.90, .60, .90)
+  wing.Size *= profile
+  otherWing.Size *= profile
+ end
  local mapsReady, mapsApplied = false, false
  if compatibleMaps and sourceMaps["rbxassetid://135672695749624"]
   and sourceMaps["rbxassetid://107420948245456"] and sourceMaps["rbxassetid://123573054866078"] then
