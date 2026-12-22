@@ -640511,11 +640511,163 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_50f2344863500f6d19f6f7e5",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20614",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e96a804d07b8eccf8498655c91eaa222c1e4852c",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20614,
+        "baseBranch": "main",
+        "headBranch": "claude/dance-r6",
+        "baseSha": "e96a804d07b8eccf8498655c91eaa222c1e4852c",
+        "headSha": "250d81aebbbe23f714ea64e5a36b11a06dd529b4",
+        "mergeCommitSha": "caee0f41197cfc89b3e8c932ec685159f2ae2e9d",
+        "mergedAt": "2026-12-22T01:36:42Z",
+        "authorLogin": "hans1177",
+        "titleHash": "151731267cea8d1bfa9a5870bbe76cd4ee527fa9e9e9a9eab5c2c3b07f6aa3b3",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/dance-r6",
+        "candidateSha": "250d81aebbbe23f714ea64e5a36b11a06dd529b4"
+      },
+      "changeStats": {
+        "changedFileCount": 22,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 302,
+        "deletedLineCount": 76,
+        "changedFiles": [
+          "roblox-games/fantasy-survival/docs/devloop/TELEMETRY.md",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_06/7599520d371cccb1f09630b8d30077cda8d34b6bbde0066b68f36b0587ade8cb.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_06/7599520d371cccb1f09630b8d30077cda8d34b6bbde0066b68f36b0587ade8cb.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_07/2cb37aa1ae3dbedb92a482f6db4ab9ae4e94dae670b7e9d78c78ecab1181bc6e.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_07/2cb37aa1ae3dbedb92a482f6db4ab9ae4e94dae670b7e9d78c78ecab1181bc6e.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_08/b3ab2ec51acad46fac016ff3a3da6add587bd047aae081c83150e733aa2d8db5.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_08/b3ab2ec51acad46fac016ff3a3da6add587bd047aae081c83150e733aa2d8db5.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_09/06d4daf52343c501110bf8c17e97cd0bf63591dfb4f688b0fbb3ffd90406c73c.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_09/06d4daf52343c501110bf8c17e97cd0bf63591dfb4f688b0fbb3ffd90406c73c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_10/555cc05ca2e1944066eb311b740a6b398df127f476d9f588b4e7587bfd286220.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_10/555cc05ca2e1944066eb311b740a6b398df127f476d9f588b4e7587bfd286220.png.review.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/FarmOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Shipyard.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/WorkshopOperator.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/DanceEmote.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_06/7599520d371cccb1f09630b8d30077cda8d34b6bbde0066b68f36b0587ade8cb.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_07/2cb37aa1ae3dbedb92a482f6db4ab9ae4e94dae670b7e9d78c78ecab1181bc6e.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_08/b3ab2ec51acad46fac016ff3a3da6add587bd047aae081c83150e733aa2d8db5.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_09/06d4daf52343c501110bf8c17e97cd0bf63591dfb4f688b0fbb3ffd90406c73c.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_10/555cc05ca2e1944066eb311b740a6b398df127f476d9f588b4e7587bfd286220.png.review.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/FarmOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/LandHuntOperations.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Shipyard.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/WorkshopOperator.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/DanceEmote.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20614",
+        "merge-commit:caee0f41197cfc89b3e8c932ec685159f2ae2e9d",
+        "base-main:e96a804d07b8eccf8498655c91eaa222c1e4852c"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4652
+    "total": 4653
   }
 }
