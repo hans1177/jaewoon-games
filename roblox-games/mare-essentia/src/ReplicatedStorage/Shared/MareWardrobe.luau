@@ -49,6 +49,15 @@ Wardrobe.Room = {
 		{ key = "acc_desert_headscarf", name = "사막 두건", slot = "hat" },
 		{ key = "acc_sailor_headband", name = "선원 머리띠", slot = "hat" },
 		{ key = "acc_pearl_hairpin", name = "진주 머리핀", slot = "hat" },
+		-- [빈 자산 연결] 주민용으로 등록된 지역 모자 8종도 선장실에(ResidentHeadwear 실측 경계 그대로)
+		{ key = "acc_china_guanmao", name = "명나라 관모", slot = "hat" },
+		{ key = "acc_korea_sakkat", name = "삿갓(조선)", slot = "hat" },
+		{ key = "acc_europe_bonnet", name = "보닛", slot = "hat" },
+		{ key = "acc_malabar_turban", name = "말라바르 터번", slot = "hat" },
+		{ key = "acc_seasia_headcloth", name = "동남아 머릿수건", slot = "hat" },
+		{ key = "acc_stone_kokoshnik", name = "코코시니크", slot = "hat" },
+		{ key = "acc_swahili_kofia", name = "코피아", slot = "hat" },
+		{ key = "acc_wafrica_gele", name = "겔레", slot = "hat" },
 		{ key = "acc_guild_badge", name = "길드 배지", slot = "accessory" },
 	},
 }
@@ -191,6 +200,14 @@ local roomFit = {
 	acc_korea_gat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.975, .274, -.975, .975, 1.019, .975, .354, .38, {39, 36, 34}, {30, 27, 26}}, tint = true},
 	acc_japan_kasa = {0, 0, 0, 0, 0, 0, "headwear", hat = {-1.094, .297, -1.094, 1.094, .731, 1.094, .346, .40, {160, 129, 75}, {113, 84, 48}}},
 	acc_desert_headscarf = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.746, -.942, -.357, .742, .940, .767, .510, .44, {201, 193, 174}}},
+	acc_china_guanmao = {0, 0, 0, 0, 0, 0, "headwear", hat = {-1.090, .320, -.469, 1.090, .939, .469, .329, .35, {39, 36, 34}, {30, 27, 26}}},
+	acc_korea_sakkat = {0, 0, 0, 0, 0, 0, "headwear", hat = {-1.010, .218, -1.010, 1.010, .990, 1.010, .275, .36, {160, 129, 75}, {113, 84, 48}}},
+	acc_europe_bonnet = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.610, -.750, -.296, .610, .891, .574, .500, .43, {201, 193, 174}}},
+	acc_malabar_turban = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.552, .290, -.544, .575, .839, .550, .335, .34, {197, 185, 160}}},
+	acc_seasia_headcloth = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.511, .295, -.467, .511, .755, .545, .335, .34, {96, 74, 48}}},
+	acc_stone_kokoshnik = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.548, .310, -.515, .548, 1.265, .457, .338, .34, {131, 64, 54}}},
+	acc_swahili_kofia = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.487, .328, -.458, .487, .790, .458, .350, .35, {200, 191, 171}}},
+	acc_wafrica_gele = {0, 0, 0, 0, 0, 0, "headwear", hat = {-.566, .290, -.589, .685, 1.171, .621, .340, .35, {66, 76, 100}}},
 }
 function Wardrobe.roomSource(people, ids, key)
 	local spec = roomFit[key]
