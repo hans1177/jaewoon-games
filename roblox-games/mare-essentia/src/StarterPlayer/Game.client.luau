@@ -637,9 +637,16 @@ function H.tradeCaskKey(neutral, special, id, localSpecial)
 	return if AssetIds["Goods/" .. neutral.art] then neutral.art else nil
 end
 
--- 기존 공통 표시는 유지한다. 시장 미리보기에서만 승인 원화 없는 교역품 5종의 정확한 모델을 사용한다.
-H.exactMarketCargoKeys = { milk=true, potato=true, p_aged_cheese=true, p_silver_coin=true, p_fine_glass=true }
-function H.tradeGoodVisual(id, localSpecial, marketSpecimen)
+-- 교역품 5종의 실제 등록 견본. 원화가 있거나 규제 품목이면 기존 표시 정책이 우선이다.
+H.exactTradeCargoKeys = { milk=true, potato=true, p_aged_cheese=true, p_silver_coin=true, p_fine_glass=true }
+function H.exactTradeCargo(id)
+	if not H.exactTradeCargoKeys[id] or RESTRICTED_CARGO_ICON[id] then return nil end
+	local assetId = AssetIds["Cargo/" .. id]
+	return if type(assetId) == "number" and assetId > 0 then id else nil
+end
+
+-- 거래 목록·상세·백과는 같은 그림 또는 같은 중립 메시를 선택한다.
+function H.tradeGoodVisual(id, localSpecial)
 	local neutral = RESTRICTED_CARGO_ICON[id]
 	if neutral then
 		local key = H.tradeCaskKey(neutral, localSpecial or H.restrictedCaskBrands[id], id, localSpecial)
@@ -651,10 +658,8 @@ function H.tradeGoodVisual(id, localSpecial, marketSpecimen)
 		return if AssetIds[neutral[1] .. "/" .. neutral[2]] then neutral else { "Menu", "trade" }
 	end
 	if AssetIds["Goods/" .. id] then return { "Goods", id } end
-	if marketSpecimen == true and H.exactMarketCargoKeys[id] then
-		local exactId = AssetIds["Cargo/" .. id]
-		if type(exactId) == "number" and exactId > 0 then return { "Cargo", id } end
-	end
+	local exact = H.exactTradeCargo(id)
+	if exact then return { "Cargo", exact } end
 	local cargo = GOOD_ICON[id]
 	if cargo and AssetIds[cargo[1] .. "/" .. cargo[2]] then return cargo end
 	return { "Menu", "trade" }
@@ -12382,7 +12387,7 @@ local function openTradeHall()
             end
 
 			local localSpecial = g.tag == "특산"
-			local gi = H.tradeGoodVisual(g.id, localSpecial, true)
+			local gi = H.tradeGoodVisual(g.id, localSpecial)
 			local listArtId = H.tradeGoodArtId(g.id, localSpecial)
 			local listPx = if cask then math.clamp(math.floor(listWidth * 0.29), 60, 76) else 44
 			local icon
@@ -12596,7 +12601,7 @@ local function openTradeHall()
 		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve + scrollDeskH), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
 		if sel then
-			local gi = H.tradeGoodVisual(sel.id, sel.tag == "특산", true)
+			local gi = H.tradeGoodVisual(sel.id, sel.tag == "특산")
 			local detailIcon, diff = H.marketPriceSignal(sel)
 			local hn = mkLabel(right, sel.name, 22, INK, true)
 			hn.RichText = true
@@ -24472,6 +24477,14 @@ function H.renderGoodsEncyclopedia(cx)
 				pic:GetPropertyChangedSignal("IsLoaded"):Connect(function() pending.Visible = not pic.IsLoaded end)
 				pic.Image = "rbxassetid://" .. tostring(artId)
 				pending.Visible = not pic.IsLoaded
+			else
+				local exact = H.exactTradeCargo(selected.id)
+				if exact then
+					pending.Visible = false
+					local preview = modelIcon(art, "Cargo", exact, nil, 160, selected.name)
+					preview.Name = "GoodsEncyclopediaSpecimen"
+					preview.AnchorPoint, preview.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+				end
 			end
 			local page = Instance.new("Frame")
 			page.LayoutOrder = 2
@@ -24585,10 +24598,17 @@ function H.renderGoodsEncyclopedia(cx)
 				pic.Image = "rbxassetid://" .. tostring(artId)
 				pic.Parent = row
 			else
-				local missing = mkLabel(row, "이미지\n준비 중", 11, muted, false)
-				missing.AutomaticSize = Enum.AutomaticSize.None
-				missing.Size, missing.Position = UDim2.fromOffset(68, 60), UDim2.fromOffset(6, 10)
-				missing.TextXAlignment, missing.Active = Enum.TextXAlignment.Center, false
+				local exact = H.exactTradeCargo(item.id)
+				if exact then
+					local preview = modelIcon(row, "Cargo", exact, nil, 64, item.name)
+					preview.Name = "GoodsEncyclopediaSpecimen"
+					preview.Position = UDim2.fromOffset(8, 8)
+				else
+					local missing = mkLabel(row, "이미지\n준비 중", 11, muted, false)
+					missing.AutomaticSize = Enum.AutomaticSize.None
+					missing.Size, missing.Position = UDim2.fromOffset(68, 60), UDim2.fromOffset(6, 10)
+					missing.TextXAlignment, missing.Active = Enum.TextXAlignment.Center, false
+				end
 			end
 			local left = 82
 			for j, text in { item.name, (item.categoryName or "교역품") .. (if item.origin then " · " .. item.origin else "") } do
