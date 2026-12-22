@@ -529,6 +529,10 @@ return function(D, S)
 			if i > 1 and rolled.kind ~= "school" then manualSchool = false end
 		end
 		if safeLivelihood then manualSchool = trackedSchoolAssets(ctx) end
+		-- Story/priority encounters cannot run a competing manual shoal. The
+		-- supported Portugal fishery story itself is the explicit exception.
+		if (p.storyQuestId and not portugalFishery)
+			or ((manualLivelihood or portugalFishery) and not safeLivelihood) then manualSchool = false end
 		local schoolRun
 		local schoolAmount = if event.kind == "school" then event.amount else 10
 		if manualSchool and type(ctx.fishSchoolId) == "function" then
@@ -770,6 +774,7 @@ return function(D, S)
 
 		-- 연출용 기록(저장 안 함): 3D 항해 장면이 사건을 그린다
 		state.voyageEvent = { kind = event.kind, all = (function() local k = {} for _, e in events do table.insert(k, e.kind) end return k end)(), won = event.kind == "pirates" and not avoidedPirates and state.lastBattle ~= nil and state.lastBattle.winner == "a" or nil }
+		if schoolRun and (state.pendingBattle or state.seaBoss or state.war) then schoolRun = nil end
 		if schoolRun then
 			state.voyageEvent.fisherySchool = event.kind ~= "school" and schoolRun.manualOnly == true or nil
 			state._voyageSchool = schoolRun
@@ -874,6 +879,8 @@ return function(D, S)
 		if not vc or not idx or idx < 1 or idx > 3 then
 			return false, "고를 수 있는 상황이 아니에요"
 		end
+		-- Arrival choice closes any remaining shoal first; a manual offer never awards uncollected fish.
+		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
 		state.voyageChoice = nil
 		local def = S.State.shipDef(state)
 		local function morale(n)
@@ -925,6 +932,9 @@ return function(D, S)
 		if not days or (not auto and type(p.score) ~= "number") then
 			return false, "받을 보상이 없어요"
 		end
+		-- Final route score is a different phase from fishing. Settle the
+		-- existing offer before scoring, including teardown/skip races.
+		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
 		state.voyageBonusDays = nil
 		local stats = state.stats
 		stats.manualScores = stats.manualScores or {}
