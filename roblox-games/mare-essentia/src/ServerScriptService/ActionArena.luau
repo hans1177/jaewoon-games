@@ -337,7 +337,9 @@ function Arena.stageStockholmHuntScene(owner, encounterId)
 					if not d or now - lastStep < 0.2 then return end
 					lastStep = now
 					local nx, nz = x + d[1]*1.5, z + d[2]*1.5
-					local ax, az = nx, nz - actorZ
+					local dx, dz = nx - x, nz - z
+					local nearest = math.clamp((-x*dx + (actorZ-z)*dz)/(dx*dx+dz*dz), 0, 1)
+					local ax, az = x + nearest*dx, z + nearest*dz - actorZ
 					if ax*ax + az*az <= (radius + actorRadius)^2
 						or not compiled.allowsFlatSweep(x, z, nx, nz, radius) then return end
 					x, z = nx, nz
