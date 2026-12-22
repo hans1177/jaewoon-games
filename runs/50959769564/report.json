@@ -1,0 +1,219 @@
+{
+ "sourceRevision": "77fb1c2a202fe01b1aa110e61e3ad5ff51d910d7",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "started\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "mobs=33 FieldEnemy@2992.245849609375, 3.187709093093872, 127.18329620361328;FieldEnemy@3026.623779296875, 3.1949639320373535, 136.07765197753906;FieldEnemy@2984.37646484375, 3.214297294616699, 119.05397033691406;FieldEnemy@2899.24658203125, 3.2079977989196777, -93.6639633178711;FieldEnemy@3120.358154296875, 3.1990718841552734, -91.5443344116211;FieldEnemy@2922.595458984375, 3.19488525390625, -83.47900390625;FieldEnemy@3118.013427734375, 3.2143781185150146, -105.72590637207031;FieldEnemy@2870.314453125, 3.19539475440979, 35.229774475097656;FieldEnemy@3099.39013671875, 8.322077751159668, 45.78125;FieldEnemy@2912.62353515625, 3.589121103286743, -84.46024322509766;FieldEnemy@3120.22265625, 3.2133710384368896, -98.94854736328125;FieldEnemy@2915.54248046875, 3.208806276321411, -87.50984954833984;FieldEnemy@3107.758056640625, 6.396044731140137, -104.40177154541016;FieldEnemy@2880.33740234375, 3.1883533000946045, 26.610782623291016;FieldEnemy@3097.75341796875, 6.083461284637451, 53.6409912109375;FieldEnemy@2897.736328125, 9.700002670288086, -95.66654968261719;FieldEnemy@3107.953857421875, 7.932307243347168, -100.84931182861328;FieldEnemy@2920.53857421875, 4.1638689041137695, -96.71162414550781;FieldEnemy@3117.456298828125, 3.8987882137298584, -101.5819320678711;FieldEnemy@2886.111572265625, 3.2078864574432373, 28.91627311706543;FieldEnemy@3109.946044921875, 3.1875574588775635, 50.40739440917969;FieldEnemy@2905.427490234375, 8.493768692016602, -92.8258056640625;FieldEnemy@3111.62060546875, 8.69035816192627, -94.75132751464844;FieldEnemy@2920.336181640625, 3.208070755004883, -91.71903991699219;FieldEnemy@3107.73828125, 7.903472900390625, -101.02446746826172;FieldEnemy@2879.51708984375, 3.1937437057495117, 31.555822372436523;FieldEnemy@3099.310302734375, 5.951249122619629, 51.43537139892578;FieldEnemy@2899.318359375, 9.916518211364746, -95.64031219482422;FieldEnemy@3114.40234375, 7.25579833984375, -94.5254135131836;FieldEnemy@2927.79345703125, 3.195277214050293, -99.50769805908203;FieldEnemy@3110.401611328125, 7.264275074005127, -109.83364868164062;FieldEnemy@2883.911376953125, 3.208446979522705, 34.80183410644531;FieldEnemy@2916.97705078125, 8.096148490905762, -112.98980712890625\ntext"
+  },
+  {
+   "step": 4,
+   "capture": "f0_environment",
+   "files": 1
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "f1_start",
+   "files": 1
+  }
+ ],
+ "errors": [
+  "step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: FIELD_SCENERY_NEAR_MISSING | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 8,
+   "type": "luau",
+   "context": "Client",
+   "signature": "FIELD_SCENERY_NEAR_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: FIELD_SCENERY_NEAR_MISSING | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 30005
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 1791
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 11006
+  },
+  {
+   "step": 4,
+   "type": "capture",
+   "elapsedMs": 950
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 95
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 9009
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 919
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 4234
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 17,
+  "completedSteps": 9,
+  "plannedClicks": 1,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 4,
+  "capturedFrames": 2,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 8,
+  "type": "luau",
+  "elapsedMs": 85,
+  "context": "Client",
+  "lastScreenshot": "f1_start",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-19260",
+  "sourceRevision": "77fb1c2a202fe01b1aa110e61e3ad5ff51d910d7",
+  "startedAt": "2026-12-22T03:07:29.618Z",
+  "endedAt": "2026-12-22T03:08:28.434Z",
+  "durationSeconds": 59.1,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 2623536,
+  "sha256": "32d7227fbc64c472a1676db73eeb8304a89e6cf6fcf42838bdd95f0d8ba94bbe",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.72
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 30.725
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 32.516
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 32.599
+   },
+   {
+    "step": 4,
+    "type": "capture",
+    "name": "f0_environment",
+    "seconds": 43.605
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 44.555
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 44.65
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "f1_start",
+    "seconds": 53.659
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 54.581
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "FIELD_SCENERY_NEAR_MISSING",
+    "count": 1,
+    "steps": [
+     8
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 8,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
