@@ -152,6 +152,12 @@ local regionalConnection
 while true do
  local char=player.Character
  local g=char and char:GetAttribute("MareCommonCaptainGender")
+ -- The server marks a selected registered wardrobe only after a successful mount.
+ -- Do not let the common preview layer hide that selected garment/its regional accessories.
+ local selected=char and char:GetAttribute("MareWardrobeEquipped")
+ local selectedOutfit=char and char:FindFirstChild("CaptainOutfit")
+ if selected~=nil and selectedOutfit and selectedOutfit:GetAttribute("MareWardrobeId")==selected
+  and type(selectedOutfit:GetAttribute("RegisteredAssetId"))=="number" then g=nil end
  if g~="male" and g~="female" then g=nil end
  if tracked~=char or gender~=g then
   if regionalConnection then regionalConnection:Disconnect();regionalConnection=nil end
