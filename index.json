@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "50944245837",
+    "runId": "50948678293",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
     "portBatch": null,
-    "at": "2026-12-22T01:29:33.439Z",
-    "sourceRevision": "fa349a2dcf572bd0cff527d6968598d1d22d6b4c",
+    "at": "2026-12-22T01:57:33.927Z",
+    "sourceRevision": "f8e3a3957abaf3c953a602c682275cdcd917db33",
     "captureArtifact": {
-      "name": "studio-frames-50944245837",
+      "name": "studio-frames-50948678293",
       "retentionDays": 1,
-      "runId": "50944245837"
+      "runId": "50948678293"
     },
     "result": "FAIL",
-    "frames": 2,
-    "changedFrames": 2,
+    "frames": 0,
+    "changedFrames": 0,
     "summary": {
-      "plannedSteps": 17,
-      "completedSteps": 9,
-      "plannedClicks": 1,
+      "plannedSteps": 27,
+      "completedSteps": 7,
+      "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 4,
-      "capturedFrames": 2,
+      "plannedFrames": 10,
+      "capturedFrames": 0,
       "abortedEarly": true
     },
-    "path": "runs/50944245837"
+    "path": "runs/50948678293"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "50948678293",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
+      "portBatch": null,
+      "at": "2026-12-22T01:57:33.927Z",
+      "sourceRevision": "f8e3a3957abaf3c953a602c682275cdcd917db33",
+      "captureArtifact": {
+        "name": "studio-frames-50948678293",
+        "retentionDays": 1,
+        "runId": "50948678293"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 27,
+        "completedSteps": 7,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 10,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/50948678293"
+    },
     {
       "runId": "50944245837",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50938518901"
-    },
-    {
-      "runId": "50938515356",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
-      "portBatch": null,
-      "at": "2026-12-22T00:56:56.082Z",
-      "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
-      "captureArtifact": {
-        "name": "studio-frames-50938515356",
-        "retentionDays": 1,
-        "runId": "50938515356"
-      },
-      "result": "FAIL",
-      "frames": 10,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 27,
-        "completedSteps": 27,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 10,
-        "capturedFrames": 10,
-        "abortedEarly": false
-      },
-      "path": "runs/50938515356"
     },
     {
       "runId": "50194232188",
