@@ -6621,7 +6621,7 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
     fs.writeFileSync(nproc,'#!/usr/bin/env bash\nprintf "%s\\n" "$MOCK_CPUS"\n',{mode:0o755});
     const invoke=(attempt,previous='',fail='0',id='42',scope='full',cpus=7)=>{
       const log=path.join(temp,'logs-'+id+'-'+attempt);
-      const env={...process.env,ROOT:process.cwd(),TMP:temp,LUAU:fake,GITHUB_ACTIONS:'true',GITHUB_RUN_ID:id,GITHUB_RUN_ATTEMPT:String(attempt),MARE_LOG_DIR:log,MARE_PREVIOUS_LOG_DIR:previous,MOCK_MARK:path.join(temp,'mark'),MOCK_FAIL:fail,MOCK_CPUS:String(cpus),PATH:temp+path.delimiter+process.env.PATH};
+      const env={...process.env,GITHUB_EVENT_NAME:'',ROOT:process.cwd(),TMP:temp,LUAU:fake,GITHUB_ACTIONS:'true',GITHUB_RUN_ID:id,GITHUB_RUN_ATTEMPT:String(attempt),MARE_LOG_DIR:log,MARE_PREVIOUS_LOG_DIR:previous,MOCK_MARK:path.join(temp,'mark'),MOCK_FAIL:fail,MOCK_CPUS:String(cpus),PATH:temp+path.delimiter+process.env.PATH};
       const r=spawnSync('bash',['-c','set -euo pipefail\nqa_scope='+scope+'\n'+block],{env,encoding:'utf8',timeout:30000});
       assert.ifError(r.error);
       return {status:r.status,output:r.stdout+r.stderr,log};
