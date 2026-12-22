@@ -67,8 +67,9 @@ local function linear(nodes)
 	return e
 end
 
-local function questNode(ctx,A,view,q,index)
-	local status, live=A.questStatus(view,q.id,q)
+local function questNode(ctx,A,view,q,index,knownStatus,knownLive)
+	local status, live=knownStatus,knownLive
+	if not status then status,live=A.questStatus(view,q.id,q) end
 	local text=q.story or q.summary
 	if text and text~="" then text=string.match(text,"^[^%.!?]+[%.!?]") or text end
 	local done=status=="done"
@@ -820,6 +821,43 @@ function J.collect(ctx,view)
 		for _, activity in (view.portStoryActions and view.portStoryActions[mode]) or {} do appendLocal(activity,mode) end
 	end
 	for _, activity in (view.quests and view.quests.localOpen) or {} do appendLocal(activity,"port") end
+	-- The server retains active and completed quests across ports. The local
+	-- activity view is deliberately current-port only; do not lose those
+	-- saved quests when the captain sails away. Reuse the existing records,
+	-- not an invented unlock, reward, or accept action.
+	local function appendRecorded(record, status)
+		if type(record)~="table" or type(record.id)~="string" or indexed[record.id] then return end
+		local q=ctx.Quests.ById[record.id]
+		if not q or q.cardAcquisitionRegion or q.cardAcquisitionGoal or q.cardAcquisitionPaused or q.cardAcquisitionLegacy then return end
+		-- An untouched remote commission is still offered only at its native
+		-- destination. Active and completed evidence remains global.
+		if status=="available" and q.portId and q.portId~=here then return end
+		local n=questNode(ctx,A,view,q,1,status,record)
+		local target=record.discoveryDestination
+		if status=="active" and not n.portId and type(target)=="table" then
+			n.portId=normalPort(ctx,target.portId)
+			n.place=target.name
+		end
+		if status~="done" and type(record.progress)=="number" and type(record.amount)=="number"
+			and record.amount>0 and record.progress>=0 then
+			n.goal=(n.goal or q.name).." · "..tostring(record.progress).."/"..tostring(record.amount)
+		end
+		local passage=if status=="done" then record.ending else record.story
+		if type(passage)=="string" and passage~="" then n.recordedNarrative={prose={passage},lines={}} end
+		local strand=q.strand
+		local category=if strand=="main" or strand=="history" or strand=="legend" or strand=="research" or strand=="companion" then strand
+			elseif q.companionId then "companion"
+			elseif q.kind=="win" or q.kind=="war_clear" or q.kind=="duel_leader" then "battle"
+			elseif q.kind=="research" or q.kind=="understand" or q.kind=="understand_card" then "research" else "explore"
+		add({key="local:"..q.id,name=q.name,region="shared",category=category,nodes={n},
+			teaser=q.summary,openKind="prologueQuest"})
+		indexed[q.id]=true
+	end
+	local records=view.quests or {}
+	-- Completed wins over stale duplicate active/available records.
+	for _, status in {"done","active","available"} do
+		for _, record in records[status] or {} do appendRecorded(record,status) end
+	end
 	-- Keep a story once in the list. Its exact authored card paths are choices inside that same right panel.
 	local stories,byKey,grouped={}, {}, {}
 	for _,row in out do byKey[row.key]=row end
