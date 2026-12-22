@@ -3,20 +3,20 @@
  "tool": "tools/mare_asset_ledger.py",
  "summary": {
   "total": 3466,
-  "used": 3452,
+  "used": 3451,
   "ports": 181,
   "actions": {
    "CHECK_RUNTIME": 919,
-   "REUPLOAD": 2529,
-   "RETIRE": 14,
+   "REUPLOAD": 2528,
+   "RETIRE": 15,
    "KEEP_PUBLIC": 4
   },
   "evidence": {
    "dynamic": 919,
    "static": 662,
-   "name": 1086,
+   "name": 1085,
    "prefix": 464,
-   "none": 14,
+   "none": 15,
    "port": 321
   }
  },
@@ -11211,15 +11211,16 @@
    "group": "CardArt",
    "category": "REG",
    "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
+   "used": false,
+   "evidence": "none",
+   "action": "RETIRE",
    "assetType": "Image",
    "oldAssetId": "110619032052149",
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/cardart/nw_01.png",
    "sha256": "ad4643e0654f62ed2a023e3f6b1eeeb84ebc89bcf5b9546ec8c53f958ea7a619",
-   "license": "PROJECT_ORIGINAL_ART"
+   "license": "PROJECT_ORIGINAL_ART",
+   "holdReason": "OWNER_MODERATION_HOLD_DO_NOT_RESUBMIT"
   },
   {
    "ledgerNo": "CRD-REG-0222",
