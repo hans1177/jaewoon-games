@@ -783,8 +783,8 @@ def main():
     ap.add_argument("--out", default="build/town")
     ap.add_argument("--preview", action="store_true")
     a = ap.parse_args(argv)
-    if not (a.asset.endswith("_landmark_base") or a.asset.endswith("_landmark_full")):
-        raise SystemExit("landmark asset must end with _landmark_base or _landmark_full")
+    if not a.asset.endswith(("_landmark_base", "_landmark_full", "_landmark_lod")):
+        raise SystemExit("landmark asset must end with _landmark_base, _landmark_full or _landmark_lod")
     port, stage = a.asset.rsplit("_landmark_", 1)
     if port not in PORTS:
         raise SystemExit("unknown port " + port)
@@ -794,7 +794,8 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     rng = random.Random(port)
     B = LB()
-    ARCH[arch](B, bld.STYLE[group], params, stage == "full", rng)
+    # _lod = 원경용 단순판(2026-12-22 오너 "제작기 고도화 아이디어 모두 적용" #2): full 과 같은 형태를 만든 뒤 면 수만 줄인다.
+    ARCH[arch](B, bld.STYLE[group], params, stage in ("full", "lod"), rng)
     col, height = bld.atlas(group)
     h = lamp.smooth(np.clip(height, -1, 1), 1)
     gy, gx = np.gradient(h * 1.4)
@@ -816,14 +817,22 @@ def main():
         o.select_set(o == ob)
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if stage == "lod":   # 실루엣은 유지하고 면만 약 35%로(평평한 벽·지붕을 먼저 합친다)
+        dec = ob.modifiers.new("lod", "DECIMATE")
+        dec.decimate_type, dec.angle_limit = "DISSOLVE", math.radians(4)
+        bpy.ops.object.modifier_apply(modifier="lod")
+        if len(ob.data.polygons) > 0:
+            dec = ob.modifiers.new("lod2", "DECIMATE")
+            dec.ratio = 0.5
+            bpy.ops.object.modifier_apply(modifier="lod2")
     bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True, export_image_format="JPEG",
                               export_jpeg_quality=88, export_yup=True)
     raw = glb.read_bytes()
     doc = json.loads(raw[20:20 + int.from_bytes(raw[12:16], "little")])
     tris = sum(doc["accessors"][p["indices"]]["count"] // 3 for m in doc["meshes"] for p in m["primitives"])
     problems = []
-    if tris > 3000:
-        problems.append(f"triangles {tris} > 3000")
+    if tris > (1200 if stage == "lod" else 3000):
+        problems.append(f"triangles {tris} > {1200 if stage == 'lod' else 3000}")
     if len(raw) > 2_000_000:
         problems.append("over 2 MB")
     report = dict(port=port, kind="landmark_" + stage, archetype=arch, asset=f"Town/{a.asset}", style=group, triangles=tris,

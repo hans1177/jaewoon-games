@@ -136,7 +136,10 @@ def building_items(routes):
     shared = [f"{g}_{k}" for g in BLD_GROUPS for k in BLD_KINDS if f"Town/{g}_{k}" not in reg and not on_disk("Town", f"{g}_{k}")]
     rank = lambda n: (0 if n.startswith(MAJOR) else 1, n)
     marks = sorted((n for n in routes["building"] if re.search(r"_landmark_(base|full)$", n)), key=rank)
-    return ["bld:" + n for n in shared], ["lm:" + n for n in marks]
+    # [원경 단순판] 등록된 _landmark_full 마다 _landmark_lod(같은 형태·면 약 40%)를 만든다. 필드 원경이 우선 사용.
+    lods = sorted((k[5:-5] + "_lod" for k in reg if k.startswith("Town/") and k.endswith("_landmark_full")
+                   and k[:-5] + "_lod" not in reg and not on_disk("Town", k[5:-5] + "_lod")), key=rank)
+    return ["bld:" + n for n in shared], ["lm:" + n for n in marks + lods]
 
 
 def refresh_items():
