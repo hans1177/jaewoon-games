@@ -560,7 +560,28 @@ function J.collect(ctx,view)
 		local n=node(e.id,1,e.title,normalPort(ctx,e.portId),if live then "active" else "done",e.text)
 		if type(e.text)=="string" and e.text~="" then n.recordedNarrative={prose={e.text},lines={}} end
 		if e.id=="great_fire" and e.choiceIndex==1 then n.knowledge="arch_baroque" end
-		add({key="history:"..e.id,id=e.id,name=e.title,region=e.region or "shared",category="history",nodes={n},teaser=e.text,openKind="history",historical=e})
+		local ns={n}
+		-- The recorded historic choice is the entry step, not a new grant.
+		-- Only actual server quest statuses represent the two follow-ups.
+		local followup=not live and e.id=="great_fire" and e.choiceIndex==2
+		if followup then
+			for i,id in {"q_great_fire_timber_london","q_great_fire_iron_london"} do
+				local quest=ctx.Quests.ById[id]
+				if quest then
+					local nextNode=questNode(ctx,A,view,quest,i+1)
+					local status,record=A.questStatus(view,id,quest)
+					local passage=record and (if status=="done" then record.ending else record.story)
+					if record and status~="done" and type(record.progress)=="number" and type(record.amount)=="number" then
+						nextNode.goal=quest.summary.." · "..tostring(record.progress).."/"..tostring(record.amount)
+					end
+					if nextNode.status~="clue" and type(passage)=="string" and passage~="" then
+						nextNode.recordedNarrative={prose={passage},lines={}}
+					end
+					table.insert(ns,nextNode)
+				end
+			end
+		end
+		add({key="history:"..e.id,id=e.id,name=e.title,region=e.region or "shared",category="history",nodes=ns,teaser=e.text,openKind="history",historical=e,historyFollowup=followup})
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
