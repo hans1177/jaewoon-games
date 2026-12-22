@@ -114,6 +114,7 @@ return function(D, S)
 			target = run.target, readyAt = run.readyAt, primaryUsed = run.primaryUsed, net = run.net and run.net.kind,
 			netReady = run.net and run.net.ready, tookLarge = run.tookLarge, survivorUsed = run.survivorUsed,
 			cargoChoice = run.cargoChoice, use = run.use, manualOnly = run.manualOnly == true,
+			visualFishId = run.visualFish and run.visualFish.id, visualFishKey = run.visualFish and run.visualFish.key,
 			netId = run.net and run.net.ordinal,
 			cargoRemaining = if run.use == "cargo" then math.min(MAX_SCHOOL_CARGO - run.saved, schoolCargoRoom(state)) else nil,
 		}
@@ -543,6 +544,7 @@ return function(D, S)
 					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0, hidden = pursuit ~= nil,
 						manualOnly = manualLivelihood == true or portugalFishery == true,
 						basicFoodCatch = basicFoodCatch == true,
+						visualFish = D.SchoolFishProfiles and D.SchoolFishProfiles.choose(D,from.id,toId,ctx.schoolSpeciesReady),
 						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
 						largeSide = if (state.day + schoolAmount) % 2 == 0 then -1 else 1 }
 				end

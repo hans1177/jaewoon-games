@@ -38,7 +38,9 @@ function M.restoreCatch(D,state,raw)
 		or not D.PortEras.isOpen(raw.to,state.startYear+math.floor(raw.day/365))
 		or not D.SeaRoutes or type(D.SeaRoutes.hasNativeRoute)~="function"
 		or not D.SeaRoutes.hasNativeRoute(raw.from,raw.to) then return nil end
-	return {from=raw.from,to=raw.to,day=raw.day,quantity=raw.quantity,use=raw.use}
+	local visual=D.SchoolFishProfiles and D.SchoolFishProfiles.get(raw.visualFishId)
+	if visual and not D.SchoolFishProfiles.eligible(D,raw.from,raw.to,visual) then visual=nil end
+	return {from=raw.from,to=raw.to,day=raw.day,quantity=raw.quantity,use=raw.use,visualFishId=visual and visual.id}
 end
 -- Called only after the existing school recall has actually granted goods or supplies.
 function M.recordCatch(D,state,run,gained)
@@ -46,7 +48,7 @@ function M.recordCatch(D,state,run,gained)
 		or state.stats.startLivelihoodCatch or type(state.voyageRoute)~="string" then return end
 	local from,to=state.voyageRoute:match("^([%w_]+)>([%w_]+)$")
 	if not from or to~=state.portId or run.destination~=to then return end
-	local proof=M.restoreCatch(D,state,{from=from,to=to,day=state.day,quantity=gained,use=run.use})
+	local proof=M.restoreCatch(D,state,{from=from,to=to,day=state.day,quantity=gained,use=run.use,visualFishId=run.visualFish and run.visualFish.id})
 	if proof then state.stats.startLivelihoodCatch=proof end
 end
 local function kitchenServed(S,state,port)
@@ -166,6 +168,10 @@ function M.view(D,S,state)
 	local fishGoal=if caught then string.format("실제 출항지 %s · 도착지 %s · 그물 회수 %d개 (%s).",
 		D.Ports.Ports[caught.from].name,D.Ports.Ports[caught.to].name,caught.quantity,if caught.use=="cargo" then "생선" else "보급품")
 		else D.Ports.Ports[home].name.."에서 수동 출항해 직접 어군을 따라가고 그물을 실제 회수하세요."
+	if caught and caught.visualFishId and D.SchoolFishProfiles then
+		local fish=D.SchoolFishProfiles.get(caught.visualFishId)
+		if fish then fishGoal..=" · 표현 어군: "..fish.name end
+	end
 	table.insert(stages,stage(id..":fish","바다에서 거둔 몫",home,fishGoal,caught~=nil,"route",nil))
 	local studyId=localDef.study
 	local reported=false

@@ -19,6 +19,7 @@ local D = {
 	PortCultures = require(Shared:WaitForChild("PortCultures")),
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	AnimalRegisteredProof = require(Shared:WaitForChild("AnimalRegisteredProof")),
+	SchoolFishProfiles = require(Shared:WaitForChild("SchoolFishProfiles")),
 	RareSeaObservation = require(Shared:WaitForChild("RareSeaObservation")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
@@ -141,6 +142,16 @@ local ctx = {
 	},
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
 	fisheryTrackId = function() return HttpService:GenerateGUID(false) end,
+	schoolSpeciesReady = function(key,assetId)
+		local rec=D.AnimalRegisteredProof[key]
+		if not rec or rec.assetId~=assetId or rec.usePermissionGranted~=true or D.AssetIds[key]~=assetId then return false end
+		local name=key:match("^Animals/([%w_%-]+)$")
+		local root=ReplicatedStorage:FindFirstChild("MareAssets")
+		local animals=root and root:FindFirstChild("Animals")
+		local model=name and animals and animals:FindFirstChild(name)
+		local mesh=model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart",true)
+		return mesh~=nil and mesh.MeshId~=""
+	end,
 	fisherySchoolReady = function()
 		if not D.AssetIds["Cargo/fish-large"] or not D.AssetIds["Animals/discovery_whale"] then return false end
 		local models = ReplicatedStorage:FindFirstChild("MareAssets")

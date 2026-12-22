@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local VoyageScene = {}
 local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local Voyage = require(script.Parent:WaitForChild("Voyage"))
+local SchoolFishProfiles=require(script.Parent:WaitForChild("SchoolFishProfiles"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local HelmPhys = require(script.Parent:WaitForChild("Helm"))
 local Rings = require(script.Parent:WaitForChild("Rings"))
@@ -336,7 +337,8 @@ local function schoolControls(gui, offer, send)
 			action.Text = if lane then (if large then "가속해 큰 떼 앞막기" else "서행해 작은 떼 앞막기") else "양쪽 중 한 곳으로 조타"
 			if now >= r.spout then signal = "고래 물기둥! " .. signal end
 		end
-		cap.Text = signal
+		local profile=SchoolFishProfiles.get(r.visualFishId)
+		cap.Text = if profile and r.visualFishKey==profile.key then profile.name.." 어군 · "..signal else signal
 		local remaining = if r.stage == "active" then math.max(0, math.ceil(r.untilTime - now)) else nil
 		local countdown = if remaining then string.format("남은 %d초 · ", remaining) else ""
 		local ack = if self.busy then "서버 확인 중" elseif self.note and os.clock() < (self.noteUntil or 0) then self.note
@@ -1948,20 +1950,32 @@ function VoyageScene.play(info)
 		addProp("Naval", "flag-high", 6, -50, 0.45, 0, 4)
 	end
 	-- An intentional safe-route shoal is independent of the original voyage event's props.
-	local function mountFishModels()
+	local function mountFishModels(offer)
 		if not info.place then return false end
-		for i = #fish + 1, 8 do
-			local m = info.place(folder, "Cargo", "fish-large", ORIGIN, 4)
-			if not m then return false end
-			table.insert(fish, { m = m, side = 18 + (i % 4) * 9, phase = i * 0.8, along = (i - 4) * 14, large = i <= 5 })
+		local profile=offer and SchoolFishProfiles.get(offer.visualFishId)
+		if profile and offer.visualFishKey~=profile.key then return false end
+		local asset=profile and profile.key:match("^Animals/([%w_%-]+)$") or "fish-large"
+		local kind=if profile then "Animals" else "Cargo"
+		if #fish==8 and fish[1].key==kind.."/"..asset then return true end
+		local nextFish={}
+		for i=1,8 do
+			local m=info.place(folder,kind,asset,ORIGIN,if profile then profile.size else 4)
+			if not m then
+				for _,f in nextFish do f.m:Destroy() end
+				return false
+			end
+			table.insert(nextFish,{m=m,key=kind.."/"..asset,surface=profile and profile.surface,
+				side=18+(i%4)*9,phase=i*.8,along=(i-4)*14,large=i<=5})
 		end
+		for _,f in fish do f.m:Destroy() end
+		fish=nextFish
 		return true
 	end
-	if ev.kind == "school" or ev.fisherySchool == true then mountFishModels() end
+	if ev.kind == "school" or ev.fisherySchool == true then mountFishModels(ev.school) end
 
 	if manual and (ev.kind == "school" or ev.fisherySchool == true) and info.fishSchoolAction then
 		info.mountFishSchool = function(offer)
-			if school or type(offer) ~= "table" or offer.stage ~= "offer" or not mountFishModels() then return false end
+			if school or type(offer) ~= "table" or offer.stage ~= "offer" or not mountFishModels(offer) then return false end
 			local whale, plume, mist = addVoyageWhale()
 			if whale then
 				whale.schoolWhale, plume.schoolWhale, mist.schoolWhale = true, true, true
@@ -2855,7 +2869,9 @@ function VoyageScene.play(info)
 					local hidden = f.large and (pastDive or r.tookLarge) or not f.large and r.survivorUsed and r.net == nil and pastDive
 					jump = if hidden then -1 else math.max(0.1, math.sin(u * math.pi)) * 0.35
 				end
-				f.m:PivotTo(CFrame.new(p.X, if jump >= 0 then jump * 7 + 0.5 else -500, p.Z) * CFrame.Angles(0, yaw + math.pi / 2, -(1 - jump) * 0.8))
+				local height=if jump<0 then -500 elseif f.surface then .25+jump*.7 else jump*7+.5
+				local pitch=if f.surface then -.08*math.sin(t*3+f.phase) else -(1-jump)*.8
+				f.m:PivotTo(CFrame.new(p.X,height,p.Z)*CFrame.Angles(0,yaw+math.pi/2+(if f.surface then .12*math.sin(t*4+f.phase) else 0),pitch))
 			end
 
 			if #extraKinds > 0 then
