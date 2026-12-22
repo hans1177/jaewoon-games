@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/goa_street_lamp",
+  "bytes": 137352,
+  "triangles": 332,
+  "sourceSha256": "c0a797f0a7a841a96067228a5b74e0e10c7db2d0a8b41e936b6a21bf70dba215",
+  "sha256": "c0a797f0a7a841a96067228a5b74e0e10c7db2d0a8b41e936b6a21bf70dba215",
+  "sourceGitBlobSha1": "e4c67eac2ef534d27ff2ac2bd521d4f3bd4c7c3c",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "goa",
+    "style": "iron_colonial",
+    "height": 10.34
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 332,
+    "bytes": 137352
+  }
+}
