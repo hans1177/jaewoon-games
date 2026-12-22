@@ -99,15 +99,18 @@ jobs:
           if [ -z "$(git status --porcelain -- tools/vibe_tuned)" ]; then echo "VIBE_TUNER_NO_CHANGE"; exit 0; fi
           branch="claude/vibe-tuner-${GITHUB_RUN_ID}"
           head=$(git rev-parse HEAD)
+          # [제안 안정화 2026-12-22] gh -f 배열 인수 대신 JSON 파일(--input)로 보낸다(이전 실행: 403·"unexpected end of JSON input").
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
-          entries=()
-          for path in tools/vibe_tuned/animal.json tools/vibe_tuned/building.json; do
-            [ -f "$path" ] && [ -n "$(git status --porcelain -- "$path")" ] || continue
-            blob=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" -f encoding=base64 -f content="$(base64 -w0 "$path")" --jq .sha)
-            entries+=(-f "tree[][path]=$path" -f "tree[][mode]=100644" -f "tree[][type]=blob" -f "tree[][sha]=$blob")
-          done
-          newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" -f base_tree="$tree" "${entries[@]}" --jq .sha)
+          python3 - "$tree" "$RUNNER_TEMP/tree.json" <<'PY'
+          import json, subprocess, sys
+          base, out = sys.argv[1], sys.argv[2]
+          paths = [p for p in ("tools/vibe_tuned/animal.json", "tools/vibe_tuned/building.json")
+                   if subprocess.run(["git", "status", "--porcelain", "--", p], capture_output=True, text=True).stdout.strip()]
+          tree = [{"path": p, "mode": "100644", "type": "blob", "content": open(p, encoding="utf-8").read()} for p in paths]
+          json.dump({"base_tree": base, "tree": tree}, open(out, "w"))
+          PY
+          newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" --input "$RUNNER_TEMP/tree.json" --jq .sha)
           commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Vibe tuner: pixel-score parameter tuning (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
           printf '## 요약\n바이브 자율 튜닝(AI 없음): 픽셀 점수가 오른 수치만 tools/vibe_tuned/animal.json·building.json 에 반영.\n\n## 기준\n- main: %s\n- finalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 생성기 자체 QA 통과 + 점수 상승 + 어두워짐·세부 손실 가드\n\n## 미검증\n- Studio\n' "$head" > "$RUNNER_TEMP/body.md"
-          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "Vibe tuner: 자율 튜닝 수치 (run ${GITHUB_RUN_ID})" --body-file "$RUNNER_TEMP/body.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Vibe tuner: 자율 튜닝 수치 (run ${GITHUB_RUN_ID})" -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/body.md" --jq .html_url
