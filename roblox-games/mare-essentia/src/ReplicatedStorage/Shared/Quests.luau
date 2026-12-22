@@ -1319,6 +1319,7 @@ Kit.LORE = Kit.loreIndex(Quests, require(script.Parent.Story).Events, require(sc
 return {
 	Quests = Quests,
 	PortugalFishery = PortugalFishery,
+	StartingLivelihood = require(script.Parent.StartingNationLivelihood),
 	ById = ById,
 	CardAcquisition = CardAcquisition,
 	ElminaGoldEpisode = ElminaGoldEpisode,
