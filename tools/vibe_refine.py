@@ -165,6 +165,15 @@ def main():
             continue
         if not data or len(data) > MAX_BYTES:
             continue
+        # [재질 색 손실 검사] 가공 뒤에도 Roblox 수입이 버리는 색(배율만·흰 텍스처×배율)이 남으면 개정판을 만들지 않는다.
+        try:
+            from vibe_material_audit import color_loss
+            loss = color_loss(data)
+        except ImportError:
+            loss = []
+        if loss:
+            skipped.append(f"{d}/{stem}:color_loss{len(loss)}")
+            continue
         name = f"{stem}_r{n + 1}"
         sha = hashlib.sha256(data).hexdigest()
         blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
