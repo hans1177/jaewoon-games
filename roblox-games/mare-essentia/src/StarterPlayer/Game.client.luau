@@ -4727,7 +4727,9 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			end
 			if not selected then return end
 			local here=view.player.portId
-			if action=="route" then
+			if action=="fishery" and selected.portId==here then
+				if H.openStartingFishery and H.openStartingFishery(selected.destination,close) then return end
+			elseif action=="route" then
 				close()
 				H.goAdvice("route",{portId=if selected.portId~=here then selected.portId else nil})
 			elseif action=="field" and selected.portId==here then
@@ -7186,7 +7188,7 @@ local function sail(portId, basicFishery)
 	sceneHold = true -- 서버 갱신 중에도 출발 항구 장면을 유지한다.
 	departureEventPhase = true -- Sail 응답이 만든 지역 이벤트는 바다 장면 전에 보여 준다.
 	local storyMarker=H.cardAcquisitionMap
-	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
+	local storyId=not basicFishery and storyMarker and storyMarker.port==portId and storyMarker.id or nil
 	local manualVoyage = player:GetAttribute("ManualHelm") ~= false or firstVisit
 	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage,
 		fisheryTracks=manualVoyage and view.harbor and view.harbor.fishery and (view.harbor.fishery.basicOpen==true or view.harbor.fishery.open==true) or nil,
@@ -7440,7 +7442,7 @@ end
 
 
 -- 출항 준비 화면: 항로·일수·보급·날씨를 확인하고 닻을 올린다 -----------------------------------
-local function confirmSail(r)
+local function confirmSail(r, livelihood)
 	if r.locked then
 		sail(r.id)
 		return
@@ -7459,7 +7461,7 @@ local function confirmSail(r)
 	edge.Color = BRASS
 	edge.Thickness = 2
 	edge.Parent = card
-	local title = mkLabel(card, "출항 준비", 22, COLORS.gold, true)
+	local title = mkLabel(card, if livelihood then "생계 조업 출항 준비" else "출항 준비", 22, COLORS.gold, true)
 	title.Position = UDim2.fromOffset(58, 8)
 	title.Size = UDim2.new(1, -120, 0, 40)
 	title.AutomaticSize = Enum.AutomaticSize.None
@@ -7501,18 +7503,19 @@ local function confirmSail(r)
 	end
 	local modeBtn
 	local function paintMode()
-		local manualOn = player:GetAttribute("ManualHelm") ~= false
-		modeBtn.Text = if manualOn then "직접 항해 · 바람 고리" else "자동 항해"
+		local manualOn = livelihood == true or player:GetAttribute("ManualHelm") ~= false
+		modeBtn.Text = if livelihood then "직접 항해 · 그물 조업" elseif manualOn then "직접 항해 · 바람 고리" else "자동 항해"
 		modeBtn.BackgroundColor3 = if manualOn then COLORS.gold else COLORS.blue
 	end
 	modeBtn = mkButton(info, "", COLORS.blue, UDim2.new(1, -10, 0, 48), function()
+		if livelihood then return end
 		player:SetAttribute("ManualHelm", not (player:GetAttribute("ManualHelm") ~= false))
 		paintMode()
 	end, true)
 	modeBtn.LayoutOrder = 6
 	paintMode()
 	local localFishery = view.harbor and view.harbor.fishery
-	if localFishery and localFishery.basicOpen and localFishery.activities and localFishery.activities.shoal == "ready" then
+	if not livelihood and localFishery and localFishery.basicOpen and localFishery.activities and localFishery.activities.shoal == "ready" then
 		local fishBtn = mkButton(info, "생계 조업 항해 · 어군 찾기", COLORS.green, UDim2.new(1, -10, 0, 48), function()
 			player:SetAttribute("ManualHelm", true)
 			layer:Destroy()
@@ -7520,9 +7523,10 @@ local function confirmSail(r)
 		end, true)
 		fishBtn.LayoutOrder = 7
 	end
-	local go = mkButton(card, "닻 올리기", COLORS.gold, UDim2.new(0.58, -16, 0, 50), function()
+	local go = mkButton(card, if livelihood then "직접 조업 출항" else "닻 올리기", COLORS.gold, UDim2.new(0.58, -16, 0, 50), function()
+		if livelihood then player:SetAttribute("ManualHelm", true) end
 		layer:Destroy()
-		sail(r.id)
+		sail(r.id, livelihood == true)
 	end, true)
 	go.Position = UDim2.new(0.42, 4, 1, -58)
 	local cancel = mkButton(card, "취소", COLORS.grey, UDim2.new(0.42, -16, 0, 50), function()
@@ -7531,6 +7535,19 @@ local function confirmSail(r)
 	cancel.Position = UDim2.new(0, 12, 1, -58)
 end
 
+
+function H.openStartingFishery(destination, closeJournal)
+	local fishery = view and view.harbor and view.harbor.fishery
+	if not fishery or not fishery.basicOpen or not fishery.activities or fishery.activities.shoal ~= "ready" then return false end
+	for _, route in view.routes or {} do
+		if route.id == destination and not route.locked and route.supplies <= view.ship.supplies then
+			closeJournal()
+			confirmSail(route, true)
+			return true
+		end
+	end
+	return false
+end
 
 -- 이야기 장면: 코드로 그린 일러스트 + 대화 + 선택지 ----------------------------------------
 
