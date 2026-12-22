@@ -434,48 +434,89 @@
   },
   "localVisual": {
     "status": "MEASURED_NOT_SEMANTIC",
-    "runId": "50963124109",
-    "sourceRevision": "01753caa7968b85be59fd3b8d0b4652041a3597b",
-    "scriptSha256": "82607ec44c19bafb7e5afa95da7deee159bfa82a00ca294e070a33e49ffb0f3d",
-    "identity": "bcb663d49608496ecdc100ac4be5829e5d1c3e2fff021965427ebcf00f2356ac",
-    "baselinePassed": false,
+    "runId": "50966646691",
+    "sourceRevision": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
+    "scriptSha256": "b7d3299f47511f2c4d9a2241ade8aebaff7480bdac930fefd16ab173a5dcd73c",
+    "identity": "aec7e6d37dcab0655f7ff2926be1e5825e5e3c975b84ff44ec8ad3aef124e0ee",
+    "baselinePassed": true,
     "frames": {
-      "f0_environment-0.jpg": {
-        "sha256": "0c3807c90d6629549a53410377485ca164a705c8625e47aeef83aa2b3276f5b7",
+      "captain-back-0.jpg": {
+        "sha256": "5509a6ec42744d160ad0d28c89ff1f844e875ba460fb6bff73be135485329e2d",
         "width": 1666,
         "height": 685,
-        "mean": 207.492,
-        "contrast": 28.986,
-        "flat": 0.4861,
-        "flag": "",
-        "layout": "b7b4b3b3b3b2b2afaeafadadaca9a2a4a9a6a5a2a2a2a5aaaeb390365a7c6b89b7b6b6b6b5b4b5b3b2b5b8babcb2afadabaca9a6a6a8acb0b2b898465b6b595eb9bbb7b7bab9b5b5b9bbbabac2b7b0b0b2b0abadaeaeb4b9b6b8bdc1c8b65a75babab8b9bab9b8babbbbb9bbbabab7b0aeb4b4b8b5b6b9bbbbc1c6c8cbc6b7bfb4b0b2b7b8bdbfbcbcbdc0c2c0bfc0b6b7bfbdbbbbbfbcbcc4c7c6c1c2c4c7c9b7b0a8b2b6bec0c0bebfc0c0bfbebebfc0bfbcbab9b8b8b9bbbdc2c1c1c3c4c5cecececdcdcccbcdcdcccccbcbc8c7cacbcac7c6c4c4c3c4c5c7c7c8cacbccccd2cfccd0d5d5d3d5d3d1d3d7dadde2e5e4e2ddd3cccad0d2d0d2d6d8d7d8d8d8cfd2d1d9dedfd9cfd0d1d8e0e0e1e1e0e1e2e2ded6d5cdc0c1c5cad6dedad9dbe1e2e2e2e1e1e0e0e1e1e0e1e3e6e7e6e2e1e1e1e2e2e1dfdddadadbe2dcdce2e1e1e1e1e1e1e1e1e1e2e9f2f7f8f7f8f3e5e1e1e1e1e2e2e2e2e2e2e1e1e1e1e1e1e1e1e1e1e1e1e2eaf7f8f8f9d5f3f4e6e1e2e2e2e1e1e1e2e2e2e2e2e2e2e2e2e2e1e1e1e1e1e3e8eff3f4f3efe9e1e3e2e1e1e1e1e1e1e2e2e2e2e2e3e3e2e2e2e2e2e2e1e1e1e2e3e4e5e3d4dddbe2e1e1e1e1e1e1e1e2e2e2e3e3e3e3e2e2e2e2e2e2e2e1e1e1e1e1e1e1e1dedde2e1e1e1e1e1e1e1e2e2e2e2e3e3e3e2e2e2e2e2e2e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2e2e2e3e3e2e2e2e2e2e2e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2e1e2e3e2e2e2e2e2e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2ccd0e4",
+        "mean": 187.651,
+        "contrast": 11.799,
+        "flat": 0.6319,
+        "flag": "단색(장면 없음?)",
+        "layout": "b4b1b1b3b4b2aeb1b3b6b4b7baafabaaacaba7a6a8a8abb0b1b0b2b5b7bbbdbab4b2b2b3b4b2b2b4b5b5b0b2b5b3aeb0afacabaeafacb0b5b4b4b9bdc1c4bebbb3b3b3b3b4b4b4b5b5b5b5b7b7b6b7b9b9b5b4b4b2b5b6b4b8bdc0bdbcbcbcbdb4b4b5b5b5b6b7b6b6b7babab9b9b9b9babab7b6b4b5b5b4b7babcbbbabcbdc0bebdbcbcbcbcbcbcbbbcbbbab9b8b7b8b9b9b7b5b4b4b4b4b6b7b9babcbcbdbec7c7c7c7c7c6c7c7c7c7c8c6c5c4c4c5c5c6c4c3c2c1c0c1c2c3c4c5c6c7c7c8c9cac9c9c9cacccdcdcdcecececdcdcecfcecbc9c9c9c8c9cccdcecfcfcfd0d0cacbcac9cacacacbcbcbcccecececfd0d0cfccc9c9cccbcdd2d4d4d2d2d3d4d5cbcac9c8c8c9c8c7c8c9c9c7cac9c7c8c8c4c4c6c4c7c9cacdd1d4d5d4d2d2d3c8c8c8c6c6c7c7c5c5c7c9c8cdc9c1c0c0bebbbcbcc0c5c5c6c9cccfd2d2d2d1cacbc8c5c3c3c3c3c1bfc1c2c3bfbebfbab9b6b5b5b8bcbfc1c4c6c7ccd2d3d2ccc9c4c2c2c2c2bebdbbbabab9b7b7bbb4b2b1b0b1b2b6bbbcbec0c1c4cad0d1c3c0bfc0c1c1c0bcbdbeb8b2b3b4b7b4b0aeadadaeaeb0b7bababbbcbdc0c5cabdbbbcbdbebfbeb9b9bcb3acadb2bcb4adadaaa8adb7b1b1b6b5b7b9babbbcbfbcbab9b9b9b9b6b4babaafadafaeaeaeaeaca9a7adcac5b2b0b0b1b5b7b8b9babab8b7b6b6b4b3b7bebaabb1bbadaaacacacaaa7a7b9c3baaeafb1b3b4b6b8b8b7b6b6b5b3b2b4babebaa8afb8abaaabaaaaaaa7a6a7adb5aeaab1b5b2b2b4b6b6b6b5b3b2b3b6b6b9b7a5a5a6a8b1b0aba9a9a6a4a4a4a5a7a4a8afb0afb0b3",
         "rgb": [
-          183.531,
-          220.368,
-          203.678
+          133.165,
+          207.993,
+          226.004
         ],
         "flatBorders": 0
       },
-      "f1_start-0.jpg": {
-        "sha256": "18c6345704a09a9b178fa58494c3c9c71035319c67af097dc04e1ea200a3e28a",
+      "captain-closeup-0.jpg": {
+        "sha256": "89a999e0a85d81c478b19bb2a6097f0f308ac087a7cb3d03e49bcb8e169db172",
         "width": 1666,
         "height": 685,
-        "mean": 194.02,
-        "contrast": 36.749,
-        "flat": 0.3611,
-        "flag": "",
-        "layout": "cac6c1bfbdbcbbb8b6b5b1aeadac9f9eaeaeaaaaadaeafbab7b99336597b6a85d3d1d1ccc4bfbebcbab9b7b5b2b0afafb1b0b0b1b6b4b4b4b5b897455a69585bcfcecfd6d1c9c4c2c0bebdbab8b6b6b6c0beb5b5b7bab9b8b9b9babbbcaa5771c8c8c9cdd3d2ccc9c6c5c6c1bfbebdb2b3bfbcbcbdbebebebebdbebdc0c2b3bac8bec0c5c7cbcecdccc9c8c6c7c5c5bab9c5c6c6c7c9c9c9c8c6c4c4c3c5c3c1bdafa8b4becac5c6cccfcccdcccdcfd1d1d3d4d3d2d2d1cecbc8c7c7c5c4c4c0b7b4b4bbc6cbbcb4b7cad5d2d0d0cdccc4bac6d8d9d8cec6c4d3d4c9c7c8bfb7aaa8aaaeb6bdb8b0acaed0e0ded4bdc3b7a8a7c7e3c9c7b8afb1c0c4c9c4b8afa0a1a4a6a8a8a29a9b9ca8dce4bbaeafa7a19ea1beb5b3a9a4999cbbb9b1a5a09b9d9d9d9c989593949695b5cfa4a0879097989396a198969398a1c0d1d2cfcf98969494918e909192919098b09a8f7b80888a8d96adbccbd8e1e8e9e8e8e8e98f8d8b8a88888a8c8c8782829491949da8b8cad9e3e8e9e9e8e7e6e6e6e6e6e68886858382828183828992a2c3d2dde5e9e9e8e7e6e5e5e5e5e5e5e5e6e6e6e6807f7f84909eb0c3d3e3dad1edeae7e6e6e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5a1b4c7d7e4ebeeedeae9dacce9e6e6e6e6e5e5e5e5e4e5e5e5e4e5e5e5e5e5e5ebecedecebe9e8e8e7e8dccbe9e6e6e6e5e6e5e5e4e4e4e4e4e5e6e6e7e7e6e6eaeaeae9e8e8e8e7e7e8ddcbe9e6e7daadc3e5e5e4e4e4e5e6e7e8e8e8e7e8e9e9e8e8e8e8e7e7e7e7e8decae9e7e7dcafc0e4e5e4e4e5e6e7e9eaeaebd3d9f0",
+        "mean": 187.652,
+        "contrast": 11.797,
+        "flat": 0.6319,
+        "flag": "단색(장면 없음?)",
+        "layout": "b4b1b1b3b4b2aeb1b3b6b4b7baafabaaacaba7a6a8a8abb0b1b0b2b5b7bbbdbab4b2b2b3b4b2b2b4b5b5b0b2b5b3aeb0afacabaeafacb0b5b4b4b9bdc1c4bebbb3b3b3b3b4b4b4b5b5b5b5b7b7b6b7b9b9b5b4b4b2b5b6b4b8bdc0bdbcbcbcbdb4b4b5b5b5b6b7b6b6b7babab9b9b9b9babab7b6b4b5b5b4b7babcbbbabcbec0bebdbcbcbcbcbcbcbbbcbbbab9b8b7b8b9b9b7b5b4b4b4b4b6b7b9babcbcbfbfc7c7c7c7c7c6c7c7c7c7c8c6c5c4c4c5c5c5c4c3c2c1c0c1c2c3c4c5c6c7c8c9c9c9c9c9c9cacccdcdcdcecececdcdcecfcecbc9c9c9c8c9cccdcecfcfcfd0d0cacac9c9c9cacacbcbcbcccecececfd0d0cfccc9c9cccbcdd2d4d4d2d2d3d4d5cbcac9c8c7c9c8c7c8c9c9c7cac9c7c8c8c4c4c6c4c7c9cacdd1d4d5d4d2d2d3c8c8c8c6c6c7c7c5c5c7c9c8cdc9c1c0c0bebbbcbcc0c5c5c6c9cccfd2d2d2d1cacbc8c5c3c3c3c3c1bfc1c2c3bfbebfbab9b6b5b5b8bcbfc1c4c6c7ccd2d3d2ccc9c4c2c2c2c2bebdbbbabab9b7b7bbb4b2b1b0b1b2b6bbbcbec0c1c4cad0d1c3c0bfc0c1c1c0bcbdbeb8b2b3b4b7b4b0aeadadaeaeb0b7bababbbcbdc0c5cabdbbbcbdbebfbeb9b9bcb3acadb2bcb4adadaaa8adb7b1b1b6b5b7b9babbbcbfbcbab9b9b9b9b6b4babaafadafaeaeaeaeaca9a7adcac5b2b0b0b1b5b7b8b9babab8b7b6b6b4b3b7bebaabb1bbadaaacacacaaa7a7b9c3baaeafb1b3b4b6b8b8b7b6b6b5b3b2b4babebaa8afb8abaaabaaaaaaa7a6a7adb5aeaab1b5b2b2b4b6b6b6b5b3b2b3b6b6b9b7a5a5a6a8b1b0aba9a9a6a4a4a4a5a7a4a8afb0afb0b3",
         "rgb": [
-          173.422,
-          205.6,
-          188.079
+          133.165,
+          207.994,
+          226.004
+        ],
+        "flatBorders": 0
+      },
+      "captain-front-0.jpg": {
+        "sha256": "b14d77492036fd53f0b9ead926c3b00ce07d90b4ed1a58ddf1c01d7f46f0be1c",
+        "width": 1666,
+        "height": 685,
+        "mean": 187.643,
+        "contrast": 11.782,
+        "flat": 0.6319,
+        "flag": "단색(장면 없음?)",
+        "layout": "b4b1b1b3b4b2aeb1b3b6b4b7baafabaaacaba7a6a8a8abb0b1b0b2b5b7bbbdbab4b2b2b3b4b2b2b4b5b5b0b2b5b3aeb0afacabaeafacb0b5b4b4b9bdc1c4bebbb3b3b3b3b4b4b4b5b5b5b5b7b7b6b7b9b9b5b4b4b2b5b6b4b8bdc0bdbcbcbcbdb4b4b5b5b5b6b7b6b6b7babab9b9b9b9babab7b6b4b5b5b4b7babcbbbabcbdc0bebdbcbcbcbcbcbcbbbcbbbab9b8b7b8b9b9b7b5b4b4b4b4b6b7b9babcbcbdbec7c7c7c7c7c6c7c7c7c7c8c6c5c4c4c5c5c5c4c3c2c1c0c1c2c3c4c5c6c7c7c8c9c9c9c9c9cacccdcdcdcecececdcdcecfcecbc9c9c9c8c9cccdcecfcfd0d0d0cacac9c9c9cacacbcbcbcccecececfd0d0cfccc9c9cccbcdd2d4d4d2d2d3d4d5cbc9c9c8c7c9c8c7c8c9c9c7cac9c7c8c8c4c4c6c4c7c9cacdd1d4d5d4d2d2d3c8c8c8c6c6c7c7c5c5c7c9c8cdc9c1c0c0bebbbcbcc0c5c5c6c9cccfd2d2d2d1cacbc8c5c3c3c3c3c1bfc1c2c3bfbebfbab9b6b5b5b8bcbfc1c4c6c7ccd2d3d2ccc9c4c2c2c2c2bebdbbbabab9b7b7bbb4b2b1b0b1b2b6bbbcbec0c1c4cad0d1c3c0bfc0c1c1c0bcbdbeb8b2b3b4b7b4b0aeadadaeaeb0b7bababbbcbdc0c5cabdbbbcbdbebfbeb9b9bcb3acadb2bcb4adadaaa8adb7b1b1b6b5b7b9babbbcbfbcbab9b9b9b9b6b4babaafadafaeaeaeaeaca9a7adcac5b2b0b0b1b5b7b8b9babab8b7b6b6b4b3b7bebaabb1bbadaaacacacaaa7a7b9c3baaeafb1b3b4b6b8b8b7b6b6b5b3b2b4babebaa8afb8abaaabaaaaaaa7a6a7adb5aeaab1b5b2b2b4b6b6b6b5b3b2b3b6b6b9b7a5a5a6a8b1b0aba9a9a6a4a4a4a5a7a4a8afb0afb0b3",
+        "rgb": [
+          133.154,
+          207.986,
+          225.999
         ],
         "flatBorders": 0
       }
     },
-    "uniqueImages": 2,
+    "uniqueImages": 3,
     "compared": 0,
-    "flags": 0,
-    "findings": []
+    "flags": 3,
+    "findings": [
+      {
+        "kind": "PIXEL_ANOMALY",
+        "label": "captain-front",
+        "flag": "단색(장면 없음?)",
+        "mean": 187.643,
+        "contrast": 11.782,
+        "semantic": "UNVERIFIED"
+      },
+      {
+        "kind": "PIXEL_ANOMALY",
+        "label": "captain-closeup",
+        "flag": "단색(장면 없음?)",
+        "mean": 187.652,
+        "contrast": 11.797,
+        "semantic": "UNVERIFIED"
+      },
+      {
+        "kind": "PIXEL_ANOMALY",
+        "label": "captain-back",
+        "flag": "단색(장면 없음?)",
+        "mean": 187.651,
+        "contrast": 11.799,
+        "semantic": "UNVERIFIED"
+      }
+    ]
   }
 }
