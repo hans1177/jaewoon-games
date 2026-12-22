@@ -1,55 +1,48 @@
 {
-  "runId": "50943883131",
+  "runId": "50959772700",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "e96a804d07b8eccf8498655c91eaa222c1e4852c",
+  "sourceRevision": "77fb1c2a202fe01b1aa110e61e3ad5ff51d910d7",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50943883131",
+    "name": "studio-frames-50959772700",
     "retentionDays": 1,
-    "runId": "50943883131"
+    "runId": "50959772700"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "fa349a2dcf572bd0cff527d6968598d1d22d6b4c",
+  "mainShaAtArchive": "61763e1c45d241e6cf2a70207ee451f855865b18",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 17,
-    "completedSteps": 9,
-    "plannedClicks": 1,
+    "plannedSteps": 27,
+    "completedSteps": 27,
+    "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
-    "capturedFrames": 2,
-    "abortedEarly": true
+    "plannedFrames": 10,
+    "capturedFrames": 10,
+    "abortedEarly": false
   },
-  "errors": [
-    "step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] :285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:66: FIELD_LOW_POLY_VARIANT_MISSING | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
+    "groups": [],
+    "failedSteps": 0,
+    "continuedFailures": 0,
+    "remainingSteps": 0,
+    "consoleErrors": [
       {
-        "signature": "FIELD_LOW_POLY_VARIANT_MISSING",
-        "count": 1,
-        "steps": [
-          8
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://76692424704466 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://105275408923962 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://102059445789027 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://80460652490890 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://133259950638584 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://130774719561891 failed due to: HTTP 403 (Forbidden) ContentId: rbx"
       }
     ],
-    "failedSteps": 1,
-    "continuedFailures": 0,
-    "remainingSteps": 8,
-    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "e96a804d07b8eccf8498655c91eaa222c1e4852c",
+    "sourceRevision": "77fb1c2a202fe01b1aa110e61e3ad5ff51d910d7",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -433,23 +426,21 @@
     },
     {
       "step": 4,
-      "type": "capture",
-      "name": "f0_environment",
-      "status": "PASS",
-      "screenshots": [
-        "f0_environment-0.jpg"
-      ]
-    },
-    {
-      "step": 5,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 6,
+      "step": 5,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -457,134 +448,372 @@
     {
       "step": 7,
       "type": "capture",
-      "name": "f1_start",
+      "name": "dance-hornpipe",
       "status": "PASS",
       "screenshots": [
-        "f1_start-0.jpg"
+        "dance-hornpipe-0.jpg",
+        "dance-hornpipe-b-0.jpg"
       ]
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
-    },
-    {
-      "step": 9,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 10,
+      "step": 9,
       "type": "capture",
-      "name": "f2_later",
-      "status": "NOT_RUN",
+      "name": "dance-hornpipe-b",
+      "status": "PASS",
+      "screenshots": [
+        "dance-hornpipe-b-0.jpg"
+      ]
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "dance-flamenco",
+      "status": "PASS",
+      "screenshots": [
+        "dance-flamenco-0.jpg",
+        "dance-flamenco-b-0.jpg"
+      ]
     },
     {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "click_from_luau",
-      "name": "field_ultimate",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "dance-flamenco-b",
+      "status": "PASS",
+      "screenshots": [
+        "dance-flamenco-b-0.jpg"
+      ]
     },
     {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "dance-sema",
+      "status": "PASS",
+      "screenshots": [
+        "dance-sema-0.jpg",
+        "dance-sema-b-0.jpg"
+      ]
     },
     {
       "step": 16,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
       "type": "capture",
-      "name": "f3_single_support",
-      "status": "NOT_RUN",
+      "name": "dance-sema-b",
+      "status": "PASS",
+      "screenshots": [
+        "dance-sema-b-0.jpg"
+      ]
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "dance-bon",
+      "status": "PASS",
+      "screenshots": [
+        "dance-bon-0.jpg",
+        "dance-bon-b-0.jpg"
+      ]
+    },
+    {
+      "step": 20,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "capture",
+      "name": "dance-bon-b",
+      "status": "PASS",
+      "screenshots": [
+        "dance-bon-b-0.jpg"
+      ]
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "capture",
+      "name": "dance-cheer",
+      "status": "PASS",
+      "screenshots": [
+        "dance-cheer-0.jpg",
+        "dance-cheer-b-0.jpg"
+      ]
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "dance-cheer-b",
+      "status": "PASS",
+      "screenshots": [
+        "dance-cheer-b-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "f0_environment-0.jpg",
-      "sha256": "2897394ca1a26254287e6da2e8fdc9e2b94155984f12245a05737476392f03d0",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-bon-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50938512298",
-        "name": "f0_environment-0.jpg",
-        "sha256": "d15469698a82b7b8b6241c916edad334220cb088c648cf59da89b07adfec11a7",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938512298"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50943883131"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
     },
     {
-      "name": "f1_start-0.jpg",
-      "sha256": "c87ad41190eadca2859b0e78ec78d7a30da8bf248c8e207b32f523a547ec690c",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-bon-b-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50938512298",
-        "name": "f1_start-0.jpg",
-        "sha256": "5e2ed6bdf6033fcfe0a8515fa5fe955b61378247699365f01c5693ff025e51a8",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938512298"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50943883131"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
+    },
+    {
+      "name": "dance-cheer-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
+    },
+    {
+      "name": "dance-cheer-b-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
+    },
+    {
+      "name": "dance-flamenco-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
+    },
+    {
+      "name": "dance-flamenco-b-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
+    },
+    {
+      "name": "dance-hornpipe-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
+    },
+    {
+      "name": "dance-hornpipe-b-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
+    },
+    {
+      "name": "dance-sema-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
+    },
+    {
+      "name": "dance-sema-b-0.jpg",
+      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959772700"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 10,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [],
+    "duplicateGroups": [
+      {
+        "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
+        "names": [
+          "dance-bon-0.jpg",
+          "dance-bon-b-0.jpg",
+          "dance-cheer-0.jpg",
+          "dance-cheer-b-0.jpg",
+          "dance-flamenco-0.jpg",
+          "dance-flamenco-b-0.jpg",
+          "dance-hornpipe-0.jpg",
+          "dance-hornpipe-b-0.jpg",
+          "dance-sema-0.jpg",
+          "dance-sema-b-0.jpg"
+        ],
+        "scenes": [],
+        "conflicting": false
+      }
+    ],
     "images": [
       {
-        "name": "f0_environment-0.jpg",
-        "bytes": 273938,
+        "name": "dance-bon-0.jpg",
+        "bytes": 153986,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "f1_start-0.jpg",
-        "bytes": 297580,
+        "name": "dance-bon-b-0.jpg",
+        "bytes": 153986,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-cheer-0.jpg",
+        "bytes": 153986,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-cheer-b-0.jpg",
+        "bytes": 153986,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-flamenco-0.jpg",
+        "bytes": 153986,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-flamenco-b-0.jpg",
+        "bytes": 153986,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-hornpipe-0.jpg",
+        "bytes": 153986,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-hornpipe-b-0.jpg",
+        "bytes": 153986,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-sema-0.jpg",
+        "bytes": 153986,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-sema-b-0.jpg",
+        "bytes": 153986,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -593,5 +822,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50938512298"
+  "previousRunId": "50948678293"
 }
