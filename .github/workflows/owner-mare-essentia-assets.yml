@@ -40,7 +40,7 @@ on:
         description: 'Universe ID (사용 권한을 줄 체험)'
         type: string
         required: false
-        default: '10775310508'
+        default: '10792605775'
       studio_regrant:
         description: '실제 Studio 실패 보고서의 미디어만 권한 재검증(원본 재업로드 금지)'
         type: boolean
@@ -806,7 +806,7 @@ jobs:
           path: ${{ runner.temp }}/mare-resident-complete
           key: ${{ steps.resident_inputs.outputs.key }}
   register:
-    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) && (inputs.card_receipt_recovery != true || (github.event_name == 'workflow_dispatch' && github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.actor == 'hans1177' && github.triggering_actor == 'hans1177' && inputs.universe_id == '10775310508' && inputs.scheduled_recovery != true && inputs.animal_preview != true && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) && (inputs.card_receipt_recovery != true || (github.event_name == 'workflow_dispatch' && github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.actor == 'hans1177' && github.triggering_actor == 'hans1177' && inputs.universe_id == '10792605775' && inputs.scheduled_recovery != true && inputs.animal_preview != true && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
@@ -2436,7 +2436,7 @@ jobs:
             git fetch --no-tags --depth=1 origin refs/heads/mare-essentia-studio-frames
             if [[ -n "$STUDIO_REGRANT_RUN" ]]; then
               [[ "$STUDIO_REGRANT_RUN" =~ ^[1-9][0-9]{4,14}$ ]] || exit 1
-              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$MARE_UNIVERSE_ID" == 10775310508 ]] || exit 1
+              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$MARE_UNIVERSE_ID" == 10792605775 ]] || exit 1
               archive="$(git rev-parse FETCH_HEAD)"
               # [중복 재등록 방지] 최신 정밀검사 이력이 더 있으면 과거 실패를 재업로드 근거로 쓰지 않는다.
               # 소스 변경으로 최신 포인터가 보존된 회차도 index.runs에 남으므로 포인터 대신 실제 회차 번호를 비교한다.
@@ -3318,7 +3318,7 @@ jobs:
         if: ${{ (env.MARE_CARD_ART_FAST != 'true' || env.MARE_CARD_RECEIPT_PRIORITY == 'true') && (success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))) }}
         env:
           GH_TOKEN: ${{ github.token }}
-          MARE_PUBLISH_UNIVERSE: ${{ inputs.universe_id || '10775310508' }}
+          MARE_PUBLISH_UNIVERSE: ${{ inputs.universe_id || '10792605775' }}
         run: |
           set -euo pipefail
           gh workflow run owner-mare-essentia-direct-publish.yml --ref main -f universe_id="$MARE_PUBLISH_UNIVERSE"

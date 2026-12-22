@@ -298,7 +298,7 @@ test('mare story/event audio uses verified CC0 parents and decodable game-specif
   // Roblox 기등록 원본은 복구 원장의 ID·출처·사용 승인 검증을 거친 뒤에만 재인코딩 대상에서 뺀다.
   const audioDir=path.join(root,'roblox-games/mare-essentia/audio');
   const receipts=JSON.parse(fs.readFileSync(path.join(audioDir,'uploaded.json'),'utf8'));
-  const recovered=readRecoveredMareAudio(audioDir,manifest.tracks,receipts,'10775310508');
+  const recovered=readRecoveredMareAudio(audioDir,manifest.tracks,receipts,'10792605775');
   const ownerCount=manifest.tracks.filter(x=>x.source==='OWNER_ORIGINAL_COMPOSITION').length;
   const report=run.stdout.match(/^AUDIO_CC0_PREFLIGHT_OK (\d+)\s*$/m);
   assert.equal(Number(report?.[1]),cc0Count-recovered.size+ownerCount,'decoded scope must equal the licensed manifest minus already-proven live IDs');

@@ -1,6 +1,6 @@
 -- Scoped Seville V37 starter outfit for the verified Roblox experience. Existing game apparel is the fallback.
 local RunService = game:GetService("RunService")
-if not RunService:IsStudio() and not (game.GameId == 10775310508 and game.PlaceId == 73607605986189) then return end
+if not RunService:IsStudio() and not (game.GameId == 10792605775 and game.PlaceId == 108052534952504) then return end
 local Skin = require(game:GetService("ReplicatedStorage").Shared.CaptainGarmentSkin)
 local rest = {
  Head = CFrame.new(-4.294514670429428e-05, 1.5612288748999998, -0.015792727500000003),

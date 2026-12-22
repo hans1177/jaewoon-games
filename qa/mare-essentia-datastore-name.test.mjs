@@ -1018,8 +1018,8 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   const upload=readText('tools/mare-audio-upload.mjs');
   const receipts=JSON.parse(readText('roblox-games/mare-essentia/audio/uploaded.json'));
   const audioIds=read('ReplicatedStorage/Shared/AudioIds.luau');
-  assert.ok(upload.includes("process.env.MARE_UNIVERSE_ID||'10775310508'"));
-  assert.ok(upload.includes("if(universeId!=='10775310508')"));
+  assert.ok(upload.includes("process.env.MARE_UNIVERSE_ID||'10792605775'"));
+  assert.ok(upload.includes("if(universeId!=='10792605775')"));
   assert.ok(upload.includes('if(rec.granted!==true||rec.grantedUniverseId!==universeId)'));
   assert.ok(upload.includes('grant.successAssetIds.some(id=>String(id)===String(rec.assetId))'));
   assert.ok(upload.includes('(!Array.isArray(grant.errors)||grant.errors.length===0)'), '부분 오류가 있는 승인 응답은 차단');
@@ -1051,7 +1051,7 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
     assert.equal(track.sourceSha256,row.sourceSha256);
     assert.equal(track.sourceUrl,row.sourceUrl);
     assert.equal(row.assetType,'Audio');
-    assert.equal(row.grantedUniverseId,'10775310508');
+    assert.equal(row.grantedUniverseId,'10792605775');
     assert.match(row.assetId,/^[1-9][0-9]*$/);
     assert.ok(!recoveredNames.has(row.name) && !recoveredIds.has(row.assetId),'복구 기록 중복 차단');
     assert.ok(!Object.hasOwn(receipts,row.name) || receipts[row.name].assetId===row.assetId,'기존 등록 ID와 충돌 차단');
