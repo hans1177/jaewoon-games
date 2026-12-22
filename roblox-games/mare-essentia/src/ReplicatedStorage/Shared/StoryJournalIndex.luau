@@ -5,7 +5,7 @@ local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local RouenOrchard = require(script.Parent.RouenOrchardJournal)
 local TavernRecipes = require(script.Parent.TavernRecipeCards)
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
-local rank={active=1,available=2,clue=3,done=4}
+local rank={active=1,available=2,clue=3,done=4,reference=5}
 function J.project(lat,lon)
 	-- Logical position only. Never map this uncorrected coordinate onto an illustrated shore.
 	return (31+(lon+180)*1522/360)/1587,(98+(80.6-lat)*822/145.4)/991
@@ -202,13 +202,14 @@ function J.collect(ctx,view)
 		if used[row.key] or #row.nodes==0 then return end
 		used[row.key]=true
 		local unique,done,by={}, {}, {}
-		local firstLive, firstOpen, firstClue, lastDone
+		local firstLive, firstOpen, firstClue, lastDone, firstReference
 		for _, n in row.nodes do
 			by[n.id]=n; unique[n.index]=true
 			if n.status=="done" then done[n.index]=true; lastDone=n
 			elseif n.status=="active" and not firstLive then firstLive=n
 			elseif n.status=="available" and not firstOpen then firstOpen=n
-			elseif n.status=="clue" and not firstClue then firstClue=n end
+			elseif n.status=="clue" and not firstClue then firstClue=n
+			elseif n.status=="reference" and not firstReference then firstReference=n end
 			-- No real/preview reward until it is actually earned or owned at an observed story node.
 			if n.status=="done" then
 				n.knowledge=if n.knowledge and known[n.knowledge] then n.knowledge else nil
@@ -231,11 +232,11 @@ function J.collect(ctx,view)
 			if n.suffix and n.status~="clue" then row.shownBranches[n.index]=(row.shownBranches[n.index] or 0)+1 end
 		end
 		local complete=row.complete==true or total>0 and nDone==total
-		row.status=if complete then "done" elseif firstLive then "active" elseif firstOpen then "available" else "clue"
-		row.next=if complete then lastDone or row.nodes[#row.nodes] else firstLive or firstOpen or firstClue or row.nodes[1]
+		row.status=if complete then "done" elseif firstLive then "active" elseif firstOpen then "available" elseif firstClue then "clue" elseif firstReference then "reference" else "clue"
+		row.next=if complete then lastDone or row.nodes[#row.nodes] else firstLive or firstOpen or firstClue or firstReference or row.nodes[1]
 		row.byId,row.edges,row.total,row.progress=by,row.edges or linear(row.nodes),total,nDone
 		local actionPort=row.next.fromPortId or row.next.portId
-		row.here=actionPort~=nil and here==actionPort and row.next.status~="clue"
+		row.here=actionPort~=nil and here==actionPort and row.next.status~="clue" and row.next.status~="reference"
 		table.insert(out,row)
 	end
 
@@ -557,10 +558,41 @@ function J.collect(ctx,view)
 	local history=view.history or {}
 	local function historical(e,live)
 		if not (e and e.id) then return end
-		local n=node(e.id,1,e.title,normalPort(ctx,e.portId),if live then "active" else "done",e.text)
+		local n=node(e.id,1,e.title,normalPort(ctx,e.portId),if live then "active" elseif type(e.choiceIndex)=="number" and e.choiceIndex>0 then "done" else "reference",e.text)
 		if type(e.text)=="string" and e.text~="" then n.recordedNarrative={prose={e.text},lines={}} end
-		if e.id=="great_fire" and e.choiceIndex==1 then n.knowledge="arch_baroque" end
-		add({key="history:"..e.id,id=e.id,name=e.title,region=e.region or "shared",category="history",nodes={n},teaser=e.text,openKind="history",historical=e})
+		local ns={n}
+		-- The funding branch only links the already-owned history card.
+		-- Reading the historical record is not another quest or reward.
+		if not live and e.id=="great_fire" and e.choiceIndex==1 then
+			local ownedCard=known["arch_baroque"]==true
+			local prose=if ownedCard then "재건 기금 선택 기록에 연결된 바로크 건축 지식은 이미 내 백과에 있어요. 기존 카드에서 건축 기록을 읽을 수 있어요."
+				else "재건 기금 선택 기록은 남아 있지만 바로크 건축의 실제 보유 기록은 확인되지 않아요. 백과의 기존 발견 경로를 확인하세요."
+			local card=node("great_fire:rebuild-register",2,"재건 장부와 바로크 건축","london",if ownedCard then "done" else "reference",prose)
+			card.knowledge=if ownedCard then "arch_baroque" else nil
+			card.recordedNarrative={prose={prose},lines={}}
+			table.insert(ns,card)
+		end
+		-- The recorded historic choice is the entry step, not a new grant.
+		-- Only actual server quest statuses represent the two follow-ups.
+		local followup=not live and e.id=="great_fire" and e.choiceIndex==2
+		if followup then
+			for i,id in {"q_great_fire_timber_london","q_great_fire_iron_london"} do
+				local quest=ctx.Quests.ById[id]
+				if quest then
+					local nextNode=questNode(ctx,A,view,quest,i+1)
+					local status,record=A.questStatus(view,id,quest)
+					local passage=record and (if status=="done" then record.ending else record.story)
+					if record and status~="done" and type(record.progress)=="number" and type(record.amount)=="number" then
+						nextNode.goal=quest.summary.." · "..tostring(record.progress).."/"..tostring(record.amount)
+					end
+					if nextNode.status~="clue" and type(passage)=="string" and passage~="" then
+						nextNode.recordedNarrative={prose={passage},lines={}}
+					end
+					table.insert(ns,nextNode)
+				end
+			end
+		end
+		add({key="history:"..e.id,id=e.id,name=e.title,region=e.region or "shared",category="history",nodes=ns,teaser=e.text,openKind="history",historical=e,historyFollowup=followup})
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end

@@ -274,6 +274,12 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if quest.historyChoice then
+			local choice=quest.historyChoice
+			if not state.history or not state.history.seen or state.history.seen[choice.eventId]~=choice.index then
+				return false,"먼저 해당 역사 사건에서 이야기에 맞는 선택을 기록하세요"
+			end
+		end
 		if isPortugal(quest) and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			-- Normal port availability only: no new historical-year or investment lock.
 			local year = S.State.year(state)

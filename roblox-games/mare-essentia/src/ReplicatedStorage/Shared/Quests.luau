@@ -33,6 +33,7 @@ export type Quest = {
 	discoveryClue: {cardId: string, siteId: string}?,
 	courtLetter: { legacyId: string, fame: number, investment: number, observation: string }?, -- real sealed letter and first field action
 	storyEventAfter: string?, -- 실제 도시 장면 선택 기록에서 열리는 의뢰
+	historyChoice: {eventId: string, index: number}?, -- 실제 저장된 역사 사건의 선택 번호
 	fieldGuard: string?, -- 해당 이야기에서만 사용되는 기존 현장 두목 외형
 	fieldWarRescue: { siteId: string, routeId: string }?, -- 선택 지상 구조, 함대전과 별도
 	fieldBossRoom: string?, -- 이 이야기 현장에서만 열리는 별도 전투 공간
@@ -91,6 +92,20 @@ local Quests: { Quest } = {
 		summary="잃어버린 해도 · 폼페이 발굴지의 서재를 확인", story="비탈에서 주운 돌과 같은 색 재가 서재 입구에 흩어져 있었다. 화산재 거상이 발굴대장을 가로막고 있다. 배보다 먼저 세 조각의 주인이 누구였는지 묻고 싶어졌다.",
 		problem="화산재 거상이 지도 조각이 나온 집 서재의 기록을 막는다.", result="발굴대장과 벽화를 대조한다. 조각이 나온 집을 발굴 책임자 앞에서 가리킬 수 있게 된다.",
 		speaker="발굴 책임자", strand="history", amount=1, rewardCoins=0, rewardFame=0, rewardXp=0 },
+	-- Great Fire is historical context; these two small follow-up commissions
+	-- are fictional player participation and do not change the event outcome.
+	{ id = "q_great_fire_timber_london", name = "재건 장부의 빈칸", kind = "deliver", portId = "london", goodId = "timber",
+		historyChoice = {eventId="great_fire",index=2}, strand="history", amount=6,
+		summary="런던에 작업용 목재 6개 납품",
+		story="템스 강가의 가상 인물, 장부 담당 엘리자베스가 붉은 밀랍이 묻은 인수표를 내민다. ‘지금 필요한 건 집을 예전처럼 짓자는 약속이 아니에요. 작업대와 임시 지지대를 만들 목재부터 실제로 받아야 해요.’",
+		result="목재 여섯 묶음이 장부에 올랐다. 엘리자베스는 ‘임시 작업용’이라고 분명히 적고, 모자란 철제 작업 도구의 새 인수표를 건넸다.",
+		speaker="엘리자베스", speakerRole="재건 장부 담당", rewardCoins=240, rewardFame=6, rewardCareer="trade", rewardXp=45 },
+	{ id = "q_great_fire_iron_london", name = "수리공의 마지막 인수표", kind = "deliver", portId = "london", goodId = "iron",
+		historyChoice = {eventId="great_fire",index=2}, after="q_great_fire_timber_london", strand="history", amount=4,
+		summary="런던에 작업용 철 4개 납품",
+		story="임시 작업대 곁의 수리공 토머스는 종이에 필요한 철물과 이미 받은 목재를 따로 적었다. ‘명단을 합쳐서는 누가 무엇을 받았는지 알 수 없어요. 이번 화물은 철 네 꾸러미면 됩니다.’",
+		result="토머스는 철 네 꾸러미를 받아 두 번째 인수표에 서명했다. 엘리자베스는 두 장을 한 묶음으로 보관하고, 실제 재건이 끝났다는 말 대신 오늘 공급한 물품만 남겼다.",
+		speaker="토머스", speakerRole="수리공", rewardCoins=320, rewardFame=8, rewardCareer="trade", rewardXp=50 },
 	{ id = "q_first_trade", name = "첫 납품", summary = "양모 5개를 암스테르담에 납품", kind = "deliver",
 		goodId = "wool", portId = "amsterdam", amount = 5, rewardCoins = 150, rewardFame = 5, rewardCareer = "trade", rewardXp = 40 },
 	{ id = "q_spices", name = "향신료 주문", summary = "향신료 5개를 런던에 납품", kind = "deliver",
