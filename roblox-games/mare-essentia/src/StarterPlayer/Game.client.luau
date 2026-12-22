@@ -13098,9 +13098,21 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 							render()
 						end })
 					end
-					table.insert(buttons, { text = "가공", color = COLORS.blue, onClick = function()
-						call("WorkshopProcess", { recipeId = recipe.id, inputId = selected.inputId, extraId = selected.extraId })
-					end })
+					local maxBatch = selected.maxBatch
+					if maxBatch == 0 then
+						line ..= " · 가공비 부족"
+					else
+						table.insert(buttons, { text = "1개 가공", color = COLORS.blue, onClick = function()
+							call("WorkshopProcess", { recipeId = recipe.id, inputId = selected.inputId, extraId = selected.extraId })
+						end })
+						if maxBatch and maxBatch > 1 then
+							table.insert(buttons, { text = string.format("%d개 · %d코인", maxBatch, maxBatch * recipe.fee),
+								color = COLORS.blue, onClick = function()
+									call("WorkshopProcess", { recipeId = recipe.id, inputId = selected.inputId,
+										extraId = selected.extraId, batch = maxBatch })
+								end })
+						end
+					end
 				else line ..= " · 화물 재료 부족" end
 			elseif recipe.researchAction then
 				line ..= " · 이 항구 연구 필요"
