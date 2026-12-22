@@ -158,6 +158,7 @@ jobs:
             tools/vibe_mesh_audit.py
             assets/native-authoring/build-game-visual.py
             roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit-manifest.json
             roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned
@@ -234,7 +235,7 @@ jobs:
           import base64,hashlib,json,os,re,subprocess,sys,time
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/devloop').resolve()))
-          from dropbox_inbox import Dropbox,MODEL_KINDS,MAX_MODEL,MAX_PROOF,read_listed_bytes,model_container_problem,check_model_proof
+          from dropbox_inbox import Dropbox,MODEL_KINDS,MAX_MODEL,MAX_PROOF,read_listed_bytes,model_container_problem,check_model_proof,dropbox_hash
           root=Path(os.environ['WARDROBE_PRIVATE'])
           automatic=os.environ.get('MARE_ASSET_AUTO')=='true' and not os.environ.get('MARE_ASSET_PREPARE')
           db=Dropbox()
@@ -246,6 +247,89 @@ jobs:
             for center in ('inbox/'+kind,'inbox-hold/'+kind,kind.lower()):
               model=public_root+'/'+center+'/'+fn
               if {model,model+'.license.json'}<=public_paths:yield model
+
+          # Reuse the checkout's read token only for this repository and the existing
+          # prepare receipts. Public Git originals do not require a duplicate Dropbox upload.
+          git_env={k:v for k,v in os.environ.items() if k in ('PATH','HOME','LANG','LC_ALL')}
+          origin=subprocess.check_output(['git','remote','get-url','origin'],env=git_env,text=True,timeout=15).strip()
+          if origin not in ('https://github.com/hans1177/jaewoon-games','https://github.com/hans1177/jaewoon-games.git'):
+            raise ValueError('MARE_ASSET_CHECKOUT_ORIGIN')
+          token=os.environ['WARDROBE_GITHUB_READ_TOKEN']
+          raw_auth='x-access-token:'+token
+          git_env.update(GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.'+origin+'.extraheader',
+            GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+base64.b64encode(raw_auth.encode()).decode())
+
+          def sizing_tree(directory):
+            if not any(path.startswith(directory+'/') for path in public_paths): return {}
+            oid=subprocess.check_output(['git','rev-parse','HEAD:'+directory],env=git_env,text=True,timeout=15).strip()
+            if not re.fullmatch(r'[a-f0-9]{40}',oid): raise ValueError('MARE_ASSET_PUBLIC_TREE')
+            metadata=json.loads(subprocess.check_output(['gh','api','repos/hans1177/jaewoon-games/git/trees/'+oid],
+                                                         env={**git_env,'GH_TOKEN':token},timeout=20))
+            if metadata.get('sha')!=oid or metadata.get('truncated'): raise ValueError('MARE_ASSET_PUBLIC_TREE')
+            return {row['path']:row for row in metadata['tree']
+                    if row.get('type')=='blob' and row.get('mode')=='100644'
+                    and type(row.get('size')) is int and re.fullmatch(r'[a-f0-9]{40}',row.get('sha',''))}
+
+          def exact_git_bytes(row,maximum):
+            if not 0<row['size']<=maximum: raise ValueError('MARE_ASSET_PUBLIC_SIZE')
+            raw=subprocess.check_output(['git','cat-file','blob',row['sha']],env=git_env,timeout=25)
+            if len(raw)!=row['size'] or hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()!=row['sha']:
+              raise ValueError('MARE_ASSET_PUBLIC_BLOB')
+            return raw
+
+          git_sources={}
+          def select_public_originals(listing):
+            game=Path(public_root).parent
+            active=json.loads((game/'assets-registered.json').read_text(encoding='utf-8'))['assets']
+            bindings=(game/'src/ReplicatedStorage/Shared/AssetIds.luau').read_text(encoding='utf-8')
+            safety=json.loads(Path('company-learning/platform-release-roadmap.json').read_text(encoding='utf-8'))['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']
+            if safety.get('enabled') is not True: return
+            deny_paths={x for row in safety['blockedAssets'] for x in (row.get('sourcePaths') or [])}
+            deny_hashes={x for row in safety['blockedAssets'] for x in (row.get('sha256') or [])}
+            dropbox_keys=set()
+            for path,item in listing.items():
+              m=re.fullmatch(r'/Vibe2Transfer/inbox/(?:_done/)?(Cargo|Relics)/([a-z0-9][a-z0-9_-]{1,60})\.glb',item['path_display'])
+              if m and path+'.license.json' in listing:dropbox_keys.add(m[1]+'/'+m[2])
+            for kind in ('Cargo','Relics'):
+              prepared=0; examined=0
+              for center in (kind.lower(),'inbox/'+kind):
+                folder=public_root+'/'+center
+                entries=sizing_tree(folder)
+                for fn,model in sorted(entries.items()):
+                  match=re.fullmatch(r'([a-z0-9][a-z0-9_-]{1,60})\.glb',fn)
+                  if not match: continue
+                  name=match[1]; key=kind+'/'+name; source=folder+'/'+fn
+                  sidecar=entries.get(fn+'.license.json')
+                  hold=public_root+'/inbox-hold/'+kind+'/'+fn
+                  if (not sidecar or not 28<=model['size']<=MAX_MODEL or not 0<sidecar['size']<=MAX_PROOF
+                      or key in active or ('["'+key+'"]') in bindings or key in dropbox_keys or key in git_sources
+                      # A held model is excluded; the required tracked trusted receipt is not a held model.
+                      or hold in public_paths or hold+'.license.json' not in public_paths or source in deny_paths
+                      or name.startswith(('weapon-','weapon_')) or name in {'wine','rum','p_wine','p_vintage_wine','p_sugar_rum','p_gunpowder'}):
+                    continue
+                  if examined>=12 or prepared>=2:break
+                  examined+=1
+                  try:
+                    receipt=exact_git_bytes(sidecar,MAX_PROOF)
+                    declared=json.loads(receipt)
+                    if (not isinstance(declared,dict) or declared.get('license')!='CC0-1.0'
+                        or declared.get('redistributionAllowed') is False
+                        or declared.get('intakeMode')=='PRIVATE_ARCHIVE_ONLY'
+                        or declared.get('registrationApproved') is False
+                        or any(re.search(r'HOLD|BLOCKED|REJECTED|SANCTION|UNSAFE|PENDING',str(declared.get(field,'')),re.I)
+                               for field in ('status','registration','registrationStatus','reviewStatus','holdReason'))):continue
+                    raw=exact_git_bytes(model,MAX_MODEL)
+                    digest=hashlib.sha256(raw).hexdigest()
+                    if digest in deny_hashes: continue
+                    identity=hashlib.sha256(('PUBLIC-ACTIONS-v1|'+key+'|'+dropbox_hash(raw)+'|'+dropbox_hash(receipt)).encode()).hexdigest()
+                    if 'asset-prepare-'+identity+'-candidate-receipt.json' in receipts:continue
+                    git_sources[key]=(raw,digest,receipt,hashlib.sha256(receipt).hexdigest())
+                    prepared+=1
+                    yield {'key':key,'operation':'AUTO','_identity':identity,'_gitSource':source},len(raw)
+                  except (ValueError, subprocess.SubprocessError):
+                    print('MARE_ASSET_PUBLIC_SOURCE_SKIPPED',key,flush=True)
+                if examined>=12 or prepared>=2:break
+
           if automatic:
             listing={v['path_display'].lower():v for v in db.list() if isinstance(v.get('path_display'),str)}
             # 기존 비공개 반환 영수증을 그대로 활용한다. 새 큐/장부를 만들지 않는다.
@@ -260,6 +344,14 @@ jobs:
             except RuntimeError as e:
               if str(e)!='DROPBOX_HTTP_409_PATH_NOT_FOUND':raise
             req=[];keys=set();total_listed=0
+            try:
+              for item,size in select_public_originals(listing):
+                if total_listed+size>512*1024*1024:continue
+                req.append(item);keys.add(item['key']);total_listed+=size
+            except (ValueError,KeyError,subprocess.SubprocessError):
+              # Do not let an unavailable public metadata tree disable the existing Dropbox lane.
+              print('MARE_ASSET_PUBLIC_DISCOVERY_DEFERRED',flush=True)
+            print('MARE_ASSET_PUBLIC_GIT_CANDIDATES='+str(len(req)),flush=True)
             for path,v in sorted(listing.items(),key=lambda kv:(0 if '/animals/' in kv[0] else 1,kv[0])):
               m=re.fullmatch(r'/Vibe2Transfer/inbox/(?:_done/)?([A-Za-z]+)/([a-z0-9][a-z0-9_-]{1,60})\.glb',v['path_display'])
               if not m or m[1] not in MODEL_KINDS:continue
@@ -280,7 +372,7 @@ jobs:
           if not isinstance(req,list) or not (0 if automatic else 1)<=len(req)<=60: raise ValueError('MARE_ASSET_BATCH_SIZE')
           seen=set();jobs=[];expanded_count=0
           for item in req:
-            allowed={'key','operation','eaveRatio','riseScale'}|({'_identity','_remote','_modelHash','_proofHash'} if automatic else set())
+            allowed={'key','operation','eaveRatio','riseScale'}|({'_identity','_remote','_modelHash','_proofHash','_gitSource'} if automatic else set())
             if not isinstance(item,dict) or set(item)-allowed: raise ValueError('MARE_ASSET_REQUEST_FIELDS')
             key=item.get('key','');op=item.get('operation','AUTO')
             if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z]+/[a-z0-9][a-z0-9_-]{1,60}',key) or key in seen: raise ValueError('MARE_ASSET_KEY')
@@ -307,13 +399,17 @@ jobs:
             next_index+=12 if op=='BUILDING_VARIANTS' else 1
             try:
               fn=name+'.glb'
-              remote=item.get('_remote') or '/Vibe2Transfer/inbox/'+item['key']+'.glb'
-              try: raw,sha=fetch(remote,MAX_MODEL,item.get('_modelHash'))
-              except RuntimeError as exc:
-                if automatic or str(exc)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
-                remote='/Vibe2Transfer/inbox/_done/'+item['key']+'.glb'
-                raw,sha=fetch(remote,MAX_MODEL)
-              receipt,receipt_sha=fetch(remote+'.license.json',MAX_PROOF,item.get('_proofHash'))
+              if item.get('_gitSource'):
+                if not automatic or (item['_gitSource'] not in public_pairs(kind,fn)): raise ValueError('MARE_ASSET_PUBLIC_PROVENANCE_REQUIRED')
+                raw,sha,receipt,receipt_sha=git_sources.pop(item['key'])
+              else:
+                remote=item.get('_remote') or '/Vibe2Transfer/inbox/'+item['key']+'.glb'
+                try: raw,sha=fetch(remote,MAX_MODEL,item.get('_modelHash'))
+                except RuntimeError as exc:
+                  if automatic or str(exc)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
+                  remote='/Vibe2Transfer/inbox/_done/'+item['key']+'.glb'
+                  raw,sha=fetch(remote,MAX_MODEL)
+                receipt,receipt_sha=fetch(remote+'.license.json',MAX_PROOF,item.get('_proofHash'))
               total+=len(raw)*(12 if op=='BUILDING_VARIANTS' else 1)
               if total>512*1024*1024: raise ValueError('MARE_ASSET_BATCH_BYTES')
               if model_container_problem(fn,raw): raise ValueError('MARE_ASSET_CONTAINER')
@@ -327,15 +423,6 @@ jobs:
                 if not re.fullmatch(r'roblox-games/mare-essentia/assets/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.glb',parent): raise ValueError('MARE_ASSET_PARENT_PATH')
                 paths.append(parent)
               if len(paths)>33: raise ValueError('MARE_ASSET_PARENT_LIMIT')
-              # Checkout never persists credentials. Allow just this repo's lazy
-              # blob fetch to use the job's existing contents:read token.
-              git_env={k:v for k,v in os.environ.items() if k in ('PATH','HOME','LANG','LC_ALL')}
-              origin=subprocess.check_output(['git','remote','get-url','origin'],env=git_env,text=True,timeout=15).strip()
-              if origin not in ('https://github.com/hans1177/jaewoon-games','https://github.com/hans1177/jaewoon-games.git'):
-                raise ValueError('MARE_ASSET_CHECKOUT_ORIGIN')
-              raw_auth='x-access-token:'+os.environ['WARDROBE_GITHUB_READ_TOKEN']
-              git_env.update(GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.'+origin+'.extraheader',
-                GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+base64.b64encode(raw_auth.encode()).decode())
               subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],env=git_env,check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
               proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True,private_processing=False)
               if reason or not proof: raise ValueError(reason or 'MARE_ASSET_SOURCE_RIGHTS_HELD')

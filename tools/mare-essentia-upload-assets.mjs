@@ -118,11 +118,20 @@ function backdropCanBind(id, row) {
 // This accepts only the output of the existing intake/review path after the source is canonical.
 // A filename in MYBOX or inbox-hold is never registration approval.
 async function acceptedBackdropProof(id, entry) {
+  return backdropHasSlot(id) ? acceptedReviewedModelProof(id, entry) : null;
+}
+
+function isAdditionalReviewedModelKind(kind, filename) {
+  if (kind === 'Relics') return !/^(?:weapon-|shield-)|-refined\.glb$/.test(filename);
+  return ['Castle','Interior','Cargo'].includes(kind);
+}
+
+async function acceptedReviewedModelProof(id, entry) {
   const [kind, name] = id.split('/');
   const filename = name+'.glb';
   const file = ROOT+'/assets/'+kind.toLowerCase()+'/'+filename;
   const proofFile = file+'.license.json', digest = entry?.sha256;
-  if (!backdropHasSlot(id) || entry?.status !== 'accepted' || entry.kind !== kind || entry.file !== filename
+  if (entry?.status !== 'accepted' || entry.kind !== kind || entry.file !== filename
       || !/^[a-f0-9]{64}$/.test(digest || '') || blockedHashes.has(digest)
       || blockedPaths.has(file) || blockedPaths.has(proofFile)) return null;
   try {
@@ -1056,7 +1065,7 @@ if (process.argv.includes('--animal-source-preflight')) {
   const runtimeIds = await fs.readFile(LUAU_OUT,'utf8');
   const sceneIntakePending = new Set();
   for (const [source, entry] of Object.entries(inboxFiles)) {
-    const match = /^\/Vibe2Transfer\/inbox\/(Town|Terrain|Naval|People)\/([a-z0-9][a-z0-9_-]*\.glb)$/.exec(source);
+    const match = /^\/Vibe2Transfer\/inbox\/(Town|Terrain|Naval|People|Castle|Interior|Cargo|Relics)\/([a-z0-9][a-z0-9_-]*\.glb)$/.exec(source);
     if (!match || entry.kind !== match[1] || entry.file !== match[2]) continue;
     const [, kind, filename] = match;
     const resident = kind === 'People';
@@ -1078,6 +1087,10 @@ if (process.argv.includes('--animal-source-preflight')) {
     // 등록 완료·다른 해시·다른 타입의 기존 번호는 건드리지 않는다.
     if (row?.assetId && (row.assetType !== 'Model' || row.sourceSha256 !== digest
         || row.usePermissionGranted === true || blockedIds.has(String(row.assetId)))) continue;
+    if (['Castle','Interior','Cargo','Relics'].includes(kind)) {
+      if (isAdditionalReviewedModelKind(kind,filename) && await acceptedReviewedModelProof(id,entry)) sceneIntakePending.add(id);
+      continue;
+    }
     const proofFile = file+'.license.json';
     const stat = await fs.lstat(file).catch(error=>{ if(error.code==='ENOENT') return null; throw error; });
     const proofStat = await fs.lstat(proofFile).catch(error=>{ if(error.code==='ENOENT') return null; throw error; });
@@ -3904,11 +3917,20 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         stagedLondon ? 'MARE_LONDON_PLAN_REJECTED' : 'MARE_VEGETATION_PLAN_REJECTED', failure);
       continue;
     }
+    const structureIntake = !compressedGlb && ext === '.glb' && isAdditionalReviewedModelKind(kind,sourceFileName)
+      ? (await backdropIntakeFiles())['/Vibe2Transfer/inbox/'+kind+'/'+sourceFileName] : null;
+    if (structureIntake?.status === 'accepted') {
+      const id = kind+'/'+name, prior = animalRegistry[id];
+      if (prior?.assetId && (prior.assetType !== 'Model' || prior.sourceSha256 !== structureIntake.sha256
+          || blockedIds.has(String(prior.assetId)))) continue;
+      sourceLicense = await acceptedReviewedModelProof(id,structureIntake);
+      if (!sourceLicense) continue;
+    }
     plan.push({kind, name, file: path.join(ROOT, 'assets', dir, f), ext, compressed: compressedGlb, sourceLicense, stagedLondon, dropboxZoo,
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: (reviewedDropboxImage || ownerOriginalBoss || ownerOriginalAnimal) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Town' && vibeFieldEntry) || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss || ownerOriginalAnimal || structureIntake?.status === 'accepted') ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Town' && vibeFieldEntry) || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'field_ultimate.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'

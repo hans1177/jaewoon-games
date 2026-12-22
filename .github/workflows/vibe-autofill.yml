@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: '이번에 보낼 항구 소품 수(0 = 계획만)'
+        description: '이번에 보낼 항구 소품 수(0 = 계획만, 양수면 일반 동물도 최대 2종)'
         required: false
-        default: '24'
+        default: '40'
         type: string
 permissions:
   contents: read
@@ -46,14 +46,14 @@ jobs:
       - name: Route missing slots to generators
         env:
           GH_TOKEN: ${{ github.token }}
-          LIMIT: ${{ inputs.limit || '24' }}
+          LIMIT: ${{ inputs.limit || '40' }}
         run: |
           set -euo pipefail
           [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "::error::bad limit"; exit 1; }
           python3 tools/vibe_autofill.py --dispatch "$LIMIT" | tee -a "$GITHUB_STEP_SUMMARY"
           cat roblox-games/mare-essentia/docs/assets/vibe_autofill_board.md >> "$GITHUB_STEP_SUMMARY"
       - name: Send up to two eligible Animals to existing Vibe generation
-        if: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' && github.repository == 'hans1177/jaewoon-games' }}
+        if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && fromJSON(inputs.limit) > 0)) && github.ref == 'refs/heads/main' && github.repository == 'hans1177/jaewoon-games' }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

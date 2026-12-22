@@ -37,7 +37,11 @@ const mul=(a,n)=>a.map(x=>x*n);
 const norm=a=>mul(a,1/(Math.hypot(...a)||1));
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 class Art {
- constructor(id){this.id=id;this.palette=(colors[id] ?? { milk:'99663c 70462d 615953 f9f3dd', potato:'b18f59 6f5635 c3a771 ebdba6' }[id]).split(' ').map(hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255));this.m=this.palette.map(()=>({p:[],n:[]}));}
+ constructor(id){this.id=id;this.palette=(colors[id] ?? {
+  milk:'99663c 70462d 615953 f9f3dd', potato:'b18f59 6f5635 c3a771 ebdba6',
+  p_aged_cheese:'946027 b37d3b ebc586 f5dda5', p_silver_coin:'9fa5af 7b8793 d5d4cc 797768',
+  p_fine_glass:'8bc1b7 b5d9ca 619b91 dcece2'
+ }[id]).split(' ').map(hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255));this.m=this.palette.map(()=>({p:[],n:[]}));}
  tri(t,a,b,c){const n=cross(sub(b,a),sub(c,a));if(Math.hypot(...n)<1e-9)return;const g=this.m[t%this.m.length],v=norm(n);g.p.push(...a,...b,...c);g.n.push(...v,...v,...v);}
  quad(t,a,b,c,d){this.tri(t,a,b,c);this.tri(t,a,c,d);}
  tube(t,points,r=.025,sides=7){for(let j=0;j<points.length-1;j++){const a=points[j],b=points[j+1],d=norm(sub(b,a)),ref=Math.abs(d[1])>.85?[1,0,0]:[0,1,0],u=norm(cross(d,ref)),v=norm(cross(d,u));const ring=(p,R,k)=>add(p,add(mul(u,R*Math.cos(k*TAU/sides)),mul(v,R*Math.sin(k*TAU/sides))));const r0=typeof r==='function'?r(j/(points.length-1)):r,r1=typeof r==='function'?r((j+1)/(points.length-1)):r*.92;for(let k=0;k<sides;k++)this.quad(t,ring(a,r0,k),ring(a,r0,k+1),ring(b,r1,k+1),ring(b,r1,k));}}
@@ -203,6 +207,80 @@ function model(id){
   tuber([.14,.170,.29],[.23,.169,.18],1.86,.44,true);
   break;
  }
+ case 'p_aged_cheese': {
+  // A partly cut aged wheel plus its removed wedge. The scored rind, wax under-rim,
+  // pale mature interior and small crystalline features are separate surfaces.
+  const start=.42,end=5.54,N=36;
+  const wheel=(a,f,h,dx=0,dz=0)=>[dx+.52*f*Math.cos(a),h+.008*Math.sin(5*a)*f,dz+.48*f*Math.sin(a)];
+  function segment(a0,a1,count,dx,dz){
+   for(let j=0;j<count;j++){
+    const a=a0+(a1-a0)*j/count,b=a0+(a1-a0)*(j+1)/count;
+    for(const [r,y,R,Y,t] of [[.94,0,1,.028,1],[1,.028,1,.22,0],[1,.22,.95,.247,1]]){
+     m.quad(t,wheel(a,r,y,dx,dz),wheel(a,R,Y,dx,dz),wheel(b,R,Y,dx,dz),wheel(b,r,y,dx,dz));
+    }
+    m.tri(1,[dx,.246,dz],wheel(b,.95,.247,dx,dz),wheel(a,.95,.247,dx,dz));
+    m.tri(0,[dx,0,dz],wheel(a,.94,0,dx,dz),wheel(b,.94,0,dx,dz));
+   }
+   for(const [a,flip] of [[a0,false],[a1,true]]){
+    const P=(f,y)=>wheel(a,f,y,dx,dz);
+    const face=[[dx,.016,dz],P(.96,.016),P(.96,.232),[dx,.232,dz]];
+    m.quad(2,...(flip?face.reverse():face));
+    for(let j=0;j<11;j++){
+     const f=.14+(j%6)*.13, y=.048+Math.floor(j/6)*.093+(j%3)*.012,center=P(f,y);
+     const inward=[Math.sin(a)*(flip?-1:1),0,Math.cos(a)*(flip?1:-1)];
+     m.orb(3,add(center,mul(inward,.001)),[.012,.008,.011],3);
+    }
+   }
+  }
+  segment(start,end,N,-.14,-.03);
+  segment(end,start+TAU,11,.22,.06);
+  break;
+ }
+ case 'p_silver_coin': {
+  // Original, non-denominational hammered tokens: raised lozenge and border,
+  // small stacks and a slanted foreground face to distinguish them from silver bars.
+  function coin(c,r,tilt,mark){
+   const N=24,span=.033;
+   const ring=(k,scale,y)=>{
+    const a=k*TAU/N,w=(1+.021*Math.cos(a*5+mark))*r*scale;
+    const x=w*Math.cos(a),z=w*Math.sin(a);
+    return add(c,[x,y+tilt*z,z]);
+   };
+   for(let k=0;k<N;k++){
+    m.quad(1,ring(k,1,0),ring(k,1,span),ring(k+1,1,span),ring(k+1,1,0));
+    m.quad(0,ring(k,1,span),ring(k,.87,span+.009),ring(k+1,.87,span+.009),ring(k+1,1,span));
+    m.tri(0,ring(k,.87,span+.009),add(c,[0,span+.004,0]),ring(k+1,.87,span+.009));
+    m.tri(1,ring(k,1,0),ring(k+1,1,0),c);
+   }
+   if(mark){
+    const crossPoints=[[-.55,0],[0,.38],[.55,0],[0,-.38],[-.55,0]].map(([x,z])=>add(c,[r*x,span+.01+tilt*r*z,r*z]));
+    m.tube(2,crossPoints,.007,5);
+    const dot=add(c,[0,span+.011,0]);m.orb(3,dot,[.016,.004,.016],4);
+   }
+  }
+  for(let j=0;j<4;j++)coin([-.25+j*.009,.002+.034*j,-.18],.183,.03,j===3?1:0);
+  for(let j=0;j<2;j++)coin([.23-j*.008,.003+.034*j,-.05],.16,-.09,j===1?1:0);
+  coin([-.01,.07,.29],.22,.32,3);
+  coin([.27,.052,.35],.144,-.34,4);
+  break;
+ }
+ case 'p_fine_glass': {
+  // Two finished hand-worked glass forms: ribbed stemware and fluted decanter.
+  // Explicit interior profiles, reinforced rolled rims, etched bands and a hollow neck.
+  function lathe(x,z,profile,flutes,N){
+   const p=(r,y,k)=>{const a=TAU*k/N,w=r*(1+flutes*Math.cos(8*a));return[x+w*Math.cos(a),y,z+w*Math.sin(a)];};
+   for(let j=0;j<profile.length-1;j++){
+    const [r,y,t]=profile[j],[R,Y]=profile[j+1];
+    for(let k=0;k<N;k++)m.quad(t,p(r,y,k),p(R,Y,k),p(R,Y,k+1),p(r,y,k+1));
+   }
+   return (r,y,s)=>m.tube(s,Array.from({length:N+1},(_,k)=>p(r,y,k)),.008,5);
+  }
+  const decanter=lathe(.23,-.09,[[0,.004,0],[.19,.004,0],[.25,.045,0],[.30,.13,1],[.28,.29,0],[.23,.39,0],[.13,.48,2],[.088,.56,0],[.088,.70,0],[.118,.746,2],[.113,.766,3],[.089,.761,0],[.069,.724,0],[.065,.65,0],[.065,.56,0]],.071,28);
+  for(const [r,y] of [[.248,.049],[.286,.218],[.171,.445],[.088,.634]])decanter(r,y,2);
+  const goblet=lathe(-.31,.16,[[0,.004,1],[.174,.004,1],[.179,.027,2],[.114,.051,0],[.049,.073,0],[.033,.112,0],[.038,.279,0],[.087,.310,1],[.136,.342,0],[.19,.44,0],[.213,.58,2],[.213,.6,3],[.187,.6,0],[.18,.56,0],[.152,.46,0],[.107,.382,0],[.057,.349,0],[0,.348,0]],.046,28);
+  for(const [r,y] of [[.119,.337],[.188,.461],[.2,.518]])goblet(r,y,2);
+  break;
+ }
  default:throw Error('NO_MODEL_SPEC:'+id);
  }
  return m;
@@ -216,7 +294,7 @@ function candidateTexture(rgb, id, slot) {
   const at=y*(1+n*4)+1+x*4;
   const noise=((Math.imul(x+19,1103515245)^Math.imul(y+31,134775813))>>>22)%29-14;
   const grain=id==='milk'&&slot<2?Math.sin((x+.34*Math.sin(y*.31))*2.6)*9:0;
-  const amp=id==='milk'&&slot===3?.16:id==='potato'&&slot===3?.28:.72;
+  const amp=id==='milk'&&slot===3?.16:id==='potato'&&slot===3?.28:id==='p_fine_glass'?.12:id==='p_silver_coin'?.31:.72;
   for(let k=0;k<3;k++)px[at+k]=Math.max(0,Math.min(255,Math.round(rgb[k]*255+(noise+grain)*amp)));
   px[at+3]=255;
  }
@@ -255,15 +333,24 @@ function encode(m,textured=false){const raw=[],views=[],accessors=[],primitives=
    gltf.materials[i].pbrMetallicRoughness.baseColorFactor=[1,1,1,1];
    gltf.materials[i].pbrMetallicRoughness.baseColorTexture={index:i};
   }
+  if(m.id==='p_silver_coin')for(const mat of gltf.materials){
+   mat.pbrMetallicRoughness.metallicFactor=.68;
+   mat.pbrMetallicRoughness.roughnessFactor=.43;
+  }
+  if(m.id==='p_fine_glass')for(const [i,mat] of gltf.materials.entries()){
+   mat.alphaMode='BLEND';mat.pbrMetallicRoughness.baseColorFactor[3]=[.48,.67,.73,.88][i];
+   mat.pbrMetallicRoughness.roughnessFactor=[.23,.3,.36,.20][i];
+  }
   gltf.buffers[0].byteLength=raw.length;
  }
  const json=Buffer.from(JSON.stringify(gltf)),jsonLength=(json.length+3)&~3,bin=Buffer.from(raw),binLength=(bin.length+3)&~3,out=Buffer.alloc(12+8+jsonLength+8+binLength);let index=0;const u32=x=>{out.writeUInt32LE(x,index);index+=4;};u32(0x46546c67);u32(2);u32(out.length);u32(jsonLength);u32(0x4e4f534a);json.copy(out,index);index+=jsonLength;out.fill(32,index-jsonLength+json.length,index);u32(binLength);u32(0x004e4942);bin.copy(out,index);index+=binLength;
  const tri=m.m.reduce((sum,g)=>sum+g.p.length/9,0);if(index!==out.length||tri<100||tri>20000||out.length>1900000||primitives.length<2)throw Error('INVALID_OR_TOO_HEAVY:'+m.id+':'+tri);return {out,tri};
 }
 
-// Explicit review-only generation for the two new canonical names. Registrar, rights and moderation remain separate.
-if(process.argv.includes('--missing-candidates')){
- const ids=['milk','potato'];
+// Explicit review-only generation for reviewed scopes. Registrar, rights and moderation remain separate.
+const candidateMode=process.argv[2];
+if(candidateMode==='--missing-candidates'||candidateMode==='--processed-candidates'){
+ const ids=candidateMode==='--missing-candidates'?['milk','potato']:['p_aged_cheese','p_silver_coin','p_fine_glass'];
  if(process.argv.length!==3)throw Error('UNEXPECTED_MISSING_CANDIDATE_ARGUMENT');
  const liveRoot='roblox-games/mare-essentia';
  const registry=JSON.parse(fs.readFileSync(path.join(liveRoot,'assets-registered.json'),'utf8'));
@@ -282,7 +369,7 @@ if(process.argv.includes('--missing-candidates')){
   const sha256=crypto.createHash('sha256').update(out).digest('hex');
   const sourceGitBlobSha1=crypto.createHash('sha1').update('blob '+out.length+'\0').update(out).digest('hex');
   planned.push({id,file,meta,out,proof:{license:'PROJECT_ORIGINAL_ART',author:'Mare Essentia project (owner-directed Cargo detailing)',
-    source:'roblox-games/mare-essentia/tools/make_cargo.mjs --missing-candidates',targetAssetKey:'Cargo/'+id,
+    source:'roblox-games/mare-essentia/tools/make_cargo.mjs '+candidateMode,targetAssetKey:'Cargo/'+id,
     projectOriginal:true,derived:false,externalSources:[],sourceSha256:sha256,sha256,sourceGitBlobSha1,bytes:out.length,triangles:tri,
     verification:'GITHUB_CANDIDATE_ONLY_NOT_ROBLOX_APPROVED',registrationStatus:'REVIEW_PENDING',usePermissionGranted:false,
     registrationApproved:false,nativeRuntimeVerified:false,visualQualityApproved:false}});
