@@ -1,55 +1,42 @@
 {
-  "runId": "51110195036",
+  "runId": "51114800262",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-bestiary.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-bestiary.json",
-  "scriptSha256": "e29f049514b0797867c847e7affa86d7ed3a24537d249cc5e8b32bb13b7e0a84",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-02.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-02.json",
+  "scriptSha256": "74c9be705a8015f1c257c825a3905b556a4ed13f8843971240a4732e7d0f3e2c",
   "portBatch": null,
-  "sourceRevision": "841386270e1601180b5adeef90554c47e0908423",
+  "sourceRevision": "86add5e7404c0ed8486c682a081975b7385dd444",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51110195036",
+    "name": "studio-frames-51114800262",
     "retentionDays": 1,
-    "runId": "51110195036"
+    "runId": "51114800262"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "841386270e1601180b5adeef90554c47e0908423",
+  "mainShaAtArchive": "86add5e7404c0ed8486c682a081975b7385dd444",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 2,
+    "plannedSteps": 13,
+    "completedSteps": 13,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
+    "plannedFrames": 0,
     "capturedFrames": 0,
-    "abortedEarly": true
+    "abortedEarly": false
   },
-  "errors": [
-    "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Failed to publish assets with error: Asset upload f74bedc5-7b81-5f3e-873d-508b8bb5350c failed | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          1
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 29,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "841386270e1601180b5adeef90554c47e0908423",
+    "sourceRevision": "86add5e7404c0ed8486c682a081975b7385dd444",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -413,214 +400,85 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "bestiary_korean_tiger",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "name": "motion_walk",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 2,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "motion_idle",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "bestiary_korean_tiger",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "motion_sprint",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "bestiary_bengal_tiger",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "motion_jump",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "motion_swim",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "bestiary_bengal_tiger",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "bestiary_lion_pride",
-      "status": "NOT_RUN",
+      "name": "motion_climb_rope",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "capture",
-      "name": "bestiary_lion_pride",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "bestiary_wolf_pack_alpha",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "bestiary_wolf_pack_alpha",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "mcp_tool",
-      "name": "bestiary_minotaur",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "bestiary_minotaur",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "mcp_tool",
-      "name": "bestiary_kelpie",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "bestiary_kelpie",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     }
   ],
@@ -635,5 +493,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51108053059"
+  "previousRunId": null
 }
