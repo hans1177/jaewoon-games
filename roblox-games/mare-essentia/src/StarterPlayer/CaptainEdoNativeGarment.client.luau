@@ -29,8 +29,8 @@ local Appearance=module("CaptainSpawnAppearance")
 local AssetIds=module("AssetIds")
 if not Skin or not Appearance or not AssetIds then return end
 local profiles = {
- captain_source_edo_m = { id = 114182035150475, meshes = 10, torso = "cut garment body edo-m" },
- captain_source_edo_f = { id = 74602038251488, meshes = 11, torso = "cut garment body edo-f", kosode = true },
+ captain_source_edo_m = { id = 96078910943217, meshes = 10, torso = "cut garment body edo-m" },
+ captain_source_edo_f = { id = 107014054196501, meshes = 11, torso = "cut garment body edo-f", kosode = true },
 }
 local people=child(child(rs,"MareAssets"),"People")
 local player=Players.LocalPlayer

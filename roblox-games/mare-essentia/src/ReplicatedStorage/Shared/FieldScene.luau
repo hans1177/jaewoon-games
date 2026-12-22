@@ -237,21 +237,21 @@ end
 -- 좌표는 각 원본 메시에 있는 손잡이 중심을 장착용 경계 상자 비율로 옮긴 값이다.
 -- 대포/총/석궁/폭탄처럼 별도 고증 원본이 있는 품목은 기존 실물을 먼저 쓴다.
 local FIELD_WEAPON_DESIGNS = {
-	["weapon-sword"] = { id = 76441727260009, first = true, grip = {-0.008, -0.388, 0.006} },
-	["weapon-cutlass"] = { id = 136266459163268, first = true, grip = {-0.038, -0.365, 0.006} },
-	["weapon-dagger"] = { id = 73861965580273, first = true, grip = {-0.008, -0.307, 0.006} },
-	["weapon-axe"] = { id = 112570127402220, first = true, grip = {0.351, -0.380, -0.074} },
-	["weapon-doubleaxe"] = { id = 120660484266160, first = true, grip = {0, -0.383, -0.077} },
-	["weapon-spear"] = { id = 98179042737372, first = true, grip = {0.325, -0.268, 0.005} },
-	["weapon-hammer"] = { id = 131269434002908, first = true, grip = {0.007, -0.380, -0.036} },
-	["weapon-mace"] = { id = 94030049408303, first = true, grip = {0, -0.346, 0} },
-	["weapon-bow"] = { id = 88240376038575, first = true, grip = {0, 0, -0.249} },
-	["weapon-crossbow"] = { id = 121867860454826, grip = {0, -0.311, -0.1} },
-	["weapon-flintlock-pistol"] = { id = 106619185439913, grip = {-0.352, -0.331, -0.022} },
-	["weapon-flintlock-musket"] = { id = 100040491980642, grip = {0.02, -0.226, -0.04} },
-	["weapon-pirate-pistol"] = { id = 82748334601561, grip = {-0.294, -0.377, -0.032} },
-	["weapon-bomb"] = { id = 76710464308762, grip = {0, 0, 0} },
-	["weapon-knuckle"] = { id = 80422509107869, first = true },
+	["weapon-sword"] = { id = 81382725281326, first = true, grip = {-0.008, -0.388, 0.006} },
+	["weapon-cutlass"] = { id = 76661261883481, first = true, grip = {-0.038, -0.365, 0.006} },
+	["weapon-dagger"] = { id = 75663850874893, first = true, grip = {-0.008, -0.307, 0.006} },
+	["weapon-axe"] = { id = 100075322263510, first = true, grip = {0.351, -0.380, -0.074} },
+	["weapon-doubleaxe"] = { id = 97657393946880, first = true, grip = {0, -0.383, -0.077} },
+	["weapon-spear"] = { id = 134179547512449, first = true, grip = {0.325, -0.268, 0.005} },
+	["weapon-hammer"] = { id = 95580582991261, first = true, grip = {0.007, -0.380, -0.036} },
+	["weapon-mace"] = { id = 118037133429984, first = true, grip = {0, -0.346, 0} },
+	["weapon-bow"] = { id = 94352460155637, first = true, grip = {0, 0, -0.249} },
+	["weapon-crossbow"] = { id = 135342078144111, grip = {0, -0.311, -0.1} },
+	["weapon-flintlock-pistol"] = { id = 139723813034196, grip = {-0.352, -0.331, -0.022} },
+	["weapon-flintlock-musket"] = { id = 98808927380518, grip = {0.02, -0.226, -0.04} },
+	["weapon-pirate-pistol"] = { id = 105882080702452, grip = {-0.294, -0.377, -0.032} },
+	["weapon-bomb"] = { id = 104949587378101, grip = {0, 0, 0} },
+	["weapon-knuckle"] = { id = 116475363953560, first = true },
 }
 
 local function fieldWeaponTemplate(assetGroup, assetKind, modelName, shield)
@@ -478,20 +478,20 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		-- Presentation only. Exact IDs pin source orientation so a future replacement
 		-- falls back to its own grip marker or the existing placement.
 		local visualGripProfiles = {
-			[94183321788602] = {"Y", -0.39, 0}, -- sword
-			[72682351156120] = {"Y", -0.42, 0}, -- cutlass
-			[131409452631533] = {"Y", -0.34, 0}, -- dagger
-			[98119058401242] = {"Y", -0.33, 0}, -- axe
-			[125409232375994] = {"Y", -0.31, 0}, -- double axe
-			[114910370681170] = {"Y", -0.36, 0}, -- hammer
-			[83690982555479] = {"X", -0.36, 0}, -- mace
-			[105667855022451] = {"Y", -0.11, 0}, -- spear
-			[112122395777633] = {"Y", 0, 0}, -- bow
-			[91262394695157] = {"Z", 0.24, -0.17}, -- crossbow
-			[135534350055137] = {"Y", -0.25, -0.20}, -- musket
-			[101278683482636] = {"X", -0.32, -0.17}, -- pistol
-			[74536816061710] = {"X", -0.35, -0.31}, -- sea pistol
-			[107536521206468] = {"Y", -0.12, 0}, -- fantasy bomb prop
+			[75855968349435] = {"Y", -0.39, 0}, -- sword
+			[124973343255864] = {"Y", -0.42, 0}, -- cutlass
+			[99099667844038] = {"Y", -0.34, 0}, -- dagger
+			[138765636972338] = {"Y", -0.33, 0}, -- axe
+			[138164015781347] = {"Y", -0.31, 0}, -- double axe
+			[86436953355692] = {"Y", -0.36, 0}, -- hammer
+			[130085866447302] = {"X", -0.36, 0}, -- mace
+			[89879841528921] = {"Y", -0.11, 0}, -- spear
+			[108890079549935] = {"Y", 0, 0}, -- bow
+			[88512010852165] = {"Z", 0.24, -0.17}, -- crossbow
+			[93078713059911] = {"Y", -0.25, -0.20}, -- musket
+			[91254899402638] = {"X", -0.32, -0.17}, -- pistol
+			[104692021940382] = {"X", -0.35, -0.31}, -- sea pistol
+			[125061377149937] = {"Y", -0.12, 0}, -- fantasy bomb prop
 		}
 		local gripMarker = held:FindFirstChild("WeaponGrip", true) or held:FindFirstChild("GripAttachment", true)
 		local preciseGrip = false
