@@ -13,7 +13,7 @@ local ACTIONS = table.freeze({ WorkshopPermitStart = true, WorkshopProcess = tru
 local RESEARCH = table.freeze({
 	london = table.freeze({ cardId = "study_london_wool_cloth_1517", recipeId = "farm_wool_cloth", venueId = "workshop:london:local_textile" }),
 })
-M.questId, M.actions, M.maxBatch = QUEST, ACTIONS, MAX_BATCH
+M.questId, M.actions = QUEST, ACTIONS
 -- Each recipe/venue needs its own early local research source. These are
 -- exact integration slots, not claims those source cards are already live.
 local RESEARCH = table.freeze({
@@ -178,7 +178,7 @@ local function verifiedResearch(D, state, portId, recipe, ctx)
 end
 
 function M.bind(D, S)
-	local W = { handlers = {} }
+	local W = { handlers = {}, maxBatch = MAX_BATCH }
 	local recipeIds = Catalog.recipeIds(D)
 	W.stamp = function(snapshot) return M.stamp(type(snapshot) == "table" and snapshot.workshopOperator or nil, D) end
 	W.writeDecision = function(previous, expected, data, operation)
@@ -327,7 +327,7 @@ function M.bind(D, S)
 		end
 
 		local isTrial = current.stage == "order" and portId == FIRST
-		local askedBatch = type(selection) == "table" and selection.batch or nil
+		local askedBatch = if type(selection) == "table" then selection.batch else nil
 		local batch = if askedBatch == nil then 1 else askedBatch
 		if not int(batch, 1, MAX_BATCH) or (askedBatch ~= nil and (isTrial or legacyWool)) then
 			return false, "정식 공방에서 가공 수량 1~5개를 선택해 주세요."
