@@ -70,6 +70,14 @@ local starterKitchenPorts: { [string]: boolean } = {
 	canton=true,
 	seville=true,
 	osaka=true,
+	cadiz=true,
+	marseille=true,
+	genoa=true,
+	mombasa=true,
+	edo=true,
+	incheon=true,
+	cochin=true,
+	charleston=true,
 }
 function Facilities.visitMinimum(kind: string, portId: string): number?
 	if starterKitchenPorts[portId] and (kind=="tavern" or kind=="trade") then return 1 end

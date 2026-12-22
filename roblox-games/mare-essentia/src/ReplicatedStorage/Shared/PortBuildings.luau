@@ -131,6 +131,8 @@ function B.ruralCrops(produces)
 	for _, good in produces or {} do present[good] = true end
 	local crops = {}
 	if present.rice then table.insert(crops, "rice") end
+	if present.orange then table.insert(crops,"orange") end
+	if present.coconut then table.insert(crops,"coconut") end
 	if present.maize then table.insert(crops, "maize") end
 	if present.grain or present.wheat then table.insert(crops, "grain") end
 	-- 생산품으로 명시된 재배 분야만 사용. 설탕/포도주/올리브유는 농촌 생산 분야이며
@@ -143,6 +145,8 @@ function B.ruralCrops(produces)
 end
 function B.ruralCropAsset(product, level)
 	if product == "rice" then return "veg_rice_mature" end
+	if product == "orange" then return "veg_orange_tree", 8 end
+	if product == "coconut" then return "veg_coconut_palm_3", 11 end
 	if product == "maize" then return "crops-cornstagec" end
 	if product == "grain" then return if level >= 3 then "crops-wheatstageb" else "crops-wheatstagea" end
 	-- 목표 폭(스터드)은 실제 제작 모델의 가로 길이와 재배 형태를 유지한다.

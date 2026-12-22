@@ -56,6 +56,14 @@ local lessons = {
 		"강에서 돌아온 짐꾼의 빈 접시가 보인다. 후추의 향을 남겨 두고 직접 확보한 생선을 익혀 내기로 한다."},
 	{"osaka","오사카 주점의 생선 쌀국","rice","생선 쌀국","쌀 한 개","bot_rice_paddy",
 		"쌀 시장의 겐지가 밥그릇을 내민다. 배에서 가져온 생선과 쌀을 직접 넣어 뜨겁게 익혀 보자."},
+	{"cadiz","카디스 주점의 수확 식탁","orange","오렌지 시럽 절임","오렌지 한 개","bot_orange","과수원 일꾼이 익은 오렌지 바구니를 내린다. 설탕을 조금 아껴 선창 손님과 나눌 첫 절임을 만들어 보자."},
+	{"marseille","마르세유 주점의 수확 식탁","orange","오렌지 올리브유 생선","오렌지 한 개","bot_orange","과수원과 바다를 오가는 손님이 오늘 거둔 열매와 생선을 한 접시에 놓아 달라고 한다."},
+	{"genoa","제노바 주점의 수확 식탁","orange","오렌지 올리브유 접시","오렌지 한 개","bot_orange","리구리아 정원의 일꾼이 열매를 내민다. 올리브유를 곁들인 간단한 접시를 함께 준비하자."},
+	{"mombasa","몸바사 주점의 수확 식탁","coconut","코코넛 생선밥","코코넛 한 개","bot_coconut","부두의 사공이 코코넛을 내려놓고 밥과 생선을 함께 먹을 그릇을 부탁한다."},
+	{"edo","에도 주점의 수확 식탁","rice","쌀 생선 덮밥","쌀 한 개","bot_rice_paddy","논두렁에서 돌아온 일꾼이 밥그릇을 내민다. 익힌 쌀과 생선을 함께 내자."},
+	{"incheon","인천 주점의 수확 식탁","rice","쌀 생선죽","쌀 한 개","bot_rice_paddy","부두에서 젖은 손을 털던 일꾼이 따뜻한 한 그릇을 청한다."},
+	{"cochin","코친 주점의 수확 식탁","rice","후추 코코넛밥","쌀 한 개","bot_rice_paddy","수로 옆 논에서 돌아온 일꾼이 밥을 부탁한다. 후추와 코코넛으로 향을 살려 주자."},
+	{"charleston","찰스턴 주점의 수확 식탁","rice","쌀 생선 스튜","쌀 한 개","bot_rice_paddy","벼를 거두고 선창에 들른 일꾼이 저녁 식탁을 기다린다."},
 }
 for _, row in ipairs(lessons) do
 	local port,title,good,dish,sample,lore,story=table.unpack(row)
@@ -63,5 +71,9 @@ for _, row in ipairs(lessons) do
 		name=title,routeName=title,summary=sample.."를 실제 주점에 건네고 "..dish.." 조리법을 배운다.",
 		story=story,result="표본을 받은 주인이 "..dish.." 조리법을 보여 주었다. 이제 이 주점에서 보유 화물을 써 첫 한 그릇을 준비할 수 있다.",
 		speaker="주점 주인",loreCardId=lore,rewardCardId=Recipes.ByPort[port].cardId,rewardCoins=0,rewardFame=0,rewardXp=0})
+	table.insert(quests,{id="q_tavern_"..port.."_first_order",portId=port,kind="starter_event",amount=1,storyAfter="q_tavern_"..port.."_recipe",
+		name=title.."의 첫 손님",routeName=title,summary="보유한 화물로 "..dish.."을 직접 조리해서 첫 손님에게 대접하세요.",
+		story="주점의 빈 그릇이 기다리고 있어요. 재료를 써서 요리를 완성하고, 이 항구의 첫 손님에게 직접 내야 해요.",
+		result="손님에게 실제 요리를 대접했어요. 이제 현지 식당 운영권 의뢰를 마칠 수 있어요.",speaker="주점 주인",loreCardId=lore,rewardCoins=0,rewardFame=0,rewardXp=0})
 end
 return quests

@@ -25,7 +25,7 @@ P.ClassOf = {
 	feathers = "animal", fish = "animal", game_meat = "animal", fresh_hide = "animal",
 	spice = "farm", pepper = "farm", cloves = "farm", nutmeg = "farm", cinnamon = "farm", saffron = "farm", sugar = "farm",
 	tea = "farm", coffee = "farm", cocoa = "farm", vanilla = "farm", rice = "farm", maize = "farm", dates = "farm",
-	raisins = "farm", ginseng = "farm", palm_oil = "farm", apple = "farm",
+	raisins = "farm", ginseng = "farm", palm_oil = "farm", apple = "farm", orange = "farm", coconut = "farm",
 	timber = "forest", ebony = "forest", mahogany = "forest", sandalwood = "forest", sandalwood_hi = "forest", camphor = "forest",
 	kauri = "forest", brazilwood = "forest", logwood = "forest", gum_arabic = "forest", incense = "forest",
 	cotton = "fiber", indigo = "fiber", cochineal = "fiber",
@@ -78,6 +78,11 @@ local recipes: { Recipe } = {
 	{ id = "r_vintage_wine", inputs = { "wine" }, output = "숙성 와인", building = "포도주 저장고·양조장", disc = "brewing", minLevel = 2, newIndustry = true, valueMult = 1.5 },
 	{ id = "r_ginseng_medicine", inputs = { "ginseng" }, output = "정제 인삼 약재", building = "약방·한의원", disc = "pharmacology", minLevel = 3, newIndustry = true, valueMult = 1.6 },
 	{ id = "r_aged_beer", inputs = { "beer" }, output = "숙성 맥주", building = "맥주 양조장", disc = "brewing", minLevel = 2, newIndustry = true, valueMult = 1.35 },
+	{ id="r_rice_flour",inputs={"rice"},output="쌀가루",building="곡물 제분소",disc="cooking",minLevel=2,valueMult=2.65 },
+	{ id="r_cornmeal",inputs={"maize"},output="옥수수가루",building="곡물 제분소",disc="cooking",minLevel=2,valueMult=2.7 },
+	{ id="r_coconut_oil",inputs={"coconut"},output="코코넛 기름",building="식용유 압착소",disc="cooking",minLevel=2,valueMult=2.65 },
+	{ id="r_orange_preserve",inputs={"orange"},output="오렌지 절임",building="과일 저장 공방",disc="cooking",minLevel=2,valueMult=4.2 },
+	{ id="r_apple_preserve",inputs={"apple"},output="사과 절임",building="과일 저장 공방",disc="cooking",minLevel=2,valueMult=4.5 },
 }
 
 P.Recipes = recipes

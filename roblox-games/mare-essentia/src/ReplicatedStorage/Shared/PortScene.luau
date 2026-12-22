@@ -45,7 +45,13 @@ end
 
 -- 특산품 진열용 3D 모델 (없는 상품은 상자로 대신한다)
 local GOOD_MESH = {
-	cheese = { "Cargo", "cheese" }, wine = { "Cargo", "wine-red" }, beer = { "Cargo", "mug" }, sake = { "Cargo", "barrel", Color3.fromRGB(196, 181, 150) }, fish = { "Cargo", "fish-large" }, wool = { "Cargo", "textiles-stack-small" },
+	p_rice_flour={"Cargo","food-flour"},
+	p_cornmeal={"Cargo","food-flour"},
+	p_coconut_oil={"Cargo","bottle-oil"},
+	p_orange_preserve={"Cargo","barrel",Color3.fromRGB(190,129,66)},
+	p_apple_preserve={"Cargo","barrel",Color3.fromRGB(158,108,72)},
+
+	cheese = { "Cargo", "cheese" }, wine = { "Cargo", "wine-red" }, beer = { "Cargo", "mug" }, sake = { "Cargo", "barrel", Color3.fromRGB(196, 181, 150) }, fish = { "Cargo", "fish-large" }, wool = { "Cargo", "wool" }, milk = { "Cargo", "milk" }, rice = { "Cargo", "rice" }, orange = { "Cargo", "orange" },
 	cloth = { "Cargo", "textiles-a" }, silk = { "Cargo", "textiles-stack-large-colored" }, grain = { "Cargo", "food-flour" },
 	iron = { "Cargo", "iron-bars" }, coal = { "Cargo", "coal" }, tin = { "Cargo", "tin" },
 	copper = { "Cargo", "copper-bar" }, silver = { "Cargo", "silver-bar" }, gold = { "Cargo", "gold-bar" },
@@ -3576,7 +3582,16 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			elephant = { animalVisual.elephant.size, "still" }, chicken = { animalVisual.chicken.size, "peck" },
 			dog = { animalVisual["dog-pug"].size, "tail" }, cat = { animalVisual.cat.size, "still" },
 		}
-		local list = SPECIES[key] or SPECIES.britain
+		local list = table.clone(SPECIES[key] or SPECIES.britain)
+		-- The local production list owns the livestock species; never substitute farm animals.
+		do
+			local products=(PortData.Ports[info.portId] or {}).produces or {}
+			for _,pair in {{"milk","cow"},{"wool","sheep"}} do
+				if table.find(products,pair[1]) and AssetIds["Animals/"..pair[2]] and not table.find(list,pair[2]) then
+					table.insert(list,1,pair[2])
+				end
+			end
+		end
 		-- [고양이 임시 제외 · 2026-11-29 오너: "고양이는 이상하고"] 지금 고양이 원본은 비율이 어색하다.
 		-- 새 원본(Animals/cat_v2, docs/discoveries/ANIMAL_RIG_MOTION.md 가축 재제작 절)이 등록되면 자동으로 다시 쓴다.
 		do
@@ -7768,7 +7783,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			else -- farm
 				-- [항구별 자원 농촌] 실제 생산품에 맞는 식재 모델만 배치. 논·차밭·후추밭에 밀/옥수수 대용 금지.
 				local localCrops = PortBuildings.ruralCrops(made)
-				local ruralProduct = localCrops[1] or (if table.find(made, "wool") or table.find(made, "cheese") then "pasture" else "other")
+				local ruralProduct = localCrops[1] or (if table.find(made, "wool") or table.find(made, "milk") or table.find(made, "cheese") then "pasture" else "other")
 				local farmAsset, cropSize = PortBuildings.ruralCropAsset(ruralProduct, lvl)
 				if farmAsset and not AssetIds["Terrain/" .. farmAsset] then farmAsset = nil end
 				folder:SetAttribute("CityPortRuralProduct", ruralProduct)

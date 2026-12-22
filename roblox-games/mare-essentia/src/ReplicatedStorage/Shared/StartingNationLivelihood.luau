@@ -38,7 +38,9 @@ function M.restoreCatch(D,state,raw)
 		or not D.PortEras.isOpen(raw.to,state.startYear+math.floor(raw.day/365))
 		or not D.SeaRoutes or type(D.SeaRoutes.hasNativeRoute)~="function"
 		or not D.SeaRoutes.hasNativeRoute(raw.from,raw.to) then return nil end
-	return {from=raw.from,to=raw.to,day=raw.day,quantity=raw.quantity,use=raw.use}
+	local visual=D.SchoolFishProfiles and D.SchoolFishProfiles.get(raw.visualFishId)
+	if visual and not D.SchoolFishProfiles.eligible(D,raw.from,raw.to,visual) then visual=nil end
+	return {from=raw.from,to=raw.to,day=raw.day,quantity=raw.quantity,use=raw.use,visualFishId=visual and visual.id}
 end
 -- Called only after the existing school recall has actually granted goods or supplies.
 function M.recordCatch(D,state,run,gained)
@@ -46,7 +48,7 @@ function M.recordCatch(D,state,run,gained)
 		or state.stats.startLivelihoodCatch or type(state.voyageRoute)~="string" then return end
 	local from,to=state.voyageRoute:match("^([%w_]+)>([%w_]+)$")
 	if not from or to~=state.portId or run.destination~=to then return end
-	local proof=M.restoreCatch(D,state,{from=from,to=to,day=state.day,quantity=gained,use=run.use})
+	local proof=M.restoreCatch(D,state,{from=from,to=to,day=state.day,quantity=gained,use=run.use,visualFishId=run.visualFish and run.visualFish.id})
 	if proof then state.stats.startLivelihoodCatch=proof end
 end
 local function kitchenServed(S,state,port)
@@ -67,11 +69,45 @@ local FARM = {
 	korea={port="busan",plot="busan_rice",label="쌀"},
 	japan={port="osaka",plot="osaka_rice",label="쌀"},
 	malabar={port="cochin",plot="cochin_rice",label="쌀"},
+	spain={port="barcelona",plot="barcelona_sheep",label="양모"},
+	ottoman={port="thessaloniki",plot="thessaloniki_sheep",label="양모"},
+}
+local HOME_FARM = {
+	copenhagen={port="copenhagen",plot="copenhagen_dairy",label="우유"},
+	gothenburg={port="gothenburg",plot="gothenburg_sheep",label="양모"},
+	stockholm={port="stockholm",plot="stockholm_sheep",label="양모"},
+	venice={port="venice",plot="venice_dairy",label="우유"},
+	canton={port="canton",plot="canton_rice",label="쌀"},
+	zanzibar={port="zanzibar",plot="zanzibar_coconut",label="코코넛"},
+	lisbon={port="lisbon",plot="lisbon_orange",label="오렌지"},
+	seville={port="seville",plot="seville_orange",label="오렌지"},
+	istanbul={port="istanbul",plot="istanbul_sheep",label="양모"},
+	nagasaki={port="nagasaki",plot="nagasaki_rice",label="쌀"},
+	cadiz={port="cadiz",plot="cadiz_orange",label="오렌지"},
+	calicut={port="calicut",plot="calicut_coconut",label="코코넛"},
+	osaka={port="osaka",plot="osaka_rice",label="쌀"},
+	veracruz={port="veracruz",plot="veracruz_maize",label="옥수수"},
+	havana={port="havana",plot="havana_maize",label="옥수수"},
 }
 local WORKSHOP = {
-	england={port="london",recipe="farm_wool_cloth",input="wool",output="p_cloth_wool"},
-	netherlands={port="amsterdam",recipe="farm_milk_cheese",input="milk",output="cheese"},
-	china={port="canton",recipe="r_tea_cure",input="tea",output="p_tea_cure"},
+	london={port="london",recipe="farm_wool_cloth",input="wool",output="p_cloth_wool"},
+	amsterdam={port="amsterdam",recipe="farm_milk_cheese",input="milk",output="cheese"},
+	canton={port="canton",recipe="r_tea_cure",input="tea",output="p_tea_cure"},
+	rouen={port="rouen",recipe="r_fish_cure",input="fish",output="p_fish_cure",extra="salt"},
+	copenhagen={port="copenhagen",recipe="r_amber_craft",input="amber",output="p_amber_craft"},
+	gothenburg={port="gothenburg",recipe="r_fish_cure",input="fish",output="p_fish_cure",extra="salt"},
+	stockholm={port="stockholm",recipe="r_fur_goods",input="fur",output="p_fur_goods"},
+	venice={port="venice",recipe="r_fine_glass",input="glass",output="p_fine_glass"},
+	istanbul={port="istanbul",recipe="r_spice_blend",input="saffron",output="p_spice_blend"},
+	zanzibar={port="zanzibar",recipe="r_spice_blend",input="cloves",output="p_spice_blend"},
+	calicut={port="calicut",recipe="r_spice_blend",input="pepper",output="p_spice_blend"},
+	nagasaki={port="nagasaki",recipe="r_silver_coin",input="silver",output="p_silver_coin"},
+	osaka={port="osaka",recipe="r_sake",input="rice",output="p_sake"},
+	busan={port="busan",recipe="r_ginseng_medicine",input="ginseng",output="p_ginseng_medicine"},
+	veracruz={port="veracruz",recipe="r_tea_cure",input="cocoa",output="p_tea_cure"},
+	havana={port="havana",recipe="r_fine_wood",input="mahogany",output="p_fine_wood"},
+	seville={port="seville",recipe="r_spice_blend",input="pepper",output="p_spice_blend"},
+	lisbon={port="lisbon",recipe="r_spice_blend",input="pepper",output="p_spice_blend"},
 }
 local function farmDone(state,plot)
 	if state._farmOperatorInvalid then return false end
@@ -85,7 +121,7 @@ local function workshopDone(state,def)
 	if state._workshopOperatorInvalid or type(ledger)~="table" then return false end
 	local proof=ledger.production and ledger.production[def.port]
 	if type(proof)=="table" and proof.recipeId==def.recipe and proof.input==def.input and proof.output==def.output
-		and int(proof.units,1,5) and type(proof.operationId)=="string" then return true end
+		and proof.extra==def.extra and int(proof.units,1,5) and type(proof.operationId)=="string" then return true end
 	return def.port=="london" and ledger.stage=="licensed" and ledger.ports and ledger.ports.london==true
 end
 local function kitchenAvailable(S,port)
@@ -106,6 +142,73 @@ local function stage(id,title,port,goal,done,action,blocked,site,card)
 	return {id=id,title=title,portId=port,goal=goal,status=if done then "done" elseif blocked then "clue" elseif action then "available" else "active",
 		action=if done or blocked then nil else action,blocked=blocked,siteId=site,cardId=card}
 end
+-- Re-observe a known card locally without replacing its first discovery or
+-- awarding the same card twice. A receipt is scoped to one starter story.
+function M.surveySpec(D,state)
+	local def=M.ByNation[state.nationId]
+	local home=startPort(D,state)
+	local localDef=def and home and (if home~=def.port then fallback[home] else def)
+	if not localDef or not state.discovered[localDef.card] then return nil end
+	for _,site in D.Sites.Sites do
+		if site.id==localDef.site and site.portId==home and table.find(site.pool,localDef.card) then
+			return {siteId=site.id,portId=home,cardId=localDef.card}
+		end
+	end
+	return nil
+end
+function M.restoreSurvey(D,state,raw)
+	local spec=M.surveySpec(D,state)
+	if not spec or type(raw)~="table" or raw.siteId~=spec.siteId or raw.portId~=spec.portId
+		or raw.cardId~=spec.cardId or raw.campaignId~=state.campaignId or not int(raw.day,0,state.day)
+		or not D.PortEras.isOpen(spec.portId,state.startYear+math.floor(raw.day/365)) then return nil end
+	return {siteId=spec.siteId,portId=spec.portId,cardId=spec.cardId,campaignId=state.campaignId,day=raw.day}
+end
+function M.recordSurvey(D,state,site,cardId)
+	local spec=M.surveySpec(D,state)
+	if not spec or spec.siteId~=site.id or spec.portId~=state.portId or spec.cardId~=cardId then return false end
+	if M.restoreSurvey(D,state,state.stats.startLivelihoodSurvey) then return false end
+	local row=M.restoreSurvey(D,state,{siteId=site.id,portId=site.portId,cardId=cardId,campaignId=state.campaignId,day=state.day})
+	if not row then return false end
+	state.stats.startLivelihoodSurvey=row
+	return true
+end
+local function fieldEvidence(D,state,spec)
+	local origin=state.cardOrigins and state.cardOrigins[spec.cardId]
+	if origin and origin.method=="explore" and origin.portId==spec.portId and origin.siteId==spec.siteId
+		and int(origin.day,0,state.day) then return origin.day end
+	local revisit=M.restoreSurvey(D,state,state.stats.startLivelihoodSurvey)
+	return revisit and revisit.day
+end
+function M.reportSpec(D,state)
+	local spec=M.surveySpec(D,state)
+	if not spec then return nil end
+	local def=M.ByNation[state.nationId]
+	local localDef=if spec.portId~=def.port then fallback[spec.portId] else def
+	if not localDef then return nil end
+	spec.studyCardId=localDef.study or spec.cardId
+	spec.discipline=localDef.discipline
+	spec.fieldDay=fieldEvidence(D,state,spec)
+	spec.ready=spec.fieldDay~=nil and D.Cards.ById[spec.studyCardId]~=nil and state.discovered[spec.studyCardId]==true
+	return spec
+end
+function M.restoreReport(D,state,raw)
+	local spec=M.reportSpec(D,state)
+	if not spec or not spec.ready or type(raw)~="table" or raw.siteId~=spec.siteId or raw.portId~=spec.portId
+		or raw.cardId~=spec.cardId or raw.studyCardId~=spec.studyCardId or raw.discipline~=spec.discipline
+		or raw.campaignId~=state.campaignId or not int(raw.day,spec.fieldDay,state.day) then return nil end
+	return {siteId=spec.siteId,portId=spec.portId,cardId=spec.cardId,studyCardId=spec.studyCardId,
+		discipline=spec.discipline,campaignId=state.campaignId,day=raw.day}
+end
+function M.recordReport(D,state,cardId)
+	local spec=M.reportSpec(D,state)
+	if not spec or not spec.ready or spec.studyCardId~=cardId or state.portId~=spec.portId or state.pendingBattle or state.war
+		or M.restoreReport(D,state,state.stats.startLivelihoodReport) then return false end
+	local row=M.restoreReport(D,state,{siteId=spec.siteId,portId=spec.portId,cardId=spec.cardId,studyCardId=spec.studyCardId,
+		discipline=spec.discipline,campaignId=state.campaignId,day=state.day})
+	if not row then return false end
+	state.stats.startLivelihoodReport=row
+	return true
+end
 function M.view(D,S,state)
 	local def=M.ByNation[state.nationId]
 	local home=startPort(D,state)
@@ -117,48 +220,56 @@ function M.view(D,S,state)
 	local card=localDef.card
 	local owned=state.discovered[card]==true
 	local origin=state.cardOrigins and state.cardOrigins[card]
-	local exact=owned and origin and origin.portId==home and origin.siteId==localDef.site and origin.method=="explore"
+	local exact=owned and ((origin and origin.portId==home and origin.siteId==localDef.site and origin.method=="explore") or M.restoreSurvey(D,state,state.stats.startLivelihoodSurvey)~=nil)
 	local site
 	for _, candidate in D.Sites.Sites do
 		if candidate.id==localDef.site and candidate.portId==home and table.find(candidate.pool,card) then site=candidate;break end
 	end
 	local name=D.Cards.ById[card] and D.Cards.ById[card].name or card
 	local fieldGoal=if exact then "이 지역에서 실제 관찰한 "..name.." 기록을 확인했다."
-		elseif owned then "이미 보유한 "..name.." 자료를 확인했다. 현지에서 새로 조사했다는 뜻은 아니다."
+		elseif owned then "이미 가진 "..name.." 지식을 현지에서 다시 조사하세요. 카드 보상은 반복되지 않아요."
 		else (site and site.name or "지역 조사").."에서 "..name.." 자료를 찾아보세요."
-	table.insert(stages,stage(id..":field","지역의 단서",home,fieldGoal,owned,if state.portId==home then "field" else "route",
-		if not site then "정확한 현장 경로 준비 중" else nil,localDef.site,if owned then card else nil))
+	local fieldStage=stage(id..":field","지역의 단서",home,fieldGoal,exact==true,if state.portId==home then "field" else "route",
+		if not site then "정확한 현장 경로 준비 중" else nil,localDef.site,if owned then card else nil)
+	fieldStage.resurvey=owned and not exact
+	table.insert(stages,fieldStage)
 	local caught=M.restoreCatch(D,state,state.stats.startLivelihoodCatch)
 	local fishGoal=if caught then string.format("실제 출항지 %s · 도착지 %s · 그물 회수 %d개 (%s).",
 		D.Ports.Ports[caught.from].name,D.Ports.Ports[caught.to].name,caught.quantity,if caught.use=="cargo" then "생선" else "보급품")
 		else D.Ports.Ports[home].name.."에서 수동 출항해 직접 어군을 따라가고 그물을 실제 회수하세요."
-	table.insert(stages,stage(id..":fish","바다에서 거둔 몫",home,fishGoal,caught~=nil,"route",nil))
-	local studyId=localDef.study
-	local reported=false
-	if studyId and D.KnowledgeTree.ById[studyId] then
-		reported=state.reported and state.reported[studyId]==true
-	else
-		for _, node in D.KnowledgeTree.Nodes do
-			if node.disc==localDef.discipline and state.reported and state.reported[node.id] then reported=true;break end
-		end
+	if caught and caught.visualFishId and D.SchoolFishProfiles then
+		local fish=D.SchoolFishProfiles.get(caught.visualFishId)
+		if fish then fishGoal..=" · 표현 어군: "..fish.name end
 	end
+	table.insert(stages,stage(id..":fish","바다에서 거둔 몫",home,fishGoal,caught~=nil,"route",nil))
+	local studyId=localDef.study or localDef.card
+	local reportSpec=M.reportSpec(D,state)
+	local reported=M.restoreReport(D,state,state.stats.startLivelihoodReport)~=nil
+	-- Preserve an existing, separately verified local Rouen orchard report.
 	if def.activity=="orchard" and S.FarmOperations and S.FarmOperations.rouenStory then
 		local orchard=S.FarmOperations.rouenStory(state)
 		if orchard and orchard.done>=2 then reported=true end
 	end
-	local skill=studyId and D.Cards.ById[studyId] and D.Cards.ById[studyId].name
-		or (D.KnowledgeTree.DisciplineById[localDef.discipline] and D.KnowledgeTree.DisciplineById[localDef.discipline].name)
-		or localDef.discipline
-	table.insert(stages,stage(id..":study","학자와 기록 대조",home,skill.." 관련 실제 보고 기록을 서재에서 확인하세요.",reported,"scholar",nil))
+	local skill=D.Cards.ById[studyId] and D.Cards.ById[studyId].name or localDef.discipline
+	local reportGoal=if reported then "현지 서재의 "..skill.." 기록 대조를 마쳤다."
+		elseif not exact then "먼저 "..D.Ports.Ports[home].name.."의 현지 조사 기록을 마치세요."
+		elseif not reportSpec or not reportSpec.ready then skill.." 관련 지식을 먼저 확보하고 현지 서재에서 비교하세요."
+		else "현지 조사 기록과 "..skill.." 자료를 같은 항구 서재에서 대조·보고하세요."
+	local studyStage=stage(id..":study","학자와 기록 대조",home,reportGoal,reported,if state.portId==home then "scholar" else "route",nil)
+	studyStage.reportReady=reportSpec and reportSpec.ready==true and not reported
+	studyStage.studyCardId=studyId
+	table.insert(stages,studyStage)
 	local activity=def.activity
 	local country=state.nationId
-	local farm=FARM[country]
-	local workshop=WORKSHOP[country]
+	local farm=HOME_FARM[home] or FARM[country]
+	local workshop=WORKSHOP[home]
 	local used={}
 	local function append(kind, sid, title, location, goal, done, localAction, blocked)
 		used[kind]=true
-		table.insert(stages,stage(id..":"..sid,title,location,goal,done==true,
-			if state.portId~=location then "route" else localAction,blocked))
+		local nextStage=stage(id..":"..sid,title,location,goal,done==true,
+			if state.portId~=location then "route" else localAction,blocked)
+		table.insert(stages,nextStage)
+		return nextStage
 	end
 	local function meal(sid)
 		append("kitchen",sid,"한 그릇의 결말",home,
@@ -181,8 +292,22 @@ function M.view(D,S,state)
 			local input=D.Ports.Goods[workshop.input]
 			local output=D.Ports.Goods[workshop.output]
 			local lead=if workshop.port=="amsterdam" then "시장 치즈 견본과 현지 서재 연구 뒤 " elseif workshop.port=="canton" then "차밭 상품 기록과 광저우 서재 연구 뒤 " else "현지 가공법을 연구하고 "
-			append("workshop",sid,"장인의 제작 장부",workshop.port,lead..(input and input.name or workshop.input).."을 직접 사용해 "..(output and output.name or workshop.output).."을 생산하세요.",
-				workshopDone(state,workshop),"workshop",nil)
+			local regional=S.WorkshopOperator and S.WorkshopOperator.regionalFirst and S.WorkshopOperator.regionalFirst[workshop.port]
+			local extra=workshop.extra and D.Ports.Goods[workshop.extra]
+			local source=regional and regional.baseCardId
+			local sourceOrigin=source and state.cardOrigins and state.cardOrigins[source]
+			local observed=source and state.discovered[source] and ((state.reported and state.reported[source]) or
+				(sourceOrigin and sourceOrigin.portId==workshop.port and sourceOrigin.siteId==regional.siteId and sourceOrigin.method=="explore"))
+			local done=workshopDone(state,workshop)
+			local nextStage=append("workshop",sid,"장인의 제작 장부",workshop.port,lead..(input and input.name or workshop.input)..
+				(if extra then "과 "..extra.name else "").."을 직접 사용해 "..(output and output.name or workshop.output).."을 생산하세요.",
+				done,if regional and not observed then "field" else "workshop",nil)
+			if regional and not observed and not done then
+				nextStage.siteId=regional.siteId
+				for _, site in D.Sites.Sites do
+					if site.id==regional.siteId and site.portId==workshop.port then nextStage.goal="먼저 "..site.name.."에서 원료 자료를 조사하세요. "..nextStage.goal;break end
+				end
+			end
 		else
 			append("workshop",sid,"장인의 제작 장부",home,"관련 학문 연구 뒤 실제 공방 가공 결과를 기록해요.",false,nil,"정확한 지역 공방 생산·연구 연결 준비 중")
 		end
@@ -203,9 +328,27 @@ function M.view(D,S,state)
 	-- Every starter story has distinct livelihood paths; incomplete local
 	-- implementations stay explicitly unavailable and never award completion.
 	if not used.farm then farming("farm") end
+	if country=="spain" and home~="cadiz" then
+		append("orchard","orchard","카디스 오렌지 과수원","cadiz","현지 오렌지나무 조사·서재 연구 뒤 기존 과수원을 돌보고 실제 열매를 수확하세요.",farmDone(state,"cadiz_orange"),"farm",nil)
+	elseif country=="malabar" then
+		append("orchard","orchard","캘리컷 코코넛 과수원","calicut","현지 코코넛나무 조사와 전문 연구, 성숙 과수 돌봄과 실제 수확을 마치세요.",farmDone(state,"calicut_coconut"),"farm",nil)
+	elseif country=="swahili" then
+		append("orchard","orchard","몸바사 코코넛 과수원","mombasa","몸바사의 현지 자료를 조사하고 기존 코코넛나무를 돌봐 실제 열매를 수확하세요.",farmDone(state,"mombasa_coconut"),"farm",if state.startYear+math.floor(state.day/365)<1593 then "1593년 이후 현지 조사 열림" else nil)
+	elseif country=="france" then
+		append("orchard","orchard","마르세유 오렌지 과수원","marseille","현지 오렌지 관리 연구 뒤 실제 열매를 수확하세요.",farmDone(state,"marseille_orange"),"farm",nil)
+	end
 	if not used.hunt then hunting("hunt") end
 	if not used.workshop then manufacture("workshop") end
 	if not used.kitchen then meal("meal") end
+	local kitchen=S.TavernKitchen and S.TavernKitchen.restore(state.tavernKitchen)
+	local outlet=kitchen and kitchen.outlets and kitchen.outlets[home]
+	append("restaurant","restaurant","첫 식당의 유료 주문",home,"첫 손님 의뢰를 완료해 운영권을 받고 실제 요리를 조리한 뒤 유료 주문을 대접하세요.",
+		outlet and outlet.lastDay>=0,"kitchen",if kitchenAvailable(S,home) then nil else "지역 식당 연결 준비 중")
+	local farmMeal=({spain="cadiz",france="marseille",swahili="mombasa",japan="edo",korea="incheon",malabar="cochin"})[country]
+	if farmMeal and farmMeal~=home and D.PortEras.isOpen(farmMeal,S.State.year(state)) and kitchenAvailable(S,farmMeal) then
+		local lesson=S.TavernKitchen.recipeForPort(farmMeal)
+		append("farmmeal","farmmeal","수확물로 차리는 식탁",farmMeal,"현지 농장의 생산품을 재료로 쓸 수 있는 "..lesson.dishName.." 조리법을 배우고 첫 손님에게 실제 대접하세요.",kitchenServed(S,state,farmMeal),"kitchen",nil)
+	end
 	return {key=id,nation=state.nationId,home=home,title=def.title,teaser=def.lead,region=def.region,stages=stages}
 end
 return M

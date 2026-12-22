@@ -850,6 +850,8 @@ return function(D)
 			end
 			if D.Quests.StartingLivelihood then
 				s.stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,s,saved.stats.startLivelihoodCatch)
+				s.stats.startLivelihoodSurvey = D.Quests.StartingLivelihood.restoreSurvey(D,s,saved.stats.startLivelihoodSurvey)
+				s.stats.startLivelihoodReport = D.Quests.StartingLivelihood.restoreReport(D,s,saved.stats.startLivelihoodReport)
 			end
 			local firstBasicFisherySupplies = saved.stats.firstBasicFisherySupplies
 			if type(firstBasicFisherySupplies) == "number" and firstBasicFisherySupplies >= 1
@@ -1217,9 +1219,9 @@ return function(D)
 			restored.appleOrchardStudies = D.AppleOrchardStudy.restore(D, saved.appleOrchardStudies, s.discovered, s.day, s.cardOrigins)
 			restored._appleOrchardStudyInvalid = restored.appleOrchardStudies == nil or nil
 		end
-		if D.Sites.BusanFarmStudy then
-			restored.farmScholarReports = D.Sites.BusanFarmStudy.restoreReport(
-				saved.farmScholarReports, s.discovered, s.cardOrigins, s.reported, s.day)
+		if saved.farmScholarReports~=nil then
+			restored.farmScholarReports=FarmOperations.restoreVerifiedScholarReports(
+				D,saved.farmScholarReports,s.discovered,s.cardOrigins,s.reported,s.day)
 		end
 		restored.inductionWorkshop = InductionWorkshop.record(saved.inductionWorkshop, s.day)
 		if type(saved.stats)=="table" and type(saved.stats.knowledgeChestTaken)=="table" then
@@ -1332,7 +1334,11 @@ return function(D)
 		-- The existing DataStore call can yield before writing. Keep the
 		-- captured coin balance, charged receipt, choices, order and ownership together.
 		local stats = table.clone(state.stats)
-		if D.Quests.StartingLivelihood then stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,state,stats.startLivelihoodCatch) end
+		if D.Quests.StartingLivelihood then
+			stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,state,stats.startLivelihoodCatch)
+			stats.startLivelihoodSurvey = D.Quests.StartingLivelihood.restoreSurvey(D,state,stats.startLivelihoodSurvey)
+			stats.startLivelihoodReport = D.Quests.StartingLivelihood.restoreReport(D,state,stats.startLivelihoodReport)
+		end
 		if stats.landHuntReceipts then stats.landHuntReceipts = LandHuntMaterials.restore(D, stats.landHuntReceipts, state.campaignId) end
 		stats.workshopResearchReceipts = WorkshopResearchProof.restore(state, stats.workshopResearchReceipts)
 		if stats.buildProjects then stats.buildProjects = D.PortBuildings.Projects.sanitize(stats.buildProjects) end
@@ -1387,7 +1393,7 @@ return function(D)
 			potatoStudies = if D.PotatoCultivation then D.PotatoCultivation.restore(D, state.potatoStudies, state.discovered, state.day) else nil,
 			maizeStudies = if D.MaizeCultivation then D.MaizeCultivation.restore(D, state.maizeStudies, state.discovered, state.day) else nil,
 			appleOrchardStudies = if D.AppleOrchardStudy then D.AppleOrchardStudy.restore(D, state.appleOrchardStudies, state.discovered, state.day, state.cardOrigins) else nil,
-			farmScholarReports = state.farmScholarReports, -- 부산 논 현지 보고와 실제 연구 출처만 보존
+			farmScholarReports = FarmOperations.restoreVerifiedScholarReports(D,state.farmScholarReports,state.discovered,state.cardOrigins,state.reported,state.day), -- 현지 농장 보고 및 연구 출처 유지
 			cardOrigins = state.cardOrigins, -- 개인 백과 최초 발견 이력을 기존 저장 경로로 보존
 			codexLevel = state.codexLevel,
 			wikiQuiz = (state :: any).wikiQuiz,
