@@ -1,0 +1,177 @@
+{
+ "sourceRevision": "55d9bce859ff1c475dcf51418c8ddfc1d1fb18c6",
+ "log": [
+  {
+   "step": 1,
+   "mcpTool": "generate_animation",
+   "label": "motion_milk_cow",
+   "args": {
+    "textPrompt": "sitting on a stool milking a cow, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 41825,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://111180474135262\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.sittingOnAStoolMilki\",\"tag\":\"Assistant-AnimationGenLink-eb268e93-30d5-4b0c-b310-a4287d191c71\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 3,
+   "mcpTool": "generate_animation",
+   "label": "motion_saw_wood",
+   "args": {
+    "textPrompt": "sawing a wooden plank with a hand saw, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 47750,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://110652648052169\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.sawingAWoodenPlankWi\",\"tag\":\"Assistant-AnimationGenLink-34e15752-dff3-464f-8af3-696a06e4cd85\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 5,
+   "mcpTool": "generate_animation",
+   "label": "motion_carry_crate",
+   "args": {
+    "textPrompt": "walking while carrying a heavy crate in both arms, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 48992,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://79127895473524\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.walkingWhileCarrying\",\"tag\":\"Assistant-AnimationGenLink-d5511896-9530-4fbd-9eed-f9dd426efa09\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 7,
+   "mcpTool": "generate_animation",
+   "label": "motion_pottery_wheel",
+   "args": {
+    "textPrompt": "shaping clay on a pottery wheel, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 47168,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://105359224928790\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.shapingClayOnAPotter\",\"tag\":\"Assistant-AnimationGenLink-a152a469-4862-4461-808e-ae2b77384eb5\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 9,
+   "mcpTool": "generate_animation",
+   "label": "motion_weave_loom",
+   "args": {
+    "textPrompt": "weaving cloth on a loom, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 45446,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://85248608021199\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.weavingClothOnALoomL\",\"tag\":\"Assistant-AnimationGenLink-619d08e7-6a1b-4a8f-9279-76e167e6d642\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 11,
+   "mcpTool": "generate_animation",
+   "label": "motion_pull_rope",
+   "args": {
+    "textPrompt": "pulling a ship rope to hoist a sail, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 46293,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://140070872964090\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.pullingAShipRopeToHo\",\"tag\":\"Assistant-AnimationGenLink-e5d2682f-502b-445e-b950-8094b9f5838a\"}\ntext",
+   "images": 0
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20003
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 41827
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 2015
+  },
+  {
+   "step": 3,
+   "type": "mcp_tool",
+   "elapsedMs": 47750
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 2006
+  },
+  {
+   "step": 5,
+   "type": "mcp_tool",
+   "elapsedMs": 48992
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2012
+  },
+  {
+   "step": 7,
+   "type": "mcp_tool",
+   "elapsedMs": 47168
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 2002
+  },
+  {
+   "step": 9,
+   "type": "mcp_tool",
+   "elapsedMs": 45448
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 2004
+  },
+  {
+   "step": 11,
+   "type": "mcp_tool",
+   "elapsedMs": 46293
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2003
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 13,
+  "completedSteps": 13,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 0,
+  "capturedFrames": 0,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

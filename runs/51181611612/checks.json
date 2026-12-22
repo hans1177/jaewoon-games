@@ -1,21 +1,21 @@
 {
-  "runId": "51114817960",
+  "runId": "51181611612",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-03.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-06.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-06.json",
+  "scriptSha256": "6905c1e79f4c0dd47782e5e5c3d02cc7a13d2b1aa72c3606119e6d674467a963",
   "portBatch": null,
-  "sourceRevision": "86add5e7404c0ed8486c682a081975b7385dd444",
+  "sourceRevision": "55d9bce859ff1c475dcf51418c8ddfc1d1fb18c6",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51114817960",
+    "name": "studio-frames-51181611612",
     "retentionDays": 1,
-    "runId": "51114817960"
+    "runId": "51181611612"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "8a643772040744ef38a13acef4074788695b693b",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "db0511fc91d78759effb6566d014a0a5a0f8b3d3",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
     "plannedSteps": 13,
     "completedSteps": 13,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "86add5e7404c0ed8486c682a081975b7385dd444",
+    "sourceRevision": "55d9bce859ff1c475dcf51418c8ddfc1d1fb18c6",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "motion_sword_thrust",
+      "name": "motion_milk_cow",
       "status": "PASS",
       "screenshots": []
     },
@@ -414,7 +414,7 @@
     {
       "step": 3,
       "type": "mcp_tool",
-      "name": "motion_block",
+      "name": "motion_saw_wood",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,7 +428,7 @@
     {
       "step": 5,
       "type": "mcp_tool",
-      "name": "motion_dodge",
+      "name": "motion_carry_crate",
       "status": "PASS",
       "screenshots": []
     },
@@ -442,7 +442,7 @@
     {
       "step": 7,
       "type": "mcp_tool",
-      "name": "motion_hit_react",
+      "name": "motion_pottery_wheel",
       "status": "PASS",
       "screenshots": []
     },
@@ -456,7 +456,7 @@
     {
       "step": 9,
       "type": "mcp_tool",
-      "name": "motion_death",
+      "name": "motion_weave_loom",
       "status": "PASS",
       "screenshots": []
     },
@@ -470,7 +470,7 @@
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "motion_musket_fire",
+      "name": "motion_pull_rope",
       "status": "PASS",
       "screenshots": []
     },
