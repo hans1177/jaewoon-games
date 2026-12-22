@@ -155,7 +155,7 @@ function BuildingFinish.create(C, Material)
 
 	-- Source-only colors for these exact registered IDs. Derived from verified GLB
 	-- baseColorFactor (linear to sRGB); existing color maps and unmatched pieces are not recolored.
-	local sourcePaletteAssetIds = { london_tavern_1 = 105398512266281, london_trade_1 = 70855575740504, london_harbor_1 = 70918483742064, london_harbor_2 = 99578335921430, london_tavern_2 = 133265815778453, london_trade_2 = 115190185676292, london_harbor_3 = 117113228599561, london_bank_1 = 70489328137391, london_bank_2 = 140517016700704, london_bank_3 = 108243230108686, london_scholar_1 = 80241691845534, london_scholar_2 = 119570363369935, london_tavern_3 = 117483752321624, istanbul_trade_1 = 84573694444514, istanbul_trade_2 = 133647370731115, istanbul_trade_3 = 78978426094712 }
+	local sourcePaletteAssetIds = { london_tavern_1 = 123213746841578, london_trade_1 = 130448654199761, london_harbor_1 = 126534446490834, london_harbor_2 = 135455167501245, london_tavern_2 = 130775273145888, london_trade_2 = 91243625421416, london_harbor_3 = 92203638025159, london_bank_1 = 125571807063553, london_bank_2 = 72423562122568, london_bank_3 = 135840367050147, london_scholar_1 = 116031712000955, london_scholar_2 = 86702477174423, london_tavern_3 = 75153301796615, istanbul_trade_1 = 74715359979323, istanbul_trade_2 = 122098875867280, istanbul_trade_3 = 74464530577513 }
 	local original = {
 		timber_98_66_38 = { "timber", C(98, 66, 38) },
 		roof_96_40_29 = { "roof", C(96, 40, 29) },
@@ -181,8 +181,8 @@ function BuildingFinish.create(C, Material)
 	-- Verified opaque GLB material slots of the complete gables selected for London.
 	-- Leave the same shared asset's treatment in all other ports unchanged.
 	local londonGableIds = {
-		["village-house-1"] = 84666050309773, ["village-house-2"] = 105128403302823,
-		london_house_3 = 113334680839823, london_house_merchant = 81113323401819,
+		["village-house-1"] = 131844550364568, ["village-house-2"] = 75236397017922,
+		london_house_3 = 73300778681840, london_house_merchant = 103591183000329,
 	}
 	local londonGableProfile = {
 		wood = original.timber_98_66_38, wood_side = original.timber_151_131_89,
@@ -196,7 +196,7 @@ function BuildingFinish.create(C, Material)
 
 	-- These exact registered London meshes used opaque colors without color/PBR maps.
 	-- Keep scene-authored texture slots, the chapel's pale stone and the dock shed untouched.
-	sourcePaletteAssetIds.london_bld_house_row = 83115469166461
+	sourcePaletteAssetIds.london_bld_house_row = 95942825423878
 	sourceProfiles.london_bld_house_row = {
 		stone_dark = { "stone", C(99, 107, 118) },
 		stone = { "stone", C(79, 81, 87) },
@@ -205,7 +205,7 @@ function BuildingFinish.create(C, Material)
 		wood_light = { "timber", C(127, 86, 50) },
 		stone_light = { "stone", C(117, 127, 132) },
 	}
-	sourcePaletteAssetIds.london_house_worker = 93317647478187
+	sourcePaletteAssetIds.london_house_worker = 80338516439429
 	sourceProfiles.london_house_worker = {
 		stone_light = { "stone", C(117, 127, 132) },
 		stone_dark = { "stone", C(99, 107, 118) },
@@ -214,7 +214,7 @@ function BuildingFinish.create(C, Material)
 		wood_side = { "timber", C(151, 131, 89) },
 		roof_tiles_red = { "roof", C(96, 40, 29) },
 	}
-	sourcePaletteAssetIds.london_house_artisan = 117980253700187
+	sourcePaletteAssetIds.london_house_artisan = 81158894184727
 	sourceProfiles.london_house_artisan = {
 		stone_dark = { "stone", C(99, 107, 118) },
 		stone = { "stone", C(79, 81, 87) },
@@ -225,7 +225,7 @@ function BuildingFinish.create(C, Material)
 		roof_tiles_red = { "roof", C(96, 40, 29) },
 		beige = { "plaster", C(158, 154, 119) },
 	}
-	sourcePaletteAssetIds.london_house_mansion = 130797920462504
+	sourcePaletteAssetIds.london_house_mansion = 94278869894934
 	sourceProfiles.london_house_mansion = {
 		stone_dark = { "stone", C(99, 107, 118) },
 		stone = { "stone", C(79, 81, 87) },
@@ -234,7 +234,7 @@ function BuildingFinish.create(C, Material)
 		wood_light = { "timber", C(127, 86, 50) },
 		stone_light = { "stone", C(117, 127, 132) },
 	}
-	sourcePaletteAssetIds.london_house_merchant = 81113323401819
+	sourcePaletteAssetIds.london_house_merchant = 103591183000329
 	sourceProfiles.london_house_merchant = {
 		wood = { "timber", C(98, 66, 38) },
 		wood_side = { "timber", C(151, 131, 89) },
@@ -246,7 +246,7 @@ function BuildingFinish.create(C, Material)
 		stone_dark = { "stone", C(99, 107, 118) },
 		stone = { "stone", C(79, 81, 87) },
 	}
-	sourcePaletteAssetIds.london_house_villa = 95319547443672
+	sourcePaletteAssetIds.london_house_villa = 117806683352683
 	sourceProfiles.london_house_villa = {
 		stone_light = { "stone", C(117, 127, 132) },
 		stone_dark = { "stone", C(99, 107, 118) },
@@ -254,7 +254,7 @@ function BuildingFinish.create(C, Material)
 		wood = { "timber", C(98, 66, 38) },
 		wood_side = { "timber", C(151, 131, 89) },
 	}
-	sourcePaletteAssetIds.london_bld_carpenter = 139844108327104
+	sourcePaletteAssetIds.london_bld_carpenter = 95793033275793
 	sourceProfiles.london_bld_carpenter = {
 		roof_tiles_red = { "roof", C(96, 40, 29) },
 		wood = { "timber", C(98, 66, 38) },
@@ -267,7 +267,7 @@ function BuildingFinish.create(C, Material)
 		plaster = { "plaster", C(158, 154, 119) },
 		stone_light = { "stone", C(117, 127, 132) },
 	}
-	sourcePaletteAssetIds.london_bld_smithy = 91912042400409
+	sourcePaletteAssetIds.london_bld_smithy = 96325945657489
 	sourceProfiles.london_bld_smithy = {
 		plaster = { "plaster", C(158, 154, 119) },
 		wood_light = { "timber", C(127, 86, 50) },
@@ -278,7 +278,7 @@ function BuildingFinish.create(C, Material)
 		roof_tiles_red = { "roof", C(96, 40, 29) },
 		windows = { "window", C(47, 47, 47) },
 	}
-	sourcePaletteAssetIds.london_bld_hut = 140111113375178
+	sourcePaletteAssetIds.london_bld_hut = 134339543011438
 	sourceProfiles.london_bld_hut = {
 		stone_light = { "stone", C(117, 127, 132) },
 		stone_dark = { "stone", C(99, 107, 118) },
@@ -697,7 +697,7 @@ function BuildingFinish.create(C, Material)
 		local role, original, exact = resolve(model, p, asset, profile, if pinned then rawSourceProfiles[asset] else nil)
 		-- Match the existing registered source and exact normalized node (including numbered copies).
 		-- Never infer roof color for the palace's unrelated geometry or an unverified replacement.
-		local exactPalaceRoof = kind == "Town" and asset == "london_palace" and registeredAssetId == 92453315683909
+		local exactPalaceRoof = kind == "Town" and asset == "london_palace" and registeredAssetId == 127171520045804
 			and londonPalaceRoofNodes[normalName(p.Name):gsub("_%d+$", ""):gsub("_node$", ""):gsub("_%d+$", "")] == true
 		if exactPalaceRoof then
 			if not neutral(p.Color) then return false end -- leave intact authored color and material untouched.
