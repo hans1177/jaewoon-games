@@ -1,0 +1,78 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_milk_cow",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "sitting on a stool milking a cow, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_saw_wood",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "sawing a wooden plank with a hand saw, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_carry_crate",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "walking while carrying a heavy crate in both arms, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_pottery_wheel",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "shaping clay on a pottery wheel, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_weave_loom",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "weaving cloth on a loom, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_pull_rope",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "pulling a ship rope to hoist a sail, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ }
+]
