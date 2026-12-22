@@ -1,29 +1,29 @@
 {
-  "runId": "50884556262",
+  "runId": "50939826839",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "f1c8836f9b320d01731738f4aed45395f1f6c93c",
+  "sourceRevision": "bac96c2e7bb99118b7628c38dd607774fb14b76f",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50884556262",
+    "name": "studio-frames-50939826839",
     "retentionDays": 1,
-    "runId": "50884556262"
+    "runId": "50939826839"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "e1a602897cc2fca46f4e11bfe3da6eef966bef95",
+  "mainShaAtArchive": "338baf3fdbdf26ed58555b090da595380853798f",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 34,
-    "completedSteps": 34,
+    "plannedSteps": 27,
+    "completedSteps": 27,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 8,
-    "capturedFrames": 8,
+    "plannedFrames": 10,
+    "capturedFrames": 10,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "f1c8836f9b320d01731738f4aed45395f1f6c93c",
+    "sourceRevision": "bac96c2e7bb99118b7628c38dd607774fb14b76f",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -434,20 +434,20 @@
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "sail-caravel-royal",
-      "status": "PASS",
-      "screenshots": [
-        "sail-caravel-royal-0.jpg",
-        "sail-caravel-royal-other-0.jpg"
-      ]
-    },
-    {
-      "step": 7,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "capture",
+      "name": "dance-hornpipe",
+      "status": "PASS",
+      "screenshots": [
+        "dance-hornpipe-0.jpg",
+        "dance-hornpipe-b-0.jpg"
+      ]
     },
     {
       "step": 8,
@@ -459,10 +459,10 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "sail-caravel-royal-other",
+      "name": "dance-hornpipe-b",
       "status": "PASS",
       "screenshots": [
-        "sail-caravel-royal-other-0.jpg"
+        "dance-hornpipe-b-0.jpg"
       ]
     },
     {
@@ -474,41 +474,46 @@
     },
     {
       "step": 11,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "dance-flamenco",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "dance-flamenco-0.jpg",
+        "dance-flamenco-b-0.jpg"
+      ]
     },
     {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 14,
       "type": "capture",
-      "name": "sail-dhow-sea_lord",
+      "name": "dance-flamenco-b",
       "status": "PASS",
       "screenshots": [
-        "sail-dhow-sea_lord-0.jpg",
-        "sail-dhow-sea_lord-other-0.jpg"
+        "dance-flamenco-b-0.jpg"
       ]
     },
     {
-      "step": 15,
+      "step": 14,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "capture",
+      "name": "dance-sema",
+      "status": "PASS",
+      "screenshots": [
+        "dance-sema-0.jpg",
+        "dance-sema-b-0.jpg"
+      ]
     },
     {
       "step": 16,
@@ -520,10 +525,10 @@
     {
       "step": 17,
       "type": "capture",
-      "name": "sail-dhow-sea_lord-other",
+      "name": "dance-sema-b",
       "status": "PASS",
       "screenshots": [
-        "sail-dhow-sea_lord-other-0.jpg"
+        "dance-sema-b-0.jpg"
       ]
     },
     {
@@ -535,41 +540,46 @@
     },
     {
       "step": 19,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "dance-bon",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "dance-bon-0.jpg",
+        "dance-bon-b-0.jpg"
+      ]
     },
     {
       "step": 20,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
       "type": "capture",
-      "name": "sail-galleon-templar",
+      "name": "dance-bon-b",
       "status": "PASS",
       "screenshots": [
-        "sail-galleon-templar-0.jpg",
-        "sail-galleon-templar-other-0.jpg"
+        "dance-bon-b-0.jpg"
       ]
     },
     {
-      "step": 23,
+      "step": 22,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "capture",
+      "name": "dance-cheer",
+      "status": "PASS",
+      "screenshots": [
+        "dance-cheer-0.jpg",
+        "dance-cheer-b-0.jpg"
+      ]
     },
     {
       "step": 24,
@@ -581,10 +591,10 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "sail-galleon-templar-other",
+      "name": "dance-cheer-b",
       "status": "PASS",
       "screenshots": [
-        "sail-galleon-templar-other-0.jpg"
+        "dance-cheer-b-0.jpg"
       ]
     },
     {
@@ -593,267 +603,281 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "sail-treasure_ship-navigator",
-      "status": "PASS",
-      "screenshots": [
-        "sail-treasure_ship-navigator-0.jpg",
-        "sail-treasure_ship-navigator-other-0.jpg"
-      ]
-    },
-    {
-      "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "capture",
-      "name": "sail-treasure_ship-navigator-other",
-      "status": "PASS",
-      "screenshots": [
-        "sail-treasure_ship-navigator-other-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "sail-caravel-royal-0.jpg",
-      "sha256": "9d2b01c31838b2ead0f592819bcc864f3ac826c1204860cbf3f1c1ac73445845",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-bon-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50873377866",
-        "name": "sail-caravel-royal-0.jpg",
-        "sha256": "6a2fd0819caca4625952e8d57b80a23d64b0d4e3ae8bf5a33eced665a9433547",
+        "runId": "50938515356",
+        "name": "dance-bon-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50884556262"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
     },
     {
-      "name": "sail-caravel-royal-other-0.jpg",
-      "sha256": "2fefcbf9706a2bab5cfc9793dc55088acaf03ac2b7ae945d095aac25307d6efc",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-bon-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50873377866",
-        "name": "sail-caravel-royal-other-0.jpg",
-        "sha256": "b88a4ad4b93b65a437b351d1f16fe4d4219068fd855f9db11cef8491a342cd0d",
+        "runId": "50938515356",
+        "name": "dance-bon-b-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50884556262"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
     },
     {
-      "name": "sail-dhow-sea_lord-0.jpg",
-      "sha256": "0368819b01b55c97afdb7962086d0f464e4cf13dce1d80f44337fe64e35d0e70",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-cheer-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50873377866",
-        "name": "sail-dhow-sea_lord-0.jpg",
-        "sha256": "cdcbacdeea19e68f9b9e9d089b870898cfae6913bbe67bd11335a74b3305cbd7",
+        "runId": "50938515356",
+        "name": "dance-cheer-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50884556262"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
     },
     {
-      "name": "sail-dhow-sea_lord-other-0.jpg",
-      "sha256": "87b838a826caa44dbc6d2ee7c69ba081e74498249bcd8a542e4b27ab00f20a10",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-cheer-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50873377866",
-        "name": "sail-dhow-sea_lord-other-0.jpg",
-        "sha256": "45ce39b0178afc5e3fdd41c11ea688391f6d45eaeee7f95f74051df46dd6c356",
+        "runId": "50938515356",
+        "name": "dance-cheer-b-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50884556262"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
     },
     {
-      "name": "sail-galleon-templar-0.jpg",
-      "sha256": "6c412c2f078fdc38287fc5706b2156ccf7814c176d8f05ff84afa2bf96f5bf7d",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-flamenco-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50873377866",
-        "name": "sail-galleon-templar-0.jpg",
-        "sha256": "bf3481d5e5e5ef8ae325a297f9b2186cab707a61a7c2afccd384854a719a86c4",
+        "runId": "50938515356",
+        "name": "dance-flamenco-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50884556262"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
     },
     {
-      "name": "sail-galleon-templar-other-0.jpg",
-      "sha256": "14d5ccefc69e74a3db97ababbe755876e0dbb9067d7380d024e7dca8434d838b",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-flamenco-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50873377866",
-        "name": "sail-galleon-templar-other-0.jpg",
-        "sha256": "e37a8203f22a0db5c17908b05c3944fa50af43001103cc0de0c2e6f4351e0fe6",
+        "runId": "50938515356",
+        "name": "dance-flamenco-b-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50884556262"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
     },
     {
-      "name": "sail-treasure_ship-navigator-0.jpg",
-      "sha256": "f397c544c331e22519f9fb85cb9430c1285e3e8253f384ed28e423d2770bfe6d",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-hornpipe-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50873377866",
-        "name": "sail-treasure_ship-navigator-0.jpg",
-        "sha256": "6c5894be26b116bff7a0c5d20d0701a958e7b28ba92ccb9f9346a1fa054b835c",
+        "runId": "50938515356",
+        "name": "dance-hornpipe-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50884556262"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
     },
     {
-      "name": "sail-treasure_ship-navigator-other-0.jpg",
-      "sha256": "76322d456bb275f933260d89305d1f03734fd4a4b9a23843b91d92c65b1b7591",
-      "comparison": "CHANGED_BYTES",
+      "name": "dance-hornpipe-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50873377866",
-        "name": "sail-treasure_ship-navigator-other-0.jpg",
-        "sha256": "220b2b3a260c183cf2d68e489d6427eb7189effad47344456f93af9591094505",
+        "runId": "50938515356",
+        "name": "dance-hornpipe-b-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873377866"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50884556262"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
+    },
+    {
+      "name": "dance-sema-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "50938515356",
+        "name": "dance-sema-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
+    },
+    {
+      "name": "dance-sema-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "SAME_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "50938515356",
+        "name": "dance-sema-b-0.jpg",
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50939826839"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 8,
+    "checked": 10,
     "invalid": 0,
-    "uniqueImages": 8,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [],
+    "duplicateGroups": [
+      {
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+        "names": [
+          "dance-bon-0.jpg",
+          "dance-bon-b-0.jpg",
+          "dance-cheer-0.jpg",
+          "dance-cheer-b-0.jpg",
+          "dance-flamenco-0.jpg",
+          "dance-flamenco-b-0.jpg",
+          "dance-hornpipe-0.jpg",
+          "dance-hornpipe-b-0.jpg",
+          "dance-sema-0.jpg",
+          "dance-sema-b-0.jpg"
+        ],
+        "scenes": [],
+        "conflicting": false
+      }
+    ],
     "images": [
       {
-        "name": "sail-caravel-royal-0.jpg",
-        "bytes": 320646,
+        "name": "dance-bon-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-caravel-royal-other-0.jpg",
-        "bytes": 370983,
+        "name": "dance-bon-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-dhow-sea_lord-0.jpg",
-        "bytes": 321512,
+        "name": "dance-cheer-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-dhow-sea_lord-other-0.jpg",
-        "bytes": 366736,
+        "name": "dance-cheer-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-galleon-templar-0.jpg",
-        "bytes": 312924,
+        "name": "dance-flamenco-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-galleon-templar-other-0.jpg",
-        "bytes": 384844,
+        "name": "dance-flamenco-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-treasure_ship-navigator-0.jpg",
-        "bytes": 364602,
+        "name": "dance-hornpipe-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "sail-treasure_ship-navigator-other-0.jpg",
-        "bytes": 361932,
+        "name": "dance-hornpipe-b-0.jpg",
+        "bytes": 331821,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-sema-0.jpg",
+        "bytes": 331821,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-sema-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -862,5 +886,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50873377866"
+  "previousRunId": "50938515356"
 }
