@@ -3057,17 +3057,21 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     await client.waitForTools(required,{attempts:20,delayMs:3000,fastFailOnProviderTimeout:true});
     // [메인] 실물 Studio 탐색이 반복 RPC 대기로 멈추지 않도록 5분 시각 제한을 둔다.
     const studioDiscoveryDeadline=Date.now()+5*60*1000;
+    let lastListed='',lastStateError='';
     for(let i=1;i<=60&&!studioId&&Date.now()<studioDiscoveryDeadline;i++){
       const listed=await client.call('list_roblox_studios',{});
+      lastListed=flattenText(listed,[]).join(' ').slice(0,400);
       if(collectStudios(listed,[]).length){
         const cand=chooseStudio(listed,expectedStudioName);
         try{
           const t=client.tool('get_studio_state');const a={};setStudioId(a,t.inputSchema||{},cand.studioId);
           await client.call('get_studio_state',fillRequired(a,t.inputSchema||{}));
           studioId=cand.studioId;
-        }catch{await wait(3000);}
+        }catch(e){lastStateError=String(e?.message||e).slice(0,300);await wait(3000);}
       }else await wait(3000);
     }
+    // [진단] Studio를 못 찾을 때 MCP가 실제로 돌려준 목록과 상태 오류를 남긴다.
+    if(!studioId)console.log('STUDIO_DISCOVERY_DETAIL='+JSON.stringify({listed:lastListed,stateError:lastStateError}));
     if(!studioId)throw new Error('NO_STUDIO');
     if(!motionExport){
       const playTool=client.tool('start_stop_play');
