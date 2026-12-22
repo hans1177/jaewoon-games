@@ -302,22 +302,30 @@ function Hunt.privateHost(D, stateYear, native)
 		function host.encounterResult(state, id)
 			local slot = slots[state]
 			local outing = slot and slot.outing
-			local now = timeNow(host)
-			if not outing or slot.busy or outing.closing or not outing.acknowledged or outing.id ~= id
-				or not now or now >= outing.expiresAt or not contextMatches(state, slot) then return nil end
-			local rec = approvalRecord(D, p)
-			if not rec or rec.sourceSha256 ~= outing.sourceSha256 or rec.materialVersion ~= outing.materialVersion then return nil end
-			if type(native.isEncounterCurrent) == "function" then
-				local ok, current = pcall(native.isEncounterCurrent, state, p, id)
-				if not ok or current ~= true then return nil end
-			end
-			if outing.result then return outing.result end
+			if not outing or slot.busy or outing.closing or not outing.acknowledged or outing.id ~= id then return nil end
+			-- Own the result read before calling any provider. The lease probe
+			-- may yield, so it participates in the same single-flight guard.
 			slot.busy = true
-			local ok, result = pcall(native.captureResult, state, p, id)
+			local function validContext(rec)
+				local now = timeNow(host)
+				return now ~= nil and now < outing.expiresAt and slot.outing == outing and not outing.closing
+					and contextMatches(state, slot) and approvalRecord(D, p) == rec
+			end
+			local function currentLease()
+				return type(native.isEncounterCurrent) ~= "function" or native.isEncounterCurrent(state, p, id) == true
+			end
+			local ok, result, cached = pcall(function()
+				local rec = approvalRecord(D, p)
+				if not rec or rec.sourceSha256 ~= outing.sourceSha256 or rec.materialVersion ~= outing.materialVersion
+					or not validContext(rec) or not currentLease() or not validContext(rec) then return nil end
+				if outing.result then return outing.result, true end
+				local captured = native.captureResult(state, p, id)
+				if not currentLease() or not validContext(rec) then return nil end
+				return captured, false
+			end)
 			slot.busy = false
-			now = timeNow(host)
-			if not ok or not now or now >= outing.expiresAt or slot.outing ~= outing or outing.closing
-				or not contextMatches(state, slot) or approvalRecord(D, p) ~= rec then return nil end
+			if not ok then return nil end
+			if cached then return result end
 			if type(result) ~= "table" or result.verified ~= true or result.encounterId ~= id
 				or not validId(result.captureId) or slot.ids[result.captureId]
 				or result.campaignId ~= slot.campaign or result.siteId ~= p.siteId or result.sceneId ~= p.sceneId
