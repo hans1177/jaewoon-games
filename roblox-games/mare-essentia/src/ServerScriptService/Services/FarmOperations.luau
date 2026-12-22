@@ -376,9 +376,9 @@ function F.bind(D, S)
 		local avail = capacity(ledger.xp)
 		local day = state.day
 		local gatherDay = readyDay(work, spec)
-		local orchardWork
-		if spec and spec.orchard and work then
-			local careDay = work.start + spec.minCareDays
+		local farmWork
+		if spec and work then
+			local careDay = work.start + (spec.minCareDays or 1)
 			local targetDay = if work.tended then gatherDay else careDay
 			if targetDay then
 				local daysLeft = math.max(0, targetDay - day)
@@ -387,8 +387,14 @@ function F.bind(D, S)
 					if not work.tended and state.ship.supplies < 1 then blocked = "supplies"
 					elseif work.tended and not supervised and not validCargoSpace(state, spec.count) then blocked = "cargo" end
 				end
-				orchardWork = { phase = if work.tended then "ripening" else "care",
-					targetDay = targetDay, daysLeft = daysLeft, blocked = blocked, cargoSpaceNeeded = spec.count }
+				local missingCargo
+				if blocked == "cargo" then
+					local free = math.max(0, S.State.cargoCapacity(state) - S.State.cargoUsed(state))
+					missingCargo = math.max(0, spec.count - free)
+				end
+				farmWork = { phase = if work.tended then "ripening" else "care",
+					targetDay = targetDay, daysLeft = daysLeft, blocked = blocked, missingCargo = missingCargo,
+					cargoSpaceNeeded = spec.count, supervised = supervised }
 			end
 		end
 		local count = countOf(ledger)
@@ -405,7 +411,7 @@ function F.bind(D, S)
 			phase = if p then p.phase else "available",
 			quest = if p then { id = "q_farm_first_lease", title = "첫 농장의 운영 장부",
 				siteId = p.siteId, portId = plotById(p.siteId, portData, programs).port, siteName = plotById(p.siteId, portData, programs).name, phase = p.phase } else nil,
-			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true, orchardWork = orchardWork,
+			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true, orchardWork = if spec and spec.orchard then farmWork else nil, farmWork = farmWork,
 			firstHarvest = if spec and spec.id == "charleston_rice" and row and row.firstHarvest
 				then { day = row.firstHarvest.day, quantity = row.firstHarvest.quantity } else nil,
 			canPermit = ready and p == nil,
