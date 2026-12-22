@@ -844,7 +844,11 @@ return function(D, S)
 			end
 		end
 		S.Shipyard.payUpkeep(state, days, msgs)
-		S.Shipyard.autoTopUp(state, msgs)
+		-- Arrival is processed before the manual fishing scene. A paid auto-fill
+		-- must not take the hold space reserved for this explicitly chosen shoal.
+		local keepForRecall = if manualLivelihood and schoolRun and state._voyageSchool == schoolRun
+			and not state.pendingBattle and not state.seaBoss and not state.war then schoolRun.amount else nil
+		S.Shipyard.autoTopUp(state, msgs, keepForRecall)
 		S.Quest.autoDeliver(state, msgs)
 		local trackedRare = offerRare(state, p, ctx, from.id, toId, events, weather, departureDay, observationInsight, pursuit)
 		if S.FisheryTracks then S.FisheryTracks.beginVoyage(state, pursuit, ctx, schoolRun and schoolRun.largeSide, trackedRare) end
