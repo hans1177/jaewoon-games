@@ -4,8 +4,9 @@ local J = {}
 local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local RouenOrchard = require(script.Parent.RouenOrchardJournal)
 local TavernRecipes = require(script.Parent.TavernRecipeCards)
+local StartingNationScenes = require(script.Parent.StartingNationScenes)
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
-local rank={active=1,available=2,clue=3,done=4}
+local rank={active=1,available=2,clue=3,done=4,reference=5}
 function J.project(lat,lon)
 	-- Logical position only. Never map this uncorrected coordinate onto an illustrated shore.
 	return (31+(lon+180)*1522/360)/1587,(98+(80.6-lat)*822/145.4)/991
@@ -67,8 +68,9 @@ local function linear(nodes)
 	return e
 end
 
-local function questNode(ctx,A,view,q,index)
-	local status, live=A.questStatus(view,q.id,q)
+local function questNode(ctx,A,view,q,index,knownStatus,knownLive)
+	local status, live=knownStatus,knownLive
+	if not status then status,live=A.questStatus(view,q.id,q) end
 	local text=q.story or q.summary
 	if text and text~="" then text=string.match(text,"^[^%.!?]+[%.!?]") or text end
 	local done=status=="done"
@@ -87,6 +89,75 @@ local function questNode(ctx,A,view,q,index)
 end
 
 -- Local operations are not quests or permits. Use only current server view, and make no requests.
+-- Ordinary quest settlement remains the existing server Claim operation.
+-- Only surface an explicit button when the current server record confirms
+-- the exact requirement; specialized activities retain their own handoffs.
+function J.ordinaryQuest(quests,id)
+	if type(id)~="string" then return nil end
+	local q=quests.ById[id]
+	if not q or q.courtLetter or q.cardAcquisitionRegion or q.cardAcquisitionGoal
+		or q.cardAcquisitionPaused or q.cardAcquisitionLegacy or q.id=="q_lost_chart_house"
+		or string.sub(q.id,1,9)=="q_tavern_" then return nil end
+	local acquisition=quests.CardAcquisition
+	if acquisition and acquisition.CompanionJoinByQuest and acquisition.CompanionJoinByQuest[id] then return nil end
+	if quests.PortugalFishery and quests.PortugalFishery.contains(id) then return nil end
+	if quests.ElminaGoldEpisode and quests.ElminaGoldEpisode.isQuest(id) then return nil end
+	if quests.PortobeloSilver and quests.PortobeloSilver.ById[id] then return nil end
+	if type(q.amount)~="number" or q.amount<=0 or q.amount>=math.huge then return nil end
+	return q
+end
+
+function J.claimableQuest(quests,view,id)
+	if not view or not view.player or not view.quests then return nil end
+	local q=J.ordinaryQuest(quests,id)
+	if not q or (q.portId and q.portId~=view.player.portId) then return nil end
+	for _, record in view.quests.done or {} do if record.id==id then return nil end end
+	for _, status in {"active","available"} do
+		for _, record in view.quests[status] or {} do
+			if record.id==id then
+				if type(record.progress)=="number" and record.progress>=q.amount and record.progress<math.huge
+					and record.amount==q.amount then return q end
+				return nil
+			end
+		end
+	end
+	return nil
+end
+
+-- The server's localOpen is the uncapped existing local commission list.
+-- Show only the exact owned cargo quantity for an eligible local delivery.
+function J.deliveryTarget(quests,view,id)
+	if not view or not view.player or not view.quests then return nil end
+	local q=J.ordinaryQuest(quests,id)
+	if not q or q.kind~="deliver" or not q.goodId or q.portId~=view.player.portId then return nil end
+	for _, record in view.quests.done or {} do if record.id==id then return nil end end
+	local count, found = 0, false
+	for _, status in {"active","available"} do
+		for _, record in view.quests[status] or {} do
+			if record.id==id then
+				if record.amount~=q.amount or type(record.progress)~="number"
+					or record.progress<0 or record.progress>=q.amount then return nil end
+				count, found=record.progress,true
+				break
+			end
+		end
+		if found then break end
+	end
+	if not found then
+		for _, record in view.quests.localOpen or {} do
+			if record.id==id and record.active==false then found=true;break end
+		end
+	end
+	if not found then return nil end
+	for _, good in view.goods or {} do
+		if good.id==q.goodId and type(good.owned)=="number" and good.owned>0 and good.owned<math.huge then
+			local quantity=math.min(q.amount-count,good.owned)
+			if quantity>0 then return q,quantity end
+		end
+	end
+	return nil
+end
+
 function J.workshopLocalAction(view)
 	local here=view and view.player and view.player.portId
 	local workshop=view and view.workshopOperator
@@ -132,13 +203,14 @@ function J.collect(ctx,view)
 		if used[row.key] or #row.nodes==0 then return end
 		used[row.key]=true
 		local unique,done,by={}, {}, {}
-		local firstLive, firstOpen, firstClue, lastDone
+		local firstLive, firstOpen, firstClue, lastDone, firstReference
 		for _, n in row.nodes do
 			by[n.id]=n; unique[n.index]=true
 			if n.status=="done" then done[n.index]=true; lastDone=n
 			elseif n.status=="active" and not firstLive then firstLive=n
 			elseif n.status=="available" and not firstOpen then firstOpen=n
-			elseif n.status=="clue" and not firstClue then firstClue=n end
+			elseif n.status=="clue" and not firstClue then firstClue=n
+			elseif n.status=="reference" and not firstReference then firstReference=n end
 			-- No real/preview reward until it is actually earned or owned at an observed story node.
 			if n.status=="done" then
 				n.knowledge=if n.knowledge and known[n.knowledge] then n.knowledge else nil
@@ -161,11 +233,11 @@ function J.collect(ctx,view)
 			if n.suffix and n.status~="clue" then row.shownBranches[n.index]=(row.shownBranches[n.index] or 0)+1 end
 		end
 		local complete=row.complete==true or total>0 and nDone==total
-		row.status=if complete then "done" elseif firstLive then "active" elseif firstOpen then "available" else "clue"
-		row.next=if complete then lastDone or row.nodes[#row.nodes] else firstLive or firstOpen or firstClue or row.nodes[1]
+		row.status=if complete then "done" elseif firstLive then "active" elseif firstOpen then "available" elseif firstClue then "clue" elseif firstReference then "reference" else "clue"
+		row.next=if complete then lastDone or row.nodes[#row.nodes] else firstLive or firstOpen or firstClue or firstReference or row.nodes[1]
 		row.byId,row.edges,row.total,row.progress=by,row.edges or linear(row.nodes),total,nDone
 		local actionPort=row.next.fromPortId or row.next.portId
-		row.here=actionPort~=nil and here==actionPort and row.next.status~="clue"
+		row.here=actionPort~=nil and here==actionPort and row.next.status~="clue" and row.next.status~="reference"
 		table.insert(out,row)
 	end
 
@@ -487,10 +559,41 @@ function J.collect(ctx,view)
 	local history=view.history or {}
 	local function historical(e,live)
 		if not (e and e.id) then return end
-		local n=node(e.id,1,e.title,normalPort(ctx,e.portId),if live then "active" else "done",e.text)
+		local n=node(e.id,1,e.title,normalPort(ctx,e.portId),if live then "active" elseif type(e.choiceIndex)=="number" and e.choiceIndex>0 then "done" else "reference",e.text)
 		if type(e.text)=="string" and e.text~="" then n.recordedNarrative={prose={e.text},lines={}} end
-		if e.id=="great_fire" and e.choiceIndex==1 then n.knowledge="arch_baroque" end
-		add({key="history:"..e.id,id=e.id,name=e.title,region=e.region or "shared",category="history",nodes={n},teaser=e.text,openKind="history",historical=e})
+		local ns={n}
+		-- The funding branch only links the already-owned history card.
+		-- Reading the historical record is not another quest or reward.
+		if not live and e.id=="great_fire" and e.choiceIndex==1 then
+			local ownedCard=known["arch_baroque"]==true
+			local prose=if ownedCard then "재건 기금 선택 기록에 연결된 바로크 건축 지식은 이미 내 백과에 있어요. 기존 카드에서 건축 기록을 읽을 수 있어요."
+				else "재건 기금 선택 기록은 남아 있지만 바로크 건축의 실제 보유 기록은 확인되지 않아요. 백과의 기존 발견 경로를 확인하세요."
+			local card=node("great_fire:rebuild-register",2,"재건 장부와 바로크 건축","london",if ownedCard then "done" else "reference",prose)
+			card.knowledge=if ownedCard then "arch_baroque" else nil
+			card.recordedNarrative={prose={prose},lines={}}
+			table.insert(ns,card)
+		end
+		-- The recorded historic choice is the entry step, not a new grant.
+		-- Only actual server quest statuses represent the two follow-ups.
+		local followup=not live and e.id=="great_fire" and e.choiceIndex==2
+		if followup then
+			for i,id in {"q_great_fire_timber_london","q_great_fire_iron_london"} do
+				local quest=ctx.Quests.ById[id]
+				if quest then
+					local nextNode=questNode(ctx,A,view,quest,i+1)
+					local status,record=A.questStatus(view,id,quest)
+					local passage=record and (if status=="done" then record.ending else record.story)
+					if record and status~="done" and type(record.progress)=="number" and type(record.amount)=="number" then
+						nextNode.goal=quest.summary.." · "..tostring(record.progress).."/"..tostring(record.amount)
+					end
+					if nextNode.status~="clue" and type(passage)=="string" and passage~="" then
+						nextNode.recordedNarrative={prose={passage},lines={}}
+					end
+					table.insert(ns,nextNode)
+				end
+			end
+		end
+		add({key="history:"..e.id,id=e.id,name=e.title,region=e.region or "shared",category="history",nodes=ns,teaser=e.text,openKind="history",historical=e,historyFollowup=followup})
 	end
 	historical(history.pending,true)
 	for _, event in history.chronicle or {} do if event.known then historical(event,false) end end
@@ -797,6 +900,26 @@ function J.collect(ctx,view)
 		add({key=IronEpisode.id,name=IronEpisode.title,region="europe",category="research",nodes=nodes,
 			complete=ending~=nil,teaser=IronEpisode.teaser,openKind="stockholmIron"})
 	end
+	-- All starting countries have one region-authored livelihood story.
+	-- Only the current server projection supplies activity and learning evidence.
+	local livelihood=view.startingLivelihood
+	if type(livelihood)=="table" and type(livelihood.key)=="string" and type(livelihood.stages)=="table" then
+		local ns={}
+		for i,stage in livelihood.stages do
+			if type(stage.id)~="string" or type(stage.title)~="string" then continue end
+			local n=node(stage.id,i,stage.title,normalPort(ctx,stage.portId),stage.status,stage.goal)
+			n.goal,n.blocked=stage.goal,stage.blocked
+			n.knowledge=stage.cardId
+			n.livelihoodAction=stage.action
+			if stage.status~="clue" then
+				n.recordedNarrative=StartingNationScenes.forStage(livelihood.nation,livelihood.home,stage.id,stage.status,stage.goal)
+					or {prose={stage.goal},lines={}}
+			end
+			table.insert(ns,n)
+		end
+		add({key=livelihood.key,name=livelihood.title,region=livelihood.region,category="explore",nodes=ns,
+			teaser=livelihood.teaser,openKind="startingLivelihood"})
+	end
 	-- Some older local activities were only shown in an activity menu. Surface the same
 	-- live server quest in the journal once, without inventing quests or changing a state.
 	local indexed={}
@@ -820,6 +943,43 @@ function J.collect(ctx,view)
 		for _, activity in (view.portStoryActions and view.portStoryActions[mode]) or {} do appendLocal(activity,mode) end
 	end
 	for _, activity in (view.quests and view.quests.localOpen) or {} do appendLocal(activity,"port") end
+	-- The server retains active and completed quests across ports. The local
+	-- activity view is deliberately current-port only; do not lose those
+	-- saved quests when the captain sails away. Reuse the existing records,
+	-- not an invented unlock, reward, or accept action.
+	local function appendRecorded(record, status)
+		if type(record)~="table" or type(record.id)~="string" or indexed[record.id] then return end
+		local q=ctx.Quests.ById[record.id]
+		if not q or q.cardAcquisitionRegion or q.cardAcquisitionGoal or q.cardAcquisitionPaused or q.cardAcquisitionLegacy then return end
+		-- An untouched remote commission is still offered only at its native
+		-- destination. Active and completed evidence remains global.
+		if status=="available" and q.portId and q.portId~=here then return end
+		local n=questNode(ctx,A,view,q,1,status,record)
+		local target=record.discoveryDestination
+		if status=="active" and not n.portId and type(target)=="table" then
+			n.portId=normalPort(ctx,target.portId)
+			n.place=target.name
+		end
+		if status~="done" and type(record.progress)=="number" and type(record.amount)=="number"
+			and record.amount>0 and record.progress>=0 then
+			n.goal=(n.goal or q.name).." · "..tostring(record.progress).."/"..tostring(record.amount)
+		end
+		local passage=if status=="done" then record.ending else record.story
+		if type(passage)=="string" and passage~="" then n.recordedNarrative={prose={passage},lines={}} end
+		local strand=q.strand
+		local category=if strand=="main" or strand=="history" or strand=="legend" or strand=="research" or strand=="companion" then strand
+			elseif q.companionId then "companion"
+			elseif q.kind=="win" or q.kind=="war_clear" or q.kind=="duel_leader" then "battle"
+			elseif q.kind=="research" or q.kind=="understand" or q.kind=="understand_card" then "research" else "explore"
+		add({key="local:"..q.id,name=q.name,region="shared",category=category,nodes={n},
+			teaser=q.summary,openKind="prologueQuest"})
+		indexed[q.id]=true
+	end
+	local records=view.quests or {}
+	-- Completed wins over stale duplicate active/available records.
+	for _, status in {"done","active","available"} do
+		for _, record in records[status] or {} do appendRecorded(record,status) end
+	end
 	-- Keep a story once in the list. Its exact authored card paths are choices inside that same right panel.
 	local stories,byKey,grouped={}, {}, {}
 	for _,row in out do byKey[row.key]=row end

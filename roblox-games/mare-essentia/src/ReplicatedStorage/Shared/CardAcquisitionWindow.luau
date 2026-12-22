@@ -1045,7 +1045,7 @@ local function historicalStories(list, view, ctx, accent)
 		else
 			local result=if event.choice then "기록된 선택 · "..event.choice else "역사서 기록 · 선택·보상 없음"
 			if event.id=="great_fire" and event.choiceIndex==1 then
-				result..="\n재건 장부에 바로크 건축 지식이 남았다."
+				result..=if ctx.ownsKnowledge("arch_baroque") then "\n재건 장부에 이미 보유한 바로크 건축 지식이 남았다." else "\n기금 선택 기록 · 현재 카드 보유 여부 미확인."
 				if ctx.ownsKnowledge("arch_baroque") then
 					button(paper,"OpenRebuildingArchitecture","백과 자세히",UDim2.new(1,-134,1,-52),UDim2.fromOffset(126,43),accent,function()
 						ctx.onReward("arch_baroque",false)

@@ -255,4 +255,143 @@ function Arena.stageStockholmHunt(owner, encounterId)
 	return prepared
 end
 
+-- Private playable scene using the exact staged moose and server-generated
+-- board. Preview stays Studio-only. A production caller must already have
+-- the exact independently approved encounter and remains responsible for its
+-- native result receipt, durable settlement and cleanup.
+function Arena.stageStockholmHuntScene(owner,encounterId)
+	local primitives=require(Shared.StockholmPrivatePrimitives)
+	local geometry=require(Shared.StockholmPrivateGeometry)
+	local rules=require(script.Parent.Services.StockholmPrivateHuntPlay)
+	local layout=primitives.describe(Random.new)
+	local compiled=layout and geometry.compile(layout)
+	if not compiled then return nil end
+	local stage=Arena.stageStockholmHunt(owner,encounterId)
+	if not stage then return nil end
+	local screen,gameplay,shown,live
+	local function authorized(requester,id)
+		local lease=stockholmStaged[owner]
+		return requester==owner and id==encounterId and owner.Parent==Players
+			and lease and lease.staged==stage and stage.isCurrent()
+	end
+	local function present(requester,id,approved)
+		if not authorized(requester,id) or shown then return false end
+		-- A preview cannot mint production results. The production path is
+		-- only callable inside the trusted server provider after exact approval.
+		if approved then
+			if type(approved)~="table" or approved.siteId~="stockholm_woods" or approved.cardId~="zoo_elk"
+				or approved.species~="alces_alces" or approved.sceneId~="stockholm_woods_elk"
+				or approved.arenaId~="stockholm_woods_elk_rare" or approved.arenaMode~="private_1v1"
+				or approved.animalId~=STOCKHOLM_ACTOR.id or approved.terrainId~=STOCKHOLM_TERRAIN.id
+				or approved.sourceSha256~=STOCKHOLM_ACTOR.sourceSha256
+				or approved.usePermissionGranted~=true or approved.nativeArenaVerified~=true
+				or approved.nativeEncounterVerified~=true then return false end
+		elseif not RunService:IsStudio() then return false end
+		local gui=owner:FindFirstChildOfClass("PlayerGui")
+		local body=owner.Character and owner.Character:FindFirstChild("HumanoidRootPart")
+		if not gui or not body or not body:IsA("BasePart") then return false end
+		local radius=math.sqrt(body.Size.X^2+body.Size.Z^2)/2
+		local _,size=stage.moose:GetBoundingBox()
+		local actorRadius=math.sqrt(size.X^2+size.Z^2)/2
+		local play=rules.new(compiled,radius,actorRadius,os.clock())
+		if not play then return false end
+		local root=Instance.new("ScreenGui")
+		root.Name="StockholmPrivateHuntScene"
+		root:SetAttribute("HuntEncounterId",encounterId)
+		root:SetAttribute("HuntNativePresentation",approved~=nil)
+		root.ResetOnSpawn=true
+		local ok=pcall(function()
+			local viewport=Instance.new("ViewportFrame")
+			viewport.Size,viewport.Position=UDim2.fromScale(.94,.72),UDim2.fromScale(.03,.03)
+			viewport.BackgroundColor3=Color3.fromRGB(84,106,120)
+			viewport.Parent=root
+			local world=Instance.new("WorldModel"); world.Parent=viewport
+			local function proxy(name,shape,x,y,z,sx,sy,sz,color)
+				local part=Instance.new("Part")
+				part.Name,part.Shape=name,shape
+				part.Anchored,part.CanCollide,part.CanQuery,part.CanTouch=true,false,false,false
+				part.Size,part.Position,part.Color=Vector3.new(sx,sy,sz),Vector3.new(x,y,z),color
+				part.Parent=world
+				return part
+			end
+			local snapshot=compiled.snapshot
+			local g,v=snapshot.ground.center,snapshot.ground.size
+			proxy("ground",Enum.PartType.Block,g.x,g.y,g.z,v.x,v.y,v.z,Color3.fromRGB(174,184,172))
+			for _,ball in ipairs(snapshot.spheres) do
+				local d=ball.radius*2
+				proxy(ball.id,Enum.PartType.Ball,ball.x,ball.y,ball.z,d,d,d,Color3.fromRGB(106,131,112))
+			end
+			local moose=stage.moose:Clone(); moose.Parent=world
+			for _,part in moose:GetDescendants() do
+				if part:IsA("BaseScript") then part:Destroy()
+				elseif part:IsA("BasePart") then part.Anchored=true;part.CanCollide=false;part.CanTouch=false end
+			end
+			local marker=proxy("PlayerMarker",Enum.PartType.Ball,0,radius,0,radius*2,radius*2,radius*2,Color3.fromRGB(253,210,97))
+			local clue=proxy("TrackMarker",Enum.PartType.Cylinder,0,.35,0,.4,1.8,1.8,Color3.fromRGB(119,218,180))
+			clue.CFrame *= CFrame.Angles(0,0,math.pi/2)
+			local cam=Instance.new("Camera");cam.FieldOfView=52;cam.Parent=viewport;viewport.CurrentCamera=cam
+			local label=Instance.new("TextLabel")
+			label.Size, label.Position=UDim2.fromScale(.94,.07),UDim2.fromScale(.03,.76)
+			label.BackgroundColor3,label.TextColor3=Color3.fromRGB(26,34,40),Color3.fromRGB(237,242,236)
+			label.TextScaled=true;label.Parent=root
+			local labelPrefix=if approved then "개인 사냥" else "시험 장면 · 보상 없음"
+			local pivot=moose:GetPivot()
+			local box=moose:GetBoundingBox()
+			local shift=pivot.Position-box.Position
+			local markerColor=Color3.fromRGB(253,210,97)
+			local function draw()
+				local state=play.view(os.clock())
+				if not state then return false end
+				marker.Position=Vector3.new(state.player.x,radius,state.player.z)
+				marker.Color=if state.phase=="success" then Color3.fromRGB(91,210,131) else markerColor
+				moose:PivotTo(pivot+(Vector3.new(state.actor.x,size.Y/2,state.actor.z)+shift-pivot.Position))
+				local target=Vector3.new(state.player.x,2,state.player.z-5)
+				cam.CFrame=CFrame.lookAt(target+Vector3.new(13,17,20),target)
+				clue.Transparency=if state.clue then .15 else 1
+				if state.clue then clue.Position=Vector3.new(state.clue.x,.35,state.clue.z) end
+				local phrase=if state.phase=="tracks" then "흔적 찾기 "..state.cluesFound.."/2"
+					elseif state.phase=="challenge" then (if state.canSecure then "포획 기회 · 버튼을 누르세요" else "표적 근처 표시를 따라가세요")
+					elseif state.phase=="success" then "게임 과제 성공" else "시간 종료"
+				label.Text=labelPrefix.." · "..phrase.." · "..state.remaining.."초"
+				root:SetAttribute("HuntPlayPhase",state.phase)
+				return state.phase~="success" and state.phase~="expired"
+			end
+			local move=Instance.new("RemoteEvent");move.Name="StockholmPrivateHuntInput";move.Parent=root
+			move.OnServerEvent:Connect(function(player,command)
+				if root.Parent~=gui or not authorized(player,id) or type(command)~="string" then return end
+				if command=="ExitPreview" then
+					if not approved then stage.clear() end
+					return
+				end
+				play.input(command,os.clock());draw()
+			end)
+			if not authorized(requester,id) or gui.Parent~=owner then return end
+			draw();root.Parent=gui
+			task.spawn(function()
+				while root.Parent==gui and authorized(owner,id) do
+					if not draw() then break end
+					task.wait(.15)
+				end
+			end)
+		end)
+		if not ok or root.Parent~=gui then root:Destroy();return false end
+		screen,gameplay,shown,live=root,play,true,approved~=nil
+		stage.folder.Destroying:Once(function() root:Destroy() end)
+		return true
+	end
+	local function current()
+		return stage.isCurrent() and (not shown or (screen and screen.Parent==owner:FindFirstChildOfClass("PlayerGui")))
+	end
+	return table.freeze({
+		folder=stage.folder,moose=stage.moose,terrain=stage.terrain,clear=stage.clear,isCurrent=current,
+		presentPreview=function(requester,id) return present(requester,id,nil) end,
+		presentVerified=function(requester,id,approved) if approved==nil then return false end;return present(requester,id,approved) end,
+		-- Abstract success evidence is not the exact native capture receipt.
+		-- Only an independently approved server provider may convert it into
+		-- the existing LandHuntOperations result and settlement contract.
+		playSucceeded=function(requester,id)
+			return live==true and authorized(requester,id) and current() and gameplay and gameplay.succeeded()==true
+		end,
+	})
+end
 return Arena

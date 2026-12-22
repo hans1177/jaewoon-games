@@ -1134,7 +1134,7 @@ local function extraTests()
 			elseif string.sub(id, 1, 2) == "b_" then brandCount += 1
 			else rawCount += 1 end
 		end
-		check("자원 분류: 기본 원자재·상품 72종 전부 연결", rawCount == 72 and brokenGood == nil, brokenGood)
+		check("자원 분류: 기본 원자재·상품 76종 전부 연결", rawCount == 76 and brokenGood == nil, brokenGood)
 		check("자원 분류: 기존 제작 가공품 전체 분류 자동 연결", processedCount == #D.ProductionChains.Recipes)
 		check("지역 브랜드 15종 백과·교역품 데이터 등록", brandCount == #D.ProductionChains.Brands and brandCount == 15)
 
@@ -1724,8 +1724,9 @@ do
 			check("no good both produced and demanded at " .. portId .. "/" .. g, not table.find(port.produces, g))
 		end
 	end
-	for goodId in D.Ports.Goods do
-		check("good produced somewhere " .. goodId, produced[goodId] == true)
+	for goodId, good in D.Ports.Goods do
+		-- Hunting materials are supplied only by the actual hunting receipt, not by a port producer.
+		check("good produced somewhere " .. goodId, if good.huntMaterial then good.shelfStockTrade == true and produced[goodId] ~= true else produced[goodId] == true)
 		check("good demanded somewhere " .. goodId, demanded[goodId] == true)
 	end
 	for id, n in D.Ports.Nations do
@@ -2818,7 +2819,7 @@ do
 		local qs = newState()
 		local q
 		for _, x in D.Quests.Quests do
-			if x.kind == "deliver" and not x.companionId then
+			if x.kind == "deliver" and not x.companionId and not x.historyChoice and not x.after then
 				q = x
 				break
 			end

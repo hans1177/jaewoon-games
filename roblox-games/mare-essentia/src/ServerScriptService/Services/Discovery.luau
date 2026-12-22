@@ -66,6 +66,9 @@ return function(D, S)
 		if busanCourse then
 			local localStudy = busanFarm.studyBlock(D, S, state, card.id)
 			if localStudy then return localStudy end
+		elseif S.FarmOperations then
+			local blocked=S.FarmOperations.studyBlock(state,card.id)
+			if blocked then return blocked end
 		end
 		local year = S.State.year(state)
 		if card.fromYear and year < card.fromYear then
@@ -421,10 +424,36 @@ return function(D, S)
 		return true, table.concat(notes, "\n")
 	end
 
+	local function livelihoodSurvey(state,site)
+		local M=D.Quests.StartingLivelihood
+		local spec=M and M.surveySpec(D,state)
+		if not spec or spec.siteId~=site.id or state.portId~=spec.portId or site.supervisedFarm
+			or M.restoreSurvey(D,state,state.stats.startLivelihoodSurvey) then return nil end
+		local origin=state.cardOrigins and state.cardOrigins[spec.cardId]
+		if origin and origin.method=="explore" and origin.portId==spec.portId and origin.siteId==spec.siteId then return nil end
+		return {observation=spec.cardId,locked=siteBaseBlockReason(state,site)}
+	end
+
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site or site.portId ~= state.portId then return false, "잘못된 탐험지예요" end
 		if site.supervisedFarm then return false, "농장지기 안내의 현지 관찰을 이용하세요." end
+		if p.livelihoodSurvey~=nil then
+			local survey=livelihoodSurvey(state,site)
+			if p.livelihoodSurvey~=true or not survey or survey.locked or p.marketSurvey~=nil or p.warRescueQuestId~=nil
+				or p.cardAcquisitionId~=nil or p.storyQuestId~=nil or p.storyClueId~=nil or p.courtSurveyId~=nil then
+				return false,"현재 시작국 이야기의 현지 재조사만 시작할 수 있어요"
+			end
+			local prior=fieldRuns[state]
+			if prior and not prior.committed and prior.siteId==site.id and prior.livelihoodSurvey and prior.cardId==survey.observation then
+				return true,"",prior.id,table.clone(prior.encounter)
+			end
+			nextFieldRunId+=1
+			local enemyCount,bossCount=D.ActionCombat.fieldEnemyCounts(site.minLevel)
+			local encounter={enemyCount=enemyCount,bossCount=bossCount,bossMaxHp=D.ActionCombat.fieldEnemyMaxHp("boss"),livelihoodObservation=survey.observation}
+			fieldRuns[state]={id=nextFieldRunId,siteId=site.id,stage=0,started=os.clock(),cardId=survey.observation,livelihoodSurvey=true,encounter=encounter}
+			return true,"",nextFieldRunId,table.clone(encounter)
+		end
 		if p.marketSurvey ~= nil then
 			local survey = marketSurvey(state, site)
 			if p.marketSurvey ~= true or not survey or survey.locked or p.warRescueQuestId ~= nil
@@ -564,6 +593,15 @@ return function(D, S)
 			return true,"" -- Client-owned physical scene is not proof of damage or a fleet victory.
 		end
 		if p.warRescue~=nil then return false,"절벽 구조가 시작되지 않았어요" end
+		if run.livelihoodSurvey then
+			local survey=livelihoodSurvey(state,site)
+			if not survey or survey.locked or cardId~=survey.observation or cardId~=run.cardId or p.bossRoom~=nil or p.inquiryRecord~=nil
+				or type(stage)~="number" or stage~=math.floor(stage :: number) or stage<1 or stage>math.clamp(site.days,1,3) then return false,"현지 재조사 기록이 아니에요" end
+			if stage==run.stage then return true,"" end
+			if stage~=run.stage+1 or os.clock()-run.started<stage*3 then return false,"앞 조사 지점을 먼저 확인해 주세요" end
+			run.stage=stage
+			return true,""
+		end
 		if run.marketSurvey then
 			local survey = marketSurvey(state, site)
 			if not survey or survey.locked or cardId ~= survey.observation or cardId ~= run.cardId
@@ -739,6 +777,17 @@ return function(D, S)
 		local routeRun = fieldRuns[state]
 		if (routeRun and routeRun.warRescueQuestId) or p.warRescue~=nil then
 			return false,"절벽 구조는 저널 현장 기록으로만 남겨요"
+		end
+		if routeRun and routeRun.livelihoodSurvey then
+			local survey=livelihoodSurvey(state,site)
+			if not survey or survey.locked or p.fieldCheckpoint~=true or routeRun.id~=p.runId or routeRun.siteId~=site.id
+				or p.observedCardId~=survey.observation or routeRun.cardId~=survey.observation
+				or routeRun.stage~=math.clamp(site.days,1,3) then return false,"현지 재조사의 마지막 지점까지 확인해 주세요" end
+			if not D.Quests.StartingLivelihood.recordSurvey(D,state,site,survey.observation) then return false,"이미 기록했거나 현재 이야기의 현장이 아니에요" end
+			fieldRuns[state]=nil
+			state.ship.supplies-=D.Voyage.suppliesPerDay(S.State.totalCrew(state))*site.days
+			S.State.advanceDays(state,site.days)
+			return true,site.name.." · 현지 조사 기록 완료. 기존 지식 카드는 다시 지급하지 않았어요."
 		end
 		if routeRun and routeRun.marketSurvey then
 			local survey = marketSurvey(state, site)
@@ -1015,9 +1064,10 @@ return function(D, S)
 		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id},studyReceipt) then
 			return false, "이미 등록된 지식이에요"
 		end
-		if busanFarm and selected.id == busanFarm.studyId and not busanFarm.recordStudy(state) then
-			-- Fail closed if the exact observed/report/study proof did not agree.
-			return false, "부산 서재의 현지 연구 기록을 확인하지 못했어요."
+		if busanFarm and selected.id == busanFarm.studyId then
+			if not busanFarm.recordStudy(state) then return false,"부산 서재의 현지 연구 기록을 확인하지 못했어요." end
+		elseif S.FarmOperations and S.FarmOperations.courseForCard(selected.id)=="study" then
+			if not S.FarmOperations.recordLocalStudy(state,selected.id) then return false,"현지 농장 연구 기록을 확인하지 못했어요." end
 		end
 		if beginArc and ownArc then
 			state.stats.scholarStories=state.stats.scholarStories or {}
@@ -1058,5 +1108,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceFor = marketSourceFor, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, civicStudies = civicStudies, siteBlockReason = siteBlockReason, siteEntryBlockReason = siteEntryBlockReason, siteBaseBlockReason = siteBaseBlockReason, checkpointOf = checkpointOf, marketSourceFor = marketSourceFor, marketSourceLock = marketSourceLock, marketSurvey = marketSurvey, livelihoodSurvey = livelihoodSurvey, bossRoomStory = bossRoomStory, inquiryStory = inquiryStory, warRescueStory = warRescueStory }
 end

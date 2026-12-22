@@ -114,6 +114,7 @@ return function(D, S)
 			target = run.target, readyAt = run.readyAt, primaryUsed = run.primaryUsed, net = run.net and run.net.kind,
 			netReady = run.net and run.net.ready, tookLarge = run.tookLarge, survivorUsed = run.survivorUsed,
 			cargoChoice = run.cargoChoice, use = run.use, manualOnly = run.manualOnly == true,
+			visualFishId = run.visualFish and run.visualFish.id, visualFishKey = run.visualFish and run.visualFish.key,
 			netId = run.net and run.net.ordinal,
 			cargoRemaining = if run.use == "cargo" then math.min(MAX_SCHOOL_CARGO - run.saved, schoolCargoRoom(state)) else nil,
 		}
@@ -160,6 +161,9 @@ return function(D, S)
 		end
 		if run.stage == "offer" then
 			if p.action ~= "begin" then return false, "먼저 직접 조업을 시작해 주세요" end
+			if p.use ~= "cargo" and run.basicFoodCatch and S.State.maxSupplies() <= state.ship.supplies then
+				return false, "보급품이 가득 찼어요. 화물 생선을 선택해 주세요"
+			end
 			if p.use == "cargo" then
 				if not run.cargoChoice then return false, "이 어군은 화물칸에 담을 수 없어요" end
 				if schoolCargoRoom(state) <= 0 then return false, "화물칸이 가득 찼어요" end
@@ -253,6 +257,7 @@ return function(D, S)
 				msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
 			end
 			if net.kind == "large" then run.tookLarge = true end
+			if D.Quests.StartingLivelihood then D.Quests.StartingLivelihood.recordCatch(D,state,run,run.saved-beforeSaved) end
 			if run.portugalJournal and S.Quest.recordPortugalSchool then
 				S.Quest.recordPortugalSchool(state,run,run.saved-beforeSaved)
 			end
@@ -366,8 +371,9 @@ return function(D, S)
 		if not run or not run.hidden or run.stage ~= "offer" or state.portId ~= run.destination or now >= run.expiry
 			or not state.voyageEvent or (state.voyageEvent.kind ~= "school" and state.voyageEvent.fisherySchool ~= true)
 			or not trackedSchoolAssets(ctx) then return nil end
-		-- Only a discovered and explicitly selected developed-port track enables cargo.
-		run.cargoChoice = advanced == true and schoolCargoRoom(state) > 0
+		-- Deliberate basic fishing can keep a small ordinary food catch; advanced
+		-- capture and rare encounters still require the developed-port track.
+		run.cargoChoice = (advanced == true or run.basicFoodCatch == true) and schoolCargoRoom(state) > 0
 		run.hidden, run.expiry = false, now + 180
 		schoolView(state, run)
 		return state.voyageEvent.school
@@ -523,6 +529,10 @@ return function(D, S)
 			if i > 1 and rolled.kind ~= "school" then manualSchool = false end
 		end
 		if safeLivelihood then manualSchool = trackedSchoolAssets(ctx) end
+		-- Story/priority encounters cannot run a competing manual shoal. The
+		-- supported Portugal fishery story itself is the explicit exception.
+		if (p.storyQuestId and not portugalFishery)
+			or ((manualLivelihood or portugalFishery) and not safeLivelihood) then manualSchool = false end
 		local schoolRun
 		local schoolAmount = if event.kind == "school" then event.amount else 10
 		if manualSchool and type(ctx.fishSchoolId) == "function" then
@@ -531,9 +541,14 @@ return function(D, S)
 			if now and issued and type(id) == "string" and #id == 36 and string.match(tostring(id), "^[%x%-]+$")
 				and schoolAmount >= 10 and schoolAmount <= 25 then
 				local amount = math.max(0, math.min(schoolAmount, S.State.maxSupplies() - state.ship.supplies))
+				-- Food may be carried even if supplies are almost full, but only on a deliberate native basic voyage.
+				local basicFoodCatch = manualLivelihood == true and D.SeaRoutes.hasNativeRoute(from.id, toId)
+				if basicFoodCatch then amount = math.max(amount, schoolCargoRoom(state)) end
 				if amount >= 2 then
 					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0, hidden = pursuit ~= nil,
 						manualOnly = manualLivelihood == true or portugalFishery == true,
+						basicFoodCatch = basicFoodCatch == true,
+						visualFish = D.SchoolFishProfiles and D.SchoolFishProfiles.choose(D,from.id,toId,ctx.schoolSpeciesReady),
 						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
 						largeSide = if (state.day + schoolAmount) % 2 == 0 then -1 else 1 }
 				end
@@ -759,6 +774,7 @@ return function(D, S)
 
 		-- 연출용 기록(저장 안 함): 3D 항해 장면이 사건을 그린다
 		state.voyageEvent = { kind = event.kind, all = (function() local k = {} for _, e in events do table.insert(k, e.kind) end return k end)(), won = event.kind == "pirates" and not avoidedPirates and state.lastBattle ~= nil and state.lastBattle.winner == "a" or nil }
+		if schoolRun and (state.pendingBattle or state.seaBoss or state.war) then schoolRun = nil end
 		if schoolRun then
 			state.voyageEvent.fisherySchool = event.kind ~= "school" and schoolRun.manualOnly == true or nil
 			state._voyageSchool = schoolRun
@@ -863,6 +879,8 @@ return function(D, S)
 		if not vc or not idx or idx < 1 or idx > 3 then
 			return false, "고를 수 있는 상황이 아니에요"
 		end
+		-- Arrival choice closes any remaining shoal first; a manual offer never awards uncollected fish.
+		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
 		state.voyageChoice = nil
 		local def = S.State.shipDef(state)
 		local function morale(n)
@@ -914,6 +932,9 @@ return function(D, S)
 		if not days or (not auto and type(p.score) ~= "number") then
 			return false, "받을 보상이 없어요"
 		end
+		-- Final route score is a different phase from fishing. Settle the
+		-- existing offer before scoring, including teardown/skip races.
+		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
 		state.voyageBonusDays = nil
 		local stats = state.stats
 		stats.manualScores = stats.manualScores or {}

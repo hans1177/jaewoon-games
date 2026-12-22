@@ -271,9 +271,9 @@ function DF.form(card)
 		models = if exact then { { "Animals", exact } } else {}
 	end
 	local own = DF.ownModel(card.id)
-	if own then
+	if own and (a.kind~="animal" or own[1]=="Animals") then
 		models = { own }
-		if a.kind == "animal" then exact = exact or card.id end
+		if a.kind == "animal" then exact = own[2] end
 	end
 	local cond = nil
 	for _, c in CONDITIONS do

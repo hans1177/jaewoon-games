@@ -274,6 +274,12 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		if quest.historyChoice then
+			local choice=quest.historyChoice
+			if not state.history or not state.history.seen or state.history.seen[choice.eventId]~=choice.index then
+				return false,"먼저 해당 역사 사건에서 이야기에 맞는 선택을 기록하세요"
+			end
+		end
 		if isPortugal(quest) and not state.quests.active[quest.id] and not state.quests.done[quest.id] then
 			-- Normal port availability only: no new historical-year or investment lock.
 			local year = S.State.year(state)
@@ -807,7 +813,7 @@ return function(D, S)
 		local allowed,reason=visible(state,quest)
 		if not allowed then return false,reason end
 		if quest.portId and quest.portId~=state.portId and not quest.cardAcquisitionRegion
-			and (quest.kind=="deliver" or quest.exploreSite or quest.id=="q_tavern_amsterdam_first_order" or isPortugal(quest)) then
+			and (quest.kind=="deliver" or quest.exploreSite or (S.TavernKitchen and S.TavernKitchen.permitForPort and S.TavernKitchen.permitForPort(quest.portId)==quest.id) or isPortugal(quest)) then
 			return false,"기록을 확인할 지정 항구에 들러 주세요"
 		end
 		if progressAny(state,quest)<quest.amount then return false,"아직 실제 조건을 채우지 못했어요" end
@@ -1049,11 +1055,13 @@ return function(D, S)
 
 	-- Called only after the actual guest serving receipt survives the locked player snapshot commit.
 	local function recordTavernGuest(state)
-		local id = "q_tavern_amsterdam_first_order"
-		local quest = D.Quests.ById[id]
-		if not S.TavernKitchen or not quest or quest.kind ~= "starter_event" or quest.portId ~= "amsterdam"
-			or state.portId ~= quest.portId or state.quests.done.q_tavern_amsterdam_recipe ~= true
-			or S.TavernKitchen.guestEvidence(state) ~= 1 then return false end
+		local port=state.portId
+		local id=S.TavernKitchen and S.TavernKitchen.permitForPort and S.TavernKitchen.permitForPort(port)
+		local quest=id and D.Quests.ById[id]
+		local recipeId="q_tavern_"..port.."_recipe"
+		if not quest or quest.kind~="starter_event" or quest.portId~=port
+			or state.quests.done[recipeId]~=true
+			or S.TavernKitchen.guestEvidence(state,port)~=1 then return false end
 		local rec = beginAction(state, quest, "tavern-kitchen")
 		if not rec then return false end
 		rec.delivered = 1

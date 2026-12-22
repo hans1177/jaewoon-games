@@ -255,6 +255,22 @@ local KNOWLEDGE_ROUTE_REGION = {
 	southeast_asia = "southeast_asia", east_asia = "east_asia", americas = "new_world", pacific = "pacific",
 }
 local KNOWLEDGE_SINGLE: {[string]: {region:string,teaser:string?,clueScene:string?,track:string?,stage:number?,title:string?}} = {
+	-- Field-based local ecology routes; existing discovery and archive replay settle each step.
+	q_ecology_oresund_birds_1 = {region="europe",track="ecology_oresund_birds",stage=1,title="그물 위를 지나간 날개",teaser="어부 소렌은 새가 몰려든 곳이면 항상 물고기가 많다고 믿는다. 딸은 비가 오던 날에는 새가 돌틈으로 들어갔다고 기억한다. 해안의 퍼핀 기록에서 먹이를 구하는 바다와 쉼터를 구분하자."},
+	q_ecology_oresund_birds_2 = {region="europe",track="ecology_oresund_birds",stage=2,title="그물 위를 지나간 날개"},
+	q_ecology_oresund_birds_3 = {region="europe",track="ecology_oresund_birds",stage=3,title="그물 위를 지나간 날개"},
+	q_ecology_sweden_forest_1 = {region="europe",track="ecology_sweden_forest",stage=1,title="숲길에 남은 두 흔적",teaser="목공 에리크는 어린 나무가 상하자 숲을 지나는 모든 큰 짐승이 문제라고 생각한다. 엘크의 먹이와 몸집 관련 기록을 살피고 가지 흔적만으로 개체 수를 단정하지 말자."},
+	q_ecology_sweden_forest_2 = {region="europe",track="ecology_sweden_forest",stage=2,title="숲길에 남은 두 흔적"},
+	q_ecology_sweden_forest_3 = {region="europe",track="ecology_sweden_forest",stage=3,title="숲길에 남은 두 흔적"},
+	q_ecology_canton_tea_ecology_1 = {region="east_asia",track="ecology_canton_tea_ecology",stage=1,title="차밭의 접힌 지도",teaser="찻잎을 받는 상인이 언덕 아래와 위의 잎을 한 가격에 사려 한다. 재배인 린은 이름이 같아도 자란 자리의 차이를 설명하고 싶다. 차나무의 표본 기록부터 확인하자."},
+	q_ecology_canton_tea_ecology_2 = {region="east_asia",track="ecology_canton_tea_ecology",stage=2,title="차밭의 접힌 지도"},
+	q_ecology_canton_tea_ecology_3 = {region="east_asia",track="ecology_canton_tea_ecology",stage=3,title="차밭의 접힌 지도"},
+	q_ecology_seville_grove_1 = {region="europe",track="ecology_seville_grove",stage=1,title="숲과 바위 사이의 길",teaser="짐꾼 마테오는 아버지가 쓰던 코르크 조각을 보여 준다. 남쪽 길에 나는 나무를 전부 같은 재료로 적자는 주문을 받았지만 껍질과 나무의 특징을 먼저 구별하고 싶다."},
+	q_ecology_seville_grove_2 = {region="europe",track="ecology_seville_grove",stage=2,title="숲과 바위 사이의 길"},
+	q_ecology_seville_grove_3 = {region="europe",track="ecology_seville_grove",stage=3,title="숲과 바위 사이의 길"},
+	q_ecology_malabar_water_1 = {region="southeast_asia",track="ecology_malabar_water",stage=1,title="물길을 기억하는 사람",teaser="사공 데비의 가족은 그물이 닿는 물길을 젊은 일꾼에게 전하려 한다. 그물의 모양을 외우는 대신 코친 어망 구조와 배가 다니는 자리를 비교하자."},
+	q_ecology_malabar_water_2 = {region="southeast_asia",track="ecology_malabar_water",stage=2,title="물길을 기억하는 사람"},
+	q_ecology_malabar_water_3 = {region="southeast_asia",track="ecology_malabar_water",stage=3,title="물길을 기억하는 사람"},
 	q_side_korea_1 = {region="east_asia",track="local_korea",stage=1,title="부채에 그린 낮은 길"},
 	q_side_korea_2 = {region="east_asia",track="local_korea",stage=2,title="부채에 그린 낮은 길"},
 	q_side_korea_3 = {region="east_asia",track="local_korea",stage=3,title="부채에 그린 낮은 길"},

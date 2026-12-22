@@ -509,6 +509,8 @@ function Hunt.new(D, stateYear)
 		if not goods and not (p.husbandry and type(host.studyIntake) == "function") then
 			row.status = "destination_pending"; return row
 		end
+		-- Preview only. The exact approved bundle is not awarded until a durable encounter receipt.
+		row.materialGoods = goods
 		if type(level) ~= "number" or level < p.adventure or not surveyed(state,p) then
 			row.status = "discover"; return row
 		end
@@ -534,7 +536,9 @@ function Hunt.new(D, stateYear)
 		local ok, result = pcall(host.encounterResult, state, e.id)
 		if ok and exactResult(result, e) then
 			row.status = "result"
-			row.materials = materialPlan(D, e.profile, proof.materials) ~= nil
+			local materialGoods = materialPlan(D, e.profile, proof.materials)
+			row.materials = materialGoods ~= nil
+			row.materialGoods = materialGoods
 			row.study = Hunt.studyDestination(D, e.profile, state, result, host) ~= nil
 		end
 		return row
@@ -636,6 +640,27 @@ function Hunt.new(D, stateYear)
 		-- private host retains a closing lease for its owner cleanup to retry.
 		pcall(host.leaveEncounter, state, e.id)
 		return true, {captureId = result.captureId, disposition = result.disposition}
+	end
+
+	-- Lifecycle cleanup is separate from settlement. Never cancel an already
+	-- selected material bundle merely because an acknowledgement or scene was lost.
+	function api.cleanup(state,host,departing)
+		if type(host)~="table" or type(host.cleanup)~="function" or calls[state] then return false end
+		local entry=entries[state]
+		if entry and entry.working then return false end
+		if entry and entry.plan and departing~=true then return false end
+		if departing~=true and entry and entry.profile and canPlay(state,entry.profile)
+			and entry.day==state.day and entry.campaign==state.campaignId then
+			local now=timeNow(host)
+			if now and now<entry.expires then return false end
+		end
+		calls[state]=true
+		local ok,closed=pcall(host.cleanup,state,departing==true)
+		calls[state]=nil
+		if not ok or closed~=true then return false end
+		if entries[state]==entry and (not entry or not entry.plan) then entries[state]=nil end
+		if departing==true then usedOffers[state]=nil end
+		return true
 	end
 
 	function api.input(state, payload, host)

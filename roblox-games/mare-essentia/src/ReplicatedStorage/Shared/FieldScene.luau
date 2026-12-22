@@ -25,6 +25,7 @@ local Ports = require(script.Parent:WaitForChild("Ports"))
 local Cultures = require(script.Parent:WaitForChild("PortCultures"))
 -- [동물 실물 규격] 기존 항구/목장의 Animals 시각 정본만 재사용한다.
 local PortBuildings = require(script.Parent:WaitForChild("PortBuildings"))
+local FarmResearchVisuals = require(script.Parent:WaitForChild("FarmResearchVisuals"))
 -- [발견물 외형] 백과 실물 대표 모양 연출. 못 읽어도 기존 발견 흐름은 그대로 돈다.
 -- [자동 배치 보정] 보정표(제외·폰 숨김·배율·회전·높이). 못 읽어도 배치는 그대로 돈다.
 local okOverrides, PlacementOverridesMod = pcall(function()
@@ -1302,6 +1303,12 @@ function FieldScene.start(opts)
 	folder:SetAttribute("FieldRegion", biome.region or "generic")
 	folder:SetAttribute("FieldEncounterPattern", biome.encounter or biome.kind)
 	local questName = opts.name or ""
+	local farmVisual = FarmResearchVisuals.resolve(opts.siteId, opts.portId)
+	if farmVisual then
+		folder:SetAttribute("FieldFarmStudyCard", farmVisual.cardId)
+		folder:SetAttribute("FieldFarmStudyAsset", farmVisual.kind .. "/" .. farmVisual.asset)
+		folder:SetAttribute("FieldFarmStudyPlaced", 0)
+	end
 	local questTerrain = if string.find(questName, "화산", 1, true) or string.find(questName, "용암", 1, true)
 			or string.find(questName, "분화구", 1, true) then "volcanic"
 		elseif string.find(questName, "빙하", 1, true) or string.find(questName, "설원", 1, true)
@@ -1365,6 +1372,10 @@ function FieldScene.start(opts)
 	-- [지점별 실제 지형] 기존 탐험 지점 ID의 지리·용도를 이름 추정보다 우선한다.
 	do
 		local exact = {
+			osaka_rice_paddy = "farm",
+			cochin_rice_paddy = "farm",
+			london_sheep_pasture = "farm",
+			amsterdam_dairy_pasture = "farm",
 			london_fields = "plains",
 			salisbury_plain = "plains",
 			london_chalk = "coast",
@@ -1968,8 +1979,9 @@ function FieldScene.start(opts)
 		}
 		local selected = exact[opts.siteId or ""]
 		if selected then questTerrain = selected end
+		if farmVisual and farmVisual.dedicated then questTerrain = "farm" end
 		folder:SetAttribute("FieldPacificSurvey", string.match(opts.siteId or "", "^pac_survey_%d%d$") ~= nil)
-		folder:SetAttribute("FieldSiteTerrainSource", if selected then "site-id" else "site-name")
+		folder:SetAttribute("FieldSiteTerrainSource", if farmVisual and farmVisual.dedicated then "farm-study-site" elseif selected then "site-id" else "site-name")
 	end
 	-- [특수 기후의 실제 바닥 재질] 색 보정만이 아니라 눈·진흙·화산암 지형을 구분한다.
 	if questTerrain == "glacier" then
@@ -2513,6 +2525,10 @@ function FieldScene.start(opts)
 		end
 		local m = placeModel(folder, entry[1], entry[2], pos, entry[3], entry[6], entry.tint, entry.band)
 		if not m then return nil end
+		if entry.farmStudy then
+			m:SetAttribute("FieldFarmStudyCard", entry.farmStudy)
+			folder:SetAttribute("FieldFarmStudyPlaced", (folder:GetAttribute("FieldFarmStudyPlaced") or 0) + 1)
+		end
 		-- [Studio 근·중·원경 확인] 등록 모델이 실제 배치됐을 때만 세며, 지연 로드도 같은 수치에 포함한다.
 		if entry.band then
 			m:SetAttribute("FieldSceneryBand", entry.band)
@@ -3979,9 +3995,10 @@ function FieldScene.start(opts)
 
 	-- 생산지·탐험 지역에 신규 CC0 자연 자산을 배치한다.
 	-- 실제 모델이 등록되지 않았으면 배치를 생략하고 임시 원형/상자 대체물을 만들지 않는다.
-	if questTerrain == "farm" then
-		local orchard = string.find(questName, "과수원", 1, true) ~= nil
-		local farmModels = if opts.siteId == "havana_orchard" then {} -- 카리브 과수원 전용 원본 미확보
+	if (farmVisual and farmVisual.kind=="Terrain") or questTerrain == "farm" then
+		local orchard = if farmVisual then farmVisual.orchard == true else string.find(questName, "과수원", 1, true) ~= nil
+		local farmModels = if farmVisual then (if farmVisual.kind=="Terrain" then {farmVisual.asset} else {})
+			elseif opts.siteId == "havana_orchard" then {} -- 카리브 과수원 전용 원본 미확보
 			elseif orchard then { "veg_orchard_apple" }
 			elseif string.find(questName, "밀", 1, true) then { "crops-wheatstagea", "crops-wheatstageb", "veg_farm_wheat" }
 			elseif string.find(questName, "옥수수", 1, true) then { "crops-cornstagec", "veg_farm_maize" }
@@ -3996,15 +4013,29 @@ function FieldScene.start(opts)
 		end
 		if #available > 0 then
 			-- 밭과 과수원은 중경의 한쪽 구획으로 모으고 진입·조사 중심축은 비운다.
-			for row = 0, 2 do
-				for column = 0, 4 do
+			local farmGroundRay=RaycastParams.new()
+			farmGroundRay.FilterType=groundRay.FilterType
+			farmGroundRay.FilterDescendantsInstances=groundRay.FilterDescendantsInstances
+			farmGroundRay.IgnoreWater=false
+			for row = 0, (if farmVisual and visualMobile then 1 else 2) do
+				for column = 0, (if farmVisual and visualMobile then 3 else 4) do
 					local crop = available[(row + column) % #available + 1]
-					local entry = { "Terrain", crop, if orchard then 10 else 3.8, nil, nil, false }
-					local spacing = if orchard then 11 else 5
-					entry.position = ORIGIN + Vector3.new(-mirror * (half * 0.53 + row * spacing), 0,
+					local entry = { "Terrain", crop, if farmVisual then farmVisual.size elseif orchard then 10 else 3.8, nil, nil, false }
+					local spacing = if farmVisual then farmVisual.spacing else (if orchard then 11 else 5)
+					entry.position = ORIGIN + Vector3.new(-mirror * math.min(half * 0.80, half * 0.53 + row * spacing), 0,
 						-half * 0.36 + column * spacing)
 					entry.band = "mid"
-					stageFeature(entry)
+					if farmVisual then
+						entry.farmStudy = farmVisual.cardId
+						local point=entry.position
+						local ground=workspace:Raycast(point+Vector3.new(0,100,0),Vector3.new(0,-140,0),farmGroundRay)
+						if half*0.53+row*spacing<=half*0.80 and ground and ground.Normal.Y>0.65 and ground.Material~=Enum.Material.Water then
+							entry.position=Vector3.new(point.X,ground.Position.Y,point.Z)
+							stageFeature(entry)
+						end
+					else
+						stageFeature(entry)
+					end
 				end
 			end
 		end
@@ -5198,7 +5229,7 @@ function FieldScene.start(opts)
 		-- [발견물 외형] 대표 모양 실물·실루엣·조건·동물 반응·조사 방법
 		local stage = if special and not dockInquiry and DiscoveryStage then DiscoveryStage.setup({
 			folder = folder, pos = pos, anchor = anchor, prompt = pp, card = targetCard,
-			placeModel = placeModel, say = say, season = season, isFinished = function() return finished end,
+			placeModel = placeModel, say = say, season = season, groundRay=groundRay, isFinished = function() return finished end,
 		}) else nil
 		if special and rareTrace then
 			-- [희귀 조사 퀘스트] 같은 탐험 안에서 단서 2개를 찾아야 본 관찰이 열린다.
@@ -5734,7 +5765,8 @@ function FieldScene.start(opts)
 		-- 기존 R15 피격 프록시를 유지하고, 승인된 조우만 검증된 뼈대 원본으로 표시한다.
 		if isBoss then model:SetAttribute("FieldBossRole", bossRole) end
 		local creatureName = if isBoss and i == enemyCount + 1
-			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife, opts.siteId, biome.region, (biome.clock or 12) >= 19 or (biome.clock or 12) < 5) else nil
+			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife, opts.siteId, biome.region, MonsterVisual.isNight(opts.clockTime, biome.clock),
+				if type(opts.fieldStory)=="table" and targetCard and opts.fieldStory.cardId==targetCard.id then opts.fieldStory else nil) else nil
 		-- [모바일 최적화] 가까운 선발대·정예·두목 우선으로 메시 복식을 적용한다.
 		-- 멀리 있는 일반 적의 원본 R15·무기는 변경하지 않는다.
 		if isBoss or not visualMobile or i <= 28 or i % 6 == 0 then
@@ -6439,7 +6471,8 @@ function FieldScene.start(opts)
 			chicken = {1.0, 0.95, 0.35, 0.14, 0.055, false},
 		}
 		local region = biome.region or ""
-		local candidates = if region == "nordic" or region == "britain" then { "sheep", "horse", "cow", "dog-pug" }
+		local candidates = if farmVisual and farmVisual.kind=="Animals" then {farmVisual.asset}
+			elseif region == "nordic" or region == "britain" then { "sheep", "horse", "cow", "dog-pug" }
 			elseif region == "desert" or region == "ottoman" then { "donkey", "cat", "sheep" }
 			elseif region == "malabar" then { "elephant", "cow", "chicken", "cat" }
 			elseif region == "colonial" then { "llama", "horse", "pig", "chicken" }
@@ -6479,6 +6512,10 @@ function FieldScene.start(opts)
 			model:SetAttribute("AnimalCoatIndex", coatIndex)
 			model.Name = "FieldAmbientAnimal"
 			model:SetAttribute("ObservedSpecies", species)
+			if farmVisual and farmVisual.kind=="Animals" and species==farmVisual.asset then
+				model:SetAttribute("FieldFarmStudyCard",farmVisual.cardId)
+				folder:SetAttribute("FieldFarmStudyPlaced",(folder:GetAttribute("FieldFarmStudyPlaced") or 0)+1)
+			end
 			local focus = model:FindFirstChildWhichIsA("BasePart", true)
 			if focus then
 				local prompt = Instance.new("ProximityPrompt")
@@ -6758,7 +6795,7 @@ function FieldScene.start(opts)
 			end
 			local phase = folder:GetAttribute("FieldTimePhase") or "낮"
 			-- [새벽/황혼 생태] 동물 조우를 조금 더 자주 시도하지만 생성 수 상한은 항상 유지한다.
-			local gap = if phase == "새벽" or phase == "황혼" then 18 else 32
+			local gap = if farmVisual and farmVisual.kind=="Animals" and #animals==0 then 3 elseif phase == "새벽" or phase == "황혼" then 18 else 32
 			if now - lastWildlifeSpawn >= gap and #animals < maxAnimals then
 				lastWildlifeSpawn = now
 				spawnWildlife()

@@ -16,6 +16,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DF = require(script.Parent:WaitForChild("DiscoveryForms"))
+local RegionalWildlifeVisuals=require(script.Parent:WaitForChild("RegionalWildlifeVisuals"))
 -- [드롭박스 자동 배치] 카드 id 이름으로 등록된 전용 모델을 찾을 수 있게 등록표를 넘긴다.
 pcall(function() DF.assetIds = require(script.Parent:WaitForChild("AssetIds", 5)) end)
 -- 동물 실물은 항구 목장과 같은 크기·품종색(AnimalVisual)을 쓴다.
@@ -47,6 +48,15 @@ function Stage.setup(args)
 	local form = DF.form(card)
 	if not form then return nil end
 	local folder, pos, anchor, prompt = args.folder, args.pos, args.anchor, args.prompt
+	local regional,visualAllowed=RegionalWildlifeVisuals.resolve(folder:GetAttribute("FieldSiteId"),folder:GetAttribute("FieldPortId"),card.id)
+	if regional then
+		form=table.clone(form)
+		form.models=if visualAllowed then {{"Animals",regional.model}} else {}
+		form.missing=not visualAllowed
+		form.size,form.cluster=regional.size,regional.count
+		form.exact=regional.model
+		folder:SetAttribute("FieldWildlifeVisualProfile",regional.behavior)
+	end
 	local placeModel, say = args.placeModel, args.say
 	local rng = Random.new(#card.id * 7919 + math.floor(pos.X))
 	local models = {}
@@ -95,7 +105,7 @@ function Stage.setup(args)
 			local size = form.size * (if i == 1 then 1 else rng:NextNumber(0.7, 1.05))
 			local tint = form.tint and Color3.fromRGB(table.unpack(form.tint)) or nil
 			local av = form.exact and PortBuildings and PortBuildings.AnimalVisual and PortBuildings.AnimalVisual[form.exact]
-			if av then
+			if av and not regional then
 				local coats = av.coats
 				size = av.size
 				tint = Color3.fromRGB(table.unpack(coats[1]))
@@ -144,7 +154,7 @@ function Stage.setup(args)
 
 	local observed = false
 	local revealed = false
-	local flees = 0
+	local flees,lastRetreat = 0,-100
 	local available = conditionMet(form.condition, folder)
 	if form.missing or not available then
 		placeTrace()
@@ -181,22 +191,44 @@ function Stage.setup(args)
 			if hrp and #models > 0 then
 				local d = (hrp.Position - anchor.Position).Magnitude
 				-- 동물: 뛰어서 다가가면 달아난다
-				if form.kind == "animal" and d < 12 and flees < 3 and hrp.AssemblyLinearVelocity.Magnitude > 17 then
-					flees += 1
-					local away = (anchor.Position - hrp.Position) * Vector3.new(1, 0, 1)
-					away = if away.Magnitude > 0.1 then away.Unit * 16 else Vector3.new(16, 0, 0)
-					for _, m in models do
-						local cf = m:GetPivot() + away
-						if reduced then m:PivotTo(cf) else
-							local v = Instance.new("CFrameValue")
-							v.Value = m:GetPivot()
-							v.Changed:Connect(function(c) if m.Parent then m:PivotTo(c) end end)
-							TweenService:Create(v, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Value = cf }):Play()
-							task.delay(1, function() v:Destroy() end)
+				if form.kind=="animal" and d<12 and flees<3 and os.clock()-lastRetreat>=1.2 and hrp.AssemblyLinearVelocity.Magnitude>17
+					and (if regional then regional.behavior=="retreat" else form.archetype=="animal_small" or form.archetype=="animal_large" or form.archetype=="reptile") then
+					lastRetreat=os.clock()
+					local distance=if regional then regional.retreat else 10
+					local away=(anchor.Position-hrp.Position)*Vector3.new(1,0,1)
+					away=if away.Magnitude>.1 then away.Unit*distance else Vector3.new(distance,0,0)
+					local ray=args.groundRay
+					if ray then
+						local dry=RaycastParams.new()
+						dry.FilterType,dry.FilterDescendantsInstances=ray.FilterType,ray.FilterDescendantsInstances
+						dry.IgnoreWater=false
+						local source=workspace:Raycast(anchor.Position+Vector3.new(0,30,0),Vector3.new(0,-70,0),dry)
+						local dest=workspace:Raycast(anchor.Position+away+Vector3.new(0,30,0),Vector3.new(0,-70,0),dry)
+						if source and dest and dest.Normal.Y>.65 and dest.Material~=Enum.Material.Water and math.abs(dest.Position.Y-source.Position.Y)<4 then
+							local delta=away+Vector3.new(0,dest.Position.Y-source.Position.Y,0)
+							local targets={}
+							for _,m in models do
+								local pivot=m:GetPivot()
+								local box,size=m:GetBoundingBox()
+								local hit=workspace:Raycast(box.Position+away+Vector3.new(0,30,0),Vector3.new(0,-70,0),dry)
+								if not hit or hit.Material==Enum.Material.Water or hit.Normal.Y<=.65 then targets={};break end
+								targets[m]=pivot+away+Vector3.new(0,hit.Position.Y-(box.Position.Y-size.Y*.5),0)
+							end
+							if next(targets) then
+								flees+=1
+								for m,cf in targets do
+									if reduced then m:PivotTo(cf) else
+										local value=Instance.new("CFrameValue");value.Value=m:GetPivot()
+										value.Changed:Connect(function(x) if m.Parent then m:PivotTo(x) end end)
+										TweenService:Create(value,TweenInfo.new(.9,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Value=cf}):Play()
+										task.delay(1,function() value:Destroy() end)
+									end
+								end
+								anchor.CFrame+=delta
+								say(card.name.."이(가) 거리를 두었다. 관찰을 이어가자.",3)
+							end
 						end
 					end
-					anchor.CFrame = anchor.CFrame + away
-					say(card.name .. "이(가) 놀라 달아났다! 천천히 다가가자.", 3)
 				elseif not revealed and d < 20 then
 					revealed = true
 					silhouette(false)

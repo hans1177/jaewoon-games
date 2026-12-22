@@ -263,7 +263,10 @@ return function(D, S)
 				tag = "특산"
 			elseif role == "demand" then
 				tag = "수요"
+			elseif good.huntMaterial and (stockLimit.supply or 0) > 0 and not hiddenSource then
+				tag = "수렵 재고"
 			end
+			if good.huntMaterial then purpose = if good.huntMaterial=="meat" then "실제 수렵 식재료" else "무두질용 원재료" end
 			local expoOrigin = shownAtExpo[goodId]
 			if not hiddenSource and expoOrigin and (stockLimit.supply or 0) > 0 then
 				if tag == "" then tag = "박람회" end
@@ -776,6 +779,7 @@ return function(D, S)
 					observableCards = observableCards, -- 저장 상태가 아닌 탐험 화면용 임시 후보
 					fieldCheckpoint = S.Discovery.checkpointOf(state, site), -- 동일 탐험의 마지막 서버 접수 단계
 					marketSurvey = S.Discovery.marketSurvey and S.Discovery.marketSurvey(state, site),
+					livelihoodSurvey = S.Discovery.livelihoodSurvey and S.Discovery.livelihoodSurvey(state,site),
 					storyBossRoom = S.Discovery.bossRoomStory and S.Discovery.bossRoomStory(state,site),
 					storyInquiry = S.Discovery.inquiryStory and S.Discovery.inquiryStory(state,site),
 					storyWarRescue = S.Discovery.warRescueStory and S.Discovery.warRescueStory(state,site),
@@ -1133,12 +1137,12 @@ return function(D, S)
 					nextName = nextName,
 				})
 			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) and q.kind == "deliver" and q.strand ~= "main"
-				and q.id ~= (D.Quests.PortobeloSilver and D.Quests.PortobeloSilver.supply)
+				and not q.historyChoice and q.id ~= (D.Quests.PortobeloSilver and D.Quests.PortobeloSilver.supply)
 				and (q.portId ~= state.portId or shownDeliver >= DELIVER_SHOWN_MAX) then
 				-- 납품 의뢰는 지금 항구의 주점 게시판만, 최대 몇 개까지만 보여 준다 (나머지는 개수만 알린다)
 				view.quests.otherPortDeliver += 1
 			elseif not state.quests.done[q.id] and S.Quest.visible(state, q) then
-				if q.kind == "deliver" and q.id ~= (D.Quests.PortobeloSilver and D.Quests.PortobeloSilver.supply) then
+				if q.kind == "deliver" and not q.historyChoice and q.id ~= (D.Quests.PortobeloSilver and D.Quests.PortobeloSilver.supply) then
 					shownDeliver += 1
 				end
 				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, goodId=q.goodId, exploreSite=q.exploreSite, cardId=q.cardId, leaderId=q.leaderId,
@@ -2078,6 +2082,34 @@ return function(D, S)
 		}
 		for k, v in extra do
 			(view :: any)[k] = v
+		end
+		view.startingLivelihood = if D.Quests.StartingLivelihood then D.Quests.StartingLivelihood.view(D,S,state) else nil
+		-- Direct journal entry into a real, affordable, native coastal route.
+		local livelihood = view.startingLivelihood
+		if livelihood and livelihood.home == state.portId then
+			for _, stage in livelihood.stages do
+				if stage.status~="done" and (stage.id==livelihood.key..":fish" or (stage.id==livelihood.key..":fishfood" and stage.needsCatch==true)) then
+					local best
+					for _, route in view.routes do
+						local destination = D.Ports.Ports[route.id]
+						if not route.locked and destination and destination.coastal ~= false
+							and route.supplies <= state.ship.supplies
+							and D.SeaRoutes.hasNativeRoute(state.portId, route.id)
+							and (not best or route.distanceKm < best.distanceKm
+								or (route.distanceKm == best.distanceKm and route.id < best.id)) then best = route end
+					end
+					local fishery = view.harbor and view.harbor.fishery
+					if best and fishery and fishery.basicOpen and fishery.activities and fishery.activities.shoal == "ready" then
+						stage.action, stage.destination = "fishery", best.id
+						stage.goal ..= " 추천 항로: "..best.name.." (약 "..tostring(best.days).."일). "..(if stage.needsCatch then "이번에는 생선 적재를 선택하세요." else "생선은 화물칸 또는 보급품으로 실제 회수할 수 있어요.")
+					elseif not best then
+						stage.goal ..= " 현재 필요한 보급품과 출항 가능한 항로를 먼저 확인하세요."
+					else
+						stage.goal ..= " 지금은 실제 어군 준비가 확인되지 않았어요. 준비가 끝난 뒤 다시 시도하세요."
+					end
+					break
+				end
+			end
 		end
 		return view
 	end

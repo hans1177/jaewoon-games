@@ -77,7 +77,7 @@ function B.candidates(region, terrain, danger, isNight, assetIds)
 	local out = {}
 	for _, e in B.entries do
 		if e.asset and assetIds and assetIds[e.asset] and has(e.regions, region)
-			and (has(e.habitat, terrain) or terrain == nil)
+			and has(e.habitat, terrain)
 			and (danger or 0) >= (e.minDanger or 0) and (not e.night or isNight) then
 			table.insert(out, e)
 		end
@@ -88,13 +88,35 @@ end
 -- 같은 장소·위험도에서는 같은 결과(시드 고정). 맹수와 신화를 번갈아 고를 수 있게 순서를 섞는다.
 -- [퀘스트 연관] 의뢰 카드(id·제목·분야)와 이어지는 후보를 먼저 고른다.
 -- 카드 id/제목에 도감 id·이름이 들어 있으면 그것, 분야가 신화·전승이면 myth, 생물·박물이면 beast 를 우선한다.
-local function questFit(list, card)
-	if not card then return list end
-	local id = string.lower(tostring(card.id or ""))
-	local title = tostring(card.title or card.name or "")
-	for _, e in list do
-		if string.find(id, e.id, 1, true) or (title ~= "" and string.find(title, e.name, 1, true)) then return { e } end
+local function namedTarget(record)
+	if type(record) ~= "table" then return nil end
+	local id = string.lower(tostring(record.questId or record.id or ""))
+	local title = tostring(record.title or record.name or "")
+	local found
+	for _, e in B.entries do
+		if string.find(id, e.id, 1, true) or (title ~= "" and string.find(title, e.name, 1, true)) then
+			if found and found ~= e then return false end
+			found=e
+		end
 	end
+	return found
+end
+
+-- A named server-selected story wins over a card's category. Ineligible or
+-- unregistered exact monsters never fall through to an unrelated creature.
+function B.namedTarget(card, story)
+	local exact=namedTarget(story)
+	if exact ~= nil then return exact end
+	return namedTarget(card)
+end
+
+local function questFit(list, card, story)
+	local exact=B.namedTarget(card,story)
+	if exact ~= nil then
+		if exact and table.find(list,exact) then return {exact} end
+		return {}
+	end
+	if not card then return list end
 	local field = string.lower(tostring(card.field or ""))
 	local want = if string.find(field, "myth", 1, true) or string.find(field, "mystery", 1, true) or string.find(field, "relig", 1, true) then "myth"
 		elseif string.find(field, "zoo", 1, true) or string.find(field, "bio", 1, true) or string.find(field, "natur", 1, true) then "beast" else nil
@@ -104,8 +126,8 @@ local function questFit(list, card)
 	return if #out > 0 then out else list
 end
 
-function B.pick(region, terrain, danger, isNight, assetIds, seed, card)
-	local list = questFit(B.candidates(region, terrain, danger, isNight, assetIds), card)
+function B.pick(region, terrain, danger, isNight, assetIds, seed, card, story)
+	local list = questFit(B.candidates(region, terrain, danger, isNight, assetIds), card, story)
 	if #list == 0 then return nil end
 	return list[(math.floor(seed or 0) % #list) + 1]
 end

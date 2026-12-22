@@ -9,6 +9,25 @@ local lines = {
 	lisbon = "첫입은 짭짤한데 씹으니 올리브 향이 올라오네.",
 	venice = "맑아 보여도 생선 맛이 진하군. 국물부터 한 술 더 주겠어?",
 	istanbul = "뚜껑을 여니 향이 먼저 오네. 사프란 향이 밥알에 배었어.",
+	rouen = "사과 향이 나네. 밭에서 돌아온 저녁에 딱이야.",
+	copenhagen = "따뜻하네. 바닷바람 맞은 속이 좀 풀렸어.",
+	gothenburg = "생선 맛이 살아 있네. 치즈도 과하지 않아.",
+	stockholm = "섬에서 돌아온 날 먹기 좋은 따뜻한 그릇이군.",
+	zanzibar = "정향 향이 금세 느껴져. 생선도 잘 어울리네.",
+	calicut = "후추 향이 살아 있네. 따뜻한 밥과 먹으니 좋군.",
+	veracruz = "쓴맛과 단맛이 함께 남네. 작은 잔이면 충분하겠어.",
+	havana = "소금 간이 딱이야. 오늘 잡은 생선 맛이군.",
+	canton = "차 향이 은은해. 따뜻한 한 그릇이 잘 넘어가는군.",
+	seville = "후추가 향긋하네. 기름과 생선 맛도 살아 있어.",
+	osaka = "쌀과 생선이 따뜻해. 시장 일 끝에 먹기 좋겠군.",
+	cadiz="향이 진하네. 달기만 하지 않고 열매 맛이 나.",
+	marseille="기름맛 뒤로 오렌지 향이 남는군.",
+	genoa="산뜻하군. 정원에 다녀온 기분이야.",
+	mombasa="코코넛의 부드러운 맛이 생선과 잘 어울리네.",
+	edo="밥알 사이로 생선 맛이 스며 있군.",
+	incheon="바람 맞은 속이 다 풀리는구나.",
+	cochin="후추 향 뒤로 코코넛 맛이 부드럽게 남네.",
+	charleston="따뜻한 쌀과 생선 덕분에 힘이 나겠어.",
 }
 
 function S.receipt(before, after, action, expectedRevision)
@@ -29,7 +48,7 @@ local function food(state)
 	local p, phase = state.portId, state.phase
 	if not lines[p] then return false end
 	return phase == "guest_serve" or phase == "regional_done" or phase == "permit_claim"
-		or (p == "amsterdam" and (phase == "open" or (phase == "running" and (state.prepared or 0) > 0)))
+		or (p == "amsterdam" and phase == "open") or (phase == "running" and (state.prepared or 0)>0)
 end
 
 function S.build(state, event, options)
@@ -109,19 +128,47 @@ function S.build(state, event, options)
 		local disk = Enum.PartType.Cylinder
 		local ball = Enum.PartType.Ball
 		local x,z = .69,.29
-		local isRice = state.portId == "nagasaki" or state.portId == "istanbul"
-		local shallow = isRice or state.portId == "lisbon"
-		local col = if state.portId == "istanbul" then C.fromRGB(231,176,74)
-			elseif state.portId == "amsterdam" then C.fromRGB(236,200,119)
+		local isRice = state.portId == "nagasaki" or state.portId == "istanbul" or state.portId=="zanzibar" or state.portId=="calicut"
+			or table.find({"edo","incheon","cochin","charleston","mombasa"},state.portId)~=nil
+		local fruitDish=table.find({"cadiz","marseille","genoa"},state.portId)~=nil
+		local shallow = fruitDish or isRice or state.portId == "lisbon" or state.portId=="havana" or state.portId=="seville"
+		local col = if fruitDish then C.fromRGB(230,141,46)
+			elseif state.portId=="mombasa" or state.portId=="cochin" then C.fromRGB(228,216,185)
+			elseif state.portId == "istanbul" then C.fromRGB(231,176,74)
+			elseif state.portId == "veracruz" then C.fromRGB(115,69,43)
+			elseif state.portId == "amsterdam" or state.portId=="rouen" then C.fromRGB(236,200,119)
 			elseif state.portId == "busan" or state.portId == "nagasaki" then C.fromRGB(232,216,172)
 			else C.fromRGB(209,162,105)
 		part("Ceramic",V.new(.17,1.90,1.90),V.new(x,2.34,z),clay,disk)
 		part("Glaze",V.new(.08,1.70,1.70),V.new(x,2.45,z),C.fromRGB(239,216,167),disk)
 		part("PreparedDish",if shallow then V.new(1.52,.29,1.43) else V.new(.06,1.45,1.45),
 			V.new(x,if shallow then 2.58 else 2.52,z),col,if shallow then ball else disk)
+		-- Keep the plated dish illustration separate from the actual ingredient model.
+		if fruitDish or state.portId=="mombasa" or state.portId=="cochin" then
+			local cargo=options.ReplicatedStorage and options.ReplicatedStorage:FindFirstChild("MareAssets")
+			cargo=cargo and cargo:FindFirstChild("Cargo")
+			local modelName=if fruitDish then "orange" else "coconut-half"
+			local source=cargo and cargo:FindFirstChild(modelName)
+			if source and source:IsA("Model") then
+				local item=source:Clone()
+				for _,piece in item:GetDescendants() do
+					if piece:IsA("BaseScript") or piece:IsA("ProximityPrompt") or piece:IsA("Sound") then piece:Destroy()
+					elseif piece:IsA("BasePart") then piece.Anchored=true;piece.CanCollide=false;piece.CanTouch=false;piece.CanQuery=false end
+				end
+				local box,size=item:GetBoundingBox()
+				local width=math.max(size.X,size.Y,size.Z)
+				if width>0.001 then
+					item:ScaleTo(item:GetScale()*.72/width)
+					box,size=item:GetBoundingBox()
+					item:PivotTo(F.new(1.86,2.24+size.Y*.5,.15)*box:ToObjectSpace(item:GetPivot()))
+					item.Name="LocalHarvestIngredient";item.Parent=world
+				else item:Destroy() end
+			end
+		end
 		for i=1,6 do
 			local rad = math.pi*i/3
-			local foodColor = if state.portId == "amsterdam" then C.fromRGB(255,227,146)
+			local foodColor = if fruitDish then C.fromRGB(246,181,66)
+				elseif state.portId == "amsterdam" then C.fromRGB(255,227,146)
 				elseif state.portId == "istanbul" or state.portId == "busan" then C.fromRGB(103,123,71)
 				else C.fromRGB(147,100,68)
 			part("Ingredient",V.new(.18,.06,.12),V.new(x+math.cos(rad)*.47,if shallow then 2.69 else 2.58,z+math.sin(rad)*.47),foodColor,ball)
@@ -144,7 +191,7 @@ function S.build(state, event, options)
 		local name = if type(guestName)=="string" and #guestName>0 then guestName else "첫 손님"
 		caption(name.."  “"..lines[state.portId].."”",1,43,C.fromRGB(255,238,211))
 	end
-	if (event == "new" or event == "prepared") and food(state) and not options.reduced then
+	if (event == "new" or event == "prepared") and food(state) and state.portId~="genoa" and not options.reduced then
 		for i=1,3 do
 			local p = I.new("Frame")
 			p.Name = "DishSteam"

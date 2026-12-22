@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local VoyageScene = {}
 local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local Voyage = require(script.Parent:WaitForChild("Voyage"))
+local SchoolFishProfiles=require(script.Parent:WaitForChild("SchoolFishProfiles"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local HelmPhys = require(script.Parent:WaitForChild("Helm"))
 local Rings = require(script.Parent:WaitForChild("Rings"))
@@ -336,7 +337,8 @@ local function schoolControls(gui, offer, send)
 			action.Text = if lane then (if large then "가속해 큰 떼 앞막기" else "서행해 작은 떼 앞막기") else "양쪽 중 한 곳으로 조타"
 			if now >= r.spout then signal = "고래 물기둥! " .. signal end
 		end
-		cap.Text = signal
+		local profile=SchoolFishProfiles.get(r.visualFishId)
+		cap.Text = if profile and r.visualFishKey==profile.key then profile.name.." 어군 · "..signal else signal
 		local remaining = if r.stage == "active" then math.max(0, math.ceil(r.untilTime - now)) else nil
 		local countdown = if remaining then string.format("남은 %d초 · ", remaining) else ""
 		local ack = if self.busy then "서버 확인 중" elseif self.note and os.clock() < (self.noteUntil or 0) then self.note
@@ -1948,20 +1950,32 @@ function VoyageScene.play(info)
 		addProp("Naval", "flag-high", 6, -50, 0.45, 0, 4)
 	end
 	-- An intentional safe-route shoal is independent of the original voyage event's props.
-	local function mountFishModels()
+	local function mountFishModels(offer)
 		if not info.place then return false end
-		for i = #fish + 1, 8 do
-			local m = info.place(folder, "Cargo", "fish-large", ORIGIN, 4)
-			if not m then return false end
-			table.insert(fish, { m = m, side = 18 + (i % 4) * 9, phase = i * 0.8, along = (i - 4) * 14, large = i <= 5 })
+		local profile=offer and SchoolFishProfiles.get(offer.visualFishId)
+		if profile and offer.visualFishKey~=profile.key then return false end
+		local asset=profile and profile.key:match("^Animals/([%w_%-]+)$") or "fish-large"
+		local kind=if profile then "Animals" else "Cargo"
+		if #fish==8 and fish[1].key==kind.."/"..asset then return true end
+		local nextFish={}
+		for i=1,8 do
+			local m=info.place(folder,kind,asset,ORIGIN,if profile then profile.size else 4)
+			if not m then
+				for _,f in nextFish do f.m:Destroy() end
+				return false
+			end
+			table.insert(nextFish,{m=m,key=kind.."/"..asset,surface=profile and profile.surface,
+				side=18+(i%4)*9,phase=i*.8,along=(i-4)*14,large=i<=5})
 		end
+		for _,f in fish do f.m:Destroy() end
+		fish=nextFish
 		return true
 	end
-	if ev.kind == "school" or ev.fisherySchool == true then mountFishModels() end
+	if ev.kind == "school" or ev.fisherySchool == true then mountFishModels(ev.school) end
 
 	if manual and (ev.kind == "school" or ev.fisherySchool == true) and info.fishSchoolAction then
 		info.mountFishSchool = function(offer)
-			if school or type(offer) ~= "table" or offer.stage ~= "offer" or not mountFishModels() then return false end
+			if school or type(offer) ~= "table" or offer.stage ~= "offer" or not mountFishModels(offer) then return false end
 			local whale, plume, mist = addVoyageWhale()
 			if whale then
 				whale.schoolWhale, plume.schoolWhale, mist.schoolWhale = true, true, true
@@ -2247,6 +2261,33 @@ function VoyageScene.play(info)
 		end
 		local pos, dir
 		local schoolHold = school and school:step(dist / total >= EVENT_AT, autoRing, lat)
+		local encounterHold = not autoRing and (schoolHold or trackHold)
+		-- One shared vessel, but ordinary route targets and fishing inputs are separate phases.
+		-- Preserve the lane and route objects once, rather than destroying or awarding them.
+		if manual then
+			if encounterHold and not tally.encounterPause then
+				local pause = { lane = lat, visuals = {} }
+				local function hide(obj)
+					if typeof(obj) ~= "Instance" then return end
+					if obj:IsA("BasePart") and pause.visuals[obj] == nil then pause.visuals[obj] = obj.LocalTransparencyModifier; obj.LocalTransparencyModifier = 1 end
+					for _, bp in obj:GetDescendants() do
+						if bp:IsA("BasePart") and pause.visuals[bp] == nil then pause.visuals[bp] = bp.LocalTransparencyModifier; bp.LocalTransparencyModifier = 1 end
+					end
+				end
+				for _, obj in ringParts do hide(obj) end
+				for _, obj in itemParts do hide(obj) end
+				for _, strip in currentStrips do hide(strip.part) end
+				tally.encounterPause = pause
+				dragTarget, latV = nil, 0
+			elseif not encounterHold and tally.encounterPause then
+				local pause = tally.encounterPause
+				for bp, old in pause.visuals do
+					if bp.Parent then bp.LocalTransparencyModifier = old end
+				end
+				lat, latV, dragTarget = pause.lane, 0, nil
+				tally.encounterPause = nil
+			end
+		end
 		if helm then
 			-- 수동 항해: 키·스틱으로 방향과 돛을 정하고, 바람에 따라 속도가 정해진다
 			-- 스틱은 끝까지 안 밀어도 크게 돈다(곡선), 폰은 돛을 자동으로 맞춰 준다(스틱 아래로 당기면 감속)
@@ -2318,7 +2359,7 @@ function VoyageScene.play(info)
 			mapShip.Rotation = -math.deg(helmYaw)
 			windArrow.Rotation = -math.deg(windFrom + math.pi)
 		else
-			dist = math.min(total, dist + (if schoolHold or trackHold then 0 else speedNow) * dt * (0.25 + 0.75 * math.min(t / 2, 1)) * (if manual and not autoRing then Rings.speedMult(tally.combo) * (if tally.stun > 0 then 0.6 else 1) * (if tally.boost > 0 then 1.35 else 1) * (Rings.currentAt(currentList, dist / total, lat)) else 1))
+			dist = math.min(total, dist + (if encounterHold then 0 else speedNow) * dt * (0.25 + 0.75 * math.min(t / 2, 1)) * (if manual and not autoRing then Rings.speedMult(tally.combo) * (if tally.stun > 0 then 0.6 else 1) * (if tally.boost > 0 then 1.35 else 1) * (Rings.currentAt(currentList, dist / total, lat)) else 1))
 			pos, dir = positionAt(pts, cum, dist)
 		end
 		if manual then
@@ -2329,7 +2370,7 @@ function VoyageScene.play(info)
 			if held.r or UserInputService:IsKeyDown(Enum.KeyCode.D) or UserInputService:IsKeyDown(Enum.KeyCode.Right) then
 				push += 1
 			end
-			if workspace:GetAttribute("DevAutoPlay") and not autoRing then
+			if workspace:GetAttribute("DevAutoPlay") and not autoRing and not encounterHold then
 				-- 개발용: 다음 고리 쪽으로 스스로 조종(캡처 검증 전용)
 				for ni = nextRing, #ringList do
 					if not ringList[ni].hazard then
@@ -2365,7 +2406,7 @@ function VoyageScene.play(info)
 			end
 			lastSteerDir = steerDir
 			-- 콤보가 쌓일수록 바람·파도 소리가 커진다
-			local ambLevel = if autoRing then 0 else math.min(tally.combo, 10)
+			local ambLevel = if autoRing or encounterHold then 0 else math.min(tally.combo, 10)
 			if ambLevel ~= lastAmbLevel then
 				lastAmbLevel = ambLevel
 				Sfx.ambient({ "sfx_waves", "sfx_wind" }, 0.55 + ambLevel * 0.045)
@@ -2401,6 +2442,10 @@ function VoyageScene.play(info)
 					end
 				end
 				nextRing = #ringList + 1
+			elseif encounterHold then
+				bandFrame.Visible = false
+				scoreLabel.Text = if schoolHold then "조업 중 · 항해 점수 일시 정지" else "해상 조우 중 · 항해 점수 일시 정지"
+				if modeBadge then modeBadge.Text = if schoolHold then "직접 조업" else "해상 조우" end
 			else
 				if modeBadge then modeBadge.Text = "직접 항해" end
 				tally.stun = math.max(0, tally.stun - dt)
@@ -2423,6 +2468,7 @@ function VoyageScene.play(info)
 						local chained = Rings.pickup(tally, it)
 						if chained then
 							task.delay(0.35, function()
+								if tally.encounterPause then return end
 								ringPopup(string.format("수집 연쇄 ×%d! 순풍", tally.chain), Color3.fromRGB(255, 240, 150))
 								Sfx.play("sfx_horn", 0.5, 1.4)
 							end)
@@ -2556,10 +2602,13 @@ function VoyageScene.play(info)
 			end
 			-- 속도선과 시야각: 콤보가 쌓일수록 빨라 보인다
 			do
-				local want = if autoRing then 0 else math.min(tally.combo, 10) * 1.5
+				local want = if autoRing or encounterHold then 0 else math.min(tally.combo, 10) * 1.5
 				fovBoost += (want - fovBoost) * math.min(1, dt * 3)
 				if s_guide then
-					if autoRing or tally.hits >= 4 then
+					s_guide.arrow.Visible, s_guide.hint.Visible = not encounterHold, not encounterHold
+					if encounterHold then
+						for _, sb in sideBtns do sb.BackgroundColor3 = Color3.fromRGB(40, 80, 130) end
+					elseif autoRing or tally.hits >= 4 then
 						s_guide.arrow:Destroy()
 						s_guide.hint:Destroy()
 						s_guide = nil
@@ -2588,11 +2637,11 @@ function VoyageScene.play(info)
 					end
 				end
 				if s_comboGlow then
-					local gl = if autoRing then 0 else math.clamp((tally.combo - 2) / 8, 0, 1)
+					local gl = if autoRing or encounterHold then 0 else math.clamp((tally.combo - 2) / 8, 0, 1)
 					s_comboGlow.Transparency = 1 - 0.55 * gl * (0.75 + 0.25 * math.sin(t * 6))
 				end
 				if s_speedLines then
-					local strength = if autoRing then 0 else math.clamp((tally.combo - 1) / 8, 0, 1)
+					local strength = if autoRing or encounterHold then 0 else math.clamp((tally.combo - 1) / 8, 0, 1)
 					for _, ln in s_speedLines do
 						if strength <= 0.02 then
 							ln.f.BackgroundTransparency = 1
@@ -2855,7 +2904,9 @@ function VoyageScene.play(info)
 					local hidden = f.large and (pastDive or r.tookLarge) or not f.large and r.survivorUsed and r.net == nil and pastDive
 					jump = if hidden then -1 else math.max(0.1, math.sin(u * math.pi)) * 0.35
 				end
-				f.m:PivotTo(CFrame.new(p.X, if jump >= 0 then jump * 7 + 0.5 else -500, p.Z) * CFrame.Angles(0, yaw + math.pi / 2, -(1 - jump) * 0.8))
+				local height=if jump<0 then -500 elseif f.surface then .25+jump*.7 else jump*7+.5
+				local pitch=if f.surface then -.08*math.sin(t*3+f.phase) else -(1-jump)*.8
+				f.m:PivotTo(CFrame.new(p.X,height,p.Z)*CFrame.Angles(0,yaw+math.pi/2+(if f.surface then .12*math.sin(t*4+f.phase) else 0),pitch))
 			end
 
 			if #extraKinds > 0 then

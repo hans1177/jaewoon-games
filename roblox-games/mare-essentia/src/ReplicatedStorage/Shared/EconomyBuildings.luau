@@ -16,6 +16,9 @@ B.Categories = {
 }
 
 B.List = {
+	{ id = "b_food_grain_mill", name = "곡물 제분소", category = "food", where = "곡물 재배 지역", minLevel = 2, disc = { "agronomy", "mechanics" }, effect = "곡물 제분" },
+	{ id = "b_food_edible_oil_press", name = "식용유 압착소", category = "food", where = "열대 야자 재배 지역", minLevel = 2, disc = { "agronomy", "crafts" }, effect = "식용유 생산" },
+	{ id = "b_food_fruit_preserve", name = "과일 저장 공방", category = "food", where = "과수 재배 지역", minLevel = 2, disc = { "cooking", "agronomy" }, effect = "과일 가공·보관" },
 	{ id = "b_food_01", name = "밀밭·제분소(수차·풍차)", category = "food", where = "유럽", minLevel = 1, disc = { "agronomy", "mechanics" }, effect = "식량↑, 곡물 값 안정" },
 	{ id = "b_food_02", name = "풍차 배수 간척지", category = "food", where = "네덜란드", minLevel = 3, disc = { "civil_engineering" }, effect = "농지 확장" },
 	{ id = "b_food_03", name = "곡물 창고", category = "food", where = "전 지역", minLevel = 2, disc = { "agronomy" }, effect = "흉년 완충" },

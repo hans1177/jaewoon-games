@@ -4655,7 +4655,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				or pg:FindFirstChild("StoryScene",true) or not layer.Parent then
 				return false,"다른 장면이 끝난 뒤 다시 눌러 주세요"
 			end
-			if status~="active" and status~="available" and status~="done" then return false,"아직 열리지 않은 장면이에요" end
+			if status~="active" and status~="available" and status~="done" and status~="reference" then return false,"아직 열리지 않은 장면이에요" end
 			local lines,speakers=require(Shared:WaitForChild("QuestNarrative")).presentation(scene)
 			if #lines==0 or not H.playJournalReadingScene then return false,"읽을 장면을 준비하지 못했어요" end
 			-- The current journal remains mounted. This is a reading scene, not PlayStory/Accept/Claim.
@@ -4690,6 +4690,79 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 		onJournalQuestGoal=function(id)
 			local step=H.nextStep and H.nextStep(id, true)
 			if step and not step.storyJournal and H.goAdvice(step.tab,step) then close() end
+		end,
+		onClaimJournalQuest=function(id)
+			if busy or inField or sceneHold or H.sceneBusy or sailingNow or not layer.Parent then return "다른 행동이 끝난 뒤 다시 확인하세요." end
+			local journalIndex=require(Shared:WaitForChild("StoryJournalIndex"))
+			local q=journalIndex.claimableQuest(quests,view,id)
+			if not q then return "아직 실제 완료 조건을 확인할 수 없어요." end
+			trackStory(q.id,false)
+			local response=H.call("Claim",{questId=q.id})
+			if response and response.ok and layer.Parent then
+				close()
+				H.openStoryJournal(q.id)
+			end
+			return response and response.message or "완료 기록 응답을 확인하지 못했어요."
+		end,
+		onDeliverJournalQuest=function(id)
+			if busy or inField or sceneHold or H.sceneBusy or sailingNow or not layer.Parent then return "다른 행동이 끝난 뒤 다시 확인하세요." end
+			local journalIndex=require(Shared:WaitForChild("StoryJournalIndex"))
+			local q=journalIndex.deliveryTarget(quests,view,id)
+			if not q then return "지금 납품할 실제 화물이나 의뢰를 확인할 수 없어요." end
+			trackStory(q.id,false)
+			local response=H.call("TurnIn",{questId=q.id})
+			if response and response.ok and layer.Parent then
+				close()
+				H.openStoryJournal(q.id)
+			end
+			return response and response.message or "납품 응답을 확인하지 못했어요."
+		end,
+		onStartingLivelihood=function(key,id,action)
+			if busy or inField or sailingNow or H.sceneBusy or not view or not view.player then return end
+			local story=view.startingLivelihood
+			if not story or story.key~=key then return end
+			local selected
+			for _, stage in story.stages or {} do
+				if stage.id==id and stage.action==action and stage.status=="available" then selected=stage;break end
+			end
+			if not selected then return end
+			local here=view.player.portId
+			if action=="fishery" and selected.portId==here then
+				if H.openStartingFishery and H.openStartingFishery(selected.destination,close) then return end
+			elseif action=="route" then
+				close()
+				H.goAdvice("route",{portId=if selected.portId~=here then selected.portId else nil})
+			elseif action=="field" and selected.portId==here then
+				for _, site in view.sites or {} do
+					if site.id==selected.siteId and site.portId==here then
+						close()
+						if selected.resurvey and site.livelihoodSurvey and not site.livelihoodSurvey.locked then H.startField(site,nil,nil,nil,"livelihood")
+						else H.goAdvice("explore",{siteId=site.id,portId=here}) end
+						return
+					end
+				end
+			elseif action=="scholar" then
+				close();H.goAdvice("scholar",{page="report"})
+			elseif action=="kitchen" and view.tavernKitchen and view.tavernKitchen.portId==here and selected.portId==here then
+				close();H.goAdvice("board",{tavernKitchen=true,page="kitchen"})
+			elseif action=="orchard" and here=="rouen" and view.rouenOrchardJournal then
+				close();H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key="production:rouen_orchard"})
+			elseif action=="farm" and selected.portId==here and view.farmOperator then
+				local farm=view.farmOperator
+				close()
+				if farm.research=="observe" and farm.observationSite then H.goAdvice("explore",{siteId=farm.observationSite,portId=here})
+				elseif farm.research=="report" or farm.research=="study" then openTab("scholar",nil,nil,if farm.research=="report" then "report" else "paper",true)
+				else openTab("harbor",nil,nil,"build",true) end
+			elseif action=="workshop" and selected.portId==here and view.workshopOperator then
+				local research=view.workshopOperator.initialResearch
+				close()
+				if research and research.portId==here and not research.verifiedHere then
+					openTab("scholar",nil,nil,if research.studiedHere then "report" else "paper",true)
+				else openTab("market",nil,nil,nil,true) end
+			elseif action=="hunt" and selected.portId==here then
+				close();H.exploreArea="land";H.exploreSiteId=nil
+				openTab("explore",nil,nil,nil,true)
+			end
 		end,
 		onRouenOrchard=function(id,action)
 			if busy or inField or H.sceneBusy or not view or not view.player or view.player.portId~="rouen" then return end
@@ -6483,6 +6556,15 @@ local function call(action, payload, harborFieldSite)
 		return nil
 	end
 	if DEBUG_LOG then print("[Game] call", action, ok, type(result) == "table" and result.ok, type(result) == "table" and result.message or result) end
+	if ok and type(result)=="table" and action=="FieldWildlifeDecision" then
+		if view and result.fieldWildlifeTrack then
+			local track=result.fieldWildlifeTrack
+			view.fieldWildlifeTrack=if track.phase=="passed" then nil else track
+		end
+		message,messageOk=result.message or "",result.ok==true
+		render()
+		return result
+	end
 	if ok and type(result)=="table" and action == "MineralDiscoveryInput" and result.mineralSync then
 		if view and view.player and view.player.portId == result.mineralPort then
 			view.mineralDiscovery = result.mineralDiscovery
@@ -6848,6 +6930,23 @@ local function call(action, payload, harborFieldSite)
 	return result
 end
 H.call = call
+-- Local-only scene/menu bridge. It carries no result or item quantity.
+do
+	local bridge=Instance.new("BindableEvent")
+	bridge.Name="MarePrivateHuntMenuReturn";bridge.Parent=player.PlayerGui
+	bridge.Event:Connect(function(screen,verb,id)
+		if busy or inField or sailingNow or typeof(screen)~="Instance"
+			or screen.Name~="StockholmPrivateHuntScene" or screen.Parent~=player.PlayerGui
+			or screen:GetAttribute("HuntNativePresentation")~=true or screen:GetAttribute("HuntEncounterId")~=id then return end
+		if verb=="status" then
+			screen.Enabled=false
+			call("LandHunt",{verb="status"})
+		elseif verb=="leave" then
+			local result=call("LandHunt",{verb="leave",id=id})
+			if result and result.ok then screen.Enabled=false end
+		end
+	end)
+end
 local function amount()
 	return AMOUNTS[amountIndex]
 end
@@ -7131,7 +7230,7 @@ local function sail(portId, basicFishery)
 	sceneHold = true -- 서버 갱신 중에도 출발 항구 장면을 유지한다.
 	departureEventPhase = true -- Sail 응답이 만든 지역 이벤트는 바다 장면 전에 보여 준다.
 	local storyMarker=H.cardAcquisitionMap
-	local storyId=storyMarker and storyMarker.port==portId and storyMarker.id or nil
+	local storyId=not basicFishery and storyMarker and storyMarker.port==portId and storyMarker.id or nil
 	local manualVoyage = player:GetAttribute("ManualHelm") ~= false or firstVisit
 	local departure={portId=portId,storyQuestId=storyId,fishSchool=manualVoyage,rareSeaObservation=manualVoyage,
 		fisheryTracks=manualVoyage and view.harbor and view.harbor.fishery and (view.harbor.fishery.basicOpen==true or view.harbor.fishery.open==true) or nil,
@@ -7385,7 +7484,7 @@ end
 
 
 -- 출항 준비 화면: 항로·일수·보급·날씨를 확인하고 닻을 올린다 -----------------------------------
-local function confirmSail(r)
+local function confirmSail(r, livelihood)
 	if r.locked then
 		sail(r.id)
 		return
@@ -7404,7 +7503,7 @@ local function confirmSail(r)
 	edge.Color = BRASS
 	edge.Thickness = 2
 	edge.Parent = card
-	local title = mkLabel(card, "출항 준비", 22, COLORS.gold, true)
+	local title = mkLabel(card, if livelihood then "생계 조업 출항 준비" else "출항 준비", 22, COLORS.gold, true)
 	title.Position = UDim2.fromOffset(58, 8)
 	title.Size = UDim2.new(1, -120, 0, 40)
 	title.AutomaticSize = Enum.AutomaticSize.None
@@ -7446,18 +7545,19 @@ local function confirmSail(r)
 	end
 	local modeBtn
 	local function paintMode()
-		local manualOn = player:GetAttribute("ManualHelm") ~= false
-		modeBtn.Text = if manualOn then "직접 항해 · 바람 고리" else "자동 항해"
+		local manualOn = livelihood == true or player:GetAttribute("ManualHelm") ~= false
+		modeBtn.Text = if livelihood then "직접 항해 · 그물 조업" elseif manualOn then "직접 항해 · 바람 고리" else "자동 항해"
 		modeBtn.BackgroundColor3 = if manualOn then COLORS.gold else COLORS.blue
 	end
 	modeBtn = mkButton(info, "", COLORS.blue, UDim2.new(1, -10, 0, 48), function()
+		if livelihood then return end
 		player:SetAttribute("ManualHelm", not (player:GetAttribute("ManualHelm") ~= false))
 		paintMode()
 	end, true)
 	modeBtn.LayoutOrder = 6
 	paintMode()
 	local localFishery = view.harbor and view.harbor.fishery
-	if localFishery and localFishery.basicOpen and localFishery.activities and localFishery.activities.shoal == "ready" then
+	if not livelihood and localFishery and localFishery.basicOpen and localFishery.activities and localFishery.activities.shoal == "ready" then
 		local fishBtn = mkButton(info, "생계 조업 항해 · 어군 찾기", COLORS.green, UDim2.new(1, -10, 0, 48), function()
 			player:SetAttribute("ManualHelm", true)
 			layer:Destroy()
@@ -7465,9 +7565,10 @@ local function confirmSail(r)
 		end, true)
 		fishBtn.LayoutOrder = 7
 	end
-	local go = mkButton(card, "닻 올리기", COLORS.gold, UDim2.new(0.58, -16, 0, 50), function()
+	local go = mkButton(card, if livelihood then "직접 조업 출항" else "닻 올리기", COLORS.gold, UDim2.new(0.58, -16, 0, 50), function()
+		if livelihood then player:SetAttribute("ManualHelm", true) end
 		layer:Destroy()
-		sail(r.id)
+		sail(r.id, livelihood == true)
 	end, true)
 	go.Position = UDim2.new(0.42, 4, 1, -58)
 	local cancel = mkButton(card, "취소", COLORS.grey, UDim2.new(0.42, -16, 0, 50), function()
@@ -7476,6 +7577,19 @@ local function confirmSail(r)
 	cancel.Position = UDim2.new(0, 12, 1, -58)
 end
 
+
+function H.openStartingFishery(destination, closeJournal)
+	local fishery = view and view.harbor and view.harbor.fishery
+	if not fishery or not fishery.basicOpen or not fishery.activities or fishery.activities.shoal ~= "ready" then return false end
+	for _, route in view.routes or {} do
+		if route.id == destination and not route.locked and route.supplies <= view.ship.supplies then
+			closeJournal()
+			confirmSail(route, true)
+			return true
+		end
+	end
+	return false
+end
 
 -- 이야기 장면: 코드로 그린 일러스트 + 대화 + 선택지 ----------------------------------------
 
@@ -9795,6 +9909,33 @@ function H.renderBusanFarmCourse(role)
 	})
 end
 
+-- The generic native farm research course uses the same exact current
+-- server snapshot and report/study actions as the Busan-specific course.
+function H.renderNativeFarmCourse(role)
+	local farm=view and view.farmOperator
+	if not farm or farm.siteId=="busan_rice" or not farm.siteId or farm.research=="ready" then return end
+	local phase=farm.research
+	if phase~="observe" and phase~="report" and phase~="study" and phase~="era" then return end
+	local port=view.player.portId
+	local buttons={}
+	if phase=="observe" and farm.observationSite then
+		table.insert(buttons,{text="현지 표본 조사",color=COLORS.gold,onClick=function()
+			local now=view and view.farmOperator
+			if not now or now.siteId~=farm.siteId or now.research~=phase or view.player.portId~=port then return end
+			H.goAdvice("explore",{siteId=now.observationSite,portId=port})
+		end})
+	elseif phase=="report" or phase=="study" then
+		table.insert(buttons,{text=if phase=="report" then "현지 표본 보고" else "관리 연구",color=COLORS.gold,onClick=function()
+			local now=view and view.farmOperator
+			if not now or now.siteId~=farm.siteId or now.research~=phase or view.player.portId~=port then return end
+			if role~="scholar" then openTab("scholar",nil,nil,if phase=="report" then "report" else "paper",true)
+			elseif phase=="report" then call("ReportKnowledge",{scholarId="port_report",cardId=now.observationCard})
+			else call("StudyKnowledgeCard",{cardId=now.studyCard}) end
+		end})
+	end
+	add(function() return mkRow(content,(farm.name or "현지 농장").." · 현지 연구",farm.notice or "현지 표본과 전문 연구가 필요해요.",buttons,104) end)
+end
+
 function H.renderCropStudy(study)
 	if not study or study.portId ~= view.player.portId or (study.phase == "card" and study.seed < 1) then return end
 	local actions = {}
@@ -10418,24 +10559,29 @@ function RENDERERS.harbor()
 	end
 	if page == "build" then
 	H.renderBusanFarmCourse("harbor")
+	H.renderNativeFarmCourse("harbor")
 	if view.farmOperator and view.farmOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			visual={Instance=Instance,UDim2=UDim2,UDim=UDim,Color3=Color3,Enum=Enum,CFrame=CFrame,Vector3=Vector3,ReplicatedStorage=ReplicatedStorage},
 		})
 	end
 	if view.farmPotatoOperator and view.farmPotatoOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmPotatoOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			visual={Instance=Instance,UDim2=UDim2,UDim=UDim,Color3=Color3,Enum=Enum,CFrame=CFrame,Vector3=Vector3,ReplicatedStorage=ReplicatedStorage},
 		})
 	end
 	if view.farmMaizeOperator and view.farmMaizeOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmMaizeOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			visual={Instance=Instance,UDim2=UDim2,UDim=UDim,Color3=Color3,Enum=Enum,CFrame=CFrame,Vector3=Vector3,ReplicatedStorage=ReplicatedStorage},
 		})
 	end
 	if view.farmAppleOrchard and view.farmAppleOrchard.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmAppleOrchard, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			visual={Instance=Instance,UDim2=UDim2,UDim=UDim,Color3=Color3,Enum=Enum,CFrame=CFrame,Vector3=Vector3,ReplicatedStorage=ReplicatedStorage},
 		})
 	end
 	if type(h.investmentSectors) == "table" and #h.investmentSectors > 0 then
@@ -13142,7 +13288,7 @@ function H.addWorkshopNotice(section)
 	local quest = workshop and workshop.quest
 	local research = workshop and workshop.initialResearch
 	if not quest or not research or not view.player then return end
-	if section == "scholar" and view.player.portId == "amsterdam" and workshop.dairyResearch then
+	if section == "scholar" and view.player.portId == "amsterdam" and workshop.dairyResearch and not research.sourceSiteId then
 		local dairy=workshop.dairyResearch
 		add(function()
 			local buttons={}
@@ -13165,6 +13311,27 @@ function H.addWorkshopNotice(section)
 			return mkRow(content,"암스테르담 유가공 연구",text,buttons,104)
 		end)
 	end
+	if section=="scholar" and research.sourceSiteId and research.portId==view.player.portId and not research.verifiedHere then
+		add(function()
+			local buttons={}
+			if research.sourceReady then
+				local op=if research.studiedHere then "ReportKnowledge" else "StudyKnowledgeCard"
+				table.insert(buttons,{text=if research.studiedHere then "현지 연구 보고" else "현지 가공 연구",color=COLORS.blue,onClick=function()
+					call(op,if research.studiedHere then {scholarId="port_report",cardId=research.cardId} else {cardId=research.cardId})
+				end})
+			else
+				for _, site in view.sites or {} do
+					if site.id==research.sourceSiteId and site.portId==view.player.portId then
+						table.insert(buttons,{text="현지 자료 조사",color=COLORS.blue,onClick=function()
+							H.goAdvice("explore",{siteId=site.id,portId=site.portId})
+						end});break
+					end
+				end
+			end
+			return mkRow(content,"현지 가공 연구",if research.sourceReady then "지정 서재에서 실제 연구와 보고를 진행하세요." else "원료에 관한 현지 자료를 먼저 조사하세요.",buttons,96)
+		end)
+		if quest.stage=="clue" then return end
+	end
 	if quest.stage == "licensed" then H.addWorkshopRecipeCatalog(section, workshop); return end
 	local here = view.player.portId
 	local action, label, payload
@@ -13172,13 +13339,13 @@ function H.addWorkshopNotice(section)
 	if section == "scholar" then
 		if not research.configured or research.portId ~= here or quest.stage ~= "clue" or research.verifiedHere then return end
 		action = if research.studiedHere then "ReportKnowledge" else "StudyKnowledgeCard"
-		label = if research.studiedHere then "연구 보고" else "양모 직조 연구"
+		label = if research.studiedHere then "연구 보고" elseif here=="london" then "양모 직조 연구" else "현지 가공 연구"
 		payload = if research.studiedHere then { scholarId = "port_report", cardId = research.cardId } else { cardId = research.cardId }
 	else
 		if quest.targetPortId ~= here and not workshop.personalRecipe then return end
 		if quest.stage == "clue" and not research.verifiedHere then return end
 		action = quest.action
-		if action == "WorkshopPermitStart" then label = "첫 주문 열기"
+		if action == "WorkshopPermitStart" then label = if here=="london" then "첫 주문 열기" else "현지 공방 열기"
 		elseif action == "WorkshopProcess" then label = "견본 직물 짜기"
 		elseif action == "WorkshopDeliver" then label = "견본 납품" end
 		if quest.stage == "order" then text ..= string.format(" · 양모 %d/4", workshop.trialWool or 0) end
@@ -15239,12 +15406,14 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 	local explicitRoute=storyReturn and not storyReturn.clueStage and not acquisition
 		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady
 	local marketSurvey = resurvey == true and not acquisition and not court and not storyReturn and s.marketSurvey
-	if resurvey and (not marketSurvey or marketSurvey.locked) then
-		message, messageOk = (marketSurvey and marketSurvey.locked) or "현재 항구의 조사 가능한 산지를 다시 확인해 주세요", false
+	local livelihoodSurvey = resurvey=="livelihood" and not acquisition and not court and not storyReturn and s.livelihoodSurvey
+	local archiveSurvey=marketSurvey or livelihoodSurvey
+	if resurvey and (not archiveSurvey or archiveSurvey.locked) then
+		message, messageOk = (archiveSurvey and archiveSurvey.locked) or "현재 항구의 조사 가능한 현장을 다시 확인해 주세요", false
 		render()
 		return
 	end
-	if not acquisition and not court and not explicitRoute and not marketSurvey and (not s.unlocked or (s.left or 0) <= 0) then
+	if not acquisition and not court and not explicitRoute and not archiveSurvey and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -15342,11 +15511,13 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 	local beginResult=if court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
 		elseif rescue then call("FieldPracticeBegin",{siteId=s.id,warRescueQuestId=rescue.questId})
 		elseif marketSurvey then call("FieldPracticeBegin",{siteId=s.id,marketSurvey=true})
+		elseif livelihoodSurvey then call("FieldPracticeBegin",{siteId=s.id,livelihoodSurvey=true})
 		else call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 		and (not rescue or (beginResult.fieldEncounter and beginResult.fieldEncounter.warRescue==rescue.routeId))
 		and (not marketSurvey or (beginResult.fieldEncounter and beginResult.fieldEncounter.marketObservation==marketSurvey.observation))
+		and (not livelihoodSurvey or (beginResult.fieldEncounter and beginResult.fieldEncounter.livelihoodObservation==livelihoodSurvey.observation))
 	if not practiceAllowed then
 		inField = false
 		applyView()
@@ -15363,9 +15534,9 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 	if s.fieldCheckpoint and s.fieldCheckpoint.bossRoom~=(beginResult.fieldEncounter and beginResult.fieldEncounter.bossRoom) then
 		s=table.clone(s); s.fieldCheckpoint=nil
 	end
-	if marketSurvey then
+	if archiveSurvey then
 		s = table.clone(s)
-		s.observableCards, s.fieldStory, s.fieldCheckpoint = {beginResult.fieldEncounter.marketObservation}, nil, nil
+		s.observableCards, s.fieldStory, s.fieldCheckpoint = {if livelihoodSurvey then beginResult.fieldEncounter.livelihoodObservation else beginResult.fieldEncounter.marketObservation}, nil, nil
 	elseif rescue then
 		s=table.clone(s);s.observableCards={};s.fieldStory=nil;s.fieldCheckpoint=nil
 	elseif exactClue then
@@ -15395,7 +15566,7 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not returnToStory and not court and not marketSurvey then
+		if index and not returnToStory and not court and not archiveSurvey then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -15501,7 +15672,7 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = if court or marketSurvey then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+				local settled = if court or archiveSurvey then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
 					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if court then
 					openTab("harbor", nil, nil, "court", true)
@@ -15511,9 +15682,9 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
 					return
 				end
-				if marketSurvey then
+				if archiveSurvey then
 					messageOk = settled ~= nil and settled.ok == true
-					if not messageOk then message = "산지 조사 기록을 확인하지 못했어요." end
+					if not messageOk then message = "현지 조사 기록을 확인하지 못했어요." end
 					render()
 					return
 				end
@@ -15557,7 +15728,7 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
 				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
 				if court then message = "왕궁 의뢰는 완료하지 않았어요. 현장에 다시 입장해 주세요."
-				elseif marketSurvey then message = "산지 조사를 마치지 않았어요. 현장에 다시 입장해 주세요."
+				elseif archiveSurvey then message = "현지 조사를 마치지 않았어요. 현장에 다시 입장해 주세요."
 				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
@@ -15847,6 +16018,30 @@ function H.renderExplorationArea()
 			return row
 		end)
 	end
+	if area=="land" and type(view.fieldWildlifeTrack)=="table" then
+		local track=view.fieldWildlifeTrack
+		local site=Panel.site(view,track.siteId)
+		if type(track.id)=="string" and site then
+			add(function()
+				local signs={small_paw_marks="작은 흔적",coastal_shadow="해안 그림자",broad_paw_marks="넓은 흔적",
+					shifting_reeds="갈대의 움직임",shore_tracks="물가 흔적",water_ripple="물결"}
+				local notes={}
+				for _,key in track.signs or {} do table.insert(notes,signs[key] or "현장 흔적") end
+				local buttons={}
+				if track.phase=="offer" then
+					for _,spec in {{"흔적 선택","choose"},{"지나가기","pass"}} do
+						table.insert(buttons,{text=spec[1],color=COLORS.gold,onClick=function()
+							local current=view and view.fieldWildlifeTrack
+							if busy or inField or sailingNow or not current or current.id~=track.id or current.phase~="offer" then return end
+							call("FieldWildlifeDecision",{id=track.id,action=spec[2]})
+						end})
+					end
+				end
+				local detail=if track.phase=="selected" then "현지 추적 단서를 선택했어요. 실제 사냥이나 보상 완료 기록은 아니에요." else table.concat(notes," · ").." · 확인된 현지 흔적"
+				return mkRow(content,site.name.." · 야생동물 흔적",detail,buttons,88)
+			end)
+		end
+	end
 	if area == "land" and type(view.landHunt) == "table" and #view.landHunt > 0 then
 		add(function() return mkHeader(content, "사냥") end)
 		local reasons = {
@@ -15892,6 +16087,15 @@ function H.renderExplorationArea()
 					actionButton("희귀 사냥 참가", "choose", hunt.offerId)
 				end
 				local site = Panel.site(view, hunt.siteId)
+				local materialGoods = if activeHunt and activeHunt.status=="result" then activeHunt.materialGoods else hunt.materialGoods
+				if type(materialGoods)=="table" and #materialGoods>0 then
+					local names={}
+					for _, item in materialGoods do
+						local def=PortData.Goods[item.goodId]
+						if def then table.insert(names,def.name.." "..tostring(item.units)) end
+					end
+					if #names>0 then detail ..= "\n"..(if activeHunt and activeHunt.status=="result" then "인수 가능: " else "예정 인수: ")..table.concat(names," · ") end
+				end
 				return mkRow(content, if site then site.name .. " · 사냥" else "지역 사냥", detail, actions, 108)
 			end)
 		end
@@ -19174,6 +19378,21 @@ do
 		if questId then
 			for _, q in active do if q.id == questId then pick = q; break end end
 			if not pick then for _,q in (view.quests and view.quests.available) or {} do if q.id==questId then pick=q; break end end end
+			if not pick and directJournalGoal==true then
+				-- The local board caps its available array, but localOpen is the
+				-- server-confirmed uncapped list. Read only the exact delivery.
+				for _, record in (view.quests and view.quests.localOpen) or {} do
+					if record.id==questId and record.active==false then
+						local def=require(Shared:WaitForChild("Quests")).ById[questId]
+						if def and def.kind=="deliver" and def.portId==here then
+							pick={id=def.id,name=def.name,summary=def.summary,kind=def.kind,
+								goodId=def.goodId,portId=def.portId,portName=PortData.Ports[here].name,
+								progress=0,amount=def.amount}
+						end
+						break
+					end
+				end
+			end
 			if not pick then return nil end
 		end
 		local hasStarter = false
@@ -19209,10 +19428,16 @@ do
 				why = if completed then "보상과 기록은 내 저널에서 확인해." else detail or (q and q.summary),
 				progress = q and string.format("진행 %d/%d", math.min(q.progress or 0, q.amount or 0), q.amount or 0) or nil }
 		end
+		local function settlementStep(q)
+			if directJournalGoal==true and q.portId and q.portId~=here and PortData.Ports[q.portId] then
+				return {text=PortData.Ports[q.portId].name.."으로 돌아가 완료 기록 확인",tab="route",portId=q.portId,quest=q}
+			end
+			return journalStep(q,true)
+		end
 		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
 		for _, q in active do
 			if (not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge) then
-				return journalStep(q, true)
+				return settlementStep(q)
 			end
 		end
 		local yard = view.shipyard or {}
@@ -19401,7 +19626,7 @@ do
 			local done = (pick.progress or 0) >= (pick.amount or math.huge)
 			local progress = string.format("진행 %d/%d", math.min(pick.progress or 0, pick.amount or 0), pick.amount or 0)
 			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
-			if done then return journalStep(pick, true) end
+			if done then return settlementStep(pick) end
 			step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
 			if pick.id == "intro_tavern_2" then
 				step.text = "선내 배치창 열기"
@@ -19411,7 +19636,7 @@ do
 				step.quest = pick
 				step.progress = progress .. (if step.progress then " · " .. step.progress else "")
 			elseif pick.kind == "deliver" then
-				local good, port = pick.goodName or "물건", pick.portName or "목적지"
+				local good, port = pick.goodName or (pick.goodId and PortData.Goods[pick.goodId] and PortData.Goods[pick.goodId].name) or "물건", pick.portName or "목적지"
 				local needed = math.max(0, (pick.amount or 0) - (pick.progress or 0))
 				local product
 				for _, g in view.goods or {} do if g.id == pick.goodId then product = g; break end end
@@ -19662,9 +19887,9 @@ do
 				end
 			end
 			end
-			-- 내 저널의 현재 입문 목표 버튼만 실제 시설로 연결한다. 다른 길잡이는 계속 저널을 연다.
-			if directJournalGoal == true and questId and pick and pick.id == questId and pick.starterGiver
-				and step.quest == pick and step.tab and step.tab ~= "quest" and not step.block then
+			-- 명시적으로 고른 저널 목표는 기존 시설만 직접 연다. 방문·획득·보상은 서버 실제 행동에서 처리한다.
+			if directJournalGoal == true and questId and pick and pick.id == questId
+				and step.quest == pick and step.tab and step.tab ~= "quest" then
 				return step
 			end
 			if pick then return journalStep(pick, false, step.block or step.why) end
@@ -25815,9 +26040,40 @@ function RENDERERS.scholar()
 		local busan = view.busanFarmStudy
 		if scholarPage == "all" or (busan and ((scholarPage == "report" and busan.phase == "report") or (scholarPage == "paper" and busan.phase == "study"))) then
 			H.renderBusanFarmCourse("scholar")
+			H.renderNativeFarmCourse("scholar")
 		end
 	end
 	if scholarPage == "all" or scholarPage == "report" then
+		local story=view.startingLivelihood
+		if story then
+			for _,step in story.stages or {} do
+				if step.id==story.key..":study" and step.portId==view.player.portId and step.status~="done" then
+					add(function()
+						local actions={}
+						if step.reportReady and step.studyCardId then
+							table.insert(actions,{text="현지 학문 보고",color=COLORS.gold,onClick=function()
+								local current=view and view.startingLivelihood
+								if not current or current.key~=story.key or view.player.portId~=step.portId then return end
+								for _,live in current.stages or {} do
+									if live.id==step.id and live.reportReady and live.studyCardId==step.studyCardId then
+										call("ReportKnowledge",{scholarId="port_report",livelihoodReport=true,cardId=live.studyCardId});return
+									end
+								end
+							end})
+						end
+						if not step.reportReady and step.studyCardId then
+							for _,known in view.codex and view.codex.cards or {} do
+								if known.id==step.studyCardId then
+									table.insert(actions,{text="관련 지식 보기",color=COLORS.blue,onClick=function() H.showCardDetail(known) end});break
+								end
+							end
+						end
+						return mkRow(content,story.title.." · 학자와 기록 대조",step.goal,actions,100)
+					end)
+					break
+				end
+			end
+		end
 		H.renderCropStudy(view.potatoStudy)
 		H.renderCropStudy(view.maizeStudy)
 		H.renderCropStudy(view.appleOrchardStudy)
@@ -26824,7 +27080,7 @@ function RENDERERS.board()
 				local reveal = H.tavernDishReveal
 				local event = reveal and reveal.portId == kitchen.portId and reveal.revision == kitchen.revision and reveal.kind or nil
 				H.tavernDishReveal = nil
-				return stage.build(kitchen,event,{Instance=Instance,Vector3=Vector3,Color3=Color3,CFrame=CFrame,
+				return stage.build(kitchen,event,{Instance=Instance,Vector3=Vector3,Color3=Color3,CFrame=CFrame,ReplicatedStorage=ReplicatedStorage,
 					resident=guest,workspaceOwner=player.PlayerGui,tweens=game:GetService("TweenService"),
 					UDim2=UDim2,UDim=UDim,Enum=Enum,TweenInfo=TweenInfo,delay=task.delay,
 					reduced=game:GetService("GuiService").ReducedMotionEnabled})
@@ -26852,8 +27108,19 @@ function RENDERERS.board()
 				elseif phase == "guest_serve" then
 					hint = "완성 한 그릇 · 첫 손님에게 무료로 내어 주세요."
 					button("첫 손님에게 대접","TavernServeGuest",{revision=kitchen.revision},true)
+				elseif phase=="permit_claim" then
+					hint="첫 손님 시식 완료 · 현지 식당 운영권 의뢰를 마치세요."
+					button("운영권 의뢰 완료","Claim",{questId=kitchen.permitQuestId},true)
+				elseif phase=="open" then
+					hint=string.format("현재 식당 %d/%d · 경험치로 최대 5곳",kitchen.opened or 0,kitchen.slotLimit or 1)
+					button("식당 운영 시작","TavernOpenKitchen",{revision=kitchen.revision},(kitchen.opened or 0)<(kitchen.slotLimit or 1))
+				elseif phase=="running" then
+					hint=string.format("%s · 완성 %d그릇 · 받을 매출 %d코인 · 운영 경험치 %d",if kitchen.orderAvailable then "오늘 유료 주문" else "오늘 주문 마감",kitchen.prepared or 0,kitchen.pendingRevenue or 0,kitchen.operatingXp or 0)
+					button("한 그릇 조리","TavernCook",{revision=kitchen.revision},kitchen.enough==true and (kitchen.prepared or 0)<4)
+					button("유료 주문 대접","TavernServeOrder",{revision=kitchen.revision},kitchen.orderAvailable==true and (kitchen.prepared or 0)>0)
+					button("매출 받기","TavernCollect",{revision=kitchen.revision},kitchen.canCollect==true)
 				else
-					hint = "첫 시식 완료 · 이 주점의 유료 주문과 운영 확장은 아직 열리지 않았어요."
+					hint = "첫 시식 완료 · 운영권 기록을 확인해 주세요."
 				end
 				local body=hint.."\n"..table.concat(labels," · ").." · 요리 경험치 "..tostring(kitchen.xp)
 				return mkRow(content,kitchen.dishName,body,actions,126)
