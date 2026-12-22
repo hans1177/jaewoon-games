@@ -94,6 +94,7 @@ local AiMotionIds = require(script.Parent:WaitForChild("RobloxAiMotionIds"))
 local AI_WORK_MOTION: { [string]: string } = {
 	hammer = "hammer_anvil", forge = "hammer_anvil", hoe = "hoe_till", mend_net = "net_throw",
 	saw = "saw_wood", wave = "wave", bargain = "haggle", water = "water_plants", lift = "carry_crate",
+	fish = "rod_cast", stretch = "idle",
 }
 local aiWorkTracks = setmetatable({}, { __mode = "k" })
 local function playAiWork(model, kind, moving)

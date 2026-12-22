@@ -38,6 +38,27 @@ for (const run of motionRuns.filter(r => r.status === 'completed')) {
     if (row.mcpTool === 'generate_animation' && name && id && !current[name]) { current[name] = id; harvested++; }
   }
 }
+// [3D 후보] 모델 묶음(복장·건물·선박 등) 결과는 부품(메시·질감·크기·상대 위치)을 후보 장부에 모은다. 교체는 채점·승인 후.
+const CAND = path.join(GAME, 'docs/assets/robloxai-model-candidates.json');
+const cand = fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {schema: 1, note: '로블록스 AI 3D 후보(교체 아님)', models: {}};
+const candBefore = JSON.stringify(cand.models);
+for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters)-\d+\.json/.test(r.display_title || ''))) {
+  let report;
+  try {
+    const file = gh(`repos/${REPO}/contents/runs/${run.id}/report.json?ref=mare-essentia-studio-frames`);
+    report = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+  } catch { continue; }
+  for (const row of report.log || []) {
+    const raw = String(row.out || '').match(/ROBLOX_AI_MODEL=(\{.*\})/)?.[1];
+    if (!raw) continue;
+    try {
+      const m = JSON.parse(raw);
+      if (m.key && Array.isArray(m.parts) && m.parts.length && !cand.models[m.key]) cand.models[m.key] = {...m, run: run.id};
+    } catch {}
+  }
+}
+if (JSON.stringify(cand.models) !== candBefore) fs.writeFileSync(CAND, JSON.stringify(cand, null, 1) + '\n');
+
 if (JSON.stringify(current) !== before) {
   const body = Object.keys(current).sort().map(k => `\t${k} = ${current[k]},`).join('\n');
   fs.writeFileSync(IDS, '--!strict\n-- [로블록스 AI 동작 2026-12-23] Studio generate_animation 으로 만든 R15 애니메이션(새 계정 게시본).\n'
@@ -47,10 +68,18 @@ if (JSON.stringify(current) !== before) {
 // 다음 묶음: 번호 없는 동작이 들어 있는 첫 묶음.
 const orders = JSON.parse(fs.readFileSync(ORDERS, 'utf8')).orders.map(o => o.id);
 const pending = orders.filter(id => !current[id]);
-let next = null;
+let next = null; // 동작 먼저, 다 끝나면 3D 묶음
 for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => /^mare-robloxai-motion-\d+\.json$/.test(f)).sort()) {
   const labels = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => s.label).filter(Boolean);
   if (labels.some(l => pending.includes(l.replace(/^motion_/, '')))) { next = f; break; }
+}
+if (!next) {
+  const meshOrder = ['wardrobe', 'monsters', 'animals', 'relics', 'cargo', 'naval', 'town', 'castle', 'interior', 'terrain'];
+  const done = new Set(Object.keys(cand.models));
+  outer: for (const g of meshOrder) for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => new RegExp(`^mare-robloxai-${g}-\\d+\\.json$`).test(f)).sort()) {
+    const keys = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => String(s.code || '').match(/local KEY="([^"]+)"/)?.[1]).filter(Boolean);
+    if (keys.some(k => !done.has(k))) { next = f; break outer; }
+  }
 }
 const busy = runs.some(r => r.status !== 'completed' && /mare-robloxai-/.test(r.display_title || ''));
 const recent = next && runs.some(r => (r.display_title || '').includes(next) && Date.now() - Date.parse(r.created_at) < 3 * 3600e3);
@@ -60,5 +89,5 @@ if (process.argv.includes('--dispatch') && next && !busy && !recent) {
     '-f', 'ref=main', '-f', 'inputs[game]=mare-essentia', '-f', `inputs[script]=${SCRIPTS}/${next}`]);
   dispatched = next;
 }
-console.log('ROBLOXAI_HARVEST=' + JSON.stringify({harvested, total: Object.keys(current).length, pending: pending.length,
+console.log('ROBLOXAI_HARVEST=' + JSON.stringify({harvested, models: Object.keys(cand.models).length, total: Object.keys(current).length, pending: pending.length,
   next, busy, recentlyRun: Boolean(recent), dispatched}));
