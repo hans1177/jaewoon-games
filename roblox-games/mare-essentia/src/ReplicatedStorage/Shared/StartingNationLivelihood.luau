@@ -331,7 +331,11 @@ function M.view(D,S,state)
 	if country=="spain" and home~="cadiz" then
 		append("orchard","orchard","카디스 오렌지 과수원","cadiz","현지 오렌지나무 조사·서재 연구 뒤 기존 과수원을 돌보고 실제 열매를 수확하세요.",farmDone(state,"cadiz_orange"),"farm",nil)
 	elseif country=="malabar" then
-		append("orchard","orchard","캘리컷 코코넛 과수원","calicut","현지 코코넛나무 조사와 전문 연구, 성숙 과수 돌봄과 실제 수확을 마치세요.",farmDone(state,"calicut_coconut"),"farm",nil)
+		if farm and farm.plot=="calicut_coconut" then
+			append("farm_secondary","farm_secondary","코친 논의 물길 장부","cochin","논벼의 현지 연구와 돌봄 뒤 실제 쌀을 수확하세요.",farmDone(state,"cochin_rice"),"farm",nil)
+		else
+			append("orchard","orchard","캘리컷 코코넛 과수원","calicut","현지 코코넛나무 조사와 전문 연구, 성숙 과수 돌봄과 실제 수확을 마치세요.",farmDone(state,"calicut_coconut"),"farm",nil)
+		end
 	elseif country=="swahili" then
 		append("orchard","orchard","몸바사 코코넛 과수원","mombasa","몸바사의 현지 자료를 조사하고 기존 코코넛나무를 돌봐 실제 열매를 수확하세요.",farmDone(state,"mombasa_coconut"),"farm",if state.startYear+math.floor(state.day/365)<1593 then "1593년 이후 현지 조사 열림" else nil)
 	elseif country=="france" then
