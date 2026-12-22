@@ -637572,11 +637572,162 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_e96496d1287735b72cf40fb5",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20581",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e74afcef6199085815805a21fe74c1391b9eb622",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20581,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-resume-direct-cargo-registration-20261222",
+        "baseSha": "e74afcef6199085815805a21fe74c1391b9eb622",
+        "headSha": "32be8480c274fbada2342dd8fd2e0f1349621565",
+        "mergeCommitSha": "5bbc284a2abab1f06c6cb68b8be01fd6a2b0af6c",
+        "mergedAt": "2026-12-22T00:05:44Z",
+        "authorLogin": "hans1177",
+        "titleHash": "460bfb920f4feeaa216e5078d85315e963b9ad6d50ebdcd9524b862f909dd78d",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-resume-direct-cargo-registration-20261222",
+        "candidateSha": "32be8480c274fbada2342dd8fd2e0f1349621565"
+      },
+      "changeStats": {
+        "changedFileCount": 22,
+        "codingRelevantFileCount": 15,
+        "addedLineCount": 804,
+        "deletedLineCount": 67,
+        "changedFiles": [
+          ".github/workflows/pr-steward.yml",
+          ".github/workflows/vibe-animals.yml",
+          ".github/workflows/vibe-autofill.yml",
+          ".github/workflows/vibe-town-props.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/animals/zoo_pelican.glb",
+          "roblox-games/mare-essentia/assets/animals/zoo_pelican.glb.license.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_seal.glb",
+          "roblox-games/mare-essentia/assets/animals/zoo_seal.glb.license.json",
+          "roblox-games/mare-essentia/assets/cargo/p_aged_cheese.glb",
+          "roblox-games/mare-essentia/assets/cargo/p_aged_cheese.glb.license.json",
+          "roblox-games/mare-essentia/assets/cargo/p_fine_glass.glb",
+          "roblox-games/mare-essentia/assets/cargo/p_fine_glass.glb.license.json",
+          "roblox-games/mare-essentia/assets/cargo/p_silver_coin.glb",
+          "roblox-games/mare-essentia/assets/cargo/p_silver_coin.glb.license.json",
+          "roblox-games/mare-essentia/docs/vibe/pipeline.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/tools/make_cargo.mjs",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/pr-steward.yml",
+          ".github/workflows/vibe-animals.yml",
+          ".github/workflows/vibe-autofill.yml",
+          ".github/workflows/vibe-town-props.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_pelican.glb.license.json",
+          "roblox-games/mare-essentia/assets/animals/zoo_seal.glb.license.json",
+          "roblox-games/mare-essentia/assets/cargo/p_aged_cheese.glb.license.json",
+          "roblox-games/mare-essentia/assets/cargo/p_fine_glass.glb.license.json",
+          "roblox-games/mare-essentia/assets/cargo/p_silver_coin.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/tools/make_cargo.mjs",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20581",
+        "merge-commit:5bbc284a2abab1f06c6cb68b8be01fd6a2b0af6c",
+        "base-main:e74afcef6199085815805a21fe74c1391b9eb622"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4637
+    "total": 4638
   }
 }
