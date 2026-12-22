@@ -5348,10 +5348,18 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead, nat
 				if blend.nativeTrack and blend.nativeTrack ~= track then blend.nativeTrack:Stop(0.12) end
 				blend.nativeTrack = track
 				blend.nativeSpeed = nil
-				track:Play(0.12)
+				-- [자연스러움] 같은 클립을 쓰는 주민들이 동시에 똑같이 움직이지 않게 시작 위상과 속도를 개체별로 흩뜨린다.
+				track:Play(if state == "idle" then 0.35 else 0.18)
+				if track.Length > 0 then
+					track.TimePosition = (blend.phaseSeed or 0) * track.Length
+				end
 				model:SetAttribute("NpcCaptainPlayingAnimation", id)
 			end
-			local speed = if state == "idle" then 1 else math.clamp(tonumber(moveEffort) or 1, 0.18, 1.25)
+			if not blend.phaseSeed then
+				local rng = Random.new((#model.Name * 7919 + math.floor((model:GetPivot().Position.X + model:GetPivot().Position.Z) * 13)) % 2147483647)
+				blend.phaseSeed, blend.speedJitter = rng:NextNumber(), rng:NextNumber(0.92, 1.08)
+			end
+			local speed = (if state == "idle" then 1 else math.clamp(tonumber(moveEffort) or 1, 0.18, 1.25)) * (blend.speedJitter or 1)
 			if blend.nativeSpeed ~= speed then track:AdjustSpeed(speed); blend.nativeSpeed = speed end
 			blend.state, blend.lastPoseTime, blend.initialized = state, blendTime, false
 			-- 아직 로드되지 않은 공식 클립은 기존 관절 모션으로 표시한다.
