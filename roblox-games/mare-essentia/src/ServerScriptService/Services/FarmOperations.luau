@@ -7,7 +7,8 @@ local plots = {}
 local byPort = {}
 local function plot(id, port, label, specialty, product, asset, anchor, count, orchard)
 	local row = table.freeze({ id = id, port = port, name = label, specialty = specialty, product = product,
-		asset = asset, anchor = anchor, count = count, orchard=orchard==true or nil,
+		asset = asset, anchor = anchor, count = count, orchard=type(orchard)=="table" or nil,
+		plantId=orchard and orchard.plantId,cargoKey=orchard and orchard.cargoKey,cargoId=orchard and orchard.cargoId,
 		minCareDays=if orchard then 2 else nil,growDays=if orchard then 8 else nil,afterCareDays=if orchard then 3 else nil })
 	plots[id], byPort[port] = row, row
 end
@@ -26,7 +27,11 @@ plot("thessaloniki_sheep","thessaloniki","테살로니키 양 방목지","livest
 plot("hull_sheep","hull","헐 양 방목지","livestock","wool","Animals/sheep","pasture",1)
 plot("edo_rice","edo","에도 논","crops","rice","Terrain/veg_rice_mature","farmland",2)
 plot("incheon_rice","incheon","인천 논","crops","rice","Terrain/veg_rice_mature","farmland",2)
-plot("cadiz_orange","cadiz","카디스 오렌지 과수원","orchard","orange","Terrain/veg_orange_tree","farmland",2,true)
+plot("cadiz_orange","cadiz","카디스 오렌지 과수원","orchard","orange","Terrain/veg_orange_tree","farmland",2,{plantId=138533299560669,cargoKey="Cargo/orange",cargoId=133283570163604})
+plot("calicut_coconut","calicut","캘리컷 코코넛 과수원","orchard","coconut","Terrain/veg_coconut_palm_3","farmland",2,{plantId=97035715401174,cargoKey="Cargo/coconut",cargoId=118962435685618})
+plot("mombasa_coconut","mombasa","몸바사 코코넛 과수원","orchard","coconut","Terrain/veg_coconut_palm_3","farmland",2,{plantId=97035715401174,cargoKey="Cargo/coconut",cargoId=118962435685618})
+plot("marseille_orange","marseille","마르세유 오렌지 과수원","orchard","orange","Terrain/veg_orange_tree","farmland",2,{plantId=138533299560669,cargoKey="Cargo/orange",cargoId=133283570163604})
+plot("genoa_orange","genoa","제노바 오렌지 과수원","orchard","orange","Terrain/veg_orange_tree","farmland",2,{plantId=138533299560669,cargoKey="Cargo/orange",cargoId=133283570163604})
 F.Plots = table.freeze(plots)
 local function plotById(id, portData, programs)
 	local normal = plots[id]
@@ -310,7 +315,8 @@ function F.bind(D, S)
 		if (spec.specialty == "crops" or spec.orchard) and "Terrain/" .. tostring(D.PortBuildings.ruralCropAsset(spec.product, 1)) ~= spec.asset then
 			return nil, "해당 작물의 현장 원본을 확인할 수 없어요."
 		end
-		if spec.orchard and (D.AssetIds[spec.asset]~=138533299560669 or D.AssetIds["Cargo/orange"]~=133283570163604) then
+		if spec.orchard and (not spec.plantId or not spec.cargoKey or not spec.cargoId
+			or D.AssetIds[spec.asset]~=spec.plantId or D.AssetIds[spec.cargoKey]~=spec.cargoId) then
 			return nil,"과수원 나무와 실제 수확 화물의 등록 근거를 확인하세요."
 		end
 		local legal = S.Econ.cityInvestmentContext(state)
