@@ -4691,6 +4691,19 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			local step=H.nextStep and H.nextStep(id, true)
 			if step and not step.storyJournal and H.goAdvice(step.tab,step) then close() end
 		end,
+		onClaimJournalQuest=function(id)
+			if busy or inField or sceneHold or H.sceneBusy or sailingNow or not layer.Parent then return "다른 행동이 끝난 뒤 다시 확인하세요." end
+			local journalIndex=require(Shared:WaitForChild("StoryJournalIndex"))
+			local q=journalIndex.claimableQuest(quests,view,id)
+			if not q then return "아직 실제 완료 조건을 확인할 수 없어요." end
+			trackStory(q.id,false)
+			local response=H.call("Claim",{questId=q.id})
+			if response and response.ok and layer.Parent then
+				close()
+				H.openStoryJournal(q.id)
+			end
+			return response and response.message or "완료 기록 응답을 확인하지 못했어요."
+		end,
 		onRouenOrchard=function(id,action)
 			if busy or inField or H.sceneBusy or not view or not view.player or view.player.portId~="rouen" then return end
 			local story=view.rouenOrchardJournal
