@@ -52,7 +52,12 @@ jobs:
                   continue
               if "finalDevelopmentLock" not in (pr.get("body") or ""):
                   continue
-              _, full, _ = api(f"repos/{repo}/pulls/{n}")
+              # GitHub는 첫 조회 때 병합 가능 여부를 계산하기 시작해 "unknown"(null)을 준다 → 잠깐 기다렸다 다시 묻는다.
+              for _ in range(4):
+                  _, full, _ = api(f"repos/{repo}/pulls/{n}")
+                  if full.get("mergeable") is not None:
+                      break
+                  time.sleep(4)
               if full.get("mergeable") is not True:
                   print("STEWARD_SKIP_NOT_MERGEABLE", n, full.get("mergeable_state")); continue
               _, runs, _ = api(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")
