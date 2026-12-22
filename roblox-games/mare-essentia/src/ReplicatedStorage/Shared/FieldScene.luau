@@ -6652,12 +6652,19 @@ function FieldScene.start(opts)
 					a.stepWeight += ((if moving then 1 else 0) - a.stepWeight) * (1 - math.exp(-12 * elapsed))
 					local position = a.center.Position + a.forward * a.travel + Vector3.new(0, a.groundOffset, 0)
 					-- 원본의 회전(수입 리그의 Up축 포함)은 보존하고 월드 Y축만 돌린다.
-					local pivot = CFrame.new(position) * CFrame.Angles(0, a.heading, 0) * a.center.Rotation
+					-- [자연스러움] 서 있을 때만 아주 작게 숨쉬듯 몸통이 오르내린다(이동 중에는 걸음이 대신한다).
+					local rest = 1 - a.stepWeight
+					local breathe = math.sin(time * (if a.canWalk then 1.6 else 1.2) + a.phase) * 0.012 * rest
+					local pivot = CFrame.new(position) * CFrame.Angles(0, a.heading, 0) * CFrame.Angles(breathe, 0, 0) * a.center.Rotation
 					a.model:PivotTo(pivot)
+					-- 꼬리: 걸으면 빨라지고 커지며, 몸을 돌리면 반대쪽으로 늦게 따라 휜다. 머리: 쉴 때 천천히 두리번.
+					a.turnLag = (a.turnLag or 0) + ((-turn * 0.35) - (a.turnLag or 0)) * (1 - math.exp(-4 * elapsed))
+					local tailWag = math.sin(time * (2.2 + 1.4 * a.stepWeight) + a.phase) * a.profile[5] * (0.75 + 0.5 * a.stepWeight) + a.turnLag
+					local headLook = math.sin(time * 0.37 + a.phase * 1.7) * 0.22 * rest
 					for _, limb in a.bones do
 						local pitch = if limb.kind == "leg" then math.sin(a.step + limb.phase) * a.profile[3] * a.stepWeight * (if limb.lower then -0.38 else 1)
 							elseif limb.kind == "head" then (if moving then math.sin(a.step * 2) * a.profile[4] else math.sin(time * 1.4) * a.profile[4]) else 0
-						local wag = if limb.kind == "tail" then math.sin(time * 2.2) * a.profile[5] else 0
+						local wag = if limb.kind == "tail" then tailWag elseif limb.kind == "head" then headLook else 0
 						if limb.legGroup then
 							pitch = if limb.legChild then 0 else math.sin(a.step + limb.phase) * a.profile[3] * a.stepWeight * a.legSwingScale
 						end
@@ -6666,7 +6673,7 @@ function FieldScene.start(opts)
 					for _, limb in a.parts do
 						local pitch = if limb.kind == "leg" then math.sin(a.step + limb.phase) * a.profile[3] * a.stepWeight * (if limb.lower then -0.38 else 1)
 							elseif limb.kind == "head" then (if moving then math.sin(a.step * 2) * a.profile[4] else math.sin(time * 1.4) * a.profile[4]) else 0
-						local wag = if limb.kind == "tail" then math.sin(time * 2.2) * a.profile[5] else 0
+						local wag = if limb.kind == "tail" then tailWag elseif limb.kind == "head" then headLook else 0
 						if limb.legHinge then
 							pitch = math.sin(a.step + limb.phase) * a.profile[3] * a.stepWeight * a.legSwingScale
 							limb.part.CFrame = pivot * CFrame.new(limb.legHinge) * CFrame.fromAxisAngle(limb.legAxis, pitch)
