@@ -360,6 +360,19 @@ function M.view(D,S,state)
 			else "같은 품목의 화물을 현지 공방에서 연구·가공해 실제 "..processing[2].." 생산 기록을 남기세요."),
 			done,if harvest then "workshop" elseif country=="france" then "orchard" else "farm",nil)
 	end
+	-- The first farm-food receipt is created only when a subsequent real cooked
+	-- dish is served. It does not assume provenance of a purchased ingredient.
+	local foodInputs=source and S.TavernKitchen and S.TavernKitchen.ingredientsForPort and S.TavernKitchen.ingredientsForPort(source.port)
+	if foodInputs and table.find(foodInputs,source.product) then
+		local harvest=S.FarmOperations.harvestEvidenceForPlot(state,chosenPlot)
+		local feast=S.TavernKitchen.farmMealEvidence(state,source.port)
+		local done=harvest and feast and feast.plotId==chosenPlot and feast.product==source.product
+			and feast.harvestDay==harvest.day and feast.harvestRevision==harvest.revision and feast.serveDay>=harvest.day
+		append("farmfood","farmfood","농장과 식탁의 기록",source.port,
+			if harvest then "수확했던 것과 같은 종류의 화물을 실제 주점에서 조리하고 손님에게 대접하세요."
+			else "먼저 현지 농장의 첫 실제 수확을 기록하세요.",done,
+			if harvest then "kitchen" elseif country=="france" then "orchard" else "farm",nil)
+	end
 	if not used.hunt then hunting("hunt") end
 	if not used.workshop then manufacture("workshop") end
 	if not used.kitchen then meal("meal") end

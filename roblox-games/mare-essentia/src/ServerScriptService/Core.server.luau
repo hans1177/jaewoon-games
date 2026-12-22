@@ -1236,6 +1236,11 @@ local function processTavernKitchen(player, session, state, action, payload)
 			order=function(snapshot,port,dish)
 				return service.marketOrder(snapshot,port,dish,kitchenQuote)
 			end,
+			farmEvidence=function(snapshot,product)
+				if snapshot.portId~=state.portId or snapshot.campaignId~=state.campaignId then return nil end
+				local service=S.FarmOperations
+				return service and service.harvestEvidence and service.harvestEvidence(state,product) or nil
+			end,
 			removeCargo=S.State.removeCargo,
 		})
 		if not draft or status~="READY" then

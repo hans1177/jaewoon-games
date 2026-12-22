@@ -80,6 +80,9 @@ function M.forStage(nation, home, id, status, goal)
 	local offset=if status=="done" then 1 else 0
 	local custom=if side then side[1+offset] elseif key=="meal" then meals[nation] and meals[nation][1+offset]
 		elseif addIndex~=nil then extra[nation] and extra[nation][1+addIndex*2+offset] else nil
+	if key=="farmfood" then
+		custom=if status=="done" then "첫 수확의 장부와 실제 손님에게 내놓은 그릇이 이어졌어. 오늘의 일손을 식탁에서 기억하자." else "농장 수확 기록을 확인한 뒤 같은 종류의 재료를 주방에서 쓰고 손님에게 실제로 대접하자."
+	end
 	if key=="farmprocess" then
 		custom=if status=="done" then "첫 농장 수확 기록과 실제 공방 가공 기록이 서로 이어졌구나. 원료가 완성품으로 바뀐 일손을 잊지 말자." else "농장의 첫 수확 장부를 펼쳐 보자. 같은 종류의 원료로 공방에서 실제 완성품을 만들어 다음 줄을 채우자."
 	end
