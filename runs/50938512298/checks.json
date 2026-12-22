@@ -1,42 +1,55 @@
 {
-  "runId": "50856590334",
+  "runId": "50938512298",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-outfit.json",
-  "scriptSha256": "3265f5e96d94121d5b2d7e64c5eddc765d7bd5a5d949a1eac3eebb9467e0153c",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptSha256": "82607ec44c19bafb7e5afa95da7deee159bfa82a00ca294e070a33e49ffb0f3d",
   "portBatch": null,
-  "sourceRevision": "420baa7a0516e50f8d0d20f97c97481502a0585e",
-  "result": "PASS",
+  "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50856590334",
+    "name": "studio-frames-50938512298",
     "retentionDays": 1,
-    "runId": "50856590334"
+    "runId": "50938512298"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "420baa7a0516e50f8d0d20f97c97481502a0585e",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "f841e62a770aa282ebec0d63a56c60c1dadf8f94",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 32,
-    "completedSteps": 32,
-    "plannedClicks": 0,
+    "plannedSteps": 17,
+    "completedSteps": 9,
+    "plannedClicks": 1,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 5,
-    "capturedFrames": 5,
-    "abortedEarly": false
+    "plannedFrames": 4,
+    "capturedFrames": 2,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] :285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:66: FIELD_LOW_POLY_VARIANT_MISSING | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "FIELD_LOW_POLY_VARIANT_MISSING",
+        "count": 1,
+        "steps": [
+          8
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 8,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "420baa7a0516e50f8d0d20f97c97481502a0585e",
+    "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -420,341 +433,144 @@
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "f0_environment",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "f0_environment-0.jpg"
+      ]
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "f1_start",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "f1_start-0.jpg"
+      ]
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "PASS",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 9,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "f2_later",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "capture",
-      "name": "outfit-harbor-front",
-      "status": "PASS",
-      "screenshots": [
-        "outfit-harbor-front-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "field_ultimate",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 14,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "outfit-harbor-upper",
-      "status": "PASS",
-      "screenshots": [
-        "outfit-harbor-upper-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
       "type": "capture",
-      "name": "outfit-harbor-back",
-      "status": "PASS",
-      "screenshots": [
-        "outfit-harbor-back-0.jpg"
-      ]
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "capture",
-      "name": "outfit-harbor-crimson",
-      "status": "PASS",
-      "screenshots": [
-        "outfit-harbor-crimson-0.jpg"
-      ]
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "outfit-default-front",
-      "status": "PASS",
-      "screenshots": [
-        "outfit-default-front-0.jpg"
-      ]
-    },
-    {
-      "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "name": "f3_single_support",
+      "status": "NOT_RUN",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "outfit-default-front-0.jpg",
-      "sha256": "5342642866d0b6026fb09564e4c7b11a476c7e8347ce6055a5437dc8f0f2695e",
-      "comparison": "CHANGED_BYTES",
+      "name": "f0_environment-0.jpg",
+      "sha256": "d15469698a82b7b8b6241c916edad334220cb088c648cf59da89b07adfec11a7",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50855625310",
-        "name": "outfit-default-front-0.jpg",
-        "sha256": "f75dd9b868ebdf319f84181c0ba24c51c7807a86565a5506c4f31a17fdcaec57",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938512298"
     },
     {
-      "name": "outfit-harbor-back-0.jpg",
-      "sha256": "2a47942c0da3fa43e4193bb3a664c92f2f19f964f932f2d24d3040177f175c26",
-      "comparison": "CHANGED_BYTES",
+      "name": "f1_start-0.jpg",
+      "sha256": "5e2ed6bdf6033fcfe0a8515fa5fe955b61378247699365f01c5693ff025e51a8",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "50855625310",
-        "name": "outfit-harbor-back-0.jpg",
-        "sha256": "e58bd7a625853bf53248cd21763f4ab3ffa9afdbc05fadcbffba309d96993a85",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
-    },
-    {
-      "name": "outfit-harbor-crimson-0.jpg",
-      "sha256": "c963e20da4aa00b837a376cfc2ac13415fea43814aebc7623a5f01861af477c4",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "50855625310",
-        "name": "outfit-harbor-crimson-0.jpg",
-        "sha256": "53b145e2bc4bb7ac8f5dfdb4850b91fde77586bfc33448ff20a4fe1a475d25a5",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
-    },
-    {
-      "name": "outfit-harbor-front-0.jpg",
-      "sha256": "b7928df9ea969a49db66ee179d84117fc84805dbd7a27b680dab9b5bb746c0a5",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "50855625310",
-        "name": "outfit-harbor-front-0.jpg",
-        "sha256": "6f037d6ec9a13ab2c8199ea6236b1183b765022743d5648ae58c5db0ab784393",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
-    },
-    {
-      "name": "outfit-harbor-upper-0.jpg",
-      "sha256": "5142d23720cf12c860282eb737cd52d56bd0ab2429c71519d90222073d63365b",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "50855625310",
-        "name": "outfit-harbor-upper-0.jpg",
-        "sha256": "4d4e7f03f2419087ca0e10baf8a96b69fcb5b619c95b473e5d53a2ceedde77aa",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50855625310"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50856590334"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938512298"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 5,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 5,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "outfit-default-front-0.jpg",
-        "bytes": 335068,
+        "name": "f0_environment-0.jpg",
+        "bytes": 274709,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "outfit-harbor-back-0.jpg",
-        "bytes": 356110,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "outfit-harbor-crimson-0.jpg",
-        "bytes": 343951,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "outfit-harbor-front-0.jpg",
-        "bytes": 336708,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "outfit-harbor-upper-0.jpg",
-        "bytes": 347888,
+        "name": "f1_start-0.jpg",
+        "bytes": 299811,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -763,5 +579,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50855625310"
+  "previousRunId": null
 }
