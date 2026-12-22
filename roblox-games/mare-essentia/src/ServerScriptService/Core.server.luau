@@ -1293,6 +1293,13 @@ local function processWorkshopOperator(player, session, action, payload)
 				selection[name] = supplied
 			end
 		end
+		local batch = payload.batch
+		if batch ~= nil then
+			if action ~= "WorkshopProcess" or type(batch) ~= "number" or not (batch >= 1 and batch <= service.maxBatch and batch % 1 == 0) then
+				return { ok = false, message = "공방 가공 수량을 확인해 주세요." }
+			end
+			selection.batch = batch
+		end
 	end
 	local function answer(ok, message, include)
 		return { ok = ok, message = message or "",
@@ -1306,7 +1313,7 @@ local function processWorkshopOperator(player, session, action, payload)
 		return answer(false, "공방 장부를 지금 저장할 수 없어요. 잠시 뒤 다시 확인해 주세요.", false)
 	end
 	if pending and action and (pending.action ~= action or pending.recipeId ~= selection.recipeId
-		or pending.inputId ~= selection.inputId or pending.extraId ~= selection.extraId) then
+		or pending.inputId ~= selection.inputId or pending.extraId ~= selection.extraId or pending.batch ~= selection.batch) then
 		return answer(false, "직전 공방 장부를 확인하는 중이에요. 같은 작업을 다시 눌러 주세요.", false)
 	end
 	if not action and not pending then return answer(false, "", false) end
@@ -1325,7 +1332,7 @@ local function processWorkshopOperator(player, session, action, payload)
 			if not changed then return nil, note end
 			pending = { action = action, snapshot = S.State.serialize(draft), message = note,
 				expected = service.stamp(state), operation = context.operationId,
-				recipeId = selection.recipeId, inputId = selection.inputId, extraId = selection.extraId }
+				recipeId = selection.recipeId, inputId = selection.inputId, extraId = selection.extraId, batch = selection.batch }
 			session.pendingWorkshopOperator = pending
 		end
 		session.lastWorkshopAttempt = now
