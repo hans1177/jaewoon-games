@@ -410814,14 +410814,45 @@
       "learningCandidate": true,
       "createdAt": "2026-12-22T16:47:07.433Z",
       "updatedAt": "2026-12-22T16:47:07.433Z"
+    },
+    {
+      "id": "sys-qa-source-sync-2d3cc9b4240a5db5580b2a03",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/robloxai_asset_orders.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:769ba1816a75d440a2fe5eebfcdbcb0b1081d332",
+        "qa-auto-source-head:0cc547c493308edf529a54d383feae8d2103ba4c",
+        "qa-auto-source-blob:9a6ce21c3bebbb8b83d8828e5d35af687d4494a9:tools/robloxai_asset_orders.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49594641138",
-      "head": "9105ad5e3391f3737368f9a708de304fae7944c4",
-      "createdAt": "2026-12-15T16:51:08.000Z"
-    },
     {
       "runId": "49596876791",
       "head": "b0a06db4df12011bf322d6e6ff09728c5ee925c1",
@@ -412246,6 +412277,16 @@
       "runId": "51105782846",
       "head": "62b1e20791f0c544d0f370877c95838f433a4d95",
       "createdAt": "2026-12-22T16:11:14.000Z"
+    },
+    {
+      "runId": "51109857769",
+      "head": "0cc547c493308edf529a54d383feae8d2103ba4c",
+      "createdAt": "2026-12-22T16:28:54.000Z"
+    },
+    {
+      "runId": "51111901312",
+      "head": "2ea875d2dcb4b83508602d0b5a64a1f084c53678",
+      "createdAt": "2026-12-22T16:37:51.000Z"
     }
   ]
 }
