@@ -161,9 +161,9 @@ end
 
 -- Staging only: not an ActionArena.start route, spawn authority or a hunt
 -- outcome. Retain the exact imported meshes, bones, textures and attachments.
-local STOCKHOLM_ACTOR = table.freeze({group = "Animals", name = "am_moose", id = 117711360330044,
+local STOCKHOLM_ACTOR = table.freeze({group = "Animals", name = "am_moose", id = 119371467872322,
 	sourceSha256 = "5e52a85831bf081f669adcf3d4e988dc10934dd1193b64c6f0a6c77bea639104"})
-local STOCKHOLM_TERRAIN = table.freeze({group = "Terrain", name = "field_stockholm_woods", id = 86609262322778})
+local STOCKHOLM_TERRAIN = table.freeze({group = "Terrain", name = "field_stockholm_woods", id = 94035123259140})
 local stockholmStaged = {}
 
 local function stockholmSource(spec, ids)

@@ -12,6 +12,7 @@ local Art: { [string]: Art } = {
 -- 자동 수집·등록된 Image 카드 그림(AssetIds 의 CardArt/<카드id>)과 출처(CardArtCredits)를 합친다.
 local AssetIds = (require(script.Parent.AssetIds) :: any) :: { [string]: number }
 local Credits = require(script.Parent.CardArtCredits)
+local Held = require(script.Parent.CardArtHeld) :: { [string]: boolean }
 type RegistrationProof = { assetId: number, kind: string }
 local RegisteredProof = (require(script.Parent.CardArtRegisteredProof) :: any) :: { [string]: RegistrationProof }
 -- [유럽 전투카드 원화 품질] 실제 세로 7:10 RGB 원본·동일 컬러 회화 검수와 등록 해시·권한이
@@ -90,7 +91,7 @@ for key, assetId in AssetIds do
 	local proofKind = if proof and proof.assetId == assetId then proof.kind else nil
 	local reviewedReplacement = proofKind == "europeReplacement"
 	local reviewedOriginal = proofKind == "europeOriginal"
-	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or reviewedReplacement or reviewedOriginal) then
+	if cardId and not Held[cardId] and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId] or ApprovedRecentEuropeanOriginal[cardId] or reviewedReplacement or reviewedOriginal) then
 		local exactProjectProof = reviewedReplacement or reviewedOriginal or proofKind == "zoologyOriginal"
 			or ExactReviewedRegionalCreditIds[cardId] == assetId
 		local c = Credits[cardId]
