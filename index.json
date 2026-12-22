@@ -2,16 +2,16 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51027439119",
+    "runId": "51048421007",
     "kind": "studio",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
     "portBatch": null,
-    "at": "2026-12-22T10:00:38.605Z",
-    "sourceRevision": "c7a68fde481d8e50051ba928d9744064b0a4bb15",
+    "at": "2026-12-22T11:47:26.793Z",
+    "sourceRevision": "bfd30a81f1e6295f675f040935091531cc60a04b",
     "captureArtifact": {
-      "name": "studio-frames-51027439119",
+      "name": "studio-frames-51048421007",
       "retentionDays": 1,
-      "runId": "51027439119"
+      "runId": "51048421007"
     },
     "result": "FAIL",
     "frames": 0,
@@ -26,10 +26,37 @@
       "capturedFrames": 0,
       "abortedEarly": false
     },
-    "path": "runs/51027439119"
+    "path": "runs/51048421007"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51048421007",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
+      "portBatch": null,
+      "at": "2026-12-22T11:47:26.793Z",
+      "sourceRevision": "bfd30a81f1e6295f675f040935091531cc60a04b",
+      "captureArtifact": {
+        "name": "studio-frames-51048421007",
+        "retentionDays": 1,
+        "runId": "51048421007"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 10,
+        "completedSteps": 0,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 1,
+        "capturedFrames": 0,
+        "abortedEarly": false
+      },
+      "path": "runs/51048421007"
+    },
     {
       "runId": "51027439119",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51017332906"
-    },
-    {
-      "runId": "51015369902",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
-      "portBatch": null,
-      "at": "2026-12-22T08:56:25.073Z",
-      "sourceRevision": "50e8d9c2938e35cda4f6d6fb4657bce3248cceef",
-      "captureArtifact": {
-        "name": "studio-frames-51015369902",
-        "retentionDays": 1,
-        "runId": "51015369902"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 10,
-        "completedSteps": 0,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 1,
-        "capturedFrames": 0,
-        "abortedEarly": false
-      },
-      "path": "runs/51015369902"
     },
     {
       "runId": "50194232188",
