@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51096081742:a98a42a5ce62a282cfe1afc99c145b8020f67f4a"
+    "mare-essentia": "studio:51110195036:841386270e1601180b5adeef90554c47e0908423"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -329,12 +329,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: NO_STUDIO",
+      "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Failed to publish assets with error: Asset upload f74bedc5-7b81-5f3e-873d-508b8bb5350c failed | text",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1797941086954,
-      "seen": 87
+      "lastAt": 1797957367161,
+      "seen": 88
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -712,7 +712,7 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1797471352610,
-  "lastDecisionAt": 1797955497827,
+  "lastDecisionAt": 1797957367161,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
