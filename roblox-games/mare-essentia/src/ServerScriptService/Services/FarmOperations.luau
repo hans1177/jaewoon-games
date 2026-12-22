@@ -510,6 +510,18 @@ function F.bind(D, S)
 	end
 
 	-- The Journal reads exactly this already-durable orchard task, not cargo bought in a market.
+	-- Workshop study may reuse an exact local farm credential without minting a generic card.
+	function A.processingStudy(state,product)
+		if state._farmOperatorInvalid or (state.farmOperator~=nil and not restore(state.farmOperator)) then return false end
+		if product=="apple" and state.portId=="rouen" then
+			local orchard=fields.apple
+			local view=orchard and orchard.view(D,S,state)
+			return view~=nil and view.phase=="ready" and orchard.activeFarm(D,S,state)~=nil
+		end
+		local spec=lawfulPlot(state,nil)
+		return spec~=nil and spec.product==product and researchStatus(state,spec)=="ready"
+	end
+
 	function A.rouenStory(state)
 		local orchard = programs and programs.apple
 		local study = fields.apple

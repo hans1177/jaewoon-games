@@ -282,8 +282,16 @@ function M.bind(D, S)
 		return true
 	end
 
+	local agrarianRecipe=table.freeze({
+		r_cloth_wool="wool",farm_milk_cheese="milk",r_rice_flour="rice",r_cornmeal="maize",
+		r_coconut_oil="coconut",r_orange_preserve="orange",r_apple_preserve="apple",
+	})
 	local function knows(state, recipe)
-		return recipe and state.discovered and state.discovered[recipe.cardId] == true
+		if not recipe then return false end
+		if state.discovered and state.discovered[recipe.cardId] == true then return true end
+		local product=agrarianRecipe[recipe.id]
+		return product~=nil and S.FarmOperations~=nil and S.FarmOperations.processingStudy~=nil
+			and S.FarmOperations.processingStudy(state,product)==true
 	end
 	-- The Murano finishing line links the real chemistry report, city adoption
 	-- and local know-how, without changing the ordinary glass commodity.

@@ -45,6 +45,12 @@ end
 
 -- 특산품 진열용 3D 모델 (없는 상품은 상자로 대신한다)
 local GOOD_MESH = {
+	p_rice_flour={"Cargo","food-flour"},
+	p_cornmeal={"Cargo","food-flour"},
+	p_coconut_oil={"Cargo","bottle-oil"},
+	p_orange_preserve={"Cargo","barrel",Color3.fromRGB(190,129,66)},
+	p_apple_preserve={"Cargo","barrel",Color3.fromRGB(158,108,72)},
+
 	cheese = { "Cargo", "cheese" }, wine = { "Cargo", "wine-red" }, beer = { "Cargo", "mug" }, sake = { "Cargo", "barrel", Color3.fromRGB(196, 181, 150) }, fish = { "Cargo", "fish-large" }, wool = { "Cargo", "wool" }, milk = { "Cargo", "milk" }, rice = { "Cargo", "rice" }, orange = { "Cargo", "orange" },
 	cloth = { "Cargo", "textiles-a" }, silk = { "Cargo", "textiles-stack-large-colored" }, grain = { "Cargo", "food-flour" },
 	iron = { "Cargo", "iron-bars" }, coal = { "Cargo", "coal" }, tin = { "Cargo", "tin" },
