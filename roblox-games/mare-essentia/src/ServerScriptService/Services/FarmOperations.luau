@@ -43,9 +43,11 @@ F.Actions = table.freeze({ FarmPermitStart = true, FarmStartBatch = true, FarmTe
 
 local MAX = 10000000
 local thresholds = table.freeze({ 0, 4, 10, 20, 35 })
--- Only plots whose story consumes this durable receipt opt in.
+-- A native plot or an orchard can provide one durable first-harvest receipt.
+-- Portable non-orchard crops retain their existing behavior. Snapshot validation
+-- below still requires the matching action, day, site, revision and real cargo delta.
 local function recordsFirstHarvest(spec)
-	return spec.orchard == true or spec.id == "charleston_rice"
+	return spec.orchard == true or plots[spec.id] ~= nil
 end
 local phases = table.freeze({ assigned = true, growing = true, tended = true, in_escrow = true, licensed = true })
 local function whole(n, lo, hi)
@@ -289,7 +291,7 @@ function F.bind(D, S)
 		local year = S.State.year(state)
 		if (site.fromYear and year < site.fromYear) or (site.toYear and year > site.toYear)
 			or (card.fromYear and year < card.fromYear) then return "era", "지금은 해당 항구 연구가 열리는 시대가 아니에요.", r end
-		if not acquired(state, spec, r) then return "observe", "이 항구의 지정 현장에서 실제 표본 카드를 얻어야 해요.", r end
+		if not acquired(state, spec, r) then return "observe", site.name .. "에서 실제 표본 카드를 얻어야 해요.", r end
 		local rec = reportRecord(D, state, spec, r)
 		if not rec then return "report", "같은 항구 학자에게 현지 표본을 보고하세요.", r end
 		local o = state.cardOrigins and state.cardOrigins[r.studyId]
@@ -412,7 +414,7 @@ function F.bind(D, S)
 			quest = if p then { id = "q_farm_first_lease", title = "첫 농장의 운영 장부",
 				siteId = p.siteId, portId = plotById(p.siteId, portData, programs).port, siteName = plotById(p.siteId, portData, programs).name, phase = p.phase } else nil,
 			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true, orchardWork = if spec and spec.orchard then farmWork else nil, farmWork = farmWork,
-			firstHarvest = if spec and spec.id == "charleston_rice" and row and row.firstHarvest
+			firstHarvest = if spec and recordsFirstHarvest(spec) and row and row.firstHarvest
 				then { day = row.firstHarvest.day, quantity = row.firstHarvest.quantity } else nil,
 			canPermit = ready and p == nil,
 			canOpen = ready and p ~= nil and p.phase == "licensed" and not row and count < avail,

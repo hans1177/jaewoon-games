@@ -61,6 +61,36 @@ local function farmPermit(state,site)
 	local permit=not state._farmOperatorInvalid and state.farmOperator and state.farmOperator.permit
 	return type(permit)=="table" and permit.siteId==site and (permit.phase=="licensed" or permit.phase=="in_escrow")
 end
+local FARM = {
+	england={port="london",plot="london_sheep",label="양모"},
+	netherlands={port="amsterdam",plot="amsterdam_dairy",label="우유"},
+	korea={port="busan",plot="busan_rice",label="쌀"},
+	japan={port="osaka",plot="osaka_rice",label="쌀"},
+	malabar={port="cochin",plot="cochin_rice",label="쌀"},
+}
+local WORKSHOP = {
+	england={port="london",recipe="farm_wool_cloth",input="wool",output="p_cloth_wool"},
+	netherlands={port="amsterdam",recipe="farm_milk_cheese",input="milk",output="cheese"},
+	china={port="canton",recipe="r_tea_cure",input="tea",output="p_tea_cure"},
+}
+local function farmDone(state,plot)
+	if state._farmOperatorInvalid then return false end
+	if farmPermit(state,plot) then return true end
+	local parcel=state.farmOperator and state.farmOperator.parcels and state.farmOperator.parcels[plot]
+	local harvest=parcel and parcel.firstHarvest
+	return type(harvest)=="table" and int(harvest.quantity,1,25) and int(harvest.day,0,state.day)
+end
+local function workshopDone(state,def)
+	local ledger=state.workshopOperator
+	if type(ledger)~="table" then return false end
+	local proof=ledger.production and ledger.production[def.port]
+	if type(proof)=="table" and proof.recipeId==def.recipe and proof.input==def.input and proof.output==def.output
+		and int(proof.units,1,5) and type(proof.operationId)=="string" then return true end
+	return def.port=="london" and ledger.stage=="licensed" and ledger.ports and ledger.ports.london==true
+end
+local function kitchenAvailable(S,port)
+	return S.TavernKitchen and (port=="amsterdam" or (S.TavernKitchen.recipeForPort and S.TavernKitchen.recipeForPort(port)~=nil))
+end
 local function huntReceipt(D,state,port)
 	if state._landHuntReceiptsInvalid then return false end
 	for _, receipt in state.stats.landHuntReceipts or {} do
@@ -120,32 +150,61 @@ function M.view(D,S,state)
 		or (D.KnowledgeTree.DisciplineById[localDef.discipline] and D.KnowledgeTree.DisciplineById[localDef.discipline].name)
 		or localDef.discipline
 	table.insert(stages,stage(id..":study","학자와 기록 대조",home,skill.." 관련 실제 보고 기록을 서재에서 확인하세요.",reported,"scholar",nil))
-	local activity,port=def.activity,def.activityPort
-	local done,action,blocked,goal,title
-	if activity=="kitchen" then
-		done=kitchenServed(S,state,port);action=if state.portId==port then "kitchen" else "route"
-		title="한 그릇의 결말";goal="기존 현지 주점에서 조리법을 배우고 재료를 직접 써서 손님에게 대접하세요."
-	elseif activity=="orchard" then
-		local orchard=S.FarmOperations and S.FarmOperations.rouenStory and S.FarmOperations.rouenStory(state)
-		done=orchard and orchard.done==5;action=if state.portId==port then "orchard" else "route"
-		title="나무를 돌본 사람들";goal="노르망디 과수원 관찰·현지 연구·운영·돌봄 뒤 실제 수확 기록을 완성하세요."
-	elseif activity=="busan_farm" then
-		done=farmPermit(state,"busan_rice");action=if state.portId==port then "farm" else "route"
-		title="논의 첫 수확 기록";goal="부산 논의 현지 연구를 끝내고 실제 농사 실습 수확물을 제출하세요."
-	elseif activity=="hunt" then
-		done=huntReceipt(D,state,port);blocked=if done then nil else "정확한 사냥 현장·포획·재료 정산 연결이 확인될 때 열려요."
-		title="숲에서 돌아온 기록";goal="관찰·구매가 아닌 실제 사냥 재료 기록을 확인하세요."
-	elseif activity=="farm_hold" then
-		title="흙과 재배의 장부";goal="지역 농업 연구와 실제 수확 기록을 연결해요.";blocked="현재 현지 재배 연구 또는 수확 근거 미연결"
-	elseif activity=="workshop_hold" then
-		title="장인의 제작 장부";goal="관련 학문 연구 뒤 실제 공방 가공 결과를 기록해요.";blocked="이 지역의 실제 공방 생산 정본 확인 필요"
-	else
-		title="마을의 첫 주방";goal="이 지역의 조리법과 실제 조리·대접 기록을 연결해요.";blocked="지역 주점 조리 기능 연결 준비 중"
+	local activity=def.activity
+	local country=state.nationId
+	local farm=FARM[country]
+	local workshop=WORKSHOP[country]
+	local used={}
+	local function append(kind, sid, title, location, goal, done, localAction, blocked)
+		used[kind]=true
+		table.insert(stages,stage(id..":"..sid,title,location,goal,done==true,
+			if state.portId~=location then "route" else localAction,blocked))
 	end
-	table.insert(stages,stage(id..":life",title,port,goal,done==true,action,blocked))
-	if state.nationId=="korea" then
-		table.insert(stages,stage(id..":meal","질그릇의 생선죽","busan","부산 주점에서 쌀과 생선을 사용해 첫 쌀죽을 조리하고 손님에게 대접하세요.",kitchenServed(S,state,"busan"),if state.portId=="busan" then "kitchen" else "route",nil))
+	local function meal(sid)
+		append("kitchen",sid,"한 그릇의 결말",home,
+			"현지 조리법을 배우고 실제 재료를 소비해 손님에게 대접하세요.",kitchenServed(S,state,home),"kitchen",
+			if kitchenAvailable(S,home) then nil else "현지 주점 조리 기능 연결 준비 중")
 	end
+	local function farming(sid)
+		if country=="france" then
+			local orchard=S.FarmOperations and S.FarmOperations.rouenStory and S.FarmOperations.rouenStory(state)
+			append("farm",sid,"나무를 돌본 사람들","rouen","현지 연구·운영·돌봄 뒤 실제 사과를 수확하세요.",orchard and orchard.done==5,"orchard",nil)
+		elseif farm then
+			append("farm",sid,"첫 농장의 장부",farm.port,"현지 농업 연구를 끝내고 실제 "..farm.label.." 생산 또는 수확을 완료하세요.",
+				farmDone(state,farm.plot),"farm",nil)
+		else
+			append("farm",sid,"흙과 재배의 장부",home,"현지 작물·가축 연구와 실제 수확을 연결해요.",false,nil,"정확한 현지 농지와 재배 연구 연결 준비 중")
+		end
+	end
+	local function manufacture(sid)
+		if workshop and (workshop.port=="london" or (state.workshopOperator and state.workshopOperator.production and state.workshopOperator.production[workshop.port])) then
+			local input=D.Ports.Goods[workshop.input]
+			local output=D.Ports.Goods[workshop.output]
+			append("workshop",sid,"장인의 제작 장부",workshop.port,"현지 가공법을 연구하고 "..(input and input.name or workshop.input).."을 직접 사용해 "..(output and output.name or workshop.output).."을 생산하세요.",
+				workshopDone(state,workshop),"workshop",nil)
+		else
+			append("workshop",sid,"장인의 제작 장부",home,"관련 학문 연구 뒤 실제 공방 가공 결과를 기록해요.",false,nil,"정확한 지역 공방 생산·연구 연결 준비 중")
+		end
+	end
+	local function hunting(sid)
+		if country=="sweden" then
+			append("hunt",sid,"숲에서 돌아온 기록","stockholm","실제 사냥 현장에 참가해서 재료 인수 기록까지 마치세요.",
+				huntReceipt(D,state,"stockholm"),"hunt",nil)
+		else
+			append("hunt",sid,"숲과 들의 사냥 기록",home,"지역의 야생동물 흔적을 조사하고 실제 사냥과 재료 인수를 진행해요.",
+				false,nil,"해당 지역의 정확한 사냥종·사냥 현장·정산 연결 준비 중")
+		end
+	end
+	if activity=="orchard" or activity=="busan_farm" or activity=="farm_hold" then farming("life")
+	elseif activity=="workshop_hold" then manufacture("life")
+	elseif activity=="hunt" then hunting("life")
+	else meal("life") end
+	-- Every starter story has distinct livelihood paths; incomplete local
+	-- implementations stay explicitly unavailable and never award completion.
+	if not used.farm then farming("farm") end
+	if not used.hunt then hunting("hunt") end
+	if not used.workshop then manufacture("workshop") end
+	if not used.kitchen then meal("meal") end
 	return {key=id,nation=state.nationId,home=home,title=def.title,teaser=def.lead,region=def.region,stages=stages}
 end
 return M

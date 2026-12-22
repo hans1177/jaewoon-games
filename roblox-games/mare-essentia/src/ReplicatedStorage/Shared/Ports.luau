@@ -3,6 +3,7 @@
 
 export type Good = {
 	shelfStockTrade: boolean?, -- 항구의 실제 재고로만 거래하는 일반품.
+	huntMaterial: string?, -- 정확한 종별 사냥 정산만 새 화물을 만들 수 있는 원재료 분류.
 	resourceKind: string?, -- 원자재/자원/상품의 실제 세계 분류(가공품은 별도 지정)
 	knowledgeId: string?, -- 관련 지식카드(동일 물건이 아니어도 연계 학문 기록)
 	discipline: string?, -- 가공법의 기존 학문/예정 학문(21개 중 가장 가까운 부모 학문에 연결)
@@ -50,6 +51,10 @@ local Goods: { [string]: Good } = {
 	timber = { id = "timber", name = "목재", basePrice = 25, resourceKind = "timber", knowledgeId = "bot_oak" },
 	salt = { id = "salt", name = "소금", basePrice = 18, resourceKind = "stone", knowledgeId = "min_rock_salt" },
 	fur = { id = "fur", name = "모피", basePrice = 110, resourceKind = "animal", knowledgeId = "good_fur" },
+	-- 실제 수렵 인수 원료. 생산 항구를 추정하지 않고 재고가 들어온 뒤에만 거래한다.
+	-- 보존용 raw_meat/raw_hide 저장 ID는 새 상품으로 재해석하지 않는다.
+	game_meat = { id = "game_meat", name = "수렵 고기", basePrice = 30, resourceKind = "animal", discipline = "zoology", huntMaterial = "meat", shelfStockTrade = true },
+	fresh_hide = { id = "fresh_hide", name = "수렵 생가죽", basePrice = 45, resourceKind = "animal", knowledgeId = "pac_fur_trade_pelt", huntMaterial = "hide", shelfStockTrade = true },
 	glass = { id = "glass", name = "유리", basePrice = 70, resourceKind = "crafted", knowledgeId = "chem_glass" },
 	beer = { id = "beer", name = "맥주", basePrice = 30, resourceKind = "drink", knowledgeId = "good_beer" },
 	sugar = { id = "sugar", name = "설탕", basePrice = 65, resourceKind = "food", knowledgeId = "good_sugar" },
@@ -180,7 +185,7 @@ local Ports: { [string]: Port } = {
 	},
 	stockholm = {
 		id = "stockholm", name = "스톡홀름", country = "sweden", lat = 59.33, lon = 18.07,
-		produces = { "iron", "fur" }, demands = { "wine", "sugar", "cloth", "coffee", "porcelain", "carpet", "raisins", "cinnamon", "copper" }, shipyard = false,
+		produces = { "iron", "fur" }, demands = { "wine", "sugar", "cloth", "coffee", "porcelain", "carpet", "raisins", "cinnamon", "copper", "game_meat", "fresh_hide" }, shipyard = false,
 	},
 	gdansk = {
 		id = "gdansk", name = "그단스크", country = "poland", lat = 54.35, lon = 18.65,

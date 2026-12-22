@@ -263,7 +263,10 @@ return function(D, S)
 				tag = "특산"
 			elseif role == "demand" then
 				tag = "수요"
+			elseif good.huntMaterial and (stockLimit.supply or 0) > 0 and not hiddenSource then
+				tag = "수렵 재고"
 			end
+			if good.huntMaterial then purpose = if good.huntMaterial=="meat" then "실제 수렵 식재료" else "무두질용 원재료" end
 			local expoOrigin = shownAtExpo[goodId]
 			if not hiddenSource and expoOrigin and (stockLimit.supply or 0) > 0 then
 				if tag == "" then tag = "박람회" end

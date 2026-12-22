@@ -4744,8 +4744,17 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				close();H.goAdvice("board",{tavernKitchen=true,page="kitchen"})
 			elseif action=="orchard" and here=="rouen" and view.rouenOrchardJournal then
 				close();H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key="production:rouen_orchard"})
-			elseif action=="farm" and selected.portId==here then
+			elseif action=="farm" and selected.portId==here and view.farmOperator then
 				close();openTab("harbor",nil,nil,"build",true)
+			elseif action=="workshop" and selected.portId==here and view.workshopOperator then
+				local research=view.workshopOperator.initialResearch
+				close()
+				if research and research.portId==here and not research.verifiedHere then
+					openTab("scholar",nil,nil,if research.studiedHere then "report" else "paper",true)
+				else openTab("market",nil,nil,nil,true) end
+			elseif action=="hunt" and selected.portId==here then
+				close();H.exploreArea="land";H.exploreSiteId=nil
+				openTab("explore",nil,nil,nil,true)
 			end
 		end,
 		onRouenOrchard=function(id,action)
@@ -13244,13 +13253,13 @@ function H.addWorkshopNotice(section)
 	if section == "scholar" then
 		if not research.configured or research.portId ~= here or quest.stage ~= "clue" or research.verifiedHere then return end
 		action = if research.studiedHere then "ReportKnowledge" else "StudyKnowledgeCard"
-		label = if research.studiedHere then "연구 보고" else "양모 직조 연구"
+		label = if research.studiedHere then "연구 보고" elseif here=="london" then "양모 직조 연구" else "현지 가공 연구"
 		payload = if research.studiedHere then { scholarId = "port_report", cardId = research.cardId } else { cardId = research.cardId }
 	else
 		if quest.targetPortId ~= here and not workshop.personalRecipe then return end
 		if quest.stage == "clue" and not research.verifiedHere then return end
 		action = quest.action
-		if action == "WorkshopPermitStart" then label = "첫 주문 열기"
+		if action == "WorkshopPermitStart" then label = if here=="london" then "첫 주문 열기" else "현지 공방 열기"
 		elseif action == "WorkshopProcess" then label = "견본 직물 짜기"
 		elseif action == "WorkshopDeliver" then label = "견본 납품" end
 		if quest.stage == "order" then text ..= string.format(" · 양모 %d/4", workshop.trialWool or 0) end
@@ -15964,6 +15973,15 @@ function H.renderExplorationArea()
 					actionButton("희귀 사냥 참가", "choose", hunt.offerId)
 				end
 				local site = Panel.site(view, hunt.siteId)
+				local materialGoods = if activeHunt and activeHunt.status=="result" then activeHunt.materialGoods else hunt.materialGoods
+				if type(materialGoods)=="table" and #materialGoods>0 then
+					local names={}
+					for _, item in materialGoods do
+						local def=PortData.Goods[item.goodId]
+						if def then table.insert(names,def.name.." "..tostring(item.units)) end
+					end
+					if #names>0 then detail ..= "\n"..(if activeHunt and activeHunt.status=="result" then "인수 가능: " else "예정 인수: ")..table.concat(names," · ") end
+				end
 				return mkRow(content, if site then site.name .. " · 사냥" else "지역 사냥", detail, actions, 108)
 			end)
 		end

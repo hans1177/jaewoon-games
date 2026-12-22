@@ -22,7 +22,7 @@ P.ClassOf = {
 	salt = "mineral", marble = "mineral", nitrate = "mineral", guano = "mineral",
 	gems = "gem", jade = "gem", amber = "gem", pearls = "gem", coral = "gem", pearl_shell = "gem", ambergris = "gem",
 	wool = "animal", milk = "animal", fur = "animal", leather = "animal", ivory = "animal", whale_oil = "animal", sealskin = "animal",
-	feathers = "animal", fish = "animal",
+	feathers = "animal", fish = "animal", game_meat = "animal", fresh_hide = "animal",
 	spice = "farm", pepper = "farm", cloves = "farm", nutmeg = "farm", cinnamon = "farm", saffron = "farm", sugar = "farm",
 	tea = "farm", coffee = "farm", cocoa = "farm", vanilla = "farm", rice = "farm", maize = "farm", dates = "farm",
 	raisins = "farm", ginseng = "farm", palm_oil = "farm", apple = "farm",
