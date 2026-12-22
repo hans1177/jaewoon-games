@@ -19,6 +19,8 @@ ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-Ports")
 local PortData = require(script.Parent:WaitForChild("Ports"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-AssetIds")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+-- [바이브 동물 클립] 등록 생성기 동물은 생성기가 만든 대기·두리번·풀뜯기 클립을 뼈에 재생한다(없으면 기존처럼 정지).
+local okClips, AnimalClips = pcall(require, script.Parent:WaitForChild("AnimalClips", 10))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortBuildings")
 local PortBuildings = require(script.Parent:WaitForChild("PortBuildings"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-ProductionChains")
@@ -1071,6 +1073,9 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		else
 			m:SetAttribute("BuildVisualState", "complete")
 		end
+	end
+	if m and kind == "Animals" and okClips and AnimalClips.has(asset) then
+		pcall(AnimalClips.attach, m, asset)
 	end
 	return m
 end
