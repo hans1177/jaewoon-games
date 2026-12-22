@@ -89,6 +89,41 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+-- [로블록스 AI 동작 2026-12-23] 제자리 일 동작에 맞는 생성 애니메이션이 있으면 Animator 로 재생한다(없거나 실패하면 기존 관절 동작).
+local AiMotionIds = require(script.Parent:WaitForChild("RobloxAiMotionIds"))
+local AI_WORK_MOTION: { [string]: string } = {
+	hammer = "hammer_anvil", forge = "hammer_anvil", hoe = "hoe_till", mend_net = "net_throw",
+	saw = "saw_wood", wave = "wave", bargain = "haggle", water = "water_plants", lift = "carry_crate",
+}
+local aiWorkTracks = setmetatable({}, { __mode = "k" })
+local function playAiWork(model, kind, moving)
+	local cur = aiWorkTracks[model]
+	local name = AI_WORK_MOTION[kind]
+	local id = name and (AiMotionIds :: any)[name]
+	if cur and (moving or cur.kind ~= kind or not id) then
+		pcall(function() cur.track:Stop(0.2) end)
+		aiWorkTracks[model] = nil
+		cur = nil
+	end
+	if moving or not id then return false end
+	if cur then return true end
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local animator = hum and (hum:FindFirstChildOfClass("Animator") or (function()
+		local a = Instance.new("Animator") a.Parent = hum return a end)())
+	if not animator then return false end
+	local ok, track = pcall(function()
+		local anim = Instance.new("Animation")
+		anim.AnimationId = "rbxassetid://" .. tostring(id)
+		local t = animator:LoadAnimation(anim)
+		t.Looped = true
+		t:Play(0.25)
+		return t
+	end)
+	if not ok or not track then return false end
+	aiWorkTracks[model] = { kind = kind, track = track }
+	model:SetAttribute("RobloxAiWorkMotion", name)
+	return true
+end
 Pose.ResidentHeadwear = require(script.Parent:WaitForChild("ResidentHeadwear"))(Vector3, Color3, Enum.Material.SmoothPlastic)
 local r15Template = nil
 local r15TemplateCaptain = nil -- 기존 Animate ID가 준비되는 시점만 다시 확인
@@ -4470,6 +4505,7 @@ local workSmooth = setmetatable({}, { __mode = "k" }) -- NPC 모델이 사라지
 function Pose.work(model, kind, t, moving)
 	local m = rigMotors[model]
 	if not m then return end
+	if playAiWork(model, kind, moving) then return end
 	articulate(model, kind, t)
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
 		Pose.applyRegisteredMobOutfit(model, true)
