@@ -4,6 +4,27 @@
 -- 역할: 항구·시장 필수 모델을 우선, 동시 InsertService 호출을 제한한다.
 
 local InsertService = game:GetService("InsertService")
+-- [로블록스 AI 교체] 승인된 교체본이 있으면 기록된 메시·질감·위치로 모델을 다시 조립한다(실패하면 원래 자산).
+local AiModels = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RobloxAiModels"))
+local function buildAiModel(spec, name)
+	local AssetService = game:GetService("AssetService")
+	local model = Instance.new("Model")
+	model.Name = name
+	for i, p in spec.parts do
+		local part = AssetService:CreateMeshPartAsync(p.mesh)
+		part.Name = "AiPart" .. i
+		if p.tex and p.tex ~= "" then part.TextureID = p.tex end
+		part.Size = Vector3.new(p.size[1], p.size[2], p.size[3])
+		local pos, rot = p.pos or { 0, 0, 0 }, p.rot or { 0, 0, 0 }
+		part.CFrame = CFrame.new(pos[1], pos[2], pos[3]) * CFrame.fromEulerAnglesXYZ(rot[1], rot[2], rot[3])
+		part.Anchored = true
+		part.Parent = model
+	end
+	model:SetAttribute("RobloxAiReplacement", true)
+	local holder = Instance.new("Model")
+	model.Parent = holder
+	return holder
+end
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -545,7 +566,13 @@ for _ = 1, 12 do
 					end
 				end)
 			end
-			local good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
+			local good, container
+			local aiSpec = AiModels[item.key]
+			if aiSpec and aiSpec.parts and #aiSpec.parts > 0 then
+				good, container = pcall(buildAiModel, aiSpec, item.name)
+				if not good then warn("[MareEssentia] 로블록스 AI 교체본 조립 실패 → 원래 자산", item.key, container) end
+			end
+			if not good then good, container = pcall(InsertService.LoadAsset, InsertService, item.id) end
 			if item.captainGarment and (not good or container == nil) then
 				local errorText = string.lower(tostring(container))
 				local denied = errorText:find("permission",1,true) or errorText:find("forbidden",1,true)

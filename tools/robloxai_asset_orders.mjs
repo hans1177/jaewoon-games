@@ -85,10 +85,12 @@ const focus = "local SS=game:GetService('ServerStorage') local HS=game:GetServic
   + "local kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\n"
   + "for _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\n"
   + "m:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\n"
+  + "local orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\n"
+  + "cf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\n"
   + "cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\n"
   + "workspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\n"
   + "local piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\n"
-  + "return 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})";
+  + "return 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})";
 let batches = 0;
 const byGroup = {};
 for (const o of orders) (byGroup[o.kind === 'outfit' || o.kind === 'hair' || o.kind === 'acc' ? 'wardrobe' : o.kind.toLowerCase()] ||= []).push(o);
@@ -99,7 +101,7 @@ for (const [gname, list] of Object.entries(byGroup)) for (let i = 0, n = 0; i < 
     const tag = o.key.split('/')[1].slice(0, 40);
     steps.push({type: 'mcp_tool', tool: 'generate_mesh', label: 'robloxai_' + tag, optional: true, timeoutMs: 300000, prompt: o.prompt},
       {type: 'wait', ms: 2000},
-      {type: 'luau', ctx: 'Edit', code: `-- [로블록스 AI 복장 비교] ${o.key}\nlocal KEY=${JSON.stringify(o.key)}\n` + focus},
+      {type: 'luau', ctx: 'Edit', code: `-- [로블록스 AI 비교 제작] ${o.key}\nlocal KEY=${JSON.stringify(o.key)}\nlocal ORIG=${Number(reg[o.key]?.assetId || 0)}\n` + focus},
       {type: 'wait', ms: 6000}, {type: 'capture', name: 'robloxai_' + tag});
   }
   batches++; n++;

@@ -59,6 +59,28 @@ for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(w
 }
 if (JSON.stringify(cand.models) !== candBefore) fs.writeFileSync(CAND, JSON.stringify(cand, null, 1) + '\n');
 
+// [자동 승인] 움직이지 않는 소품(교역품·지형·건물·무기·실내·성)만, 조건을 모두 통과하면 게임 교체본(RobloxAiModels.luau)에 넣는다.
+// 복장·헤어·악세·동물·몬스터·선박은 몸에 맞추기·뼈대·항해 장치 확인이 필요해 후보로만 둔다.
+// 조건: 원본 크기를 읽었고, 모든 부품에 질감이 있고, 길이 비율(정렬한 3축)이 원본과 1.6배 이내.
+const AI_MODELS = path.join(GAME, 'src/ReplicatedStorage/Shared/RobloxAiModels.luau');
+const STATIC = new Set(['Cargo', 'Terrain', 'Town', 'Relics', 'Interior', 'Castle']);
+const approved = {};
+const prevAi = fs.readFileSync(AI_MODELS, 'utf8');
+for (const [key, m] of Object.entries(cand.models)) {
+  if (!STATIC.has(key.split('/')[0]) || !m.orig || !m.parts?.length) continue;
+  if (m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) continue;
+  const a = [...m.size].sort((x, y) => x - y), b = [...m.orig].sort((x, y) => x - y);
+  if (a[2] <= 0 || b[2] <= 0) continue;
+  const ok = [0, 1].every(i => { const r = (a[i] / a[2]) / Math.max(1e-6, b[i] / b[2]); return r > 1 / 1.6 && r < 1.6; });
+  if (ok) approved[key] = m.parts;
+}
+const fmt = v => Number(v).toFixed(4).replace(/\.?0+$/, '');
+const luaParts = parts => '{ ' + parts.map(p => `{ mesh = ${JSON.stringify(p.mesh)}, tex = ${JSON.stringify(p.tex)}, size = { ${p.size.map(fmt).join(', ')} }, pos = { ${p.pos.map(fmt).join(', ')} }, rot = { ${p.rot.map(fmt).join(', ')} } }`).join(', ') + ' }';
+const aiBody = '--!nonstrict\n-- [로블록스 AI 3D 교체 2026-12-23] 자동 승인된 교체본만 들어간다(tools/robloxai_harvest.mjs 가 채운다).\n'
+  + '-- 키 → { parts = {...} }. 원래 자산 번호(AssetIds)는 그대로 둔다. 되돌리기: 해당 줄을 지우면 다음 배포부터 원래 자산.\nreturn {\n'
+  + Object.keys(approved).sort().map(k => `\t[${JSON.stringify(k)}] = { parts = ${luaParts(approved[k])} },`).join('\n') + (Object.keys(approved).length ? '\n' : '') + '}\n';
+if (aiBody !== prevAi && Object.keys(approved).length) fs.writeFileSync(AI_MODELS, aiBody);
+
 if (JSON.stringify(current) !== before) {
   const body = Object.keys(current).sort().map(k => `\t${k} = ${current[k]},`).join('\n');
   fs.writeFileSync(IDS, '--!strict\n-- [로블록스 AI 동작 2026-12-23] Studio generate_animation 으로 만든 R15 애니메이션(새 계정 게시본).\n'
@@ -89,5 +111,5 @@ if (process.argv.includes('--dispatch') && next && !busy && !recent) {
     '-f', 'ref=main', '-f', 'inputs[game]=mare-essentia', '-f', `inputs[script]=${SCRIPTS}/${next}`]);
   dispatched = next;
 }
-console.log('ROBLOXAI_HARVEST=' + JSON.stringify({harvested, models: Object.keys(cand.models).length, total: Object.keys(current).length, pending: pending.length,
+console.log('ROBLOXAI_HARVEST=' + JSON.stringify({harvested, models: Object.keys(cand.models).length, approved: Object.keys(approved).length, total: Object.keys(current).length, pending: pending.length,
   next, busy, recentlyRun: Boolean(recent), dispatched}));
