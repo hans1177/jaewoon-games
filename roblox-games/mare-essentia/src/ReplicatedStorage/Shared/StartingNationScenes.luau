@@ -80,6 +80,14 @@ function M.forStage(nation, home, id, status, goal)
 	local offset=if status=="done" then 1 else 0
 	local custom=if side then side[1+offset] elseif key=="meal" then meals[nation] and meals[nation][1+offset]
 		elseif addIndex~=nil then extra[nation] and extra[nation][1+addIndex*2+offset] else nil
+	if key=="farmpermit" then
+		custom=if status=="done" then "운영권을 받고 현지 농장 자리도 열었구나. 이제 우리가 직접 돌보고 거둘 차례야." else "실습 수확물을 제출하고 운영권을 얻은 뒤 실제 농장 자리를 열자. 허가서만으로 수확이 끝난 건 아니야."
+	end
+	if key=="farm_secondary" and nation=="japan" then
+		custom=if status=="done" then "겐지가 에도의 실제 수확을 물살 장부 옆에 적었어." else "에도의 논두렁에서는 물의 높이가 하루의 일을 정해. 직접 논을 돌보자."
+	elseif key=="farm_secondary" and nation=="korea" then
+		custom=if status=="done" then "도현이 인천에서 거둔 쌀을 부산의 장부와 따로 기록했어." else "도현과 인천 논의 물길을 살피고 직접 한 계절을 돌보자."
+	end
 	if key=="fishfood" then
 		custom=if status=="done" then "그물로 화물에 실은 생선 기록과 실제 손님에게 내놓은 그릇이 이어졌어. 바다에서 식탁까지의 일손을 기억하자." else "이번 조업에서는 생선을 화물로 남기자. 돌아와 같은 종류의 재료를 조리하고 실제 손님에게 내자."
 	end
