@@ -17,6 +17,8 @@ export type Site = {
 }
 
 local Sites: { Site } = {
+	{ id="veracruz_maize_field",name="베라크루스 옥수수밭",portId="veracruz",minLevel=1,days=1,fromYear=1519,pool={"bot_veracruz_maize_specimen"} },
+	{ id="havana_maize_field",name="아바나 옥수수밭",portId="havana",minLevel=1,days=1,pool={"bot_havana_maize_specimen"} },
 	{ id="barcelona_sheep_pasture",name="바르셀로나 양 방목지",portId="barcelona",minLevel=1,days=1,pool={"zoo_barcelona_sheep_specimen"} },
 	{ id="thessaloniki_sheep_pasture",name="테살로니키 양 방목지",portId="thessaloniki",minLevel=1,days=1,pool={"zoo_thessaloniki_sheep_specimen"} },
 	{ id="hull_sheep_pasture",name="헐 양 방목지",portId="hull",minLevel=1,days=1,pool={"zoo_hull_sheep_specimen"} },
@@ -642,6 +644,8 @@ return {
 	MarketSources = MarketSources,
 	BusanFarmStudy = BusanFarmStudy,
 	FarmResearchRoutes = table.freeze({
+		veracruz_maize=table.freeze({product="maize",siteId="veracruz_maize_field",cardId="bot_veracruz_maize_specimen",studyId="bot_veracruz_maize_cultivation"}),
+		havana_maize=table.freeze({product="maize",siteId="havana_maize_field",cardId="bot_havana_maize_specimen",studyId="bot_havana_maize_cultivation"}),
 		calicut_coconut=table.freeze({product="coconut",siteId="calicut_pepper",cardId="bot_calicut_coconut_specimen",studyId="bot_calicut_coconut_cultivation"}),
 		mombasa_coconut=table.freeze({product="coconut",siteId="mombasa_fort",cardId="bot_mombasa_coconut_specimen",studyId="bot_mombasa_coconut_cultivation"}),
 		marseille_orange=table.freeze({product="orange",siteId="marseille_calanques",cardId="bot_marseille_orange_specimen",studyId="bot_marseille_orange_cultivation"}),

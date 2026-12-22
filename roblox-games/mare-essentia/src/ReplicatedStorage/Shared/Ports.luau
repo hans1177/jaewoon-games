@@ -723,11 +723,11 @@ local Ports: { [string]: Port } = {
 	},
 	havana = {
 		id = "havana", name = "아바나", country = "cuba", lat = 23.17, lon = -82.35,
-		produces = { "sugar", "mahogany", "rum" }, demands = { "cloth", "iron", "wine", "timber" }, shipyard = true,
+		produces = { "sugar", "mahogany", "rum", "maize" }, demands = { "cloth", "iron", "wine", "timber" }, shipyard = true,
 	},
 	veracruz = {
 		id = "veracruz", name = "베라크루스", country = "new_spain", lat = 19.15, lon = -96.10,
-		produces = { "silver", "cochineal", "vanilla", "cocoa" }, demands = { "cloth", "iron", "wine" }, shipyard = true,
+		produces = { "silver", "cochineal", "vanilla", "cocoa", "maize" }, demands = { "cloth", "iron", "wine" }, shipyard = true,
 	},
 	campeche = {
 		id = "campeche", name = "캄페체", country = "new_spain", lat = 19.90, lon = -90.60,

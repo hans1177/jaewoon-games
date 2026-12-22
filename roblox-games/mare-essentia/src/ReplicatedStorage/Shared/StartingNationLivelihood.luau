@@ -170,6 +170,9 @@ function M.view(D,S,state)
 	local activity=def.activity
 	local country=state.nationId
 	local farm=FARM[country]
+	if country=="new_spain" and (home=="havana" or home=="veracruz") then
+		farm={port=home,plot=home.."_maize",label="옥수수"}
+	end
 	local workshop=WORKSHOP[home]
 	local used={}
 	local function append(kind, sid, title, location, goal, done, localAction, blocked)

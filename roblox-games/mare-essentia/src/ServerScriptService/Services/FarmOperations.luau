@@ -5,9 +5,9 @@ local F = {}
 
 local plots = {}
 local byPort = {}
-local function plot(id, port, label, specialty, product, asset, anchor, count, orchard)
+local function plot(id, port, label, specialty, product, asset, anchor, count, orchard, seedRequired)
 	local row = table.freeze({ id = id, port = port, name = label, specialty = specialty, product = product,
-		asset = asset, anchor = anchor, count = count, orchard=type(orchard)=="table" or nil,
+		asset = asset, anchor = anchor, count = count, seedRequired = seedRequired == true, orchard=type(orchard)=="table" or nil,
 		plantId=orchard and orchard.plantId,cargoKey=orchard and orchard.cargoKey,cargoId=orchard and orchard.cargoId,
 		minCareDays=if orchard then 2 else nil,growDays=if orchard then 8 else nil,afterCareDays=if orchard then 3 else nil })
 	plots[id], byPort[port] = row, row
@@ -32,6 +32,8 @@ plot("calicut_coconut","calicut","캘리컷 코코넛 과수원","orchard","coco
 plot("mombasa_coconut","mombasa","몸바사 코코넛 과수원","orchard","coconut","Terrain/veg_coconut_palm_3","farmland",2,{plantId=97035715401174,cargoKey="Cargo/coconut",cargoId=118962435685618})
 plot("marseille_orange","marseille","마르세유 오렌지 과수원","orchard","orange","Terrain/veg_orange_tree","farmland",2,{plantId=138533299560669,cargoKey="Cargo/orange",cargoId=133283570163604})
 plot("genoa_orange","genoa","제노바 오렌지 과수원","orchard","orange","Terrain/veg_orange_tree","farmland",2,{plantId=138533299560669,cargoKey="Cargo/orange",cargoId=133283570163604})
+plot("veracruz_maize","veracruz","베라크루스 옥수수밭","crops","maize","Terrain/crops-cornstagec","farmland",3,nil,true)
+plot("havana_maize","havana","아바나 옥수수밭","crops","maize","Terrain/crops-cornstagec","farmland",3,nil,true)
 F.Plots = table.freeze(plots)
 local function plotById(id, portData, programs)
 	local normal = plots[id]
@@ -474,7 +476,7 @@ function F.bind(D, S)
 		if spec then research, researchWhy, route = researchStatus(state, spec) end
 		local other = spec and occupiedAt(ledger, spec.port)
 		local blockedPort = other and other ~= spec.id
-		local seed = spec and spec.portable and not spec.orchard and math.max(0, tonumber(state.cargo[spec.product]) or 0) or nil
+		local seed = spec and ((spec.portable and not spec.orchard) or spec.seedRequired) and math.max(0, tonumber(state.cargo[spec.product]) or 0) or nil
 		local ready = not blockedPort and state._farmOperatorReady == true and not state.pendingBattle and spec ~= nil and research == "ready"
 		return { revision = ledger.revision, xp = ledger.xp, count = count, unlocked = avail, max = 5,
 			nextXp = thresholds[avail + 1], siteId = spec and spec.id, name = spec and spec.name,
@@ -596,7 +598,11 @@ function F.bind(D, S)
 			if spec.portable then
 				local block = fields[spec.product].plantBlock(D, S, state)
 				if block then return nil, block end
-				if not spec.orchard then seed = math.clamp(tonumber(draft.basis[spec.product]) or 0, 0, 100000000) end
+			end
+			local consumesSeed = (spec.portable and not spec.orchard) or spec.seedRequired
+			if consumesSeed and (tonumber(draft.cargo[spec.product]) or 0) < 1 then return nil, "실제 파종용 화물 1개가 필요해요." end
+			if consumesSeed then seed = math.clamp(tonumber(draft.basis[spec.product]) or 0, 0, 100000000) end
+			if spec.portable or consumesSeed then
 				draft.stats = table.clone(state.stats)
 				if state.stats.tradeFun then
 					draft.stats.tradeFun = table.clone(state.stats.tradeFun)
@@ -612,7 +618,7 @@ function F.bind(D, S)
 				p.phase, p.batch = "growing", { start = day, seedCost = seed }
 			elseif row and not row.batch then row.batch = { start = day, seedCost = seed }
 			else return nil, "빈 작업이 있는 현재 농장만 시작할 수 있어요." end
-			if spec.portable and not spec.orchard then S.State.removeCargo(draft, spec.product, 1) end
+			if consumesSeed then S.State.removeCargo(draft, spec.product, 1) end
 			message = if spec.specialty == "livestock" then "가축 돌봄을 시작했어요. 다음 게임 날에 먹이를 주세요."
 				elseif spec.orchard then "기존 과수원 관리 일지를 열었어요. 이 과수의 돌봄과 열매 숙성을 끝내면 수확할 수 있어요."
 				else "재배를 시작했어요. 다음 게임 날에 밭을 돌보세요."
