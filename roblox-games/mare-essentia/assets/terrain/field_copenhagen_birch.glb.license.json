@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 135092,
+  "triangles": 2399,
+  "sourceSha256": "ac910128450665eededc1f58b44478ec3d9945d20079bb8fba7fc4026800f3b5",
+  "sha256": "ac910128450665eededc1f58b44478ec3d9945d20079bb8fba7fc4026800f3b5",
+  "sourceGitBlobSha1": "31197c230d7e24ed802fdf6f3f428540eb5c7fba",
+  "targetAssetKey": "Terrain/field_copenhagen_birch",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "0056282d99b9e0f5d0f1d84e68544c5470e3c04c",
+  "workflowRun": "50956805779",
+  "params": {
+    "archetype": "river_forest",
+    "palette": "nordic",
+    "crop": null,
+    "coast": null,
+    "seed": 4105
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 135092,
+    "autofix": ""
+  },
+  "externalSources": []
+}

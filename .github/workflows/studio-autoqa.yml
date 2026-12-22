@@ -363,8 +363,14 @@ jobs:
                     candidate=MOTION ;;
                   roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json)
                     candidate=FIELD ;;
+                  # [춤·감정표현] 2026-12-22: 춤 코드가 바뀌면 실제로 춤추는지(관절 움직임 측정) 5종을 찍는다.
+                  roblox-games/mare-essentia/src/StarterPlayer/DanceEmote.client.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DanceMoves.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json)
+                    candidate=DANCE ;;
+                  # [바이브 동물 클립] 항구 동물 재생 코드·데이터는 항구 실화면 검사로 확인한다.
+                  roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClipData.luau)
+                    candidate=HOUSES ;;
                   # [주인공 외형] 주인공 옷·피부·장착 코드만 바뀌면 일본 02번 주인공 정면·근접·후면을 찍는다.
-                  roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Captain*.luau|roblox-games/mare-essentia/src/StarterPlayer/Captain*.client.luau|roblox-games/mare-essentia/src/StarterGui/Captain*.client.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json)
+                  roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Captain*.luau|roblox-games/mare-essentia/src/StarterPlayer/Captain*.client.luau|roblox-games/mare-essentia/src/StarterGui/Captain*.client.luau|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json)
                     candidate=CAPTAIN ;;
                   *) candidate=FULL ;;
                 esac
@@ -383,6 +389,7 @@ jobs:
               PEOPLE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json ;;
               SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json ;;
               MENUS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json ;;
+              DANCE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json ;;
               MOTION) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-motionlab.json ;;
               FIELD) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json ;;
               CAPTAIN) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json ;;

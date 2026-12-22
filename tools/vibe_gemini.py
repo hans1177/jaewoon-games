@@ -59,3 +59,21 @@ def review_creature(png, identity, keys):
                       and s.get("direction") in ("up", "down")][:3]
     res["issues"] = [str(x)[:120] for x in res.get("issues", [])][:5]
     return res
+
+
+CULTURE_NAMES = {"west": "Northern/Western European (16th-17th c.)", "south": "Mediterranean Southern European",
+                 "levant": "Levantine / Ottoman / Arab", "tropical": "Tropical (South-East Asian / Pacific stilt and thatch)",
+                 "eastasia": "Chinese / Korean", "japan": "Japanese (Edo period)"}
+
+
+def review_culture(png, group):
+    """건물 사진이 의도한 문화권 건축으로 읽히는지 0-10 (원본 수치만 쓰는 튜너가 문화 정체성을 잃지 않게 하는 확인용)."""
+    culture = CULTURE_NAMES.get(group, group)
+    prompt = ("You are checking a low-poly 3D game building render. Intended architecture: " + culture + ". "
+              "Answer JSON {\"score\": 0-10 (how clearly the roof form, proportions and details read as that culture), "
+              "\"issues\": [short strings]}. No prose.")
+    res = ask_json(prompt, png)
+    if not isinstance(res, dict) or not isinstance(res.get("score"), (int, float)):
+        return None
+    res["issues"] = [str(x)[:120] for x in res.get("issues", [])][:5]
+    return res
