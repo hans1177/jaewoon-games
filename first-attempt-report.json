@@ -1,22 +1,16 @@
 {
- "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
- "log": [
-  {
-   "step": 1,
-   "ctx": "Client",
-   "out": "bound\ntext"
-  }
- ],
+ "sourceRevision": "fa349a2dcf572bd0cff527d6968598d1d22d6b4c",
+ "log": [],
  "errors": [
-  "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+  "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYCLIENT failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYCLIENT). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
  ],
  "stepFailures": [
   {
-   "step": 2,
+   "step": 1,
    "type": "luau",
-   "context": "Server",
+   "context": "Client",
    "signature": "UNCLASSIFIED_STEP_FAILURE",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYCLIENT failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYCLIENT). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -25,17 +19,12 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35013
+   "elapsedMs": 30002
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 77
-  },
-  {
-   "step": 2,
-   "type": "luau",
-   "elapsedMs": 4983
+   "elapsedMs": 55193
   }
  ],
  "consoleCapture": {
@@ -45,66 +34,69 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 50,
-  "completedSteps": 3,
-  "plannedClicks": 0,
+  "plannedSteps": 17,
+  "completedSteps": 2,
+  "plannedClicks": 1,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 9,
+  "plannedFrames": 4,
   "capturedFrames": 0,
   "abortedEarly": true
  },
+ "recoveries": [
+  {
+   "step": 1,
+   "kind": "STUDIO_MCP_PLAYCLIENT_UNREACHABLE",
+   "reconnected": false,
+   "retry": "NOT_RUN",
+   "waitedMs": 50679
+  }
+ ],
  "abortDiagnostics": {
-  "step": 2,
+  "step": 1,
   "type": "luau",
-  "elapsedMs": 2203,
-  "context": "Server",
+  "elapsedMs": 52743,
+  "context": "Client",
   "lastScreenshot": null,
   "lastClick": null,
   "probes": {
    "Client": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+    "reachable": false,
+    "error": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYCLIENT failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYCLIENT). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
    },
    "Server": {
-    "reachable": false,
-    "error": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
    }
   },
   "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-7364",
-  "sourceRevision": "58611a3f3e3e79a5ccb5873626c0a8f9d8110bc1",
-  "startedAt": "2026-12-21T13:38:28.025Z",
-  "endedAt": "2026-12-21T13:39:08.837Z",
-  "durationSeconds": 40.55,
+  "recordingId": "studio-window-18064",
+  "sourceRevision": "fa349a2dcf572bd0cff527d6968598d1d22d6b4c",
+  "startedAt": "2026-12-22T01:26:00.315Z",
+  "endedAt": "2026-12-22T01:27:26.240Z",
+  "durationSeconds": 86.15,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 390902,
-  "sha256": "33bc99fe93c2ec5f86aef248c3b030d1e7a0b54f0b3f6d88688d34260de4908f",
+  "frameRate": "33080/1723",
+  "bytes": 1152859,
+  "sha256": "b326e8a7c5cd42a39be0a23c83363f772bcdfeddcdf34c48e894d144c1f4beb6",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.738
+    "seconds": 0.729
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.751
-   },
-   {
-    "step": 2,
-    "type": "luau",
-    "name": "",
-    "seconds": 35.828
+    "seconds": 30.731
    }
   ],
   "backend": "studio-window-only",
@@ -117,7 +109,7 @@
     "signature": "UNCLASSIFIED_STEP_FAILURE",
     "count": 1,
     "steps": [
-     2
+     1
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -126,7 +118,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 47,
+  "remainingSteps": 15,
   "consoleErrors": [],
   "otherErrors": []
  }

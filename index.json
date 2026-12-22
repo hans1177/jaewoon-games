@@ -2,20 +2,20 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "50938512298",
+    "runId": "50944245837",
     "kind": "studio",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
     "portBatch": null,
-    "at": "2026-12-22T00:52:40.453Z",
-    "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+    "at": "2026-12-22T01:29:33.439Z",
+    "sourceRevision": "fa349a2dcf572bd0cff527d6968598d1d22d6b4c",
     "captureArtifact": {
-      "name": "studio-frames-50938512298",
+      "name": "studio-frames-50944245837",
       "retentionDays": 1,
-      "runId": "50938512298"
+      "runId": "50944245837"
     },
     "result": "FAIL",
     "frames": 2,
-    "changedFrames": 0,
+    "changedFrames": 2,
     "summary": {
       "plannedSteps": 17,
       "completedSteps": 9,
@@ -26,10 +26,37 @@
       "capturedFrames": 2,
       "abortedEarly": true
     },
-    "path": "runs/50938512298"
+    "path": "runs/50944245837"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "50944245837",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+      "portBatch": null,
+      "at": "2026-12-22T01:29:33.439Z",
+      "sourceRevision": "fa349a2dcf572bd0cff527d6968598d1d22d6b4c",
+      "captureArtifact": {
+        "name": "studio-frames-50944245837",
+        "retentionDays": 1,
+        "runId": "50944245837"
+      },
+      "result": "FAIL",
+      "frames": 2,
+      "changedFrames": 2,
+      "summary": {
+        "plannedSteps": 17,
+        "completedSteps": 9,
+        "plannedClicks": 1,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 4,
+        "capturedFrames": 2,
+        "abortedEarly": true
+      },
+      "path": "runs/50944245837"
+    },
     {
       "runId": "50938512298",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50938515356"
-    },
-    {
-      "runId": "50886221187",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
-      "portBatch": null,
-      "at": "2026-12-21T20:03:43.834Z",
-      "sourceRevision": "e1a602897cc2fca46f4e11bfe3da6eef966bef95",
-      "captureArtifact": {
-        "name": "studio-frames-50886221187",
-        "retentionDays": 1,
-        "runId": "50886221187"
-      },
-      "result": "PASS",
-      "frames": 8,
-      "changedFrames": 8,
-      "summary": {
-        "plannedSteps": 34,
-        "completedSteps": 34,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 8,
-        "capturedFrames": 8,
-        "abortedEarly": false
-      },
-      "path": "runs/50886221187"
     },
     {
       "runId": "50194232188",

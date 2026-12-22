@@ -1,5 +1,5 @@
 {
- "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+ "sourceRevision": "fa349a2dcf572bd0cff527d6968598d1d22d6b4c",
  "log": [
   {
    "step": 1,
@@ -45,27 +45,27 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 30006
+   "elapsedMs": 30008
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 2153
+   "elapsedMs": 2008
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 383
+   "elapsedMs": 397
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 11005
+   "elapsedMs": 11010
   },
   {
    "step": 4,
    "type": "capture",
-   "elapsedMs": 1846
+   "elapsedMs": 1683
   },
   {
    "step": 5,
@@ -75,17 +75,17 @@
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 9014
+   "elapsedMs": 9006
   },
   {
    "step": 7,
    "type": "capture",
-   "elapsedMs": 1650
+   "elapsedMs": 1949
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 6023
+   "elapsedMs": 8031
   }
  ],
  "consoleCapture": {
@@ -107,7 +107,7 @@
  "abortDiagnostics": {
   "step": 8,
   "type": "luau",
-  "elapsedMs": 2775,
+  "elapsedMs": 2928,
   "context": "Client",
   "lastScreenshot": "f1_start",
   "lastClick": null,
@@ -117,88 +117,86 @@
     "output": "STUDIO_CONTEXT_CLIENT\ntext"
    },
    "Server": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_SERVER\ntext"
+    "reachable": false,
+    "error": "MCP timeout: tools/call"
    }
   },
   "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-11752",
-  "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
-  "startedAt": "2026-12-22T00:50:50.700Z",
-  "endedAt": "2026-12-22T00:51:54.384Z",
-  "durationSeconds": 62.8,
+  "recordingId": "studio-window-18728",
+  "sourceRevision": "fa349a2dcf572bd0cff527d6968598d1d22d6b4c",
+  "startedAt": "2026-12-22T01:27:58.568Z",
+  "endedAt": "2026-12-22T01:29:03.458Z",
+  "durationSeconds": 64.85,
   "width": 1280,
   "height": 680,
   "codec": "h264",
   "frameRate": "20/1",
-  "bytes": 6171622,
-  "sha256": "6e09a15a369578e1cdc1bee813c671d8634ac013955ac664e0dd961e1e0ac3d8",
+  "bytes": 6508475,
+  "sha256": "6efa6be162177270cfa61ec47084ba261e174a93a188dfcd3929a44c15361016",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 1.529
+    "seconds": 0.721
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 31.535
+    "seconds": 30.729
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 33.688
+    "seconds": 32.737
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 34.071
+    "seconds": 33.134
    },
    {
     "step": 4,
     "type": "capture",
     "name": "f0_environment",
-    "seconds": 45.076
+    "seconds": 44.144
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 46.922
+    "seconds": 45.827
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 46.993
+    "seconds": 45.898
    },
    {
     "step": 7,
     "type": "capture",
     "name": "f1_start",
-    "seconds": 56.007
+    "seconds": 54.904
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 57.661
+    "seconds": 56.858
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [
-  "[QA] ASSET_SOURCE_DEMAND Terrain/field_nassau_pirates"
- ],
+ "assetDemandObservations": [],
  "compositeErrors": {
   "groups": [
    {
