@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 168264,
+  "triangles": 2399,
+  "sourceSha256": "74afb082048cb2fb458529f90cf4afe851b65029c202800c735b63fefb8af871",
+  "sha256": "74afb082048cb2fb458529f90cf4afe851b65029c202800c735b63fefb8af871",
+  "sourceGitBlobSha1": "0177d6139167f867a08fcb210874f86c3079c9d5",
+  "targetAssetKey": "Terrain/field_visby_cliffs",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "62c832ebca588908d38e4dc469e7b844648c6efc",
+  "workflowRun": "51034524577",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "temperate",
+    "crop": null,
+    "coast": "cliff",
+    "seed": 8264
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 168264,
+    "autofix": ""
+  },
+  "externalSources": []
+}

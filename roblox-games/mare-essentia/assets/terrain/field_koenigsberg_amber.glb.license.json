@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 125956,
+  "triangles": 2399,
+  "sourceSha256": "24c99ab577ffca01d3645858eef03ee67bf35b4b36a71dea7e5bdb3fbce883de",
+  "sha256": "24c99ab577ffca01d3645858eef03ee67bf35b4b36a71dea7e5bdb3fbce883de",
+  "sourceGitBlobSha1": "ece03d17779c93ecf15c4dac20dbc0d4a3f016a3",
+  "targetAssetKey": "Terrain/field_koenigsberg_amber",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "62c832ebca588908d38e4dc469e7b844648c6efc",
+  "workflowRun": "51034524577",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "nordic",
+    "crop": null,
+    "coast": "low",
+    "seed": 5964
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 125956,
+    "autofix": ""
+  },
+  "externalSources": []
+}
