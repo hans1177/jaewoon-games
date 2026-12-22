@@ -1898,6 +1898,8 @@ function VoyageScene.play(info)
 		return whale, plume, mist
 	end
 	local school
+	local pendingSchool
+	local schoolWaitLabel
 	if ev.kind == "drift" or ev.kind == "wreck" then
 		-- 등록된 실제 통과 난파선만 수면에 부분 잠김으로 배치한다.
 		local isWreck = ev.kind == "wreck"
@@ -1946,18 +1948,20 @@ function VoyageScene.play(info)
 		addProp("Naval", "flag-high", 6, -50, 0.45, 0, 4)
 	end
 	-- An intentional safe-route shoal is independent of the original voyage event's props.
-	if (ev.kind == "school" or ev.fisherySchool == true) and info.place then
-		for i = 1, 8 do
+	local function mountFishModels()
+		if not info.place then return false end
+		for i = #fish + 1, 8 do
 			local m = info.place(folder, "Cargo", "fish-large", ORIGIN, 4)
-			if m then
-				table.insert(fish, { m = m, side = 18 + (i % 4) * 9, phase = i * 0.8, along = (i - 4) * 14, large = i <= 5 })
-			end
+			if not m then return false end
+			table.insert(fish, { m = m, side = 18 + (i % 4) * 9, phase = i * 0.8, along = (i - 4) * 14, large = i <= 5 })
 		end
+		return true
 	end
+	if ev.kind == "school" or ev.fisherySchool == true then mountFishModels() end
 
-	if manual and (ev.kind == "school" or ev.fisherySchool == true) and info.fishSchoolAction and #fish == 8 then
+	if manual and (ev.kind == "school" or ev.fisherySchool == true) and info.fishSchoolAction then
 		info.mountFishSchool = function(offer)
-			if school or type(offer) ~= "table" or offer.stage ~= "offer" then return end
+			if school or type(offer) ~= "table" or offer.stage ~= "offer" or not mountFishModels() then return false end
 			local whale, plume, mist = addVoyageWhale()
 			if whale then
 				whale.schoolWhale, plume.schoolWhale, mist.schoolWhale = true, true, true
@@ -1979,6 +1983,7 @@ function VoyageScene.play(info)
 				plume.m:Destroy(); mist.m:Destroy()
 				table.remove(props); table.remove(props)
 			end
+			return school ~= nil
 		end
 		if ev.school then info.mountFishSchool(ev.school) end
 	end
@@ -2995,7 +3000,7 @@ function VoyageScene.play(info)
 			local dt = RunService.Heartbeat:Wait()
 			if skipped or not gui.Parent then break end
 			-- Hold route progression during the visible voluntary track; steering and water still update.
-			applyVoyageFrame(dt, tracks and tracks.active and not tracks.done and not autoRing,
+			applyVoyageFrame(dt, not autoRing and ((tracks and tracks.active and not tracks.done) or pendingSchool ~= nil),
 				tracks and not tracks.done and tracks.approachTarget or nil)
 			if tracks then
 				if not tracks.done then
@@ -3006,12 +3011,39 @@ function VoyageScene.play(info)
 					tracks.entry = nil
 					if not (skipped or autoRing or workspace:GetAttribute("DevAutoPlay") == true) then
 						-- The original mode, its actual models and transaction are not created by the wake.
-						if entry.kind == "shoal" and info.mountFishSchool then pcall(info.mountFishSchool, entry.data)
+						if entry.kind == "shoal" and info.mountFishSchool then
+							local ok, mounted = pcall(info.mountFishSchool, entry.data)
+							if not (ok and mounted) and entry.data.manualOnly then
+								local now = os.clock()
+								pendingSchool = { offer = entry.data, retryAt = now + 0.4, untilTime = now + 5 }
+								schoolWaitLabel = title:Clone()
+								schoolWaitLabel.Position, schoolWaitLabel.Size = banner.Position, banner.Size
+								schoolWaitLabel.Text, schoolWaitLabel.TextSize = "조업 모형 불러오는 중", 16
+								schoolWaitLabel.TextTransparency, schoolWaitLabel.TextStrokeTransparency = 0, 0.5
+								schoolWaitLabel.Parent = gui
+							end
 						elseif entry.kind == "ordinary" then info.seaLifeCapture = entry.data
 						elseif entry.kind == "rare" then
 							local ok, mounted = pcall(mountRare, entry.data)
 							if ok then rare = mounted end
 						end
+					end
+				end
+			end
+			if pendingSchool then
+				local now = os.clock()
+				if autoRing or workspace:GetAttribute("DevAutoPlay") == true or now >= pendingSchool.untilTime then
+					local id = pendingSchool.offer.id
+					pendingSchool = nil
+					schoolWaitLabel.Text = "조업 모형을 불러오지 못해 항해를 계속해요"
+					task.delay(3, function() if schoolWaitLabel.Parent then schoolWaitLabel:Destroy() end end)
+					task.spawn(function() pcall(info.fishSchoolAction, id, "leave") end)
+				elseif now >= pendingSchool.retryAt then
+					pendingSchool.retryAt = now + 0.4
+					local ok, mounted = pcall(info.mountFishSchool, pendingSchool.offer)
+					if ok and mounted then
+						pendingSchool = nil
+						schoolWaitLabel:Destroy()
 					end
 				end
 			end
