@@ -713,7 +713,9 @@ run_logic_case() {
 # [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
 cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
-if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata ]]; then
+# [검사 최소화 2026-12-22 오너 "필수만, 가볍고 빠르게"] PR에서는 58개국·화면 4분할 장시간 시뮬레이션을 빼고
+# 빠른 로직 검사만 돈다. 전수 시뮬레이션은 main 병합(push) 때 한 번 돈다.
+if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata || "${GITHUB_EVENT_NAME:-}" == pull_request ]]; then
   cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
 fi
