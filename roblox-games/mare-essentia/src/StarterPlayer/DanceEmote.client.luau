@@ -16,6 +16,9 @@ if not okMoves or type(Moves) ~= "table" then return end
 
 local JOINTS = { "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
 	"RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" }
+-- R6 캐릭터(Studio 기본·옛 아바타)는 관절 6개가 Torso 안에 있다. 각 관절이 움직이는 부위(Part1) 이름으로 R15 안무 칸에 대응시킨다.
+local R6_ALIAS = { Torso = "LowerTorso", Head = "Head", ["Left Arm"] = "LeftUpperArm", ["Right Arm"] = "RightUpperArm",
+	["Left Leg"] = "LeftUpperLeg", ["Right Leg"] = "RightUpperLeg" }
 local rad = math.rad
 
 -- 지역 효과(엔진 내장 입자 텍스처만 사용: 외부 이미지 등록 불필요)
@@ -110,7 +113,19 @@ local function play(id)
 			count += 1
 		end
 	end
-	if count < 8 then   -- R15 관절이 없으면(뼈 리그 등) 조용히 멈춘다
+	local r6 = false
+	if count == 0 then
+		for _, motor in char:GetDescendants() do
+			local slot = motor:IsA("Motor6D") and motor.Part1 and R6_ALIAS[motor.Part1.Name]
+			if slot and not joints[slot] then
+				joints[slot] = motor
+				base[slot] = motor.Transform
+				count += 1
+			end
+		end
+		r6 = count >= 5
+	end
+	if count < 8 and not r6 then   -- R15·R6 관절이 없으면(뼈 리그 등) 조용히 멈춘다
 		player:SetAttribute("MareDanceState", "no_r15_joints:" .. count)
 		return
 	end
@@ -118,7 +133,7 @@ local function play(id)
 	state.dance, state.t, state.joints, state.base, state.lastBeat = dance, 0, joints, base, -1
 	local burst
 	state.emitter, burst = effectFor(root, dance.effect)
-	player:SetAttribute("MareDanceState", "playing:" .. id .. ":joints=" .. count)
+	player:SetAttribute("MareDanceState", "playing:" .. id .. ":joints=" .. count .. (if r6 then ":r6" else ""))
 	state.conn = RunService.PreSimulation:Connect(function(dt)
 		if hum.MoveDirection.Magnitude > 0.1 or hum.Jump or not root.Parent then
 			stop("moved")
@@ -134,6 +149,9 @@ local function play(id)
 			local v = pose[name]
 			local target = if v then CFrame.new(v[4] or 0, v[5] or 0, v[6] or 0) * CFrame.Angles(rad(v[1] or 0), rad(v[2] or 0), rad(v[3] or 0))
 				else CFrame.identity
+			-- 안무는 몸 기준 축으로 적혀 있다. 관절 기준 방향(C0)이 돌아가 있는 리그(R6 어깨·엉덩이)는 그 축으로 옮긴다(R15는 회전 없음 → 그대로).
+			local frame = motor.C0.Rotation
+			if frame ~= CFrame.identity then target = frame:Inverse() * target * frame end
 			-- Animator가 이번 프레임에 쓴 대기 자세 위에 얹는다(덮어쓰기 대신 층). 안 썼으면 저장한 바탕 자세로(누적 방지).
 			if motor.Transform ~= applied[name] then base[name] = motor.Transform end
 			motor.Transform = target * base[name]
