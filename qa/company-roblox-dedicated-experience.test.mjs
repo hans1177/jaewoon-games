@@ -2246,7 +2246,7 @@ test('Mare resident gender garment variants require registered loaded models and
 });
 
 // [주민 정면] 얼굴 표면은 머리의 원본 데칼 면을 따라야 한다. 몸통 축으로 반대쪽에 덧그리지 않는다.
-test('Mare R15 faces use their native head front and stationary villagers greet nearby players',()=>{
+test('Mare R15 faces use their native head front and villagers do not greet players indiscriminately',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   const port=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
   assert.match(pose,/for _, child in head:GetChildren\(\) do\s*if child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then/);
@@ -2261,9 +2261,10 @@ test('Mare R15 faces use their native head front and stationary villagers greet 
   assert.match(face,/decal\.Texture = "rbxasset:\/\/textures\/face\.png"[\s\S]*?head:SetAttribute\("NpcFaceMode", "classic_decal"\)/);
   assert.match(port,/local guestRoot = character and character:FindFirstChild\("HumanoidRootPart"\)/);
   assert.match(port,/elseif guestRoot then guestRoot\.Position elseif cam then cam\.CFrame\.Position else nil/);
-  assert.match(port,/local nearGuest = flat\.Magnitude > 1 and flat\.Magnitude < 26/);
-  assert.match(port,/local canFaceGuest = w\.kind == "talk" or w\.kind == "stall" or w\.kind == "look" or w\.kind == nil/);
-  assert.match(port,/if nearGuest and canFaceGuest and \(not partner or flat\.Magnitude < 12\) then/);
+  // [2026-12-23 오너] 주민은 플레이어에게 무작정 인사하지 않는다: 좌판 상인만 10 이내에서 가끔, 나머지는 6 이내에서 잠깐 시선만.
+  assert.match(port,/if w\.kind == "stall" and dist > 1 and dist < 10 and not partner then/);
+  assert.match(port,/elseif dist > 1 and dist < 6 and \(w\.kind == "talk" or w\.kind == "look" or w\.kind == nil\)/);
+  assert.doesNotMatch(port,/elseif nearGuest and \(now \+ w\.phase \* 1\.7\) % 13 < 2\.6 then/);
   assert.match(port,/target, direction = 1, flat/);
   assert.match(port,/w\.model:PivotTo\(CFrame\.new\(pos \+ Vector3\.new\(0, bob, 0\)\) \* CFrame\.Angles\(0, yaw, 0\) \* rot\)/);
 });
