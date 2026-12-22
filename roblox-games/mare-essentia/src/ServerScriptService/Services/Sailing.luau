@@ -160,6 +160,9 @@ return function(D, S)
 		end
 		if run.stage == "offer" then
 			if p.action ~= "begin" then return false, "먼저 직접 조업을 시작해 주세요" end
+			if p.use ~= "cargo" and run.basicFoodCatch and S.State.maxSupplies() <= state.ship.supplies then
+				return false, "보급품이 가득 찼어요. 화물 생선을 선택해 주세요"
+			end
 			if p.use == "cargo" then
 				if not run.cargoChoice then return false, "이 어군은 화물칸에 담을 수 없어요" end
 				if schoolCargoRoom(state) <= 0 then return false, "화물칸이 가득 찼어요" end
@@ -367,8 +370,9 @@ return function(D, S)
 		if not run or not run.hidden or run.stage ~= "offer" or state.portId ~= run.destination or now >= run.expiry
 			or not state.voyageEvent or (state.voyageEvent.kind ~= "school" and state.voyageEvent.fisherySchool ~= true)
 			or not trackedSchoolAssets(ctx) then return nil end
-		-- Only a discovered and explicitly selected developed-port track enables cargo.
-		run.cargoChoice = advanced == true and schoolCargoRoom(state) > 0
+		-- Deliberate basic fishing can keep a small ordinary food catch; advanced
+		-- capture and rare encounters still require the developed-port track.
+		run.cargoChoice = (advanced == true or run.basicFoodCatch == true) and schoolCargoRoom(state) > 0
 		run.hidden, run.expiry = false, now + 180
 		schoolView(state, run)
 		return state.voyageEvent.school
@@ -532,9 +536,13 @@ return function(D, S)
 			if now and issued and type(id) == "string" and #id == 36 and string.match(tostring(id), "^[%x%-]+$")
 				and schoolAmount >= 10 and schoolAmount <= 25 then
 				local amount = math.max(0, math.min(schoolAmount, S.State.maxSupplies() - state.ship.supplies))
+				-- Food may be carried even if supplies are almost full, but only on a deliberate native basic voyage.
+				local basicFoodCatch = manualLivelihood == true and D.SeaRoutes.hasNativeRoute(from.id, toId)
+				if basicFoodCatch then amount = math.max(amount, schoolCargoRoom(state)) end
 				if amount >= 2 then
 					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0, hidden = pursuit ~= nil,
 						manualOnly = manualLivelihood == true or portugalFishery == true,
+						basicFoodCatch = basicFoodCatch == true,
 						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
 						largeSide = if (state.day + schoolAmount) % 2 == 0 then -1 else 1 }
 				end
