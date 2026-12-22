@@ -5225,7 +5225,7 @@ function FieldScene.start(opts)
 		-- [발견물 외형] 대표 모양 실물·실루엣·조건·동물 반응·조사 방법
 		local stage = if special and not dockInquiry and DiscoveryStage then DiscoveryStage.setup({
 			folder = folder, pos = pos, anchor = anchor, prompt = pp, card = targetCard,
-			placeModel = placeModel, say = say, season = season, isFinished = function() return finished end,
+			placeModel = placeModel, say = say, season = season, groundRay=groundRay, isFinished = function() return finished end,
 		}) else nil
 		if special and rareTrace then
 			-- [희귀 조사 퀘스트] 같은 탐험 안에서 단서 2개를 찾아야 본 관찰이 열린다.

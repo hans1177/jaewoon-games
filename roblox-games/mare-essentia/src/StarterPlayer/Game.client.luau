@@ -6553,6 +6553,15 @@ local function call(action, payload, harborFieldSite)
 		return nil
 	end
 	if DEBUG_LOG then print("[Game] call", action, ok, type(result) == "table" and result.ok, type(result) == "table" and result.message or result) end
+	if ok and type(result)=="table" and action=="FieldWildlifeDecision" then
+		if view and result.fieldWildlifeTrack then
+			local track=result.fieldWildlifeTrack
+			view.fieldWildlifeTrack=if track.phase=="passed" then nil else track
+		end
+		message,messageOk=result.message or "",result.ok==true
+		render()
+		return result
+	end
 	if ok and type(result)=="table" and action == "MineralDiscoveryInput" and result.mineralSync then
 		if view and view.player and view.player.portId == result.mineralPort then
 			view.mineralDiscovery = result.mineralDiscovery
@@ -15980,6 +15989,30 @@ function H.renderExplorationArea()
 			row:SetAttribute("ExplorationRecordKind", entry.kind)
 			return row
 		end)
+	end
+	if area=="land" and type(view.fieldWildlifeTrack)=="table" then
+		local track=view.fieldWildlifeTrack
+		local site=Panel.site(view,track.siteId)
+		if type(track.id)=="string" and site then
+			add(function()
+				local signs={small_paw_marks="작은 흔적",coastal_shadow="해안 그림자",broad_paw_marks="넓은 흔적",
+					shifting_reeds="갈대의 움직임",shore_tracks="물가 흔적",water_ripple="물결"}
+				local notes={}
+				for _,key in track.signs or {} do table.insert(notes,signs[key] or "현장 흔적") end
+				local buttons={}
+				if track.phase=="offer" then
+					for _,spec in {{"흔적 선택","choose"},{"지나가기","pass"}} do
+						table.insert(buttons,{text=spec[1],color=COLORS.gold,onClick=function()
+							local current=view and view.fieldWildlifeTrack
+							if busy or inField or sailingNow or not current or current.id~=track.id or current.phase~="offer" then return end
+							call("FieldWildlifeDecision",{id=track.id,action=spec[2]})
+						end})
+					end
+				end
+				local detail=if track.phase=="selected" then "현지 추적 단서를 선택했어요. 실제 사냥이나 보상 완료 기록은 아니에요." else table.concat(notes," · ").." · 확인된 현지 흔적"
+				return mkRow(content,site.name.." · 야생동물 흔적",detail,buttons,88)
+			end)
+		end
 	end
 	if area == "land" and type(view.landHunt) == "table" and #view.landHunt > 0 then
 		add(function() return mkHeader(content, "사냥") end)
