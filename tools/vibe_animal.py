@@ -13,6 +13,7 @@ Axes: Blender +Y is the animal's front; the glTF export turns that into Roblox -
 import argparse
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -555,6 +556,23 @@ def fill_unweighted(body, arm):
 FPS = 30
 
 
+FOLLOW_PREFIX = ("Tail", "Ear", "Ant", "Primary_", "Fin_", "Neck2", "Neck3")
+FOLLOW_LAG = float(os.environ.get("VIBE_FOLLOW_LAG", "1.5"))  # frames per chain link
+
+
+def _follow_lags(arm):
+    """bone -> (lag_frames, gain) for soft secondary parts (tails, ears, antennae, feathers, fins)."""
+    out = {}
+    for pb in arm.pose.bones:
+        if not pb.name.startswith(FOLLOW_PREFIX):
+            continue
+        depth, p = 1, pb.parent
+        while p is not None and p.name.startswith(FOLLOW_PREFIX):
+            depth, p = depth + 1, p.parent
+        out[pb.name] = (FOLLOW_LAG * depth, min(1.12, 1.0 + 0.04 * depth))
+    return out
+
+
 def key_clip(arm, name, frames, poses, markers=(), loop=True):
     """poses(frame_index) -> {bone: Euler}; keys every frame in `frames`."""
     if arm.animation_data is None:
@@ -563,10 +581,26 @@ def key_clip(arm, name, frames, poses, markers=(), loop=True):
     arm.animation_data.action = action
     for pb in arm.pose.bones:
         pb.rotation_mode = "XYZ"
+    frames = list(frames)
+    lag_of = _follow_lags(arm)
+    f0, period = frames[0], max(1, frames[-1] - frames[0])
+    cache = {}
+
+    def sample(t):
+        t = f0 + ((t - f0) % period) if loop else max(f0, t)
+        if t not in cache:
+            cache[t] = poses(t)
+        return cache[t]
+
     for f in frames:
-        rot = poses(f)
+        rot = sample(f)
         for pb in arm.pose.bones:
-            e = rot.get(pb.name, (0, 0, 0))
+            lag = lag_of.get(pb.name)
+            if lag:  # follow-through: secondary bones trail their parent and overshoot a little
+                e = sample(f - lag[0]).get(pb.name, (0, 0, 0))
+                e = tuple(v * lag[1] for v in e)
+            else:
+                e = rot.get(pb.name, (0, 0, 0))
             pb.rotation_euler = Euler(e)
             pb.keyframe_insert("rotation_euler", frame=f + 1, group=pb.name)
         loc = rot.get("__root_loc")
