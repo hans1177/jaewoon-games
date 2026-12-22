@@ -15,6 +15,7 @@ and the factor is reset to white - so the import keeps exactly the colour the GL
   python3 tools/vibe_material_audit.py --fix --out build/fixed assets/people/acc_feather_hat.glb
 """
 import argparse
+import copy
 import io
 import json
 import struct
@@ -117,12 +118,14 @@ def color_loss(data):
 
 def fix(doc, binary):
     fixed = set()
+    constant_uv_materials = set()
     for name, pi, m, kind, factor, _ in list(audit(doc, binary)):
         if m in fixed:
             continue
         pbr = doc["materials"][m]["pbrMetallicRoughness"]
         srgb = to_srgb(factor)
         if kind == "FACTOR_ONLY":
+            constant_uv_materials.add(m)
             im = Image.new("RGBA", (8, 8), tuple(int(round(v * 255)) for v in srgb) + (255,))
         else:
             im = image_of(doc, binary, pbr["baseColorTexture"]["index"])
@@ -135,15 +138,22 @@ def fix(doc, binary):
         im.save(buf, "PNG")
         view = append(doc, binary, buf.getvalue())
         doc.setdefault("images", []).append({"bufferView": view, "mimeType": "image/png", "name": f"baked_{m}"})
-        doc.setdefault("textures", []).append({"source": len(doc["images"]) - 1})
-        pbr["baseColorTexture"] = {"index": len(doc["textures"]) - 1}
+        # Baking only changes texel colour, not coordinate mapping or sampling behavior.
+        original_binding = copy.deepcopy(pbr.get("baseColorTexture", {}))
+        original_texture = doc["textures"][original_binding["index"]] if original_binding else {}
+        baked_texture = {"source": len(doc["images"]) - 1}
+        if "sampler" in original_texture:
+            baked_texture["sampler"] = original_texture["sampler"]
+        doc.setdefault("textures", []).append(baked_texture)
+        original_binding["index"] = len(doc["textures"]) - 1
+        pbr["baseColorTexture"] = original_binding
         pbr["baseColorFactor"] = [1, 1, 1, pbr.get("baseColorFactor", [1, 1, 1, 1])[3]]
         fixed.add(m)
     # factor-only primitives may have no UVs: give them a constant UV so the solid texture samples
     for mesh in doc.get("meshes", []):
         for prim in mesh["primitives"]:
             m = prim.get("material")
-            if m in fixed and "TEXCOORD_0" not in prim["attributes"]:
+            if m in constant_uv_materials and "TEXCOORD_0" not in prim["attributes"]:
                 count = doc["accessors"][prim["attributes"]["POSITION"]]["count"]
                 view = append(doc, binary, np.full((count, 2), 0.5, np.float32).tobytes(), 34962)
                 doc["accessors"].append({"bufferView": view, "componentType": 5126, "count": count, "type": "VEC2"})
