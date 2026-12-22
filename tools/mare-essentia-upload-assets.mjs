@@ -1112,6 +1112,38 @@ if (process.argv.includes('--animal-source-preflight')) {
     if (resident && crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') !== proof.sourceGitBlobSha1) continue;
     sceneIntakePending.add(id);
   }
+  // Directly authored Cargo on main has no Dropbox receipt. If a push upload was
+  // cancelled, let the same periodic registrar resume these exact owner-approved sources.
+  const approvedCargo = {
+    milk: 'ec344719ee75c43859a876d92d1ceaa1675fe6f485d86025385978b8becfc581',
+    potato: '83e1268ab579c0fcbb749a3dbc74b2c4260e08cb821e84f9a192db5dd7a1c895',
+    p_aged_cheese: '06faa37f8d75c5e1e537f07dcc9da61aa27884c5062b6b60b2476400fbb71c96',
+    p_silver_coin: '7a243866f645506ec037f01332a63d252d764094982398c2bd61d752b45d961a',
+    p_fine_glass: 'fc80fa867fbe17d7dbede2554bbe329946b44ba93d57bb77ccce508a585ee8f3',
+  };
+  for (const [name,digest] of Object.entries(approvedCargo)) {
+    const id='Cargo/'+name, file=ROOT+'/assets/cargo/'+name+'.glb', proofFile=file+'.license.json', row=animalRegistry[id];
+    if (blockedHashes.has(digest) || blockedPaths.has(file) || blockedPaths.has(proofFile)
+        || (row?.assetId && (row.assetType!=='Model' || row.source!==file || row.sourceSha256!==digest
+          || blockedIds.has(String(row.assetId))
+          || (row.usePermissionGranted===true && runtimeIds.includes('\t["'+id+'"] = '+row.assetId+','))))) continue;
+    try {
+      const [stat, proofStat] = await Promise.all([fs.lstat(file),fs.lstat(proofFile)]);
+      if (!stat.isFile() || !proofStat.isFile() || stat.size<28 || stat.size>550_000 || proofStat.size>64_000
+          || await fs.realpath(file)!==path.resolve(file) || await fs.realpath(proofFile)!==path.resolve(proofFile)) continue;
+      const proof=JSON.parse(await fs.readFile(proofFile,'utf8'));
+      if (proof?.license!=='PROJECT_ORIGINAL_ART' || proof.projectOriginal!==true || proof.derived!==false
+          || proof.targetAssetKey!==id || proof.sourceSha256!==digest || proof.bytes!==stat.size
+          || proof.registrationApproved!==true || proof.registrationStatus!=='OWNER_APPROVED_REGISTRATION') continue;
+      const bytes=await fs.readFile(file);
+      if (bytes.length===stat.size && crypto.createHash('sha256').update(bytes).digest('hex')===digest) {
+        sceneIntakePending.add(id);
+        console.log('MARE_DIRECT_CARGO_REGISTRATION_PENDING',id);
+      }
+    } catch (error) {
+      if (error.code!=='ENOENT' && !(error instanceof SyntaxError)) throw error;
+    }
+  }
   console.log('MARE_SCENE_INTAKE_PENDING',sceneIntakePending.size,[...sceneIntakePending].sort().join(','));
   if(process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT,'pending='+Boolean(pending.length||reviewedSceneModels.length||sceneIntakePending.size)+'\n');
   process.exit(0);
