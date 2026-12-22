@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51051411701:3f211aab75f701cd2bb2537104cc8e28511593f6"
+    "mare-essentia": "studio:51054460250:e65d9d80f7963e1edaa66fee5ee4a9640d50f670"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -307,12 +307,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 3건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a ",
+      "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_E",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1797836405172,
-      "seen": 13
+      "lastAt": 1797942121024,
+      "seen": 14
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -712,7 +712,7 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1797471352610,
-  "lastDecisionAt": 1797941086954,
+  "lastDecisionAt": 1797942121024,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
