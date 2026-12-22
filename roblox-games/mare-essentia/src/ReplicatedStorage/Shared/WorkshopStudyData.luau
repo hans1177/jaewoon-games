@@ -2,6 +2,12 @@
 -- 1517 workshop study; a modern comparison of attested craft and trade,
 -- not a claim that this archival item existed in the player’s chosen year.
 local Rows = {
+	{ "study_canton_tea_sorting_local", "광저우 차 선별 기록 대조", "Goods", "Common",
+		"차 상품 견본과 차밭의 기록을 비교해 원료의 상태와 선별·건조 기록이 어떻게 다른지 조사한다.",
+		"광저우 서재: 차 상품 견본과 거래 기록 연구", 0, 0, nil,
+		{ found = { "good_tea" }, reported = {}, studyOnly = true }, "canton",
+		{ kind = "industry", topic = "industry", entityType = "process", discipline = "botany", evidence = "fiction",
+			region = "canton", relations = { { type = "relatedTo", target = "good_tea" }, { type = "locatedAt", target = "port:canton" } } } },
 	{ "study_amsterdam_milk_cheese_local", "암스테르담 유가공 기록 대조", "Goods", "Common",
 		"시장의 치즈 견본과 유제품 거래 기록을 대조해 원유와 완제품이 어떻게 다르게 기록됐는지 익힌다.",
 		"암스테르담 서재: 시장의 치즈 기록과 장부 비교", 0, 0, nil,
@@ -18,6 +24,11 @@ local Rows = {
 }
 
 local Articles = {
+	study_canton_tea_sorting_local = {
+		topic = "", summary = "원료 차와 선별·가공한 차를 같은 기록으로 다루지 않는다.",
+		details = "차밭에서 확인한 상품 견본과 서재 장부를 비교한다. 가공에 쓰는 실제 화물과 결과품 수량을 구분한다.",
+		context = "특정 역사 문헌을 재현한 것이 아닌 게임의 서재·공방 연결 연구다.", sources = {},
+	},
 	study_amsterdam_milk_cheese_local = {
 		topic = "", summary = "우유와 치즈는 장부에서 서로 다른 물품이다.",
 		details = "서재에서 응고한 치즈 견본과 유제품 거래 기록을 비교한다. 견본은 원료가 가공됐다는 단서이고, 장부에는 무게와 상자 수처럼 별개의 정보가 담긴다.",

@@ -13223,7 +13223,8 @@ function H.addWorkshopNotice(section)
 	local quest = workshop and workshop.quest
 	local research = workshop and workshop.initialResearch
 	if not quest or not research or not view.player then return end
-	if section == "scholar" and view.player.portId == "amsterdam" and workshop.dairyResearch then
+	if section == "scholar" and view.player.portId == "amsterdam" and workshop.dairyResearch
+		and (quest.stage~="clue" or research.portId~="amsterdam") then
 		local dairy=workshop.dairyResearch
 		add(function()
 			local buttons={}

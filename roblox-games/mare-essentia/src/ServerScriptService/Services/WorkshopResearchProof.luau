@@ -8,6 +8,7 @@ P.portId = "london"
 P.recipeId = "farm_wool_cloth"
 P.venueId = "workshop:london:local_textile"
 P.dairyCardId = "study_amsterdam_milk_cheese_local"
+P.teaCardId = "study_canton_tea_sorting_local"
 local specs = table.freeze({
 	[P.cardId] = table.freeze({
 		cardId=P.cardId,portId=P.portId,recipeId=P.recipeId,venueId=P.venueId,input="wool",output="p_cloth_wool",
@@ -16,6 +17,10 @@ local specs = table.freeze({
 	[P.dairyCardId] = table.freeze({
 		cardId=P.dairyCardId,portId="amsterdam",recipeId="farm_milk_cheese",venueId="workshop:amsterdam:local_dairy",
 		input="milk",output="cheese",baseCardId="good_cheese",siteId="auto_goods_amsterdam_low",receiptPrefix="workshop-amsterdam-dairy-",
+	}),
+	[P.teaCardId] = table.freeze({
+		cardId=P.teaCardId,portId="canton",recipeId="r_tea_cure",venueId="workshop:canton:local_tea",
+		input="tea",output="p_tea_cure",baseCardId="good_tea",siteId="canton_tea",receiptPrefix="workshop-canton-tea-",chainRecipe=true,
 	}),
 })
 
@@ -41,7 +46,12 @@ end
 local function inLocalScholar(D, S, state, spec)
 	if state.portId ~= spec.portId then return false end
 	local card = D.Cards and D.Cards.ById and D.Cards.ById[spec.cardId]
-	local recipe = D.ProductionChains and D.ProductionChains.FarmOrders and D.ProductionChains.FarmOrders[spec.portId]
+	local chains=D.ProductionChains
+	local recipe=chains and (if spec.chainRecipe then chains.ById and chains.ById[spec.recipeId]
+		else chains.FarmOrders and chains.FarmOrders[spec.portId])
+	local recipeMatches=recipe and recipe.id==spec.recipeId and (if spec.chainRecipe then
+		type(recipe.inputs)=="table" and table.find(recipe.inputs,spec.input)~=nil and chains.goodId(recipe)==spec.output
+		else recipe.input==spec.input and recipe.output==spec.output)
 	local year = S.State.year(state)
 	local correctSource=spec.siteId==nil
 	if not correctSource then
@@ -54,7 +64,7 @@ local function inLocalScholar(D, S, state, spec)
 	return correctSource and card and card.visitPort == spec.portId and card.fromYear == spec.fromYear
 		and card.research and card.research.studyOnly == true
 		and (not spec.baseCardId or table.find(card.research.found or {},spec.baseCardId))
-		and recipe and recipe.id == spec.recipeId and recipe.input == spec.input and recipe.output == spec.output
+		and recipeMatches
 		and (not spec.fromYear or year >= spec.fromYear) and D.PortEras.isOpen(spec.portId, year)
 		and (not spec.scholarKey or (D.AssetIds and D.AssetIds[spec.scholarKey] == spec.scholarModel))
 		-- Existing early direct-report authority; this does not assert a new 3D building.
@@ -72,17 +82,18 @@ local function studyOrigin(state, spec)
 end
 
 function P.isOptional(cardId)
-	return cardId == P.dairyCardId
+	return cardId == P.dairyCardId or cardId == P.teaCardId
 end
 
 function P.studyBlock(D, S, state, cardId)
 	local spec=specs[cardId]
 	if not spec then return nil end
 	if not inLocalScholar(D, S, state, spec) then
-		return if P.isOptional(cardId) then "암스테르담 서재에서 우유와 치즈의 가공 기록을 대조할 수 있어요."
+		return if cardId==P.teaCardId then "광저우 서재의 차 선별 기록을 대조하세요."
+			elseif P.isOptional(cardId) then "암스테르담 서재에서 우유와 치즈의 가공 기록을 대조할 수 있어요."
 			else "런던 서재에서 양모 직조 기록을 연구할 수 있어요."
 	end
-	if not hasBase(state,spec) then return "먼저 암스테르담 시장에서 치즈를 관찰하거나 이전에 보고한 치즈 지식을 확인해 주세요." end
+	if not hasBase(state,spec) then return if cardId==P.teaCardId then "차밭에서 차 상품 기록을 조사하거나 이전에 보고한 차 지식을 확인해 주세요." else "먼저 암스테르담 시장에서 치즈를 관찰하거나 이전에 보고한 치즈 지식을 확인해 주세요." end
 	return nil
 end
 
@@ -90,7 +101,8 @@ function P.reportBlock(D, S, state, cardId)
 	local spec=specs[cardId]
 	if not spec then return nil end
 	if not inLocalScholar(D, S, state, spec) or not studyOrigin(state, spec) then
-		return if P.isOptional(cardId) then "암스테르담에서 직접 비교 연구한 유가공 기록만 현지에 보고할 수 있어요."
+		return if cardId==P.teaCardId then "광저우에서 직접 연구한 차 선별 기록만 현지에 보고할 수 있어요."
+			elseif P.isOptional(cardId) then "암스테르담에서 직접 비교 연구한 유가공 기록만 현지에 보고할 수 있어요."
 			else "런던 서재에서 직접 연구한 양모 직조 기록만 여기서 보고할 수 있어요."
 	end
 	return nil

@@ -82,7 +82,7 @@ local function farmDone(state,plot)
 end
 local function workshopDone(state,def)
 	local ledger=state.workshopOperator
-	if type(ledger)~="table" then return false end
+	if state._workshopOperatorInvalid or type(ledger)~="table" then return false end
 	local proof=ledger.production and ledger.production[def.port]
 	if type(proof)=="table" and proof.recipeId==def.recipe and proof.input==def.input and proof.output==def.output
 		and int(proof.units,1,5) and type(proof.operationId)=="string" then return true end
@@ -177,10 +177,11 @@ function M.view(D,S,state)
 		end
 	end
 	local function manufacture(sid)
-		if workshop and (workshop.port=="london" or (state.workshopOperator and state.workshopOperator.production and state.workshopOperator.production[workshop.port])) then
+		if workshop and (workshop.port=="london" or (S.WorkshopOperator and S.WorkshopOperator.regionalFirst and S.WorkshopOperator.regionalFirst[workshop.port])) then
 			local input=D.Ports.Goods[workshop.input]
 			local output=D.Ports.Goods[workshop.output]
-			append("workshop",sid,"장인의 제작 장부",workshop.port,"현지 가공법을 연구하고 "..(input and input.name or workshop.input).."을 직접 사용해 "..(output and output.name or workshop.output).."을 생산하세요.",
+			local lead=if workshop.port=="amsterdam" then "시장 치즈 견본과 현지 서재 연구 뒤 " elseif workshop.port=="canton" then "차밭 상품 기록과 광저우 서재 연구 뒤 " else "현지 가공법을 연구하고 "
+			append("workshop",sid,"장인의 제작 장부",workshop.port,lead..(input and input.name or workshop.input).."을 직접 사용해 "..(output and output.name or workshop.output).."을 생산하세요.",
 				workshopDone(state,workshop),"workshop",nil)
 		else
 			append("workshop",sid,"장인의 제작 장부",home,"관련 학문 연구 뒤 실제 공방 가공 결과를 기록해요.",false,nil,"정확한 지역 공방 생산·연구 연결 준비 중")

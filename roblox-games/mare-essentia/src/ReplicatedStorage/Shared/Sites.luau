@@ -478,7 +478,7 @@ local Sites: { Site } = {
 	{ id = "manila_galleon", name = "갈레온 조선소", portId = "manila", minLevel = 3, days = 2, pool = { "geo_south_china_sea", "relic_compass_old" } },
 	{ id = "macau_ruins", name = "마카오 성당 터", portId = "macau", minLevel = 2, days = 1, pool = { "relic_ming_vase", "bot_tea_plant" } },
 	{ id = "canton_factories", name = "광저우 상관 거리", portId = "canton", minLevel = 2, days = 1, pool = { "relic_ming_vase", "relic_lacquer_box", "min_kaolin" } },
-	{ id = "canton_tea", name = "차밭 언덕", portId = "canton", minLevel = 2, days = 2, pool = { "bot_tea_plant", "bot_bamboo", "zoo_macaque", "zoo_giant_panda" } },
+	{ id = "canton_tea", name = "차밭 언덕", portId = "canton", minLevel = 2, days = 2, pool = { "bot_tea_plant", "bot_bamboo", "zoo_macaque", "zoo_giant_panda", "good_tea" } },
 	{ id = "amoy_harbor", name = "샤먼 항구", portId = "amoy", minLevel = 2, days = 1, pool = { "relic_fan", "geo_south_china_sea" } },
 	{ id = "ningbo_temple", name = "닝보 옛 사찰", portId = "ningbo", minLevel = 2, days = 1, pool = { "relic_buddha_head", "bot_bamboo", "zoo_crane" } },
 	{ id = "shanghai_estuary", name = "양쯔 강 어귀", portId = "shanghai", minLevel = 2, days = 1, pool = { "geo_yangtze", "bot_mulberry", "zoo_cormorant" } },
