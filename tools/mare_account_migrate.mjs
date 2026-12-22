@@ -14,6 +14,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
+import {readFileSync as rfs} from 'node:fs';
+const require_readFileSync = f => { try { return rfs(f); } catch { return null; } };
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const GAME = path.join(ROOT, 'roblox-games/mare-essentia');
@@ -80,40 +82,90 @@ async function sourceBytes(row) {
       zipCache.set(url, {dir, out});
     }
     const {dir, out} = zipCache.get(url);
-    if (!member) return {bytes: await fs.readFile(out), name: path.basename(out)};
+    if (!member || !/\.zip$/i.test(out)) return {bytes: await fs.readFile(out), name: path.basename(member || out)};   // 압축 파일이 아니면 받은 파일 그대로
     execFileSync('unzip', ['-o', '-q', out, member, '-d', dir]);
     return {bytes: await fs.readFile(path.join(dir, member)), name: path.basename(member)};
   }
   let bytes = await fs.readFile(path.join(ROOT, src));
   let name = path.basename(src);
   if (name.endsWith('.gz')) { bytes = zlib.gunzipSync(bytes); name = name.slice(0, -3); }
-  return {bytes, name};
+  return {bytes, name, dir: path.dirname(path.join(ROOT, src))};
 }
-function cleanGlb(bytes) {
+function cleanGlb(bytes, baseDir) {
+  // 예전 업로드 도구의 정규화(UniGLTF·Kenney·사이렌 대응)를 일반화: 형태·좌표·재질·텍스처 픽셀은 그대로.
   if (bytes.subarray(0, 4).toString() !== 'glTF') return bytes;
   const jsonLen = bytes.readUInt32LE(12);
   const gltf = JSON.parse(bytes.subarray(20, 20 + jsonLen).toString('utf8'));
+  let bin = Buffer.alloc(0);
+  const binStart = 20 + jsonLen;
+  if (binStart + 8 <= bytes.length && bytes.readUInt32LE(binStart + 4) === 0x004E4942) {
+    bin = Buffer.from(bytes.subarray(binStart + 8, binStart + 8 + bytes.readUInt32LE(binStart)));
+  }
+  const append = buf => {
+    const pad = (4 - bin.length % 4) % 4;
+    if (pad) bin = Buffer.concat([bin, Buffer.alloc(pad)]);
+    const off = bin.length; bin = Buffer.concat([bin, buf]); return off;
+  };
+  // 1) 읽지 못하는 확장 표시 제거
   const drop = new Set(['KHR_materials_unlit', 'KHR_texture_transform']);
-  const used = gltf.extensionsUsed || [];
-  if (!used.some(e => drop.has(e))) return bytes;
   const strip = o => { if (o && typeof o === 'object') { if (o.extensions) { for (const e of drop) delete o.extensions[e]; if (!Object.keys(o.extensions).length) delete o.extensions; } for (const v of Object.values(o)) strip(v); } };
-  strip(gltf.materials);
-  gltf.extensionsUsed = used.filter(e => !drop.has(e)); if (!gltf.extensionsUsed.length) delete gltf.extensionsUsed;
-  if (gltf.extensionsRequired) { gltf.extensionsRequired = gltf.extensionsRequired.filter(e => !drop.has(e)); if (!gltf.extensionsRequired.length) delete gltf.extensionsRequired; }
+  strip(gltf.materials); strip(gltf.textures);
+  for (const k of ['extensionsUsed', 'extensionsRequired']) if (gltf[k]) { gltf[k] = gltf[k].filter(e => !drop.has(e)); if (!gltf[k].length) delete gltf[k]; }
+  // 2) 장면 루트가 다른 노드의 자식으로도 걸린 연결 분리(UniGLTF tmpParent)
+  const roots = new Set((gltf.scenes || []).flatMap(sc => sc.nodes || []));
+  for (const n of gltf.nodes || []) if (n.children) { n.children = n.children.filter(c => !roots.has(c)); if (!n.children.length) delete n.children; }
+  // 3) 외부 텍스처 파일을 GLB 안에 넣기
+  for (const img of gltf.images || []) {
+    if (img.uri && !img.uri.startsWith('data:') && baseDir) {
+      const data = require_readFileSync(path.join(baseDir, decodeURIComponent(img.uri)));
+      if (data) {
+        const off = append(data);
+        gltf.bufferViews.push({buffer: 0, byteOffset: off, byteLength: data.length});
+        img.bufferView = gltf.bufferViews.length - 1;
+        img.mimeType = /\.jpe?g$/i.test(img.uri) ? 'image/jpeg' : 'image/png';
+        delete img.uri;
+      }
+    }
+  }
+  // 4) 인덱스를 16비트로(1바이트·32비트 → 16비트, 65535 이하일 때만)
+  const readIdx = (acc) => {
+    const view = gltf.bufferViews[acc.bufferView];
+    const from = (view.byteOffset || 0) + (acc.byteOffset || 0);
+    const size = acc.componentType === 5121 ? 1 : acc.componentType === 5123 ? 2 : 4;
+    const out = new Array(acc.count);
+    for (let i = 0; i < acc.count; i++) out[i] = size === 1 ? bin[from + i] : size === 2 ? bin.readUInt16LE(from + i * 2) : bin.readUInt32LE(from + i * 4);
+    return out;
+  };
+  const done = new Set();
+  for (const m of gltf.meshes || []) for (const pr of m.primitives || []) {
+    const ai = pr.indices; if (!Number.isInteger(ai) || done.has(ai)) continue;
+    const acc = gltf.accessors[ai]; done.add(ai);
+    if (acc.componentType === 5123 || acc.bufferView === undefined) continue;
+    const vals = readIdx(acc); if (Math.max(0, ...vals) > 65535) continue;
+    const b = Buffer.alloc(vals.length * 2); vals.forEach((v, i) => b.writeUInt16LE(v, i * 2));
+    const off = append(b);
+    gltf.bufferViews.push({buffer: 0, byteOffset: off, byteLength: b.length, target: 34963});
+    acc.bufferView = gltf.bufferViews.length - 1; acc.byteOffset = 0; acc.componentType = 5123;
+  }
+  // 5) min/max가 숫자 하나로 적힌 접근자를 배열로(사이렌 애니메이션)
+  for (const acc of gltf.accessors || []) for (const k of ['min', 'max']) if (typeof acc[k] === 'number') acc[k] = [acc[k]];
+  if (gltf.buffers?.length) { gltf.buffers[0].byteLength = bin.length; delete gltf.buffers[0].uri; }
   const json = Buffer.from(JSON.stringify(gltf), 'utf8');
-  const padded = Buffer.concat([json, Buffer.alloc((4 - json.length % 4) % 4, 0x20)]);
-  const rest = bytes.subarray(20 + jsonLen);
-  const head = Buffer.alloc(20);
-  head.write('glTF', 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + padded.length + rest.length, 8);
-  head.writeUInt32LE(padded.length, 12); head.writeUInt32LE(0x4E4F534A, 16);
-  return Buffer.concat([head, padded, rest]);
+  const pj = Buffer.concat([json, Buffer.alloc((4 - json.length % 4) % 4, 0x20)]);
+  const pb = Buffer.concat([bin, Buffer.alloc((4 - bin.length % 4) % 4)]);
+  const head = Buffer.alloc(12); head.write('glTF', 0); head.writeUInt32LE(2, 4);
+  const jh = Buffer.alloc(8); jh.writeUInt32LE(pj.length, 0); jh.writeUInt32LE(0x4E4F534A, 4);
+  const bh = Buffer.alloc(8); bh.writeUInt32LE(pb.length, 0); bh.writeUInt32LE(0x004E4942, 4);
+  const out = Buffer.concat([head, jh, pj, ...(pb.length ? [bh, pb] : [])]);
+  out.writeUInt32LE(out.length, 8);
+  return out;
 }
 
 async function upload(row, state, creator) {
   const src = await sourceBytes(row);
   const ext = path.extname(src.name).toLowerCase();
   const sha = crypto.createHash('sha256').update(src.bytes).digest('hex');
-  const bytes = ext === '.glb' ? cleanGlb(src.bytes) : src.bytes;
+  const bytes = ext === '.glb' ? cleanGlb(src.bytes, src.dir) : src.bytes;
   const file = src.name;
   const rec = state.assets[row.key] ||= {ledgerNo: row.ledgerNo, oldAssetId: row.oldAssetId, sha256: sha, status: 'PENDING'};
   if (rec.status === 'DONE' || rec.status === 'GRANTED') return rec;
