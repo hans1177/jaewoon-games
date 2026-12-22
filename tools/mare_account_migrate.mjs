@@ -133,8 +133,15 @@ const state = await readJson(STATE, {schema: 1, universeId: UNIVERSE_ID, assets:
 if (has('apply')) { await apply(state); process.exit(0); }
 if (!key) throw new Error('ROBLOX_OPEN_CLOUD_API_KEY_MISSING');
 const ledger = JSON.parse(await fs.readFile(LEDGER, 'utf8')).assets;
+// [제재 보호 2026-12-22] 예전 계정 제재 원화(nw_01)와 같은 화풍(nw_02~04), 중앙정책 차단 목록은 새 계정에 다시 올리지 않는다.
+const SKIP = new Set(['CardArt/nw_01', 'CardArt/nw_02', 'CardArt/nw_03', 'CardArt/nw_04']);
+const policy = JSON.parse(await fs.readFile(path.join(ROOT, 'company-learning/platform-release-roadmap.json'), 'utf8'));
+const blocked = policy.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety?.blockedAssets || [];
+const blockedIds = new Set(blocked.flatMap(b => b.assetIds || []).map(String));
+const blockedPaths = new Set(blocked.flatMap(b => b.sourcePaths || []));
 const group = opt('group'), category = opt('category'), limit = Number(opt('limit', '50'));
-const rows = ledger.filter(r => ['REUPLOAD', 'CHECK_RUNTIME'].includes(r.action) && (!group || r.group === group)
+const rows = ledger.filter(r => !SKIP.has(r.key) && !blockedIds.has(String(r.oldAssetId)) && !blockedPaths.has(r.source)
+  && ['REUPLOAD', 'CHECK_RUNTIME'].includes(r.action) && (!group || r.group === group)
   && (!category || r.category === category) && !['DONE', 'GRANTED'].includes(state.assets[r.key]?.status)).slice(0, limit);
 const creator = await creatorId();
 console.log('MIGRATE_START', JSON.stringify({creator, universe: UNIVERSE_ID, rows: rows.length, group, category}));
