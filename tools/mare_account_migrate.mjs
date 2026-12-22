@@ -283,7 +283,9 @@ if (!key) throw new Error('ROBLOX_OPEN_CLOUD_API_KEY_MISSING');
 let ledger = JSON.parse(await fs.readFile(LEDGER, 'utf8')).assets;
 if (has('audio')) {
   const receipts = await readJson(AUDIO_RECEIPTS, {});
-  ledger = Object.entries(receipts).filter(([name]) => existsSync(path.join(AUDIO_DIR, 'out', name + '.ogg')))
+  // [음악 줄이기 2026-12-22 오너 "안 쓰는 건 줄여"] 대체 곡(firstReady)으로 충분한 13개는 새 계정에 올리지 않는다.
+  const AUDIO_DROP = new Set(["music_nation_egypt", "music_nation_england", "music_nation_germany", "music_nation_spain", "music_market_nation_germany", "music_market_region_europe", "music_history_war", "music_history_trade", "music_history_exploration", "music_history_discovery", "music_history_disaster", "music_wonder_nature", "sfx_cargo_fabric"]);
+  ledger = Object.entries(receipts).filter(([name]) => !AUDIO_DROP.has(name) && existsSync(path.join(AUDIO_DIR, 'out', name + '.ogg')))
     .map(([name, r], i) => ({key: 'Audio/' + name, ledgerNo: 'AUD-SND-' + String(i + 1).padStart(4, '0'), group: 'Audio',
       category: 'SND', action: 'REUPLOAD', assetType: 'Audio', oldAssetId: r.assetId, license: 'OWNER_CREATED_AUDIO/CC0-1.0',
       source: 'roblox-games/mare-essentia/audio/out/' + name + '.ogg'}));
