@@ -401,7 +401,7 @@ return function(D, S)
 	end
 
 	-- 입항할 때 자동으로 채운다 (켜 둔 항목만, 코인이 되는 만큼)
-	local function autoTopUp(state, msgs)
+	local function autoTopUp(state, msgs, keepForRecall)
 		if state.auto.crew then
 			local def = S.State.shipDef(state)
 			local n = math.min(def.crew - state.ship.crew, math.floor(state.coins / cost(state, HIRE_COST)))
@@ -412,7 +412,10 @@ return function(D, S)
 			end
 		end
 		if state.auto.supplies then
-			local n = math.min(S.State.maxSupplies() - state.ship.supplies, math.floor(state.coins / cost(state, SUPPLY_COST)))
+			local room = math.max(0, S.State.maxSupplies() - state.ship.supplies)
+			local reserved = math.min(room, keepForRecall or 0)
+			local n = math.min(room - reserved, math.floor(state.coins / cost(state, SUPPLY_COST)))
+			if reserved > 0 then table.insert(msgs, string.format("[자동] 직접 그물 회수용 보급 공간 %d칸을 남겼어요", reserved)) end
 			if n > 0 then
 				state.coins -= n * cost(state, SUPPLY_COST)
 				state.ship.supplies += n
