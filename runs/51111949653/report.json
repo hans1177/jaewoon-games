@@ -1,0 +1,207 @@
+{
+ "sourceRevision": "2ea875d2dcb4b83508602d0b5a64a1f084c53678",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Edit",
+   "out": "MOTION_RIG_READY joints=274\ntext"
+  },
+  {
+   "step": 2,
+   "mcpTool": "generate_animation",
+   "label": "motion_run",
+   "args": {
+    "textPrompt": "a natural running cycle, arms swinging opposite to legs, slight forward lean, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 52263,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://87956405538221\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.aNaturalRunningCycle\",\"tag\":\"Assistant-AnimationGenLink-73c523be-28ff-4003-b487-5a51af100eb0\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 4,
+   "mcpTool": "generate_animation",
+   "label": "motion_sword_slash",
+   "args": {
+    "textPrompt": "a one-handed sword diagonal slash from right shoulder to left hip with a step forward, then return to guard",
+    "datamodel_type": "Edit"
+   },
+   "ms": 22886,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://78437519200583\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.aOneHandedSwordDiago\",\"tag\":\"Assistant-AnimationGenLink-1eea17b8-35dd-4a6f-91e7-fb30919b6f2c\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 6,
+   "mcpTool": "generate_animation",
+   "label": "motion_hoe_till",
+   "args": {
+    "textPrompt": "a farmer raises a hoe over the shoulder and swings it down to till the soil, natural weight shift, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 31286,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://129719679137000\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.aFarmerRaisesAHoeOve\",\"tag\":\"Assistant-AnimationGenLink-d9e21b33-dd33-41a1-a7b0-ab739b83d812\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 8,
+   "mcpTool": "generate_animation",
+   "label": "motion_net_throw",
+   "args": {
+    "textPrompt": "a fisherman throws a round casting net with a twisting full-body motion and pulls it back",
+    "datamodel_type": "Edit"
+   },
+   "ms": 33666,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://93486862160011\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.aFishermanThrowsARou\",\"tag\":\"Assistant-AnimationGenLink-0d38519d-00aa-4368-b041-ad2fbd9789b6\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 10,
+   "mcpTool": "generate_animation",
+   "label": "motion_hammer_anvil",
+   "args": {
+    "textPrompt": "a blacksmith strikes an anvil with a hammer three times, holding tongs in the other hand, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 43223,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://86334193897831\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.aBlacksmithStrikesAn\",\"tag\":\"Assistant-AnimationGenLink-632c0231-7f3a-4e29-9f85-086763e8a35a\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 12,
+   "mcpTool": "generate_animation",
+   "label": "motion_bow_shot",
+   "args": {
+    "textPrompt": "a hunter draws a longbow, aims and releases an arrow, follow-through",
+    "datamodel_type": "Edit"
+   },
+   "ms": 26074,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://88205600595620\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.aHunterDrawsALongbow\",\"tag\":\"Assistant-AnimationGenLink-bbce5a18-1863-4cbc-8ce0-23d0aefa497d\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 14,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MOTIONS n=20 | Animation:Animation1:http://www.roblox.com/asset/?id=14366558676@mood | Animation:CheerAnim:http://www.roblox.com/asset/?id=507770677@cheer | Animation:ClimbAnim:http://www.roblox.com/asset/?id=507765644@climb | Animation:Animation1:http://www.roblox.com/asset/?id=507771019@dance | Animation:Animation2:http://www.roblox.com/asset/?id=507771955@dance | Animation:Animation3:http://www.roblox.com/asset/?id=507772104@dance | Animation:Animation1:http://www.roblox.com/asset/?id=507776043@dance2 | Animation:Animation2:http://www.roblox.com/asset/?id=507776720@dance2 | Animation:Animation3:http://www.roblox.com/asset/?id=507776879@dance2 | Animation:Animation1:http://www.roblox.com/asset/?id=507777268@dance3 | Animation:Animation2:http://www.roblox.com/asset/?id=507777451@dance3 | Animation:Animation3:http://www.roblox.com/asset/?id=507777623@dance3 | Animation:FallAnim:http://www.roblox.com/asset/?id=507767968@fall | Animation:Animation1:http://www.roblox.com/asset/?id=507766388@idle | Animation:Animation2:http://www.roblox.com/asset/?id=507766666@idle | Animation:JumpAnim:http://www.roblox.com/asset/?id=507765000@jump | Animation:LaughAnim:http://www.roblox.com/asset/?id=507770818@laugh | Animation:PointAnim:http://www.roblox.com/asset/?id=507770453@point | Animation:RunAnim:http://www.roblox.com/asset/?id=913376220@run | Animation:SitAnim:http://www.roblox.com/asset/?id=2506281703@sit\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "robloxai_motion_rig",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20001
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 87
+  },
+  {
+   "step": 2,
+   "type": "mcp_tool",
+   "elapsedMs": 52265
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 3011
+  },
+  {
+   "step": 4,
+   "type": "mcp_tool",
+   "elapsedMs": 22887
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3013
+  },
+  {
+   "step": 6,
+   "type": "mcp_tool",
+   "elapsedMs": 31287
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 3014
+  },
+  {
+   "step": 8,
+   "type": "mcp_tool",
+   "elapsedMs": 33666
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 3009
+  },
+  {
+   "step": 10,
+   "type": "mcp_tool",
+   "elapsedMs": 43223
+  },
+  {
+   "step": 11,
+   "type": "wait",
+   "elapsedMs": 3008
+  },
+  {
+   "step": 12,
+   "type": "mcp_tool",
+   "elapsedMs": 26074
+  },
+  {
+   "step": 13,
+   "type": "wait",
+   "elapsedMs": 3009
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 74
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 407
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 16,
+  "completedSteps": 16,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 1,
+  "capturedFrames": 1,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
