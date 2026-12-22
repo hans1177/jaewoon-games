@@ -2902,55 +2902,73 @@
    "ledgerNo": "ANI-FRM-0008",
    "oldAssetId": "83562948192460",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "1e96820d806d30b96f6ddfde3330b847348b61a1986c57996fdb1b0d25e18d05",
+   "operation": "operations/b8f72f9a-8933-4974-b5a7-799eb18e43bc"
   },
   "Animals/chicken": {
    "ledgerNo": "ANI-FRM-0007",
    "oldAssetId": "82991790164266",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "90ddeca089e6f50c7126d31515ebdc796f9d772323f093509bb316015c9d599c",
+   "operation": "operations/872b5a04-77ee-4098-85ad-de911b7cf4d1"
   },
   "Animals/horse": {
    "ledgerNo": "ANI-FRM-0024",
    "oldAssetId": "140016920179671",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "b0755e789186debec89c230d437dbc1b2ab3b6dcd5bf635981a579a4bab2af4e",
+   "operation": "operations/acf46465-3566-4e5f-815b-3c879eacb8c2"
   },
   "Animals/dog-pug": {
    "ledgerNo": "ANI-FRM-0014",
    "oldAssetId": "82468177068339",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "0db34ea0c2d163b4ea66fb8cc16b0f16dde14045b9fea4b2753f8f0fe694c0a2",
+   "operation": "operations/4a5d7cc6-b9a2-4a02-91c0-08acf02717ad"
   },
   "Animals/llama": {
    "ledgerNo": "ANI-FRM-0028",
    "oldAssetId": "118451592430314",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "b819a73b0c77fdf70cbe491ef5bd51f5713d96ff9464467824bebc220435d8c9",
+   "operation": "operations/7bc58b92-4bbe-4011-aa03-e86ca91f3752"
   },
   "Animals/pig": {
    "ledgerNo": "ANI-FRM-0031",
    "oldAssetId": "90642083582412",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "14797501c86cc43cae8975b1c4172dac43f086238e215a1d61b7e873c635ef64",
+   "operation": "operations/ce643097-fd4c-4846-9f91-8784c6621dac"
   },
   "Animals/cat": {
    "ledgerNo": "ANI-FRM-0004",
    "oldAssetId": "79373455239272",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "1e73aaf7d497dd7d2946badf92d189d2333f163e66dced91feb446bc9bdee850",
+   "operation": "operations/87cddcef-7ea5-4157-ad30-27888b7aa90e"
   },
   "Animals/elephant": {
    "ledgerNo": "ANI-FRM-0018",
    "oldAssetId": "106617829123973",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "0831346fb8ddb8e99e42e3f92fb48858551049dc7ea49e641d90fdfc65e057be",
+   "operation": "operations/842b2377-57a5-47e5-9933-43d5c073cd86"
   },
   "Animals/sheep": {
    "ledgerNo": "ANI-FRM-0036",
    "oldAssetId": "73921282007891",
    "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "19149be59ce170ce85350bcd098ab85ff3d3ac34184b09f3958f42f82359ca5c",
+   "operation": "operations/d3a5159b-e6ac-4f8b-8d33-79086b0e70da"
   },
   "CardArt/event_cape_colony": {
    "ledgerNo": "CRD-EVT-0010",
@@ -11794,8 +11812,11 @@
   "Monsters/official_creature_creaturemodel_9409cf5e": {
    "ledgerNo": "MON-ETC-0005",
    "oldAssetId": "81223829522355",
-   "status": "FAILED",
-   "error": "Command failed: unzip -o -q /tmp/mare-src-BA8udH/CreatureModel.fbx CreatureModel.fbx -d /tmp/mare-src-BA8udH"
+   "status": "GRANTED",
+   "error": "Command failed: unzip -o -q /tmp/mare-src-BA8udH/CreatureModel.fbx CreatureModel.fbx -d /tmp/mare-src-BA8udH",
+   "sha256": "1e549fc365f75523685459a6b28b56fbea3721f3147f7983d21050e6797277a0",
+   "operation": "operations/e6cd7e79-2fe9-4b0e-84a9-1f6bbc0fc212",
+   "newAssetId": "83576433428070"
   },
   "Monsters/official_fish_person_fish_person_252444db": {
    "ledgerNo": "MON-ETC-0006",
@@ -11814,8 +11835,11 @@
   "Monsters/official_shoebot_shoebot_base_model_558efbb7": {
    "ledgerNo": "MON-ETC-0008",
    "oldAssetId": "125015157662402",
-   "status": "FAILED",
-   "error": "Command failed: unzip -o -q /tmp/mare-src-tnYOjk/shoebot-base-model.fbx shoebot-base-model.fbx -d /tmp/mare-src-tnYOjk"
+   "status": "GRANTED",
+   "error": "Command failed: unzip -o -q /tmp/mare-src-tnYOjk/shoebot-base-model.fbx shoebot-base-model.fbx -d /tmp/mare-src-tnYOjk",
+   "sha256": "6869726d2b4f0408899001340348daa8d8ceb93d2a7db546ecfb2c84f0e4e72c",
+   "operation": "operations/420eddad-9121-4c47-b8d1-5388e50abdb0",
+   "newAssetId": "134005068787539"
   },
   "Monsters/boss_g42": {
    "ledgerNo": "MON-BOS-0004",
@@ -11860,8 +11884,11 @@
   "Monsters/siren": {
    "ledgerNo": "MON-ETC-0010",
    "oldAssetId": "113379548629954",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04",
+   "operation": "operations/198df316-7d1d-4fae-888a-8084bb3a8769",
+   "newAssetId": "102946112961916"
   },
   "Naval/anchor": {
    "ledgerNo": "NAV-GEN-0001",
@@ -13000,8 +13027,11 @@
   "Naval/pirogue-custom": {
    "ledgerNo": "NAV-GEN-0139",
    "oldAssetId": "85160301313990",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "4b5ae58ee1582f923adc595e558b1670f2a85f9bbae8441111b3dbc928368893",
+   "operation": "operations/a79c8568-61f6-4508-bb7d-53d010f6c645",
+   "newAssetId": "108656525703575"
   },
   "Naval/platform": {
    "ledgerNo": "NAV-GEN-0142",
@@ -20124,26 +20154,38 @@
   "Terrain/arid-cactus-short": {
    "ledgerNo": "TER-ETC-0004",
    "oldAssetId": "111905847109774",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "81ac9fc4c66eacceaf4aebcb6df3468ea450a2f5081151bb11400282efbc51bd",
+   "operation": "operations/d0f74018-805d-465c-8c60-00313b5bee0f",
+   "newAssetId": "136573935922250"
   },
   "Terrain/arid-cactus-tall": {
    "ledgerNo": "TER-ETC-0005",
    "oldAssetId": "107060552077888",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d43a1aca5952e1f8a104d64a0edfec09c39f15102ca6bdc531460dd5a2c53d25",
+   "operation": "operations/f09a7607-9d05-4331-919c-4eae21dc3027",
+   "newAssetId": "88050283853446"
   },
   "Terrain/bridge-stone": {
    "ledgerNo": "TER-RCK-0002",
    "oldAssetId": "121885618967498",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "b8b311f525ad616fcdebb6463db8b0c7710af58eb45308b54c08bcb290a2315e",
+   "operation": "operations/25f49bde-4fc1-4aa3-8206-135f2796e9d1",
+   "newAssetId": "131378856261370"
   },
   "Terrain/bridge-wood": {
    "ledgerNo": "TER-ETC-0006",
    "oldAssetId": "90284159967735",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "3da4c208b0f72b7f2ba42db521b62ec4b0278050c75256a6982c40d21aab5701",
+   "operation": "operations/c86fdd26-b2e2-4e84-8e7f-8d3787113d88",
+   "newAssetId": "95344750563431"
   },
   "Terrain/Grass_Small": {
    "ledgerNo": "TER-ETC-0002",
@@ -20156,14 +20198,20 @@
   "Terrain/campfire-logs": {
    "ledgerNo": "TER-ETC-0007",
    "oldAssetId": "117761820854929",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "98d87cdcf9095b94fd348d0946e911dd4ca6c0956bac3318cfd2b0030b86055a",
+   "operation": "operations/f6395dca-3008-4cff-a5d2-457eac6d5bc2",
+   "newAssetId": "111508500866422"
   },
   "Terrain/campfire-stones": {
    "ledgerNo": "TER-RCK-0003",
    "oldAssetId": "113091557042085",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "54869db23243a3f4905bc00bd4cd93b1037b28556ab3ef93e7a893a093791e35",
+   "operation": "operations/b996a422-082b-4274-87fd-49ccd14b2866",
+   "newAssetId": "101707476566188"
   },
   "Terrain/candle-multiple": {
    "ledgerNo": "TER-ETC-0009",
@@ -20176,38 +20224,56 @@
   "Terrain/canoe": {
    "ledgerNo": "TER-ETC-0010",
    "oldAssetId": "128654797762043",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "ad9c7a315f55accbce8d1ee3dc853f919f01f97ab4e3096bb235d1815aed6941",
+   "operation": "operations/372473f7-337f-4ec5-a3bb-836de309eca8",
+   "newAssetId": "73741031712712"
   },
   "Terrain/cliff-blockcave-rock": {
    "ledgerNo": "TER-RCK-0004",
    "oldAssetId": "121767528172182",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "0da874a5cdad6c9fcddc377fcc0ea987e921e44b99ea8b5e7e9e0c2a610e715d",
+   "operation": "operations/73564c01-6624-44c7-88e1-682f2bd064ba",
+   "newAssetId": "128756670568557"
   },
   "Terrain/cliff-blockdiagonal-rock": {
    "ledgerNo": "TER-RCK-0005",
    "oldAssetId": "108366303473214",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e3560eb1a82b7f72f57b075e9e384b8a230653a36926d7d1538faa0902dc82c7",
+   "operation": "operations/41bb7d08-a0b2-46a9-a1c5-85b86c2e825e",
+   "newAssetId": "120335217023139"
   },
   "Terrain/cliff-blockhalf-rock": {
    "ledgerNo": "TER-RCK-0006",
    "oldAssetId": "103235971152610",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "ab446303410ca7c4a1492309257282a5160a2d932e8617baa5f061aace984e90",
+   "operation": "operations/fcab82cf-4343-4573-83bc-3878b4dd7235",
+   "newAssetId": "122960726934220"
   },
   "Terrain/cliff-blockslope-rock": {
    "ledgerNo": "TER-RCK-0007",
    "oldAssetId": "136023999628686",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "b4b44e650b37624252ae93cc75cc9bda79881fbf286f34ce7ee41abb688cb21f",
+   "operation": "operations/5d0b23fd-19d3-4dd9-bd9f-880a0c1a36bc",
+   "newAssetId": "79700763218851"
   },
   "Terrain/cliff-blockslopewalls-rock": {
    "ledgerNo": "TER-RCK-0008",
    "oldAssetId": "90985836669155",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "c2fe7f5da89a9645568e7dcdec60fac4ce4f7b5e16edd6d1249764cf5cc1cddf",
+   "operation": "operations/cabcfa15-1819-4e63-97dc-906a3fd62564",
+   "newAssetId": "131141608639900"
   },
   "Terrain/candle": {
    "ledgerNo": "TER-ETC-0008",
@@ -20220,122 +20286,182 @@
   "Terrain/cliff-cave-rock": {
    "ledgerNo": "TER-RCK-0009",
    "oldAssetId": "91918168910215",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2d83296b0166ad0e980152ad4f45b4e45349e932a6b6c2adbe7eb606a6472d8d",
+   "operation": "operations/e27da389-4398-4910-855a-9335250c4702",
+   "newAssetId": "117052498919277"
   },
   "Terrain/cliff-cave-stone": {
    "ledgerNo": "TER-RCK-0010",
    "oldAssetId": "80690822636593",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "4b9657b9050d4cc50a3ae3b825686eb032c6114b5912d058bca5f6bc8cfa224b",
+   "operation": "operations/96c40f46-0df0-41d0-9fb3-1f36d2ca10e2",
+   "newAssetId": "127351889396549"
   },
   "Terrain/cliff-cornerinnerlarge-rock": {
    "ledgerNo": "TER-RCK-0011",
    "oldAssetId": "74581394003228",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "c1f3e93566fadc6fa0c6121fc0514fba6dce6dd3d49c8136159f67bc6f8763a5",
+   "operation": "operations/1aada017-9aca-41e2-bb83-2f5573bc894d",
+   "newAssetId": "131597008891785"
   },
   "Terrain/cliff-cornerinnertop-rock": {
    "ledgerNo": "TER-RCK-0012",
    "oldAssetId": "87231912943250",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "bf44a64f9dae7020f5ac56d9ecd2a61849139a665af80285646a8c76c0b72264",
+   "operation": "operations/d6bf61a6-f369-4b05-ab8d-fbf49c4cdc78",
+   "newAssetId": "110922321572650"
   },
   "Terrain/cliff-cornerinnertop-stone": {
    "ledgerNo": "TER-RCK-0013",
    "oldAssetId": "118973720077012",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e28f5835b19ba35ec64bda44806a372dc94b73c35c4c08e7e3bf9ce30010ff92",
+   "operation": "operations/d3fe8f8e-d8a9-4c87-957c-da9fcbca87ac",
+   "newAssetId": "88118103319151"
   },
   "Terrain/cliff-cornerlarge-rock": {
    "ledgerNo": "TER-RCK-0014",
    "oldAssetId": "123853320940180",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2680b5239eaf941e0aed4d80cd29ed32cc2cdc37b9f337b754e087afa4f0838c",
+   "operation": "operations/bc876468-e675-43c8-9d5e-4220182d0a2e",
+   "newAssetId": "115634649783178"
   },
   "Terrain/cliff-cornerlarge-stone": {
    "ledgerNo": "TER-RCK-0015",
    "oldAssetId": "138874868939098",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "165bb6ace433268abde985a4998ad5eeecac26608cfd77396c0e84a57c0558e9",
+   "operation": "operations/7751f7fd-fcaa-4a8b-8764-4a54aa6dc7af",
+   "newAssetId": "136339171410647"
   },
   "Terrain/cliff-cornertop-rock": {
    "ledgerNo": "TER-RCK-0016",
    "oldAssetId": "110888247446302",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "6ca50ad3b53a05bf068d9eab3cd6eb847e8d7a192d305ce08c51a6daff9d7076",
+   "operation": "operations/aa61ebe5-5e91-49c2-a0cb-272878eefe80",
+   "newAssetId": "91143564967247"
   },
   "Terrain/cliff-diagonal-rock": {
    "ledgerNo": "TER-RCK-0017",
    "oldAssetId": "106647122378745",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "ea86d034034edb25bc1c32b739cc2d2165491eaed1da9144214bdf4d726f7f02",
+   "operation": "operations/0f538f86-3de6-4e1c-a5bd-bc42256f668b",
+   "newAssetId": "92143413279872"
   },
   "Terrain/cliff-large-rock": {
    "ledgerNo": "TER-RCK-0018",
    "oldAssetId": "115356360639954",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "9dceb47bc523b8eda9aa20d5b554885bc5a874f060716255470387b6f2485e73",
+   "operation": "operations/1a020556-4999-4e33-ab51-027f4f22ae97",
+   "newAssetId": "108099463941716"
   },
   "Terrain/cliff-large-stone": {
    "ledgerNo": "TER-RCK-0019",
    "oldAssetId": "134475582664930",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "6399b94b5e1483bc5dcbf8f5ff46865fedd0aa2bc637563f1c17a65d1a5edab7",
+   "operation": "operations/ad6f0019-1e94-41b7-828a-9aef871dc65e",
+   "newAssetId": "116047796999920"
   },
   "Terrain/cliff-rock": {
    "ledgerNo": "TER-RCK-0020",
    "oldAssetId": "131464791527120",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "64b555b394b4312938ccd389862d5c01beb3fc417100aa41bb1e5e96a9889de0",
+   "operation": "operations/4a8d53c6-4ada-4efd-9ec7-c2a185ce3b2e",
+   "newAssetId": "124136607402891"
   },
   "Terrain/cliff-steps-rock": {
    "ledgerNo": "TER-RCK-0021",
    "oldAssetId": "91439886996518",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "f290e67a836ec459efcedb013f67258c2043fec128f07d6a16454e8505b7530f",
+   "operation": "operations/8ab54b59-e26a-46b4-8ee8-58a269d7595d",
+   "newAssetId": "116570730358233"
   },
   "Terrain/cliff-stepscorner-rock": {
    "ledgerNo": "TER-RCK-0022",
    "oldAssetId": "123231024430701",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "0403a5c3a63f61171dc89fbc3645908b1dbf0b75aa00620f8c57b0e537f48c23",
+   "operation": "operations/deaaea50-213a-4c77-bf1a-9958a039a1b1",
+   "newAssetId": "97135244460745"
   },
   "Terrain/cliff-topdiagonal-rock": {
    "ledgerNo": "TER-RCK-0024",
    "oldAssetId": "105809843718290",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "7ec9a70c96f540d42c55fdb6e5ed304d46e3ddb6f561928fd58278c63f1428f7",
+   "operation": "operations/f78086c9-4ae9-490b-a4cb-4a3fd379267f",
+   "newAssetId": "136516774972065"
   },
   "Terrain/cliff-top-rock": {
    "ledgerNo": "TER-RCK-0023",
    "oldAssetId": "110417644670173",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "309cdb53c91956a4ddc370466a67d61b2a2b058126d8b20f504333cc5f0c36ae",
+   "operation": "operations/2d46076e-7152-4126-af70-6efdf0e35cdf",
+   "newAssetId": "133332845239229"
   },
   "Terrain/cliff-waterfall-rock": {
    "ledgerNo": "TER-RCK-0025",
    "oldAssetId": "83165283625358",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "08063b24498cae385c204e9038a72f0dd438fdfa29ecf106a0df5e656b7edff6",
+   "operation": "operations/5decfa7d-4c0c-44b7-97e8-be3afff067a9",
+   "newAssetId": "84165336165247"
   },
   "Terrain/cliff-waterfall-stone": {
    "ledgerNo": "TER-RCK-0026",
    "oldAssetId": "137727000712566",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "b552d6cd1b1c27cc4ca55d88ed8a53dedf6949c845c23ab7038b63de06fe6f21",
+   "operation": "operations/c3760da7-02cf-4aa0-a373-e7bc52799dba",
+   "newAssetId": "77691556444699"
   },
   "Terrain/cliff-waterfalltop-rock": {
    "ledgerNo": "TER-RCK-0027",
    "oldAssetId": "114364182790460",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "c5f7b299f3a8ec16c138bd962eace461f06a882f3614c396d3ba8020f1a8bbe6",
+   "operation": "operations/18ab3fde-3180-4c42-a69a-c6543aa96163",
+   "newAssetId": "118875368734622"
   },
   "Terrain/cliff-waterfalltop-stone": {
    "ledgerNo": "TER-RCK-0028",
    "oldAssetId": "105438078892705",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "8fe9a8ab143762d0a60654b614f15bff530c64c24b7290b8b56f46cc5c3eb0b4",
+   "operation": "operations/e666c448-3a11-46e7-adf8-4307a3286a04",
+   "newAssetId": "127005428814784"
   },
   "Terrain/coast-grass-patch": {
    "ledgerNo": "TER-ETC-0011",
@@ -20348,38 +20474,56 @@
   "Terrain/crop-carrot": {
    "ledgerNo": "TER-ETC-0013",
    "oldAssetId": "139219226760226",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2a3641c609dd837a4feebb4f5c95d4cd43c3046e800acd416f4f6a3b923ba9d8",
+   "operation": "operations/a225ab38-4c8f-4a41-93e5-e95055197466",
+   "newAssetId": "110675345716770"
   },
   "Terrain/crop-melon": {
    "ledgerNo": "TER-ETC-0014",
    "oldAssetId": "137098082489621",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "4296c5fc07c4d0707ab11b9d97d2978132f4bf525a00ccd20e463fdcf04a5e5f",
+   "operation": "operations/35932120-4213-4ef8-a732-ffb53ba43c1b",
+   "newAssetId": "135251145091582"
   },
   "Terrain/crop-pumpkin": {
    "ledgerNo": "TER-ETC-0015",
    "oldAssetId": "109454070343111",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "5b4878c5996033629419c26ac32153ce8ac06bbbdac98e4fa8a5cbab98f78077",
+   "operation": "operations/5cbb69d4-3a3a-4abf-a2f9-bc8e0a4aef33",
+   "newAssetId": "109127266334514"
   },
   "Terrain/crop-turnip": {
    "ledgerNo": "TER-ETC-0016",
    "oldAssetId": "99690386503630",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "5e121c6042742497ed02081a7c62fc80aec2191f04e22a57d81d02130689f71d",
+   "operation": "operations/979c6f6b-7e46-4155-933b-cae9b14486f5",
+   "newAssetId": "102564985031702"
   },
   "Terrain/crops-cornstagec": {
    "ledgerNo": "TER-ETC-0017",
    "oldAssetId": "117620270455621",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "deb8b4b74247fd8dc8834cf0a954c818c76c5da9564b244a6354ec4ab65da059",
+   "operation": "operations/5cc5c2c4-7f5c-4608-90fe-6bfdceecf5a0",
+   "newAssetId": "84142700829024"
   },
   "Terrain/crops-wheatstagea": {
    "ledgerNo": "TER-ETC-0018",
    "oldAssetId": "121492265750501",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d8c690d473a230741cf4d03fa6a69a405f0ae6a246847a2a72e7f50dd5bebc08",
+   "operation": "operations/1580c5b6-5dac-42cf-81d1-36be06dbdf32",
+   "newAssetId": "94163717523737"
   },
   "Terrain/column": {
    "ledgerNo": "TER-ETC-0012",
@@ -20392,8 +20536,11 @@
   "Terrain/crops-wheatstageb": {
    "ledgerNo": "TER-ETC-0019",
    "oldAssetId": "140547089519103",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "589db4d6fe0bd7616c1f1c2f10a335704b2dad5d24638dc08a5b2e5334c68852",
+   "operation": "operations/8f895fa3-6398-4dc6-8c43-96d7af796783",
+   "newAssetId": "108564240841590"
   },
   "Terrain/crypt-large": {
    "ledgerNo": "TER-ETC-0020",
@@ -20414,8 +20561,11 @@
   "Terrain/east-bamboo-grove": {
    "ledgerNo": "TER-TRE-0001",
    "oldAssetId": "89795645918974",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "238c4cbeedf747dea96d579cf63301d35bb8709310f0405596c8f988dcc366e6",
+   "operation": "operations/5be67184-7a2b-4a1e-bc90-38d004ad404f",
+   "newAssetId": "112516435623333"
   },
   "Terrain/egypt-column": {
    "ledgerNo": "TER-ETC-0022",
@@ -21124,20 +21274,29 @@
   "Terrain/forest-bush-detailed": {
    "ledgerNo": "TER-ETC-0030",
    "oldAssetId": "116167422539048",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2e0487020d68ccf664435db9d829c78ae00e6d2785ee3ec10b9f89cc70a10406",
+   "operation": "operations/b0b472d2-1793-49f3-b414-250263355057",
+   "newAssetId": "70995359148370"
   },
   "Terrain/forest-flower-purple": {
    "ledgerNo": "TER-ETC-0031",
    "oldAssetId": "118289915474112",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2afb10cd68a9a7b185fc46110be0da550ea2aef86ef9ac6b7339f217eb4b636a",
+   "operation": "operations/2a49e03f-d0ca-4ffd-9d43-94c2127400b0",
+   "newAssetId": "114870641930913"
   },
   "Terrain/forest-flower-yellow": {
    "ledgerNo": "TER-ETC-0032",
    "oldAssetId": "71393710614051",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "aaa8707779a5de59f881f80185bc507b35ec3fd5f23a39d6447ef61141dcd4f5",
+   "operation": "operations/0ef9b084-f2fc-42ca-a10d-1f6192d89b24",
+   "newAssetId": "71767233563812"
   },
   "Terrain/gate-metal-bars": {
    "ledgerNo": "TER-ETC-0033",
@@ -21206,26 +21365,38 @@
   "Terrain/grass-large": {
    "ledgerNo": "TER-ETC-0035",
    "oldAssetId": "81073465749542",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "69ada2c066c8a204ca0dd9f0102b648138a49f77ddec9f883d530acef5b0fd3f",
+   "operation": "operations/491ceb9c-37d4-49d4-ac4b-e556331964f9",
+   "newAssetId": "111223379217400"
   },
   "Terrain/grass-leafs": {
    "ledgerNo": "TER-ETC-0036",
    "oldAssetId": "107611733958826",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "aa789ab0c6c1415e34d755a15b2d6a5e629e4ea28d7d69145aa3bd91656d41c4",
+   "operation": "operations/c68a8386-89ec-4967-b0d1-febe5f90001a",
+   "newAssetId": "98868984636592"
   },
   "Terrain/grass-leafslarge": {
    "ledgerNo": "TER-ETC-0037",
    "oldAssetId": "130174497773248",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "f8c7110b121d5770de1fecb8a85d049744db423bd7c5d56240ea45aecfdc43f3",
+   "operation": "operations/327e9380-8ed1-4848-8a7b-9d6bad049af3",
+   "newAssetId": "117324043223721"
   },
   "Terrain/ground-pathbend": {
    "ledgerNo": "TER-ETC-0044",
    "oldAssetId": "96413476655731",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "15c047687f209ff86fa5353e97ba6faf98258f01bacf89a44250e797bde9d39d",
+   "operation": "operations/b40e149f-a57f-4bac-85a3-7c6c5e09aa5b",
+   "newAssetId": "113103944619575"
   },
   "Terrain/greek-statue": {
    "ledgerNo": "TER-ETC-0043",
@@ -21238,32 +21409,47 @@
   "Terrain/ground-pathcorner": {
    "ledgerNo": "TER-ETC-0045",
    "oldAssetId": "70793121521255",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "98eb9032e318ee140ae6ec090fea3e2feebb705b665502aca595774eaa0b35e4",
+   "operation": "operations/11b502ee-e144-40ed-ba93-7b625686a5b3",
+   "newAssetId": "78191450445725"
   },
   "Terrain/ground-pathcross": {
    "ledgerNo": "TER-ETC-0046",
    "oldAssetId": "80092653170670",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "0367b11fdb7e5b2c0c1da2d4cd106d7ca66872d77452fde0db649ee861e13c8a",
+   "operation": "operations/735eda2f-4f10-4329-8939-da35b7afc62d",
+   "newAssetId": "91720504882031"
   },
   "Terrain/ground-pathrocks": {
    "ledgerNo": "TER-RCK-0035",
    "oldAssetId": "137979485946560",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "28e91a0aa052f6cff59159ec29a351deb56dd46cdb80c34410907f22a58f2232",
+   "operation": "operations/59b4c801-3ce1-4ccb-9fe1-486fd23395d2",
+   "newAssetId": "94178822465476"
   },
   "Terrain/ground-pathstraight": {
    "ledgerNo": "TER-ETC-0047",
    "oldAssetId": "113383490461369",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "86a1e88aaa028ccdfb98b6653c282c6aadb0fbccf9c4de00a834516b9bf79d37",
+   "operation": "operations/9d45b782-33b0-48ce-802a-7a718ccec589",
+   "newAssetId": "126597030176553"
   },
   "Terrain/ground-riverbend": {
    "ledgerNo": "TER-ETC-0048",
    "oldAssetId": "87245140879531",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "26bc9c6cc1a9f6c0e9e6a430a92b655e53150dd6dea0085e76a3828d0fd92f86",
+   "operation": "operations/b8e6361a-e579-4f02-82ef-8b1146c48871",
+   "newAssetId": "121537187878054"
   },
   "Terrain/greek-amphitheater": {
    "ledgerNo": "TER-ETC-0038",
@@ -21276,50 +21462,74 @@
   "Terrain/ground-riverbendbank": {
    "ledgerNo": "TER-ETC-0049",
    "oldAssetId": "127800442030614",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "c05245fa24f67bdffe59de27e91dea5e288ec93acd887029cc3342148a1f8955",
+   "operation": "operations/13bb8587-7746-4f95-b343-514c5eb8d096",
+   "newAssetId": "86712866820420"
   },
   "Terrain/ground-rivercorner": {
    "ledgerNo": "TER-ETC-0050",
    "oldAssetId": "115732374227299",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "a14edb24b06b5b2095d2b9026fe1f87844a8f3b221fe9e3e6047397dc0d80ee3",
+   "operation": "operations/4fb969e3-bfd1-47a6-bdb1-da7d90468010",
+   "newAssetId": "101300639207220"
   },
   "Terrain/ground-rivercross": {
    "ledgerNo": "TER-ETC-0051",
    "oldAssetId": "136718695331165",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "dcea9a91eb3117162ea70dd7f8718c1df7490d2eb27ed0a94e0f8f0d27f14033",
+   "operation": "operations/87e428dc-6804-441b-a17e-efc0a072a864",
+   "newAssetId": "100097153062532"
   },
   "Terrain/ground-riverrocks": {
    "ledgerNo": "TER-RCK-0036",
    "oldAssetId": "125785554092180",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "3de30030828ef0e39abcdf74632b1a6265f9fb9460868d96c8c59aef80c8a3be",
+   "operation": "operations/47a2cb74-c750-4373-a57a-3f10b93db841",
+   "newAssetId": "91276619163722"
   },
   "Terrain/ground-riverside": {
    "ledgerNo": "TER-ETC-0052",
    "oldAssetId": "127974364932164",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "fe7b03940b46347e03f64c780b340a2cdf52d220c314c80a2b3cc38737743d95",
+   "operation": "operations/40747fe1-a1c9-4a09-9304-f0bfab99c830",
+   "newAssetId": "91961281587577"
   },
   "Terrain/ground-riverstraight": {
    "ledgerNo": "TER-ETC-0053",
    "oldAssetId": "81298640046027",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d1061c7ab8d883fb26177e7cc36b2564b0a437620465c24f1a29629423cda096",
+   "operation": "operations/368addfd-5cdc-495f-8344-471147f8b17f",
+   "newAssetId": "116522051344597"
   },
   "Terrain/ground-rivertile": {
    "ledgerNo": "TER-ETC-0054",
    "oldAssetId": "94710210409206",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e43112fd27f4ae272b43ecbdf8e83c0b6f2bf22b5a1f948d025bdabfa4ca4d07",
+   "operation": "operations/d0cba895-5d8c-4600-987d-955869856ce8",
+   "newAssetId": "128075655846967"
   },
   "Terrain/hanging-moss": {
    "ledgerNo": "TER-ETC-0055",
    "oldAssetId": "74399807783622",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2124c2d038054f1ea89d470a6095d35c2fbdb2674916db93400ea6ed5f499cb0",
+   "operation": "operations/445c069b-9563-4e20-ac80-440d6d4e29cf",
+   "newAssetId": "79754821968566"
   },
   "Terrain/haunted-gravestone-broken": {
    "ledgerNo": "TER-RCK-0037",
@@ -21340,38 +21550,56 @@
   "Terrain/kenney_grass_leafs": {
    "ledgerNo": "TER-ETC-0057",
    "oldAssetId": "110896895522971",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "8bc4c0b17c2e64c34e1acbf7c4a2fd8c04cfcd7155328e61767887b2ced112c7",
+   "operation": "operations/4b10a3d4-b295-42a7-a47b-c3a3fe80ec4a",
+   "newAssetId": "87323999362277"
   },
   "Terrain/kenney_ground_pathCorner": {
    "ledgerNo": "TER-ETC-0058",
    "oldAssetId": "71014822906441",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "704324699e7151e72d4d06bb782fbc4017c418a1c0d562c5d9bdc96c95e9c081",
+   "operation": "operations/b1701a97-15f6-4a25-b768-b5eba30d9572",
+   "newAssetId": "140267248845343"
   },
   "Terrain/kenney_ground_riverCorner": {
    "ledgerNo": "TER-ETC-0059",
    "oldAssetId": "108607931863578",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e6e1eece775ad0fd23bc60fe5d7094a792bef53de71e68790afac692f511edb9",
+   "operation": "operations/c48e555a-046c-48a3-9bc0-a7baf63dece1",
+   "newAssetId": "73634641582603"
   },
   "Terrain/kenney_log_stackLarge": {
    "ledgerNo": "TER-ETC-0060",
    "oldAssetId": "117460839440705",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "58dc0ce3321b3b57f7b8c5aea47e1a212a5f462822af57a26f9ba5c4d48e65ab",
+   "operation": "operations/b7fb63b3-9189-475c-b60f-e389d6b40f4e",
+   "newAssetId": "97223222707812"
   },
   "Terrain/kenney_mushroom_red": {
    "ledgerNo": "TER-ETC-0061",
    "oldAssetId": "137550817039551",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "843e2de43dce78920a5675a67bac4b72f500e6220315e713fe08381642cfc571",
+   "operation": "operations/2469769e-8917-4fb9-b956-c3a1e5318c7d",
+   "newAssetId": "101199437412272"
   },
   "Terrain/kenney_mushroom_redGroup": {
    "ledgerNo": "TER-ETC-0062",
    "oldAssetId": "122467187260235",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "29f02df0589dd2b09e8d2aff6a4662394dac5cfcf1fec701640dcbd6127e0802",
+   "operation": "operations/276fbed5-aefb-4a78-9909-2d12a2570fdd",
+   "newAssetId": "103859711859746"
   },
   "Terrain/haunted-iron-gate": {
    "ledgerNo": "TER-ETC-0056",
@@ -21384,92 +21612,137 @@
   "Terrain/kenney_mushroom_tanGroup": {
    "ledgerNo": "TER-ETC-0063",
    "oldAssetId": "80609255746888",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2dc979485f164d7dce34329096271f44e0c9ea329c104251d94bcfbc8f8fe05e",
+   "operation": "operations/d24fdb5f-acc5-4c0c-b33a-87c8f586a551",
+   "newAssetId": "84313748696227"
   },
   "Terrain/kenney_path_stoneCircle": {
    "ledgerNo": "TER-RCK-0038",
    "oldAssetId": "80706474799282",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d3f2044acdaeb7100d82aca702207e9c2f198aa0f03b9aef79a714e3a4a563f5",
+   "operation": "operations/4a417f86-426d-49b7-a918-e94b06d57f57",
+   "newAssetId": "116469178934382"
   },
   "Terrain/kenney_plant_bushTriangle": {
    "ledgerNo": "TER-ETC-0064",
    "oldAssetId": "109277421631282",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e944e19adda28436fdc63d77019aa490e6591358659a14abea8aa654181fc417",
+   "operation": "operations/f11dbc15-584c-462d-8d69-2ef6744b4fc6",
+   "newAssetId": "112235860355319"
   },
   "Terrain/kenney_rock_largeB": {
    "ledgerNo": "TER-RCK-0039",
    "oldAssetId": "71077469685189",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b",
+   "operation": "operations/366517c7-bed6-40de-8fe0-30daacf0d602",
+   "newAssetId": "136854246514518"
   },
   "Terrain/kenney_rock_largeD": {
    "ledgerNo": "TER-RCK-0040",
    "oldAssetId": "122243925005393",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e4fefd8d8d7deab42be61bd222bcd088330012f0025789146b81f25a46095ffd",
+   "operation": "operations/d104fa61-610f-4091-87d3-3bb149cd0f20",
+   "newAssetId": "76299813186906"
   },
   "Terrain/kenney_rock_smallFlatA": {
    "ledgerNo": "TER-RCK-0041",
    "oldAssetId": "125632505720936",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "40ceafacfaabb0f04f93688fd8696c1464c65512bef219e1459c1f238cbbbe21",
+   "operation": "operations/c311c1fa-2e4a-4087-b475-3e559c378ce2",
+   "newAssetId": "133875863759479"
   },
   "Terrain/kenney_rock_tallE": {
    "ledgerNo": "TER-RCK-0042",
    "oldAssetId": "97089219772590",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "21f135fa85c5fde5f1136ceefe7f9c9103f292109a5b1d77a6675e97d7a782fb",
+   "operation": "operations/3ccbe4f0-7999-4aba-8866-3f23369e8b0b",
+   "newAssetId": "77722167079717"
   },
   "Terrain/kenney_stone_largeB": {
    "ledgerNo": "TER-RCK-0043",
    "oldAssetId": "88138460097169",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2b6b96b701b42d96efaa92ad4aba0cc8d23417f1bc07f0e996ee1a5acd52b4b8",
+   "operation": "operations/b2bced87-d658-4225-8879-a593c76be2f0",
+   "newAssetId": "100948994756717"
   },
   "Terrain/kenney_stone_smallFlatA": {
    "ledgerNo": "TER-RCK-0044",
    "oldAssetId": "83152138195119",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "04f2d1bf9dba77426a5fa076a07d7b1319fb78021b7fe619a6ca3599d96d762a",
+   "operation": "operations/c30142e6-657e-48b9-a028-5557c6ad84a6",
+   "newAssetId": "83488493169009"
   },
   "Terrain/kenney_stump_old": {
    "ledgerNo": "TER-ETC-0065",
    "oldAssetId": "96265367542883",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "4c2d2da34804c1662c6a776a9d60fe4449e6f6fdd50914bfec7d5cca3e9ceddb",
+   "operation": "operations/95011683-d7c9-4322-bc99-6154a083f913",
+   "newAssetId": "86735477057473"
   },
   "Terrain/kenney_stump_roundDetailed": {
    "ledgerNo": "TER-ETC-0066",
    "oldAssetId": "121069562011901",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "3017359bd0bdf84fa137f8aca33b31b1a54c3a3f11d36e1d0995868dedd53768",
+   "operation": "operations/b692af47-b31b-462c-a561-bef93652eea7",
+   "newAssetId": "99276038822111"
   },
   "Terrain/kenney_tree_defaultDark": {
    "ledgerNo": "TER-TRE-0005",
    "oldAssetId": "108269121278017",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "f2dc452b8fa98e68e3f892526b7d3f5e8d27d6acf4dd3c6f4b3795d64b879cce",
+   "operation": "operations/24d21bc9-7157-404a-8717-10dbdc02f624",
+   "newAssetId": "77744092732538"
   },
   "Terrain/kenney_tree_fat": {
    "ledgerNo": "TER-TRE-0006",
    "oldAssetId": "136614086977728",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "84b262c5dda3a91ac6c95f9d8b23a0ebbb1951d678c0e1375d3e32623cc43ee2",
+   "operation": "operations/0b263d82-cc05-48e5-8d1e-f7527259488c",
+   "newAssetId": "137408462483026"
   },
   "Terrain/kenney_tree_palmShort": {
    "ledgerNo": "TER-TRE-0007",
    "oldAssetId": "107461516971730",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d2526ca31c144a238820aa5c0f6183c5b9cf37fd3cc037932e637cf7c473ba27",
+   "operation": "operations/81e60f9c-80a9-486b-99d6-aaeb1e9a6d74",
+   "newAssetId": "109266723035264"
   },
   "Terrain/kenney_tree_pinetallD_detailed": {
    "ledgerNo": "TER-TRE-0008",
    "oldAssetId": "132030577757352",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "a2fac08d7cb337e7b02c7d7f0d6911aa6fcef97b721da9cffb432b8dc3949e2d",
+   "operation": "operations/4ac9272a-f78a-4fca-99f5-865584444376",
+   "newAssetId": "116365332960791"
   },
   "Terrain/land-floating-island": {
    "ledgerNo": "TER-ETC-0067",
@@ -21498,14 +21771,20 @@
   "Terrain/log-large": {
    "ledgerNo": "TER-ETC-0070",
    "oldAssetId": "98813891477651",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e7a92369062d491e5a31a163d390e07db04ee573605bbfa84c00660d18896b4c",
+   "operation": "operations/e4882b46-eef5-4612-b3c1-5ac769103014",
+   "newAssetId": "135987916370637"
   },
   "Terrain/log-stack": {
    "ledgerNo": "TER-ETC-0071",
    "oldAssetId": "77390255213983",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "90eaae4a01ba1f25c2f0c6d83087e4a7a8fac684f2452615245333968d118d68",
+   "operation": "operations/a4db10a1-2edc-4a70-8ccf-89c91b9bc30f",
+   "newAssetId": "127602814553901"
   },
   "Terrain/mystic-broken-wall": {
    "ledgerNo": "TER-ETC-0073",
@@ -21597,8 +21876,11 @@
   "Terrain/plant-bush": {
    "ledgerNo": "TER-ETC-0081",
    "oldAssetId": "136957837979690",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "ae7b1beb39e242b13f5f29e3ec23ef21034b814f82297b8aa00a9bf4e1b09590",
+   "operation": "operations/8c0dd248-1d54-481a-a427-f49dccfa2ae6",
+   "newAssetId": "72457385217884"
   },
   "Terrain/mystic-wall-corner": {
    "ledgerNo": "TER-ETC-0079",
@@ -21611,92 +21893,137 @@
   "Terrain/plant-bushdetailed": {
    "ledgerNo": "TER-ETC-0082",
    "oldAssetId": "122146076805864",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d5941df35a073d86b4dd56ce2aea1856718b70b8bff7d2005dfef66f7df443d5",
+   "operation": "operations/42e1d0c1-cef3-44b9-81f8-fab81224ba65",
+   "newAssetId": "131175322396361"
   },
   "Terrain/plant-bushlarge": {
    "ledgerNo": "TER-ETC-0083",
    "oldAssetId": "102066802756456",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d7184641696924673a6c28ee03ae25ee70255314250b872eac936628fbcd8604",
+   "operation": "operations/f2ebc6bd-4783-4e37-87c2-0e0aa3db4df2",
+   "newAssetId": "125175574952897"
   },
   "Terrain/plant-bushlargetriangle": {
    "ledgerNo": "TER-ETC-0084",
    "oldAssetId": "109138060804239",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "f3749d3bf691b0d62ead42ba39bc891320fd032c795a08fac86c2ce88bf511f6",
+   "operation": "operations/692e0f3f-6f14-459f-8c2a-03eb213eebb8",
+   "newAssetId": "113612746672352"
   },
   "Terrain/plant-bushsmall": {
    "ledgerNo": "TER-ETC-0085",
    "oldAssetId": "113136651411692",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "db1c6af8cfe80d52419339f64cb4215465ba737fe3258a55a1eeb75461ce8664",
+   "operation": "operations/7e625c15-29b9-46a4-8146-a1052aa26ef3",
+   "newAssetId": "88293745019899"
   },
   "Terrain/plant-bushtriangle": {
    "ledgerNo": "TER-ETC-0086",
    "oldAssetId": "118248620567545",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "7c31951ddb9104a550fba2d985f5479c987fa4c1d4c33eefc483e456edbac8ef",
+   "operation": "operations/5dc5c383-196c-4c3c-ae45-b1a9a7c7bbff",
+   "newAssetId": "80213637331244"
   },
   "Terrain/plant-flattall": {
    "ledgerNo": "TER-ETC-0087",
    "oldAssetId": "74843923899593",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "df5dc0acd65c7ed4520b739bcd6b973e4856b52cecc3fdb086dc336ab34958f8",
+   "operation": "operations/ad718ba5-2ef2-4150-877a-76003f4bb470",
+   "newAssetId": "137882032207951"
   },
   "Terrain/platform-beach": {
    "ledgerNo": "TER-ETC-0088",
    "oldAssetId": "96014457185133",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "4fa4a12535983be876098841c2114bfd755a590b0db84251f44a96cbd224bfe5",
+   "operation": "operations/970db1e8-1c38-4046-83aa-397ae981ceb2",
+   "newAssetId": "132261768781369"
   },
   "Terrain/platform-grass": {
    "ledgerNo": "TER-ETC-0089",
    "oldAssetId": "126508210029436",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "baab8f2ff0889f44eb3cd53cf71be0a68978a4fa0b6ca636328ec9cb9a41520c",
+   "operation": "operations/2b4b8a3f-d91d-474e-99a0-6f464429d5cf",
+   "newAssetId": "126953783790808"
   },
   "Terrain/platform-stone": {
    "ledgerNo": "TER-RCK-0046",
    "oldAssetId": "114677791420363",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "5432c4333c246d39366b5c357153be19a0826bca48aba2b0fef0d29887c06970",
+   "operation": "operations/86f1ce97-04eb-4ac3-8f7d-0d745814ea96",
+   "newAssetId": "121967144119380"
   },
   "Terrain/river-stone-bank": {
    "ledgerNo": "TER-RCK-0047",
    "oldAssetId": "98642627174148",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "06e40c741da37f02070a9aca75e3ecb1051b3726dda4d5d4d1e3618abb4600de",
+   "operation": "operations/5eb4c95f-7554-4142-a01b-fe57fbed959e",
+   "newAssetId": "133642326663814"
   },
   "Terrain/rock-largea": {
    "ledgerNo": "TER-RCK-0048",
    "oldAssetId": "115744463078304",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "54d1af74f985b9fa7e2419afec7440541189ad8ee870f41841c180a62cbde247",
+   "operation": "operations/b94eca17-e17d-4c99-a628-f5b1f892d0ff",
+   "newAssetId": "98126385774482"
   },
   "Terrain/rock-largec": {
    "ledgerNo": "TER-RCK-0049",
    "oldAssetId": "124569118838605",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "c526395d95d4aa72c19dd9632da2c48c31397c2fb038b39fd9cf278e253906e9",
+   "operation": "operations/356304bf-6b1e-48f2-9a4a-7de4a21093ed",
+   "newAssetId": "132415362867480"
   },
   "Terrain/rock-tallc": {
    "ledgerNo": "TER-RCK-0050",
    "oldAssetId": "91496467906711",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "8035f73944befed8e81034760423b3adea80009bccf51112d72fcea9db234093",
+   "operation": "operations/981ed9a0-9421-410d-bfd4-3835f3678089",
+   "newAssetId": "84275236554403"
   },
   "Terrain/rock-talld": {
    "ledgerNo": "TER-RCK-0051",
    "oldAssetId": "88361653754648",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d8c13cd080906c56b519c383aa14730346b4edc0827b5fb94314be029ce7d577",
+   "operation": "operations/45390ecf-f971-4c4d-be97-7056a0807693",
+   "newAssetId": "107938151176635"
   },
   "Terrain/rock-talli": {
    "ledgerNo": "TER-RCK-0052",
    "oldAssetId": "135935628408294",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "c398db5a217eb7beac6227bfd852c6cebc2eb95df16b5c705e24295339a701cb",
+   "operation": "operations/9e42c3b0-f2ed-4be4-941f-fda71ace41c0",
+   "newAssetId": "123984495043534"
   },
   "Terrain/ruins-pillar-decorated": {
    "ledgerNo": "TER-ETC-0090",
@@ -21717,32 +22044,47 @@
   "Terrain/statue-column": {
    "ledgerNo": "TER-ETC-0092",
    "oldAssetId": "140241082162115",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "5d7f6c8bce8d1dc7ee62b1841376cda331c4359acfa2b9a11dd7e78c14ea9dbb",
+   "operation": "operations/a1a4e77e-f05a-47fd-ab1a-dda716e94e3b",
+   "newAssetId": "125832457557400"
   },
   "Terrain/statue-columndamaged": {
    "ledgerNo": "TER-ETC-0093",
    "oldAssetId": "98024933379085",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "ce8f21c31ec16ad67759dd171860bd85fd57fc3857963610c4ed8a39c8d91b95",
+   "operation": "operations/ec48d6fe-7bd5-4d6d-9919-88e2f4ec3c63",
+   "newAssetId": "122119703111407"
   },
   "Terrain/statue-head": {
    "ledgerNo": "TER-ETC-0094",
    "oldAssetId": "134768593651959",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "02a0c58e713176004f9054f6a6181b965e2cc25ff7c77f5d17458b00c270b60e",
+   "operation": "operations/462beab7-e2be-46ae-8c1f-e775bed5eb74",
+   "newAssetId": "100052037945977"
   },
   "Terrain/statue-obelisk": {
    "ledgerNo": "TER-ETC-0095",
    "oldAssetId": "75707540658006",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e18013044ad6453a1850226be29f63c37d67e0002141f5f6a4d14a46bde69e00",
+   "operation": "operations/1d1eaffb-0202-4779-97eb-b45f60b10d24",
+   "newAssetId": "74987235331582"
   },
   "Terrain/statue-ring": {
    "ledgerNo": "TER-ETC-0096",
    "oldAssetId": "74483359871750",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "5c62e4165f7a76436faa0b20e98b47d0a9e5021dcbf2a0eef0cdf0912180f02c",
+   "operation": "operations/bc0b73b2-70aa-4820-8048-060d8df3d0aa",
+   "newAssetId": "94500989690234"
   },
   "Terrain/template-floor-layer-hole": {
    "ledgerNo": "TER-ETC-0097",
@@ -21763,8 +22105,11 @@
   "Terrain/tent-detailedopen": {
    "ledgerNo": "TER-ETC-0099",
    "oldAssetId": "122554815614601",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d54d9665d07e0ff9680e56731c9f5338fc25d93788504d63b8375f54e6444193",
+   "operation": "operations/466203c0-452a-45f0-95ba-942de5b1d851",
+   "newAssetId": "117721539982016"
   },
   "Terrain/trap": {
    "ledgerNo": "TER-ETC-0100",
@@ -21777,134 +22122,200 @@
   "Terrain/tree-default-fall": {
    "ledgerNo": "TER-TRE-0011",
    "oldAssetId": "95834608411403",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "f8e90ed7f7771644998a7c361302213af04350150b3ea0631e8384d26506efa2",
+   "operation": "operations/82621450-a2c5-4a22-ba03-632af1fa6891",
+   "newAssetId": "135661488605841"
   },
   "Terrain/tree-detailed": {
    "ledgerNo": "TER-TRE-0012",
    "oldAssetId": "86961988649121",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "60647f77a24f572b1407df47b10f03a2d0e2bd8ac2e6bd493547878e4bda62ad",
+   "operation": "operations/a60a0b31-0c5b-44e4-9192-c036faf33b8b",
+   "newAssetId": "114779219528855"
   },
   "Terrain/tree-detailed-dark": {
    "ledgerNo": "TER-TRE-0013",
    "oldAssetId": "115980742907795",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "63f3db6e6794b96344683154b764eea0c5d0c2d998f2d4f4173868f8058dc87b",
+   "operation": "operations/26bc35e2-043e-4d23-8cae-d09dc5c55734",
+   "newAssetId": "122082204572685"
   },
   "Terrain/tree-detailed-fall": {
    "ledgerNo": "TER-TRE-0014",
    "oldAssetId": "136425649477903",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "35675c9051f1f5685dff0e0fbcb7275c83450e599c2b2f853f82dff72353eea7",
+   "operation": "operations/863197ce-95b8-4b3a-a710-2c2234d9a892",
+   "newAssetId": "117977575983618"
   },
   "Terrain/tree-oak": {
    "ledgerNo": "TER-TRE-0015",
    "oldAssetId": "133516372829432",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "d7fd8773674928c50c11b66d12c636d49bdcc15a8b1c7fbb98e6f63a3439a3f3",
+   "operation": "operations/053475c4-29ae-4391-a543-06c70b2d7105",
+   "newAssetId": "131957621875655"
   },
   "Terrain/tree-oak-dark": {
    "ledgerNo": "TER-TRE-0016",
    "oldAssetId": "90992285422384",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "b355a1119d49f5fb608463481eb22d81161d06bd4762f94dfd9ec8eba9a84ab6",
+   "operation": "operations/99e7577f-0687-414b-81ae-8266ad84be4d",
+   "newAssetId": "95395017216373"
   },
   "Terrain/tree-oak-fall": {
    "ledgerNo": "TER-TRE-0017",
    "oldAssetId": "138847897896917",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "fbf59e9655d87db4bcf3608e2f139dd69776787d79a15d0035e56d592b65c007",
+   "operation": "operations/cb460d20-2a9a-433c-8f20-cf4c319b4ceb",
+   "newAssetId": "135659790717940"
   },
   "Terrain/tree-palmbend": {
    "ledgerNo": "TER-TRE-0018",
    "oldAssetId": "134820854129535",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "565ab969b5d73ed06221d8b2efefd341bd73094eba2b776b51ee8e3949c76835",
+   "operation": "operations/db9f9636-ec91-413d-a92e-554b196245f8",
+   "newAssetId": "88202743955008"
   },
   "Terrain/tree-palmdetailedtall": {
    "ledgerNo": "TER-TRE-0019",
    "oldAssetId": "86981800082376",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "4f87e715713e0eef6ae1f9f52d2c1cd4a326027877e7639cdadfb7716b692c4f",
+   "operation": "operations/93b0e41e-c923-48b5-bb56-d02f4f57137e",
+   "newAssetId": "87835697328503"
   },
   "Terrain/tree-pinedefaulta": {
    "ledgerNo": "TER-TRE-0020",
    "oldAssetId": "96327304419293",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "60d8f352fa3659ed275e06cbddfecf8f92c8effe2977c2f2d7b29b6c9b582e46",
+   "operation": "operations/f4a145fc-946e-4138-b942-cf9bb7a632f5",
+   "newAssetId": "131602477160716"
   },
   "Terrain/tree-pinedefaultb": {
    "ledgerNo": "TER-TRE-0021",
    "oldAssetId": "125129574598518",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "0f5802f0148e3ed7dec10d3ae2c847108b113094b060918dec9b7e6f4e9878f1",
+   "operation": "operations/155060ef-259f-425d-9f8d-43a5eef21593",
+   "newAssetId": "138765220646397"
   },
   "Terrain/tree-pinetalla-detailed": {
    "ledgerNo": "TER-TRE-0022",
    "oldAssetId": "82542864423262",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "a97a6c612791b9a02848036656cd67aa424097f59d148bccef9cca2e3e56eacb",
+   "operation": "operations/80a63c52-bbf9-49e4-bae5-44ccf244f57d",
+   "newAssetId": "127118001789910"
   },
   "Terrain/tree-pinetallb-detailed": {
    "ledgerNo": "TER-TRE-0023",
    "oldAssetId": "73459750634732",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "e8706c31b09d16c2c8bd6e4152dafc19ba227e0df0344f991af831c4b3dc7e3d",
+   "operation": "operations/779f3faa-7d1a-4949-8886-128f8232582f",
+   "newAssetId": "76463780504964"
   },
   "Terrain/tree-pinetallc-detailed": {
    "ledgerNo": "TER-TRE-0024",
    "oldAssetId": "96466635509610",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "c2926e94d78964c49b8f3310d3e6ee625d1f424854f1be1c7072df5bdf7373c1",
+   "operation": "operations/ed84bb03-a864-4118-8822-d97b2261c74d",
+   "newAssetId": "123169365803976"
   },
   "Terrain/tree-pinetalld-detailed": {
    "ledgerNo": "TER-TRE-0025",
    "oldAssetId": "103548587956312",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "7ccac1ad28d6a79740207875be97b1d1fea06e3cb88bb5631da03168b383d8b3",
+   "operation": "operations/924501e4-d402-4ca4-9cf1-210991452ab5",
+   "newAssetId": "93639614240449"
   },
   "Terrain/tree-plateau": {
    "ledgerNo": "TER-TRE-0026",
    "oldAssetId": "110239132919587",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "799780b6119d3d7bd74f6523ea39186b7d2ef67badef5c7c0fb6729595998620",
+   "operation": "operations/959ff1ad-9cab-42b2-ae1e-19e9d9466c9c",
+   "newAssetId": "137671458006901"
   },
   "Terrain/tree-plateau-fall": {
    "ledgerNo": "TER-TRE-0027",
    "oldAssetId": "103196991315175",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "b968da93b274a4a2a2a2be381f7c137fdda8d7eff8508ef4daf7715cbc56d953",
+   "operation": "operations/ba8ea1f3-8078-485a-a51e-84d93b6ebef8",
+   "newAssetId": "107916676215349"
   },
   "Terrain/tree-tall": {
    "ledgerNo": "TER-TRE-0028",
    "oldAssetId": "124183434257801",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "51925d32be7ff8c9680ccc04ce04c5434de56f685e8479eb5cea924acb96dcab",
+   "operation": "operations/96d93385-7aff-47a9-9c2f-d438166f5b48",
+   "newAssetId": "137232729319770"
   },
   "Terrain/tree-tall-fall": {
    "ledgerNo": "TER-TRE-0029",
    "oldAssetId": "126890977082046",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "7c35c10f62d5382f2351b2e488d9c89e9ca2d5d8034738257def5bd873288339",
+   "operation": "operations/885b589f-888e-4e8a-bfcf-e70165d5bc86",
+   "newAssetId": "107480883008208"
   },
   "Terrain/tree-thin": {
    "ledgerNo": "TER-TRE-0030",
    "oldAssetId": "70726739570644",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "af9f334c6ae3a54560341234e573877045f1b0db30adcc2f658b997f71f30468",
+   "operation": "operations/86785d16-16e9-49c1-8879-9c256ad0979b",
+   "newAssetId": "137331382633749"
   },
   "Terrain/tropical-palm-short": {
    "ledgerNo": "TER-TRE-0031",
    "oldAssetId": "96711677676808",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "bc1013aaacca3bdd116ad1cded4f9499f008fe3056e760f3238be05aa21ff9f2",
+   "operation": "operations/a38b6552-2f4d-49c8-bf2f-ec90287904c8",
+   "newAssetId": "106034583847889"
   },
   "Terrain/tropical-palm-tall": {
    "ledgerNo": "TER-TRE-0032",
    "oldAssetId": "111291834802875",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}"
+   "status": "GRANTED",
+   "error": "{\"code\":\"Unknown\",\"message\":\"Failed to parse the uploaded file\",\"details\":[]}",
+   "sha256": "2cbea0f9621cde884c63a7b4ad787bda1d051fa27ef3c66b9f2b65328dc53683",
+   "operation": "operations/038bd5ff-207e-4781-94ed-81192b92bf6b",
+   "newAssetId": "109857479555111"
   },
   "Terrain/veg_alpine_conifer": {
    "ledgerNo": "TER-TRE-0033",
