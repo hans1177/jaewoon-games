@@ -411196,6 +411196,116 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/company-development-roblox-studio-local-play.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-aa3882c2f73afaf91ee72fb3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:a7e33190ce4ea4cc71f97cd01ae19852a99d42de",
+        "qa-auto-source-head:83a373a3af9e9b47f30a608e669fac84619062f0",
+        "qa-auto-source-blob:41c128deae61bf5a7f3f5cc924142aac3e0cf8e3:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-894bb0c7bd38d56384cad415",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:a7e33190ce4ea4cc71f97cd01ae19852a99d42de",
+        "qa-auto-source-head:83a373a3af9e9b47f30a608e669fac84619062f0",
+        "qa-auto-source-blob:3384399f15c7d25d5c325d667ee0f8154ba56763:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-e123551b01cd7340a6f0a594",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/robloxai_asset_orders.mjs",
+        "tools/robloxai_harvest.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:a7e33190ce4ea4cc71f97cd01ae19852a99d42de",
+        "qa-auto-source-head:83a373a3af9e9b47f30a608e669fac84619062f0",
+        "qa-auto-source-blob:840ef971cced5d60a0fb5b44bd15bccd55c40ef3:tools/robloxai_asset_orders.mjs",
+        "qa-auto-source-blob:b8ca9157d199118b0108f52e470b9e329324e9de:tools/robloxai_harvest.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -412650,9 +412760,19 @@
       "createdAt": "2026-12-22T16:50:40.000Z"
     },
     {
+      "runId": "51116443655",
+      "head": "d585f9a71ad68f0672dfb2b7c46f995a5a2f5356",
+      "createdAt": "2026-12-22T16:58:15.000Z"
+    },
+    {
       "runId": "51120480342",
       "head": "73a329277cd6a9f1ed344c0b89c5cc03fc501f25",
       "createdAt": "2026-12-22T17:16:02.000Z"
+    },
+    {
+      "runId": "51122766064",
+      "head": "83a373a3af9e9b47f30a608e669fac84619062f0",
+      "createdAt": "2026-12-22T17:26:21.000Z"
     }
   ]
 }
