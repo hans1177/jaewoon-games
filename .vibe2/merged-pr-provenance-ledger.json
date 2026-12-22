@@ -648965,11 +648965,143 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_b635fddf9f503d7bd36a1470",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20803",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "5342c711843c5b26b77d8c4d55503b6ddb6088e4",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20803,
+        "baseBranch": "main",
+        "headBranch": "claude/robloxai-motions",
+        "baseSha": "5342c711843c5b26b77d8c4d55503b6ddb6088e4",
+        "headSha": "c67cd1bd45c544d11c31646d158c4cbcda204f74",
+        "mergeCommitSha": "86add5e7404c0ed8486c682a081975b7385dd444",
+        "mergedAt": "2026-12-22T16:50:31Z",
+        "authorLogin": "hans1177",
+        "titleHash": "385ccaf82901403f77557ae11ad1e0d3e5283496e3a9d68aabed38507b3b3c8a",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/robloxai-motions",
+        "candidateSha": "c67cd1bd45c544d11c31646d158c4cbcda204f74"
+      },
+      "changeStats": {
+        "changedFileCount": 9,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 665,
+        "deletedLineCount": 279,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-motion-orders.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-03.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-04.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-05.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-06.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-07.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-motion-orders.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-03.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-04.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-05.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-06.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-07.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20803",
+        "merge-commit:86add5e7404c0ed8486c682a081975b7385dd444",
+        "base-main:5342c711843c5b26b77d8c4d55503b6ddb6088e4"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4710
+    "total": 4711
   }
 }
