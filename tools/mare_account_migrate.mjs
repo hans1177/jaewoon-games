@@ -245,7 +245,8 @@ async function apply(state) {
     if (r.status !== 'GRANTED' || !k.startsWith('Audio/')) continue;
     const name = k.slice(6), rec = receipts[name];
     if (!rec) continue;
-    const re = new RegExp('(\\b' + name + '\\s*=\\s*"rbxassetid://)\\d+(")');
+    // 이전 대기로 주석 처리된 줄(-- [계정 이전 대기…] name="…")도 새 ID로 되살린다.
+    const re = new RegExp('(?:--[^\\n]*?)?(\\b' + name + '\\s*=\\s*"rbxassetid://)\\d+(")');
     if (re.test(audioIds)) audioIds = audioIds.replace(re, '$1' + r.newAssetId + '$2');
     rec.previousAccountAssetId ||= rec.assetId;
     rec.assetId = r.newAssetId;
