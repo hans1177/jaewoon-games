@@ -899,6 +899,23 @@ function J.collect(ctx,view)
 		add({key=IronEpisode.id,name=IronEpisode.title,region="europe",category="research",nodes=nodes,
 			complete=ending~=nil,teaser=IronEpisode.teaser,openKind="stockholmIron"})
 	end
+	-- All starting countries have one region-authored livelihood story.
+	-- Only the current server projection supplies activity and learning evidence.
+	local livelihood=view.startingLivelihood
+	if type(livelihood)=="table" and type(livelihood.key)=="string" and type(livelihood.stages)=="table" then
+		local ns={}
+		for i,stage in livelihood.stages do
+			if type(stage.id)~="string" or type(stage.title)~="string" then continue end
+			local n=node(stage.id,i,stage.title,normalPort(ctx,stage.portId),stage.status,stage.goal)
+			n.goal,n.blocked=stage.goal,stage.blocked
+			n.knowledge=stage.cardId
+			n.livelihoodAction=stage.action
+			if stage.status~="clue" then n.recordedNarrative={prose={stage.goal},lines={}} end
+			table.insert(ns,n)
+		end
+		add({key=livelihood.key,name=livelihood.title,region=livelihood.region,category="explore",nodes=ns,
+			teaser=livelihood.teaser,openKind="startingLivelihood"})
+	end
 	-- Some older local activities were only shown in an activity menu. Surface the same
 	-- live server quest in the journal once, without inventing quests or changing a state.
 	local indexed={}
