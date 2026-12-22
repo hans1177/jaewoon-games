@@ -4,6 +4,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 local CM = require(script.Parent:WaitForChild("CommonMotion"))
+local Bestiary = require(script.Parent:WaitForChild("RegionalBestiary"))
 local V = {}
 
 local profiles = {
@@ -51,8 +52,38 @@ local four = {
 	BRHip = "BackLeg_R_Upper", BRKnee = "BackLeg_R_Lower", BRAnkle = "BackLeg_R_Foot",
 }
 
-function V.pick(role, terrain, port, card, danger, wildlife, siteId)
+function V.isNight(clockTime, fallback)
+	local hour=if type(clockTime)=="number" and clockTime>=0 and clockTime<24 then clockTime else fallback or 12
+	return hour>=19 or hour<5
+end
+
+function V.pick(role, terrain, port, card, danger, wildlife, siteId, region, isNight, story)
 	if wildlife then return nil end
+	local named=Bestiary.namedTarget(card,story)
+	if named==nil then
+		local fixed=V.pickFixed(role, terrain, port, card, danger, siteId, isNight)
+		if fixed then return fixed end
+	end
+	-- [지역 맹수·신화 2026-12-23] 고정 전승 의뢰가 아니면 문화권 도감에서 등록 원본이 있는 두목을 고른다.
+	-- 위험 3 이상 의뢰에서만. 뼈대 검증(V.mount)에 실패하면 기존 R15 두목 그대로.
+	if region and (danger or 0) >= 3 then
+		local seed = 0
+		for i = 1, #(port or "") do seed = (seed * 31 + string.byte(port, i)) % 2147483647 end
+		local e = Bestiary.pick(region, terrain, danger, isNight, AssetIds, seed + (danger or 0), card, story)
+		if e then
+			local key = string.match(e.asset, "^Monsters/(.+)$")
+			if key then
+				if not profiles[key] then profiles[key] = { label = e.name, form = e.form, height = e.height } end
+				V.lastBestiary = e
+				return key
+			end
+		end
+	end
+	if named==nil and role == "giant" then return "giant_chief" end
+	return nil
+end
+
+function V.pickFixed(role, terrain, port, card, danger, siteId, isNight)
 	if port == "naples" and card and card.id == "site_pompeii" then return "boss_g16" end
 	if siteId == "zanzibar_mangrove" and port == "zanzibar" and terrain == "swamp" and danger >= 4 then
 		return "boss_g42"
@@ -63,7 +94,8 @@ function V.pick(role, terrain, port, card, danger, wildlife, siteId)
 	if cold and port == "oslo" and (optional or (card and card.id == "relic_thor_hammer")) then return "boss_g27" end
 	if cold and port == "quebec" and optional then return "boss_g32" end
 	-- 구미호(G47): 한국 항구 달밤 전승 조사, 위험 4 이상 선택 의뢰.
-	if optional and danger >= 4 and (port == "incheon" or port == "busan" or port == "hanyang") and terrain ~= "glacier" then
+	if optional and danger >= 4 and isNight==true and (port == "incheon" or port == "busan" or port == "hanyang")
+		and (terrain=="forest" or terrain=="plains" or terrain=="highland") then
 		return "boss_g47"
 	end
 	if optional and danger >= 4 then
@@ -75,7 +107,6 @@ function V.pick(role, terrain, port, card, danger, wildlife, siteId)
 		if danger == 3 then return "skeleton-mage" end
 		if danger == 2 then return "skeleton-warrior" end
 	end
-	if role == "giant" then return "giant_chief" end
 	return nil
 end
 
