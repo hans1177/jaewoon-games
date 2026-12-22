@@ -699,7 +699,6 @@ return {
 	["CardArt/nav_octant"] = 135007852463894,
 	["CardArt/nav_portolan"] = 129475409706317,
 	["CardArt/nav_star_compass"] = 136213780119337,
-	["CardArt/nw_01"] = 110619032052149,
 	["CardArt/nw_02"] = 110201133567476,
 	["CardArt/nw_03"] = 135694153365819,
 	["CardArt/nw_04"] = 103515152838454,

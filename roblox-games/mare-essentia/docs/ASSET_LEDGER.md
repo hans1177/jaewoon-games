@@ -1,8 +1,8 @@
 # 자산 장부 요약 (자동 생성: tools/mare_asset_ledger.py)
 
-- 등록 3466개 · 사용 3452개 · 항구 181곳
-- 처리: CHECK_RUNTIME 919, KEEP_PUBLIC 4, RETIRE 14, REUPLOAD 2529
-- 사용 근거: dynamic 919, name 1086, none 14, port 321, prefix 464, static 662
+- 등록 3466개 · 사용 3451개 · 항구 181곳
+- 처리: CHECK_RUNTIME 919, KEEP_PUBLIC 4, RETIRE 15, REUPLOAD 2528
+- 사용 근거: dynamic 919, name 1085, none 15, port 321, prefix 464, static 662
 
 | 장부번호 | 대분류 | 중분류 | 재등록 | 실행확인 필요 | 공개유지 | 정리(미사용) | 원본없음/검토 |
 |---|---|---|---|---|---|---|---|
@@ -11,7 +11,7 @@
 | CRD-ETC-#### | CardArt | 기타 카드 | 318 | 102 | 0 | 0 | 0 |
 | CRD-EVT-#### | CardArt | 이벤트 카드 | 100 | 0 | 0 | 0 | 0 |
 | CRD-LDR-#### | CardArt | 인물 카드 | 13 | 0 | 0 | 0 | 0 |
-| CRD-REG-#### | CardArt | 지역 카드 | 243 | 0 | 0 | 0 | 0 |
+| CRD-REG-#### | CardArt | 지역 카드 | 242 | 0 | 0 | 1 | 0 |
 | CRD-UI-#### | CardArt | UI 장식 | 116 | 45 | 0 | 0 | 0 |
 | CRD-ZOO-#### | CardArt | 동물 도감 | 44 | 0 | 0 | 0 | 0 |
 | CGO-GEN-#### | Cargo | 일반 | 119 | 54 | 0 | 0 | 0 |
