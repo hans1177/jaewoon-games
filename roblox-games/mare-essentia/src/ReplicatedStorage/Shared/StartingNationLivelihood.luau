@@ -142,6 +142,36 @@ local function stage(id,title,port,goal,done,action,blocked,site,card)
 	return {id=id,title=title,portId=port,goal=goal,status=if done then "done" elseif blocked then "clue" elseif action then "available" else "active",
 		action=if done or blocked then nil else action,blocked=blocked,siteId=site,cardId=card}
 end
+-- Re-observe a known card locally without replacing its first discovery or
+-- awarding the same card twice. A receipt is scoped to one starter story.
+function M.surveySpec(D,state)
+	local def=M.ByNation[state.nationId]
+	local home=startPort(D,state)
+	local localDef=def and home and (if home~=def.port then fallback[home] else def)
+	if not localDef or not state.discovered[localDef.card] then return nil end
+	for _,site in D.Sites.Sites do
+		if site.id==localDef.site and site.portId==home and table.find(site.pool,localDef.card) then
+			return {siteId=site.id,portId=home,cardId=localDef.card}
+		end
+	end
+	return nil
+end
+function M.restoreSurvey(D,state,raw)
+	local spec=M.surveySpec(D,state)
+	if not spec or type(raw)~="table" or raw.siteId~=spec.siteId or raw.portId~=spec.portId
+		or raw.cardId~=spec.cardId or raw.campaignId~=state.campaignId or not int(raw.day,0,state.day)
+		or not D.PortEras.isOpen(spec.portId,state.startYear+math.floor(raw.day/365)) then return nil end
+	return {siteId=spec.siteId,portId=spec.portId,cardId=spec.cardId,campaignId=state.campaignId,day=raw.day}
+end
+function M.recordSurvey(D,state,site,cardId)
+	local spec=M.surveySpec(D,state)
+	if not spec or spec.siteId~=site.id or spec.portId~=state.portId or spec.cardId~=cardId then return false end
+	if M.restoreSurvey(D,state,state.stats.startLivelihoodSurvey) then return false end
+	local row=M.restoreSurvey(D,state,{siteId=site.id,portId=site.portId,cardId=cardId,campaignId=state.campaignId,day=state.day})
+	if not row then return false end
+	state.stats.startLivelihoodSurvey=row
+	return true
+end
 function M.view(D,S,state)
 	local def=M.ByNation[state.nationId]
 	local home=startPort(D,state)
@@ -153,17 +183,19 @@ function M.view(D,S,state)
 	local card=localDef.card
 	local owned=state.discovered[card]==true
 	local origin=state.cardOrigins and state.cardOrigins[card]
-	local exact=owned and origin and origin.portId==home and origin.siteId==localDef.site and origin.method=="explore"
+	local exact=owned and ((origin and origin.portId==home and origin.siteId==localDef.site and origin.method=="explore") or M.restoreSurvey(D,state,state.stats.startLivelihoodSurvey)~=nil)
 	local site
 	for _, candidate in D.Sites.Sites do
 		if candidate.id==localDef.site and candidate.portId==home and table.find(candidate.pool,card) then site=candidate;break end
 	end
 	local name=D.Cards.ById[card] and D.Cards.ById[card].name or card
 	local fieldGoal=if exact then "이 지역에서 실제 관찰한 "..name.." 기록을 확인했다."
-		elseif owned then "이미 보유한 "..name.." 자료를 확인했다. 현지에서 새로 조사했다는 뜻은 아니다."
+		elseif owned then "이미 가진 "..name.." 지식을 현지에서 다시 조사하세요. 카드 보상은 반복되지 않아요."
 		else (site and site.name or "지역 조사").."에서 "..name.." 자료를 찾아보세요."
-	table.insert(stages,stage(id..":field","지역의 단서",home,fieldGoal,owned,if state.portId==home then "field" else "route",
-		if not site then "정확한 현장 경로 준비 중" else nil,localDef.site,if owned then card else nil))
+	local fieldStage=stage(id..":field","지역의 단서",home,fieldGoal,exact==true,if state.portId==home then "field" else "route",
+		if not site then "정확한 현장 경로 준비 중" else nil,localDef.site,if owned then card else nil)
+	fieldStage.resurvey=owned and not exact
+	table.insert(stages,fieldStage)
 	local caught=M.restoreCatch(D,state,state.stats.startLivelihoodCatch)
 	local fishGoal=if caught then string.format("실제 출항지 %s · 도착지 %s · 그물 회수 %d개 (%s).",
 		D.Ports.Ports[caught.from].name,D.Ports.Ports[caught.to].name,caught.quantity,if caught.use=="cargo" then "생선" else "보급품")

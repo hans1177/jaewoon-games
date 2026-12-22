@@ -4735,7 +4735,10 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			elseif action=="field" and selected.portId==here then
 				for _, site in view.sites or {} do
 					if site.id==selected.siteId and site.portId==here then
-						close();H.goAdvice("explore",{siteId=site.id,portId=here});return
+						close()
+						if selected.resurvey and site.livelihoodSurvey and not site.livelihoodSurvey.locked then H.startField(site,nil,nil,nil,"livelihood")
+						else H.goAdvice("explore",{siteId=site.id,portId=here}) end
+						return
 					end
 				end
 			elseif action=="scholar" then
@@ -15382,12 +15385,14 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 	local explicitRoute=storyReturn and not storyReturn.clueStage and not acquisition
 		and special and special.questId==storyReturn.id and special.locked==nil and not special.recordReady
 	local marketSurvey = resurvey == true and not acquisition and not court and not storyReturn and s.marketSurvey
-	if resurvey and (not marketSurvey or marketSurvey.locked) then
-		message, messageOk = (marketSurvey and marketSurvey.locked) or "현재 항구의 조사 가능한 산지를 다시 확인해 주세요", false
+	local livelihoodSurvey = resurvey=="livelihood" and not acquisition and not court and not storyReturn and s.livelihoodSurvey
+	local archiveSurvey=marketSurvey or livelihoodSurvey
+	if resurvey and (not archiveSurvey or archiveSurvey.locked) then
+		message, messageOk = (archiveSurvey and archiveSurvey.locked) or "현재 항구의 조사 가능한 현장을 다시 확인해 주세요", false
 		render()
 		return
 	end
-	if not acquisition and not court and not explicitRoute and not marketSurvey and (not s.unlocked or (s.left or 0) <= 0) then
+	if not acquisition and not court and not explicitRoute and not archiveSurvey and (not s.unlocked or (s.left or 0) <= 0) then
 		message = if (s.left or 0) <= 0 then "이미 조사를 마친 탐험지예요" else string.format("모험 Lv.%d부터 입장할 수 있어요", s.minLevel)
 		messageOk = false
 		render()
@@ -15485,11 +15490,13 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 	local beginResult=if court then call("FieldPracticeBegin",{siteId=s.id,courtSurveyId=court.id})
 		elseif rescue then call("FieldPracticeBegin",{siteId=s.id,warRescueQuestId=rescue.questId})
 		elseif marketSurvey then call("FieldPracticeBegin",{siteId=s.id,marketSurvey=true})
+		elseif livelihoodSurvey then call("FieldPracticeBegin",{siteId=s.id,livelihoodSurvey=true})
 		else call("FieldPracticeBegin",{siteId=s.id,cardAcquisitionId=acquisition and acquisition.id,storyQuestId=exactQuest and exactQuest.id,storyClueId=exactClue and exactClue.id})
 	local fieldRunId = beginResult and beginResult.fieldRunId
 	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
 		and (not rescue or (beginResult.fieldEncounter and beginResult.fieldEncounter.warRescue==rescue.routeId))
 		and (not marketSurvey or (beginResult.fieldEncounter and beginResult.fieldEncounter.marketObservation==marketSurvey.observation))
+		and (not livelihoodSurvey or (beginResult.fieldEncounter and beginResult.fieldEncounter.livelihoodObservation==livelihoodSurvey.observation))
 	if not practiceAllowed then
 		inField = false
 		applyView()
@@ -15506,9 +15513,9 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 	if s.fieldCheckpoint and s.fieldCheckpoint.bossRoom~=(beginResult.fieldEncounter and beginResult.fieldEncounter.bossRoom) then
 		s=table.clone(s); s.fieldCheckpoint=nil
 	end
-	if marketSurvey then
+	if archiveSurvey then
 		s = table.clone(s)
-		s.observableCards, s.fieldStory, s.fieldCheckpoint = {beginResult.fieldEncounter.marketObservation}, nil, nil
+		s.observableCards, s.fieldStory, s.fieldCheckpoint = {if livelihoodSurvey then beginResult.fieldEncounter.livelihoodObservation else beginResult.fieldEncounter.marketObservation}, nil, nil
 	elseif rescue then
 		s=table.clone(s);s.observableCards={};s.fieldStory=nil;s.fieldCheckpoint=nil
 	elseif exactClue then
@@ -15538,7 +15545,7 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 		for i, site in sites do
 			if site.id == s.id then index = i; break end
 		end
-		if index and not returnToStory and not court and not marketSurvey then
+		if index and not returnToStory and not court and not archiveSurvey then
 			for _, direction in { -1, 1 } do
 				local i = index + direction
 				while i >= 1 and i <= #sites do
@@ -15644,7 +15651,7 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = if court or marketSurvey then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+				local settled = if court or archiveSurvey then call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
 					else call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if court then
 					openTab("harbor", nil, nil, "court", true)
@@ -15654,9 +15661,9 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 					task.defer(H.openCardAcquisition,returnToStory.region,returnToStory.node,nil,returnToStory.id)
 					return
 				end
-				if marketSurvey then
+				if archiveSurvey then
 					messageOk = settled ~= nil and settled.ok == true
-					if not messageOk then message = "산지 조사 기록을 확인하지 못했어요." end
+					if not messageOk then message = "현지 조사 기록을 확인하지 못했어요." end
 					render()
 					return
 				end
@@ -15700,7 +15707,7 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
 				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
 				if court then message = "왕궁 의뢰는 완료하지 않았어요. 현장에 다시 입장해 주세요."
-				elseif marketSurvey then message = "산지 조사를 마치지 않았어요. 현장에 다시 입장해 주세요."
+				elseif archiveSurvey then message = "현지 조사를 마치지 않았어요. 현장에 다시 입장해 주세요."
 				elseif s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()

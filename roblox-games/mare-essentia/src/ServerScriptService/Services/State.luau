@@ -850,6 +850,7 @@ return function(D)
 			end
 			if D.Quests.StartingLivelihood then
 				s.stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,s,saved.stats.startLivelihoodCatch)
+				s.stats.startLivelihoodSurvey = D.Quests.StartingLivelihood.restoreSurvey(D,s,saved.stats.startLivelihoodSurvey)
 			end
 			local firstBasicFisherySupplies = saved.stats.firstBasicFisherySupplies
 			if type(firstBasicFisherySupplies) == "number" and firstBasicFisherySupplies >= 1
@@ -1332,7 +1333,10 @@ return function(D)
 		-- The existing DataStore call can yield before writing. Keep the
 		-- captured coin balance, charged receipt, choices, order and ownership together.
 		local stats = table.clone(state.stats)
-		if D.Quests.StartingLivelihood then stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,state,stats.startLivelihoodCatch) end
+		if D.Quests.StartingLivelihood then
+			stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,state,stats.startLivelihoodCatch)
+			stats.startLivelihoodSurvey = D.Quests.StartingLivelihood.restoreSurvey(D,state,stats.startLivelihoodSurvey)
+		end
 		if stats.landHuntReceipts then stats.landHuntReceipts = LandHuntMaterials.restore(D, stats.landHuntReceipts, state.campaignId) end
 		stats.workshopResearchReceipts = WorkshopResearchProof.restore(state, stats.workshopResearchReceipts)
 		if stats.buildProjects then stats.buildProjects = D.PortBuildings.Projects.sanitize(stats.buildProjects) end
