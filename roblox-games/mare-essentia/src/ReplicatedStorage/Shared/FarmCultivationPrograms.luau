@@ -23,9 +23,9 @@ C.orchards = table.freeze({
 		questId = "q_farm_rouen_apple_orchard", requiredDays = 5, outputQty = 2,
 		portId = "rouen", originSite = "norman_orchards", orchard = true,
 		minCareDays = 2, growDays = 8, afterCareDays = 3,
-		siteAsset = "Terrain/field_norman_orchards", siteAssetId = 119849559228229,
-		plantAsset = "Terrain/veg_orchard_apple", plantAssetId = 110510535111612,
-		cargoAsset = "Cargo/apple", cargoAssetId = 101924793949383,
+		siteAsset = "Terrain/field_norman_orchards", siteAssetId = 137952785190610,
+		plantAsset = "Terrain/veg_orchard_apple", plantAssetId = 121274315499023,
+		cargoAsset = "Cargo/apple", cargoAssetId = 101771292357210,
 	}),
 })
 local combined = table.clone(C.portable)

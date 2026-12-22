@@ -31,9 +31,9 @@ local assetIds = require(rs.Shared.AssetIds)
 local sourceKey = "captain_source_spain_v37"
 local registeredId = assetIds["People/" .. sourceKey]
 local softKey = "captain_source_spain_v37_soft_motion"
-local verifiedSoftId = 84348617394471
+local verifiedSoftId = 126144350055639
 -- Coverage is valid only for this exact garment and matching registered footwear.
-if registeredId ~= 123723005584553 then return end
+if registeredId ~= 133172812435358 then return end
 local coveredBodyParts = {
  "UpperTorso", "LowerTorso",
  "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
@@ -41,8 +41,8 @@ local coveredBodyParts = {
  "LeftFoot", "RightFoot",
 }
 local shoeDefinitions = {
- {name = "CaptainLeftShoe", key = "captain_spain_shoe_left", id = 109831222372206},
- {name = "CaptainRightShoe", key = "captain_spain_shoe_right", id = 130753973091970},
+ {name = "CaptainLeftShoe", key = "captain_spain_shoe_left", id = 133247214625661},
+ {name = "CaptainRightShoe", key = "captain_spain_shoe_right", id = 73056076649827},
 }
 local requiredShoePieces = {["Footwear upper"] = true, ["Footwear sole"] = true, ["Woven instep binding"] = true}
 local function readShoes(character)
@@ -102,7 +102,7 @@ local function eligible(character, old)
   and character:GetAttribute("CaptainSevilleV33Pilot") == true
   and character:GetAttribute("MareOfficialRigJoints") == 52
   and old:GetAttribute("CaptainSourceKey") == "captain_source_spain"
-  and old:GetAttribute("RegisteredAssetId") == 97274515899940
+  and old:GetAttribute("RegisteredAssetId") == 124115461340851
 end
 
 -- Both callers have already validated the exact registered parent and its fit.
@@ -450,9 +450,9 @@ end
 -- Reuse the registered Iberia mesh on the existing block head when no native hair was mounted.
 local officialRig = require(rs.Shared.OfficialAdvancedRig)
 local hairProfiles = {
- female = {gender="female", key="hair_iberia_female", asset=76274452894186,
+ female = {gender="female", key="hair_iberia_female", asset=118174031499271,
   meshes={["114271127334171"]=true, ["119440878473437"]=true}, count=2, y=1.05, tint=Color3.fromRGB(72,46,32)},
- male = {gender="male", key="hair_iberia_male", asset=139334056813690,
+ male = {gender="male", key="hair_iberia_male", asset=70663429271190,
   meshes={["104182882972157"]=true}, count=1, y=.90, tint=Color3.fromRGB(57,38,27)},
 }
 local function hairContentId(value)
@@ -574,7 +574,7 @@ local function seatMaleHat(character, old)
  local hat = head and character:FindFirstChild("R15Asset_captain_source_captain_spain_hat_Head")
  if seatedHat and (seatedHat.hat ~= hat or seatedHat.head ~= head) then releaseHat() end
  if seatedHat or not head or not head:IsA("MeshPart") or not hat or not hat:IsA("Model")
-  or assetIds["People/captain_source_captain_spain_hat"] ~= 90453836076661 then return end
+  or assetIds["People/captain_source_captain_spain_hat"] ~= 73408276447487 then return end
  local parts, welds = {}, {}
  local low = math.huge
  for _, part in hat:GetDescendants() do

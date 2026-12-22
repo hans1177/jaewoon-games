@@ -1,0 +1,78 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_steer_wheel",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "steering a ship wheel left and right, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_spyglass",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "raising a spyglass to look at the horizon"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_bow_greet",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a polite 17th century courtly bow with hat in hand"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_wave",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a friendly wave with one hand"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_cheer",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "cheering with both arms raised"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_haggle",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a merchant haggling, gesturing with hands and shaking head"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ }
+]

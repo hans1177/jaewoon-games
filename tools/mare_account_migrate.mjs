@@ -236,13 +236,17 @@ async function apply(state) {
     reg.assets[k].accountMigration = ACCOUNT_LABEL;
     n++;
   }
-  // [카드 원화 보류] 이 계정에 아직 안 올린 카드 원화 줄은 주석 처리 → CardArt 가 분야 색 임시 일러스트로 대체(권한 오류 없음).
-  let held = 0;
-  ids = ids.replace(/^([ \t]*)(\["(CardArt\/[^"]+)"\]\s*=\s*\d+,?)/gm, (line, indent, body, key) => {
-    if (state.assets[key]?.status === 'GRANTED') return line;
-    held++;
-    return indent + '-- [카드 원화 보류: 새 계정 미등록 → 임시 일러스트] ' + body;
-  });
+  // [카드 원화 보류] 이 계정에 아직 안 올린 카드 원화는 AssetIds 번호를 그대로 두고 CardArtHeld.luau 목록에 넣는다
+  // → CardArt 가 분야 색 임시 일러스트로 대체(권한 오류 없음, 등록 기록·테스트 유지). 올려서 반영되면 목록에서 빠진다.
+  const heldKeys = [];
+  for (const mo of ids.matchAll(/\["CardArt\/([^"]+)"\]\s*=\s*\d+/g)) {
+    if (state.assets['CardArt/' + mo[1]]?.status !== 'GRANTED') heldKeys.push(mo[1]);
+  }
+  heldKeys.sort();
+  await fs.writeFile(path.join(GAME, 'src/ReplicatedStorage/Shared/CardArtHeld.luau'),
+    '--!strict\n-- [카드 원화 보류] 새 계정에 아직 안 올린 카드배틀 원화(계정 이전 도구가 생성). AssetIds 번호는 보존하고 화면은 임시 일러스트.\nreturn {\n'
+    + heldKeys.map(k => '\t["' + k + '"] = true,\n').join('') + '}\n');
+  const held = heldKeys.length;
   console.log('MIGRATE_CARDART_HELD=' + held);
   reg.universeId = UNIVERSE_ID;
   await fs.writeFile(REGISTRY, JSON.stringify(reg, null, 2) + '\n');

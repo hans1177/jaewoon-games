@@ -12,7 +12,7 @@ P.teaCardId = "study_canton_tea_sorting_local"
 local specs = table.freeze({
 	[P.cardId] = table.freeze({
 		cardId=P.cardId,portId=P.portId,recipeId=P.recipeId,venueId=P.venueId,input="wool",output="p_cloth_wool",
-		fromYear=1517,receiptPrefix="workshop-london-study-",scholarKey="Town/london_scholar_1",scholarModel=116031712000955,
+		fromYear=1517,receiptPrefix="workshop-london-study-",scholarKey="Town/london_scholar_1",scholarModel=94171489394867,
 	}),
 	[P.dairyCardId] = table.freeze({
 		cardId=P.dairyCardId,portId="amsterdam",recipeId="farm_milk_cheese",venueId="workshop:amsterdam:local_dairy",

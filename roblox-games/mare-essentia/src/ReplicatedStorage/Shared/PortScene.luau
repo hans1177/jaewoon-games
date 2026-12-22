@@ -12723,13 +12723,15 @@ function PortScene.build(info, onFacility)
 					end
 					-- [주민 정면] 대화·장터 주민은 가까운 플레이어를 향해 자연스럽게 돌아선다.
 					-- 이동·일손(농사·대장간·요리)의 본래 진행 방향은 보존하고, 대화 상대가 있으면 더 가까운 손님에게만 인사한다.
-					local nearGuest = flat.Magnitude > 1 and flat.Magnitude < 26
-					local canFaceGuest = w.kind == "talk" or w.kind == "stall" or w.kind == "look" or w.kind == nil
-					if nearGuest and canFaceGuest and (not partner or flat.Magnitude < 12) then
+					-- [2026-12-23 오너 "주민들 주인공한테 무작정 인사하지 마, 이상해"] 아무나 손을 흔들지 않는다.
+					-- 좌판 상인만 아주 가까울 때 가끔 손님을 부르고, 다른 주민은 바로 옆을 지날 때 잠깐 쳐다보기만 한다.
+					local dist = flat.Magnitude
+					if w.kind == "stall" and dist > 1 and dist < 10 and not partner then
 						target, direction = 1, flat
-						if (now + w.phase * 1.7) % 13 < 2.6 then kind = "wave" end
-					elseif nearGuest and (now + w.phase * 1.7) % 13 < 2.6 then
-						kind, target, direction = "wave", 0.85, flat
+						if (now + w.phase * 1.7) % 23 < 1.6 then kind = "wave" end
+					elseif dist > 1 and dist < 6 and (w.kind == "talk" or w.kind == "look" or w.kind == nil)
+						and (now + w.phase * 2.3) % 17 < 2.0 then
+						target, direction = 0.35, flat
 					end
 					-- [주민 시선·몸통 회전] 화면 초당 프레임과 무관한 감속 회전.
 					w.ga = (w.ga or 0) + (target - (w.ga or 0)) * (1 - math.exp(-6 * dt))

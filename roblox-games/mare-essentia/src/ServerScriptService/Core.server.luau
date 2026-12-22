@@ -544,7 +544,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	end
 	-- The regional kit and its optional finish follow the wardrobe, not the portrait.
 	local sevillePilot = sevilleV37RuntimePlace()
-		and D.AssetIds["People/captain_source_spain_v37"] == 123723005584553
+		and D.AssetIds["People/captain_source_spain_v37"] == 133172812435358
 		and nationId == "spain" and nation and state.portId == nation.startPort and not chosenWardrobe
 	local style = D.MareWardrobe.SevilleDoublet
 	character:SetAttribute("CaptainSevilleV33Pilot", if sevillePilot then true else nil)
