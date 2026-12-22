@@ -861,6 +861,10 @@ for _ = 1, 12 do
 			end
 			pending -= 1
 			if item.startup then priorityPending -= 1 end
+			-- [진단] 전체 로딩이 느린지 멈췄는지 Studio 검사에서 볼 수 있게 진행 수를 남긴다(25개마다·마지막).
+			if pending % 25 == 0 or pending < 5 then
+				ReplicatedStorage:SetAttribute("MareAssetsProgress", string.format("%d/%d fail=%d pending=%d t=%.0f", loaded, #queue, failed, pending, os.clock() - loadStarted))
+			end
 			if item.kind == "People" and item.name == OfficialAdvancedRig.modelName
 				and ReplicatedStorage:GetAttribute("MareOfficialRigState") == "PENDING" then
 				ReplicatedStorage:SetAttribute("MareOfficialRigState", "LOAD_FAILED")

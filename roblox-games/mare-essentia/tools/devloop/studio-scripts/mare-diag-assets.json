@@ -233,7 +233,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local out={} for _,k in ipairs({'MareAssetsSettled','MareAssetsReady','MareOfficialRigState','MareBlockRigState','MareR15WearablesState','MareModelAuditState','MareModelAuditTotals','MareOutfitMaterialAuditState'}) do local v=RS:GetAttribute(k) table.insert(out,k..'='..string.sub(tostring(v),1,220)) end local c=game.Players.LocalPlayer.Character table.insert(out,'char='..tostring(c~=nil)..' portrait='..tostring(c and c:GetAttribute('CaptainPortrait'))..' outfit='..tostring(c and c:FindFirstChild('CaptainOutfit')~=nil)) local ps=workspace:FindFirstChild('PortScene',true) table.insert(out,'portScene='..tostring(ps~=nil)..' parts='..tostring(ps and #ps:GetDescendants())) return 'DIAG '..table.concat(out,' | ')"
+  "code": "local RS=game:GetService('ReplicatedStorage') local out={} for _,k in ipairs({'MareAssetsProgress','MareAssetsSettled','MareAssetsReady','MareOfficialRigState','MareBlockRigState','MareR15WearablesState','MareModelAuditState','MareModelAuditTotals','MareOutfitMaterialAuditState'}) do local v=RS:GetAttribute(k) table.insert(out,k..'='..string.sub(tostring(v),1,220)) end local c=game.Players.LocalPlayer.Character table.insert(out,'char='..tostring(c~=nil)..' portrait='..tostring(c and c:GetAttribute('CaptainPortrait'))..' outfit='..tostring(c and c:FindFirstChild('CaptainOutfit')~=nil)) local ps=workspace:FindFirstChild('PortScene',true) table.insert(out,'portScene='..tostring(ps~=nil)..' parts='..tostring(ps and #ps:GetDescendants())) return 'DIAG '..table.concat(out,' | ')"
  },
  {
   "type": "wait",
@@ -242,7 +242,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local out={} for _,k in ipairs({'MareAssetsSettled','MareAssetsReady','MareOfficialRigState','MareBlockRigState','MareR15WearablesState','MareModelAuditState','MareModelAuditTotals','MareOutfitMaterialAuditState'}) do local v=RS:GetAttribute(k) table.insert(out,k..'='..string.sub(tostring(v),1,220)) end local c=game.Players.LocalPlayer.Character table.insert(out,'char='..tostring(c~=nil)..' portrait='..tostring(c and c:GetAttribute('CaptainPortrait'))..' outfit='..tostring(c and c:FindFirstChild('CaptainOutfit')~=nil)) local ps=workspace:FindFirstChild('PortScene',true) table.insert(out,'portScene='..tostring(ps~=nil)..' parts='..tostring(ps and #ps:GetDescendants())) return 'DIAG '..table.concat(out,' | ')"
+  "code": "local RS=game:GetService('ReplicatedStorage') local out={} for _,k in ipairs({'MareAssetsProgress','MareAssetsSettled','MareAssetsReady','MareOfficialRigState','MareBlockRigState','MareR15WearablesState','MareModelAuditState','MareModelAuditTotals','MareOutfitMaterialAuditState'}) do local v=RS:GetAttribute(k) table.insert(out,k..'='..string.sub(tostring(v),1,220)) end local c=game.Players.LocalPlayer.Character table.insert(out,'char='..tostring(c~=nil)..' portrait='..tostring(c and c:GetAttribute('CaptainPortrait'))..' outfit='..tostring(c and c:FindFirstChild('CaptainOutfit')~=nil)) local ps=workspace:FindFirstChild('PortScene',true) table.insert(out,'portScene='..tostring(ps~=nil)..' parts='..tostring(ps and #ps:GetDescendants())) return 'DIAG '..table.concat(out,' | ')"
  },
  {
   "type": "capture",
