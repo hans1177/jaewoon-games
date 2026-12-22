@@ -29,6 +29,9 @@ try:
 except ImportError:
     vibe_gemini = None
 TUNED = ROOT / "vibe_tuned" / "animal.json"
+TUNED_BUILDING = ROOT / "vibe_tuned" / "building.json"
+BUILDING_KEYS = ("pitch", "over", "lift")
+BUILDING_SAMPLES = ("house_2", "bld_chapel", "bld_market_stalls")   # 문화권 하나의 수치가 모든 건물에 쓰이므로 세 종류 평균으로 본다
 MIN_GAIN = 1.5
 STEP_LIMIT = 0.25
 # tunable shape numbers per body plan (colours and identity are never touched)
@@ -87,6 +90,83 @@ def base_numbers(blender, species, tmp):
     return json.loads(line[6:]) if line else {}
 
 
+def tune_buildings(a):
+    """문화권(group)별 지붕 경사·처마 길이·들림을 세 종류 건물 평균 픽셀 점수로 조정한다(AI 없음, 같은 가드)."""
+    tuned = json.loads(TUNED_BUILDING.read_text()) if TUNED_BUILDING.exists() else {}
+    probe = ("import sys,json,os;os.environ['VIBE_TUNE_BASE']='1';sys.argv=['x'];sys.path.insert(0,%r);"
+             "import vibe_town_building as b;print('PROBE='+json.dumps({g:{k:s[k] for k in %r if isinstance(s.get(k),(int,float))} for g,s in b.STYLE.items()}))"
+             ) % (str(ROOT), BUILDING_KEYS)
+    r = subprocess.run([a.blender, "-b", "--factory-startup", "--python-expr", probe], capture_output=True, text=True, timeout=300)
+    line = next((l for l in r.stdout.splitlines() if l.startswith("PROBE=")), None)
+    if not line:
+        print("VIBE_TUNER=" + json.dumps([{"generator": "building", "result": "PROBE_FAILED"}]))
+        return
+    bases = json.loads(line[6:])
+    groups = [g for g in (a.species.split(",") if a.species else sorted(bases)) if g in bases]
+    if a.auto:
+        import datetime
+        day = datetime.date.today().toordinal()
+        pool = sorted(bases)
+        groups = [pool[(day * a.auto + i) % len(pool)] for i in range(min(a.auto, len(pool)))]
+
+    def shot(group, params, out):
+        scores, pngs = [], []
+        for kind in BUILDING_SAMPLES:
+            env = dict(os.environ, VIBE_PREVIEW_ALPHA="1", VIBE_TUNE=json.dumps({group: params}))
+            r = subprocess.run([a.blender, "-b", "--factory-startup", "--python", str(ROOT / "vibe_town_building.py"), "--",
+                                "--asset", f"{group}_{kind}", "--out", str(out), "--preview"], capture_output=True, text=True,
+                               env=env, timeout=900)
+            line = next((l for l in r.stdout.splitlines() if l.startswith("VIBE_TOWN=")), None)
+            png = out / f"{group}_{kind}.png"
+            if not line or json.loads(line.split("=", 1)[1]).get("problems") or not png.exists():
+                return None, None
+            pngs.append(png)
+        return pngs, None
+
+    summary = []
+    for group in groups:
+        base = bases[group]
+        keys = [k for k in BUILDING_KEYS if base.get(k)]
+        if not keys:
+            summary.append({"generator": "building", "group": group, "result": "NO_TUNABLE"})
+            continue
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            current = dict(tuned.get(group, {}).get("params", {}))
+            pngs, _ = shot(group, current, td / "base")
+            res0 = [score(p) for p in pngs] if pngs else []
+            if not res0 or any(not x or x.get("empty") for x in res0):
+                summary.append({"generator": "building", "group": group, "result": "BASE_FAILED"})
+                continue
+            start = best_score = round(sum(x["score"] for x in res0) / len(res0), 1)
+            best_params, best_pngs = current, pngs
+            rng = random.Random(f"building:{group}:{tuned.get(group, {}).get('round', 0)}")
+            for t in range(a.trials):
+                trial = dict(best_params)
+                for k in rng.sample(keys, k=min(len(keys), 1 + (t % 2))):
+                    val = trial.get(k, base[k]) * (1 + rng.choice((-1, 1)) * rng.uniform(0.06, 0.15))
+                    lo, hi = base[k] * (1 - STEP_LIMIT), base[k] * (1 + STEP_LIMIT)
+                    trial[k] = round(min(max(val, min(lo, hi)), max(lo, hi)), 4)
+                tp, _ = shot(group, trial, td / f"t{t}")
+                if not tp:
+                    continue
+                res = [score(p, q) for p, q in zip(tp, best_pngs)]
+                if any(not x or x.get("empty") for x in res):
+                    continue
+                avg = sum(x["score"] for x in res) / len(res)
+                if (avg >= best_score + MIN_GAIN and all(x.get("darkening", 0) < 0.15 and x.get("detailDrop", 0) < 0.08 for x in res)):
+                    best_score, best_params, best_pngs = round(avg, 1), trial, tp
+            prev = tuned.get(group, {})
+            tuned[group] = {"params": best_params, "score": best_score, "round": prev.get("round", 0) + 1,
+                            "samples": list(BUILDING_SAMPLES),
+                            "history": (prev.get("history", []) + [{"before": start, "after": best_score}])[-10:]}
+            summary.append({"generator": "building", "group": group, "before": start, "after": best_score,
+                            "gain": round(best_score - start, 1), "params": best_params})
+    TUNED_BUILDING.parent.mkdir(parents=True, exist_ok=True)
+    TUNED_BUILDING.write_text(json.dumps(tuned, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+    print("VIBE_TUNER=" + json.dumps(summary, ensure_ascii=False))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--blender", required=True)
@@ -94,7 +174,10 @@ def main():
     ap.add_argument("--auto", type=int, default=0, help="생성기 표에서 날짜 순환으로 N종 자동 선택")
     ap.add_argument("--trials", type=int, default=6)
     ap.add_argument("--gemini", action="store_true", help="무료 Gemini 인식 점수·방향 사용(키 없으면 자동 생략)")
+    ap.add_argument("--generator", choices=("animal", "building"), default="animal")
     a = ap.parse_args()
+    if a.generator == "building":
+        return tune_buildings(a)
     tuned = json.loads(TUNED.read_text()) if TUNED.exists() else {}
     if a.auto:
         import datetime

@@ -16,6 +16,7 @@ Pivot at ground centre, front -Y in Blender (-Z after glTF export), <= 3,000 tri
 import argparse
 import json
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -59,6 +60,28 @@ SWATCH = {"dark": (34, 30, 28), "glass": (60, 78, 96), "white": (240, 238, 232),
           "plaster": (250, 248, 240)}
 SW_KEYS = list(SWATCH)
 
+
+# 바이브 튜너(tools/vibe_tuner.py --generator building)가 찾은 문화권별 형태 수치(지붕 경사·처마 길이·처마 들림)만 덮어쓴다.
+# 색과 지붕 형식·정체성 플래그는 절대 바꾸지 않는다. VIBE_TUNE={"west": {...}} 는 튜너 시험용.
+TUNABLE = ("pitch", "over", "lift")
+
+
+def _apply_tune():
+    if os.environ.get("VIBE_TUNE_BASE"):   # 튜너가 손으로 쓴 원래 수치를 읽을 때
+        return
+    path = Path(__file__).resolve().parent / "vibe_tuned" / "building.json"
+    try:
+        tuned = json.loads(path.read_text()) if path.exists() else {}
+        trial = json.loads(os.environ.get("VIBE_TUNE") or "{}")
+    except ValueError:
+        return
+    for group, st in STYLE.items():
+        for k, v in {**tuned.get(group, {}).get("params", {}), **(trial.get(group) or {})}.items():
+            if k in TUNABLE and isinstance(v, (int, float)) and isinstance(st.get(k), (int, float)):
+                st[k] = float(v)
+
+
+_apply_tune()
 
 def tile_uv(mat, u, v):
     cx, cy = TILES[mat]
@@ -672,6 +695,7 @@ def preview(path, ob):
     scene.cycles.samples = 24
     scene.view_settings.view_transform = "AgX"
     scene.render.resolution_x, scene.render.resolution_y = 640, 480
+    scene.render.film_transparent = bool(os.environ.get("VIBE_PREVIEW_ALPHA"))  # 튜너 점수용 투명 배경
     dims = ob.dimensions
     L = max(dims) * 1.15
     centre = Vector((0, 0, dims.z * 0.42))

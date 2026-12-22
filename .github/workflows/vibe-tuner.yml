@@ -35,6 +35,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools/vibe_animal.py
+            tools/vibe_town_building.py
+            tools/vibe_town_prop.py
             tools/vibe_tuner.py
             tools/vibe_object_score.py
             tools/vibe_gemini.py
@@ -75,6 +77,10 @@ jobs:
           sp="${{ inputs.species }}"
           if [[ -n "$sp" ]]; then sel=(--species "$sp"); else sel=(--auto "${{ inputs.auto || '4' }}"); fi
           python3 tools/vibe_tuner.py --blender "$VIBE_BLENDER_BINARY" "${sel[@]}" --trials "${{ inputs.trials || '6' }}" --gemini | tee -a "$GITHUB_STEP_SUMMARY"
+          # 건물: 문화권 6개 중 2개씩 날짜 순환(지붕 경사·처마). 종을 지정한 수동 실행에서는 건너뛴다.
+          if [[ -z "$sp" ]]; then
+            python3 tools/vibe_tuner.py --generator building --blender "$VIBE_BLENDER_BINARY" --auto 2 --trials 4 | tee -a "$GITHUB_STEP_SUMMARY" || echo "VIBE_TUNER_BUILDING_FAILED"
+          fi
       - name: App token
         id: app
         continue-on-error: true
@@ -92,12 +98,16 @@ jobs:
           set -euo pipefail
           if [ -z "$(git status --porcelain -- tools/vibe_tuned)" ]; then echo "VIBE_TUNER_NO_CHANGE"; exit 0; fi
           branch="claude/vibe-tuner-${GITHUB_RUN_ID}"
-          path=tools/vibe_tuned/animal.json
           head=$(git rev-parse HEAD)
-          blob=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" -f encoding=base64 -f content="$(base64 -w0 "$path")" --jq .sha)
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
-          newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" -f base_tree="$tree" -f "tree[][path]=$path" -f "tree[][mode]=100644" -f "tree[][type]=blob" -f "tree[][sha]=$blob" --jq .sha)
+          entries=()
+          for path in tools/vibe_tuned/animal.json tools/vibe_tuned/building.json; do
+            [ -f "$path" ] && [ -n "$(git status --porcelain -- "$path")" ] || continue
+            blob=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" -f encoding=base64 -f content="$(base64 -w0 "$path")" --jq .sha)
+            entries+=(-f "tree[][path]=$path" -f "tree[][mode]=100644" -f "tree[][type]=blob" -f "tree[][sha]=$blob")
+          done
+          newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" -f base_tree="$tree" "${entries[@]}" --jq .sha)
           commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Vibe tuner: pixel-score parameter tuning (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
-          printf '## 요약\n바이브 자율 튜닝(AI 없음): 픽셀 점수가 오른 수치만 tools/vibe_tuned/animal.json 에 반영.\n\n## 기준\n- main: %s\n- finalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 생성기 자체 QA 통과 + 점수 상승 + 어두워짐·세부 손실 가드\n\n## 미검증\n- Studio\n' "$head" > "$RUNNER_TEMP/body.md"
+          printf '## 요약\n바이브 자율 튜닝(AI 없음): 픽셀 점수가 오른 수치만 tools/vibe_tuned/animal.json·building.json 에 반영.\n\n## 기준\n- main: %s\n- finalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 생성기 자체 QA 통과 + 점수 상승 + 어두워짐·세부 손실 가드\n\n## 미검증\n- Studio\n' "$head" > "$RUNNER_TEMP/body.md"
           gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "Vibe tuner: 자율 튜닝 수치 (run ${GITHUB_RUN_ID})" --body-file "$RUNNER_TEMP/body.md"
