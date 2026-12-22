@@ -11,6 +11,9 @@
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import zlib from 'node:zlib';
+import os from 'node:os';
+import {execFileSync} from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const GAME = path.join(ROOT, 'roblox-games/mare-essentia');
@@ -59,11 +62,59 @@ const readJson = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 
 let saving = Promise.resolve();   // 동시 업로드여도 기록 파일은 한 번에 하나씩 쓴다
 const save = st => (saving = saving.then(() => fs.writeFile(STATE, JSON.stringify(st, null, 1) + '\n')));
 
+
+// [업로드 준비] 예전 업로드 도구가 하던 정규화만 한다(형태·텍스처 불변).
+//  - GLB: Roblox가 읽지 못하는 KHR_materials_unlit·KHR_texture_transform 확장 표시만 제거
+//  - .glb.gz: 압축 해제
+//  - 로블록스 공식 참고 원본(https://...zip#member): 내려받아 해당 파일만 꺼냄(원본 보관 해시가 있으면 확인)
+const zipCache = new Map();
+async function sourceBytes(row) {
+  const src = row.source;
+  if (/^https:\/\//.test(src)) {
+    const [url, member] = src.split('#');
+    let file = url;
+    if (!zipCache.has(url)) {
+      const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mare-src-'));
+      const out = path.join(dir, path.basename(new URL(url).pathname));
+      execFileSync('curl', ['-fsSL', '--retry', '3', '-o', out, url]);
+      zipCache.set(url, {dir, out});
+    }
+    const {dir, out} = zipCache.get(url);
+    if (!member) return {bytes: await fs.readFile(out), name: path.basename(out)};
+    execFileSync('unzip', ['-o', '-q', out, member, '-d', dir]);
+    return {bytes: await fs.readFile(path.join(dir, member)), name: path.basename(member)};
+  }
+  let bytes = await fs.readFile(path.join(ROOT, src));
+  let name = path.basename(src);
+  if (name.endsWith('.gz')) { bytes = zlib.gunzipSync(bytes); name = name.slice(0, -3); }
+  return {bytes, name};
+}
+function cleanGlb(bytes) {
+  if (bytes.subarray(0, 4).toString() !== 'glTF') return bytes;
+  const jsonLen = bytes.readUInt32LE(12);
+  const gltf = JSON.parse(bytes.subarray(20, 20 + jsonLen).toString('utf8'));
+  const drop = new Set(['KHR_materials_unlit', 'KHR_texture_transform']);
+  const used = gltf.extensionsUsed || [];
+  if (!used.some(e => drop.has(e))) return bytes;
+  const strip = o => { if (o && typeof o === 'object') { if (o.extensions) { for (const e of drop) delete o.extensions[e]; if (!Object.keys(o.extensions).length) delete o.extensions; } for (const v of Object.values(o)) strip(v); } };
+  strip(gltf.materials);
+  gltf.extensionsUsed = used.filter(e => !drop.has(e)); if (!gltf.extensionsUsed.length) delete gltf.extensionsUsed;
+  if (gltf.extensionsRequired) { gltf.extensionsRequired = gltf.extensionsRequired.filter(e => !drop.has(e)); if (!gltf.extensionsRequired.length) delete gltf.extensionsRequired; }
+  const json = Buffer.from(JSON.stringify(gltf), 'utf8');
+  const padded = Buffer.concat([json, Buffer.alloc((4 - json.length % 4) % 4, 0x20)]);
+  const rest = bytes.subarray(20 + jsonLen);
+  const head = Buffer.alloc(20);
+  head.write('glTF', 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + padded.length + rest.length, 8);
+  head.writeUInt32LE(padded.length, 12); head.writeUInt32LE(0x4E4F534A, 16);
+  return Buffer.concat([head, padded, rest]);
+}
+
 async function upload(row, state, creator) {
-  const file = path.join(ROOT, row.source);
-  const ext = path.extname(file).toLowerCase();
-  const bytes = await fs.readFile(file);
-  const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+  const src = await sourceBytes(row);
+  const ext = path.extname(src.name).toLowerCase();
+  const sha = crypto.createHash('sha256').update(src.bytes).digest('hex');
+  const bytes = ext === '.glb' ? cleanGlb(src.bytes) : src.bytes;
+  const file = src.name;
   const rec = state.assets[row.key] ||= {ledgerNo: row.ledgerNo, oldAssetId: row.oldAssetId, sha256: sha, status: 'PENDING'};
   if (rec.status === 'DONE' || rec.status === 'GRANTED') return rec;
   if (rec.sha256 !== sha) Object.assign(rec, {sha256: sha, status: 'PENDING', operation: null});
