@@ -6763,14 +6763,16 @@
   "CardArt/ui_board_east_asia": {
    "ledgerNo": "CRD-UI-0006",
    "oldAssetId": "72509236093712",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "71793270629980",
+   "recoveredFromLog": "run 50996824052"
   },
   "CardArt/ui_board_europe": {
    "ledgerNo": "CRD-UI-0007",
    "oldAssetId": "137282740643485",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "135268005668206",
+   "recoveredFromLog": "run 50996824052"
   },
   "CardArt/ui_button_grey": {
    "ledgerNo": "CRD-UI-0014",
@@ -8655,20 +8657,23 @@
   "CardArt/zoo_sea_cucumber": {
    "ledgerNo": "CRD-ZOO-0036",
    "oldAssetId": "111414559168803",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "72943182656951",
+   "recoveredFromLog": "run 50996824052"
   },
   "CardArt/zoo_sea_lion": {
    "ledgerNo": "CRD-ZOO-0037",
    "oldAssetId": "85235445518806",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "140664113064788",
+   "recoveredFromLog": "run 50996824052"
   },
   "CardArt/zoo_sea_snake": {
    "ledgerNo": "CRD-ZOO-0038",
    "oldAssetId": "82009874844571",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "76345312193019",
+   "recoveredFromLog": "run 50996824052"
   },
   "CardArt/zoo_tern": {
    "ledgerNo": "CRD-ZOO-0043",
@@ -11553,26 +11558,30 @@
   "Menu/chart_port": {
    "ledgerNo": "MNU-GEN-0022",
    "oldAssetId": "106072729052968",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "95428477450414",
+   "recoveredFromLog": "run 50996824052"
   },
   "Menu/chart_wonder": {
    "ledgerNo": "MNU-GEN-0023",
    "oldAssetId": "122139644594574",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "131379123002427",
+   "recoveredFromLog": "run 50996824052"
   },
   "Menu/chart_wonder_pin": {
    "ledgerNo": "MNU-GEN-0024",
    "oldAssetId": "118111665196672",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "86494344697872",
+   "recoveredFromLog": "run 50996824052"
   },
   "Menu/chart_world": {
    "ledgerNo": "MNU-GEN-0025",
    "oldAssetId": "106815716400568",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "107975398790072",
+   "recoveredFromLog": "run 50996824052"
   },
   "Menu/field_attack": {
    "ledgerNo": "MNU-GEN-0030",
@@ -11786,25 +11795,27 @@
    "ledgerNo": "MON-ETC-0005",
    "oldAssetId": "81223829522355",
    "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/modeling/skinned-meshes/Creat"
+   "error": "Command failed: unzip -o -q /tmp/mare-src-BA8udH/CreatureModel.fbx CreatureModel.fbx -d /tmp/mare-src-BA8udH"
   },
   "Monsters/official_fish_person_fish_person_252444db": {
    "ledgerNo": "MON-ETC-0006",
    "oldAssetId": "102052139884457",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/avatar/dynamic-heads/referenc"
+   "status": "GRANTED",
+   "newAssetId": "128303385803713",
+   "recoveredFromLog": "run 50996824052"
   },
   "Monsters/official_goblin_goblincharacter_4bb1ffc2": {
    "ledgerNo": "MON-ETC-0007",
    "oldAssetId": "90248281616254",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/avatar/dynamic-heads/referenc"
+   "status": "GRANTED",
+   "newAssetId": "130309702214843",
+   "recoveredFromLog": "run 50996824052"
   },
   "Monsters/official_shoebot_shoebot_base_model_558efbb7": {
    "ledgerNo": "MON-ETC-0008",
    "oldAssetId": "125015157662402",
    "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/modeling/meshes/reference-fil"
+   "error": "Command failed: unzip -o -q /tmp/mare-src-tnYOjk/shoebot-base-model.fbx shoebot-base-model.fbx -d /tmp/mare-src-tnYOjk"
   },
   "Monsters/boss_g42": {
    "ledgerNo": "MON-BOS-0004",
@@ -12471,8 +12482,9 @@
   "Naval/galleon-silhouette-v1": {
    "ledgerNo": "NAV-GEN-0079",
    "oldAssetId": "76638891176764",
-   "status": "FAILED",
-   "error": "UNSUPPORTED_EXT:.gz"
+   "status": "GRANTED",
+   "newAssetId": "71181938232470",
+   "recoveredFromLog": "run 50996824052"
   },
   "Naval/flag-pirate-high": {
    "ledgerNo": "NAV-GEN-0072",
@@ -12661,8 +12673,9 @@
   "Naval/manila_galleon-silhouette-v1": {
    "ledgerNo": "NAV-GEN-0103",
    "oldAssetId": "104801510837440",
-   "status": "FAILED",
-   "error": "UNSUPPORTED_EXT:.gz"
+   "status": "GRANTED",
+   "newAssetId": "126634765949048",
+   "recoveredFromLog": "run 50996824052"
   },
   "Naval/kobaya-v5": {
    "ledgerNo": "NAV-GEN-0095",
@@ -14321,8 +14334,9 @@
   "Naval/sea_swahili_near": {
    "ledgerNo": "NAV-GEN-0306",
    "oldAssetId": "118426103812929",
-   "status": "FAILED",
-   "error": "{\"code\":\"Unknown\",\"message\":\"Unknown Error\",\"details\":[]}"
+   "status": "GRANTED",
+   "newAssetId": "119189110255148",
+   "recoveredFromLog": "run 50996824052"
   },
   "Naval/sea_swahili_mid": {
    "ledgerNo": "NAV-GEN-0305",
@@ -16487,326 +16501,380 @@
   "People/official_caging_examples_jumpsuit_5b417f5c": {
    "ledgerNo": "PPL-ACC-0080",
    "oldAssetId": "95480197010051",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/C"
+   "status": "GRANTED",
+   "newAssetId": "125285903929366",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_caging_examples_lcl_skirt_dressevening_002_3be16907": {
    "ledgerNo": "PPL-CLO-0003",
    "oldAssetId": "136405327123102",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/C"
+   "status": "GRANTED",
+   "newAssetId": "75797877158707",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_caging_examples_shirtwithshoulderpads_01ed98db": {
    "ledgerNo": "PPL-CLO-0004",
    "oldAssetId": "112533046281542",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/C"
+   "status": "GRANTED",
+   "newAssetId": "114099701739167",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_caging_examples_tshirt_710c6ec0": {
    "ledgerNo": "PPL-CLO-0005",
    "oldAssetId": "70752664993618",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/C"
+   "status": "GRANTED",
+   "newAssetId": "117899301570077",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_jacket_hoodie_001_45068cd6": {
    "ledgerNo": "PPL-CLO-0006",
    "oldAssetId": "138266272522371",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "137311344819043",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_pants_female_jeans_001_aed116bf": {
    "ledgerNo": "PPL-CLO-0007",
    "oldAssetId": "86157838436076",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "113493021588538",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_shirt_longsleeve_flann_903cb9ac": {
    "ledgerNo": "PPL-CLO-0008",
    "oldAssetId": "140137305281677",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "91850806982031",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_shoes_skate_001_6a5e86a4": {
    "ledgerNo": "PPL-CLO-0009",
    "oldAssetId": "71148382857417",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "110271644032024",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_shorts_cargo_001_99269945": {
    "ledgerNo": "PPL-CLO-0011",
    "oldAssetId": "81383225225933",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "101967667912795",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_shorts_female_jeans_00_a45539c2": {
    "ledgerNo": "PPL-CLO-0012",
    "oldAssetId": "87494732995093",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "117216563880715",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_skirt_tennis_001_9e6aa3c6": {
    "ledgerNo": "PPL-CLO-0013",
    "oldAssetId": "114182798818621",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "104348951529594",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_tshirt_armyprint_001_4e6bf6af": {
    "ledgerNo": "PPL-CLO-0014",
    "oldAssetId": "137542132399608",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "99210906216284",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_tshirt_longsleeve_ragl_f931e8d3": {
    "ledgerNo": "PPL-CLO-0015",
    "oldAssetId": "95772836384703",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "77680779644376",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_lcl_tshirt_tyedye_001_4bd1d34a": {
    "ledgerNo": "PPL-CLO-0016",
    "oldAssetId": "81681058914085",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "107202586383622",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_clothing_examples_pants_cargopants_001_62529a20": {
    "ledgerNo": "PPL-CLO-0017",
    "oldAssetId": "123285526727327",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/accessories/reference-files/A"
+   "status": "GRANTED",
+   "newAssetId": "123208361341843",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_acc_5d625129": {
    "ledgerNo": "PPL-ACC-0082",
    "oldAssetId": "75329612052106",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "138594416484303",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_eyebrows_78858fc6": {
    "ledgerNo": "PPL-ACC-0083",
    "oldAssetId": "82917496661726",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "95928714407060",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_eyebrows_b5f47efd": {
    "ledgerNo": "PPL-ACC-0084",
    "oldAssetId": "83537753775538",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "90918886628019",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_eyelashes_5766b54e": {
    "ledgerNo": "PPL-ACC-0085",
    "oldAssetId": "99968065496403",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "119583453373409",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_eyelashes_92c4b13b": {
    "ledgerNo": "PPL-ACC-0086",
    "oldAssetId": "129061943239816",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "93695122638194",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_onlybody_16242df3": {
    "ledgerNo": "PPL-RIG-0020",
    "oldAssetId": "129761904154487",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "96051251082167",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_onlybody_8321d74c": {
    "ledgerNo": "PPL-RIG-0021",
    "oldAssetId": "96268467715761",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "100071102853994",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_pants_87d69ebc": {
    "ledgerNo": "PPL-CLO-0018",
    "oldAssetId": "129390580148375",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "90198909775896",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_pants_d30b664c": {
    "ledgerNo": "PPL-CLO-0019",
    "oldAssetId": "79108750298097",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "116355114674649",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__15d093fb": {
    "ledgerNo": "PPL-RIG-0022",
    "oldAssetId": "102577387314627",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "95960791956922",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__1a0b5cb7": {
    "ledgerNo": "PPL-RIG-0023",
    "oldAssetId": "130228271803926",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "96323002621422",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__45c8ae5a": {
    "ledgerNo": "PPL-RIG-0024",
    "oldAssetId": "73123662780681",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "106716966854180",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__60c8f75a": {
    "ledgerNo": "PPL-RIG-0025",
    "oldAssetId": "106168394420982",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "92998801672633",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__72c770e8": {
    "ledgerNo": "PPL-RIG-0026",
    "oldAssetId": "120148056839148",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "126424652772652",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__8f7b9fbd": {
    "ledgerNo": "PPL-RIG-0027",
    "oldAssetId": "103808767702719",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "78079474561944",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__9c82c0c6": {
    "ledgerNo": "PPL-RIG-0028",
    "oldAssetId": "76362230760716",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "97002848725283",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__bcde0f2d": {
    "ledgerNo": "PPL-RIG-0029",
    "oldAssetId": "135176793146672",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "89082976803795",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__dc249b39": {
    "ledgerNo": "PPL-RIG-0030",
    "oldAssetId": "113520149377431",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "70620712718062",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc__ea09fba0": {
    "ledgerNo": "PPL-RIG-0031",
    "oldAssetId": "96165932898784",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "73890536151890",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_rigidacc_a1f2fb23": {
    "ledgerNo": "PPL-RIG-0032",
    "oldAssetId": "138880128353141",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "123195853735395",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_shirt_cd0b074d": {
    "ledgerNo": "PPL-CLO-0021",
    "oldAssetId": "135328293588778",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "80405297327615",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_shoes_aadc0b47": {
    "ledgerNo": "PPL-CLO-0022",
    "oldAssetId": "127633148151773",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "99706389208319",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_shoes_d06422b7": {
    "ledgerNo": "PPL-CLO-0023",
    "oldAssetId": "102072764297828",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "134013170372407",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_withcloth_805cdc73": {
    "ledgerNo": "PPL-CLO-0024",
    "oldAssetId": "123486024160929",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "139490473623224",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_nature_archer_naturearchergirl_withcloth_acf88172": {
    "ledgerNo": "PPL-CLO-0025",
    "oldAssetId": "139579546932210",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/NatureArc"
+   "status": "GRANTED",
+   "newAssetId": "84844832330229",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_robuta_robuta_8c94a13b": {
    "ledgerNo": "PPL-ACC-0087",
    "oldAssetId": "91120084687599",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/Robuta-Hi"
+   "status": "GRANTED",
+   "newAssetId": "137549565910607",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_roxie_roxie_3e33bb8f": {
    "ledgerNo": "PPL-ACC-0088",
    "oldAssetId": "74100143744195",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/Roxie-Hig"
+   "status": "GRANTED",
+   "newAssetId": "105455587792235",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_hair_99a05598": {
    "ledgerNo": "PPL-HAR-0056",
    "oldAssetId": "116921925583408",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "105628601496094",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_hair_a1a18bf7": {
    "ledgerNo": "PPL-HAR-0057",
    "oldAssetId": "102083163982849",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "76552927571083",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_onlybody_812e2fac": {
    "ledgerNo": "PPL-RIG-0033",
    "oldAssetId": "129607561600827",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "102481766869810",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_onlybody_8c4cc195": {
    "ledgerNo": "PPL-RIG-0034",
    "oldAssetId": "74190550794617",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "122425486480576",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_pants_864c2157": {
    "ledgerNo": "PPL-CLO-0026",
    "oldAssetId": "140003985396257",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "71700070160049",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_pants_b6ad72fd": {
    "ledgerNo": "PPL-CLO-0027",
    "oldAssetId": "73716834453902",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "84418701886956",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_shirt_9b8d3e3a": {
    "ledgerNo": "PPL-CLO-0028",
    "oldAssetId": "126926997296629",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "97783550700646",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_shirt_b2ba88f7": {
    "ledgerNo": "PPL-CLO-0029",
    "oldAssetId": "106094909119172",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "85829162070494",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_shoes_3bc83a33": {
    "ledgerNo": "PPL-CLO-0030",
    "oldAssetId": "118061917065332",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "74889762987385",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_shoes_a238317f": {
    "ledgerNo": "PPL-CLO-0031",
    "oldAssetId": "113495726125167",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "113880375707987",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_withclothi_248c796b": {
    "ledgerNo": "PPL-CLO-0032",
    "oldAssetId": "73020405881625",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "75563830771608",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/official_stylish_male_lc_stylizedmale_withclothi_24f2600d": {
    "ledgerNo": "PPL-CLO-0033",
    "oldAssetId": "130077154289241",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/art/reference-files/StylizedM"
+   "status": "GRANTED",
+   "newAssetId": "103196365605589",
+   "recoveredFromLog": "run 50996824052"
   },
   "People/male_peasant_feet": {
    "ledgerNo": "PPL-ACC-0074",
@@ -18251,32 +18319,37 @@
   "Portraits/hero_korea": {
    "ledgerNo": "POR-GEN-0121",
    "oldAssetId": "109785900653524",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "88561669748781",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/hero_korea_v2_01": {
    "ledgerNo": "POR-GEN-0122",
    "oldAssetId": "107594543255221",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "120328217417811",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/hero_korea_v2_02": {
    "ledgerNo": "POR-GEN-0123",
    "oldAssetId": "77069638818705",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "112027077592766",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/hero_korea_v2_03": {
    "ledgerNo": "POR-GEN-0124",
    "oldAssetId": "122403417472349",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "93954200620064",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/hero_korea_v2_04": {
    "ledgerNo": "POR-GEN-0125",
    "oldAssetId": "114608382836682",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "100950436732575",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/hero_malabar_alt1": {
    "ledgerNo": "POR-GEN-0129",
@@ -18289,8 +18362,9 @@
   "Portraits/hero_korea_v2_05": {
    "ledgerNo": "POR-GEN-0126",
    "oldAssetId": "113821953122752",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "94703288389850",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/hero_malabar_alt2": {
    "ledgerNo": "POR-GEN-0130",
@@ -19255,32 +19329,37 @@
   "Portraits/npc_scholar_vandevelde": {
    "ledgerNo": "POR-GEN-0247",
    "oldAssetId": "106036220411032",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "113360393336054",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/npc_scholar_velazquez": {
    "ledgerNo": "POR-GEN-0248",
    "oldAssetId": "72094812697991",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "113738492430106",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/npc_scholar_witsen": {
    "ledgerNo": "POR-GEN-0250",
    "oldAssetId": "118129263206480",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "96224705785195",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/npc_scholar_vermeer": {
    "ledgerNo": "POR-GEN-0249",
    "oldAssetId": "128886753482106",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "73570216802787",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/npc_scholar_worm": {
    "ledgerNo": "POR-GEN-0251",
    "oldAssetId": "84957209599830",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "126094887149184",
+   "recoveredFromLog": "run 50996824052"
   },
   "Portraits/npc_worker_mediterranean_01": {
    "ledgerNo": "POR-GEN-0255",
@@ -21455,8 +21534,9 @@
   "Terrain/official_maple_leaf_tree_mapleleaftree_skinned_e5b33c82": {
    "ledgerNo": "TER-TRE-0010",
    "oldAssetId": "138938957406071",
-   "status": "FAILED",
-   "error": "ENOENT: no such file or directory, open '/home/runner/work/jaewoon-games/jaewoon-games/https:/prod.docsiteassets.roblox.com/assets/modeling/skinned-meshes/Maple"
+   "status": "GRANTED",
+   "newAssetId": "95093505908825",
+   "recoveredFromLog": "run 50996824052"
   },
   "Terrain/mystic-broken-column": {
    "ledgerNo": "TER-ETC-0072",
@@ -21933,8 +22013,9 @@
   "Terrain/veg_berry_bush_2": {
    "ledgerNo": "TER-TRE-0041",
    "oldAssetId": "85165854802709",
-   "status": "FAILED",
-   "error": "API_RETRY_EXHAUSTED"
+   "status": "GRANTED",
+   "newAssetId": "130078356865043",
+   "recoveredFromLog": "run 50996824052"
   },
   "Terrain/veg_coconut_palm_4": {
    "ledgerNo": "TER-TRE-0048",
