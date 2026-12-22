@@ -25,6 +25,7 @@ const STATE = path.join(GAME, 'asset-migration.json');
 const REGISTRY = path.join(GAME, 'assets-registered.json');
 const IDS = path.join(GAME, 'src/ReplicatedStorage/Shared/AssetIds.luau');
 const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10792605775';
+const ACCOUNT_LABEL = process.env.MIGRATE_ACCOUNT_LABEL || ('universe-' + UNIVERSE_ID);
 const key = process.env.ROBLOX_OPEN_CLOUD_API_KEY || '';
 
 const args = process.argv.slice(2);
@@ -225,15 +226,24 @@ async function apply(state) {
   let n = 0;
   for (const [k, r] of Object.entries(state.assets)) {
     if (r.status !== 'GRANTED' || !reg.assets[k]) continue;
-    const re = new RegExp('(\\["' + k.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '"\\]\\s*=\\s*)\\d+');
+    // 보류로 주석 처리된 줄(-- [카드 원화 보류…] ["키"] = …)도 새 ID로 되살린다.
+    const re = new RegExp('(?:--[^\\n]*?)?(\\["' + k.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '"\\]\\s*=\\s*)\\d+');
     if (!re.test(ids)) continue;
     ids = ids.replace(re, '$1' + r.newAssetId);
     reg.assets[k].previousAccountAssetId ||= reg.assets[k].assetId;
     reg.assets[k].assetId = r.newAssetId;
     reg.assets[k].usePermissionGranted = true;
-    reg.assets[k].accountMigration = '2026-12-22-anyanguy1982';
+    reg.assets[k].accountMigration = ACCOUNT_LABEL;
     n++;
   }
+  // [카드 원화 보류] 이 계정에 아직 안 올린 카드 원화 줄은 주석 처리 → CardArt 가 분야 색 임시 일러스트로 대체(권한 오류 없음).
+  let held = 0;
+  ids = ids.replace(/^([ \t]*)(\["(CardArt\/[^"]+)"\]\s*=\s*\d+,?)/gm, (line, indent, body, key) => {
+    if (state.assets[key]?.status === 'GRANTED') return line;
+    held++;
+    return indent + '-- [카드 원화 보류: 새 계정 미등록 → 임시 일러스트] ' + body;
+  });
+  console.log('MIGRATE_CARDART_HELD=' + held);
   reg.universeId = UNIVERSE_ID;
   await fs.writeFile(REGISTRY, JSON.stringify(reg, null, 2) + '\n');
   await fs.writeFile(IDS, ids);
@@ -252,14 +262,22 @@ async function apply(state) {
     rec.assetId = r.newAssetId;
     rec.granted = true;
     rec.grantedUniverseId = UNIVERSE_ID;
-    rec.accountMigration = '2026-12-22-anyanguy1982';
+    rec.accountMigration = ACCOUNT_LABEL;
     a++;
   }
   if (a) { await fs.writeFile(AUDIO_RECEIPTS, JSON.stringify(receipts, null, 1) + '\n'); await fs.writeFile(AUDIO_IDS, audioIds); }
   console.log('MIGRATE_APPLIED=' + n + ' AUDIO_APPLIED=' + a);
 }
 
-const state = await readJson(STATE, {schema: 1, universeId: UNIVERSE_ID, assets: {}});
+let state = await readJson(STATE, {schema: 1, universeId: UNIVERSE_ID, assets: {}});
+// [계정 교체] 기록 파일이 다른 게임(옛 계정) 것이면 보관 파일로 옮기고 새로 시작한다.
+if (state.universeId && String(state.universeId) !== String(UNIVERSE_ID)) {
+  const archived = STATE.replace(/\.json$/, '-' + state.universeId + '.json');
+  await fs.writeFile(archived, JSON.stringify(state, null, 1) + '\n');
+  console.log('MIGRATE_STATE_ARCHIVED=' + path.basename(archived));
+  state = {schema: 1, universeId: UNIVERSE_ID, assets: {}};
+  await save(state);
+}
 if (has('apply')) { await apply(state); process.exit(0); }
 if (!key) throw new Error('ROBLOX_OPEN_CLOUD_API_KEY_MISSING');
 let ledger = JSON.parse(await fs.readFile(LEDGER, 'utf8')).assets;
@@ -277,7 +295,13 @@ const blocked = policy.livingMotionVisualQualityContract?.assetAdaptation?.conte
 const blockedIds = new Set(blocked.flatMap(b => b.assetIds || []).map(String));
 const blockedPaths = new Set(blocked.flatMap(b => b.sourcePaths || []));
 const group = opt('group'), category = opt('category'), limit = Number(opt('limit', '50'));
-const rows = ledger.filter(r => !SKIP.has(r.key) && !blockedIds.has(String(r.oldAssetId)) && !blockedPaths.has(r.source)
+// [카드 원화 보류 2026-12-22 오너] 카드배틀 원화(CardArt)는 새 계정에 지금 올리지 않는다(사냥·조업·농사·공방 구현 먼저). 나중에 --group CardArt 로 직접 지정할 때만 올린다.
+// 단, 기존 지식카드(docs/knowledge_card_reconciliation.tsv 의 card_id, 943장)의 도감 원화는 지금 올린다.
+const holdCardArt = group !== 'CardArt';
+const knowledgeIds = new Set((await fs.readFile(path.join(GAME, 'docs/knowledge_card_reconciliation.tsv'), 'utf8').catch(() => ''))
+  .split('\n').slice(1).map(line => line.split('\t')[0]).filter(Boolean));
+const heldCard = r => holdCardArt && r.group === 'CardArt' && !knowledgeIds.has(r.key.slice('CardArt/'.length));
+const rows = ledger.filter(r => !SKIP.has(r.key) && !heldCard(r) && !blockedIds.has(String(r.oldAssetId)) && !blockedPaths.has(r.source)
   && ['REUPLOAD', 'CHECK_RUNTIME', 'KEEP_PUBLIC'].includes(r.action) && (!group || r.group === group)
   && (!category || r.category === category) && !['DONE', 'GRANTED'].includes(state.assets[r.key]?.status)).slice(0, limit);
 const creator = await creatorId();
