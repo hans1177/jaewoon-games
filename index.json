@@ -58,6 +58,33 @@
       "path": "runs/51096081742"
     },
     {
+      "runId": "51108053059",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-bestiary.json",
+      "portBatch": null,
+      "at": "2026-12-22T16:30:58.549Z",
+      "sourceRevision": "b22215591e906327dfccc35871d92949767af3b5",
+      "captureArtifact": {
+        "name": "studio-frames-51108053059",
+        "retentionDays": 1,
+        "runId": "51108053059"
+      },
+      "result": "FAIL",
+      "frames": 3,
+      "changedFrames": 3,
+      "summary": {
+        "plannedSteps": 31,
+        "completedSteps": 17,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 3,
+        "abortedEarly": true
+      },
+      "path": "runs/51108053059"
+    },
+    {
       "runId": "51103135029",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-bestiary.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51094286935"
-    },
-    {
-      "runId": "51054460250",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
-      "portBatch": null,
-      "at": "2026-12-22T12:18:29.922Z",
-      "sourceRevision": "e65d9d80f7963e1edaa66fee5ee4a9640d50f670",
-      "captureArtifact": {
-        "name": "studio-frames-51054460250",
-        "retentionDays": 1,
-        "runId": "51054460250"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 10,
-        "completedSteps": 10,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 1,
-        "capturedFrames": 1,
-        "abortedEarly": false
-      },
-      "path": "runs/51054460250"
     },
     {
       "runId": "50194232188",
