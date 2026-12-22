@@ -1,0 +1,156 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_west_stall_sack",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European west stall sack, Age of Sail era (1500-1700), game-ready building or town prop, about 8.00 x 5.10 x 4.40 units, under 1000 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Town/west_stall_sack\nlocal KEY=\"Town/west_stall_sack\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_west_stall_sack"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_west_stall_timber",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European west stall timber, Age of Sail era (1500-1700), game-ready building or town prop, about 8.00 x 5.10 x 4.90 units, under 800 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Town/west_stall_timber\nlocal KEY=\"Town/west_stall_timber\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_west_stall_timber"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_west_street_lamp",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European west street lamp, Age of Sail era (1500-1700), game-ready building or town prop, about 1.50 x 12.36 x 1.50 units, under 800 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Town/west_street_lamp\nlocal KEY=\"Town/west_street_lamp\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_west_street_lamp"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_wheel",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European wheel, Age of Sail era (1500-1700), game-ready building or town prop, about 0.24 x 0.48 x 0.47 units, under 800 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Town/wheel\nlocal KEY=\"Town/wheel\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_wheel"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_windmill",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European windmill, Age of Sail era (1500-1700), game-ready building or town prop, about 7.92 x 11.41 x 4.99 units, under 9400 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Town/windmill\nlocal KEY=\"Town/windmill\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_windmill"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_workbench-anvil",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European workbench anvil, Age of Sail era (1500-1700), game-ready building or town prop, about 0.32 x 0.30 x 0.30 units, under 800 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Town/workbench-anvil\nlocal KEY=\"Town/workbench-anvil\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_workbench-anvil"
+ }
+]

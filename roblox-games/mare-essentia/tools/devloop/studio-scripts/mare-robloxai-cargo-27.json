@@ -1,0 +1,156 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_textiles-c",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European textiles c, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 0.61 x 0.52 x 1.55 units, under 1000 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Cargo/textiles-c\nlocal KEY=\"Cargo/textiles-c\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_textiles-c"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_textiles-stack-large",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European textiles stack large, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 1.64 x 0.96 x 1.67 units, under 2000 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Cargo/textiles-stack-large\nlocal KEY=\"Cargo/textiles-stack-large\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_textiles-stack-large"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_textiles-stack-large-colored",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European textiles stack large colored, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 1.64 x 0.96 x 1.67 units, under 2300 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Cargo/textiles-stack-large-colored\nlocal KEY=\"Cargo/textiles-stack-large-colored\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_textiles-stack-large-colored"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_textiles-stack-small",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European textiles stack small, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 1.66 x 0.93 x 1.58 units, under 2000 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Cargo/textiles-stack-small\nlocal KEY=\"Cargo/textiles-stack-small\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_textiles-stack-small"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_tin",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European tin, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 0.84 x 0.21 x 0.78 units, under 800 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Cargo/tin\nlocal KEY=\"Cargo/tin\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_tin"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_tomato",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "17th century European tomato, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 0.17 x 0.14 x 0.17 units, under 800 triangles, game-ready, realistic proportions"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 복장 비교] Cargo/tomato\nlocal KEY=\"Cargo/tomato\"\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_tomato"
+ }
+]

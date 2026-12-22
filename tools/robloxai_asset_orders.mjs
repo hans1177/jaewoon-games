@@ -10,7 +10,7 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const GAME = path.join(ROOT, 'roblox-games/mare-essentia');
 const reg = JSON.parse(fs.readFileSync(path.join(GAME, 'assets-registered.json'), 'utf8')).assets;
-const OUT = path.join(GAME, 'docs/assets/robloxai-wardrobe-orders.json');
+const OUT = path.join(GAME, 'docs/assets/robloxai-asset-orders.json');
 const SCRIPT_DIR = path.join(GAME, 'tools/devloop/studio-scripts');
 const BATCH = 6;
 
@@ -48,20 +48,30 @@ const cultures = {
 };
 
 function promptFor(key, kind, stats) {
-  const tokens = key.split('/')[1].replace(/^(outfit|hair|acc)_/, '').split(/[_-]+/);
+  const tokens = key.split('/')[1].replace(/^(outfit|hair|acc|zoo|am|pac|discovery|official)_/, '').replace(/_?[0-9a-f]{8}$/, '').split(/[_-]+/).filter(t => !/^(bld|v\d|r\d|\d+)$/.test(t));
   const culture = tokens.map(t => cultures[t]).find(Boolean) || '17th century European';
   const desc = tokens.map(t => words[t] || (cultures[t] ? '' : t)).filter(Boolean).join(' ').replace(/^(\S+) \1\b/, '$1');
   const slot = kind === 'hair' ? 'hair accessory for a humanoid avatar head'
-    : kind === 'acc' ? 'accessory for a humanoid avatar' : 'clothing for a humanoid avatar body';
+    : kind === 'acc' ? 'accessory for a humanoid avatar' : kind === 'outfit' ? 'clothing for a humanoid avatar body' : GROUP_SLOT[kind];
   const size = stats ? `, about ${stats.size.map(v => v.toFixed(2)).join(' x ')} units` : '';
   const budget = stats?.tris ? `, under ${Math.max(800, Math.round(stats.tris * 1.2 / 100) * 100)} triangles` : '';
   return `${culture} ${desc}, Age of Sail era (1500-1700), ${slot}${size}${budget}, game-ready, realistic proportions`;
 }
 
+// [모든 3D 자산 2026-12-23 오너 "교역품 무기 등 기존 모든 3D 자산"] 원화(2D 그림: CardArt·Portraits·Menu·Goods 아이콘·Materials)는 제외.
+const GROUP_SLOT = {
+  Town: 'game-ready building or town prop', Naval: 'game-ready sailing ship or ship part, accurate rigging',
+  Terrain: 'game-ready nature or terrain prop', Cargo: 'game-ready trade goods cargo prop (crates, barrels, sacks, bales)',
+  Animals: 'game-ready animal, realistic anatomy', Relics: 'game-ready historical weapon or relic prop',
+  Castle: 'game-ready castle or fortification piece', Interior: 'game-ready interior furniture prop', Monsters: 'game-ready creature',
+};
+const onlyGroup = process.argv.includes('--group') ? process.argv[process.argv.indexOf('--group') + 1] : null;
 const orders = [];
 for (const [key, row] of Object.entries(reg)) {
-  const m = key.match(/^People\/(outfit|hair|acc)_/);
-  if (!m) continue;
+  const group = key.split('/')[0];
+  const wm = key.match(/^People\/(outfit|hair|acc)_/);
+  const m = wm ? wm : (GROUP_SLOT[group] ? [null, group] : null);
+  if (!m || (onlyGroup && (wm ? 'People' : group) !== onlyGroup)) continue;
   const src = row.source && !/^https?:/.test(row.source) ? path.join(ROOT, row.source) : null;
   const stats = src && src.endsWith('.glb') && fs.existsSync(src) ? glbStats(src) : null;
   orders.push({key, kind: m[1], size: stats?.size || null, tris: stats?.tris || null, prompt: promptFor(key, m[1], stats)});
@@ -80,17 +90,20 @@ const focus = "local SS=game:GetService('ServerStorage') local HS=game:GetServic
   + "local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\n"
   + "return 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})";
 let batches = 0;
-for (let i = 0; i < orders.length; i += BATCH) {
+const byGroup = {};
+for (const o of orders) (byGroup[o.kind === 'outfit' || o.kind === 'hair' || o.kind === 'acc' ? 'wardrobe' : o.kind.toLowerCase()] ||= []).push(o);
+for (const f of fs.readdirSync(SCRIPT_DIR)) if (/^mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters)-\d+\.json$/.test(f)) fs.rmSync(path.join(SCRIPT_DIR, f));
+for (const [gname, list] of Object.entries(byGroup)) for (let i = 0, n = 0; i < list.length; i += BATCH) {
   const steps = [{type: 'wait', ms: 20000}];
-  for (const o of orders.slice(i, i + BATCH)) {
-    const tag = o.key.split('/')[1];
-    steps.push({type: 'mcp_tool', tool: 'generate_mesh', label: 'wardrobe_' + tag, optional: true, timeoutMs: 300000, prompt: o.prompt},
+  for (const o of list.slice(i, i + BATCH)) {
+    const tag = o.key.split('/')[1].slice(0, 40);
+    steps.push({type: 'mcp_tool', tool: 'generate_mesh', label: 'robloxai_' + tag, optional: true, timeoutMs: 300000, prompt: o.prompt},
       {type: 'wait', ms: 2000},
       {type: 'luau', ctx: 'Edit', code: `-- [로블록스 AI 복장 비교] ${o.key}\nlocal KEY=${JSON.stringify(o.key)}\n` + focus},
-      {type: 'wait', ms: 6000}, {type: 'capture', name: 'wardrobe_' + tag});
+      {type: 'wait', ms: 6000}, {type: 'capture', name: 'robloxai_' + tag});
   }
-  batches++;
-  fs.writeFileSync(path.join(SCRIPT_DIR, `mare-robloxai-wardrobe-${String(batches).padStart(2, '0')}.json`), JSON.stringify(steps, null, 1) + '\n');
+  batches++; n++;
+  fs.writeFileSync(path.join(SCRIPT_DIR, `mare-robloxai-${gname}-${String(n).padStart(2, '0')}.json`), JSON.stringify(steps, null, 1) + '\n');
 }
 const tally = orders.reduce((t, o) => (t[o.kind] = (t[o.kind] || 0) + 1, t), {});
-console.log('ROBLOXAI_WARDROBE_ORDERS=' + JSON.stringify({total: orders.length, ...tally, withStats: orders.filter(o => o.size).length, batches}));
+console.log('ROBLOXAI_ASSET_ORDERS=' + JSON.stringify({total: orders.length, ...tally, withStats: orders.filter(o => o.size).length, batches}));
