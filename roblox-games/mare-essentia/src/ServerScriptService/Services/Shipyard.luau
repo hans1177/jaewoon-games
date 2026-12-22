@@ -379,10 +379,7 @@ return function(D, S)
 			end
 		end
 		if what ~= "crew" then
-			local room = math.max(0, S.State.maxSupplies() - state.ship.supplies)
-			local reserved = math.min(room, keepForRecall or 0)
-			local n = math.min(room - reserved, math.floor(state.coins / cost(state, SUPPLY_COST)))
-			if reserved > 0 then table.insert(msgs, string.format("[자동] 직접 그물 회수용 보급 공간 %d칸을 남겼어요", reserved)) end
+			local n = math.min(S.State.maxSupplies() - state.ship.supplies, math.floor(state.coins / cost(state, SUPPLY_COST)))
 			if n > 0 then
 				state.coins -= n * cost(state, SUPPLY_COST)
 				state.ship.supplies += n
@@ -415,7 +412,10 @@ return function(D, S)
 			end
 		end
 		if state.auto.supplies then
-			local n = math.min(S.State.maxSupplies() - state.ship.supplies, math.floor(state.coins / cost(state, SUPPLY_COST)))
+			local room = math.max(0, S.State.maxSupplies() - state.ship.supplies)
+			local reserved = math.min(room, keepForRecall or 0)
+			local n = math.min(room - reserved, math.floor(state.coins / cost(state, SUPPLY_COST)))
+			if reserved > 0 then table.insert(msgs, string.format("[자동] 직접 그물 회수용 보급 공간 %d칸을 남겼어요", reserved)) end
 			if n > 0 then
 				state.coins -= n * cost(state, SUPPLY_COST)
 				state.ship.supplies += n
