@@ -9,6 +9,17 @@ local lines = {
 	lisbon = "첫입은 짭짤한데 씹으니 올리브 향이 올라오네.",
 	venice = "맑아 보여도 생선 맛이 진하군. 국물부터 한 술 더 주겠어?",
 	istanbul = "뚜껑을 여니 향이 먼저 오네. 사프란 향이 밥알에 배었어.",
+	rouen = "사과 향이 나네. 밭에서 돌아온 저녁에 딱이야.",
+	copenhagen = "따뜻하네. 바닷바람 맞은 속이 좀 풀렸어.",
+	gothenburg = "생선 맛이 살아 있네. 치즈도 과하지 않아.",
+	stockholm = "섬에서 돌아온 날 먹기 좋은 따뜻한 그릇이군.",
+	zanzibar = "정향 향이 금세 느껴져. 생선도 잘 어울리네.",
+	calicut = "후추 향이 살아 있네. 따뜻한 밥과 먹으니 좋군.",
+	veracruz = "쓴맛과 단맛이 함께 남네. 작은 잔이면 충분하겠어.",
+	havana = "소금 간이 딱이야. 오늘 잡은 생선 맛이군.",
+	canton = "차 향이 은은해. 따뜻한 한 그릇이 잘 넘어가는군.",
+	seville = "후추가 향긋하네. 기름과 생선 맛도 살아 있어.",
+	osaka = "쌀과 생선이 따뜻해. 시장 일 끝에 먹기 좋겠군.",
 }
 
 function S.receipt(before, after, action, expectedRevision)
@@ -109,10 +120,11 @@ function S.build(state, event, options)
 		local disk = Enum.PartType.Cylinder
 		local ball = Enum.PartType.Ball
 		local x,z = .69,.29
-		local isRice = state.portId == "nagasaki" or state.portId == "istanbul"
-		local shallow = isRice or state.portId == "lisbon"
+		local isRice = state.portId == "nagasaki" or state.portId == "istanbul" or state.portId=="zanzibar" or state.portId=="calicut"
+		local shallow = isRice or state.portId == "lisbon" or state.portId=="havana" or state.portId=="seville"
 		local col = if state.portId == "istanbul" then C.fromRGB(231,176,74)
-			elseif state.portId == "amsterdam" then C.fromRGB(236,200,119)
+			elseif state.portId == "veracruz" then C.fromRGB(115,69,43)
+			elseif state.portId == "amsterdam" or state.portId=="rouen" then C.fromRGB(236,200,119)
 			elseif state.portId == "busan" or state.portId == "nagasaki" then C.fromRGB(232,216,172)
 			else C.fromRGB(209,162,105)
 		part("Ceramic",V.new(.17,1.90,1.90),V.new(x,2.34,z),clay,disk)

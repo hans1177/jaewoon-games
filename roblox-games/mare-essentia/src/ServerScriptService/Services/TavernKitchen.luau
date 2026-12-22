@@ -11,7 +11,7 @@ local function lesson(portId,dishName,...)
 	local inputs=table.freeze({...})
 	return table.freeze({portId=portId,dishName=dishName,recipeQuestId="q_tavern_"..portId.."_recipe",inputs=inputs})
 end
--- The six additional existing visitable taverns are training kitchens only.
+-- All regional starter taverns are training kitchens only.
 -- Do not infer ingredient origin from cargo (the current ledger has no lot provenance).
 local regional = table.freeze({
 	london=lesson("london","우유 생선 스튜","fish","milk"),
@@ -20,6 +20,17 @@ local regional = table.freeze({
 	istanbul=lesson("istanbul","사프란 쌀밥","saffron","rice"),
 	busan=lesson("busan","생선 쌀죽","rice","fish"),
 	nagasaki=lesson("nagasaki","소금 생선 주먹밥","rice","fish","salt"),
+	rouen=lesson("rouen","사과 우유 수프","apple","milk"),
+	copenhagen=lesson("copenhagen","소금 생선 국물","fish","salt"),
+	gothenburg=lesson("gothenburg","치즈 생선 스튜","fish","cheese"),
+	stockholm=lesson("stockholm","군도 소금 생선국","fish","salt"),
+	zanzibar=lesson("zanzibar","정향 생선밥","cloves","rice","fish"),
+	calicut=lesson("calicut","후추 생선밥","pepper","rice","fish"),
+	veracruz=lesson("veracruz","카카오 단맛 음료","cocoa","sugar"),
+	havana=lesson("havana","선창의 소금 생선구이","fish","salt"),
+	canton=lesson("canton","차 향 생선국","tea","fish","rice"),
+	seville=lesson("seville","후추 올리브유 생선","pepper","fish","olive_oil"),
+	osaka=lesson("osaka","생선 쌀국","rice","fish"),
 })
 function M.recipeForPort(portId) return regional[portId] end
 local actions = { TavernCook=true, TavernServeGuest=true, TavernOpenKitchen=true, TavernServeOrder=true, TavernCollect=true }

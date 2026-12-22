@@ -57,7 +57,22 @@ Facilities.BANK_LEVELS = {
 local visitTiers = { trade = 1, tavern = 1, harbormaster = 1, yard = 1, palace = 1,
 	scholar = 2, battle = 2, diplomacy = 3, bank = 3, guild = 3 }
 
+-- Explicit local starter tavern/market access; no new bank, palace, yard or combat gate.
+local starterKitchenPorts: { [string]: boolean } = {
+	rouen=true,
+	copenhagen=true,
+	gothenburg=true,
+	stockholm=true,
+	zanzibar=true,
+	calicut=true,
+	veracruz=true,
+	havana=true,
+	canton=true,
+	seville=true,
+	osaka=true,
+}
 function Facilities.visitMinimum(kind: string, portId: string): number?
+	if starterKitchenPorts[portId] and (kind=="tavern" or kind=="trade") then return 1 end
 	if portId == "busan" or portId == "nagasaki" then
 		if kind == "palace" then return Facilities.PALACE_OPEN_LEVEL end
 		if kind == "guild" or (portId == "busan" and kind == "yard") then return nil end
