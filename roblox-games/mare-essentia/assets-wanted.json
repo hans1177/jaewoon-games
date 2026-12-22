@@ -133,10 +133,10 @@
    ],
    "inboxPath": "assets/inbox/Audio/",
    "audioDemand": {
-    "sfx_metal_clash": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "sfx_boarding_slash": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "sfx_metal_clash": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "sfx_boarding_slash": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "sfx_boarding_shout": "SOURCE_REQUIRED",
-    "sfx_deck_step": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING"
+    "sfx_deck_step": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED"
    }
   },
   {
@@ -4123,12 +4123,12 @@
   ],
   "rows": {
    "music_battle": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11258",
     "explicitDemand": false
    },
    "music_harbor": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:310",
     "explicitDemand": false
    },
@@ -4138,32 +4138,32 @@
     "explicitDemand": false
    },
    "music_history_disaster": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:435",
     "explicitDemand": false
    },
    "music_history_discovery": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:439",
     "explicitDemand": false
    },
    "music_history_exploration": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:441",
     "explicitDemand": false
    },
    "music_history_trade": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:437",
     "explicitDemand": false
    },
    "music_history_war": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11258",
     "explicitDemand": false
    },
    "music_market": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:347",
     "explicitDemand": false
    },
@@ -4173,7 +4173,7 @@
     "explicitDemand": false
    },
    "music_market_region_europe": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
@@ -4233,102 +4233,102 @@
     "explicitDemand": false
    },
    "music_pirate": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11257",
     "explicitDemand": false
    },
    "music_quest_defeat": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:462",
     "explicitDemand": false
    },
    "music_quest_victory": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:462",
     "explicitDemand": false
    },
    "music_region_europe": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "music_region_far_east": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "music_region_indian": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "music_region_new_world": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "music_region_pacific": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "music_sea": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:310",
     "explicitDemand": false
    },
    "music_story_harbor": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:32991",
     "explicitDemand": false
    },
    "music_story_palace": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:32755",
     "explicitDemand": false
    },
    "music_story_ruins": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11257",
     "explicitDemand": false
    },
    "music_story_storm": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11258",
     "explicitDemand": false
    },
    "music_story_tavern": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:32628",
     "explicitDemand": false
    },
    "music_wonder_nature": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "music_wonder_temple": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "sfx_ambience_storm": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6305",
     "explicitDemand": false
    },
    "sfx_anchor_lower": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:4269",
     "explicitDemand": false
    },
    "sfx_bell": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6332",
     "explicitDemand": false
    },
    "sfx_boarding_draw": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7142",
     "explicitDemand": false
    },
@@ -4338,357 +4338,357 @@
     "explicitDemand": true
    },
    "sfx_boarding_slash": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7146",
     "explicitDemand": true
    },
    "sfx_book_turn": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/CardGallery.luau:768",
     "explicitDemand": false
    },
    "sfx_buy": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:6508",
     "explicitDemand": false
    },
    "sfx_cannon": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7118",
     "explicitDemand": false
    },
    "sfx_cannon_reload": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:7902",
     "explicitDemand": false
    },
    "sfx_card_armor": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9717",
     "explicitDemand": false
    },
    "sfx_card_blade": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7144",
     "explicitDemand": false
    },
    "sfx_card_chain": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7124",
     "explicitDemand": false
    },
    "sfx_card_coin": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/CardGallery.luau:514",
     "explicitDemand": false
    },
    "sfx_card_deal": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:970",
     "explicitDemand": false
    },
    "sfx_card_fire": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7120",
     "explicitDemand": false
    },
    "sfx_card_magic": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10326",
     "explicitDemand": false
    },
    "sfx_card_page": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/CardGallery.luau:768",
     "explicitDemand": false
    },
    "sfx_card_place": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:1318",
     "explicitDemand": false
    },
    "sfx_card_ring": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9105",
     "explicitDemand": false
    },
    "sfx_card_spell": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10346",
     "explicitDemand": false
    },
    "sfx_card_swing": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7150",
     "explicitDemand": false
    },
    "sfx_card_volley": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7114",
     "explicitDemand": false
    },
    "sfx_cargo_drop": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:6509",
     "explicitDemand": false
    },
    "sfx_cargo_fabric": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "sfx_chart_unfold": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:190",
     "explicitDemand": false
    },
    "sfx_click": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/CardGallery.luau:504",
     "explicitDemand": false
    },
    "sfx_coin": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/CardGallery.luau:514",
     "explicitDemand": false
    },
    "sfx_coin_pouch": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:185",
     "explicitDemand": false
    },
    "sfx_contract_stamp": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/HaggleRhythmLook.luau:8",
     "explicitDemand": false
    },
    "sfx_creak": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6328",
     "explicitDemand": false
    },
    "sfx_deck_step": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:71",
     "explicitDemand": true
    },
    "sfx_deck_step_alt": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:28919",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7135",
     "explicitDemand": false
    },
    "sfx_error": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:806",
     "explicitDemand": false
    },
    "sfx_event_danger": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9454",
     "explicitDemand": false
    },
    "sfx_event_discovery": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:453",
     "explicitDemand": false
    },
    "sfx_event_notice": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:457",
     "explicitDemand": false
    },
    "sfx_event_trade": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:455",
     "explicitDemand": false
    },
    "sfx_event_war": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9458",
     "explicitDemand": false
    },
    "sfx_fanfare": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9105",
     "explicitDemand": false
    },
    "sfx_gull": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6324",
     "explicitDemand": false
    },
    "sfx_hit": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8529",
     "explicitDemand": false
    },
    "sfx_horn": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9448",
     "explicitDemand": false
    },
    "sfx_metal_clash": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9211",
     "explicitDemand": true
    },
    "sfx_naval_cannon": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8601",
     "explicitDemand": false
    },
    "sfx_naval_hull_hit": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2890",
     "explicitDemand": false
    },
    "sfx_naval_ram": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2535",
     "explicitDemand": false
    },
    "sfx_naval_sink": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:6730",
     "explicitDemand": false
    },
    "sfx_naval_splash": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2533",
     "explicitDemand": false
    },
    "sfx_naval_wood": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2530",
     "explicitDemand": false
    },
    "sfx_quest_accept": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:314",
     "explicitDemand": false
    },
    "sfx_quest_book_close": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:189",
     "explicitDemand": false
    },
    "sfx_quest_reward": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:6729",
     "explicitDemand": false
    },
    "sfx_rope_pull": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7126",
     "explicitDemand": false
    },
    "sfx_rope_release": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7116",
     "explicitDemand": false
    },
    "sfx_sail": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2532",
     "explicitDemand": false
    },
    "sfx_sail_fabric": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6328",
     "explicitDemand": false
    },
    "sfx_sell": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:6515",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2915",
     "explicitDemand": false
    },
    "sfx_skill_evade": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7133",
     "explicitDemand": false
    },
    "sfx_skill_rapid": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2526",
     "explicitDemand": false
    },
    "sfx_splash": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6322",
     "explicitDemand": false
    },
    "sfx_story_harbor": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "sfx_story_library": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:8489",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "sfx_story_palace": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "sfx_story_ruins": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "sfx_story_tavern": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/StarterPlayer/Game.client.luau:32971",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/VoyageScene.luau:2442",
     "explicitDemand": false
    },
    "sfx_ui_confirm": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/CardGallery.luau:504",
     "explicitDemand": false
    },
    "sfx_ui_select": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/CardGallery.luau:751",
     "explicitDemand": false
    },
    "sfx_waves": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6306",
     "explicitDemand": false
    },
    "sfx_wind": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4509",
     "explicitDemand": false
    },
    "sfx_wonder_temple": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
    "sfx_workshop_chop": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
+    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/HaggleRhythmLook.luau:8",
     "explicitDemand": false
    }
@@ -5989,22 +5989,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "1aaddc776ab467bc3ca29b183a53e260cb081ec874b3a580a918fe06155375fe",
-       "bytes": 285114
+       "sha256": "1de037167ce6b07e0e20a01b600f1a0fe76b56b1e255c392a09ec6ff1060aa7a",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "aea650fa10d328f57787ea2a09002f53713e43d2c319fafa4df278a131287aa9",
-       "bytes": 274928
+       "sha256": "2ffccf8cadad61fc9d159fedf382ec5d606c6a2908519e464a949c7dcd9f8cc3",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "28d786b81b9b95ac4c8d684f1a2bd1f9fb49b777519b699ea63746900ad015f0",
-       "bytes": 277258
+       "sha256": "b08e2b23554f56eb2799b643a1aed53a3f31e89b5a2a13ac8330656ff327ee8f",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51084746269",
+     "runId": "51086815768",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6015,7 +6015,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51084746269",
+     "runId": "51086815768",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6023,26 +6023,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "6041cf5656912995b5f60d638a1230223f89950a",
+     "sourceRevision": "f3d53172dd923adea1330ecfbd34a9817c774e8f",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "88a467274b0f3c0d537c6e9a21c765dce77b39db23712fdb4556cc49c58e1581",
+      "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "1de037167ce6b07e0e20a01b600f1a0fe76b56b1e255c392a09ec6ff1060aa7a",
-       "2ffccf8cadad61fc9d159fedf382ec5d606c6a2908519e464a949c7dcd9f8cc3",
-       "b08e2b23554f56eb2799b643a1aed53a3f31e89b5a2a13ac8330656ff327ee8f"
+       "62c68b100335433a936ba15161944d476c0e19d114da8c91d4e063ca0a5a752f",
+       "79653141482224bb69fed9862acb85bab7f300d3a05362ae38c79fb4044c7569",
+       "c9cecb04d9cbd2ae94ecdcbd83691d416ad8b0821e8a1659e04d30ecf6b4ea22"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "1de037167ce6b07e0e20a01b600f1a0fe76b56b1e255c392a09ec6ff1060aa7a",
-      "2ffccf8cadad61fc9d159fedf382ec5d606c6a2908519e464a949c7dcd9f8cc3",
-      "b08e2b23554f56eb2799b643a1aed53a3f31e89b5a2a13ac8330656ff327ee8f"
+      "62c68b100335433a936ba15161944d476c0e19d114da8c91d4e063ca0a5a752f",
+      "79653141482224bb69fed9862acb85bab7f300d3a05362ae38c79fb4044c7569",
+      "c9cecb04d9cbd2ae94ecdcbd83691d416ad8b0821e8a1659e04d30ecf6b4ea22"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6060,18 +6060,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "1de037167ce6b07e0e20a01b600f1a0fe76b56b1e255c392a09ec6ff1060aa7a",
-       "bytes": 285089
+       "sha256": "62c68b100335433a936ba15161944d476c0e19d114da8c91d4e063ca0a5a752f",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "2ffccf8cadad61fc9d159fedf382ec5d606c6a2908519e464a949c7dcd9f8cc3",
-       "bytes": 274869
+       "sha256": "79653141482224bb69fed9862acb85bab7f300d3a05362ae38c79fb4044c7569",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "b08e2b23554f56eb2799b643a1aed53a3f31e89b5a2a13ac8330656ff327ee8f",
-       "bytes": 277192
+       "sha256": "c9cecb04d9cbd2ae94ecdcbd83691d416ad8b0821e8a1659e04d30ecf6b4ea22",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -131544,7 +131544,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "51086815768",
+   "runId": "51088672752",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
     "runId": "51065210212",
