@@ -58,6 +58,33 @@
       "path": "runs/50938512298"
     },
     {
+      "runId": "50943883131",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+      "portBatch": null,
+      "at": "2026-12-22T01:24:38.388Z",
+      "sourceRevision": "e96a804d07b8eccf8498655c91eaa222c1e4852c",
+      "captureArtifact": {
+        "name": "studio-frames-50943883131",
+        "retentionDays": 1,
+        "runId": "50943883131"
+      },
+      "result": "FAIL",
+      "frames": 2,
+      "changedFrames": 2,
+      "summary": {
+        "plannedSteps": 17,
+        "completedSteps": 9,
+        "plannedClicks": 1,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 4,
+        "capturedFrames": 2,
+        "abortedEarly": true
+      },
+      "path": "runs/50943883131"
+    },
+    {
       "runId": "50939826839",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50886221187"
-    },
-    {
-      "runId": "50884552451",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-      "portBatch": null,
-      "at": "2026-12-21T19:54:22.114Z",
-      "sourceRevision": "f1c8836f9b320d01731738f4aed45395f1f6c93c",
-      "captureArtifact": {
-        "name": "studio-frames-50884552451",
-        "retentionDays": 1,
-        "runId": "50884552451"
-      },
-      "result": "PASS",
-      "frames": 9,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 44,
-        "completedSteps": 44,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 9,
-        "capturedFrames": 9,
-        "abortedEarly": false
-      },
-      "path": "runs/50884552451"
     },
     {
       "runId": "50194232188",
