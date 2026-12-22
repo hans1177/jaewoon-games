@@ -4513,6 +4513,11 @@ function holdRegistrationImage(id, reason) {
   recordImagePreSubmitHold(id, reason, 'pre-submit');
 }
 
+// Only owner-scope Town models that passed the existing generator proof route.
+const exactVibeTown = item => item.kind === 'Town' && item.assetType === 'Model' && item.ext === '.glb'
+  && item.sourceLicense?.source === 'vibe-town-prop-generator'
+  && item.sourceLicense?.ownerDirective === '2026-12-21-vibe-town-generator';
+
 async function registerPlannedItem(item) {
   if (accountBlocked || (studioReregister && failures.length)) return;
   const id = item.kind + '/' + item.name;
@@ -4563,6 +4568,14 @@ async function registerPlannedItem(item) {
   }
   if (item.kind==='Portraits' && !(await allowsPinnedCompanionImage(id,item,originalBytes,sourceSha256,registry.assets[id]))) {
     holdRegistrationImage(id, 'COMPANION_DIRECT_REVIEW_REQUIRED');
+    return;
+  }
+  // A different Town key cannot mint a second ID for the same model bytes.
+  // Keep the original key and the candidate proof; do not alias different goods automatically.
+  if (exactVibeTown(item) && !registry.assets[id] && !previousTypeAssets.has(id) &&
+      Object.entries(registry.assets).some(([other, row]) =>
+        other !== id && row.sourceSha256 === sourceSha256)) {
+    console.log('MARE_VIBE_TOWN_DUPLICATE_SOURCE_HELD', id);
     return;
   }
   // [동물 원본] 등록된 이름의 다른 해시를 자동 교체하거나 중복 발급하지 않는다.
@@ -5090,9 +5103,9 @@ if (!studioReregister && !studioRegrantPath && !refinedPlan && !accountBlocked) 
     if (alreadyScheduled.has(item) || registry.assets[id] || previousTypeAssets.has(id) ||
         plannedKeys.get(id) !== 1 || !/^[a-f0-9]{64}$/.test(digest || '')) continue;
     if (occupiedDigests.has(digest)) {
-      if (!preferred.has(item)) continue;
+      if (!preferred.has(item) && !exactVibeTown(item)) continue;
       alreadyScheduled.add(item);
-      console.log('MARE_PARALLEL_INTAKE_DUPLICATE_SOURCE_HELD', id);
+      console.log(exactVibeTown(item) ? 'MARE_VIBE_TOWN_DUPLICATE_SOURCE_HELD' : 'MARE_PARALLEL_INTAKE_DUPLICATE_SOURCE_HELD', id);
       continue;
     }
     occupiedDigests.add(digest);
