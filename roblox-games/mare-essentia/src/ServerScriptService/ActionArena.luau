@@ -297,6 +297,8 @@ function Arena.stageStockholmHuntScene(owner,encounterId)
 		if not play then return false end
 		local root=Instance.new("ScreenGui")
 		root.Name="StockholmPrivateHuntScene"
+		root:SetAttribute("HuntEncounterId",encounterId)
+		root:SetAttribute("HuntNativePresentation",approved~=nil)
 		root.ResetOnSpawn=true
 		local ok=pcall(function()
 			local viewport=Instance.new("ViewportFrame")
@@ -351,11 +353,16 @@ function Arena.stageStockholmHuntScene(owner,encounterId)
 					elseif state.phase=="challenge" then (if state.canSecure then "포획 기회 · 버튼을 누르세요" else "표적 근처 표시를 따라가세요")
 					elseif state.phase=="success" then "게임 과제 성공" else "시간 종료"
 				label.Text=labelPrefix.." · "..phrase.." · "..state.remaining.."초"
+				root:SetAttribute("HuntPlayPhase",state.phase)
 				return state.phase~="success" and state.phase~="expired"
 			end
 			local move=Instance.new("RemoteEvent");move.Name="StockholmPrivateHuntInput";move.Parent=root
 			move.OnServerEvent:Connect(function(player,command)
 				if root.Parent~=gui or not authorized(player,id) or type(command)~="string" then return end
+				if command=="ExitPreview" then
+					if not approved then stage.clear() end
+					return
+				end
 				play.input(command,os.clock());draw()
 			end)
 			if not authorized(requester,id) or gui.Parent~=owner then return end

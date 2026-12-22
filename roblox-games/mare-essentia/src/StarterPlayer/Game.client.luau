@@ -6914,6 +6914,23 @@ local function call(action, payload, harborFieldSite)
 	return result
 end
 H.call = call
+-- Local-only scene/menu bridge. It carries no result or item quantity.
+do
+	local bridge=Instance.new("BindableEvent")
+	bridge.Name="MarePrivateHuntMenuReturn";bridge.Parent=player.PlayerGui
+	bridge.Event:Connect(function(screen,verb,id)
+		if busy or inField or sailingNow or typeof(screen)~="Instance"
+			or screen.Name~="StockholmPrivateHuntScene" or screen.Parent~=player.PlayerGui
+			or screen:GetAttribute("HuntNativePresentation")~=true or screen:GetAttribute("HuntEncounterId")~=id then return end
+		if verb=="status" then
+			screen.Enabled=false
+			call("LandHunt",{verb="status"})
+		elseif verb=="leave" then
+			local result=call("LandHunt",{verb="leave",id=id})
+			if result and result.ok then screen.Enabled=false end
+		end
+	end)
+end
 local function amount()
 	return AMOUNTS[amountIndex]
 end

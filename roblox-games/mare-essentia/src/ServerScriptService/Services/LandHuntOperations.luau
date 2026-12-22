@@ -642,6 +642,27 @@ function Hunt.new(D, stateYear)
 		return true, {captureId = result.captureId, disposition = result.disposition}
 	end
 
+	-- Lifecycle cleanup is separate from settlement. Never cancel an already
+	-- selected material bundle merely because an acknowledgement or scene was lost.
+	function api.cleanup(state,host,departing)
+		if type(host)~="table" or type(host.cleanup)~="function" or calls[state] then return false end
+		local entry=entries[state]
+		if entry and entry.working then return false end
+		if entry and entry.plan and departing~=true then return false end
+		if departing~=true and entry and entry.profile and canPlay(state,entry.profile)
+			and entry.day==state.day and entry.campaign==state.campaignId then
+			local now=timeNow(host)
+			if now and now<entry.expires then return false end
+		end
+		calls[state]=true
+		local ok,closed=pcall(host.cleanup,state,departing==true)
+		calls[state]=nil
+		if not ok or closed~=true then return false end
+		if entries[state]==entry and (not entry or not entry.plan) then entries[state]=nil end
+		if departing==true then usedOffers[state]=nil end
+		return true
+	end
+
 	function api.input(state, payload, host)
 		if calls[state] then return false, "OUTING_BUSY" end
 		calls[state] = true -- One canonical port/session mutation at a time, including yielding providers.

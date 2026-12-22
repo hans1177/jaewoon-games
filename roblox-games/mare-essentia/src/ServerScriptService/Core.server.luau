@@ -1389,6 +1389,13 @@ local processFarmOperations = require(ServicesFolder.FarmOperationTransaction)({
 	end,
 })
 
+-- Dormant until the exact independently approved host is installed.
+local function cleanupLandHunt(state,departing)
+	if not state or not ctx.landHunt or not S.LandHuntOperations then return end
+	local cleanup=S.LandHuntOperations.cleanup
+	if type(cleanup)=="function" then pcall(cleanup,state,ctx.landHunt,departing==true) end
+end
+
 local function onInvoke(player, action, payload)
 	local session = sessions[player]
 	if session and session.closing then
@@ -1517,6 +1524,7 @@ local function onInvoke(player, action, payload)
 			session.farmRestart = { from = session.savedCampaign, to = S.State.campaignKey(newState) }
 		end
 		newState._farmOperatorReady = store ~= nil and session.canSave == true
+		if old then cleanupLandHunt(old,true) end
 		session.state = newState
 		script:SetAttribute("MareAssetPort_" .. player.UserId, newState.portId)
 		queueCaptainAppearance(player, player.Character)
@@ -1893,6 +1901,7 @@ local function onInvoke(player, action, payload)
 		local ok, success, message, observation = pcall(handler, state, payload, ctx)
 		return { ok = ok and success == true, message = if ok then message or "" else "관찰을 이어가지 못했어요.", observation = if ok then observation else nil }
 	end
+	local previousHuntPort,previousHuntDay=state.portId,state.day
 	local previousCheckpoint = if action == "FieldCheckpoint" then state.stats.fieldCheckpoint else nil
 	local questEvidence=S.Quest.actionEvidence(state,action)
 	local ok, success, message, fieldRunId, fieldEncounter = pcall(handler, state, payload, ctx)
@@ -1934,6 +1943,7 @@ local function onInvoke(player, action, payload)
 		return { ok = success, message = message or "" } -- 기존 자동저장만 사용, 보상/세계 틱을 단계마다 실행하지 않음
 	end
 	if success then
+		if state.portId~=previousHuntPort or state.day~=previousHuntDay then cleanupLandHunt(state,false) end
 		-- [자산 우선순위] 서버가 확정한 항구 이동만 반영한다. 저장·원격 요청 계약은 그대로다.
 		local portAttribute = "MareAssetPort_" .. player.UserId
 		if script:GetAttribute(portAttribute) ~= state.portId then
@@ -2094,7 +2104,7 @@ Players.PlayerRemoving:Connect(function(player)
 		if other ~= player then lastPlayer = false; break end
 	end
 	local session = sessions[player]
-	if session then session.closing = true end
+	if session then session.closing = true; cleanupLandHunt(session.state,true) end
 	if lastPlayer and session and session.state then
 		S.Econ.sync(session.state, true)
 	end
@@ -2107,6 +2117,7 @@ game:BindToClose(function()
 	-- [영구 세계] 마지막 연구·교역이 5분 주기 저장 전에 유실되지 않게 1회 확정한다.
 	local worldSaved = false
 	for player, session in sessions do
+		cleanupLandHunt(session.state,true)
 		if not worldSaved and session.state then
 			S.Econ.sync(session.state, true)
 			worldSaved = true
@@ -2121,6 +2132,7 @@ task.spawn(function()
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
 			local state = session.state
+			if not session.saving and (session.inFlight or 0)==0 then cleanupLandHunt(state,false) end
 			if state and (state._scholarMailDirty or state._cityInvestmentDirty) then session.dirty = true end
 			local awaiting = session.pendingFirstResearchSettlement
 			local techId = state and D.FirstTechnologyResearch.pending(state, awaiting and awaiting.techId)

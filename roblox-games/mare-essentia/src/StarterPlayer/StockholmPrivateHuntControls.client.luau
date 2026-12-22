@@ -17,6 +17,38 @@ local function bind(screen)
 		end)
 		button.Parent=screen
 	end
+	local exit=Instance.new("TextButton")
+	exit.Name="HuntControlExit";exit.Text="나가기"
+	exit.Size=UDim2.new(.29,0,0,32);exit.Position=UDim2.new(.66,0,.02,0)
+	exit.BackgroundColor3=Color3.fromRGB(76,65,50);exit.TextColor3=Color3.fromRGB(248,234,208);exit.TextScaled=true
+	exit.Parent=screen
+	exit.Activated:Connect(function()
+		if screen.Parent~=playerGui then return end
+		if screen:GetAttribute("HuntNativePresentation")==true then
+			local bridge=playerGui:FindFirstChild("MarePrivateHuntMenuReturn")
+			if bridge and bridge:IsA("BindableEvent") then bridge:Fire(screen,"leave",screen:GetAttribute("HuntEncounterId")) end
+		else remote:FireServer("ExitPreview") end
+	end)
+	local results=Instance.new("TextButton")
+	results.Name="HuntControlResults";results.Text="결과 확인"
+	results.Size=UDim2.new(.29,0,0,32);results.Position=UDim2.new(.35,0,.02,0)
+	results.BackgroundColor3=Color3.fromRGB(49,92,81);results.TextColor3=Color3.fromRGB(248,234,208);results.TextScaled=true
+	results.Parent=screen
+	local function refresh()
+		local phase=screen:GetAttribute("HuntPlayPhase")
+		local done=phase=="success" or phase=="expired"
+		results.Visible=done and screen:GetAttribute("HuntNativePresentation")==true
+		for _,info in ipairs(actions) do
+			local b=screen:FindFirstChild("HuntControl"..info[1])
+			if b then b.Visible=not done end
+		end
+	end
+	results.Activated:Connect(function()
+		local bridge=playerGui:FindFirstChild("MarePrivateHuntMenuReturn")
+		if results.Visible and bridge and bridge:IsA("BindableEvent") then bridge:Fire(screen,"status",screen:GetAttribute("HuntEncounterId")) end
+	end)
+	screen:GetAttributeChangedSignal("HuntPlayPhase"):Connect(refresh)
+	refresh()
 end
 local function observe(screen)
 	if screen.Name~="StockholmPrivateHuntScene" then return end
