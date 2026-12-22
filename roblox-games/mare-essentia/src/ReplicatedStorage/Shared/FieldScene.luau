@@ -2313,6 +2313,9 @@ function FieldScene.start(opts)
 	groundRay.IgnoreWater = true
 
 	local spawn = ORIGIN + Vector3.new(0, 4, half - 14)
+	-- [저폴리 원경 기준] 필드 크기(240~380)에서는 시작점에서 400스터드 넘는 물체가 생길 수 없어 원경 단순 메시가 한 번도
+	-- 켜지지 않았다(Studio FIELD_LOW_POLY_VARIANT_MISSING). 맵 가장자리(반폭의 1.5배)부터 적용하고 큰 맵은 기존 400 유지.
+	local lowPolyAt = math.min(400, half * 1.5)
 	-- 필드 바닥 생성 직후 캐릭터와 카메라를 이동시켜, 나머지 적·조작 UI 생성과 분리한다.
 	-- 캐릭터를 필드로 옮긴다
 	local char = player.Character or player.CharacterAdded:Wait()
@@ -2764,7 +2767,7 @@ function FieldScene.start(opts)
 		-- 근·중경의 수종 다양성·고품질 메시·지면 충돌과 총 배치 수는 그대로 둔다.
 		local lowPolyVariant = false
 		local distance = (Vector3.new(pos.X, spawn.Y, pos.Z) - spawn).Magnitude
-		if distance >= 400 and not arid then
+		if distance >= lowPolyAt and not arid then
 			local simpler = if winterScene or northern then "tree-pinedefaulta"
 				elseif tropical then "kenney_tree_palmShort" else "kenney_tree_defaultDark"
 			if AssetIds["Terrain/" .. simpler] then
@@ -2856,7 +2859,7 @@ function FieldScene.start(opts)
 		local rock = rockNames[rng:NextInteger(1, #rockNames)]
 		local lowPolyVariant = false
 		-- [저폴리 원경] 근경 암석과 실제 충돌을 유지하며 원경만 승인된 단순 바위 메시 사용.
-		if distance >= 400 and AssetIds["Terrain/kenney_rock_smallFlatA"] then
+		if distance >= lowPolyAt and AssetIds["Terrain/kenney_rock_smallFlatA"] then
 			rock, lowPolyVariant = { "Terrain", "kenney_rock_smallFlatA" }, true
 		end
 		local entry = { rock[1], rock[2], rng:NextNumber(2.5, 6), nil, nil, true }
