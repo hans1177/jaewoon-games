@@ -253,6 +253,7 @@ return function(D, S)
 				msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
 			end
 			if net.kind == "large" then run.tookLarge = true end
+			if D.Quests.StartingLivelihood then D.Quests.StartingLivelihood.recordCatch(D,state,run,run.saved-beforeSaved) end
 			if run.portugalJournal and S.Quest.recordPortugalSchool then
 				S.Quest.recordPortugalSchool(state,run,run.saved-beforeSaved)
 			end

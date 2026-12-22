@@ -4717,6 +4717,35 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			end
 			return response and response.message or "납품 응답을 확인하지 못했어요."
 		end,
+		onStartingLivelihood=function(key,id,action)
+			if busy or inField or sailingNow or H.sceneBusy or not view or not view.player then return end
+			local story=view.startingLivelihood
+			if not story or story.key~=key then return end
+			local selected
+			for _, stage in story.stages or {} do
+				if stage.id==id and stage.action==action and stage.status=="available" then selected=stage;break end
+			end
+			if not selected then return end
+			local here=view.player.portId
+			if action=="route" then
+				close()
+				H.goAdvice("route",{portId=if selected.portId~=here then selected.portId else nil})
+			elseif action=="field" and selected.portId==here then
+				for _, site in view.sites or {} do
+					if site.id==selected.siteId and site.portId==here then
+						close();H.goAdvice("explore",{siteId=site.id,portId=here});return
+					end
+				end
+			elseif action=="scholar" then
+				close();H.goAdvice("scholar",{page="report"})
+			elseif action=="kitchen" and view.tavernKitchen and view.tavernKitchen.portId==here and selected.portId==here then
+				close();H.goAdvice("board",{tavernKitchen=true,page="kitchen"})
+			elseif action=="orchard" and here=="rouen" and view.rouenOrchardJournal then
+				close();H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key="production:rouen_orchard"})
+			elseif action=="farm" and selected.portId==here then
+				close();openTab("harbor",nil,nil,"build",true)
+			end
+		end,
 		onRouenOrchard=function(id,action)
 			if busy or inField or H.sceneBusy or not view or not view.player or view.player.portId~="rouen" then return end
 			local story=view.rouenOrchardJournal

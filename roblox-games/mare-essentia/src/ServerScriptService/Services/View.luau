@@ -2079,6 +2079,7 @@ return function(D, S)
 		for k, v in extra do
 			(view :: any)[k] = v
 		end
+		view.startingLivelihood = if D.Quests.StartingLivelihood then D.Quests.StartingLivelihood.view(D,S,state) else nil
 		return view
 	end
 
