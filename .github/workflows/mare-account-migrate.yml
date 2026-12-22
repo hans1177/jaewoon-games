@@ -32,6 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          lfs: true   # fbx·오디오 원본은 Git LFS(포인터 대신 실제 파일)
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

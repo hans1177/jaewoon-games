@@ -117,7 +117,9 @@ function cleanGlb(bytes, baseDir) {
   // 3) 외부 텍스처 파일을 GLB 안에 넣기
   for (const img of gltf.images || []) {
     if (img.uri && !img.uri.startsWith('data:') && baseDir) {
-      const data = require_readFileSync(path.join(baseDir, decodeURIComponent(img.uri)));
+      // 같은 폴더에 텍스처가 없으면 같은 팩(Kenney Cube Pets, CC0) 공용 색상표를 쓴다(고양이·코끼리).
+      const data = require_readFileSync(path.join(baseDir, decodeURIComponent(img.uri)))
+        || (/colormap\.png$/i.test(img.uri) ? require_readFileSync(path.join(ROOT, 'roblox-games/mare-essentia/assets/inbox-hold/Animals/kenney-cube-pets/Textures/colormap.png')) : null);
       if (data) {
         const off = append(data);
         gltf.bufferViews.push({buffer: 0, byteOffset: off, byteLength: data.length});
