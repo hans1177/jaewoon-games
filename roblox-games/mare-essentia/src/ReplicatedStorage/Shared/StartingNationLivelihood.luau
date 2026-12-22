@@ -1,0 +1,151 @@
+--!nonstrict
+-- Country-specific fictional livelihood stories. Existing server evidence is
+-- the only completion authority. No automatic grants, rewards, travel or menus.
+local M = {}
+M.ByNation = {
+	england={ region="europe", port="london", site="london_fields", card="bot_oak", study="bot_oak", discipline="botany", activity="kitchen", activityPort="london", title="폭풍 뒤 선창 식탁", lead="수리할 노가 젖어 있고 저녁 냄비는 비었다. 목재의 성질과 직접 확보한 바다의 몫을 구분하자." },
+	netherlands={ region="europe", port="amsterdam", site="amsterdam_polder", card="geo_polder", study="phy_refraction", discipline="physics", activity="kitchen", activityPort="amsterdam", title="간척지와 물빛 장부", lead="간척지의 물높이와 부두의 빛이 다르게 보인다. 실제 물길과 관찰의 착시를 구분하고, 저녁 식탁까지 기록하자." },
+	france={ region="europe", port="rouen", site="norman_orchards", card="bot_apple", study=nil, discipline="botany", activity="orchard", activityPort="rouen", title="노르망디 빈 바구니", lead="마리의 젖은 과수원 장부에는 이름 하나가 비었다. 관찰과 실제 돌봄, 거둔 열매를 따로 적는 법을 배운다." },
+	denmark={ region="europe", port="copenhagen", site="copenhagen_shore", card="min_amber", study="min_amber", discipline="mineralogy", activity="held", activityPort="copenhagen", title="종이 젖은 외레순", lead="닐스가 물에 젖은 호박을 가져왔다. 물가에서 본 것과 그물로 거둔 몫을 한 줄에 적지 않기로 한다." },
+	sweden={ region="europe", port="gothenburg", site="gothenburg_forest", card="bot_oak", study="bot_oak", discipline="botany", activity="hunt", activityPort="stockholm", title="아버지의 목공 장부", lead="에리크는 아버지가 남긴 목재의 흠집을 가리킨다. 숲에서 관찰한 기록과 실제 사냥 산물은 반드시 구분해야 한다." },
+	venice={ region="europe", port="venice", site="venice_lagoon", card="zoo_lagoon_birds", study="phy_buoyancy", discipline="physics", activity="kitchen", activityPort="venice", title="물높이와 빈 그릇", lead="마르코가 빈 공방의 물컵을 내밀었다. 석호 생물과 물에 뜨는 원리를 관찰한 뒤 손님에게 실제 한 그릇을 내자." },
+	ottoman={ region="middle_east", port="istanbul", site="istanbul_bosphorus", card="geo_estuary", study="relic_astrolabe", discipline="navigation", activity="kitchen", activityPort="istanbul", title="해협 끝의 따뜻한 밥", lead="카심의 지도에는 해협의 흐름과 우물의 위치가 겹쳐 있다. 바다의 관찰을 기구와 식탁 기록으로 분리하자." },
+	swahili={ region="africa", port="zanzibar", site="zanzibar_stone", card="bot_clove_tree", study="geo_monsoon", discipline="geography", activity="held", activityPort="zanzibar", title="할머니의 바람 노래", lead="주마는 정향 냄새를 맡으면 바람의 노래를 떠올린다. 열매가 자란 기록과 계절풍, 실제 어획을 각각 남기자." },
+	malabar={ region="southeast_asia", port="calicut", site="calicut_pepper", card="bot_pepper_vine", study="geo_monsoon", discipline="geography", activity="farm_hold", activityPort="cochin", title="쿠티의 후추 종소리", lead="쿠티는 창고의 젖은 후추와 바닷길의 비를 다르게 기록하고 싶어 한다. 후추밭, 계절풍과 코친 논농사까지 연결한다." },
+	japan={ region="east_asia", port="nagasaki", site="nagasaki_kuroshio", card="geo_kuroshio", study="geo_kuroshio", discipline="geography", activity="kitchen", activityPort="nagasaki", title="겐지의 물살 장부", lead="겐지는 흐르는 물과 항구의 소리를 같은 줄에 적지 않는다. 해류를 읽고, 실제 잡은 몫과 주먹밥 수업을 연결한다." },
+	new_spain={ region="new_world", port="veracruz", site="survey_am_c", card="am_limestone_cenote", study=nil, discipline="mineralogy", activity="farm_hold", activityPort="veracruz", title="돌에 새긴 밭의 날", lead="마테오는 돌과 물의 흔적을 밭의 수확 숫자와 섞지 않으려 한다. 현지 조사와 재배 기록을 구별하는 이야기다." },
+	china={ region="east_asia", port="canton", site="canton_tea", card="bot_tea_plant", study="bot_tea_plant", discipline="botany", activity="workshop_hold", activityPort="canton", title="비에 젖은 차와 자기", lead="린이 비 맞은 차잎과 비어 있는 자기 그릇을 가리킨다. 식물학 관찰, 바다의 몫과 실제 차 가공을 구별하자." },
+	spain={ region="europe", port="seville", site="seville_groves", card="bot_cork_oak", study="bot_cork_oak", discipline="botany", activity="workshop_hold", activityPort="seville", title="강변 물금과 일한 손", lead="강변의 나무와 항구에 남은 물금이 하루의 일을 기록한다. 나무 관찰, 조업과 가공품을 실제 근거로 연결하자." },
+	korea={ region="east_asia", port="busan", site="busan_waegwan", card="bot_ginseng_root", study="bot_ginseng_root", discipline="botany", activity="busan_farm", activityPort="busan", title="도현의 들판과 생선죽", lead="도현은 장부가 말하는 소리와 밭에서 들은 소리를 구분한다. 현지 식물 기록, 논농사 실습과 첫 생선죽을 잇는다." },
+	portugal={ region="europe", port="lisbon", site="auto_relic_lisbon_low", card="relic_ship_log", study="relic_ship_log", discipline="archaeology", activity="kitchen", activityPort="lisbon", title="페드루의 돌아온 저녁", lead="페드루가 낡은 항해 일지의 한 칸을 가리킨다. 바다에서 확보한 몫과 식탁에 낸 한 그릇을 구분해 남기자." },
+}
+local fallback = {
+	stockholm={site="stockholm_mine",card="min_swedish_iron",study="min_swedish_iron",discipline="mineralogy"},
+	osaka={site="osaka_market",card="bot_rice_paddy",study="bot_rice_paddy",discipline="botany"},
+	havana={site="havana_orchard",card="am_pineapple",discipline="botany"},
+}
+local function startPort(D,state)
+	local nation=D.Ports.Nations[state.nationId]
+	return nation and D.PortEras.startPortFor(nation,state.startYear)
+end
+local function int(n,min,max)
+	return type(n)=="number" and n==n and n>=min and n<=max and n%1==0
+end
+function M.restoreCatch(D,state,raw)
+	if type(raw)~="table" or raw.from~=startPort(D,state) or not D.Ports.Ports[raw.from]
+		or not D.Ports.Ports[raw.to] or raw.to==raw.from or not int(raw.day,0,state.day)
+		or not int(raw.quantity,1,25) or (raw.use~="cargo" and raw.use~="supply")
+		or not D.PortEras.isOpen(raw.to,state.startYear+math.floor(raw.day/365))
+		or not D.SeaRoutes or type(D.SeaRoutes.hasNativeRoute)~="function"
+		or not D.SeaRoutes.hasNativeRoute(raw.from,raw.to) then return nil end
+	return {from=raw.from,to=raw.to,day=raw.day,quantity=raw.quantity,use=raw.use}
+end
+-- Called only after the existing school recall has actually granted goods or supplies.
+function M.recordCatch(D,state,run,gained)
+	if not run or not run.manualOnly or state._voyageSchool~=run or not int(gained,1,25)
+		or state.stats.startLivelihoodCatch or type(state.voyageRoute)~="string" then return end
+	local from,to=state.voyageRoute:match("^([%w_]+)>([%w_]+)$")
+	if not from or to~=state.portId or run.destination~=to then return end
+	local proof=M.restoreCatch(D,state,{from=from,to=to,day=state.day,quantity=gained,use=run.use})
+	if proof then state.stats.startLivelihoodCatch=proof end
+end
+local function kitchenServed(S,state,port)
+	if not S.TavernKitchen or state._tavernKitchenInvalid then return false end
+	local x=S.TavernKitchen.restore(state.tavernKitchen)
+	if not x then return false end
+	if port=="amsterdam" then return x.guestServed==true end
+	local row=x.regional and x.regional[port]
+	return type(row)=="table" and row.served==true
+end
+local function farmPermit(state,site)
+	local permit=not state._farmOperatorInvalid and state.farmOperator and state.farmOperator.permit
+	return type(permit)=="table" and permit.siteId==site and (permit.phase=="licensed" or permit.phase=="in_escrow")
+end
+local function huntReceipt(D,state,port)
+	if state._landHuntReceiptsInvalid then return false end
+	for _, receipt in state.stats.landHuntReceipts or {} do
+		local approval=D.LandHuntApprovals and D.LandHuntApprovals[receipt.siteId]
+		if receipt.portId==port and receipt.campaignId==state.campaignId and receipt.durable==true
+			and receipt.disposition=="materials" and approval and approval.nativeArenaVerified==true
+			and approval.nativeEncounterVerified==true and approval.usePermissionGranted==true
+			and receipt.arenaId==approval.arenaId then return true end
+	end
+	return false
+end
+local function stage(id,title,port,goal,done,action,blocked,site,card)
+	return {id=id,title=title,portId=port,goal=goal,status=if done then "done" elseif blocked then "clue" elseif action then "available" else "active",
+		action=if done or blocked then nil else action,blocked=blocked,siteId=site,cardId=card}
+end
+function M.view(D,S,state)
+	local def=M.ByNation[state.nationId]
+	local home=startPort(D,state)
+	if not def or not home then return nil end
+	local localDef=if home~=def.port then fallback[home] else def
+	if not localDef then return nil end
+	local id="livelihood:"..state.nationId
+	local stages={}
+	local card=localDef.card
+	local owned=state.discovered[card]==true
+	local origin=state.cardOrigins and state.cardOrigins[card]
+	local exact=owned and origin and origin.portId==home and origin.siteId==localDef.site and origin.method=="explore"
+	local site
+	for _, candidate in D.Sites.Sites do
+		if candidate.id==localDef.site and candidate.portId==home and table.find(candidate.pool,card) then site=candidate;break end
+	end
+	local name=D.Cards.ById[card] and D.Cards.ById[card].name or card
+	local fieldGoal=if exact then "이 지역에서 실제 관찰한 "..name.." 기록을 확인했다."
+		elseif owned then "이미 보유한 "..name.." 자료를 확인했다. 현지에서 새로 조사했다는 뜻은 아니다."
+		else (site and site.name or "지역 조사").."에서 "..name.." 자료를 찾아보세요."
+	table.insert(stages,stage(id..":field","지역의 단서",home,fieldGoal,owned,if state.portId==home then "field" else "route",
+		if not site then "정확한 현장 경로 준비 중" else nil,localDef.site,if owned then card else nil))
+	local caught=M.restoreCatch(D,state,state.stats.startLivelihoodCatch)
+	local fishGoal=if caught then string.format("실제 출항지 %s · 도착지 %s · 그물 회수 %d개 (%s).",
+		D.Ports.Ports[caught.from].name,D.Ports.Ports[caught.to].name,caught.quantity,if caught.use=="cargo" then "생선" else "보급품")
+		else D.Ports.Ports[home].name.."에서 수동 출항해 직접 어군을 따라가고 그물을 실제 회수하세요."
+	table.insert(stages,stage(id..":fish","바다에서 거둔 몫",home,fishGoal,caught~=nil,"route",nil))
+	local studyId=localDef.study
+	local reported=false
+	if studyId and D.KnowledgeTree.ById[studyId] then
+		reported=state.reported and state.reported[studyId]==true
+	else
+		for _, node in D.KnowledgeTree.Nodes do
+			if node.disc==localDef.discipline and state.reported and state.reported[node.id] then reported=true;break end
+		end
+	end
+	if def.activity=="orchard" and S.FarmOperations and S.FarmOperations.rouenStory then
+		local orchard=S.FarmOperations.rouenStory(state)
+		if orchard and orchard.done>=2 then reported=true end
+	end
+	local skill=studyId and D.Cards.ById[studyId] and D.Cards.ById[studyId].name
+		or (D.KnowledgeTree.DisciplineById[localDef.discipline] and D.KnowledgeTree.DisciplineById[localDef.discipline].name)
+		or localDef.discipline
+	table.insert(stages,stage(id..":study","학자와 기록 대조",home,skill.." 관련 실제 보고 기록을 서재에서 확인하세요.",reported,"scholar",nil))
+	local activity,port=def.activity,def.activityPort
+	local done,action,blocked,goal,title
+	if activity=="kitchen" then
+		done=kitchenServed(S,state,port);action=if state.portId==port then "kitchen" else "route"
+		title="한 그릇의 결말";goal="기존 현지 주점에서 조리법을 배우고 재료를 직접 써서 손님에게 대접하세요."
+	elseif activity=="orchard" then
+		local orchard=S.FarmOperations and S.FarmOperations.rouenStory and S.FarmOperations.rouenStory(state)
+		done=orchard and orchard.done==5;action=if state.portId==port then "orchard" else "route"
+		title="나무를 돌본 사람들";goal="노르망디 과수원 관찰·현지 연구·운영·돌봄 뒤 실제 수확 기록을 완성하세요."
+	elseif activity=="busan_farm" then
+		done=farmPermit(state,"busan_rice");action=if state.portId==port then "farm" else "route"
+		title="논의 첫 수확 기록";goal="부산 논의 현지 연구를 끝내고 실제 농사 실습 수확물을 제출하세요."
+	elseif activity=="hunt" then
+		done=huntReceipt(D,state,port);blocked=if done then nil else "정확한 사냥 현장·포획·재료 정산 연결이 확인될 때 열려요."
+		title="숲에서 돌아온 기록";goal="관찰·구매가 아닌 실제 사냥 재료 기록을 확인하세요."
+	elseif activity=="farm_hold" then
+		title="흙과 재배의 장부";goal="지역 농업 연구와 실제 수확 기록을 연결해요.";blocked="현재 현지 재배 연구 또는 수확 근거 미연결"
+	elseif activity=="workshop_hold" then
+		title="장인의 제작 장부";goal="관련 학문 연구 뒤 실제 공방 가공 결과를 기록해요.";blocked="이 지역의 실제 공방 생산 정본 확인 필요"
+	else
+		title="마을의 첫 주방";goal="이 지역의 조리법과 실제 조리·대접 기록을 연결해요.";blocked="지역 주점 조리 기능 연결 준비 중"
+	end
+	table.insert(stages,stage(id..":life",title,port,goal,done==true,action,blocked))
+	if state.nationId=="korea" then
+		table.insert(stages,stage(id..":meal","질그릇의 생선죽","busan","부산 주점에서 쌀과 생선을 사용해 첫 쌀죽을 조리하고 손님에게 대접하세요.",kitchenServed(S,state,"busan"),if state.portId=="busan" then "kitchen" else "route",nil))
+	end
+	return {key=id,nation=state.nationId,home=home,title=def.title,teaser=def.lead,region=def.region,stages=stages}
+end
+return M
