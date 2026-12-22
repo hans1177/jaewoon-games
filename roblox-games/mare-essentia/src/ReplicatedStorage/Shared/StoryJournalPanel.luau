@@ -4,7 +4,7 @@ local Index=require(script.Parent.StoryJournalIndex)
 local StoryNarrative=require(script.Parent.QuestNarrative)
 local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local P={}
-local CHAPTER_PRIORITY={active=1,available=2,done=3,clue=4}
+local CHAPTER_PRIORITY={active=1,available=2,done=3,clue=4,reference=5}
 
 -- Branch alternatives share a single numbered chip. A locked sibling must
 -- never stand in for the selected or currently playable branch.
@@ -38,12 +38,12 @@ function P.using(rt)
 	local SHELF=Color3.fromRGB(28,40,35)
 	local ROW=Color3.fromRGB(38,53,45)
 	local ROW_PICKED=Color3.fromRGB(63,59,38)
-	local STATUS_LABEL={active="진행 중",available="새로 열림",clue="단서",done="완료",locked="잠김"}
+	local STATUS_LABEL={active="진행 중",available="새로 열림",clue="단서",done="완료",reference="열람 기록",locked="잠김"}
 	local STATUS_COLOR={active=Color3.fromRGB(53,83,65),available=Color3.fromRGB(103,74,40),
-		clue=Color3.fromRGB(80,63,61),done=Color3.fromRGB(55,69,60),locked=Color3.fromRGB(53,59,55)}
+		clue=Color3.fromRGB(80,63,61),done=Color3.fromRGB(55,69,60),reference=Color3.fromRGB(75,75,80),locked=Color3.fromRGB(53,59,55)}
 	local CATEGORY_LABEL={main="본편",companion="동료",research="연구",battle="독립",explore="독립",history="독립",legend="독립"}
 	local MUTED=Color3.fromRGB(114,139,133)
-	local STATUS={{false,"모든 상태"},{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
+	local STATUS={{false,"모든 상태"},{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"},{"reference","열람 기록"}}
 	local GROUPS={{false,"모든 분야"},{"main","본편"},{"companion","동료"},{"research","연구"},{"independent","독립 사건"},{"history","역사"},{"legend","전설"}}
 	local AREAS={{false,"모든 대륙"},{"europe","유럽"},{"east_asia","동아시아"},{"new_world","신대륙"},{"middle_east","중동"},
 		{"southeast_asia","남·동남아"},{"africa","아프리카"},{"pacific","오세아니아"},{"shared","공통 해역"}}
@@ -377,7 +377,7 @@ function P.using(rt)
 								math.clamp(x-34,4,math.max(4,w-92)),math.clamp(y+8,4,math.max(4,h-35))),UDim2.fromOffset(90,17))
 						end
 					end
-					local current=row.status~="done" and row.next.id==at.p.n.id
+					local current=row.status~="done" and row.status~="reference" and row.next.id==at.p.n.id
 					local reading=selected.id==at.p.n.id
 					if math.abs(at.x-at.ax)+math.abs(at.y-at.ay)>7 then line(map,"ExactPortStem",at.x,at.y,at.ax,at.ay,MUTED,1) end
 					local suffix=(row.shownBranches[p.n.index] or 0)>1 and p.n.suffix
@@ -552,7 +552,7 @@ function P.using(rt)
 			btn(map,"ReturnToStoryDetail","기록 보기",UDim2.new(1,-100,0,4),UDim2.fromOffset(93,44),false,function()
 				update(function() state.showMap=false end,"detail")
 			end)
-			txt(map,"StoryMapTitle",if row.status=="done" then "이야기 지도  ·  완료" else "이야기 지도  ·  "..row.next.index.." / "..row.total.." 단계",19,true,INK,UDim2.fromOffset(9,3),UDim2.new(1,-96,0,33))
+			txt(map,"StoryMapTitle",if row.status=="done" then "이야기 지도  ·  완료" elseif row.status=="reference" then "이야기 지도 · 열람 기록" else "이야기 지도  ·  "..row.next.index.." / "..row.total.." 단계",19,true,INK,UDim2.fromOffset(9,3),UDim2.new(1,-96,0,33))
 			local viewport=placeMap(map,row,chosen,host.key)
 			if animateDetail then slide(viewport,3,.14) end
 			local stages=list(map,"EveryActualStage",UDim2.new(0,6,1,-50),UDim2.new(1,-12,0,45),"x")
@@ -607,7 +607,7 @@ function P.using(rt)
 			local kicker=right("StoryDetailKicker",category.." 이야기  /  "..(place or row.location or titleFor(AREAS,row.region)).."   ·   "..statusText,23,14,false,PAPER_META)
 			right("SelectedStoryName",host.name,30,23,true,PAPER_INK)
 			if animateDetail then playMotion(kicker,.15,{TextTransparency=.33},{TextTransparency=0}) end
-			if chosen.id==row.next.id and row.status~="done" then
+			if chosen.id==row.next.id and row.status~="done" and chosen.status~="reference" then
 				right("ActualNextObjective","지금 할 일 · "..(chosen.goal or chosen.title),30,17,true,PAPER_INK)
 			end
 			local companionPortrait=row.artCompanion and ctx.companionArt(row.artCompanion)
@@ -679,7 +679,7 @@ function P.using(rt)
 					end)
 				end
 			end
-			if selectedVisible and chosen.id==row.next.id and row.status~="done" then
+			if selectedVisible and chosen.id==row.next.id and row.status~="done" and chosen.status~="reference" then
 				if row.openKind=="stockholmIron" and ctx.onStockholmIron then
 					if chosen.ironBlocked then right("IronActualBlock",chosen.ironBlocked,28,14,false,PAPER_META) end
 					local verb=chosen.ironAction
@@ -856,7 +856,7 @@ function P.using(rt)
 			end
 			if cinematic then
 				scene=cinematic
-				right("StoryNarrativeHeading",if chosen.status=="done" then "마무리 기록" else "이야기 본문",25,18,true,PAPER_META)
+				right("StoryNarrativeHeading",if chosen.status=="done" then "마무리 기록" elseif chosen.status=="reference" then "역사 열람 기록" else "이야기 본문",25,18,true,PAPER_META)
 				for i,paragraph in scene.prose do
 					right("StoryNarrativeParagraph_"..i,paragraph,27,16,false,PAPER_INK)
 				end
