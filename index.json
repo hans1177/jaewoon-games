@@ -2,16 +2,16 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51017332906",
+    "runId": "51018711012",
     "kind": "studio",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
     "portBatch": null,
-    "at": "2026-12-22T09:06:46.030Z",
+    "at": "2026-12-22T09:16:00.760Z",
     "sourceRevision": "780fc4208aad6e8c9f4ab7b5b304cae10a77e259",
     "captureArtifact": {
-      "name": "studio-frames-51017332906",
+      "name": "studio-frames-51018711012",
       "retentionDays": 1,
-      "runId": "51017332906"
+      "runId": "51018711012"
     },
     "result": "FAIL",
     "frames": 0,
@@ -26,10 +26,37 @@
       "capturedFrames": 0,
       "abortedEarly": false
     },
-    "path": "runs/51017332906"
+    "path": "runs/51018711012"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51018711012",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
+      "portBatch": null,
+      "at": "2026-12-22T09:16:00.760Z",
+      "sourceRevision": "780fc4208aad6e8c9f4ab7b5b304cae10a77e259",
+      "captureArtifact": {
+        "name": "studio-frames-51018711012",
+        "retentionDays": 1,
+        "runId": "51018711012"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 10,
+        "completedSteps": 0,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 1,
+        "capturedFrames": 0,
+        "abortedEarly": false
+      },
+      "path": "runs/51018711012"
+    },
     {
       "runId": "51017332906",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51005034523"
-    },
-    {
-      "runId": "51000875313",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
-      "portBatch": null,
-      "at": "2026-12-22T07:34:50.480Z",
-      "sourceRevision": "b89ad3ba0ee0e154224cd828433c1af21eb45100",
-      "captureArtifact": {
-        "name": "studio-frames-51000875313",
-        "retentionDays": 1,
-        "runId": "51000875313"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 10,
-        "completedSteps": 0,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 1,
-        "capturedFrames": 0,
-        "abortedEarly": false
-      },
-      "path": "runs/51000875313"
     },
     {
       "runId": "50194232188",
