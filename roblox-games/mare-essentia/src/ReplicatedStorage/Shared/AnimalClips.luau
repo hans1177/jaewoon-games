@@ -1,4 +1,4 @@
---!strict
+--!nonstrict
 -- 파일명: AnimalClips.luau
 -- [바이브 동물 클립 재생] 2026-12-22 오너 "제작기 고도화 아이디어 모두 적용"(#7).
 -- Roblox는 업로드 때 glTF 애니메이션을 버린다. tools/vibe_animal_clips.py 가 등록 GLB의 클립을 뼈 회전(AnimalClipData)으로
@@ -11,20 +11,8 @@ local CLIPS: { [string]: any } = if okData and type(Data) == "table" then Data e
 
 local AnimalClips = {}
 
-type Track = {
-	model: Model,
-	bones: { [string]: Bone },
-	set: { [string]: any },
-	base: string,
-	name: string,
-	t: number,
-	speed: number,
-	nextExtra: number,
-	rng: Random,
-}
-
-local tracks: { Track } = {}
-local conn: RBXScriptConnection? = nil
+local tracks = {}
+local conn = nil
 local accum = 0
 local FAR = 160
 local STEP = 1 / 20
@@ -93,13 +81,13 @@ function AnimalClips.has(species: string): boolean
 end
 
 -- 수입된 동물 모델에 생성기 클립을 건다. 반환: 재생 시작 여부. prefer: "Swim_Slow"·"Fly_Glide" 등(없으면 Idle).
-function AnimalClips.attach(model: Model, species: string, prefer: string?): boolean
+function AnimalClips.attach(model, species: string, prefer: string?): boolean
 	local set = CLIPS[species]
 	if not set or not model then return false end
 	local base = if prefer and set[prefer] then prefer
 		elseif set.Idle then "Idle" elseif set.Swim_Slow then "Swim_Slow" elseif set.Fly_Glide then "Fly_Glide" else nil
 	if not base then return false end
-	local bones: { [string]: Bone } = {}
+	local bones = {}
 	local found = 0
 	for _, d in model:GetDescendants() do
 		if d:IsA("Bone") then
