@@ -4947,8 +4947,9 @@ test('지상전 21종 무료 자연 모델과 대륙·항구·퀘스트별 환�
   assert.match(field,/if solid ~= true then d\.CanQuery = false end/,'비충돌 장식만 물리 쿼리에서 제외');
   // [저폴리 자산 권한 보호] RenderFidelity 쓰기는 클라이언트 진입 실패 원인이라 제거됨: 쓰기 금지로 고정.
   assert.doesNotMatch(field,/d\.RenderFidelity\s*=/,'RenderFidelity 쓰기 금지(권한 오류)');
-  assert.match(field,/if distance >= 400 and not arid then/,'실제 400스터드 밖 수목만 승인 간결 모델로 선택');
-  assert.match(field,/if distance >= 400 and AssetIds\["Terrain\/kenney_rock_smallFlatA"\]/,'실거리 원경 암석');
+  assert.match(field,/local lowPolyAt = math\.min\(400, half \* 1\.5\)/,'저폴리 원경 기준: 필드 크기 비례(240~380 필드에서 400은 도달 불가), 큰 맵은 400 유지');
+  assert.match(field,/if distance >= lowPolyAt and not arid then/,'맵 가장자리 수목만 승인 간결 모델로 선택');
+  assert.match(field,/if distance >= lowPolyAt and AssetIds\["Terrain\/kenney_rock_smallFlatA"\]/,'실거리 원경 암석');
   assert.match(field,/entry\.band, entry\.horizon, entry\.horizonNature = "far", true, true/,'실제 원경 자연층은 전투 대상 아님');
   assert.match(field,/if entry\.horizonNature then[\s\S]*?else[\s\S]*?FieldHorizonPlaced/,'자연층은 항구 실물 등록 수치와 분리');
   assert.match(field,/horizonZ \+ 12 \+ index \* 4/,'전장 바깥 자연층 실제 좌표');
