@@ -2236,6 +2236,17 @@ jobs:
                 & node $program (Join-Path $cleanRoot 'mare-frames') (Join-Path $qaParent 'latest') $env:GITHUB_RUN_ID $env:GITHUB_RUN_ATTEMPT ([string]$budget)
                 if ($LASTEXITCODE -ne 0) { throw 'STUDIO_LATEST_GALLERY_WRITE_FAILED' }
               } finally { Remove-Item -LiteralPath $program -Force -ErrorAction SilentlyContinue }
+              # [24시간 보관 2026-12-22 오너] N드라이브의 사진·영상(최신본 포함)은 24시간 뒤 지운다.
+              # 보고서·해시(json·txt·md 등)는 그대로 둔다. 게임 원본 폴더는 건드리지 않는다(이 QA 폴더만).
+              $mediaCutoff = (Get-Date).AddHours(-24)
+              $mediaRemoved = 0
+              foreach ($media in @(Get-ChildItem -LiteralPath $qaParent -File -Recurse -ErrorAction SilentlyContinue)) {
+                if ($media.Extension -notin @('.png','.jpg','.jpeg','.webp','.gif','.mp4','.webm','.mov')) { continue }
+                if ($media.LastWriteTime -ge $mediaCutoff -or ($media.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+                Remove-Item -LiteralPath $media.FullName -Force -ErrorAction SilentlyContinue
+                if (-not (Test-Path -LiteralPath $media.FullName)) { $mediaRemoved++ }
+              }
+              Write-Host "STUDIO_N_DRIVE_MEDIA_24H_REMOVED=$mediaRemoved"
               # Only retire legacy dated folders under the existing retention rule, never latest.
               $old = (Get-Date).AddDays(-14).ToString('yyyyMMdd')
               foreach ($day in @(Get-ChildItem -LiteralPath $qaParent -Directory -ErrorAction SilentlyContinue)) {
