@@ -1,0 +1,11 @@
+[
+ {"type": "wait", "ms": 20000},
+ {"type": "luau", "ctx": "Edit", "code": "-- [로블록스 AI 시범] 생성 전 작업공간 상태\nlocal n=0 for _ in ipairs(workspace:GetChildren()) do n+=1 end\nworkspace:SetAttribute('RobloxAiPilotBefore', n)\nreturn 'ROBLOX_AI_BEFORE children='..n"},
+ {"type": "mcp_tool", "tool": "generate_mesh", "label": "farm_hoe", "optional": true, "timeoutMs": 300000,
+  "prompt": "a simple wooden farming hoe with an iron blade, 17th century, low poly game prop, realistic proportions"},
+ {"type": "wait", "ms": 3000},
+ {"type": "mcp_tool", "tool": "generate_animation", "label": "farm_hoe_swing", "optional": true, "timeoutMs": 300000,
+  "prompt": "a farmer raises a hoe over the shoulder and swings it down to till the soil, repeated twice, natural weight shift"},
+ {"type": "wait", "ms": 3000},
+ {"type": "luau", "ctx": "Edit", "code": "-- [로블록스 AI 시범] 새로 생긴 것과 자산 번호를 기록한다\nlocal out={} local before=workspace:GetAttribute('RobloxAiPilotBefore') or 0\nlocal kids=workspace:GetChildren()\nfor i=math.max(1,before+1),#kids do local m=kids[i] local parts,meshes,ids=0,0,{} for _,d in ipairs(m:GetDescendants()) do if d:IsA('BasePart') then parts+=1 end if d:IsA('MeshPart') then meshes+=1 if #ids<3 then table.insert(ids,d.MeshId) end end if d:IsA('Animation') and #ids<3 then table.insert(ids,d.AnimationId) end end table.insert(out,m.Name..'('..m.ClassName..') parts='..parts..' meshes='..meshes..' ids='..table.concat(ids,',')) end\nreturn 'ROBLOX_AI_AFTER new='..(#kids-before)..' | '..table.concat(out,' | ')"}
+]

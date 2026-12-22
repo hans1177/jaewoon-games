@@ -2788,7 +2788,7 @@ export async function publishStudioLiveProgress({env,sourceRevision,state,report
   const summary=report.summary;
   const failure=report.stepFailures.at(-1);
   const errorStep=Number.isInteger(failure?.step)?failure.step+1:null;
-  const type=['luau','wait','capture','click_text','click_from_luau','motion_export','key','mouse','scroll'].includes(state.type)?state.type:'기타';
+  const type=['luau','wait','capture','click_text','click_from_luau','motion_export','key','mouse','scroll','mcp_tool'].includes(state.type)?state.type:'기타';
   const phase=['CONNECTING','PLAYING','POSTCHECK','SCRIPT_ENDED','SCRIPT_ERROR'].includes(state.phase)?state.phase:'CONNECTING';
   const lastProgress=state.lastProgress;
   const slow=phase==='PLAYING'&&now-lastProgress>=90000;
@@ -3011,6 +3011,9 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     }
   };
   const motionExport=steps.some(st=>st.type==='motion_export');
+  // [로블록스 AI 제작] mcp_tool·wait·Edit luau 만 있는 스크립트는 플레이를 시작하지 않고 편집 상태에서 생성 도구를 부른다.
+  const robloxAiOnly=steps.length>0&&steps.some(st=>st.type==='mcp_tool')
+    &&steps.every(st=>st.type==='mcp_tool'||st.type==='wait'||(st.type==='luau'&&st.ctx==='Edit'));
   if(motionExport){
     if(!/^[a-f0-9]{40}$/.test(report.sourceRevision)||steps.some(st=>st.type!=='motion_export')
       ||steps.length!==1)throw new Error('ROBLOX_MOTION_EXPORT_EXACT_SINGLE_WORK_UNIT_REQUIRED');
@@ -3073,7 +3076,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     // [진단] Studio를 못 찾을 때 MCP가 실제로 돌려준 목록과 상태 오류를 남긴다.
     if(!studioId)console.log('STUDIO_DISCOVERY_DETAIL='+JSON.stringify({listed:lastListed,stateError:lastStateError}));
     if(!studioId)throw new Error('NO_STUDIO');
-    if(!motionExport){
+    if(!motionExport&&!robloxAiOnly){
       const playTool=client.tool('start_stop_play');
       await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
       started=true;
@@ -3356,6 +3359,32 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
               }catch{sample.sceneProbeUnavailable=true;}
             }
           }
+        }else if(st.type==='mcp_tool'){
+          // [로블록스 AI 제작] Studio 내장 생성 도구(generate_*, auto_setup_avatar)를 직접 부르고 결과를 기록한다.
+          const name=clean(st.tool);
+          if(!/^(generate_[a-z_]+|auto_setup_avatar)$/.test(name))throw new Error('STUDIO_MCP_TOOL_NOT_ALLOWED:'+name);
+          const tool=client.tool(name);
+          const schema=tool.inputSchema||{};
+          const a={...(st.args||{})};
+          // prompt 를 주면 스키마의 글 설명 칸(prompt·description·text)에 넣는다(도구마다 이름이 달라서).
+          if(st.prompt){
+            const props=schemaProps(schema);
+            const key=Object.keys(props).find(k=>/^(prompt|text_?prompt|description|text)$/i.test(k))||Object.keys(props).find(k=>/prompt|description/i.test(k));
+            if(key&&a[key]===undefined)a[key]=String(st.prompt);
+          }
+          if(Object.keys(schemaProps(schema)).some(k=>/studio.*id/i.test(k)))setStudioId(a,schema,studioId);
+          fillRequired(a,schema);
+          console.log('STUDIO_MCP_TOOL_SCHEMA='+name+':'+JSON.stringify(schema).slice(0,1500));
+          const oldTimeout=client.timeoutMs;client.timeoutMs=Number(st.timeoutMs||300000);
+          const started=Date.now();
+          let r;
+          try{r=await client.call(name,a);}finally{client.timeoutMs=oldTimeout;}
+          const text=flattenText(r,[]).join('\n');
+          const imgs=collectImages(r,[],outDir,String(st.name||name+'_'+n));
+          const shownArgs=Object.fromEntries(Object.entries(a).filter(([key])=>!/studio.*id/i.test(key)));
+          report.log.push({step:n,mcpTool:name,label:st.label||name,args:shownArgs,ms:Date.now()-started,isError:r?.isError===true,out:text.slice(0,4000),images:imgs.length});
+          console.log('STUDIO_MCP_TOOL_RESULT='+name+':'+(r?.isError===true?'ERROR':'OK')+':'+(Date.now()-started)+'ms:'+text.replace(/\s+/g,' ').slice(0,600));
+          if(r?.isError===true&&st.optional!==true)throw new Error('STUDIO_MCP_TOOL_ERROR:'+name);
         }else{
           throw new Error('STUDIO_SCRIPT_UNKNOWN_STEP_TYPE:'+clean(st.type));
         }
