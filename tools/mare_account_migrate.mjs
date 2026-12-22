@@ -56,7 +56,8 @@ async function creatorId() {
 }
 
 const readJson = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch { return d; } };
-const save = st => fs.writeFile(STATE, JSON.stringify(st, null, 1) + '\n');
+let saving = Promise.resolve();   // 동시 업로드여도 기록 파일은 한 번에 하나씩 쓴다
+const save = st => (saving = saving.then(() => fs.writeFile(STATE, JSON.stringify(st, null, 1) + '\n')));
 
 async function upload(row, state, creator) {
   const file = path.join(ROOT, row.source);
@@ -146,20 +147,27 @@ const rows = ledger.filter(r => !SKIP.has(r.key) && !blockedIds.has(String(r.old
 const creator = await creatorId();
 console.log('MIGRATE_START', JSON.stringify({creator, universe: UNIVERSE_ID, rows: rows.length, group, category}));
 const tally = {};
-for (const row of rows) {
-  try {
-    const r = await upload(row, state, creator);
-    tally[r.status] = (tally[r.status] || 0) + 1;
-    console.log('MIGRATE', r.status, row.ledgerNo, row.key, r.newAssetId || r.error || '');
-  } catch (e) {
-    (state.assets[row.key] ||= {ledgerNo: row.ledgerNo, oldAssetId: row.oldAssetId}).status = 'FAILED';
-    state.assets[row.key].error = String(e.message).slice(0, 200);
-    tally.FAILED = (tally.FAILED || 0) + 1;
-    console.log('MIGRATE FAILED', row.ledgerNo, row.key, e.message);
-    await save(state);
-    if (/API_40[13]/.test(e.message)) break;   // 키·권한 문제면 더 진행하지 않는다
+// [빠르게 2026-12-22 오너 "빨리 옮겨"] 동시에 여러 개 업로드(기본 8). 429는 api()가 기다렸다 재시도.
+const CONC = Math.max(1, Number(process.env.MIGRATE_CONCURRENCY || 8));
+let next = 0, stop = false;
+async function worker() {
+  while (!stop && next < rows.length) {
+    const row = rows[next++];
+    try {
+      const r = await upload(row, state, creator);
+      tally[r.status] = (tally[r.status] || 0) + 1;
+      console.log('MIGRATE', r.status, row.ledgerNo, row.key, r.newAssetId || r.error || '');
+    } catch (e) {
+      (state.assets[row.key] ||= {ledgerNo: row.ledgerNo, oldAssetId: row.oldAssetId}).status = 'FAILED';
+      state.assets[row.key].error = String(e.message).slice(0, 200);
+      tally.FAILED = (tally.FAILED || 0) + 1;
+      console.log('MIGRATE FAILED', row.ledgerNo, row.key, e.message);
+      await save(state);
+      if (/API_40[13]/.test(e.message)) stop = true;   // 키·권한 문제면 멈춘다
+    }
   }
 }
+await Promise.all(Array.from({length: CONC}, worker));
 await grant(state);
 const all = Object.values(state.assets);
 console.log('MIGRATE_SUMMARY=' + JSON.stringify({batch: tally, granted: all.filter(r => r.status === 'GRANTED').length,

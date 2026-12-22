@@ -27,7 +27,7 @@ concurrency:
 jobs:
   migrate:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +48,7 @@ jobs:
           if [ "${{ inputs.apply }}" = "true" ]; then node tools/mare_account_migrate.mjs --apply | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - name: App token
         id: app
+        if: always()
         continue-on-error: true
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
@@ -56,6 +57,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Propose migration record
+        if: always()   # 시간 초과·취소여도 그때까지 올린 기록을 남긴다(중복 업로드 방지)
         env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
         run: |
