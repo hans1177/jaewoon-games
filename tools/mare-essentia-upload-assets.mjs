@@ -166,7 +166,7 @@ const vibeFieldManifestCache = {};
 async function vibeFieldManifest(dir = 'terrain') {
   if (vibeFieldManifestCache[dir]) return vibeFieldManifestCache[dir];
   const found = vibeFieldManifestCache[dir] = {};
-  const pattern = dir === 'naval' ? /^(?:sea_[a-z0-9_]+_far|refitkit_[a-z0-9_]+)\.glb$/ : dir === 'town' ? /^(?:[a-z]+_(?:street_lamp|plaza_center|stall_[a-z_]+|house_[123]|bld_[a-z_]+|workshop_[a-z]+)|[a-z][a-z0-9_]*_landmark_(?:base|full))(?:_r[2-9])?\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
+  const pattern = dir === 'naval' ? /^(?:sea_[a-z0-9_]+_far|refitkit_[a-z0-9_]+)\.glb$/ : dir === 'town' ? /^(?:[a-z]+(?:_[a-z]+)*_(?:street_lamp|plaza_center|stall_[a-z_]+|house_[123]|bld_[a-z_]+|workshop_[a-z]+)|[a-z][a-z0-9_]*_landmark_(?:base|full))(?:_r[2-9])?\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
   // [바이브 건물] 문화권 묶음 집·시설·공방(west|south|levant|tropical|eastasia|japan)은 3,000 삼각형까지.
   const maxTriangles = dir === 'town' ? 1500 : 2500;
   const buildingMax = 3000;
