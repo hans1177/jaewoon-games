@@ -91,18 +91,25 @@ end
 -- Ordinary quest settlement remains the existing server Claim operation.
 -- Only surface an explicit button when the current server record confirms
 -- the exact requirement; specialized activities retain their own handoffs.
-function J.claimableQuest(quests,view,id)
-	if type(id)~="string" or not view or not view.player or not view.quests then return nil end
+function J.ordinaryQuest(quests,id)
+	if type(id)~="string" then return nil end
 	local q=quests.ById[id]
 	if not q or q.courtLetter or q.cardAcquisitionRegion or q.cardAcquisitionGoal
 		or q.cardAcquisitionPaused or q.cardAcquisitionLegacy or q.id=="q_lost_chart_house"
-		or string.sub(q.id,1,9)=="q_tavern_" or (q.portId and q.portId~=view.player.portId) then return nil end
+		or string.sub(q.id,1,9)=="q_tavern_" then return nil end
 	local acquisition=quests.CardAcquisition
 	if acquisition and acquisition.CompanionJoinByQuest and acquisition.CompanionJoinByQuest[id] then return nil end
 	if quests.PortugalFishery and quests.PortugalFishery.contains(id) then return nil end
 	if quests.ElminaGoldEpisode and quests.ElminaGoldEpisode.isQuest(id) then return nil end
 	if quests.PortobeloSilver and quests.PortobeloSilver.ById[id] then return nil end
 	if type(q.amount)~="number" or q.amount<=0 or q.amount>=math.huge then return nil end
+	return q
+end
+
+function J.claimableQuest(quests,view,id)
+	if not view or not view.player or not view.quests then return nil end
+	local q=J.ordinaryQuest(quests,id)
+	if not q or (q.portId and q.portId~=view.player.portId) then return nil end
 	for _, record in view.quests.done or {} do if record.id==id then return nil end end
 	for _, status in {"active","available"} do
 		for _, record in view.quests[status] or {} do
@@ -111,6 +118,40 @@ function J.claimableQuest(quests,view,id)
 					and record.amount==q.amount then return q end
 				return nil
 			end
+		end
+	end
+	return nil
+end
+
+-- The server's localOpen is the uncapped existing local commission list.
+-- Show only the exact owned cargo quantity for an eligible local delivery.
+function J.deliveryTarget(quests,view,id)
+	if not view or not view.player or not view.quests then return nil end
+	local q=J.ordinaryQuest(quests,id)
+	if not q or q.kind~="deliver" or not q.goodId or q.portId~=view.player.portId then return nil end
+	for _, record in view.quests.done or {} do if record.id==id then return nil end end
+	local count, found = 0, false
+	for _, status in {"active","available"} do
+		for _, record in view.quests[status] or {} do
+			if record.id==id then
+				if record.amount~=q.amount or type(record.progress)~="number"
+					or record.progress<0 or record.progress>=q.amount then return nil end
+				count, found=record.progress,true
+				break
+			end
+		end
+		if found then break end
+	end
+	if not found then
+		for _, record in view.quests.localOpen or {} do
+			if record.id==id and record.active==false then found=true;break end
+		end
+	end
+	if not found then return nil end
+	for _, good in view.goods or {} do
+		if good.id==q.goodId and type(good.owned)=="number" and good.owned>0 and good.owned<math.huge then
+			local quantity=math.min(q.amount-count,good.owned)
+			if quantity>0 then return q,quantity end
 		end
 	end
 	return nil
