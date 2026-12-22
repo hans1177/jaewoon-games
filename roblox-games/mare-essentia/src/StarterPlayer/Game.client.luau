@@ -27017,8 +27017,19 @@ function RENDERERS.board()
 				elseif phase == "guest_serve" then
 					hint = "완성 한 그릇 · 첫 손님에게 무료로 내어 주세요."
 					button("첫 손님에게 대접","TavernServeGuest",{revision=kitchen.revision},true)
+				elseif phase=="permit_claim" then
+					hint="첫 손님 시식 완료 · 현지 식당 운영권 의뢰를 마치세요."
+					button("운영권 의뢰 완료","Claim",{questId=kitchen.permitQuestId},true)
+				elseif phase=="open" then
+					hint=string.format("현재 식당 %d/%d · 경험치로 최대 5곳",kitchen.opened or 0,kitchen.slotLimit or 1)
+					button("식당 운영 시작","TavernOpenKitchen",{revision=kitchen.revision},(kitchen.opened or 0)<(kitchen.slotLimit or 1))
+				elseif phase=="running" then
+					hint=string.format("%s · 완성 %d그릇 · 받을 매출 %d코인 · 운영 경험치 %d",if kitchen.orderAvailable then "오늘 유료 주문" else "오늘 주문 마감",kitchen.prepared or 0,kitchen.pendingRevenue or 0,kitchen.operatingXp or 0)
+					button("한 그릇 조리","TavernCook",{revision=kitchen.revision},kitchen.enough==true and (kitchen.prepared or 0)<4)
+					button("유료 주문 대접","TavernServeOrder",{revision=kitchen.revision},kitchen.orderAvailable==true and (kitchen.prepared or 0)>0)
+					button("매출 받기","TavernCollect",{revision=kitchen.revision},kitchen.canCollect==true)
 				else
-					hint = "첫 시식 완료 · 이 주점의 유료 주문과 운영 확장은 아직 열리지 않았어요."
+					hint = "첫 시식 완료 · 운영권 기록을 확인해 주세요."
 				end
 				local body=hint.."\n"..table.concat(labels," · ").." · 요리 경험치 "..tostring(kitchen.xp)
 				return mkRow(content,kitchen.dishName,body,actions,126)

@@ -248,6 +248,10 @@ function M.view(D,S,state)
 	if not used.hunt then hunting("hunt") end
 	if not used.workshop then manufacture("workshop") end
 	if not used.kitchen then meal("meal") end
+	local kitchen=S.TavernKitchen and S.TavernKitchen.restore(state.tavernKitchen)
+	local outlet=kitchen and kitchen.outlets and kitchen.outlets[home]
+	append("restaurant","restaurant","첫 식당의 유료 주문",home,"첫 손님 의뢰를 완료해 운영권을 받고 실제 요리를 조리한 뒤 유료 주문을 대접하세요.",
+		outlet and outlet.lastDay>=0,"kitchen",if kitchenAvailable(S,home) then nil else "지역 식당 연결 준비 중")
 	return {key=id,nation=state.nationId,home=home,title=def.title,teaser=def.lead,region=def.region,stages=stages}
 end
 return M

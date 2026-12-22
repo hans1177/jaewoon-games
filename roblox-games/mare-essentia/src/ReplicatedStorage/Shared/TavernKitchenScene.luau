@@ -40,7 +40,7 @@ local function food(state)
 	local p, phase = state.portId, state.phase
 	if not lines[p] then return false end
 	return phase == "guest_serve" or phase == "regional_done" or phase == "permit_claim"
-		or (p == "amsterdam" and (phase == "open" or (phase == "running" and (state.prepared or 0) > 0)))
+		or (p == "amsterdam" and phase == "open") or (phase == "running" and (state.prepared or 0)>0)
 end
 
 function S.build(state, event, options)

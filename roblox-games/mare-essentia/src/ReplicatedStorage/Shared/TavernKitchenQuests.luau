@@ -63,5 +63,9 @@ for _, row in ipairs(lessons) do
 		name=title,routeName=title,summary=sample.."를 실제 주점에 건네고 "..dish.." 조리법을 배운다.",
 		story=story,result="표본을 받은 주인이 "..dish.." 조리법을 보여 주었다. 이제 이 주점에서 보유 화물을 써 첫 한 그릇을 준비할 수 있다.",
 		speaker="주점 주인",loreCardId=lore,rewardCardId=Recipes.ByPort[port].cardId,rewardCoins=0,rewardFame=0,rewardXp=0})
+	table.insert(quests,{id="q_tavern_"..port.."_first_order",portId=port,kind="starter_event",amount=1,storyAfter="q_tavern_"..port.."_recipe",
+		name=title.."의 첫 손님",routeName=title,summary="보유한 화물로 "..dish.."을 직접 조리해서 첫 손님에게 대접하세요.",
+		story="주점의 빈 그릇이 기다리고 있어요. 재료를 써서 요리를 완성하고, 이 항구의 첫 손님에게 직접 내야 해요.",
+		result="손님에게 실제 요리를 대접했어요. 이제 현지 식당 운영권 의뢰를 마칠 수 있어요.",speaker="주점 주인",loreCardId=lore,rewardCoins=0,rewardFame=0,rewardXp=0})
 end
 return quests
