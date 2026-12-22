@@ -5940,7 +5940,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "97f1e9557d50492aba740b2f4e6f380876ed18dc",
+     "sourceRevision": "2374fcb964a9c950f88671b895f6df820f3a4355",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5949,17 +5949,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "f8abff074f9bae635ebd317230d212cda598b1d3f35dee2f0f1bda3707b60f69",
-       "ebc5ddf9ac5ae0ab08c9a7f6bd786179c8afd967300014e3d508dada8fdc2f45",
-       "ad70882bd3c8853e8ca51b499a029353d8b1b7c609e9a70a7db9f26e2f60f374"
+       "589e821e5c6961211f236c3763f835e2fd864913018414dadd6480be518a8fba",
+       "790982a3e02fc8dcd03d26e9c8850b91f03648a0548c387ccbaca9efa54c27a9",
+       "e0f2ea52a1b1dfa0e1b547e3b3e59967776929841c7a65ac0ea4fb39396bc203"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "f8abff074f9bae635ebd317230d212cda598b1d3f35dee2f0f1bda3707b60f69",
-      "ebc5ddf9ac5ae0ab08c9a7f6bd786179c8afd967300014e3d508dada8fdc2f45",
-      "ad70882bd3c8853e8ca51b499a029353d8b1b7c609e9a70a7db9f26e2f60f374"
+      "589e821e5c6961211f236c3763f835e2fd864913018414dadd6480be518a8fba",
+      "790982a3e02fc8dcd03d26e9c8850b91f03648a0548c387ccbaca9efa54c27a9",
+      "e0f2ea52a1b1dfa0e1b547e3b3e59967776929841c7a65ac0ea4fb39396bc203"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -5968,7 +5968,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "triangles": 494,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "589e821e5c6961211f236c3763f835e2fd864913018414dadd6480be518a8fba",
+       "bytes": 285114
+      },
+      {
+       "name": "rear.png",
+       "sha256": "790982a3e02fc8dcd03d26e9c8850b91f03648a0548c387ccbaca9efa54c27a9",
+       "bytes": 274928
+      },
+      {
+       "name": "side.png",
+       "sha256": "e0f2ea52a1b1dfa0e1b547e3b3e59967776929841c7a65ac0ea4fb39396bc203",
+       "bytes": 277258
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
+    }
    },
    {
     "name": "zoo_puffin",
@@ -6079,7 +6116,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125082,7 +125119,15 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
+  "studioSourcePriority": {
+   "runId": "50966649550",
+   "sourceRevision": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
+   "missingLandmarkKeys": [],
+   "missingAssetKeys": [],
+   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
+   "nativeRuntimeVerified": false
+  },
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -131416,7 +131461,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50978297497",
+   "runId": "50981278096",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
     "runId": "50966649550",
@@ -131446,6 +131491,7 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
