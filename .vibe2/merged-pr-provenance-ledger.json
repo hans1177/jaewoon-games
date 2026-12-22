@@ -640817,11 +640817,165 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5ba769dce2871fb7d19ffab2",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20616",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "b5ed3697a116b050fa149528b81504fe431efca4",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20616,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-town-multiword-port-registrar-20261222",
+        "baseSha": "b5ed3697a116b050fa149528b81504fe431efca4",
+        "headSha": "22e4e6376bcb6d58f7d35cba9a35f02f68f6bd04",
+        "mergeCommitSha": "42d2550dec2c26117c90a651795428806485f118",
+        "mergedAt": "2026-12-22T01:58:56Z",
+        "authorLogin": "hans1177",
+        "titleHash": "02740f51382c0291ba22bf048299c52fd78025168d0f93204525c82b8ad27741",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-town-multiword-port-registrar-20261222",
+        "candidateSha": "22e4e6376bcb6d58f7d35cba9a35f02f68f6bd04"
+      },
+      "changeStats": {
+        "changedFileCount": 23,
+        "codingRelevantFileCount": 17,
+        "addedLineCount": 249,
+        "deletedLineCount": 344,
+        "changedFiles": [
+          ".github/workflows/vibe-animals.yml",
+          ".github/workflows/vibe-autofill.yml",
+          ".github/workflows/vibe-town-props.yml",
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/fantasy-survival/docs/devloop/TELEMETRY.md",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_11/6db8c82959629acc616e7938ca15c681b7a81880427e918461cf866fbcb22c51.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_11/6db8c82959629acc616e7938ca15c681b7a81880427e918461cf866fbcb22c51.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_12/816d36da884c03be29ad901941c116656c4ea13c688bf3e6ba28f8ce349cf195.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_12/816d36da884c03be29ad901941c116656c4ea13c688bf3e6ba28f8ce349cf195.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_14/07b12c2d3225121f19dfb4df63bed16acc6e36875dadbcd30752dd45efab5758.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_14/07b12c2d3225121f19dfb4df63bed16acc6e36875dadbcd30752dd45efab5758.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_15/470a4d6d1e3a06e97835405bc8cf9faa18d8f84eb558a4ce66ffe591a9cc3b15.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_15/470a4d6d1e3a06e97835405bc8cf9faa18d8f84eb558a4ce66ffe591a9cc3b15.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_16/f19a43fa8e439c811ba94449b49e6764cf39d613d3a66beaf59755e8fea2442d.png",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_16/f19a43fa8e439c811ba94449b49e6764cf39d613d3a66beaf59755e8fea2442d.png.review.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/DanceEmote.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
+          "tools/mare-essentia-upload-assets.mjs",
+          "tools/vibe_animal_stage.py",
+          "tools/vibe_revision_loop.py",
+          "tools/vibe_town_stage.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/vibe-animals.yml",
+          ".github/workflows/vibe-autofill.yml",
+          ".github/workflows/vibe-town-props.yml",
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_11/6db8c82959629acc616e7938ca15c681b7a81880427e918461cf866fbcb22c51.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_12/816d36da884c03be29ad901941c116656c4ea13c688bf3e6ba28f8ce349cf195.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_14/07b12c2d3225121f19dfb4df63bed16acc6e36875dadbcd30752dd45efab5758.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_15/470a4d6d1e3a06e97835405bc8cf9faa18d8f84eb558a4ce66ffe591a9cc3b15.png.review.json",
+          "roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/nw_16/f19a43fa8e439c811ba94449b49e6764cf39d613d3a66beaf59755e8fea2442d.png.review.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/DanceEmote.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
+          "tools/mare-essentia-upload-assets.mjs",
+          "tools/vibe_animal_stage.py",
+          "tools/vibe_revision_loop.py",
+          "tools/vibe_town_stage.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20616",
+        "merge-commit:42d2550dec2c26117c90a651795428806485f118",
+        "base-main:b5ed3697a116b050fa149528b81504fe431efca4"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4654
+    "total": 4655
   }
 }
