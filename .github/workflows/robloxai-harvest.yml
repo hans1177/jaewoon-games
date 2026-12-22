@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json)
+          files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiModels.luau)
           changed=(); for f in "${files[@]}"; do [ -f "$f" ] && [ -n "$(git status --porcelain -- "$f")" ] && changed+=("$f"); done
           if [ ${#changed[@]} -eq 0 ]; then echo "ROBLOXAI_HARVEST_NO_CHANGE"; exit 0; fi
           head=$(git rev-parse HEAD)
