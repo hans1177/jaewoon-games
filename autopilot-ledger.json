@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:50955980672:646a9d8fd7886e23907b01f8766cb880c6b9c610"
+    "mare-essentia": "studio:50963124109:01753caa7968b85be59fd3b8d0b4652041a3597b"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -684,6 +684,17 @@
       "firstAt": 1797903620659,
       "lastAt": 1797903620659,
       "seen": 1
+    },
+    "mare-essentia:studio-unbound-field-scenery-near-missing": {
+      "id": "studio-unbound-field-scenery-near-missing",
+      "kind": "infra",
+      "task": "health",
+      "text": "Studio 검사 8단계 FIELD_SCENERY_NEAR_MISSING 실패. 책임 코드 또는 자산 연결 확인 필요.",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:studio-unbound-field-scenery-near-missing",
+      "firstAt": 1797910503799,
+      "lastAt": 1797910503799,
+      "seen": 1
     }
   },
   "history": [
@@ -701,7 +712,7 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1797471352610,
-  "lastDecisionAt": 1797909425501,
+  "lastDecisionAt": 1797910503800,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
