@@ -1,19 +1,19 @@
 {
-  "runId": "51011977043",
+  "runId": "51027439119",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
   "scriptSha256": "10e07e7d8e06abf22e2e150aef9a6026fe2f68de3391b14d26e0148363f5034f",
   "portBatch": null,
-  "sourceRevision": "b3036f6c97b4a5096c6930f81cf0d5343d44e4a9",
+  "sourceRevision": "c7a68fde481d8e50051ba928d9744064b0a4bb15",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51011977043",
+    "name": "studio-frames-51027439119",
     "retentionDays": 1,
-    "runId": "51011977043"
+    "runId": "51027439119"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "b3036f6c97b4a5096c6930f81cf0d5343d44e4a9",
+  "mainShaAtArchive": "c7a68fde481d8e50051ba928d9744064b0a4bb15",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
@@ -40,7 +40,7 @@
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "b3036f6c97b4a5096c6930f81cf0d5343d44e4a9",
+    "sourceRevision": "c7a68fde481d8e50051ba928d9744064b0a4bb15",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -476,5 +476,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51010251272"
+  "previousRunId": "51025597883"
 }
