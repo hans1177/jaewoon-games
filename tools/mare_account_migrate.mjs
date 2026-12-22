@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 마레 에센티아 계정 이전 재등록(2026-12-22 오너 "새 계정으로 모두, 사용하는 자산만 다시 제대로 등록").
-// 입력: roblox-games/mare-essentia/asset-ledger.json (tools/mare_asset_ledger.py) 의 REUPLOAD·CHECK_RUNTIME 행.
+// 입력: roblox-games/mare-essentia/asset-ledger.json (tools/mare_asset_ledger.py) 의 REUPLOAD·CHECK_RUNTIME·KEEP_PUBLIC 행.
+// KEEP_PUBLIC(로블록스 공식 예제)도 옛 계정이 올린 사본이라 새 계정에 다시 올린다 (Studio 진단: rig LOAD_FAILED).
 // 동작: 같은 원본 파일을 새 계정(API 키 주인)으로 업로드 → 작업 완료까지 대기 → 새 게임(유니버스)에 사용 권한 25개씩 부여.
 // 기록: roblox-games/mare-essentia/asset-migration.json — 키별 {oldAssetId,newAssetId,sha256,status}. 끊겨도 이어서(완료분 건너뜀),
 //       같은 원본을 두 번 올리지 않는다(작업 경로를 먼저 저장). 등록 원장·AssetIds 교체는 --apply 로 완료분만.
@@ -247,7 +248,7 @@ const blockedIds = new Set(blocked.flatMap(b => b.assetIds || []).map(String));
 const blockedPaths = new Set(blocked.flatMap(b => b.sourcePaths || []));
 const group = opt('group'), category = opt('category'), limit = Number(opt('limit', '50'));
 const rows = ledger.filter(r => !SKIP.has(r.key) && !blockedIds.has(String(r.oldAssetId)) && !blockedPaths.has(r.source)
-  && ['REUPLOAD', 'CHECK_RUNTIME'].includes(r.action) && (!group || r.group === group)
+  && ['REUPLOAD', 'CHECK_RUNTIME', 'KEEP_PUBLIC'].includes(r.action) && (!group || r.group === group)
   && (!category || r.category === category) && !['DONE', 'GRANTED'].includes(state.assets[r.key]?.status)).slice(0, limit);
 const creator = await creatorId();
 console.log('MIGRATE_START', JSON.stringify({creator, universe: UNIVERSE_ID, rows: rows.length, group, category}));
