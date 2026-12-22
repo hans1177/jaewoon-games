@@ -1,0 +1,177 @@
+{
+ "sourceRevision": "cf42b791f0e30c52f5b7ef08bdd06ff7ece966a0",
+ "log": [
+  {
+   "step": 1,
+   "mcpTool": "generate_animation",
+   "label": "motion_rod_reel",
+   "args": {
+    "textPrompt": "reeling in a fishing line with effort, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 44314,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://120150610338806\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.reelingInAFishingLin\",\"tag\":\"Assistant-AnimationGenLink-e4922301-6b30-4b05-8865-ffe5f74fc909\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 3,
+   "mcpTool": "generate_animation",
+   "label": "motion_haul_net",
+   "args": {
+    "textPrompt": "hauling a heavy fishing net hand over hand from the sea, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 42136,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://90962895371279\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.haulingAHeavyFishing\",\"tag\":\"Assistant-AnimationGenLink-cbf23a2c-c85d-4582-bad2-cd324bf25f04\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 5,
+   "mcpTool": "generate_animation",
+   "label": "motion_row_oars",
+   "args": {
+    "textPrompt": "rowing a small boat with two oars, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 50040,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://75890823617862\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.rowingASmallBoatWith\",\"tag\":\"Assistant-AnimationGenLink-73f664a8-92a8-4ff4-a843-7cdb4c2e012d\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 7,
+   "mcpTool": "generate_animation",
+   "label": "motion_sow_seeds",
+   "args": {
+    "textPrompt": "walking and scattering seeds from a bag by hand, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 45006,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://71985843690387\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.walkingAndScattering\",\"tag\":\"Assistant-AnimationGenLink-5662ea83-8a75-4e2f-9a78-a295bf3bef37\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 9,
+   "mcpTool": "generate_animation",
+   "label": "motion_harvest_sickle",
+   "args": {
+    "textPrompt": "cutting wheat with a sickle and gathering it, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 43110,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://119575895548183\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.cuttingWheatWithASic\",\"tag\":\"Assistant-AnimationGenLink-a90a1cb9-a9af-4e1c-9b4a-51d21b4d9567\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 11,
+   "mcpTool": "generate_animation",
+   "label": "motion_water_plants",
+   "args": {
+    "textPrompt": "watering plants with a wooden bucket, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 48021,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://130455927150978\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.wateringPlantsWithAW\",\"tag\":\"Assistant-AnimationGenLink-ddf254ae-f339-4767-81f1-b4513ed24b1a\"}\ntext",
+   "images": 0
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20012
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 44316
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 2010
+  },
+  {
+   "step": 3,
+   "type": "mcp_tool",
+   "elapsedMs": 42137
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 2008
+  },
+  {
+   "step": 5,
+   "type": "mcp_tool",
+   "elapsedMs": 50040
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2009
+  },
+  {
+   "step": 7,
+   "type": "mcp_tool",
+   "elapsedMs": 45006
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 2003
+  },
+  {
+   "step": 9,
+   "type": "mcp_tool",
+   "elapsedMs": 43112
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 2011
+  },
+  {
+   "step": 11,
+   "type": "mcp_tool",
+   "elapsedMs": 48021
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2007
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 13,
+  "completedSteps": 13,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 0,
+  "capturedFrames": 0,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
