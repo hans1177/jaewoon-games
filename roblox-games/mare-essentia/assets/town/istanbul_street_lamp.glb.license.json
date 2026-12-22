@@ -1,0 +1,32 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/istanbul_street_lamp",
+  "bytes": 138408,
+  "triangles": 390,
+  "sourceSha256": "936966a72fae13026e86a0d7be1cc53d5d04a4a3dcb9e3b2c0a97d300fcad4a6",
+  "sha256": "936966a72fae13026e86a0d7be1cc53d5d04a4a3dcb9e3b2c0a97d300fcad4a6",
+  "sourceGitBlobSha1": "14e8ff659b432588eb5df1a55a42aea7012df221",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "c836bd36df6778490f7f5cee9b86cd8e9f708631",
+  "workflowRun": "local",
+  "params": {
+    "port": "istanbul",
+    "style": "ottoman",
+    "height": 11
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 390,
+    "bytes": 138408,
+    "glassNode": "LampGlass"
+  }
+}

@@ -1,0 +1,4148 @@
+{
+  "schema": 1,
+  "activeAtRuntime": false,
+  "disciplineRule": "all_distinct_reports_candidate_only",
+  "categories": {
+    "survey": "측량·관측·우주",
+    "energy": "동력·전력·공업",
+    "information": "계산·통신·정보",
+    "environment": "환경·자원·재난",
+    "culture": "문화·교육",
+    "civic": "행정·교역·금융",
+    "build": "건축·재료",
+    "move": "운송·물류",
+    "food": "농업·식품",
+    "health": "의학·공중보건",
+    "politics": "정치·제도"
+  },
+  "technologies": [
+    {
+      "id": "triangulation",
+      "title": "삼각측량",
+      "disciplines": [
+        "geometry",
+        "cartography"
+      ],
+      "facility": "측량소",
+      "effect": "거리와 고도 기록",
+      "stage": 1,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "calendar_calculation",
+      "title": "천문력 편찬",
+      "disciplines": [
+        "astronomy",
+        "mathematics"
+      ],
+      "facility": "관측소",
+      "effect": "표준 날짜표",
+      "stage": 1,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "star_atlas",
+      "title": "항성목록",
+      "disciplines": [
+        "astronomy",
+        "historiography"
+      ],
+      "facility": "관측소",
+      "effect": "대조용 별 기록",
+      "stage": 1,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "astrolabe",
+      "title": "아스트롤라베",
+      "disciplines": [
+        "astronomy",
+        "mechanics"
+      ],
+      "facility": "기구 공방",
+      "effect": "고도 관측기",
+      "stage": 1,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "navigation_charts",
+      "title": "정밀 해도",
+      "disciplines": [
+        "cartography",
+        "navigation",
+        "astronomy"
+      ],
+      "facility": "부두",
+      "effect": "기존 도시 교역 계수",
+      "stage": 2,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "dock",
+      "operatingInput": null
+    },
+    {
+      "id": "lens_polishing",
+      "title": "렌즈 연마",
+      "disciplines": [
+        "optics",
+        "chemistry",
+        "crafts"
+      ],
+      "facility": "유리 공방",
+      "effect": "관측용 렌즈",
+      "stage": 2,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "유리 재고·작업장"
+    },
+    {
+      "id": "refractor",
+      "title": "굴절 망원경",
+      "disciplines": [
+        "optics",
+        "astronomy",
+        "crafts"
+      ],
+      "facility": "천문대",
+      "effect": "먼 천체 관측 기록",
+      "stage": 2,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "lens_polishing",
+        "astrolabe"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "관측용 렌즈·관측소"
+    },
+    {
+      "id": "marine_chronometer",
+      "title": "항해 크로노미터",
+      "disciplines": [
+        "mechanics",
+        "astronomy",
+        "trigonometry"
+      ],
+      "facility": "시계 공방",
+      "effect": "공용 경도 비교 자료",
+      "stage": 2,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "reflector",
+      "title": "반사 망원경",
+      "disciplines": [
+        "optics",
+        "mechanics",
+        "astronomy"
+      ],
+      "facility": "천문대",
+      "effect": "광학 관측 정밀도",
+      "stage": 3,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "refractor",
+        "precision_clockwork"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "spectroscopy",
+      "title": "분광 관측",
+      "disciplines": [
+        "optics",
+        "physics",
+        "chemistry"
+      ],
+      "facility": "분광 관측실",
+      "effect": "빛을 이용한 물질 분류 기록",
+      "stage": 3,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "lens_polishing"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "astrophoto",
+      "title": "천체 사진술",
+      "disciplines": [
+        "optics",
+        "chemistry",
+        "astronomy"
+      ],
+      "facility": "관측 암실",
+      "effect": "장시간 관측 보존",
+      "stage": 3,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "refractor",
+        "critical_edition_variants"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "geodetic_network",
+      "title": "측지 기준망",
+      "disciplines": [
+        "geometry",
+        "cartography",
+        "civil_engineering"
+      ],
+      "facility": "측지망",
+      "effect": "도시 공통 좌표",
+      "stage": 3,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "triangulation",
+        "standard_measures"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "radio_astronomy",
+      "title": "전파천문",
+      "disciplines": [
+        "physics",
+        "astronomy",
+        "mathematics"
+      ],
+      "facility": "전파천문대",
+      "effect": "광학과 별개 천체 기록",
+      "stage": 4,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "radio_broadcast",
+        "star_atlas"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "weather_satellite",
+      "title": "기상 위성",
+      "disciplines": [
+        "meteorology",
+        "optics",
+        "physics"
+      ],
+      "facility": "기상 관측센터",
+      "effect": "광역 예보 자료",
+      "stage": 4,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "orbital_observatory",
+        "weather_network"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "earth_observation",
+      "title": "지구 원격탐사",
+      "disciplines": [
+        "geography",
+        "optics",
+        "ecology"
+      ],
+      "facility": "원격탐사센터",
+      "effect": "산림과 연안 변화 기록",
+      "stage": 4,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "orbital_observatory",
+        "astrophoto"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "satellite_navigation",
+      "title": "위성 항법",
+      "disciplines": [
+        "navigation",
+        "physics",
+        "mathematics"
+      ],
+      "facility": "민간 관제센터",
+      "effect": "운송 위치 정확도",
+      "stage": 4,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "space_tracking_grid",
+        "geodetic_network"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "orbital_observatory",
+      "title": "궤도 관측소",
+      "disciplines": [
+        "astronomy",
+        "mechanics",
+        "physics"
+      ],
+      "facility": "궤도 관측소",
+      "effect": "장기 공동 관측",
+      "stage": 5,
+      "group": "survey",
+      "scope": "multi_state",
+      "requiresTech": [
+        "integrated_circuit",
+        "radio_astronomy"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "space_tracking_grid",
+      "title": "원거리 우주 관측망",
+      "disciplines": [
+        "astronomy",
+        "mathematics",
+        "optics"
+      ],
+      "facility": "추적 관측국",
+      "effect": "다기관 위치 대조",
+      "stage": 5,
+      "group": "survey",
+      "scope": "multi_state",
+      "requiresTech": [
+        "radio_astronomy",
+        "geodetic_network"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "lunar_sample_lab",
+      "title": "달 표본 분석",
+      "disciplines": [
+        "geology",
+        "mineralogy",
+        "historiography"
+      ],
+      "facility": "표본 보존 연구소",
+      "effect": "달 표본 지식",
+      "stage": 5,
+      "group": "survey",
+      "scope": "city",
+      "requiresTech": [
+        "museum_accession_labels",
+        "safe_magnification"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "lunar_science",
+      "title": "달 탐사 계획",
+      "disciplines": [
+        "astronomy",
+        "geology",
+        "mechanics",
+        "mathematics"
+      ],
+      "facility": "국제 관측·연구시설",
+      "effect": "다국가 과학 탐사",
+      "stage": 5,
+      "group": "survey",
+      "scope": "multi_state",
+      "requiresTech": [
+        "orbital_observatory",
+        "space_tracking_grid",
+        "lunar_sample_lab"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "천문대·추적망·표본 보관 기관·후원"
+    },
+    {
+      "id": "waterwheel",
+      "title": "수차 동력",
+      "disciplines": [
+        "mechanics",
+        "civil_engineering"
+      ],
+      "facility": "수차 공방",
+      "effect": "유량에 따른 기계 동력",
+      "stage": 1,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "windmill",
+      "title": "풍차 동력",
+      "disciplines": [
+        "mechanics",
+        "meteorology"
+      ],
+      "facility": "풍차",
+      "effect": "풍황에 따른 제분",
+      "stage": 1,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "furnace_bellows",
+      "title": "송풍 가마",
+      "disciplines": [
+        "metallurgy",
+        "mechanics"
+      ],
+      "facility": "제련 공방",
+      "effect": "제련 처리량",
+      "stage": 1,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "hand_loom",
+      "title": "수동 직조틀",
+      "disciplines": [
+        "textiles",
+        "mechanics"
+      ],
+      "facility": "직조 공방",
+      "effect": "직물 가공",
+      "stage": 1,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "glassmaking",
+      "title": "개량 유리 공방",
+      "disciplines": [
+        "chemistry",
+        "optics"
+      ],
+      "facility": "작업장",
+      "effect": "기존 공예 계수",
+      "stage": 2,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "workshop",
+      "operatingInput": null
+    },
+    {
+      "id": "wire_drawing",
+      "title": "금속선 가공",
+      "disciplines": [
+        "metallurgy",
+        "crafts"
+      ],
+      "facility": "신선 공방",
+      "effect": "동·철 선재",
+      "stage": 2,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "precision_clockwork",
+      "title": "정밀 시계 장치",
+      "disciplines": [
+        "mechanics",
+        "mathematics",
+        "crafts"
+      ],
+      "facility": "시계 공방",
+      "effect": "복수 시설용 정밀 시계",
+      "stage": 2,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "interchangeable_gauges",
+      "title": "한계 게이지",
+      "disciplines": [
+        "geometry",
+        "mechanics",
+        "crafts"
+      ],
+      "facility": "계측실",
+      "effect": "부품 규격 검사",
+      "stage": 2,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "steam_pumping",
+      "title": "광산 배수 증기기관",
+      "disciplines": [
+        "mechanics",
+        "mining",
+        "physics"
+      ],
+      "facility": "광산 작업장",
+      "effect": "기존 공예 계수·후속 배수 후보",
+      "stage": 3,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "glassmaking"
+      ],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "workshop",
+      "operatingInput": null
+    },
+    {
+      "id": "power_loom",
+      "title": "동력 직기",
+      "disciplines": [
+        "textiles",
+        "mechanics",
+        "commerce"
+      ],
+      "facility": "섬유 공장",
+      "effect": "동력 투입 직물 생산",
+      "stage": 3,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "hand_loom",
+        "precision_clockwork"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "industrial_metallurgy",
+      "title": "산업 야금",
+      "disciplines": [
+        "metallurgy",
+        "mineralogy",
+        "mechanics"
+      ],
+      "facility": "금속 작업장",
+      "effect": "기존 공예 계수",
+      "stage": 3,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "steam_pumping"
+      ],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "workshop",
+      "operatingInput": null
+    },
+    {
+      "id": "industrial_machining",
+      "title": "공작기계",
+      "disciplines": [
+        "mechanics",
+        "geometry",
+        "metallurgy"
+      ],
+      "facility": "기계 공장",
+      "effect": "표준 민간 부품",
+      "stage": 3,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "기존 가공 장비·금속 재고"
+    },
+    {
+      "id": "electric_generator",
+      "title": "발전기",
+      "disciplines": [
+        "physics",
+        "mechanics",
+        "metallurgy"
+      ],
+      "facility": "발전소",
+      "effect": "동력을 전력 재고로 전환",
+      "stage": 4,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "wire_drawing"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "electric_motor",
+      "title": "산업 전동기",
+      "disciplines": [
+        "physics",
+        "mechanics"
+      ],
+      "facility": "전동 공방",
+      "effect": "전기 구동 생산 방식",
+      "stage": 4,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "electric_generator"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "전력·전동기 설치"
+    },
+    {
+      "id": "power_grid",
+      "title": "전력망",
+      "disciplines": [
+        "physics",
+        "civil_engineering",
+        "economics"
+      ],
+      "facility": "변전소·배전망",
+      "effect": "시설별 실제 전력 공급",
+      "stage": 4,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "electric_generator",
+        "standard_measures"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "발전량·전력망·시설 수요"
+    },
+    {
+      "id": "civil_hydropower",
+      "title": "수력발전",
+      "disciplines": [
+        "physics",
+        "civil_engineering",
+        "meteorology"
+      ],
+      "facility": "댐·수력발전소",
+      "effect": "유량에 따라 전력 생산",
+      "stage": 4,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "rain_cistern",
+        "outfall_sluice",
+        "electric_generator"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "저수량·발전기·기존 건설 자재"
+    },
+    {
+      "id": "assembly_line",
+      "title": "표준 조립라인",
+      "disciplines": [
+        "mechanics",
+        "economics",
+        "crafts"
+      ],
+      "facility": "조립 공장",
+      "effect": "부품 재고만큼 처리",
+      "stage": 5,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "interchangeable_gauges",
+        "industrial_machining"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "civil_process_control",
+      "title": "산업 공정 제어",
+      "disciplines": [
+        "physics",
+        "mathematics",
+        "mechanics"
+      ],
+      "facility": "공정 제어실",
+      "effect": "불량 감시·공정 기록",
+      "stage": 5,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "electric_motor",
+        "digital_computing"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "solar_power",
+      "title": "태양광 발전",
+      "disciplines": [
+        "physics",
+        "chemistry",
+        "meteorology"
+      ],
+      "facility": "태양광 발전소",
+      "effect": "일조 기반 전력 공급",
+      "stage": 5,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "semiconductor_switches",
+        "power_grid"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "일조·등록된 민간 시설"
+    },
+    {
+      "id": "grid_storage",
+      "title": "전력망 저장",
+      "disciplines": [
+        "physics",
+        "chemistry",
+        "economics"
+      ],
+      "facility": "전력 저장 시설",
+      "effect": "잉여 전력 보관",
+      "stage": 5,
+      "group": "energy",
+      "scope": "city",
+      "requiresTech": [
+        "power_grid",
+        "civil_process_control"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "발전망 잉여·저장 한도"
+    },
+    {
+      "id": "place_value",
+      "title": "자리값 수 표기",
+      "disciplines": [
+        "mathematics",
+        "linguistics"
+      ],
+      "facility": "서재",
+      "effect": "서로 다른 거래량 계산",
+      "stage": 1,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "trig_tables",
+      "title": "삼각표",
+      "disciplines": [
+        "mathematics",
+        "trigonometry"
+      ],
+      "facility": "학당",
+      "effect": "공유 측량 계산표",
+      "stage": 1,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "abacus",
+      "title": "주판과 산판",
+      "disciplines": [
+        "mathematics",
+        "trade_craft"
+      ],
+      "facility": "상회",
+      "effect": "거래와 손익 집계",
+      "stage": 1,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "standard_measures",
+      "title": "표준 단위 장부",
+      "disciplines": [
+        "mathematics",
+        "law",
+        "trade_craft"
+      ],
+      "facility": "도량형 검사소",
+      "effect": "교역 단위 호환",
+      "stage": 1,
+      "group": "information",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "log_tables",
+      "title": "로그표",
+      "disciplines": [
+        "mathematics",
+        "astronomy"
+      ],
+      "facility": "관측소",
+      "effect": "천문·측량 계산표",
+      "stage": 2,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "mechanical_calculator",
+      "title": "기계식 계산기",
+      "disciplines": [
+        "mechanics",
+        "mathematics"
+      ],
+      "facility": "계산 기구 공방",
+      "effect": "세입·보험 계산 장치",
+      "stage": 2,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "trig_tables",
+        "precision_clockwork"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "optical_telegraph",
+      "title": "광학 전신",
+      "disciplines": [
+        "optics",
+        "geography",
+        "civil_engineering"
+      ],
+      "facility": "민간 신호소",
+      "effect": "도시 간 시야 신호",
+      "stage": 2,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "coded_record",
+      "title": "공공 기록 분류 체계",
+      "disciplines": [
+        "mathematics",
+        "linguistics",
+        "law"
+      ],
+      "facility": "기록실",
+      "effect": "정형 문서 교환",
+      "stage": 2,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "electric_telegraph",
+      "title": "전기 전신",
+      "disciplines": [
+        "physics",
+        "linguistics",
+        "metallurgy"
+      ],
+      "facility": "전신국",
+      "effect": "시장 재고 원격 통보",
+      "stage": 3,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "wire_drawing",
+        "electric_generator"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "telephone_exchange",
+      "title": "전화 교환망",
+      "disciplines": [
+        "physics",
+        "linguistics",
+        "civil_engineering"
+      ],
+      "facility": "전화국",
+      "effect": "민간 시설 간 연락",
+      "stage": 3,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "electric_telegraph"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "radio_broadcast",
+      "title": "민간 무선방송",
+      "disciplines": [
+        "physics",
+        "linguistics",
+        "art"
+      ],
+      "facility": "지역 방송국",
+      "effect": "공공 경보 전달",
+      "stage": 3,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "electric_generator",
+        "wire_drawing"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "발전량·송신소·수신 네트워크"
+    },
+    {
+      "id": "electromechanical_tabulation",
+      "title": "전기기계식 집계",
+      "disciplines": [
+        "mathematics",
+        "mechanics",
+        "law"
+      ],
+      "facility": "통계 집계소",
+      "effect": "인구와 예산 대량 집계",
+      "stage": 3,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "electric_motor",
+        "mechanical_calculator"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "digital_computing",
+      "title": "범용 디지털 계산",
+      "disciplines": [
+        "mathematics",
+        "physics",
+        "mechanics"
+      ],
+      "facility": "전산실",
+      "effect": "재정과 배분 계산",
+      "stage": 4,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "electromechanical_tabulation"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "semiconductor_switches",
+      "title": "반도체 소자",
+      "disciplines": [
+        "physics",
+        "chemistry",
+        "mathematics"
+      ],
+      "facility": "전자 부품 공장",
+      "effect": "민간 전자 부품",
+      "stage": 4,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "integrated_circuit",
+      "title": "집적회로",
+      "disciplines": [
+        "physics",
+        "chemistry",
+        "mathematics"
+      ],
+      "facility": "집적회로 공장",
+      "effect": "민간 관측 계산 장치",
+      "stage": 4,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "semiconductor_switches"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "packet_networking",
+      "title": "패킷 통신",
+      "disciplines": [
+        "mathematics",
+        "physics",
+        "linguistics"
+      ],
+      "facility": "통신망",
+      "effect": "연결된 도시 간 데이터 유통",
+      "stage": 4,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "digital_computing"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "fiber_communications",
+      "title": "광섬유 통신",
+      "disciplines": [
+        "optics",
+        "physics",
+        "chemistry"
+      ],
+      "facility": "광통신 교환소",
+      "effect": "대용량 연구자료 전송",
+      "stage": 5,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "packet_networking"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "relational_archives",
+      "title": "관계형 전산 기록",
+      "disciplines": [
+        "mathematics",
+        "linguistics",
+        "historiography"
+      ],
+      "facility": "전산 기록관",
+      "effect": "문서 교차 조회",
+      "stage": 5,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "digital_computing",
+        "coded_record"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "world_wide_web",
+      "title": "공개 웹 문서",
+      "disciplines": [
+        "linguistics",
+        "mathematics",
+        "law"
+      ],
+      "facility": "공공 데이터 게시소",
+      "effect": "타 도시 문헌 열람",
+      "stage": 5,
+      "group": "information",
+      "scope": "city",
+      "requiresTech": [
+        "packet_networking",
+        "relational_archives"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "open_science_exchange",
+      "title": "공개 연구 자료 교환",
+      "disciplines": [
+        "mathematics",
+        "ethics",
+        "historiography"
+      ],
+      "facility": "공동 자료 보관소",
+      "effect": "출처 포함 지식 공유",
+      "stage": 5,
+      "group": "information",
+      "scope": "multi_state",
+      "requiresTech": [
+        "world_wide_web",
+        "cross_cultural_catalog_translation"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "managed_woodlots",
+      "title": "관리 산림과 벌채 구획",
+      "disciplines": [
+        "forestry",
+        "ecology"
+      ],
+      "facility": "산림 관리소",
+      "effect": "재생량에 따른 목재 공급",
+      "stage": 1,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "rain_cistern",
+      "title": "빗물 저수조",
+      "disciplines": [
+        "civil_engineering",
+        "meteorology"
+      ],
+      "facility": "저수조",
+      "effect": "가뭄 완충 식수 재고",
+      "stage": 1,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "확인된 수원·저수 용량"
+    },
+    {
+      "id": "flood_levees",
+      "title": "하천 제방",
+      "disciplines": [
+        "civil_engineering",
+        "geology"
+      ],
+      "facility": "제방",
+      "effect": "구획별 홍수 위험 감소",
+      "stage": 1,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "soil_mapping",
+      "title": "토양 조사도",
+      "disciplines": [
+        "agronomy",
+        "geology",
+        "cartography"
+      ],
+      "facility": "농지 조사소",
+      "effect": "토질별 생산 후보 표시",
+      "stage": 1,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "watershed_inventory",
+      "title": "유역 자원 장부",
+      "disciplines": [
+        "geography",
+        "ecology",
+        "civil_engineering"
+      ],
+      "facility": "유역 관리소",
+      "effect": "상·하류 물 배분 기록",
+      "stage": 2,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [
+        "soil_mapping",
+        "triangulation"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "tree_nursery",
+      "title": "묘목 양묘",
+      "disciplines": [
+        "forestry",
+        "botany",
+        "ecology"
+      ],
+      "facility": "양묘장",
+      "effect": "재조림 묘목 공급",
+      "stage": 2,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "urban_refuse",
+      "title": "도시 폐기물 수거",
+      "disciplines": [
+        "public_health",
+        "civil_engineering",
+        "commerce"
+      ],
+      "facility": "폐기물 집하장",
+      "effect": "수거 기반 위생",
+      "stage": 2,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "tide_monitor",
+      "title": "폭풍 조위 관측",
+      "disciplines": [
+        "oceanography",
+        "meteorology",
+        "mechanics"
+      ],
+      "facility": "조위 관측소",
+      "effect": "해안 침수 경보",
+      "stage": 2,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "weather_network",
+      "title": "기상 관측망",
+      "disciplines": [
+        "meteorology",
+        "mathematics",
+        "geography"
+      ],
+      "facility": "지역 기상국",
+      "effect": "복수 도시 폭풍 예보",
+      "stage": 3,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [
+        "tide_monitor",
+        "electric_telegraph"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "emissions_monitoring",
+      "title": "공업 배출 측정",
+      "disciplines": [
+        "chemistry",
+        "ecology",
+        "physics"
+      ],
+      "facility": "환경 측정소",
+      "effect": "공장 배출 기록",
+      "stage": 3,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "nature_reserves",
+      "title": "자연 보호구역",
+      "disciplines": [
+        "ecology",
+        "cartography",
+        "law"
+      ],
+      "facility": "보호구역 관리소",
+      "effect": "이용 구획과 보존 구획 구분",
+      "stage": 3,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "fish_stock_survey",
+      "title": "수산 자원 조사",
+      "disciplines": [
+        "oceanography",
+        "zoology",
+        "ecology"
+      ],
+      "facility": "수산 조사소",
+      "effect": "실제 개체군에 따른 어획 제한",
+      "stage": 3,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "emergency_alerts",
+      "title": "재난 경보 체계",
+      "disciplines": [
+        "meteorology",
+        "physics",
+        "public_health"
+      ],
+      "facility": "재난상황실",
+      "effect": "시민 구역 경보 배정",
+      "stage": 4,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "recycling_sort",
+      "title": "재활용 선별",
+      "disciplines": [
+        "chemistry",
+        "ecology",
+        "commerce"
+      ],
+      "facility": "재활용 선별소",
+      "effect": "회수된 재료의 재고 복귀",
+      "stage": 4,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [
+        "urban_refuse",
+        "industrial_machining"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "impact_assessment",
+      "title": "환경영향 평가",
+      "disciplines": [
+        "ecology",
+        "law",
+        "civil_engineering"
+      ],
+      "facility": "도시 심의국",
+      "effect": "사업 부지·자원 영향 검토",
+      "stage": 4,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "coastal_restoration",
+      "title": "연안 완충지 복원",
+      "disciplines": [
+        "ecology",
+        "oceanography",
+        "civil_engineering"
+      ],
+      "facility": "복원 관리구역",
+      "effect": "침수 대응과 서식지 회복",
+      "stage": 4,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [
+        "watershed_inventory",
+        "fish_stock_survey"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "water_reuse",
+      "title": "도시 용수 재이용",
+      "disciplines": [
+        "chemistry",
+        "civil_engineering",
+        "ecology"
+      ],
+      "facility": "재이용처리장",
+      "effect": "비식수용 공급 분리",
+      "stage": 5,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "carbon_accounting",
+      "title": "지역 탄소 회계",
+      "disciplines": [
+        "chemistry",
+        "economics",
+        "ecology"
+      ],
+      "facility": "환경 회계국",
+      "effect": "생산과 수입 발자국 분리",
+      "stage": 5,
+      "group": "environment",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "heat_response",
+      "title": "도시 폭염 대응",
+      "disciplines": [
+        "public_health",
+        "meteorology",
+        "civil_engineering"
+      ],
+      "facility": "냉방 쉼터",
+      "effect": "취약 지역 운영 시간 확대",
+      "stage": 5,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "climate_risk_atlas",
+      "title": "기후 위험 지도",
+      "disciplines": [
+        "meteorology",
+        "cartography",
+        "ecology"
+      ],
+      "facility": "기후 분석소",
+      "effect": "시설 이전과 노선 재배치 검토",
+      "stage": 5,
+      "group": "environment",
+      "scope": "city",
+      "requiresTech": [
+        "weather_network",
+        "earth_observation",
+        "carbon_accounting"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "foliation_proof",
+      "title": "필사본 권차 대조",
+      "disciplines": [
+        "philology",
+        "history"
+      ],
+      "facility": "필사실",
+      "effect": "본문 개정 이력",
+      "stage": 1,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "merchant_arithmetic_primer",
+      "title": "상인용 산술 교본",
+      "disciplines": [
+        "mathematics",
+        "trade_craft"
+      ],
+      "facility": "상업 학당",
+      "effect": "거래 계산 교재",
+      "stage": 1,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "woodblock_key_outline",
+      "title": "목판 선판 제작",
+      "disciplines": [
+        "art",
+        "crafts"
+      ],
+      "facility": "목판 공방",
+      "effect": "단색 배포판",
+      "stage": 1,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "oral_source_notation",
+      "title": "구전 화자 표기",
+      "disciplines": [
+        "anthropology",
+        "linguistics"
+      ],
+      "facility": "구술 기록실",
+      "effect": "증언의 출처를 기록",
+      "stage": 1,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "movable_type_composition",
+      "title": "활자 조판·교정쇄",
+      "disciplines": [
+        "linguistics",
+        "crafts",
+        "philology"
+      ],
+      "facility": "인쇄 공방",
+      "effect": "재사용 활자와 교정쇄",
+      "stage": 2,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [
+        "woodblock_key_outline"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "dialogue_teaching_outline",
+      "title": "문답식 강독 교안",
+      "disciplines": [
+        "philosophy",
+        "ethics"
+      ],
+      "facility": "강독실",
+      "effect": "질문과 반례 교재",
+      "stage": 2,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "engraved_plate_proofs",
+      "title": "금속판 판각 교정 인출",
+      "disciplines": [
+        "art",
+        "metallurgy"
+      ],
+      "facility": "판화 공방",
+      "effect": "금속판 인쇄 증쇄",
+      "stage": 2,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "parallel_text_translation",
+      "title": "대역 번역본",
+      "disciplines": [
+        "linguistics",
+        "philology"
+      ],
+      "facility": "번역실",
+      "effect": "두 언어 대조 저널",
+      "stage": 2,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "multicolor_register_print",
+      "title": "다색 목판 맞춤",
+      "disciplines": [
+        "painting",
+        "crafts",
+        "chemistry"
+      ],
+      "facility": "다색 인쇄 공방",
+      "effect": "채색 출판",
+      "stage": 3,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [
+        "woodblock_key_outline"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "public_schools",
+      "title": "공공 학당",
+      "disciplines": [
+        "linguistics",
+        "political_science",
+        "mathematics"
+      ],
+      "facility": "학당",
+      "effect": "기존 도시 연구 계수",
+      "stage": 3,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "school",
+      "operatingInput": null
+    },
+    {
+      "id": "theater_cue_book",
+      "title": "극장 큐북",
+      "disciplines": [
+        "art",
+        "linguistics"
+      ],
+      "facility": "극장",
+      "effect": "여러 등장인물의 공연 진행",
+      "stage": 3,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "critical_edition_variants",
+      "title": "비평판 이문 표기",
+      "disciplines": [
+        "philology",
+        "historiography",
+        "ethics"
+      ],
+      "facility": "편집실",
+      "effect": "상충 기록의 비교판",
+      "stage": 3,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "printed_broadsheet_distribution",
+      "title": "인쇄 공고 회람",
+      "disciplines": [
+        "linguistics",
+        "political_science",
+        "commerce"
+      ],
+      "facility": "공공 인쇄소",
+      "effect": "공공 공고 발행",
+      "stage": 4,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "comparative_science_demonstration",
+      "title": "학회 비교 실험 시연",
+      "disciplines": [
+        "physics",
+        "optics",
+        "philosophy"
+      ],
+      "facility": "시연실",
+      "effect": "공동발표에서 비교 증거",
+      "stage": 4,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "museum_accession_labels",
+      "title": "박물관 수장번호·출처표",
+      "disciplines": [
+        "archaeology",
+        "history",
+        "anthropology"
+      ],
+      "facility": "박물관 수장고",
+      "effect": "유물 출처 확인",
+      "stage": 4,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "scholar_correspondence_register",
+      "title": "학자 서신 대조부",
+      "disciplines": [
+        "linguistics",
+        "history",
+        "philosophy"
+      ],
+      "facility": "서신고",
+      "effect": "편지의 발수신 기록",
+      "stage": 4,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [
+        "public_schools"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "usage_citation_dictionary",
+      "title": "용례 인용 사전",
+      "disciplines": [
+        "linguistics",
+        "philology",
+        "history"
+      ],
+      "facility": "사전 편찬실",
+      "effect": "용례 비교 검색",
+      "stage": 5,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "academy_exhibition_program",
+      "title": "학술 전시 출품 목록",
+      "disciplines": [
+        "art",
+        "painting",
+        "commerce"
+      ],
+      "facility": "개인 학술전시관",
+      "effect": "실제 전시품 배치",
+      "stage": 5,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "cross_cultural_catalog_translation",
+      "title": "세계 박람회 다언어 목록",
+      "disciplines": [
+        "anthropology",
+        "linguistics",
+        "art"
+      ],
+      "facility": "세계 박람회 전시관",
+      "effect": "실제 도착품 다언어 열람",
+      "stage": 5,
+      "group": "culture",
+      "scope": "multi_state",
+      "requiresTech": [
+        "parallel_text_translation",
+        "museum_accession_labels"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "serialized_observation_journal",
+      "title": "연속 간행 관찰 학술지",
+      "disciplines": [
+        "physics",
+        "philosophy",
+        "philology"
+      ],
+      "facility": "학회 인쇄관",
+      "effect": "관측의 시계열과 재현 비교",
+      "stage": 5,
+      "group": "culture",
+      "scope": "city",
+      "requiresTech": [
+        "scholar_correspondence_register",
+        "comparative_science_demonstration"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "market_weights_and_measures",
+      "title": "시장 도량형 검사",
+      "disciplines": [
+        "commerce",
+        "mathematics"
+      ],
+      "facility": "장터 검사소",
+      "effect": "실물 단위 검증",
+      "stage": 1,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "merchant_daybook",
+      "title": "상인 일기 장부",
+      "disciplines": [
+        "trade_craft",
+        "mathematics"
+      ],
+      "facility": "상인 길드",
+      "effect": "수입과 비용 비교",
+      "stage": 1,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "quay_cargo_entry",
+      "title": "부두 적하 기록",
+      "disciplines": [
+        "navigation",
+        "commerce"
+      ],
+      "facility": "부두 기록소",
+      "effect": "입출항 품목과 수량 대조",
+      "stage": 1,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "notarial_duplicate_contract",
+      "title": "공증 부본 대조",
+      "disciplines": [
+        "law",
+        "philology"
+      ],
+      "facility": "공증소",
+      "effect": "계약 무단 수정 확인",
+      "stage": 1,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "guild_accounting",
+      "title": "길드 장부",
+      "disciplines": [
+        "mathematics",
+        "commerce",
+        "economics"
+      ],
+      "facility": "시장",
+      "effect": "기존 도시 교역 계수",
+      "stage": 2,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "market",
+      "operatingInput": null
+    },
+    {
+      "id": "commodity_duty_schedule",
+      "title": "현지 관세표 공시",
+      "disciplines": [
+        "law",
+        "economics",
+        "political_science"
+      ],
+      "facility": "세관",
+      "effect": "실제 관세 비교",
+      "stage": 2,
+      "group": "civic",
+      "scope": "state",
+      "requiresTech": [
+        "quay_cargo_entry",
+        "market_weights_and_measures"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "sealed_textile_inspection",
+      "title": "직물 검사 봉인",
+      "disciplines": [
+        "textiles",
+        "trade_craft",
+        "crafts"
+      ],
+      "facility": "직물 검사소",
+      "effect": "공인 직물 산지 표시",
+      "stage": 2,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "municipal_deliberation_minutes",
+      "title": "시정 의결록",
+      "disciplines": [
+        "political_science",
+        "law",
+        "historiography"
+      ],
+      "facility": "시청",
+      "effect": "기존과 신규 의결 구별",
+      "stage": 2,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "bill_of_exchange_comparison",
+      "title": "환어음과 현금 상환",
+      "disciplines": [
+        "commerce",
+        "law",
+        "mathematics"
+      ],
+      "facility": "상환소",
+      "effect": "환전·상환 조건의 비교",
+      "stage": 3,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "numbered_port_license",
+      "title": "선박 면허 대장",
+      "disciplines": [
+        "law",
+        "navigation",
+        "political_science"
+      ],
+      "facility": "항만청",
+      "effect": "면허 적용 범위 확인",
+      "stage": 3,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "warehouse_receipt_stock",
+      "title": "창고 인수증 관리",
+      "disciplines": [
+        "commerce",
+        "trade_craft",
+        "civil_engineering"
+      ],
+      "facility": "세관 창고",
+      "effect": "예약과 가용 재고 분리",
+      "stage": 3,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "commercial_dispute_docket",
+      "title": "상사 분쟁 장부",
+      "disciplines": [
+        "law",
+        "commerce",
+        "ethics"
+      ],
+      "facility": "상사 법정",
+      "effect": "쌍방 자료 열람",
+      "stage": 3,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "marine_indemnity_certificate",
+      "title": "해상 보험 증권",
+      "disciplines": [
+        "navigation",
+        "law",
+        "economics"
+      ],
+      "facility": "보험 길드",
+      "effect": "기존 보호 범위 비교",
+      "stage": 4,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "reciprocal_market_clause",
+      "title": "상호 통상 만료 증서",
+      "disciplines": [
+        "law",
+        "political_science",
+        "economics"
+      ],
+      "facility": "통상국",
+      "effect": "조약·만료와 적용 항구 표시",
+      "stage": 4,
+      "group": "civic",
+      "scope": "multi_state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "regional_brand_origin_chain",
+      "title": "지역 브랜드 원산지 추적",
+      "disciplines": [
+        "commerce",
+        "geography",
+        "crafts"
+      ],
+      "facility": "원산지 심사소",
+      "effect": "원료 및 승인 가공 경로",
+      "stage": 4,
+      "group": "civic",
+      "scope": "state",
+      "requiresTech": [
+        "sealed_textile_inspection",
+        "warehouse_receipt_stock"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "treasury_and_grant_register",
+      "title": "관비·후원 감사",
+      "disciplines": [
+        "political_science",
+        "economics",
+        "historiography"
+      ],
+      "facility": "왕궁 회계실",
+      "effect": "실제 공공 지급 근거",
+      "stage": 4,
+      "group": "civic",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "merchant_banking",
+      "title": "상업 금융",
+      "disciplines": [
+        "economics",
+        "law",
+        "commerce"
+      ],
+      "facility": "창고·금융 창구",
+      "effect": "기존 도시 교역 계수",
+      "stage": 5,
+      "group": "civic",
+      "scope": "city",
+      "requiresTech": [
+        "guild_accounting"
+      ],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "warehouse",
+      "operatingInput": null
+    },
+    {
+      "id": "treaty_transit_register",
+      "title": "조약 통행증 만료대장",
+      "disciplines": [
+        "law",
+        "geography",
+        "political_science"
+      ],
+      "facility": "통행국",
+      "effect": "기존 허가 범위 확인",
+      "stage": 5,
+      "group": "civic",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "international_banking",
+      "title": "국제 금융",
+      "disciplines": [
+        "economics",
+        "law",
+        "political_science"
+      ],
+      "facility": "국제 시장",
+      "effect": "기존 교역·연구 계수",
+      "stage": 5,
+      "group": "civic",
+      "scope": "state",
+      "requiresTech": [
+        "merchant_banking"
+      ],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "market",
+      "operatingInput": null
+    },
+    {
+      "id": "civic_appropriation_audit",
+      "title": "도시 기술 예산 심사",
+      "disciplines": [
+        "economics",
+        "political_science",
+        "mathematics"
+      ],
+      "facility": "예산 심의실",
+      "effect": "국고·시설 조건 분리",
+      "stage": 5,
+      "group": "civic",
+      "scope": "state",
+      "requiresTech": [
+        "treasury_and_grant_register",
+        "budget_consent"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "timber_joinery",
+      "title": "구조 목재 이음",
+      "disciplines": [
+        "architecture",
+        "forestry"
+      ],
+      "facility": "건축 공방",
+      "effect": "문화권 구조 부재",
+      "stage": 1,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "lime_masonry_bed",
+      "title": "석회 모르타르 줄눈",
+      "disciplines": [
+        "chemistry",
+        "architecture"
+      ],
+      "facility": "벽체 공방",
+      "effect": "석조 벽 수리",
+      "stage": 1,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "gravity_roof_runoff",
+      "title": "지붕 빗물 유도",
+      "disciplines": [
+        "architecture",
+        "geometry"
+      ],
+      "facility": "작업장 지붕",
+      "effect": "출입구 빗물 배출",
+      "stage": 1,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "seasoned_timber_grading",
+      "title": "건조 목재 분급",
+      "disciplines": [
+        "forestry",
+        "crafts"
+      ],
+      "facility": "목재 건조장",
+      "effect": "구조재 합격 등급",
+      "stage": 1,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "braced_workshop_bay",
+      "title": "가새·대들보 공방 칸",
+      "disciplines": [
+        "architecture",
+        "mechanics"
+      ],
+      "facility": "공방 골조",
+      "effect": "넓은 작업 칸",
+      "stage": 2,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "timber_joinery",
+        "seasoned_timber_grading"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "lapped_clay_roof",
+      "title": "겹기와 지붕",
+      "disciplines": [
+        "architecture",
+        "crafts"
+      ],
+      "facility": "지붕 공방",
+      "effect": "지역 기와 모듈",
+      "stage": 2,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "graded_street_drain",
+      "title": "경사 돌 배수로",
+      "disciplines": [
+        "civil_engineering",
+        "geometry"
+      ],
+      "facility": "노면 배수로",
+      "effect": "우천 보행 접근 유지",
+      "stage": 2,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "gravity_roof_runoff"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "fired_brick_grading",
+      "title": "가마 벽돌 분급",
+      "disciplines": [
+        "chemistry",
+        "crafts"
+      ],
+      "facility": "벽돌 가마",
+      "effect": "건설용 합격 벽돌",
+      "stage": 2,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "raised_warehouse_floor",
+      "title": "높인 창고 저장면",
+      "disciplines": [
+        "architecture",
+        "agronomy"
+      ],
+      "facility": "곡물창고",
+      "effect": "침수 때 저장 손실 완화",
+      "stage": 3,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "braced_workshop_bay",
+        "graded_street_drain"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "검증된 저장면·곡물"
+    },
+    {
+      "id": "segmental_brick_arch",
+      "title": "완만한 벽돌 아치",
+      "disciplines": [
+        "architecture",
+        "geometry"
+      ],
+      "facility": "창고 출입구",
+      "effect": "넓은 수레 출입",
+      "stage": 3,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "fired_brick_grading",
+        "lime_masonry_bed"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "outfall_sluice",
+      "title": "배수구 역류 수문",
+      "disciplines": [
+        "civil_engineering",
+        "oceanography"
+      ],
+      "facility": "배수 수문",
+      "effect": "물길 역류 제어",
+      "stage": 3,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "graded_street_drain"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "수위 차·배수 출구"
+    },
+    {
+      "id": "stairwell_load",
+      "title": "계단 하중검증",
+      "disciplines": [
+        "architecture",
+        "mechanics"
+      ],
+      "facility": "다층 작업장",
+      "effect": "상층 짐 운반 가능",
+      "stage": 3,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "clear_span_market_truss",
+      "title": "시장 대경간 트러스",
+      "disciplines": [
+        "architecture",
+        "mechanics"
+      ],
+      "facility": "시장 지붕",
+      "effect": "건식 판매 칸",
+      "stage": 4,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "braced_workshop_bay",
+        "lapped_clay_roof"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "hydraulic_lime_spec",
+      "title": "수변 석회 재료 검사",
+      "disciplines": [
+        "chemistry",
+        "civil_engineering"
+      ],
+      "facility": "부두 보수 공방",
+      "effect": "습윤 수변 보수재",
+      "stage": 4,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "wind_drainage_mill",
+      "title": "풍차 배수소",
+      "disciplines": [
+        "mechanics",
+        "civil_engineering"
+      ],
+      "facility": "배수 풍차",
+      "effect": "저지대 배수",
+      "stage": 4,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "tide_reservoir_grist",
+      "title": "조수 저수형 제분",
+      "disciplines": [
+        "mechanics",
+        "oceanography"
+      ],
+      "facility": "조수 제분소",
+      "effect": "조수에 맞춘 제분",
+      "stage": 4,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "cast_iron_mill_frame",
+      "title": "주철 기둥 공장",
+      "disciplines": [
+        "metallurgy",
+        "architecture"
+      ],
+      "facility": "철제 공방",
+      "effect": "제작 공장 공간 확장",
+      "stage": 5,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "clear_span_market_truss",
+        "industrial_metallurgy"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "tidal_quay_masonry",
+      "title": "조간대 안벽 보수",
+      "disciplines": [
+        "civil_engineering",
+        "oceanography"
+      ],
+      "facility": "안벽",
+      "effect": "침수 부두 사용 복구",
+      "stage": 5,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "outfall_sluice",
+        "hydraulic_lime_spec"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "ring_dike_water_cells",
+      "title": "제방과 저수로 연동",
+      "disciplines": [
+        "civil_engineering",
+        "ecology"
+      ],
+      "facility": "저지대 제방 구획",
+      "effect": "인접 침수 노출 관리",
+      "stage": 5,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [
+        "outfall_sluice",
+        "wind_drainage_mill"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "shared_mill_drive",
+      "title": "공용 동력축",
+      "disciplines": [
+        "mechanics",
+        "crafts"
+      ],
+      "facility": "다중 맷돌 공방",
+      "effect": "제한된 동력 분배",
+      "stage": 5,
+      "group": "build",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "lead_line_soundings",
+      "title": "납추 수심 측량",
+      "disciplines": [
+        "navigation",
+        "oceanography"
+      ],
+      "facility": "측심 지점",
+      "effect": "흘수 여유 표시",
+      "stage": 1,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "cargo_sling_plan",
+      "title": "화물 밧줄 운반",
+      "disciplines": [
+        "sailing_craft",
+        "mechanics"
+      ],
+      "facility": "부두 하역점",
+      "effect": "포장별 단일 짐 취급",
+      "stage": 1,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "cart_road_survey",
+      "title": "수레길 경사 측량",
+      "disciplines": [
+        "geometry",
+        "cartography"
+      ],
+      "facility": "검증 수레길",
+      "effect": "수레 통행 여부",
+      "stage": 1,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "merchant_cargo_marks",
+      "title": "화주 표식",
+      "disciplines": [
+        "trade_craft",
+        "commerce"
+      ],
+      "facility": "창고 인수대",
+      "effect": "소유자 대조",
+      "stage": 1,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "harbor_leading_marks",
+      "title": "항구 입구 표지 정렬",
+      "disciplines": [
+        "cartography",
+        "navigation"
+      ],
+      "facility": "항구 입구",
+      "effect": "방향 안내",
+      "stage": 2,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "lead_line_soundings"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "treadwheel_cargo_crane",
+      "title": "인력 회전 권양기",
+      "disciplines": [
+        "mechanics",
+        "civil_engineering"
+      ],
+      "facility": "항구 권양기",
+      "effect": "제한된 하역 작업",
+      "stage": 2,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "road_post_relays",
+      "title": "육로 역참 인계",
+      "disciplines": [
+        "geography",
+        "commerce"
+      ],
+      "facility": "역참",
+      "effect": "운송 교대",
+      "stage": 2,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "manifest_reconciliation",
+      "title": "적하 장부와 실물 대조",
+      "disciplines": [
+        "commerce",
+        "trade_craft"
+      ],
+      "facility": "부두 검사대",
+      "effect": "선적 불일치 확인",
+      "stage": 2,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "tidal_berth_windows",
+      "title": "조석 출입 시각표",
+      "disciplines": [
+        "oceanography",
+        "mathematics"
+      ],
+      "facility": "부두 시각표",
+      "effect": "안전 입항 시간",
+      "stage": 3,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "lead_line_soundings",
+        "harbor_leading_marks"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "lighter_transfer_berth",
+      "title": "얕은 부두 환적",
+      "disciplines": [
+        "shipbuilding",
+        "navigation"
+      ],
+      "facility": "바지선 정박소",
+      "effect": "깊고 얕은 부두 연결",
+      "stage": 3,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "horse_towpath",
+      "title": "운하 예인로",
+      "disciplines": [
+        "civil_engineering",
+        "geography"
+      ],
+      "facility": "운하 예인로",
+      "effect": "벌크 수로 운송",
+      "stage": 3,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "sealed_cargo_handoffs",
+      "title": "봉인 화물 인수 확인",
+      "disciplines": [
+        "law",
+        "trade_craft"
+      ],
+      "facility": "화물 인계대",
+      "effect": "실물 대조 영수증",
+      "stage": 3,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "merchant_cargo_marks",
+        "manifest_reconciliation"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "charted_lighthouse_approach",
+      "title": "야간 입항 등화표",
+      "disciplines": [
+        "optics",
+        "navigation"
+      ],
+      "facility": "등대",
+      "effect": "해당 항구 야간 입항",
+      "stage": 4,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "harbor_leading_marks",
+        "tidal_berth_windows"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "wooden_mine_waggonway",
+      "title": "목궤도 광산 운반",
+      "disciplines": [
+        "mining",
+        "mechanics"
+      ],
+      "facility": "광산 목궤도",
+      "effect": "지정 구간 광석 운송",
+      "stage": 4,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "seasoned_timber_grading",
+        "cart_road_survey"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "pound_lock_passage",
+      "title": "수위차 갑문 통과",
+      "disciplines": [
+        "civil_engineering",
+        "mechanics"
+      ],
+      "facility": "운하 갑문",
+      "effect": "실제 수량으로 갑문 통과",
+      "stage": 4,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "horse_towpath",
+        "outfall_sluice"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "consolidated_coastal_load",
+      "title": "소량 화물 합적",
+      "disciplines": [
+        "commerce",
+        "economics"
+      ],
+      "facility": "부두 집하장",
+      "effect": "선적 용량 공동사용",
+      "stage": 4,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "dry_dock",
+      "title": "근대 건선거",
+      "disciplines": [
+        "shipbuilding",
+        "architecture",
+        "mechanics"
+      ],
+      "facility": "건선거",
+      "effect": "기존 교역·공예 계수",
+      "stage": 5,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "navigation_charts"
+      ],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "dock",
+      "operatingInput": null
+    },
+    {
+      "id": "mine_wharf_throughtransfer",
+      "title": "광산과 나루 연속 환적",
+      "disciplines": [
+        "civil_engineering",
+        "trade_craft"
+      ],
+      "facility": "나루 환적대",
+      "effect": "실제 재고 단일 인계",
+      "stage": 5,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "lighter_transfer_berth",
+        "wooden_mine_waggonway"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "aqueduct_linked_canal",
+      "title": "수로교 연결 운하",
+      "disciplines": [
+        "civil_engineering",
+        "geometry"
+      ],
+      "facility": "운하 수로교",
+      "effect": "연결 수로 운송",
+      "stage": 5,
+      "group": "move",
+      "scope": "city",
+      "requiresTech": [
+        "pound_lock_passage",
+        "horse_towpath"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "paired_return_cargo",
+      "title": "회항 화물 약정",
+      "disciplines": [
+        "economics",
+        "trade_craft"
+      ],
+      "facility": "운송 계약창구",
+      "effect": "왕복 주문 기반 매칭",
+      "stage": 5,
+      "group": "move",
+      "scope": "multi_state",
+      "requiresTech": [
+        "sealed_cargo_handoffs",
+        "consolidated_coastal_load"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "terraced_rice",
+      "title": "계단식 논둑",
+      "disciplines": [
+        "agronomy",
+        "civil_engineering"
+      ],
+      "facility": "논 계단 필지",
+      "effect": "경사면 호우 경작 손실 완화",
+      "stage": 1,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "milpa",
+      "title": "밀파 혼작",
+      "disciplines": [
+        "agronomy",
+        "ecology"
+      ],
+      "facility": "혼작 밭",
+      "effect": "여러 작물로 흉작 위험 분산",
+      "stage": 1,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "seed_conservation",
+      "title": "지역 종자 보존",
+      "disciplines": [
+        "agronomy",
+        "botany"
+      ],
+      "facility": "종자 보관함",
+      "effect": "파종용 재고 분리",
+      "stage": 1,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "altitude_crops",
+      "title": "고도별 작물 배치",
+      "disciplines": [
+        "agronomy",
+        "geography"
+      ],
+      "facility": "고도대 밭",
+      "effect": "적합 품종 식재",
+      "stage": 1,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "rotating_water_rights",
+      "title": "차례제 수리권",
+      "disciplines": [
+        "law",
+        "civil_engineering"
+      ],
+      "facility": "관개 장부",
+      "effect": "시간별 물 사용권",
+      "stage": 2,
+      "group": "food",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "qanat",
+      "title": "카나트 지하 수로",
+      "disciplines": [
+        "geology",
+        "civil_engineering"
+      ],
+      "facility": "지하 농업수로",
+      "effect": "건조 농지 관개",
+      "stage": 2,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "chinampa",
+      "title": "치남파 수로밭",
+      "disciplines": [
+        "agronomy",
+        "architecture"
+      ],
+      "facility": "수로밭",
+      "effect": "조건을 갖춘 수변 경작",
+      "stage": 2,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "rice_fish",
+      "title": "논 양어 겸작",
+      "disciplines": [
+        "agronomy",
+        "ecology"
+      ],
+      "facility": "논 양어 구획",
+      "effect": "농지와 물고기 출하",
+      "stage": 2,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [
+        "terraced_rice"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "논과 수량·양어 투입"
+    },
+    {
+      "id": "crop_rotation",
+      "title": "윤작 농법",
+      "disciplines": [
+        "agronomy",
+        "ecology"
+      ],
+      "facility": "농장",
+      "effect": "기존 도시 식량 계수",
+      "stage": 3,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "farm",
+      "operatingInput": null
+    },
+    {
+      "id": "chuno",
+      "title": "추뇨 저장품",
+      "disciplines": [
+        "botany",
+        "agronomy"
+      ],
+      "facility": "고지 건조시설",
+      "effect": "실제 감자 장기 저장품",
+      "stage": 3,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [
+        "altitude_crops"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "dried_fish",
+      "title": "어물 바람 건조",
+      "disciplines": [
+        "zoology",
+        "meteorology"
+      ],
+      "facility": "바람 건조대",
+      "effect": "생선 보급품",
+      "stage": 3,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "qvevri",
+      "title": "크베브리 숙성",
+      "disciplines": [
+        "brewing",
+        "crafts"
+      ],
+      "facility": "매립 항아리 저장고",
+      "effect": "숙성 지역 음료",
+      "stage": 3,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "olive_press",
+      "title": "올리브 압착",
+      "disciplines": [
+        "botany",
+        "mechanics",
+        "crafts"
+      ],
+      "facility": "올리브 공방",
+      "effect": "올리브유 가공",
+      "stage": 4,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "scientific_farming",
+      "title": "개량 농업",
+      "disciplines": [
+        "agronomy",
+        "botany"
+      ],
+      "facility": "농장",
+      "effect": "기존 도시 식량 계수",
+      "stage": 4,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [
+        "crop_rotation"
+      ],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "farm",
+      "operatingInput": null
+    },
+    {
+      "id": "tea_batch_review",
+      "title": "차 배치 검수",
+      "disciplines": [
+        "botany",
+        "crafts",
+        "trade_craft"
+      ],
+      "facility": "차 검수대",
+      "effect": "선별 납품 가능",
+      "stage": 4,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "cocoa_drying",
+      "title": "카카오 건조 선별",
+      "disciplines": [
+        "botany",
+        "meteorology",
+        "trade_craft"
+      ],
+      "facility": "건조마당",
+      "effect": "합격 카카오 출고",
+      "stage": 4,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "public_grain_relief",
+      "title": "흉년 마을곡간",
+      "disciplines": [
+        "agronomy",
+        "economics",
+        "political_science"
+      ],
+      "facility": "구호 배급소",
+      "effect": "실재 곡물의 구호 배급",
+      "stage": 5,
+      "group": "food",
+      "scope": "state",
+      "requiresTech": [
+        "seed_conservation",
+        "raised_warehouse_floor"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "실제 공공 곡물 재고"
+    },
+    {
+      "id": "precision_seeding",
+      "title": "간격 파종기",
+      "disciplines": [
+        "agronomy",
+        "mechanics",
+        "mathematics"
+      ],
+      "facility": "파종기 공방",
+      "effect": "종자 소모 감소",
+      "stage": 5,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [
+        "interchangeable_gauges",
+        "standard_measures"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "transhumance",
+      "title": "계절 목초 협약",
+      "disciplines": [
+        "zoology",
+        "geography",
+        "law"
+      ],
+      "facility": "목초 인수대",
+      "effect": "실제 가축 사료비 절감",
+      "stage": 5,
+      "group": "food",
+      "scope": "multi_state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "kihamba",
+      "title": "키함바 다층정원",
+      "disciplines": [
+        "forestry",
+        "agronomy",
+        "ecology"
+      ],
+      "facility": "다층정원",
+      "effect": "건기 작물 위험 분산",
+      "stage": 5,
+      "group": "food",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "public_aqueduct",
+      "title": "공공 식수 배분 수로",
+      "disciplines": [
+        "public_health",
+        "civil_engineering"
+      ],
+      "facility": "급수 배분점",
+      "effect": "연결된 구역 급수",
+      "stage": 1,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "public_baths",
+      "title": "공동 목욕탕 운영",
+      "disciplines": [
+        "public_health",
+        "architecture"
+      ],
+      "facility": "공동 목욕탕",
+      "effect": "물·연료를 쓰는 이용 슬롯",
+      "stage": 1,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "street_health_drainage",
+      "title": "골목 공공 배수 관리",
+      "disciplines": [
+        "public_health",
+        "civil_engineering"
+      ],
+      "facility": "시설관리소",
+      "effect": "취약 거리 폭우 복구",
+      "stage": 1,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "public_latrine_maintenance",
+      "title": "공중 변소 정비",
+      "disciplines": [
+        "public_health",
+        "architecture"
+      ],
+      "facility": "시장 공중 변소",
+      "effect": "인력 청소를 갖춘 장터 위생",
+      "stage": 1,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "hospital_textiles",
+      "title": "병동 침구 보급",
+      "disciplines": [
+        "public_health",
+        "textiles"
+      ],
+      "facility": "병동 보급소",
+      "effect": "직물 재고로 병상 정비",
+      "stage": 2,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [
+        "ward_staff_shifts"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "herbal_specimen_index",
+      "title": "약초 표본 표찰",
+      "disciplines": [
+        "medicinal_botany",
+        "botany"
+      ],
+      "facility": "약초 표본장",
+      "effect": "산지 확인 조달 목록",
+      "stage": 2,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [
+        "oral_source_notation"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "apothecary_balance",
+      "title": "약방 표준 저울",
+      "disciplines": [
+        "pharmacology",
+        "mechanics"
+      ],
+      "facility": "약방 계량대",
+      "effect": "단위 검수와 조달 대조",
+      "stage": 2,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "medical_edition_review",
+      "title": "의서 판본 비교",
+      "disciplines": [
+        "medicine",
+        "philology"
+      ],
+      "facility": "서재 대출대",
+      "effect": "치료 지시 없이 출처 비교",
+      "stage": 2,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "civic_clinic_slots",
+      "title": "공공 진료 예약 몫",
+      "disciplines": [
+        "public_health",
+        "economics",
+        "political_science"
+      ],
+      "facility": "공공 진료소",
+      "effect": "국고로 이용 슬롯 확보",
+      "stage": 3,
+      "group": "health",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "civic_hospitals",
+      "title": "도시 병원",
+      "disciplines": [
+        "medicine",
+        "public_health",
+        "architecture"
+      ],
+      "facility": "도시 의료 시설",
+      "effect": "기존 도시 보건 계수",
+      "stage": 3,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [
+        "quarantine"
+      ],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "hall",
+      "operatingInput": null
+    },
+    {
+      "id": "ward_staff_shifts",
+      "title": "병동 인력 교대표",
+      "disciplines": [
+        "medicine",
+        "public_health",
+        "ethics"
+      ],
+      "facility": "당직실",
+      "effect": "근무 공백 보완",
+      "stage": 3,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "clinic_supply_ledger",
+      "title": "진료 물자 장부",
+      "disciplines": [
+        "medicine",
+        "trade_craft",
+        "historiography"
+      ],
+      "facility": "진료 행정실",
+      "effect": "집계와 구매량 비교",
+      "stage": 3,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "long_voyage_provisions",
+      "title": "장거리 신선 식량 보급",
+      "disciplines": [
+        "medicine",
+        "navigation",
+        "agronomy"
+      ],
+      "facility": "선박 보급창",
+      "effect": "실제 식량의 장거리 보급",
+      "stage": 4,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "quarantine",
+      "title": "항구 검역",
+      "disciplines": [
+        "public_health",
+        "law",
+        "navigation"
+      ],
+      "facility": "항구 검역 창구",
+      "effect": "기존 도시 보건 계수",
+      "stage": 4,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "existing_city_tech_baseline",
+      "legacyFacility": "hall",
+      "operatingInput": null
+    },
+    {
+      "id": "civil_patient_transport",
+      "title": "민간 환자 이송",
+      "disciplines": [
+        "medicine",
+        "mechanics",
+        "crafts"
+      ],
+      "facility": "이송 대기소",
+      "effect": "구호 뒤 진료 이동 연결",
+      "stage": 4,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "municipal_health_bulletin",
+      "title": "도시 건강 집계 공보",
+      "disciplines": [
+        "public_health",
+        "mathematics",
+        "historiography"
+      ],
+      "facility": "시청 공보판",
+      "effect": "개인정보 없는 건강 추세",
+      "stage": 4,
+      "group": "health",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "safe_magnification",
+      "title": "비감염 자료 확대 관찰",
+      "disciplines": [
+        "optics",
+        "biology",
+        "medicine"
+      ],
+      "facility": "서재 관찰대",
+      "effect": "도판과 재료 표기 대조",
+      "stage": 5,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "medical_illustration_review",
+      "title": "인체도 도판 교정",
+      "disciplines": [
+        "biology",
+        "medicine",
+        "painting"
+      ],
+      "facility": "교육 도판실",
+      "effect": "교재 오류 정정",
+      "stage": 5,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "medical_workforce_register",
+      "title": "의료인 자격 명부",
+      "disciplines": [
+        "medicine",
+        "law",
+        "ethics"
+      ],
+      "facility": "인력 등록대",
+      "effect": "검증한 인력 기존 공공시설 배치",
+      "stage": 5,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [
+        "office_duties",
+        "medical_edition_review"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "comparative_public_health_records",
+      "title": "공중보건 관측 비교 기록",
+      "disciplines": [
+        "medicine",
+        "mathematics",
+        "ethics"
+      ],
+      "facility": "학술 보고실",
+      "effect": "관측 기록의 출처 대조",
+      "stage": 5,
+      "group": "health",
+      "scope": "city",
+      "requiresTech": [
+        "municipal_health_bulletin",
+        "scholar_correspondence_register"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "codified_local_custom",
+      "title": "관습법 성문화",
+      "disciplines": [
+        "law",
+        "history",
+        "anthropology"
+      ],
+      "facility": "지방 문서청",
+      "effect": "기존 관습과 성문 규칙의 충돌 표시",
+      "stage": 1,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "jurisdiction_roll",
+      "title": "관할권 등록",
+      "disciplines": [
+        "law",
+        "geography",
+        "political_science"
+      ],
+      "facility": "지방 행정청",
+      "effect": "권한을 행사하는 기관과 지역 표시",
+      "stage": 1,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "petition_channels",
+      "title": "공식 청원 제도",
+      "disciplines": [
+        "law",
+        "political_science",
+        "linguistics"
+      ],
+      "facility": "청원 창구",
+      "effect": "누구나 현지 문제를 접수할 경로",
+      "stage": 1,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "office_duties",
+      "title": "공직 권한 규정",
+      "disciplines": [
+        "ethics",
+        "law",
+        "political_science"
+      ],
+      "facility": "시청",
+      "effect": "공직자 명령 범위 제한",
+      "stage": 1,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "urban_charter",
+      "title": "도시 헌장",
+      "disciplines": [
+        "law",
+        "political_science",
+        "historiography"
+      ],
+      "facility": "시청",
+      "effect": "시설·시장 운영 위임 범위",
+      "stage": 2,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "jurisdiction_roll",
+        "petition_channels"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "실제 현지 승인과 적용되는 시정 권한"
+    },
+    {
+      "id": "legislative_council",
+      "title": "입법 평의회",
+      "disciplines": [
+        "political_science",
+        "law",
+        "ethics"
+      ],
+      "facility": "평의회당",
+      "effect": "법을 채택하는 별도 기관",
+      "stage": 2,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "urban_charter",
+        "office_duties"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "civil_service_exams",
+      "title": "문관 선발 시험",
+      "disciplines": [
+        "political_science",
+        "linguistics",
+        "ethics"
+      ],
+      "facility": "문관 선발소",
+      "effect": "정해진 자격으로 행정 인력 선발",
+      "stage": 2,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "appeals_jurisdiction",
+      "title": "상급 심사와 항고",
+      "disciplines": [
+        "law",
+        "political_science",
+        "philosophy"
+      ],
+      "facility": "상급 심사청",
+      "effect": "기존 결정을 별도 기관이 다시 심사",
+      "stage": 2,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "municipal_decision_rights",
+      "title": "지방 의결 권한",
+      "disciplines": [
+        "political_science",
+        "law",
+        "economics"
+      ],
+      "facility": "지방 평의회",
+      "effect": "지역 지출 항목의 독립 결재",
+      "stage": 3,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "urban_charter",
+        "legislative_council"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "constitutional_rules",
+      "title": "성문 헌정 규칙",
+      "disciplines": [
+        "law",
+        "political_science",
+        "history"
+      ],
+      "facility": "헌정 기록관",
+      "effect": "서로 다른 권한의 범위와 한계",
+      "stage": 3,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "legislative_council",
+        "appeals_jurisdiction"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "budget_consent",
+      "title": "예산 의결 제도",
+      "disciplines": [
+        "economics",
+        "law",
+        "political_science"
+      ],
+      "facility": "예산위원회",
+      "effect": "집행과 예산 승인 분리",
+      "stage": 3,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "constitutional_rules",
+        "guild_accounting"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "cabinet_accountability",
+      "title": "내각 책임 규정",
+      "disciplines": [
+        "political_science",
+        "ethics",
+        "law"
+      ],
+      "facility": "내각 회의실",
+      "effect": "정책 실패의 책임과 교체 절차",
+      "stage": 3,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "constitutional_rules"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "representation_districts",
+      "title": "대표 구역제",
+      "disciplines": [
+        "political_science",
+        "geography",
+        "law"
+      ],
+      "facility": "대표 구획청",
+      "effect": "대표권 구역과 의석 배분",
+      "stage": 4,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "constitutional_rules",
+        "legislative_council"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "voter_eligibility_law",
+      "title": "선거권과 등록법",
+      "disciplines": [
+        "law",
+        "political_science",
+        "ethics"
+      ],
+      "facility": "선거 등록소",
+      "effect": "누가 투표할 수 있는지 확정",
+      "stage": 4,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "representation_districts",
+        "constitutional_rules"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "채택된 헌정·대표 제도·선거법"
+    },
+    {
+      "id": "secret_ballot",
+      "title": "비밀투표 절차",
+      "disciplines": [
+        "law",
+        "political_science",
+        "ethics"
+      ],
+      "facility": "투표소",
+      "effect": "실제 유효 선거의 독립 투표",
+      "stage": 4,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "voter_eligibility_law"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "실제 적용 중인 선거권·등록·선거 기관"
+    },
+    {
+      "id": "peaceful_transfer",
+      "title": "정권 인계 규칙",
+      "disciplines": [
+        "law",
+        "political_science",
+        "historiography"
+      ],
+      "facility": "정부 기록관",
+      "effect": "유효 선거 후 권한 인수인계",
+      "stage": 4,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "secret_ballot",
+        "cabinet_accountability"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": "실제 유효한 선거 결과와 인계 승인"
+    },
+    {
+      "id": "judicial_review",
+      "title": "합헌 심사",
+      "disciplines": [
+        "law",
+        "philosophy",
+        "political_science"
+      ],
+      "facility": "헌법 심사기관",
+      "effect": "헌정에 어긋난 명령의 효력 판단",
+      "stage": 5,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "constitutional_rules",
+        "appeals_jurisdiction"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "civil_rights_standard",
+      "title": "시민권 보장 규정",
+      "disciplines": [
+        "law",
+        "ethics",
+        "political_science"
+      ],
+      "facility": "권리 심사실",
+      "effect": "집행 가능한 기본 권리 기준",
+      "stage": 5,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "constitutional_rules",
+        "judicial_review"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "federal_distribution",
+      "title": "권한의 연방 배분",
+      "disciplines": [
+        "law",
+        "political_science",
+        "geography"
+      ],
+      "facility": "연방 조정기관",
+      "effect": "지역·중앙의 정책과 지출 분리",
+      "stage": 5,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "municipal_decision_rights",
+        "constitutional_rules"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    },
+    {
+      "id": "independent_audit",
+      "title": "독립 감사 제도",
+      "disciplines": [
+        "ethics",
+        "economics",
+        "law"
+      ],
+      "facility": "독립 감사원",
+      "effect": "운영자의 지출·계약 기록을 외부 검증",
+      "stage": 5,
+      "group": "politics",
+      "scope": "state",
+      "requiresTech": [
+        "budget_consent",
+        "office_duties"
+      ],
+      "implementation": "design_candidate_inactive",
+      "legacyFacility": null,
+      "operatingInput": null
+    }
+  ]
+}

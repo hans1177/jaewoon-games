@@ -153,10 +153,9 @@ test('quota 429 rotates to the other model, honors Retry-After, and does not ret
   });
 });
 
-test('active Vibe and Roblox release paths do not install, pull or request local Ollama models',()=>{
+test('release paths never install local models and source capacity remains optional',()=>{
   const read=file=>fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
   const workflowPaths=[
-    '.github/workflows/vibe2-continuous-core.yml',
     '.github/workflows/vibe2-candidate-release.yml',
     '.github/workflows/company-development-roblox-runtime.yml',
     '.github/workflows/post-modification-revote.yml'
@@ -166,6 +165,8 @@ test('active Vibe and Roblox release paths do not install, pull or request local
     assert.doesNotMatch(workflow,/uses:\s*\.\/\.github\/actions\/prepare-ollama/,'no active local model action: '+file);
     assert.doesNotMatch(workflow,/ollama pull|ollama serve|ollama\.com\/install\.sh/,'no local model installation: '+file);
   }
+  const core=read('.github/workflows/vibe2-continuous-core.yml');
+  assert.match(core,/id: worker_ollama\s+if:.*VIBE2_V4_OFFLINE_ONLY != 'true'.*visibility == 'public'\s+continue-on-error: true/);
   const scripts=[
     'tools/vibe2-source-worker.mjs',
     'tools/vibe2-learning-practice-worker.mjs',

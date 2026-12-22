@@ -1,0 +1,32 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/rouen_street_lamp",
+  "bytes": 143272,
+  "triangles": 450,
+  "sourceSha256": "0750e19b9169ac5bbe40dbfab94ff8fede94569a98edced7b5bc88e162ae700f",
+  "sha256": "0750e19b9169ac5bbe40dbfab94ff8fede94569a98edced7b5bc88e162ae700f",
+  "sourceGitBlobSha1": "471a8912daa2162d04f66fb14e46206b2fa18a76",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "c836bd36df6778490f7f5cee9b86cd8e9f708631",
+  "workflowRun": "local",
+  "params": {
+    "port": "rouen",
+    "style": "iron_north",
+    "height": 12
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 450,
+    "bytes": 143272,
+    "glassNode": "LampGlass"
+  }
+}

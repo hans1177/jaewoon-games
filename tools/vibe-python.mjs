@@ -23,6 +23,12 @@ export function findBlender(){
   if(env)return spawnSync(env,['--version']).status===0?env:null;
   if(spawnSync('blender',['--version']).status===0)return 'blender';
   if(process.platform==='win32'){
+    // Owner's portable Blender installation, used by the existing Vibe runner.
+    const portable=process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Vibe','Blender');
+    if(portable&&fs.existsSync(portable)){
+      const dirs=fs.readdirSync(portable).filter(n=>/^blender-[0-9]+\.[0-9]+\.[0-9]+-windows-x64$/i.test(n)).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
+      for(const d of dirs){const exe=path.join(portable,d,'blender.exe');if(fs.existsSync(exe)&&spawnSync(exe,['--version']).status===0)return exe}
+    }
     for(const root of [process.env.ProgramFiles||'C:\\Program Files','D:\\Program Files','E:\\Program Files',process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Programs')].filter(Boolean)){
       const base=path.join(root,'Blender Foundation');
       if(!fs.existsSync(base))continue;

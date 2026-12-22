@@ -1,0 +1,31 @@
+{
+  "author": "Mare Essentia project original",
+  "source": "owner-directed-original-field-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog.glb",
+      "gitBlobSha1": "92515a2b4c477eb8a998b2364d64704e52d21f9d",
+      "sha256": "421252d0051d85d51f8ab5d866014b435e6436f200579cd0dd0217ea2f5d81f3",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "Material-aware vertex clustering of existing original fog quay; retained stairs, watch building, two stores, punt, paving foundation, raised quay, four rocks, retaining wall and both lanterns. Removed repeated bales, mooring posts and eight rocks for far LOD. Original node transforms and retained material assignments preserved; recomputed normals of reduced triangles. Potential small detail loss or silhouette artifacts require visual review. Original retained unchanged.",
+  "tool": "GLB mesh reduction",
+  "date": "2026-12-12",
+  "sourceSha256": "277a8e444fb27ad4f84e3f9f87d82331785117915b03b999611aee05bc544056",
+  "sha256": "277a8e444fb27ad4f84e3f9f87d82331785117915b03b999611aee05bc544056",
+  "sourceGitBlobSha1": "e9b2376b8db42d8f299e844bcbc33c2a5b4ae87e",
+  "bytes": 221024,
+  "triangles": 2038,
+  "targetAssetKey": "Terrain/field_amsterdam_fog",
+  "candidateTargetIds": [
+    "Terrain/field_amsterdam_fog"
+  ],
+  "sourceBrief": "docs/battle_backdrops/field/amsterdam.md",
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false
+}

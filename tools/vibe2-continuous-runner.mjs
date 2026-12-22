@@ -4,7 +4,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { planVibeCoreTask } from '../assets/vibe-core-runtime.js';
 import { createVibeContinuousQueue, selectVibeQueueBatch } from '../assets/vibe-continuous-queue.js';
 import { createVibeExperienceMemory } from '../assets/vibe-experience-memory.js';
@@ -1090,6 +1091,19 @@ export function runVibeContinuousRunner({ runtimeFile='vibe2-runtime.json', queu
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // Explicit local Vibe maintenance mode; never runs in the source worker or Actions.
+  if (process.argv[2] === '--mare-dropbox-mybox') {
+    const args = process.argv.slice(3);
+    if (process.platform !== 'win32' || process.env.GITHUB_ACTIONS === 'true'
+        || (args.length && (args.length !== 1 || args[0] !== '--watch'))) {
+      console.error('VIBE_LOCAL_MYBOX_WINDOWS_ONLY');
+      process.exit(1);
+    }
+    const tool = fileURLToPath(new URL('./devloop/mare_dropbox_mybox_bridge.py', import.meta.url));
+    const result = spawnSync('python', ['-I', '-B', tool, ...args], {stdio: 'inherit', windowsHide: true});
+    if (result.error) console.error('VIBE_LOCAL_MYBOX_PYTHON_UNAVAILABLE');
+    process.exit(result.status ?? 1);
+  }
   const args = parseArgs();
   const order = runVibeContinuousRunner({
     runtimeFile:clean(args.runtime)||'vibe2-runtime.json', queueFile:clean(args.queue), controlFile:clean(args.control), experienceFile:clean(args.experience), projectLifecycleFile:clean(args['project-lifecycle']), outputFile:clean(args.output), taskId:clean(args['task-id']), variant:clean(args.variant)||'primary',

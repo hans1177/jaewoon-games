@@ -102,6 +102,7 @@ return function(D, S)
 		if not ev then
 			return false, "지금 닥친 사건이 없어요"
 		end
+		if type(p)=="table" and p.eventId~=nil and p.eventId~=ev.id then return false,"현재 진행 중인 사건과 달라요" end
 		local idx = type(p) == "table" and p.choice
 		local bondName = nil
 		local ch = type(idx) == "number" and ev.choices[math.floor(idx)]
@@ -263,6 +264,7 @@ return function(D, S)
 			local idx = h.seen[e.id]
 			local passed = state.startYear + (state.day + (if e.accel then S.Pace.days(state) else 0)) / 365 >= e.year
 			table.insert(out.chronicle, {
+				id=if idx~=nil or passed then e.id else nil,choiceIndex=idx,
 				year = e.year, tag = e.tag, known = idx ~= nil or passed,
 				title = if idx ~= nil or passed then e.title else "???", text = if idx ~= nil or passed then e.text else "아직 오지 않은 시대의 일",
 				choice = if idx and e.choices[idx] then e.choices[idx].label elseif idx == #e.choices + 1 and e.insight then "★ " .. e.insight.label else nil,

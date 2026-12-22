@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/eastasia_street_lamp",
+  "bytes": 136820,
+  "triangles": 384,
+  "sourceSha256": "54a753036a07b7acdc6326b99d5a0495571e786beab59037e71c0fe4d4030414",
+  "sha256": "54a753036a07b7acdc6326b99d5a0495571e786beab59037e71c0fe4d4030414",
+  "sourceGitBlobSha1": "75886e2b7e78a13c41068e4454208e1adad28db9",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "eastasia",
+    "style": "paper",
+    "height": 10
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 384,
+    "bytes": 136820
+  }
+}

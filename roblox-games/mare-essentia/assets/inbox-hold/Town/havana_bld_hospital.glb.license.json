@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "Kenney (approved original chain); Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hospital.glb",
+      "sha256": "306a7d4c975da88f1a96c3562d67b3e70829d0e13f6f2f09cc8e66158f22ff2d",
+      "gitBlobSha1": "4b0a4ba6810f2f2b328115520be8e52ce1a46e80",
+      "assetId": "93600128149383",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_hospital.glb.license.json"
+    }
+  ],
+  "modification": "Close twelve courtyard arch upper-bound gaps and stair landing longitudinal gap. Reposition four ward beds to clear cloister approaches and four upper parapet railings inward. Warm terrace color. Preserve wards, herb beds, reception, pharmacy, original binary mesh/UV/textures.",
+  "sha256": "d9a750d127f62df41e2d4eff3574b944cfbdfc2785f82132055ee7ff59f33495",
+  "sourceSha256": "d9a750d127f62df41e2d4eff3574b944cfbdfc2785f82132055ee7ff59f33495",
+  "sourceGitBlobSha1": "d6f8dafb33dd6b54fdc2fa7ab49025b714c9dfd3",
+  "bytes": 248348,
+  "sourceSizeBytes": 248348,
+  "triangles": 7864,
+  "sceneTriangles": 7864,
+  "portId": "havana",
+  "modelRole": "hospital",
+  "stage": 4,
+  "sourceRevision": "6b5bdba770ca61d4ff32ceac74484614d68663be",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -10.1,
+      -4.291534438927158e-8,
+      -10.25
+    ],
+    "max": [
+      10.1,
+      7.42,
+      10.1
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_ACTIVE_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verify historical architecture and actual stair traversal, railing and arch support, PBR, visual, collision and mobile runtime."
+  ]
+}

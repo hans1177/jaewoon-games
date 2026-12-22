@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_geobukseon",
+  "bytes": 48068,
+  "triangles": 1436,
+  "sourceSha256": "c25fe4a56449d797335154b5363fcb18a6f16baa4daa9b52942ea8789d1ffb9b",
+  "sha256": "c25fe4a56449d797335154b5363fcb18a6f16baa4daa9b52942ea8789d1ffb9b",
+  "sourceGitBlobSha1": "b9b61c11836a9369b29b78f5cde6f1b52cea4e9a",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "geobukseon",
+    "parent": "roblox-games/mare-essentia/assets/naval/geobukseon-v5.glb",
+    "parentSha256": "a9bf14482f13db3a3c1f4868fb113d38ce1ecba5e8335f8260ce24684542332d",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1436,
+    "bytes": 48068
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/geobukseon-v5.glb",
+      "sha256": "a9bf14482f13db3a3c1f4868fb113d38ce1ecba5e8335f8260ce24684542332d",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

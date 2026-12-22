@@ -108,6 +108,17 @@
         "mare-mob-check.json",
         "mare-model-audit.json"
       ]
+    },
+    {
+      "match": [
+        "**/CaptainSpawnAppearance.luau",
+        "**/CaptainGarmentSkin.luau",
+        "**/CaptainPreviewAppearance.luau",
+        "**/Captain*.client.luau"
+      ],
+      "scripts": [
+        "mare-captain-look.json"
+      ]
     }
   ],
   "max": 3

@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 134808,
+  "triangles": 2399,
+  "sourceSha256": "158fd88b3097c92ae698fe8f1dc481be6213bc09819a5e98d8c4ffd2a28315d7",
+  "sha256": "158fd88b3097c92ae698fe8f1dc481be6213bc09819a5e98d8c4ffd2a28315d7",
+  "sourceGitBlobSha1": "e98e25d803bf262a595badf06d90d38cae992350",
+  "targetAssetKey": "Terrain/field_edinburgh_legend",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "0056282d99b9e0f5d0f1d84e68544c5470e3c04c",
+  "workflowRun": "50956805779",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "temperate",
+    "crop": null,
+    "coast": "low",
+    "seed": 4186
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 134808,
+    "autofix": ""
+  },
+  "externalSources": []
+}

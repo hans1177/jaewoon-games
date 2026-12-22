@@ -2,7 +2,7 @@
 
 > **인물 사실 묘사 공통 필수 규칙 (2026-11-28 오너 지시):** 인물이 등장할 때 미남·미녀로 획일화하거나 미화하지 않는다. 나이·직업·생활환경에 맞는 얼굴형, 체형, 피부 결, 주름, 비대칭, 머리와 손, 자연스러운 표정과 자세를 사실적으로 묘사한다. 현대 모델 같은 외모·보정 피부·과장된 미형·문화권 고정관념을 피하고 인물마다 개성을 살린다. 기존 역사 고증·회화 화풍·실존 인물 얼굴 제한을 지키며 인물이 없는 소재에는 사람을 억지로 추가하지 않는다.
 
-> 저장소 처음이면 루트 `START_HERE.md`부터(중앙정책 4종 위치·멈춤 금지 문장). 이 파일과 아래 지시서는 전부 raw 주소로도 읽힌다: `https://raw.githubusercontent.com/hans1177/jaewoon-games/main/roblox-games/mare-essentia/docs/<파일>`
+> 작업 시작·재개마다 루트 `START_HERE.md`와 `AGENTS.md`의 중앙 사전점검 규칙부터 확인한다(`ㄱ`·`계속` 포함). 이 파일과 아래 지시서는 전부 raw 주소로도 읽힌다: `https://raw.githubusercontent.com/hans1177/jaewoon-games/main/roblox-games/mare-essentia/docs/<파일>`
 
 **ChatGPT·Claude·Codex·Copilot·Cursor·Gemini·바이브코딩 도구 등 누구든 `mare-essentia`를 만지기 전에 이 파일과 아래 해당 지시서를 반드시 읽고 그대로 따른다.**
 **아래 표의 모든 지시서는 필독이다.** 1절은 무엇을 하든 전부 읽고, 2절은 하는 작업에 해당하는 파일을 전부 읽는다.
@@ -38,6 +38,7 @@
 | 원화·UI·아이콘 자산 제작·등록·교체 | `docs/ASSET_MANAGEMENT.md` + `docs/assets/legacy_256color.txt`(교체 대상) |
 | 스토리·연계 퀘스트 | `docs/STORY_QUEST_SYSTEM.md` |
 | 지상 탐험 발견물(식물·동물·광물·유물·유적) 외형·모델 | `docs/discoveries/README.md` + `docs/discoveries/MISSING.md` |
+| **바이브 자체 제작기(원화 제외 3D: 원경·동물·가로등·가판대·광장) 사용·추가·고도화 계획** | **`docs/VIBE_GENERATORS.md`** |
 | 동물 뼈대·애니메이션·리액션, 동물→몬스터 변형 | `docs/discoveries/ANIMAL_RIG_MOTION.md` + `docs/discoveries/README.md` |
 | HUD·아이콘·버튼 효과 | 아래 3절 |
 | **보스(지상 두목·해상 신화 괴물) 단계·스킬·모션·체력** | `docs/BOSS_BRIEF.md` |
@@ -57,6 +58,8 @@
 - 자세한 정본: `docs/MENU_UI_BRIEF.md`.
 
 ## 3-2. 드롭박스 분류 (자산 올리는 곳 · 2026-11-28 오너 지시)
+> 지상·해상 배경을 Roblox 등록 없이 N드라이브에 보관하려면 [MYBOX 원본 입고 절차](ASSET_MANAGEMENT.md#mybox-intake)를 사용한다.
+
 모든 그림·모델은 `/Vibe2Transfer/inbox/<종류>/<이름>` 으로 올리면 자동 검사 → 등록 → 배치된다. 이름은 소문자·숫자·`_`·`-`.
 
 | 만드는 것 | 드롭박스 폴더 | 파일 이름 |
@@ -80,6 +83,5 @@
 - 결과·거부 이유: `docs/assets/dropbox_inbox_report.md`.
 
 ## 4. 끝내기 전에
-- **"중앙 검증기 실행 환경에 연결 못 해서 수정 보류"로 멈추지 않는다.** 사전점검은 중앙문서 4종을 읽고 main SHA를 적는 것이고, 검증은 PR의 기존 검사가 한다. 자세히: 루트 `AGENTS.md` '중앙 사전점검이 뜻하는 것'.
-- `roblox-games/mare-essentia/tests/run.sh` 통과(최상위 local 여유 검사 포함).
-- Studio 촬영으로 확인하기 전에는 "완료"라고 보고하지 않는다. 병합·배포·Studio 확인은 따로 보고한다.
+- [루트 AGENTS.md의 현재 개발 정책](../../../AGENTS.md#development-policy)을 적용한다.
+- 제작 순서와 정본 선택은 [제작 지시서 지도](BRIEF_MAP.md)를 따른다. 제작 지시서는 결과물·규격·용도를 적는 문서이며, 별도 검사나 승인 조건을 정의하지 않는다.

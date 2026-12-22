@@ -1,0 +1,47 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='japan',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='japan'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:japan:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 15000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local out={} for _,k in ipairs({'MareAssetsSettled','MareAssetsReady','MareOfficialRigState','MareBlockRigState','MareR15WearablesState','MareModelAuditState','MareModelAuditTotals','MareOutfitMaterialAuditState'}) do local v=RS:GetAttribute(k) table.insert(out,k..'='..string.sub(tostring(v),1,220)) end local c=game.Players.LocalPlayer.Character table.insert(out,'char='..tostring(c~=nil)..' portrait='..tostring(c and c:GetAttribute('CaptainPortrait'))..' outfit='..tostring(c and c:FindFirstChild('CaptainOutfit')~=nil)) local ps=workspace:FindFirstChild('PortScene',true) table.insert(out,'portScene='..tostring(ps~=nil)..' parts='..tostring(ps and #ps:GetDescendants())) return 'DIAG '..table.concat(out,' | ')"
+ },
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local out={} for _,k in ipairs({'MareAssetsSettled','MareAssetsReady','MareOfficialRigState','MareBlockRigState','MareR15WearablesState','MareModelAuditState','MareModelAuditTotals','MareOutfitMaterialAuditState'}) do local v=RS:GetAttribute(k) table.insert(out,k..'='..string.sub(tostring(v),1,220)) end local c=game.Players.LocalPlayer.Character table.insert(out,'char='..tostring(c~=nil)..' portrait='..tostring(c and c:GetAttribute('CaptainPortrait'))..' outfit='..tostring(c and c:FindFirstChild('CaptainOutfit')~=nil)) local ps=workspace:FindFirstChild('PortScene',true) table.insert(out,'portScene='..tostring(ps~=nil)..' parts='..tostring(ps and #ps:GetDescendants())) return 'DIAG '..table.concat(out,' | ')"
+ },
+ {
+  "type": "capture",
+  "name": "diag-view"
+ }
+]

@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_library.glb",
+      "sha256": "d3bc9808b80ba3b5676d9bc07e698bb0dbca0adc5917a7dba140749edc0e831b",
+      "gitBlobSha1": "c9e5980de1ce0f26175edcf02d8b49c4e89e2af0",
+      "assetId": "114625357258966",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Quaternius; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_library.glb.license.json"
+    }
+  ],
+  "modification": "Close original hall and arcade roof support gaps; preserve parapets and eight arches. Adapt two side wall bays with approved tall shuttered window mesh, shift shelves inward and librarian desk toward side to clear entrance approach. Warm terrace tint. Preserve reading tables, stools, books, archive cases and original binary geometry/UV/textures.",
+  "sha256": "d292bb8a6e67a242ed5a9f53fbffcaa8c6db4c1e4bd03aadcd368a5a15b28abb",
+  "sourceSha256": "d292bb8a6e67a242ed5a9f53fbffcaa8c6db4c1e4bd03aadcd368a5a15b28abb",
+  "sourceGitBlobSha1": "f2b5b45c13866f1d89a82bf0fc85fc929407da21",
+  "bytes": 288860,
+  "sourceSizeBytes": 288860,
+  "triangles": 7530,
+  "sceneTriangles": 7530,
+  "portId": "havana",
+  "modelRole": "library",
+  "stage": 4,
+  "sourceRevision": "46237f03acc398934e07e9c9396193e66e97c312",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -9.25,
+      0.17999995708465555,
+      -8.55
+    ],
+    "max": [
+      9.25,
+      6.7,
+      6.75
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_ACTIVE_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verify historical architecture, roof actual support, window privacy and desk access, PBR, native visual, collision and mobile runtime."
+  ]
+}

@@ -1,0 +1,79 @@
+# PR 집사: 검사가 모두 통과한 Claude 개발 PR(claude/*)을 즉시 병합한다. 2026-12-22 오너 "자산 가공·자동 등록·PR 병합 최적화".
+# 저장소에 보호 규칙이 없어 GitHub 자동 병합을 못 쓰므로, 기존 후보 PR 병합(owner-mare-essentia-assets)과 같은 조건
+# "모든 검사 완료·실패 0·gates 통과(있으면)·머리 SHA 고정"만 기계적으로 적용한다. 계약 문구(finalDevelopmentLock)가 없는 PR은 건드리지 않는다.
+# 병합은 앱 토큰으로 해서 main 푸시가 등록·QA·경험치 워크플로를 그대로 깨운다(GITHUB_TOKEN 병합은 후속 워크플로를 깨우지 않음).
+name: PR Steward
+on:
+  workflow_run:
+    workflows: ['Devloop Gates (Mare Essentia)']   # 검사 최소화: 무거운 관문 완료 때만 + 10분 순찰
+    types: [completed]
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: pr-steward
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: App token
+        id: app
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Merge green Claude PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, time
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def api(path, *args, token=None):
+              env = dict(os.environ)
+              if token:
+                  env["GH_TOKEN"] = token
+              r = subprocess.run(["gh", "api", path, *args], capture_output=True, text=True, env=env)
+              return r.returncode, (json.loads(r.stdout) if r.stdout.strip().startswith(("{", "[")) else r.stdout), r.stderr
+          _, prs, _ = api(f"repos/{repo}/pulls?state=open&per_page=100")
+          now = time.time()
+          for pr in prs:
+              ref, n, sha = pr["head"]["ref"], pr["number"], pr["head"]["sha"]
+              if not ref.startswith("claude/") or pr["draft"] or pr["base"]["ref"] != "main":
+                  continue
+              if "finalDevelopmentLock" not in (pr.get("body") or ""):
+                  continue
+              # GitHub는 첫 조회 때 병합 가능 여부를 계산하기 시작해 "unknown"(null)을 준다 → 잠깐 기다렸다 다시 묻는다.
+              for _ in range(4):
+                  _, full, _ = api(f"repos/{repo}/pulls/{n}")
+                  if full.get("mergeable") is not None:
+                      break
+                  time.sleep(4)
+              if full.get("mergeable") is not True:
+                  print("STEWARD_SKIP_NOT_MERGEABLE", n, full.get("mergeable_state")); continue
+              _, runs, _ = api(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")
+              checks = runs.get("check_runs", [])
+              if not checks:
+                  print("STEWARD_SKIP_NO_CHECKS", n); continue
+              pending = [c["name"] for c in checks if c["status"] != "completed"]
+              failed = [c["name"] for c in checks if c["status"] == "completed" and c["conclusion"] not in ("success", "skipped", "neutral")]
+              gates = [c for c in checks if c["name"] == "gates"]
+              if pending or failed or (gates and gates[-1]["conclusion"] != "success"):
+                  print("STEWARD_WAIT", n, "pending=", pending[:4], "failed=", failed[:4]); continue
+              # 마지막 검사 완료 후 2분은 늦게 붙는 검사를 기다린다
+              last = max(time.mktime(time.strptime(c["completed_at"], "%Y-%m-%dT%H:%M:%SZ")) for c in checks)
+              if now - last < 120:
+                  print("STEWARD_SETTLE", n); continue
+              token = os.environ.get("APP_TOKEN") or None
+              code, out, err = api(f"repos/{repo}/pulls/{n}/merge", "-X", "PUT", "-f", "merge_method=squash", "-f", f"sha={sha}", token=token)
+              print("STEWARD_MERGED" if code == 0 else "STEWARD_MERGE_FAILED", n, ref, (err or "")[-160:])
+          PY

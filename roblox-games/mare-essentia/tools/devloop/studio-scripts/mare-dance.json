@@ -1,0 +1,119 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='japan',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='japan'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:japan:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') and g.Name~='MareDanceUI' then g.Enabled=false end end local function SNAP(ch) local t={} if ch then for _,j in ch:GetDescendants() do if j:IsA('Motor6D') or j:IsA('AnimationConstraint') then t[j]=j.Transform end end end return t end local function MV(a) local s=0 for j,cf in a do if j.Parent then local _,ang=(cf:Inverse()*j.Transform):ToAxisAngle() s+=math.abs(ang) end end return s end local p=game.Players.LocalPlayer local snap=SNAP(p.Character) p:SetAttribute('MareDanceRequest','') task.wait(0.2) p:SetAttribute('MareDanceRequest','hornpipe') task.wait(1.6) local c=p.Character local fx=c and c:FindFirstChild('MareDanceFx',true) local w=c and c:FindFirstChild('LowerTorso') and c.LowerTorso:FindFirstChildOfClass('Motor6D') local st=tostring(p:GetAttribute('MareDanceState')) if st:sub(1,8)~='playing:' then error('DANCE_NOT_PLAYING '..st) end local mv=MV(snap) if mv<0.8 then error('DANCE_NO_MOTION delta='..string.format('%.3f',mv)) end return 'DANCE motion='..string.format('%.2f',mv)..' hornpipe state='..tostring(p:GetAttribute('MareDanceState'))..' fx='..tostring(fx~=nil)..' rootT='..tostring(w and math.floor(w.Transform.Position.Y*100))"
+ },
+ {
+  "type": "capture",
+  "name": "dance-hornpipe"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "dance-hornpipe-b"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function SNAP(ch) local t={} if ch then for _,j in ch:GetDescendants() do if j:IsA('Motor6D') or j:IsA('AnimationConstraint') then t[j]=j.Transform end end end return t end local function MV(a) local s=0 for j,cf in a do if j.Parent then local _,ang=(cf:Inverse()*j.Transform):ToAxisAngle() s+=math.abs(ang) end end return s end local p=game.Players.LocalPlayer local snap=SNAP(p.Character) p:SetAttribute('MareDanceRequest','') task.wait(0.2) p:SetAttribute('MareDanceRequest','flamenco') task.wait(1.6) local c=p.Character local fx=c and c:FindFirstChild('MareDanceFx',true) local w=c and c:FindFirstChild('LowerTorso') and c.LowerTorso:FindFirstChildOfClass('Motor6D') local st=tostring(p:GetAttribute('MareDanceState')) if st:sub(1,8)~='playing:' then error('DANCE_NOT_PLAYING '..st) end local mv=MV(snap) if mv<0.8 then error('DANCE_NO_MOTION delta='..string.format('%.3f',mv)) end return 'DANCE motion='..string.format('%.2f',mv)..' flamenco state='..tostring(p:GetAttribute('MareDanceState'))..' fx='..tostring(fx~=nil)..' rootT='..tostring(w and math.floor(w.Transform.Position.Y*100))"
+ },
+ {
+  "type": "capture",
+  "name": "dance-flamenco"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "dance-flamenco-b"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function SNAP(ch) local t={} if ch then for _,j in ch:GetDescendants() do if j:IsA('Motor6D') or j:IsA('AnimationConstraint') then t[j]=j.Transform end end end return t end local function MV(a) local s=0 for j,cf in a do if j.Parent then local _,ang=(cf:Inverse()*j.Transform):ToAxisAngle() s+=math.abs(ang) end end return s end local p=game.Players.LocalPlayer local snap=SNAP(p.Character) p:SetAttribute('MareDanceRequest','') task.wait(0.2) p:SetAttribute('MareDanceRequest','sema') task.wait(1.6) local c=p.Character local fx=c and c:FindFirstChild('MareDanceFx',true) local w=c and c:FindFirstChild('LowerTorso') and c.LowerTorso:FindFirstChildOfClass('Motor6D') local st=tostring(p:GetAttribute('MareDanceState')) if st:sub(1,8)~='playing:' then error('DANCE_NOT_PLAYING '..st) end local mv=MV(snap) if mv<0.8 then error('DANCE_NO_MOTION delta='..string.format('%.3f',mv)) end return 'DANCE motion='..string.format('%.2f',mv)..' sema state='..tostring(p:GetAttribute('MareDanceState'))..' fx='..tostring(fx~=nil)..' rootT='..tostring(w and math.floor(w.Transform.Position.Y*100))"
+ },
+ {
+  "type": "capture",
+  "name": "dance-sema"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "dance-sema-b"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function SNAP(ch) local t={} if ch then for _,j in ch:GetDescendants() do if j:IsA('Motor6D') or j:IsA('AnimationConstraint') then t[j]=j.Transform end end end return t end local function MV(a) local s=0 for j,cf in a do if j.Parent then local _,ang=(cf:Inverse()*j.Transform):ToAxisAngle() s+=math.abs(ang) end end return s end local p=game.Players.LocalPlayer local snap=SNAP(p.Character) p:SetAttribute('MareDanceRequest','') task.wait(0.2) p:SetAttribute('MareDanceRequest','bon') task.wait(1.6) local c=p.Character local fx=c and c:FindFirstChild('MareDanceFx',true) local w=c and c:FindFirstChild('LowerTorso') and c.LowerTorso:FindFirstChildOfClass('Motor6D') local st=tostring(p:GetAttribute('MareDanceState')) if st:sub(1,8)~='playing:' then error('DANCE_NOT_PLAYING '..st) end local mv=MV(snap) if mv<0.8 then error('DANCE_NO_MOTION delta='..string.format('%.3f',mv)) end return 'DANCE motion='..string.format('%.2f',mv)..' bon state='..tostring(p:GetAttribute('MareDanceState'))..' fx='..tostring(fx~=nil)..' rootT='..tostring(w and math.floor(w.Transform.Position.Y*100))"
+ },
+ {
+  "type": "capture",
+  "name": "dance-bon"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "dance-bon-b"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function SNAP(ch) local t={} if ch then for _,j in ch:GetDescendants() do if j:IsA('Motor6D') or j:IsA('AnimationConstraint') then t[j]=j.Transform end end end return t end local function MV(a) local s=0 for j,cf in a do if j.Parent then local _,ang=(cf:Inverse()*j.Transform):ToAxisAngle() s+=math.abs(ang) end end return s end local p=game.Players.LocalPlayer local snap=SNAP(p.Character) p:SetAttribute('MareDanceRequest','') task.wait(0.2) p:SetAttribute('MareDanceRequest','cheer') task.wait(1.6) local c=p.Character local fx=c and c:FindFirstChild('MareDanceFx',true) local w=c and c:FindFirstChild('LowerTorso') and c.LowerTorso:FindFirstChildOfClass('Motor6D') local st=tostring(p:GetAttribute('MareDanceState')) if st:sub(1,8)~='playing:' then error('DANCE_NOT_PLAYING '..st) end local mv=MV(snap) if mv<0.8 then error('DANCE_NO_MOTION delta='..string.format('%.3f',mv)) end return 'DANCE motion='..string.format('%.2f',mv)..' cheer state='..tostring(p:GetAttribute('MareDanceState'))..' fx='..tostring(fx~=nil)..' rootT='..tostring(w and math.floor(w.Transform.Position.Y*100))"
+ },
+ {
+  "type": "capture",
+  "name": "dance-cheer"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "dance-cheer-b"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') and g.Name~='MareDanceUI' then g.Enabled=true end end local p=game.Players.LocalPlayer p:SetAttribute('MareDanceRequest','') task.wait(0.3) local ui=p.PlayerGui:FindFirstChild('MareDanceUI') return 'DANCE_STOP state='..tostring(p:GetAttribute('MareDanceState'))..' ui='..tostring(ui~=nil)..' buttons='..tostring(ui and #ui.DancePanel:GetChildren())"
+ }
+]

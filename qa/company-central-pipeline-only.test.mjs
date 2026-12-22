@@ -675,10 +675,14 @@ test('central planner skips retired Unity Web workflow scans',()=>{
 });
 
 
-test('canonical production no longer installs local Ollama or caches downloaded models',()=>{
-  assert.equal(exists('.github/actions/prepare-ollama/action.yml'),false);
+test('canonical production keeps optional local capacity isolated from required production and release paths',()=>{
+  assert.equal(exists('.github/actions/prepare-ollama/action.yml'),true);
+  const core=read('.github/workflows/vibe2-continuous-core.yml');
+  assert.match(core,/id: worker_ollama\s+if:.*deterministic_source != 'true'.*VIBE2_V4_OFFLINE_ONLY != 'true'.*VIBE2_ROBLOX_NO_MODEL_ONLY != 'true'.*visibility == 'public'\s+continue-on-error: true\s+uses:.*prepare-ollama/);
+  assert.match(core,/steps.worker_ollama.outcome == 'success'/);
+  assert.match(core,/VIBE2_LOCAL_AI_ENABLED=YES/);
+  assert.match(core,/VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO/);
   for(const file of [
-    '.github/workflows/vibe2-continuous-core.yml',
     '.github/workflows/company-development-roblox-runtime.yml',
     '.github/workflows/company-development-roblox-runtime-continuation.yml',
     '.github/workflows/company-central-policy-contract-qa.yml'

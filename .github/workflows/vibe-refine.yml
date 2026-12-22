@@ -1,0 +1,94 @@
+# 바이브 가공 개정판: 등록된 모든 3D 자산(오너·외부·생성 모두, 원화 제외)을 tools/vibe_refine.py 로 자동 가공해
+# <이름>_rN 후보 PR로 낸다(기존 후보 PR 병합·등록 흐름 그대로). 2026-12-22 오너 "모든 자산 자동 가공 업뎃".
+name: Vibe Refine
+on:
+  schedule:
+    - cron: '17 */2 * * *'   # 2시간마다(하루 12번)
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: '이번에 가공할 자산 수'
+        required: false
+        default: '50'
+        type: string
+      dirs:
+        description: '대상 폴더(쉼표). 비우면 전부'
+        required: false
+        default: ''
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: vibe-refine
+  cancel-in-progress: false
+jobs:
+  refine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Skip while a refine candidate is still open
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --search "Mare Essentia: vibe refine in:title" --json number --jq length)
+          echo "open=$n" >> "$GITHUB_OUTPUT"
+          if [ "$n" != "0" ]; then echo "VIBE_REFINE_WAIT_OPEN_CANDIDATE=$n"; fi
+      - name: Refine
+        if: ${{ steps.gate.outputs.open == '0' }}
+        run: |
+          pip install --quiet pillow numpy
+          dirs="${{ inputs.dirs }}"
+          python3 tools/vibe_refine.py --limit "${{ inputs.limit || '50' }}" ${dirs:+--dirs "$dirs"} --run "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: App token for candidate PR
+        id: app
+        if: ${{ steps.gate.outputs.open == '0' }}
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+      - name: Submit refined revisions as a candidate PR
+        if: ${{ steps.gate.outputs.open == '0' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain --untracked-files=all -- roblox-games/mare-essentia/assets)" ]; then echo "VIBE_REFINE_NOTHING_NEW"; exit 0; fi
+          branch="mare-dropbox-inbox-refine-${GITHUB_RUN_ID}"
+          python3 - "$branch" "$(git rev-parse HEAD)" <<'PY'
+          import base64, json, os, subprocess, sys
+          from pathlib import Path
+          branch, head = sys.argv[1], sys.argv[2]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def gh(path, body):
+              r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/{path}", "--input", "-"],
+                                 input=json.dumps(body), capture_output=True, text=True)
+              if r.returncode:
+                  raise SystemExit("VIBE_SUBMIT_API_FAILED " + path + " " + r.stderr[-300:])
+              return json.loads(r.stdout)
+          changed = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all", "--",
+                                             "roblox-games/mare-essentia/assets"], text=True).splitlines()
+          entries = []
+          for line in changed:
+              path = line[3:].strip().strip('"')
+              blob = gh("git/blobs", {"content": base64.b64encode(Path(path).read_bytes()).decode(), "encoding": "base64"})
+              entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+          base_tree = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/git/commits/{head}"], text=True))["tree"]["sha"]
+          tree = gh("git/trees", {"base_tree": base_tree, "tree": entries})
+          commit = gh("git/commits", {"message": f"Mare Essentia: vibe refine ({len(entries)} files) from run {os.environ['GITHUB_RUN_ID']}",
+                                      "tree": tree["sha"], "parents": [head]})
+          gh("git/refs", {"ref": "refs/heads/" + branch, "sha": commit["sha"]})
+          print("VIBE_SUBMIT_BRANCH", branch, commit["sha"], len(entries))
+          PY
+          if [ -z "${APP_TOKEN:-}" ]; then echo "VIBE_SUBMIT_APP_TOKEN_UNAVAILABLE branch=$branch"; exit 1; fi
+          GH_TOKEN="$APP_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "Mare Essentia: vibe refine from run ${GITHUB_RUN_ID}" \
+            --body "Automatic post-processing revisions by tools/vibe_refine.py (colour factor bake, derived normal maps, texture shrink; rig/mesh/animation bytes unchanged). New keys <name>_rN; originals and their ids stay. The registrar accepts the exact hashes in assets/<dir>/vibe-refine-manifest.json."

@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 160808,
+  "triangles": 2400,
+  "sourceSha256": "7be141479d99dc32bb33e9ae5879c1cfcd42ceecf1ca17a658c6f78cc1a0ad4b",
+  "sha256": "7be141479d99dc32bb33e9ae5879c1cfcd42ceecf1ca17a658c6f78cc1a0ad4b",
+  "sourceGitBlobSha1": "1b89e3db302908924f376ec986191f25f55d4b9e",
+  "targetAssetKey": "Terrain/field_bergen_whale",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "0056282d99b9e0f5d0f1d84e68544c5470e3c04c",
+  "workflowRun": "50956805779",
+  "params": {
+    "archetype": "islands",
+    "palette": "nordic",
+    "crop": null,
+    "coast": null,
+    "seed": 8142
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 160808,
+    "autofix": ""
+  },
+  "externalSources": []
+}
