@@ -24,7 +24,7 @@ const LEDGER = path.join(GAME, 'asset-ledger.json');
 const STATE = path.join(GAME, 'asset-migration.json');
 const REGISTRY = path.join(GAME, 'assets-registered.json');
 const IDS = path.join(GAME, 'src/ReplicatedStorage/Shared/AssetIds.luau');
-const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10792605775';
+const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10792746752';
 const ACCOUNT_LABEL = process.env.MIGRATE_ACCOUNT_LABEL || ('universe-' + UNIVERSE_ID);
 const key = process.env.ROBLOX_OPEN_CLOUD_API_KEY || '';
 

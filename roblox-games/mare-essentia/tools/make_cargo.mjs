@@ -355,7 +355,7 @@ if(candidateMode==='--missing-candidates'||candidateMode==='--processed-candidat
  const liveRoot='roblox-games/mare-essentia';
  const registry=JSON.parse(fs.readFileSync(path.join(liveRoot,'assets-registered.json'),'utf8'));
  const assetIds=fs.readFileSync(path.join(liveRoot,'src/ReplicatedStorage/Shared/AssetIds.luau'),'utf8');
- if(registry.universeId!=='10792605775'||!registry.assets)throw Error('CARGO_TARGET_UNIVERSE_MISMATCH');
+ if(registry.universeId!=='10792746752'||!registry.assets)throw Error('CARGO_TARGET_UNIVERSE_MISMATCH');
  const planned=[];
  for(const id of ids){
   const file=path.join(root,id+'.glb'),meta=file+'.license.json';
@@ -401,7 +401,7 @@ if(process.argv.includes('--check')){
 if(process.argv.includes('--registered-upgrade')){
  const liveRoot='roblox-games/mare-essentia';
  const registry=JSON.parse(fs.readFileSync(path.join(liveRoot,'assets-registered.json'),'utf8'));
- if(registry.universeId!=='10792605775')throw Error('CARGO_TARGET_UNIVERSE_MISMATCH');
+ if(registry.universeId!=='10792746752')throw Error('CARGO_TARGET_UNIVERSE_MISMATCH');
  for(const id of qualityTargets){
   const file=path.join(liveRoot,'assets/cargo',id+'.glb'),proofFile=file+'.license.json';
   const registered=registry.assets['Cargo/'+id];

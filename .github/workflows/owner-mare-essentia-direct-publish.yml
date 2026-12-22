@@ -86,7 +86,7 @@ jobs:
           ids = (root / "src/ReplicatedStorage/Shared/AssetIds.luau").read_text(encoding="utf-8")
           active = dict(re.findall(r'\["([^"]+)"\]\s*=\s*(\d+)', ids))
           assets = registry["assets"]
-          if registry.get("universeId") != "10792605775":
+          if registry.get("universeId") != "10792746752":
               raise SystemExit("MARE_ASSET_UNIVERSE_MISMATCH")
           if set(assets) != set(active):
               raise SystemExit("MARE_ASSET_REGISTRY_LUAU_KEYS_MISMATCH")
@@ -119,8 +119,8 @@ jobs:
 
       - name: Publish to existing Roblox Experience
         env:
-          EXISTING_UNIVERSE_ID: ${{ inputs.universe_id || '10792605775' }}
-          EXISTING_PLACE_ID: ${{ inputs.place_id || '108052534952504' }}
+          EXISTING_UNIVERSE_ID: ${{ inputs.universe_id || '10792746752' }}
+          EXISTING_PLACE_ID: ${{ inputs.place_id || '81948189282449' }}
           SOURCE_REV: ${{ inputs.rollback_ref || github.sha }}
           # [1980 전용 배포] Creator Hub ROBLOX-1980-PUBLISH 키를 GitHub ROBLOX_DEPLOY_API_KEY에서만 읽는다.
           # 이전 계정 키와 인증 쿠키는 배포에 사용하지 않는다.
