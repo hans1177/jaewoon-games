@@ -1,0 +1,193 @@
+{
+ "sourceRevision": "274e621f6fecb5dae8cd1835b6c76c9821f9f6dc",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "DIAG MareAssetsSettled=false | MareAssetsReady=true | MareOfficialRigState=LOAD_FAILED | MareBlockRigState=LOAD_FAILED | MareR15WearablesState=LOADING | MareModelAuditState=RUNNING | MareModelAuditTotals= | MareOutfitMaterialAuditState=RUNNING | char=true portrait=nil outfit=false | portScene=false parts=nil\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "DIAG MareAssetsSettled=true | MareAssetsReady=true | MareOfficialRigState=LOAD_FAILED | MareBlockRigState=LOAD_FAILED | MareR15WearablesState=FAILED | MareModelAuditState=FAIL | MareModelAuditTotals={\"materialChecked\":0,\"materialUnreadableMaps\":0,\"materialEvidence\":\"IMPORTED_MODEL_ONLY_SOURCE_COMPARISON_REQUIRED\",\"registered\":2012,\"loaded\":0,\"materialSuspectModels\":0,\"failed\":2012,\"errors\":[\"Terrain/Rock_2:LOAD_FAIL | MareOutfitMaterialAuditState=FAIL | char=true portrait=nil outfit=false | portScene=false parts=nil\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "diag-view",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35001
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 7379
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 17134
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 12009
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 1956
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 15008
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 74
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 30004
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 58
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 615
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 10,
+  "completedSteps": 10,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 1,
+  "capturedFrames": 1,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-18168",
+  "sourceRevision": "274e621f6fecb5dae8cd1835b6c76c9821f9f6dc",
+  "startedAt": "2026-12-22T04:22:17.375Z",
+  "endedAt": "2026-12-22T04:24:17.340Z",
+  "durationSeconds": 119.9,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 1024455,
+  "sha256": "1c3d7613af486b5655581b503a4f36f8ec1b245b26debb75af6d5b5ab264d428",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.719
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.72
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 43.099
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 60.233
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 72.242
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 74.198
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 89.206
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 89.28
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.289
+   },
+   {
+    "step": 9,
+    "type": "capture",
+    "name": "diag-view",
+    "seconds": 119.347
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
