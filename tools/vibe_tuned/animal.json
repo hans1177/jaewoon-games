@@ -55,5 +55,173 @@
   },
   "round": 1,
   "score": 64.3
+ },
+ "zoo_seahorse": {
+  "base": {},
+  "donor": null,
+  "gemini": {
+   "after": 5,
+   "before": 5,
+   "issues": [
+    "Tail is not prehensile and curled enough",
+    "Snout is too long for a short-snouted seahorse species",
+    "Missing dorsal and pectoral fins",
+    "Body posture is too straight"
+   ]
+  },
+  "history": [
+   {
+    "after": 60.9,
+    "before": 60.9
+   }
+  ],
+  "params": {},
+  "plan": "chain",
+  "round": 1,
+  "score": 60.9,
+  "tabu": []
+ },
+ "zoo_seal": {
+  "base": {
+   "hw": 0.9
+  },
+  "donor": null,
+  "gemini": null,
+  "history": [
+   {
+    "after": 82.8,
+    "before": 82.8
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 82.8,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "zoo_skate": {
+  "base": {
+   "hw": 1.0
+  },
+  "donor": null,
+  "gemini": {
+   "after": 5,
+   "before": 5,
+   "issues": [
+    "Body shape is too boxy and lacks the characteristic rhomboid pectoral fin curvature of a skate",
+    "Tail is overly stiff and simplistic"
+   ]
+  },
+  "history": [
+   {
+    "after": 68.8,
+    "before": 68.8
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 68.8,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ]
+  ]
+ },
+ "zoo_stingray": {
+  "base": {
+   "hw": 1.0
+  },
+  "donor": null,
+  "gemini": {
+   "after": 7,
+   "before": 7,
+   "issues": [
+    "Body is slightly too blocky and narrow",
+    "Tail is overly stiff"
+   ]
+  },
+  "history": [
+   {
+    "after": 59.1,
+    "before": 59.1
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 59.1,
+  "tabu": [
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
  }
 }

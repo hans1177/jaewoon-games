@@ -1,1 +1,29 @@
-{}
+{
+ "south": {
+  "culture": {
+   "after": 8,
+   "before": 8,
+   "issues": [
+    "Roof uses flat tiles instead of traditional curved barrel tiles",
+    "Gable end shape is slightly too steep for typical Mediterranean vernacular"
+   ]
+  },
+  "history": [
+   {
+    "after": 80.7,
+    "before": 79.0
+   }
+  ],
+  "params": {
+   "over": 0.5422,
+   "pitch": 0.3913
+  },
+  "round": 1,
+  "samples": [
+   "house_2",
+   "bld_chapel",
+   "bld_market_stalls"
+  ],
+  "score": 80.7
+ }
+}
