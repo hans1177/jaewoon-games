@@ -516,8 +516,8 @@ test('Mare Essentia 1980 publish and asset workflows use only the dedicated depl
   assert.doesNotMatch(publish,/ROBLOX_ROBLOSECURITY:|ROBLOX_SECURITY_COOKIE:/);
   const registry=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/experience-target.json','utf8'));
   assert.equal(registry.gameId,'mare-essentia');
-  assert.equal(registry.universeId,'10775310508');
-  assert.equal(registry.placeId,'73607605986189');
+  assert.equal(registry.universeId,'10792605775');
+  assert.equal(registry.placeId,'108052534952504');
 });
 
 // [1980 전용 체험] 신규 경험 재사용에서 gameId가 다른 Place로 넘어가지 않도록 기존 인계를 검증한다.
@@ -533,7 +533,7 @@ test('1980 new experience publisher checks exact existing owner game target',()=
   const forest=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/experience-target.json','utf8'));
   const mare=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/experience-target.json','utf8'));
   assert.deepEqual([forest.gameId,forest.universeId,forest.placeId],['fantasy-survival','10775310122','70742682772890']);
-  assert.deepEqual([mare.gameId,mare.universeId,mare.placeId],['mare-essentia','10775310508','73607605986189']);
+  assert.deepEqual([mare.gameId,mare.universeId,mare.placeId],['mare-essentia','10792605775','108052534952504']);
 });
 
 
@@ -559,7 +559,7 @@ test('Mare publisher rejects stale GUI Decal and ungranted registry assets befor
     fs.mkdirSync(path.join(root,'src/ReplicatedStorage/Shared'),{recursive:true});
     const assets=Object.fromEntries(Array.from({length:65},(_,i)=>['Goods/test_'+i,{assetId:String(i+1),assetType:'Image',usePermissionGranted:true}]));
     const ids=Object.entries(assets).map(([key,row])=>'["'+key+'"] = '+row.assetId).join('\n');
-    const write=(rows,active=ids,universeId='10775310508')=>{
+    const write=(rows,active=ids,universeId='10792605775')=>{
       fs.writeFileSync(path.join(root,'assets-registered.json'),JSON.stringify({universeId,assets:rows}));
       fs.writeFileSync(path.join(root,'src/ReplicatedStorage/Shared/AssetIds.luau'),active);
     };
@@ -3407,7 +3407,7 @@ test('Mare licensed galleon is registered for its universe and is not assigned t
   const port=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
   const battle=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
   const yard=fs.readFileSync(root+'/src/StarterPlayer/Game.client.luau','utf8');
-  assert.equal(registry.universeId,'10775310508');
+  assert.equal(registry.universeId,'10792605775');
   assert.equal(row?.assetType,'Model');
   assert.equal(row?.usePermissionGranted,true);
   assert.equal(row?.license,'CC-BY-4.0');

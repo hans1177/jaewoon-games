@@ -14,7 +14,7 @@ import {prepareCharacterFinishes} from './mare-essentia-character-finish.mjs';
 import {requestVibe4LoopbackModel} from './vibe2-v4-loopback-model.mjs';
 import {buildProviders,askChain} from './vibe-llm.mjs';
 
-const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10775310508';
+const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10792605775';
 const ROOT = 'roblox-games/mare-essentia';
 // 기존 항구 지시서의 정확한 자산 슬롯만 자동 등록 대상으로 사용한다.
 const portAssetNames = new Set((await fs.readFile(ROOT + '/docs/port_asset_prompts.csv','utf8')).split(/\r?\n/)
@@ -1172,7 +1172,7 @@ const studioReregister = process.env.MARE_STUDIO_REREGISTER === 'true';
 if (studioReregister && (!studioRegrantPath || !process.env.MARE_STUDIO_REGRANT_SOURCE || modelsOnly
     || process.env.GITHUB_RUN_ATTEMPT !== '1' || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch'
     || process.env.GITHUB_REF !== 'refs/heads/main' || process.env.GITHUB_REPOSITORY !== 'hans1177/jaewoon-games'
-    || UNIVERSE_ID !== '10775310508')) throw Error('MARE_STUDIO_REREGISTER_EXACT_RUN_REQUIRED');
+    || UNIVERSE_ID !== '10792605775')) throw Error('MARE_STUDIO_REREGISTER_EXACT_RUN_REQUIRED');
 if (!key) throw new Error('MISSING_ROBLOX_OPEN_CLOUD_API_KEY');
 // [강화 통합형] 기존 업로드 루프의 대상 장부만 분리한다. 실서버 등록은 기존 오너 워크플로에서만 허용.
 let refinedPlan = null;
@@ -4162,7 +4162,7 @@ const officialPacks = [
 const officialPackTerms='https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use';
 if (!refinedPlan && !studioRegrantPath && process.env.GITHUB_ACTIONS==='true'
     && process.env.GITHUB_REPOSITORY==='hans1177/jaewoon-games'
-    && process.env.GITHUB_REF==='refs/heads/main' && UNIVERSE_ID==='10775310508') {
+    && process.env.GITHUB_REF==='refs/heads/main' && UNIVERSE_ID==='10792605775') {
   const policy=JSON.parse(await fs.readFile('company-learning/platform-release-roadmap.json','utf8')).ownerCanonicalRules.rule5.ownerRobloxOfficialSourceException;
   if (policy?.enabled!==true || policy.freeOnly!==true || policy.authorizedPrivateAcquisition!==true
       || policy.publicGitHubRestrictedSourceOrDerivativeBinaryForbidden!==true
@@ -4358,7 +4358,7 @@ if (studioRegrantPath) {
     const first = client?.firstPassMissing;
     if (process.env.GITHUB_ACTIONS !== 'true' || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch'
       || process.env.GITHUB_REPOSITORY !== 'hans1177/jaewoon-games' || process.env.GITHUB_REF !== 'refs/heads/main'
-      || UNIVERSE_ID !== '10775310508' || !/^[a-f0-9]{40}$/.test(sourceRevision)
+      || UNIVERSE_ID !== '10792605775' || !/^[a-f0-9]{40}$/.test(sourceRevision)
       || report.sourceRevision !== sourceRevision
       || report.assetAudit?.models?.status !== 'PASS' || report.assetAudit?.features?.status !== 'PASS'
       || client?.mode !== 'VISIBLE_CLIENT_IMAGE_AND_SOUND_ISLOADED' || client.retryVerified !== true
@@ -4781,7 +4781,7 @@ async function registerPlannedItem(item) {
         return;
       }
       if (String(oldVfx.assetId) === String(receipt.assetId)) {
-        if (UNIVERSE_ID !== '10775310508' || oldVfx.source !== item.file
+        if (UNIVERSE_ID !== '10792605775' || oldVfx.source !== item.file
             || oldVfx.assetType !== 'Image' || oldVfx.license !== 'CC0-1.0'
             || oldVfx.sourceSha256 !== sourceSha256)
           throw Error('MARE_SHARED_VFX_EXISTING_PROOF_INVALID:' + id);
