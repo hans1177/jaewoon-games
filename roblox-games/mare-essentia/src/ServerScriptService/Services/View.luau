@@ -111,6 +111,12 @@ return function(D, S)
 		}
 
 		view.captain = S.Intro.viewOf(state)
+		-- [첫 시작 드라마] 빚·기한·선택 결과(없으면 nil)
+		if type(state.stats) == "table" and type(state.stats.drama) == "table" then
+			local dr = state.stats.drama
+			view.drama = { debt = dr.debt, deadlineDay = dr.deadlineDay, daysLeft = if dr.deadlineDay then dr.deadlineDay - (state.day or 0) else nil,
+				paid = dr.paid == true, failed = dr.failed == true, choice = dr.choice, clues = dr.clues or 0, creditorPort = dr.creditorPort }
+		end
 		if D.MareWardrobe then
 			state.wardrobe = D.MareWardrobe.grantEarned(state.wardrobe, state.fame)
 			view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe,

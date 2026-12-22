@@ -352,6 +352,13 @@ return function(D, S)
 		if quest.nation and quest.nation ~= state.nationId then
 			return false, "시작 국가의 이야기만 진행할 수 있어요"
 		end
+		-- [첫 시작 드라마] 나라별 진짜 이야기(서막 1장)는 첫 튜토리얼(빚 30일)을 마친 뒤 열린다.
+		-- 빚을 갚았거나 기한이 지나면 열린다. 드라마가 없는 옛 저장은 그대로 진행.
+		local dr = type(state.stats) == "table" and state.stats.drama or nil
+		if quest.strand == "main" and quest.nation and not quest.after and type(dr) == "table"
+			and not dr.paid and (state.day or 0) <= (dr.deadlineDay or 0) then
+			return false, "빚을 갚고 나면 이 이야기가 시작돼요"
+		end
 		if quest.companionId then
 			if (state.affinity[quest.companionId] or 0) < (quest.minAffinity or 0) then
 				return false, "동료와 더 가까워져야 해요"

@@ -19199,7 +19199,7 @@ do
 			if captain.step == "portrait" then
 				return { text = "떠돌이 화가에게 초상 받기", why = "그림을 골라 ‘이 얼굴로 그려 주세요’를 눌러. 준비된 그림이 없다면 ‘초상화 없이 계속’이 보여.", tab = "status", introStage = "portrait" }
 			end
-			if (ship.cargoUsed or 0) == 0 then return { text = "교역소에서 이 항구 특산품 사기", why = "싸게 사서 다른 항구에 비싸게 파는 게 돈 버는 첫걸음", tab = "trade" } end
+			if (ship.cargoUsed or 0) == 0 then return { text = "교역소에서 이 항구 특산품 사기", why = if view.drama and not view.drama.paid then "빚을 갚을 첫 밑천. 싸게 사서 다른 항구에 비싸게 팔자." else "싸게 사서 다른 항구에 비싸게 파는 게 돈 버는 첫걸음", tab = "trade" } end
 			return { text = "항만청에서 다른 항구로 출항하기", why = "산 물건은 다른 항구에서 비싸게 팔려", tab = "route" }
 		end
 		-- 이야기 진행 장소는 항상 기존 내 저널. 실제 전투·탐험의 시작 버튼은 별도 기능에 둔다.
@@ -19697,6 +19697,20 @@ do
 		if not questId and trial and trial.stage ~= "licensed" and (here == trial.targetPortId or trial.stage == "packed") then
 			local tab = if here ~= trial.targetPortId then "route" elseif trial.facility == "scholar" then "scholar" else "market"
 			return { text = trial.name, progress = trial.text, tab = tab, portId = trial.targetPortId }
+		end
+		-- [첫 시작 드라마] 다른 급한 일이 없으면 초반 동기인 빚 갚기를 안내한다.
+		local dr = view.drama
+		if dr and not dr.paid then
+			local coins, debt = p.coins or 0, dr.debt or 0
+			if coins >= debt then
+				return { text = if here == dr.creditorPort then "빚쟁이에게 빚 갚기 (선장 카드 아래 빨간 표를 눌러)" else "처음 떠난 항구로 돌아가 빚 갚기",
+					why = "금화가 모였다. 기한 안에 갚으면 집을 지킨다.", tab = if here == dr.creditorPort then nil else "route",
+					progress = string.format("금화 %d/%d", coins, debt) }
+			end
+			return { text = string.format("빚 갚을 돈 벌기 · 남은 날 %d일", math.max(0, dr.daysLeft or 0)),
+				why = if (ship.cargoUsed or 0) == 0 then "교역소에서 싸게 사서 다른 항구에 비싸게 팔자." else "실은 물건을 비싸게 사 주는 항구로 출항하자.",
+				tab = if (ship.cargoUsed or 0) == 0 then "trade" else "route",
+				progress = string.format("금화 %d/%d", coins, debt) }
 		end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab == "quest" then return journalStep(nil, false, tostring(counsel.text)) end
@@ -33034,8 +33048,123 @@ end
 	end
 
 	-- 오프닝 이벤트 장면: 시작 항구에 닿자마자 3인칭 서술로 이야기를 열고, 곧바로 이름·동료·초상 안내로 이어진다
+	-- [첫 시작 드라마 2026-12-23] 약속 → 잃음 → 압류·선택 → 출항. 나라별 무대(OpeningDrama). 끝나면 기존 서막 안내로 이어진다.
+	local function dramaFx(kind)
+		local layer = overlayGui("OpeningDramaFx", 59)
+		layer.IgnoreGuiInset = true
+		local f = Instance.new("Frame")
+		f.Size = UDim2.fromScale(1, 1)
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = if kind == "fire" then Color3.fromRGB(255, 120, 40) elseif kind == "rain" then Color3.fromRGB(30, 40, 60) else Color3.fromRGB(255, 236, 190)
+		f.BackgroundTransparency = if kind == "rain" then 0.55 else 0.15
+		f.Parent = layer
+		local TS = game:GetService("TweenService")
+		TS:Create(f, TweenInfo.new(if kind == "rain" then 6 else 1.4), { BackgroundTransparency = 1 }):Play()
+		if kind == "fire" then
+			-- 화면 흔들림: 카메라 오프셋만 잠깐 흔들고 원래대로.
+			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if hum then
+				task.spawn(function()
+					for i = 1, 18 do
+						hum.CameraOffset = Vector3.new(math.random(-10, 10) / 25, math.random(-10, 10) / 25, 0)
+						task.wait(0.05)
+					end
+					hum.CameraOffset = Vector3.zero
+				end)
+			end
+			pcall(Sfx.play, "sfx_cannon", 0.8)
+			task.delay(0.4, function() pcall(Sfx.play, "sfx_bell", 0.7) end)
+		elseif kind == "rain" then
+			pcall(Sfx.play, "sfx_waves", 0.5)
+		end
+		task.delay(7, function() layer:Destroy() end)
+	end
+	local function dramaChoice(spec, onPick)
+		local layer = overlayGui("OpeningDramaChoice", 60)
+		layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+		local dim = Instance.new("Frame")
+		dim.Size = UDim2.fromScale(1, 1)
+		dim.BackgroundColor3 = Color3.new(0, 0, 0)
+		dim.BackgroundTransparency = 0.45
+		dim.BorderSizePixel = 0
+		dim.Active = true
+		dim.Parent = layer
+		local box = Instance.new("Frame")
+		box.AnchorPoint = Vector2.new(0.5, 0.5)
+		box.Position = UDim2.fromScale(0.5, 0.55)
+		box.Size = UDim2.new(0.9, 0, 0, 220)
+		box.BackgroundColor3 = COLORS.cover
+		box.BorderSizePixel = 0
+		box.Parent = layer
+		local c = Instance.new("UISizeConstraint")
+		c.MaxSize = Vector2.new(560, 260)
+		c.Parent = box
+		local q = mkLabel(box, spec.question, 20, Color3.fromRGB(255, 236, 190), true)
+		q.Position, q.Size = UDim2.fromOffset(16, 14), UDim2.new(1, -32, 0, 50)
+		q.TextWrapped = true
+		for i, opt in spec.options do
+			local b = mkButton(box, opt.label, if i == 1 then COLORS.gold else COLORS.leather, UDim2.new(1, -32, 0, 56), function()
+				layer:Destroy()
+				onPick(opt.value)
+			end, true)
+			b.Position = UDim2.fromOffset(16, 70 + (i - 1) * 68)
+			b.TextWrapped = true
+		end
+	end
+	function H.openingDrama(onFinished)
+		local Drama = require(Shared:WaitForChild("OpeningDrama"))
+		local n = Drama.forNation(chosenNation)
+		local portName = view and view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].name or "항구"
+		local function fmt(t) return (string.gsub(t, "{port}", portName)) end
+		local steps = {
+			{ speaker = n.mentor, role = n.mentorRole, music = "music_story_harbor", sting = "sfx_story_harbor",
+				text = fmt(n.promise) .. "\n\n(" .. n.mentor .. "이(가) " .. n.keepsake .. "을(를) 손에 쥐여 준다. \"나머지 반은 내가 가지고 있다.\")", button = "약속해요" },
+			{ speaker = "이야기", role = "폭풍 전야 · " .. portName, text = fmt(n.omen), button = "…" },
+			{ speaker = "이야기", role = "그날 밤", music = "music_battle", fx = "fire", text = fmt(n.disaster), button = "부두로 달려간다" },
+			{ speaker = "이야기", role = "남은 것", text = fmt(n.clue), button = "유품을 움켜쥔다" },
+			{ speaker = n.creditor, role = n.creditorTitle, music = "music_story_storm", fx = "rain", text = fmt(n.demand), button = "…" },
+			{ speaker = n.rival, role = "라이벌", text = n.rivalTaunt .. "\n\n" .. n.emblemFlash, button = "대답한다", choice = true },
+			{ speaker = n.keeper, role = "낡은 배", music = "music_sea", sting = "sfx_fanfare", fx = "dawn",
+				text = n.keeperLine .. "\n\n목표: 30일 안에 빚 금화 " .. tostring(n.debt) .. "을 갚아라. 그리고 " .. n.keepsake .. "의 나머지 반을 찾아라.", button = "돛을 올린다" },
+		}
+		local i = 0
+		local function nextStep()
+			i += 1
+			local st = steps[i]
+			if not st then
+				closeDlg()
+				if onFinished then onFinished() end
+				return
+			end
+			if st.fx then dramaFx(st.fx) end
+			openDlg({ opening = true, speaker = st.speaker, role = st.role, music = st.music, sting = st.sting, text = st.text, button = st.button }, function()
+				closeDlg()
+				if st.choice then
+					dramaChoice({ question = n.creditor .. "의 장부와 " .. n.rival .. "의 붉은 닻 문양이 눈앞에 있다.",
+						options = { { value = "repay", label = "\"30일 안에 반드시 갚겠다.\"" }, { value = "who", label = "\"아버지의 배를 누가 불태웠지?\"" } } },
+						function(v)
+							task.spawn(function() pcall(call, "OpeningChoice", { choice = v }) end)
+							nextStep()
+						end)
+				else
+					task.defer(nextStep)
+				end
+				return true
+			end)
+		end
+		nextStep()
+	end
+
 	function H.openingScene()
 		preloadOpeningPortraits()
+		-- [첫 시작 드라마] 새 항해의 첫 장면은 나라별 드라마(약속→잃음→압류→출항). 이미 본 저장은 기존 서막 한 장.
+		if not (view and view.drama) then
+			H.openingDrama(function()
+				Sfx.play("sfx_fanfare", 0.5)
+				H.openingPending = false
+			end)
+			return
+		end
 		local pro = require(Shared:WaitForChild("Narrative")).Prologues[chosenNation]
 		local portName = view and view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].name or "항구"
 		openDlg({ opening = true, speaker = "이야기", role = (pro and pro.title) or ("프롤로그 · " .. portName), music = "music_sea", sting = "sfx_horn",
@@ -33046,6 +33175,48 @@ end
 				H.openingPending = false
 				return true
 			end)
+	end
+
+	-- [첫 시작 드라마] 선장 카드 아래: 빚과 남은 날. 빚쟁이 항구에서 금화가 충분하면 눌러서 갚는다.
+	local debtBtn = nil
+	function H.refreshDebt()
+		local dr = view and view.drama
+		if not dr or dr.paid or not H.hudCard then
+			if debtBtn then debtBtn.Visible = false end
+			return
+		end
+		if not debtBtn then
+			debtBtn = Instance.new("TextButton")
+			debtBtn.Name = "CaptainDebt"
+			debtBtn.BackgroundColor3 = Color3.fromRGB(70, 22, 18)
+			debtBtn.BackgroundTransparency = 0.15
+			debtBtn.BorderSizePixel = 0
+			debtBtn.Position = UDim2.fromOffset(70, 100)
+			debtBtn.Size = UDim2.fromOffset(210, 26)
+			debtBtn.Font = Enum.Font.GothamBold
+			debtBtn.TextSize = 15
+			debtBtn.TextColor3 = Color3.fromRGB(255, 214, 170)
+			debtBtn.AutoButtonColor = true
+			local cr = Instance.new("UICorner") cr.CornerRadius = UDim.new(0, 6) cr.Parent = debtBtn
+			debtBtn.Parent = H.hudCard
+			debtBtn.Activated:Connect(function()
+				local d = view and view.drama
+				if not d then return end
+				local here = view.player and view.player.portId == d.creditorPort
+				if here and (view.player.coins or 0) >= (d.debt or 0) then
+					local r = call("OpeningPayDebt", {})
+					if r and r.ok then Sfx.play("sfx_fanfare", 0.6) end
+				else
+					message, messageOk = if here then string.format("빚 금화 %d. 아직 %d이 모자라.", d.debt or 0, math.max(0, (d.debt or 0) - (view.player.coins or 0)))
+						else "빚은 처음 떠난 항구의 빚쟁이에게 갚아야 해.", false
+					render()
+				end
+			end)
+		end
+		local left = dr.daysLeft or 0
+		debtBtn.Visible = true
+		debtBtn.Text = if left < 0 then string.format("빚 %d · 기한 지남", dr.debt or 0) else string.format("빚 %d · 남은 날 %d일", dr.debt or 0, left)
+		debtBtn.BackgroundColor3 = if left <= 5 then Color3.fromRGB(120, 20, 16) else Color3.fromRGB(70, 22, 18)
 	end
 
 	-- [첫 항해 목표] 기존 튜토리얼 상태만 갱신한다. 목표와 행동 단계는 저널 한 곳에 표시.
@@ -33067,6 +33238,7 @@ end
 			task.wait(0.7)
 			pcall(refreshChip)
 			pcall(refreshGoal)
+			pcall(H.refreshDebt)
 			if H.refreshNextStep then pcall(H.refreshNextStep) end
 			-- [지난 이야기] 첫 화면이 안정되면 한 번(오프닝·대화·장면 중이면 미룸)
 			if H.showRecap and not H.recapShown and view and main.Visible == false and hud.Visible and not newGameMode
