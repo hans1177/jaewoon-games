@@ -76,6 +76,15 @@ local function harvestStamp(port,row)
 		cookDay=row.cookDay,cookRequest=row.cookRequest}
 end
 
+local function fishStamp(port,row)
+	local menu=M.ingredientsForPort(port)
+	if not menu or not table.find(menu,"fish") or type(row)~="table" or row.catchFrom~=port
+		or type(row.catchTo)~="string" or #row.catchTo>64 or row.catchTo==port
+		or not int(row.catchDay,0,MAX_DAY) or not int(row.quantity,1,4)
+		or not int(row.cookDay,row.catchDay,MAX_DAY) or not guid(row.cookRequest) then return nil end
+	return {catchFrom=port,catchTo=row.catchTo,catchDay=row.catchDay,quantity=row.quantity,cookDay=row.cookDay,cookRequest=row.cookRequest}
+end
+
 function M.restore(raw)
 	if raw==nil then return { revision=0, xp=0, operatingXp=0, prepared=0, basis=0, guestServed=false, outlets={} } end
 	if type(raw)~="table" or not int(raw.revision,1,MAX_COIN) or not int(raw.xp,0,MAX_XP) or not int(raw.operatingXp,0,MAX_XP)
@@ -132,9 +141,33 @@ function M.restore(raw)
 			completed[port]=stamp
 		end
 	end
+	local fishPending,fishCompleted
+	if raw.fishDish~=nil then
+		if type(raw.fishDish)~="table" then return nil end
+		fishPending={}
+		for port,row in raw.fishDish do
+			local stamp=fishStamp(port,row)
+			local quantity=if port==PORT then raw.prepared else lessons and lessons[port] and lessons[port].prepared
+			if not stamp or not quantity or quantity<1 then return nil end
+			fishPending[port]=stamp
+		end
+	end
+	if raw.fishMeals~=nil then
+		if type(raw.fishMeals)~="table" then return nil end
+		fishCompleted={}
+		for port,row in raw.fishMeals do
+			local stamp=fishStamp(port,row)
+			local served=if port==PORT then raw.guestServed else lessons and lessons[port] and lessons[port].served
+			if not served or not stamp or (fishPending and fishPending[port]) or not int(row.serveDay,stamp.cookDay,MAX_DAY)
+				or not guid(row.serveRequest) then return nil end
+			stamp.serveDay,stamp.serveRequest=row.serveDay,row.serveRequest
+			fishCompleted[port]=stamp
+		end
+	end
 	return { revision=raw.revision, lastRequest=raw.lastRequest, lastAction=raw.lastAction, xp=raw.xp, operatingXp=raw.operatingXp,
 		prepared=raw.prepared, basis=raw.basis, guestServed=raw.guestServed, outlets=out, regional=lessons,
-		farmDish=if pending and next(pending) then pending else nil,farmMeals=if completed and next(completed) then completed else nil }
+		farmDish=if pending and next(pending) then pending else nil,farmMeals=if completed and next(completed) then completed else nil,
+		fishDish=if fishPending and next(fishPending) then fishPending else nil,fishMeals=if fishCompleted and next(fishCompleted) then fishCompleted else nil }
 end
 
 local function slots(xp)
@@ -346,6 +379,19 @@ function M.prepare(save, request, host)
 		stamp.serveDay,stamp.serveRequest=save.day,request.id
 		x.farmMeals=x.farmMeals or {};x.farmMeals[port]=stamp
 	end
+	if action=="TavernCook" and not (x.fishDish and x.fishDish[port]) and not (x.fishMeals and x.fishMeals[port]) then
+		local catch=save.stats and save.stats.startLivelihoodFishCargo
+		if catch and catch.use=="cargo" then
+			local stamp=fishStamp(port,{catchFrom=catch.from,catchTo=catch.to,catchDay=catch.day,quantity=catch.quantity,cookDay=save.day,cookRequest=request.id})
+			if stamp then x.fishDish=x.fishDish or {};x.fishDish[port]=stamp end
+		end
+	elseif (action=="TavernServeGuest" or action=="TavernServeOrder") and x.fishDish and x.fishDish[port] then
+		local stamp=x.fishDish[port]
+		x.fishDish[port]=nil
+		if not next(x.fishDish) then x.fishDish=nil end
+		stamp.serveDay,stamp.serveRequest=save.day,request.id
+		x.fishMeals=x.fishMeals or {};x.fishMeals[port]=stamp
+	end
 	x.revision,x.lastRequest,x.lastAction=x.revision+1,request.id,action
 	draft.tavernKitchen=x
 	return draft,"READY"
@@ -400,6 +446,28 @@ function M.writeDecision(previous,before,nextSave)
 			if id~=port or not (old.farmDish and old.farmDish[id]) then return "STALE" end
 		end
 	end
+	for id,line in old.fishMeals or {} do
+		if not changed.fishMeals or not equal(line,changed.fishMeals[id],3) then return "STALE" end
+	end
+	for id,line in old.fishDish or {} do
+		local nextDish=changed.fishDish and changed.fishDish[id]
+		if not nextDish then
+			local meal=changed.fishMeals and changed.fishMeals[id]
+			if id~=port or (changed.lastAction~="TavernServeGuest" and changed.lastAction~="TavernServeOrder") or not meal
+				or not equal(line,fishStamp(id,meal),3) or meal.serveDay~=before.day or meal.serveRequest~=changed.lastRequest then return "STALE" end
+		elseif not equal(line,nextDish,3) then return "STALE" end
+	end
+	for id,line in changed.fishDish or {} do
+		if not (old.fishDish and old.fishDish[id]) then
+			local catch=previous.stats and (previous.stats.startLivelihoodFishCargo or previous.stats.startLivelihoodCatch)
+			if id~=port or changed.lastAction~="TavernCook" or line.cookRequest~=changed.lastRequest or line.cookDay~=before.day
+				or not catch or catch.use~="cargo" or catch.from~=line.catchFrom or catch.to~=line.catchTo
+				or catch.day~=line.catchDay or catch.quantity~=line.quantity then return "STALE" end
+		end
+	end
+	for id in changed.fishMeals or {} do
+		if not (old.fishMeals and old.fishMeals[id]) and (id~=port or not (old.fishDish and old.fishDish[id])) then return "STALE" end
+	end
 	return "READY"
 end
 function M.applyUpdate(previous,before,nextSave)
@@ -414,6 +482,10 @@ function M.applyUpdate(previous,before,nextSave)
 		out.cargo,out.basis,out.stats=nextSave.cargo,nextSave.basis,nextSave.stats
 	elseif nextSave.tavernKitchen.lastAction=="TavernCollect" then out.coins=nextSave.coins end
 	return out,result
+end
+function M.fishMealEvidence(state,port)
+	local x=not state._tavernKitchenInvalid and M.restore(state.tavernKitchen)
+	return x and x.fishMeals and x.fishMeals[port] or nil
 end
 function M.farmMealEvidence(state,port)
 	local x=not state._tavernKitchenInvalid and M.restore(state.tavernKitchen)

@@ -850,6 +850,7 @@ return function(D)
 			end
 			if D.Quests.StartingLivelihood then
 				s.stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,s,saved.stats.startLivelihoodCatch)
+				s.stats.startLivelihoodFishCargo = D.Quests.StartingLivelihood.restoreFishCargo(D,s,saved.stats.startLivelihoodFishCargo or s.stats.startLivelihoodCatch)
 				s.stats.startLivelihoodSurvey = D.Quests.StartingLivelihood.restoreSurvey(D,s,saved.stats.startLivelihoodSurvey)
 				s.stats.startLivelihoodReport = D.Quests.StartingLivelihood.restoreReport(D,s,saved.stats.startLivelihoodReport)
 			end
@@ -1336,6 +1337,7 @@ return function(D)
 		local stats = table.clone(state.stats)
 		if D.Quests.StartingLivelihood then
 			stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,state,stats.startLivelihoodCatch)
+			stats.startLivelihoodFishCargo = D.Quests.StartingLivelihood.restoreFishCargo(D,state,stats.startLivelihoodFishCargo or stats.startLivelihoodCatch)
 			stats.startLivelihoodSurvey = D.Quests.StartingLivelihood.restoreSurvey(D,state,stats.startLivelihoodSurvey)
 			stats.startLivelihoodReport = D.Quests.StartingLivelihood.restoreReport(D,state,stats.startLivelihoodReport)
 		end

@@ -2088,7 +2088,7 @@ return function(D, S)
 		local livelihood = view.startingLivelihood
 		if livelihood and livelihood.home == state.portId then
 			for _, stage in livelihood.stages do
-				if stage.id == livelihood.key..":fish" and stage.status ~= "done" then
+				if stage.status~="done" and (stage.id==livelihood.key..":fish" or (stage.id==livelihood.key..":fishfood" and stage.needsCatch==true)) then
 					local best
 					for _, route in view.routes do
 						local destination = D.Ports.Ports[route.id]
@@ -2101,7 +2101,7 @@ return function(D, S)
 					local fishery = view.harbor and view.harbor.fishery
 					if best and fishery and fishery.basicOpen and fishery.activities and fishery.activities.shoal == "ready" then
 						stage.action, stage.destination = "fishery", best.id
-						stage.goal ..= " 추천 항로: "..best.name.." (약 "..tostring(best.days).."일). 생선은 화물칸 또는 보급품으로 실제 회수할 수 있어요."
+						stage.goal ..= " 추천 항로: "..best.name.." (약 "..tostring(best.days).."일). "..(if stage.needsCatch then "이번에는 생선 적재를 선택하세요." else "생선은 화물칸 또는 보급품으로 실제 회수할 수 있어요.")
 					elseif not best then
 						stage.goal ..= " 현재 필요한 보급품과 출항 가능한 항로를 먼저 확인하세요."
 					else

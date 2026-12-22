@@ -43,13 +43,20 @@ function M.restoreCatch(D,state,raw)
 	return {from=raw.from,to=raw.to,day=raw.day,quantity=raw.quantity,use=raw.use,visualFishId=visual and visual.id}
 end
 -- Called only after the existing school recall has actually granted goods or supplies.
+function M.restoreFishCargo(D,state,raw)
+	local receipt=M.restoreCatch(D,state,raw)
+	return if receipt and receipt.use=="cargo" and int(receipt.quantity,1,4) then receipt else nil
+end
 function M.recordCatch(D,state,run,gained)
 	if not run or not run.manualOnly or state._voyageSchool~=run or not int(gained,1,25)
-		or state.stats.startLivelihoodCatch or type(state.voyageRoute)~="string" then return end
+		or type(state.voyageRoute)~="string" then return end
 	local from,to=state.voyageRoute:match("^([%w_]+)>([%w_]+)$")
 	if not from or to~=state.portId or run.destination~=to then return end
 	local proof=M.restoreCatch(D,state,{from=from,to=to,day=state.day,quantity=gained,use=run.use,visualFishId=run.visualFish and run.visualFish.id})
-	if proof then state.stats.startLivelihoodCatch=proof end
+	if proof then
+		if not state.stats.startLivelihoodCatch then state.stats.startLivelihoodCatch=proof end
+		if not state.stats.startLivelihoodFishCargo and M.restoreFishCargo(D,state,proof) then state.stats.startLivelihoodFishCargo=proof end
+	end
 end
 local function kitchenServed(S,state,port)
 	if not S.TavernKitchen or state._tavernKitchenInvalid then return false end
@@ -376,6 +383,18 @@ function M.view(D,S,state)
 	if not used.hunt then hunting("hunt") end
 	if not used.workshop then manufacture("workshop") end
 	if not used.kitchen then meal("meal") end
+	local homeInputs=S.TavernKitchen and S.TavernKitchen.ingredientsForPort and S.TavernKitchen.ingredientsForPort(home)
+	if homeInputs and table.find(homeInputs,"fish") then
+		local catch=M.restoreFishCargo(D,state,state.stats.startLivelihoodFishCargo or state.stats.startLivelihoodCatch)
+		local feast=S.TavernKitchen.fishMealEvidence and S.TavernKitchen.fishMealEvidence(state,home)
+		local done=catch and feast and feast.catchFrom==catch.from and feast.catchTo==catch.to and feast.catchDay==catch.day
+			and feast.quantity==catch.quantity and feast.serveDay>=catch.day
+		local fishStage=append("fishfood","fishfood","그물에서 식탁까지",home,
+			if catch then "그물로 화물에 실은 생선 기록이 있어요. 현지 주방에서 실제 생선을 조리하고 손님에게 내세요."
+			else "이 항구에서 수동 출항해 생선 적재를 선택하고 실제 그물 회수로 화물을 확보하세요.",
+			done,if catch then "kitchen" else "route",nil)
+		fishStage.needsCatch=catch==nil
+	end
 	local kitchen=S.TavernKitchen and S.TavernKitchen.restore(state.tavernKitchen)
 	local outlet=kitchen and kitchen.outlets and kitchen.outlets[home]
 	append("restaurant","restaurant","첫 식당의 유료 주문",home,"첫 손님 의뢰를 완료해 운영권을 받고 실제 요리를 조리한 뒤 유료 주문을 대접하세요.",
