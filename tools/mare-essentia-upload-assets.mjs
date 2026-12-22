@@ -2657,6 +2657,19 @@ async function request(url, options = {}) {
 }
 
 let creatorId = process.env.ROBLOX_CREATOR_USER_ID;
+// [계정 이전 2026-12-22] 업로드 주인은 API 키의 주인이다. 키를 먼저 보고(새 계정 키면 새 계정), 판단이 안 될 때만 게임 소유자로.
+if (!creatorId) {
+  try {
+    const permission = await introspectRobloxApiKey({apiKey: key});
+    const creators = new Set();
+    for (const scope of permission.scopes) {
+      if (!/asset/i.test(scope.name || '')) continue;
+      if (!scope.operations.some(op => /write|create/i.test(op))) continue;
+      for (const id of scope.userIds) if (/^[1-9][0-9]*$/.test(id)) creators.add(id);
+    }
+    if (creators.size === 1) creatorId = [...creators][0];
+  } catch {}
+}
 if (!creatorId && cookie) {
   try {
     const r = await fetch('https://develop.roblox.com/v1/universes/' + UNIVERSE_ID, {headers: {cookie}, signal: AbortSignal.timeout(15000)});
@@ -2664,17 +2677,7 @@ if (!creatorId && cookie) {
     if (r.ok && o.creatorType === 'User' && /^[1-9][0-9]*$/.test(String(o.creatorTargetId))) creatorId = String(o.creatorTargetId);
   } catch {}
 }
-if (!creatorId) {
-  const permission = await introspectRobloxApiKey({apiKey: key});
-  const creators = new Set();
-  for (const scope of permission.scopes) {
-    if (!/asset/i.test(scope.name || '')) continue;
-    if (!scope.operations.some(op => /write|create/i.test(op))) continue;
-    for (const id of scope.userIds) if (/^[1-9][0-9]*$/.test(id)) creators.add(id);
-  }
-  if (creators.size !== 1) throw new Error('ASSET_CREATOR_AMBIGUOUS: provide ROBLOX_CREATOR_USER_ID');
-  creatorId = [...creators][0];
-}
+if (!creatorId) throw new Error('ASSET_CREATOR_AMBIGUOUS: provide ROBLOX_CREATOR_USER_ID');
 
 // kind(MareAssets 하위 폴더) / 모델 이름 / 원본 파일. OBJ는 Open Cloud가 받지 않아 제외한다.
 const plan = [];
