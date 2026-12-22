@@ -2160,6 +2160,36 @@ function FieldScene.start(opts)
 		CFrame.new(ORIGIN + Vector3.new(0, -2, -(if questTerrain == "mine" then 0 else math.max(0, math.max(400, half + 150) + 120 - half)) * 0.5)), biome.ground, biome.mat)
 	ground.Name = "FieldGround"
 	ground.CanCollide, ground.CanQuery = true, true
+	-- [바닥 얼룩 2026-12-22 오너 "지형 너무 똑같아"] 한 가지 색 바닥 위에 흙·풀·자갈빛 얼룩을 납작하게 깐다.
+	-- 충돌·조회·그림자 없음(전투·이동 판정 불변). 바닥 부품 위에만 놓고 복셀 언덕 위에는 놓지 않는다.
+	do
+		local pr = Random.new(SIZE * 31 + #questTerrain * 977 + math.floor(ORIGIN.X))
+		local count = if visualMobile then 7 else 14
+		local hp, hs, hv = biome.ground:ToHSV()
+		local mats = if biome.mat == Enum.Material.Grass or biome.mat == Enum.Material.LeafyGrass
+			then { Enum.Material.Ground, Enum.Material.LeafyGrass, biome.mat }
+			elseif biome.mat == Enum.Material.Sand then { Enum.Material.Sand, Enum.Material.Pebble, Enum.Material.Ground }
+			elseif biome.mat == Enum.Material.Snow then { Enum.Material.Snow, Enum.Material.Ice, Enum.Material.Glacier }
+			else { biome.mat, Enum.Material.Ground, Enum.Material.Pebble }
+		local patches = 0
+		for _ = 1, count do
+			local at = ORIGIN + Vector3.new(pr:NextNumber(-half * 0.9, half * 0.9), 0, pr:NextNumber(-half * 0.9, half * 0.9))
+			local hit = workspace:Raycast(at + Vector3.new(0, 60, 0), Vector3.new(0, -80, 0))
+			if hit and hit.Instance == ground then
+				local d = pr:NextNumber(14, 46)
+				local mat = mats[pr:NextInteger(1, #mats)]
+				local col = Color3.fromHSV((hp + pr:NextNumber(-0.03, 0.03)) % 1, math.clamp(hs * pr:NextNumber(0.8, 1.25), 0, 1),
+					math.clamp(hv * pr:NextNumber(0.82, 1.12), 0, 1))
+				local patch = part(folder, Vector3.new(0.12, d, d * pr:NextNumber(0.6, 1)),
+					CFrame.new(hit.Position + Vector3.new(0, 0.03 + patches * 0.002, 0)) * CFrame.Angles(0, pr:NextNumber(0, math.pi), math.pi / 2), col, mat)
+				patch.Shape = Enum.PartType.Cylinder
+				patch.Name = "FieldGroundPatch"
+				patch.CanCollide, patch.CanQuery, patch.CanTouch, patch.CastShadow = false, false, false, false
+				patches += 1
+			end
+		end
+		folder:SetAttribute("FieldGroundPatches", patches)
+	end
 	for _, w in {
 		{ Vector3.new(SIZE, 50, 2), Vector3.new(0, 20, half) }, { Vector3.new(SIZE, 50, 2), Vector3.new(0, 20, -half) },
 		{ Vector3.new(2, 50, SIZE), Vector3.new(half, 20, 0) }, { Vector3.new(2, 50, SIZE), Vector3.new(-half, 20, 0) },
@@ -2527,6 +2557,34 @@ function FieldScene.start(opts)
 		end
 		if entry[7] and entry[7] ~= 0 then
 			m:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(entry[7]), 0) * CFrame.new(-pos) * m:GetPivot())
+		end
+		-- [지형 다양화 2026-12-22 오너 "지형 너무 똑같아"] 나무·덤불·바위는 같은 원본이라도 개체마다
+		-- 크기(±15%)·기울기(나무 ±4°)·색(밝기·색조 조금)을 다르게 해 복사본처럼 보이지 않게 한다.
+		-- 위치에서 정한 난수라 매번 같은 장면이 나온다. 구조물·원경·랜드마크·충돌 모델은 건드리지 않는다.
+		if entry[1] == "Terrain" and not structural and not entry.horizon and not entry.briefBackdrop
+			and not entry.landmark and entry[6] ~= true then
+			local vr = Random.new(math.floor(pos.X * 7.3 + pos.Z * 13.1) % 2147483647)
+			local leafy = assetName:find("tree", 1, true) or assetName:find("veg", 1, true) or assetName:find("palm", 1, true)
+				or assetName:find("pine", 1, true) or assetName:find("bush", 1, true) or assetName:find("birch", 1, true)
+				or assetName:find("bamboo", 1, true) or assetName:find("willow", 1, true) or assetName:find("conifer", 1, true)
+			pcall(function()
+				m:ScaleTo(m:GetScale() * vr:NextNumber(0.85, 1.15))
+				if leafy then
+					local pivot = m:GetPivot()
+					local base = Vector3.new(pivot.Position.X, pos.Y, pivot.Position.Z)
+					m:PivotTo(CFrame.new(base) * CFrame.Angles(math.rad(vr:NextNumber(-4, 4)), 0, math.rad(vr:NextNumber(-4, 4)))
+						* CFrame.new(-base) * pivot)
+				end
+				local bright, hue = vr:NextNumber(-0.07, 0.07), vr:NextNumber(-0.02, 0.02)
+				for _, d in m:GetDescendants() do
+					if d:IsA("BasePart") and not d:FindFirstChildOfClass("SurfaceAppearance")
+						and (not d:IsA("MeshPart") or d.TextureID == "") then
+						local h, sat, v = d.Color:ToHSV()
+						d.Color = Color3.fromHSV((h + hue) % 1, sat, math.clamp(v * (1 + bright), 0, 1))
+					end
+				end
+			end)
+			m:SetAttribute("FieldSceneryVaried", true)
 		end
 		-- 독립 건축물과 전용 원경은 전체 바닥의 높낮이를 비교해 평탄한 접지 위치를 선택한다.
 		-- 항구 실루엣의 층별 조립물은 기존 공통 기준 높이를 그대로 유지한다.
