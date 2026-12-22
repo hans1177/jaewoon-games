@@ -87,7 +87,7 @@ const focus = "local SS=game:GetService('ServerStorage') local HS=game:GetServic
   + "m:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\n"
   + "cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\n"
   + "workspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\n"
-  + "local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\n"
+  + "local piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\n"
   + "return 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})";
 let batches = 0;
 const byGroup = {};
