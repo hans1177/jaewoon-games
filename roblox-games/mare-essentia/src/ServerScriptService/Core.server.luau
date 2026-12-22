@@ -39,6 +39,7 @@ local D = {
 	Weapons = require(Shared:WaitForChild("Weapons")),
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
+	LifeLog = require(Shared:WaitForChild("LifeLog")),
 	StockholmIronEpisode = require(Shared:WaitForChild("StockholmIronEpisode")),
 	TradeMath = require(Shared:WaitForChild("TradeMath")),
 	Careers = require(Shared:WaitForChild("Careers")),
@@ -1984,15 +1985,24 @@ local function onInvoke(player, action, payload)
 	return response
 end
 -- 이미 시작된 액션이 진행 중일 때 후원 저장 스냅샷을 고정하지 않는다.
+local LifeLog = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LifeLog"))
 local function invokeTracked(player, action, payload)
 	local session = sessions[player]
 	if not session then return onInvoke(player, action, payload) end
 	session.firstResearchActiveCalls = (session.firstResearchActiveCalls or 0) + 1
 	session.inFlight = (session.inFlight or 0) + 1
+	-- [생활 콘텐츠 기록] 사냥·잡기·농장·공방 행동 전후의 실제 화물 증가만 직접 활동으로 센다(퀘스트 진행용).
+	local lifeKind = type(action) == "string" and LifeLog.kindForAction(action,
+		S.FarmOperations.actions[action] ~= nil, S.WorkshopOperator.handlers[action] ~= nil,
+		S.SeaLifeCapture.handlers[action] ~= nil) or nil
+	local before = lifeKind and session.state and session.state.cargo and table.clone(session.state.cargo) or nil
 	local ok, result = pcall(onInvoke, player, action, payload)
 	session.inFlight -= 1
 	session.firstResearchActiveCalls -= 1
 	if not ok then error(result, 0) end
+	if before and type(result) == "table" and result.ok ~= false and session.state and session.state.cargo and session.state.stats then
+		pcall(LifeLog.recordCargoGain, session.state.stats, lifeKind, before, session.state.cargo)
+	end
 	return result
 end
 remote.OnServerInvoke = invokeTracked
