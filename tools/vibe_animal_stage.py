@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vibe_material_audit import color_loss  # noqa: E402
+import vibe_revision_loop as vibe_revision  # noqa: E402  (제작기 버전·튜닝 지문 기록만; 동물 교체는 기존 시각 검토 경로)
 
 GAME = Path("roblox-games/mare-essentia")
 HOLD = GAME / "assets" / "inbox-hold" / "Animals"
@@ -75,7 +76,9 @@ def main():
             "publicReviewOwnerDirective": "2026-12-20", "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
             "projectOriginal": True, "derived": False, "commercialUseAllowed": True, "redistributionAllowed": True,
             "externalInputs": [], "tool": "tools/vibe_animal.py (Blender 4.2 LTS, procedural)", "date": "2026-12-21",
-            "generatorCommit": head, "workflowRun": run,
+            "generatorCommit": head, "workflowRun": run, "sourceScript": "tools/vibe_animal.py",
+            "generatorVersion": vibe_revision.version_of("tools/vibe_animal.py"),
+            "tuneHash": vibe_revision.tune_hash("tools/vibe_animal.py", sid),
             "sourceSha256": sha, "sha256": sha, "sourceGitBlobSha1": blob, "bytes": len(data),
             "triangles": r["triangles"], "rigBones": r["bones"], "animations": r["clips"],
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "registrationApproved": False,

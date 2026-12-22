@@ -56,6 +56,7 @@ def main():
                  "ownerDirective": "2026-12-21-vibe-town-generator", "license": "PROJECT_ORIGINAL_ART",
                  "projectOriginal": True, "derived": False, "registrationStatus": "OWNER_APPROVED_REGISTRATION",
                  "commercialUseAllowed": True, "externalSources": [], "targetAssetKey": "Town/" + name[:-4], "generatorVersion": vibe_revision.version_of(script),
+                 "tuneHash": vibe_revision.tune_hash(script, src[:-4]),
                  "revisionOf": ("Town/" + src[:-4]) if name != src else None,
                  "bytes": len(data), "triangles": r["triangles"], "sourceSha256": sha, "sha256": sha, "sourceGitBlobSha1": blob,
                  "sourceScript": script, "generatorCommit": head, "workflowRun": run,
@@ -74,7 +75,8 @@ def main():
         (DEST / (name + ".license.json")).write_text(json.dumps(proof, ensure_ascii=False, indent=2) + "\n")
         manifest["files"].append({"file": name, "sha256": sha, "gitBlobSha1": blob, "bytes": len(data),
                                   "triangles": r["triangles"], "qa": "PASS", "workflowRun": run,
-                                  "generatorVersion": vibe_revision.version_of(script)})
+                                  "generatorVersion": vibe_revision.version_of(script),
+                                  "tuneHash": vibe_revision.tune_hash(script, src[:-4])})
         staged.append(name[:-4])
     if staged:
         mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
