@@ -15,7 +15,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
-import {readFileSync as rfs} from 'node:fs';
+import {readFileSync as rfs, existsSync} from 'node:fs';
 const require_readFileSync = f => { try { return rfs(f); } catch { return null; } };
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -31,7 +31,11 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : dflt; };
 const has = name => args.includes('--' + name);
 const MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.glb': 'model/gltf-binary', '.fbx': 'model/fbx',
-  '.rbxm': 'model/x-rbxm', '.gltf': 'model/gltf+json'};
+  '.rbxm': 'model/x-rbxm', '.gltf': 'model/gltf+json', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg'};
+// [소리 이전 2026-12-22] --audio: audio/uploaded.json 의 음악·효과음을 'Audio/<이름>' 키로 같은 기록 파일에 올린다.
+const AUDIO_DIR = path.join(GAME, 'audio');
+const AUDIO_RECEIPTS = path.join(AUDIO_DIR, 'uploaded.json');
+const AUDIO_IDS = path.join(GAME, 'src/ReplicatedStorage/Shared/AudioIds.luau');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function api(url, options = {}) {
@@ -176,7 +180,7 @@ async function upload(row, state, creator) {
   if (!rec.operation) {
     if (!MIME[ext]) throw new Error('UNSUPPORTED_EXT:' + ext);
     const form = new FormData();
-    form.set('request', JSON.stringify({assetType: row.assetType === 'Image' ? 'Image' : 'Model',
+    form.set('request', JSON.stringify({assetType: ['Image', 'Audio'].includes(row.assetType) ? row.assetType : 'Model',
       displayName: ('Mare ' + row.key).slice(0, 48),
       description: `${row.ledgerNo} ${row.key} · ${row.license} · source ${row.source} · sha256 ${sha.slice(0, 16)}`.slice(0, 1000),
       creationContext: {creator: {userId: Number(creator)}}}));
@@ -233,13 +237,38 @@ async function apply(state) {
   reg.universeId = UNIVERSE_ID;
   await fs.writeFile(REGISTRY, JSON.stringify(reg, null, 2) + '\n');
   await fs.writeFile(IDS, ids);
-  console.log('MIGRATE_APPLIED=' + n);
+  // 소리: AudioIds.luau 의 name="rbxassetid://ID" 와 uploaded.json 영수증을 새 ID로 바꾼다(옛 ID는 previousAccountAssetId).
+  const receipts = await readJson(AUDIO_RECEIPTS, {});
+  let audioIds = await fs.readFile(AUDIO_IDS, 'utf8').catch(() => '');
+  let a = 0;
+  for (const [k, r] of Object.entries(state.assets)) {
+    if (r.status !== 'GRANTED' || !k.startsWith('Audio/')) continue;
+    const name = k.slice(6), rec = receipts[name];
+    if (!rec) continue;
+    const re = new RegExp('(\\b' + name + '\\s*=\\s*"rbxassetid://)\\d+(")');
+    if (re.test(audioIds)) audioIds = audioIds.replace(re, '$1' + r.newAssetId + '$2');
+    rec.previousAccountAssetId ||= rec.assetId;
+    rec.assetId = r.newAssetId;
+    rec.granted = true;
+    rec.grantedUniverseId = UNIVERSE_ID;
+    rec.accountMigration = '2026-12-22-anyanguy1982';
+    a++;
+  }
+  if (a) { await fs.writeFile(AUDIO_RECEIPTS, JSON.stringify(receipts, null, 1) + '\n'); await fs.writeFile(AUDIO_IDS, audioIds); }
+  console.log('MIGRATE_APPLIED=' + n + ' AUDIO_APPLIED=' + a);
 }
 
 const state = await readJson(STATE, {schema: 1, universeId: UNIVERSE_ID, assets: {}});
 if (has('apply')) { await apply(state); process.exit(0); }
 if (!key) throw new Error('ROBLOX_OPEN_CLOUD_API_KEY_MISSING');
-const ledger = JSON.parse(await fs.readFile(LEDGER, 'utf8')).assets;
+let ledger = JSON.parse(await fs.readFile(LEDGER, 'utf8')).assets;
+if (has('audio')) {
+  const receipts = await readJson(AUDIO_RECEIPTS, {});
+  ledger = Object.entries(receipts).filter(([name]) => existsSync(path.join(AUDIO_DIR, 'out', name + '.ogg')))
+    .map(([name, r], i) => ({key: 'Audio/' + name, ledgerNo: 'AUD-SND-' + String(i + 1).padStart(4, '0'), group: 'Audio',
+      category: 'SND', action: 'REUPLOAD', assetType: 'Audio', oldAssetId: r.assetId, license: 'OWNER_CREATED_AUDIO/CC0-1.0',
+      source: 'roblox-games/mare-essentia/audio/out/' + name + '.ogg'}));
+}
 // [제재 보호 2026-12-22] 예전 계정 제재 원화(nw_01)와 같은 화풍(nw_02~04), 중앙정책 차단 목록은 새 계정에 다시 올리지 않는다.
 const SKIP = new Set(['CardArt/nw_01', 'CardArt/nw_02', 'CardArt/nw_03', 'CardArt/nw_04']);
 const policy = JSON.parse(await fs.readFile(path.join(ROOT, 'company-learning/platform-release-roadmap.json'), 'utf8'));

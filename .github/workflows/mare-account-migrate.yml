@@ -45,6 +45,8 @@ jobs:
           args=(--limit "${{ inputs.limit }}")
           [ -n "${{ inputs.group }}" ] && args+=(--group "${{ inputs.group }}")
           [ -n "${{ inputs.category }}" ] && args+=(--category "${{ inputs.category }}")
+          # group=Audio 이면 음악·효과음(audio/uploaded.json)을 옮긴다.
+          if [ "${{ inputs.group }}" = "Audio" ]; then args+=(--audio); fi
           node tools/mare_account_migrate.mjs "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "${{ inputs.apply }}" = "true" ]; then node tools/mare_account_migrate.mjs --apply | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - name: App token
@@ -63,7 +65,7 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
         run: |
           set -euo pipefail
-          files=(roblox-games/mare-essentia/asset-migration.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau)
+          files=(roblox-games/mare-essentia/asset-migration.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/audio/uploaded.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau)
           if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "MIGRATE_NO_CHANGE"; exit 0; fi
           head=$(git rev-parse HEAD)
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
