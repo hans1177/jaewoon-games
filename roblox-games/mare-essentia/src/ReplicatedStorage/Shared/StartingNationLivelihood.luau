@@ -70,6 +70,23 @@ local FARM = {
 	spain={port="barcelona",plot="barcelona_sheep",label="양모"},
 	ottoman={port="thessaloniki",plot="thessaloniki_sheep",label="양모"},
 }
+local HOME_FARM = {
+	copenhagen={port="copenhagen",plot="copenhagen_dairy",label="우유"},
+	gothenburg={port="gothenburg",plot="gothenburg_sheep",label="양모"},
+	stockholm={port="stockholm",plot="stockholm_sheep",label="양모"},
+	venice={port="venice",plot="venice_dairy",label="우유"},
+	canton={port="canton",plot="canton_rice",label="쌀"},
+	zanzibar={port="zanzibar",plot="zanzibar_coconut",label="코코넛"},
+	lisbon={port="lisbon",plot="lisbon_orange",label="오렌지"},
+	seville={port="seville",plot="seville_orange",label="오렌지"},
+	istanbul={port="istanbul",plot="istanbul_sheep",label="양모"},
+	nagasaki={port="nagasaki",plot="nagasaki_rice",label="쌀"},
+	cadiz={port="cadiz",plot="cadiz_orange",label="오렌지"},
+	calicut={port="calicut",plot="calicut_coconut",label="코코넛"},
+	osaka={port="osaka",plot="osaka_rice",label="쌀"},
+	veracruz={port="veracruz",plot="veracruz_maize",label="옥수수"},
+	havana={port="havana",plot="havana_maize",label="옥수수"},
+}
 local WORKSHOP = {
 	london={port="london",recipe="farm_wool_cloth",input="wool",output="p_cloth_wool"},
 	amsterdam={port="amsterdam",recipe="farm_milk_cheese",input="milk",output="cheese"},
@@ -169,10 +186,7 @@ function M.view(D,S,state)
 	table.insert(stages,stage(id..":study","학자와 기록 대조",home,skill.." 관련 실제 보고 기록을 서재에서 확인하세요.",reported,"scholar",nil))
 	local activity=def.activity
 	local country=state.nationId
-	local farm=FARM[country]
-	if country=="new_spain" and (home=="havana" or home=="veracruz") then
-		farm={port=home,plot=home.."_maize",label="옥수수"}
-	end
+	local farm=HOME_FARM[home] or FARM[country]
 	local workshop=WORKSHOP[home]
 	local used={}
 	local function append(kind, sid, title, location, goal, done, localAction, blocked)
@@ -239,7 +253,7 @@ function M.view(D,S,state)
 	-- Every starter story has distinct livelihood paths; incomplete local
 	-- implementations stay explicitly unavailable and never award completion.
 	if not used.farm then farming("farm") end
-	if country=="spain" then
+	if country=="spain" and home~="cadiz" then
 		append("orchard","orchard","카디스 오렌지 과수원","cadiz","현지 오렌지나무 조사·서재 연구 뒤 기존 과수원을 돌보고 실제 열매를 수확하세요.",farmDone(state,"cadiz_orange"),"farm",nil)
 	elseif country=="malabar" then
 		append("orchard","orchard","캘리컷 코코넛 과수원","calicut","현지 코코넛나무 조사와 전문 연구, 성숙 과수 돌봄과 실제 수확을 마치세요.",farmDone(state,"calicut_coconut"),"farm",nil)

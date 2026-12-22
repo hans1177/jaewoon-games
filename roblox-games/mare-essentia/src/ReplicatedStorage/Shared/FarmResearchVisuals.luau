@@ -24,7 +24,7 @@ function V.resolve(siteId,portId)
 			local out=table.clone(profile)
 			out.product=route.product
 			out.cardId=route.cardId
-			out.dedicated=route.product=="rice" or route.product=="maize" or profile.kind=="Animals"
+			out.dedicated=route.product=="rice" or route.product=="maize" or profile.kind=="Animals" or siteId:match("_orchard$")~=nil
 			return out
 		end
 	end

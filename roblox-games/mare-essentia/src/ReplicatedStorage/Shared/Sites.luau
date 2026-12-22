@@ -17,6 +17,16 @@ export type Site = {
 }
 
 local Sites: { Site } = {
+	{ id="copenhagen_dairy_pasture",name="코펜하겐 소 방목지",portId="copenhagen",minLevel=1,days=1,pool={"zoo_copenhagen_dairy_specimen"} },
+	{ id="gothenburg_sheep_pasture",name="예테보리 양 방목지",portId="gothenburg",minLevel=1,days=1,fromYear=1621,pool={"zoo_gothenburg_sheep_specimen"} },
+	{ id="stockholm_sheep_pasture",name="스톡홀름 양 방목지",portId="stockholm",minLevel=1,days=1,pool={"zoo_stockholm_sheep_specimen"} },
+	{ id="venice_dairy_pasture",name="베네치아 본토 소 방목지",portId="venice",minLevel=1,days=1,pool={"zoo_venice_dairy_specimen"} },
+	{ id="canton_rice_paddy",name="광저우 논",portId="canton",minLevel=1,days=1,pool={"bot_canton_rice_specimen"} },
+	{ id="zanzibar_coconut_orchard",name="잔지바르 코코넛 과수원",portId="zanzibar",minLevel=1,days=1,pool={"bot_zanzibar_coconut_specimen"} },
+	{ id="lisbon_orange_orchard",name="리스본 오렌지 과수원",portId="lisbon",minLevel=1,days=1,pool={"bot_lisbon_orange_specimen"} },
+	{ id="seville_orange_orchard",name="세비야 오렌지 과수원",portId="seville",minLevel=1,days=1,pool={"bot_seville_orange_specimen"} },
+	{ id="istanbul_sheep_pasture",name="이스탄불 양 방목지",portId="istanbul",minLevel=1,days=1,pool={"zoo_istanbul_sheep_specimen"} },
+	{ id="nagasaki_rice_paddy",name="나가사키 논",portId="nagasaki",minLevel=1,days=1,pool={"bot_nagasaki_rice_specimen"} },
 	{ id="veracruz_maize_field",name="베라크루스 옥수수밭",portId="veracruz",minLevel=1,days=1,fromYear=1519,pool={"bot_veracruz_maize_specimen"} },
 	{ id="havana_maize_field",name="아바나 옥수수밭",portId="havana",minLevel=1,days=1,pool={"bot_havana_maize_specimen"} },
 	{ id="barcelona_sheep_pasture",name="바르셀로나 양 방목지",portId="barcelona",minLevel=1,days=1,pool={"zoo_barcelona_sheep_specimen"} },
@@ -644,6 +654,16 @@ return {
 	MarketSources = MarketSources,
 	BusanFarmStudy = BusanFarmStudy,
 	FarmResearchRoutes = table.freeze({
+		copenhagen_dairy=table.freeze({product="milk",siteId="copenhagen_dairy_pasture",cardId="zoo_copenhagen_dairy_specimen",studyId="zoo_copenhagen_dairy_cultivation"}),
+		gothenburg_sheep=table.freeze({product="wool",siteId="gothenburg_sheep_pasture",cardId="zoo_gothenburg_sheep_specimen",studyId="zoo_gothenburg_sheep_cultivation"}),
+		stockholm_sheep=table.freeze({product="wool",siteId="stockholm_sheep_pasture",cardId="zoo_stockholm_sheep_specimen",studyId="zoo_stockholm_sheep_cultivation"}),
+		venice_dairy=table.freeze({product="milk",siteId="venice_dairy_pasture",cardId="zoo_venice_dairy_specimen",studyId="zoo_venice_dairy_cultivation"}),
+		canton_rice=table.freeze({product="rice",siteId="canton_rice_paddy",cardId="bot_canton_rice_specimen",studyId="bot_canton_rice_cultivation"}),
+		zanzibar_coconut=table.freeze({product="coconut",siteId="zanzibar_coconut_orchard",cardId="bot_zanzibar_coconut_specimen",studyId="bot_zanzibar_coconut_cultivation"}),
+		lisbon_orange=table.freeze({product="orange",siteId="lisbon_orange_orchard",cardId="bot_lisbon_orange_specimen",studyId="bot_lisbon_orange_cultivation"}),
+		seville_orange=table.freeze({product="orange",siteId="seville_orange_orchard",cardId="bot_seville_orange_specimen",studyId="bot_seville_orange_cultivation"}),
+		istanbul_sheep=table.freeze({product="wool",siteId="istanbul_sheep_pasture",cardId="zoo_istanbul_sheep_specimen",studyId="zoo_istanbul_sheep_cultivation"}),
+		nagasaki_rice=table.freeze({product="rice",siteId="nagasaki_rice_paddy",cardId="bot_nagasaki_rice_specimen",studyId="bot_nagasaki_rice_cultivation"}),
 		veracruz_maize=table.freeze({product="maize",siteId="veracruz_maize_field",cardId="bot_veracruz_maize_specimen",studyId="bot_veracruz_maize_cultivation"}),
 		havana_maize=table.freeze({product="maize",siteId="havana_maize_field",cardId="bot_havana_maize_specimen",studyId="bot_havana_maize_cultivation"}),
 		calicut_coconut=table.freeze({product="coconut",siteId="calicut_pepper",cardId="bot_calicut_coconut_specimen",studyId="bot_calicut_coconut_cultivation"}),

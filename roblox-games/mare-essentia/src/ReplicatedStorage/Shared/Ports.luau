@@ -154,11 +154,11 @@ local Ports: { [string]: Port } = {
 	},
 	copenhagen = {
 		id = "copenhagen", name = "코펜하겐", country = "denmark", lat = 55.68, lon = 12.57,
-		produces = { "amber", "fish", "beer", "whale_oil" }, demands = { "wine", "cloth", "spice", "porcelain", "marble", "carpet", "leather", "pepper", "ebony", "nutmeg", "mahogany" }, shipyard = true,
+		produces = { "amber", "fish", "beer", "whale_oil", "milk" }, demands = { "wine", "cloth", "spice", "porcelain", "marble", "carpet", "leather", "pepper", "ebony", "nutmeg", "mahogany" }, shipyard = true,
 	},
 	gothenburg = {
 		id = "gothenburg", name = "예테보리", country = "sweden", lat = 57.71, lon = 11.97,
-		produces = { "iron", "timber", "fish" }, demands = { "cheese", "wine", "cloth" }, shipyard = true,
+		produces = { "iron", "timber", "fish", "wool" }, demands = { "cheese", "wine", "cloth" }, shipyard = true,
 	},
 	antwerp = {
 		id = "antwerp", name = "안트베르펀", country = "netherlands", lat = 51.22, lon = 4.40,
@@ -187,7 +187,7 @@ local Ports: { [string]: Port } = {
 	},
 	stockholm = {
 		id = "stockholm", name = "스톡홀름", country = "sweden", lat = 59.33, lon = 18.07,
-		produces = { "iron", "fur" }, demands = { "wine", "sugar", "cloth", "coffee", "porcelain", "carpet", "raisins", "cinnamon", "copper", "game_meat", "fresh_hide" }, shipyard = false,
+		produces = { "iron", "fur", "wool" }, demands = { "wine", "sugar", "cloth", "coffee", "porcelain", "carpet", "raisins", "cinnamon", "copper", "game_meat", "fresh_hide" }, shipyard = false,
 	},
 	gdansk = {
 		id = "gdansk", name = "그단스크", country = "poland", lat = 54.35, lon = 18.65,
@@ -195,7 +195,7 @@ local Ports: { [string]: Port } = {
 	},
 	seville = {
 		id = "seville", name = "세비야", country = "spain", lat = 37.39, lon = -5.98,
-		produces = { "wine", "sugar", "leather", "pepper" }, demands = { "wool", "fur", "iron", "linen", "incense", "ebony", "rice", "lacquer", "sandalwood", "cocoa", "cochineal", "maize" }, shipyard = false,
+		produces = { "wine", "sugar", "leather", "pepper", "orange" }, demands = { "wool", "fur", "iron", "linen", "incense", "ebony", "rice", "lacquer", "sandalwood", "cocoa", "cochineal", "maize" }, shipyard = false,
 	},
 	marseille = {
 		id = "marseille", name = "마르세유", country = "france", lat = 43.30, lon = 5.37,
@@ -207,7 +207,7 @@ local Ports: { [string]: Port } = {
 	},
 	venice = {
 		id = "venice", name = "베네치아", country = "venice", lat = 45.44, lon = 12.32,
-		produces = { "glass", "silk", "coffee" }, demands = { "wool", "fur", "iron", "tin", "coral", "ivory", "pearls", "gold", "gum_arabic", "feathers", "cloves", "nutmeg", "cinnamon", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "cocoa", "cochineal", "vanilla", "pearl_shell" }, shipyard = true,
+		produces = { "glass", "silk", "coffee", "milk" }, demands = { "wool", "fur", "iron", "tin", "coral", "ivory", "pearls", "gold", "gum_arabic", "feathers", "cloves", "nutmeg", "cinnamon", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "cocoa", "cochineal", "vanilla", "pearl_shell" }, shipyard = true,
 	},
 	livorno = {
 		id = "livorno", name = "리보르노", country = "tuscany", lat = 43.55, lon = 10.31,
@@ -219,7 +219,7 @@ local Ports: { [string]: Port } = {
 	},
 	lisbon = {
 		id = "lisbon", name = "리스본", country = "portugal", lat = 38.72, lon = -9.14,
-		produces = { "salt", "sugar", "spice", "porcelain", "pepper" }, demands = { "fur", "timber", "iron", "beer", "linen", "coral", "incense", "gold", "cloves", "cinnamon", "rice", "sandalwood", "maize", "brazilwood" }, shipyard = true,
+		produces = { "salt", "sugar", "spice", "porcelain", "pepper", "orange" }, demands = { "fur", "timber", "iron", "beer", "linen", "coral", "incense", "gold", "cloves", "cinnamon", "rice", "sandalwood", "maize", "brazilwood" }, shipyard = true,
 	},
 	rotterdam = {
 		id = "rotterdam", name = "로테르담", country = "netherlands", lat = 51.92, lon = 4.48,
@@ -295,7 +295,7 @@ local Ports: { [string]: Port } = {
 	},
 	istanbul = {
 		id = "istanbul", name = "이스탄불", country = "ottoman", lat = 41.01, lon = 28.98,
-		produces = { "silk", "spice", "coffee", "porcelain", "saffron", "carpet", "pearls" }, demands = { "wool", "fur", "iron", "glass", "amber", "gold", "gems", "jade", "sandalwood", "sandalwood_hi" }, shipyard = true,
+		produces = { "silk", "spice", "coffee", "porcelain", "saffron", "carpet", "pearls", "wool" }, demands = { "fur", "iron", "glass", "amber", "gold", "gems", "jade", "sandalwood", "sandalwood_hi" }, shipyard = true,
 	},
 	alexandria = {
 		id = "alexandria", name = "알렉산드리아", country = "egypt", lat = 31.20, lon = 29.92,
@@ -519,7 +519,7 @@ local Ports: { [string]: Port } = {
 	},
 	zanzibar = {
 		id = "zanzibar", name = "잔지바르", country = "swahili", lat = -6.16, lon = 39.19,
-		produces = { "cloves", "ivory", "ambergris" }, demands = { "cloth", "iron", "glass", "rice" }, shipyard = false,
+		produces = { "cloves", "ivory", "ambergris", "coconut" }, demands = { "cloth", "iron", "glass", "rice" }, shipyard = false,
 	},
 	mogadishu = {
 		id = "mogadishu", name = "모가디슈", country = "somalia", lat = 2.05, lon = 45.34,
@@ -599,7 +599,7 @@ local Ports: { [string]: Port } = {
 	},
 	canton = {
 		id = "canton", name = "광저우", country = "china", lat = 22.90, lon = 113.60,
-		produces = { "tea", "porcelain", "silk", "lacquer" }, demands = { "silver", "wool", "cotton", "iron", "sealskin", "sandalwood_hi", "pearl_shell" }, shipyard = true,
+		produces = { "tea", "porcelain", "silk", "lacquer", "rice" }, demands = { "silver", "wool", "cotton", "iron", "sealskin", "sandalwood_hi", "pearl_shell" }, shipyard = true,
 	},
 	amoy = {
 		id = "amoy", name = "샤먼", country = "china", lat = 24.44, lon = 118.08,
@@ -619,7 +619,7 @@ local Ports: { [string]: Port } = {
 	},
 	nagasaki = {
 		id = "nagasaki", name = "나가사키", country = "japan", lat = 32.74, lon = 129.87,
-		produces = { "copper", "silver", "lacquer", "porcelain" }, demands = { "silk", "sugar", "ginseng", "spice" }, shipyard = true,
+		produces = { "copper", "silver", "lacquer", "porcelain", "rice" }, demands = { "silk", "sugar", "ginseng", "spice" }, shipyard = true,
 	},
 	osaka = {
 		id = "osaka", name = "오사카", country = "japan", lat = 34.62, lon = 135.42,
