@@ -2667,7 +2667,8 @@ if (!creatorId) {
       if (!scope.operations.some(op => /write|create/i.test(op))) continue;
       for (const id of scope.userIds) if (/^[1-9][0-9]*$/.test(id)) creators.add(id);
     }
-    if (creators.size === 1) creatorId = [...creators][0];
+    if (permission.authorizedUserId) creatorId = String(permission.authorizedUserId);   // 키 주인(범위가 '*'여도 확정)
+    else if (creators.size === 1) creatorId = [...creators][0];
   } catch {}
 }
 if (!creatorId && cookie) {
