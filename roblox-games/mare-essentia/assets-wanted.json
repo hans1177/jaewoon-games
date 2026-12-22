@@ -4103,7 +4103,7 @@
  "audioAudit": {
   "scope": "STATIC_AUDIO_DEMAND_NOT_RUNTIME_PLAYBACK",
   "nativeRuntimeVerified": false,
-  "registeredCount": 100,
+  "registeredCount": 92,
   "literalReferenceCount": 87,
   "dynamicPrefixes": [
    "music_market_nation_",
@@ -4138,27 +4138,27 @@
     "explicitDemand": false
    },
    "music_history_disaster": {
-    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "state": "REGISTRATION_OR_BINDING_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:435",
     "explicitDemand": false
    },
    "music_history_discovery": {
-    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "state": "REGISTRATION_OR_BINDING_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:439",
     "explicitDemand": false
    },
    "music_history_exploration": {
-    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "state": "REGISTRATION_OR_BINDING_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:441",
     "explicitDemand": false
    },
    "music_history_trade": {
-    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "state": "REGISTRATION_OR_BINDING_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:437",
     "explicitDemand": false
    },
    "music_history_war": {
-    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "state": "REGISTRATION_OR_BINDING_REQUIRED",
     "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11258",
     "explicitDemand": false
    },
@@ -4173,7 +4173,7 @@
     "explicitDemand": false
    },
    "music_market_region_europe": {
-    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "state": "REGISTRATION_OR_BINDING_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
@@ -4303,7 +4303,7 @@
     "explicitDemand": false
    },
    "music_wonder_nature": {
-    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "state": "REGISTRATION_OR_BINDING_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
@@ -4433,7 +4433,7 @@
     "explicitDemand": false
    },
    "sfx_cargo_fabric": {
-    "state": "RECEIPT_OR_PERMISSION_REPAIR_REQUIRED",
+    "state": "REGISTRATION_OR_BINDING_REQUIRED",
     "staticReference": null,
     "explicitDemand": false
    },
@@ -4694,11 +4694,14 @@
    }
   },
   "missingReferences": [
-   "music_history"
+   "music_history",
+   "music_history_disaster",
+   "music_history_discovery",
+   "music_history_exploration",
+   "music_history_trade",
+   "music_history_war"
   ],
-  "unusedCandidates": [
-   "sfx_cargo_fabric"
-  ]
+  "unusedCandidates": []
  },
  "tradeGoodsPractice": {
   "authority": "EXISTING_MARE_ASSET_PIPELINE_PRACTICE_ONLY",
@@ -5989,22 +5992,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "1de037167ce6b07e0e20a01b600f1a0fe76b56b1e255c392a09ec6ff1060aa7a",
-       "bytes": 285089
+       "sha256": "62c68b100335433a936ba15161944d476c0e19d114da8c91d4e063ca0a5a752f",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "2ffccf8cadad61fc9d159fedf382ec5d606c6a2908519e464a949c7dcd9f8cc3",
-       "bytes": 274869
+       "sha256": "79653141482224bb69fed9862acb85bab7f300d3a05362ae38c79fb4044c7569",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "b08e2b23554f56eb2799b643a1aed53a3f31e89b5a2a13ac8330656ff327ee8f",
-       "bytes": 277192
+       "sha256": "c9cecb04d9cbd2ae94ecdcbd83691d416ad8b0821e8a1659e04d30ecf6b4ea22",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51086815768",
+     "runId": "51088672752",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6015,7 +6018,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51086815768",
+     "runId": "51088672752",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6023,26 +6026,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "f3d53172dd923adea1330ecfbd34a9817c774e8f",
+     "sourceRevision": "2227be736143ef301ce74042223a971b718dde48",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
+      "inputSha256": "88a467274b0f3c0d537c6e9a21c765dce77b39db23712fdb4556cc49c58e1581",
       "frameSha256": [
-       "62c68b100335433a936ba15161944d476c0e19d114da8c91d4e063ca0a5a752f",
-       "79653141482224bb69fed9862acb85bab7f300d3a05362ae38c79fb4044c7569",
-       "c9cecb04d9cbd2ae94ecdcbd83691d416ad8b0821e8a1659e04d30ecf6b4ea22"
+       "d450581161fad0c7149395e1f6e4a2720f768e14d8a7e6c1a871dab242656421",
+       "1d4e5ca697b22c702ac278ea2894b9ecbd68e4e7208e01a1300f18b009858449",
+       "2e9c7b1b85d068f7944bc264fce33999f3a54700037136eb3ea1e527919cf08a"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "62c68b100335433a936ba15161944d476c0e19d114da8c91d4e063ca0a5a752f",
-      "79653141482224bb69fed9862acb85bab7f300d3a05362ae38c79fb4044c7569",
-      "c9cecb04d9cbd2ae94ecdcbd83691d416ad8b0821e8a1659e04d30ecf6b4ea22"
+      "d450581161fad0c7149395e1f6e4a2720f768e14d8a7e6c1a871dab242656421",
+      "1d4e5ca697b22c702ac278ea2894b9ecbd68e4e7208e01a1300f18b009858449",
+      "2e9c7b1b85d068f7944bc264fce33999f3a54700037136eb3ea1e527919cf08a"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6060,18 +6063,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "62c68b100335433a936ba15161944d476c0e19d114da8c91d4e063ca0a5a752f",
-       "bytes": 285114
+       "sha256": "d450581161fad0c7149395e1f6e4a2720f768e14d8a7e6c1a871dab242656421",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "79653141482224bb69fed9862acb85bab7f300d3a05362ae38c79fb4044c7569",
-       "bytes": 274928
+       "sha256": "1d4e5ca697b22c702ac278ea2894b9ecbd68e4e7208e01a1300f18b009858449",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "c9cecb04d9cbd2ae94ecdcbd83691d416ad8b0821e8a1659e04d30ecf6b4ea22",
-       "bytes": 277258
+       "sha256": "2e9c7b1b85d068f7944bc264fce33999f3a54700037136eb3ea1e527919cf08a",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -131544,7 +131547,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "51088672752",
+   "runId": "51090550271",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
     "runId": "51065210212",
