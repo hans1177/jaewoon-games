@@ -43,13 +43,14 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          f=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau
-          if [ -z "$(git status --porcelain -- "$f")" ]; then echo "ROBLOXAI_HARVEST_NO_CHANGE"; exit 0; fi
+          files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json)
+          changed=(); for f in "${files[@]}"; do [ -f "$f" ] && [ -n "$(git status --porcelain -- "$f")" ] && changed+=("$f"); done
+          if [ ${#changed[@]} -eq 0 ]; then echo "ROBLOXAI_HARVEST_NO_CHANGE"; exit 0; fi
           head=$(git rev-parse HEAD)
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
-          python3 -c 'import json,sys; json.dump({"base_tree":sys.argv[1],"tree":[{"path":sys.argv[2],"mode":"100644","type":"blob","content":open(sys.argv[2],encoding="utf-8").read()}]},open(sys.argv[3],"w"))' "$tree" "$f" "$RUNNER_TEMP/tree.json"
+          python3 -c 'import json,sys; json.dump({"base_tree":sys.argv[1],"tree":[{"path":p,"mode":"100644","type":"blob","content":open(p,encoding="utf-8").read()} for p in sys.argv[3:]]},open(sys.argv[2],"w"))' "$tree" "$RUNNER_TEMP/tree.json" "${changed[@]}"
           newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" --input "$RUNNER_TEMP/tree.json" --jq .sha)
-          commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Roblox AI harvest: record generated motion asset IDs (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
+          commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Roblox AI harvest: record generated motion IDs and 3D candidates (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
           branch="claude/robloxai-harvest-$GITHUB_RUN_ID"
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
           h(){ sha256sum "company-learning/$1.json" | cut -c1-12; }
