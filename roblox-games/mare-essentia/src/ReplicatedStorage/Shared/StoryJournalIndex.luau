@@ -88,6 +88,34 @@ local function questNode(ctx,A,view,q,index,knownStatus,knownLive)
 end
 
 -- Local operations are not quests or permits. Use only current server view, and make no requests.
+-- Ordinary quest settlement remains the existing server Claim operation.
+-- Only surface an explicit button when the current server record confirms
+-- the exact requirement; specialized activities retain their own handoffs.
+function J.claimableQuest(quests,view,id)
+	if type(id)~="string" or not view or not view.player or not view.quests then return nil end
+	local q=quests.ById[id]
+	if not q or q.courtLetter or q.cardAcquisitionRegion or q.cardAcquisitionGoal
+		or q.cardAcquisitionPaused or q.cardAcquisitionLegacy or q.id=="q_lost_chart_house"
+		or string.sub(q.id,1,9)=="q_tavern_" or (q.portId and q.portId~=view.player.portId) then return nil end
+	local acquisition=quests.CardAcquisition
+	if acquisition and acquisition.CompanionJoinByQuest and acquisition.CompanionJoinByQuest[id] then return nil end
+	if quests.PortugalFishery and quests.PortugalFishery.contains(id) then return nil end
+	if quests.ElminaGoldEpisode and quests.ElminaGoldEpisode.isQuest(id) then return nil end
+	if quests.PortobeloSilver and quests.PortobeloSilver.ById[id] then return nil end
+	if type(q.amount)~="number" or q.amount<=0 or q.amount>=math.huge then return nil end
+	for _, record in view.quests.done or {} do if record.id==id then return nil end end
+	for _, status in {"active","available"} do
+		for _, record in view.quests[status] or {} do
+			if record.id==id then
+				if type(record.progress)=="number" and record.progress>=q.amount and record.progress<math.huge
+					and record.amount==q.amount then return q end
+				return nil
+			end
+		end
+	end
+	return nil
+end
+
 function J.workshopLocalAction(view)
 	local here=view and view.player and view.player.portId
 	local workshop=view and view.workshopOperator
