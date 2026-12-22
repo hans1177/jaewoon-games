@@ -4,9 +4,11 @@
 local M = {}
 local Catalog = require(script.Parent.WorkshopCatalog)
 local ResearchProof = require(script.Parent.WorkshopResearchProof)
+local FarmLedger=require(script.Parent.FarmOperations)
 local FIRST, BUYER, QUEST = "london", "amsterdam", "workshop_first_cloth_delivery"
 local MAX_SEQ, MAX_XP = 1000000, 10000
 local MAX_BATCH = 5
+local FARM_RECIPES=table.freeze({r_cloth_wool="wool",farm_milk_cheese="milk",r_rice_flour="rice",r_cornmeal="maize",r_coconut_oil="coconut",r_orange_preserve="orange",r_apple_preserve="apple"})
 local XP_FOR_SLOT = table.freeze({ 0, 3, 7, 12, 20 })
 local ACTIONS = table.freeze({ WorkshopPermitStart = true, WorkshopProcess = true, WorkshopDeliver = true, WorkshopOpen = true,
 	WorkshopResearchStart = true, WorkshopResearchReport = true })
@@ -154,6 +156,27 @@ function M.record(raw, D)
 		if count(receipts)>raw.xp then return nil end
 		if next(receipts) then out.production=receipts end
 	end
+	if raw.farmProduction~=nil then
+		if raw.stage~="licensed" or raw.xp<1 or type(raw.farmProduction)~="table" then return nil end
+		local receipts={}
+		for portId,line in pairs(raw.farmProduction) do
+			if type(line)~="table" or not out.ports[portId] then return nil end
+			local recipe=Catalog.get(D,line.recipeId)
+			local product=FARM_RECIPES[line.recipeId]
+			local plot=FarmLedger.Plots[line.plotId]
+			local portMatches=if line.plotId=="apple:rouen" then portId=="rouen" and product=="apple"
+				else plot and plot.port==portId and plot.product==product
+			if not product or not portMatches or not recipe or line.input~=product or line.output~=recipe.output
+				or (if recipe.extra then not table.find(recipe.extra,line.extra) else line.extra~=nil)
+				or not int(line.units,1,MAX_BATCH) or not operationId(line.operationId)
+				or not int(line.harvestDay,0,MAX_SEQ) or not int(line.harvestRevision,1,10000000)
+				or not int(line.processedDay,line.harvestDay,MAX_SEQ) then return nil end
+			receipts[portId]={recipeId=line.recipeId,input=line.input,extra=line.extra,output=line.output,units=line.units,operationId=line.operationId,
+				plotId=line.plotId,harvestDay=line.harvestDay,harvestRevision=line.harvestRevision,processedDay=line.processedDay}
+		end
+		if count(receipts)>raw.xp then return nil end
+		if next(receipts) then out.farmProduction=receipts end
+	end
 	return out
 end
 
@@ -191,6 +214,15 @@ function M.stamp(raw, D)
 		table.sort(entries)
 		base ..= "|production:"..table.concat(entries,",")
 	end
+	if row.farmProduction then
+		local entries={}
+		for portId,line in pairs(row.farmProduction) do
+			table.insert(entries,table.concat({portId,line.recipeId,line.input,line.output,tostring(line.units),line.operationId,line.plotId,
+				tostring(line.harvestDay),tostring(line.harvestRevision),tostring(line.processedDay)},":")..(if line.extra then ":extra="..line.extra else ""))
+		end
+		table.sort(entries)
+		base..="|farmproduction:"..table.concat(entries,",")
+	end
 	return base
 end
 
@@ -216,6 +248,22 @@ function M.writeDecision(previous, expectedStamp, nextSnapshot, operation, D)
 	end
 	for portId,line in pairs(newer.production or {}) do
 		if not (older and older.production and older.production[portId]) and line.operationId~=operation then return "stale" end
+	end
+	for portId,line in pairs(older and older.farmProduction or {}) do
+		local later=newer.farmProduction and newer.farmProduction[portId]
+		if not later then return "stale" end
+		for _,key in {"recipeId","input","extra","output","units","operationId","plotId","harvestDay","harvestRevision","processedDay"} do
+			if later[key]~=line[key] then return "stale" end
+		end
+	end
+	for portId,line in pairs(newer.farmProduction or {}) do
+		if not (older and older.farmProduction and older.farmProduction[portId]) then
+			local farm=type(previous)=="table" and FarmLedger.restore(previous.farmOperator,D.Ports,D.FarmCultivationPrograms)
+			local parcel=farm and farm.parcels[line.plotId]
+			local harvest=parcel and parcel.firstHarvest
+			if line.operationId~=operation or nextSnapshot.portId~=portId or nextSnapshot.day~=line.processedDay
+				or not harvest or harvest.day~=line.harvestDay or harvest.revision~=line.harvestRevision then return "stale" end
+		end
 	end
 	return "write"
 end
@@ -282,14 +330,10 @@ function M.bind(D, S)
 		return true
 	end
 
-	local agrarianRecipe=table.freeze({
-		r_cloth_wool="wool",farm_milk_cheese="milk",r_rice_flour="rice",r_cornmeal="maize",
-		r_coconut_oil="coconut",r_orange_preserve="orange",r_apple_preserve="apple",
-	})
 	local function knows(state, recipe)
 		if not recipe then return false end
 		if state.discovered and state.discovered[recipe.cardId] == true then return true end
-		local product=agrarianRecipe[recipe.id]
+		local product=FARM_RECIPES[recipe.id]
 		return product~=nil and S.FarmOperations~=nil and S.FarmOperations.processingStudy~=nil
 			and S.FarmOperations.processingStudy(state,product)==true
 	end
@@ -331,7 +375,7 @@ function M.bind(D, S)
 	local function commit(state, current, changes, receipt)
 		local row = current and { v = 1, stage = current.stage, xp = current.xp, ports = copyPorts(current.ports),
 			lot = current.lot, permitReceipt = current.permitReceipt, firstResearchReceipt = current.firstResearchReceipt,
-			studies = current.studies, firstPort=current.firstPort, production=current.production } or { v = 1, stage = "order", xp = 0, ports = {} }
+			studies = current.studies, firstPort=current.firstPort, production=current.production,farmProduction=current.farmProduction } or { v = 1, stage = "order", xp = 0, ports = {} }
 		for k, v in pairs(changes) do row[k] = v end
 		if row.stage ~= "packed" then row.lot = nil end
 		row.revision = (current and current.revision or 0) + 1
@@ -463,6 +507,16 @@ function M.bind(D, S)
 			production[portId]={recipeId=recipe.id,input=input,extra=extra,output=output,units=units,operationId=receipt}
 			changes.production=production
 		end
+		if not isTrial and FARM_RECIPES[recipe.id]==input and not (current.farmProduction and current.farmProduction[portId])
+			and S.FarmOperations and S.FarmOperations.harvestEvidence then
+			local harvest=S.FarmOperations.harvestEvidence(state,input)
+			if harvest and harvest.port==portId then
+				local production=table.clone(current.farmProduction or {})
+				production[portId]={recipeId=recipe.id,input=input,extra=extra,output=output,units=units,operationId=receipt,plotId=harvest.plotId,
+					harvestDay=harvest.day,harvestRevision=harvest.revision,processedDay=state.day}
+				changes.farmProduction=production
+			end
+		end
 		local nextRow=commit(state,current,changes,receipt)
 		if not nextRow then return false, "공방 가공 기록을 만들지 못했어요." end
 		local goods = D.Ports.Goods
@@ -587,7 +641,7 @@ function M.bind(D, S)
 				verifiedHere=study~=nil, studiedHere=studiedHere==true,
 				baseCardId=currentCourse and currentCourse.baseCardId, sourceSiteId=currentCourse and currentCourse.siteId,
 				sourceReady=currentCourse and ResearchProof.canUseBase(state,requirement.cardId) or nil },
-			production = row and row.production,
+			production = row and row.production, farmProduction = row and row.farmProduction,
 			xp = row and row.xp or 0, opened = row and count(row.ports) or 0,
 			slotLimit = row and slots(row.xp) or 0, maximum = #XP_FOR_SLOT, ownsHere = ownsHere,
 			recipes = choices, openRecipe = openRecipe, catalogSize = #recipeIds,

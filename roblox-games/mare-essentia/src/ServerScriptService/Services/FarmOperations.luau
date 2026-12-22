@@ -521,6 +521,26 @@ function F.bind(D, S)
 
 	-- The Journal reads exactly this already-durable orchard task, not cargo bought in a market.
 	-- Workshop study may reuse an exact local farm credential without minting a generic card.
+	-- A commercial harvest receipt remains distinct from supervised escrow
+	-- and from ordinary cargo bought at a market.
+	function A.processingSource(plotId)
+		local spec=plotById(plotId,portData,programs)
+		return spec and {id=spec.id,port=spec.port,product=spec.product} or nil
+	end
+	function A.harvestEvidenceForPlot(state,plotId)
+		if state._farmOperatorInvalid then return nil end
+		local row=restore(state.farmOperator)
+		local spec=plotById(plotId,portData,programs)
+		local parcel=row and row.parcels[plotId]
+		local sample=parcel and parcel.firstHarvest
+		if not spec or not sample or not whole(sample.day,0,state.day) then return nil end
+		return {plotId=plotId,port=spec.port,product=spec.product,day=sample.day,revision=sample.revision,quantity=sample.quantity}
+	end
+	function A.harvestEvidence(state,product)
+		local spec=if product=="apple" and state.portId=="rouen" then plotById("apple:rouen",portData,programs) else byPort[state.portId]
+		return spec and spec.product==product and A.harvestEvidenceForPlot(state,spec.id) or nil
+	end
+
 	function A.processingStudy(state,product)
 		if state._farmOperatorInvalid or (state.farmOperator~=nil and not restore(state.farmOperator)) then return false end
 		if product=="apple" and state.portId=="rouen" then
