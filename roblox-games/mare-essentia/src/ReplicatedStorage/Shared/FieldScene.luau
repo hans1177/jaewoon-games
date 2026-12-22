@@ -5734,7 +5734,7 @@ function FieldScene.start(opts)
 		-- 기존 R15 피격 프록시를 유지하고, 승인된 조우만 검증된 뼈대 원본으로 표시한다.
 		if isBoss then model:SetAttribute("FieldBossRole", bossRole) end
 		local creatureName = if isBoss and i == enemyCount + 1
-			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife, opts.siteId) else nil
+			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife, opts.siteId, biome.region, (biome.clock or 12) >= 19 or (biome.clock or 12) < 5) else nil
 		-- [모바일 최적화] 가까운 선발대·정예·두목 우선으로 메시 복식을 적용한다.
 		-- 멀리 있는 일반 적의 원본 R15·무기는 변경하지 않는다.
 		if isBoss or not visualMobile or i <= 28 or i % 6 == 0 then
