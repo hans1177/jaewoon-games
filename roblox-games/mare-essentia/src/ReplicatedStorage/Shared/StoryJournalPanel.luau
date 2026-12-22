@@ -704,6 +704,14 @@ function P.using(rt)
 						end
 					end
 				end
+				local genericClaim=row.openKind=="localQuest" or row.openKind=="localActivity" or row.openKind=="prologueQuest" or row.openKind=="quest"
+				if genericClaim and chosen.questId and chosen.id==chosen.questId and ctx.onClaimJournalQuest and Index.claimableQuest(ctx.Quests,view,chosen.questId) then
+					local feedback=right("JournalQuestSettlementFeedback","실제 조건 달성 · 완료 기록을 확인하세요.",22,14,false,PAPER_META)
+					rightButton("ClaimActualJournalQuest","완료 기록 및 보상 받기",function()
+						local message=ctx.onClaimJournalQuest(chosen.questId)
+						if feedback.Parent and message then feedback.Text=message end
+					end)
+				end
 				local activity=chosen.questId and ctx.journalActivity and ctx.journalActivity(chosen.questId)
 				if row.openKind=="tavernRecipe" and ctx.onTavernRecipe then
 					rightButton("OpenEarlyTavernKitchen","요리 개발 열기",function() ctx.onTavernRecipe(chosen.portId) end)
