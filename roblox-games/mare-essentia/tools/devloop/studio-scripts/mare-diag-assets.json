@@ -90,6 +90,116 @@
  {
   "type": "click_from_luau",
   "ctx": "Client",
+  "label": "storyAdvance01",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance02",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance03",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance04",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance05",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance06",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance07",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance08",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance09",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyAdvance10",
+  "optional": true,
+  "code": "-- [실제 진행] 첫 의뢰 이야기 창(StoryDialoguePanel)이 떠 있으면 사람처럼 '다음'·'닫기' 버튼을 실제 클릭한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA('GuiObject') and not n.Visible then return false end if n:IsA('LayerCollector') and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal panel for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and shown(d) then panel=d break end end\nif not panel then return 'NONE' end\nlocal best for _,b in ipairs(panel:GetDescendants()) do\n\tif b:IsA('TextButton') and shown(b) and b.AbsoluteSize.X>8 and b.Active then\n\t\tlocal t=b.Text\n\t\tif string.find(t,'다음',1,true) or string.find(t,'닫기',1,true) or string.find(t,'확인',1,true) or string.find(t,'계속',1,true) or string.find(t,'출발',1,true) then best=b end\n\tend\nend\nif not best then return 'NONE' end\nlocal c=best.AbsolutePosition+best.AbsoluteSize/2\nreturn string.format('%d,%d CLICK=%s',math.floor(c.X),math.floor(c.Y),best.Text)"
+ },
+ {
+  "type": "wait",
+  "ms": 1300
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
   "label": "titleResume",
   "optional": true,
   "code": "-- [실제 진입] 저장이 있어 '이어하기'가 보이면 실제 클릭으로 누른다. 없으면 건너뛴다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal title=pg:FindFirstChild('TitleBackdrop')\nif not (title and title.Enabled) then return 'NONE' end\nfor _,b in ipairs(title:GetDescendants()) do\n\tif b:IsA('TextButton') and b.Text=='이어하기' and b.Visible and b.AbsoluteSize.X>8 then\n\t\tlocal c=b.AbsolutePosition+b.AbsoluteSize/2\n\t\treturn string.format('%d,%d CLICK=이어하기',math.floor(c.X),math.floor(c.Y))\n\tend\nend\nreturn 'NONE'"
@@ -101,7 +211,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "-- [화면 동기화] 게임 상태만이 아니라 실제 화면에서 시작 메뉴가 닫히고 게임 화면이 떴는지 확인한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function on(n) local g=pg:FindFirstChild(n) return g~=nil and g:IsA('LayerCollector') and g.Enabled end\nfor i=1,30 do if not on('TitleBackdrop') and not on('TitleGui') then break end task.wait(0.5) end\nassert(not on('TitleBackdrop') and not on('TitleGui'),'PLAY_ENTRY_TITLE_STILL_SHOWN')\nassert(on('MareEssentiaGui'),'PLAY_ENTRY_GAME_GUI_MISSING')\nlocal cam=workspace.CurrentCamera\nreturn 'PLAY_ENTRY_SCREEN_PASS camera='..tostring(cam and cam.CameraType)"
+  "code": "-- [화면 동기화] 게임 상태만이 아니라 실제 화면에서 시작 메뉴가 닫히고 게임 화면이 떴는지 확인한다.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function on(n) local g=pg:FindFirstChild(n) return g~=nil and g:IsA('LayerCollector') and g.Enabled end\nfor i=1,30 do if not on('TitleBackdrop') and not on('TitleGui') then break end task.wait(0.5) end\nassert(not on('TitleBackdrop') and not on('TitleGui'),'PLAY_ENTRY_TITLE_STILL_SHOWN')\nfor i=1,20 do if on('MareEssentiaGui') then break end task.wait(0.5) end\nlocal story=false for _,d in ipairs(pg:GetDescendants()) do if d.Name=='StoryDialoguePanel' and d:IsA('GuiObject') and d.Visible then story=true break end end\nassert(not story,'PLAY_ENTRY_STORY_DIALOG_STILL_OPEN')\nassert(on('MareEssentiaGui'),'PLAY_ENTRY_GAME_GUI_MISSING')\nlocal cam=workspace.CurrentCamera\nreturn 'PLAY_ENTRY_SCREEN_PASS camera='..tostring(cam and cam.CameraType)"
  },
  {
   "type": "capture",
