@@ -249,6 +249,13 @@ def main():
             continue
         sha = hashlib.sha256(data).hexdigest()
         blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+        import sys as _sys
+        _sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from vibe_material_audit import color_loss   # [재질 색 손실 검사] 다른 스테이지와 같은 관문
+        loss = color_loss(data)
+        if loss:
+            print("VIBE_MATERIAL_GATE_FAIL", fn, len(loss))
+            continue
         (NAVAL / fn).write_bytes(data)
         proof = {"source": "vibe-ship-kit-generator", "author": "Mare Essentia project original (vibe ship refit kit)",
                  "ownerDirective": "2026-12-21-vibe-ship-generator", "license": "PROJECT_ORIGINAL_ART", "projectOriginal": True,
