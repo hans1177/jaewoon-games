@@ -1,0 +1,311 @@
+{
+ "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=true POSE dist=10 turn=0\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "captain-front",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=true POSE dist=4.5 turn=20\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "captain-closeup",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=true POSE dist=10 turn=150\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "captain-back",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35011
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 11348
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 29663
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 12015
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 1801
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3002
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 79
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 2117
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 3766
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 1433
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 3559
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1657
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 3574
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 1687
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 106
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 18,
+  "completedSteps": 18,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 3,
+  "capturedFrames": 3,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-22580",
+  "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+  "startedAt": "2026-12-22T00:58:17.953Z",
+  "endedAt": "2026-12-22T01:00:14.022Z",
+  "durationSeconds": 116.1,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "22970/1161",
+  "bytes": 5388501,
+  "sha256": "7638a5922f6da1cc213d3d1fcc2d89cda2c02c516440c4ceca943f7c96987b11",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.731
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.742
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 47.09
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 76.753
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.768
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 90.569
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.571
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.65
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.771
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.537
+   },
+   {
+    "step": 10,
+    "type": "capture",
+    "name": "captain-front",
+    "seconds": 101.042
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.475
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.034
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "captain-closeup",
+    "seconds": 107.538
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.195
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 112.769
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "captain-back",
+    "seconds": 114.274
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.962
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
