@@ -1,55 +1,42 @@
 {
-  "runId": "51108053059",
+  "runId": "51114817960",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-bestiary.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-03.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "b22215591e906327dfccc35871d92949767af3b5",
+  "sourceRevision": "86add5e7404c0ed8486c682a081975b7385dd444",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51108053059",
+    "name": "studio-frames-51114817960",
     "retentionDays": 1,
-    "runId": "51108053059"
+    "runId": "51114817960"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "841386270e1601180b5adeef90554c47e0908423",
+  "mainShaAtArchive": "8a643772040744ef38a13acef4074788695b693b",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 17,
+    "plannedSteps": 13,
+    "completedSteps": 13,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 3,
-    "abortedEarly": true
+    "plannedFrames": 0,
+    "capturedFrames": 0,
+    "abortedEarly": false
   },
-  "errors": [
-    "step16:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Failed to publish assets with error: Asset upload 3507509f-14fa-564c-83b8-4951338d9026 failed | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          16
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 14,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "b22215591e906327dfccc35871d92949767af3b5",
+    "sourceRevision": "86add5e7404c0ed8486c682a081975b7385dd444",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -413,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "bestiary_korean_tiger",
+      "name": "motion_sword_thrust",
       "status": "PASS",
       "screenshots": []
     },
@@ -426,8 +413,8 @@
     },
     {
       "step": 3,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "motion_block",
       "status": "PASS",
       "screenshots": []
     },
@@ -440,54 +427,50 @@
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "bestiary_korean_tiger",
-      "status": "PASS",
-      "screenshots": [
-        "bestiary_korean_tiger-0.jpg"
-      ]
-    },
-    {
-      "step": 6,
       "type": "mcp_tool",
-      "name": "bestiary_bengal_tiger",
+      "name": "motion_dodge",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 7,
+      "step": 6,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 7,
+      "type": "mcp_tool",
+      "name": "motion_hit_react",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
+      "type": "mcp_tool",
+      "name": "motion_death",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 10,
-      "type": "capture",
-      "name": "bestiary_bengal_tiger",
-      "status": "PASS",
-      "screenshots": [
-        "bestiary_bengal_tiger-0.jpg"
-      ]
-    },
-    {
       "step": 11,
       "type": "mcp_tool",
-      "name": "bestiary_lion_pride",
+      "name": "motion_musket_fire",
       "status": "PASS",
       "screenshots": []
     },
@@ -497,226 +480,18 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "capture",
-      "name": "bestiary_lion_pride",
-      "status": "PASS",
-      "screenshots": [
-        "bestiary_lion_pride-0.jpg"
-      ]
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "bestiary_wolf_pack_alpha",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "bestiary_wolf_pack_alpha",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "mcp_tool",
-      "name": "bestiary_minotaur",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "bestiary_minotaur",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "mcp_tool",
-      "name": "bestiary_kelpie",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "bestiary_kelpie",
-      "status": "NOT_RUN",
-      "screenshots": []
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "bestiary_bengal_tiger-0.jpg",
-      "sha256": "ecffee0dfa9962963d3367a96d68fba8c4ddcea6a27dadb4015470b5b2c2b622",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51103135029",
-        "name": "bestiary_bengal_tiger-0.jpg",
-        "sha256": "6827590d0217c5a69a1bf25dc3f7e5471f12d5813bec051d0cfa238ed4bbfe61",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51103135029"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51108053059"
-    },
-    {
-      "name": "bestiary_korean_tiger-0.jpg",
-      "sha256": "a7695e0490f80310ed5d4d287be4547a6c8390bd078d1bf8d649e00c3e58b4e0",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51103135029",
-        "name": "bestiary_korean_tiger-0.jpg",
-        "sha256": "d982722a70d5ec246d770fb5eda48f5ef252442c50e475ac6f575e2106c4b333",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51103135029"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51108053059"
-    },
-    {
-      "name": "bestiary_lion_pride-0.jpg",
-      "sha256": "03303287d7216a36791df5fd680a321916bf5652b8a7568d6a9491813fcfd33a",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51103135029",
-        "name": "bestiary_lion_pride-0.jpg",
-        "sha256": "06b236859ba4741a7bcf1ae7f1cb1b7cf36caa39410f0f01c8a54edcaaf54c05",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51103135029"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51108053059"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 3,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "bestiary_bengal_tiger-0.jpg",
-        "bytes": 129558,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "bestiary_korean_tiger-0.jpg",
-        "bytes": 133156,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "bestiary_lion_pride-0.jpg",
-        "bytes": 126580,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51103135029"
+  "previousRunId": null
 }
