@@ -1911,8 +1911,8 @@ end
 -- 등록 소매 원본의 정확한 같은 쪽 팔 관절만 쓴다. 수입된 중간 Bone은
 -- 생략하지 않고 실제 휴식 좌표를 상위 Bone 로컬로 변환한다.
 function Pose.residentSleeveDirection(assetId, bone, endpointName)
-	if assetId ~= 119141427587574 and assetId ~= 123093022773623
-		and assetId ~= 118468524438785 and assetId ~= 106530919132699 then return nil end
+	if assetId ~= 115537929702047 and assetId ~= 135956660875414
+		and assetId ~= 106942666398367 and assetId ~= 90021428758385 then return nil end
 	if not bone or not bone:IsA("Bone") then return nil end
 	local endpoint = Pose.residentNamedBone(bone, endpointName, true)
 	if not endpoint then return nil end
@@ -1953,8 +1953,8 @@ function Pose.residentSectionFit(skin, model, section, registeredId)
 	local foundPair = false
 	-- 등록 원본 소매 4종만 동일 골격이 여러 MeshPart로 나뉜 경우를 검사한다.
 	-- 원본 관절, 직접 연결된 팔꿈치, 공통 골격 위치와 방향이 모두 일치해야 한다.
-	local splitSleeve = arms and (registeredId == 119141427587574 or registeredId == 123093022773623
-		or registeredId == 118468524438785 or registeredId == 106530919132699)
+	local splitSleeve = arms and (registeredId == 115537929702047 or registeredId == 135956660875414
+		or registeredId == 106942666398367 or registeredId == 90021428758385)
 	local splitLeft, splitRight = {}, {}
 	for _, mesh in skin:GetDescendants() do
 		if mesh:IsA("MeshPart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
@@ -2019,8 +2019,8 @@ end
 -- 원본의 좌우 foot 오프셋은 모두 calf 로컬 +Y다. 수입에서 쓰지 않는 foot만
 -- 빠진 경우에 한해, 실제 thigh→calf 방향과도 맞는 동일한 축을 사용한다.
 function Pose.residentPantsRestDirection(assetId, bone, child)
-	local approved = assetId == 107749500660440 or assetId == 120661924560347
-		or assetId == 100287722552216 or assetId == 108485734659615
+	local approved = assetId == 86006838833452 or assetId == 127467200452404
+		or assetId == 121949382915023 or assetId == 101643712741660
 	if not bone or not bone:IsA("Bone") then return nil end
 	-- 등록 바지의 실제 같은 쪽 하위 관절을 사용한다. 중간 Bone이 남은 수입본도
 	-- 실재하는 후손의 월드 휴식 좌표를 상위 Bone 로컬 좌표로 변환한다.
@@ -2286,13 +2286,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		and model:GetAttribute("AppearanceGender") == "male"
 	local sevilleRangerUnderlayers = sevilleAge == "adult"
 		and (profile == "citizen_sailor_male" or profile == "citizen_guard_male")
-	if sevilleRangerUnderlayers and AssetIds["People/male_ranger_legs"] == 100287722552216 then
+	if sevilleRangerUnderlayers and AssetIds["People/male_ranger_legs"] == 121949382915023 then
 		sevilleTrouserAsset, sevilleTrouserMesh = "male_ranger_legs", "Male_Ranger_Legs"
 	elseif sevilleAge == "child" or sevilleAge == "adult" or sevilleAge == "elder" then
 		local gender = model:GetAttribute("AppearanceGender")
-		if gender == "female" and AssetIds["People/female_peasant_legs"] == 120661924560347 then
+		if gender == "female" and AssetIds["People/female_peasant_legs"] == 127467200452404 then
 			sevilleTrouserAsset, sevilleTrouserMesh = "female_peasant_legs", "Female_Peasant_Legs"
-		elseif gender == "male" and (sevilleAge ~= "adult" or sevilleAdultPeasantLayers) and AssetIds["People/male_peasant_legs"] == 107749500660440 then
+		elseif gender == "male" and (sevilleAge ~= "adult" or sevilleAdultPeasantLayers) and AssetIds["People/male_peasant_legs"] == 86006838833452 then
 			sevilleTrouserAsset, sevilleTrouserMesh = "male_peasant_legs", "Male_Peasant_Legs"
 		end
 	end
@@ -2307,18 +2307,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local sevilleElder = sevilleAge == "elder" and profile == "citizen_male"
 		and sevilleTrouserAsset == "male_peasant_legs"
 	local sevillePeasantMale = (sevilleAge == "child" or sevilleElder or sevilleAdultPeasantLayers) and sevilleTrouserAsset == "male_peasant_legs"
-		and AssetIds["People/male_peasant_body"] == 125018174386482
+		and AssetIds["People/male_peasant_body"] == 75601780193947
 	local sevilleMaleShirtAsset, sevilleMaleShirtMesh
 	if sevillePeasantMale then
 		sevilleMaleShirtAsset, sevilleMaleShirtMesh = "male_peasant_body", "Male_Peasant_Body"
-	elseif sevilleRangerUnderlayers and AssetIds["People/male_ranger_body"] == 107082630010381 then
+	elseif sevilleRangerUnderlayers and AssetIds["People/male_ranger_body"] == 123675863341230 then
 		sevilleMaleShirtAsset, sevilleMaleShirtMesh = "male_ranger_body", "Male_Ranger_Body"
 	end
 	local sevilleMaleShirtSlot = sevilleMaleShirtAsset and model:FindFirstChild("R15Asset_" .. sevilleMaleShirtAsset .. "_UpperTorso")
 	local sevilleMaleShirt = sevilleMaleShirtSlot and sevilleMaleShirtMesh
 		and sevilleMaleShirtSlot:FindFirstChild(sevilleMaleShirtMesh, true)
 	local guardPauldron
-	if sevilleFemaleGuard and AssetIds["People/female_ranger_acc_pauldrons"] == 74565794130491 then
+	if sevilleFemaleGuard and AssetIds["People/female_ranger_acc_pauldrons"] == 115835473989473 then
 		local layer = model:FindFirstChild("R15Asset_female_ranger_acc_pauldrons_UpperTorso")
 		guardPauldron = layer and layer:FindFirstChild("Female_Ranger_Acc_Pauldrons", true)
 	end
@@ -2403,8 +2403,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				-- moving trousers for Seville guards and sailors while retaining their original top.
 				if sevilleTorso and name == "female_ranger_legs"
 					and (profile == "citizen_guard_female" or profile == "citizen_sailor_female")
-					and AssetIds["People/female_ranger_legs"] == 108485734659615
-					and AssetIds["People/female_peasant_legs"] == 120661924560347 then
+					and AssetIds["People/female_ranger_legs"] == 101643712741660
+					and AssetIds["People/female_peasant_legs"] == 127467200452404 then
 					local basicLegs = peopleNow and peopleNow:FindFirstChild("female_peasant_legs")
 					if residentWearableReady(basicLegs) then
 						name = "female_peasant_legs"
@@ -3367,7 +3367,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				local headFrame = target.CFrame
 				-- This registered bonnet imports with its face frill and ties pointing back.
 				-- Turn the entire fit around the measured head, not around the mesh center.
-				local sevilleBonnet = sevilleTorso and assetName == "acc_europe_bonnet" and registeredId == 91633656701305
+				local sevilleBonnet = sevilleTorso and assetName == "acc_europe_bonnet" and registeredId == 107589133870104
 				if sevilleBonnet then headFrame *= CFrame.Angles(0, math.pi, 0) end
 				skin:PivotTo(headFrame * CFrame.new(offset) * bounds:ToObjectSpace(skin:GetPivot()))
 				if sevilleBonnet and cultureHair == "hair_iberia_female" then Pose.fitSevilleBonnetRear(skin, target) end
@@ -3378,7 +3378,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				-- This exact approved boot is a rigid overlay. Scale as before, but do not bake
 				-- the live calf/foot bend into its weld when the asset finishes loading.
 				local mountFrame = if citizenResident and foot and boot and assetName == "outfit_boot"
-					and registeredId == 93879118002611 and not skin:FindFirstChildWhichIsA("Bone", true)
+					and registeredId == 82255834666847 and not skin:FindFirstChildWhichIsA("Bone", true)
 					then Pose.residentBootRestLegFrame(target, foot) else target.CFrame
 				skin:PivotTo((mountFrame * CFrame.new(target.Size.X * (spec[7] or 0),
 					target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
@@ -3448,7 +3448,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				skin:SetAttribute("NpcFaceClearanceShift", shiftZ)
 				-- Keep both original Iberian hair meshes, but point the rear loop away from the face.
 				if sevilleTorso and model:GetAttribute("Age") == "child" and not regionalHeadwear
-					and assetName == "hair_iberia_female" and registeredId == 132316894346623 then
+					and assetName == "hair_iberia_female" and registeredId == 76274452894186 then
 					local fiber = skin:FindFirstChild("hair_fiber_0_hair_iberia_female", true)
 					local trim = skin:FindFirstChild("hair_trim_1_hair_iberia_female", true)
 					if fiber and fiber:IsA("MeshPart") and fiber.MeshId ~= ""
@@ -3902,9 +3902,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				-- These verified resident profiles use two registered vest models.
 				local tuckSevilleLinen = (sevilleAge == "adult" or (sevilleAge == "elder" and (profile == "citizen_official_female" or profile == "citizen_female"))) and (
 					((profile == "citizen_male" or profile == "citizen_artisan_male" or profile == "citizen_official_male" or profile == "citizen_guard_male")
-						and assetName == "outfit_iberia_vest_male" and registeredId == 76175992588279)
+						and assetName == "outfit_iberia_vest_male" and registeredId == 131285318579808)
 					or ((profile == "citizen_female" or profile == "citizen_official_female")
-						and assetName == "outfit_iberia_vest_female" and registeredId == 90708610127473))
+						and assetName == "outfit_iberia_vest_female" and registeredId == 102379180170627))
 				if tuckSevilleLinen
 					and part:IsA("MeshPart") and part.Name == "Undyed linen"
 					and part.MeshId ~= "" and not part:FindFirstChildWhichIsA("Bone", true) then
@@ -4261,15 +4261,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	if sevilleFemaleGuard then
 		sevilleUnderlayer = model:FindFirstChild("R15Asset_" .. sevilleFemaleShirtAsset .. "_UpperTorso")
 		sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild(sevilleFemaleShirtName, true)
-		if AssetIds["People/female_ranger_acc_pauldrons"] == 74565794130491 then
+		if AssetIds["People/female_ranger_acc_pauldrons"] == 115835473989473 then
 			local layer = model:FindFirstChild("R15Asset_female_ranger_acc_pauldrons_UpperTorso")
 			guardPauldron = layer and layer:FindFirstChild("Female_Ranger_Acc_Pauldrons", true)
 		end
 	end
 	-- Never hide torso/shirt until all four real sleeve surfaces and all registered vest pieces are visible.
 	if sevilleTorso and sevilleTorso:IsA("BasePart") and sevilleShirt and sevilleShirt:IsA("MeshPart")
-		and AssetIds["People/outfit_iberia_vest_female"] == 90708610127473
-		and AssetIds["People/" .. sevilleFemaleShirtAsset] == (if sevilleFemaleSailor or sevilleFemaleGuard then 92796913415554 else 75668482035149) then
+		and AssetIds["People/outfit_iberia_vest_female"] == 102379180170627
+		and AssetIds["People/" .. sevilleFemaleShirtAsset] == (if sevilleFemaleSailor or sevilleFemaleGuard then 137849786252932 else 128381207360461) then
 		local vest = model:FindFirstChild("R15Asset_outfit_iberia_vest_female_UpperTorso")
 		local cleanVest = vest ~= nil
 		for _, limbName in { "LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm" } do
@@ -4304,7 +4304,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	-- The exact elder, worker and official layers yield only when all sleeves and the original vest are attached.
 	if sevilleMaleShirtAsset and sevilleMaleShirtMesh and sevilleTorso and sevilleTorso:IsA("BasePart")
 		and sevilleTorso.Transparency < 0.95 and sevilleTorso.LocalTransparencyModifier < 0.95
-		and AssetIds["People/outfit_iberia_vest_male"] == 76175992588279 then
+		and AssetIds["People/outfit_iberia_vest_male"] == 131285318579808 then
 		local layer = model:FindFirstChild("R15Asset_" .. sevilleMaleShirtAsset .. "_UpperTorso")
 		local shirt = layer and layer:FindFirstChild(sevilleMaleShirtMesh, true)
 		local vest = model:FindFirstChild("R15Asset_outfit_iberia_vest_male_UpperTorso")

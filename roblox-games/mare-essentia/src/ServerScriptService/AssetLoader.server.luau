@@ -780,10 +780,10 @@ for _ = 1, 12 do
 					model.Name = item.name
 					-- This exact registrar-approved model uses native skinned pieces and Motor6Ds,
 					-- not an accessory cage. Keep the authored graph on the existing asset shelf.
-					local nativeEdo = item.key == "People/captain_source_edo_m" and item.id == 114182035150475
-						or (item.key == "People/captain_source_edo_f" and item.id == 74602038251488)
+					local nativeEdo = item.key == "People/captain_source_edo_m" and item.id == 96078910943217
+						or (item.key == "People/captain_source_edo_f" and item.id == 107014054196501)
 					local nativeSevilleSoft = item.key == "People/captain_source_spain_v37_soft_motion"
-						and item.id == 109728262550467
+						and item.id == 84348617394471
 					if item.kind == "People" and not nativeEdo and not nativeSevilleSoft then
 						-- 동일 등록번호의 실제 원본에 부착점·케이지가 있을 때만 공용 착용 구조로 정규화한다.
 						-- 기존 Model 선반 이름은 유지해 주민/선장/몬스터가 같은 원본을 참조한다.
@@ -807,8 +807,8 @@ for _ = 1, 12 do
 					end
 					-- Stamp the exact successful platform load for the server-only Stockholm staging candidate.
 					-- A matching shelf name alone is not proof that this registered model was loaded.
-					if (item.key == "Animals/am_moose" and item.id == 120974461884533)
-						or (item.key == "Terrain/field_stockholm_woods" and item.id == 140008174830480) then
+					if (item.key == "Animals/am_moose" and item.id == 117711360330044)
+						or (item.key == "Terrain/field_stockholm_woods" and item.id == 86609262322778) then
 						model:SetAttribute("MareStockholmHuntAssetKey", item.key)
 						model:SetAttribute("MareStockholmHuntAssetId", item.id)
 					end

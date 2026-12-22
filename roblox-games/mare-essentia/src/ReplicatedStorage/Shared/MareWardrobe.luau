@@ -134,7 +134,7 @@ local roomFields = {hair = "roomHair", beard = "roomBeard", sharedAccessory = "r
 Wardrobe.SevilleBaseStyle = "seville_regional_default"
 Wardrobe.SevilleDoublet = {
 	key = "seville_soft_doublet", source = "captain_source_spain_v37_soft_motion",
-	asset = 109728262550467, name = "세비야 더블릿",
+	asset = 84348617394471, name = "세비야 더블릿",
 }
 function Wardrobe.roomField(category)
 	return roomFields[category]
@@ -166,9 +166,9 @@ end
 -- Fit only these catalog entries. Dimensions and the crown/forehead rules follow the resident fits.
 local roomFit = {
 	-- Existing Iberian fits, now selected independently of the portrait.
-	hair_mustache = {.58,.18,.19,0,.06,-.438,"beard",75727312883022,"119623211582055",{57,38,27}},
-	hair_goatee = {.43,.32,.22,0,-.135,-.48,"beard",129933152719914,"128111933571340",{57,38,27}},
-	hair_beard_long = {.68,.43,.28,0,.02,-.375,"beard",130955439204554,"126684571945710",{123,110,95}},
+	hair_mustache = {.58,.18,.19,0,.06,-.438,"beard",108126121591146,"119623211582055",{57,38,27}},
+	hair_goatee = {.43,.32,.22,0,-.135,-.48,"beard",86171278095380,"128111933571340",{57,38,27}},
+	hair_beard_long = {.68,.43,.28,0,.02,-.375,"beard",117479994548980,"126684571945710",{123,110,95}},
 	hair_simpleparted = {1.15, 1.42, 1.18, 0, 0.65, 0, "short"},
 	hair_low_bun = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun", back = true},
 	hair_sailor_ponytail = {1.15, 2.20, 1.18, 0, 0.67, 0, "long", back = true},
