@@ -90,6 +90,31 @@ def base_numbers(blender, species, tmp):
     return json.loads(line[6:]) if line else {}
 
 
+def transfer_from(tuned, species, plan, base, keys):
+    """같은 몸 구조(plan)에서 점수가 오른 종 가운데 원래 수치가 가장 비슷한 종의 상대 변화를 빌려 온다."""
+    best, dist = None, 0.35   # 평균 상대 차이 35% 넘으면 비슷하지 않다고 본다
+    for other, row in tuned.items():
+        if other == species or row.get("plan") != plan or not row.get("params") or not row.get("base"):
+            continue
+        hist = row.get("history") or []
+        if not hist or hist[-1].get("after", 0) <= hist[0].get("before", 0):
+            continue
+        shared = [k for k in keys if row["base"].get(k)]
+        if len(shared) < 3:
+            continue
+        d = sum(abs(base[k] - row["base"][k]) / abs(row["base"][k]) for k in shared) / len(shared)
+        if d < dist:
+            best, dist = row, d
+    if not best:
+        return None
+    out = {}
+    for k, v in best["params"].items():
+        if k in keys and best["base"].get(k):
+            r = min(max(v / best["base"][k], 1 - STEP_LIMIT), 1 + STEP_LIMIT)
+            out[k] = round(base[k] * r, 4)
+    return out or None
+
+
 def tune_buildings(a):
     """문화권(group)별 지붕 경사·처마 길이·들림을 세 종류 건물 평균 픽셀 점수로 조정한다(AI 없음, 같은 가드)."""
     tuned = json.loads(TUNED_BUILDING.read_text()) if TUNED_BUILDING.exists() else {}
@@ -156,8 +181,18 @@ def tune_buildings(a):
                 avg = sum(x["score"] for x in res) / len(res)
                 if (avg >= best_score + MIN_GAIN and all(x.get("darkening", 0) < 0.15 and x.get("detailDrop", 0) < 0.08 for x in res)):
                     best_score, best_params, best_pngs = round(avg, 1), trial, tp
+            culture = None
+            if a.gemini and vibe_gemini and vibe_gemini.available() and best_params != current:
+                # [문화 정체성 확인] 바뀐 안이 원래보다 그 문화권 건축으로 덜 읽히면(0.5점 넘게 하락) 되돌린다.
+                c0 = vibe_gemini.review_culture(str(pngs[0]), group)
+                c1 = vibe_gemini.review_culture(str(best_pngs[0]), group)
+                culture = {"before": (c0 or {}).get("score"), "after": (c1 or {}).get("score"), "issues": (c1 or {}).get("issues", [])}
+                if c0 and c1 and c1["score"] < c0["score"] - 0.5:
+                    best_score, best_params = start, current
+                    culture["reverted"] = True
             prev = tuned.get(group, {})
             tuned[group] = {"params": best_params, "score": best_score, "round": prev.get("round", 0) + 1,
+                            "culture": culture or prev.get("culture"),
                             "samples": list(BUILDING_SAMPLES),
                             "history": (prev.get("history", []) + [{"before": start, "after": best_score}])[-10:]}
             summary.append({"generator": "building", "group": group, "before": start, "after": best_score,
@@ -203,26 +238,43 @@ def main():
             best_score, best_params, best_png = best["score"], current, png
             keys = [k for k in KEYS[plan_of(species)] if k in base and base[k]]
             rng = random.Random(f"{species}:{tuned.get(species, {}).get('round', 0)}")
+            # [실패 기억] 지난 회차에 점수를 못 올린 (수치, 방향)은 반대 방향으로 시도한다.
+            tabu = {(x[0], x[1]) for x in tuned.get(species, {}).get("tabu", [])}
+            failed = []
+            # [비슷한 종 전이] 아직 튜닝 안 된 종은 같은 몸 구조에서 점수가 오른 종의 상대 변화(비율)를 첫 시도로 쓴다.
+            donor = None if current else transfer_from(tuned, species, plan_of(species), base, keys)
             identity = rep.get("scientific") or species
             gem0 = vibe_gemini.review_creature(str(png), identity, keys) if (a.gemini and vibe_gemini) else None
             hints = {h["key"]: (1 if h["direction"] == "up" else -1) for h in (gem0 or {}).get("suggest", [])}
             for t in range(a.trials):
                 trial = dict(best_params)
+                if t == 0 and donor:
+                    picks, trial = [], {**trial, **donor}
                 # 첫 시도들은 Gemini가 짚은 방향부터(있으면), 나머지는 무작위 탐색
-                picks = list(hints)[: 2 + (t % 2)] if hints and t < 2 else rng.sample(keys, k=min(len(keys), 2 + (t % 2)))
+                elif hints and t < 2:
+                    picks = list(hints)[: 2 + (t % 2)]
+                else:
+                    picks = rng.sample(keys, k=min(len(keys), 2 + (t % 2)))
+                signs = {}
                 for k in picks:
                     cur = trial.get(k, base[k])
                     sign = hints.get(k) if (hints and t < 2) else rng.choice((-1, 1))
+                    if (k, sign) in tabu:
+                        sign = -sign
+                    signs[k] = sign
                     val = cur * (1 + sign * rng.uniform(0.06, 0.15))
                     lo, hi = base[k] * (1 - STEP_LIMIT), base[k] * (1 + STEP_LIMIT)
                     trial[k] = round(min(max(val, min(lo, hi)), max(lo, hi)), 4)
                 rep, tpng = render(a.blender, species, td / f"t{t}", trial)
                 if not rep or rep.get("problems") or not tpng.exists():
+                    failed += [[k, v] for k, v in signs.items()]
                     continue
                 res = score(tpng, best_png)
                 if (res and not res.get("empty") and res["score"] >= best_score + MIN_GAIN
                         and res.get("darkening", 0) < 0.15 and res.get("detailDrop", 0) < 0.08):
                     best_score, best_params, best_png = res["score"], trial, tpng
+                else:
+                    failed += [[k, v] for k, v in signs.items()]
             prev = tuned.get(species, {})
             gem1 = None
             if gem0 and best_params != current:   # 바뀐 안을 Gemini 인식 점수로 한 번 더 확인(떨어지면 되돌림)
@@ -231,6 +283,8 @@ def main():
                     best_score, best_params = best["score"], current
             gain = round(best_score - best["score"], 1)
             tuned[species] = {"params": best_params, "score": best_score, "round": prev.get("round", 0) + 1,
+                              "plan": plan_of(species), "base": {k: base[k] for k in keys},
+                              "tabu": (prev.get("tabu", []) + failed)[-12:], "donor": donor and sorted(donor),
                               "gemini": {"before": (gem0 or {}).get("score"), "after": (gem1 or gem0 or {}).get("score"),
                                          "issues": (gem1 or gem0 or {}).get("issues", [])} if gem0 else prev.get("gemini"),
                               "history": (prev.get("history", []) + [{"before": best["score"], "after": best_score}])[-10:]}

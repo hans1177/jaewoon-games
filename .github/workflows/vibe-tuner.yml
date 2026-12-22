@@ -79,7 +79,7 @@ jobs:
           python3 tools/vibe_tuner.py --blender "$VIBE_BLENDER_BINARY" "${sel[@]}" --trials "${{ inputs.trials || '6' }}" --gemini | tee -a "$GITHUB_STEP_SUMMARY"
           # 건물: 문화권 6개 중 2개씩 날짜 순환(지붕 경사·처마). 종을 지정한 수동 실행에서는 건너뛴다.
           if [[ -z "$sp" ]]; then
-            python3 tools/vibe_tuner.py --generator building --blender "$VIBE_BLENDER_BINARY" --auto 2 --trials 4 | tee -a "$GITHUB_STEP_SUMMARY" || echo "VIBE_TUNER_BUILDING_FAILED"
+            python3 tools/vibe_tuner.py --generator building --blender "$VIBE_BLENDER_BINARY" --auto 2 --trials 4 --gemini | tee -a "$GITHUB_STEP_SUMMARY" || echo "VIBE_TUNER_BUILDING_FAILED"
           fi
       - name: App token
         id: app
