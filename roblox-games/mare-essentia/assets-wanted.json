@@ -5985,22 +5985,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "a8838e1b34cb9ef653355c56d4b084ef3a3987581c21bbc73e94c9eac925e4bf",
+       "sha256": "f86000ff65dc40348120344cd3a40fae8c33529f11809030442dc88f2c334f0a",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "96e3d4d8faeef759251748766ec919bb07de8ba06a019be028267eeac0981e7f",
+       "sha256": "7c08ca4f67ba1522f1c11a7048fe01469339dc38ba980eb8a522d44695e3e89a",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "41e824b3e48f8204da52d86820a1803f862ff5494e3ffdbfbc46c4db0c6bbbac",
+       "sha256": "f7d4756b331fe0b59d377a1b574158d58dc729bfc844ad958b710990631436ad",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "50984217744",
+     "runId": "50986774289",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6011,7 +6011,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "50984217744",
+     "runId": "50986774289",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6047,44 +6047,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "f86000ff65dc40348120344cd3a40fae8c33529f11809030442dc88f2c334f0a",
-       "bytes": 285114
-      },
-      {
-       "name": "rear.png",
-       "sha256": "7c08ca4f67ba1522f1c11a7048fe01469339dc38ba980eb8a522d44695e3e89a",
-       "bytes": 274928
-      },
-      {
-       "name": "side.png",
-       "sha256": "f7d4756b331fe0b59d377a1b574158d58dc729bfc844ad958b710990631436ad",
-       "bytes": 277258
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -6195,7 +6158,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -120067,8 +120030,8 @@
    "siteCount": 593,
    "questBriefCount": 37,
    "planned": 674,
-   "registeredModelRights": 153,
-   "heldUnverified": 53,
+   "registeredModelRights": 177,
+   "heldUnverified": 29,
    "missingOriginal": 468,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
@@ -120943,9 +120906,9 @@
     {
      "siteId": "antwerp_flax",
      "assetKey": "Terrain/field_antwerp_flax",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "antwerp_flax_fields",
@@ -121265,30 +121228,30 @@
     {
      "siteId": "auto_geography_bergen_low",
      "assetKey": "Terrain/field_auto_geography_bergen_low",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_geography_genoa_low",
      "assetKey": "Terrain/field_auto_geography_genoa_low",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_geography_hamburg_low",
      "assetKey": "Terrain/field_auto_geography_hamburg_low",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_geography_lisbon_low",
      "assetKey": "Terrain/field_auto_geography_lisbon_low",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_geography_london_low",
@@ -121301,9 +121264,9 @@
     {
      "siteId": "auto_geography_stockholm_low",
      "assetKey": "Terrain/field_auto_geography_stockholm_low",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_goods_amsterdam_low",
@@ -121511,16 +121474,16 @@
     {
      "siteId": "auto_lostland_astheria_shore",
      "assetKey": "Terrain/field_auto_lostland_astheria_shore",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_lostland_blessed_isles",
      "assetKey": "Terrain/field_auto_lostland_blessed_isles",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_lostland_cibola",
@@ -121539,9 +121502,9 @@
     {
      "siteId": "auto_lostland_hy_brasil",
      "assetKey": "Terrain/field_auto_lostland_hy_brasil",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_lostland_hyperborea",
@@ -121693,9 +121656,9 @@
     {
      "siteId": "auto_mystery_lost_antillia",
      "assetKey": "Terrain/field_auto_mystery_lost_antillia",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "auto_mystery_lost_edge_dragons",
@@ -122498,23 +122461,23 @@
     {
      "siteId": "bergen_kelp_coast",
      "assetKey": "Terrain/field_bergen_kelp_coast",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "bergen_maelstrom",
      "assetKey": "Terrain/field_bergen_maelstrom",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "bergen_whale",
      "assetKey": "Terrain/field_bergen_whale",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "bergen_whale_station",
@@ -122779,16 +122742,16 @@
     {
      "siteId": "copenhagen_birch",
      "assetKey": "Terrain/field_copenhagen_birch",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "copenhagen_eider_isle",
      "assetKey": "Terrain/field_copenhagen_eider_isle",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "copenhagen_observatory",
@@ -122807,9 +122770,9 @@
     {
      "siteId": "copenhagen_sound",
      "assetKey": "Terrain/field_copenhagen_sound",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "coral_banks",
@@ -122919,16 +122882,16 @@
     {
      "siteId": "edinburgh_heather",
      "assetKey": "Terrain/field_edinburgh_heather",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "edinburgh_highlands",
      "assetKey": "Terrain/field_edinburgh_highlands",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "edinburgh_hospital",
@@ -122940,9 +122903,9 @@
     {
      "siteId": "edinburgh_legend",
      "assetKey": "Terrain/field_edinburgh_legend",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "edo_castle",
@@ -123158,9 +123121,9 @@
     {
      "siteId": "hamburg_estuary",
      "assetKey": "Terrain/field_hamburg_estuary",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "hamburg_hansa_hall",
@@ -123172,9 +123135,9 @@
     {
      "siteId": "hamburg_hops_farm",
      "assetKey": "Terrain/field_hamburg_hops_farm",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "hamburg_lab",
@@ -124036,9 +123999,9 @@
     {
      "siteId": "plymouth_sound",
      "assetKey": "Terrain/field_plymouth_sound",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "plymouth_tin",
@@ -124191,9 +124154,9 @@
     {
      "siteId": "rotterdam_dike",
      "assetKey": "Terrain/field_rotterdam_dike",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "rouen_cathedral",
@@ -124387,9 +124350,9 @@
     {
      "siteId": "stockholm_runes",
      "assetKey": "Terrain/field_stockholm_runes",
-     "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+     "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
      "nativeRuntimeVerified": false,
-     "state": "HELD_UNVERIFIED"
+     "state": "REGISTERED_MODEL_RIGHTS"
     },
     {
      "siteId": "stockholm_skerries",
@@ -125198,15 +125161,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "50966649550",
-   "sourceRevision": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -131570,7 +131525,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
