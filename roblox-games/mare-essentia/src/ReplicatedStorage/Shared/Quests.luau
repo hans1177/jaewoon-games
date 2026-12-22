@@ -958,6 +958,8 @@ table.insert(Quests, { id="q_side_gothenburg_lantern_3", name="낮에 다시 보
 for _, quest in require(script.Parent.TavernKitchenQuests) do table.insert(Quests, quest :: Quest) end
 local PortugalFishery = require(script.Parent.PortugalFisheryQuests)
 for _, quest in PortugalFishery.Quests do table.insert(Quests, quest :: Quest) end
+-- [생활 콘텐츠 퀘스트] 직접 사냥·잡기·수확·제작으로만 진행되는 줄기(LifeQuests).
+for _, quest in require(script.Parent.LifeQuests).Quests do table.insert(Quests, quest :: any) end
 
 local ById: { [string]: Quest } = {}
 for _, q in Quests do
