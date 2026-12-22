@@ -295,9 +295,13 @@ const blocked = policy.livingMotionVisualQualityContract?.assetAdaptation?.conte
 const blockedIds = new Set(blocked.flatMap(b => b.assetIds || []).map(String));
 const blockedPaths = new Set(blocked.flatMap(b => b.sourcePaths || []));
 const group = opt('group'), category = opt('category'), limit = Number(opt('limit', '50'));
-// [카드 원화 보류 2026-12-22 오너] 카드배틀 원화(CardArt)는 새 계정에 지금 올리지 않는다. 나중에 --group CardArt 로 직접 지정할 때만 올린다.
+// [카드 원화 보류 2026-12-22 오너] 카드배틀 원화(CardArt)는 새 계정에 지금 올리지 않는다(사냥·조업·농사·공방 구현 먼저). 나중에 --group CardArt 로 직접 지정할 때만 올린다.
+// 단, 기존 지식카드(docs/knowledge_card_reconciliation.tsv 의 card_id, 943장)의 도감 원화는 지금 올린다.
 const holdCardArt = group !== 'CardArt';
-const rows = ledger.filter(r => !SKIP.has(r.key) && !(holdCardArt && r.group === 'CardArt') && !blockedIds.has(String(r.oldAssetId)) && !blockedPaths.has(r.source)
+const knowledgeIds = new Set((await fs.readFile(path.join(GAME, 'docs/knowledge_card_reconciliation.tsv'), 'utf8').catch(() => ''))
+  .split('\n').slice(1).map(line => line.split('\t')[0]).filter(Boolean));
+const heldCard = r => holdCardArt && r.group === 'CardArt' && !knowledgeIds.has(r.key.slice('CardArt/'.length));
+const rows = ledger.filter(r => !SKIP.has(r.key) && !heldCard(r) && !blockedIds.has(String(r.oldAssetId)) && !blockedPaths.has(r.source)
   && ['REUPLOAD', 'CHECK_RUNTIME', 'KEEP_PUBLIC'].includes(r.action) && (!group || r.group === group)
   && (!category || r.category === category) && !['DONE', 'GRANTED'].includes(state.assets[r.key]?.status)).slice(0, limit);
 const creator = await creatorId();
