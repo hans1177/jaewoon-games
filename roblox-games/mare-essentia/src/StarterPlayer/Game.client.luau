@@ -13223,8 +13223,7 @@ function H.addWorkshopNotice(section)
 	local quest = workshop and workshop.quest
 	local research = workshop and workshop.initialResearch
 	if not quest or not research or not view.player then return end
-	if section == "scholar" and view.player.portId == "amsterdam" and workshop.dairyResearch
-		and (quest.stage~="clue" or research.portId~="amsterdam") then
+	if section == "scholar" and view.player.portId == "amsterdam" and workshop.dairyResearch and not research.sourceSiteId then
 		local dairy=workshop.dairyResearch
 		add(function()
 			local buttons={}
@@ -13246,6 +13245,27 @@ function H.addWorkshopNotice(section)
 			end
 			return mkRow(content,"암스테르담 유가공 연구",text,buttons,104)
 		end)
+	end
+	if section=="scholar" and research.sourceSiteId and research.portId==view.player.portId and not research.verifiedHere then
+		add(function()
+			local buttons={}
+			if research.sourceReady then
+				local op=if research.studiedHere then "ReportKnowledge" else "StudyKnowledgeCard"
+				table.insert(buttons,{text=if research.studiedHere then "현지 연구 보고" else "현지 가공 연구",color=COLORS.blue,onClick=function()
+					call(op,if research.studiedHere then {scholarId="port_report",cardId=research.cardId} else {cardId=research.cardId})
+				end})
+			else
+				for _, site in view.sites or {} do
+					if site.id==research.sourceSiteId and site.portId==view.player.portId then
+						table.insert(buttons,{text="현지 자료 조사",color=COLORS.blue,onClick=function()
+							H.goAdvice("explore",{siteId=site.id,portId=site.portId})
+						end});break
+					end
+				end
+			end
+			return mkRow(content,"현지 가공 연구",if research.sourceReady then "지정 서재에서 실제 연구와 보고를 진행하세요." else "원료에 관한 현지 자료를 먼저 조사하세요.",buttons,96)
+		end)
+		if quest.stage=="clue" then return end
 	end
 	if quest.stage == "licensed" then H.addWorkshopRecipeCatalog(section, workshop); return end
 	local here = view.player.portId

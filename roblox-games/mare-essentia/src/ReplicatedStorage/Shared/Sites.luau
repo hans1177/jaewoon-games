@@ -17,6 +17,10 @@ export type Site = {
 }
 
 local Sites: { Site } = {
+	{ id="auto_goods_rouen_workshop",name="루앙 시장의 생선 염장 자료 조사",portId="rouen",minLevel=1,days=1,pool={"good_salt_trade"} },
+	{ id="auto_goods_stockholm_workshop",name="스톡홀름 시장의 모피 가공 자료 조사",portId="stockholm",minLevel=1,days=1,pool={"good_fur"} },
+	{ id="auto_goods_veracruz_workshop",name="베라크루스 시장의 카카오 선별 자료 조사",portId="veracruz",minLevel=1,days=1,pool={"good_cocoa"} },
+	{ id="auto_goods_havana_workshop",name="아바나 시장의 목재 공예 자료 조사",portId="havana",minLevel=1,days=1,pool={"bot_mahogany"} },
 	{ id = "london_fields", name = "런던 근교 들판", portId = "london", minLevel = 1, days = 1, pool = { "bot_oak", "bot_foxglove", "min_chalk" } },
 	{ id = "salisbury_plain", name = "솔즈베리 평원", portId = "london", minLevel = 3, days = 3, pool = { "site_stonehenge" } },
 	{ id = "royal_archive", name = "왕립학회 기록 보관소", portId = "london", minLevel = 4, days = 2, fromYear = 1660, pool = { "phy_papin_digester", "phy_savery_pump", "phy_newcomen_engine" } },
@@ -235,7 +239,7 @@ local Sites: { Site } = {
 	{ id = "auto_art_venice_high", name = "베네치아 공방과 화랑 방문 비밀 기록", portId = "venice", minLevel = 4, days = 3, pool = { "art_masterpiece" } },
 	{ id = "auto_goods_lisbon_low", name = "리스본 시장 조사", portId = "lisbon", minLevel = 1, days = 1, pool = { "good_pepper" } },
 	{ id = "auto_goods_amsterdam_low", name = "암스테르담 시장 조사", portId = "amsterdam", minLevel = 1, days = 1, pool = { "good_cinnamon", "good_cheese" } },
-	{ id = "auto_goods_seville_low", name = "세비야 시장 조사", portId = "seville", minLevel = 1, days = 1, pool = { "good_sugar" } },
+	{ id = "auto_goods_seville_low", name = "세비야 시장 조사", portId = "seville", minLevel = 1, days = 1, pool = { "good_sugar", "good_pepper" } },
 	{ id = "auto_goods_amsterdam_mid", name = "암스테르담 시장 조사 심층 조사", portId = "amsterdam", minLevel = 3, days = 2, pool = { "good_tea", "good_porcelain" } },
 	{ id = "auto_goods_venice_low", name = "베네치아 시장 조사", portId = "venice", minLevel = 1, days = 1, pool = { "good_coffee" } },
 	{ id = "auto_goods_seville_mid", name = "세비야 시장 조사 심층 조사", portId = "seville", minLevel = 3, days = 2, pool = { "good_cocoa" } },
@@ -346,7 +350,7 @@ local Sites: { Site } = {
 	{ id = "valletta_bastions", name = "발레타 성채", portId = "valletta", minLevel = 2, days = 1, pool = { "site_edinburgh_castle", "zoo_lobster" } },
 	{ id = "ragusa_walls", name = "라구사 성벽", portId = "ragusa", minLevel = 2, days = 1, pool = { "site_copenhagen_castle", "geo_skerries" } },
 	{ id = "athens_acropolis", name = "아크로폴리스", portId = "athens", minLevel = 3, days = 2, pool = { "relic_ogham_stone", "min_chalk", "relic_astrolabe" } },
-	{ id = "istanbul_bazaar", name = "이스탄불 대시장", portId = "istanbul", minLevel = 2, days = 1, pool = { "relic_amber_room", "relic_pewter_plate" } },
+	{ id = "istanbul_bazaar", name = "이스탄불 대시장", portId = "istanbul", minLevel = 2, days = 1, pool = { "relic_amber_room", "relic_pewter_plate", "site_spice_market" } },
 	{ id = "istanbul_bosphorus", name = "보스포루스 해협", portId = "istanbul", minLevel = 3, days = 2, pool = { "geo_estuary", "zoo_orca", "relic_astrolabe" } },
 	{ id = "alexandria_library", name = "알렉산드리아 옛 도서관터", portId = "alexandria", minLevel = 4, days = 3, pool = { "relic_astrolabe", "relic_rune_stone", "min_granite" } },
 	{ id = "alexandria_pharos", name = "파로스 등대 터", portId = "alexandria", minLevel = 3, days = 2, pool = { "site_gdansk_crane", "min_chalk" } },

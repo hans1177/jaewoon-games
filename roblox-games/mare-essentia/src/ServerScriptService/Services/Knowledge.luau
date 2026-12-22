@@ -134,13 +134,13 @@ return function(D, S)
 			return false,"이 지식은 아직 보고할 수 없어요"
 		end
 		if exact and WorkshopResearchProof.isOptional(exact.id) then
-			if not general then return false, "암스테르담 서재의 유가공 연구 안내에서 직접 보고해 주세요." end
+			if not general then return false, "지정 현지 서재의 가공 연구 안내에서 직접 보고해 주세요." end
 			state.reported[exact.id] = true
 			if not WorkshopResearchProof.onReport(D, S, state, exact.id) then
 				state.reported[exact.id] = nil
-				return false, "현지의 유가공 연구 보고를 기록하지 못했어요."
+				return false, "현지의 가공 연구 보고를 기록하지 못했어요."
 			end
-			return true, "암스테르담 서재에 유가공 기록을 보고했어요. 같은 항구 공방에서 기존 치즈 가공법에 사용할 수 있어요."
+			return true, "현지 서재의 가공 연구를 보고했어요. 같은 항구 공방에서 지정된 원료와 가공법에 사용할 수 있어요."
 		end
 		if not general and #discs == 0 then
 			return false, "이 학자는 보고를 받지 않아요"

@@ -69,9 +69,24 @@ local FARM = {
 	malabar={port="cochin",plot="cochin_rice",label="쌀"},
 }
 local WORKSHOP = {
-	england={port="london",recipe="farm_wool_cloth",input="wool",output="p_cloth_wool"},
-	netherlands={port="amsterdam",recipe="farm_milk_cheese",input="milk",output="cheese"},
-	china={port="canton",recipe="r_tea_cure",input="tea",output="p_tea_cure"},
+	london={port="london",recipe="farm_wool_cloth",input="wool",output="p_cloth_wool"},
+	amsterdam={port="amsterdam",recipe="farm_milk_cheese",input="milk",output="cheese"},
+	canton={port="canton",recipe="r_tea_cure",input="tea",output="p_tea_cure"},
+	rouen={port="rouen",recipe="r_fish_cure",input="fish",output="p_fish_cure",extra="salt"},
+	copenhagen={port="copenhagen",recipe="r_amber_craft",input="amber",output="p_amber_craft"},
+	gothenburg={port="gothenburg",recipe="r_fish_cure",input="fish",output="p_fish_cure",extra="salt"},
+	stockholm={port="stockholm",recipe="r_fur_goods",input="fur",output="p_fur_goods"},
+	venice={port="venice",recipe="r_fine_glass",input="glass",output="p_fine_glass"},
+	istanbul={port="istanbul",recipe="r_spice_blend",input="saffron",output="p_spice_blend"},
+	zanzibar={port="zanzibar",recipe="r_spice_blend",input="cloves",output="p_spice_blend"},
+	calicut={port="calicut",recipe="r_spice_blend",input="pepper",output="p_spice_blend"},
+	nagasaki={port="nagasaki",recipe="r_silver_coin",input="silver",output="p_silver_coin"},
+	osaka={port="osaka",recipe="r_sake",input="rice",output="p_sake"},
+	busan={port="busan",recipe="r_ginseng_medicine",input="ginseng",output="p_ginseng_medicine"},
+	veracruz={port="veracruz",recipe="r_tea_cure",input="cocoa",output="p_tea_cure"},
+	havana={port="havana",recipe="r_fine_wood",input="mahogany",output="p_fine_wood"},
+	seville={port="seville",recipe="r_spice_blend",input="pepper",output="p_spice_blend"},
+	lisbon={port="lisbon",recipe="r_spice_blend",input="pepper",output="p_spice_blend"},
 }
 local function farmDone(state,plot)
 	if state._farmOperatorInvalid then return false end
@@ -85,7 +100,7 @@ local function workshopDone(state,def)
 	if state._workshopOperatorInvalid or type(ledger)~="table" then return false end
 	local proof=ledger.production and ledger.production[def.port]
 	if type(proof)=="table" and proof.recipeId==def.recipe and proof.input==def.input and proof.output==def.output
-		and int(proof.units,1,5) and type(proof.operationId)=="string" then return true end
+		and proof.extra==def.extra and int(proof.units,1,5) and type(proof.operationId)=="string" then return true end
 	return def.port=="london" and ledger.stage=="licensed" and ledger.ports and ledger.ports.london==true
 end
 local function kitchenAvailable(S,port)
@@ -153,12 +168,14 @@ function M.view(D,S,state)
 	local activity=def.activity
 	local country=state.nationId
 	local farm=FARM[country]
-	local workshop=WORKSHOP[country]
+	local workshop=WORKSHOP[home]
 	local used={}
 	local function append(kind, sid, title, location, goal, done, localAction, blocked)
 		used[kind]=true
-		table.insert(stages,stage(id..":"..sid,title,location,goal,done==true,
-			if state.portId~=location then "route" else localAction,blocked))
+		local nextStage=stage(id..":"..sid,title,location,goal,done==true,
+			if state.portId~=location then "route" else localAction,blocked)
+		table.insert(stages,nextStage)
+		return nextStage
 	end
 	local function meal(sid)
 		append("kitchen",sid,"한 그릇의 결말",home,
@@ -181,8 +198,22 @@ function M.view(D,S,state)
 			local input=D.Ports.Goods[workshop.input]
 			local output=D.Ports.Goods[workshop.output]
 			local lead=if workshop.port=="amsterdam" then "시장 치즈 견본과 현지 서재 연구 뒤 " elseif workshop.port=="canton" then "차밭 상품 기록과 광저우 서재 연구 뒤 " else "현지 가공법을 연구하고 "
-			append("workshop",sid,"장인의 제작 장부",workshop.port,lead..(input and input.name or workshop.input).."을 직접 사용해 "..(output and output.name or workshop.output).."을 생산하세요.",
-				workshopDone(state,workshop),"workshop",nil)
+			local regional=S.WorkshopOperator and S.WorkshopOperator.regionalFirst and S.WorkshopOperator.regionalFirst[workshop.port]
+			local extra=workshop.extra and D.Ports.Goods[workshop.extra]
+			local source=regional and regional.baseCardId
+			local sourceOrigin=source and state.cardOrigins and state.cardOrigins[source]
+			local observed=source and state.discovered[source] and ((state.reported and state.reported[source]) or
+				(sourceOrigin and sourceOrigin.portId==workshop.port and sourceOrigin.siteId==regional.siteId and sourceOrigin.method=="explore"))
+			local done=workshopDone(state,workshop)
+			local nextStage=append("workshop",sid,"장인의 제작 장부",workshop.port,lead..(input and input.name or workshop.input)..
+				(if extra then "과 "..extra.name else "").."을 직접 사용해 "..(output and output.name or workshop.output).."을 생산하세요.",
+				done,if regional and not observed then "field" else "workshop",nil)
+			if regional and not observed and not done then
+				nextStage.siteId=regional.siteId
+				for _, site in D.Sites.Sites do
+					if site.id==regional.siteId and site.portId==workshop.port then nextStage.goal="먼저 "..site.name.."에서 원료 자료를 조사하세요. "..nextStage.goal;break end
+				end
+			end
 		else
 			append("workshop",sid,"장인의 제작 장부",home,"관련 학문 연구 뒤 실제 공방 가공 결과를 기록해요.",false,nil,"정확한 지역 공방 생산·연구 연결 준비 중")
 		end
