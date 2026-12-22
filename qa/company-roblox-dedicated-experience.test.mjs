@@ -506,7 +506,9 @@ test('Mare Essentia 1980 publish and asset workflows use only the dedicated depl
     const workflow=fs.readFileSync(file,'utf8');
     assert.ok(workflow.includes('ROBLOX_OPEN_CLOUD_API_KEY: '+keyName),file);
     assert.ok(!workflow.includes('secrets.ROBLOX_OPEN_CLOUD_API_KEY'),file);
-    assert.ok(workflow.includes("ROBLOX_CREATOR_USER_ID: '11664914771'"),file);
+    // 계정 이전(2026-12-22): 고정 번호 대신 비밀값 또는 API 키 주인(업로드 도구가 키 주인을 먼저 확인)
+    assert.ok(workflow.includes("ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}"),file);
+    assert.ok(!workflow.includes("11664914771"),file);
   }
   const publish=fs.readFileSync(files[0],'utf8');
   assert.ok(publish.includes('MARE_1980_DEPLOY_API_KEY_MISSING'));

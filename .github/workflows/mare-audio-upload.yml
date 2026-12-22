@@ -54,7 +54,7 @@ jobs:
         env:
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY || secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
           MARE_UNIVERSE_ID: ${{ inputs.universe_id || '10775310508' }}
-          ROBLOX_CREATOR_USER_ID: '11664914771'
+          ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}   # 비우면 API 키 주인(계정 이전 2026-12-22)
           AUDIO_FRESH: '0'
         run: node tools/mare-audio-upload.mjs
       - name: Propose verified audio IDs through existing main PR review

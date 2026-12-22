@@ -2336,7 +2336,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
-          ROBLOX_CREATOR_USER_ID: '11664914771'
+          ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}   # 비우면 API 키 주인(계정 이전 2026-12-22)
         shell: bash
         run: |
           set -euo pipefail
@@ -2420,7 +2420,7 @@ jobs:
           MARE_MYBOX_OFFICIAL_DIR: ${{ vars.MARE_MYBOX_OFFICIAL_DIR }}
           # 새 소유 계정(Anyanguy1980) 키만 사용한다. 제재 계정 쿠키는 넘기지 않는다.
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
-          ROBLOX_CREATOR_USER_ID: '11664914771'
+          ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}   # 비우면 API 키 주인(계정 이전 2026-12-22)
           STUDIO_REGRANT: ${{ inputs.studio_regrant || false }}
           STUDIO_REGRANT_RUN: ${{ inputs.studio_regrant_run || '' }}
           GH_TOKEN: ${{ github.token }}

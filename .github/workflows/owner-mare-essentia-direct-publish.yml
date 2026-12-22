@@ -125,7 +125,7 @@ jobs:
           # [1980 전용 배포] Creator Hub ROBLOX-1980-PUBLISH 키를 GitHub ROBLOX_DEPLOY_API_KEY에서만 읽는다.
           # 이전 계정 키와 인증 쿠키는 배포에 사용하지 않는다.
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
-          ROBLOX_CREATOR_USER_ID: '11664914771'
+          ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}   # 비우면 API 키 주인(계정 이전 2026-12-22)
         shell: bash
         run: |
           set -euo pipefail
