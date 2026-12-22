@@ -1372,6 +1372,10 @@ function FieldScene.start(opts)
 	-- [지점별 실제 지형] 기존 탐험 지점 ID의 지리·용도를 이름 추정보다 우선한다.
 	do
 		local exact = {
+			osaka_rice_paddy = "farm",
+			cochin_rice_paddy = "farm",
+			london_sheep_pasture = "farm",
+			amsterdam_dairy_pasture = "farm",
 			london_fields = "plains",
 			salisbury_plain = "plains",
 			london_chalk = "coast",

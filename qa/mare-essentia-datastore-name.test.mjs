@@ -4851,7 +4851,7 @@ test('지상전 21종 무료 자연 모델과 대륙·항구·퀘스트별 환�
   const sitesSource=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau');
   const profiles=[...siteProfile.matchAll(/([a-z_0-9]+) = "([a-z]+)"/g)];
   const sourceIds=[...sitesSource.matchAll(/\{\s*id = "([^"]+)", name = "([^"]+)", portId = "([^"]+)"/g)].map(row=>row[1]);
-  assert.equal(sourceIds.length,595,'기존 594곳과 잔지바르 신규 맹그로브 탐험지');
+  assert.equal(sourceIds.length,599,'기존 595곳과 신규 논·방목지 4곳');
   assert.ok(sourceIds.includes('zanzibar_mangrove') && siteProfile.includes('zanzibar_mangrove = "swamp"'),'신규 잔지바르 습지의 지형과 탐험지 매핑');
   assert.ok(siteProfile.includes('auckland_star_wayfinding = "archive"'),'오클랜드 항해 기록소 지형');
   assert.ok(sourceIds.includes('venice_murano'),'무라노 원료 하역장 누락');
