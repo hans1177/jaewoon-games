@@ -62,7 +62,35 @@ jobs:
       review_label: ${{ steps.review_source.outputs.label }}
       review_batches: ${{ steps.review_source.outputs.batches }}
     steps:
+      # [빠른 체크아웃 2026-12-23 오너 "더 빠르게"] PR이 큰 원본 폴더(카드 원화 2.6G·외부 원본 0.65G·로블록스 원본 0.37G)를
+      # 건드리지 않으면 그 폴더는 받지 않는다(체크아웃 약 100초 → 수십 초). 건드리면 기존과 같이 전부 받는다.
+      - name: Decide light checkout
+        id: light
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' || echo '__UNKNOWN__')
+          if [ -z "$files" ] || printf '%s\n' "$files" | grep -Eq '^(__UNKNOWN__|roblox-games/mare-essentia/assets/cardart/|assets/external/|assets/roblox/)'; then
+            echo "use=false" >> "$GITHUB_OUTPUT"; echo "MARE_GATES_CHECKOUT=FULL"
+          else
+            echo "use=true" >> "$GITHUB_OUTPUT"; echo "MARE_GATES_CHECKOUT=LIGHT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.light.outputs.use == 'true'
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/roblox-games/mare-essentia/assets/cardart/
+            !/assets/external/
+            !/assets/roblox/
+      - uses: actions/checkout@v4
+        if: steps.light.outputs.use != 'true'
         with:
           fetch-depth: 2
       - name: Resolve exact development QA scope
