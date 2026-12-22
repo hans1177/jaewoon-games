@@ -40,6 +40,7 @@ local D = {
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
 	LifeLog = require(Shared:WaitForChild("LifeLog")),
+	OpeningDrama = require(Shared:WaitForChild("OpeningDrama")),
 	StockholmIronEpisode = require(Shared:WaitForChild("StockholmIronEpisode")),
 	TradeMath = require(Shared:WaitForChild("TradeMath")),
 	Careers = require(Shared:WaitForChild("Careers")),
@@ -1796,6 +1797,30 @@ local function onInvoke(player, action, payload)
 
 	if action == "RoyalGrantClaim" then
 		return claimRoyalGrant(player, session, state, payload.year)
+	end
+	-- [첫 시작 드라마] 압류 장면의 선택을 저장하고 빚(30일)을 건다. 한 번만. 저장은 stats.drama(기존 stats 저장 경로).
+	if action == "OpeningChoice" then
+		if type(state.stats.drama) == "table" then return reply(state, true, nil) end
+		local choice = if type(payload) == "table" and payload.choice == "who" then "who" else "repay"
+		local spec = D.OpeningDrama and D.OpeningDrama.forNation(state.nationId) or { debt = 3000, days = 30 }
+		state.stats.drama = { choice = choice, debt = spec.debt or 3000, deadlineDay = (state.day or 0) + (spec.days or 30),
+			clues = if choice == "who" then 1 else 0, rival = if choice == "who" then -1 else 0, honor = if choice == "repay" then 1 else 0,
+			creditorPort = state.portId }
+		session.dirty = true
+		return reply(state, true, if choice == "who" then "단서 하나: 라이벌의 붉은 닻 문양을 기억했다." else "빚을 갚겠다고 약속했다. 30일.")
+	end
+	-- 빚 갚기: 처음 출항한 항구(빚쟁이 항구)에서, 금화가 충분할 때.
+	if action == "OpeningPayDebt" then
+		local dr = state.stats.drama
+		if type(dr) ~= "table" or dr.paid then return reply(state, false, "갚을 빚이 없어요.") end
+		if state.portId ~= dr.creditorPort then return reply(state, false, "빚은 처음 떠난 항구의 빚쟁이에게 갚아야 해요.") end
+		if (state.coins or 0) < (dr.debt or 0) then return reply(state, false, string.format("금화 %d이 필요해요.", dr.debt or 0)) end
+		state.coins -= dr.debt
+		dr.paid = true
+		dr.paidDay = state.day or 0
+		dr.late = dr.deadlineDay ~= nil and (state.day or 0) > dr.deadlineDay
+		session.dirty = true
+		return reply(state, true, if dr.late then "늦게나마 빚을 갚았다. 하지만 집은 이미 넘어갔다." else "빚을 갚았다! 빚쟁이의 얼굴이 굳는다. 장부 끝에 붉은 닻이 보였다.")
 	end
 	if action == "State" then
 		local updated, note = settleFirstTechnologyResearch(player, session, state, nil, true)
