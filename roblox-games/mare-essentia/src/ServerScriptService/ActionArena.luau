@@ -312,10 +312,39 @@ function Arena.stageStockholmHuntScene(owner, encounterId)
 			-- Candidate visual spawn uses the same conservative world geometry
 			-- as future server movement; size comes from the exact staged model.
 			-- This does not approve a private encounter or an outcome.
-			local radius = math.sqrt(size.X * size.X + size.Z * size.Z) / 2
-			if not compiled.allowsFlatSweep(0, actorZ, 0, actorZ, radius) then return end
+			local actorRadius = math.sqrt(size.X * size.X + size.Z * size.Z) / 2
+			if not compiled.allowsFlatSweep(0, actorZ, 0, actorZ, actorRadius) then return end
 			local target = Vector3.new(0, size.Y / 2, actorZ)
 			moose:PivotTo(moose:GetPivot() + (target - box.Position))
+			local function movementPreview()
+				if not RunService:IsStudio() then return end
+				local body = owner.Character and owner.Character:FindFirstChild("HumanoidRootPart")
+				if not body or not body:IsA("BasePart") then return end
+				local radius = math.sqrt(body.Size.X * body.Size.X + body.Size.Z * body.Size.Z) / 2
+				local start = compiled.spawnOnFlat(radius)
+				if not start then return end
+				local x, z = start.x, start.z
+				proxy("PreviewPlayer", Enum.PartType.Ball, x, radius, z, radius*2, radius*2, radius*2, Color3.fromRGB(253, 210, 97))
+				local marker = world:FindFirstChild("PreviewPlayer")
+				local move = Instance.new("RemoteEvent")
+				move.Name, move.Parent = "StockholmPrivatePreviewMove", screen
+				local directions = { North={0,-1}, South={0,1}, West={-1,0}, East={1,0} }
+				local lastStep = -math.huge
+				move.OnServerEvent:Connect(function(player, command)
+					if screen.Parent ~= playerGui or not authorized(player, id) or type(command) ~= "string" then return end
+					local d = directions[command]
+					local now = os.clock()
+					if not d or now - lastStep < 0.2 then return end
+					lastStep = now
+					local nx, nz = x + d[1]*1.5, z + d[2]*1.5
+					local ax, az = nx, nz - actorZ
+					if ax*ax + az*az <= (radius + actorRadius)^2
+						or not compiled.allowsFlatSweep(x, z, nx, nz, radius) then return end
+					x, z = nx, nz
+					marker.Position = Vector3.new(x, radius, z)
+				end)
+			end
+			movementPreview()
 			local camera = Instance.new("Camera")
 			camera.CFrame = CFrame.lookAt(Vector3.new(20, math.max(12, size.Y * 2), spawnZ + 13), target)
 			camera.Parent = viewport
