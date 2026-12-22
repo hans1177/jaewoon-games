@@ -65,6 +65,33 @@ local lessons = {
 	{"cochin","코친 주점의 수확 식탁","rice","후추 코코넛밥","쌀 한 개","bot_rice_paddy","수로 옆 논에서 돌아온 일꾼이 밥을 부탁한다. 후추와 코코넛으로 향을 살려 주자."},
 	{"charleston","찰스턴 주점의 수확 식탁","rice","쌀 생선 스튜","쌀 한 개","bot_rice_paddy","벼를 거두고 선창에 들른 일꾼이 저녁 식탁을 기다린다."},
 }
+local firstOrderStory = {
+	london="새벽 부두에 돌아온 선원이 젖은 손을 비빈다. 생선과 우유를 써 따뜻한 스튜 한 그릇을 완성하고 그가 기다리는 식탁으로 내자.",
+	lisbon="소금 그릇을 치운 주인이 남은 올리브유를 가리킨다. 짠맛과 기름을 곁들인 생선을 직접 만들어 사공에게 내자.",
+	venice="석호 건너편에서 온 손님은 작은 냄비를 기다린다. 마련한 재료를 실제 국물로 익혀 물길 이야기를 들으며 대접하자.",
+	istanbul="주인이 노란 쌀밥의 향을 알려 주었다. 사프란과 쌀을 써 한 끼를 만들고 시장에서 돌아온 손님에게 내자.",
+	busan="노를 젓던 일꾼이 빈 숟가락을 놓았다. 쌀과 생선을 실제로 익혀 따뜻한 죽을 대접하자.",
+	nagasaki="출항이 임박한 손님이 자리를 오래 비울 수 없다고 한다. 밥과 소금 생선을 손에 쥘 수 있는 한 끼로 조리해 내자.",
+	rouen="사과 바구니를 들고 온 과수원 일꾼이 오늘의 마지막 손님이다. 부드러운 우유 수프를 만들어 직접 들려주자.",
+	copenhagen="해협에서 돌아온 사공 앞에 빈 그릇이 놓였다. 생선과 소금을 사용해 뜨거운 국물을 만들자.",
+	gothenburg="목재를 내린 일꾼이 치즈가 들어간 스튜를 청한다. 화물에서 필요한 재료를 꺼내 익힌 뒤 식탁에 내자.",
+	stockholm="군도의 나무꾼은 따뜻한 국물을 한 술 뜨고 싶어 한다. 생선을 손질할 재료를 써 실제 그릇을 내자.",
+	zanzibar="정향 향이 나는 부두에서 돌아온 주마가 밥을 기다린다. 배부른 생선밥을 조리해 일꾼에게 대접하자.",
+	calicut="쿠티는 후추만 강한 음식이 아니었으면 한다. 밥과 생선을 함께 익혀 장터에서 옮겨 온 향을 살린 한 끼를 내자.",
+	veracruz="카카오 상인이 작은 잔 두 개를 내려놓는다. 단맛을 더한 음료를 실제로 준비해 손님에게 한 잔 내자.",
+	havana="선창에서 돌아온 사공이 그날의 끝으로 작은 생선 접시를 청한다. 생선과 소금을 써 구운 뒤 내자.",
+	canton="차 자루 옆에서 짐을 지던 사람이 국물을 청한다. 차의 향을 곁들인 생선 그릇을 실제로 조리해 내자.",
+	seville="강변 일꾼이 마지막 주문표를 내민다. 후추와 올리브유를 곁들인 생선을 만들어 빈 접시를 채우자.",
+	osaka="겐지가 시장을 닫고 식탁에 앉았다. 쌀과 생선을 넣어 따뜻한 쌀국을 조리하고 그에게 내자.",
+	cadiz="오렌지 바구니가 다 비기 전에 설탕을 곁들인 절임을 준비하자. 선창 손님이 작은 접시를 기다리고 있다.",
+	marseille="과수원과 바다를 오가는 손님이 열매와 생선을 함께 맛보고 싶어 한다. 오렌지와 올리브유를 써 실제 한 접시를 차리자.",
+	genoa="정원에서 온 일꾼이 작은 접시를 기다린다. 오렌지의 향과 올리브유가 어우러진 한 접시를 직접 내자.",
+	mombasa="코코넛을 내려 둔 사공이 고된 노질 끝에 식탁을 찾았다. 생선과 밥, 코코넛을 넣은 그릇을 만들어 내자.",
+	edo="논두렁을 걸어 온 사람이 배를 채울 덮밥을 부탁한다. 쌀을 익힌 뒤 생선을 곁들여 따뜻한 그릇을 내자.",
+	incheon="갯바람을 맞은 일꾼이 젖은 옷을 털고 앉았다. 쌀죽에 생선을 더해 따뜻한 한 그릇을 대접하자.",
+	cochin="수로를 따라 일하고 돌아온 손님이 밥을 청한다. 후추와 코코넛을 곁들여 현지 주점의 한 끼를 완성하자.",
+	charleston="벼를 거두고 선창으로 온 손님이 저녁 식탁을 기다린다. 쌀과 생선을 익힌 스튜를 만들어 그릇에 내자.",
+}
 for _, row in ipairs(lessons) do
 	local port,title,good,dish,sample,lore,story=table.unpack(row)
 	table.insert(quests,{id="q_tavern_"..port.."_recipe",portId=port,kind="deliver",goodId=good,amount=1,
@@ -73,7 +100,7 @@ for _, row in ipairs(lessons) do
 		speaker="주점 주인",loreCardId=lore,rewardCardId=Recipes.ByPort[port].cardId,rewardCoins=0,rewardFame=0,rewardXp=0})
 	table.insert(quests,{id="q_tavern_"..port.."_first_order",portId=port,kind="starter_event",amount=1,storyAfter="q_tavern_"..port.."_recipe",
 		name=title.."의 첫 손님",routeName=title,summary="보유한 화물로 "..dish.."을 직접 조리해서 첫 손님에게 대접하세요.",
-		story="주점의 빈 그릇이 기다리고 있어요. 재료를 써서 요리를 완성하고, 이 항구의 첫 손님에게 직접 내야 해요.",
+		story=firstOrderStory[port],
 		result="손님에게 실제 요리를 대접했어요. 이제 현지 식당 운영권 의뢰를 마칠 수 있어요.",speaker="주점 주인",loreCardId=lore,rewardCoins=0,rewardFame=0,rewardXp=0})
 end
 return quests
