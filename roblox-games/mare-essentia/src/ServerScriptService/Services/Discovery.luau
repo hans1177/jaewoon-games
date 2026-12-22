@@ -596,7 +596,7 @@ return function(D, S)
 		if run.livelihoodSurvey then
 			local survey=livelihoodSurvey(state,site)
 			if not survey or survey.locked or cardId~=survey.observation or cardId~=run.cardId or p.bossRoom~=nil or p.inquiryRecord~=nil
-				or type(stage)~="number" or stage~=math.floor(stage) or stage<1 or stage>math.clamp(site.days,1,3) then return false,"현지 재조사 기록이 아니에요" end
+				or type(stage)~="number" or stage~=math.floor(stage :: number) or stage<1 or stage>math.clamp(site.days,1,3) then return false,"현지 재조사 기록이 아니에요" end
 			if stage==run.stage then return true,"" end
 			if stage~=run.stage+1 or os.clock()-run.started<stage*3 then return false,"앞 조사 지점을 먼저 확인해 주세요" end
 			run.stage=stage

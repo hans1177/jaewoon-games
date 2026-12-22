@@ -145,7 +145,7 @@ function S.build(state, event, options)
 			V.new(x,if shallow then 2.58 else 2.52,z),col,if shallow then ball else disk)
 		-- Keep the plated dish illustration separate from the actual ingredient model.
 		if fruitDish or state.portId=="mombasa" or state.portId=="cochin" then
-			local cargo=game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+			local cargo=options.ReplicatedStorage and options.ReplicatedStorage:FindFirstChild("MareAssets")
 			cargo=cargo and cargo:FindFirstChild("Cargo")
 			local modelName=if fruitDish then "orange" else "coconut-half"
 			local source=cargo and cargo:FindFirstChild(modelName)

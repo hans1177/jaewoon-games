@@ -10563,21 +10563,25 @@ function RENDERERS.harbor()
 	if view.farmOperator and view.farmOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			visual={Instance=Instance,UDim2=UDim2,UDim=UDim,Color3=Color3,Enum=Enum,CFrame=CFrame,Vector3=Vector3,ReplicatedStorage=ReplicatedStorage},
 		})
 	end
 	if view.farmPotatoOperator and view.farmPotatoOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmPotatoOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			visual={Instance=Instance,UDim2=UDim2,UDim=UDim,Color3=Color3,Enum=Enum,CFrame=CFrame,Vector3=Vector3,ReplicatedStorage=ReplicatedStorage},
 		})
 	end
 	if view.farmMaizeOperator and view.farmMaizeOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmMaizeOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			visual={Instance=Instance,UDim2=UDim2,UDim=UDim,Color3=Color3,Enum=Enum,CFrame=CFrame,Vector3=Vector3,ReplicatedStorage=ReplicatedStorage},
 		})
 	end
 	if view.farmAppleOrchard and view.farmAppleOrchard.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmAppleOrchard, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			visual={Instance=Instance,UDim2=UDim2,UDim=UDim,Color3=Color3,Enum=Enum,CFrame=CFrame,Vector3=Vector3,ReplicatedStorage=ReplicatedStorage},
 		})
 	end
 	if type(h.investmentSectors) == "table" and #h.investmentSectors > 0 then
@@ -27076,7 +27080,7 @@ function RENDERERS.board()
 				local reveal = H.tavernDishReveal
 				local event = reveal and reveal.portId == kitchen.portId and reveal.revision == kitchen.revision and reveal.kind or nil
 				H.tavernDishReveal = nil
-				return stage.build(kitchen,event,{Instance=Instance,Vector3=Vector3,Color3=Color3,CFrame=CFrame,
+				return stage.build(kitchen,event,{Instance=Instance,Vector3=Vector3,Color3=Color3,CFrame=CFrame,ReplicatedStorage=ReplicatedStorage,
 					resident=guest,workspaceOwner=player.PlayerGui,tweens=game:GetService("TweenService"),
 					UDim2=UDim2,UDim=UDim,Enum=Enum,TweenInfo=TweenInfo,delay=task.delay,
 					reduced=game:GetService("GuiService").ReducedMotionEnabled})

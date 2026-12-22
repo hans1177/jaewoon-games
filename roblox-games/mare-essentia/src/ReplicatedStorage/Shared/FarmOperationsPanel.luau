@@ -2,7 +2,6 @@
 -- The existing harbor/guide view supplies only authenticated FarmOperations data.
 -- Opening this panel or its guide does not invoke an operation.
 local Panel = {}
-local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local AssetIds=require(script.Parent.AssetIds)
 local steps = {
 	assigned = "농장지기: 이름부터 올리진 않아요. 실습을 시작하고 밭이나 가축을 직접 돌본 기록을 남겨 주세요.",
@@ -71,7 +70,9 @@ end
 -- The timeline is a read-only projection of the actual server work ledger.
 -- The viewport is a static reference of the registered species/plant, not a
 -- claim that the plant has visually grown or is ready for harvest.
-local function statusPanel(data)
+local function statusPanel(data,visual)
+	local Instance,UDim2,UDim,Color3,Enum,CFrame,Vector3=visual.Instance,visual.UDim2,visual.UDim,visual.Color3,visual.Enum,visual.CFrame,visual.Vector3
+	local ReplicatedStorage=visual.ReplicatedStorage
 	local frame=Instance.new("Frame")
 	frame.Name="FarmLiveWorkStatus"
 	frame.Size=UDim2.new(1,-6,0,116)
@@ -159,7 +160,7 @@ function Panel.render(parent, data, ui)
 		return
 	end
 	local title = if data.quest and data.quest.siteId == data.siteId then data.quest.title else data.name
-	if data.visualStage~=nil then ui.add(function() return statusPanel(data) end) end
+	if data.visualStage~=nil and ui.visual then ui.add(function() return statusPanel(data,ui.visual) end) end
 	local text = {}
 	-- The current real task comes first; storage and progression counts remain secondary.
 	local actionText
