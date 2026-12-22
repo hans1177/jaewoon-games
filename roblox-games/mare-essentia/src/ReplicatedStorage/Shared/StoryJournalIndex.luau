@@ -93,7 +93,7 @@ function J.workshopLocalAction(view)
 	if type(here)~="string" or not workshop or not workshop.quest
 		or workshop.quest.id~="workshop_first_cloth_delivery" or workshop.quest.stage~="licensed" then return end
 	local facilities=view.facilities or {}
-	local canMarket=table.find(facilities,"market")~=nil
+	local canMarket=type(view.goods)=="table"
 	local canStudy=table.find(facilities,"scholar")~=nil
 	local ready, report, study
 	for _, recipe in workshop.recipes or {} do
