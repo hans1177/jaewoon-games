@@ -116,12 +116,8 @@ local WORKSHOP = {
 	seville={port="seville",recipe="r_spice_blend",input="pepper",output="p_spice_blend"},
 	lisbon={port="lisbon",recipe="r_spice_blend",input="pepper",output="p_spice_blend"},
 }
-local function farmDone(state,plot)
-	if state._farmOperatorInvalid then return false end
-	if farmPermit(state,plot) then return true end
-	local parcel=state.farmOperator and state.farmOperator.parcels and state.farmOperator.parcels[plot]
-	local harvest=parcel and parcel.firstHarvest
-	return type(harvest)=="table" and int(harvest.quantity,1,25) and int(harvest.day,0,state.day)
+local function farmDone(S,state,plot)
+	return S.FarmOperations and S.FarmOperations.harvestEvidenceForPlot(state,plot)~=nil
 end
 local function workshopDone(state,def)
 	local ledger=state.workshopOperator
@@ -284,12 +280,18 @@ function M.view(D,S,state)
 			if kitchenAvailable(S,home) then nil else "현지 주점 조리 기능 연결 준비 중")
 	end
 	local function farming(sid)
+		local plot=if country=="france" then "apple:rouen" else farm and farm.plot
+		local location=if country=="france" then "rouen" else farm and farm.port
+		if plot and location and S.FarmOperations and S.FarmOperations.openedEvidenceForPlot then
+			append("farmpermit","farmpermit","첫 농장의 운영권",location,"현지 연구와 실습 수확물 제출로 운영권을 얻고 실제 농장 자리를 개설하세요.",
+				S.FarmOperations.openedEvidenceForPlot(state,plot)~=nil,if country=="france" then "orchard" else "farm",nil)
+		end
 		if country=="france" then
 			local orchard=S.FarmOperations and S.FarmOperations.rouenStory and S.FarmOperations.rouenStory(state)
 			append("farm",sid,"나무를 돌본 사람들","rouen","현지 연구·운영·돌봄 뒤 실제 사과를 수확하세요.",orchard and orchard.done==5,"orchard",nil)
 		elseif farm then
 			append("farm",sid,"첫 농장의 장부",farm.port,"현지 농업 연구를 끝내고 실제 "..farm.label.." 생산 또는 수확을 완료하세요.",
-				farmDone(state,farm.plot),"farm",nil)
+				farmDone(S,state,farm.plot),"farm",nil)
 		else
 			append("farm",sid,"흙과 재배의 장부",home,"현지 작물·가축 연구와 실제 수확을 연결해요.",false,nil,"정확한 현지 농지와 재배 연구 연결 준비 중")
 		end
@@ -336,17 +338,21 @@ function M.view(D,S,state)
 	-- implementations stay explicitly unavailable and never award completion.
 	if not used.farm then farming("farm") end
 	if country=="spain" and home~="cadiz" then
-		append("orchard","orchard","카디스 오렌지 과수원","cadiz","현지 오렌지나무 조사·서재 연구 뒤 기존 과수원을 돌보고 실제 열매를 수확하세요.",farmDone(state,"cadiz_orange"),"farm",nil)
+		append("orchard","orchard","카디스 오렌지 과수원","cadiz","현지 오렌지나무 조사·서재 연구 뒤 기존 과수원을 돌보고 실제 열매를 수확하세요.",farmDone(S,state,"cadiz_orange"),"farm",nil)
 	elseif country=="malabar" then
 		if farm and farm.plot=="calicut_coconut" then
-			append("farm_secondary","farm_secondary","코친 논의 물길 장부","cochin","논벼의 현지 연구와 돌봄 뒤 실제 쌀을 수확하세요.",farmDone(state,"cochin_rice"),"farm",nil)
+			append("farm_secondary","farm_secondary","코친 논의 물길 장부","cochin","논벼의 현지 연구와 돌봄 뒤 실제 쌀을 수확하세요.",farmDone(S,state,"cochin_rice"),"farm",nil)
 		else
-			append("orchard","orchard","캘리컷 코코넛 과수원","calicut","현지 코코넛나무 조사와 전문 연구, 성숙 과수 돌봄과 실제 수확을 마치세요.",farmDone(state,"calicut_coconut"),"farm",nil)
+			append("orchard","orchard","캘리컷 코코넛 과수원","calicut","현지 코코넛나무 조사와 전문 연구, 성숙 과수 돌봄과 실제 수확을 마치세요.",farmDone(S,state,"calicut_coconut"),"farm",nil)
 		end
 	elseif country=="swahili" then
-		append("orchard","orchard","몸바사 코코넛 과수원","mombasa","몸바사의 현지 자료를 조사하고 기존 코코넛나무를 돌봐 실제 열매를 수확하세요.",farmDone(state,"mombasa_coconut"),"farm",if state.startYear+math.floor(state.day/365)<1593 then "1593년 이후 현지 조사 열림" else nil)
+		append("orchard","orchard","몸바사 코코넛 과수원","mombasa","몸바사의 현지 자료를 조사하고 기존 코코넛나무를 돌봐 실제 열매를 수확하세요.",farmDone(S,state,"mombasa_coconut"),"farm",if state.startYear+math.floor(state.day/365)<1593 then "1593년 이후 현지 조사 열림" else nil)
+	elseif country=="japan" and home~="edo" then
+		append("farm_secondary","farm_secondary","에도 논두렁의 장부","edo","에도의 논벼 연구와 실제 돌봄·수확을 완료하세요.",farmDone(S,state,"edo_rice"),"farm",nil)
+	elseif country=="korea" and home~="incheon" then
+		append("farm_secondary","farm_secondary","인천 논의 물길","incheon","인천 논에서 현지 연구와 실제 쌀 수확을 완료하세요.",farmDone(S,state,"incheon_rice"),"farm",nil)
 	elseif country=="france" then
-		append("orchard","orchard","마르세유 오렌지 과수원","marseille","현지 오렌지 관리 연구 뒤 실제 열매를 수확하세요.",farmDone(state,"marseille_orange"),"farm",nil)
+		append("orchard","orchard","마르세유 오렌지 과수원","marseille","현지 오렌지 관리 연구 뒤 실제 열매를 수확하세요.",farmDone(S,state,"marseille_orange"),"farm",nil)
 	end
 	-- A farm-to-workshop story is fulfilled only by a later durable production
 	-- operation matching the local farm's recorded commercial harvest.
@@ -402,7 +408,14 @@ function M.view(D,S,state)
 	local farmMeal=({spain="cadiz",france="marseille",swahili="mombasa",japan="edo",korea="incheon",malabar="cochin"})[country]
 	if farmMeal and farmMeal~=home and D.PortEras.isOpen(farmMeal,S.State.year(state)) and kitchenAvailable(S,farmMeal) then
 		local lesson=S.TavernKitchen.recipeForPort(farmMeal)
-		append("farmmeal","farmmeal","수확물로 차리는 식탁",farmMeal,"현지 농장의 생산품을 재료로 쓸 수 있는 "..lesson.dishName.." 조리법을 배우고 첫 손님에게 실제 대접하세요.",kitchenServed(S,state,farmMeal),"kitchen",nil)
+		local plot=({cadiz="cadiz_orange",marseille="marseille_orange",mombasa="mombasa_coconut",edo="edo_rice",incheon="incheon_rice",cochin="cochin_rice"})[farmMeal]
+		local harvest=plot and S.FarmOperations.harvestEvidenceForPlot(state,plot)
+		local feast=S.TavernKitchen.farmMealEvidence(state,farmMeal)
+		local done=harvest and feast and feast.plotId==plot and feast.product==harvest.product
+			and feast.harvestDay==harvest.day and feast.harvestRevision==harvest.revision and feast.serveDay>=harvest.day
+		append("farmmeal","farmmeal","수확물로 차리는 식탁",farmMeal,
+			if harvest then "현지 수확과 같은 품목을 사용해 "..lesson.dishName.."을 조리하고 손님에게 대접하세요."
+			else "먼저 현지 농장을 개설하고 실제 첫 수확을 기록하세요.",done,if harvest then "kitchen" else "farm",nil)
 	end
 	return {key=id,nation=state.nationId,home=home,title=def.title,teaser=def.lead,region=def.region,stages=stages}
 end

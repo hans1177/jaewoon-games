@@ -527,6 +527,15 @@ function F.bind(D, S)
 		local spec=plotById(plotId,portData,programs)
 		return spec and {id=spec.id,port=spec.port,product=spec.product} or nil
 	end
+	function A.openedEvidenceForPlot(state,plotId)
+		if state._farmOperatorInvalid then return nil end
+		local row=restore(state.farmOperator)
+		local spec=plotById(plotId,portData,programs)
+		local parcel=row and row.parcels[plotId]
+		if not spec or not parcel or not whole(parcel.opened,0,state.day) then return nil end
+		return {plotId=plotId,port=spec.port,opened=parcel.opened}
+	end
+
 	function A.harvestEvidenceForPlot(state,plotId)
 		if state._farmOperatorInvalid then return nil end
 		local row=restore(state.farmOperator)
