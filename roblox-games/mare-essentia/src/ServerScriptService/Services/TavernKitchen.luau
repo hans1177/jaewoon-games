@@ -42,6 +42,7 @@ local regional = table.freeze({
 	charleston=lesson("charleston","쌀 생선 스튜","rice","fish"),
 })
 function M.recipeForPort(portId) return regional[portId] end
+function M.ingredientsForPort(portId) return if portId==PORT then ingredients else regional[portId] and regional[portId].inputs end
 function M.permitForPort(portId) return if portId==PORT then PERMIT elseif regional[portId] then regional[portId].permitQuestId else nil end
 local actions = { TavernCook=true, TavernServeGuest=true, TavernOpenKitchen=true, TavernServeOrder=true, TavernCollect=true }
 M.actions = table.freeze(actions)
@@ -65,6 +66,16 @@ function M.guestEvidence(state,portId)
 	local row=x and x.regional and x.regional[port]
 	return if x and int(x.xp,1,MAX_XP) and (if port==PORT then x.guestServed==true else row and row.served==true) then 1 else 0
 end
+local function harvestStamp(port,row)
+	local menu=M.ingredientsForPort(port)
+	if not menu or type(row)~="table" or type(row.plotId)~="string" or #row.plotId>64
+		or type(row.product)~="string" or not table.find(menu,row.product)
+		or not int(row.harvestDay,0,MAX_DAY) or not int(row.harvestRevision,1,10000000)
+		or not int(row.cookDay,row.harvestDay,MAX_DAY) or not guid(row.cookRequest) then return nil end
+	return {plotId=row.plotId,product=row.product,harvestDay=row.harvestDay,harvestRevision=row.harvestRevision,
+		cookDay=row.cookDay,cookRequest=row.cookRequest}
+end
+
 function M.restore(raw)
 	if raw==nil then return { revision=0, xp=0, operatingXp=0, prepared=0, basis=0, guestServed=false, outlets={} } end
 	if type(raw)~="table" or not int(raw.revision,1,MAX_COIN) or not int(raw.xp,0,MAX_XP) or not int(raw.operatingXp,0,MAX_XP)
@@ -98,8 +109,32 @@ function M.restore(raw)
 	for id in pairs(out) do
 		if id~=PORT and not (lessons and lessons[id] and lessons[id].served==true) then return nil end
 	end
+	local pending,completed
+	if raw.farmDish~=nil then
+		if type(raw.farmDish)~="table" then return nil end
+		pending={}
+		for port,row in raw.farmDish do
+			local stamp=harvestStamp(port,row)
+			local quantity=if port==PORT then raw.prepared else lessons and lessons[port] and lessons[port].prepared
+			if not stamp or not quantity or quantity<1 or raw.xp<1 then return nil end
+			pending[port]=stamp
+		end
+	end
+	if raw.farmMeals~=nil then
+		if type(raw.farmMeals)~="table" then return nil end
+		completed={}
+		for port,row in raw.farmMeals do
+			local stamp=harvestStamp(port,row)
+			local served=if port==PORT then raw.guestServed else lessons and lessons[port] and lessons[port].served
+			if not served or not stamp or (pending and pending[port]) or not int(row.serveDay,stamp.cookDay,MAX_DAY)
+				or not guid(row.serveRequest) then return nil end
+			stamp.serveDay,stamp.serveRequest=row.serveDay,row.serveRequest
+			completed[port]=stamp
+		end
+	end
 	return { revision=raw.revision, lastRequest=raw.lastRequest, lastAction=raw.lastAction, xp=raw.xp, operatingXp=raw.operatingXp,
-		prepared=raw.prepared, basis=raw.basis, guestServed=raw.guestServed, outlets=out, regional=lessons }
+		prepared=raw.prepared, basis=raw.basis, guestServed=raw.guestServed, outlets=out, regional=lessons,
+		farmDish=if pending and next(pending) then pending else nil,farmMeals=if completed and next(completed) then completed else nil }
 end
 
 local function slots(xp)
@@ -291,6 +326,26 @@ function M.prepare(save, request, host)
 		draft.coins+=paid
 	end
 	if not draft or x.revision>=MAX_COIN then return nil,"INVALID" end
+	-- One tracked dish per port is sufficient for the first farm-food story.
+	-- Ingredient lots are not tracked: a prior actual farm harvest and a
+	-- subsequent debit of the same commodity are separate facts.
+	if action=="TavernCook" and not (x.farmDish and x.farmDish[port]) and not (x.farmMeals and x.farmMeals[port])
+		and type(host.farmEvidence)=="function" then
+		for _,product in M.ingredientsForPort(port) or {} do
+			local evidence=host.farmEvidence(save,product)
+			if type(evidence)=="table" and evidence.port==port and evidence.product==product then
+				local stamp=harvestStamp(port,{plotId=evidence.plotId,product=product,harvestDay=evidence.day,
+					harvestRevision=evidence.revision,cookDay=save.day,cookRequest=request.id})
+				if stamp then x.farmDish=x.farmDish or {};x.farmDish[port]=stamp;break end
+			end
+		end
+	elseif (action=="TavernServeGuest" or action=="TavernServeOrder") and x.farmDish and x.farmDish[port] then
+		local stamp=x.farmDish[port]
+		x.farmDish[port]=nil
+		if not next(x.farmDish) then x.farmDish=nil end
+		stamp.serveDay,stamp.serveRequest=save.day,request.id
+		x.farmMeals=x.farmMeals or {};x.farmMeals[port]=stamp
+	end
 	x.revision,x.lastRequest,x.lastAction=x.revision+1,request.id,action
 	draft.tavernKitchen=x
 	return draft,"READY"
@@ -320,6 +375,31 @@ function M.writeDecision(previous,before,nextSave)
 		or questFlag(previous,if recipe then recipe.permitQuestId else PERMIT)~=questFlag(before,if recipe then recipe.permitQuestId else PERMIT) then return "STALE" end
 	if changed.lastAction=="TavernCook" and (not equal(previous.cargo,before.cargo,4)
 		or not equal(previous.basis,before.basis,4) or not equal(previous.stats,before.stats,8)) then return "STALE" end
+	local port=before.portId
+	for id,line in old.farmMeals or {} do
+		if not changed.farmMeals or not equal(line,changed.farmMeals[id],3) then return "STALE" end
+	end
+	for id,line in old.farmDish or {} do
+		local nextDish=changed.farmDish and changed.farmDish[id]
+		if not nextDish then
+			local meal=changed.farmMeals and changed.farmMeals[id]
+			if id~=port or (changed.lastAction~="TavernServeGuest" and changed.lastAction~="TavernServeOrder") or not meal
+				or not equal(line,harvestStamp(id,meal),3) or meal.serveDay~=before.day or meal.serveRequest~=changed.lastRequest then return "STALE" end
+		elseif not equal(line,nextDish,3) then return "STALE" end
+	end
+	for id,line in changed.farmDish or {} do
+		if not (old.farmDish and old.farmDish[id]) then
+			local prior=previous.farmOperator and previous.farmOperator.parcels and previous.farmOperator.parcels[line.plotId]
+			local sample=prior and prior.firstHarvest
+			if id~=port or changed.lastAction~="TavernCook" or line.cookRequest~=changed.lastRequest or line.cookDay~=before.day
+				or not sample or sample.day~=line.harvestDay or sample.revision~=line.harvestRevision then return "STALE" end
+		end
+	end
+	for id,line in changed.farmMeals or {} do
+		if not (old.farmMeals and old.farmMeals[id]) then
+			if id~=port or not (old.farmDish and old.farmDish[id]) then return "STALE" end
+		end
+	end
 	return "READY"
 end
 function M.applyUpdate(previous,before,nextSave)
@@ -334,6 +414,10 @@ function M.applyUpdate(previous,before,nextSave)
 		out.cargo,out.basis,out.stats=nextSave.cargo,nextSave.basis,nextSave.stats
 	elseif nextSave.tavernKitchen.lastAction=="TavernCollect" then out.coins=nextSave.coins end
 	return out,result
+end
+function M.farmMealEvidence(state,port)
+	local x=not state._tavernKitchenInvalid and M.restore(state.tavernKitchen)
+	return x and x.farmMeals and x.farmMeals[port] or nil
 end
 function M.view(state, quests, goods)
 	local recipe=regional[state.portId]
