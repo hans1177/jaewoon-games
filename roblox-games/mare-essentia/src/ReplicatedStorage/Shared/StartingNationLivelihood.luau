@@ -341,6 +341,25 @@ function M.view(D,S,state)
 	elseif country=="france" then
 		append("orchard","orchard","마르세유 오렌지 과수원","marseille","현지 오렌지 관리 연구 뒤 실제 열매를 수확하세요.",farmDone(state,"marseille_orange"),"farm",nil)
 	end
+	-- A farm-to-workshop story is fulfilled only by a later durable production
+	-- operation matching the local farm's recorded commercial harvest.
+	local farmSource=S.FarmOperations and S.FarmOperations.processingSource
+	local chosenPlot=if country=="france" then "apple:rouen" else farm and farm.plot
+	local source=chosenPlot and farmSource and farmSource(chosenPlot)
+	local products={wool={"r_cloth_wool","모직"},milk={"farm_milk_cheese","치즈"},rice={"r_rice_flour","쌀가루"},maize={"r_cornmeal","옥수수가루"},
+		orange={"r_orange_preserve","오렌지 절임"},coconut={"r_coconut_oil","코코넛 기름"},apple={"r_apple_preserve","사과 절임"}}
+	local processing=source and products[source.product]
+	if source and processing then
+		local harvest=S.FarmOperations.harvestEvidenceForPlot(state,chosenPlot)
+		local records=not state._workshopOperatorInvalid and state.workshopOperator and state.workshopOperator.farmProduction
+		local receipt=records and records[source.port]
+		local done=harvest and receipt and receipt.plotId==chosenPlot and receipt.recipeId==processing[1]
+			and receipt.harvestDay==harvest.day and receipt.harvestRevision==harvest.revision and receipt.processedDay>=harvest.day
+		append("farmprocess","farmprocess","농산물에서 완성품까지",source.port,
+			(if not harvest then "현지 농장의 운영권을 얻고 첫 실제 생산물을 거두세요."
+			else "같은 품목의 화물을 현지 공방에서 연구·가공해 실제 "..processing[2].." 생산 기록을 남기세요."),
+			done,if harvest then "workshop" elseif country=="france" then "orchard" else "farm",nil)
+	end
 	if not used.hunt then hunting("hunt") end
 	if not used.workshop then manufacture("workshop") end
 	if not used.kitchen then meal("meal") end
