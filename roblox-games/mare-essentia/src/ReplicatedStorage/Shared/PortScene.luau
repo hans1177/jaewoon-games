@@ -13461,34 +13461,15 @@ function PortScene.build(info, onFacility)
 	-- 발전도에 맞춰 큰길 가로등 간격을 좁힌다. 1단계는 등불 없이 유지한다.
 	local streetLampStep = PortBuildings.StreetGrowth[sceneLevel].lampStep
 	if streetLampStep > 0 then
-	-- [큰길 가로등] Studio 실측: 검은 막대+흰 네온 상자가 흰 네모로 보였다. 그 항구 문화권의 등록 가로등 원본이 있으면 그것을 세우고
-	-- (교차로 가로등과 같은 원본·같은 조명 규모), 없을 때만 기존 막대등을 쓴다. 개수·위치·밤 조명은 그대로.
-	local cultureLamp = PortScene.cultureSlot(info.portId .. "_street_lamp")
-	if not (cultureLamp and AssetIds["Town/" .. cultureLamp]) then cultureLamp = nil end
 	for x = -40, 10, streetLampStep do
 		for side = -1, 1, 2 do
-			local lamp = cultureLamp and importedModel(folder, "Town", cultureLamp, Vector3.new(x, 0, side * 7), 5.6, false)
-			local bulb
-			if lamp then
-				lamp.Name = "MainStreetLamp"
-				lamp:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-				local glass = lamp:FindFirstChild("LampGlass", true)
-				if glass and glass:IsA("BasePart") then
-					bulb = Instance.new("Attachment")
-					bulb.Name = "OilLampGlow"
-					bulb.Parent = glass
-				end
-			else
-				part(folder, Vector3.new(0.5, 7, 0.5), CFrame.new(x, 3.5, side * 7), Color3.fromRGB(40, 40, 44), Enum.Material.Metal)
-				bulb = part(folder, Vector3.new(1, 1, 1), CFrame.new(x, 7.2, side * 7), Color3.fromRGB(255, 220, 140), Enum.Material.Neon)
-			end
-			if bulb then
-				local glow = Instance.new("PointLight")
-				glow.Color = Color3.fromRGB(255, 214, 140)
-				glow.Range = 14
-				glow.Brightness = 0.5
-				glow.Parent = bulb
-			end
+			part(folder, Vector3.new(0.5, 7, 0.5), CFrame.new(x, 3.5, side * 7), Color3.fromRGB(40, 40, 44), Enum.Material.Metal)
+			local bulb = part(folder, Vector3.new(1, 1, 1), CFrame.new(x, 7.2, side * 7), Color3.fromRGB(255, 220, 140), Enum.Material.Neon)
+			local glow = Instance.new("PointLight")
+			glow.Color = Color3.fromRGB(255, 214, 140)
+			glow.Range = 14
+			glow.Brightness = 0.5
+			glow.Parent = bulb
 		end
 	end
 	end
