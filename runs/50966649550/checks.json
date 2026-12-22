@@ -1,21 +1,21 @@
 {
-  "runId": "50959769564",
+  "runId": "50966649550",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptSha256": "82607ec44c19bafb7e5afa95da7deee159bfa82a00ca294e070a33e49ffb0f3d",
   "portBatch": null,
-  "sourceRevision": "77fb1c2a202fe01b1aa110e61e3ad5ff51d910d7",
+  "sourceRevision": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50959769564",
+    "name": "studio-frames-50966649550",
     "retentionDays": 1,
-    "runId": "50959769564"
+    "runId": "50966649550"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "b00bcec00cd3e627fede2513a0c902e2066f3376",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
     "plannedSteps": 17,
     "completedSteps": 9,
@@ -45,11 +45,17 @@
     "failedSteps": 1,
     "continuedFailures": 0,
     "remainingSteps": 8,
-    "consoleErrors": [],
+    "consoleErrors": [
+      {
+        "type": "studio-asset-load-error",
+        "actionId": null,
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] Failed to load animation with sanitized ID rbxassetid://913402848: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=913402848&serverplaceid=0 ContentId: rbxassetid://507767968 failed due to: HTTP 403 (Forbidden) Failed to load animation with sanitized ID rbxassetid://507767968: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=507767968&serverplaceid=0 ContentId: rbxassetid://507766388 failed due to: HTT"
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "77fb1c2a202fe01b1aa110e61e3ad5ff51d910d7",
+    "sourceRevision": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -533,39 +539,39 @@
   "screenshotComparison": [
     {
       "name": "f0_environment-0.jpg",
-      "sha256": "48271af9c36e24d4dcaca08384440f2bde38d8fda57715a70c9b16b83a76ca10",
+      "sha256": "66ecebf130fea7fe1e7002f312588f28d1bfaad883b5dd9858fe3eeae19e0fe5",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50944245837",
+        "runId": "50963124109",
         "name": "f0_environment-0.jpg",
-        "sha256": "2b1327c5fb1f7330dc55761504796c9e898107964955dd18ee05842914715b9b",
+        "sha256": "0c3807c90d6629549a53410377485ca164a705c8625e47aeef83aa2b3276f5b7",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50944245837"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50963124109"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959769564"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50966649550"
     },
     {
       "name": "f1_start-0.jpg",
-      "sha256": "ea5d86ce0015ffdf7ac644f5b68182582b70fcc5d57cd4ef2adc613d1b4d1518",
+      "sha256": "8d3c467ae6c43b5d353efde02b8291d5f1ff367d6e7ef5d94b3c76d32c08e6e2",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50944245837",
+        "runId": "50963124109",
         "name": "f1_start-0.jpg",
-        "sha256": "e20cb9b3b25e64a20b44d49ad70b4f53a3bf4327a1f0258e8c17b6b0b92de4f0",
+        "sha256": "18c6345704a09a9b178fa58494c3c9c71035319c67af097dc04e1ea200a3e28a",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50944245837"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50963124109"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50959769564"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50966649550"
     }
   ],
   "screenshotFrameAudit": {
@@ -577,14 +583,14 @@
     "images": [
       {
         "name": "f0_environment-0.jpg",
-        "bytes": 134520,
+        "bytes": 133411,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "f1_start-0.jpg",
-        "bytes": 138744,
+        "bytes": 138159,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -593,5 +599,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50944245837"
+  "previousRunId": "50963124109"
 }

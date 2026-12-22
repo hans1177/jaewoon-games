@@ -1,42 +1,55 @@
 {
-  "runId": "50966646691",
+  "runId": "50966649550",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-  "scriptSha256": "b7d3299f47511f2c4d9a2241ade8aebaff7480bdac930fefd16ab173a5dcd73c",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptSha256": "82607ec44c19bafb7e5afa95da7deee159bfa82a00ca294e070a33e49ffb0f3d",
   "portBatch": null,
   "sourceRevision": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
-  "result": "PASS",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50966646691",
+    "name": "studio-frames-50966649550",
     "retentionDays": 1,
-    "runId": "50966646691"
+    "runId": "50966649550"
   },
   "mainFreshness": "CURRENT",
   "mainShaAtArchive": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
-  "failureStage": null,
-  "failureSignature": null,
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 18,
-    "completedSteps": 18,
-    "plannedClicks": 0,
+    "plannedSteps": 17,
+    "completedSteps": 9,
+    "plannedClicks": 1,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 3,
-    "abortedEarly": false
+    "plannedFrames": 4,
+    "capturedFrames": 2,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step8:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: FIELD_SCENERY_NEAR_MISSING | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "FIELD_SCENERY_NEAR_MISSING",
+        "count": 1,
+        "steps": [
+          8
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 8,
     "consoleErrors": [
       {
         "type": "studio-asset-load-error",
         "actionId": null,
-        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] Failed to load animation with sanitized ID rbxassetid://507777451: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=507777451&serverplaceid=0 ContentId: rbxassetid://507777623 failed due to: HTTP 403 (Forbidden) Failed to load animation with sanitized ID rbxassetid://507777451: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=507777451&serverplaceid=0 ContentId: rbxassetid://507768375 failed due to: HTT"
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] Failed to load animation with sanitized ID rbxassetid://913402848: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=913402848&serverplaceid=0 ContentId: rbxassetid://507767968 failed due to: HTTP 403 (Forbidden) Failed to load animation with sanitized ID rbxassetid://507767968: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=507767968&serverplaceid=0 ContentId: rbxassetid://507766388 failed due to: HTT"
       }
     ],
     "otherErrors": []
@@ -426,175 +439,158 @@
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "f0_environment",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "f0_environment-0.jpg"
+      ]
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "f1_start",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "f1_start-0.jpg"
+      ]
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "PASS",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 9,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 10,
       "type": "capture",
-      "name": "captain-front",
-      "status": "PASS",
-      "screenshots": [
-        "captain-front-0.jpg"
-      ]
+      "name": "f2_later",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 11,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "captain-closeup",
-      "status": "PASS",
-      "screenshots": [
-        "captain-closeup-0.jpg"
-      ]
+      "type": "click_from_luau",
+      "name": "field_ultimate",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 16,
       "type": "capture",
-      "name": "captain-back",
-      "status": "PASS",
-      "screenshots": [
-        "captain-back-0.jpg"
-      ]
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "name": "f3_single_support",
+      "status": "NOT_RUN",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "captain-back-0.jpg",
-      "sha256": "5509a6ec42744d160ad0d28c89ff1f844e875ba460fb6bff73be135485329e2d",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50966646691"
-    },
-    {
-      "name": "captain-closeup-0.jpg",
-      "sha256": "89a999e0a85d81c478b19bb2a6097f0f308ac087a7cb3d03e49bcb8e169db172",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50966646691"
-    },
-    {
-      "name": "captain-front-0.jpg",
-      "sha256": "b14d77492036fd53f0b9ead926c3b00ce07d90b4ed1a58ddf1c01d7f46f0be1c",
+      "name": "f0_environment-0.jpg",
+      "sha256": "66ecebf130fea7fe1e7002f312588f28d1bfaad883b5dd9858fe3eeae19e0fe5",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "50963121614",
-        "name": "captain-front-0.jpg",
-        "sha256": "3501f4c15304d6af7694b188b26380c6c506bbdf3183ee96dd20e02182f869a7",
+        "runId": "50963124109",
+        "name": "f0_environment-0.jpg",
+        "sha256": "0c3807c90d6629549a53410377485ca164a705c8625e47aeef83aa2b3276f5b7",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50963121614"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50963124109"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50966646691"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50966649550"
+    },
+    {
+      "name": "f1_start-0.jpg",
+      "sha256": "8d3c467ae6c43b5d353efde02b8291d5f1ff367d6e7ef5d94b3c76d32c08e6e2",
+      "comparison": "CHANGED_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "50963124109",
+        "name": "f1_start-0.jpg",
+        "sha256": "18c6345704a09a9b178fa58494c3c9c71035319c67af097dc04e1ea200a3e28a",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50963124109"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50966649550"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 3,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "captain-back-0.jpg",
-        "bytes": 121190,
+        "name": "f0_environment-0.jpg",
+        "bytes": 133411,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "captain-closeup-0.jpg",
-        "bytes": 121101,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "captain-front-0.jpg",
-        "bytes": 120667,
+        "name": "f1_start-0.jpg",
+        "bytes": 138159,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -603,5 +599,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50963121614"
+  "previousRunId": "50963124109"
 }
