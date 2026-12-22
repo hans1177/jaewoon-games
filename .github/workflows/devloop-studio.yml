@@ -890,6 +890,28 @@ jobs:
                 & node 'main/tools/company-development-roblox-studio-local-play.mjs' --mode=opening-capture "--mcp-command=$mcp" '--studio-name=marecheck' "--out-dir=$out"
               }
               $studioNodeExitCode = [int]$LASTEXITCODE
+              # [진단] 실행 직후 Studio 창 제목과 대화상자 글을 남겨 NO_STUDIO 원인(로그인·동의 창 등)을 본다.
+              try {
+                Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+                $diagRoot = [System.Windows.Automation.AutomationElement]::RootElement
+                $diagNames = @()
+                foreach ($diagProc in @(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue)) {
+                  $diagCond = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty),([int]$diagProc.Id)
+                  foreach ($diagWin in $diagRoot.FindAll([System.Windows.Automation.TreeScope]::Children,$diagCond)) {
+                    $diagTexts = @()
+                    foreach ($diagChild in $diagWin.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)) {
+                      if ($diagTexts.Count -ge 12) { break }
+                      $diagType = $diagChild.Current.ControlType
+                      if ($diagChild.Current.Name -and ($diagType -eq [System.Windows.Automation.ControlType]::Text -or $diagType -eq [System.Windows.Automation.ControlType]::Button)) { $diagTexts += $diagChild.Current.Name }
+                    }
+                    $diagNames += ($diagWin.Current.Name + ' {' + ($diagTexts -join ' / ') + '}')
+                  }
+                }
+                $diagExited = if ($studioProcess) { $studioProcess.Refresh(); $studioProcess.HasExited } else { 'none' }
+                $diagLine = ('exited=' + $diagExited + ' windows=' + ($diagNames -join ' | '))
+                if ($diagLine.Length -gt 1500) { $diagLine = $diagLine.Substring(0,1500) }
+                Write-Host ('STUDIO_WINDOWS_AFTER_RUN=' + $diagLine)
+              } catch { Write-Warning ('STUDIO_WINDOWS_AFTER_RUN_UNAVAILABLE:' + $_.Exception.GetType().Name) }
             } catch {
               $studioNodeExitCode = 1
               Write-Warning ("STUDIO_MCP_CAPTURE_PROCESS_ERROR=" + $_.Exception.GetType().Name)
