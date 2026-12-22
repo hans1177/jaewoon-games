@@ -1900,9 +1900,13 @@
      "CardArt/sa_32",
      "CardArt/sa_33",
      "CardArt/sa_34",
+     "CardArt/sa_35",
+     "CardArt/sa_36",
      "CardArt/sa_37",
      "CardArt/sa_38",
      "CardArt/sa_39",
+     "CardArt/sa_40",
+     "CardArt/sa_41",
      "CardArt/sa_angkor_water_network",
      "CardArt/sa_borobudur_story_reliefs",
      "CardArt/sa_melaka_shared_market",
@@ -3934,13 +3938,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2597,
+    "RESOLVE_DYNAMIC_SLOT": 2601,
     "STATIC_REFERENCE_FOUND": 925
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2597,
+   "dynamicPrefixCandidateCount": 2601,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3978,7 +3982,7 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 762,
+     "dynamicPrefixCandidateCount": 766,
      "literalOrPlacementReferenceCount": 274,
      "unresolvedReferenceCount": 0
     },
@@ -4080,8 +4084,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3545,
-  "unused": 3154
+  "registered": 3549,
+  "unused": 3158
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -6019,7 +6023,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "f39dff55e2475dd78aa2221bd3678db928b48c9f",
+     "sourceRevision": "6a5dae907378b69b46c93d08a24e50400400afff",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6028,17 +6032,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "f86000ff65dc40348120344cd3a40fae8c33529f11809030442dc88f2c334f0a",
-       "7c08ca4f67ba1522f1c11a7048fe01469339dc38ba980eb8a522d44695e3e89a",
-       "f7d4756b331fe0b59d377a1b574158d58dc729bfc844ad958b710990631436ad"
+       "ebc05898abe6fc7da976ebcd5bcf3fb565d5d6df84f50c5386b4ee7d1a46105d",
+       "8a093fe5c5fff5d3189d79b7e458b22c5fc70f83ee7068893b3a483fb8a35bb8",
+       "2e8e3ec83ed604ba85af25aa62fa4c483ba3e738fb23714f4e9ca736de229861"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "f86000ff65dc40348120344cd3a40fae8c33529f11809030442dc88f2c334f0a",
-      "7c08ca4f67ba1522f1c11a7048fe01469339dc38ba980eb8a522d44695e3e89a",
-      "f7d4756b331fe0b59d377a1b574158d58dc729bfc844ad958b710990631436ad"
+      "ebc05898abe6fc7da976ebcd5bcf3fb565d5d6df84f50c5386b4ee7d1a46105d",
+      "8a093fe5c5fff5d3189d79b7e458b22c5fc70f83ee7068893b3a483fb8a35bb8",
+      "2e8e3ec83ed604ba85af25aa62fa4c483ba3e738fb23714f4e9ca736de229861"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6047,7 +6051,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "triangles": 494,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "ebc05898abe6fc7da976ebcd5bcf3fb565d5d6df84f50c5386b4ee7d1a46105d",
+       "bytes": 285114
+      },
+      {
+       "name": "rear.png",
+       "sha256": "8a093fe5c5fff5d3189d79b7e458b22c5fc70f83ee7068893b3a483fb8a35bb8",
+       "bytes": 274928
+      },
+      {
+       "name": "side.png",
+       "sha256": "2e8e3ec83ed604ba85af25aa62fa4c483ba3e738fb23714f4e9ca736de229861",
+       "bytes": 277258
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
+    }
    },
    {
     "name": "zoo_puffin",
@@ -6158,7 +6199,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125161,7 +125202,15 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
+  "studioSourcePriority": {
+   "runId": "50966649550",
+   "sourceRevision": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
+   "missingLandmarkKeys": [],
+   "missingAssetKeys": [],
+   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
+   "nativeRuntimeVerified": false
+  },
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -131495,7 +131544,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "50986774289",
+   "runId": "50991174441",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
     "runId": "50966649550",
@@ -131525,6 +131574,7 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
