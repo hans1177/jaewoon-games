@@ -19,6 +19,7 @@ local D = {
 	PortCultures = require(Shared:WaitForChild("PortCultures")),
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	AnimalRegisteredProof = require(Shared:WaitForChild("AnimalRegisteredProof")),
+	SchoolFishProfiles = require(Shared:WaitForChild("SchoolFishProfiles")),
 	RareSeaObservation = require(Shared:WaitForChild("RareSeaObservation")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
@@ -141,6 +142,16 @@ local ctx = {
 	},
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
 	fisheryTrackId = function() return HttpService:GenerateGUID(false) end,
+	schoolSpeciesReady = function(key,assetId)
+		local rec=D.AnimalRegisteredProof[key]
+		if not rec or rec.assetId~=assetId or rec.usePermissionGranted~=true or D.AssetIds[key]~=assetId then return false end
+		local name=key:match("^Animals/([%w_%-]+)$")
+		local root=ReplicatedStorage:FindFirstChild("MareAssets")
+		local animals=root and root:FindFirstChild("Animals")
+		local model=name and animals and animals:FindFirstChild(name)
+		local mesh=model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart",true)
+		return mesh~=nil and mesh.MeshId~=""
+	end,
 	fisherySchoolReady = function()
 		if not D.AssetIds["Cargo/fish-large"] or not D.AssetIds["Animals/discovery_whale"] then return false end
 		local models = ReplicatedStorage:FindFirstChild("MareAssets")
@@ -1225,15 +1236,20 @@ local function processTavernKitchen(player, session, state, action, payload)
 			order=function(snapshot,port,dish)
 				return service.marketOrder(snapshot,port,dish,kitchenQuote)
 			end,
+			farmEvidence=function(snapshot,product)
+				if snapshot.portId~=state.portId or snapshot.campaignId~=state.campaignId then return nil end
+				local service=S.FarmOperations
+				return service and service.harvestEvidence and service.harvestEvidence(state,product) or nil
+			end,
 			removeCargo=S.State.removeCargo,
 		})
 		if not draft or status~="READY" then
 			local reasons={RECIPE_QUEST_REQUIRED="주점 레시피 의뢰를 먼저 완료해 주세요.",PERMIT_QUEST_REQUIRED="첫 손님 의뢰를 완료해야 운영권이 열려요.",
-				MISSING_INGREDIENTS_OR_QUOTE="치즈와 우유 또는 현재 현지 시세를 확인해 주세요.",CAPACITY_OR_MARKET="주방에 완성된 요리를 먼저 확인해 주세요.",
-				NO_ORDER="오늘 주문을 이미 냈거나 준비된 수프가 없어요.", ORDER_UNVERIFIED="현재 주문 시세를 확인할 수 없어요.",
+				MISSING_INGREDIENTS_OR_QUOTE="현지 요리의 실제 재료와 현재 현지 시세를 확인해 주세요.",CAPACITY_OR_MARKET="주방에 완성된 요리를 먼저 확인해 주세요.",
+				NO_ORDER="오늘 주문을 이미 냈거나 준비된 요리가 없어요.", ORDER_UNVERIFIED="현재 주문 시세를 확인할 수 없어요.",
 				NO_PENDING_PAYOUT="받을 매출이 없거나 코인 보유 한도에 도달했어요.",
 				MISSING_REGIONAL_INGREDIENTS="현지 조리법에 필요한 화물을 먼저 준비해 주세요.",
-				REGIONAL_LESSON_ONLY="이 주점은 조리법과 첫 무료 시식만 열려 있어요.",REGIONAL_SAMPLE_LIMIT="이 조리법의 첫 시식을 이미 준비했어요."}
+				REGIONAL_LESSON_ONLY="지정한 주점 작업을 확인해 주세요.",REGIONAL_SAMPLE_LIMIT="이 조리법의 첫 시식을 이미 준비했어요.",SITE_CAP="식당 운영 경험으로 다음 지점 운영권을 먼저 해금해 주세요."}
 			return {ok=false,message=reasons[status] or "주방 기록이나 현재 조건을 다시 확인해 주세요.",view=S.View.build(state,ctx)}
 		end
 		pending={action=action,revision=payload.revision,before=before,snapshot=draft}
@@ -1256,17 +1272,20 @@ local function processTavernKitchen(player, session, state, action, payload)
 	state.tavernKitchen=confirmed
 	if action=="TavernCook" then state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats end
 	if action=="TavernCollect" then state.coins=stored.coins end
+	if action=="TavernServeGuest" then
+		-- Actual committed receipt can reconstruct progress at Claim after a lost response.
+		if S.Quest.recordTavernGuest(state) then session.dirty=true end
+	end
 	local recipe=service.recipeForPort(state.portId)
 	if recipe then
 		local beforeKitchen=pending.before.tavernKitchen
 		local gained=confirmed.xp-(beforeKitchen and beforeKitchen.xp or 0)
-		local regionalNote=if action=="TavernCook" then recipe.dishName.." 한 그릇 완성"..(if gained>0 then " · 요리 경험치 +"..tostring(gained) else "")
-			else "첫 손님에게 무료로 대접했어요. 운영권이나 매출은 추가되지 않아요."
-		return {ok=true,message=regionalNote,view=S.View.build(state,ctx)}
-	end
-	if action=="TavernServeGuest" then
-		-- Loading/Claim may reconstruct this one progress marker from the same persisted receipt.
-		if S.Quest.recordTavernGuest(state) then session.dirty=true end
+		local note=if action=="TavernCook" then recipe.dishName.." 한 그릇 완성"..(if gained>0 then " · 요리 경험치 +"..tostring(gained) else "")
+			elseif action=="TavernServeGuest" then "첫 손님에게 대접했어요. 현지 식당 운영권 의뢰를 완료하세요."
+			elseif action=="TavernOpenKitchen" then "이 항구의 식당 운영을 시작했어요."
+			elseif action=="TavernServeOrder" then "오늘 유료 주문을 대접했어요. 매출이 식당 장부에 기록됐어요."
+			else "식당의 실제 매출을 받았어요."
+		return {ok=true,message=note,view=S.View.build(state,ctx)}
 	end
 	local note=if action=="TavernCook" then "치즈 우유 수프 한 그릇 완성 · 요리 경험치 +1"
 		elseif action=="TavernServeGuest" then "손님에게 한 그릇을 대접했어요. 주점에서 운영권 의뢰를 완료하세요."
@@ -1791,7 +1810,8 @@ local function onInvoke(player, action, payload)
 	if S.TavernKitchen.actions[action] then
 		return processTavernKitchen(player,session,state,action,payload)
 	end
-	if action=="Claim" and payload.questId=="q_tavern_amsterdam_first_order" then S.Quest.recordTavernGuest(state) end
+	if action=="Claim" and S.TavernKitchen.permitForPort(state.portId)~=nil
+		and payload.questId==S.TavernKitchen.permitForPort(state.portId) then S.Quest.recordTavernGuest(state) end
 
 	if action == "RoyalGrantClaim" then
 		return claimRoyalGrant(player, session, state, payload.year)

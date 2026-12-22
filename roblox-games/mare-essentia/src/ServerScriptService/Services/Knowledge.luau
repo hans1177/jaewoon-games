@@ -106,6 +106,15 @@ return function(D, S)
 				return false, string.format("지금(%d년)은 만날 수 없어요", year)
 			end
 		end
+		if p.livelihoodReport~=nil then
+			if not general or p.livelihoodReport~=true or type(p.cardId)~="string" then return false,"시작국 현지 보고를 확인해 주세요." end
+			for key in p do if key~="scholarId" and key~="livelihoodReport" and key~="cardId" then return false,"잘못된 현지 보고 요청이에요." end end
+			local M=D.Quests.StartingLivelihood
+			if not M or not M.recordReport(D,state,p.cardId) then return false,"이야기의 현지 조사와 관련 지식, 동일 항구 서재를 확인해 주세요." end
+			-- This distinct narrative report preserves the ordinary card report's
+			-- existing fame, coin, technology and research authorities.
+			return true,"현지 조사 기록과 학문 자료를 대조했어요. 시작국 저널에 보고를 남겼어요."
+		end
 		if p.cultivationGoodId ~= nil then
 			local cultivation = if p.cultivationGoodId == "potato" then D.PotatoCultivation
 				elseif p.cultivationGoodId == "maize" then D.MaizeCultivation elseif p.cultivationGoodId == "apple" then D.AppleOrchardStudy else nil
@@ -130,17 +139,31 @@ return function(D, S)
 		if exact and busanFarm and exact.id == busanFarm.studyId then
 			return false, "이 문헌은 부산 농장의 현지 연구 기록으로 남아요."
 		end
+		local farmPhase=exact and S.FarmOperations and S.FarmOperations.courseForCard(exact.id)
+		if farmPhase=="study" then return false,"이 문헌은 현지 농장 연구 기록으로 남아요." end
+		if farmPhase=="observe" then
+			if not general then return false,"현지 농장 연구 안내에서 직접 보고해 주세요." end
+			local blocked=S.FarmOperations.reportBlock(state,exact.id)
+			if blocked then return false,blocked end
+			local old=state.reported[exact.id]
+			state.reported[exact.id]=true
+			if not S.FarmOperations.recordLocalReport(state,exact.id) then
+				state.reported[exact.id]=old
+				return false,"농장 현지 보고를 기록하지 못했어요."
+			end
+			return true,"현지 서재에서 실제 표본을 보고했어요. 이제 농장 관리 전문 연구를 진행하세요."
+		end
 		if exact and (K.status(state,exact)~="ready" or (not general and not table.find(discs,exact.disc))) then
 			return false,"이 지식은 아직 보고할 수 없어요"
 		end
 		if exact and WorkshopResearchProof.isOptional(exact.id) then
-			if not general then return false, "암스테르담 서재의 유가공 연구 안내에서 직접 보고해 주세요." end
+			if not general then return false, "지정 현지 서재의 가공 연구 안내에서 직접 보고해 주세요." end
 			state.reported[exact.id] = true
 			if not WorkshopResearchProof.onReport(D, S, state, exact.id) then
 				state.reported[exact.id] = nil
-				return false, "현지의 유가공 연구 보고를 기록하지 못했어요."
+				return false, "현지의 가공 연구 보고를 기록하지 못했어요."
 			end
-			return true, "암스테르담 서재에 유가공 기록을 보고했어요. 같은 항구 공방에서 기존 치즈 가공법에 사용할 수 있어요."
+			return true, "현지 서재의 가공 연구를 보고했어요. 같은 항구 공방에서 지정된 원료와 가공법에 사용할 수 있어요."
 		end
 		if not general and #discs == 0 then
 			return false, "이 학자는 보고를 받지 않아요"
@@ -154,7 +177,8 @@ return function(D, S)
 		for _ = 1, #K.Nodes do
 			local progressed = false
 			for _, node in K.Nodes do
-				local localCourse = busanFarm and (node.id == busanFarm.cardId or node.id == busanFarm.studyId)
+				local localCourse = (busanFarm and (node.id == busanFarm.cardId or node.id == busanFarm.studyId))
+					or (S.FarmOperations and S.FarmOperations.courseForCard(node.id)~=nil)
 				if not localCourse and not WorkshopResearchProof.isOptional(node.id) and (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready"
 					and not WorkshopResearchProof.reportBlock(D, S, state, node.id) then
 					state.reported[node.id]=true

@@ -2,6 +2,11 @@
 -- Keeps the city's existing game-good IDs, not its stock, brands or automatic production.
 local M = {}
 local configs = {
+	r_rice_flour={card="bot_rice_paddy",group="food"},
+	r_cornmeal={card="am_maize_plant",group="food"},
+	r_coconut_oil={card="bot_coconut",group="food"},
+	r_orange_preserve={card="bot_orange",group="food"},
+	r_apple_preserve={card="bot_apple",group="food"},
 	farm_milk_cheese = { card = "good_cheese", group = "food", workOrder = true },
 	r_cloth_wool = { card = "clothing_wool_cloak", group = "textile" },
 	r_cloth_cotton = { card = "bot_cotton_plant", group = "textile" },
@@ -41,6 +46,8 @@ M.holds = table.freeze({
 })
 local excluded = table.freeze({ sealskin = true, ambergris = true, nitrate = true })
 local extraGoods = table.freeze({
+	r_orange_preserve=table.freeze({"sugar"}),
+	r_apple_preserve=table.freeze({"sugar"}),
 	r_dye = table.freeze({ "cloth", "p_cloth_wool", "p_cloth_cotton" }),
 	r_fish_cure = table.freeze({ "salt" }),
 })

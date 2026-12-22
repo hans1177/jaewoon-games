@@ -509,6 +509,8 @@ function Hunt.new(D, stateYear)
 		if not goods and not (p.husbandry and type(host.studyIntake) == "function") then
 			row.status = "destination_pending"; return row
 		end
+		-- Preview only. The exact approved bundle is not awarded until a durable encounter receipt.
+		row.materialGoods = goods
 		if type(level) ~= "number" or level < p.adventure or not surveyed(state,p) then
 			row.status = "discover"; return row
 		end
@@ -534,7 +536,9 @@ function Hunt.new(D, stateYear)
 		local ok, result = pcall(host.encounterResult, state, e.id)
 		if ok and exactResult(result, e) then
 			row.status = "result"
-			row.materials = materialPlan(D, e.profile, proof.materials) ~= nil
+			local materialGoods = materialPlan(D, e.profile, proof.materials)
+			row.materials = materialGoods ~= nil
+			row.materialGoods = materialGoods
 			row.study = Hunt.studyDestination(D, e.profile, state, result, host) ~= nil
 		end
 		return row

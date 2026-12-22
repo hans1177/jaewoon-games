@@ -7,6 +7,7 @@ local LIFETIME = 100
 -- occurrence at a precise real location. Small scout and apex are distinct.
 -- No profile can appear without its own separately verified provider proof.
 local profiles = table.freeze({
+	gothenburg_beaver_lake=table.freeze({siteId="gothenburg_beaver_lake",portId="gothenburg",cardId="zoo_beaver",sceneId="beaver_lake_scout",tier="scout",signs=table.freeze({"shore_tracks","water_ripple"})}),
 	bergen_kelp_coast = table.freeze({
 		siteId = "bergen_kelp_coast", portId = "bergen", cardId = "zoo_arctic_fox",
 		sceneId = "arctic_fox_shore_scout", tier = "scout",
@@ -114,7 +115,7 @@ return function(D)
 
 	function W.view(state, ctx)
 		local record = current(state, timestamp(ctx))
-		return if record and record.phase == "offer" and supported(record.profile, ctx) then public(record) else nil
+		return if record and (record.phase == "offer" or record.phase == "selected") and supported(record.profile, ctx) then public(record) else nil
 	end
 
 	function W.decide(state, payload, ctx)

@@ -3,6 +3,7 @@
 
 export type Good = {
 	shelfStockTrade: boolean?, -- 항구의 실제 재고로만 거래하는 일반품.
+	huntMaterial: string?, -- 정확한 종별 사냥 정산만 새 화물을 만들 수 있는 원재료 분류.
 	resourceKind: string?, -- 원자재/자원/상품의 실제 세계 분류(가공품은 별도 지정)
 	knowledgeId: string?, -- 관련 지식카드(동일 물건이 아니어도 연계 학문 기록)
 	discipline: string?, -- 가공법의 기존 학문/예정 학문(21개 중 가장 가까운 부모 학문에 연결)
@@ -50,6 +51,10 @@ local Goods: { [string]: Good } = {
 	timber = { id = "timber", name = "목재", basePrice = 25, resourceKind = "timber", knowledgeId = "bot_oak" },
 	salt = { id = "salt", name = "소금", basePrice = 18, resourceKind = "stone", knowledgeId = "min_rock_salt" },
 	fur = { id = "fur", name = "모피", basePrice = 110, resourceKind = "animal", knowledgeId = "good_fur" },
+	-- 실제 수렵 인수 원료. 생산 항구를 추정하지 않고 재고가 들어온 뒤에만 거래한다.
+	-- 보존용 raw_meat/raw_hide 저장 ID는 새 상품으로 재해석하지 않는다.
+	game_meat = { id = "game_meat", name = "수렵 고기", basePrice = 30, resourceKind = "animal", discipline = "zoology", huntMaterial = "meat", shelfStockTrade = true },
+	fresh_hide = { id = "fresh_hide", name = "수렵 생가죽", basePrice = 45, resourceKind = "animal", knowledgeId = "pac_fur_trade_pelt", huntMaterial = "hide", shelfStockTrade = true },
 	glass = { id = "glass", name = "유리", basePrice = 70, resourceKind = "crafted", knowledgeId = "chem_glass" },
 	beer = { id = "beer", name = "맥주", basePrice = 30, resourceKind = "drink", knowledgeId = "good_beer" },
 	sugar = { id = "sugar", name = "설탕", basePrice = 65, resourceKind = "food", knowledgeId = "good_sugar" },
@@ -100,6 +105,8 @@ local Goods: { [string]: Good } = {
 	maize = { id = "maize", name = "옥수수", basePrice = 30, resourceKind = "food", knowledgeId = "am_maize_plant" },
 	potato = { id = "potato", name = "감자", basePrice = 22, resourceKind = "crops", knowledgeId = "am_potato", shelfStockTrade = true },
 	apple = { id = "apple", name = "사과", basePrice = 24, resourceKind = "crops", knowledgeId = "bot_apple", shelfStockTrade = true },
+	orange = { id = "orange", name = "오렌지", basePrice = 27, resourceKind = "crops", knowledgeId = "bot_orange", shelfStockTrade = true },
+	coconut = { id = "coconut", name = "코코넛", basePrice = 32, resourceKind = "crops", knowledgeId = "bot_coconut", shelfStockTrade = true },
 	vanilla = { id = "vanilla", name = "바닐라", basePrice = 270, resourceKind = "spice", knowledgeId = "bot_vanilla" },
 	brazilwood = { id = "brazilwood", name = "브라질나무", basePrice = 110, resourceKind = "timber", knowledgeId = "am_brazilwood_tree" },
 	kauri = { id = "kauri", name = "카우리 목재", basePrice = 100, resourceKind = "timber", knowledgeId = "pac_kauri_tree" },
@@ -147,11 +154,11 @@ local Ports: { [string]: Port } = {
 	},
 	copenhagen = {
 		id = "copenhagen", name = "코펜하겐", country = "denmark", lat = 55.68, lon = 12.57,
-		produces = { "amber", "fish", "beer", "whale_oil" }, demands = { "wine", "cloth", "spice", "porcelain", "marble", "carpet", "leather", "pepper", "ebony", "nutmeg", "mahogany" }, shipyard = true,
+		produces = { "amber", "fish", "beer", "whale_oil", "milk" }, demands = { "wine", "cloth", "spice", "porcelain", "marble", "carpet", "leather", "pepper", "ebony", "nutmeg", "mahogany" }, shipyard = true,
 	},
 	gothenburg = {
 		id = "gothenburg", name = "예테보리", country = "sweden", lat = 57.71, lon = 11.97,
-		produces = { "iron", "timber", "fish" }, demands = { "cheese", "wine", "cloth" }, shipyard = true,
+		produces = { "iron", "timber", "fish", "wool" }, demands = { "cheese", "wine", "cloth" }, shipyard = true,
 	},
 	antwerp = {
 		id = "antwerp", name = "안트베르펀", country = "netherlands", lat = 51.22, lon = 4.40,
@@ -180,7 +187,7 @@ local Ports: { [string]: Port } = {
 	},
 	stockholm = {
 		id = "stockholm", name = "스톡홀름", country = "sweden", lat = 59.33, lon = 18.07,
-		produces = { "iron", "fur" }, demands = { "wine", "sugar", "cloth", "coffee", "porcelain", "carpet", "raisins", "cinnamon", "copper" }, shipyard = false,
+		produces = { "iron", "fur", "wool" }, demands = { "wine", "sugar", "cloth", "coffee", "porcelain", "carpet", "raisins", "cinnamon", "copper", "game_meat", "fresh_hide" }, shipyard = false,
 	},
 	gdansk = {
 		id = "gdansk", name = "그단스크", country = "poland", lat = 54.35, lon = 18.65,
@@ -188,19 +195,19 @@ local Ports: { [string]: Port } = {
 	},
 	seville = {
 		id = "seville", name = "세비야", country = "spain", lat = 37.39, lon = -5.98,
-		produces = { "wine", "sugar", "leather", "pepper" }, demands = { "wool", "fur", "iron", "linen", "incense", "ebony", "rice", "lacquer", "sandalwood", "cocoa", "cochineal", "maize" }, shipyard = false,
+		produces = { "wine", "sugar", "leather", "pepper", "orange" }, demands = { "wool", "fur", "iron", "linen", "incense", "ebony", "rice", "lacquer", "sandalwood", "cocoa", "cochineal", "maize" }, shipyard = false,
 	},
 	marseille = {
 		id = "marseille", name = "마르세유", country = "france", lat = 43.30, lon = 5.37,
-		produces = { "olive_oil", "salt", "coffee" }, demands = { "wool", "timber", "tea", "tin" }, shipyard = true,
+		produces = { "olive_oil", "salt", "coffee" , "orange" }, demands = { "wool", "timber", "tea", "tin" }, shipyard = true,
 	},
 	genoa = {
 		id = "genoa", name = "제노바", country = "italy", lat = 44.41, lon = 8.93,
-		produces = { "silk", "olive_oil", "coral" }, demands = { "wool", "iron", "beer", "tin", "ivory" }, shipyard = false,
+		produces = { "silk", "olive_oil", "coral" , "orange" }, demands = { "wool", "iron", "beer", "tin", "ivory" }, shipyard = false,
 	},
 	venice = {
 		id = "venice", name = "베네치아", country = "venice", lat = 45.44, lon = 12.32,
-		produces = { "glass", "silk", "coffee" }, demands = { "wool", "fur", "iron", "tin", "coral", "ivory", "pearls", "gold", "gum_arabic", "feathers", "cloves", "nutmeg", "cinnamon", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "cocoa", "cochineal", "vanilla", "pearl_shell" }, shipyard = true,
+		produces = { "glass", "silk", "coffee", "milk" }, demands = { "wool", "fur", "iron", "tin", "coral", "ivory", "pearls", "gold", "gum_arabic", "feathers", "cloves", "nutmeg", "cinnamon", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "cocoa", "cochineal", "vanilla", "pearl_shell" }, shipyard = true,
 	},
 	livorno = {
 		id = "livorno", name = "리보르노", country = "tuscany", lat = 43.55, lon = 10.31,
@@ -212,7 +219,7 @@ local Ports: { [string]: Port } = {
 	},
 	lisbon = {
 		id = "lisbon", name = "리스본", country = "portugal", lat = 38.72, lon = -9.14,
-		produces = { "salt", "sugar", "spice", "porcelain", "pepper" }, demands = { "fur", "timber", "iron", "beer", "linen", "coral", "incense", "gold", "cloves", "cinnamon", "rice", "sandalwood", "maize", "brazilwood" }, shipyard = true,
+		produces = { "salt", "sugar", "spice", "porcelain", "pepper", "orange" }, demands = { "fur", "timber", "iron", "beer", "linen", "coral", "incense", "gold", "cloves", "cinnamon", "rice", "sandalwood", "maize", "brazilwood" }, shipyard = true,
 	},
 	rotterdam = {
 		id = "rotterdam", name = "로테르담", country = "netherlands", lat = 51.92, lon = 4.48,
@@ -248,7 +255,7 @@ local Ports: { [string]: Port } = {
 	},
 	cadiz = {
 		id = "cadiz", name = "카디스", country = "spain", lat = 36.53, lon = -6.29,
-		produces = { "salt", "wine", "sugar", "pepper" }, demands = { "fur", "timber", "cloth", "coal" }, shipyard = true,
+		produces = { "salt", "wine", "sugar", "pepper", "orange" }, demands = { "fur", "timber", "cloth", "coal" }, shipyard = true,
 	},
 	barcelona = {
 		id = "barcelona", name = "바르셀로나", country = "spain", lat = 41.38, lon = 2.17,
@@ -288,7 +295,7 @@ local Ports: { [string]: Port } = {
 	},
 	istanbul = {
 		id = "istanbul", name = "이스탄불", country = "ottoman", lat = 41.01, lon = 28.98,
-		produces = { "silk", "spice", "coffee", "porcelain", "saffron", "carpet", "pearls" }, demands = { "wool", "fur", "iron", "glass", "amber", "gold", "gems", "jade", "sandalwood", "sandalwood_hi" }, shipyard = true,
+		produces = { "silk", "spice", "coffee", "porcelain", "saffron", "carpet", "pearls", "wool" }, demands = { "fur", "iron", "glass", "amber", "gold", "gems", "jade", "sandalwood", "sandalwood_hi" }, shipyard = true,
 	},
 	alexandria = {
 		id = "alexandria", name = "알렉산드리아", country = "egypt", lat = 31.20, lon = 29.92,
@@ -508,11 +515,11 @@ local Ports: { [string]: Port } = {
 	},
 	mombasa = {
 		id = "mombasa", name = "몸바사", country = "swahili", lat = -4.06, lon = 39.67,
-		produces = { "ivory", "cloves", "dates" }, demands = { "cloth", "iron", "glass", "porcelain" }, shipyard = false,
+		produces = { "ivory", "cloves", "dates" , "coconut" }, demands = { "cloth", "iron", "glass", "porcelain" }, shipyard = false,
 	},
 	zanzibar = {
 		id = "zanzibar", name = "잔지바르", country = "swahili", lat = -6.16, lon = 39.19,
-		produces = { "cloves", "ivory", "ambergris" }, demands = { "cloth", "iron", "glass", "rice" }, shipyard = false,
+		produces = { "cloves", "ivory", "ambergris", "coconut" }, demands = { "cloth", "iron", "glass", "rice" }, shipyard = false,
 	},
 	mogadishu = {
 		id = "mogadishu", name = "모가디슈", country = "somalia", lat = 2.05, lon = 45.34,
@@ -556,7 +563,7 @@ local Ports: { [string]: Port } = {
 	},
 	calicut = {
 		id = "calicut", name = "캘리컷", country = "malabar", lat = 11.25, lon = 75.77,
-		produces = { "pepper", "cinnamon", "ivory", "cotton" }, demands = { "wine", "iron", "cloth", "gold" }, shipyard = false,
+		produces = { "pepper", "cinnamon", "ivory", "cotton" , "coconut" }, demands = { "wine", "iron", "cloth", "gold" }, shipyard = false,
 	},
 	cochin = {
 		id = "cochin", name = "코친", country = "malabar", lat = 9.97, lon = 76.24,
@@ -592,7 +599,7 @@ local Ports: { [string]: Port } = {
 	},
 	canton = {
 		id = "canton", name = "광저우", country = "china", lat = 22.90, lon = 113.60,
-		produces = { "tea", "porcelain", "silk", "lacquer" }, demands = { "silver", "wool", "cotton", "iron", "sealskin", "sandalwood_hi", "pearl_shell" }, shipyard = true,
+		produces = { "tea", "porcelain", "silk", "lacquer", "rice" }, demands = { "silver", "wool", "cotton", "iron", "sealskin", "sandalwood_hi", "pearl_shell" }, shipyard = true,
 	},
 	amoy = {
 		id = "amoy", name = "샤먼", country = "china", lat = 24.44, lon = 118.08,
@@ -612,7 +619,7 @@ local Ports: { [string]: Port } = {
 	},
 	nagasaki = {
 		id = "nagasaki", name = "나가사키", country = "japan", lat = 32.74, lon = 129.87,
-		produces = { "copper", "silver", "lacquer", "porcelain" }, demands = { "silk", "sugar", "ginseng", "spice" }, shipyard = true,
+		produces = { "copper", "silver", "lacquer", "porcelain", "rice" }, demands = { "silk", "sugar", "ginseng", "spice" }, shipyard = true,
 	},
 	osaka = {
 		id = "osaka", name = "오사카", country = "japan", lat = 34.62, lon = 135.42,
@@ -716,11 +723,11 @@ local Ports: { [string]: Port } = {
 	},
 	havana = {
 		id = "havana", name = "아바나", country = "cuba", lat = 23.17, lon = -82.35,
-		produces = { "sugar", "mahogany", "rum" }, demands = { "cloth", "iron", "wine", "timber" }, shipyard = true,
+		produces = { "sugar", "mahogany", "rum", "maize" }, demands = { "cloth", "iron", "wine", "timber" }, shipyard = true,
 	},
 	veracruz = {
 		id = "veracruz", name = "베라크루스", country = "new_spain", lat = 19.15, lon = -96.10,
-		produces = { "silver", "cochineal", "vanilla", "cocoa" }, demands = { "cloth", "iron", "wine" }, shipyard = true,
+		produces = { "silver", "cochineal", "vanilla", "cocoa", "maize" }, demands = { "cloth", "iron", "wine" }, shipyard = true,
 	},
 	campeche = {
 		id = "campeche", name = "캄페체", country = "new_spain", lat = 19.90, lon = -90.60,

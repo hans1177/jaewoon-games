@@ -4,6 +4,7 @@ local J = {}
 local IronEpisode=require(script.Parent.StockholmIronEpisode)
 local RouenOrchard = require(script.Parent.RouenOrchardJournal)
 local TavernRecipes = require(script.Parent.TavernRecipeCards)
+local StartingNationScenes = require(script.Parent.StartingNationScenes)
 local ORDER = { Voyage="항해", Cargo="교역", Ground="현장 조사", Naval="해전", Duel="카드 대결" }
 local rank={active=1,available=2,clue=3,done=4,reference=5}
 function J.project(lat,lon)
@@ -910,7 +911,10 @@ function J.collect(ctx,view)
 			n.goal,n.blocked=stage.goal,stage.blocked
 			n.knowledge=stage.cardId
 			n.livelihoodAction=stage.action
-			if stage.status~="clue" then n.recordedNarrative={prose={stage.goal},lines={}} end
+			if stage.status~="clue" then
+				n.recordedNarrative=StartingNationScenes.forStage(livelihood.nation,livelihood.home,stage.id,stage.status,stage.goal)
+					or {prose={stage.goal},lines={}}
+			end
 			table.insert(ns,n)
 		end
 		add({key=livelihood.key,name=livelihood.title,region=livelihood.region,category="explore",nodes=ns,
