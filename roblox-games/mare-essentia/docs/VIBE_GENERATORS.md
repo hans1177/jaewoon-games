@@ -183,3 +183,4 @@ python3 tools/vibe_town_stage.py build/town
 ## 파이프라인 최적화 (2026-12-22 오너 "자산 가공·자동 등록·PR 병합 최적화")
 - 새 절은 이 파일 끝에 덧붙이지 말고 `docs/vibe/<주제>.md`로 쓴다(여러 PR이 같은 끝줄을 건드려 매번 충돌하던 원인).
 - 상세: [docs/vibe/pipeline.md](vibe/pipeline.md)
+- 개정판·자동 가공·제작 경험치: [docs/vibe/revision.md](vibe/revision.md)

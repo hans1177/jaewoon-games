@@ -326,6 +326,18 @@ for key, assetId in ids do
 		if kind == "People" and string.sub(name, 1, 4) == "cc0_" then externalExpected += 1 end
 	end
 end
+-- [자산 개정판] 2026-12-22 오너 "자동 제작·등록·연결 이후 계속 업데이트": 제작기가 고친 모델은 <이름>_r2.._r9 로 새로 등록되고,
+-- 로드되면 같은 선반 이름(<이름>)을 최신 개정판이 차지한다. 게임 코드는 이름만 쓰므로 바꾸지 않아도 새 모델이 연결된다.
+-- 원본 등록번호·키는 그대로 남고(되돌리기 = 개정판 키 삭제), 이전 모델은 <이름>__prev 로 선반에 보존한다.
+local revisionTop = {}
+for key in ids do
+	local kind, name = string.match(key, "^(%w+)/(.+)$")
+	local base, n = string.match(name or "", "^(.+)_r([2-9])$")
+	if kind and base then
+		local k = kind .. "/" .. base
+		revisionTop[k] = math.max(revisionTop[k] or 0, tonumber(n) :: number)
+	end
+end
 -- 시작 프롤로그에서 사용하는 승인된 실물 범선을 먼저 로드한다.
 -- 최초 대기 대상과 실제 수입 순서를 일치시킨다. 기존 전체 큐·동시성은 유지한다.
 table.sort(queue, function(a, b)
@@ -799,6 +811,19 @@ for _ = 1, 12 do
 						or (item.key == "Terrain/field_stockholm_woods" and item.id == 140008174830480) then
 						model:SetAttribute("MareStockholmHuntAssetKey", item.key)
 						model:SetAttribute("MareStockholmHuntAssetId", item.id)
+					end
+					do
+						local revBase, revN = string.match(item.name, "^(.+)_r([2-9])$")
+						if revBase and tonumber(revN) == revisionTop[item.kind .. "/" .. revBase] then
+							local prev = group:FindFirstChild(revBase)
+							if prev and not prev:GetAttribute("MareAssetRevision") then prev.Name = revBase .. "__prev" end
+							model.Name = revBase
+							model:SetAttribute("MareAssetRevision", tonumber(revN))
+							model:SetAttribute("MareAssetRevisionKey", item.key)
+						elseif not revBase and revisionTop[item.key] then
+							local current = group:FindFirstChild(item.name)
+							if current and current:GetAttribute("MareAssetRevision") then model.Name = item.name .. "__prev" end
+						end
 					end
 					model.Parent = group
 					if item.captainGarment then
