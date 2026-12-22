@@ -53,7 +53,7 @@ local Goods: { [string]: Good } = {
 	fur = { id = "fur", name = "모피", basePrice = 110, resourceKind = "animal", knowledgeId = "good_fur" },
 	-- 실제 수렵 인수 원료. 생산 항구를 추정하지 않고 재고가 들어온 뒤에만 거래한다.
 	-- 보존용 raw_meat/raw_hide 저장 ID는 새 상품으로 재해석하지 않는다.
-	game_meat = { id = "game_meat", name = "수렵 고기", basePrice = 30, resourceKind = "animal", discipline = "zoology", huntMaterial = "meat", shelfStockTrade = true },
+	game_meat = { id = "game_meat", name = "수렵 고기", basePrice = 30, resourceKind = "animal", knowledgeId = "zoo_elk", discipline = "zoology", huntMaterial = "meat", shelfStockTrade = true },
 	fresh_hide = { id = "fresh_hide", name = "수렵 생가죽", basePrice = 45, resourceKind = "animal", knowledgeId = "pac_fur_trade_pelt", huntMaterial = "hide", shelfStockTrade = true },
 	glass = { id = "glass", name = "유리", basePrice = 70, resourceKind = "crafted", knowledgeId = "chem_glass" },
 	beer = { id = "beer", name = "맥주", basePrice = 30, resourceKind = "drink", knowledgeId = "good_beer" },
@@ -145,7 +145,7 @@ local Ports: { [string]: Port } = {
 	},
 	amsterdam = {
 		id = "amsterdam", name = "암스테르담", country = "netherlands", lat = 52.37, lon = 4.90,
-		produces = { "spice", "cheese", "tea", "porcelain", "milk" }, demands = { "wool", "timber", "iron", "whale_oil", "marble", "coral", "carpet", "dates", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
+		produces = { "spice", "cheese", "tea", "porcelain", "milk" }, demands = { "orange", "wool", "timber", "iron", "whale_oil", "marble", "coral", "carpet", "dates", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
 	},
 	rouen = {
 		id = "rouen", name = "루앙", country = "france", lat = 49.44, lon = 1.10,
@@ -539,7 +539,7 @@ local Ports: { [string]: Port } = {
 	},
 	muscat = {
 		id = "muscat", name = "무스카트", country = "oman", lat = 23.61, lon = 58.59,
-		produces = { "dates", "pearls", "incense" }, demands = { "cloth", "iron", "rice", "spice" }, shipyard = true,
+		produces = { "dates", "pearls", "incense" }, demands = { "cloth", "iron", "rice", "spice", "coconut" }, shipyard = true,
 	},
 	bandar_abbas = {
 		id = "bandar_abbas", name = "반다르아바스", country = "persia", lat = 27.18, lon = 56.27,
