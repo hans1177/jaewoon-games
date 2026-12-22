@@ -1,42 +1,46 @@
 {
-  "runId": "50971704740",
+  "runId": "51005034523",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
+  "scriptSha256": "10e07e7d8e06abf22e2e150aef9a6026fe2f68de3391b14d26e0148363f5034f",
   "portBatch": null,
-  "sourceRevision": "b163a598d474c0e8382b288717030bb54b957f3d",
+  "sourceRevision": "434db0efc1c83d1796e7422ced84d929352e0688",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50971704740",
+    "name": "studio-frames-51005034523",
     "retentionDays": 1,
-    "runId": "50971704740"
+    "runId": "51005034523"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "54a1eeb39e64bb0f14a07668737d24c6bb16bd97",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "0613d48edddeec5e90ef61f31e75aaec961f8c57",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
     "plannedSteps": 10,
-    "completedSteps": 10,
+    "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 1,
-    "capturedFrames": 1,
+    "capturedFrames": 0,
     "abortedEarly": false
   },
-  "errors": [],
+  "errors": [
+    "NO_STUDIO"
+  ],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 10,
     "consoleErrors": [],
-    "otherErrors": []
+    "otherErrors": [
+      "NO_STUDIO"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "b163a598d474c0e8382b288717030bb54b957f3d",
+    "sourceRevision": "434db0efc1c83d1796e7422ced84d929352e0688",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -394,112 +398,83 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 2,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "capture",
       "name": "diag-view",
-      "status": "PASS",
-      "screenshots": [
-        "diag-view-0.jpg"
-      ]
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "diag-view-0.jpg",
-      "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
-      "comparison": "SAME_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "50970990873",
-        "name": "diag-view-0.jpg",
-        "sha256": "583d1c245a96739943c98c9ebd7b66e95220740746910d1e7f5cd2b828c4142a",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50970990873"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50971704740"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "diag-view-0.jpg",
-        "bytes": 153986,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "50970990873"
+  "previousRunId": "51000875313"
 }
