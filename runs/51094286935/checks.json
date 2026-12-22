@@ -1,46 +1,42 @@
 {
-  "runId": "51025597883",
+  "runId": "51094286935",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
-  "scriptSha256": "10e07e7d8e06abf22e2e150aef9a6026fe2f68de3391b14d26e0148363f5034f",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-pilot.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "8903493c00e9ee5ea9fff3b2b49abf5fcd579049",
+  "sourceRevision": "89d69b467bab1c579faea8e229b1ade7f6d3691e",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51025597883",
+    "name": "studio-frames-51094286935",
     "retentionDays": 1,
-    "runId": "51025597883"
+    "runId": "51094286935"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "edd9312e6971752be26ec5bc7c090de632eb02f8",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "a98a42a5ce62a282cfe1afc99c145b8020f67f4a",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 0,
+    "plannedSteps": 11,
+    "completedSteps": 11,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 1,
+    "plannedFrames": 0,
     "capturedFrames": 0,
     "abortedEarly": false
   },
-  "errors": [
-    "NO_STUDIO"
-  ],
+  "errors": [],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 10,
+    "remainingSteps": 0,
     "consoleErrors": [],
-    "otherErrors": [
-      "NO_STUDIO"
-    ]
+    "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "8903493c00e9ee5ea9fff3b2b49abf5fcd579049",
+    "sourceRevision": "89d69b467bab1c579faea8e229b1ade7f6d3691e",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -398,70 +394,77 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "building_lisbon_merchant_house",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "outfit_captain_coat",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "hair_long_tied",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "acc_tricorn_hat",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "diag-view",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     }
   ],
@@ -476,5 +479,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51020352194"
+  "previousRunId": null
 }
