@@ -86,6 +86,39 @@ local function questNode(ctx,A,view,q,index)
 	return n
 end
 
+-- Local operations are not quests or permits. Use only current server view, and make no requests.
+function J.workshopLocalAction(view)
+	local here=view and view.player and view.player.portId
+	local workshop=view and view.workshopOperator
+	if type(here)~="string" or not workshop or not workshop.quest
+		or workshop.quest.id~="workshop_first_cloth_delivery" or workshop.quest.stage~="licensed" then return end
+	local facilities=view.facilities or {}
+	local canMarket=type(view.goods)=="table"
+	local canStudy=table.find(facilities,"scholar")~=nil
+	local ready, report, study
+	for _, recipe in workshop.recipes or {} do
+		if workshop.ownsHere==true and recipe.learned and not (recipe.civic and recipe.civic.why) then
+			for _, variant in recipe.variants or {} do
+				if type(variant.maxBatch)=="number" and variant.maxBatch>0 then ready=ready or recipe.name; break end
+			end
+		end
+		if recipe.researchAction=="WorkshopResearchReport" then report=report or recipe.name
+		elseif recipe.researchAction=="WorkshopResearchStart" then study=study or recipe.name end
+	end
+	local id="workshop_local:"..here
+	if canMarket and ready then
+		return id,"market","공방 장부 열기",ready.." 가공에 필요한 원료와 비용이 준비됐어요."
+	elseif canMarket and workshop.openRecipe and not workshop.ownsHere then
+		return id,"market","공방 개설 장부 열기","이 항구에 보고한 가공법이 있어요. 교역소 장부에서 공방을 열 수 있어요."
+	elseif canStudy and report then
+		return id,"report","공방 연구 보고 열기",report.."의 현지 연구를 서재에 보고하세요."
+	elseif canStudy and study then
+		return id,"paper","가공법 연구 열기",study.."의 가공법을 이 항구 서재에서 연구할 수 있어요."
+	elseif canMarket and workshop.ownsHere==true then
+		return id,"market","공방 장부 열기","공방 장부에서 원료·가공비와 각 가공법의 조건을 확인하세요."
+	end
+end
+
 function J.collect(ctx,view)
 	local A=ctx.Quests.CardAcquisition or ctx.A
 	local out,used={},{}
@@ -519,6 +552,13 @@ function J.collect(ctx,view)
 			add({key="production:first_workshop",name=firstWorkshop.name,region="europe",category="research",nodes=stages,
 				openKind="firstWorkshop",complete=passed==4,teaser="런던의 첫 직물을 짜서 암스테르담 주문처에 납품하세요."})
 		end
+	end
+	local localWorkshopId, localWorkshopPage, localWorkshopButton, localWorkshopGoal=J.workshopLocalAction(view)
+	if localWorkshopId and normalPort(ctx,here) then
+		local n=node(localWorkshopId,1,"이 항구의 공방 운영",here,"available",localWorkshopGoal)
+		n.goal,n.journalDestination,n.journalButton=localWorkshopGoal,localWorkshopPage,localWorkshopButton
+		add({key=localWorkshopId,name=n.title,region="shared",category="research",nodes={n},
+			openKind="firstWorkshop",teaser=localWorkshopGoal})
 	end
 	local riceFarm = view.farmOperator
 	local riceRouteMatches = type(riceFarm)=="table" and (riceFarm.research=="held"
