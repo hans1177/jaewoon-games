@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/alexandria_stall_sugar",
+  "bytes": 136524,
+  "triangles": 583,
+  "sourceSha256": "bcca23d92fce3ea54775f1f2a1e7ef85bab18af7a8059e4605cabd008d15831a",
+  "sha256": "bcca23d92fce3ea54775f1f2a1e7ef85bab18af7a8059e4605cabd008d15831a",
+  "sourceGitBlobSha1": "6e9cb0afb68f3991ed7425ca0e072b08bd27e4bd",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "alexandria",
+    "style": "ottoman",
+    "good": "sugar"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 583,
+    "bytes": 136524
+  }
+}
