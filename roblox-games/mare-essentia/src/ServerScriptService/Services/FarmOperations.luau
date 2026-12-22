@@ -488,11 +488,21 @@ function F.bind(D, S)
 		local blockedPort = other and other ~= spec.id
 		local seed = spec and ((spec.portable and not spec.orchard) or spec.seedRequired) and math.max(0, tonumber(state.cargo[spec.product]) or 0) or nil
 		local ready = not blockedPort and state._farmOperatorReady == true and not state.pendingBattle and spec ~= nil and research == "ready"
+		local visualStage=if supervised and p.phase=="in_escrow" then 4
+			elseif work and work.tended and gatherDay and day>=gatherDay then 4
+			elseif work and work.tended then 3
+			elseif work and day>=work.start+(spec.minCareDays or 1) then 2
+			elseif work then 1 else 0
+		local previewAsset=spec and spec.asset
+		-- A potato site may be registered terrain; it is not an exact potato-plant model.
+		if not previewAsset or spec.product=="potato" or type(D.AssetIds[previewAsset])~="number" then previewAsset=nil end
 		return { revision = ledger.revision, xp = ledger.xp, count = count, unlocked = avail, max = 5,
 			nextXp = thresholds[avail + 1], siteId = spec and spec.id, name = spec and spec.name,
 			specialty = spec and spec.specialty, specialtyName = spec and F.Specialties[spec.specialty],
 			product = spec and spec.product, productName = spec and D.Ports.Goods[spec.product].name, anchor = spec and spec.anchor,
 			phase = if p then p.phase else "available",
+			previewAsset = previewAsset, visualStage = visualStage, farmDay = day,
+			expectedYield = spec and (if supervised then 1 else spec.count), supervised = supervised,
 			quest = if p then { id = "q_farm_first_lease", title = "첫 농장의 운영 장부",
 				siteId = p.siteId, portId = plotById(p.siteId, portData, programs).port, siteName = plotById(p.siteId, portData, programs).name, phase = p.phase } else nil,
 			owned = row ~= nil, readyDay = gatherDay, starts = work and work.start, orchard = spec and spec.orchard == true, orchardWork = if spec and spec.orchard then farmWork else nil, farmWork = farmWork,
