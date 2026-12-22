@@ -1,0 +1,76 @@
+{
+ "sourceRevision": "841386270e1601180b5adeef90554c47e0908423",
+ "log": [],
+ "errors": [
+  "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Failed to publish assets with error: Asset upload f74bedc5-7b81-5f3e-873d-508b8bb5350c failed | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "context": null,
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Failed to publish assets with error: Asset upload f74bedc5-7b81-5f3e-873d-508b8bb5350c failed | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20006
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 137546
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 31,
+  "completedSteps": 2,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 1,
+  "type": "mcp_tool",
+  "elapsedMs": 137544,
+  "context": null,
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     1
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 29,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
