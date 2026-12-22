@@ -269,6 +269,11 @@ function M.view(D,S,state)
 	local outlet=kitchen and kitchen.outlets and kitchen.outlets[home]
 	append("restaurant","restaurant","첫 식당의 유료 주문",home,"첫 손님 의뢰를 완료해 운영권을 받고 실제 요리를 조리한 뒤 유료 주문을 대접하세요.",
 		outlet and outlet.lastDay>=0,"kitchen",if kitchenAvailable(S,home) then nil else "지역 식당 연결 준비 중")
+	local farmMeal=({spain="cadiz",france="marseille",swahili="mombasa",japan="edo",korea="incheon",malabar="cochin"})[country]
+	if farmMeal and farmMeal~=home and D.PortEras.isOpen(farmMeal,S.State.year(state)) and kitchenAvailable(S,farmMeal) then
+		local lesson=S.TavernKitchen.recipeForPort(farmMeal)
+		append("farmmeal","farmmeal","수확물로 차리는 식탁",farmMeal,"현지 농장의 생산품을 재료로 쓸 수 있는 "..lesson.dishName.." 조리법을 배우고 첫 손님에게 실제 대접하세요.",kitchenServed(S,state,farmMeal),"kitchen",nil)
+	end
 	return {key=id,nation=state.nationId,home=home,title=def.title,teaser=def.lead,region=def.region,stages=stages}
 end
 return M

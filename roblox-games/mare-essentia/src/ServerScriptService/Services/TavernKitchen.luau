@@ -32,6 +32,14 @@ local regional = table.freeze({
 	canton=lesson("canton","차 향 생선국","tea","fish","rice"),
 	seville=lesson("seville","후추 올리브유 생선","pepper","fish","olive_oil"),
 	osaka=lesson("osaka","생선 쌀국","rice","fish"),
+	cadiz=lesson("cadiz","오렌지 시럽 절임","orange","sugar"),
+	marseille=lesson("marseille","오렌지 올리브유 생선","orange","olive_oil","fish"),
+	genoa=lesson("genoa","오렌지 올리브유 접시","orange","olive_oil"),
+	mombasa=lesson("mombasa","코코넛 생선밥","coconut","rice","fish"),
+	edo=lesson("edo","쌀 생선 덮밥","rice","fish"),
+	incheon=lesson("incheon","쌀 생선죽","rice","fish"),
+	cochin=lesson("cochin","후추 코코넛밥","rice","pepper","coconut"),
+	charleston=lesson("charleston","쌀 생선 스튜","rice","fish"),
 })
 function M.recipeForPort(portId) return regional[portId] end
 function M.permitForPort(portId) return if portId==PORT then PERMIT elseif regional[portId] then regional[portId].permitQuestId else nil end
