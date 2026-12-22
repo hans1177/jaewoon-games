@@ -20,6 +20,10 @@ on:
       - 'tools/company-nemotron-design-review.mjs'
       - 'tools/vibe2-gemini-free-rotation.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
+  # [배포 간격 2026-12-23 오너 "자동 배포 너무 자주 하면 로블록스가 싫어하는 것 같아"]
+  # 매시 41분에 한 번, 마지막 게시 이후 main 이 바뀌었을 때만 모아서 게시한다.
+  schedule:
+    - cron: '41 * * * *'
   # 등록 완료 알림과 직접 호출의 중복을 금지한다. 등록기는 검증된 장부 변경 후
   # 아래 기존 수동 실행 경로를 한 번 호출한다. 원본/입고/승인만 바뀐 커밋은 게임을 게시하지 않는다.
   workflow_dispatch:
@@ -42,6 +46,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: owner-mare-essentia-direct-publish
@@ -52,7 +57,34 @@ env:
   GAME_NAME: 'Mare Essentia: Explorer''s Encyclopedia'
 
 jobs:
+  # [배포 간격] 자동 게시(push·등록기 호출·정시)는 마지막 성공 게시 후 60분이 지나야 하고, 정시 실행은 main 이 바뀐 경우만.
+  # 롤백이나 대상 지정 수동 게시는 기다리지 않는다. 밀린 변경은 다음 정시(매시 41분)에 한 번에 게시된다.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ROLLBACK: ${{ inputs.rollback_ref }}
+          TARGET_UNIVERSE: ${{ inputs.universe_id }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ROLLBACK:-}" ] || [ -n "${TARGET_UNIVERSE:-}" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; echo "MARE_PUBLISH_GATE=EXPLICIT"; exit 0; fi
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/owner-mare-essentia-direct-publish.yml/runs?status=success&per_page=10" \
+            --jq '[.workflow_runs[] | select(.id != '"$GITHUB_RUN_ID"')][0] | "\(.updated_at) \(.head_sha)"' || echo "")
+          when=${last%% *}; sha=${last##* }
+          age=999999
+          if [ -n "$when" ] && [ "$when" != "null" ]; then age=$(( $(date +%s) - $(date -d "$when" +%s) )); fi
+          if [ "$EVENT" = "schedule" ] && [ "$sha" = "$GITHUB_SHA" ]; then echo "go=false" >> "$GITHUB_OUTPUT"; echo "MARE_PUBLISH_GATE=UNCHANGED"; exit 0; fi
+          if [ "$age" -lt 3600 ]; then echo "go=false" >> "$GITHUB_OUTPUT"; echo "MARE_PUBLISH_GATE=WAIT age=${age}s (next hourly :41)"; exit 0; fi
+          echo "go=true" >> "$GITHUB_OUTPUT"; echo "MARE_PUBLISH_GATE=GO age=${age}s"
   publish:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
