@@ -2,16 +2,16 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51010251272",
+    "runId": "51011977043",
     "kind": "studio",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
     "portBatch": null,
-    "at": "2026-12-22T08:29:11.702Z",
+    "at": "2026-12-22T08:40:17.384Z",
     "sourceRevision": "b3036f6c97b4a5096c6930f81cf0d5343d44e4a9",
     "captureArtifact": {
-      "name": "studio-frames-51010251272",
+      "name": "studio-frames-51011977043",
       "retentionDays": 1,
-      "runId": "51010251272"
+      "runId": "51011977043"
     },
     "result": "FAIL",
     "frames": 0,
@@ -26,10 +26,37 @@
       "capturedFrames": 0,
       "abortedEarly": false
     },
-    "path": "runs/51010251272"
+    "path": "runs/51011977043"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51011977043",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-diag-assets.json",
+      "portBatch": null,
+      "at": "2026-12-22T08:40:17.384Z",
+      "sourceRevision": "b3036f6c97b4a5096c6930f81cf0d5343d44e4a9",
+      "captureArtifact": {
+        "name": "studio-frames-51011977043",
+        "retentionDays": 1,
+        "runId": "51011977043"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 10,
+        "completedSteps": 0,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 1,
+        "capturedFrames": 0,
+        "abortedEarly": false
+      },
+      "path": "runs/51011977043"
+    },
     {
       "runId": "51010251272",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51000012243"
-    },
-    {
-      "runId": "50966649550",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
-      "portBatch": null,
-      "at": "2026-12-22T03:56:40.578Z",
-      "sourceRevision": "4f3c45b0c1a0fc998338c33e6cad37fd6359aa66",
-      "captureArtifact": {
-        "name": "studio-frames-50966649550",
-        "retentionDays": 1,
-        "runId": "50966649550"
-      },
-      "result": "FAIL",
-      "frames": 2,
-      "changedFrames": 2,
-      "summary": {
-        "plannedSteps": 17,
-        "completedSteps": 9,
-        "plannedClicks": 1,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 4,
-        "capturedFrames": 2,
-        "abortedEarly": true
-      },
-      "path": "runs/50966649550"
     },
     {
       "runId": "50194232188",
