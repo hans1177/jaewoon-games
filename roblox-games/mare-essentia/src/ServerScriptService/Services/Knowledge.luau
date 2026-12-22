@@ -106,6 +106,15 @@ return function(D, S)
 				return false, string.format("지금(%d년)은 만날 수 없어요", year)
 			end
 		end
+		if p.livelihoodReport~=nil then
+			if not general or p.livelihoodReport~=true or type(p.cardId)~="string" then return false,"시작국 현지 보고를 확인해 주세요." end
+			for key in p do if key~="scholarId" and key~="livelihoodReport" and key~="cardId" then return false,"잘못된 현지 보고 요청이에요." end end
+			local M=D.Quests.StartingLivelihood
+			if not M or not M.recordReport(D,state,p.cardId) then return false,"이야기의 현지 조사와 관련 지식, 동일 항구 서재를 확인해 주세요." end
+			-- This distinct narrative report preserves the ordinary card report's
+			-- existing fame, coin, technology and research authorities.
+			return true,"현지 조사 기록과 학문 자료를 대조했어요. 시작국 저널에 보고를 남겼어요."
+		end
 		if p.cultivationGoodId ~= nil then
 			local cultivation = if p.cultivationGoodId == "potato" then D.PotatoCultivation
 				elseif p.cultivationGoodId == "maize" then D.MaizeCultivation elseif p.cultivationGoodId == "apple" then D.AppleOrchardStudy else nil

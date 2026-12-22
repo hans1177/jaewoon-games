@@ -172,6 +172,43 @@ function M.recordSurvey(D,state,site,cardId)
 	state.stats.startLivelihoodSurvey=row
 	return true
 end
+local function fieldEvidence(D,state,spec)
+	local origin=state.cardOrigins and state.cardOrigins[spec.cardId]
+	if origin and origin.method=="explore" and origin.portId==spec.portId and origin.siteId==spec.siteId
+		and int(origin.day,0,state.day) then return origin.day end
+	local revisit=M.restoreSurvey(D,state,state.stats.startLivelihoodSurvey)
+	return revisit and revisit.day
+end
+function M.reportSpec(D,state)
+	local spec=M.surveySpec(D,state)
+	if not spec then return nil end
+	local def=M.ByNation[state.nationId]
+	local localDef=if spec.portId~=def.port then fallback[spec.portId] else def
+	if not localDef then return nil end
+	spec.studyCardId=localDef.study or spec.cardId
+	spec.discipline=localDef.discipline
+	spec.fieldDay=fieldEvidence(D,state,spec)
+	spec.ready=spec.fieldDay~=nil and D.Cards.ById[spec.studyCardId]~=nil and state.discovered[spec.studyCardId]==true
+	return spec
+end
+function M.restoreReport(D,state,raw)
+	local spec=M.reportSpec(D,state)
+	if not spec or not spec.ready or type(raw)~="table" or raw.siteId~=spec.siteId or raw.portId~=spec.portId
+		or raw.cardId~=spec.cardId or raw.studyCardId~=spec.studyCardId or raw.discipline~=spec.discipline
+		or raw.campaignId~=state.campaignId or not int(raw.day,spec.fieldDay,state.day) then return nil end
+	return {siteId=spec.siteId,portId=spec.portId,cardId=spec.cardId,studyCardId=spec.studyCardId,
+		discipline=spec.discipline,campaignId=state.campaignId,day=raw.day}
+end
+function M.recordReport(D,state,cardId)
+	local spec=M.reportSpec(D,state)
+	if not spec or not spec.ready or spec.studyCardId~=cardId or state.portId~=spec.portId or state.pendingBattle or state.war
+		or M.restoreReport(D,state,state.stats.startLivelihoodReport) then return false end
+	local row=M.restoreReport(D,state,{siteId=spec.siteId,portId=spec.portId,cardId=spec.cardId,studyCardId=spec.studyCardId,
+		discipline=spec.discipline,campaignId=state.campaignId,day=state.day})
+	if not row then return false end
+	state.stats.startLivelihoodReport=row
+	return true
+end
 function M.view(D,S,state)
 	local def=M.ByNation[state.nationId]
 	local home=startPort(D,state)
@@ -205,23 +242,23 @@ function M.view(D,S,state)
 		if fish then fishGoal..=" · 표현 어군: "..fish.name end
 	end
 	table.insert(stages,stage(id..":fish","바다에서 거둔 몫",home,fishGoal,caught~=nil,"route",nil))
-	local studyId=localDef.study
-	local reported=false
-	if studyId and D.KnowledgeTree.ById[studyId] then
-		reported=state.reported and state.reported[studyId]==true
-	else
-		for _, node in D.KnowledgeTree.Nodes do
-			if node.disc==localDef.discipline and state.reported and state.reported[node.id] then reported=true;break end
-		end
-	end
+	local studyId=localDef.study or localDef.card
+	local reportSpec=M.reportSpec(D,state)
+	local reported=M.restoreReport(D,state,state.stats.startLivelihoodReport)~=nil
+	-- Preserve an existing, separately verified local Rouen orchard report.
 	if def.activity=="orchard" and S.FarmOperations and S.FarmOperations.rouenStory then
 		local orchard=S.FarmOperations.rouenStory(state)
 		if orchard and orchard.done>=2 then reported=true end
 	end
-	local skill=studyId and D.Cards.ById[studyId] and D.Cards.ById[studyId].name
-		or (D.KnowledgeTree.DisciplineById[localDef.discipline] and D.KnowledgeTree.DisciplineById[localDef.discipline].name)
-		or localDef.discipline
-	table.insert(stages,stage(id..":study","학자와 기록 대조",home,skill.." 관련 실제 보고 기록을 서재에서 확인하세요.",reported,"scholar",nil))
+	local skill=D.Cards.ById[studyId] and D.Cards.ById[studyId].name or localDef.discipline
+	local reportGoal=if reported then "현지 서재의 "..skill.." 기록 대조를 마쳤다."
+		elseif not exact then "먼저 "..D.Ports.Ports[home].name.."의 현지 조사 기록을 마치세요."
+		elseif not reportSpec or not reportSpec.ready then skill.." 관련 지식을 먼저 확보하고 현지 서재에서 비교하세요."
+		else "현지 조사 기록과 "..skill.." 자료를 같은 항구 서재에서 대조·보고하세요."
+	local studyStage=stage(id..":study","학자와 기록 대조",home,reportGoal,reported,if state.portId==home then "scholar" else "route",nil)
+	studyStage.reportReady=reportSpec and reportSpec.ready==true and not reported
+	studyStage.studyCardId=studyId
+	table.insert(stages,studyStage)
 	local activity=def.activity
 	local country=state.nationId
 	local farm=HOME_FARM[home] or FARM[country]

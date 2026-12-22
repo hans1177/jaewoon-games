@@ -851,6 +851,7 @@ return function(D)
 			if D.Quests.StartingLivelihood then
 				s.stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,s,saved.stats.startLivelihoodCatch)
 				s.stats.startLivelihoodSurvey = D.Quests.StartingLivelihood.restoreSurvey(D,s,saved.stats.startLivelihoodSurvey)
+				s.stats.startLivelihoodReport = D.Quests.StartingLivelihood.restoreReport(D,s,saved.stats.startLivelihoodReport)
 			end
 			local firstBasicFisherySupplies = saved.stats.firstBasicFisherySupplies
 			if type(firstBasicFisherySupplies) == "number" and firstBasicFisherySupplies >= 1
@@ -1336,6 +1337,7 @@ return function(D)
 		if D.Quests.StartingLivelihood then
 			stats.startLivelihoodCatch = D.Quests.StartingLivelihood.restoreCatch(D,state,stats.startLivelihoodCatch)
 			stats.startLivelihoodSurvey = D.Quests.StartingLivelihood.restoreSurvey(D,state,stats.startLivelihoodSurvey)
+			stats.startLivelihoodReport = D.Quests.StartingLivelihood.restoreReport(D,state,stats.startLivelihoodReport)
 		end
 		if stats.landHuntReceipts then stats.landHuntReceipts = LandHuntMaterials.restore(D, stats.landHuntReceipts, state.campaignId) end
 		stats.workshopResearchReceipts = WorkshopResearchProof.restore(state, stats.workshopResearchReceipts)

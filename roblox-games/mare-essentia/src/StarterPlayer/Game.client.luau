@@ -26023,6 +26023,36 @@ function RENDERERS.scholar()
 		end
 	end
 	if scholarPage == "all" or scholarPage == "report" then
+		local story=view.startingLivelihood
+		if story then
+			for _,step in story.stages or {} do
+				if step.id==story.key..":study" and step.portId==view.player.portId and step.status~="done" then
+					add(function()
+						local actions={}
+						if step.reportReady and step.studyCardId then
+							table.insert(actions,{text="현지 학문 보고",color=COLORS.gold,onClick=function()
+								local current=view and view.startingLivelihood
+								if not current or current.key~=story.key or view.player.portId~=step.portId then return end
+								for _,live in current.stages or {} do
+									if live.id==step.id and live.reportReady and live.studyCardId==step.studyCardId then
+										call("ReportKnowledge",{scholarId="port_report",livelihoodReport=true,cardId=live.studyCardId});return
+									end
+								end
+							end})
+						end
+						if not step.reportReady and step.studyCardId then
+							for _,known in view.codex and view.codex.cards or {} do
+								if known.id==step.studyCardId then
+									table.insert(actions,{text="관련 지식 보기",color=COLORS.blue,onClick=function() H.showCardDetail(known) end});break
+								end
+							end
+						end
+						return mkRow(content,story.title.." · 학자와 기록 대조",step.goal,actions,100)
+					end)
+					break
+				end
+			end
+		end
 		H.renderCropStudy(view.potatoStudy)
 		H.renderCropStudy(view.maizeStudy)
 		H.renderCropStudy(view.appleOrchardStudy)
