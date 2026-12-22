@@ -1,5 +1,5 @@
 {
- "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+ "sourceRevision": "646a9d8fd7886e23907b01f8766cb880c6b9c610",
  "log": [
   {
    "step": 1,
@@ -19,12 +19,12 @@
   {
    "step": 6,
    "ctx": "Client",
-   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=true\ntext"
   },
   {
    "step": 7,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "CAPTAIN_LOOK portrait=nil wear=whole_garment_pending tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=false edoGarment=false hat=false shoes=false | EDO swap=SWAP_PENDING | OUTFIT_MISSING / joints=nil joints=nil common=nil desired=hv2:japan:02 oKey=nil oId=nil oPortrait=nil oClass=nil source=false boot=READY/nil\ntext"
   },
   {
    "step": 8,
@@ -39,7 +39,7 @@
   {
    "step": 11,
    "ctx": "Client",
-   "out": "IN_FRAME ok forced=true POSE dist=4.5 turn=20\ntext"
+   "out": "POSE no root\ntext"
   },
   {
    "step": 13,
@@ -49,7 +49,7 @@
   {
    "step": 14,
    "ctx": "Client",
-   "out": "IN_FRAME ok forced=true POSE dist=10 turn=150\ntext"
+   "out": "POSE no root\ntext"
   },
   {
    "step": 16,
@@ -59,7 +59,7 @@
   {
    "step": 17,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=114182035150475 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "CAPTAIN_LOOK portrait=nil wear=whole_garment_pending tone=3 painted=15 head=nil hand=nil torso=nil outfit=false edoGarment=false hat=false shoes=false | EDO swap=SWAP_PENDING | OUTFIT_MISSING / joints=nil joints=nil common=nil desired=hv2:japan:02 oKey=nil oId=nil oPortrait=nil oClass=nil source=false boot=READY/nil\ntext"
   }
  ],
  "errors": [],
@@ -68,92 +68,92 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35011
+   "elapsedMs": 35003
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 11348
+   "elapsedMs": 7875
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 29663
+   "elapsedMs": 15218
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 12015
+   "elapsedMs": 12007
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 1801
+   "elapsedMs": 1941
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 3002
+   "elapsedMs": 3001
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 82
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 2117
+   "elapsedMs": 27117
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 3766
+   "elapsedMs": 3495
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 1505
+   "elapsedMs": 1501
   },
   {
    "step": 10,
    "type": "capture",
-   "elapsedMs": 1433
+   "elapsedMs": 840
   },
   {
    "step": 11,
    "type": "luau",
-   "elapsedMs": 3559
+   "elapsedMs": 59
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 1504
+   "elapsedMs": 1510
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1657
+   "elapsedMs": 865
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 3574
+   "elapsedMs": 77
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 1505
+   "elapsedMs": 1509
   },
   {
    "step": 16,
    "type": "capture",
-   "elapsedMs": 1687
+   "elapsedMs": 724
   },
   {
    "step": 17,
    "type": "luau",
-   "elapsedMs": 106
+   "elapsedMs": 100
   }
  ],
  "consoleCapture": {
@@ -174,126 +174,126 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-22580",
-  "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
-  "startedAt": "2026-12-22T00:58:17.953Z",
-  "endedAt": "2026-12-22T01:00:14.022Z",
-  "durationSeconds": 116.1,
+  "recordingId": "studio-window-16584",
+  "sourceRevision": "646a9d8fd7886e23907b01f8766cb880c6b9c610",
+  "startedAt": "2026-12-22T02:40:33.107Z",
+  "endedAt": "2026-12-22T02:42:26.761Z",
+  "durationSeconds": 113.85,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "22970/1161",
-  "bytes": 5388501,
-  "sha256": "7638a5922f6da1cc213d3d1fcc2d89cda2c02c516440c4ceca943f7c96987b11",
+  "frameRate": "45520/2277",
+  "bytes": 1286647,
+  "sha256": "24c6b6751e4eccedb59e7e169d8cbb3816608bc8a69143e2084d51e0f5fa7088",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.731
+    "seconds": 0.725
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.742
+    "seconds": 35.728
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 47.09
+    "seconds": 43.603
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 76.753
+    "seconds": 58.821
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 88.768
+    "seconds": 70.828
    },
    {
     "step": 5,
     "type": "wait",
     "name": "",
-    "seconds": 90.569
+    "seconds": 72.769
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 93.571
+    "seconds": 75.77
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 93.65
+    "seconds": 75.852
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 95.771
+    "seconds": 102.972
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 99.537
+    "seconds": 106.467
    },
    {
     "step": 10,
     "type": "capture",
     "name": "captain-front",
-    "seconds": 101.042
+    "seconds": 107.968
    },
    {
     "step": 11,
     "type": "luau",
     "name": "",
-    "seconds": 102.475
+    "seconds": 108.808
    },
    {
     "step": 12,
     "type": "wait",
     "name": "",
-    "seconds": 106.034
+    "seconds": 108.867
    },
    {
     "step": 13,
     "type": "capture",
     "name": "captain-closeup",
-    "seconds": 107.538
+    "seconds": 110.377
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 109.195
+    "seconds": 111.242
    },
    {
     "step": 15,
     "type": "wait",
     "name": "",
-    "seconds": 112.769
+    "seconds": 111.319
    },
    {
     "step": 16,
     "type": "capture",
     "name": "captain-back",
-    "seconds": 114.274
+    "seconds": 112.828
    },
    {
     "step": 17,
     "type": "luau",
     "name": "",
-    "seconds": 115.962
+    "seconds": 113.552
    }
   ],
   "backend": "studio-window-only",

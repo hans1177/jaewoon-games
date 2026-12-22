@@ -1,21 +1,21 @@
 {
-  "runId": "50938518901",
+  "runId": "50955980672",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-look.json",
+  "scriptSha256": "b7d3299f47511f2c4d9a2241ade8aebaff7480bdac930fefd16ab173a5dcd73c",
   "portBatch": null,
-  "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
-  "result": "FAIL",
+  "sourceRevision": "646a9d8fd7886e23907b01f8766cb880c6b9c610",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-50938518901",
+    "name": "studio-frames-50955980672",
     "retentionDays": 1,
-    "runId": "50938518901"
+    "runId": "50955980672"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "d77b08e2fc0ab679756078315f629f3e9f9d0695",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "0056282d99b9e0f5d0f1d84e68544c5470e3c04c",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
     "plannedSteps": 18,
     "completedSteps": 18,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+    "sourceRevision": "646a9d8fd7886e23907b01f8766cb880c6b9c610",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -526,36 +526,57 @@
   "screenshotComparison": [
     {
       "name": "captain-back-0.jpg",
-      "sha256": "7756eebef0d8f5558744a946b358860965bc2c611c165c65173d1b990537947b",
-      "comparison": "NO_BASELINE",
+      "sha256": "7bc5e051129d074ed88481135c4164254587d90bef05ea78507ecd22bf250fbc",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50938518901",
+        "name": "captain-back-0.jpg",
+        "sha256": "7756eebef0d8f5558744a946b358860965bc2c611c165c65173d1b990537947b",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938518901"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938518901"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50955980672"
     },
     {
       "name": "captain-closeup-0.jpg",
-      "sha256": "76fb6f5a3984d39007b90efc1d75a2fa2686e36f3dae9830f9396ecb6f2cdcf1",
-      "comparison": "NO_BASELINE",
+      "sha256": "f02a970e7e01bb7e2b93d30769740b0e63c3bab64df641bf1530ef7b8d35d4dc",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50938518901",
+        "name": "captain-closeup-0.jpg",
+        "sha256": "76fb6f5a3984d39007b90efc1d75a2fa2686e36f3dae9830f9396ecb6f2cdcf1",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938518901"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938518901"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50955980672"
     },
     {
       "name": "captain-front-0.jpg",
-      "sha256": "cec4f3d76e1130435f86a8a53b5aadbc204d855d0edc82715d141de9da047e21",
-      "comparison": "NO_BASELINE",
+      "sha256": "adac5c94db450023dc41b18a90b0de86e8b89605956b53196122847e586c0750",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "50938518901",
+        "name": "captain-front-0.jpg",
+        "sha256": "cec4f3d76e1130435f86a8a53b5aadbc204d855d0edc82715d141de9da047e21",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938518901"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938518901"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50955980672"
     }
   ],
   "screenshotFrameAudit": {
@@ -567,21 +588,21 @@
     "images": [
       {
         "name": "captain-back-0.jpg",
-        "bytes": 395972,
+        "bytes": 121110,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "captain-closeup-0.jpg",
-        "bytes": 395751,
+        "bytes": 121200,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "captain-front-0.jpg",
-        "bytes": 429811,
+        "bytes": 120583,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -590,5 +611,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "50938518901"
 }
