@@ -69,7 +69,9 @@ jobs:
           entries=()
           for f in "${files[@]}"; do
             [ -f "$f" ] && [ -n "$(git status --porcelain -- "$f")" ] || continue
-            blob=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" -f encoding=base64 -f content="$(base64 -w0 "$f")" --jq .sha)
+            # 큰 파일은 명령 인수 길이 제한에 걸린다 → 요청 본문을 파일로 보낸다
+            python3 -c 'import base64,json,sys; json.dump({"encoding":"base64","content":base64.b64encode(open(sys.argv[1],"rb").read()).decode()},open(sys.argv[2],"w"))' "$f" "$RUNNER_TEMP/blob.json"
+            blob=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input "$RUNNER_TEMP/blob.json" --jq .sha)
             entries+=(-f "tree[][path]=$f" -f "tree[][mode]=100644" -f "tree[][type]=blob" -f "tree[][sha]=$blob")
           done
           newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" -f base_tree="$tree" "${entries[@]}" --jq .sha)
