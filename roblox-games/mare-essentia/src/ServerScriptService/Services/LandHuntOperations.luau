@@ -9,10 +9,10 @@ local profiles = table.freeze({
 	stockholm_woods = table.freeze({
 		portId = "stockholm", siteId = "stockholm_woods", cardId = "zoo_elk",
 		-- Match the approved Alces alces model used by the Stockholm observation, not the zoo_elk wapiti asset.
-		species = "alces_alces", animalKey = "Animals/am_moose", animalId = 117711360330044,
+		species = "alces_alces", animalKey = "Animals/am_moose", animalId = 119371467872322,
 		sceneId = "stockholm_woods_elk",
 		arena = "stockholm_woods_elk_rare",
-		terrainKey = "Terrain/field_stockholm_woods", terrainId = 86609262322778,
+		terrainKey = "Terrain/field_stockholm_woods", terrainId = 94035123259140,
 		adventure = 1, investmentLevel = 2,
 		materials = table.freeze({meat = true, hide = true}),
 		-- A moose is not an approved husbandry candidate. No inferred domestication.
