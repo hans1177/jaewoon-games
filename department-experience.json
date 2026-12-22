@@ -18,11 +18,11 @@
       "lastEvidence": "Vibe QA run 34522316041 PASS · e5942bd5347f65d94f341f73db07d6e3b2f6c435"
     },
     "development": {
-      "xp": 13240,
+      "xp": 13280,
       "level": 10,
-      "verifiedCompletions": 331,
-      "learningEvents": 331,
-      "lastEvidence": "Vibe QA run 50987390924 PASS · d336e5b51fef3b5eaa666ff4f20b08951172112a"
+      "verifiedCompletions": 332,
+      "learningEvents": 332,
+      "lastEvidence": "Vibe QA run 50990862087 PASS · eae3595f2248919fa75051c93c066a8b92f88ffe"
     },
     "qa": {
       "xp": 3960,
@@ -32,11 +32,11 @@
       "lastEvidence": "Vibe QA run 50986487538 PASS · cd0b33c9359262cf1b94299f92ebe0a5fa937b8e"
     },
     "graphics": {
-      "xp": 1840,
+      "xp": 1880,
       "level": 6,
-      "verifiedCompletions": 40,
-      "learningEvents": 40,
-      "lastEvidence": "Vibe QA run 50987390924 PASS · d336e5b51fef3b5eaa666ff4f20b08951172112a"
+      "verifiedCompletions": 41,
+      "learningEvents": 41,
+      "lastEvidence": "Vibe QA run 50990862087 PASS · eae3595f2248919fa75051c93c066a8b92f88ffe"
     },
     "balance": {
       "xp": 200,
@@ -68,18 +68,6 @@
     }
   },
   "history": [
-    {
-      "type": "verified-qa-pass",
-      "sourceCommit": "9720400c8962d6f3a0b2c572619be167e79721f5",
-      "runId": "34246602224",
-      "xpPerDepartment": 40,
-      "departments": [
-        "graphics"
-      ],
-      "changedFilesCount": 1,
-      "evidence": "Vibe QA PASS for 9720400c8962d6f3a0b2c572619be167e79721f5",
-      "recordedAt": "2026-09-08T15:44:00.265Z"
-    },
     {
       "type": "verified-qa-pass",
       "sourceCommit": "4f63e708e7e15aa6ce18e33a0f2dbad3475430b7",
@@ -3787,6 +3775,22 @@
       "changedFilesCount": 1,
       "evidence": "Vibe QA PASS for d336e5b51fef3b5eaa666ff4f20b08951172112a",
       "recordedAt": "2026-12-22T06:16:45.859Z"
+    },
+    {
+      "type": "verified-qa-pass",
+      "sourceCommit": "eae3595f2248919fa75051c93c066a8b92f88ffe",
+      "runId": "50990862087",
+      "xpPerDepartment": 40,
+      "productionAssets": 0,
+      "refinedAssets": 0,
+      "productionXp": 0,
+      "departments": [
+        "development",
+        "graphics"
+      ],
+      "changedFilesCount": 1,
+      "evidence": "Vibe QA PASS for eae3595f2248919fa75051c93c066a8b92f88ffe",
+      "recordedAt": "2026-12-22T06:36:01.202Z"
     }
   ],
   "verifiedLearning": [],
