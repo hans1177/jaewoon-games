@@ -4736,6 +4736,33 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				openTab("market",nil,nil,nil,true)
 			end
 		end,
+		onCharlestonRice=function(id,destination)
+			local farm=view and view.farmOperator
+			local here=view and view.player and view.player.portId
+			if busy or inField or H.sceneBusy or sailingNow or here~="charleston"
+				or type(farm)~="table" or farm.siteId~="charleston_rice" then return end
+			if id=="charleston_rice:1" and destination=="explore" and farm.research=="observe"
+				and farm.observationSite=="charleston_rice" and farm.observationCard=="bot_charleston_rice_specimen" then
+				for _, site in view.sites or {} do
+					if site.id=="charleston_rice" and site.portId=="charleston" then
+						close()
+						H.goAdvice("explore",{siteId="charleston_rice",portId="charleston"})
+						return
+					end
+				end
+			elseif id=="charleston_rice:1" and destination=="scholar_report" and farm.research=="report"
+				and farm.observationCard=="bot_charleston_rice_specimen" and table.find(view.facilities or {},"scholar") then
+				close()
+				openTab("scholar",nil,nil,"report",true)
+			elseif id=="charleston_rice:1" and destination=="scholar_paper" and farm.research=="study"
+				and farm.studyCard=="bot_charleston_rice_cultivation" and table.find(view.facilities or {},"scholar") then
+				close()
+				openTab("scholar",nil,nil,"paper",true)
+			elseif (id=="charleston_rice:2" or id=="charleston_rice:3") and destination=="farm" and farm.research=="ready" then
+				close()
+				openTab("harbor",nil,nil,"build",true)
+			end
+		end,
 		onTavernRecipe=function(portId)
 			local kitchen=view and view.tavernKitchen
 			if busy or inField or H.sceneBusy or not kitchen or not view.player

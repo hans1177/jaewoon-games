@@ -520,6 +520,149 @@ function J.collect(ctx,view)
 				openKind="firstWorkshop",complete=passed==4,teaser="런던의 첫 직물을 짜서 암스테르담 주문처에 납품하세요."})
 		end
 	end
+	local riceFarm = view.farmOperator
+	local riceRouteMatches = type(riceFarm)=="table" and (riceFarm.research=="held"
+		or (riceFarm.observationSite=="charleston_rice"
+			and riceFarm.observationCard=="bot_charleston_rice_specimen"
+			and riceFarm.studyCard=="bot_charleston_rice_cultivation"))
+	-- Read-only view of Charleston's existing rice study/farm route (#20548); never invents completion or submits actions.
+	if here=="charleston" and normalPort(ctx,"charleston") and type(riceFarm)=="table"
+		and riceFarm.siteId=="charleston_rice" and riceRouteMatches then
+		local function nonNegInt(v)
+			return type(v)=="number" and v==v and v>=0 and v<math.huge and v%1==0
+		end
+		local hasSite=false
+		for _, site in view.sites or {} do
+			if site.id=="charleston_rice" and site.portId=="charleston" then hasSite=true; break end
+		end
+		local hasScholar=type(view.facilities)=="table" and table.find(view.facilities,"scholar")~=nil
+		local researchDone=riceFarm.research=="ready"
+		local stage1
+		if researchDone then
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","done",
+				"찰스턴 쌀밭 현지 관찰과 재배 장부 연구가 확인돼 농장을 운영할 수 있어요.")
+			stage1.knowledge="bot_charleston_rice_cultivation"
+		elseif riceFarm.research=="observe" then
+			local goal=if hasSite then "찰스턴 쌀밭에서 현지 관찰 표본을 직접 살펴보세요."
+				else "찰스턴 쌀밭 탐험지를 열 수 있는지 항구에서 확인하세요."
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","available",goal)
+			stage1.goal=goal
+			if hasSite then stage1.journalDestination,stage1.journalButton="explore","찰스턴 쌀밭 열기" end
+		elseif riceFarm.research=="report" then
+			local goal=if hasScholar then "찰스턴 서재에서 현지 관찰 표본을 학자에게 보고하세요."
+				else "찰스턴 서재가 열린 뒤 현지 관찰 표본을 보고할 수 있어요."
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","active",goal)
+			stage1.goal=goal
+			if hasScholar then stage1.journalDestination,stage1.journalButton="scholar_report","서재 보고 열기" end
+		elseif riceFarm.research=="study" then
+			local goal=if hasScholar then "찰스턴 서재에서 찰스턴 쌀밭과 재배 장부 연구를 마치세요."
+				else "찰스턴 서재가 열린 뒤 재배 장부 연구를 마칠 수 있어요."
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","active",goal)
+			stage1.goal=goal
+			if hasScholar then stage1.journalDestination,stage1.journalButton="scholar_paper","서재 연구 열기" end
+		else
+			local goal=riceFarm.notice or "찰스턴 쌀밭 연구 조건을 아직 확인하지 못했어요."
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","clue",goal)
+			stage1.goal=goal
+		end
+		local stage2,stage3
+		if not researchDone then
+			stage2=node("charleston_rice:2",2,"파종/성장","charleston","clue",nil)
+			stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+		elseif riceFarm.actionReady~=true then
+			local goal=riceFarm.notice or "현재 농장 장부를 확인할 수 없어요. 항구 농장 화면에서 상태를 확인하세요."
+			stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+			stage2.goal=goal
+			stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+			stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+		else
+			local permit=riceFarm.quest
+			local permitHere=type(permit)=="table" and permit.siteId=="charleston_rice"
+			local permitOther=type(permit)=="table" and permit.siteId~="charleston_rice" and riceFarm.phase~="licensed"
+			local hasBatch=nonNegInt(riceFarm.starts)
+			local isTended=nonNegInt(riceFarm.readyDay)
+			local day=view.player and view.player.day
+			local validDay=nonNegInt(day)
+			local growthComplete=hasBatch and isTended and (riceFarm.canGather==true or (validDay and day>=riceFarm.readyDay))
+			if permitOther then
+				local goal="다른 농장("..tostring(permit.siteName or permit.siteId)..")의 운영권 실습을 먼저 마쳐야 해요."
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","clue",goal)
+				stage2.goal=goal
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif permitHere and riceFarm.phase=="in_escrow" then
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","done",
+					"실습 파종·돌봄·성장을 마쳐 실습 수확물이 장부에 보관됐어요.")
+				local goal=if riceFarm.canReport==true then "농장 화면에서 실습 수확물을 제출해 운영권을 받으세요."
+					else (riceFarm.notice or "농장 화면에서 실습 수확물 제출 조건을 확인하세요.")
+				stage3=node("charleston_rice:3",3,"수확","charleston","active",goal)
+				stage3.goal=goal
+				stage3.journalDestination,stage3.journalButton="farm","농장 화면 열기"
+			elseif growthComplete then
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","done",
+					string.format("파종(게임 %d일)과 돌봄·성장을 마쳤어요.",riceFarm.starts))
+				local canGather=riceFarm.canGather==true
+				local goal=if canGather then (if permitHere then "수확할 때가 됐어요. 농장 화면에서 실습 수확물을 거두세요."
+						else "수확할 때가 됐어요. 빈 화물칸을 확인한 뒤 농장 화면에서 수확하세요.")
+					else string.format("수확 가능일(게임 %d일)이 됐어요. 빈 화물칸 등 수확 조건을 농장 화면에서 확인하세요.",riceFarm.readyDay)
+				stage3=node("charleston_rice:3",3,"수확","charleston",if canGather then "available" else "active",goal)
+				stage3.goal=goal
+				stage3.journalDestination,stage3.journalButton="farm","농장 화면 열기"
+			elseif hasBatch and isTended then
+				local goal=if validDay and riceFarm.readyDay>day
+					then string.format("자라는 중 · 게임 %d일 뒤(게임 %d일째)에 수확할 수 있어요.",riceFarm.readyDay-day,riceFarm.readyDay)
+					else string.format("자라는 중 · 수확 가능 게임 날: %d일째",riceFarm.readyDay)
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif hasBatch then
+				local goal=if riceFarm.canTend==true then "보급품 1개를 써서 농장 화면에서 작물을 돌보세요."
+					elseif validDay and day>=riceFarm.starts+1 then "돌볼 날이 됐어요. 보급품 1개를 준비한 뒤 농장 화면에서 작물을 돌보세요."
+					else string.format("게임 %d일째 파종했어요. 다음 게임 날에 보급품 1개로 돌볼 수 있어요.",riceFarm.starts)
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif riceFarm.canPermit==true then
+				local goal="농장 화면에서 찰스턴 논 운영권 실습을 맡으세요."
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","available",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif permitHere and riceFarm.phase=="assigned" then
+				local goal=if riceFarm.canPlant==true then "농장 화면에서 실습 재배를 시작(파종)하세요."
+					else (riceFarm.notice or "농장 화면에서 실습 재배 시작 조건을 확인하세요.")
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif riceFarm.phase=="licensed" and riceFarm.owned~=true then
+				local goal=if riceFarm.canOpen==true then "농장 화면에서 찰스턴 논 운영 자리를 여세요."
+					else (riceFarm.notice or "수확 경험을 쌓아 운영 자리를 늘린 뒤 찰스턴 논을 열 수 있어요.")
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","available",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif riceFarm.owned==true then
+				local goal=if riceFarm.canPlant==true then "농장 화면에서 찰스턴 논 재배를 시작(파종)하세요."
+					else (riceFarm.notice or "농장 화면에서 파종 조건을 확인하세요.")
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","available",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			else
+				local goal=riceFarm.notice or "농장 화면에서 현재 상태를 확인하세요."
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			end
+		end
+		-- Server saves do not persist a per-plot harvest flag for non-orchard plots, so never mark complete.
+		add({key="production:charleston_rice",name="찰스턴 쌀밭과 논 운영",region="new_world",category="research",
+			nodes={stage1,stage2,stage3},openKind="charlestonRice",complete=false,
+			teaser="찰스턴 쌀밭의 현지 연구 해금부터 파종·성장·수확까지의 현재 단계를 확인하세요."})
+	end
 	local kitchen = view.tavernKitchen
 	local recipe, lessonDone = TavernRecipes.progress(kitchen, here)
 	local lessonQuest = recipe and ctx.Quests.ById[recipe.questId]
