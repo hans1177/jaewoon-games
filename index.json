@@ -58,6 +58,33 @@
       "path": "runs/50938512298"
     },
     {
+      "runId": "50938515356",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
+      "portBatch": null,
+      "at": "2026-12-22T00:56:56.082Z",
+      "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+      "captureArtifact": {
+        "name": "studio-frames-50938515356",
+        "retentionDays": 1,
+        "runId": "50938515356"
+      },
+      "result": "FAIL",
+      "frames": 10,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 27,
+        "completedSteps": 27,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 10,
+        "capturedFrames": 10,
+        "abortedEarly": false
+      },
+      "path": "runs/50938515356"
+    },
+    {
       "runId": "50886221187",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sail-heraldry.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/50873377866"
-    },
-    {
-      "runId": "50873365315",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-      "portBatch": null,
-      "at": "2026-12-21T18:53:10.850Z",
-      "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
-      "captureArtifact": {
-        "name": "studio-frames-50873365315",
-        "retentionDays": 1,
-        "runId": "50873365315"
-      },
-      "result": "PASS",
-      "frames": 9,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 44,
-        "completedSteps": 44,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 9,
-        "capturedFrames": 9,
-        "abortedEarly": false
-      },
-      "path": "runs/50873365315"
     },
     {
       "runId": "50194232188",

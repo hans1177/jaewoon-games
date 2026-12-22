@@ -1,29 +1,29 @@
 {
-  "runId": "50873365315",
+  "runId": "50938515356",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-refit-kit.json",
-  "scriptSha256": "e3d10ee7cf9a276c4796045dff36ed5659a8d1e93e82e2205f6e17e9c9d98b8b",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-dance.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
-  "result": "PASS",
+  "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-50873365315",
+    "name": "studio-frames-50938515356",
     "retentionDays": 1,
-    "runId": "50873365315"
+    "runId": "50938515356"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "b53f0374d83c68eb060584d855bdaf878d8d5a5d",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "bac96c2e7bb99118b7628c38dd607774fb14b76f",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 44,
-    "completedSteps": 44,
+    "plannedSteps": 27,
+    "completedSteps": 27,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 9,
-    "capturedFrames": 9,
+    "plannedFrames": 10,
+    "capturedFrames": 10,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "0997929b343513350a5a402ee257a171a94a2c69",
+    "sourceRevision": "d87950a76eb5f87d97c23d48bd1492e02bf11602",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -413,7 +413,7 @@
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -441,10 +441,13 @@
     },
     {
       "step": 7,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "dance-hornpipe",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "dance-hornpipe-0.jpg",
+        "dance-hornpipe-b-0.jpg"
+      ]
     },
     {
       "step": 8,
@@ -456,10 +459,10 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "galleon-carronade-p3-side",
+      "name": "dance-hornpipe-b",
       "status": "PASS",
       "screenshots": [
-        "galleon-carronade-p3-side-0.jpg"
+        "dance-hornpipe-b-0.jpg"
       ]
     },
     {
@@ -471,30 +474,33 @@
     },
     {
       "step": 11,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
       "type": "capture",
-      "name": "galleon-carronade-p3-other",
+      "name": "dance-flamenco",
       "status": "PASS",
       "screenshots": [
-        "galleon-carronade-p3-other-0.jpg"
+        "dance-flamenco-0.jpg",
+        "dance-flamenco-b-0.jpg"
       ]
     },
     {
-      "step": 13,
-      "type": "luau",
+      "step": 12,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 13,
+      "type": "capture",
+      "name": "dance-flamenco-b",
+      "status": "PASS",
+      "screenshots": [
+        "dance-flamenco-b-0.jpg"
+      ]
+    },
+    {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -502,25 +508,28 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "galleon-carronade-p3-gun",
+      "name": "dance-sema",
       "status": "PASS",
       "screenshots": [
-        "galleon-carronade-p3-gun-0.jpg"
+        "dance-sema-0.jpg",
+        "dance-sema-b-0.jpg"
       ]
     },
     {
       "step": 16,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "dance-sema-b",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "dance-sema-b-0.jpg"
+      ]
     },
     {
       "step": 18,
@@ -531,28 +540,33 @@
     },
     {
       "step": 19,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "dance-bon",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "dance-bon-0.jpg",
+        "dance-bon-b-0.jpg"
+      ]
     },
     {
       "step": 20,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "dance-bon-b",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "dance-bon-b-0.jpg"
+      ]
     },
     {
       "step": 22,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -560,330 +574,240 @@
     {
       "step": 23,
       "type": "capture",
-      "name": "galleon-culverin-p2-side",
+      "name": "dance-cheer",
       "status": "PASS",
       "screenshots": [
-        "galleon-culverin-p2-side-0.jpg"
+        "dance-cheer-0.jpg",
+        "dance-cheer-b-0.jpg"
       ]
     },
     {
       "step": 24,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "dance-cheer-b",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "dance-cheer-b-0.jpg"
+      ]
     },
     {
       "step": 26,
-      "type": "capture",
-      "name": "galleon-culverin-p2-other",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-culverin-p2-other-0.jpg"
-      ]
-    },
-    {
-      "step": 27,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "capture",
-      "name": "galleon-culverin-p2-gun",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-culverin-p2-gun-0.jpg"
-      ]
-    },
-    {
-      "step": 30,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "capture",
-      "name": "galleon-steam_gun-p1-side",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-steam_gun-p1-side-0.jpg"
-      ]
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "capture",
-      "name": "galleon-steam_gun-p1-other",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-steam_gun-p1-other-0.jpg"
-      ]
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "capture",
-      "name": "galleon-steam_gun-p1-gun",
-      "status": "PASS",
-      "screenshots": [
-        "galleon-steam_gun-p1-gun-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "galleon-carronade-p3-gun-0.jpg",
-      "sha256": "4b19b89e30bb9915c19c0fce4cc491b4c4a209c1f7e3ae40e7eaa21ad2ccd88f",
+      "name": "dance-bon-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     },
     {
-      "name": "galleon-carronade-p3-other-0.jpg",
-      "sha256": "c17b63506ed81d0d5aeb723939f5c498965c55918ed6f66a864b4cf22e2c4d0d",
+      "name": "dance-bon-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     },
     {
-      "name": "galleon-carronade-p3-side-0.jpg",
-      "sha256": "4d021de1c8247f6a526f258d8ab81ff3c70e10b38c07bb361c9c0c18315047b0",
+      "name": "dance-cheer-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     },
     {
-      "name": "galleon-culverin-p2-gun-0.jpg",
-      "sha256": "078854e73515505a16df1c5964237e6c32365bbd7c7c2f6e46a4bf99dd886303",
+      "name": "dance-cheer-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     },
     {
-      "name": "galleon-culverin-p2-other-0.jpg",
-      "sha256": "46e08fbf9e1ceda820b5d6a13c8735f65d9e18e8219ff124967ad841deff2791",
+      "name": "dance-flamenco-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     },
     {
-      "name": "galleon-culverin-p2-side-0.jpg",
-      "sha256": "1fc5fc13dae4f545a2a214f11bf7ab30246702cabb5d27011243024bb95a7d7c",
+      "name": "dance-flamenco-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     },
     {
-      "name": "galleon-steam_gun-p1-gun-0.jpg",
-      "sha256": "08921869795598259a529535db1b0dd87a66883af91434dc49054c886757fcde",
+      "name": "dance-hornpipe-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     },
     {
-      "name": "galleon-steam_gun-p1-other-0.jpg",
-      "sha256": "009a8527d5134c95b7412ad9bdfe341c9b80a3701a8d747aa8cc58873e67b08c",
+      "name": "dance-hornpipe-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     },
     {
-      "name": "galleon-steam_gun-p1-side-0.jpg",
-      "sha256": "5906fa56ea446265e66ce8334bdd4b490df6a3af8339b590c2bac5af429ed143",
+      "name": "dance-sema-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50873365315"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
+    },
+    {
+      "name": "dance-sema-b-0.jpg",
+      "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/50938515356"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 9,
+    "checked": 10,
     "invalid": 0,
-    "uniqueImages": 9,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [],
+    "duplicateGroups": [
+      {
+        "sha256": "26f365f95e93fa9f44495032a0c2c4cf7ec694ccc0386a3b1d59f4a620ab5867",
+        "names": [
+          "dance-bon-0.jpg",
+          "dance-bon-b-0.jpg",
+          "dance-cheer-0.jpg",
+          "dance-cheer-b-0.jpg",
+          "dance-flamenco-0.jpg",
+          "dance-flamenco-b-0.jpg",
+          "dance-hornpipe-0.jpg",
+          "dance-hornpipe-b-0.jpg",
+          "dance-sema-0.jpg",
+          "dance-sema-b-0.jpg"
+        ],
+        "scenes": [],
+        "conflicting": false
+      }
+    ],
     "images": [
       {
-        "name": "galleon-carronade-p3-gun-0.jpg",
-        "bytes": 356164,
+        "name": "dance-bon-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-carronade-p3-other-0.jpg",
-        "bytes": 413297,
+        "name": "dance-bon-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-carronade-p3-side-0.jpg",
-        "bytes": 395894,
+        "name": "dance-cheer-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-culverin-p2-gun-0.jpg",
-        "bytes": 115817,
+        "name": "dance-cheer-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-culverin-p2-other-0.jpg",
-        "bytes": 424917,
+        "name": "dance-flamenco-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-culverin-p2-side-0.jpg",
-        "bytes": 369460,
+        "name": "dance-flamenco-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-steam_gun-p1-gun-0.jpg",
-        "bytes": 124597,
+        "name": "dance-hornpipe-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-steam_gun-p1-other-0.jpg",
-        "bytes": 423839,
+        "name": "dance-hornpipe-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "galleon-steam_gun-p1-side-0.jpg",
-        "bytes": 371607,
+        "name": "dance-sema-0.jpg",
+        "bytes": 331821,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "dance-sema-b-0.jpg",
+        "bytes": 331821,
         "width": 1666,
         "height": 685,
         "status": "PASS"
