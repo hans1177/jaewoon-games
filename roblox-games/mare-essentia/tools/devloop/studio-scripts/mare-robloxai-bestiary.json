@@ -18,11 +18,11 @@
  {
   "type": "luau",
   "ctx": "Edit",
-  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- korean_tiger\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- [촬영 준비] 앞서 찍은 생성물은 치우고, 이번 것만 원점에서 가까이 비춘다. 부품 정보(메시·질감·크기)를 남겨 등록 장부로 넘긴다\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({name=string.sub(m.Name,1,60),size={size.X,size.Y,size.Z},parts=parts})"
  },
  {
   "type": "wait",
-  "ms": 1500
+  "ms": 6000
  },
  {
   "type": "capture",
@@ -43,11 +43,11 @@
  {
   "type": "luau",
   "ctx": "Edit",
-  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- bengal_tiger\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- [촬영 준비] 앞서 찍은 생성물은 치우고, 이번 것만 원점에서 가까이 비춘다. 부품 정보(메시·질감·크기)를 남겨 등록 장부로 넘긴다\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({name=string.sub(m.Name,1,60),size={size.X,size.Y,size.Z},parts=parts})"
  },
  {
   "type": "wait",
-  "ms": 1500
+  "ms": 6000
  },
  {
   "type": "capture",
@@ -68,11 +68,11 @@
  {
   "type": "luau",
   "ctx": "Edit",
-  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- lion_pride\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- [촬영 준비] 앞서 찍은 생성물은 치우고, 이번 것만 원점에서 가까이 비춘다. 부품 정보(메시·질감·크기)를 남겨 등록 장부로 넘긴다\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({name=string.sub(m.Name,1,60),size={size.X,size.Y,size.Z},parts=parts})"
  },
  {
   "type": "wait",
-  "ms": 1500
+  "ms": 6000
  },
  {
   "type": "capture",
@@ -93,11 +93,11 @@
  {
   "type": "luau",
   "ctx": "Edit",
-  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- wolf_pack_alpha\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- [촬영 준비] 앞서 찍은 생성물은 치우고, 이번 것만 원점에서 가까이 비춘다. 부품 정보(메시·질감·크기)를 남겨 등록 장부로 넘긴다\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({name=string.sub(m.Name,1,60),size={size.X,size.Y,size.Z},parts=parts})"
  },
  {
   "type": "wait",
-  "ms": 1500
+  "ms": 6000
  },
  {
   "type": "capture",
@@ -118,11 +118,11 @@
  {
   "type": "luau",
   "ctx": "Edit",
-  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- minotaur\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- [촬영 준비] 앞서 찍은 생성물은 치우고, 이번 것만 원점에서 가까이 비춘다. 부품 정보(메시·질감·크기)를 남겨 등록 장부로 넘긴다\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({name=string.sub(m.Name,1,60),size={size.X,size.Y,size.Z},parts=parts})"
  },
  {
   "type": "wait",
-  "ms": 1500
+  "ms": 6000
  },
  {
   "type": "capture",
@@ -143,11 +143,11 @@
  {
   "type": "luau",
   "ctx": "Edit",
-  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- kelpie\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- [촬영 준비] 앞서 찍은 생성물은 치우고, 이번 것만 원점에서 가까이 비춘다. 부품 정보(메시·질감·크기)를 남겨 등록 장부로 넘긴다\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<8 then table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({name=string.sub(m.Name,1,60),size={size.X,size.Y,size.Z},parts=parts})"
  },
  {
   "type": "wait",
-  "ms": 1500
+  "ms": 6000
  },
  {
   "type": "capture",
