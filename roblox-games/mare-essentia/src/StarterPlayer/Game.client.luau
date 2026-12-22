@@ -4655,7 +4655,7 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 				or pg:FindFirstChild("StoryScene",true) or not layer.Parent then
 				return false,"다른 장면이 끝난 뒤 다시 눌러 주세요"
 			end
-			if status~="active" and status~="available" and status~="done" then return false,"아직 열리지 않은 장면이에요" end
+			if status~="active" and status~="available" and status~="done" and status~="reference" then return false,"아직 열리지 않은 장면이에요" end
 			local lines,speakers=require(Shared:WaitForChild("QuestNarrative")).presentation(scene)
 			if #lines==0 or not H.playJournalReadingScene then return false,"읽을 장면을 준비하지 못했어요" end
 			-- The current journal remains mounted. This is a reading scene, not PlayStory/Accept/Claim.
