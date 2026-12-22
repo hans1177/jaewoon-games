@@ -66,6 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(roblox-games/mare-essentia/asset-migration.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/audio/uploaded.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau)
+          for f in roblox-games/mare-essentia/asset-migration-*.json; do [ -f "$f" ] && files+=("$f"); done   # 옛 계정 기록 보관본
           if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "MIGRATE_NO_CHANGE"; exit 0; fi
           head=$(git rev-parse HEAD)
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
