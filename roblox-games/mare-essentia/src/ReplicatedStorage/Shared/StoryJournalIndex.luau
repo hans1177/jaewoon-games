@@ -565,8 +565,18 @@ function J.collect(ctx,view)
 			stage1=node("charleston_rice:1",1,"연구 해금","charleston","clue",goal)
 			stage1.goal=goal
 		end
+		local receipt=riceFarm.firstHarvest
+		local day=view.player and view.player.day
+		local harvested=researchDone and riceFarm.owned==true and type(receipt)=="table"
+			and nonNegInt(day) and nonNegInt(receipt.day) and receipt.day<=day
+			and nonNegInt(receipt.quantity) and receipt.quantity>0
 		local stage2,stage3
-		if not researchDone then
+		if harvested then
+			stage2=node("charleston_rice:2",2,"파종/성장","charleston","done",
+				"내 논에서 파종하고 돌봄과 성장을 마쳤어요.")
+			stage3=node("charleston_rice:3",3,"수확","charleston","done",
+				string.format("게임 %d일째 내 논에서 수확한 쌀 %d개를 화물칸에 실었어요.",receipt.day,receipt.quantity))
+		elseif not researchDone then
 			stage2=node("charleston_rice:2",2,"파종/성장","charleston","clue",nil)
 			stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
 		elseif riceFarm.actionReady~=true then
@@ -581,7 +591,6 @@ function J.collect(ctx,view)
 			local permitOther=type(permit)=="table" and permit.siteId~="charleston_rice" and riceFarm.phase~="licensed"
 			local hasBatch=nonNegInt(riceFarm.starts)
 			local isTended=nonNegInt(riceFarm.readyDay)
-			local day=view.player and view.player.day
 			local validDay=nonNegInt(day)
 			local growthComplete=hasBatch and isTended and (riceFarm.canGather==true or (validDay and day>=riceFarm.readyDay))
 			if permitOther then
@@ -601,7 +610,7 @@ function J.collect(ctx,view)
 				stage2=node("charleston_rice:2",2,"파종/성장","charleston","done",
 					string.format("파종(게임 %d일)과 돌봄·성장을 마쳤어요.",riceFarm.starts))
 				local canGather=riceFarm.canGather==true
-				local goal=if canGather then (if permitHere then "수확할 때가 됐어요. 농장 화면에서 실습 수확물을 거두세요."
+				local goal=if canGather then (if permitHere and riceFarm.phase~="licensed" then "수확할 때가 됐어요. 농장 화면에서 실습 수확물을 거두세요."
 						else "수확할 때가 됐어요. 빈 화물칸을 확인한 뒤 농장 화면에서 수확하세요.")
 					else string.format("수확 가능일(게임 %d일)이 됐어요. 빈 화물칸 등 수확 조건을 농장 화면에서 확인하세요.",riceFarm.readyDay)
 				stage3=node("charleston_rice:3",3,"수확","charleston",if canGather then "available" else "active",goal)
@@ -658,9 +667,9 @@ function J.collect(ctx,view)
 				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
 			end
 		end
-		-- Server saves do not persist a per-plot harvest flag for non-orchard plots, so never mark complete.
+		-- Existing saves with no receipt are never inferred from inventory, XP, or training escrow.
 		add({key="production:charleston_rice",name="찰스턴 쌀밭과 논 운영",region="new_world",category="research",
-			nodes={stage1,stage2,stage3},openKind="charlestonRice",complete=false,
+			nodes={stage1,stage2,stage3},openKind="charlestonRice",complete=harvested,
 			teaser="찰스턴 쌀밭의 현지 연구 해금부터 파종·성장·수확까지의 현재 단계를 확인하세요."})
 	end
 	local kitchen = view.tavernKitchen
