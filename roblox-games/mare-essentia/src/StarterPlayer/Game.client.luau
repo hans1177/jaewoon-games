@@ -4734,8 +4734,16 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			local q=workshop and workshop.quest
 			local research=workshop and workshop.initialResearch
 			local here=view and view.player and view.player.portId
-			if busy or inField or H.sceneBusy or sailingNow or not q or q.id~="workshop_first_cloth_delivery"
-				or not research or not research.configured or here~=q.targetPortId then return end
+			if busy or inField or H.sceneBusy or sailingNow or not q or q.id~="workshop_first_cloth_delivery" then return end
+			if q.stage=="licensed" then
+				local currentId, currentPage=require(Shared.StoryJournalIndex).workshopLocalAction(view)
+				if currentId==nil or id~=currentId or destination~=currentPage then return end
+				close()
+				if currentPage=="market" then openTab("market",nil,nil,nil,true)
+				else openTab("scholar",nil,nil,currentPage,true) end
+				return
+			end
+			if not research or not research.configured or here~=q.targetPortId then return end
 			if q.stage=="clue" and id==q.id..":1" and not research.verifiedHere and destination=="scholar" then
 				close()
 				openTab("scholar",nil,nil,if research.studiedHere then "report" else "paper",true)
