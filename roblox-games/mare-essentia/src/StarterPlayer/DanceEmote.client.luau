@@ -14,8 +14,11 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local okMoves, Moves = pcall(require, Shared:WaitForChild("DanceMoves", 20))
 if not okMoves or type(Moves) ~= "table" then return end
 
-local JOINTS = { "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
-	"RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" }
+-- R15 관절 이름 → 안무 칸(그 관절이 움직이는 부위)
+local JOINT_SLOT = { Root = "LowerTorso", Waist = "UpperTorso", Neck = "Head", LeftShoulder = "LeftUpperArm",
+	LeftElbow = "LeftLowerArm", LeftWrist = "LeftHand", RightShoulder = "RightUpperArm", RightElbow = "RightLowerArm",
+	RightWrist = "RightHand", LeftHip = "LeftUpperLeg", LeftKnee = "LeftLowerLeg", LeftAnkle = "LeftFoot",
+	RightHip = "RightUpperLeg", RightKnee = "RightLowerLeg", RightAnkle = "RightFoot" }
 -- R6 캐릭터(Studio 기본·옛 아바타)는 관절 6개가 Torso 안에 있다. 각 관절이 움직이는 부위(Part1) 이름으로 R15 안무 칸에 대응시킨다.
 local R6_ALIAS = { Torso = "LowerTorso", Head = "Head", ["Left Arm"] = "LeftUpperArm", ["Right Arm"] = "RightUpperArm",
 	["Left Leg"] = "LeftUpperLeg", ["Right Leg"] = "RightUpperLeg" }
@@ -104,13 +107,15 @@ local function play(id)
 	end
 	local joints, base = {}, {}
 	local count = 0
-	for _, name in JOINTS do
-		local part = char:FindFirstChild(name)
-		local motor = part and part:FindFirstChildOfClass("Motor6D")
-		if motor then
-			joints[name] = motor
-			base[name] = motor.Transform
-			count += 1
+	-- 관절은 이름으로 찾는다(Pose.luau와 같은 방식). 새 아바타는 Motor6D 대신 AnimationConstraint로 이어져 있고(우선 사용),
+	-- 둘 다 Transform을 갖는다. Studio 실측: Motor6D만 찾던 예전 방식은 주인공에서 관절 0개(no_r15_joints:0).
+	for _, joint in char:GetDescendants() do
+		local slot = JOINT_SLOT[joint.Name]
+		if slot and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint"))
+			and (not joints[slot] or joint:IsA("AnimationConstraint")) then
+			if not joints[slot] then count += 1 end
+			joints[slot] = joint
+			base[slot] = joint.Transform
 		end
 	end
 	local r6 = false
@@ -150,7 +155,7 @@ local function play(id)
 			local target = if v then CFrame.new(v[4] or 0, v[5] or 0, v[6] or 0) * CFrame.Angles(rad(v[1] or 0), rad(v[2] or 0), rad(v[3] or 0))
 				else CFrame.identity
 			-- 안무는 몸 기준 축으로 적혀 있다. 관절 기준 방향(C0)이 돌아가 있는 리그(R6 어깨·엉덩이)는 그 축으로 옮긴다(R15는 회전 없음 → 그대로).
-			local frame = motor.C0.Rotation
+			local frame = if motor:IsA("Motor6D") then motor.C0.Rotation else CFrame.identity
 			if frame ~= CFrame.identity then target = frame:Inverse() * target * frame end
 			-- Animator가 이번 프레임에 쓴 대기 자세 위에 얹는다(덮어쓰기 대신 층). 안 썼으면 저장한 바탕 자세로(누적 방지).
 			if motor.Transform ~= applied[name] then base[name] = motor.Transform end
