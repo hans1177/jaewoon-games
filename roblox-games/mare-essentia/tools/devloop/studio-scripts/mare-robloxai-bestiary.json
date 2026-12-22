@@ -1,0 +1,156 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "bestiary_korean_tiger",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "an Amur (Korean) tiger in snowy pine forest, thick orange and black fur, game creature"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- korean_tiger\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "bestiary_korean_tiger"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "bestiary_bengal_tiger",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a Bengal tiger stalking through tall grass, realistic proportions, game creature"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- bengal_tiger\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "bestiary_bengal_tiger"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "bestiary_lion_pride",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a male African lion with a dark mane, prowling, realistic proportions, game creature"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- lion_pride\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "bestiary_lion_pride"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "bestiary_wolf_pack_alpha",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a large grey European wolf pack leader, snarling, realistic proportions, game creature"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- wolf_pack_alpha\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "bestiary_wolf_pack_alpha"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "bestiary_minotaur",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a minotaur, a bull-headed giant warrior with a bronze double axe, Cretan legend, game creature"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- minotaur\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "bestiary_minotaur"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "bestiary_kelpie",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a kelpie, a dark water horse with a dripping seaweed mane, Scottish folklore, game creature"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [촬영 준비] 가장 최근 생성물을 카메라 앞에 두고 비춘다\n-- kelpie\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nlocal cf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.8+4\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.7,d*0.45,d*0.7),cf.Position)\nreturn 'FOCUS '..m.Name:sub(1,40)..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "bestiary_kelpie"
+ }
+]

@@ -3011,9 +3011,9 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     }
   };
   const motionExport=steps.some(st=>st.type==='motion_export');
-  // [로블록스 AI 제작] mcp_tool·wait·Edit luau 만 있는 스크립트는 플레이를 시작하지 않고 편집 상태에서 생성 도구를 부른다.
+  // [로블록스 AI 제작] mcp_tool·wait·capture·Edit luau 만 있는 스크립트는 플레이를 시작하지 않고 편집 상태에서 생성 도구를 부른다.
   const robloxAiOnly=steps.length>0&&steps.some(st=>st.type==='mcp_tool')
-    &&steps.every(st=>st.type==='mcp_tool'||st.type==='wait'||(st.type==='luau'&&st.ctx==='Edit'));
+    &&steps.every(st=>st.type==='mcp_tool'||st.type==='wait'||st.type==='capture'||(st.type==='luau'&&st.ctx==='Edit'));
   if(motionExport){
     if(!/^[a-f0-9]{40}$/.test(report.sourceRevision)||steps.some(st=>st.type!=='motion_export')
       ||steps.length!==1)throw new Error('ROBLOX_MOTION_EXPORT_EXACT_SINGLE_WORK_UNIT_REQUIRED');
