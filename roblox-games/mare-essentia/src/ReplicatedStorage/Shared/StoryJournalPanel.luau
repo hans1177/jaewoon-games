@@ -597,7 +597,7 @@ function P.using(rt)
 			local statusText=STATUS_LABEL[row.status] or "단서"
 			if not selectedVisible then
 				right("SelectedStoryName",if row.teaser then "확인된 단서" else "아직 알려지지 않은 이야기",35,23,true,PAPER_INK)
-				local note=right("StoryKnownText",row.teaser or "확인된 단서가 아직 없어요.",42,16,false,PAPER_META)
+				local note=right("StoryKnownText",chosen.blocked or row.teaser or "확인된 단서가 아직 없어요.",42,16,false,PAPER_META)
 				if expanded and animateDetail then playMotion(note,.15,{TextTransparency=.33},{TextTransparency=0}) end
 				return
 			end
@@ -704,6 +704,11 @@ function P.using(rt)
 						end
 					end
 				end
+				if row.openKind=="startingLivelihood" and chosen.livelihoodAction and ctx.onStartingLivelihood then
+					rightButton("OpenStartingLivelihoodActivity","실제 활동 화면 열기",function()
+						ctx.onStartingLivelihood(row.key,chosen.id,chosen.livelihoodAction)
+					end)
+				end
 				local genericClaim=row.openKind=="localQuest" or row.openKind=="localActivity" or row.openKind=="prologueQuest" or row.openKind=="quest" or row.historyFollowup==true
 				if genericClaim and chosen.questId and chosen.id==chosen.questId and ctx.onClaimJournalQuest and Index.claimableQuest(ctx.Quests,view,chosen.questId) then
 					local feedback=right("JournalQuestSettlementFeedback","실제 조건 달성 · 완료 기록을 확인하세요.",22,14,false,PAPER_META)
@@ -797,7 +802,7 @@ function P.using(rt)
 				rightButton("OpenCharlestonRiceDestination",chosen.journalButton,function()
 					ctx.onCharlestonRice(chosen.id,chosen.journalDestination)
 				end)
-			elseif selectedVisible and openExisting and row.openKind~="charlestonRice" and row.openKind~="firstWorkshop" and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" then
+			elseif selectedVisible and openExisting and row.openKind~="charlestonRice" and row.openKind~="firstWorkshop" and row.openKind~="localActivity" and row.openKind~="localQuest" and row.openKind~="rouenOrchard" and row.openKind~="portobeloSilver" and row.openKind~="portugalFishery" and row.openKind~="tavernRecipe" and row.openKind~="stockholmIron" and row.openKind~="prologueQuest" and row.openKind~="startingLivelihood" then
 				rightButton("ReadExactExistingStoryPath","이야기 경로 보기",function() openExisting(row,chosen) end)
 			end
 			if row.openKind=="portugalFishery" then
