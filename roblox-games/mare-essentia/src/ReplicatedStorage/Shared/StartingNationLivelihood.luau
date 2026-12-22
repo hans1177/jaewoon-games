@@ -67,6 +67,8 @@ local FARM = {
 	korea={port="busan",plot="busan_rice",label="쌀"},
 	japan={port="osaka",plot="osaka_rice",label="쌀"},
 	malabar={port="cochin",plot="cochin_rice",label="쌀"},
+	spain={port="barcelona",plot="barcelona_sheep",label="양모"},
+	ottoman={port="thessaloniki",plot="thessaloniki_sheep",label="양모"},
 }
 local WORKSHOP = {
 	london={port="london",recipe="farm_wool_cloth",input="wool",output="p_cloth_wool"},
@@ -234,6 +236,9 @@ function M.view(D,S,state)
 	-- Every starter story has distinct livelihood paths; incomplete local
 	-- implementations stay explicitly unavailable and never award completion.
 	if not used.farm then farming("farm") end
+	if country=="spain" then
+		append("orchard","orchard","카디스 오렌지 과수원","cadiz","현지 오렌지나무 조사·서재 연구 뒤 기존 과수원을 돌보고 실제 열매를 수확하세요.",farmDone(state,"cadiz_orange"),"farm",nil)
+	end
 	if not used.hunt then hunting("hunt") end
 	if not used.workshop then manufacture("workshop") end
 	if not used.kitchen then meal("meal") end

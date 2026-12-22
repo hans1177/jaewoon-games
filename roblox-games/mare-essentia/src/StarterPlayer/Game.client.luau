@@ -4745,7 +4745,11 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			elseif action=="orchard" and here=="rouen" and view.rouenOrchardJournal then
 				close();H.openCardAcquisition(nil,nil,nil,nil,nil,nil,true,nil,nil,nil,nil,{key="production:rouen_orchard"})
 			elseif action=="farm" and selected.portId==here and view.farmOperator then
-				close();openTab("harbor",nil,nil,"build",true)
+				local farm=view.farmOperator
+				close()
+				if farm.research=="observe" and farm.observationSite then H.goAdvice("explore",{siteId=farm.observationSite,portId=here})
+				elseif farm.research=="report" or farm.research=="study" then openTab("scholar",nil,nil,if farm.research=="report" then "report" else "paper",true)
+				else openTab("harbor",nil,nil,"build",true) end
 			elseif action=="workshop" and selected.portId==here and view.workshopOperator then
 				local research=view.workshopOperator.initialResearch
 				close()
@@ -9876,6 +9880,33 @@ function H.renderBusanFarmCourse(role)
 	})
 end
 
+-- The generic native farm research course uses the same exact current
+-- server snapshot and report/study actions as the Busan-specific course.
+function H.renderNativeFarmCourse(role)
+	local farm=view and view.farmOperator
+	if not farm or farm.siteId=="busan_rice" or not farm.siteId or farm.research=="ready" then return end
+	local phase=farm.research
+	if phase~="observe" and phase~="report" and phase~="study" and phase~="era" then return end
+	local port=view.player.portId
+	local buttons={}
+	if phase=="observe" and farm.observationSite then
+		table.insert(buttons,{text="현지 표본 조사",color=COLORS.gold,onClick=function()
+			local now=view and view.farmOperator
+			if not now or now.siteId~=farm.siteId or now.research~=phase or view.player.portId~=port then return end
+			H.goAdvice("explore",{siteId=now.observationSite,portId=port})
+		end})
+	elseif phase=="report" or phase=="study" then
+		table.insert(buttons,{text=if phase=="report" then "현지 표본 보고" else "관리 연구",color=COLORS.gold,onClick=function()
+			local now=view and view.farmOperator
+			if not now or now.siteId~=farm.siteId or now.research~=phase or view.player.portId~=port then return end
+			if role~="scholar" then openTab("scholar",nil,nil,if phase=="report" then "report" else "paper",true)
+			elseif phase=="report" then call("ReportKnowledge",{scholarId="port_report",cardId=now.observationCard})
+			else call("StudyKnowledgeCard",{cardId=now.studyCard}) end
+		end})
+	end
+	add(function() return mkRow(content,(farm.name or "현지 농장").." · 현지 연구",farm.notice or "현지 표본과 전문 연구가 필요해요.",buttons,104) end)
+end
+
 function H.renderCropStudy(study)
 	if not study or study.portId ~= view.player.portId or (study.phase == "card" and study.seed < 1) then return end
 	local actions = {}
@@ -10499,6 +10530,7 @@ function RENDERERS.harbor()
 	end
 	if page == "build" then
 	H.renderBusanFarmCourse("harbor")
+	H.renderNativeFarmCourse("harbor")
 	if view.farmOperator and view.farmOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmOperator, {
 			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
@@ -25947,6 +25979,7 @@ function RENDERERS.scholar()
 		local busan = view.busanFarmStudy
 		if scholarPage == "all" or (busan and ((scholarPage == "report" and busan.phase == "report") or (scholarPage == "paper" and busan.phase == "study"))) then
 			H.renderBusanFarmCourse("scholar")
+			H.renderNativeFarmCourse("scholar")
 		end
 	end
 	if scholarPage == "all" or scholarPage == "report" then

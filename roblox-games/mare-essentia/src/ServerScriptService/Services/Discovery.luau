@@ -66,6 +66,9 @@ return function(D, S)
 		if busanCourse then
 			local localStudy = busanFarm.studyBlock(D, S, state, card.id)
 			if localStudy then return localStudy end
+		elseif S.FarmOperations then
+			local blocked=S.FarmOperations.studyBlock(state,card.id)
+			if blocked then return blocked end
 		end
 		local year = S.State.year(state)
 		if card.fromYear and year < card.fromYear then
@@ -1015,9 +1018,10 @@ return function(D, S)
 		if not grantCard(state,selected.id,msgs,{method="research",storyEvidence=ownArc~=nil,scholarStory=ownArc and ownArc.id},studyReceipt) then
 			return false, "이미 등록된 지식이에요"
 		end
-		if busanFarm and selected.id == busanFarm.studyId and not busanFarm.recordStudy(state) then
-			-- Fail closed if the exact observed/report/study proof did not agree.
-			return false, "부산 서재의 현지 연구 기록을 확인하지 못했어요."
+		if busanFarm and selected.id == busanFarm.studyId then
+			if not busanFarm.recordStudy(state) then return false,"부산 서재의 현지 연구 기록을 확인하지 못했어요." end
+		elseif S.FarmOperations and S.FarmOperations.courseForCard(selected.id)=="study" then
+			if not S.FarmOperations.recordLocalStudy(state,selected.id) then return false,"현지 농장 연구 기록을 확인하지 못했어요." end
 		end
 		if beginArc and ownArc then
 			state.stats.scholarStories=state.stats.scholarStories or {}

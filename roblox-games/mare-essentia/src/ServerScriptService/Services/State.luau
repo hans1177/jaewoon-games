@@ -1217,9 +1217,9 @@ return function(D)
 			restored.appleOrchardStudies = D.AppleOrchardStudy.restore(D, saved.appleOrchardStudies, s.discovered, s.day, s.cardOrigins)
 			restored._appleOrchardStudyInvalid = restored.appleOrchardStudies == nil or nil
 		end
-		if D.Sites.BusanFarmStudy then
-			restored.farmScholarReports = D.Sites.BusanFarmStudy.restoreReport(
-				saved.farmScholarReports, s.discovered, s.cardOrigins, s.reported, s.day)
+		if saved.farmScholarReports~=nil then
+			restored.farmScholarReports=FarmOperations.restoreVerifiedScholarReports(
+				D,saved.farmScholarReports,s.discovered,s.cardOrigins,s.reported,s.day)
 		end
 		restored.inductionWorkshop = InductionWorkshop.record(saved.inductionWorkshop, s.day)
 		if type(saved.stats)=="table" and type(saved.stats.knowledgeChestTaken)=="table" then
@@ -1387,7 +1387,7 @@ return function(D)
 			potatoStudies = if D.PotatoCultivation then D.PotatoCultivation.restore(D, state.potatoStudies, state.discovered, state.day) else nil,
 			maizeStudies = if D.MaizeCultivation then D.MaizeCultivation.restore(D, state.maizeStudies, state.discovered, state.day) else nil,
 			appleOrchardStudies = if D.AppleOrchardStudy then D.AppleOrchardStudy.restore(D, state.appleOrchardStudies, state.discovered, state.day, state.cardOrigins) else nil,
-			farmScholarReports = state.farmScholarReports, -- 부산 논 현지 보고와 실제 연구 출처만 보존
+			farmScholarReports = FarmOperations.restoreVerifiedScholarReports(D,state.farmScholarReports,state.discovered,state.cardOrigins,state.reported,state.day), -- 현지 농장 보고 및 연구 출처 유지
 			cardOrigins = state.cardOrigins, -- 개인 백과 최초 발견 이력을 기존 저장 경로로 보존
 			codexLevel = state.codexLevel,
 			wikiQuiz = (state :: any).wikiQuiz,

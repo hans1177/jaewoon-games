@@ -130,6 +130,20 @@ return function(D, S)
 		if exact and busanFarm and exact.id == busanFarm.studyId then
 			return false, "이 문헌은 부산 농장의 현지 연구 기록으로 남아요."
 		end
+		local farmPhase=exact and S.FarmOperations and S.FarmOperations.courseForCard(exact.id)
+		if farmPhase=="study" then return false,"이 문헌은 현지 농장 연구 기록으로 남아요." end
+		if farmPhase=="observe" then
+			if not general then return false,"현지 농장 연구 안내에서 직접 보고해 주세요." end
+			local blocked=S.FarmOperations.reportBlock(state,exact.id)
+			if blocked then return false,blocked end
+			local old=state.reported[exact.id]
+			state.reported[exact.id]=true
+			if not S.FarmOperations.recordLocalReport(state,exact.id) then
+				state.reported[exact.id]=old
+				return false,"농장 현지 보고를 기록하지 못했어요."
+			end
+			return true,"현지 서재에서 실제 표본을 보고했어요. 이제 농장 관리 전문 연구를 진행하세요."
+		end
 		if exact and (K.status(state,exact)~="ready" or (not general and not table.find(discs,exact.disc))) then
 			return false,"이 지식은 아직 보고할 수 없어요"
 		end
@@ -154,7 +168,8 @@ return function(D, S)
 		for _ = 1, #K.Nodes do
 			local progressed = false
 			for _, node in K.Nodes do
-				local localCourse = busanFarm and (node.id == busanFarm.cardId or node.id == busanFarm.studyId)
+				local localCourse = (busanFarm and (node.id == busanFarm.cardId or node.id == busanFarm.studyId))
+					or (S.FarmOperations and S.FarmOperations.courseForCard(node.id)~=nil)
 				if not localCourse and not WorkshopResearchProof.isOptional(node.id) and (not exact or node.id==exact.id) and not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready"
 					and not WorkshopResearchProof.reportBlock(D, S, state, node.id) then
 					state.reported[node.id]=true

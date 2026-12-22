@@ -25,7 +25,7 @@ P.ClassOf = {
 	feathers = "animal", fish = "animal", game_meat = "animal", fresh_hide = "animal",
 	spice = "farm", pepper = "farm", cloves = "farm", nutmeg = "farm", cinnamon = "farm", saffron = "farm", sugar = "farm",
 	tea = "farm", coffee = "farm", cocoa = "farm", vanilla = "farm", rice = "farm", maize = "farm", dates = "farm",
-	raisins = "farm", ginseng = "farm", palm_oil = "farm", apple = "farm",
+	raisins = "farm", ginseng = "farm", palm_oil = "farm", apple = "farm", orange = "farm",
 	timber = "forest", ebony = "forest", mahogany = "forest", sandalwood = "forest", sandalwood_hi = "forest", camphor = "forest",
 	kauri = "forest", brazilwood = "forest", logwood = "forest", gum_arabic = "forest", incense = "forest",
 	cotton = "fiber", indigo = "fiber", cochineal = "fiber",

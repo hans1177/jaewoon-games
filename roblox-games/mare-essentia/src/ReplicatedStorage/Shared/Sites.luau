@@ -17,6 +17,11 @@ export type Site = {
 }
 
 local Sites: { Site } = {
+	{ id="barcelona_sheep_pasture",name="바르셀로나 양 방목지",portId="barcelona",minLevel=1,days=1,pool={"zoo_barcelona_sheep_specimen"} },
+	{ id="thessaloniki_sheep_pasture",name="테살로니키 양 방목지",portId="thessaloniki",minLevel=1,days=1,pool={"zoo_thessaloniki_sheep_specimen"} },
+	{ id="hull_sheep_pasture",name="헐 양 방목지",portId="hull",minLevel=1,days=1,pool={"zoo_hull_sheep_specimen"} },
+	{ id="edo_rice_paddy",name="에도 논",portId="edo",minLevel=1,days=1,fromYear=1603,pool={"bot_edo_rice_specimen"} },
+	{ id="incheon_rice_paddy",name="인천 논",portId="incheon",minLevel=1,days=1,fromYear=1883,pool={"bot_incheon_rice_specimen"} },
 	{ id="auto_goods_rouen_workshop",name="루앙 시장의 생선 염장 자료 조사",portId="rouen",minLevel=1,days=1,pool={"good_salt_trade"} },
 	{ id="auto_goods_stockholm_workshop",name="스톡홀름 시장의 모피 가공 자료 조사",portId="stockholm",minLevel=1,days=1,pool={"good_fur"} },
 	{ id="auto_goods_veracruz_workshop",name="베라크루스 시장의 카카오 선별 자료 조사",portId="veracruz",minLevel=1,days=1,pool={"good_cocoa"} },
@@ -537,7 +542,7 @@ local Sites: { Site } = {
 	{ id = "survey_16", name = "나가사키 일대 조사 17", portId = "nagasaki", minLevel = 1, days = 1, pool = { "zoo_sea_cucumber", "geo_cold_current" } },
 	{ id = "survey_17", name = "마닐라 일대 조사 18", portId = "manila", minLevel = 2, days = 2, pool = { "zoo_frigatebird", "zoo_crab_hermit", "relic_flintlock", "relic_cannon_old", "geo_waterspout" } },
 	{ id = "survey_18", name = "바타비아 일대 조사 19", portId = "batavia", minLevel = 3, days = 1, pool = { "zoo_manta", "zoo_nautilus", "relic_treasure_map", "site_floating_market", "geo_coral_reef" } },
-	{ id = "survey_19", name = "카디스 일대 조사 20", portId = "cadiz", minLevel = 4, days = 2, pool = { "bot_orange", "relic_figurehead", "site_customs_house", "geo_green_flash" } },
+	{ id = "survey_19", name = "카디스 일대 조사 20", portId = "cadiz", minLevel = 4, days = 2, pool = { "bot_orange", "relic_figurehead", "site_customs_house", "geo_green_flash", "bot_cadiz_orange_specimen" } },
 	{ id = "survey_20", name = "플리머스 일대 조사 21", portId = "plymouth", minLevel = 1, days = 1, pool = { "zoo_blue_whale", "min_meteorite", "relic_viking_ship_nail", "site_stave_church", "geo_sandbar" } },
 	{ id = "survey_21", name = "코펜하겐 일대 조사 22", portId = "copenhagen", minLevel = 2, days = 2, pool = { "zoo_tern", "min_amber_insect", "relic_runestone_small", "site_castle_ruin" } },
 	{ id = "survey_22", name = "제노바 일대 조사 23", portId = "genoa", minLevel = 3, days = 1, pool = { "bot_lavender", "bot_almond", "relic_greek_vase", "geo_st_elmo" } },
@@ -637,6 +642,12 @@ return {
 	MarketSources = MarketSources,
 	BusanFarmStudy = BusanFarmStudy,
 	FarmResearchRoutes = table.freeze({
+		barcelona_sheep=table.freeze({product="wool",siteId="barcelona_sheep_pasture",cardId="zoo_barcelona_sheep_specimen",studyId="zoo_barcelona_sheep_cultivation"}),
+		thessaloniki_sheep=table.freeze({product="wool",siteId="thessaloniki_sheep_pasture",cardId="zoo_thessaloniki_sheep_specimen",studyId="zoo_thessaloniki_sheep_cultivation"}),
+		hull_sheep=table.freeze({product="wool",siteId="hull_sheep_pasture",cardId="zoo_hull_sheep_specimen",studyId="zoo_hull_sheep_cultivation"}),
+		edo_rice=table.freeze({product="rice",siteId="edo_rice_paddy",cardId="bot_edo_rice_specimen",studyId="bot_edo_rice_cultivation"}),
+		incheon_rice=table.freeze({product="rice",siteId="incheon_rice_paddy",cardId="bot_incheon_rice_specimen",studyId="bot_incheon_rice_cultivation"}),
+		cadiz_orange=table.freeze({product="orange",siteId="survey_19",cardId="bot_cadiz_orange_specimen",studyId="bot_cadiz_orange_cultivation"}),
 		[BusanFarmStudy.plotId] = BusanFarmStudy.route,
 		osaka_rice = table.freeze({ product = "rice", siteId = "osaka_rice_paddy",
 			cardId = "bot_osaka_rice_specimen", studyId = "bot_osaka_rice_cultivation" }),

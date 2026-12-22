@@ -34,9 +34,10 @@ C.operations = table.freeze(combined)
 -- Documentation states only: none of these can be used as a recipe, a new
 -- commodity, or permission. Keep the cultivar/propagule separate from harvest.
 C.heldEvidence = table.freeze({
-	wool = "양 방목 모델 및 현지 양모 생산은 확인 · 종별 양 기록과 농장지기 연구·운영 증빙 없음. 양모는 양이 아니에요.",
-	milk = "소 모델 및 현지 우유 생산은 확인 · 젖소 관찰 카드와 현지 우군 증빙 없음. 우유나 치즈가 가축을 만들지 않아요.",
-	apple = "루앙 기존 과수원 관리/수확만 확인. 생과를 심거나 다른 항구에 묘목을 새로 만드는 건 별도 근거 필요.",
+	wool = "런던·헐·바르셀로나·테살로니키의 기존 양 원본과 현지 가축 연구 경로 사용. 다른 항구는 동일 종·생산·농장 증빙 필요.",
+	milk = "암스테르담 소 방목지 현지 연구·운영 경로 사용. 다른 항구에서 우유나 치즈만으로 가축 운영을 인정하지 않아요.",
+	apple = "루앙 기존 과수원 관리·수확 경로. 생과를 심거나 다른 항구에 묘목을 새로 만드는 건 별도 근거 필요.",
+	orange = "카디스 현지 조사·서재 연구와 기존 오렌지나무 관리·수확 경로. 새 묘목 생산과 다른 항구 이식은 제외.",
 	cocoa = "카카오 꼬투리 백과와 시장 카카오는 별개 · 산 종자나 운영 과수원 확인 전 잠김.",
 	dates = "대추야자 현지 생산과 지식 기록 있음 · 실제 과수원 모델 및 번식 가능한 원물 증빙 없음.",
 	ginseng = "인삼 지식과 약재가 있음 · 거래하는 약재가 묘삼이라는 증빙 없음.",

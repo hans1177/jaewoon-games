@@ -5,9 +5,10 @@ local F = {}
 
 local plots = {}
 local byPort = {}
-local function plot(id, port, label, specialty, product, asset, anchor, count)
+local function plot(id, port, label, specialty, product, asset, anchor, count, orchard)
 	local row = table.freeze({ id = id, port = port, name = label, specialty = specialty, product = product,
-		asset = asset, anchor = anchor, count = count })
+		asset = asset, anchor = anchor, count = count, orchard=orchard==true or nil,
+		minCareDays=if orchard then 2 else nil,growDays=if orchard then 8 else nil,afterCareDays=if orchard then 3 else nil })
 	plots[id], byPort[port] = row, row
 end
 
@@ -20,6 +21,12 @@ plot("busan_rice", "busan", "부산 논", "crops", "rice", "Terrain/veg_rice_mat
 plot("osaka_rice", "osaka", "오사카 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
 plot("cochin_rice", "cochin", "코친 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
 plot("charleston_rice", "charleston", "찰스턴 논", "crops", "rice", "Terrain/veg_rice_mature", "farmland", 2)
+plot("barcelona_sheep","barcelona","바르셀로나 양 방목지","livestock","wool","Animals/sheep","pasture",1)
+plot("thessaloniki_sheep","thessaloniki","테살로니키 양 방목지","livestock","wool","Animals/sheep","pasture",1)
+plot("hull_sheep","hull","헐 양 방목지","livestock","wool","Animals/sheep","pasture",1)
+plot("edo_rice","edo","에도 논","crops","rice","Terrain/veg_rice_mature","farmland",2)
+plot("incheon_rice","incheon","인천 논","crops","rice","Terrain/veg_rice_mature","farmland",2)
+plot("cadiz_orange","cadiz","카디스 오렌지 과수원","orchard","orange","Terrain/veg_orange_tree","farmland",2,true)
 F.Plots = table.freeze(plots)
 local function plotById(id, portData, programs)
 	local normal = plots[id]
@@ -236,6 +243,37 @@ function F.restoreScholarReports(raw)
 	return out
 end
 
+-- Restore only the exact report/observation/study identity. Keep Busan's
+-- original dedicated source proof and never conflate another port's record.
+function F.restoreVerifiedScholarReports(D,raw,discovered,origins,reported,day)
+	if type(raw)~="table" then return nil end
+	local out={}
+	local busan=D.Sites and D.Sites.BusanFarmStudy
+	if busan then
+		local previous=busan.restoreReport(raw,discovered,origins,reported,day)
+		if previous and previous.busan_rice then out.busan_rice=previous.busan_rice end
+	end
+	for id,row in pairs(raw) do
+		local spec=plots[id]
+		local route=spec and D.Sites and D.Sites.FarmResearchRoutes and D.Sites.FarmResearchRoutes[id]
+		if id=="busan_rice" or not route or type(row)~="table" then continue end
+		local registered=F.restoreScholarReports({[id]=row})
+		local exact=registered and registered[id]
+		local origin=origins and origins[route.cardId]
+		if not exact or exact.siteId~=route.siteId or exact.cardId~=route.cardId or exact.studyId~=route.studyId
+			or not (discovered and discovered[route.cardId] and reported and reported[route.cardId])
+			or type(origin)~="table" or origin.method~="explore" or origin.portId~=spec.port
+			or origin.siteId~=route.siteId or not whole(origin.day,0,day) or not whole(exact.day,origin.day,day) then continue end
+		if exact.studyDay then
+			local proof=origins and origins[route.studyId]
+			if not (discovered[route.studyId] and type(proof)=="table" and proof.portId==spec.port and proof.method=="research"
+				and proof.day==exact.studyDay and whole(exact.studyDay,exact.day,day)) then exact.studyDay=nil end
+		end
+		out[id]=exact
+	end
+	return if next(out) then out else nil
+end
+
 function F.bind(D, S)
 	local programs = D.FarmCultivationPrograms
 	local fields = { potato = D.PotatoCultivation, maize = D.MaizeCultivation, apple = D.AppleOrchardStudy }
@@ -269,8 +307,11 @@ function F.bind(D, S)
 			return nil, "현지 농장과 생산품이 함께 확인되지 않았어요."
 		end
 		-- Correct crop, not a processed-product or decorative stand-in.
-		if spec.specialty == "crops" and "Terrain/" .. tostring(D.PortBuildings.ruralCropAsset(spec.product, 1)) ~= spec.asset then
+		if (spec.specialty == "crops" or spec.orchard) and "Terrain/" .. tostring(D.PortBuildings.ruralCropAsset(spec.product, 1)) ~= spec.asset then
 			return nil, "해당 작물의 현장 원본을 확인할 수 없어요."
+		end
+		if spec.orchard and (D.AssetIds[spec.asset]~=138533299560669 or D.AssetIds["Cargo/orange"]~=133283570163604) then
+			return nil,"과수원 나무와 실제 수확 화물의 등록 근거를 확인하세요."
 		end
 		local legal = S.Econ.cityInvestmentContext(state)
 		local place = S.Econ.town(state, spec.port)
@@ -306,6 +347,31 @@ function F.bind(D, S)
 		return D.Facilities and S.Harbor and D.Facilities.has("scholar", state.portId, S.Harbor.level(state))
 	end
 
+	local courses={}
+	for _, spec in pairs(plots) do
+		local route=researchRoute(D,spec)
+		if route then
+			courses[route.cardId]={phase="observe",spec=spec,route=route}
+			courses[route.studyId]={phase="study",spec=spec,route=route}
+		end
+	end
+	function A.courseForCard(id)
+		local course=courses[id]
+		if course then return course.phase,course.spec,course.route end
+	end
+	function A.reportBlock(state,id)
+		local phase,spec,r=A.courseForCard(id)
+		if phase~="observe" then return "해당 현지 표본 기록을 확인할 수 없어요." end
+		if state.portId~=spec.port or not localScholar(state) or not acquired(state,spec,r) then
+			return "같은 항구에서 조사한 실제 표본만 현지 서재에 보고할 수 있어요."
+		end
+		if reportRecord(D,state,spec,r) then return "이미 현지 서재에 보고했어요." end
+		if state.farmScholarReports~=nil and not F.restoreScholarReports(state.farmScholarReports) then
+			return "기존 농장 장부를 확인하지 못했어요."
+		end
+		return nil
+	end
+
 	-- Internal only: call after the canonical, successful local ReportKnowledge handler,
 	-- never register as a remote. It grants no reward or research by itself.
 	function A.recordLocalReport(state, id)
@@ -324,15 +390,13 @@ function F.bind(D, S)
 	-- The native StudyKnowledgeCard checks these rules before grant and then records
 	-- only the actual saved origin of the newly acquired exact local specialization.
 	function A.studyBlock(state, id)
-		for _, spec in pairs(plots) do
-			local r = researchRoute(D, spec)
-			if r and r.studyId == id then
-				if state.portId ~= spec.port or not localScholar(state) then return "해당 농장의 현지 서재에서만 연구할 수 있어요." end
-				local status = researchStatus(state, spec)
-				return if status == "study" or status == "ready" then nil else "분야 현지 채집과 학자 보고를 먼저 완료하세요."
-			end
-		end
-		return nil
+		local phase,spec=A.courseForCard(id)
+		if phase~="study" then return nil end
+		if state.portId~=spec.port or not localScholar(state) then return "해당 농장의 현지 서재에서만 연구할 수 있어요." end
+		if state.farmScholarReports~=nil and not F.restoreScholarReports(state.farmScholarReports) then return "농장 장부를 확인하지 못했어요." end
+		if not state.discovered[id] and state.cardOrigins and state.cardOrigins[id] then return "이전 연구 출처가 일치하지 않아요." end
+		local status=researchStatus(state,spec)
+		return if status=="study" or status=="ready" then nil else "분야 현지 채집과 학자 보고를 먼저 완료하세요."
 	end
 
 	function A.recordLocalStudy(state, id)

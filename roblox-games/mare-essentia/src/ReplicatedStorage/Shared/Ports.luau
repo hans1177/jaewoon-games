@@ -105,6 +105,7 @@ local Goods: { [string]: Good } = {
 	maize = { id = "maize", name = "옥수수", basePrice = 30, resourceKind = "food", knowledgeId = "am_maize_plant" },
 	potato = { id = "potato", name = "감자", basePrice = 22, resourceKind = "crops", knowledgeId = "am_potato", shelfStockTrade = true },
 	apple = { id = "apple", name = "사과", basePrice = 24, resourceKind = "crops", knowledgeId = "bot_apple", shelfStockTrade = true },
+	orange = { id = "orange", name = "오렌지", basePrice = 27, resourceKind = "crops", knowledgeId = "bot_orange", shelfStockTrade = true },
 	vanilla = { id = "vanilla", name = "바닐라", basePrice = 270, resourceKind = "spice", knowledgeId = "bot_vanilla" },
 	brazilwood = { id = "brazilwood", name = "브라질나무", basePrice = 110, resourceKind = "timber", knowledgeId = "am_brazilwood_tree" },
 	kauri = { id = "kauri", name = "카우리 목재", basePrice = 100, resourceKind = "timber", knowledgeId = "pac_kauri_tree" },
@@ -253,7 +254,7 @@ local Ports: { [string]: Port } = {
 	},
 	cadiz = {
 		id = "cadiz", name = "카디스", country = "spain", lat = 36.53, lon = -6.29,
-		produces = { "salt", "wine", "sugar", "pepper" }, demands = { "fur", "timber", "cloth", "coal" }, shipyard = true,
+		produces = { "salt", "wine", "sugar", "pepper", "orange" }, demands = { "fur", "timber", "cloth", "coal" }, shipyard = true,
 	},
 	barcelona = {
 		id = "barcelona", name = "바르셀로나", country = "spain", lat = 41.38, lon = 2.17,
