@@ -34,6 +34,16 @@ local function workNote(data)
 	end
 	if work.daysLeft == 0 then
 		if data.canGather and work.supervised then return "실습 수확물은 운영권 제출용 장부에 보관돼요." end
+		if data.actionReady == true and data.canGather == true then
+			return if livestock then "오늘 생산물을 거둘 수 있어요. 화물칸을 확인하세요."
+				elseif data.orchard then "오늘 과수원의 수확물을 거둘 수 있어요. 화물칸을 확인하세요."
+				else "오늘 수확할 수 있어요. 화물칸을 확인하세요."
+		end
+		if data.actionReady == true and data.canTend == true then
+			return if livestock then "오늘 먹이를 줄 수 있어요. 보급품 1개가 필요해요."
+				elseif data.orchard then "오늘 과수원을 돌볼 수 있어요. 보급품 1개가 필요해요."
+				else "오늘 작물을 돌볼 수 있어요. 보급품 1개가 필요해요."
+		end
 		return nil
 	end
 	if work.phase == "care" then

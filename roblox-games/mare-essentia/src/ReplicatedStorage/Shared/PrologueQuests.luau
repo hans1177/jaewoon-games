@@ -136,18 +136,18 @@ HAND["pr_korea_3"] = { [==[밀무역의 끝은 나가사키로 이어지는 대�
 table.insert(Q, { id = "pr_korea_4", loreCardId = "phi_scientific_method", name = "호패 뒤의 약속", summary = "서막 · 반쪽 호패 — 지식 3가지를 학자에게 보고해 이해", kind = "understand", amount = 3, nation = "korea", strand = "main",
 	rewardCoins = 1500, rewardFame = 35, rewardCareer = "battle", rewardXp = 200, after = "pr_korea_3" })
 HAND["pr_korea_4"] = { [==[반쪽 호패를 학자에게 가져가자. 지식 3가지를 보고하며 호패 뒤의 흠집을 읽는다.]==], [==[흠집은 아버지와 정한 비밀 약속 표식이었다. 호패 뒤 약도는 대마도를 가리킨다. 아버지는 가라앉는 배에서 살아남았다.]==] }
-table.insert(Q, { id = "pr_new_spain_1", loreCardId = "am_cacao_pod", name = "점 네 개의 뜻", summary = "서막 · 점 네 개의 쐐기 — 카카오 6개를 캄페체에 납품", kind = "deliver", goodId = "cocoa", portId = "campeche", amount = 6, nation = "new_spain", strand = "main",
+table.insert(Q, { id = "pr_new_spain_1", loreCardId = "am_cacao_pod", name = "점 네 개의 뜻", summary = "서막 · 점 네 개의 표식 — 카카오 6개를 캄페체에 납품", kind = "deliver", goodId = "cocoa", portId = "campeche", amount = 6, nation = "new_spain", strand = "main",
 	rewardCoins = 300, rewardFame = 8, rewardCareer = "adventure", rewardXp = 40 })
-HAND["pr_new_spain_1"] = { [==[빚을 갚자 이츠엘이 광차 쐐기를 본다. 점 네 개는 마야 숫자이자 별 표시라고. 캄페체 카카오 상인도 같은 표시를 쓴다. 카카오 6개를 납품하며 물어보자.]==], [==[상인이 목소리를 낮춘다. 점 네 개는 광부들이 은을 숨긴 갱도 표시다. 붉은 닻 해적은 바로 그 은을 노렸다.]==] }
-table.insert(Q, { id = "pr_new_spain_2", loreCardId = "am_maya_stela", name = "손실 처리된 은", summary = "서막 · 점 네 개의 쐐기 — 서로 다른 항구 4곳 방문", kind = "visit", amount = 4, nation = "new_spain", strand = "main",
+HAND["pr_new_spain_1"] = { [==[빚을 갚자 이츠엘이 점 네 개가 새겨진 물건을 살핀다. "우리 해안의 상인이 짐에 새기는 약속 표식일지도 몰라." 캄페체의 카카오 거래처에 카카오 6개를 납품하며 사연을 물어보자.]==], [==[상인이 목소리를 낮춘다. 네 점은 아버지와 거래하던 집안의 짐 표식이라고 한다. 붉은 닻을 쓰는 무리가 해안에서 꾸러미를 옮겨 싣던 밤을 기억하고 있었다.]==] }
+table.insert(Q, { id = "pr_new_spain_2", loreCardId = "am_maya_stela", name = "사라진 꾸러미", summary = "서막 · 점 네 개의 표식 — 서로 다른 항구 4곳 방문", kind = "visit", amount = 4, nation = "new_spain", strand = "main",
 	rewardCoins = 500, rewardFame = 12, rewardCareer = "adventure", rewardXp = 70, after = "pr_new_spain_1" })
-HAND["pr_new_spain_2"] = { [==[붉은 닻 해적 깃발을 본 항구 4곳을 돌자. 이사벨 페르난도가 부왕청 명령으로 은을 압수하고 다닌다.]==], [==[해적이 습격한 배들은 모두 부왕청 장부에 '손실'로 처리돼 있었다. 사라졌다던 은은 세비야로 가고 있었다.]==] }
-table.insert(Q, { id = "pr_new_spain_3", loreCardId = "am_silver_ore_potosi", name = "세비야의 창고", summary = "서막 · 점 네 개의 쐐기 — 은 8개를 세비야에 납품", kind = "deliver", goodId = "silver", portId = "seville", amount = 8, nation = "new_spain", strand = "main",
+HAND["pr_new_spain_2"] = { [==[서로 다른 항구 4곳을 돌아 붉은 닻 표식과 사라진 배의 흔적을 물어보자. 이사벨 페르난도 역시 같은 거래표를 찾으며 우리를 앞서가려 한다.]==], [==[항구마다 들은 이야기를 대조하니 사라졌다던 짐이 다른 거래처로 옮겨진 흔적이 드러난다. 붉은 닻의 거래 상대가 바다 건너 세비야의 창고에도 있다는 단서를 얻었다.]==] }
+table.insert(Q, { id = "pr_new_spain_3", loreCardId = "am_silver_ore_potosi", name = "세비야의 창고", summary = "서막 · 점 네 개의 표식 — 은 8개를 세비야에 납품", kind = "deliver", goodId = "silver", portId = "seville", amount = 8, nation = "new_spain", strand = "main",
 	rewardCoins = 900, rewardFame = 20, rewardCareer = "adventure", rewardXp = 120, after = "pr_new_spain_2" })
-HAND["pr_new_spain_3"] = { [==[은 8개를 세비야에 납품하며 창고 장부를 확인하자.]==], [==[세비야 창고의 은 장부는 산 크리스토발호 적재 목록과 똑같았다. 이사벨이 아버지의 조작 장부를 꺼낸다. "해적은 아버지가 부른 거야. 이걸로 끝내자."]==] }
-table.insert(Q, { id = "pr_new_spain_4", loreCardId = "ast_old_observer", name = "별이 가리킨 갱도", summary = "서막 · 점 네 개의 쐐기 — 지식 3가지를 학자에게 보고해 이해", kind = "understand", amount = 3, nation = "new_spain", strand = "main",
+HAND["pr_new_spain_3"] = { [==[세비야의 거래처에 은 8개를 납품하며 약속된 표식이 있는지 창고 기록을 확인하자. 이 은 거래는 먼 곳의 거래망을 조사하기 위한 별도의 주문이다.]==], [==[세비야 창고에서 네 점의 짐 표식과 같은 모양이 새겨진 기록을 찾았다. 이사벨이 자기 집안의 조작된 거래표를 내민다. "붉은 닻을 부른 건 우리 집안이었어. 네 아버지를 찾아서 이 일을 끝내자."]==] }
+table.insert(Q, { id = "pr_new_spain_4", loreCardId = "ast_old_observer", name = "별이 가리킨 피신처", summary = "서막 · 점 네 개의 표식 — 지식 3가지를 학자에게 보고해 이해", kind = "understand", amount = 3, nation = "new_spain", strand = "main",
 	rewardCoins = 1500, rewardFame = 35, rewardCareer = "adventure", rewardXp = 200, after = "pr_new_spain_3" })
-HAND["pr_new_spain_4"] = { [==[점 네 개와 마야 별 기록을 학자에게 가져가자. 지식 3가지를 보고하며 별 배열을 읽는다.]==], [==[점 네 개의 별 배열은 한 갱도를 가리켰다. 아버지는 해적을 피해 광부들과 그곳에 숨어 있다.]==] }
+HAND["pr_new_spain_4"] = { [==[네 점의 표식과 바닷길의 관측 기록을 학자에게 가져가자. 지식 3가지를 보고하며 네 점이 가족 사이에 약속한 장소의 단서인지 대조한다.]==], [==[네 점은 별자리 이름이 아니라 가족 사이에서만 통하던 피신처의 약속이었다. 학자가 들은 최근 목격담에는 아버지만 쓰던 신호까지 들어 있었다. 그가 살아남았다는 단서다. 이제 아버지를 찾을 차례다.]==] }
 
 table.insert(Q, { id = "pr_denmark_1", name = "해안에 밀려온 끈", summary = "서막 · 꺼진 신호불 — 외레순 해안 조사", kind = "discover_card", cardId = "min_amber", portId = "copenhagen", exploreSite = "copenhagen_shore", amount = 1, nation = "denmark", strand = "main", story = "빚을 갚자 닐스가 외레순 해안으로 이끈다. 해안 신호불이 꺼진 밤 밀려온 것들을 조사하자.", rewardCoins = 300, rewardFame = 8, rewardCareer = "adventure", rewardXp = 40 })
 HAND["pr_denmark_1"] = { [==[빚을 갚자 닐스가 외레순 해안으로 이끈다. 해안 신호불이 꺼진 밤 밀려온 것들을 조사하자.]==], [==[젖은 호박 조각과 똑같은 호박 매듭이 발견됐다. 거짓 통행증을 묶던 끈이다. 해안 신호불은 우연히 꺼진 게 아니었다.]==] }

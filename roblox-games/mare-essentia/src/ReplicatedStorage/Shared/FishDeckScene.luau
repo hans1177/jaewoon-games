@@ -91,7 +91,7 @@ function M.run(opts)
 			local model,offset=Visual.clone(key,world,1.05,"max")
 			if model then table.insert(fishVisuals,{model=model,offset=offset}) end
 		end
-		table.insert(groups, { i = i, size = size, pos = pos, dir = rnd(0, math.pi * 2), shadow = shadow, birds = birds, glint = glint, caught = false, visualName=name, visualKey=key, fishVisuals=fishVisuals })
+		table.insert(groups, { i = i, size = size, pos = pos, dir = rnd(0, math.pi * 2), shadow = shadow, birds = birds, glint = glint, caught = false, visualName=name, visualKey=key, fishVisuals=fishVisuals, visualTarget=math.clamp(size+1,3,6) })
 	end
 
 	-- HUD
@@ -179,6 +179,26 @@ function M.run(opts)
 	local started = os.clock()
 	local finished = false
 	local phase = "aim" -- aim / charge / sink / reel
+	-- Registered Animals shelf may still be streaming when the deck opens.
+	-- Retry visual clones only, not the server catch, and never replace a different species.
+	task.spawn(function()
+		for _=1,12 do
+			task.wait(1.5)
+			if finished or not gui.Parent or not world.Parent then return end
+			local waiting=false
+			for _,g in groups do
+				if not g.caught and g.visualKey and #g.fishVisuals<g.visualTarget then
+					for _=#g.fishVisuals+1,g.visualTarget do
+						local model,offset=Visual.clone(g.visualKey,world,1.05,"max")
+						if not model then waiting=true;break end
+						Visual.place(model,offset,CFrame.new(g.pos+Vector3.new(0,.27,0)))
+						table.insert(g.fishVisuals,{model=model,offset=offset})
+					end
+				end
+			end
+			if not waiting then return end
+		end
+	end)
 	local charge, chargeStart = 0, 0
 	local net = nil
 	local target = nil
