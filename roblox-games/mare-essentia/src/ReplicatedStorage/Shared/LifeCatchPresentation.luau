@@ -57,6 +57,11 @@ end
 -- 같은 키의 백과 카드 이름(관찰 대상)과, 그 재료(good)를 쓰는 주점 조리법 하나를 보여 준다.
 -- 카드 지급·도감 등록·보상은 하지 않는다(기존 Discovery/Tavern 규칙 그대로).
 local cardsCache
+local function portName(id)
+ local ok,P=pcall(require,script.Parent.Ports)
+ local port=ok and type(P)=="table" and P.Ports and P.Ports[id]
+ return if port and port.name then tostring(port.name) else tostring(id)
+end
 function M.links(key,good,cardIds)
  local parts={}
  if cardsCache==nil then local ok,K=pcall(require,script.Parent.KnowledgeCards);cardsCache=ok and type(K)=="table" and K or false end
@@ -84,7 +89,7 @@ function M.links(key,good,cardIds)
   if okR and R and R.Rows then
    for _,row in R.Rows do
     local meta=row[12];local rel=meta and meta.relations
-    if rel then for _,r in rel do if r.target=="good:"..good then table.insert(parts,"요리: "..tostring(row[2]):gsub(" 조리법$","").."("..tostring(meta.region)..")");break end end end
+    if rel then for _,r in rel do if r.target=="good:"..good then table.insert(parts,"요리: "..tostring(row[2]):gsub(" 조리법$","").."("..portName(meta.region)..")");break end end end
     if #parts>=3 then break end
    end
   end

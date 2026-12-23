@@ -436,12 +436,14 @@ function M.run(opts)
 				elseif an.state == "charge" then
 					an.cool -= dt
 					local toward = Vector3.new(to.X, 0, to.Z)
-					if an.cool <= 0 and toward.Magnitude > 3 then
+					-- 큰 짐승이 카메라를 가득 덮지 않게 몸집만큼 앞에서 멈춘다(덮치는 판정도 같은 거리).
+					local reach = 3 + an.sp.h * 0.5
+					if an.cool <= 0 and toward.Magnitude > reach then
 						an.pos += toward.Unit * an.sp.speed * dt
 						an.yaw = math.atan2(-toward.Unit.X, -toward.Unit.Z)
 					end
 					place(an, math.abs(math.sin(swayT * 14)) * 0.35)
-					if dist < 4.5 and an.cool <= 0 then
+					if toward.Magnitude < reach + 1.5 and an.cool <= 0 then
 						an.cool = 2.2
 						an.pos -= toward.Unit * 8
 						if os.clock() < dodgeUntil then
