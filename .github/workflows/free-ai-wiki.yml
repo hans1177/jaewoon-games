@@ -12,7 +12,6 @@ on:
         default: '8'
 permissions:
   contents: read
-  models: read
 concurrency:
   group: free-ai-wiki
   cancel-in-progress: false
@@ -47,8 +46,6 @@ jobs:
           preload-model: 'false'
       - name: Draft with verified free AI providers
         env:
-          GITHUB_MODELS_TOKEN: ${{ github.token }}
-          GITHUB_MODELS_ENABLED: 'YES'
           LOCAL_LLM_URL: ${{ steps.ollama.outcome == 'success' && 'http://127.0.0.1:11434/v1/chat/completions' || '' }}
           LOCAL_LLM_MODEL: 'qwen3:4b'
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
