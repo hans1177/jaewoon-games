@@ -349,10 +349,13 @@ for key, assetId in ids do
 end
 -- [생활 소품 2026-12-23] 로블록스 AI 로 새로 만든 생활 소품(Life/*)은 원래 자산 번호가 없다.
 -- 승인된 교체본(RobloxAiModels)만으로 MareAssets/Life 에 조립한다. 실패하면 소품 없이 그 장면이 기본 도형을 쓴다.
+-- [미등록 자산 자동 채우기 2026-12-23] 부족 자산 장부의 빈자리(Town/Animals/… 이름 그대로)도 같은 방식으로 조립해
+-- MareAssets/<종류>/<이름> 에 둔다. 게임은 이름으로 찾으므로 등록 번호 없이도 자동 배치된다.
+local AI_NEW_KINDS = { Life = true, Town = true, Animals = true, Relics = true, Naval = true, Cargo = true, Terrain = true, Interior = true, Castle = true }
 for key, spec in AiModels do
-	local name = string.match(key, "^Life/(.+)$")
-	if name and not ids[key] and type(spec) == "table" and spec.parts and #spec.parts > 0 then
-		table.insert(queue, { kind = "Life", name = name, id = 0, key = key, startup = false })
+	local kind, name = string.match(key, "^(%w+)/(.+)$")
+	if kind and AI_NEW_KINDS[kind] and not ids[key] and type(spec) == "table" and spec.parts and #spec.parts > 0 then
+		table.insert(queue, { kind = kind, name = name, id = 0, key = key, startup = false })
 	end
 end
 -- [자산 개정판] 2026-12-22 오너 "자동 제작·등록·연결 이후 계속 업데이트": 제작기가 고친 모델은 <이름>_r2.._r9 로 새로 등록되고,

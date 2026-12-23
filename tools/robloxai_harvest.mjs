@@ -42,7 +42,7 @@ for (const run of motionRuns.filter(r => r.status === 'completed')) {
 const CAND = path.join(GAME, 'docs/assets/robloxai-model-candidates.json');
 const cand = fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {schema: 1, note: '로블록스 AI 3D 후보(교체 아님)', models: {}};
 const candBefore = JSON.stringify(cand.models);
-for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters)-\d+\.json/.test(r.display_title || ''))) {
+for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters|life|wanted)-\d+\.json/.test(r.display_title || ''))) {
   let report;
   try {
     const file = gh(`repos/${REPO}/contents/runs/${run.id}/report.json?ref=mare-essentia-studio-frames`);
@@ -65,9 +65,13 @@ if (JSON.stringify(cand.models) !== candBefore) fs.writeFileSync(CAND, JSON.stri
 const AI_MODELS = path.join(GAME, 'src/ReplicatedStorage/Shared/RobloxAiModels.luau');
 const STATIC = new Set(['Cargo', 'Terrain', 'Town', 'Relics', 'Interior', 'Castle']);
 const approved = {};
+const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
+const wantedKeys = new Set(fs.existsSync(WANTED) ? JSON.parse(fs.readFileSync(WANTED, 'utf8')).orders.map(o => o.key) : []);
 const prevAi = fs.readFileSync(AI_MODELS, 'utf8');
 for (const [key, m] of Object.entries(cand.models)) {
   // [생활 소품] Life/* 는 새 자산(원본 없음): 모든 부품에 메시·질감이 있으면 바로 승인해 MareAssets/Life 로 조립된다.
+  // [미등록 자산] 부족 자산 장부에서 주문한 키도 원본이 없다 → 질감 있으면 승인(AssetLoader 가 MareAssets/<종류>/<이름> 으로 조립).
+  if (wantedKeys.has(key) && m.parts?.length && !m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) { approved[key] = m.parts; continue; }
   if (key.startsWith('Life/') && m.parts?.length && !m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) { approved[key] = m.parts; continue; }
   // [복장·헤어·악세] 몸에 입히는 자산은 축 순서 그대로(정렬 없이) 원본과 1.3배 이내일 때만 승인한다. 모양이 다르면 후보로만.
   if (key.startsWith('People/')) {
@@ -98,17 +102,26 @@ if (JSON.stringify(current) !== before) {
 // 다음 묶음: 번호 없는 동작이 들어 있는 첫 묶음.
 const orders = JSON.parse(fs.readFileSync(ORDERS, 'utf8')).orders.map(o => o.id);
 const pending = orders.filter(id => !current[id]);
-let next = null; // 동작 먼저, 다 끝나면 3D 묶음
+let next = null; // 미등록 자산 빈자리 먼저 → 동작 → 나머지 3D 묶음
+// 같은 묶음을 두 번 돌려도 못 채우면(생성 실패 등) 건너뛰어 다음으로 넘어간다.
+const triedTwice = f => runs.filter(r => r.status === 'completed' && (r.display_title || '').includes(f)).length >= 2;
+{
+  const done = new Set(Object.keys(cand.models));
+  for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => /^mare-robloxai-wanted-\d+\.json$/.test(f)).sort()) {
+    const keys = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => String(s.code || '').match(/local KEY="([^"]+)"/)?.[1]).filter(Boolean);
+    if (keys.some(k => !done.has(k)) && !triedTwice(f)) { next = f; break; }
+  }
+}
 for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => /^mare-robloxai-motion-\d+\.json$/.test(f)).sort()) {
   const labels = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => s.label).filter(Boolean);
-  if (labels.some(l => pending.includes(l.replace(/^motion_/, '')))) { next = f; break; }
+  if (!next && labels.some(l => pending.includes(l.replace(/^motion_/, ''))) && !triedTwice(f)) { next = f; break; }
 }
 if (!next) {
   const meshOrder = ['life', 'wardrobe', 'monsters', 'animals', 'relics', 'cargo', 'naval', 'town', 'castle', 'interior', 'terrain'];
   const done = new Set(Object.keys(cand.models));
   outer: for (const g of meshOrder) for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => new RegExp(`^mare-robloxai-${g}-\\d+\\.json$`).test(f)).sort()) {
     const keys = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => String(s.code || '').match(/local KEY="([^"]+)"/)?.[1]).filter(Boolean);
-    if (keys.some(k => !done.has(k))) { next = f; break outer; }
+    if (keys.some(k => !done.has(k)) && !triedTwice(f)) { next = f; break outer; }
   }
 }
 const busy = runs.some(r => r.status !== 'completed' && /mare-robloxai-/.test(r.display_title || ''));

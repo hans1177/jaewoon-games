@@ -32,7 +32,11 @@ jobs:
       - name: Harvest motions and queue next batch
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/robloxai_harvest.mjs --dispatch | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          # 부족 자산 장부의 이름 있는 3D 빈자리 → 로블 AI 주문 묶음(우선 처리). 새 묶음은 기록 PR로 main 에 들어간 뒤 실행된다.
+          node tools/robloxai_wanted_orders.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          node tools/robloxai_harvest.mjs --dispatch | tee -a "$GITHUB_STEP_SUMMARY"
       - name: App token
         id: app
         if: always()
@@ -47,7 +51,8 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiModels.luau)
+          files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiModels.luau roblox-games/mare-essentia/docs/assets/robloxai-wanted-orders.json)
+          for f in roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-*.json; do [ -f "$f" ] && files+=("$f"); done
           changed=(); for f in "${files[@]}"; do [ -f "$f" ] && [ -n "$(git status --porcelain -- "$f")" ] && changed+=("$f"); done
           if [ ${#changed[@]} -eq 0 ]; then echo "ROBLOXAI_HARVEST_NO_CHANGE"; exit 0; fi
           head=$(git rev-parse HEAD)
