@@ -118,7 +118,7 @@ function M.run(opts)
 		local fishVisuals={}
 		-- Illustration only, does not identify the server catch. No added RNG draws.
 		for n=1,math.clamp(size+1,3,6) do
-			local model,offset=Visual.clone(key,world,3.2,"max")
+			local model,offset=Visual.clone(key,world,4.5,"max")
 			if model then
 				Visual.place(model,offset,CFrame.new(pos.X,sea.Position.Y+sea.Size.Y/2-.08,pos.Z))
 				table.insert(fishVisuals,{model=model,offset=offset})
@@ -223,7 +223,7 @@ function M.run(opts)
 			for _,g in groups do
 				if not g.caught and g.visualKey and #g.fishVisuals<g.visualTarget then
 					for _=#g.fishVisuals+1,g.visualTarget do
-						local model,offset=Visual.clone(g.visualKey,world,3.2,"max")
+						local model,offset=Visual.clone(g.visualKey,world,4.5,"max")
 						if not model then waiting=true;break end
 						Visual.place(model,offset,CFrame.new(g.pos.X,sea.Position.Y+sea.Size.Y/2-.08,g.pos.Z))
 						table.insert(g.fishVisuals,{model=model,offset=offset})
@@ -398,7 +398,8 @@ function M.run(opts)
 				g.shadow.CFrame = CFrame.new(g.pos) * CFrame.Angles(0, g.dir, math.pi / 2)
 				-- Keep the collection position unchanged. Spread exact registered fish to read as a school.
 				local count = #g.fishVisuals
-				g.shadow.Transparency = if count >= g.visualTarget then 0.85 else 0.35
+				-- 실물 물고기가 하나라도 있으면 그림자 원반은 옅게(물고기가 주인공)
+				g.shadow.Transparency = if count >= g.visualTarget then 0.92 elseif count > 0 then 0.75 else 0.35
 				for k,v in g.fishVisuals do
 					if v.model.Parent then
 						local a = t*1.7 + (k-1)*2*math.pi/math.max(1,count) + g.i
@@ -406,7 +407,7 @@ function M.run(opts)
 						local x,z = sin*2.8,math.sin(a*2)*1.55
 						local rise = if k==1 then math.max(0,math.sin(t*.85+g.i*1.9)-.85)*10 else 0
 						local surface = sea.Position.Y + sea.Size.Y/2
-						local y = surface - .08 + math.sin(a*2)*.1 + rise
+						local y = surface + .15 + math.sin(a*2)*.1 + rise -- 등지느러미가 수면 위로 보이게
 						local cf = CFrame.new(g.pos.X+x,y,g.pos.Z+z)
 							* CFrame.Angles(0,math.atan2(cos*2.8,math.cos(a*2)*3.1)+math.sin(a*5)*.16,math.sin(a*4)*.08)
 						Visual.place(v.model,v.offset,cf)
