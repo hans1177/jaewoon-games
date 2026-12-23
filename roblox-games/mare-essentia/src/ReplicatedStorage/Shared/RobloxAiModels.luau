@@ -2,10 +2,18 @@
 -- [로블록스 AI 3D 교체 2026-12-23] 자동 승인된 교체본만 들어간다(tools/robloxai_harvest.mjs 가 채운다).
 -- 키 → { parts = {...} }. 원래 자산 번호(AssetIds)는 그대로 둔다. 되돌리기: 해당 줄을 지우면 다음 배포부터 원래 자산.
 return {
+	["Animals/am_anaconda"] = { parts = { { mesh = "rbxassetid://132871548167326", tex = "rbxassetid://135565538098538", size = { 5.8409, 3, 5.8527 }, pos = { 0.0128, -0.0116, 0.0057 }, rot = { 0, -0, 0 } } } },
+	["Animals/am_cod_grand"] = { parts = { { mesh = "rbxassetid://84470213554553", tex = "rbxassetid://125102733520802", size = { 3.2715, 3.0001, 5.5694 }, pos = { 0.0068, -0.0055, 0.0053 }, rot = { 0, 0, 0 } } } },
 	["Life/cutting_board"] = { parts = { { mesh = "rbxassetid://102510104663303", tex = "rbxassetid://100210861996468", size = { 1.2366, 0.4, 1.8883 }, pos = { 0.0025, 0.0001, 0.0033 }, rot = { 0, 0, 0 } } } },
+	["Life/dish_cheese_soup"] = { parts = { { mesh = "rbxassetid://83805504072273", tex = "rbxassetid://82423149036722", size = { 0.5771, 0.5, 0.5796 }, pos = { 0.0014, -0.0004, 0.0009 }, rot = { 0, 0, 0 } } } },
+	["Life/dish_cocoa_maize"] = { parts = { { mesh = "rbxassetid://109162194313293", tex = "rbxassetid://87743471893265", size = { 1.664, 0.5, 1.6608 }, pos = { 0.0015, -0.003, 0.0016 }, rot = { 0, 0, 0 } } } },
 	["Life/dish_fish_porridge"] = { parts = { { mesh = "rbxassetid://91850547237543", tex = "rbxassetid://114807576736228", size = { 0.6989, 0.5, 0.697 }, pos = { 0.001, -0.001, 0.0008 }, rot = { 0, 0, 0 } } } },
 	["Life/dish_pepper_curry"] = { parts = { { mesh = "rbxassetid://112093503028632", tex = "rbxassetid://115043962392323", size = { 0.9596, 0.5, 0.954 }, pos = { 0.0021, 0.0004, 0.002 }, rot = { 0, 0, 0 } } } },
+	["Life/dish_pickled_fish"] = { parts = { { mesh = "rbxassetid://134494127854632", tex = "rbxassetid://81312729831917", size = { 0.72, 0.4, 0.4883 }, pos = { 0.0017, 0.0006, 0.0013 }, rot = { 0, 0, 0 } } } },
+	["Life/dish_saffron_rice"] = { parts = { { mesh = "rbxassetid://71183704934539", tex = "rbxassetid://133041958748232", size = { 1.3539, 0.5, 1.3575 }, pos = { -0.0016, -0.0057, 0.0046 }, rot = { 0, 0, 0 } } } },
 	["Life/dish_salt_fish"] = { parts = { { mesh = "rbxassetid://72603522572661", tex = "rbxassetid://80377206938123", size = { 1.8713, 0.5, 1.4676 }, pos = { 0.0021, -0.0005, 0.0033 }, rot = { 0, 0, 0 } } } },
+	["Life/dish_tea_fish"] = { parts = { { mesh = "rbxassetid://93826795721701", tex = "rbxassetid://94558088093948", size = { 1.1794, 0.6, 1.1821 }, pos = { 0.0013, -0.0021, 0.0005 }, rot = { 0, 0, 0 } } } },
+	["Life/dish_wine_fish"] = { parts = { { mesh = "rbxassetid://110721870113764", tex = "rbxassetid://133368446352533", size = { 1.9569, 0.6, 1.6202 }, pos = { 0.0028, -0.001, 0.0021 }, rot = { 0, 0, 0 } } } },
 	["Life/fish_cod"] = { parts = { { mesh = "rbxassetid://124518248259222", tex = "rbxassetid://134515560704811", size = { 1.2231, 1.2, 2.4707 }, pos = { 0.0024, -0.0035, 0.0029 }, rot = { 0, 0, 0 } } } },
 	["Life/fish_crate"] = { parts = { { mesh = "rbxassetid://113128072405308", tex = "rbxassetid://115060678065013", size = { 3.8891, 1.4, 2.863 }, pos = { 0.0044, -0.003, 0.0047 }, rot = { 0, 0, 0 } } } },
 	["Life/fish_drying_rack"] = { parts = { { mesh = "rbxassetid://104585228231229", tex = "rbxassetid://84105918592117", size = { 2.8921, 5, 0.6095 }, pos = { 0.0051, -0.0072, 0.0045 }, rot = { 0, 0, 0 } } } },
@@ -21,10 +29,6 @@ return {
 	["Life/salt_barrel"] = { parts = { { mesh = "rbxassetid://87053702278234", tex = "rbxassetid://139347589351062", size = { 1.9257, 2.5002, 1.9267 }, pos = { 0.0021, -0.0033, 0.0025 }, rot = { 0, 0, 0 } } } },
 	["Life/spice_jars"] = { parts = { { mesh = "rbxassetid://76799184756912", tex = "rbxassetid://99657003348482", size = { 0.9087, 1, 0.8762 }, pos = { 0.0008, -0.0018, 0.0012 }, rot = { 0, 0, 0 } } } },
 	["People/acc_desert_headscarf"] = { parts = { { mesh = "rbxassetid://122267101976270", tex = "rbxassetid://102504800997979", size = { 1.3593, 1.882, 1.5601 }, pos = { 0.0006, -0.0041, -0.0009 }, rot = { 0, 0, 0 } } } },
-	["Town/alexandria_landmark_full"] = { parts = { { mesh = "rbxassetid://98163138949978", tex = "rbxassetid://118622070312811", size = { 27.535, 22.0004, 28.8849 }, pos = { 0.0247, -0.1462, 0.0522 }, rot = { 0, 0, 0 } } } },
-	["Town/amsterdam_landmark_full"] = { parts = { { mesh = "rbxassetid://102729546852283", tex = "rbxassetid://103555291762572", size = { 21.9969, 22.0005, 20.3123 }, pos = { 0.0121, 0.008, 0.0452 }, rot = { 0, 0, 0 } } } },
-	["Town/boston_landmark_full"] = { parts = { { mesh = "rbxassetid://102240219168430", tex = "rbxassetid://82237673664492", size = { 25.2602, 22.0011, 19.6167 }, pos = { 0.0171, 0.0005, 0.0886 }, rot = { 0, -0, 0 } } } },
-	["Town/calicut_landmark_full"] = { parts = { { mesh = "rbxassetid://122355392721543", tex = "rbxassetid://83063062652884", size = { 14.2487, 22.0005, 14.3526 }, pos = { 0.0093, -0.041, 0.0301 }, rot = { 0, -0, 0 } } } },
-	["Town/goa_landmark_full"] = { parts = { { mesh = "rbxassetid://85239718148779", tex = "rbxassetid://135770235173686", size = { 18.4641, 22.0007, 12.6016 }, pos = { 0.0016, -0.0022, 0.0009 }, rot = { 0, -0, 0 } } } },
-	["Town/istanbul_landmark_full"] = { parts = { { mesh = "rbxassetid://71926689264415", tex = "rbxassetid://98429090313736", size = { 33.6955, 22, 33.9961 }, pos = { 0.0248, -0.0589, 0.0711 }, rot = { 0, 0, 0 } } } },
+	["Terrain/field_acre_crusader"] = { parts = { { mesh = "rbxassetid://120178096642519", tex = "rbxassetid://104571739215586", size = { 12.6244, 10, 13.422 }, pos = { 0.0179, -0.0179, 0.0368 }, rot = { 0, 0, 0 } } } },
+	["Town/malacca_landmark_full"] = { parts = { { mesh = "rbxassetid://74836452126201", tex = "rbxassetid://105810538628531", size = { 20.8086, 22.0011, 14.0305 }, pos = { 0.0198, 0.0254, 0.0255 }, rot = { 0, 0, 0 } } } },
 }
