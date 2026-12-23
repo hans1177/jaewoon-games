@@ -658704,11 +658704,150 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_436fd04599bedb6536cac7d9",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20903",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8fb7bc31959c2494c2ee10eccb7a576cff8fc990",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20903,
+        "baseBranch": "main",
+        "headBranch": "claude/free-ai-boost",
+        "baseSha": "8fb7bc31959c2494c2ee10eccb7a576cff8fc990",
+        "headSha": "e9b271de2e6b8b9238c02552610a17439f846010",
+        "mergeCommitSha": "328d972b41a038063f986ee6a7554e25dcd7f474",
+        "mergedAt": "2026-12-23T04:30:11Z",
+        "authorLogin": "hans1177",
+        "titleHash": "1b38b5cad8e26c0c5e15cb0607be072ecdb295f28d27c2012cd63a607a008aa2",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/free-ai-boost",
+        "candidateSha": "e9b271de2e6b8b9238c02552610a17439f846010"
+      },
+      "changeStats": {
+        "changedFileCount": 16,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 166,
+        "deletedLineCount": 115,
+        "changedFiles": [
+          ".github/workflows/free-ai-wiki.yml",
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/qa/wardrobe/run-51243715707-england-captain.jpg",
+          "roblox-games/mare-essentia/docs/qa/wardrobe/run-51243715707-england-resident.jpg",
+          "roblox-games/mare-essentia/docs/qa/wardrobe/run-51243715707-japan-captain.jpg",
+          "roblox-games/mare-essentia/docs/qa/wardrobe/run-51243715707-japan-resident.jpg",
+          "roblox-games/mare-essentia/docs/qa/wardrobe/run-51243715707-korea-captain.jpg",
+          "roblox-games/mare-essentia/docs/qa/wardrobe/run-51243715707-korea-resident.jpg",
+          "roblox-games/mare-essentia/docs/qa/wardrobe/run-51243715707-sheet.jpg",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainEdoNativeGarment.client.luau",
+          "tools/free_ai_wiki_draft.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/free-ai-wiki.yml",
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainEdoNativeGarment.client.luau",
+          "tools/free_ai_wiki_draft.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20903",
+        "merge-commit:328d972b41a038063f986ee6a7554e25dcd7f474",
+        "base-main:8fb7bc31959c2494c2ee10eccb7a576cff8fc990"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4752
+    "total": 4753
   }
 }
