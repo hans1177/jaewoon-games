@@ -97,6 +97,7 @@ function M.run(opts)
 	prop("fishing_net_bundle", CFrame.new(-2, 1.6, 6))
 	prop("salt_barrel", CFrame.new(4, 1.6, 2.5), true)
 
+	local birdModels = {}
 	-- 물고기 떼: 물속 그림자 + 위를 도는 새 떼 + 물빛 반짝임
 	local seedX = #schools * 977 + 13
 	local function rnd(lo, hi)
@@ -112,7 +113,15 @@ function M.run(opts)
 		local shadow = part(world, Vector3.new(0.1, 3 + size, 2 + size * 0.6), CFrame.new(pos), Color3.fromRGB(14, 40, 60), Enum.PartType.Cylinder, nil, 0.35)
 		shadow.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
 		local birds = {}
-		for b = 1, 3 do birds[b] = part(world, Vector3.new(0.9, 0.12, 0.35), CFrame.new(pos + Vector3.new(0, 6, 0)), Color3.fromRGB(240, 240, 236)) end
+		-- [갈매기 2026-12-24 오너 "갈매기 제대로 자산 연결"] 등록 갈매기 실물 모델을 우선, 없으면 흰 조각.
+		for b = 1, 3 do
+			local gm, goff = Visual.clone("Animals/zoo_gull", world, 1.6, "max")
+			if not gm then gm, goff = Visual.clone("Animals/discovery_seagull", world, 1.6, "max") end
+			local fb = part(world, Vector3.new(0.9, 0.12, 0.35), CFrame.new(pos + Vector3.new(0, 6, 0)), Color3.fromRGB(240, 240, 236))
+			if gm then fb.Transparency = 1 end
+			birds[b] = fb
+			if gm then birdModels[fb] = { model = gm, offset = goff } end
+		end
 		local glint = part(world, Vector3.new(1.4, 0.05, 1.4), CFrame.new(pos + Vector3.new(0, 0.6, 0)), Color3.fromRGB(255, 250, 220), Enum.PartType.Ball, Enum.Material.Neon, 0.4)
 		local name,key=LifeFish.visualKind(opts.kinds or {},i)
 		local fishVisuals={}
@@ -145,7 +154,7 @@ function M.run(opts)
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	local timerL = label("", UDim2.new(0, 240, 0, 30), UDim2.new(1, -16, 0, 12), Vector2.new(1, 0), 19)
 	timerL.TextXAlignment = Enum.TextXAlignment.Right
-	label("화면을 끌어 방향 · 새 떼와 물빛 아래 물고기 떼", UDim2.new(1, -40, 0, 24), UDim2.new(0.5, 0, 0, 44), Vector2.new(0.5, 0), 15)
+	label("화면을 끌어 방향·위아래 · 갈매기와 물빛 아래 물고기 떼", UDim2.new(1, -40, 0, 24), UDim2.new(0.5, 0, 0, 44), Vector2.new(0.5, 0), 15)
 	local toast = label("", UDim2.new(1, -40, 0, 36), UDim2.new(0.5, 0, 0.3, 0), Vector2.new(0.5, 0), 26)
 	toast.TextColor3 = Color3.fromRGB(255, 222, 120)
 	local powerBg = Instance.new("Frame")
@@ -209,6 +218,7 @@ function M.run(opts)
 	quitB.TextSize = 15
 
 	local yaw = 0
+	local pitch = -0.12 -- [위아래 2026-12-24 오너] 끌어서 위아래도 본다
 	local hauls = {}
 	local started = os.clock()
 	local finished = false
@@ -260,6 +270,7 @@ function M.run(opts)
 		if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseMovement then
 			if io.UserInputType == Enum.UserInputType.MouseMovement and not game:GetService("UserInputService"):IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then return end
 			yaw = math.clamp(yaw - io.Delta.X * 0.005, -1.1, 1.1)
+			pitch = math.clamp(pitch - io.Delta.Y * 0.004, -0.55, 0.18)
 		end
 	end))
 	table.insert(conns, castB.InputBegan:Connect(function(io)
@@ -321,7 +332,11 @@ function M.run(opts)
 		say((if perfect then "만선 그물! " else "반쯤 빠져나갔다… ") .. "생선 +" .. n, if perfect then Color3.fromRGB(255, 222, 120) else Color3.fromRGB(230, 200, 160))
 		if Sfx then Sfx.play(if perfect then "sfx_fanfare" else "sfx_cargo_drop", 0.45) end
 		target.shadow.Transparency, target.glint.Transparency = 1, 1
-		for _, b in target.birds do b.Transparency = 1 end
+		for _, b in target.birds do
+			b.Transparency = 1
+			local bm = birdModels[b]
+			if bm and bm.model.Parent then bm.model:Destroy() end
+		end
 		-- Existing RNG calls and result n unchanged. Move the actual school models aboard.
 		local caughtVisuals=target.fishVisuals
 		for k = 1, n do
@@ -396,7 +411,7 @@ function M.run(opts)
 		-- 파도에 흔들리는 갑판 시점
 		local bob = math.sin(t * 1.3) * 0.25
 		local roll = math.sin(t * 0.9) * 0.03
-		cam.CFrame = CFrame.new(0, 4.6 + bob, 6.5) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(-0.12, 0, roll)
+		cam.CFrame = CFrame.new(0, 4.6 + bob, 6.5) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
 		sea.CFrame = CFrame.new(0, -1 + math.sin(t * 0.7) * 0.15, -200)
 		if phase == "charge" then
 			charge = math.clamp((os.clock() - chargeStart) / 1.4, 0, 1)
@@ -433,7 +448,15 @@ function M.run(opts)
 				g.glint.CFrame = CFrame.new(g.pos + Vector3.new(math.sin(t * 2 + g.i) * 1.5, 0.6, 0))
 				for b, bird in g.birds do
 					local a = t * 1.6 + b * 2.1 + g.i
-					bird.CFrame = CFrame.new(g.pos + Vector3.new(math.cos(a) * 3.5, 6 + math.sin(a * 2) * 0.6, math.sin(a) * 3.5)) * CFrame.Angles(0, -a, math.sin(t * 10 + b) * 0.4)
+					local bcf = CFrame.new(g.pos + Vector3.new(math.cos(a) * 3.5, 6 + math.sin(a * 2) * 0.6, math.sin(a) * 3.5)) * CFrame.Angles(0, -a, math.sin(t * 10 + b) * 0.4)
+					bird.CFrame = bcf
+					local bm = birdModels[bird]
+					if bm and bm.model.Parent then
+						-- 원을 따라 날며 날갯짓(몸 출렁)·가끔 물 쪽으로 급강하
+						local dive = math.max(0, math.sin(t * 0.7 + b * 1.7 + g.i) - 0.85) * 22
+						Visual.place(bm.model, bm.offset, CFrame.new(bcf.Position - Vector3.new(0, dive, 0)) * CFrame.Angles(0, -a - math.pi / 2, 0)
+							* CFrame.Angles(math.sin(t * 12 + b) * 0.12 - dive * 0.04, 0, math.sin(a) * 0.35))
+					end
 				end
 			end
 		end
