@@ -3684,3 +3684,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `portraits/` | face_southafrica_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
 | `portraits/` | face_southafrica_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
 | `portraits/` | face_southafrica_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `people/` | male_peasant_plain_body.glb | Simple RPG modular armor (CC0) — 수석코치 가공(가슴 돌출 완화·다이아 장식/견갑 제거) · CC0-1.0 | https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8009144346 |

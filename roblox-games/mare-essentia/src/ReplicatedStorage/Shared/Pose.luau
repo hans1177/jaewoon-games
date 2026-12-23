@@ -2418,6 +2418,10 @@ function Pose.coverSevilleBonnetHair(model, covered)
 	fiber.LocalTransparencyModifier = 1
 end
 
+-- 역사적으로 조끼(서양식 vest/doublet)를 입지 않던 주민 문화권.
+local NO_VEST_CULTURES = { korea = true, china = true, japan = true, malabar = true, seasia = true,
+	pacific = true, tropic = true, swahili = true, wafrica = true, desert = true }
+
 function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	-- Common captain trial uses the existing resident fitter, not a second garment solver.
 	if captainGender ~= "male" and captainGender ~= "female" then captainGender = nil end
@@ -2628,7 +2632,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
 		local function loadedGarment(slot)
 			-- [Studio run 51410594164 조선 주민 근접 8명] outfit_korea_vest_male 원본은 가슴판이 돌출된 갑옷 모양 → 조선 주민은 조끼 없이 흰 바지저고리(기본 전신복)만.
-			if slot == "vest" and culture == "korea" then return nil end
+			-- [오너 2026-12-24] 조끼를 입지 않던 문화권(동아시아·인도·동남아·태평양·아프리카·아랍)은 조끼를 입히지 않는다.
+			if slot == "vest" and NO_VEST_CULTURES[culture] then return nil end
 			local name = "outfit_" .. culture .. "_" .. slot
 			if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
 				-- [단정 2026-12-24 Studio run 51407248692 조선 주민 근접] 여성 조끼 원본은 가슴이 돌출된 갑옷 모양 → 조끼는 공용 재단(남성 원본)만 쓴다.
@@ -2733,6 +2738,21 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 						table.insert(specs, 1, item)
 					end
 					break
+				end
+			end
+		end
+	end
+	-- [단정 몸통 2026-12-24 오너: 가슴 튀어나온 옷] 공용 몸통 원본의 가슴 돌출·허리 다이아·견갑을 다듬은 판이
+	-- 등록·로드됐으면 전 문화권 주민·선장에서 그 판을 쓴다. 미준비면 기존 원본 유지.
+	do
+		local plain = peopleNow and peopleNow:FindFirstChild("male_peasant_plain_body")
+		if AssetIds["People/male_peasant_plain_body"] and plain then
+			for index, item in specs do
+				if item[1] == "male_peasant_body" then
+					specs = table.clone(specs)
+					local replacement = table.clone(item)
+					replacement[1] = "male_peasant_plain_body"
+					specs[index] = replacement
 				end
 			end
 		end
@@ -3489,6 +3509,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				ratio = math.min(target.Size.X * spec[3] / ext.X,
 					target.Size.Y * hairHeightAllowance / ext.Y,
 					target.Size.Z * spec[5] / ext.Z)
+				-- [숱 2026-12-24 오너 실게임: 주민·주인공 모두 대머리처럼 얇다] 두상에 딱 붙인 얇은 캡 → 10% 풍성하게.
+				ratio *= 1.10
 			end
 			if residentHeadFit and residentHeadFit.dimensions then
 				ratio = Pose.ResidentHeadwear.hatRatio(residentHeadFit, target.Size, ext)
@@ -4075,7 +4097,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				if npcOutfit and not jobProp and not hairAsset then Pose.matteCommonCloth(part) end
 				-- 원본 재질과 기본 회색을 먼저 판별한 뒤 천에만 지역·개인별 색을 섞는다.
 				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
-					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
+					and (assetName == "male_peasant_body" or assetName == "male_peasant_plain_body" or assetName == "female_peasant_body") then
 					local regionalDye = RESIDENT_SHARED_CLOTH_COLORS[culture]
 					local dye = if regionalDye and typeof(npcClothTint) == "Color3"
 						then regionalDye:Lerp(npcClothTint, 0.28) else regionalDye

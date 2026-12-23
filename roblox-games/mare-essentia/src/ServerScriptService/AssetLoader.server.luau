@@ -292,6 +292,7 @@ local earlyMobParts = {
 	["People/male_ranger_acc_pauldron"] = true,
 	["People/female_ranger_acc_pauldrons"] = true,
 	["People/male_peasant_body"] = true,
+	["People/male_peasant_plain_body"] = true, -- 단정 몸통(가슴 돌출 완화)
 	["People/female_peasant_body"] = true,
 	["People/male_peasant_arms"] = true,
 	["People/male_peasant_legs"] = true,
