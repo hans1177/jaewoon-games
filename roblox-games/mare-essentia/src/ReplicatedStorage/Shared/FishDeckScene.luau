@@ -98,6 +98,48 @@ function M.run(opts)
 	prop("salt_barrel", CFrame.new(4, 1.6, 2.5), true)
 
 	local birdModels = {}
+	local visualRng = Random.new() -- 연출 전용 난수(기존 시드 순서 보존)
+	local function vrnd(lo, hi) return visualRng:NextNumber(lo, hi) end
+	-- [물보라 2026-12-24 오너 "연출 디테일·시각적 재미"] 물결 고리 + 물방울 포물선. 연출 전용(판정 무관).
+	local surfaceY = sea.Position.Y + sea.Size.Y / 2
+	local splashCount = 0
+	local function splash(pos, power)
+		if splashCount > 60 then return end
+		power = power or 1
+		local base = Vector3.new(pos.X, surfaceY + 0.05, pos.Z)
+		local ring = part(world, Vector3.new(0.1, 1.2 * power, 1.2 * power), CFrame.new(base) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 245, 250), Enum.PartType.Cylinder, Enum.Material.SmoothPlastic, 0.2)
+		splashCount += 1
+		TweenService:Create(ring, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.1, 7 * power, 7 * power), Transparency = 1 }):Play()
+		task.delay(0.92, function() ring:Destroy(); splashCount -= 1 end)
+		for k = 1, math.floor(6 + 4 * power) do
+			local a = k * 2.399
+			local d = part(world, Vector3.new(0.28, 0.28, 0.28) * math.sqrt(power), CFrame.new(base), Color3.fromRGB(225, 240, 250), Enum.PartType.Ball, Enum.Material.Glass, 0.15)
+			splashCount += 1
+			local out = Vector3.new(math.cos(a), 0, math.sin(a)) * (1.2 + vrnd(0, 1.6)) * power
+			local up = (2 + vrnd(0, 2.5)) * power
+			task.spawn(function()
+				local t0 = os.clock()
+				while d.Parent do
+					local u = (os.clock() - t0) / 0.7
+					if u >= 1 then break end
+					d.CFrame = CFrame.new(base + out * u + Vector3.new(0, up * 4 * u * (1 - u), 0))
+					d.Transparency = 0.15 + u * 0.8
+					task.wait()
+				end
+				d:Destroy(); splashCount -= 1
+			end)
+		end
+	end
+	local function flashGold()
+		local f = Instance.new("Frame")
+		f.Size = UDim2.fromScale(1, 1); f.BorderSizePixel = 0; f.ZIndex = 9
+		f.BackgroundColor3 = Color3.fromRGB(255, 226, 140); f.BackgroundTransparency = 0.45
+		f.Parent = gui
+		TweenService:Create(f, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+		task.delay(0.52, function() f:Destroy() end)
+	end
+	local camKick = 0
+	local jumpAt = 1.2
 	-- 물고기 떼: 물속 그림자 + 위를 도는 새 떼 + 물빛 반짝임
 	local seedX = #schools * 977 + 13
 	local function rnd(lo, hi)
@@ -294,6 +336,8 @@ function M.run(opts)
 		task.delay(0.9, function()
 			if finished then return end
 			if Sfx then Sfx.play("sfx_naval_splash", 0.6, 1.3, "sfx_splash") end
+			splash(land, 1.6)
+			camKick = 0.35
 			target = nil
 			for _, g in groups do
 				if not g.caught and (g.pos - land).Magnitude < 4 + g.size then target = g; break end
@@ -331,6 +375,9 @@ function M.run(opts)
 		local n = math.max(1, math.floor(target.size * (if perfect then 1 else 0.5) + 0.5))
 		say((if perfect then "만선 그물! " else "반쯤 빠져나갔다… ") .. "생선 +" .. n, if perfect then Color3.fromRGB(255, 222, 120) else Color3.fromRGB(230, 200, 160))
 		if Sfx then Sfx.play(if perfect then "sfx_fanfare" else "sfx_cargo_drop", 0.45) end
+		splash(target.pos, if perfect then 2 else 1.2)
+		camKick = if perfect then 0.7 else 0.35
+		if perfect then flashGold() end
 		target.shadow.Transparency, target.glint.Transparency = 1, 1
 		for _, b in target.birds do
 			b.Transparency = 1
@@ -344,6 +391,7 @@ function M.run(opts)
 			local visual=caughtVisuals[k]
 			if visual and visual.model.Parent then
 				local start=visual.model:GetPivot()*CFrame.new(visual.offset)
+				task.delay(k*.06,function() splash(start.Position,.7) end)
 				task.spawn(function()
 					local began=os.clock()
 					while visual.model.Parent do
@@ -409,8 +457,42 @@ function M.run(opts)
 		timerL.Text = string.format("⏱ %d초 · 그물질 %d", math.max(0, math.ceil(left)), #hauls)
 		if left <= 0 then finish("해가 기운다. 조업 끝") return end
 		-- 파도에 흔들리는 갑판 시점
-		local bob = math.sin(t * 1.3) * 0.25
-		local roll = math.sin(t * 0.9) * 0.03
+		camKick = math.max(0, camKick - dt * 1.6)
+		local bob = math.sin(t * 1.3) * 0.25 - math.sin(camKick * 18) * camKick * 0.5
+		local roll = math.sin(t * 0.9) * 0.03 + math.sin(camKick * 23) * camKick * 0.04
+		-- [물고기 튀어오름] 떼 위로 가끔 한 마리가 물 위로 뛰었다 들어간다(위치 힌트 겸 손맛).
+		jumpAt -= dt
+		if jumpAt <= 0 then
+			jumpAt = vrnd(0.8, 1.8)
+			local live = {}
+			for _, g in groups do if not g.caught then table.insert(live, g) end end
+			local g = live[math.random(1, math.max(1, #live))]
+			if g then
+				local from = g.pos + Vector3.new(vrnd(-2, 2), 0, vrnd(-2, 2))
+				local dir = Vector3.new(vrnd(-1, 1), 0, vrnd(-1, 1))
+				if dir.Magnitude < 0.1 then dir = Vector3.xAxis end
+				dir = dir.Unit * vrnd(1.5, 3)
+				local m, off = nil, nil
+				if g.visualKey then m, off = Visual.clone(g.visualKey, world, 1.6, "max") end
+				local fb = if m then nil else part(world, Vector3.new(1, 0.3, 0.4), CFrame.new(from), Color3.fromRGB(200, 210, 220), nil, Enum.Material.Metal)
+				splash(from, 0.6)
+				task.spawn(function()
+					local t0 = os.clock()
+					local h = vrnd(1.6, 3)
+					while true do
+						local u = (os.clock() - t0) / 0.75
+						if u >= 1 then break end
+						local p = Vector3.new(from.X, surfaceY, from.Z) + dir * u + Vector3.new(0, h * 4 * u * (1 - u), 0)
+						local cf = CFrame.lookAt(p, p + dir + Vector3.new(0, h * 4 * (1 - 2 * u), 0)) * CFrame.Angles(0, 0, math.sin(u * 20) * 0.3)
+						if m and m.Parent then Visual.place(m, off, cf) elseif fb then fb.CFrame = cf end
+						task.wait()
+					end
+					splash(from + dir, 0.5)
+					if m then m:Destroy() end
+					if fb then fb:Destroy() end
+				end)
+			end
+		end
 		cam.CFrame = CFrame.new(0, 4.6 + bob, 6.5) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
 		sea.CFrame = CFrame.new(0, -1 + math.sin(t * 0.7) * 0.15, -200)
 		if phase == "charge" then
