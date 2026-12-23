@@ -178,8 +178,8 @@ end
 D.STAGES = {
 	{ id = "trade", text = "첫 교역으로 이익 내기", why = "싸게 사서 다른 항구에 비싸게 팔아.", tab = "trade", reward = 150 },
 	{ id = "battle", text = "바다에서 첫 전투 이기기", why = "붉은 닻이 보낸 해적이 바다를 떠돌아. 항해 중 만나면 싸워 이겨.", tab = "route", reward = 200 },
-	{ id = "gather", text = "조업이나 사냥으로 직접 재료 얻기", why = "항해 중 바다 생물을 잡거나 항구 탐험에서 사냥해. 산 물건은 안 쳐.", tab = "explore", reward = 150 },
-	{ id = "make", text = "주점 요리나 공방 제작 한 번 해 보기", why = "잡은 재료를 요리하거나 공방에서 물건으로 만들면 값이 오른다.", tab = "market", reward = 150 },
+	{ id = "gather", text = "고향 요리 재료를 직접 잡기 (조업·사냥)", why = "주점 주인이 고향 맛을 부탁했어. 생선은 항해 중 바다 생물을 잡고, 고기는 항구 탐험에서 사냥해. 산 물건은 안 쳐.", tab = "explore", reward = 150 },
+	{ id = "make", text = "시작 항구 주점에서 고향 요리 내기 (또는 공방 제작)", why = "주점 주인에게 표본을 건네 조리법을 배우고, 잡은 재료로 한 그릇 내. 공방에서 지역 자원으로 물건을 만들어도 돼.", tab = "board", reward = 150 },
 }
 
 function D.stageDone(id: string, state: any, life: (string) -> number, cooked: boolean): boolean
