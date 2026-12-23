@@ -64,6 +64,23 @@
   "name": "fish-deck-2"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui') local g=pg:FindFirstChild('FishDeckScene') if not g then return 'FISH_CATCH_NO_SCENE' end g:SetAttribute('QaAutoCatch',true) task.wait(1.2) return 'FISH_CATCH_QA done='..tostring(g:GetAttribute('QaAutoCatchDone'))..' preview='..tostring(g:FindFirstChild('LifeCatchPreview',true)~=nil)"
+ },
+ {
+  "type": "capture",
+  "name": "fish-catch-1"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "fish-catch-2"
+ },
+ {
   "type": "wait",
   "ms": 40000
  },
