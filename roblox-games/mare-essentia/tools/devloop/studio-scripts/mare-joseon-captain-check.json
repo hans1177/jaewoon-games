@@ -57,11 +57,16 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local c=game.Players.LocalPlayer.Character local hrp=c and c:FindFirstChild('HumanoidRootPart') if not hrp then return 'SIDE none' end local cam=workspace.CurrentCamera local p=hrp.Position+Vector3.new(0,0.4,0) cam.CFrame=CFrame.lookAt(p+hrp.CFrame.RightVector*7.5+hrp.CFrame.LookVector*2+Vector3.new(0,0.6,0),p) task.wait(0.3) return 'SIDE ok'"
+  "code": "local c=game.Players.LocalPlayer.Character local hrp=c and c:FindFirstChild('HumanoidRootPart') if not hrp then return 'SIDE none' end local cam=workspace.CurrentCamera local p=hrp.Position+Vector3.new(0,0.4,0) cam.CFrame=CFrame.lookAt(p+hrp.CFrame.RightVector*6+hrp.CFrame.LookVector*4+Vector3.new(0,2.2,0),p) task.wait(0.3) return 'SIDE ok'"
  },
  {
   "type": "capture",
   "name": "joseon-m-side"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Custom cam.FieldOfView=70 local h=game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid') if h then cam.CameraSubject=h end task.wait(0.5) return 'CAMERA_RESET '..tostring(cam.CameraType)"
  },
  {
   "type": "luau",
@@ -117,10 +122,15 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local c=game.Players.LocalPlayer.Character local hrp=c and c:FindFirstChild('HumanoidRootPart') if not hrp then return 'SIDE none' end local cam=workspace.CurrentCamera local p=hrp.Position+Vector3.new(0,0.4,0) cam.CFrame=CFrame.lookAt(p+hrp.CFrame.RightVector*7.5+hrp.CFrame.LookVector*2+Vector3.new(0,0.6,0),p) task.wait(0.3) return 'SIDE ok'"
+  "code": "local c=game.Players.LocalPlayer.Character local hrp=c and c:FindFirstChild('HumanoidRootPart') if not hrp then return 'SIDE none' end local cam=workspace.CurrentCamera local p=hrp.Position+Vector3.new(0,0.4,0) cam.CFrame=CFrame.lookAt(p+hrp.CFrame.RightVector*6+hrp.CFrame.LookVector*4+Vector3.new(0,2.2,0),p) task.wait(0.3) return 'SIDE ok'"
  },
  {
   "type": "capture",
   "name": "joseon-f-side"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Custom cam.FieldOfView=70 local h=game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid') if h then cam.CameraSubject=h end task.wait(0.5) return 'CAMERA_RESET '..tostring(cam.CameraType)"
  }
 ]
