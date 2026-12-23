@@ -385,7 +385,16 @@ local function drawFace(head, nativeFace)
 	if type(captainTexture) == "string" and captainTexture ~= "" then
 		decal.Texture = captainTexture
 	else
+		-- [지역 얼굴] 문화권·성별 기본 얼굴(등록 전이면 기존 기본 얼굴). 표정은 머리 이름 해시로 고정.
+		local model = head.Parent
+		local culture = model and model:GetAttribute("AppearanceCulture")
+		local female = model ~= nil and model:GetAttribute("AppearanceGender") == "female"
+		local okF, Faces = pcall(require, script.Parent:WaitForChild("MareFaces", 2))
+		local h = 0
+		for i = 1, #(model and model.Name or "") do h = (h * 31 + string.byte(model.Name, i)) % 1000003 end
+		local texture = okF and Faces and Faces.texture(AssetIds, if type(culture) == "string" then culture else nil, female, h % 3 == 0)
 		decal.Texture = "rbxasset://textures/face.png"
+		if texture then decal.Texture = texture end
 	end
 	decal.Color3 = Color3.new(1, 1, 1)
 	decal.Transparency = 0

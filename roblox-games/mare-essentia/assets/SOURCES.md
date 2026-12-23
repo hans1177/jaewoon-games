@@ -3668,3 +3668,19 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `animals/` | zoo_narwhal.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_pelican.glb | Mare Essentia project / OpenAI Dot-assisted procedural geometry and motion · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_seal.glb | Mare Essentia project (ChatGPT-assisted procedural Blender model, animation and texture) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `portraits/` | face_eastasia_f_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_eastasia_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_eastasia_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_eastasia_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_europe_f_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_europe_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_europe_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_europe_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_mideast_f_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_mideast_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_mideast_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_mideast_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_southafrica_f_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_southafrica_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_southafrica_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_southafrica_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
