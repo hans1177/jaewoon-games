@@ -1,19 +1,19 @@
 {
-  "runId": "51284038246",
+  "runId": "51303110362",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-08.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
+  "scriptSha256": "9062c8056b671c8fb8001a2a6256faa49beb320f030f9ec1d8365a3a4c92824d",
   "portBatch": null,
-  "sourceRevision": "32db0a68dddb9e2e76c5b5624d22831bcb6e1109",
+  "sourceRevision": "23ee7df3ec0a50e92d2c1bb0bf2c7e08e4ff0126",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51284038246",
+    "name": "studio-frames-51303110362",
     "retentionDays": 1,
-    "runId": "51284038246"
+    "runId": "51303110362"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "6c78e46e7752058225ece3084babd408036d5784",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "158b1b4c01b27a7acdc8b757bb5ba0a057431476",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "32db0a68dddb9e2e76c5b5624d22831bcb6e1109",
+    "sourceRevision": "23ee7df3ec0a50e92d2c1bb0bf2c7e08e4ff0126",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_life_crop_sprout",
+      "name": "robloxai_acc_japan_kasa",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "life_crop_sprout",
+      "name": "robloxai_acc_japan_kasa",
       "status": "PASS",
       "screenshots": [
-        "life_crop_sprout-0.jpg"
+        "robloxai_acc_japan_kasa-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_life_crop_growing",
+      "name": "robloxai_acc_korea_gat",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "life_crop_growing",
+      "name": "robloxai_acc_korea_gat",
       "status": "PASS",
       "screenshots": [
-        "life_crop_growing-0.jpg"
+        "robloxai_acc_korea_gat-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_life_crop_ripe",
+      "name": "robloxai_acc_korea_sakkat",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "life_crop_ripe",
+      "name": "robloxai_acc_korea_sakkat",
       "status": "PASS",
       "screenshots": [
-        "life_crop_ripe-0.jpg"
+        "robloxai_acc_korea_sakkat-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_life_hay_bale",
+      "name": "robloxai_acc_malabar_turban",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "life_hay_bale",
+      "name": "robloxai_acc_malabar_turban",
       "status": "PASS",
       "screenshots": [
-        "life_hay_bale-0.jpg"
+        "robloxai_acc_malabar_turban-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_life_scarecrow",
+      "name": "robloxai_acc_nordic_furhat",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "life_scarecrow",
+      "name": "robloxai_acc_nordic_furhat",
       "status": "PASS",
       "screenshots": [
-        "life_scarecrow-0.jpg"
+        "robloxai_acc_nordic_furhat-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_life_fruit_tree_blossom",
+      "name": "robloxai_acc_ottoman_turban",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "life_fruit_tree_blossom",
+      "name": "robloxai_acc_ottoman_turban",
       "status": "PASS",
       "screenshots": [
-        "life_fruit_tree_blossom-0.jpg"
+        "robloxai_acc_ottoman_turban-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "life_crop_growing-0.jpg",
-      "sha256": "d4d827784d71924b55e3debcfda34e89d18d02dec77a4d1f635f2790051e8976",
+      "name": "robloxai_acc_japan_kasa-0.jpg",
+      "sha256": "d9b00aa00fba7cf100a8f3c99f2b9077f97b7078699d72ab97c58d9db27f1842",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_crop_ripe-0.jpg",
-      "sha256": "953eef3242950c00967a5b87302d7f2e641ad10760c4e501cf959d6aaa298143",
+      "name": "robloxai_acc_korea_gat-0.jpg",
+      "sha256": "9d050cf78e72d7aa447c80f8fe08cd8ae00b713f4b2bb7f236051063f26dd2e6",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_crop_sprout-0.jpg",
-      "sha256": "3a6314349928e530184cfe0467cf59264dffa21a07b2aa1a23e8c240f0c54d44",
+      "name": "robloxai_acc_korea_sakkat-0.jpg",
+      "sha256": "718b75830293817da1285e0d95d072ce3a7ac1d5f0ba0bdc97657985c200effb",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_fruit_tree_blossom-0.jpg",
-      "sha256": "efe73756602e6e762a63bfd19c06290f8ba4a4c5325b901ff62923f7810d57f7",
+      "name": "robloxai_acc_malabar_turban-0.jpg",
+      "sha256": "ce18e8ae19ee474a1ef083acd0217cbfcc29be9a8f7331d30fe661cdd726002d",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_hay_bale-0.jpg",
-      "sha256": "c5fc43f009825b5a160a9b0ce90ece7d098149903c51b7491cf3f82a63031fda",
+      "name": "robloxai_acc_nordic_furhat-0.jpg",
+      "sha256": "20bad92ed945c5db3c293e5e1daa0c7e3e0378b79897ed2320b55ee895529104",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_scarecrow-0.jpg",
-      "sha256": "46c113e7a1482f6af30151a39f8d57307f90f8df076ad88c9c1dbfe3724e62c8",
+      "name": "robloxai_acc_ottoman_turban-0.jpg",
+      "sha256": "c7d0deb6707e1c73be71dba01fd60101f09483605046e3c98ab4d83e89d0c394",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "life_crop_growing-0.jpg",
-        "bytes": 141981,
+        "name": "robloxai_acc_japan_kasa-0.jpg",
+        "bytes": 123880,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_crop_ripe-0.jpg",
-        "bytes": 148275,
+        "name": "robloxai_acc_korea_gat-0.jpg",
+        "bytes": 123154,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_crop_sprout-0.jpg",
-        "bytes": 131531,
+        "name": "robloxai_acc_korea_sakkat-0.jpg",
+        "bytes": 125755,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_fruit_tree_blossom-0.jpg",
-        "bytes": 126690,
+        "name": "robloxai_acc_malabar_turban-0.jpg",
+        "bytes": 123845,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_hay_bale-0.jpg",
-        "bytes": 134743,
+        "name": "robloxai_acc_nordic_furhat-0.jpg",
+        "bytes": 125805,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_scarecrow-0.jpg",
-        "bytes": 126297,
+        "name": "robloxai_acc_ottoman_turban-0.jpg",
+        "bytes": 123934,
         "width": 1666,
         "height": 685,
         "status": "PASS"

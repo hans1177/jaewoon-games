@@ -1,29 +1,29 @@
 {
-  "runId": "51294099324",
+  "runId": "51303110362",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-10.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-10.json",
-  "scriptSha256": "bcdc7cffd0c13422197867251127ab1c9198bd60118f7d1a3d3b4b40173b858b",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
+  "scriptSha256": "9062c8056b671c8fb8001a2a6256faa49beb320f030f9ec1d8365a3a4c92824d",
   "portBatch": null,
-  "sourceRevision": "edd18b533d5928d417533bda302139633b4f878c",
+  "sourceRevision": "23ee7df3ec0a50e92d2c1bb0bf2c7e08e4ff0126",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51294099324",
+    "name": "studio-frames-51303110362",
     "retentionDays": 1,
-    "runId": "51294099324"
+    "runId": "51303110362"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "93dca69f7000e807b1de5d21c741558b831ac55f",
+  "mainShaAtArchive": "158b1b4c01b27a7acdc8b757bb5ba0a057431476",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 26,
-    "completedSteps": 26,
+    "plannedSteps": 31,
+    "completedSteps": 31,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 5,
-    "capturedFrames": 5,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "edd18b533d5928d417533bda302139633b4f878c",
+    "sourceRevision": "23ee7df3ec0a50e92d2c1bb0bf2c7e08e4ff0126",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_life_feed_trough",
+      "name": "robloxai_acc_japan_kasa",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "life_feed_trough",
+      "name": "robloxai_acc_japan_kasa",
       "status": "PASS",
       "screenshots": [
-        "life_feed_trough-0.jpg"
+        "robloxai_acc_japan_kasa-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_life_hay_stack",
+      "name": "robloxai_acc_korea_gat",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "life_hay_stack",
+      "name": "robloxai_acc_korea_gat",
       "status": "PASS",
       "screenshots": [
-        "life_hay_stack-0.jpg"
+        "robloxai_acc_korea_gat-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_life_wool_pile",
+      "name": "robloxai_acc_korea_sakkat",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "life_wool_pile",
+      "name": "robloxai_acc_korea_sakkat",
       "status": "PASS",
       "screenshots": [
-        "life_wool_pile-0.jpg"
+        "robloxai_acc_korea_sakkat-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_life_milk_pail",
+      "name": "robloxai_acc_malabar_turban",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "life_milk_pail",
+      "name": "robloxai_acc_malabar_turban",
       "status": "PASS",
       "screenshots": [
-        "life_milk_pail-0.jpg"
+        "robloxai_acc_malabar_turban-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_life_chicken_coop",
+      "name": "robloxai_acc_nordic_furhat",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,108 +576,163 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "life_chicken_coop",
+      "name": "robloxai_acc_nordic_furhat",
       "status": "PASS",
       "screenshots": [
-        "life_chicken_coop-0.jpg"
+        "robloxai_acc_nordic_furhat-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "mcp_tool",
+      "name": "robloxai_acc_ottoman_turban",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "robloxai_acc_ottoman_turban",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_acc_ottoman_turban-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "life_chicken_coop-0.jpg",
-      "sha256": "cd58c503e50368fb0200b0c9e8f5ccfacea09c7c9a372d7cc0f08058dfaae221",
+      "name": "robloxai_acc_japan_kasa-0.jpg",
+      "sha256": "d9b00aa00fba7cf100a8f3c99f2b9077f97b7078699d72ab97c58d9db27f1842",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_feed_trough-0.jpg",
-      "sha256": "6c8f127067102e91dc49df8ec5fe363d91a703e94054b04a2f9009f28c459bee",
+      "name": "robloxai_acc_korea_gat-0.jpg",
+      "sha256": "9d050cf78e72d7aa447c80f8fe08cd8ae00b713f4b2bb7f236051063f26dd2e6",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_hay_stack-0.jpg",
-      "sha256": "b569b5300aace02752e8a233a6c92918ea56207f74d91bbbc73926a458dea16f",
+      "name": "robloxai_acc_korea_sakkat-0.jpg",
+      "sha256": "718b75830293817da1285e0d95d072ce3a7ac1d5f0ba0bdc97657985c200effb",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_milk_pail-0.jpg",
-      "sha256": "14450b91861549a23c75d1ee62741cef0a8318cd41f3c2346d110009b11a6dd4",
+      "name": "robloxai_acc_malabar_turban-0.jpg",
+      "sha256": "ce18e8ae19ee474a1ef083acd0217cbfcc29be9a8f7331d30fe661cdd726002d",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     },
     {
-      "name": "life_wool_pile-0.jpg",
-      "sha256": "c1f00ebc276be634508b1a7f4be425e754e7e7312b5858e2010484876b527642",
+      "name": "robloxai_acc_nordic_furhat-0.jpg",
+      "sha256": "20bad92ed945c5db3c293e5e1daa0c7e3e0378b79897ed2320b55ee895529104",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+    },
+    {
+      "name": "robloxai_acc_ottoman_turban-0.jpg",
+      "sha256": "c7d0deb6707e1c73be71dba01fd60101f09483605046e3c98ab4d83e89d0c394",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 5,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 5,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "life_chicken_coop-0.jpg",
-        "bytes": 136647,
+        "name": "robloxai_acc_japan_kasa-0.jpg",
+        "bytes": 123880,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_feed_trough-0.jpg",
-        "bytes": 132660,
+        "name": "robloxai_acc_korea_gat-0.jpg",
+        "bytes": 123154,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_hay_stack-0.jpg",
-        "bytes": 131553,
+        "name": "robloxai_acc_korea_sakkat-0.jpg",
+        "bytes": 125755,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_milk_pail-0.jpg",
-        "bytes": 125907,
+        "name": "robloxai_acc_malabar_turban-0.jpg",
+        "bytes": 123845,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_wool_pile-0.jpg",
-        "bytes": 131107,
+        "name": "robloxai_acc_nordic_furhat-0.jpg",
+        "bytes": 125805,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "robloxai_acc_ottoman_turban-0.jpg",
+        "bytes": 123934,
         "width": 1666,
         "height": 685,
         "status": "PASS"
