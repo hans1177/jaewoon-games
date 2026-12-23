@@ -258,16 +258,18 @@ local sources={
 		{{168,142,101},{"Headwear crown","Headwear crown.012"}},
 	})},
 	-- cc82bbe8fd64022701a245a7d2e44c06b8e45da84236e4e600a56cd6fb82a6e3
+	-- [조선 갖신 2026-12-24 오너: 짚신색이 일본 조리 같다] 검은 가죽 갖신 + 흰 버선 테두리 색으로.
 	captain_source_captain_korea_shoe_left={id=111835628845915,colors=palette({
-		{{135,114,80},{"Footwear sole","Footwear sole.026","Woven instep binding.001","Woven instep binding.033"}},
-		{{168,142,101},{"Footwear upper","Footwear upper.026"}},
-		{{179,152,108},{"Woven instep binding","Woven instep binding.032"}},
+		{{46,40,36},{"Footwear sole","Footwear sole.026","Woven instep binding.001","Woven instep binding.033"}},
+		{{34,32,32},{"Footwear upper","Footwear upper.026"}},
+		{{226,221,206},{"Woven instep binding","Woven instep binding.032"}},
 	})},
 	-- 399731cddd3c3401d4564a8df34b40e520fe0d745bee8fc4d03da4087a3b019d
+	-- [조선 갖신 2026-12-24 오너: 짚신색이 일본 조리 같다] 검은 가죽 갖신 + 흰 버선 테두리 색으로.
 	captain_source_captain_korea_shoe_right={id=94249561481380,colors=palette({
-		{{135,114,80},{"Footwear sole","Footwear sole.027","Woven instep binding.001","Woven instep binding.035"}},
-		{{168,142,101},{"Footwear upper","Footwear upper.027"}},
-		{{179,152,108},{"Woven instep binding","Woven instep binding.034"}},
+		{{46,40,36},{"Footwear sole","Footwear sole.027","Woven instep binding.001","Woven instep binding.035"}},
+		{{34,32,32},{"Footwear upper","Footwear upper.027"}},
+		{{226,221,206},{"Woven instep binding","Woven instep binding.034"}},
 	})},
 	-- f3793be5aacf261781cd4add490d499c843df4370667d0ac133f5e1610eea406
 	captain_source_captain_malabar_accessory={id=81293855591160,colors=palette({
