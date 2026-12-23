@@ -23,6 +23,26 @@
   "code": "\nlocal RS=game:GetService('ReplicatedStorage') local lib=RS:FindFirstChild('MareAssets')\nlocal AI=require(RS.Shared.RobloxAiModels) local want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal t0=os.clock() local missing={} local have=0\nrepeat missing={} have=0 for _,k in want do local g,n=k:match('^(%w+)/(.+)$') local f=lib and lib:FindFirstChild(g) if f and f:FindFirstChild(n) then have+=1 else table.insert(missing,k) end end if #missing==0 then break end task.wait(2) until os.clock()-t0>18\nreturn 'ASSET_LINK ai='..#want..' loaded='..have..' missing='..table.concat(missing,',')\n"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal RS=game:GetService('ReplicatedStorage') local lib=RS:FindFirstChild('MareAssets')\nlocal AI=require(RS.Shared.RobloxAiModels) local want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal t0=os.clock() local missing={} local have=0\nrepeat missing={} have=0 for _,k in want do local g,n=k:match('^(%w+)/(.+)$') local f=lib and lib:FindFirstChild(g) if f and f:FindFirstChild(n) then have+=1 else table.insert(missing,k) end end if #missing==0 then break end task.wait(2) until os.clock()-t0>18\nreturn 'ASSET_LINK ai='..#want..' loaded='..have..' missing='..table.concat(missing,',')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal RS=game:GetService('ReplicatedStorage') local lib=RS:FindFirstChild('MareAssets')\nlocal AI=require(RS.Shared.RobloxAiModels) local want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal t0=os.clock() local missing={} local have=0\nrepeat missing={} have=0 for _,k in want do local g,n=k:match('^(%w+)/(.+)$') local f=lib and lib:FindFirstChild(g) if f and f:FindFirstChild(n) then have+=1 else table.insert(missing,k) end end if #missing==0 then break end task.wait(2) until os.clock()-t0>18\nreturn 'ASSET_LINK ai='..#want..' loaded='..have..' missing='..table.concat(missing,',')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal RS=game:GetService('ReplicatedStorage') local lib=RS:FindFirstChild('MareAssets')\nlocal AI=require(RS.Shared.RobloxAiModels) local want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal t0=os.clock() local missing={} local have=0\nrepeat missing={} have=0 for _,k in want do local g,n=k:match('^(%w+)/(.+)$') local f=lib and lib:FindFirstChild(g) if f and f:FindFirstChild(n) then have+=1 else table.insert(missing,k) end end if #missing==0 then break end task.wait(2) until os.clock()-t0>18\nreturn 'ASSET_LINK ai='..#want..' loaded='..have..' missing='..table.concat(missing,',')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local x=r:InvokeServer('DeckFishing',{verb='start'}) if not (x and x.ok and x.fishing) then return 'FISH_START_FAIL '..tostring(x and x.message) end local f=x.fishing _G.__qaFish=f local Sfx=nil pcall(function() Sfx=local okRun,errRun=pcall(function() require(RS.Shared.Sfx) end) require(RS.Shared.FishDeckScene).run({playerGui=game.Players.LocalPlayer.PlayerGui,Sfx=Sfx,schools=f.schools,sea=f.sea,kinds=f.kinds,duration=f.duration,onFinish=function(h) _G.__qaFishDone=h end}) end) if not okRun then return 'SCENE_ERROR '..tostring(errRun) end for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') and g.Name~='FishDeckScene' and g.Name~='HuntShootScene' and g.Name~='CookPotScene' then g.Enabled=false end end task.wait(3) return 'FISH_SCENE sea='..tostring(f.sea)..' schools='..tostring(#f.schools)..' kinds='..table.concat(f.kinds or {},',')"
+ },
+ {
   "type": "capture",
   "name": "fish-deck-1"
  },
@@ -42,6 +62,11 @@
  {
   "type": "wait",
   "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local x=r:InvokeServer('LandHuntShoot',{verb='start'}) if not (x and x.ok and x.hunt) then return 'HUNT_START_FAIL '..tostring(x and x.message) end local h=x.hunt _G.__qaHunt=h local LH=local okRun,errRun=pcall(function() require(RS.Shared.LifeHunt) local Sfx=nil pcall(function() Sfx=require(RS.Shared.Sfx) end) require(RS.Shared.HuntShootScene).run({playerGui=game.Players.LocalPlayer.PlayerGui,Sfx=Sfx,species=LH.Species,spawns=h.spawns,ground=h.ground,duration=h.duration,onFinish=function(k) _G.__qaHuntDone=k end}) end) if not okRun then return 'SCENE_ERROR '..tostring(errRun) end for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') and g.Name~='FishDeckScene' and g.Name~='HuntShootScene' and g.Name~='CookPotScene' then g.Enabled=false end end task.wait(3) return 'HUNT_SCENE ground='..tostring(h.ground and (h.ground.name or h.ground.id))..' spawns='..tostring(#h.spawns)"
  },
  {
   "type": "capture",
