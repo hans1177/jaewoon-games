@@ -58,6 +58,33 @@
       "path": "runs/51244800565"
     },
     {
+      "runId": "51253630595",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-02.json",
+      "portBatch": null,
+      "at": "2026-12-23T05:20:32.785Z",
+      "sourceRevision": "03f71c6aeafc2675408c23feb71f05d80e92d8a1",
+      "captureArtifact": {
+        "name": "studio-frames-51253630595",
+        "retentionDays": 1,
+        "runId": "51253630595"
+      },
+      "result": "PASS",
+      "frames": 4,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 21,
+        "completedSteps": 21,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 4,
+        "capturedFrames": 4,
+        "abortedEarly": false
+      },
+      "path": "runs/51253630595"
+    },
+    {
       "runId": "51253479495",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-source-compare.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51248182329"
-    },
-    {
-      "runId": "51247963992",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-hud-portrait-diag.json",
-      "portBatch": null,
-      "at": "2026-12-23T04:41:49.584Z",
-      "sourceRevision": "963d31afc14b352250a8044582eedf64364bb72c",
-      "captureArtifact": {
-        "name": "studio-frames-51247963992",
-        "retentionDays": 1,
-        "runId": "51247963992"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 59,
-        "completedSteps": 59,
-        "plannedClicks": 22,
-        "successfulClicks": 7,
-        "skippedOptionalClicks": 15,
-        "plannedFrames": 1,
-        "capturedFrames": 1,
-        "abortedEarly": false
-      },
-      "path": "runs/51247963992"
     },
     {
       "runId": "50194232188",
