@@ -1,0 +1,104 @@
+{
+ "sourceRevision": "e349906b5d8ebad9dae96e7623e89fa99c0be3f1",
+ "log": [],
+ "errors": [
+  "step1:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 1,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 30002
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 45016
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 2,
+  "completedSteps": 2,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 0,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 1,
+  "type": "luau",
+  "elapsedMs": 45015,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-16240",
+  "sourceRevision": "e349906b5d8ebad9dae96e7623e89fa99c0be3f1",
+  "startedAt": "2026-12-23T11:33:43.527Z",
+  "endedAt": "2026-12-23T11:34:59.296Z",
+  "durationSeconds": 75.85,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 993204,
+  "sha256": "b9fdafb8ce2586f5d51af1baf9a3b4a5ecc3745fa91f15b95fc099da67a50e20",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.751
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 30.753
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     1
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
