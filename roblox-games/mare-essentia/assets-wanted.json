@@ -1518,7 +1518,6 @@
      "CardArt/event_canton_system",
      "CardArt/event_cape_colony",
      "CardArt/event_chart_pacific",
-     "CardArt/event_cook_voyage",
      "CardArt/event_earthquake",
      "CardArt/event_ellora_kailasa",
      "CardArt/event_embargo",
@@ -3914,13 +3913,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2577,
-    "STATIC_REFERENCE_FOUND": 949
+    "RESOLVE_DYNAMIC_SLOT": 2576,
+    "STATIC_REFERENCE_FOUND": 950
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2577,
+   "dynamicPrefixCandidateCount": 2576,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3959,8 +3958,8 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 766,
-     "literalOrPlacementReferenceCount": 274,
+     "dynamicPrefixCandidateCount": 765,
+     "literalOrPlacementReferenceCount": 275,
      "unresolvedReferenceCount": 0
     },
     "Cargo": {
@@ -4029,7 +4028,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 949,
+   "literalOrPlacementReferenceCount": 950,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -4256,12 +4255,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33098",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33249",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:32862",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33013",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -4276,7 +4275,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:32735",
+    "staticReference": "src/StarterPlayer/Game.client.luau:32886",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -4381,7 +4380,7 @@
    },
    "sfx_card_place": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:1318",
+    "staticReference": "src/ReplicatedStorage/Shared/CookPotScene.luau:128",
     "explicitDemand": false
    },
    "sfx_card_ring": {
@@ -4406,7 +4405,7 @@
    },
    "sfx_cargo_drop": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FishDeckScene.luau:267",
+    "staticReference": "src/ReplicatedStorage/Shared/CookPotScene.luau:224",
     "explicitDemand": false
    },
    "sfx_cargo_fabric": {
@@ -4451,7 +4450,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29026",
+    "staticReference": "src/StarterPlayer/Game.client.luau:29177",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -4461,7 +4460,7 @@
    },
    "sfx_error": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/DeckBuilder.luau:806",
+    "staticReference": "src/ReplicatedStorage/Shared/CookPotScene.luau:229",
     "explicitDemand": false
    },
    "sfx_event_danger": {
@@ -4606,7 +4605,7 @@
    },
    "sfx_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33262",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33413",
     "explicitDemand": false
    },
    "sfx_story_library": {
@@ -4631,7 +4630,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33078",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33229",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -5969,22 +5968,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "2202e8f679fad800db18b502696471dc2fc2483f2f05b2dc5b225f82bd3c8452",
-       "bytes": 285114
+       "sha256": "23e420f094f436c789e1ccc867e0c51be4c09798624487fe70dcc8b83c056792",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "fd875f5f635036759159bc78ad092ca0093ae84b51403b95f00beebcdfff49a5",
-       "bytes": 274928
+       "sha256": "9504306925a3ed0caa68b6ab22e2cccb2cf4ed79fe45aa8a867bdf5f77f5a88b",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "f2dc53c15620c9e9af71b7df7e709dc5c91c3788d00bd3eda55a68114d321f26",
-       "bytes": 277258
+       "sha256": "964763a2dfd07896d54749a576af21729c8907f83f8265b3d6ac6157f0ac94ec",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51276618879",
+     "runId": "51279790343",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5995,7 +5994,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51276618879",
+     "runId": "51279790343",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6031,44 +6030,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "23e420f094f436c789e1ccc867e0c51be4c09798624487fe70dcc8b83c056792",
-       "bytes": 285089
-      },
-      {
-       "name": "rear.png",
-       "sha256": "9504306925a3ed0caa68b6ab22e2cccb2cf4ed79fe45aa8a867bdf5f77f5a88b",
-       "bytes": 274869
-      },
-      {
-       "name": "side.png",
-       "sha256": "964763a2dfd07896d54749a576af21729c8907f83f8265b3d6ac6157f0ac94ec",
-       "bytes": 277192
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -6179,7 +6141,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125182,15 +125144,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "51278633214",
-   "sourceRevision": "36200ed9386c45f17e5e933fc33cc250a76523c9",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -131554,7 +131508,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
