@@ -1,139 +1,142 @@
 {
- "sourceRevision": "ca18120d68f911ab1a22f1138ade7b52d5e4a2ad",
+ "sourceRevision": "b760ba7426b03c49c692ff2c80c8577b0047a317",
  "log": [
   {
    "step": 1,
-   "ctx": "Client",
-   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_shoulder_waves",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "17th century European shoulder waves, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 0.96 x 1.43 x 0.91 units, under 6300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 48470,
+   "isError": false,
+   "out": "{\"generationName\":\"17th century European shoulder waves, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 0.96 x 1.43 x 0.91 units, under 6300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-847fc420-c90d-4eae-888c-29b4ea642f86\"}\ntext",
+   "images": 0
   },
   {
-   "step": 2,
-   "ctx": "Client",
-   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
-  },
-  {
-   "step": 4,
-   "ctx": "Client",
-   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
+   "step": 3,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[-0.00010951056174235418,-0.005975544452667236,0.00526175182312727],\"tex\":\"rbxassetid://138055109699758\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://101178375667588\",\"size\":[1.5276075601577759,1.4294967651367188,1.1579761505126954]}],\"orig\":[0.9643353223800659,1.4294618368148804,0.9066880941390991],\"key\":\"People/hair_shoulder_waves\",\"size\":[1.5275328159332276,1.42946195602417,1.1579205989837647]}\ntext"
   },
   {
    "step": 5,
-   "ctx": "Client",
-   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+   "capture": "robloxai_hair_shoulder_waves",
+   "files": 1
   },
   {
-   "step": 7,
-   "ctx": "Client",
-   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+   "step": 6,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_side_braid",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "17th century European side braided, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 0.98 x 1.50 x 0.89 units, under 2200 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 44174,
+   "isError": false,
+   "out": "{\"generationName\":\"17th century European side braided, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 0.98 x 1.50 x 0.89 units, under 2200 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-48ce4da8-ec4c-4087-ad13-c6bb7566f752\"}\ntext",
+   "images": 0
   },
   {
    "step": 8,
-   "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:korea:01 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=true hat=false shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:korea:01 oKey=captain_source_joseon_f oId=92763089687628 oPortrait=hv2:korea:01 oClass=Model source=true boot=READY/nil\ntext"
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0024786912836134435,-0.004770159721374512,0.0005558649427257478],\"tex\":\"rbxassetid://139760435720125\",\"rot\":[-0,5.960464477539063e-8,-0],\"mesh\":\"rbxassetid://83544276079737\",\"size\":[1.0650441646575928,1.4972399473190308,1.0170222520828248]}],\"orig\":[0.9833012819290161,1.4972217082977296,0.8903689384460449],\"key\":\"People/hair_side_braid\",\"size\":[1.0649924278259278,1.49722158908844,1.0169973373413087]}\ntext"
   },
   {
    "step": 10,
-   "ctx": "Client",
-   "out": "FACEDIAG tex=rbxassetid://114849155322574 status=Enum.AssetFetchStatus.Failure ok=true transp=0 fc=false cls=MeshPart headTex=\ntext"
+   "capture": "robloxai_hair_side_braid",
+   "files": 1
   },
   {
    "step": 11,
-   "ctx": "Client",
-   "out": "NPC 1 Villager g=? role=nil age=child parts=HairBack,HairBack,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_simpleparted",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "17th century European simpleparted, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 61494.00 x 62806.00 x 65534.00 units, under 1600 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 36544,
+   "isError": false,
+   "out": "{\"generationName\":\"17th century European simpleparted, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 61494.00 x 62806.00 x 65534.00 units, under 1600 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-ed738b0f-54ae-40b3-8681-5f2306b9d80f\"}\ntext",
+   "images": 0
   },
   {
    "step": 13,
-   "capture": "resident-01",
-   "files": 1
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0001699193089734763,-0.0003336966037750244,0.0001461831561755389],\"tex\":\"rbxassetid://93324166019604\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://110632992243886\",\"size\":[0.06657335162162781,0.17916733026504517,0.029213670641183854]}],\"orig\":[0.17542456090450288,0.17916733026504517,0.18694952130317689],\"key\":\"People/hair_simpleparted\",\"size\":[0.06657009571790695,0.17916733026504517,0.05000000074505806]}\ntext"
   },
   {
-   "step": 14,
-   "ctx": "Client",
-   "out": "NPC 2 Villager g=? role=nil age=adult parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,NpcActivityProp,NpcWorkProp,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+   "step": 15,
+   "capture": "robloxai_hair_simpleparted",
+   "files": 1
   },
   {
    "step": 16,
-   "capture": "resident-02",
-   "files": 1
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_swahili_female",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "Swahili coast women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.00 x 0.88 x 0.97 units, under 2600 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 47810,
+   "isError": false,
+   "out": "{\"generationName\":\"Swahili coast women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.00 x 0.88 x 0.97 units, under 2600 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-de5e51b2-952c-4a6c-bd98-b4ca6883ff14\"}\ntext",
+   "images": 0
   },
   {
-   "step": 17,
-   "ctx": "Client",
-   "out": "NPC 3 Villager g=? role=nil age=elder parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,NpcActivityProp,NpcWorkProp,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
-  },
-  {
-   "step": 19,
-   "capture": "resident-03",
-   "files": 1
+   "step": 18,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0016988103743642569,-0.001822829246520996,0.0016983741661533714],\"tex\":\"rbxassetid://88126535743732\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://119950514284941\",\"size\":[1.4414907693862916,0.8751009106636047,0.2183888703584671]}],\"orig\":[1.000443696975708,0.8750795722007752,0.9743227362632752],\"key\":\"People/hair_swahili_female\",\"size\":[1.441473126411438,0.8750795722007752,0.2183815836906433]}\ntext"
   },
   {
    "step": 20,
-   "ctx": "Client",
-   "out": "NPC 4 Villager g=? role=nil age=elder parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,NpcActivityProp,NpcActivityProp,NpcWorkProp,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
-  },
-  {
-   "step": 22,
-   "capture": "resident-04",
+   "capture": "robloxai_hair_swahili_female",
    "files": 1
   },
   {
+   "step": 21,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_swahili_male",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "Swahili coast men's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.01 x 0.77 x 0.94 units, under 1200 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 53494,
+   "isError": false,
+   "out": "{\"generationName\":\"Swahili coast men's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.01 x 0.77 x 0.94 units, under 1200 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-ded4b0e6-e474-40ae-b248-87e1d6c888d8\"}\ntext",
+   "images": 0
+  },
+  {
    "step": 23,
-   "ctx": "Client",
-   "out": "NPC 5 Villager g=? role=nil age=adult parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.001984236529096961,-0.0017226934432983399,0.0011982324067503214],\"tex\":\"rbxassetid://103957933052926\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://117216336253023\",\"size\":[1.396080732345581,0.7722383141517639,1.391008734703064]}],\"orig\":[1.010323405265808,0.7722192406654358,0.939284086227417],\"key\":\"People/hair_swahili_male\",\"size\":[1.3960810899734498,0.7722192406654358,1.3909741640090943]}\ntext"
   },
   {
    "step": 25,
-   "capture": "resident-05",
+   "capture": "robloxai_hair_swahili_male",
    "files": 1
   },
   {
    "step": 26,
-   "ctx": "Client",
-   "out": "NPC 6 Villager g=? role=nil age=adult parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_wafrica_female",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "West African women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.01 x 0.78 x 0.93 units, under 3300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 43827,
+   "isError": false,
+   "out": "{\"generationName\":\"West African women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.01 x 0.78 x 0.93 units, under 3300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-b1cd71a2-aa13-4be3-9dc7-010d6d8880c1\"}\ntext",
+   "images": 0
   },
   {
    "step": 28,
-   "capture": "resident-06",
-   "files": 1
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0012629524571821094,-0.0014379620552062989,0.0009999626781791449],\"tex\":\"rbxassetid://140605562439242\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://124304259786410\",\"size\":[0.8861656188964844,0.7814726233482361,0.6424164772033691]}],\"orig\":[1.0134599208831788,0.7814470529556274,0.931865394115448],\"key\":\"People/hair_wafrica_female\",\"size\":[0.8861656188964844,0.7814469933509827,0.642387330532074]}\ntext"
   },
   {
-   "step": 29,
-   "ctx": "Client",
-   "out": "NPC 7 Villager g=? role=nil age=elder parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
-  },
-  {
-   "step": 31,
-   "capture": "resident-07",
-   "files": 1
-  },
-  {
-   "step": 32,
-   "ctx": "Client",
-   "out": "NPC 8 Villager g=? role=nil age=elder parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
-  },
-  {
-   "step": 34,
-   "capture": "resident-08",
-   "files": 1
-  },
-  {
-   "step": 35,
-   "ctx": "Client",
-   "out": "NPC 9 none (total 60)\ntext"
-  },
-  {
-   "step": 37,
-   "capture": "resident-09",
-   "files": 1
-  },
-  {
-   "step": 38,
-   "ctx": "Client",
-   "out": "NPC 10 none (total 60)\ntext"
-  },
-  {
-   "step": 40,
-   "capture": "resident-10",
+   "step": 30,
+   "capture": "robloxai_hair_wafrica_female",
    "files": 1
   }
  ],
@@ -143,489 +146,174 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35010
+   "elapsedMs": 20011
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 12364
+   "type": "mcp_tool",
+   "elapsedMs": 48471
   },
   {
    "step": 2,
-   "type": "luau",
-   "elapsedMs": 30977
+   "type": "wait",
+   "elapsedMs": 2007
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 14004
+   "type": "luau",
+   "elapsedMs": 443
   },
   {
    "step": 4,
-   "type": "luau",
-   "elapsedMs": 197
+   "type": "wait",
+   "elapsedMs": 6013
   },
   {
    "step": 5,
-   "type": "luau",
-   "elapsedMs": 1948
+   "type": "capture",
+   "elapsedMs": 443
   },
   {
    "step": 6,
-   "type": "wait",
-   "elapsedMs": 2507
+   "type": "mcp_tool",
+   "elapsedMs": 44175
   },
   {
    "step": 7,
-   "type": "luau",
-   "elapsedMs": 127
+   "type": "wait",
+   "elapsedMs": 2006
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 2113
+   "elapsedMs": 460
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 2501
+   "elapsedMs": 6007
   },
   {
    "step": 10,
-   "type": "luau",
-   "elapsedMs": 281
+   "type": "capture",
+   "elapsedMs": 414
   },
   {
    "step": 11,
-   "type": "luau",
-   "elapsedMs": 150
+   "type": "mcp_tool",
+   "elapsedMs": 36544
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 1513
+   "elapsedMs": 2013
   },
   {
    "step": 13,
-   "type": "capture",
-   "elapsedMs": 1443
+   "type": "luau",
+   "elapsedMs": 437
   },
   {
    "step": 14,
-   "type": "luau",
-   "elapsedMs": 195
+   "type": "wait",
+   "elapsedMs": 6002
   },
   {
    "step": 15,
-   "type": "wait",
-   "elapsedMs": 1515
+   "type": "capture",
+   "elapsedMs": 403
   },
   {
    "step": 16,
-   "type": "capture",
-   "elapsedMs": 1389
+   "type": "mcp_tool",
+   "elapsedMs": 47810
   },
   {
    "step": 17,
-   "type": "luau",
-   "elapsedMs": 180
+   "type": "wait",
+   "elapsedMs": 2003
   },
   {
    "step": 18,
-   "type": "wait",
-   "elapsedMs": 1509
+   "type": "luau",
+   "elapsedMs": 445
   },
   {
    "step": 19,
-   "type": "capture",
-   "elapsedMs": 1478
+   "type": "wait",
+   "elapsedMs": 6004
   },
   {
    "step": 20,
-   "type": "luau",
-   "elapsedMs": 379
+   "type": "capture",
+   "elapsedMs": 468
   },
   {
    "step": 21,
-   "type": "wait",
-   "elapsedMs": 1511
+   "type": "mcp_tool",
+   "elapsedMs": 53494
   },
   {
    "step": 22,
-   "type": "capture",
-   "elapsedMs": 1900
+   "type": "wait",
+   "elapsedMs": 2001
   },
   {
    "step": 23,
    "type": "luau",
-   "elapsedMs": 305
+   "elapsedMs": 467
   },
   {
    "step": 24,
    "type": "wait",
-   "elapsedMs": 1502
+   "elapsedMs": 6001
   },
   {
    "step": 25,
    "type": "capture",
-   "elapsedMs": 1327
+   "elapsedMs": 486
   },
   {
    "step": 26,
-   "type": "luau",
-   "elapsedMs": 154
+   "type": "mcp_tool",
+   "elapsedMs": 43827
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 1515
+   "elapsedMs": 2004
   },
   {
    "step": 28,
-   "type": "capture",
-   "elapsedMs": 891
+   "type": "luau",
+   "elapsedMs": 462
   },
   {
    "step": 29,
-   "type": "luau",
-   "elapsedMs": 161
+   "type": "wait",
+   "elapsedMs": 6006
   },
   {
    "step": 30,
-   "type": "wait",
-   "elapsedMs": 1509
-  },
-  {
-   "step": 31,
    "type": "capture",
-   "elapsedMs": 1617
-  },
-  {
-   "step": 32,
-   "type": "luau",
-   "elapsedMs": 157
-  },
-  {
-   "step": 33,
-   "type": "wait",
-   "elapsedMs": 1516
-  },
-  {
-   "step": 34,
-   "type": "capture",
-   "elapsedMs": 2108
-  },
-  {
-   "step": 35,
-   "type": "luau",
-   "elapsedMs": 193
-  },
-  {
-   "step": 36,
-   "type": "wait",
-   "elapsedMs": 1504
-  },
-  {
-   "step": 37,
-   "type": "capture",
-   "elapsedMs": 1908
-  },
-  {
-   "step": 38,
-   "type": "luau",
-   "elapsedMs": 170
-  },
-  {
-   "step": 39,
-   "type": "wait",
-   "elapsedMs": 1504
-  },
-  {
-   "step": 40,
-   "type": "capture",
-   "elapsedMs": 2094
+   "elapsedMs": 399
   }
  ],
  "consoleCapture": {
-  "captured": true,
-  "errorCount": 0,
-  "warningCount": 0,
-  "errors": []
+  "captured": false
  },
  "summary": {
-  "plannedSteps": 41,
-  "completedSteps": 41,
+  "plannedSteps": 31,
+  "completedSteps": 31,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 10,
-  "capturedFrames": 10,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
   "abortedEarly": false
  },
  "video": {
-  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-2936",
-  "sourceRevision": "ca18120d68f911ab1a22f1138ade7b52d5e4a2ad",
-  "startedAt": "2026-12-23T19:01:28.106Z",
-  "endedAt": "2026-12-23T19:03:44.169Z",
-  "durationSeconds": 135.85,
-  "width": 1280,
-  "height": 680,
-  "codec": "h264",
-  "frameRate": "4160/209",
-  "bytes": 9178418,
-  "sha256": "849b22e5b3d8eef9d0030f2ad816c96546ac8b8e69234384e8ddc426e5b372cc",
-  "file": "studio-review.mp4",
-  "markers": [
-   {
-    "step": 0,
-    "type": "wait",
-    "name": "",
-    "seconds": 0.732
-   },
-   {
-    "step": 1,
-    "type": "luau",
-    "name": "",
-    "seconds": 35.742
-   },
-   {
-    "step": 2,
-    "type": "luau",
-    "name": "",
-    "seconds": 48.106
-   },
-   {
-    "step": 3,
-    "type": "wait",
-    "name": "",
-    "seconds": 79.083
-   },
-   {
-    "step": 4,
-    "type": "luau",
-    "name": "",
-    "seconds": 93.087
-   },
-   {
-    "step": 5,
-    "type": "luau",
-    "name": "",
-    "seconds": 93.284
-   },
-   {
-    "step": 6,
-    "type": "wait",
-    "name": "",
-    "seconds": 95.232
-   },
-   {
-    "step": 7,
-    "type": "luau",
-    "name": "",
-    "seconds": 97.739
-   },
-   {
-    "step": 8,
-    "type": "luau",
-    "name": "",
-    "seconds": 97.869
-   },
-   {
-    "step": 9,
-    "type": "wait",
-    "name": "",
-    "seconds": 99.982
-   },
-   {
-    "step": 10,
-    "type": "luau",
-    "name": "",
-    "seconds": 102.483
-   },
-   {
-    "step": 11,
-    "type": "luau",
-    "name": "",
-    "seconds": 102.764
-   },
-   {
-    "step": 12,
-    "type": "wait",
-    "name": "",
-    "seconds": 102.914
-   },
-   {
-    "step": 13,
-    "type": "capture",
-    "name": "resident-01",
-    "seconds": 104.427
-   },
-   {
-    "step": 14,
-    "type": "luau",
-    "name": "",
-    "seconds": 105.87
-   },
-   {
-    "step": 15,
-    "type": "wait",
-    "name": "",
-    "seconds": 106.065
-   },
-   {
-    "step": 16,
-    "type": "capture",
-    "name": "resident-02",
-    "seconds": 107.58
-   },
-   {
-    "step": 17,
-    "type": "luau",
-    "name": "",
-    "seconds": 108.969
-   },
-   {
-    "step": 18,
-    "type": "wait",
-    "name": "",
-    "seconds": 109.149
-   },
-   {
-    "step": 19,
-    "type": "capture",
-    "name": "resident-03",
-    "seconds": 110.658
-   },
-   {
-    "step": 20,
-    "type": "luau",
-    "name": "",
-    "seconds": 112.136
-   },
-   {
-    "step": 21,
-    "type": "wait",
-    "name": "",
-    "seconds": 112.516
-   },
-   {
-    "step": 22,
-    "type": "capture",
-    "name": "resident-04",
-    "seconds": 114.027
-   },
-   {
-    "step": 23,
-    "type": "luau",
-    "name": "",
-    "seconds": 115.927
-   },
-   {
-    "step": 24,
-    "type": "wait",
-    "name": "",
-    "seconds": 116.232
-   },
-   {
-    "step": 25,
-    "type": "capture",
-    "name": "resident-05",
-    "seconds": 117.734
-   },
-   {
-    "step": 26,
-    "type": "luau",
-    "name": "",
-    "seconds": 119.061
-   },
-   {
-    "step": 27,
-    "type": "wait",
-    "name": "",
-    "seconds": 119.215
-   },
-   {
-    "step": 28,
-    "type": "capture",
-    "name": "resident-06",
-    "seconds": 120.73
-   },
-   {
-    "step": 29,
-    "type": "luau",
-    "name": "",
-    "seconds": 121.621
-   },
-   {
-    "step": 30,
-    "type": "wait",
-    "name": "",
-    "seconds": 121.782
-   },
-   {
-    "step": 31,
-    "type": "capture",
-    "name": "resident-07",
-    "seconds": 123.291
-   },
-   {
-    "step": 32,
-    "type": "luau",
-    "name": "",
-    "seconds": 124.908
-   },
-   {
-    "step": 33,
-    "type": "wait",
-    "name": "",
-    "seconds": 125.065
-   },
-   {
-    "step": 34,
-    "type": "capture",
-    "name": "resident-08",
-    "seconds": 126.581
-   },
-   {
-    "step": 35,
-    "type": "luau",
-    "name": "",
-    "seconds": 128.689
-   },
-   {
-    "step": 36,
-    "type": "wait",
-    "name": "",
-    "seconds": 128.882
-   },
-   {
-    "step": 37,
-    "type": "capture",
-    "name": "resident-09",
-    "seconds": 130.386
-   },
-   {
-    "step": 38,
-    "type": "luau",
-    "name": "",
-    "seconds": 132.294
-   },
-   {
-    "step": 39,
-    "type": "wait",
-    "name": "",
-    "seconds": 132.464
-   },
-   {
-    "step": 40,
-    "type": "capture",
-    "name": "resident-10",
-    "seconds": 133.968
-   }
-  ],
-  "backend": "studio-window-only",
-  "semanticReviewPassed": false
+  "status": "NOT_RECORDED"
  },
  "assetDemandObservations": [],
  "compositeErrors": {
