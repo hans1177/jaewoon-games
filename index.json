@@ -2,23 +2,23 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51404344055",
+    "runId": "51407248692",
     "kind": "studio",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
     "portBatch": null,
-    "at": "2026-12-23T18:19:22.392Z",
-    "sourceRevision": "49805b892987f6a640be849b7b416270a7a18654",
+    "at": "2026-12-23T18:35:27.765Z",
+    "sourceRevision": "02a22835184f01bf72f5d8235d39c662b93e2282",
     "captureArtifact": {
-      "name": "studio-frames-51404344055",
+      "name": "studio-frames-51407248692",
       "retentionDays": 1,
-      "runId": "51404344055"
+      "runId": "51407248692"
     },
     "result": "PASS",
     "frames": 10,
     "changedFrames": 10,
     "summary": {
-      "plannedSteps": 34,
-      "completedSteps": 34,
+      "plannedSteps": 41,
+      "completedSteps": 41,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
@@ -26,10 +26,37 @@
       "capturedFrames": 10,
       "abortedEarly": false
     },
-    "path": "runs/51404344055"
+    "path": "runs/51407248692"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51407248692",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
+      "portBatch": null,
+      "at": "2026-12-23T18:35:27.765Z",
+      "sourceRevision": "02a22835184f01bf72f5d8235d39c662b93e2282",
+      "captureArtifact": {
+        "name": "studio-frames-51407248692",
+        "retentionDays": 1,
+        "runId": "51407248692"
+      },
+      "result": "PASS",
+      "frames": 10,
+      "changedFrames": 10,
+      "summary": {
+        "plannedSteps": 41,
+        "completedSteps": 41,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 10,
+        "capturedFrames": 10,
+        "abortedEarly": false
+      },
+      "path": "runs/51407248692"
+    },
     {
       "runId": "51404344055",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51402341478"
-    },
-    {
-      "runId": "51400267823",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
-      "portBatch": null,
-      "at": "2026-12-23T18:05:18.643Z",
-      "sourceRevision": "01379caa1222f65d70b8902674734ec02e839f6e",
-      "captureArtifact": {
-        "name": "studio-frames-51400267823",
-        "retentionDays": 1,
-        "runId": "51400267823"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 15,
-        "completedSteps": 15,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/51400267823"
     },
     {
       "runId": "50194232188",

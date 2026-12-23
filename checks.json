@@ -1,24 +1,24 @@
 {
-  "runId": "51404344055",
+  "runId": "51407248692",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
-  "scriptSha256": "a49103538341b53faf42db6b2a4bb5d28e9952f736c19c59ce52f1274aed8b25",
+  "scriptSha256": "a3032be6012ecd6b3636365c2adbcfecf010d55518fb678299876d3f2e039938",
   "portBatch": null,
-  "sourceRevision": "49805b892987f6a640be849b7b416270a7a18654",
+  "sourceRevision": "02a22835184f01bf72f5d8235d39c662b93e2282",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51404344055",
+    "name": "studio-frames-51407248692",
     "retentionDays": 1,
-    "runId": "51404344055"
+    "runId": "51407248692"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "c06a0fa37294b30372a81b037d96f9a0c28da566",
+  "mainShaAtArchive": "02a22835184f01bf72f5d8235d39c662b93e2282",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 34,
-    "completedSteps": 34,
+    "plannedSteps": 41,
+    "completedSteps": 41,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "49805b892987f6a640be849b7b416270a7a18654",
+    "sourceRevision": "02a22835184f01bf72f5d8235d39c662b93e2282",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -427,19 +427,17 @@
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "resident-01",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "resident-01-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 7,
@@ -450,19 +448,17 @@
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "resident-02",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "resident-02-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 10,
@@ -473,13 +469,66 @@
     },
     {
       "step": 11,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "capture",
+      "name": "resident-01",
+      "status": "PASS",
+      "screenshots": [
+        "resident-01-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "resident-02",
+      "status": "PASS",
+      "screenshots": [
+        "resident-02-0.jpg"
+      ]
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
       "type": "capture",
       "name": "resident-03",
       "status": "PASS",
@@ -488,21 +537,21 @@
       ]
     },
     {
-      "step": 13,
+      "step": 20,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 14,
+      "step": 21,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
+      "step": 22,
       "type": "capture",
       "name": "resident-04",
       "status": "PASS",
@@ -511,21 +560,21 @@
       ]
     },
     {
-      "step": 16,
+      "step": 23,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 17,
+      "step": 24,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 18,
+      "step": 25,
       "type": "capture",
       "name": "resident-05",
       "status": "PASS",
@@ -534,21 +583,21 @@
       ]
     },
     {
-      "step": 19,
+      "step": 26,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 20,
+      "step": 27,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 21,
+      "step": 28,
       "type": "capture",
       "name": "resident-06",
       "status": "PASS",
@@ -557,21 +606,21 @@
       ]
     },
     {
-      "step": 22,
+      "step": 29,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 23,
+      "step": 30,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 24,
+      "step": 31,
       "type": "capture",
       "name": "resident-07",
       "status": "PASS",
@@ -580,21 +629,21 @@
       ]
     },
     {
-      "step": 25,
+      "step": 32,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 26,
+      "step": 33,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 27,
+      "step": 34,
       "type": "capture",
       "name": "resident-08",
       "status": "PASS",
@@ -603,21 +652,21 @@
       ]
     },
     {
-      "step": 28,
+      "step": 35,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 29,
+      "step": 36,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 30,
+      "step": 37,
       "type": "capture",
       "name": "resident-09",
       "status": "PASS",
@@ -626,21 +675,21 @@
       ]
     },
     {
-      "step": 31,
+      "step": 38,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 32,
+      "step": 39,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 33,
+      "step": 40,
       "type": "capture",
       "name": "resident-10",
       "status": "PASS",
@@ -652,183 +701,183 @@
   "screenshotComparison": [
     {
       "name": "resident-01-0.jpg",
-      "sha256": "cd07a06ddc8fb406a42d8c416eed9ffc81ace884e6eeb5f2d66f16c7e05dd83f",
+      "sha256": "94c93cdc794de14e7f26850bbeb3161d86b3543437408bfe9df7be2b239c7ef6",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-01-0.jpg",
-        "sha256": "63ce27f84474f26a4a546dd4675e09a5ef530713dbfa73c4dc4a3ba2ebb381c4",
+        "sha256": "cd07a06ddc8fb406a42d8c416eed9ffc81ace884e6eeb5f2d66f16c7e05dd83f",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-02-0.jpg",
-      "sha256": "485a0819bf3433d9197f61738375f58e400d789afb28f1b202c90881621f0cb2",
+      "sha256": "9f479f6c5faf07c39e528329f79e8eec9c33dbce34a7b19c83140b86bad75ad5",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-02-0.jpg",
-        "sha256": "eb2422b00ea8dcf7694bbfe1117081ff37ccc4d0bb4aaad33b8f0acda2362698",
+        "sha256": "485a0819bf3433d9197f61738375f58e400d789afb28f1b202c90881621f0cb2",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-03-0.jpg",
-      "sha256": "81426e6f009d799e4d22f3f603ffdca22d07749dc4d200c7f9f74559e4cb8a01",
+      "sha256": "39fe9606d605f4fc1d46db189651ef463c3ae559bd07b186c9ed84133ddb4e42",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-03-0.jpg",
-        "sha256": "3fd43c5720d4ebf5c368a00f943fecb96fe1fbf1acf1014ef458002a6f2b06c0",
+        "sha256": "81426e6f009d799e4d22f3f603ffdca22d07749dc4d200c7f9f74559e4cb8a01",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-04-0.jpg",
-      "sha256": "ec3e2e71354dbed5408ae446bf1c6db5424f10b7c751b0f93496d4b1e8709185",
+      "sha256": "c54fbaf8ddbcafad7ddd9e245f94d9df603241f792e70c417cabd76f022d7ae8",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-04-0.jpg",
-        "sha256": "d7fead3d91b5c2322ff23a382c577b8d5cdda79a6aaa47046bdc668cb0a93080",
+        "sha256": "ec3e2e71354dbed5408ae446bf1c6db5424f10b7c751b0f93496d4b1e8709185",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-05-0.jpg",
-      "sha256": "f80bfd65fbf06b85054f62da3bab59aa76fa7266145f87ae157cc35692629af6",
+      "sha256": "29468868e73ad3c07fb700e2069832c917ad50e04532077b5d40a138f0c5bff9",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-05-0.jpg",
-        "sha256": "64c6c66a4d51ae2b01858125ee47933d995f1851491108adcf305130b8bd73ab",
+        "sha256": "f80bfd65fbf06b85054f62da3bab59aa76fa7266145f87ae157cc35692629af6",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-06-0.jpg",
-      "sha256": "0ea2191965967dce10921f607e65b26234bf0790a75356e39f19339aad379a6d",
+      "sha256": "1a985afee77cdf2080bdd86748eb9c2bfe47e2a2a3892668935a9f50c883c05f",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-06-0.jpg",
-        "sha256": "4e1837bd5af4a5acd05cfb63cb20bf2259def2e16bfe519515b5f24e9e8da568",
+        "sha256": "0ea2191965967dce10921f607e65b26234bf0790a75356e39f19339aad379a6d",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-07-0.jpg",
-      "sha256": "7e1236b3f9eb849df91ff7f6e2ce89b2a2c693a30fb84f44608a473b5fd0c123",
+      "sha256": "99581011a472b9d07ee342dbfcf1b92c28d5f732595d9ec55beedb57ac6f9150",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-07-0.jpg",
-        "sha256": "2db7beb1e2ba4e76933aedbb2a50a5b7a166c27cd38301fb9879653a5c27ec3b",
+        "sha256": "7e1236b3f9eb849df91ff7f6e2ce89b2a2c693a30fb84f44608a473b5fd0c123",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-08-0.jpg",
-      "sha256": "1b3a3215298d5206e101eda6c2d4e2b80dfc8b0a0bfb40eeff855250e48f5aab",
+      "sha256": "7419ed0a6122a5b8237f524f587b81c7d41418da54ea1f9ae7684390ad9eed61",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-08-0.jpg",
-        "sha256": "cb4c5d1ecc98c35ebbc8318d917001814aafbbdfa1ac53336f1feba9cc3945bf",
+        "sha256": "1b3a3215298d5206e101eda6c2d4e2b80dfc8b0a0bfb40eeff855250e48f5aab",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-09-0.jpg",
-      "sha256": "5ebd798149a0c61b12bc1fa9502af28d783dd0afe5d171a45d5beeedfb3676d2",
+      "sha256": "ffa5fc9fd177f7f608602b3d242d83143a63fd957fa16fae9992e47842955d79",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-09-0.jpg",
-        "sha256": "d3e3c13d7da1d3f05a98ad05fc35c647f3a0953eb12402c2098c845dcd9c1928",
+        "sha256": "5ebd798149a0c61b12bc1fa9502af28d783dd0afe5d171a45d5beeedfb3676d2",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     },
     {
       "name": "resident-10-0.jpg",
-      "sha256": "50e3b1cfbbc622cf8de2e5064b21e37ba2d0ebec48c73ebfb3c32e87f8a18273",
+      "sha256": "653fe6746306b6fd6f53546aac67e795a54e6c37cb7e18ae6f45991d225957ce",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51400263579",
+        "runId": "51404344055",
         "name": "resident-10-0.jpg",
-        "sha256": "cc7a30ce3e393864a71ac428ba115d31a24ac81b686959450cdc3dd227c71269",
+        "sha256": "50e3b1cfbbc622cf8de2e5064b21e37ba2d0ebec48c73ebfb3c32e87f8a18273",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400263579"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51404344055"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
     }
   ],
   "screenshotFrameAudit": {
@@ -840,70 +889,70 @@
     "images": [
       {
         "name": "resident-01-0.jpg",
-        "bytes": 385727,
+        "bytes": 338565,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-02-0.jpg",
-        "bytes": 386149,
+        "bytes": 457745,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-03-0.jpg",
-        "bytes": 381989,
+        "bytes": 293448,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-04-0.jpg",
-        "bytes": 387830,
+        "bytes": 223121,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-05-0.jpg",
-        "bytes": 386713,
+        "bytes": 317324,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-06-0.jpg",
-        "bytes": 385367,
+        "bytes": 381273,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-07-0.jpg",
-        "bytes": 378797,
+        "bytes": 301834,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-08-0.jpg",
-        "bytes": 371227,
+        "bytes": 465900,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-09-0.jpg",
-        "bytes": 380996,
+        "bytes": 465065,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-10-0.jpg",
-        "bytes": 388307,
+        "bytes": 474026,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -912,5 +961,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51400263579"
+  "previousRunId": "51404344055"
 }
