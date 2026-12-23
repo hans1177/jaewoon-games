@@ -1,0 +1,764 @@
+{
+ "sourceRevision": "cb90896181c8d28877f5a1e597ea1aff7a52cbc7",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_FAIL | POSE: outside rig bounds joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=122527791720580 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "IMAGE_PROBE Portraits/hero_japan_v2_02=90741612400005:loaded=true:Enum.AssetFetchStatus.Success | Portraits/hero_korea_v2_01=99169454328618:loaded=true:Enum.AssetFetchStatus.Success | Portraits/hero_england_v2_04=73442767663891:loaded=true:Enum.AssetFetchStatus.Success | CardArt/ui_facility_icons=105124920264742:loaded=false:Enum.AssetFetchStatus.Failure | CardArt/event_chart_world=130672433137412:loaded=false:Enum.AssetFetchStatus.Failure | Menu/title_logo=nil:loaded=false:nil\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "WARDROBE_CAPTAIN hair=1 hat=1 face=nil headMesh=rbxassetid://76800810313592 | Head[MeshPart 1.18x1.29x1.13 tr=0] ; LeftFoot[MeshPart 0.79x0.26x1.27 tr=0] ; LeftHand[MeshPart 0.75x0.85x0.92 tr=0] ; LeftLowerArm[MeshPart 0.97x0.97x1.05 tr=0] ; LeftLowerLeg[MeshPart 0.81x1.1x1.11 tr=0] ; LeftUpperArm[MeshPart 0.97x0.97x1.05 tr=0] ; LeftUpperLeg[MeshPart 0.81x1.33x1.11 tr=0] ; LowerTorso[MeshPart 1.68x0.35x1.33 tr=0] ; RightFoot[MeshPart 0.79x0.26x1.27 tr=0] ; RightHand[MeshPart 0.75x0.85x0.92 tr=0] ; RightLowerArm[MeshPart 0.97x0.97x1.05 tr=0] ; RightLowerLeg[MeshPart 0.81x1.1x1.11 tr=0] ; RightUpperArm[MeshPart 0.97x0.97x1.05 tr=0] ; RightUpperLeg[MeshPart 0.81x1.33x1.11 tr=0] ; UpperTorso[MeshPart 1.85x1.79x1.42 tr=0] ; HumanoidRootPart[Part 2x2x1 tr=1] ; CaptainOutfit{Model parts=10} ; CaptainHair{Model parts=3} ; CaptainRightShoe{Model parts=4} ; CaptainHat{Model parts=1} ; CaptainAccessory{Model parts=2} ; CaptainLeftShoe{Model parts=4}\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "WARDROBE_RESIDENTS n=84 | #1 Villager cul=japan g=female prof=Rogue/japan hair=7 hat=0 garments=1 [female_peasant_body_UpperTorso,hair_side_braid_Head,female_peasant_legs_UpperTorso,captain_source_captain_japan_shoe_left_LeftLowerLeg,captain_source_captain_japan_shoe_right_RightLowerLeg,outfit_japan_vest_female_UpperTorso] || #2 Villager cul=japan g=female prof=Knight/japan hair=6 hat=0 garments=1 [female_peasant_body_UpperTorso,hair_buns_Head,female_peasant_legs_UpperTorso,captain_source_captain_japan_shoe_left_LeftLowerLeg,captain_source_captain_japan_shoe_right_RightLowerLeg,outfit_japan_vest_female_UpperTorso] || #3 Villager cul=japan g=female prof=fisher/japan hair=6 hat=4 garments=3 [female_peasant_body_UpperTorso,hair_buns_Head,female_peasant_legs_UpperTorso,outfit_boot_LeftLowerLeg,outfit_boot_RightLowerLeg,acc_japan_kasa_Head,outfit_japan_vest_female_UpperTorso] || #4 Villager cul=japan g=female prof=guard/japan hair=6 hat=0 garments=3 [female_peasant_body_UpperTorso,hair_low_bun_Head,female_peasant_legs_UpperTorso,outfit_boot_LeftLowerLeg,outfit_boot_RightLowerLeg,outfit_japan_vest_female_UpperTorso] || #5 Villager cul=japan g=male prof=Rogue/japan hair=5 hat=0 garments=1 [male_peasant_body_UpperTorso,hair_japan_male_Head,male_peasant_legs_UpperTorso,captain_source_captain_japan_shoe_left_LeftLowerLeg,captain_source_captain_japan_shoe_right_RightLowerLeg,outfit_japan_vest_male_UpperTorso] || #6 Villager cul=japan g=female prof=laborer/japan hair=6 hat=4 garments=3 [female_peasant_body_UpperTorso,hair_buns_Head,female_peasant_legs_UpperTorso,outfit_boot_LeftLowerLeg,outfit_boot_RightLowerLeg,acc_japan_kasa_Head,outfit_japan_vest_female_UpperTorso] || #7 Villager cul=japan g=female prof=official/japan hair=6 hat=3 garments=1 [female_peasant_body_UpperTorso,hair_buns_Head,female_peasant_legs_UpperTorso,captain_source_captain_japan_shoe_left_LeftLowerLeg,captain_source_captain_japan_shoe_right_RightLowerLeg,outfit_japan_vest_female_UpperTorso] || #8 Villager cul=japan g=female prof=fish/japan hair=6 hat=3 garments=1 [female_peasant_body_UpperTorso,hair_low_bun_Head,female_peasant_legs_UpperTorso,captain_source_captain_japan_shoe_left_LeftLowerLeg,captain_source_captain_japan_shoe_right_RightLowerLeg,outfit_japan_vest_female_UpperTorso] || #9 Villager cul=japan g=female prof=talk/japan hair=6 hat=3 garments=1 [female_peasant_body_UpperTorso,hair_buns_Head,female_peasant_legs_UpperTorso,captain_source_captain_japan_shoe_left_LeftLowerLeg,captain_source_captain_japan_shoe_right_RightLowerLeg,outfit_japan_vest_female_UpperTorso] || #10 Villager cul=japan g=female prof=talk/japan hair=6 hat=3 garments=1 [female_peasant_body_UpperTorso,hair_low_bun_Head,female_peasant_legs_UpperTorso,captain_source_captain_japan_shoe_left_LeftLowerLeg,captain_source_captain_japan_shoe_right_RightLowerLeg,outfit_japan_vest_female_UpperTorso]\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=true POSE dist=10 turn=0\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "japan-captain",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "CLOSE Villager\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "japan-resident",
+   "files": 1
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:04\ntext"
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Custom followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:korea:04 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_FAIL | POSE: outside rig bounds joints=52 common=male desired=hv2:korea:04 oKey=captain_source_joseon_m oId=78314310193844 oPortrait=hv2:korea:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "WARDROBE_CAPTAIN hair=1 hat=2 face=nil headMesh=rbxassetid://76800810313592 | Head[MeshPart 1.18x1.29x1.13 tr=0] ; LeftFoot[MeshPart 0.79x0.26x1.27 tr=0] ; LeftHand[MeshPart 0.75x0.85x0.92 tr=0] ; LeftLowerArm[MeshPart 0.97x0.97x1.05 tr=0] ; LeftLowerLeg[MeshPart 0.81x1.1x1.11 tr=0] ; LeftUpperArm[MeshPart 0.97x0.97x1.05 tr=0] ; LeftUpperLeg[MeshPart 0.81x1.33x1.11 tr=0] ; LowerTorso[MeshPart 1.68x0.35x1.33 tr=0] ; RightFoot[MeshPart 0.79x0.26x1.27 tr=0] ; RightHand[MeshPart 0.75x0.85x0.92 tr=0] ; RightLowerArm[MeshPart 0.97x0.97x1.05 tr=0] ; RightLowerLeg[MeshPart 0.81x1.1x1.11 tr=0] ; RightUpperArm[MeshPart 0.97x0.97x1.05 tr=0] ; RightUpperLeg[MeshPart 0.81x1.33x1.11 tr=0] ; UpperTorso[MeshPart 1.85x1.79x1.42 tr=0] ; HumanoidRootPart[Part 2x2x1 tr=1] ; CaptainOutfit{Model parts=12} ; CaptainHair{Model parts=3} ; CaptainRightShoe{Model parts=4} ; CaptainHat{Model parts=2} ; CaptainAccessory{Model parts=2} ; CaptainLeftShoe{Model parts=4} ; R15Asset_male_peasant_body_UpperTorso{Model parts=1} ; R15Asset_captain_source_captain_spain_hat_Head{Model parts=2} ; R15Asset_male_peasant_legs_UpperTorso{Model parts=1} ; R15Asset_outfit_boot_LeftLowerLeg{Model parts=3} ; R15Asset_outfit_boot_RightLowerLeg{Model parts=3}\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "WARDROBE_RESIDENTS n=84 | #1 Villager cul=korea g=male prof=sailor/korea hair=6 hat=1 garments=3 [outfit_korea_vest_male_UpperTorso,male_peasant_body_UpperTorso,hair_korea_male_Head,male_peasant_legs_UpperTorso,outfit_boot_LeftLowerLeg,outfit_boot_RightLowerLeg,acc_korea_sakkat_Head] || #2 Villager cul=korea g=male prof=Rogue/korea hair=5 hat=0 garments=1 [outfit_korea_vest_male_UpperTorso,male_peasant_body_UpperTorso,hair_korea_male_Head,male_peasant_legs_UpperTorso,captain_source_captain_korea_shoe_left_LeftLowerLeg,captain_source_captain_korea_shoe_right_RightLowerLeg] || #3 Villager cul=korea g=female prof=Rogue/korea hair=7 hat=0 garments=1 [outfit_korea_vest_female_UpperTorso,female_peasant_body_UpperTorso,hair_korea_female_Head,female_peasant_legs_UpperTorso,captain_source_captain_korea_shoe_left_LeftLowerLeg,captain_source_captain_korea_shoe_right_RightLowerLeg] || #4 Villager cul=korea g=female prof=guard/korea hair=6 hat=0 garments=3 [outfit_korea_vest_female_UpperTorso,female_peasant_body_UpperTorso,hair_korea_female_Head,female_peasant_legs_UpperTorso,outfit_boot_LeftLowerLeg,outfit_boot_RightLowerLeg] || #5 Villager cul=korea g=male prof=merchant/korea hair=7 hat=1 garments=1 [outfit_korea_vest_male_UpperTorso,male_peasant_body_UpperTorso,hair_korea_male_Head,male_peasant_legs_UpperTorso,captain_source_captain_korea_shoe_left_LeftLowerLeg,captain_source_captain_korea_shoe_right_RightLowerLeg,acc_korea_gat_Head,cc0_pouch_LowerTorso,hair_beard_long_Head] || #6 Villager cul=korea g=female prof=fish/korea hair=6 hat=0 garments=1 [outfit_korea_vest_female_UpperTorso,female_peasant_body_UpperTorso,hair_korea_female_Head,female_peasant_legs_UpperTorso,captain_source_captain_korea_shoe_left_LeftLowerLeg,captain_source_captain_korea_shoe_right_RightLowerLeg] || #7 Villager cul=korea g=female prof=talk/korea hair=6 hat=0 garments=1 [outfit_korea_vest_female_UpperTorso,female_peasant_body_UpperTorso,hair_korea_female_Head,female_peasant_legs_UpperTorso,captain_source_captain_korea_shoe_left_LeftLowerLeg,captain_source_captain_korea_shoe_right_RightLowerLeg] || #8 Villager cul=korea g=male prof=talk/korea hair=7 hat=0 garments=1 [outfit_korea_vest_male_UpperTorso,male_peasant_body_UpperTorso,hair_korea_male_Head,male_peasant_legs_UpperTorso,captain_source_captain_korea_shoe_left_LeftLowerLeg,captain_source_captain_korea_shoe_right_RightLowerLeg,hair_beard_long_Head] || #9 Villager cul=korea g=female prof=talk/korea hair=6 hat=0 garments=1 [outfit_korea_vest_female_UpperTorso,female_peasant_body_UpperTorso,hair_korea_female_Head,female_peasant_legs_UpperTorso,captain_source_captain_korea_shoe_left_LeftLowerLeg,captain_source_captain_korea_shoe_right_RightLowerLeg] || #10 Villager cul=korea g=female prof=docker/korea hair=6 hat=0 garments=1 [outfit_korea_vest_female_UpperTorso,female_peasant_body_UpperTorso,hair_korea_female_Head,female_peasant_legs_UpperTorso,cc0_satchel_LowerTorso]\ntext"
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=false POSE dist=10 turn=0\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "korea-captain",
+   "files": 1
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "CLOSE Villager\ntext"
+  },
+  {
+   "step": 32,
+   "capture": "korea-resident",
+   "files": 1
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "NEWGAME england ok=true nation=nil port=london\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(조수 윌이(가) 무료로 합류했다! 학자 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:england:04\ntext"
+  },
+  {
+   "step": 37,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Custom followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 40,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:england:04 wear=registered_game_mesh tone=4 painted=15 head=128,88,62 hand=128,88,62 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_FAIL | POSE: outside rig bounds joints=52 common=male desired=hv2:england:04 oKey=captain_source_england oId=86059953344256 oPortrait=hv2:england:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "WARDROBE_CAPTAIN hair=1 hat=2 face=nil headMesh=rbxassetid://76800810313592 | Head[MeshPart 1.18x1.29x1.13 tr=0] ; LeftFoot[MeshPart 0.79x0.26x1.27 tr=0] ; LeftHand[MeshPart 0.75x0.85x0.92 tr=0] ; LeftLowerArm[MeshPart 0.97x0.97x1.05 tr=0] ; LeftLowerLeg[MeshPart 0.81x1.1x1.11 tr=0] ; LeftUpperArm[MeshPart 0.97x0.97x1.05 tr=0] ; LeftUpperLeg[MeshPart 0.81x1.33x1.11 tr=0] ; LowerTorso[MeshPart 1.68x0.35x1.33 tr=0] ; RightFoot[MeshPart 0.79x0.26x1.27 tr=0] ; RightHand[MeshPart 0.75x0.85x0.92 tr=0] ; RightLowerArm[MeshPart 0.97x0.97x1.05 tr=0] ; RightLowerLeg[MeshPart 0.81x1.1x1.11 tr=0] ; RightUpperArm[MeshPart 0.97x0.97x1.05 tr=0] ; RightUpperLeg[MeshPart 0.81x1.33x1.11 tr=0] ; UpperTorso[MeshPart 1.85x1.79x1.42 tr=0] ; HumanoidRootPart[Part 2x2x1 tr=1] ; CaptainOutfit{Model parts=17} ; CaptainHair{Model parts=1} ; CaptainRightShoe{Model parts=3} ; CaptainHat{Model parts=2} ; CaptainAccessory{Model parts=2} ; CaptainLeftShoe{Model parts=3} ; R15Asset_male_peasant_body_UpperTorso{Model parts=1} ; R15Asset_captain_source_captain_spain_hat_Head{Model parts=2} ; R15Asset_male_peasant_legs_UpperTorso{Model parts=1} ; R15Asset_outfit_boot_LeftLowerLeg{Model parts=3} ; R15Asset_outfit_boot_RightLowerLeg{Model parts=3}\ntext"
+  },
+  {
+   "step": 42,
+   "ctx": "Client",
+   "out": "WARDROBE_RESIDENTS n=87 | #1 Villager cul=britain g=female prof=Rogue/england hair=7 hat=0 garments=4 [female_peasant_body_UpperTorso,hair_britain_female_Head,outfit_coat_UpperTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,female_peasant_legs_UpperTorso,captain_source_captain_england_shoe_left_LeftLowerLeg,captain_source_captain_england_shoe_right_RightLowerLeg] || #2 Villager cul=britain g=female prof=guard/england hair=7 hat=2 garments=6 [female_ranger_body_UpperTorso,female_ranger_acc_pauldrons_UpperTorso,hair_britain_female_Head,outfit_guard_UpperTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,outfit_boot_LeftLowerLeg,outfit_boot_RightLowerLeg,acc_feather_hat_Head,Relics_weapon-spear_RightHand] || #3 Villager cul=britain g=female prof=official/england hair=7 hat=3 garments=4 [female_peasant_body_UpperTorso,hair_britain_female_Head,outfit_coat_UpperTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,female_peasant_legs_UpperTorso,captain_source_captain_england_shoe_left_LeftLowerLeg,captain_source_captain_england_shoe_right_RightLowerLeg,acc_europe_bonnet_Head,cc0_necklace_2_UpperTorso,Relics_journal-closed_LeftHand] || #4 Villager cul=britain g=male prof=Rogue/england hair=6 hat=0 garments=4 [male_peasant_body_UpperTorso,hair_britain_male_Head,outfit_coat_UpperTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,male_peasant_legs_UpperTorso,captain_source_captain_england_shoe_left_LeftLowerLeg,captain_source_captain_england_shoe_right_RightLowerLeg] || #5 Villager cul=britain g=female prof=fish/england hair=7 hat=3 garments=4 [female_peasant_body_UpperTorso,hair_britain_female_Head,outfit_coat_UpperTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,female_peasant_legs_UpperTorso,captain_source_captain_england_shoe_left_LeftLowerLeg,captain_source_captain_england_shoe_right_RightLowerLeg,acc_europe_bonnet_Head] || #6 Villager cul=britain g=female prof=talk/england hair=7 hat=3 garments=4 [female_peasant_body_UpperTorso,hair_britain_female_Head,outfit_coat_UpperTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,female_peasant_legs_UpperTorso,captain_source_captain_england_shoe_left_LeftLowerLeg,captain_source_captain_england_shoe_right_RightLowerLeg,acc_europe_bonnet_Head] || #7 Villager cul=britain g=female prof=talk/england hair=5 hat=3 garments=4 [female_peasant_body_UpperTorso,hair_britain_female_Head,outfit_coat_UpperTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,female_peasant_legs_UpperTorso,captain_source_captain_england_shoe_left_LeftLowerLeg,captain_source_captain_england_shoe_right_RightLowerLeg,acc_europe_bonnet_Head] || #8 Villager cul=britain g=male prof=docker/england hair=5 hat=0 garments=4 [male_peasant_body_UpperTorso,hair_britain_male_Head,outfit_apron_LowerTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,male_peasant_legs_UpperTorso,cc0_satchel_LowerTorso,Relics_rope-bundle-b_LowerTorso] || #9 Villager cul=britain g=male prof=stoop/england hair=6 hat=2 garments=4 [male_peasant_body_UpperTorso,hair_britain_male_Head,outfit_coat_UpperTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,male_peasant_legs_UpperTorso,captain_source_captain_england_shoe_left_LeftLowerLeg,captain_source_captain_england_shoe_right_RightLowerLeg,hair_mustache_Head] || #10 Villager cul=britain g=male prof=docker/england hair=6 hat=0 garments=4 [male_peasant_body_UpperTorso,hair_britain_male_Head,outfit_apron_LowerTorso,outfit_belt_LowerTorso,outfit_cuff_LeftLowerArm,outfit_cuff_RightLowerArm,male_peasant_legs_UpperTorso,cc0_satchel_LowerTorso,Relics_rope-bundle-b_LowerTorso,hair_goatee_Head]\ntext"
+  },
+  {
+   "step": 43,
+   "ctx": "Client",
+   "out": "IN_FRAME ok forced=false POSE dist=10 turn=0\ntext"
+  },
+  {
+   "step": 45,
+   "capture": "england-captain",
+   "files": 1
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "CLOSE Villager\ntext"
+  },
+  {
+   "step": 48,
+   "capture": "england-resident",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35014
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 9463
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 22482
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 12010
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 2206
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3012
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 86
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 2133
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 3747
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 166
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 199
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 3753
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1871
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 206
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 1502
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 1473
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 35001
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 3789
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 7248
+  },
+  {
+   "step": 20,
+   "type": "wait",
+   "elapsedMs": 12002
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 1531
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 3003
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 2100
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 150
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 1220
+  },
+  {
+   "step": 28,
+   "type": "wait",
+   "elapsedMs": 1513
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 1671
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 146
+  },
+  {
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 32,
+   "type": "capture",
+   "elapsedMs": 1591
+  },
+  {
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 35016
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 3897
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 7440
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 12001
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 1866
+  },
+  {
+   "step": 38,
+   "type": "wait",
+   "elapsedMs": 3000
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 101
+  },
+  {
+   "step": 40,
+   "type": "luau",
+   "elapsedMs": 2218
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 98
+  },
+  {
+   "step": 42,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 43,
+   "type": "luau",
+   "elapsedMs": 1216
+  },
+  {
+   "step": 44,
+   "type": "wait",
+   "elapsedMs": 1501
+  },
+  {
+   "step": 45,
+   "type": "capture",
+   "elapsedMs": 1566
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 182
+  },
+  {
+   "step": 47,
+   "type": "wait",
+   "elapsedMs": 1514
+  },
+  {
+   "step": 48,
+   "type": "capture",
+   "elapsedMs": 1367
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 49,
+  "completedSteps": 49,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-21620",
+  "sourceRevision": "cb90896181c8d28877f5a1e597ea1aff7a52cbc7",
+  "startedAt": "2026-12-23T04:07:11.223Z",
+  "endedAt": "2026-12-23T04:11:19.289Z",
+  "durationSeconds": 247.55,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "97860/4951",
+  "bytes": 23294608,
+  "sha256": "1e79d87c18b0e55b3537f77408910a0af8c56b9505702014a80b6a789df4eaec",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 1.416
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.43
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 45.893
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 68.375
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 80.385
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 82.591
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 85.603
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 85.689
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.827
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.574
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.74
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.939
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 95.692
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "japan-captain",
+    "seconds": 97.197
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.068
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.274
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "japan-resident",
+    "seconds": 100.776
+   },
+   {
+    "step": 17,
+    "type": "wait",
+    "name": "",
+    "seconds": 102.249
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 137.25
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 141.039
+   },
+   {
+    "step": 20,
+    "type": "wait",
+    "name": "",
+    "seconds": 148.287
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 160.289
+   },
+   {
+    "step": 22,
+    "type": "wait",
+    "name": "",
+    "seconds": 161.82
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 164.823
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 164.904
+   },
+   {
+    "step": 25,
+    "type": "luau",
+    "name": "",
+    "seconds": 167.004
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 167.087
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 167.237
+   },
+   {
+    "step": 28,
+    "type": "wait",
+    "name": "",
+    "seconds": 168.457
+   },
+   {
+    "step": 29,
+    "type": "capture",
+    "name": "korea-captain",
+    "seconds": 169.97
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 171.641
+   },
+   {
+    "step": 31,
+    "type": "wait",
+    "name": "",
+    "seconds": 171.787
+   },
+   {
+    "step": 32,
+    "type": "capture",
+    "name": "korea-resident",
+    "seconds": 173.291
+   },
+   {
+    "step": 33,
+    "type": "wait",
+    "name": "",
+    "seconds": 174.882
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 209.898
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 213.795
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 221.235
+   },
+   {
+    "step": 37,
+    "type": "luau",
+    "name": "",
+    "seconds": 233.236
+   },
+   {
+    "step": 38,
+    "type": "wait",
+    "name": "",
+    "seconds": 235.102
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "",
+    "seconds": 238.102
+   },
+   {
+    "step": 40,
+    "type": "luau",
+    "name": "",
+    "seconds": 238.203
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 240.421
+   },
+   {
+    "step": 42,
+    "type": "luau",
+    "name": "",
+    "seconds": 240.519
+   },
+   {
+    "step": 43,
+    "type": "luau",
+    "name": "",
+    "seconds": 240.719
+   },
+   {
+    "step": 44,
+    "type": "wait",
+    "name": "",
+    "seconds": 241.935
+   },
+   {
+    "step": 45,
+    "type": "capture",
+    "name": "england-captain",
+    "seconds": 243.436
+   },
+   {
+    "step": 46,
+    "type": "luau",
+    "name": "",
+    "seconds": 245.002
+   },
+   {
+    "step": 47,
+    "type": "wait",
+    "name": "",
+    "seconds": 245.184
+   },
+   {
+    "step": 48,
+    "type": "capture",
+    "name": "england-resident",
+    "seconds": 246.698
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=london level=3 unique=140 sceneryExpected=nil sceneryFailed=nil missingLandmark=nil"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

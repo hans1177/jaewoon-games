@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51237585491",
+    "runId": "51243715707",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-11.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-audit.json",
     "portBatch": null,
-    "at": "2026-12-23T03:33:02.953Z",
-    "sourceRevision": "2f3cdf17e17fce809a43eb6060af1d3ca8b5be83",
+    "at": "2026-12-23T04:11:49.893Z",
+    "sourceRevision": "cb90896181c8d28877f5a1e597ea1aff7a52cbc7",
     "captureArtifact": {
-      "name": "studio-frames-51237585491",
+      "name": "studio-frames-51243715707",
       "retentionDays": 1,
-      "runId": "51237585491"
+      "runId": "51243715707"
     },
-    "result": "FAIL",
-    "frames": 0,
-    "changedFrames": 0,
+    "result": "PASS",
+    "frames": 6,
+    "changedFrames": 6,
     "summary": {
-      "plannedSteps": 13,
-      "completedSteps": 13,
+      "plannedSteps": 49,
+      "completedSteps": 49,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 0,
-      "capturedFrames": 0,
+      "plannedFrames": 6,
+      "capturedFrames": 6,
       "abortedEarly": false
     },
-    "path": "runs/51237585491"
+    "path": "runs/51243715707"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51243715707",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-audit.json",
+      "portBatch": null,
+      "at": "2026-12-23T04:11:49.893Z",
+      "sourceRevision": "cb90896181c8d28877f5a1e597ea1aff7a52cbc7",
+      "captureArtifact": {
+        "name": "studio-frames-51243715707",
+        "retentionDays": 1,
+        "runId": "51243715707"
+      },
+      "result": "PASS",
+      "frames": 6,
+      "changedFrames": 6,
+      "summary": {
+        "plannedSteps": 49,
+        "completedSteps": 49,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 6,
+        "abortedEarly": false
+      },
+      "path": "runs/51243715707"
+    },
     {
       "runId": "51237585491",
       "kind": "studio",
@@ -166,33 +193,6 @@
       "path": "runs/51232161211"
     },
     {
-      "runId": "51231006593",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-09.json",
-      "portBatch": null,
-      "at": "2026-12-23T02:51:45.847Z",
-      "sourceRevision": "716f2efcbb034a911cf467bbe91d3603824e930c",
-      "captureArtifact": {
-        "name": "studio-frames-51231006593",
-        "retentionDays": 1,
-        "runId": "51231006593"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 13,
-        "completedSteps": 13,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 0,
-        "capturedFrames": 0,
-        "abortedEarly": false
-      },
-      "path": "runs/51231006593"
-    },
-    {
       "runId": "50194232188",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -218,33 +218,6 @@
         "abortedEarly": true
       },
       "path": "runs/50194232188"
-    },
-    {
-      "runId": "49709476403",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-16T03:56:39.484Z",
-      "sourceRevision": "a0c075b0b1f9d395be703f4c754c4ceaa97e4d54",
-      "captureArtifact": {
-        "name": "studio-frames-49709476403",
-        "retentionDays": 1,
-        "runId": "49709476403"
-      },
-      "result": "FAIL",
-      "frames": 203,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 1304,
-        "completedSteps": 1304,
-        "plannedClicks": 15,
-        "successfulClicks": 14,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 184,
-        "abortedEarly": false
-      },
-      "path": "runs/49709476403"
     }
   ]
 }
