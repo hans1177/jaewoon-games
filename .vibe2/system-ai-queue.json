@@ -412968,29 +412968,49 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-4bfc40a3142f4e8926061cd7",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWiki.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
+        "roblox-games/mare-essentia/tools/knowledge_wiki_todo.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8f6f6accde48a269097680848d1c3dd90457ae84",
+        "qa-auto-source-head:7b57e967e5eaa5b156ddd455a95afddfb3727edd",
+        "qa-auto-source-blob:d929bec965258510d107e59054a0aee0ac37fb69:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWiki.luau",
+        "qa-auto-source-blob:8e3727ad2b52b271dbc2114f0b7bd8c24149e78b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
+        "qa-auto-source-blob:c2a57220cc75f94b35f0c94d7d8b500abafd1a3e:roblox-games/mare-essentia/tools/knowledge_wiki_todo.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49697749047",
-      "head": "682074f8100e9a09e7037555c3210ff47daf6925",
-      "createdAt": "2026-12-16T02:01:01.000Z"
-    },
-    {
-      "runId": "49699058562",
-      "head": "47f34a92406a32ef8372a50dfd450b43e73d0207",
-      "createdAt": "2026-12-16T02:09:57.000Z"
-    },
-    {
-      "runId": "49708004482",
-      "head": "7c1d569eb7a5c8d7723d9f5530c4ffd518314f91",
-      "createdAt": "2026-12-16T03:12:22.000Z"
-    },
-    {
-      "runId": "49708208458",
-      "head": "82e47480af519c05b5958cceb3c5c5ff6ee6c575",
-      "createdAt": "2026-12-16T03:13:47.000Z"
-    },
     {
       "runId": "49709843958",
       "head": "44ec98d9faa8ca906fa489846b3dbc28ca06644d",
@@ -414450,6 +414470,16 @@
       "runId": "51221952771",
       "head": "d467f1c248d9f548dfdbc08906fa3cc127e8b2f2",
       "createdAt": "2026-12-23T01:48:45.000Z"
+    },
+    {
+      "runId": "51229340516",
+      "head": "8f6f6accde48a269097680848d1c3dd90457ae84",
+      "createdAt": "2026-12-23T02:34:21.000Z"
+    },
+    {
+      "runId": "51230056481",
+      "head": "7b57e967e5eaa5b156ddd455a95afddfb3727edd",
+      "createdAt": "2026-12-23T02:38:49.000Z"
     }
   ],
   "updatedAt": "2026-12-23T02:34:04.119Z"
