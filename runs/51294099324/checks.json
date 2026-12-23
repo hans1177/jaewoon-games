@@ -1,29 +1,29 @@
 {
-  "runId": "51282061969",
+  "runId": "51294099324",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-10.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-10.json",
+  "scriptSha256": "bcdc7cffd0c13422197867251127ab1c9198bd60118f7d1a3d3b4b40173b858b",
   "portBatch": null,
-  "sourceRevision": "54c09cfeac5a68786dd8b5565465a1e1e54448a1",
+  "sourceRevision": "edd18b533d5928d417533bda302139633b4f878c",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51282061969",
+    "name": "studio-frames-51294099324",
     "retentionDays": 1,
-    "runId": "51282061969"
+    "runId": "51294099324"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "87ef581001d3c46c73d42925d4037a57bdd7b274",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "93dca69f7000e807b1de5d21c741558b831ac55f",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 20,
-    "completedSteps": 20,
+    "plannedSteps": 26,
+    "completedSteps": 26,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
-    "capturedFrames": 4,
+    "plannedFrames": 5,
+    "capturedFrames": 5,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "54c09cfeac5a68786dd8b5565465a1e1e54448a1",
+    "sourceRevision": "edd18b533d5928d417533bda302139633b4f878c",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,49 +399,51 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_feed_trough",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 3,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "life_feed_trough",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "life_feed_trough-0.jpg"
+      ]
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_hay_stack",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -455,46 +457,44 @@
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "fish-deck-1",
-      "status": "PASS",
-      "screenshots": [
-        "fish-deck-1-0.jpg"
-      ]
-    },
-    {
-      "step": 10,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 11,
+      "step": 10,
       "type": "capture",
-      "name": "fish-deck-2",
+      "name": "life_hay_stack",
       "status": "PASS",
       "screenshots": [
-        "fish-deck-2-0.jpg"
+        "life_hay_stack-0.jpg"
       ]
     },
     {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "robloxai_life_wool_pile",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -502,27 +502,25 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "hunt-shoot-1",
+      "name": "life_wool_pile",
       "status": "PASS",
       "screenshots": [
-        "hunt-shoot-1-0.jpg"
+        "life_wool_pile-0.jpg"
       ]
     },
     {
       "step": 16,
-      "type": "wait",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_milk_pail",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "capture",
-      "name": "hunt-shoot-2",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "hunt-shoot-2-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 18,
@@ -537,113 +535,149 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "life_milk_pail",
+      "status": "PASS",
+      "screenshots": [
+        "life_milk_pail-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "mcp_tool",
+      "name": "robloxai_life_chicken_coop",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "life_chicken_coop",
+      "status": "PASS",
+      "screenshots": [
+        "life_chicken_coop-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "fish-deck-1-0.jpg",
-      "sha256": "cb84ae3621342185d7dd40496c062cb328a097aea64705c5924ff882f4dfbc4a",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_chicken_coop-0.jpg",
+      "sha256": "cd58c503e50368fb0200b0c9e8f5ccfacea09c7c9a372d7cc0f08058dfaae221",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51278633214",
-        "name": "fish-deck-1-0.jpg",
-        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51282061969"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
     },
     {
-      "name": "fish-deck-2-0.jpg",
-      "sha256": "ef07e141eaea4e302049f171f741b72c4989afab33d9908a37355e2ccac5fc4b",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_feed_trough-0.jpg",
+      "sha256": "6c8f127067102e91dc49df8ec5fe363d91a703e94054b04a2f9009f28c459bee",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51278633214",
-        "name": "fish-deck-2-0.jpg",
-        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51282061969"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
     },
     {
-      "name": "hunt-shoot-1-0.jpg",
-      "sha256": "4b154ffb8cdaa6cf7b5675fbaa0a78ae7fb1f81bf58ee9e7466c20849153707e",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_hay_stack-0.jpg",
+      "sha256": "b569b5300aace02752e8a233a6c92918ea56207f74d91bbbc73926a458dea16f",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51278633214",
-        "name": "hunt-shoot-1-0.jpg",
-        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51282061969"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
     },
     {
-      "name": "hunt-shoot-2-0.jpg",
-      "sha256": "0b85932f0473e7ce68a48f6b84137242ca08a42836ad1035f5471f406d1e7503",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_milk_pail-0.jpg",
+      "sha256": "14450b91861549a23c75d1ee62741cef0a8318cd41f3c2346d110009b11a6dd4",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51278633214",
-        "name": "hunt-shoot-2-0.jpg",
-        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51282061969"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
+    },
+    {
+      "name": "life_wool_pile-0.jpg",
+      "sha256": "c1f00ebc276be634508b1a7f4be425e754e7e7312b5858e2010484876b527642",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51294099324"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 4,
+    "checked": 5,
     "invalid": 0,
-    "uniqueImages": 4,
+    "uniqueImages": 5,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "fish-deck-1-0.jpg",
-        "bytes": 140433,
+        "name": "life_chicken_coop-0.jpg",
+        "bytes": 136647,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-deck-2-0.jpg",
-        "bytes": 132006,
+        "name": "life_feed_trough-0.jpg",
+        "bytes": 132660,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "hunt-shoot-1-0.jpg",
-        "bytes": 195402,
+        "name": "life_hay_stack-0.jpg",
+        "bytes": 131553,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "hunt-shoot-2-0.jpg",
-        "bytes": 195479,
+        "name": "life_milk_pail-0.jpg",
+        "bytes": 125907,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_wool_pile-0.jpg",
+        "bytes": 131107,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -652,5 +686,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51278633214"
+  "previousRunId": null
 }
