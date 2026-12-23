@@ -1820,7 +1820,7 @@ local function onInvoke(player, action, payload)
 			if rec.n >= LH.PER_DAY then return reply(state, false, "오늘은 사냥터가 조용해요. 하루 지나면 다시 짐승이 돌아와요.") end
 			rec.n += 1
 			state.stats.huntShoot = rec
-			local groundName, common, rare = LH.groundFor(port.lat or 0, port.lon or 0)
+			local groundName, common, rare = LH.groundFor(port.lat or 0, port.lon or 0, state.portId)
 			local seed = math.floor((os.clock() * 1000) % 1e6) + (state.day or 0) * 7919
 			local spawns = LH.spawnList(seed, common, rare)
 			local token = HttpService:GenerateGUID(false)
