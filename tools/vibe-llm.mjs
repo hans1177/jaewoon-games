@@ -152,3 +152,44 @@ export async function buildProviders({ env = process.env, allowGemini = true, fe
   }
   return providers;
 }
+
+/** Explicit, read-only image-review providers. Existing code-provider behavior is unchanged.
+ *  A verified free-plan flag is required; no paid fallback, key logging or external URL images.
+ *  Groq's supported vision model is checked against its current model list.
+ *  Sources: https://openrouter.ai/openrouter/free ; https://console.groq.com/docs/vision
+ */
+export async function buildVerifiedVisionProviders({env=process.env,fetchFn=fetch,log=()=>{}}={}) {
+  const providers=[];
+  const call=(url,key,model,name)=>async(prompt,images)=>{
+    if(!Array.isArray(images)||images.length<1||images.length>3||
+       images.some(x=>!/^image\/(jpeg|png)$/.test(x?.mimeType||'')||
+         typeof x?.data!=='string'||!x.data.length||!/^[A-Za-z0-9+/]+={0,2}$/.test(x.data))||
+       images.reduce((n,x)=>n+x.data.length,0)>3500000) throw new LlmError('VISION_IMAGE_INPUT_INVALID');
+    const content=[{type:'text',text:prompt},...images.map(x=>({type:'image_url',image_url:{url:'data:'+x.mimeType+';base64,'+x.data}}))];
+    const r=await post(fetchFn,url,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},
+      body:JSON.stringify({model,messages:[{role:'user',content}],temperature:0.2,max_tokens:1200})});
+    if(!r.ok)throw new LlmError(name+'_VISION_HTTP_'+r.status,{status:r.status,retryable:r.status===429||r.status>=500});
+    let body;try{body=await r.json()}catch{throw new LlmError(name+'_VISION_NOT_JSON')}
+    if(Number(body?.usage?.cost||0)>0)throw new LlmError(name+'_VISION_NONZERO_COST_RESPONSE_BLOCKED',{status:402});
+    const result=body?.choices?.[0]?.message?.content;
+    if(typeof result!=='string'||!result.trim())throw new LlmError(name+'_VISION_EMPTY');
+    return result;
+  };
+  // Explicitly zero-priced OpenRouter router; do not pass a paid models/fallback array.
+  if(env.OPENROUTER_API_KEY&&env.OPENROUTER_DESIGN_FREE_TIER_VERIFIED==='YES'){
+    const model='openrouter/free';
+    providers.push({name:'openrouter:'+model,acceptsImages:true,
+      call:call('https://openrouter.ai/api/v1/chat/completions',env.OPENROUTER_API_KEY,model,'OPENROUTER')});
+  }
+  if(env.GROQ_API_KEY&&env.GROQ_FREE_TIER_VERIFIED==='YES'){
+    const model='qwen/qwen3.8-27b';
+    try{
+      const r=await post(fetchFn,'https://api.groq.com/openai/v1/models',{headers:{authorization:'Bearer '+env.GROQ_API_KEY}});
+      if(r.status===402) throw new LlmError('FREE_AI_BILLING_BLOCKED_NO_FALLBACK',{status:402});
+      if(r.ok&&(await r.json()).data?.some(x=>x.id===model))providers.push({name:'groq:'+model,acceptsImages:true,
+        call:call('https://api.groq.com/openai/v1/chat/completions',env.GROQ_API_KEY,model,'GROQ')});
+      else log('VISION_GROQ_MODEL_UNAVAILABLE');
+    }catch(e){if(e?.status===402)throw e;log('VISION_GROQ_MODEL_UNAVAILABLE')}
+  }
+  return providers;
+}
