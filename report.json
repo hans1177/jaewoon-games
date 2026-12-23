@@ -1,367 +1,238 @@
 {
- "sourceRevision": "06995f9984e658f02e4afe05af668d088b5c80ea",
+ "sourceRevision": "4c5cb3aa7010a99bdedd2075ba848bc569dba9bd",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "LIFE_QA_INIT nation=오스만 제국 port=istanbul mode=EXISTING_DISPOSABLE unpublished Studio only; no restart or Intro reward actions\ntext"
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
   },
   {
-   "step": 3,
+   "step": 2,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=69 matched=68 settled=false progress=801/2103 fail=2 pending=1300 t=72 issues=People/acc_desert_headscarf=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=68 reused=0 boundUri=68 surfaces=0 | on-screen proof separate\ntext"
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:04\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=69 matched=68 settled=false progress=1074/2103 fail=4 pending=1025 t=92 issues=People/acc_desert_headscarf=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=68 reused=0 boundUri=68 surfaces=0 | on-screen proof separate\ntext"
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
   },
   {
    "step": 5,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=69 matched=68 settled=false progress=1422/2103 fail=31 pending=650 t=110 issues=People/acc_desert_headscarf=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=68 reused=0 boundUri=68 surfaces=0 | on-screen proof separate\ntext"
-  },
-  {
-   "step": 6,
-   "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=69 matched=69 settled=false progress=1612/2103 fail=41 pending=450 t=120 issues= Malacca=SHELF_READY detail=malacca_landmark_full textureModels=69 reused=0 boundUri=69 surfaces=0 | on-screen proof separate\ntext"
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
   },
   {
    "step": 7,
    "ctx": "Client",
-   "out": "LIFE_QA_FISH_STARTED actual server payload; no capture input; timer cleanup\ntext"
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
   },
   {
-   "step": 9,
+   "step": 8,
    "ctx": "Client",
-   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(7/7,parts=7);Animals/zoo_sea_bream=UNREGISTERED_KEY(0/9,parts=0);Animals/zoo_tuna=CLONE_MATCH(7/7,parts=7);Life/fish_crate=CLONE_MISSING_OR_FALLBACK(0/1,parts=0);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MISSING_OR_FALLBACK(0/1,parts=0) | screenshot required for actual on-screen visibility\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:korea:04 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 12 joints=52 common=nil desired=hv2:korea:04 oKey=captain_source_joseon_m oId=78314310193844 oPortrait=hv2:korea:04 oClass=Model source=true boot=READY/nil\ntext"
   },
   {
    "step": 10,
-   "capture": "fish-deck-1",
+   "ctx": "Client",
+   "out": "FRONT swap=SWAP_DONE | SWAP_READY: 12 common=nil src=captain_source_joseon_m\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "joseon-m-front",
    "files": 1
   },
   {
    "step": 12,
    "ctx": "Client",
-   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(7/7,parts=7);Animals/zoo_sea_bream=UNREGISTERED_KEY(0/9,parts=0);Animals/zoo_tuna=CLONE_MATCH(7/7,parts=7);Life/fish_crate=CLONE_MATCH(1/1,parts=1);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
+   "out": "SIDE ok\ntext"
   },
   {
    "step": 13,
-   "capture": "fish-deck-2",
+   "capture": "joseon-m-side",
    "files": 1
   },
   {
    "step": 14,
    "ctx": "Client",
-   "out": "FISH_CATCH_QA done=true preview=true\ntext"
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
   },
   {
    "step": 15,
-   "capture": "fish-catch-1",
-   "files": 1
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
   },
   {
    "step": 17,
-   "capture": "fish-catch-2",
-   "files": 1
-  },
-  {
-   "step": 20,
    "ctx": "Client",
-   "out": "LIFE_QA_FISH_END empty verified; normal scene timer cleanup completed\ntext"
-  },
-  {
-   "step": 22,
-   "ctx": "Client",
-   "out": "LIFE_QA_HUNT_STARTED actual server payload; no capture input; timer cleanup\ntext"
-  },
-  {
-   "step": 24,
-   "ctx": "Client",
-   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/brown_bear=CLONE_MATCH(1/1,parts=1);Animals/pig=CLONE_MATCH(4/4,parts=4);Animals/quail=CLONE_MATCH(1/1,parts=1);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
-  },
-  {
-   "step": 25,
-   "capture": "hunt-shoot-1",
-   "files": 1
-  },
-  {
-   "step": 27,
-   "ctx": "Client",
-   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/brown_bear=CLONE_MATCH(1/1,parts=1);Animals/pig=CLONE_MATCH(4/4,parts=4);Animals/quail=CLONE_MATCH(1/1,parts=1);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
-  },
-  {
-   "step": 28,
-   "capture": "hunt-shoot-2",
-   "files": 1
-  },
-  {
-   "step": 31,
-   "ctx": "Client",
-   "out": "LIFE_QA_HUNT_END empty verified; normal scene timer cleanup completed\ntext"
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
   }
  ],
- "errors": [],
- "stepFailures": [],
+ "errors": [
+  "step18:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] .AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAPTAIN_WALK_VIEW_FAILED:WalkView true overview=false camera=Enum.CameraType.Scriptable | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 18,
+   "type": "luau",
+   "context": "Client",
+   "signature": "CAPTAIN_WALK_VIEW_FAILED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAPTAIN_WALK_VIEW_FAILED:WalkView true overview=false camera=Enum.CameraType.Scriptable | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35005
+   "elapsedMs": 35004
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 3232
+   "elapsedMs": 7547
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 12002
+   "type": "luau",
+   "elapsedMs": 23382
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 18265
+   "type": "wait",
+   "elapsedMs": 14013
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 18232
+   "elapsedMs": 353
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 18233
+   "elapsedMs": 1801
   },
   {
    "step": 6,
-   "type": "luau",
-   "elapsedMs": 10184
+   "type": "wait",
+   "elapsedMs": 2514
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 1783
+   "elapsedMs": 86
   },
   {
    "step": 8,
-   "type": "wait",
-   "elapsedMs": 1015
+   "type": "luau",
+   "elapsedMs": 2129
   },
   {
    "step": 9,
-   "type": "luau",
-   "elapsedMs": 82
+   "type": "wait",
+   "elapsedMs": 2514
   },
   {
    "step": 10,
-   "type": "capture",
-   "elapsedMs": 1002
+   "type": "luau",
+   "elapsedMs": 507
   },
   {
    "step": 11,
-   "type": "wait",
-   "elapsedMs": 4011
+   "type": "capture",
+   "elapsedMs": 1298
   },
   {
    "step": 12,
    "type": "luau",
-   "elapsedMs": 87
+   "elapsedMs": 380
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 866
+   "elapsedMs": 633
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 1416
+   "elapsedMs": 3367
   },
   {
    "step": 15,
-   "type": "capture",
-   "elapsedMs": 945
+   "type": "luau",
+   "elapsedMs": 9517
   },
   {
    "step": 16,
    "type": "wait",
-   "elapsedMs": 1502
+   "elapsedMs": 14012
   },
   {
    "step": 17,
-   "type": "capture",
-   "elapsedMs": 791
+   "type": "luau",
+   "elapsedMs": 238
   },
   {
    "step": 18,
-   "type": "wait",
-   "elapsedMs": 40001
-  },
-  {
-   "step": 19,
-   "type": "wait",
-   "elapsedMs": 40003
-  },
-  {
-   "step": 20,
    "type": "luau",
-   "elapsedMs": 74
-  },
-  {
-   "step": 21,
-   "type": "wait",
-   "elapsedMs": 2006
-  },
-  {
-   "step": 22,
-   "type": "luau",
-   "elapsedMs": 943
-  },
-  {
-   "step": 23,
-   "type": "wait",
-   "elapsedMs": 1001
-  },
-  {
-   "step": 24,
-   "type": "luau",
-   "elapsedMs": 87
-  },
-  {
-   "step": 25,
-   "type": "capture",
-   "elapsedMs": 3505
-  },
-  {
-   "step": 26,
-   "type": "wait",
-   "elapsedMs": 4014
-  },
-  {
-   "step": 27,
-   "type": "luau",
-   "elapsedMs": 77
-  },
-  {
-   "step": 28,
-   "type": "capture",
-   "elapsedMs": 1464
-  },
-  {
-   "step": 29,
-   "type": "wait",
-   "elapsedMs": 40001
-  },
-  {
-   "step": 30,
-   "type": "wait",
-   "elapsedMs": 40005
-  },
-  {
-   "step": 31,
-   "type": "luau",
-   "elapsedMs": 78
-  },
-  {
-   "step": 32,
-   "type": "wait",
-   "elapsedMs": 2000
+   "elapsedMs": 22648
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "contexts": [
-   "Client",
-   "Server"
-  ],
-  "errorCount": 10,
-  "warningCount": 32,
-  "errors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:13Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:15Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:16Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:17Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:18Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:19Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:20Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:22:12Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   }
-  ]
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
  },
  "summary": {
-  "plannedSteps": 33,
-  "completedSteps": 33,
+  "plannedSteps": 27,
+  "completedSteps": 19,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 6,
-  "capturedFrames": 6,
-  "abortedEarly": false
+  "plannedFrames": 4,
+  "capturedFrames": 2,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 18,
+  "type": "luau",
+  "elapsedMs": 20320,
+  "context": "Client",
+  "lastScreenshot": "joseon-m-side",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-14144",
-  "sourceRevision": "06995f9984e658f02e4afe05af668d088b5c80ea",
-  "startedAt": "2026-12-23T13:18:36.116Z",
-  "endedAt": "2026-12-23T13:23:40.766Z",
-  "durationSeconds": 304.65,
+  "recordingId": "studio-window-21160",
+  "sourceRevision": "4c5cb3aa7010a99bdedd2075ba848bc569dba9bd",
+  "startedAt": "2026-12-23T14:02:20.409Z",
+  "endedAt": "2026-12-23T14:04:43.092Z",
+  "durationSeconds": 142.95,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "121640/6093",
-  "bytes": 33975397,
-  "sha256": "c36af5c6ca2dfef4f6ecab20fe2889b103a4e50e0dc84445143a50125b3e8041",
+  "frameRate": "18980/953",
+  "bytes": 3426461,
+  "sha256": "13bd9943f835c7d8410a543d6174675ca0a6586d99ac53fe71461a3243511648",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.735
+    "seconds": 0.736
    },
    {
     "step": 1,
@@ -371,189 +242,105 @@
    },
    {
     "step": 2,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 38.972
+    "seconds": 43.287
    },
    {
     "step": 3,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 50.974
+    "seconds": 66.669
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 69.239
+    "seconds": 80.682
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 87.471
+    "seconds": 81.035
    },
    {
     "step": 6,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 105.704
+    "seconds": 82.836
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 115.888
+    "seconds": 85.35
    },
    {
     "step": 8,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 117.673
+    "seconds": 85.439
    },
    {
     "step": 9,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 118.688
+    "seconds": 87.568
    },
    {
     "step": 10,
-    "type": "capture",
-    "name": "fish-deck-1",
-    "seconds": 118.77
+    "type": "luau",
+    "name": "",
+    "seconds": 90.082
    },
    {
     "step": 11,
-    "type": "wait",
-    "name": "",
-    "seconds": 119.772
+    "type": "capture",
+    "name": "joseon-m-front",
+    "seconds": 90.589
    },
    {
     "step": 12,
     "type": "luau",
     "name": "",
-    "seconds": 123.783
+    "seconds": 91.887
    },
    {
     "step": 13,
     "type": "capture",
-    "name": "fish-deck-2",
-    "seconds": 123.87
+    "name": "joseon-m-side",
+    "seconds": 92.267
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 124.736
+    "seconds": 92.9
    },
    {
     "step": 15,
-    "type": "capture",
-    "name": "fish-catch-1",
-    "seconds": 126.152
+    "type": "luau",
+    "name": "",
+    "seconds": 96.267
    },
    {
     "step": 16,
     "type": "wait",
     "name": "",
-    "seconds": 127.097
+    "seconds": 105.784
    },
    {
     "step": 17,
-    "type": "capture",
-    "name": "fish-catch-2",
-    "seconds": 128.599
+    "type": "luau",
+    "name": "",
+    "seconds": 119.796
    },
    {
     "step": 18,
-    "type": "wait",
-    "name": "",
-    "seconds": 129.39
-   },
-   {
-    "step": 19,
-    "type": "wait",
-    "name": "",
-    "seconds": 169.391
-   },
-   {
-    "step": 20,
     "type": "luau",
     "name": "",
-    "seconds": 209.394
-   },
-   {
-    "step": 21,
-    "type": "wait",
-    "name": "",
-    "seconds": 209.468
-   },
-   {
-    "step": 22,
-    "type": "luau",
-    "name": "",
-    "seconds": 211.474
-   },
-   {
-    "step": 23,
-    "type": "wait",
-    "name": "",
-    "seconds": 212.417
-   },
-   {
-    "step": 24,
-    "type": "luau",
-    "name": "",
-    "seconds": 213.418
-   },
-   {
-    "step": 25,
-    "type": "capture",
-    "name": "hunt-shoot-1",
-    "seconds": 213.505
-   },
-   {
-    "step": 26,
-    "type": "wait",
-    "name": "",
-    "seconds": 217.01
-   },
-   {
-    "step": 27,
-    "type": "luau",
-    "name": "",
-    "seconds": 221.024
-   },
-   {
-    "step": 28,
-    "type": "capture",
-    "name": "hunt-shoot-2",
-    "seconds": 221.101
-   },
-   {
-    "step": 29,
-    "type": "wait",
-    "name": "",
-    "seconds": 222.565
-   },
-   {
-    "step": 30,
-    "type": "wait",
-    "name": "",
-    "seconds": 262.566
-   },
-   {
-    "step": 31,
-    "type": "luau",
-    "name": "",
-    "seconds": 302.571
-   },
-   {
-    "step": 32,
-    "type": "wait",
-    "name": "",
-    "seconds": 302.649
+    "seconds": 120.034
    }
   ],
   "backend": "studio-window-only",
@@ -561,62 +348,22 @@
  },
  "assetDemandObservations": [],
  "compositeErrors": {
-  "groups": [],
-  "failedSteps": 0,
-  "continuedFailures": 0,
-  "remainingSteps": 0,
-  "consoleErrors": [
+  "groups": [
    {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:13Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:15Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:16Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:17Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:18Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:19Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:20Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:22:12Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+    "signature": "CAPTAIN_WALK_VIEW_FAILED",
+    "count": 1,
+    "steps": [
+     18
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
    }
   ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 8,
+  "consoleErrors": [],
   "otherErrors": []
  }
 }
