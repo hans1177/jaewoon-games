@@ -628,6 +628,10 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local reason = if completeGarment then "INVALID_MOUNT" else character:GetAttribute("CaptainGarmentFitStage")
 	local fallback = if oldMounted then old else nil
 	captainWearLog(character,if fallback then "FALLBACK" else "PENDING",portrait,sourceKey,sourceId,fallback,reason)
+	-- [원본 장착 실패 대비 2026-12-23 ChatGPT 검수] 나라 원본 의상을 못 입혔고 이전 옷도 없으면 맨몸 대신 공용 복장으로 돌린다.
+	if not fallback and not nativeEdo and (gender == "male" or gender == "female") then
+		character:SetAttribute("MareCommonCaptainGender", gender)
+	end
 	applyCaptainSeparateSlots(character, human, nationId, nil, fallback, nil, state.wardrobe)
 	character:SetAttribute("CaptainPortraitLook", fallback and fallback:GetAttribute("PortraitId") or nil)
 	character:SetAttribute("CaptainWearableStatus", if fallback then "previous_garment_retained" else "whole_garment_pending")
