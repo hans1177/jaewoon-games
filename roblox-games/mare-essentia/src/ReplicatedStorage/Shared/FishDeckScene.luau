@@ -95,7 +95,7 @@ function M.run(opts)
 	end
 	prop("fish_crate", CFrame.new(3, 1.6, 5.5), true)
 	prop("fishing_net_bundle", CFrame.new(-2, 1.6, 6))
-	prop("salt_barrel", CFrame.new(4, 1.6, 2.5))
+	prop("salt_barrel", CFrame.new(4, 1.6, 2.5), true)
 
 	-- 물고기 떼: 물속 그림자 + 위를 도는 새 떼 + 물빛 반짝임
 	local seedX = #schools * 977 + 13
@@ -106,6 +106,8 @@ function M.run(opts)
 	local groups = {}
 	for i, size in schools do
 		local a, r = rnd(-0.9, 0.9), rnd(22, 60)
+		-- 첫 물고기 떼는 갑판 가까이(실물 물고기가 보이게). 난수 호출 수는 그대로.
+		if i == 1 then a, r = a * 0.3, 14 + (r - 22) * (8 / 38) end
 		local pos = Vector3.new(math.sin(a) * r, -0.2, -math.cos(a) * r)
 		local shadow = part(world, Vector3.new(0.1, 3 + size, 2 + size * 0.6), CFrame.new(pos), Color3.fromRGB(14, 40, 60), Enum.PartType.Cylinder, nil, 0.35)
 		shadow.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
@@ -116,12 +118,13 @@ function M.run(opts)
 		local fishVisuals={}
 		-- Illustration only, does not identify the server catch. No added RNG draws.
 		for n=1,math.clamp(size+1,3,6) do
-			local model,offset=Visual.clone(key,world,1.8,"max")
+			local model,offset=Visual.clone(key,world,3.2,"max")
 			if model then
 				Visual.place(model,offset,CFrame.new(pos.X,sea.Position.Y+sea.Size.Y/2-.08,pos.Z))
 				table.insert(fishVisuals,{model=model,offset=offset})
 			end
 		end
+		world:SetAttribute("FishVisual"..i, tostring(name)..":"..#fishVisuals)
 		table.insert(groups, { i = i, size = size, pos = pos, dir = rnd(0, math.pi * 2), shadow = shadow, birds = birds, glint = glint, caught = false, visualName=name, visualKey=key, fishVisuals=fishVisuals, visualTarget=math.clamp(size+1,3,6) })
 	end
 
