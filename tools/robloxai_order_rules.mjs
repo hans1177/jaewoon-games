@@ -25,6 +25,8 @@ export function officialTail(kind, prompt = '', size = null, tris = null) {
   const bits = [];
   const people = PEOPLE[kind];
   bits.push(people || 'single connected model, front facing -Z, upright, grounded at the base');
+  // [뼈대 기본 2026-12-24 오너 "동물·몬스터는 뼈대 기본"] 자동 리그(템플릿 뼈대 맞춤)가 되도록 자세를 고정한다.
+  if (kind === 'Animals' || kind === 'Monsters') bits.push('neutral standing pose for auto-rigging: legs straight and separated, tail and limbs not touching the body, mouth closed, no base or ground plate');
   if (size && !/\bunits\b|\bstuds\b/.test(p)) bits.push(`about ${size.map(v => Number(v).toFixed(2)).join(' x ')} studs`);
   if (!/triangles/.test(p)) {
     const cap = tris ? Math.max(800, Math.round(tris * 1.2 / 100) * 100) : (TRI_CAP[kind] || 4000);
