@@ -467,44 +467,202 @@ function P.using(rt)
 				txt(mounted,"FirstBasicFisheryReceipt","첫 조업 기록 · 보급품 +"..tostring(firstCatch),14,false,PALE,
 					UDim2.fromOffset(9,51),UDim2.new(1,-18,0,22))
 			end
-			-- [지금 이야기 2026-12-23 오너 "내 저널에서 정리된 진행사항 확인 필요"] 빚 튜토리얼·나라 서막의 현재 위치를 맨 위에 한눈에.
-			local dr=view.drama
-			if type(dr)=="table" then
-				local line1,line2
-				if not dr.paid then
-					local done,total,marks=0,0,{}
-					local nextText
-					for _,st in dr.stages or {} do
-						total+=1
-						if st.done then done+=1;table.insert(marks,"✔"..st.text)
-						elseif not nextText then nextText=st.text;table.insert(marks,"▶"..st.text) end
-					end
-					line1=string.format("📜 지금 이야기 · 빚 튜토리얼 %d/%d · 금화 빚 %d · %s",done,total,dr.debt or 0,
-						if (dr.daysLeft or 0)<0 then "기한 지남(집 압류)" else "남은 날 "..tostring(dr.daysLeft or 0).."일")
-					line2=if nextText then "다음 할 일 ▶ "..nextText.."   ·   "..(if done==total then "이제 처음 떠난 항구에서 빚을 갚자" else "끝낸 일 "..done.."개")
-						else "모든 단계 완료 ▶ 처음 떠난 항구로 돌아가 빚을 갚자"
-				else
-					local cur
-					for _,q in (view.quests and view.quests.active) or {} do
-						if type(q.id)=="string" and string.match(q.id,"^pr_") then cur=q;break end
-					end
-					if not cur then
-						for _,q in (view.quests and view.quests.available) or {} do
-							if type(q.id)=="string" and string.match(q.id,"^pr_") then cur=q;break end
-						end
-					end
-					local chapter=cur and tonumber(string.match(cur.id,"_(%d)$"))
-					line1="📜 지금 이야기 · 빚을 갚았다"..(if dr.late then "(늦게)" else "").." · 붉은 닻 단서 "..tostring(dr.clues or 0).."개"
-					line2=if cur then string.format("서막 %s장 ▶ %s",tostring(chapter or "?"),tostring(cur.name or cur.id)) else "나라 서막을 모두 마쳤다. 스승을 찾는 진짜 항해가 시작된다"
-				end
-				local card=block(mounted,"StoryNowCard",UDim2.fromOffset(6,51+receiptHeight),UDim2.new(1,-12,0,44),Color3.fromRGB(70,34,26))
-				border(card,GOLD)
-				for _,x in {txt(card,"StoryNowLine1",line1,14,true,GOLD,UDim2.fromOffset(10,3),UDim2.new(1,-20,0,20)),
-					txt(card,"StoryNowLine2",line2,13,false,INK,UDim2.fromOffset(10,22),UDim2.new(1,-20,0,19))} do
-					x.TextWrapped,x.TextTruncate=false,Enum.TextTruncate.AtEnd
-				end
-				receiptHeight+=48
+			-- [지금 이야기 / I3] 실제 서버 view의 기록만 표시한다. 보상·저장·진행 조건에는 관여하지 않는다.
+			local dr=if type(view.drama)=="table" then view.drama else nil
+			local questView=if type(view.quests)=="table" then view.quests else {}
+			local function rowsOf(key)
+				return if type(questView[key])=="table" then questView[key] else {}
 			end
+			local function whole(value)
+				if type(value)=="number" and value==value and value~=math.huge
+					and value~=-math.huge and value>=0 and value%1==0 then return value end
+				return nil
+			end
+			local nationId=dr and dr.nationId
+			-- 구 저장에 drama가 없더라도 서버가 보낸 정확한 국가 이름만 ID로 매핑한다.
+			local nations=ctx.Ports and ctx.Ports.Nations
+			if type(nationId)~="string" and type(nations)=="table" and type(view.player)=="table"
+				and type(view.player.nation)=="string" then
+				local matched,count=nil,0
+				for id,nation in nations do
+					if type(id)=="string" and type(nation)=="table" and nation.name==view.player.nation then
+						matched,count=id,count+1
+					end
+				end
+				if count==1 then nationId=matched end
+			end
+			if type(nationId)~="string" or type(nations)~="table" or not nations[nationId] then nationId=nil end
+
+			local stageOrder={{"trade","교역"},{"battle","전투"},{"gather","채집"},{"make","요리·제작"}}
+			local stageById={}
+			local wantedStage={trade=true,battle=true,gather=true,make=true}
+			if dr and type(dr.stages)=="table" then
+				for _,st in dr.stages do
+					if type(st)=="table" and wantedStage[st.id] and type(st.done)=="boolean" then
+						stageById[st.id]=st
+					end
+				end
+			end
+			local stageDone,stageKnown=0,0
+			local nextStageName=nil
+			for _,pair in stageOrder do
+				local st=stageById[pair[1]]
+				if st then
+					stageKnown+=1
+					if st.done then stageDone+=1
+					elseif not nextStageName then nextStageName=if type(st.text)=="string" then st.text else pair[2] end
+				end
+			end
+			local chapters={}
+			local chapterDone=0
+			if nationId then
+				local prefix="pr_"..nationId.."_"
+				local function rememberChapter(record,status)
+					if type(record)~="table" or type(record.id)~="string" then return end
+					if string.sub(record.id,1,#prefix)~=prefix then return end
+					local suffix=string.sub(record.id,#prefix+1)
+					if not string.match(suffix,"^[1-4]$") then return end
+					local number=tonumber(suffix)
+					if not chapters[number] then chapters[number]={status=status,name=record.name} end
+				end
+				-- 완료 > 진행 > 열림. 배열 순서 대신 정확한 나라·장 번호로 정렬한다.
+				for _,q in rowsOf("done") do rememberChapter(q,"done") end
+				for _,q in rowsOf("active") do rememberChapter(q,"active") end
+				for _,q in rowsOf("available") do rememberChapter(q,"available") end
+				-- 최종 완료 flag 역시 서버가 정확한 nation의 4장 완료 여부로 제공한다.
+				if type(view.cardAcquisition)=="table" and view.cardAcquisition.prologue==true then
+					chapters[4]={status="done",name=chapters[4] and chapters[4].name}
+				end
+			end
+			local currentChapter,currentChapterRecord
+			for chapter=1,4 do
+				local record=chapters[chapter]
+				if record and record.status=="done" then chapterDone+=1
+				elseif record and record.status=="active" and not currentChapter then
+					currentChapter,currentChapterRecord=chapter,record
+				end
+			end
+			if not currentChapter then
+				for chapter=1,4 do
+					local record=chapters[chapter]
+					if record and record.status=="available" then
+						currentChapter,currentChapterRecord=chapter,record
+						break
+					end
+				end
+			end
+			local chapterSummary
+			if chapterDone==4 then chapterSummary="나라 서막 4/4 완료 기록"
+			elseif currentChapter then
+				local verb=if currentChapterRecord.status=="active" then "진행 중" else "열림"
+				chapterSummary=string.format("서막 %d/4장 %s · 완료 기록 %d/4",currentChapter,verb,chapterDone)
+			elseif chapters[4] and chapters[4].status=="done" then
+				chapterSummary="서막 마지막 장 완료 확인 · 확인된 장 "..tostring(chapterDone).."/4"
+			elseif dr and dr.paid==false and type(dr.daysLeft)=="number" and dr.daysLeft>=0 then
+				chapterSummary="서막 아직 잠김 · 빚 정리 필요"
+			elseif nationId and type(questView.done)=="table" then
+				chapterSummary="서막 현재 장 미확인 · 완료 기록 "..tostring(chapterDone).."/4"
+			else chapterSummary="서막 진행 기록 미확인" end
+
+			local line1,line2
+			if dr and dr.paid==false then
+				local dette=whole(dr.debt)
+				local deadline=if dr.failed==true then "기한 경과 · 집 압류 기록"
+					elseif type(dr.daysLeft)=="number" and dr.daysLeft==dr.daysLeft
+						and dr.daysLeft~=math.huge and dr.daysLeft~=-math.huge then
+						(if dr.daysLeft<0 then "기한 경과" else "남은 날 "..tostring(dr.daysLeft).."일")
+					else "기한 미확인"
+				line1="지금 이야기 · 빚 "..(if dette~=nil then "금화 "..tostring(dette) else "미확인").." · "..deadline
+				if dr.failed==true then line2=chapterSummary
+				elseif stageKnown==4 and stageDone==4 then line2="네 단계 조건 달성 · 처음 떠난 항구에서 빚 갚기"
+				elseif nextStageName then line2="다음 할 일: "..nextStageName
+				else line2="빚 튜토리얼 단계 기록 미확인" end
+			elseif dr and dr.paid==true then
+				line1="지금 이야기 · 빚 갚음"..(if dr.failed==true then " · 기한 경과 기록" else "")
+					..(if whole(dr.clues)~=nil then " · 붉은 닻 단서 "..tostring(dr.clues).."개" else "")
+				line2=if currentChapterRecord and type(currentChapterRecord.name)=="string"
+					then "서막 "..tostring(currentChapter).."장: "..currentChapterRecord.name else chapterSummary
+			else
+				line1="지금 이야기 · 빚 기록 미확인"
+				line2=chapterSummary
+			end
+			local card=block(mounted,"StoryNowCard",UDim2.fromOffset(6,51+receiptHeight),UDim2.new(1,-12,0,44),Color3.fromRGB(70,34,26))
+			border(card,GOLD)
+			for _,x in {txt(card,"StoryNowLine1",line1,14,true,GOLD,UDim2.fromOffset(10,3),UDim2.new(1,-20,0,20)),
+				txt(card,"StoryNowLine2",line2,13,false,INK,UDim2.fromOffset(10,22),UDim2.new(1,-20,0,19))} do
+				x.TextWrapped,x.TextTruncate=false,Enum.TextTruncate.AtEnd
+			end
+			receiptHeight+=48
+
+			-- 실제 생활 퀘스트의 완료 건수/단일 진행량만 표시. 서로 다른 목표의 진행량은 합산하지 않는다.
+			local byId=ctx.Quests and ctx.Quests.ById
+			local function actualLifeQuest(kind)
+				local completed=0
+				local seen={}
+				for _,q in rowsOf("done") do
+					local meta=type(q)=="table" and type(q.id)=="string" and byId and byId[q.id]
+					if meta and meta.kind==kind and not seen[q.id] then
+						seen[q.id]=true;completed+=1
+					end
+				end
+				local current
+				for _,q in rowsOf("active") do
+					if type(q)=="table" and q.kind==kind and type(q.id)=="string"
+						and not seen[q.id] and whole(q.progress)~=nil and whole(q.amount)~=nil and q.amount>0 then
+						if not current or q.id<current.id then current=q end
+					end
+				end
+				if current then return tostring(math.min(current.progress,current.amount)).."/"..tostring(current.amount) end
+				if completed>0 then return "완료 "..tostring(completed).."건" end
+				return nil
+			end
+			local fishText=actualLifeQuest("catch")
+			if not fishText and whole(firstCatch) and firstCatch>=1 and firstCatch<=25 then
+				fishText="첫 조업 기록"
+			end
+			local huntText=actualLifeQuest("hunt")
+			local outing=view.landHuntActive
+			if not huntText and type(outing)=="table" then
+				if outing.status=="settlement_pending" then huntText="정산 대기"
+				elseif outing.status=="active" then huntText="활동 진행 중" end
+			end
+			local cookText=actualLifeQuest("cook")
+			local kitchen=view.tavernKitchen
+			if not cookText and type(kitchen)=="table" then
+				local xp=whole(kitchen.xp)
+				if kitchen.phase=="guest_serve" then cookText="제공 대기"
+				elseif kitchen.phase=="regional_done" or kitchen.phase=="permit_claim"
+					or kitchen.phase=="open" or kitchen.phase=="running" then cookText="제공 기록"
+				elseif xp and xp>0 then cookText="경험 "..tostring(xp)
+				elseif kitchen.phase=="recipe" then cookText="조리법 단계"
+				elseif kitchen.phase=="guest_cook" then cookText="요리 준비" end
+			end
+			-- 3줄, 58px 증가. 모든 상태는 서버가 제공한 근거 또는 미확인.
+			-- 익숙한 좁은 화면에서도 전체 가로폭을 사용하고 새 버튼・탭・원격 호출 없음.
+			local progress=block(mounted,"StoryNowProgress",UDim2.fromOffset(6,51+receiptHeight),UDim2.new(1,-12,0,54),PANEL)
+			border(progress,BRASS)
+			local function progressText(name,copy,color,pos,size)
+				local t=txt(progress,name,copy,12,false,color,pos,size)
+				t.TextWrapped,t.TextTruncate=false,Enum.TextTruncate.AtEnd
+				t.TextXAlignment=Enum.TextXAlignment.Center
+				return t
+			end
+			for i,pair in stageOrder do
+				local st=stageById[pair[1]]
+				local status=if not st then "미확인" elseif st.done then "완료" else "미달"
+				local label=if pair[1]=="make" and w<410 then "제작" else pair[2]
+				progressText("DebtStage_"..pair[1],label.." "..status,if st and st.done then GOLD else INK,
+					UDim2.new((i-1)/4,4,0,1),UDim2.new(1/4,-8,0,16))
+			end
+			local chapterLine=progressText("CurrentPrologueProgress",chapterSummary,PALE,
+				UDim2.fromOffset(8,18),UDim2.new(1,-16,0,17))
+			chapterLine.TextXAlignment=Enum.TextXAlignment.Left
+			local lifeRows={{"catch","조업",fishText},{"hunt","사냥",huntText},{"cook","요리",cookText}}
+			for i,pair in lifeRows do
+				progressText("LifeRecord_"..pair[1],pair[2].." "..(pair[3] or "미확인"),if pair[3] then INK else PALE,
+					UDim2.new((i-1)/3,4,0,36),UDim2.new(1/3,-8,0,16))
+			end
+			receiptHeight+=58
 
 			if not row then
 				shownDetail=nil
@@ -523,7 +681,9 @@ function P.using(rt)
 			local animateDetail=detailChanged and (transition=="detail" or transition=="filter")
 			local selectedVisible=chosen.status~="clue"
 			local contents=block(mounted,"StoryJournalWidePanels",UDim2.fromOffset(0,53+receiptHeight),UDim2.new(1,0,1,-54-receiptHeight),NAVY)
-			local shelfHeight=math.clamp(math.floor((mounted.AbsoluteSize.Y-54-receiptHeight)*.35),100,188)
+			local roomHeight=math.max(0,mounted.AbsoluteSize.Y-54-receiptHeight)
+			local shelfHeight=math.clamp(math.floor(roomHeight*.35),100,188)
+			if tall then shelfHeight=math.min(shelfHeight,math.max(34,roomHeight-68)) end
 			if entering then slide(contents,6,.18) end
 			local function area(name,pos,size,order)
 				local f=block(contents,name,pos,size,PANEL);f.LayoutOrder=order;border(f);return f

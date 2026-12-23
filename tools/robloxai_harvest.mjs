@@ -26,6 +26,8 @@ const before = JSON.stringify(current);
 const runs = gh(`repos/${REPO}/actions/workflows/devloop-studio.yml/runs?per_page=50`).workflow_runs;
 const motionRuns = runs.filter(r => /mare-robloxai-motion-\d+\.json/.test(r.display_title || ''));
 let harvested = 0;
+// Current-run receipts only; a stale candidate cannot silently re-activate a removed key.
+const newWantedReceipts = new Set();
 for (const run of motionRuns.filter(r => r.status === 'completed')) {
   let report;
   try {
@@ -53,7 +55,10 @@ for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(w
     if (!raw) continue;
     try {
       const m = JSON.parse(raw);
-      if (m.key && Array.isArray(m.parts) && m.parts.length && !cand.models[m.key]) cand.models[m.key] = {...m, run: run.id};
+      if (m.key && Array.isArray(m.parts) && m.parts.length && !cand.models[m.key]) {
+        cand.models[m.key] = {...m, run: run.id};
+        if (/mare-robloxai-wanted-\d+\.json/.test(run.display_title || '')) newWantedReceipts.add(m.key);
+      }
     } catch {}
   }
 }
@@ -68,10 +73,23 @@ const approved = {};
 const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
 const wantedKeys = new Set(fs.existsSync(WANTED) ? JSON.parse(fs.readFileSync(WANTED, 'utf8')).orders.map(o => o.key) : []);
 const prevAi = fs.readFileSync(AI_MODELS, 'utf8');
+const prevAiRows = new Set(prevAi.split(/\r?\n/).map(line => line.trim()));
+const fmt = v => Number(v).toFixed(4).replace(/\.?0+$/, '');
+const luaParts = parts => '{ ' + parts.map(p => `{ mesh = ${JSON.stringify(p.mesh)}, tex = ${JSON.stringify(p.tex)}, size = { ${p.size.map(fmt).join(', ')} }, pos = { ${p.pos.map(fmt).join(', ')} }, rot = { ${p.rot.map(fmt).join(', ')} } }`).join(', ') + ' }';
+const validWantedParts = m => Array.isArray(m.parts) && m.parts.length > 0 && m.parts.every(p =>
+  /^rbxassetid:\/\/\d+$/.test(p.mesh || '') && /^rbxassetid:\/\/\d+$/.test(p.tex || '') &&
+  ['size','pos','rot'].every(field => Array.isArray(p[field]) && p[field].length === 3 && p[field].every(Number.isFinite)) && p.size.every(n => n > 0));
 for (const [key, m] of Object.entries(cand.models)) {
   // [생활 소품] Life/* 는 새 자산(원본 없음): 모든 부품에 메시·질감이 있으면 바로 승인해 MareAssets/Life 로 조립된다.
   // [미등록 자산] 부족 자산 장부에서 주문한 키도 원본이 없다 → 질감 있으면 승인(AssetLoader 가 MareAssets/<종류>/<이름> 으로 조립).
-  if (wantedKeys.has(key) && m.parts?.length && !m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) { approved[key] = m.parts; continue; }
+  // Pending orders are not the approval ledger. Preserve an exact prior static approval
+  // even after it leaves pending orders. A removed prior row is not revived from stale receipts.
+  if (STATIC.has(key.split('/')[0]) && !m.orig && validWantedParts(m)) {
+    const exactPrior = prevAiRows.has(`[${JSON.stringify(key)}] = { parts = ${luaParts(m.parts)} },`);
+    if (exactPrior || (wantedKeys.has(key) && newWantedReceipts.has(key))) {
+      approved[key] = m.parts; continue;
+    }
+  }
   if (key.startsWith('Life/') && m.parts?.length && !m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) { approved[key] = m.parts; continue; }
   // [복장·헤어·악세] 몸에 입히는 자산은 축 순서 그대로(정렬 없이) 원본과 1.3배 이내일 때만 승인한다. 모양이 다르면 후보로만.
   if (key.startsWith('People/')) {
@@ -86,8 +104,7 @@ for (const [key, m] of Object.entries(cand.models)) {
   const ok = [0, 1].every(i => { const r = (a[i] / a[2]) / Math.max(1e-6, b[i] / b[2]); return r > 1 / 1.6 && r < 1.6; });
   if (ok) approved[key] = m.parts;
 }
-const fmt = v => Number(v).toFixed(4).replace(/\.?0+$/, '');
-const luaParts = parts => '{ ' + parts.map(p => `{ mesh = ${JSON.stringify(p.mesh)}, tex = ${JSON.stringify(p.tex)}, size = { ${p.size.map(fmt).join(', ')} }, pos = { ${p.pos.map(fmt).join(', ')} }, rot = { ${p.rot.map(fmt).join(', ')} } }`).join(', ') + ' }';
+// Canonical row formatter moved next to the existing approval ledger.
 const aiBody = '--!nonstrict\n-- [로블록스 AI 3D 교체 2026-12-23] 자동 승인된 교체본만 들어간다(tools/robloxai_harvest.mjs 가 채운다).\n'
   + '-- 키 → { parts = {...} }. 원래 자산 번호(AssetIds)는 그대로 둔다. 되돌리기: 해당 줄을 지우면 다음 배포부터 원래 자산.\nreturn {\n'
   + Object.keys(approved).sort().map(k => `\t[${JSON.stringify(k)}] = { parts = ${luaParts(approved[k])} },`).join('\n') + (Object.keys(approved).length ? '\n' : '') + '}\n';
