@@ -583,7 +583,8 @@ for _ = 1, 12 do
 				good, container = pcall(buildAiModel, aiSpec, item.name)
 				if not good then warn("[MareEssentia] 로블록스 AI 교체본 조립 실패 → 원래 자산", item.key, container) end
 			end
-			if not good then good, container = pcall(InsertService.LoadAsset, InsertService, item.id) end
+			-- 등록 번호 없는 AI 전용(id 0)은 원래 자산이 없으므로 LoadAsset 을 부르지 않고 실패로 둔다.
+			if not good and item.id > 0 then good, container = pcall(InsertService.LoadAsset, InsertService, item.id) end
 			if item.captainGarment and (not good or container == nil) then
 				local errorText = string.lower(tostring(container))
 				local denied = errorText:find("permission",1,true) or errorText:find("forbidden",1,true)
