@@ -27,7 +27,7 @@ const providers = [
     url: 'https://integrate.api.nvidia.com/v1/chat/completions', key: env.NVIDIA_API_KEY, model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', kind: 'openai' },
   { name: 'gemini-flash', ok: env.GEMINI_API_KEY && env.GEMINI_DESIGN_FREE_TIER_VERIFIED === 'YES',
     url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', key: env.GEMINI_API_KEY, kind: 'gemini' },
-].filter(p => p.ok);
+].filter(p => p.ok).sort((a, b) => (a.name === 'local-llm') - (b.name === 'local-llm'));
 
 const ulen = s => [...String(s || '')].length;
 const REQ = ['개요', '역사', '대항해시대 속 의미', '교역과 생활'];
@@ -58,7 +58,7 @@ function prompt(card) {
 }
 
 async function ask(p, text) {
-  const ctrl = AbortSignal.timeout(60000);
+  const ctrl = AbortSignal.timeout(p.name === 'local-llm' ? 240000 : 60000);
   if (p.kind === 'gemini') {
     const r = await fetch(`${p.url}?key=${p.key}`, { method: 'POST', signal: ctrl, headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { temperature: 0.4, responseMimeType: 'application/json' } }) });
