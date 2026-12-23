@@ -254,5 +254,112 @@ do
 	check("발전 단계 전반에서 자율 회복 발생", count >= 5, count)
 end
 
+-- 실제 실행 행동: 같은 일과 칸에서도 순서·거리·상호작용 종류가 달라진다.
+do
+	local row = { routine = "work" }
+	local a, x = L.activityAt(row, { "carry" }, 0.05, true)
+	check("운반 시작: 들어 올리기", a == "lift" and x == 0)
+	a, x = L.activityAt(row, { "carry" }, 0.26, true)
+	check("운반 중 실제 이동", a == "carry" and x > 0 and x < 1)
+	a, x = L.activityAt(row, { "carry" }, 0.5, true)
+	check("목적지에서 짐 내려놓기", a == "stack" and x == 1)
+	a, x = L.activityAt(row, { "carry" }, 0.8, true)
+	check("빈손으로 돌아오기", a == "walk" and x > 0 and x < 1)
+	a, x = L.activityAt(row, { "carry" }, 1, true)
+	check("완료 후 출발점 복귀", x == 0)
+	a, x = L.activityAt(row, { "carry" }, 0.5, false)
+	check("검증된 발판 없으면 이동 금지", a == "carry" and x == 0)
+	a, x = L.activityAt({ routine = "stroll" }, { "look" }, 0.5, true, "storm")
+	check("폭풍 중 여가 이동 생략", x == 0)
+	a, x = L.activityAt({ routine = "stroll" }, { "look" }, 0.5, true, "clear")
+	check("산책은 실제 발판까지 이동", x == 1)
+	local _, _, intent = L.activityAt(row, { "hammer" }, 0.5, true)
+	check("작업 모션은 대화로 덮지 않는다", intent == nil)
+	_, _, intent = L.activityAt(row, { "offer" }, 0.5, false)
+	check("거래 동작끼리 연결", intent == "trade")
+	_, _, intent = L.activityAt({ routine = "leisure" }, { "talk" }, 0.5, false)
+	check("대화와 거래를 구분", intent == "chat")
+	check("세부 활동은 시작부터 순차 진행", L.activityAt(row, { "sweep", "pack", "ledger" }, 0.02, false) == "sweep"
+		and L.activityAt(row, { "sweep", "pack", "ledger" }, 0.98, false) == "ledger")
+end
+
+-- 실제 이웃 방문의 왕복과 관계 기억의 한도·중복 억제.
+do
+	local row = { routine = "rest" }
+	local a, x = L.activityAt(row, { "look" }, 0.15, true, "clear", true)
+	check("이웃 방문 이동", a == "walk" and x > 0 and x < 1)
+	a, x = L.activityAt(row, { "look" }, 0.4, true, "clear", true)
+	check("이웃집 앞 실제 인사", a == "wave" and x == 1)
+	a, x = L.activityAt(row, { "look" }, 1, true, "clear", true)
+	check("방문 후 집 복귀", x == 0)
+	a, x = L.activityAt(row, { "look" }, 0.4, false, "clear", true)
+	check("검증된 경로 없으면 방문 금지", x == 0 and a == "look")
+	local memory = {}
+	local score, changed = L.rememberMeeting(memory, 1, 10)
+	check("첫 만남 기록", score == 1 and changed)
+	score, changed = L.rememberMeeting(memory, 1, 11)
+	check("연속 중복 만남 억제", score == 1 and not changed)
+	score, changed = L.rememberMeeting(memory, 1, 40)
+	check("재회 친밀도 증가", score == 2 and changed)
+	for n = 2, 9 do L.rememberMeeting(memory, n, 40 + n) end
+	local count = 0
+	for _ in memory do count += 1 end
+	check("주민별 기억 6명 제한", count == 6 and memory[1] == nil)
+	for n = 1, 12 do L.rememberMeeting(memory, 9, 100 + n * 30) end
+	check("친밀도 상한", memory[9].score == 8)
+end
+
+-- 직업별 실제 등록 건축 용도 매칭. 외형이 유사해도 다른 용도의 건물로 위장하지 않는다.
+do
+	check("제빵사는 빵집", L.workplaceRequirement({ sub = { id = "baker" } }) == L.workplaceRole("Town/london_bld_bakery"))
+	check("대장장이는 대장간", L.workplaceRequirement({ sub = { id = "smith" } }) == L.workplaceRole("Town/london_bld_smithy"))
+	check("농부는 실제 작물", L.workplaceRequirement({ sub = { id = "farmer" } }) == L.workplaceRole("Terrain/veg_rice_mature"))
+	check("물장수는 우물", L.workplaceRequirement({ sub = { id = "water" } }) == L.workplaceRole("Town/wafrica_bld_well"))
+	check("일반 주택은 전문 시설 아님", L.workplaceRole("Town/london_house_1") == nil)
+	check("거래소를 은행으로 위장하지 않음", L.workplaceRole("Town/london_bld_exchange") == nil)
+	check("장식용 모루는 일터 아님", L.workplaceRole("Town/workbench-anvil", "Decoration") == nil)
+	check("실제 공방 모루만 허용", L.workplaceRole("Town/workbench-anvil", "FacilityEquipment_workshop") == "smithy")
+end
+
+
+-- An actual Studio observer's evidence/coverage decisions stay strict even in terminal CI.
+do
+	local D=require("./Shared/StudioPortDiagnostic")
+	local function capture(options)
+		local o=options or {}
+		local report=("PORT_INVENTORY studio_passive OBSERVED residents=%d outfit=%d/4 lodHidden=%d missing=%d unlisted=0 hair=1 boots=1 exterior=3/3 originals=3 review=0 buildings=%d empty=%d\njson")
+			:format(o.residents or 1,o.visible or 4,o.lod or 0,o.missing or 0,o.models or 3,o.empty or 0)
+		local record={
+			loaderSettled=o.settled~=false,
+			mountedObservation={visible=o.meshes or 4,residents=o.meshActors or 1,expectedVisibleResidents=1,garmentResidents=o.garments or 1},
+			outfitMissing=o.failed and {["fit_failed:missing weld"]=1} or {},
+			facilities={{"trade",o.trade or "original"},{"board","existing_fallback"},{"codex","original"},{"yard","missing_entry"}},
+			namedFeatures={roof=1,window=1,door=o.doors or 1},
+		}
+		return D.inventory(report,function() return record end,{expected=o.expected or {}})
+	end
+	local clothes,buildings=capture()
+	check("스튜디오: 실물 장착과 구조 입구만 증거가 있을 때 통과",clothes.status=="PASS" and buildings.status=="PASS")
+	clothes,buildings=capture({residents=0,models=0})
+	check("스튜디오: 주민·건축 표본 없음은 미실행",clothes.status=="NOT_RUN" and buildings.status=="NOT_RUN")
+	clothes,buildings=capture({settled=false,missing=1,trade="registered_pending"})
+	check("스튜디오: 로딩 중 복장과 원본 대기 모두 보류",clothes.status=="PENDING" and buildings.status=="PENDING")
+	clothes,buildings=capture({meshActors=0,empty=1})
+	check("스튜디오: 실제 복장 메시 부재와 빈 건물은 실패",clothes.status=="FAIL" and buildings.status=="FAIL")
+	clothes,buildings=capture({garments=0})
+	check("스튜디오: 머리·신발·장신구만 있으면 실제 복장으로 통과하지 않음",clothes.status=="PENDING")
+	clothes,buildings=capture({failed=true,trade="registered_not_replicated"})
+	check("스튜디오: 착용 오류 및 최종 원본 미복제는 실패",clothes.status=="FAIL" and buildings.status=="FAIL")
+	clothes,buildings=capture({lod=1,doors=0})
+	check("스튜디오: 거리 생략 또는 불투명 합성 외관은 통과하지 않음",clothes.status=="PENDING" and buildings.status=="PENDING")
+	clothes,buildings=capture({expected={yard=true}})
+	check("스튜디오: 실제 대상 시설 입구 실패, 비대상 시설은 기본 검사 간섭 없음",buildings.status=="FAIL")
+	check("스튜디오: 샘플/상대 움직임 없는 활동 플래그는 통과하지 않음",D.motion("PORT_MOTION test NOT_EXERCISED sampledPairs=4 gait=0 job=0").status=="NOT_RUN")
+	check("스튜디오: 실제 인물 교체 혹은 부분 모션 표본",D.motion("PORT_MOTION test NEEDS_REVIEW sampledPairs=9 gait=1 replaced=1").status=="PENDING"
+		and D.motion("PORT_MOTION test NEEDS_REVIEW sampledPairs=9 job=1 gait=0").status=="PENDING")
+	check("스튜디오: 반복 부착물 이탈 또는 보행 무릎 샘플 정지",D.motion("PORT_MOTION test NEEDS_REVIEW sampledPairs=9 gait=1 drift=2 stalled=1").status=="FAIL")
+	check("스튜디오: 표본 통과는 촬영 구간에만 적용",D.motion("PORT_MOTION test OBSERVED sampledPairs=12 gait=1 replaced=0 notExercised=0").status=="PASS")
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end

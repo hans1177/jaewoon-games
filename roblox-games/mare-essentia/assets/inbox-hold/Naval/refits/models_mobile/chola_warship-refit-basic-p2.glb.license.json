@@ -1,0 +1,57 @@
+{
+  "shipBlueprintId": "chola_warship",
+  "variant": "mobile",
+  "cannon": "basic",
+  "cannonGeometryApplied": false,
+  "plating": 2,
+  "surfaceStrength": 0.65,
+  "repairRound": 0,
+  "repairCauses": [],
+  "approvedReferenceSha256": "1666878a981f978ac725dbef0bc658895a904d75ffecf62181efa89ec6682f5f",
+  "referenceComparisonVerified": true,
+  "parentAsset": "chola_warship-v5-mobile.glb",
+  "parentSha256": "1666878a981f978ac725dbef0bc658895a904d75ffecf62181efa89ec6682f5f",
+  "derived": true,
+  "source": "derived from exact hash-verified V5 generator and approved original",
+  "transform": "existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square, triangular, gaff and batten-panel sails, longitudinal deck seams, rope lashings, lantern cages, reed bindings and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only continuous swept curve rings without interior caps, normalized material-specific normal relief, map contrast and roughness, reed fiber palette coherence, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction",
+  "sourceSha256": "505e97426d030e16f58a4da453d7b1067d92dfb246a0d03eb0ac313e3880b3e7",
+  "triangles": 25822,
+  "materialSources": {
+    "mat_wood_planks_worn_bc": {
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "source": "https://polyhaven.com/a/weathered_brown_planks"
+    },
+    "mat_wood_planks_worn_n": {
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "source": "https://polyhaven.com/a/weathered_brown_planks"
+    },
+    "mat_wood_planks_worn_r": {
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "source": "https://polyhaven.com/a/weathered_brown_planks"
+    }
+  },
+  "license": "PROJECT_ORIGINAL_ART",
+  "meshRoles": [
+    "armor",
+    "cannons",
+    "deck",
+    "fittings",
+    "flags",
+    "hull",
+    "masts",
+    "oars",
+    "railings",
+    "rigging",
+    "sails"
+  ],
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "robloxPublishedVerified": false,
+  "assetProductionStatus": "SOURCE_CANDIDATE_NATIVE_QA_PENDING"
+}

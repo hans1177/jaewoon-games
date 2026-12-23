@@ -220,13 +220,49 @@ test('PR game scope uses the true head commit, not synthetic merge containing ot
   assert.ok(workflow.includes('head="$PR_HEAD"'));
   assert.ok(workflow.includes('git diff --name-only "$base" "$head"'));
   assert.ok(workflow.includes('GAME_QA_PR_HEAD_REQUIRED'));
-  assert.ok(workflow.includes("GH_TOKEN: ${{ github.token }}"));
-  assert.ok(workflow.includes("compare/$base...$head"));
-  assert.ok(workflow.includes("merge_base_commit.sha"));
+  assert.ok(!workflow.includes('gh api "repos/$GITHUB_REPOSITORY/compare/'));
+  assert.ok(workflow.includes('git merge-base --all "$base" "$head"'));
+  assert.ok(workflow.includes('git rev-list "$base" "$head" "^$common_base"'));
+  assert.ok(workflow.includes('for depth in 0 32 128 512; do'));
+  assert.ok(workflow.includes('grep -Fxf "$shallow_file"'));
   assert.ok(workflow.includes('base="$common_base"'),'base must use PR common ancestor not moving main tip');
   assert.ok(workflow.includes('GAME_QA_PR_MERGE_BASE_UNKNOWN'),'no silent QA skip on unavailable merge base');
   assert.ok(workflow.indexOf('base="$common_base"')<workflow.indexOf('git diff --name-only "$base" "$head"'));
   assert.ok(!workflow.includes('git diff --name-only "$base" HEAD > /tmp/changed-game-files.txt'));
+});
+
+
+test('PR common ancestor is verified from shallow Git history without REST and excludes main-only files',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'qa-merge-base-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const origin=path.join(root,'origin'), local=path.join(root,'local');
+  fs.mkdirSync(origin);
+  const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  git(origin,'init','-q','-b','main');
+  git(origin,'config','user.name','QA');git(origin,'config','user.email','qa@example.invalid');
+  git(origin,'config','uploadpack.allowFilter','true');
+  git(origin,'config','uploadpack.allowAnySHA1InWant','true');
+  fs.writeFileSync(path.join(origin,'common.txt'),'common');git(origin,'add','.');git(origin,'commit','-qm','common');
+  const common=git(origin,'rev-parse','HEAD');
+  git(origin,'branch','candidate');
+  fs.writeFileSync(path.join(origin,'main-only.txt'),'main');git(origin,'add','.');git(origin,'commit','-qm','main');
+  const base=git(origin,'rev-parse','HEAD');
+  git(origin,'checkout','-q','candidate');
+  fs.writeFileSync(path.join(origin,'candidate-only.txt'),'candidate');git(origin,'add','.');git(origin,'commit','-qm','candidate');
+  const head=git(origin,'rev-parse','HEAD');
+  git(root,'clone','-q','--depth=1','--branch=main','file://'+origin,local);
+  git(local,'fetch','--no-tags','--depth=1','origin',head);
+  assert.equal(git(local,'rev-parse','--is-shallow-repository'),'true');
+  const workflow=fs.readFileSync('.github/workflows/game-development-sync.yml','utf8');
+  const start=workflow.indexOf('              proven=false');
+  const end=workflow.indexOf('              base="$common_base"',start);
+  assert.ok(start>=0&&end>start);
+  const block=workflow.slice(start,end).replace(/^ {14}/gm,'')
+    .replaceAll('/tmp/game-qa-merge-base-frontier.txt',path.join(root,'frontier.txt'));
+  const result=execFileSync('bash',['-c','set -euo pipefail\n'+block+'\nprintf "%s\\n" "$common_base"\ngit diff --name-only "$common_base" "$head"'],{
+    cwd:local,env:{...process.env,base,head},encoding:'utf8',timeout:20000,stdio:['ignore','pipe','pipe']
+  }).trim().split('\n');
+  assert.deepEqual(result,[common,'candidate-only.txt']);
 });
 
 

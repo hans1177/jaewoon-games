@@ -124,16 +124,17 @@ def maintenance_ready(repo):
             return 0
         result = {"items": [{"number": n} for n in dict.fromkeys(numbers)]}
     else:
-        search = {"q": f"repo:{repo} is:pr is:open base:main draft:false author:hans1177", "sort": "updated", "order": "desc", "per_page": 100}
+        page_size = 10
+        search = {"q": f"repo:{repo} is:pr is:open base:main draft:false author:hans1177", "sort": "updated", "order": "desc", "per_page": page_size}
         rc, result = gh(f"search/issues?{urlencode(search)}")
         if rc or result.get("incomplete_results") or not isinstance(result.get("items"), list):
             print("MAINTENANCE_AUTO_MERGE=SEARCH_UNVERIFIED")
             return 1
-        # 최근 100건 뒤의 후보도 기존 10분 정기 회차마다 한 페이지씩 우선 확인한다.
-        # 한 회차의 검색 비용은 두 페이지로 제한하고 이벤트 후보 및 병합 권한은 그대로 유지한다.
+        # 최근 10건과 순환 10건만 확인하여 등록기와 공유하는 API 한도를 보호한다.
+        # 기존 10분 정기 회차에서 모든 검색 가능 페이지를 순환한다.
         total = result.get("total_count")
-        if type(total) is int and total > 100 and len(result["items"]) == 100:
-            pages = min(10, (total + 99) // 100)
+        if type(total) is int and total > page_size and len(result["items"]) == page_size:
+            pages = min(100, (total + page_size - 1) // page_size)
             page = 2 + (int(time.time()) // 600) % (pages - 1)
             rc, older = gh(f"search/issues?{urlencode(dict(search, page=page))}")
             if not rc and not older.get("incomplete_results") and isinstance(older.get("items"), list):
@@ -170,6 +171,8 @@ def maintenance_ready(repo):
     # 중앙정책·보안 규칙·게임 저장/전투 파일은 이 범위에 포함하지 않는다.
     mare_gate = ".github/workflows/devloop-gates.yml"
     mare_light_scope = {mare_gate, "qa/mare-essentia-datastore-name.test.mjs", "roblox-games/mare-essentia/tests/run.sh"}
+    mare_intake_qa_scope = {".github/workflows/vibe-qa.yml", "roblox-games/mare-essentia/tests/run.sh"}
+    mare_intake_qa_scopes = (mare_intake_qa_scope, mare_intake_qa_scope | {"qa/vibe-brain.test.mjs"})
     mare_resident_scope = {mare_gate, mare_workflow, "qa/vibe-engine-v8.test.mjs",
         "tools/devloop/register_asset.py", "tools/devloop/glb_preview.py", "tools/mare-essentia-upload-assets.mjs"}
     mare_registration_checks = mare_required | {mare_gate, ".github/workflows/vibe-qa.yml"}
@@ -190,6 +193,9 @@ def maintenance_ready(repo):
     security_check = ".github/workflows/company-security-immune.yml"
     vibe_check = ".github/workflows/vibe-qa.yml"
     regression_check = ".github/workflows/vibe-regression.yml"
+    # 한 회차는 병합 우선, 갱신은 검사 통과 후보가 없을 때 최대 한 건만 한다.
+    refresh_candidate = None
+    current_qa_pending = False
     for item in result.get("items", []):
         n = item.get("number")
         if type(n) is not int or n < 1:
@@ -217,7 +223,9 @@ def maintenance_ready(repo):
         if rc or not isinstance(files, list) or len(files) != pr.get("changed_files"):
             continue
         changed = {f.get("filename") for f in files}
-        if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or (sensitive.search(p) and p not in dev_workflows) for p in changed):
+        # 입고 검사 정리의 정확한 책임 파일 집합 외에는 기존 워크플로 제한 유지.
+        allowed_workflows = dev_workflows | ({".github/workflows/vibe-qa.yml"} if changed in mare_intake_qa_scopes else set())
+        if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or (sensitive.search(p) and p not in allowed_workflows) for p in changed):
             continue
         statuses = {f.get("status") for f in files}
         if not statuses.issubset({"modified", "added", "renamed"}):
@@ -232,7 +240,8 @@ def maintenance_ready(repo):
         modified_only = statuses == {"modified"}
         mare_light = modified_only and changed == mare_light_scope
         mare_resident = modified_only and changed == mare_resident_scope
-        mare = (modified_only and changed.issubset(mare_allowed)) or mare_light or mare_resident
+        mare_intake_qa = modified_only and changed in mare_intake_qa_scopes
+        mare = (modified_only and changed.issubset(mare_allowed)) or mare_light or mare_resident or mare_intake_qa
         game_files = {p for p in changed if game_root.fullmatch(p)}
         asset_files = {p for p in changed if asset_root.fullmatch(p) and not authority_assets.search(p)}
         tool_files = {p for p in changed if dev_tool.fullmatch(p) and not protected_tools.search(p)}
@@ -258,9 +267,9 @@ def maintenance_ready(repo):
             and all((p[:-len(".license.json")] if p.endswith(".license.json") else p + ".license.json") in hold_names
                     for p in hold_names))
         general = False
-        if mare_light or mare_resident:
+        if mare_light or mare_resident or mare_intake_qa:
             required = set(mare_registration_checks)
-            if mare_resident:
+            if mare_resident or (mare_intake_qa and "qa/vibe-brain.test.mjs" in changed):
                 required.add(".github/workflows/vibe-regression.yml")
         elif modified_only and core.issubset(changed) and changed.issubset(allowed):
             required = required_base | ({".github/workflows/devloop-gates.yml"} if design in changed else set())
@@ -334,6 +343,8 @@ def maintenance_ready(repo):
             absent = sorted(required-set(latest))
             failed = sorted(p for p,r in latest.items() if r.get("status")=="completed" and r.get("conclusion") not in ("success","skipped"))
             pending = sorted(p for p,r in latest.items() if r.get("status")!="completed")
+            if validated_main and base_sha == validated_main and not failed and pending:
+                current_qa_pending = True
             # 오래된 검사와 미실행/실패를 구분한다. 이미 최신 head의 검사 중에는 재갱신하지 않는다.
             print(f"MAINTENANCE_AUTO_MERGE_QA_WAIT={n} missing={','.join(absent)} pending={','.join(pending)} failed={','.join(failed)}")
             # 기존 기본 토큰이 생성한 승인 대기 검사만 구분한다. 실제 실패/진행 중인 검사는 건드리지 않는다.
@@ -342,7 +353,7 @@ def maintenance_ready(repo):
                 and all(r.get("status") == "completed" and (r.get("conclusion") in ("success", "skipped")
                     or (r.get("conclusion") == "action_required" and (r.get("actor") or {}).get("login") == "github-actions[bot]"))
                     for r in prior.values()))
-            if (refreshable and ((absent and not failed and required.issubset(prior)
+            if (not event_head and refreshable and ((absent and not failed and required.issubset(prior)
                     and all(r.get("status")=="completed" and r.get("conclusion")=="success" for p,r in prior.items() if p in required)
                     and all(r.get("status")=="completed" and r.get("conclusion") in ("success","skipped") for r in prior.values())
                     and any(p not in latest for p in required)) or approval_blocked)):
@@ -364,8 +375,8 @@ def maintenance_ready(repo):
                         if not refresh_token:
                             print(f"MAINTENANCE_AUTO_MERGE_REFRESH_AUTH_REQUIRED={n}")
                             continue
-                        code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha},token=refresh_token)
-                        print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
+                        if refresh_candidate is None:
+                            refresh_candidate = (n, sha, base_sha, live_main)
             continue
         # 권한과 SHA를 병합 직전에 다시 확인한다. 후보 브랜치의 코드는 여기서 실행하지 않는다.
         rc, current = gh(f"repos/{repo}/pulls/{n}")
@@ -382,7 +393,7 @@ def maintenance_ready(repo):
             print(f"MAINTENANCE_AUTO_MERGE_STALE={n}")
             # 정확한 기존 검사 전부가 통과했어도 main이 전진하면 병합하지 않는다.
             live_main = (main.get("object") or {}).get("sha","") if not brc else ""
-            if (refreshable and not rc and current.get("state")=="open" and not current.get("draft")
+            if (not event_head and refreshable and not rc and current.get("state")=="open" and not current.get("draft")
                     and current.get("mergeable_state") in ("clean","behind")
                     and (current.get("head") or {}).get("sha")==sha
                     and (current.get("base") or {}).get("ref")=="main"
@@ -395,8 +406,8 @@ def maintenance_ready(repo):
                     if not refresh_token:
                         print(f"MAINTENANCE_AUTO_MERGE_REFRESH_AUTH_REQUIRED={n}")
                         continue
-                    code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha},token=refresh_token)
-                    print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
+                    if refresh_candidate is None:
+                        refresh_candidate = (n, sha, base_sha, live_main)
             continue
         rc, merged = gh(f"repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
         if rc or not merged.get("merged") or not re.fullmatch(r"[a-f0-9]{40}", merged.get("sha", "")):
@@ -408,7 +419,8 @@ def maintenance_ready(repo):
         if mare and (changed & {mare_seed,mare_source,mare_workflow,mare_qa,mare_uploader}
                      or any(p.startswith(mare_asset_root) for p in game_files)):
             workflows.append("owner-mare-essentia-assets.yml")
-        elif mare or not general:
+        elif not (mare_light or mare_intake_qa) and (mare or not general):
+            # 정확히 기존 검사기만 바뀐 경우 게임 실물이 그대로라 Studio를 다시 돌리지 않는다.
             workflows.append("studio-autoqa.yml")
         if general:
             # 로블록스·공용 제작 도구 개선은 기존 소스 동기화에 연결한다.
@@ -416,7 +428,11 @@ def maintenance_ready(repo):
             workflows.append("company-roblox-source-drift-sync.yml")
         dispatch_failed = False
         for workflow in dict.fromkeys(workflows):
-            rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})
+            payload = {"ref": "main"}
+            if workflow == "company-roblox-source-drift-sync.yml":
+                # Actions 병합 이벤트는 다시 발생하지 않는다. 실제 병합 PR 번호를 기존 동기화기에 전달한다.
+                payload["inputs"] = {"merged_pr_number": str(n)}
+            rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", payload)
             if rc:
                 dispatch_failed = True
                 print(f"MAINTENANCE_AUTO_MERGE_RECHECK_UNVERIFIED={n}:{workflow}")
@@ -425,6 +441,33 @@ def maintenance_ready(repo):
         if dispatch_failed:
             return 1
         return 0
+    # 완료 이벤트는 즉시 병합만 시도한다. 비동기 갱신 요청은 기존 10분 정기
+    # 검색/수동 실행에서만 한 건씩 처리하여 여러 검사 완료 신호의 반복 요청을 막는다.
+    if event_head:
+        return 0
+    # 이미 최신 본판의 검사가 진행 중이면 추가 갱신으로 경쟁을 만들지 않는다.
+    if current_qa_pending:
+        print("MAINTENANCE_AUTO_MERGE=WAIT_CURRENT_QA")
+        return 0
+    if refresh_candidate:
+        n, sha, base_sha, live_main = refresh_candidate
+        # 검색 중 후보/본판이 바뀌면 갱신하지 않는다. 기존 앱·정확한 head 조건 유지.
+        rc, current = gh(f"repos/{repo}/pulls/{n}")
+        brc, main = gh(f"repos/{repo}/git/ref/heads/main")
+        if (rc or brc or current.get("state") != "open" or current.get("draft")
+                or current.get("mergeable_state") not in ("clean", "behind", "unstable")
+                or (current.get("user") or {}).get("login") != "hans1177"
+                or (current.get("head") or {}).get("sha") != sha
+                or ((current.get("head") or {}).get("repo") or {}).get("full_name") != repo
+                or (current.get("base") or {}).get("sha") != base_sha
+                or (current.get("base") or {}).get("ref") != "main"
+                or ((current.get("base") or {}).get("repo") or {}).get("full_name") != repo
+                or (main.get("object") or {}).get("sha") != live_main
+                or (validated_main and live_main != validated_main)):
+            print(f"MAINTENANCE_AUTO_MERGE_REFRESH_STALE={n}")
+            return 0
+        code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha},token=refresh_token)
+        print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
     return 0
 
 def main(argv):

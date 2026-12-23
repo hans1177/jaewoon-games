@@ -73,7 +73,7 @@ test('lock original seed -> verified design -> promotion -> exact Vibe2 handoff'
   contains(handoff,['evaluateMinimumDesignContract','strictQaPassClaimed:false,releasePassClaimed:false']);
 });
 
-test('lock external Gemini development as Vibe source worker, never as designer or local fallback',()=>{
+test('lock approved free development providers to Vibe source worker, never external designer authority',()=>{
   const core=workflow('vibe2-continuous-core.yml');
   const model=read('tools/vibe2-gemini-free-rotation.mjs');
   contains(core,[
@@ -81,8 +81,10 @@ test('lock external Gemini development as Vibe source worker, never as designer 
     'VIBE2_GEMINI_MODEL: gemini-3.8-flash',
     'VIBE2_GEMINI_BACKUP_MODEL: gemini-3.5-flash-lite',
     'VIBE2_LOCAL_AI_ENABLED=NO',
+    'VIBE2_LOCAL_AI_ENABLED=YES',
     'VIBE2_WORKER_PROVIDER=GEMINI_API'
   ]);
+  assert.match(core,/id: worker_ollama\s+if:.*VIBE2_V4_OFFLINE_ONLY != 'true'.*visibility == 'public'\s+continue-on-error: true/);
   contains(model,[
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",

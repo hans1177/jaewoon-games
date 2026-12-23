@@ -1,0 +1,71 @@
+{
+  "targetAssetKey": "Animals/zoo_salmon",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-14",
+  "tool": "Python anatomical loft, custom fin mesh, RGB PBR atlas and skinned glTF export",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "sourceSha256": "a0ae69679d85acd2862919179c8d6ec356bc297e72c3a8b6dfacbb32df8bfc3e",
+  "sha256": "a0ae69679d85acd2862919179c8d6ec356bc297e72c3a8b6dfacbb32df8bfc3e",
+  "sourceGitBlobSha1": "ae625bb0de868c5d942e6b03b020c739b1aa739f",
+  "bytes": 985944,
+  "triangles": 2928,
+  "rigBones": 18,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "taxon": "Salmo salar",
+  "anatomyReferences": [
+    "https://www.fisheries.noaa.gov/species/atlantic-salmon",
+    "https://fish-commercial-names.ec.europa.eu/fish-names/species/salmo-salar_en"
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Original adult marine silver-phase draft. Reference facts only, no copied media. Actual skin deformation, UV seams, motion markers, native scale and appearance not verified; not approved for registration. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "27ccf366915920ee1382a10927d2e14fa24a29c5a499ea8bf50a89009d372b44",
+    "previousSourceGitBlobSha1": "19fa9aca5a1040774f700283adbe63553212c69c",
+    "previousRevision": "fcd376cc46ebd74ea82e7cd2622cbc4b6fa2559f",
+    "scalarBoundsConverted": 26,
+    "binaryChunkSha256": "1b9e559b9ade9a7bd76b9c0579fb69309e82f3a14b0909c6e5d22da46c36ad2d",
+    "binaryChunkHashIncludesHeader": true,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  }
+}

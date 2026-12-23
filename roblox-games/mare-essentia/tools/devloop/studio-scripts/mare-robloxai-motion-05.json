@@ -1,0 +1,78 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_rod_reel",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "reeling in a fishing line with effort, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_haul_net",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "hauling a heavy fishing net hand over hand from the sea, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_row_oars",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "rowing a small boat with two oars, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_sow_seeds",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "walking and scattering seeds from a bag by hand, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_harvest_sickle",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "cutting wheat with a sickle and gathering it, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_water_plants",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "watering plants with a wooden bucket, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ }
+]

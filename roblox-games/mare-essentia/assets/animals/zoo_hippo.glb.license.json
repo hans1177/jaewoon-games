@@ -1,0 +1,82 @@
+{
+  "targetAssetKey": "Animals/zoo_hippo",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-14",
+  "tool": "Python anatomical loft meshes, original procedural RGB PBR and project quadruped rig/clip adaptation",
+  "derived": true,
+  "originalFiles": [
+    {
+      "file": "rhino.glb",
+      "sourceSha256": "e1b3cf916e3fb27dee34677bc784f765c650722d14209304982a0087ad41bf21",
+      "license": "PROJECT_ORIGINAL_ART",
+      "usage": "project-owned generic rig and clip data only, all geometry and textures replaced"
+    }
+  ],
+  "projectOriginal": true,
+  "externalInputs": [],
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "sourceSha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
+  "sha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
+  "sourceGitBlobSha1": "37f2cb0dca7f63ce02bc20ce3bb5118b6b551c6c",
+  "bytes": 2209148,
+  "triangles": 2736,
+  "rigBones": 31,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Gallop",
+    "Graze",
+    "Drink",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Tail_Swish"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "notes": "Original common hippopotamus draft; generic quadruped clips retained, species-specific gait, underwater locomotion, foot planting and jaw gape require verification and refinement. No external model geometry used.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "reviewedSha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_hippo",
+    "sourceSha256": "654730f9e905a8250ed4779d1185b1876ac9b1e7a4ddba00c9c1038fcf46f657",
+    "sourceProofSha256": "94b3c1864f4453954dd23557a3ab3a006e1ed563de93deeef1dad60f6642c1b1",
+    "sourceRevision": "f03e3b7092fe5dfc0ad7c879512d37361d0023f9",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "87b00a1309032c7a48353dfa789265e1fd6b2e784400c18429d170fd1139a577",
+      "33c59ab553feb4036611b7bdb589cfedc3637155c0ff73aba38afd8ede32c0a5",
+      "3f352185822c33ae2719247d092ad51454c400bfb53f38a6a5cbf2b1beabe94b"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

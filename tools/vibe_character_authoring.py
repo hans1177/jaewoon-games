@@ -12,7 +12,10 @@ parser.add_argument('--output-dir',default='build/vibe-character')
 args=parser.parse_args(argv)
 out=Path(args.output_dir).resolve();out.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-scene=bpy.context.scene;scene.render.engine='BLENDER_EEVEE_NEXT'
+scene=bpy.context.scene
+# EEVEE Next is Blender 4.2+. Ubuntu's packaged Blender 4.0 only has the classic EEVEE name.
+try:scene.render.engine='BLENDER_EEVEE_NEXT'
+except TypeError:scene.render.engine='BLENDER_EEVEE'
 scene.render.resolution_x=1024;scene.render.resolution_y=1024
 scene.render.resolution_percentage=100
 scene.frame_start=1;scene.frame_end=96;scene.render.fps=30
@@ -140,18 +143,20 @@ for side,sign in [('Left',-1),('Right',1)]:
 
 # Add extra independently sculptable facial muscle targets to the head.
 def face_muscle(name,selector,delta):
+ # delta may depend on the vertex side (left/right), so it can be a function of the vertex.
  def deformation(v):
   if selector(v):
-   v.x+=delta[0];v.y+=delta[1];v.z+=delta[2]
+   d=delta(v) if callable(delta) else delta
+   v.x+=d[0];v.y+=d[1];v.z+=d[2]
   return v
  return shape(name,deformation)
 face_muscle('browDownLeft',lambda v:v.x<-.02 and v.z>.12 and v.y>.1,(0,0,-.032))
 face_muscle('browDownRight',lambda v:v.x>.02 and v.z>.12 and v.y>.1,(0,0,-.032))
 face_muscle('eyeWideLeft',lambda v:v.x<0 and .01<v.z<.18 and v.y>.14,(0,0,.027))
 face_muscle('eyeWideRight',lambda v:v.x>0 and .01<v.z<.18 and v.y>.14,(0,0,.027))
-face_muscle('cheekPuff',lambda v:abs(v.x)>.13 and v.z<0 and v.y>.1,(.02 if v.x>0 else -.02,.015,0))
-face_muscle('mouthPucker',lambda v:abs(v.x)<.17 and v.z<-.08 and v.y>.12,(-.035 if v.x>0 else .035,.03,0))
-face_muscle('mouthFunnel',lambda v:abs(v.x)<.15 and v.z<-.07 and v.y>.12,(-.02 if v.x>0 else .02,.045,0))
+face_muscle('cheekPuff',lambda v:abs(v.x)>.13 and v.z<0 and v.y>.1,lambda v:(.02 if v.x>0 else -.02,.015,0))
+face_muscle('mouthPucker',lambda v:abs(v.x)<.17 and v.z<-.08 and v.y>.12,lambda v:(-.035 if v.x>0 else .035,.03,0))
+face_muscle('mouthFunnel',lambda v:abs(v.x)<.15 and v.z<-.07 and v.y>.12,lambda v:(-.02 if v.x>0 else .02,.045,0))
 face_muscle('mouthClose',lambda v:abs(v.x)<.16 and v.z<-.09 and v.y>.12,(0,0,.015))
 face_muscle('noseSneerLeft',lambda v:v.x<0 and -.02<v.z<.1 and v.y>.22,(0,.018,.017))
 face_muscle('noseSneerRight',lambda v:v.x>0 and -.02<v.z<.1 and v.y>.22,(0,.018,.017))

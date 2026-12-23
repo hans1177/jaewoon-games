@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/london_plaza_center",
+  "bytes": 159920,
+  "triangles": 426,
+  "sourceSha256": "3d5e3254e5cec92150c837d796f81c0c19ea5780f47eedc7bed6ac64aa013347",
+  "sha256": "3d5e3254e5cec92150c837d796f81c0c19ea5780f47eedc7bed6ac64aa013347",
+  "sourceGitBlobSha1": "ec33ca73847febc0cc2d4c938634b26572720352",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
+  "workflowRun": "local",
+  "params": {
+    "port": "london",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 426,
+    "bytes": 159920
+  }
+}

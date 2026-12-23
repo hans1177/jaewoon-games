@@ -192,9 +192,18 @@ test('마레 항구 건축 부족 지시서가 동일한 검증 공용 팩을 �
   assert.ok(design.every(x=>x.localAcquisition?.some(y=>y.sourceId==='kenney-fantasy-town-kit'&&y.sharedArchive==='assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip')));
   const wanted={game:'mare-essentia',wanted:design.map(x=>({id:x.id,kind:x.kind,status:'missing'}))};
   const planned=plan({registry,repoRoot:repo,libDir:lib,design,wanted});
-  assert.equal(planned.picks.length,1);
-  assert.equal(planned.picks[0].src.id,'kenney-fantasy-town-kit');
-  assert.ok(planned.picks[0].src.mareSharedArchive);
+  // 공용 팩은 다섯 수요가 공유하되, 공방의 별도 실제 부족 원본은 각각 한 번 선택한다.
+  assert.deepEqual(planned.picks.map(p=>p.src.id).sort(),['3dassets-balance-scale','3dassets-prickly-pear','kenney-fantasy-town-kit']);
+  const shared=planned.picks.filter(p=>p.src.id==='kenney-fantasy-town-kit');
+  assert.equal(shared.length,1);
+  assert.ok(shared[0].src.mareSharedArchive);
+  for(const id of ['3dassets-balance-scale','3dassets-prickly-pear']){
+    const pick=planned.picks.find(p=>p.src.id===id);
+    assert.equal(pick.demandId,'port-identity-workshop');
+    assert.equal(pick.method,'glb');
+    assert.equal(pick.src.license,'CC0-1.0');
+    assert.equal(pick.src.aiGenerated,true);
+  }
   const code=fs.readFileSync(path.join(repo,'tools/devloop/assets_wanted.py'),'utf8');
   assert.ok(code.includes('EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED'));
   assert.ok(code.includes('MARE_SHARED_BUILDING_ARCHIVE_REUSE_VERIFIED'));
@@ -335,7 +344,7 @@ test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 �
   const server=http.createServer((q,r)=>{r.writeHead(200);r.end(q.url==='/bad.glb'?Buffer.from('not a model'):bytes)});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const url='http://127.0.0.1:'+server.address().port;
-  const selected=src({id:'hippo',category:'CREATURE',sourceUrl:'https://example.com/model',downloadUrl:url+'/model.glb',downloadSha256:sha});
+  const selected=src({id:'hippo',category:'CREATURE',sourceUrl:'https://example.com/model',downloadUrl:url+'/model.glb',downloadSha256:sha,aiGenerated:true,creator:'test publisher',commercialUseAllowed:true,rawRedistributionAllowed:true});
   try{
     assert.equal(methodFor(selected),'manual');
     assert.equal(methodFor(selected,{allowLocal:true}),'glb');
@@ -344,6 +353,7 @@ test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 �
     assert.equal((await acquire(selected,lib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
     const prov=JSON.parse(fs.readFileSync(path.join(lib,'hippo','provenance.json'),'utf8'));
     assert.equal(prov.sourceSha256,sha);assert.equal(prov.approved,true);assert.equal(prov.runtimeVerified,false);assert.equal(prov.approvalScope,'SOURCE_MATERIAL_ONLY');
+    assert.equal(prov.aiGenerated,true);assert.equal(prov.author,'test publisher');assert.equal(prov.commercialUseAllowed,true);assert.equal(prov.redistributionAllowed,true);
     assert.equal(plan({registry,repoRoot:lib,libDir:lib,sourceId:'hippo',minPerFamily:{},allowLocal:true}).picks.length,0);
     assert.equal((await acquire({...selected,id:'bad',downloadUrl:url+'/bad.glb',downloadSha256:null},lib,{allowLocal:true})).status,'INVALID_GLB');
     assert.equal((await acquire({...selected,id:'hash',downloadSha256:'0'.repeat(64)},lib,{allowLocal:true})).status,'HASH_MISMATCH');
@@ -352,8 +362,25 @@ test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 �
     assert.equal(readApprovals(lib).packs.hippo.approvedBy,'VIBE_VERIFIED_CC0_SOURCE');
     assert.equal(approvedLibraryParents(lib).length,1);
     const unpinned=tmp();
-    assert.equal((await acquire({...selected,id:'unverified',downloadSha256:null},unpinned,{allowLocal:true})).status,'ACQUIRED_SOURCE_EVIDENCE_REQUIRED');
+    const heldSource={...selected,id:'unverified',downloadSha256:null};
+    const held=await acquire(heldSource,unpinned,{allowLocal:true});
+    assert.equal(held.status,'ACQUIRED_SOURCE_EVIDENCE_REQUIRED');
+    assert.equal(held.sourceSha256,sha);
+    assert.equal(held.sourceBytes,bytes.length);
     assert.deepEqual(readApprovals(unpinned).packs,{});
+    const retainedFile=path.join(unpinned,'unverified','original.glb');
+    const retainedTime=fs.statSync(retainedFile).mtimeMs;
+    const pinnedSource={...heldSource,downloadSha256:sha};
+    const retry=plan({registry:{assets:[],externalSources:[pinnedSource]},repoRoot:unpinned,libDir:unpinned,sourceId:'unverified',minPerFamily:{},allowLocal:true});
+    assert.equal(retry.picks.length,1);assert.equal(retry.picks[0].recheck,true);
+    const badPin=await acquire({...pinnedSource,downloadSha256:'0'.repeat(64)},unpinned,{allowLocal:true});
+    assert.equal(badPin.status,'HASH_MISMATCH');assert.deepEqual(readApprovals(unpinned).packs,{});
+    assert.deepEqual(fs.readFileSync(retainedFile),bytes);
+    const recovered=await acquire(pinnedSource,unpinned,{allowLocal:true});
+    assert.equal(recovered.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.equal(recovered.attempts,0);
+    assert.equal(fs.statSync(retainedFile).mtimeMs,retainedTime);
+    assert.equal(readApprovals(unpinned).packs.unverified.approvedBy,'VIBE_VERIFIED_CC0_SOURCE');
+    assert.equal(plan({registry:{assets:[],externalSources:[pinnedSource]},repoRoot:unpinned,libDir:unpinned,sourceId:'unverified',minPerFamily:{},allowLocal:true}).picks.length,0);
     assert.equal(scanLibrary(lib).packs.length,1);
   }finally{server.close()}
 });
@@ -377,7 +404,7 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   const files=spawnSync('git',['--git-dir',bare,'ls-tree','-r','--name-only','vibe-gym-data'],{encoding:'utf8'}).stdout.trim().split('\n');
   assert.deepEqual(files.sort(),['ledger-summary.jsonl','op-stats.json']);          // GLB·미리보기는 올리지 않는다
   assert.equal(JSON.parse(summarize([{id:'a',gain:1}]).trim()).registered,false);
-  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:work}).published,true); // 장부는 계속 누적
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:work}).reason,'ALREADY_PUBLISHED'); // 동일 회차 중복 금지
   // 같은 출판기가 실제 연습 세션을 받으면 분야별 숫자만 데이터 브랜치에 보관한다.
   const practice=path.join(work,'build','practice'),gym=path.join(practice,'gym');
   fs.mkdirSync(gym,{recursive:true});
@@ -433,6 +460,10 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   assert.equal(record.productionPromotionAllowed,false);
   assert.equal(JSON.stringify(record).includes('big/file.glb'),false);
   assert.equal(record.sessions,1);
+  assert.equal(publish({stats:'stats.json',ledger:'build/practice/gym/ledger.json',cwd:work}).reason,'ALREADY_PUBLISHED');
+  const session2=JSON.parse(fs.readFileSync(path.join(practice,'session.json'),'utf8'));
+  session2.at='2026-11-11T00:01:00Z';
+  fs.writeFileSync(path.join(practice,'session.json'),JSON.stringify(session2));
   assert.equal(publish({stats:'stats.json',ledger:'build/practice/gym/ledger.json',cwd:work}).published,true);
   const next=JSON.parse(spawnSync('git',['--git-dir',bare,'show','vibe-gym-data:practice-domains.json'],{encoding:'utf8'}).stdout);
   assert.equal(next.sessions,2);
@@ -480,6 +511,33 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   assert.deepEqual(updated.rig.latest.dynamicClipPresent,['IDLE','MOVE','ATTACK','HIT']);
   assert.equal(updated.rig.latest.nativeRuntimeVerified,false);
   assert.equal(updated.rig.latest.gameApplied,false);
+});
+
+test('학습 저장 충돌: 두 작업의 오래된 기준 누계와 동일 회차 재전송을 안전하게 처리한다',()=>{
+  const bare=tmp(),a=tmp(),b=tmp();
+  assert.equal(spawnSync('git',['init','-q','--bare',bare]).status,0);
+  for(const dir of [a,b]){
+    const g=(...args)=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...args],{cwd:dir,encoding:'utf8'});
+    assert.equal(g('init','-q').status,0);
+    fs.writeFileSync(path.join(dir,'README'),'x');
+    assert.equal(g('add','-A').status,0);
+    assert.equal(g('commit','-qm','init').status,0);
+    assert.equal(g('remote','add','origin',bare).status,0);
+  }
+  const write=(dir,name,value)=>fs.writeFileSync(path.join(dir,name),JSON.stringify(value));
+  const score=n=>({PROP:{'outline:soft':{n,gainSum:n,keep:n,improved:n,broken:0}}});
+  const row=id=>({ledger:[{id,family:'PROP',arm:'outline:soft',gain:1,keep:true}]});
+  write(a,'stats.json',score(2));write(a,'ledger.json',row('initial'));
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:a}).published,true);
+  for(const dir of [a,b])assert.equal(pull({stats:'stats.json',cwd:dir}).found,true);
+  write(a,'stats.json',score(3));write(a,'ledger.json',row('a'));
+  write(b,'stats.json',score(4));write(b,'ledger.json',row('b'));
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:a}).published,true);
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:b}).published,true);
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:b}).reason,'ALREADY_PUBLISHED');
+  const show=file=>spawnSync('git',['--git-dir',bare,'show','vibe-gym-data:'+file],{encoding:'utf8'}).stdout;
+  assert.equal(JSON.parse(show('op-stats.json')).PROP['outline:soft'].n,5);
+  assert.deepEqual(show('ledger-summary.jsonl').trim().split('\n').map(x=>JSON.parse(x).id),['initial','a','b']);
 });
 
 test('파이썬·Blender 찾기: 실행 가능한 파이썬을 찾고, 잘못된 Blender 경로는 없는 것으로 본다', () => {

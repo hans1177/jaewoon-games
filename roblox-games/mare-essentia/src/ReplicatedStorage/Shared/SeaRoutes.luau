@@ -39,10 +39,18 @@ end
 
 local M = {}
 
+local function routeKey(fromId: string, toId: string): string
+	return if fromId < toId then fromId .. ">" .. toId else toId .. ">" .. fromId
+end
+
+-- A straight-line fallback is not an authored native route.
+function M.hasNativeRoute(fromId: string, toId: string): boolean
+	return fromId ~= toId and lookup(routeKey(fromId, toId)) ~= nil
+end
+
 -- 두 항구 사이 경로를 출발→도착 순서로 돌려준다 (양 끝은 항구 좌표, 없으면 직선).
 function M.path(fromId: string, toId: string, ports: any): { { number } }
-	local key = if fromId < toId then fromId .. ">" .. toId else toId .. ">" .. fromId
-	local r = lookup(key)
+	local r = lookup(routeKey(fromId, toId))
 	local a, b = ports[fromId], ports[toId]
 	local out = { { a.lat, a.lon } }
 	if r then

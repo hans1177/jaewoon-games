@@ -108,7 +108,7 @@
     "id": "mare-farm-animals",
     "localAcquisition": [{"sourceId":"innerscene-hippopotamus","animal":"hippo"}],
     "kind": "Animals",
-    "purpose": "농장·수레·거리·지역 동물은 사용자 지정 동물 종류와 일치하는 CC0 실물 3D 원본으로만 제작. 게임 적용 전 개별 권한·실제 화면 검증.",
+    "purpose": "농장·수레·거리·지역 동물은 지정 종과 일치하는 CC0 원본 또는 중앙 619 마레 자체 제작 원본으로 제작. 게임 적용 전 개별 권한·실제 화면 검증.",
     "status": "source-registered-runtime-unverified",
     "sourceReady": [
       "cow",
@@ -126,7 +126,9 @@
       "goat",
       "pigeon",
       "camel",
-      "turkey"
+      "turkey",
+      "deer",
+      "wolf"
     ],
     "candidates": [
       "Quaternius Farm Animal Pack (CC0)",
@@ -134,7 +136,7 @@
       "원본 라이선스와 종별 형태·해시를 확인한 무료 CC0 모델"
     ],
     "sourceFolder": "assets/animals/",
-    "replacementGate": "EXACT_SPECIES_CC0_SOURCE_SHA256_UNIVERSE_PERMISSION_NATIVE_VISUAL_QA",
+    "replacementGate": "EXACT_SPECIES_VERIFIED_CC0_OR_MARE_PROJECT_ORIGINAL_SHA256_UNIVERSE_PERMISSION_NATIVE_VISUAL_QA",
     "autoBindWithoutRuntimeProof": false,
     "regionalUseGuidance": {
       "cow": [
@@ -608,7 +610,7 @@
   },
   {
     "id": "port-identity-workshop",
-    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
+    "localAcquisition": [{"sourceId":"3dassets-balance-scale"},{"sourceId":"3dassets-prickly-pear"},{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Town",
     "purpose": "특산물 공방 (60종, 시작 항구 15곳)",
     "status": "missing",

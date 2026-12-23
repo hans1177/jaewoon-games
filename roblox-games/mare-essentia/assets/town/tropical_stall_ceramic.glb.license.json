@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/tropical_stall_ceramic",
+  "bytes": 146332,
+  "triangles": 894,
+  "sourceSha256": "02fe510b3dfb917091d4c01cc1656b9be3c88eff17f8efd365c8bd350ab72764",
+  "sha256": "02fe510b3dfb917091d4c01cc1656b9be3c88eff17f8efd365c8bd350ab72764",
+  "sourceGitBlobSha1": "f83bcdb3998cc7b796c8ace0fd0fa0c13746aeca",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "tropical",
+    "style": "thatch",
+    "good": "ceramic"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 894,
+    "bytes": 146332
+  }
+}

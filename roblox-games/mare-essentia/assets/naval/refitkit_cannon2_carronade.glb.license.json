@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship cannon v2)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_cannon2_carronade",
+  "bytes": 121616,
+  "triangles": 768,
+  "sourceSha256": "8f395d728277a7a93f7c4365cdd27352f6957e8c523ba45a36aa75dbe6e055ca",
+  "sha256": "8f395d728277a7a93f7c4365cdd27352f6957e8c523ba45a36aa75dbe6e055ca",
+  "sourceGitBlobSha1": "a3da37171a78aaad697922cf163913f96b1e8c16",
+  "sourceScript": "tools/vibe_ship_cannon.py",
+  "params": {
+    "kind": "cannon",
+    "boundsMin": [
+      -0.2375,
+      -0.2883,
+      -0.1911
+    ],
+    "boundsMax": [
+      0.2375,
+      0.2351,
+      1.002
+    ]
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 768,
+    "bytes": 121616
+  }
+}

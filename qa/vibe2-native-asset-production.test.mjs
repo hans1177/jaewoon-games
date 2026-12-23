@@ -1722,6 +1722,25 @@ test('generic ATTACK clip cannot satisfy boss SPECIAL_ATTACK role coverage',()=>
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
+test('boss role accepts measured heavy and aquatic moves but not substring or double-use evidence',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'creature-role-motion-token-'));
+  const source='assets/roblox/world-ghosts/native/spider/spider.glb';
+  const bytes=fs.readFileSync(source);
+  const clipNames=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12))).animations.map(row=>row.name);
+  const check=(name,map)=>{
+    const file=path.join(root,name+'.glb');
+    rewriteAnimationNamesInGlb(source,file,index=>map[clipNames[index]]||clipNames[index]);
+    return evaluateCrossPlatform3dMasterGlb({repoRoot:root,family:'CREATURE',role:'BOSS',source:{path:name+'.glb'}});
+  };
+  try{
+    const result=check('sea-shape',{pounce:'Creature|Attack_Heavy',web_cast:'InkBurst',walk:'Swim_Slow',run:'UnusedRunway',strafe:'UnusedStrafe',climb:'UnusedClimber'});
+    assert.equal(result.pass,true);
+    const misleading=check('substring',{walk:'Moonwalker',run:'Brunch',strafe:'Windstrafe',climb:'Proclimb',bite:'Moonbite',pounce:'Attack_Heavy',web_cast:'Shallowbreath',hit:'White',stagger:'Unstaggered'});
+    assert.equal(misleading.pass,false);
+    assert.deepEqual(misleading.missingCreatureRoleMotionClips,['LOCOMOTION','ATTACK','HIT_OR_STAGGER']);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('actor DCC recipe without GLB cannot satisfy the 3D master contract',()=>{
   const plan=buildVibeAssetProductionPlan({
     target:'roblox',

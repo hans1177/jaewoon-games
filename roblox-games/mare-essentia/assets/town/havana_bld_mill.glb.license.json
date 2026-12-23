@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://poly.pizza/m/52yaPyaAAG",
+  "sourcePage": "https://poly.pizza/m/52yaPyaAAG",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_mill.glb",
+      "sha256": "2152a41db2d06137d8781172376a3939062b243a7d5f0e3cd988424d8f3026f9",
+      "gitBlobSha1": "58895b8bdd93704fe2cae2c1318e136516d9d30a",
+      "assetId": "72010000611233",
+      "originalUrl": "https://poly.pizza/m/52yaPyaAAG",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Kenney; Jaewoon Games"
+    }
+  ],
+  "modification": "Adapted stage-two windmill to Havana: widened tower and sail assembly together by 8% in horizontal dimensions, relocated both approved cargo crates into a staggered side-loading area leaving the entrance free, ground-centered scene, adjusted untextured masonry and roof colors; original binary mesh, UV, materials and crate atlas preserved. Exact Caribbean architectural fit and mobile collision not verified.",
+  "sha256": "71dc870ed5b773a44a08cf672e62e2d0b99ae45ed7f5ac277e72a71e17da420b",
+  "sourceSha256": "71dc870ed5b773a44a08cf672e62e2d0b99ae45ed7f5ac277e72a71e17da420b",
+  "sourceGitBlobSha1": "903c56cc902d02eed9a702dad79fe063ca84e08f",
+  "bytes": 347304,
+  "sourceSizeBytes": 347304,
+  "triangles": 7979,
+  "sceneTriangles": 7979,
+  "staticBounds": {
+    "min": [
+      -4.284143121162342,
+      0,
+      -3.1350601476696474
+    ],
+    "max": [
+      4.284143121162342,
+      11.413266614379882,
+      3.1350601476696474
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "mill",
+  "stage": 2,
+  "sourceRevision": "499f59e8023bd3de81cecb2f9844e26e63c270a4",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "missingRequiredDetails": [
+    "Exact Caribbean architecture, PBR texture maps, sail motion, collision, visual and mobile runtime review"
+  ],
+  "reviewedSha256": "71dc870ed5b773a44a08cf672e62e2d0b99ae45ed7f5ac277e72a71e17da420b",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/havana_bld_mill",
+    "sourceSha256": "71dc870ed5b773a44a08cf672e62e2d0b99ae45ed7f5ac277e72a71e17da420b",
+    "sourceRevision": "8387627e3db3d23725908e35301e1431b56a74f4",
+    "sourceProofSha256": "4ea7d1f5bbb0d5e07f850e3b4d9203821cd7a2be4a73f3272ed5deac096d9ae6",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+    "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "9b4ceca1926f483a5f490550ea484bbb12cd80207bf096c2dfdb9e1d32a9d9c4",
+      "2cd39db51fe931f1bb7a42ec7aa6d4d0f4fc82588e2d0bfd9ebc9b0120f0ba2b",
+      "3027eaeb707c1cd7ece7e7d628e5a92465bca3f19ec48db04cc60847277e7c1c"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

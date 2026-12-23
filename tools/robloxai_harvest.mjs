@@ -1,0 +1,123 @@
+// 파일명: tools/robloxai_harvest.mjs
+// [로블록스 AI 자동 수확 2026-12-23 오너 "자동 구현 안 돼? 너가 없어도"]
+// 1) 최근 Studio 검사(devloop-studio) 중 로블록스 AI 동작 묶음 실행의 report.json(검사 기록 브랜치)에서
+//    generate_animation 결과(라벨 motion_<이름> → publishedAssetId)를 모아 RobloxAiMotionIds.luau 에 합친다.
+// 2) 아직 번호가 없는 동작이 들어 있는 다음 묶음을, Studio 실행기가 비어 있고 최근 3시간 안에 같은 묶음을
+//    돌리지 않았을 때만 하나 실행한다. 업로드 한도 등으로 실패하면 다음 시간에 다시 시도한다.
+// 등록·교체 판단 없이 "만들어진 동작 번호 기록"과 "다음 묶음 실행"만 한다. 게임 연결은 기존 Pose.work 경로.
+//   GH_TOKEN=... node tools/robloxai_harvest.mjs [--dispatch]
+import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const GAME = path.join(ROOT, 'roblox-games/mare-essentia');
+const REPO = process.env.GITHUB_REPOSITORY || 'hans1177/jaewoon-games';
+const IDS = path.join(GAME, 'src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau');
+const ORDERS = path.join(GAME, 'docs/assets/robloxai-motion-orders.json');
+const SCRIPTS = 'roblox-games/mare-essentia/tools/devloop/studio-scripts';
+const gh = (...args) => JSON.parse(execFileSync('gh', ['api', ...args], {encoding: 'utf8', maxBuffer: 64 << 20}));
+
+const current = {};
+for (const m of fs.readFileSync(IDS, 'utf8').matchAll(/^\s*([a-z0-9_]+)\s*=\s*(\d+),/gm)) current[m[1]] = m[2];
+const before = JSON.stringify(current);
+
+// 최근 실행 50개 중 로블록스 AI 동작 묶음만.
+const runs = gh(`repos/${REPO}/actions/workflows/devloop-studio.yml/runs?per_page=50`).workflow_runs;
+const motionRuns = runs.filter(r => /mare-robloxai-motion-\d+\.json/.test(r.display_title || ''));
+let harvested = 0;
+for (const run of motionRuns.filter(r => r.status === 'completed')) {
+  let report;
+  try {
+    const file = gh(`repos/${REPO}/contents/runs/${run.id}/report.json?ref=mare-essentia-studio-frames`);
+    report = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+  } catch { continue; }
+  for (const row of report.log || []) {
+    const name = String(row.label || '').match(/^motion_([a-z0-9_]+)$/)?.[1];
+    const id = String(row.out || '').match(/"publishedAssetId":"rbxassetid:\/\/(\d+)"/)?.[1];
+    if (row.mcpTool === 'generate_animation' && name && id && !current[name]) { current[name] = id; harvested++; }
+  }
+}
+// [3D 후보] 모델 묶음(복장·건물·선박 등) 결과는 부품(메시·질감·크기·상대 위치)을 후보 장부에 모은다. 교체는 채점·승인 후.
+const CAND = path.join(GAME, 'docs/assets/robloxai-model-candidates.json');
+const cand = fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {schema: 1, note: '로블록스 AI 3D 후보(교체 아님)', models: {}};
+const candBefore = JSON.stringify(cand.models);
+for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters)-\d+\.json/.test(r.display_title || ''))) {
+  let report;
+  try {
+    const file = gh(`repos/${REPO}/contents/runs/${run.id}/report.json?ref=mare-essentia-studio-frames`);
+    report = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+  } catch { continue; }
+  for (const row of report.log || []) {
+    const raw = String(row.out || '').match(/ROBLOX_AI_MODEL=(\{.*\})/)?.[1];
+    if (!raw) continue;
+    try {
+      const m = JSON.parse(raw);
+      if (m.key && Array.isArray(m.parts) && m.parts.length && !cand.models[m.key]) cand.models[m.key] = {...m, run: run.id};
+    } catch {}
+  }
+}
+if (JSON.stringify(cand.models) !== candBefore) fs.writeFileSync(CAND, JSON.stringify(cand, null, 1) + '\n');
+
+// [자동 승인] 움직이지 않는 소품(교역품·지형·건물·무기·실내·성)만, 조건을 모두 통과하면 게임 교체본(RobloxAiModels.luau)에 넣는다.
+// 복장·헤어·악세·동물·몬스터·선박은 몸에 맞추기·뼈대·항해 장치 확인이 필요해 후보로만 둔다.
+// 조건: 원본 크기를 읽었고, 모든 부품에 질감이 있고, 길이 비율(정렬한 3축)이 원본과 1.6배 이내.
+const AI_MODELS = path.join(GAME, 'src/ReplicatedStorage/Shared/RobloxAiModels.luau');
+const STATIC = new Set(['Cargo', 'Terrain', 'Town', 'Relics', 'Interior', 'Castle']);
+const approved = {};
+const prevAi = fs.readFileSync(AI_MODELS, 'utf8');
+for (const [key, m] of Object.entries(cand.models)) {
+  // [생활 소품] Life/* 는 새 자산(원본 없음): 모든 부품에 메시·질감이 있으면 바로 승인해 MareAssets/Life 로 조립된다.
+  if (key.startsWith('Life/') && m.parts?.length && !m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) { approved[key] = m.parts; continue; }
+  // [복장·헤어·악세] 몸에 입히는 자산은 축 순서 그대로(정렬 없이) 원본과 1.3배 이내일 때만 승인한다. 모양이 다르면 후보로만.
+  if (key.startsWith('People/')) {
+    if (!m.orig || !m.parts?.length || m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) continue;
+    if ([0, 1, 2].every(i => m.orig[i] > 0 && m.size[i] / m.orig[i] < 1.3 && m.size[i] / m.orig[i] > 1 / 1.3)) approved[key] = m.parts;
+    continue;
+  }
+  if (!STATIC.has(key.split('/')[0]) || !m.orig || !m.parts?.length) continue;
+  if (m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) continue;
+  const a = [...m.size].sort((x, y) => x - y), b = [...m.orig].sort((x, y) => x - y);
+  if (a[2] <= 0 || b[2] <= 0) continue;
+  const ok = [0, 1].every(i => { const r = (a[i] / a[2]) / Math.max(1e-6, b[i] / b[2]); return r > 1 / 1.6 && r < 1.6; });
+  if (ok) approved[key] = m.parts;
+}
+const fmt = v => Number(v).toFixed(4).replace(/\.?0+$/, '');
+const luaParts = parts => '{ ' + parts.map(p => `{ mesh = ${JSON.stringify(p.mesh)}, tex = ${JSON.stringify(p.tex)}, size = { ${p.size.map(fmt).join(', ')} }, pos = { ${p.pos.map(fmt).join(', ')} }, rot = { ${p.rot.map(fmt).join(', ')} } }`).join(', ') + ' }';
+const aiBody = '--!nonstrict\n-- [로블록스 AI 3D 교체 2026-12-23] 자동 승인된 교체본만 들어간다(tools/robloxai_harvest.mjs 가 채운다).\n'
+  + '-- 키 → { parts = {...} }. 원래 자산 번호(AssetIds)는 그대로 둔다. 되돌리기: 해당 줄을 지우면 다음 배포부터 원래 자산.\nreturn {\n'
+  + Object.keys(approved).sort().map(k => `\t[${JSON.stringify(k)}] = { parts = ${luaParts(approved[k])} },`).join('\n') + (Object.keys(approved).length ? '\n' : '') + '}\n';
+if (aiBody !== prevAi && Object.keys(approved).length) fs.writeFileSync(AI_MODELS, aiBody);
+
+if (JSON.stringify(current) !== before) {
+  const body = Object.keys(current).sort().map(k => `\t${k} = ${current[k]},`).join('\n');
+  fs.writeFileSync(IDS, '--!strict\n-- [로블록스 AI 동작 2026-12-23] Studio generate_animation 으로 만든 R15 애니메이션(새 계정 게시본).\n'
+    + '-- 이름 → 애니메이션 자산 번호. tools/robloxai_harvest.mjs 가 검사 기록에서 자동으로 채운다.\nreturn {\n' + body + '\n}\n');
+}
+
+// 다음 묶음: 번호 없는 동작이 들어 있는 첫 묶음.
+const orders = JSON.parse(fs.readFileSync(ORDERS, 'utf8')).orders.map(o => o.id);
+const pending = orders.filter(id => !current[id]);
+let next = null; // 동작 먼저, 다 끝나면 3D 묶음
+for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => /^mare-robloxai-motion-\d+\.json$/.test(f)).sort()) {
+  const labels = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => s.label).filter(Boolean);
+  if (labels.some(l => pending.includes(l.replace(/^motion_/, '')))) { next = f; break; }
+}
+if (!next) {
+  const meshOrder = ['life', 'wardrobe', 'monsters', 'animals', 'relics', 'cargo', 'naval', 'town', 'castle', 'interior', 'terrain'];
+  const done = new Set(Object.keys(cand.models));
+  outer: for (const g of meshOrder) for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => new RegExp(`^mare-robloxai-${g}-\\d+\\.json$`).test(f)).sort()) {
+    const keys = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => String(s.code || '').match(/local KEY="([^"]+)"/)?.[1]).filter(Boolean);
+    if (keys.some(k => !done.has(k))) { next = f; break outer; }
+  }
+}
+const busy = runs.some(r => r.status !== 'completed' && /mare-robloxai-/.test(r.display_title || ''));
+const recent = next && runs.some(r => (r.display_title || '').includes(next) && Date.now() - Date.parse(r.created_at) < 3 * 3600e3);
+let dispatched = '';
+if (process.argv.includes('--dispatch') && next && !busy && !recent) {
+  execFileSync('gh', ['api', '-X', 'POST', `repos/${REPO}/actions/workflows/devloop-studio.yml/dispatches`,
+    '-f', 'ref=main', '-f', 'inputs[game]=mare-essentia', '-f', `inputs[script]=${SCRIPTS}/${next}`]);
+  dispatched = next;
+}
+console.log('ROBLOXAI_HARVEST=' + JSON.stringify({harvested, models: Object.keys(cand.models).length, approved: Object.keys(approved).length, total: Object.keys(current).length, pending: pending.length,
+  next, busy, recentlyRun: Boolean(recent), dispatched}));

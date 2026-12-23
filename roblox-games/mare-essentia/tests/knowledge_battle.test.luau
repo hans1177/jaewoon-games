@@ -7,6 +7,7 @@ local KB = require("./Shared/KnowledgeBattle")
 
 local D: { [string]: any } = {
 	Ports = require("./Shared/Ports"),
+	AssetIds = require("./Shared/AssetIds"),
 	PortEras = require("./Shared/PortEras"),
 	SeaCards = require("./Shared/SeaCards"),
 	Ships = require("./Shared/Ships"),
@@ -64,6 +65,115 @@ local ctx = { rng = math.random, market = S.MarketClass.new() }
 local pass, fail = 0, 0
 local function check(name, ok)
 	if ok then pass += 1 else fail += 1 print("FAIL: " .. name) end
+end
+
+
+-- [팔룬 안전 진입] 기존 서버 예보가 생성한 세계 날짜를 사용한다.
+-- 공유 응답은 진짜 경제 스냅샷으로 만들고, 수위·침수 판정을 직접 주입하지 않는다.
+do
+	local function checkMineHydrology()
+		local E, H = D.Economy, Registry.handlers
+		local Mine = require("./Shared/MineHydrology")
+		local w = E.newWorld({ seed = 20308, year = 1650 })
+		local wetEdge, clearEdge, prior
+		for day = 1, 47 do
+			E.step(w)
+			local v = E.mineHydrologyView(w, "falun_mine")
+			if day == 30 then check("광산: 처음 30일은 기존 경로 그대로", v == nil) end
+			if day == 42 then prior = E.snapshot(w) end
+			if not wetEdge and v and v.status == "closed" then wetEdge = E.snapshot(w) end
+			if not clearEdge and v and v.status == "reopened" then clearEdge = E.snapshot(w) end
+		end
+		check("광산: 기존 스톡홀름 예보에서 실제 첫 진입 제한과 수위 회복이 발생",
+			wetEdge and wetEdge.day == 43 and clearEdge and clearEdge.day == 46
+				and D.Voyage.weather(42, "stockholm").id == "storm" and D.Voyage.weather(43, "stockholm").id == "rain")
+		if not prior or not wetEdge or not clearEdge then return end
+		local predicted = Mine.advance(wetEdge.mineHydrology, wetEdge.day)
+		check("광산: 같은 날 재생은 같은 수위, 대상 외 스톡홀름 철광은 범위 밖",
+			predicted.index == wetEdge.mineHydrology.index and predicted.started == wetEdge.mineHydrology.started
+				and E.mineHydrologyView(wetEdge, "stockholm_mine") == nil)
+		local old = table.clone(wetEdge)
+		old.mineHydrology = nil
+		local oldLoaded = E.restoreWorld(old)
+		check("광산: 이전 세계 저장은 과거 침수를 소급하지 않고 열린 채 관측 시작",
+			oldLoaded and oldLoaded.mineHydrology.baseline == old.day and E.mineHydrologyView(oldLoaded, "falun_mine") == nil)
+		local damaged = table.clone(wetEdge)
+		damaged.mineHydrology = table.clone(wetEdge.mineHydrology)
+		damaged.mineHydrology.index = 100000
+		check("광산: 비정상 수위 스냅샷은 진입 금지로 복원되지 않음",
+			E.mineHydrologyView(E.restoreWorld(damaged), "falun_mine") == nil)
+		check("광산: 팔룬의 발견 기록을 스톡홀름 구리 생산으로 합성하지 않음",
+			w.towns.stockholm.produces.copper == nil and w.towns.stockholm.produces.iron == true
+				and table.find(D.Ports.Ports.stockholm.demands, "copper") ~= nil)
+		local row = E.CIVIL_TECH_BY_ID.steam_pumping
+		local pumpTown = E.restoreWorld(prior).towns.edinburgh
+		pumpTown.stage, pumpTown.treasury, pumpTown.tech.craft, pumpTown.civTech.glassmaking = 3, 800, 1.5, true
+		local fuelBefore = pumpTown.stock.coal
+		check("광산: 기존 도시 증기기관 채택은 장부 공예이며 연료 가동·수위를 만들지 않음",
+			row.since == 1712 and E.adoptTechnologies(pumpTown, nil, "steam_pumping") == 1
+				and pumpTown.stock.coal == fuelBefore and E.mineHydrologyView(wetEdge, "falun_mine").status == "closed")
+		local originalAssets = D.AssetIds
+		D.AssetIds = require("./Shared/AssetIds")
+		local econ = S.Econ
+		local function captain()
+			local st = S.State.new("sweden", 1650)
+			st.portId, st.ship.supplies, st.careers.adventure.level = "stockholm", 150, 5
+			return st
+		end
+		local continuing, visitor = captain(), captain()
+		local shared
+		local store = { GetAsync = function() return shared end }
+		local function committed(snapshot, revision)
+			shared = table.clone(snapshot)
+			shared.revision = revision
+			econ.reset()
+			econ.bindStore(store, "native-mine-check")
+			econ.town(visitor, "stockholm")
+		end
+		committed(prior, 1)
+		local ok, _, entry = H.FieldPracticeBegin(continuing, { siteId = "falun_mine" }, ctx)
+		check("광산: 최초 비침수 날짜에 일반 탐험 등록 성공", ok and type(entry) == "number")
+		committed(wetEdge, 2)
+		local retained, _, retry = H.FieldPracticeBegin(continuing, { siteId = "falun_mine" }, ctx)
+		local allowed, reason = H.FieldPracticeBegin(visitor, { siteId = "falun_mine" }, ctx)
+		local quickAllowed = H.Explore(visitor, { siteId = "falun_mine" }, ctx)
+		local find
+		for _, v in S.View.build(visitor, ctx).sites do if v.id == "falun_mine" then find = v; break end end
+		check("광산: 접수된 기존 탐험 재요청은 같은 입장 ID, 신규 클릭과 대체 탐험 요청은 차단",
+			retained and retry == entry and not allowed and reason:find("잠시", 1, true) and not quickAllowed
+				and find and not find.unlocked and find.floodState == "closed")
+		local evidence = "min_falun_copper"
+		local checked = H.FieldCheckpoint(continuing, { siteId = "falun_mine", runId = entry, stage = 1, observedCardId = evidence })
+		local restored = S.State.sanitize(S.State.serialize(continuing))
+		local resumed, _, resumedId = H.FieldPracticeBegin(restored, { siteId = "falun_mine" }, ctx)
+		local finished = resumed and H.FieldCheckpoint(restored, { siteId = "falun_mine", runId = resumedId, stage = 2, observedCardId = evidence })
+			and H.FieldCheckpoint(restored, { siteId = "falun_mine", runId = resumedId, stage = 3, observedCardId = evidence })
+			and H.FieldPracticeCommit(restored, { siteId = "falun_mine", runId = resumedId, hits = {} }, ctx)
+			and H.Explore(restored, { siteId = "falun_mine", runId = resumedId, fieldCheckpoint = true },
+				{ rng = function() return 0 end, market = ctx.market })
+		check("광산: 침수 중 재접속해도 서버가 이미 받은 첫 구역 이어받아 정상 귀환·1회 발견",
+			checked and finished and restored.discovered[evidence] and restored.stats.explored == 1)
+		check("광산: 다른 스톡홀름 철광 탐험은 같은 날에도 이용 가능",
+			H.FieldPracticeBegin(captain(), { siteId = "stockholm_mine" }, ctx))
+		D.AssetIds = {}
+		check("광산: 해당 모델을 확인할 수 없는 빌드는 기존 입장 유지",
+			H.FieldPracticeBegin(captain(), { siteId = "falun_mine" }, ctx))
+		D.AssetIds = require("./Shared/AssetIds")
+		committed(clearEdge, 3)
+		local openRows = S.View.build(visitor, ctx).sites
+		local opened
+		for _, viewRow in openRows do if viewRow.id == "falun_mine" then opened = viewRow end end
+		check("광산: 실제 수위 회복을 공유 저장에서 다시 불러오면 기존 일반 탐험 재개",
+			opened and opened.unlocked and opened.floodState == "reopened"
+				and H.FieldPracticeBegin(visitor, { siteId = "falun_mine" }, ctx))
+		econ.reset()
+		econ.bindStore(nil)
+		check("광산: 공유 저장을 확인하지 못한 모드에서 원래 탐험은 막지 않음",
+			econ.mineHydrology("falun_mine") == nil
+				and H.FieldPracticeBegin(captain(), { siteId = "falun_mine" }, ctx))
+		D.AssetIds = originalAssets
+	end
+	checkMineHydrology()
 end
 
 -- [탐험 저장] 기존 서비스의 실제 시작·단계 접수·세이브 복원·최종 보상을 연결한다.
@@ -134,6 +244,7 @@ local d2 = BC.Units[sample] or BC.Specials[sample]
 check("지식=전투: 능력이 결정적", d1.power == d2.power and d1.row == d2.row)
 -- 보상은 지식 카드이고, 가진 카드는 되도록 피한다
 local book = CB.new("europe")
+for _, id in CB.practiceDeckIds("europe") do CB.grant(book, id, 1) end -- 이미 소장한 계정 시험 자료
 local seed = 1
 local function r() seed = (seed * 1103515245 + 12345) % 2147483648 return seed / 2147483648 end
 local newOnes = 0
@@ -149,8 +260,9 @@ check("지식=전투: 3장 중 고르기", #ids == 3 and BC.Units[ids[1]] ~= nil
 -- 해전 카드 지원: 덱의 지식 카드가 자동으로 거든다
 do
 	local stN = S.State.new("england", 1700)
+	for _, id in CB.practiceDeckIds("europe") do CB.grant(S.Cardbook.get(stN), id, 1) end
 	local sup = S.Cardbook.navalSupport(stN)
-	check("해전 카드 지원: 시작 덱도 효과가 있다", sup.meleeMult > 0 and sup.cannonMult > 0 and #sup.lines >= 2)
+	check("해전 카드 지원: 실제 소장 덱의 효과", sup.meleeMult > 0 and sup.cannonMult > 0 and #sup.lines >= 2)
 	local f0 = S.Battle.playerFighter(stN)
 	check("해전 카드 지원: 전투 능력에 반영", f0.meleeMult >= 1 + sup.meleeMult - 1e-9 and f0.cannonMult >= 1 + sup.cannonMult - 1e-9 and f0.cardSupport ~= nil)
 	local cb = S.Cardbook.get(stN)
@@ -217,18 +329,23 @@ end
 -- 주점 카드 대결: 시드를 받고, 엉터리 기록은 거부된다
 do
 	local stD = S.State.new("england", 1700)
+	local noGift = S.Cardbook.get(stD)
+	local rankedAllowed = Registry.handlers.CardDuelStart(stD, {}, ctx)
+	for _, id in CB.practiceDeckIds("europe") do CB.grant(noGift, id, 1) end
 	S.View.build(stD, ctx)
 	local okS = Registry.handlers.CardDuelStart(stD, {}, ctx)
-	check("카드 대결: 시작하면 시드가 생긴다", okS and S.Cardbook.get(stD).duelSeed ~= nil)
-	local okE = Registry.handlers.CardDuelEnd(stD, { actions = {} }, ctx)
+	local first = S.View.build(stD, ctx).cardbook
+	check("카드 대결: 시작하면 시드가 생긴다", not rankedAllowed and okS and type(first.duelSeed) == "number" and type(first.duelId) == "number")
+	local empty = { duelId = first.duelId, seed = first.duelSeed, actions = {} }
+	local okE = Registry.handlers.CardDuelEnd(stD, empty, ctx)
 	check("카드 대결: 빈 기록은 거부", okE == false)
-	local okN = Registry.handlers.CardDuelEnd(stD, { actions = {} }, ctx)
+	local okN = Registry.handlers.CardDuelEnd(stD, empty, ctx)
 	check("카드 대결: 시드는 한 번만 쓴다", okN == false)
 	-- 진짜로 끝까지 두어 본다: 서버와 같은 규칙의 AI 로 내 쪽을 대신 두게 해 승패 기록을 만든다
 	Registry.handlers.CardDuelStart(stD, {}, ctx)
-	local seed = S.Cardbook.get(stD).duelSeed
+	local duel = S.View.build(stD, ctx).cardbook
 	local B = D.BoardingCards
-	local m = B.build("boarding", seed, { deckCards = S.Battle.deckCache[stD], faction = S.Battle.deckFaction[stD], book = S.Cardbook.deckSpec(stD) }, {})
+	local m = B.build("boarding", duel.duelSeed, { deckCards = duel.duelExtra, faction = duel.duelBook.faction, book = duel.duelBook }, duel.duelFoe or {})
 	local acts, guard = {}, 0
 	while not m.over and guard < 400 do
 		guard += 1
@@ -245,9 +362,12 @@ do
 			end
 		end
 	end
-	local before = stD.coins
-	local okW, msgW = Registry.handlers.CardDuelEnd(stD, { actions = acts }, ctx)
-	check("카드 대결: 기록 검증 결과가 승패와 일치", okW == (m.winner == "me"))
+	local coinsBefore = stD.coins
+	local okW = Registry.handlers.CardDuelEnd(stD, { duelId = duel.duelId, seed = duel.duelSeed, actions = acts }, ctx)
+	local result = S.View.build(stD, ctx).cardbook.duelResult
+	check("카드 대결: 기록 검증 결과가 승패와 일치", okW and result and result.winner == m.winner)
+	local r = CB.routineState(noGift)
+	check("카드 대결: 새 보상은 보류", r.duelCredits == 0 and not r.duel and r.rounds == 0 and stD.coins == coinsBefore)
 end
 
 
@@ -262,40 +382,235 @@ do
 	end
 	check("연습전: 기본 덱은 25장 이상 유효한 카드", allKnowledge)
 	local B = D.BoardingCards
-	-- [연습전 회귀] 고정 시드와 실제 서버 판정은 그대로 두고, 추천 수만 내는 방식과
-	-- 기존 전투 엔진의 지휘관·패스 판단을 모두 합법적인 행동 기록으로 검증한다.
-	local verified, won = true, false
-	for strategy = 1, 4 do
-		local m = B.build("boarding", 51, { faction = B.factionOf(stQ.nationId), book = pb }, {})
-		local acts, guard = {}, 0
-		while not m.over and guard < 400 do
-			guard += 1
-			if m.turn == "foe" then
-				B.ai(m, "foe")
-			elseif (strategy == 3 or strategy == 4) and not m.leaderUsed.me and not m.passed.foe then
-				local ok, _, _, action = B.useLeader(m, "me")
-				if ok and action then table.insert(acts, action) end
-			elseif strategy == 2 or strategy == 3 then
-				local ok, _, _, action = B.ai(m, "me")
-				if ok and action then table.insert(acts, action) end
-			elseif m.passed.foe and B.total(m, "me") > B.total(m, "foe") then
-				table.insert(acts, { "s" })
-				B.pass(m, "me")
-			else
-				local best = select(2, B.hint(m, "me"))
-				if best then table.insert(acts, { "p", best }) B.play(m, "me", best)
-				else table.insert(acts, { "s" }) B.pass(m, "me") end
-			end
-		end
-		local replay = B.replay("boarding", 51, { faction = B.factionOf(stQ.nationId), book = pb }, {}, acts)
-		verified = verified and replay ~= nil and replay.winner == m.winner
-		if replay and replay.winner == "me" then
-			won = Registry.handlers.CardPractice(stQ, { actions = acts }, ctx) == true
-			if won then break end
-		end
+	-- All identifiers and UTC times here are synthetic test fixtures, never live
+	-- game values. Build the same served round the existing practice button sees.
+	local serial, wantedSeed = 0, 51
+	local now = math.floor(os.time() / 86400) * 86400 + 3600
+	local proofCtx = table.clone(ctx)
+	proofCtx.practiceTime = function() return now end
+	proofCtx.practiceMatchId = function()
+		serial += 1
+		return string.format("f0000000-0000-4000-8000-%012d", serial)
 	end
+	proofCtx.rng = function() return (wantedSeed - 0.5) / 2147483645 end
+	local function issue(state)
+		local ok, why = Registry.handlers.CardPracticeStart(state, {}, proofCtx)
+		assert(ok, why)
+		local served = S.Cardbook.practiceView(state, proofCtx)
+		assert(served and served.book and served.seed == wantedSeed, "issue did not expose the server loaner")
+		return served
+	end
+	local function victoryFor(round)
+		local same = true
+		for strategy = 1, 4 do
+			local config = { faction = round.book.faction, book = round.book }
+			local m = B.build("boarding", round.seed, config, {})
+			local moves, guard = {}, 0
+			while not m.over and guard < 400 do
+				guard += 1
+				if m.turn == "foe" then
+					B.ai(m, "foe")
+				elseif (strategy == 3 or strategy == 4) and not m.leaderUsed.me and not m.passed.foe then
+					local ok, _, _, action = B.useLeader(m, "me")
+					if ok and action then table.insert(moves, action) end
+				elseif strategy == 2 or strategy == 3 then
+					local ok, _, _, action = B.ai(m, "me")
+					if ok and action then table.insert(moves, action) end
+				elseif m.passed.foe and B.total(m, "me") > B.total(m, "foe") then
+					table.insert(moves, { "s" })
+					B.pass(m, "me")
+				else
+					local best = select(2, B.hint(m, "me"))
+					if best then table.insert(moves, { "p", best }) B.play(m, "me", best)
+					else table.insert(moves, { "s" }) B.pass(m, "me") end
+				end
+			end
+			local replay = B.replay("boarding", round.seed, config, {}, moves)
+			same = same and replay ~= nil and replay.winner == m.winner
+			if replay and replay.winner == "me" then return moves, same end
+		end
+		return nil, same
+	end
+	local round = issue(stQ)
+	local sameRound = issue(stQ)
+	local shown = S.View.build(stQ, proofCtx).cardbook.practiceMatch
+	check("연습전: 기존 버튼이 받을 서버 발급 경기와 덱, 재요청해도 같은 시작",
+		shown and shown.id == round.id and shown.seed == round.seed and sameRound.id == round.id and serial == 1)
+	local winActions, verified = victoryFor(round)
 	check("연습전: 서버 판정이 시뮬레이션과 일치", verified)
-	check("연습전: 기본 덱으로 이길 수 있다", won)
+	assert(winActions, "검증된 승리 기록이 없음")
+	local unrelated = S.State.new("england", 1700)
+	check("연습전: 발급 실패와 다른 참가자 기록은 서버 보상이 없음",
+		not Registry.handlers.CardPracticeStart(unrelated, {}, { practiceMatchId = function() error("unavailable") end })
+		and not Registry.handlers.CardPractice(unrelated, { matchId = round.id, actions = winActions }, proofCtx))
+	local ownRound = issue(unrelated)
+	check("연습전: 다른 참가자의 증서로 제출해도 내 경기·보상은 그대로",
+		not Registry.handlers.CardPractice(unrelated, { matchId = round.id, actions = winActions }, proofCtx)
+		and S.Cardbook.practiceView(unrelated, proofCtx).id == ownRound.id
+		and CB.routineState(S.Cardbook.get(unrelated)).practiceChests == 0)
+	-- Let genuine engine turns resolve against only passes in a separate contest.
+	local loss = B.build("boarding", ownRound.seed, { book = ownRound.book, faction = ownRound.book.faction }, {})
+	local passes = {}
+	for _ = 1, 400 do
+		if loss.over then break end
+		if loss.turn == "foe" then B.ai(loss, "foe")
+		else table.insert(passes, { "s" }); B.pass(loss, "me") end
+	end
+	local lost = Registry.handlers.CardPractice(unrelated, { matchId = ownRound.id, actions = passes }, proofCtx)
+	local _, lostVerdict = S.Cardbook.practiceView(unrelated, proofCtx)
+	check("연습전: 실제 패배는 표시되지만 상자·입문 완료는 없음",
+		not lost and lostVerdict and lostVerdict.winner == "foe" and CB.routineState(unrelated.cardbook).practiceChests == 0
+		and not unrelated.cardbook.practiceDone)
+	check("연습전: 경기 증서 없이 기록만 보내도 진행·보상이 없음",
+		not Registry.handlers.CardPractice(stQ, { actions = winActions }, proofCtx)
+		and not S.Cardbook.get(stQ).practiceDone and S.Cardbook.practiceView(stQ, proofCtx).id == round.id)
+	local won = Registry.handlers.CardPractice(stQ, { matchId = round.id, actions = winActions }, proofCtx)
+	local cardbook = S.Cardbook.get(stQ)
+	local daily = CB.routineState(cardbook)
+	local active, result = S.Cardbook.practiceView(stQ, proofCtx)
+	check("연습전: 정본 대여 덱의 서버 승리와 봉인 상자 한 개만 확인",
+		won and not active and result.winner == "me" and cardbook.practiceDone
+		and daily.practiceChests == 1 and daily.practice == nil and next(cardbook.owned) == nil)
+	check("연습전: 이미 소비된 경기 재전송 금지",
+		not Registry.handlers.CardPractice(stQ, { matchId = round.id, actions = winActions }, proofCtx) and daily.practiceChests == 1)
+
+	local rejoined = S.State.sanitize(S.State.serialize(stQ))
+	local persisted = S.Cardbook.get(rejoined)
+	local ledger = CB.routineState(persisted)
+	check("연습전: 저장 후 같은 날 중복 방지", ledger.practiceChests == 1 and S.Cardbook.routineView(rejoined, persisted).practiceEarnedToday)
+	check("연습전: 재접속에 지난 경기 발급 증서는 이어지지 않음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = round.id, actions = winActions }, proofCtx) and ledger.practiceChests == 1)
+	local twice = issue(rejoined)
+	check("연습전: 같은 날 다른 개별 경기에서 다시 이겨도 추가 없음",
+		Registry.handlers.CardPractice(rejoined, { matchId = twice.id, actions = winActions }, proofCtx) and ledger.practiceChests == 1)
+	local yesterday = issue(rejoined)
+	now += 86400
+	check("연습전: 실제 UTC 자정을 넘긴 기록은 새 날짜 보상으로 이어지지 않음",
+		not S.Cardbook.practiceView(rejoined, proofCtx)
+		and not Registry.handlers.CardPractice(rejoined, { matchId = yesterday.id, actions = winActions }, proofCtx)
+		and ledger.practiceChests == 1)
+	wantedSeed = 52
+	local bad = issue(rejoined)
+	check("연습전: 미완료 기록은 일회 증서를 소비하되 상자를 주지 않음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = bad.id, actions = {} }, proofCtx)
+		and not S.Cardbook.practiceView(rejoined, proofCtx) and ledger.practiceChests == 1)
+	local malformed = issue(rejoined)
+	check("연습전: 기록 형식이 맞지 않으면 검증 실패이며 새 상자가 없음",
+		not Registry.handlers.CardPractice(rejoined, { matchId = malformed.id, actions = { { "p", 0 }, { "s" } } }, proofCtx)
+		and not S.Cardbook.practiceView(rejoined, proofCtx) and ledger.practiceChests == 1)
+	local fresh = issue(rejoined)
+	local freshActions = victoryFor(fresh)
+	assert(freshActions, "다음 날의 실제 대여 덱 승리 기록이 없음")
+	check("연습전: 다음 날 새 경기 승리로 미개봉 상자 누적",
+		fresh.id ~= yesterday.id and fresh.seed ~= yesterday.seed
+		and Registry.handlers.CardPractice(rejoined, { matchId = fresh.id, actions = freshActions }, proofCtx)
+		and ledger.practiceChests == 2 and ledger.practice == nil)
+	local opened = Registry.handlers.CardRoutineOffer(rejoined, { source = "practice" }, ctx)
+	local offer = ledger.practice
+	local battleOnly = opened and offer and #offer.ids == 3 and next(persisted.owned) == nil
+	local neutralLow = false
+	for _, id in (offer and offer.ids) or {} do
+		battleOnly = battleOnly and CB.def(id) and not CB.def(id).knowledge
+		local grade = B.collectionRarity(id)
+		neutralLow = neutralLow or (B.isNeutralCard(id) and (grade == "Common" or grade == "Uncommon"))
+	end
+	check("연습전: 배틀 카드 후보만 세 장, 일반 상자는 낮은 중립 포함", battleOnly == true and neutralLow)
+	if not offer then error("연습전 상자를 열 수 없음") end
+	local reloadedOpen = S.State.sanitize(S.State.serialize(rejoined))
+	local openedLedger = CB.routineState(S.Cardbook.get(reloadedOpen))
+	local reopened = Registry.handlers.CardRoutineOffer(reloadedOpen, { source = "practice" }, ctx)
+	check("연습전: 열린 상자는 재접속·재요청으로 바뀌지 않음", reopened and openedLedger.practice.token == offer.token
+		and table.concat(openedLedger.practice.ids, ",") == table.concat(offer.ids, ","))
+	local claim = { source = "practice", token = offer.token, id = offer.ids[1] }
+	local took = Registry.handlers.CardRoutineClaim(reloadedOpen, claim, ctx)
+	local repeated = Registry.handlers.CardRoutineClaim(reloadedOpen, claim, ctx)
+	check("연습전: 선택한 한 장만 지급되고 상자 한 개 소모", took and not repeated and openedLedger.practiceChests == 1
+		and openedLedger.practice == nil and reloadedOpen.cardbook.owned[offer.ids[1]] == 1
+		and not reloadedOpen.cardbook.owned[offer.ids[2]] and not reloadedOpen.cardbook.owned[offer.ids[3]])
+	local migrated = CB.sanitize({ practiceDone = true, routine = { practiceCredit = true } }, persisted.faction)
+	check("연습전: 기존 미수령 선택권 보존", migrated.practiceDone and CB.routineState(migrated).practiceChests == 1)
+	-- 다른 정상 획득으로 기존 후보의 보유 한도가 찼을 때만 다시 고를 수 있어야 한다.
+	local recovered=S.State.sanitize(S.State.serialize(rejoined))
+	local recoveredBook=S.Cardbook.get(recovered)
+	local recoveredLedger=CB.routineState(recoveredBook)
+	local stale=recoveredLedger.practice
+	local pool=D.Quests.BattleChest.pool(D,recoveredBook.faction)
+	local function highestChoice(offer)
+		local grade=0
+		for _,id in offer and offer.ids or {} do grade=math.max(grade,pool[id] or 0) end
+		return grade
+	end
+	recoveredBook.owned[stale.ids[1]]=9
+	check("연습 상자: 유효한 후보가 한 장이라도 남으면 같은 토큰 보존",
+		Registry.handlers.CardRoutineOffer(recovered,{source="practice"},ctx) and recoveredLedger.practice==stale)
+	for _,id in stale.ids do recoveredBook.owned[id]=9 end
+	local before=recoveredLedger.practiceChests
+	local view=S.Cardbook.routineView(recovered,recoveredBook)
+	check("연습 상자: 모두 한도라면 불가능한 카드 대신 정당한 미개봉 상자만 표시",not view.practice and view.practiceCredit)
+	local openedAgain=Registry.handlers.CardRoutineOffer(recovered,{source="practice"},ctx)
+	local replacement=recoveredLedger.practice
+	check("연습 상자: 전부 한도일 때만 같은 최고 등급으로 재구성",
+		openedAgain and replacement and replacement.token~=stale.token and highestChoice(replacement)==highestChoice(stale)
+			and recoveredLedger.practiceChests==before)
+	check("연습 상자: 이전 토큰으로 청구할 수 없다",
+		not Registry.handlers.CardRoutineClaim(recovered,{source="practice",token=stale.token,id=stale.ids[1]},ctx))
+	if replacement then
+		local id=replacement.ids[1]
+		local copies=recoveredBook.owned[id] or 0
+		local claimAgain={source="practice",token=replacement.token,id=id}
+		check("연습 상자: 새 유효 후보는 실물 한 장·정당한 상자 한 개만 처리",
+			Registry.handlers.CardRoutineClaim(recovered,claimAgain,ctx)
+				and not Registry.handlers.CardRoutineClaim(recovered,claimAgain,ctx)
+				and recoveredLedger.practiceChests==before-1 and recoveredBook.owned[id]==copies+1)
+	end
+	local rarePractice=S.State.new("england",1700)
+	local rareBook=S.Cardbook.get(rarePractice)
+	local rareLedger=CB.routineState(rareBook)
+	rareLedger.practiceChests=1
+	local highRng={rng=function() return 0.99 end}
+	local lowRng={rng=function() return 0 end}
+	local highOpened=Registry.handlers.CardRoutineOffer(rarePractice,{source="practice"},highRng)
+	local rareOffer=rareLedger.practice
+	check("연습 상자: 실제 유럽 카드풀에서 전용 희귀 후보 생성",highOpened and highestChoice(rareOffer)==3)
+	if rareOffer then
+		for _,id in rareOffer.ids do rareBook.owned[id]=9 end
+		local rerolled=Registry.handlers.CardRoutineOffer(rarePractice,{source="practice"},lowRng)
+		local kept=rareLedger.practice
+		check("연습 상자: 처음 희귀가 나온 상자는 다음 난수가 일반이어도 희귀 유지",
+			rerolled and kept.token~=rareOffer.token and highestChoice(kept)==3 and rareLedger.practiceChests==1)
+		for id,grade in pool do if grade==3 then rareBook.owned[id]=9 end end
+		for _,id in kept.ids do rareBook.owned[id]=9 end
+		check("연습 상자: 희귀 후보 부족 시 등급을 내리거나 상자를 소모하지 않음",
+			not Registry.handlers.CardRoutineOffer(rarePractice,{source="practice"},lowRng)
+				and rareLedger.practice==kept and rareLedger.practiceChests==1)
+	end
+
+	local legacyLootState=S.State.new("england",1700)
+	local cappedBoss=D.CardBook.BOSS_CARD.kraken
+	local otherBoss=D.CardBook.BOSS_CARD.siren
+	local legacyBook=CB.sanitize({owned={[cappedBoss]=9},pick={source="boss",ids={cappedBoss,otherBoss}}},"europe")
+	legacyLootState.cardbook=legacyBook
+	local oldLoot=legacyBook.pick
+	check("과거 전리품: 9장 한도 후보는 획득 성공을 표시하거나 전리품을 소모하지 않음",
+		not Registry.handlers.CardPick(legacyLootState,{index=1,id=cappedBoss},ctx)
+			and legacyBook.pick==oldLoot and legacyBook.owned[cappedBoss]==9 and not legacyBook.owned[otherBoss])
+	check("과거 전리품: 잘못된 번호와 카드 조합은 계속 차단",
+		not Registry.handlers.CardPick(legacyLootState,{index=1,id=otherBoss},ctx) and legacyBook.pick==oldLoot)
+	local legacyClaim={index=2,id=otherBoss}
+	check("과거 전리품: 다른 실제 후보 한 장을 선택한 뒤에는 수령 반복 차단",
+		Registry.handlers.CardPick(legacyLootState,legacyClaim,ctx) and legacyBook.owned[otherBoss]==1 and legacyBook.pick==nil
+			and not Registry.handlers.CardPick(legacyLootState,legacyClaim,ctx))
+	local historicState=S.State.new("england",1700)
+	historicState.cardbook=CB.sanitize({routine={duelCredits=1}},"europe")
+	local historic=CB.routineState(historicState.cardbook)
+	local oldDuel=Registry.handlers.CardRoutineOffer(historicState,{source="duel"},ctx) and historic.duel
+	check("이전 대결: 미수령 기록에서만 선택권이 열림",oldDuel~=nil)
+	if oldDuel then
+		for _,id in oldDuel.ids do historicState.cardbook.owned[id]=9 end
+		local retry=Registry.handlers.CardRoutineOffer(historicState,{source="duel"},ctx)
+		check("이전 대결: 전부 한도인 선택권을 다시 열어도 새 대결 보상은 생기지 않음",
+			retry and historic.duel.token~=oldDuel.token and historic.duelCredits==1)
+	end
 end
 
 -- 실시간 해전: 클라이언트가 직접 싸운 결과를 서버가 가능한 범위인지 확인한다
@@ -338,6 +653,56 @@ do
 	check("실시간 해전: 같은 해전을 두 번 보고할 수 없다", again2 == false)
 end
 
+-- 같은 출격/작전 버튼을 다시 눌러도 이전 해전의 정산이나 새 시작이 일어나지 않는다.
+do
+	local H = Registry.handlers
+	local function ready()
+		local st = S.State.new("england", 1700)
+		st.careers.battle.level = 10
+		st.ship.id = "galleon"
+		local ship = S.State.shipDef(st)
+		st.ship.hull, st.ship.crew = ship.hull, ship.crew
+		return st
+	end
+	local function reportWin(st)
+		local sim = assert(st.pendingBattle and st.pendingBattle.sim)
+		return H.NavalResult(st, {
+			winner = "a", reason = "sunk", elapsed = 600, meHull = sim.me.hull, foeHull = 0,
+			meCrew = sim.me.crew, foeCrew = sim.foe.crew,
+		})
+	end
+	local sortie = ready()
+	check("해전 출격: 정상 출격", H.Hunt(sortie, { kind = "pirate" }, ctx) == true)
+	local first = assert(sortie.pendingBattle)
+	local journal, day, coins, fame = sortie.lastBattle, sortie.day, sortie.coins, sortie.fame
+	check("해전 출격: 같은 출격 버튼과 함대전 시작은 보류와 보상을 건드리지 않음",
+		not H.Hunt(sortie, { kind = "pirate" }, ctx) and not H.WarStart(sortie, { id = "blockade" }, ctx)
+		and sortie.pendingBattle == first and sortie.lastBattle == journal
+		and sortie.day == day and sortie.coins == coins and sortie.fame == fame)
+	check("해전 출격: 정상 승리 보고를 한 번만 받음", reportWin(sortie) and not reportWin(sortie))
+	check("해전 출격: 승리 보고만으로 자동 정산하지 않음", sortie.pendingBattle == first and sortie.coins == coins)
+	check("해전 출격: 명시적인 정산은 기존 승리 보상 한 번만 지급",
+		H.ResolveBattle(sortie, {}, ctx) and not H.ResolveBattle(sortie, {}, ctx)
+		and sortie.pendingBattle == nil and sortie.coins == coins + first.reward.coins
+		and sortie.fame == fame + first.reward.fame and sortie.stats.battlesWon == 1)
+	check("해전 출격: 정상 정산 후 새 출격 가능",
+		H.Hunt(sortie, { kind = "pirate" }, ctx) and sortie.pendingBattle ~= first and sortie.day == day + 1)
+
+	local war = ready()
+	check("함대전 시작: 첫 파도만 시작", H.WarStart(war, { id = "blockade" }, ctx) == true)
+	local firstWave = assert(war.pendingBattle)
+	local warDay, warCoins = war.day, war.coins
+	check("함대전 시작: 출격·시작·다음 요청이 첫 파도를 가로채지 않음",
+		not H.Hunt(war, { kind = "pirate" }, ctx) and not H.WarStart(war, { id = "blockade" }, ctx)
+		and not H.WarNext(war, {}, ctx) and war.pendingBattle == firstWave
+		and war.war.wave == 1 and not war.war.next and war.day == warDay and war.coins == warCoins)
+	check("함대전 시작: 실제 첫 파도 승리 정산 후에만 다음 파도 진행",
+		reportWin(war) and H.ResolveBattle(war, {}, ctx) and war.war.wave == 2 and war.war.next
+		and H.WarNext(war, {}, ctx) and not H.WarNext(war, {}, ctx)
+		and war.pendingBattle ~= nil and war.pendingBattle ~= firstWave
+		and war.day == warDay and war.coins == warCoins + firstWave.reward.coins)
+end
+
 -- 보스전도 실시간: 도전하면 정산이 보류되고, 보고가 확인되면 그 결과로 정산한다
 do
 	local stB = S.State.new("england", 1700)
@@ -345,13 +710,18 @@ do
 	stB.ship.id = "galleon"
 	local defB = S.State.shipDef(stB)
 	stB.ship.hull, stB.ship.crew = defB.hull, defB.crew
+	local H = Registry.handlers
+	local learned = H.ReadSeaLegend(stB, { bossId = "sea_serpent" })
+	stB.ship.supplies = 10000
+	local sailed = H.Sail(stB, { portId = "dublin" }, { rng = function() return 1 end, market = ctx.market })
 	local coins0 = stB.coins
-	local okB = Registry.handlers.ChallengeBoss(stB, { bossId = "sea_serpent" }, ctx)
-	check("보스 실시간: 도전하면 정산이 보류된다", okB == true and stB.pendingBattle ~= nil and stB.pendingBattle.bossId == "sea_serpent" and stB.pendingBattle.sim ~= nil and stB.coins == coins0)
-	local simB = stB.pendingBattle.sim
-	local reportOk = Registry.handlers.NavalResult(stB, { winner = "b", reason = "sunk", elapsed = 120, meHull = 0, foeHull = simB.foe.hull, meCrew = simB.me.crew, foeCrew = simB.foe.crew })
-	check("보스 실시간: 패배 보고가 받아들여진다", reportOk == true and stB.pendingBattle.winner == "b")
-	local resolved = Registry.handlers.ResolveBattle(stB, {}, ctx)
+	local okB = H.ChallengeBoss(stB, { bossId = "sea_serpent", story = true }, ctx)
+	local pb = stB.pendingBattle
+	check("보스 실시간: 도전하면 정산이 보류된다", learned and sailed and okB == true and pb ~= nil and pb.bossId == "sea_serpent" and pb.sim ~= nil and stB.coins == coins0)
+	local simB = pb and pb.sim
+	local reportOk = simB and H.NavalResult(stB, { winner = "b", reason = "sunk", elapsed = 120, meHull = 0, foeHull = simB.foe.hull, meCrew = simB.me.crew, foeCrew = simB.foe.crew })
+	check("보스 실시간: 패배 보고가 받아들여진다", reportOk == true and stB.pendingBattle and stB.pendingBattle.winner == "b")
+	local resolved = H.ResolveBattle(stB, {}, ctx)
 	check("보스 실시간: 정산이 끝나면 보류가 풀린다", resolved == true and stB.pendingBattle == nil and stB.stats.battlesLost >= 1)
 end
 
@@ -541,10 +911,13 @@ do
 	check("주점: 술을 사면 코인이 줄고 제안 또는 전설 의뢰가 생긴다", ok == true and st.coins == 4970 - 0 and (st.tavernQ.offer ~= nil or st.tavernQ.active ~= nil))
 	if st.tavernQ.offer then
 		check("주점: 일반 제안은 2개 이하", #st.tavernQ.offer.ids <= 2 and #st.tavernQ.offer.ids >= 1)
-		local picked = Registry.handlers.TavernPick(st, { index = 1 }, ctx)
-		check("주점: 하나를 고르면 맡은 의뢰가 된다", picked == true and st.tavernQ.active ~= nil and st.tavernQ.offer == nil)
-		local fame0 = st.fame
-		check("주점: 일반 의뢰 포기는 명성이 그대로", Registry.handlers.TavernAbandon(st, {}, ctx) == true and st.fame == fame0 and st.tavernQ.active == nil)
+		local first=st.tavernQ.offer.ids[1]
+		local picked=Registry.handlers.TavernPick(st,{index=1},ctx)
+		check("주점: 읽거나 고른 것만으로 시작하지 않는다",not picked and not st.tavernQ.active and st.tavernQ.offer.ids[1]==first)
+		local fame0=st.fame
+		-- Saved old ordinary jobs can still be abandoned without penalty.
+		st.tavernQ.active={id=first,src="job",due=st.day+25}
+		check("주점: 이전 일반 의뢰 포기는 명성이 그대로",Registry.handlers.TavernAbandon(st,{},ctx) and st.fame==fame0 and not st.tavernQ.active)
 	end
 	-- 수상한 손님: 수락 후 포기하면 명성이 떨어진다
 	local sh = S.State.new("england", 1700)
@@ -559,12 +932,14 @@ do
 		end
 	end
 	check("주점: 며칠 사이에 수상한 손님이 나타난다", found)
-	local okS = Registry.handlers.TavernStranger(sh, {}, ctx)
+	local shadyCtx={rng=function() return 0.4 end,market=ctx.market}
+	local okS=Registry.handlers.TavernStranger(sh,{},shadyCtx)
 	check("주점: 수상한 손님은 의뢰 2개를 내민다", okS == true and sh.tavernQ.offer and sh.tavernQ.offer.kind == "shady" and #sh.tavernQ.offer.ids == 2)
-	Registry.handlers.TavernPick(sh, { index = 1 }, ctx)
-	check("주점: 수상한 의뢰를 맡았다", sh.tavernQ.active and sh.tavernQ.active.src == "shady")
-	Registry.handlers.TavernAbandon(sh, {}, ctx)
-	check("주점: 수상한 의뢰를 접으면 명성이 떨어진다", sh.fame < 100)
+	local sailed=Registry.handlers.TavernJob(sh,{id="shady_traitor"},shadyCtx)
+	check("주점: 수상한 의뢰는 실제 출격한 뒤에만 시작",sailed and sh.pendingBattle and sh.pendingBattle.job=="shady_traitor" and sh.tavernQ.active and sh.tavernQ.active.src=="shady")
+	if sh.pendingBattle then sh.pendingBattle.winner,sh.pendingBattle.reason="b","sunk" end
+	Registry.handlers.ResolveBattle(sh,{},shadyCtx)
+	check("주점: 전투 패배 시 수상한 의뢰의 기존 명성 벌칙",sh.fame<100 and not sh.tavernQ.active)
 	-- 소문은 무료
 	local c0 = st.coins
 	check("주점: 소문 듣기는 무료", Registry.handlers.TavernRumor(st, {}, ctx) == true and st.coins == c0)
@@ -579,13 +954,16 @@ do
 	local gr = S.State.new("england", 1666)
 	gr.portId = "london"
 	local gv = S.View.build(gr, ctx).tavernQ
-	check("주점: 큰 사건은 자동 발동", gv.active ~= nil and gv.active.src == "grand")
+	check("주점: 큰 사건은 열리지만 조회로 시작되진 않는다",gv.grandOffer and not gv.active and not gr.tavernQ.active)
 end
 
 do
-	-- 해상 사건: 다양한 종류가 나오고, 크라켄은 장거리에서만 나온다
+	-- 해상 사건: 원래 종류는 유지하고, 크라켄은 확인된 북해 장거리만.
 	local seen: any = {}
-	local krakenShort = false
+	local krakenShort, krakenOutside = false, false
+	local northSea = D.Bosses.isKrakenEncounterRoute("edinburgh", "bergen")
+		and D.SeaRoutes.hasNativeRoute("edinburgh", "bergen")
+	local outside = D.Bosses.isKrakenEncounterRoute("bergen", "st_johns")
 	local rs = 12345
 	local function rng(): number
 		rs = (rs * 1103515245 + 12345) % 2147483648
@@ -593,14 +971,15 @@ do
 	end
 	for i = 1, 6000 do
 		local days = if i % 2 == 0 then 4 else 20
-		local e: any = D.Voyage.rollEvent(rng, days, nil)
+		local e: any = D.Voyage.rollEvent(rng, days, nil, northSea)
 		seen[e.kind] = true
 		if e.kind == "kraken" and days < 10 then krakenShort = true end
+		if D.Voyage.rollEvent(rng, days, nil, outside).kind == "kraken" then krakenOutside = true end
 	end
 	local n = 0
 	for _ in seen do n += 1 end
 	check("해상 사건: 25종 이상 나온다", n >= 25)
-	check("해상 사건: 크라켄은 짧은 항해에 안 나온다", not krakenShort and seen.kraken == true)
+	check("해상 사건: 크라켄은 확인된 북해 장거리에서만 나온다", northSea and not krakenShort and not krakenOutside and seen.kraken == true)
 end
 
 do
@@ -765,15 +1144,15 @@ do
 	stK.careers.battle.level = 10
 	local noSea = Registry.handlers.ChallengeBoss(stK, { bossId = "kraken", sea = true }, ctx)
 	check("바다 괴물: 만나지 않았으면 바다 도전이 거절된다", noSea == false and stK.pendingBattle == nil)
-	stK.seaBoss = "kraken"
-	local okK = Registry.handlers.ChallengeBoss(stK, { bossId = "kraken", sea = true }, ctx)
+	S.Boss.recordSeaSighting(stK, "kraken", "london", "dublin", true, {})
+	local okK = Registry.handlers.ChallengeBoss(stK, { bossId = "kraken", sea = true, story = true }, ctx)
 	check("바다 괴물: 크라켄을 만나면 해상전투가 시작된다", okK == true and stK.pendingBattle ~= nil and stK.pendingBattle.bossId == "kraken" and stK.seaBoss == nil)
 	local stG = S.State.new("england", 1700)
 	stG.ship.id = "galleon"
 	stG.ship.hull, stG.ship.crew = defK.hull, defK.crew
 	stG.careers.battle.level = 6
-	stG.seaBoss = "ghost_ship"
-	local okG = Registry.handlers.ChallengeBoss(stG, { bossId = "ghost_ship", sea = true }, ctx)
+	S.Boss.recordSeaSighting(stG, "ghost_ship", "london", "dublin", true, {})
+	local okG = Registry.handlers.ChallengeBoss(stG, { bossId = "ghost_ship", sea = true, story = true }, ctx)
 	check("바다 괴물: 유령선과 해상전투가 시작된다", okG == true and stG.pendingBattle ~= nil and stG.pendingBattle.bossId == "ghost_ship")
 end
 
@@ -1128,6 +1507,7 @@ do
 		local st = S.State.new("england", 1700)
 		st.quests.done.pr_england_4 = true
 		local first = Q["ch" .. tostring(n) .. "_1"]
+		st.portId=first.portId or st.portId
 		check("장 해금: 앞 장 미완료 차단 " .. n, not S.Quest.visible(st, first))
 		for _, id in first.afterAny do
 			st.quests.done[id] = true
@@ -1138,25 +1518,29 @@ do
 	check("제2~8장 실제 상품·항구·탐험지·카드 참조", valid)
 	local st = S.State.new("england", 1700)
 	st.quests.done.pr_england_4 = true
-	st.quests.done.ch2_2 = true
-	st.stats.warClears = { war_ch2 = 1 }
+	st.quests.done.ch2_2=true
+	st.portId=Q.ch2_3.portId
+	st.stats.warClears={war_ch2=1}
 	check("이야기 전용 함대전은 이전 승리로 자동 완료되지 않는다", S.Quest.progressAny(st, Q.ch2_3) == 0 and not S.Quest.isAuto(Q.ch2_3))
-	local accepted = Registry.handlers.Accept(st, { questId = "ch2_3" })
-	check("이야기 함대전 수락 시 기존 승수 제외", accepted and S.Quest.progress(st, Q.ch2_3) == 0)
+	st.careers.battle.level=math.max(10,st.careers.battle.level)
+	local entered=Registry.handlers.WarStart(st,{id="war_ch2",questId="ch2_3"},ctx)
+	check("이야기 함대전 시작 시 기존 승수 제외",entered and S.Quest.progress(st,Q.ch2_3)==0)
 	D.Quests.Kit.recordWar(st, { id = "war_ch2", region = "europe" })
 	check("이야기 함대전 실제 새 승리만 진행", S.Quest.progress(st, Q.ch2_3) == 1)
 	local sd = S.State.new("england", 1700)
 	sd.quests.done.pr_england_4 = true
-	sd.quests.done.ch3_2 = true
-	sd.stats.duelWins = { rajaraja = 3 }
-	local duelAccepted = Registry.handlers.Accept(sd, { questId = "ch3_3" })
-	check("이야기 대결 수락 시 기존 승수 제외", duelAccepted and S.Quest.progress(sd, Q.ch3_3) == 0)
+	sd.quests.done.ch3_2=true
+	sd.portId=Q.ch3_3.portId
+	sd.stats.duelWins={rajaraja=3}
+	local duelEntered=Registry.handlers.CardDuelStart(sd,{questId="ch3_3"},ctx)
+	check("이야기 대결 시작 시 기존 승수 제외",duelEntered and S.Quest.progress(sd,Q.ch3_3)==0)
 	D.Quests.Kit.recordDuelWin(sd, "rajaraja")
 	check("이야기 대결 새 승리만 진행", S.Quest.progress(sd, Q.ch3_3) == 1)
 	local sb = S.State.new("england", 1700)
 	sb.quests.done.pr_england_4 = true
-	sb.quests.done.ch4_4 = true
-	sb.stats.storyChoices = { ch4_treaty = "permit" }
+	sb.quests.done.ch4_4=true
+	sb.portId=Q.ch4_5b.portId
+	sb.stats.storyChoices={ch4_treaty="permit"}
 	check("장 결말은 선택한 분기만 해금", S.Quest.visible(sb, Q.ch4_5b) and not S.Quest.visible(sb, Q.ch4_5a))
 	-- [제5~8장] 이야기 전용 함대전이 실제 작전표에 있고, 앞 장 결말에서 다음 장이 이어진다.
 	for _, pair in { { "ch5_3", "war_ch5" }, { "ch6_3", "war_ch6" }, { "ch7_3", "war_ch7" }, { "ch8_2", "war_ch8a" }, { "ch8_3", "war_ch8b" } } do
@@ -1200,12 +1584,37 @@ do
 	check("완료 의뢰의 카드 이야기만 열림", lore ~= nil and #lore == 1 and lore[1].text == q.loreText)
 end
 
--- 모든 항구 선택 사건은 기존 카드의 실제 선택 결과로 색인한다.
+-- 카드 관련 이야기 분기는 정확하게 색인한다. 두 문서를 대조하는 개인 법정 사건은 카드·보상 경로가 아니다.
 do
 	local missing = {}
-	local count = 0
+	local ordinary = 0
+	local storyChoices={}
+	for id,_ in D.Quests.CardAcquisition.ChoiceByEvent do storyChoices[id]=true end
+	local case = D.Story.CourtroomBooks
+	local caseIds = {
+		courtroom_books_creditor_ledger = 1,
+		courtroom_books_debtor_receipt = 1,
+		courtroom_books_personal_verdict = 2,
+	}
+	local caseEvents, caseSeen, caseFailures = {}, {}, {}
+	for _, e in (case and case.Events) or {} do caseEvents[e.id]=e end
 	for _, e in D.Story.Events do
-		count += 1
+		-- The exact authored court table must own this event; a generic flag is not an exemption.
+		local choiceCount = caseIds[e.id]
+		if case and case.id=="courtroom_books" and choiceCount and caseEvents[e.id]==e then
+			if caseSeen[e.id] or not e.journalOnly or e.cardRouteChoice or e.loreCardId or #e.choices~=choiceCount then
+				table.insert(caseFailures,e.id)
+			end
+			caseSeen[e.id]=true
+			for _, choice in e.choices do
+				if choice.cost~=nil or next(choice.effect)~=nil then table.insert(caseFailures,e.id..":reward") end
+			end
+			continue
+		end
+		if e.cardRouteChoice then
+			if not storyChoices[e.id] then table.insert(missing,e.id..":unbound route") end
+			storyChoices[e.id]=nil
+		else ordinary+=1 end
 		for i, c in e.choices do
 			local id = c.effect.cardId or e.loreCardId
 			local found = false
@@ -1215,7 +1624,16 @@ do
 			if not id or not D.Cards.ById[id] or not found then table.insert(missing, e.id .. ":" .. i) end
 		end
 	end
-	check("항구 선택 사건 228개 전체 카드 연결: " .. table.concat(missing, ","), count == 228 and #missing == 0)
+	check("기존 항구 선택 사건과 모든 정본 이야기 분기의 카드 연결: " .. table.concat(missing, ","),
+		ordinary==228 and next(storyChoices)==nil and #missing==0)
+	for id in caseIds do if not caseSeen[id] then table.insert(caseFailures,id..":missing") end end
+	for _, rows in D.Quests.Kit.LORE do
+		for _, row in rows do
+			if row.eventId and caseIds[row.eventId] then table.insert(caseFailures,row.eventId..":lore") end
+		end
+	end
+	check("법정 장부 세 장면은 개인 선택이며 카드색인·보상에 섞이지 않는다: " .. table.concat(caseFailures,","),
+		#caseFailures==0)
 	local st = S.State.new("england", 1700)
 	local e = D.Story.ById.lc_1
 	local id = e.loreCardId
@@ -1413,8 +1831,14 @@ do
 		check("해상 보스 고유 단계 패턴 " .. boss.id, valid)
 		local st = S.State.new("england", 1700)
 		st.careers.battle.level = 10
-		if #boss.portIds > 0 then st.portId = boss.portIds[1] else st.seaBoss = boss.id end
-		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0 }, ctx)
+		if #boss.portIds > 0 then
+			st.portId = boss.portIds[1]
+			Registry.handlers.ReadSeaLegend(st, { bossId = boss.id })
+			S.Boss.recordStoryVoyage(st, boss.portIds[2], st.portId, {})
+		else
+			S.Boss.recordSeaSighting(st, boss.id, "london", "dublin", true, {})
+		end
+		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0, story = true }, ctx)
 		check("해상 보스 최대 체력 및 식별자 " .. boss.id, ok and st.lastBattle.bossId == boss.id and st.pendingBattle.sim.foe.hull == boss.hull and st.pendingBattle.sim.foe.maxHull == boss.hull)
 	end
 end
@@ -1431,28 +1855,29 @@ do
 	end
 	for _, q in D.Quests.Quests do
 		if q.starterGiver then
-			check("입문 의뢰 수락 필요 " .. q.id, not S.Quest.isAuto(q) and D.Cards.ById[q.loreCardId] ~= nil)
+			check("입문 의뢰 실제 행동 필요 " .. q.id, not S.Quest.isAuto(q) and D.Cards.ById[q.loreCardId] ~= nil)
 		end
 	end
 	check("입문 선행 잠금", not S.Quest.visible(st, Q.intro_yard_1))
 	st.quests.done.intro_admiral_2 = true
 	check("해전 뒤 조선소 의뢰 해금", S.Quest.visible(st, Q.intro_yard_1))
-	check("조선소 의뢰 수락", H.Accept(st, { questId = "intro_yard_1" }) == true)
+	check("조선소 의뢰는 조건 충족 시 바로 열림",S.Quest.visible(st,Q.intro_yard_1) and not st.quests.active.intro_yard_1)
 	local hull = S.State.shipDef(st).hull
 	st.ship.hull = hull - 1
-	check("손상 선체 정비 전 미완료", S.Quest.progress(st, Q.intro_yard_1) == 0)
-	st.ship.hull = hull
-	check("정비 후 실제 조건 충족", S.Quest.progress(st, Q.intro_yard_1) == 1)
+	check("손상 선체 정비 전 미완료",S.Quest.progressAny(st,Q.intro_yard_1)==0)
+	local beforeRepair=S.Quest.actionEvidence(st,"Repair")
+	check("정비 후 실제 조건 충족",H.Repair(st,{amount=1}) and S.Quest.progressAny(st,Q.intro_yard_1)==1)
+	S.Quest.autoReport(st,{},"Repair",beforeRepair)
 	local restored = S.State.sanitize(S.State.serialize(st))
-	check("입문 의뢰 저장 복원", restored and restored.quests.active.intro_yard_1 ~= nil and restored.quests.done.intro_admiral_2 == true)
+	check("입문 의뢰 저장 복원", restored and restored.quests.done.intro_yard_1 and restored.quests.done.intro_admiral_2)
 	check("카드 배틀 연습전 선행", Q.intro_card_2.after == "intro_card_1" and Q.intro_card_3.after == "intro_card_2")
 	st.quests.done.intro_card_1 = true
-	check("카드 연습전 수락", H.Accept(st, { questId = "intro_card_2" }) == true)
+	check("카드 연습전 조건 후 열림",S.Quest.visible(st,Q.intro_card_2) and not st.quests.active.intro_card_2)
 	st.cardbook = st.cardbook or {}
 	st.cardbook.practiceDone = false
-	check("연습전 미승리", S.Quest.progress(st, Q.intro_card_2) == 0)
+	check("연습전 미승리", S.Quest.progressAny(st,Q.intro_card_2) == 0)
 	st.cardbook.practiceDone = true
-	check("연습전 승리 판정", S.Quest.progress(st, Q.intro_card_2) == 1)
+	check("연습전 승리 판정", S.Quest.progressAny(st,Q.intro_card_2) == 1)
 end
 
 -- 동료 직책 패시브: 정확한 직책, 숙련 경계, 상한, 기존 저장 호환.
@@ -1610,9 +2035,9 @@ do
 		st.companionDutyXp.t_surgeon = 30
 		local started
 		if isBoss then
-			st.seaBoss = "kraken"
 			st.careers.battle.level = 30
-			started = Registry.handlers.ChallengeBoss(st, { bossId = "kraken", sea = true }, ctx)
+			S.Boss.recordSeaSighting(st, "kraken", "london", "dublin", true, {})
+			started = Registry.handlers.ChallengeBoss(st, { bossId = "kraken", sea = true, story = true }, ctx)
 		else
 			started = Registry.handlers.Hunt(st, { kind = "pirate" }, ctx)
 		end
@@ -1644,27 +2069,29 @@ do
 		local q = Q[id]
 		check("심화 의뢰 선행 잠금 " .. id, not S.Quest.visible(st, q))
 		st.quests.done[q.after] = true
-		check("심화 의뢰 수락 " .. id, H.Accept(st, { questId = id }) == true)
+		check("심화 의뢰 조건 열림 "..id,S.Quest.visible(st,q) and not st.quests.active[id])
 		check("심화 의뢰 초기 미완료 " .. id, S.Quest.progress(st, q) == 0)
 	end
 	st.ship.plating = 1
-	check("선체 보강 실제 상태", S.Quest.progress(st, Q.intro_yard_3) == 1)
+	check("선체 보강 실제 상태", S.Quest.progressAny(st,Q.intro_yard_3) == 1)
 	st.ship.cannon = "culverin"
-	check("함포 교체 실제 상태", S.Quest.progress(st, Q.intro_cannon_1) == 1)
+	check("함포 교체 실제 상태", S.Quest.progressAny(st,Q.intro_cannon_1) == 1)
 	table.insert(st.gear.owned, "sextant")
-	check("장비 보유만으로 완료 금지", S.Quest.progress(st, Q.intro_gear_1) == 0)
-	check("장비 실제 장착", H.ToggleGear(st, { gearId = "sextant" }) == true and S.Quest.progress(st, Q.intro_gear_1) == 1)
+	check("장비 보유만으로 완료 금지", S.Quest.progressAny(st,Q.intro_gear_1) == 0)
+	local beforeGear=S.Quest.actionEvidence(st,"ToggleGear")
+	check("장비 실제 장착",H.ToggleGear(st,{gearId="sextant"})==true and S.Quest.progressAny(st,Q.intro_gear_1)==1)
+	S.Quest.autoReport(st,{},"ToggleGear",beforeGear)
 	table.insert(st.companions, "c_halley")
-	check("동료 영입만으로 완료 금지", S.Quest.progress(st, Q.intro_support_1) == 0)
+	check("동료 영입만으로 완료 금지", S.Quest.progressAny(st,Q.intro_support_1) == 0)
 	st.stations.gunner = "c_halley"
-	check("동료 다른 직책 배치 미완료", S.Quest.progress(st, Q.intro_support_1) == 0)
+	check("동료 다른 직책 배치 미완료", S.Quest.progressAny(st,Q.intro_support_1) == 0)
 	st.stations.gunner = nil
 	st.stations.helm = "c_halley"
-	check("동료 추천 직책 실제 배치", S.Quest.progress(st, Q.intro_support_1) == 1)
+	check("동료 추천 직책 실제 배치", S.Quest.progressAny(st,Q.intro_support_1) == 1)
 	st.weaponPractice["sword"] = 1
-	check("무기 숙련 실제 경험치", S.Quest.progress(st, Q.intro_mastery_1) == 1)
+	check("무기 숙련 실제 경험치", S.Quest.progressAny(st,Q.intro_mastery_1) == 1)
 	local restored = S.State.sanitize(S.State.serialize(st))
-	check("심화 의뢰 저장 복원", restored and restored.quests.active.intro_gear_1 ~= nil and restored.quests.done.intro_guild_2 == true)
+	check("심화 의뢰 저장 복원", restored and restored.quests.done.intro_gear_1 and restored.quests.done.intro_guild_2)
 end
 
 -- [입문 의뢰 자동 정산] 실제 서버 서비스 경로의 회귀시험 (Studio 실플레이 아님).
@@ -1675,23 +2102,23 @@ do
 	if not table.find(st.companions, "c_halley") then table.insert(st.companions, "c_halley") end
 	for station in st.stations do st.stations[station] = nil end
 	S.Quest.autoReport(st, {})
-	check("입문 자동 정산: 수락 전 지급 금지", not st.quests.done[first.id])
-	check("입문 자동 정산: 선행 잠금", H.Accept(st, { questId = second.id }) == false)
-	local coins = st.coins
-	check("입문 자동 정산: 첫 수락", H.Accept(st, { questId = first.id }) == true)
-	S.Quest.autoReport(st, {})
+	check("입문 자동 정산: 화면 열람 시 지급 금지",not st.quests.done[first.id])
+	check("입문 자동 정산: 선행 잠금",not S.Quest.visible(st,second))
+	local coins=st.coins
+	check("입문 정산: 이미 함께하는 실제 동료 확인",H.Claim(st,{questId=first.id})==true)
 	local receipt = st._questRewards and st._questRewards[first.id]
 	check("입문 자동 정산: 완료와 지급", st.quests.done[first.id] == true and st.quests.active[first.id] == nil
 		and receipt and receipt.coins == first.rewardCoins and receipt.fame == first.rewardFame and st.coins >= coins + first.rewardCoins)
 	coins = st.coins
 	check("입문 자동 정산: 수동 재청구 차단", H.Claim(st, { questId = first.id }) == false and st.coins == coins)
 	check("입문 자동 정산: 재수락 차단", H.Accept(st, { questId = first.id }) == false and st.coins == coins)
-	check("입문 자동 정산: 다음 수락", H.Accept(st, { questId = second.id }) == true)
-	S.Quest.autoReport(st, {})
-	check("입문 자동 정산: 직책 미배치 상태 유지", not st.quests.done[second.id] and st.quests.active[second.id] ~= nil)
-	coins = st.coins
-	check("입문 자동 정산: 실제 직책 요청", H.Station(st, { companionId = "c_halley", station = "helm" }) == true)
-	S.Quest.autoReport(st, {})
+	check("입문 정산: 앞 장 완료로 배치가 열림",S.Quest.visible(st,second) and not st.quests.active[second.id])
+	S.Quest.autoReport(st,{})
+	check("입문 정산: 직책 미배치 상태 유지",not st.quests.done[second.id] and not st.quests.active[second.id])
+	coins=st.coins
+	local beforeStation=S.Quest.actionEvidence(st,"Station")
+	check("입문 정산: 실제 직책 요청",H.Station(st,{companionId="c_halley",station="helm"})==true)
+	S.Quest.autoReport(st,{},"Station",beforeStation)
 	local nextReceipt = st._questRewards and st._questRewards[second.id]
 	check("입문 자동 정산: 직책 목표와 보상", st.quests.done[second.id] == true and st.quests.active[second.id] == nil
 		and nextReceipt and nextReceipt.coins == second.rewardCoins and st.coins >= coins + second.rewardCoins)
@@ -1700,6 +2127,269 @@ do
 	local restored = S.State.sanitize(S.State.serialize(st))
 	check("입문 자동 정산: 완료와 직책 저장 복원", restored and restored.quests.done[first.id] == true
 		and restored.quests.done[second.id] == true and restored.stations.helm == "c_halley")
+end
+
+
+-- [학자 읽기 문제] 카드 원본, 백과에서 실제 선택하는 데이터와 기존 보상 판정 경로를 같이 확인한다.
+do
+	local bank = require("./Shared/KnowledgeQuizExpansion")
+	local taxonomy = require("./Shared/KnowledgeTaxonomy")
+	local old = assert(KC.Wiki.nav_portolan)
+	check("기존 항해 읽기 문제 보존", #old.quiz == 3 and old.quiz[1].answer == 2)
+	local entries, questions, primary = 0, 0, {}
+	local prompts = {}
+	for id, row in bank do
+		entries += 1
+		local card, resolved = KC.ById[id], KC.Wiki[id]
+		assert(card and resolved == row, "백과 퀴즈에 연결되지 않은 카드: " .. id)
+		local discipline = assert(taxonomy.path(id).discipline, "주학문 없음: " .. id)
+		assert(discipline ~= "navigation", "비항해 문제 묶음에 항해술 카드가 들어옴: " .. id)
+		primary[discipline] = true
+		assert(type(row.quizSource) == "string" and #row.quizSource > 0 and #row.sections >= 2, "읽을 근거 없음: " .. id)
+		assert(row.quizSources and #row.quizSources > 0, "원전 출처 없음: " .. id)
+		for _, source in row.quizSources do assert(#source.label > 0 and source.url:sub(1,8) == "https://", id) end
+		local answers, tiers = {}, { "basic", "applied", "advanced" }
+		assert(row.quiz and #row.quiz == #tiers, "카드당 3개 검증 문항: " .. id)
+		for i, item in row.quiz do
+			questions += 1
+			assert(item.tier == tiers[i] and item.explanation and #item.explanation > 0, id)
+			assert(#item.options == 4 and item.options[item.answer] ~= nil and #item.q > 0 and not prompts[item.q], id)
+			prompts[item.q] = true
+			local unique = {}
+			for _, choice in item.options do assert(#choice > 0 and not unique[choice], id); unique[choice] = true end
+			answers[i] = item.answer
+		end
+		local state = { discovered = {}, coins = 10, fame = 2 }
+		assert(KC.GradeQuiz(state,{id=id,answers=answers}) == false and state.coins == 10, id)
+		state.discovered[id] = true
+		assert(KC.GradeQuiz(state,{id=id,answers={}}) == false and not state.wikiQuiz[id], id)
+		local wrong = table.clone(answers)
+		wrong[2] = wrong[2] % 4 + 1
+		assert(KC.GradeQuiz(state,{id=id,answers=wrong}) == false and not state.wikiQuiz[id] and state.fame == 2, id)
+		assert(KC.GradeQuiz(state,{id=id,answers=answers}) == true and state.wikiQuiz[id], id)
+		assert(state.coins == 10 + KC.QuizReward.coins and state.fame == 2 + KC.QuizReward.fame, id)
+		assert(KC.GradeQuiz(state,{id=id,answers=answers}) == false and state.coins == 10 + KC.QuizReward.coins, id)
+	end
+	local count = 0
+	for _ in primary do count += 1 end
+	check("비항해 백과 12학문 이상, 검증된 4지선다 36문제 이상", entries >= 12 and count >= 12 and questions >= 36)
+end
+
+
+-- One autonomous irrigation pilot: real existing discovery/report/study → opted-in city dossier.
+do
+	local eco: any = D.Economy
+	local project: any = eco.QANAT_STUDY
+	local node: any = eco.CIVIL_TECH_BY_ID[project.technology]
+	local actions: any = Registry.handlers
+	local econ: any = S.Econ
+	local state: any = S.State.new("ottoman",1650)
+	local fieldRng={rng=function() return 0 end}
+	state.portId=project.portId
+	state.careers.adventure.level=8
+	state.ship.supplies=200
+	for _,id in { "ast_polaris", "ast_moon_phases", "ast_orion" } do
+		state.discovered[id],state.reported[id]=true,true -- established prior reports keep the existing geography gate
+	end
+	local initial=eco.newWorld({seed=21910,year=1650})
+	local city=initial.towns[project.portId]
+	city.stage,city.pop,city.treasury=3,6000,10000
+	city.tech.craft,city.bld.farm,city.stock.iron=1.30,50,8
+	local persisted: any=eco.snapshot(initial)
+	persisted.revision=1
+	local calls=0
+	local failOnce=true
+	local store: any={}
+	function store:GetAsync() return persisted end
+	function store:UpdateAsync(_,update)
+		calls+=1
+		if failOnce then failOnce=false; error("timeout") end
+		local new=update(persisted)
+		if new then persisted=new end
+		return new
+	end
+	econ.reset()
+	econ.bindStore(store,"qanat-fixture")
+	local function display(): any return econ.town(state,project.portId).technology.qanatStudy end
+	local function localTechRows(town: any): any
+		local view = eco.technologyView(town, 1650)
+		local rows = {}
+		for _, row in ipairs(view.rows) do rows[row.id] = true end
+		return { total = view.total, qanat = rows[project.technology] == true, loom = rows.hand_loom == true,
+			audit = rows.civic_appropriation_audit == true, repertoire = rows.performance_repertory == true }
+	end
+	local lisbonRows, londonRows, qanatRows = localTechRows(initial.towns.lisbon), localTechRows(initial.towns.london), localTechRows(city)
+	local veracruzRows = localTechRows(initial.towns.veracruz)
+	check("관개·직조·예산·공연: 공통 13종 보존, 각 현지 기술은 해당 도시만", #eco.CIVIL_TECH==13
+		and lisbonRows.total==13 and not lisbonRows.qanat and not lisbonRows.loom and not lisbonRows.audit and not lisbonRows.repertoire
+		and londonRows.total==16 and not londonRows.qanat and londonRows.loom and londonRows.audit and londonRows.repertoire
+		and qanatRows.total==14 and qanatRows.qanat and not qanatRows.loom and not qanatRows.audit and not qanatRows.repertoire
+		and veracruzRows.repertoire
+		and eco.technologyStatus(initial.towns.london,node)=="outside")
+	check("관개: 원본 항구에서 실제 탐험으로 지리 카드 획득", actions.Explore(state,{siteId="bandar_hormuz"},fieldRng)
+		and state.discovered[project.geography] and state.cardOrigins[project.geography].siteId=="bandar_hormuz")
+	check("관개: 카드 보유·가짜 제출 정보로는 연구/접수 불가", display().status=="report"
+		and not actions.StudyKnowledgeCard(state,{cardId=project.finding}) and not actions.FileQanatStudy(state,{approval=true}))
+	local branches: any=D.KnowledgeTree.ById
+	check("관개: 지리 보고와 토목공학 결과는 실제 다른 분야", branches[project.geography].disc=="geography" and branches[project.finding].disc=="civil_engineering")
+	check("관개: 원래 지리 보고만으로는 도시 세계 권한이나 결과가 생기지 않음",
+		actions.ReportKnowledge(state,{scholarId="port_report",cardId=project.geography})
+		and display().status=="study" and not actions.FileQanatStudy(state,{finding=project.finding}))
+	check("관개: 원래 현지 문헌 연구 후에 결과 지식과 제출만 열림",
+		actions.StudyKnowledgeCard(state,{cardId=project.finding}) and state.discovered[project.finding]
+		and state.cardOrigins[project.finding].method=="research"
+		and state.cardOrigins[project.finding].portId==project.portId and display().canFile and calls==0)
+	local personalCoins,personalFame=state.coins,state.fame
+	state.portId="london"
+	check("관개: 원격 제출과 다른 도시 화면에서 접수 불가", not actions.FileQanatStudy(state,{portId=project.portId})
+		and econ.town(state,"london").technology.qanatStudy==nil)
+	state.portId=project.portId
+	check("관개: 직접 제출은 접수 대기로만 표시, 반복 제출과 자원 변경 금지", actions.FileQanatStudy(state,{})
+		and display().status=="pending" and not actions.FileQanatStudy(state,{}) and not persisted.towns[project.portId].qanatDossier)
+	check("관개: 저장 실패는 정치 장부의 성공이나 실용화가 아님", not econ.sync(state,true)
+		and display().status=="pending" and not persisted.towns[project.portId].qanatDossier)
+	check("관개: 실제 공유 저장 후 접수, 개인·도시 보상/시설은 건드리지 않음", econ.sync(state,true)
+		and display().status=="filed" and persisted.towns[project.portId].qanatDossier==true
+		and not persisted.towns[project.portId].civTech[project.technology]
+		and state.coins==personalCoins and state.fame==personalFame)
+	local live: any=eco.restoreWorld(persisted)
+	local control: any=eco.restoreWorld(persisted)
+	local a,b=live.towns[project.portId],control.towns[project.portId]
+	b.qanatDossier=nil
+	a.stage=2
+	check("관개: 도시 발전 조건", eco.technologyStatus(a,node)=="city")
+	a.stage,a.bld.farm=3,0
+	check("관개: 기존 농장 조건", eco.technologyStatus(a,node)=="facility")
+	a.bld.farm,a.tech.craft=b.bld.farm,1.24
+	check("관개: 연구 점수 조건", eco.technologyStatus(a,node)=="research")
+	a.tech.craft,a.stock.iron=b.tech.craft,0
+	check("관개: 실제 현지 철 재고 조건", eco.technologyStatus(a,node)=="resource")
+	a.stock.iron,a.treasury=b.stock.iron,259
+	check("관개: 독립 도시 국고 조건", eco.technologyStatus(a,node)=="capital")
+	a.treasury=b.treasury
+	eco.adoptTechnologies(a)
+	eco.adoptTechnologies(b)
+	check("관개: 기존 보고 경로가 읽는 일반 채택 함수는 적용하지 않음", eco.technologyStatus(a,node)=="ready")
+	eco.stepCivilization(live,a,120,40,40)
+	eco.stepCivilization(control,b,120,40,40)
+	check("관개: 도시 하루가 조건 충족 때 국고 한 번 차감, 철 미차감, 식량 계수만 증가", eco.technologyStatus(a,node)=="adopted"
+		and math.abs(b.treasury-a.treasury-260)<1e-6 and a.stock.iron==b.stock.iron
+		and math.abs(a.civBonus.food-b.civBonus.food-0.02)<1e-6)
+	local resumed: any=eco.restoreWorld(eco.snapshot(live))
+	check("관개: 세계 다시 불러오기에서 승인·채택·적용 계수 유지", resumed.towns[project.portId].qanatDossier
+		and resumed.towns[project.portId].civTech[project.technology] and resumed.towns[project.portId].civBonus.food==a.civBonus.food)
+	local rc=resumed.towns[project.portId]
+	local noSecondApplication: any=eco.restoreWorld(eco.snapshot(live))
+	local clone=noSecondApplication.towns[project.portId]
+	clone.qanatDossier=nil -- compare identical restored worlds with or without the ability to invoke this action
+	eco.stepCivilization(noSecondApplication,clone,120,40,40)
+	eco.stepCivilization(resumed,rc,120,40,40)
+	check("관개: 동일한 저장을 다시 열어 다음 날도 재구매 없음", math.abs(clone.treasury-rc.treasury)<1e-6 and rc.civBonus.food==clone.civBonus.food)
+	econ.reset()
+	econ.bindStore(nil)
+end
+
+
+-- [런던 민간 공방] 실제 탐험·연구·보고·정규 매입 뒤만 동선을 만들고,
+-- 같은 개인 저장의 동선을 실제 소비해 별개 유도 장치로 바꾼다.
+do
+	local function runInductionWorkshop()
+		local H, W = Registry.handlers, S.InductionWorkshop
+		local qty = function(st, good) return st.cargo[good] or 0 end
+		local function step(st, job, extra)
+			return H.CraftInductionApparatus(st, if extra then extra else { job = job }, ctx)
+		end
+		local function research(st, id) return H.StudyKnowledgeCard(st, { cardId = id }, ctx) end
+		local function report(st, id) return H.ReportKnowledge(st, { scholarId = "port_report", cardId = id }, ctx) end
+		local function explore(st, site, pick) return H.Explore(st, { siteId = site }, { rng = function() return pick end, market = ctx.market }) end
+		local function workshop(st) return W.viewOf(st, S.Econ.town(st, "london")) end
+		local sr, br, fr, mr = "study_faraday_induction_ring", "study_bockler_watermill_drive",
+			"study_electric_generator_principle", "study_coalbrookdale_iron_records"
+		local st = S.State.new("england", 1517)
+		st.portId = "london"
+		st.coins, st.ship.supplies, st.careers.adventure.level = 12000, 500, 4
+		check("공방: 1517년 세이브에 원료 없이 장치·발전 정보를 강제로 생산할 수 없음",
+			not step(st, "assemble", { job = "assemble", quantity = 100, generator = true }) and not st.inductionWorkshop and not workshop(st))
+		check("공방: 런던 기존 투자와 등록 모델, 실제 세계 공방을 확인",
+			H.Invest(st, { amount = 1000 }, ctx) and D.AssetIds["Town/london_bld_smithy"] == 139203468999044
+				and (S.Econ.town(st, "london").buildings.workshop or 0) >= 1)
+		st.day = (1831 - st.startYear) * 365
+		check("공방: 현재 런던 현장·연구·보고로 물리학 사료를 확보",
+			explore(st, "auto_physics_london_mid", 0) and report(st, "phy_magnetism") and research(st, sr) and report(st, sr))
+		st.portId = "antwerp"
+		S.Discovery.grantVisitCards(st, "antwerp", {})
+		check("공방: 별개 안트베르펀 입항·연구·보고로 역학 사료를 확보",
+			report(st, "industry_watermill") and research(st, br) and report(st, br))
+		st.portId = "london"
+		check("공방: 두 실제 보고를 합친 연구, 결과의 미보고만으로는 가공 불가",
+			research(st, fr) and not step(st, "draw") and report(st, fr))
+		st.portId = "bordeaux"
+		check("공방: 기존 광물학 보고 조건을 정상 화학 연구로 연다",
+			explore(st, "auto_chemistry_bordeaux_low", 0) and report(st, "chem_distillation"))
+		st.portId = "london"
+		check("공방: 런던의 두 번째 화학 보고와 실제 광물학 개방",
+			explore(st, "auto_chemistry_london_low", 0) and report(st, "chem_acid_base")
+				and D.KnowledgeTree.disciplineOpen(st, "mineralogy"))
+		st.portId = "edinburgh"
+		check("공방: 로디언 탄광의 실제 표본과 기존 보고", explore(st, "edinburgh_colliery", 0) and report(st, "min_coal_seam"))
+		st.portId = "amsterdam"
+		check("공방: 암스테르담 현장의 실제 철광석과 기존 보고",
+			explore(st, "survey_01", .2) and st.discovered.min_iron_ore and report(st, "min_iron_ore"))
+		st.portId = "london"
+		check("공방: 별개 야금 기록의 기존 정상 연구와 보고", research(st, mr) and report(st, mr))
+		check("공방: 네 정식 근거만으로 실물·화물이 새로 생기지 않음", not st.inductionWorkshop and not step(st, "draw"))
+		local function buy(port, good, amount)
+			st.portId = port
+			return H.Invest(st, { amount = 1000 }, ctx) and H.Buy(st, { goodId = good, amount = amount }, ctx)
+		end
+		check("공방: 정규 교역의 구리·철·면화 실제 매입 경로",
+			buy("nagasaki", "copper", 2) and buy("gothenburg", "iron", 2) and buy("tunis", "cotton", 1))
+		check("공방: 타지·임의 출력은 권한도 화물 차감도 없음",
+			not step(st, "draw") and not step(st, "custom") and qty(st, "copper") == 2)
+		st.portId = "london"
+		local foreign = S.State.sanitize(S.State.serialize(st))
+		if foreign.cardOrigins[fr] then foreign.cardOrigins[fr].portId = "antwerp" end
+		check("공방: 단순 카드 보유·보고 문자열이나 잘못된 연구 출처로 가공 불가",
+			not step(foreign, "draw") and qty(foreign, "copper") == 2)
+		local originalAsset = D.AssetIds
+		D.AssetIds = {}
+		check("공방: 등록 공방 모델이 없으면 차감 없이 중지", not step(st, "draw") and qty(st, "copper") == 2)
+		D.AssetIds = originalAsset
+		local beforeCoins, beforeFame = st.coins, st.fame
+		local before = workshop(st)
+		check("공방: 실제 개인 행동 뷰 — 동선 작업만 열리고 조립은 동선 부족",
+			before and before.copperWire == 0 and before.inductionRing == 0 and not before.jobs[1].blocked and before.jobs[2].blocked ~= nil)
+		check("공방: 보낸 수량이 아니라 기존 실물 구리 화물 1개만 한 번 소비",
+			step(st, "draw", { job = "draw", quantity = 999, copper = 0 }) and qty(st, "copper") == 1
+				and st.inductionWorkshop.copperWire == 1 and st.inductionWorkshop.inductionRing == 0
+				and not step(st, "draw") and qty(st, "copper") == 1)
+		st = S.State.sanitize(S.State.serialize(st))
+		local restored = workshop(st)
+		check("공방: 동선 첫 결과는 저장 후 기존 개인 장부에 한 타래로 복원",
+			restored and restored.copperWire == 1 and not restored.jobs[2].blocked and not step(st, "draw"))
+		local missingCotton = S.State.sanitize(S.State.serialize(st))
+		missingCotton.cargo.cotton = nil
+		check("공방: 면화 하나라도 없으면 철과 동선을 포함하여 전부 보존",
+			not step(missingCotton, "assemble") and qty(missingCotton, "iron") == 2
+				and missingCotton.inductionWorkshop and missingCotton.inductionWorkshop.copperWire == 1)
+		check("공방: 동선 한 타래·순수 화물 철 원료·면화 차감과 실험 장치 한 개 확정",
+			step(st, "assemble") and qty(st, "copper") == 1 and qty(st, "iron") == 1 and qty(st, "cotton") == 0
+				and st.basis.cotton == nil and st.inductionWorkshop.copperWire == 0 and st.inductionWorkshop.inductionRing == 1)
+		local deep = S.State.sanitize(S.State.serialize(st))
+		local result = S.View.build(deep, ctx).inductionWorkshop
+		check("공방: 다시 접속해도 동일 실험 장치·준비 상태와 자원·코인·명성 보존",
+			result and result.copperWire == 0 and result.inductionRing == 1 and result.jobs[1].blocked and result.jobs[2].blocked
+				and not step(deep, "assemble") and not step(deep, "draw") and qty(deep, "copper") == 1 and qty(deep, "iron") == 1
+				and deep.coins == beforeCoins and deep.fame == beforeFame)
+		local forged = S.State.serialize(deep)
+		forged.inductionWorkshop = { version = 1, copperWire = 1, inductionRing = 1, wireDay = deep.day, ringDay = deep.day }
+		check("공방: 동선·장치 두 개를 동시에 위조한 비정상 저장은 실물로 복원하지 않음",
+			S.State.sanitize(forged).inductionWorkshop == nil)
+		check("공방: 별개 기술·시장·세계 전력을 몰래 활성화하지 않음", D.Ports.Goods.electric_generator == nil
+			and D.Ports.Goods.copper_wire == nil and D.Ports.Goods.induction_ring == nil
+			and D.Economy.CIVIL_TECH_BY_ID.electric_generator == nil and #D.Economy.CIVIL_TECH == 13)
+	end
+	runInductionWorkshop()
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))

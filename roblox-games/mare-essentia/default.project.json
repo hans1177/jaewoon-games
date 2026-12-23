@@ -41,6 +41,9 @@
         },
         "Monsters": {
           "$className": "Folder"
+        },
+        "Life": {
+          "$className": "Folder"
         }
       }
     },
@@ -50,6 +53,12 @@
         "$path": "src/ServerScriptService"
       }
     },
+    "Players": {
+      "$className": "Players",
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
@@ -57,6 +66,36 @@
         "Client": {
           "$path": "src/StarterPlayer"
         }
+      },
+      "$properties": {
+        "AvatarJointUpgrade": "Enabled",
+        "LoadCharacterAppearance": false
+      }
+    },
+    "StarterGui": {
+      "$className": "StarterGui",
+      "CaptainEdoWearStatus": {
+        "$path": "src/StarterGui/CaptainEdoWearStatus.client.luau"
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "LightingStyle": "Soft",
+        "PrioritizeLightingQuality": false,
+        "Technology": "Voxel"
+      },
+      "MareLegacyTone": {
+        "$className": "ColorGradingEffect",
+        "$properties": {
+          "TonemapperPreset": "Retro"
+        }
+      }
+    },
+    "MaterialService": {
+      "$className": "MaterialService",
+      "MarePortMaterials": {
+        "$path": "src/MaterialService/MarePortMaterials.rbxmx"
       }
     }
   }

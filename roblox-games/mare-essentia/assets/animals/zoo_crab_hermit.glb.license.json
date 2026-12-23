@@ -1,0 +1,93 @@
+{
+  "targetAssetKey": "Animals/zoo_crab_hermit",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia / ChatGPT",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-21",
+  "tool": "Blender 4.3.2 / mesh decimation and glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade",
+  "sha256": "c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade",
+  "sourceGitBlobSha1": "402432d850d924f7109a5546a394e339bd619f48",
+  "bytes": 2497072,
+  "triangles": 2800,
+  "rigBones": 29,
+  "animations": [
+    "Alert",
+    "Attack",
+    "Death",
+    "Emerge",
+    "Flee_Start",
+    "Hide",
+    "Hit",
+    "Idle",
+    "Idle_Look",
+    "Run",
+    "Turn_L",
+    "Turn_R",
+    "Walk"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "notes": "Repaired existing in-house source. 4060 to 2800 triangles; 29 bones, 13 animation names and durations, three original texture image bytes preserved. Re-import audit: no unweighted or unnormalized vertices, max one influence. Static front/rear/side renders produced; complete motion fit, shell withdrawal, Roblox runtime and registration remain unverified. Public source review pending; no registration approval.",
+  "originalFiles": [
+    {
+      "path": "zoo_crab_hermit.glb",
+      "sha256": "5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42",
+      "gitBlobSha1": "9b6b0ee6deda2a5b3f27b70556643431ef579751",
+      "license": "PROJECT_ORIGINAL_ART",
+      "author": "Mare Essentia / ChatGPT"
+    }
+  ],
+  "repairEvidence": {
+    "beforeTriangles": 4060,
+    "afterTriangles": 2800,
+    "bones": 29,
+    "motionClips": 13,
+    "textureImagesByteIdentical": 3,
+    "unweightedVertices": 0,
+    "unnormalizedVertices": 0
+  },
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "scientificIdentity": "Hermit crab (Paguroidea)",
+  "reviewedSha256": "c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_crab_hermit",
+    "sourceSha256": "c10759f7f0540a65da32cddd14c060e64d5a882ac467152bd8938217d18f2ade",
+    "sourceProofSha256": "f906a21899fbcce12123dbf7023df540708a0872cd0efe3c1f0e38e2ffde987d",
+    "sourceRevision": "c8a40fee414e1309f243a65cfb6f9e1aaf89bad3",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "6ce5e781929144675774a3a77c6646debc1a2f432e903f6e3af3484cc3b2b801",
+      "096427f4ae3da1d96bf93611745163f6850e1cf17786aef03e9b05466dbe6741",
+      "587f95661354805a0f0510274569b4f2a68d3d12213fd8609eebe57abb0ec84c"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

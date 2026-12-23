@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "author": "Kenney and Tim Steer (approved originals); Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3",
+      "assetId": "113578382896433",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable-end.glb",
+      "sha256": "8590a39fd4c4ceeb4f45579f56e08d6000bd71fe32f49ec9a38aef9e36b52d8b",
+      "gitBlobSha1": "c755b9a3b0e9b18c6462af96565d6bb6fb3db7d1",
+      "assetId": "109747763043950",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "sha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "assetId": "138841586331957",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/fountain-square.glb",
+      "sha256": "819164b532b27eb0d4a51aa596e3c3d86138a0046337104825e4d7dcafc53338",
+      "gitBlobSha1": "88a3adbeb7509baa0b81068d25ad305cb03de225",
+      "assetId": "99028822061302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-column-leg-bench-source.glb",
+      "sha256": "8ded8cdda4ed33b315b661d14227cae6b34c76e21e5e0d1d89b9befdf025c9ae",
+      "gitBlobSha1": "25e274fa8f7ea84a39c24c23f98b582788b314a1",
+      "assetId": "110537683896964",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/column_leg_bench/column_leg_bench.glb",
+      "license": "CC0-1.0",
+      "author": "Tim Steer / The Base Mesh; M3-org glTF conversion"
+    }
+  ],
+  "modification": "Stage-three Veracruz public bathhouse candidate. Two enlarged approved square fountain basins and their water surfaces adapted for bathing; entry arcade and inner arcade, screened changing rooms with carved stone benches, privacy shutters, warm tinted tiled gable roof. Approved mesh geometry and UV preserved. Original fountain donor hash calculated from approved pinned Git blob; exact bath function, architectural fit, roof alignment, full PBR maps, visual and collision QA pending.",
+  "sha256": "19bac229f970a88d3eedeadd88b7f60a2353283df6fd189a49139f251923a4da",
+  "bytes": 167696,
+  "triangles": 3760,
+  "portId": "veracruz",
+  "modelRole": "bathhouse",
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "19bac229f970a88d3eedeadd88b7f60a2353283df6fd189a49139f251923a4da",
+  "sourceSizeBytes": 167696,
+  "sourceGitBlobSha1": "abe3d986d5e90a0e587bc565921bb46d2a1978d5",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "19bac229f970a88d3eedeadd88b7f60a2353283df6fd189a49139f251923a4da",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_bld_bathhouse",
+    "sourceSha256": "19bac229f970a88d3eedeadd88b7f60a2353283df6fd189a49139f251923a4da",
+    "sourceRevision": "c59cc416ad4c60e58989fd502c9c612c22603520",
+    "sourceProofSha256": "969aeec10bb6a2aa2ef030681d7af6bcc6f4e4347e09a7caff5d0ac314e441a1",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "085fd6ccebcd17d5b49e6628c3d6e6d32bf4bd760004070345fa3425b24c965f",
+      "355bd5070ad59166f7fec7ad0d991eaf0404f83110e0eae313e3693d61c60f61",
+      "be3bb28afd636fb7a83531d8608ed02650ea79739e61c2164ba2e6d6d1340ebc"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

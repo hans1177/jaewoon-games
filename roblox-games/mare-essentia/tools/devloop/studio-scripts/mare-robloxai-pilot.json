@@ -1,0 +1,76 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 시범: 건축물·복장·헤어·악세] 생성 전 작업공간 상태\nlocal n=#workspace:GetChildren()\nworkspace:SetAttribute('RobloxAiPilotBefore', n)\nreturn 'ROBLOX_AI_BEFORE children='..n"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "building_lisbon_merchant_house",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a three-storey 17th century Lisbon merchant townhouse, white lime-washed walls, blue azulejo tile panels, red clay tile roof, wooden balconies, arched ground-floor shop doors, game-ready building, realistic proportions",
+  "args": {
+   "segmentation": "none"
+  }
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "outfit_captain_coat",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a 17th century European sea captain's long coat, dark navy wool with brass buttons, wide turned-back cuffs, knee length, clothing item for a humanoid avatar",
+  "args": {
+   "segmentation": "none"
+  }
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "hair_long_tied",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "long dark brown hair tied back in a low ponytail with a ribbon, 17th century style, hair accessory for a humanoid avatar",
+  "args": {
+   "segmentation": "none"
+  }
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "acc_tricorn_hat",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a black felt tricorn hat with gold braid trim, 17th century captain, hat accessory for a humanoid avatar",
+  "args": {
+   "segmentation": "none"
+  }
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 시범] 새로 생긴 것과 크기·자산 번호를 기록한다\nlocal out={} local before=workspace:GetAttribute('RobloxAiPilotBefore') or 0\nlocal kids=workspace:GetChildren()\nfor i=math.max(1,before+1),#kids do local m=kids[i] local parts,tris,ids=0,0,{} for _,d in ipairs(m:GetDescendants()) do if d:IsA('BasePart') then parts+=1 end if d:IsA('MeshPart') and #ids<2 then table.insert(ids,d.MeshId..'|'..d.TextureID) end end local size=m:IsA('Model') and m:GetExtentsSize() or (m:IsA('BasePart') and m.Size or Vector3.zero) table.insert(out,m.Name..'('..m.ClassName..') parts='..parts..' size='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)..' ids='..table.concat(ids,',')) end\nreturn 'ROBLOX_AI_AFTER new='..(#kids-before)..' | '..table.concat(out,' | ')"
+ }
+]

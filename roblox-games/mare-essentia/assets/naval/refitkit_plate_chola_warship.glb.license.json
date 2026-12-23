@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_chola_warship",
+  "bytes": 22744,
+  "triangles": 884,
+  "sourceSha256": "dcae8c21e71844f47e6e66317d7fa34d5fcc2dd448291ec2dd99baf6f9f6777c",
+  "sha256": "dcae8c21e71844f47e6e66317d7fa34d5fcc2dd448291ec2dd99baf6f9f6777c",
+  "sourceGitBlobSha1": "d928eb540bcc2f19eee7fafb5eb7065583f000ea",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "chola_warship",
+    "parent": "roblox-games/mare-essentia/assets/naval/chola_warship-v5.glb",
+    "parentSha256": "d75068012365d16399d1d7cf3cb46b9be209b798f871248a64455128aa615a7c"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 884,
+    "bytes": 22744
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/chola_warship-v5.glb",
+      "sha256": "d75068012365d16399d1d7cf3cb46b9be209b798f871248a64455128aa615a7c",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

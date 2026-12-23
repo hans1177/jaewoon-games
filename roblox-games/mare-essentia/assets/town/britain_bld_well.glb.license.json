@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "sourcePage": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "derived": true,
+  "assetType": "Model",
+  "targetAssetKey": "Town/britain_bld_well",
+  "sourceRevision": "21ee9ad058df4187c32b674f0fecf43b6aa5859c",
+  "sourceModelingMethod": "Blender masonry-skirt derivation from registered Quaternius CC0 well",
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_well.glb",
+      "sha256": "90f73e6ebaf63cce23c669089fa60833743b99c0eceb95a0538dde8bfa36e64e",
+      "gitBlobSha1": "d1ffe3846b59dcab5979807ea0315736333f3199",
+      "assetId": "123254608672236",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Retained and adapted licensed lower masonry; built a hollow shaft with recessed water, circular stone coping, oak frame, hand-crank, bucket, hemp rope and a raftered slate pitched roof. Stone color, normal and roughness maps are embedded. Added registered CC0 oak color, OpenGL normal and roughness maps; repaired 48 collapsed UV triangles on bucket using per-face projection, duplicating vertices without changing triangle positions or normals. Original BIN, other meshes, nodes, transforms and limestone material preserved.",
+  "sourceSha256": "8c0ed95d580218138c2fe8a81f682293d9567bfd836616a6af60894e044a66ea",
+  "sha256": "8c0ed95d580218138c2fe8a81f682293d9567bfd836616a6af60894e044a66ea",
+  "sourceGitBlobSha1": "4d13ccd888f3b30f10e9d62b329db7e1e6929cb1",
+  "bytes": 1148968,
+  "sourceSizeBytes": 1148968,
+  "triangles": 2748,
+  "meshBatches": 45,
+  "modelUnits": "Roblox studs",
+  "facing": "glTF -Z",
+  "pivotBlender": [
+    0,
+    0,
+    0
+  ],
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "robloxPublishedVerified": false,
+  "registrationStatus": "PENDING_CANONICAL_VISUAL_REVIEW_AND_REGISTRATION",
+  "historicalScope": "Generic British village well interpretation; not a measured reconstruction.",
+  "localEvidence": {
+    "canonicalAssetSlot": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "dimensionsGltfXYZ": [
+      3.73,
+      3.945,
+      3.6
+    ],
+    "roundTrip": "Blender reimport",
+    "renderMode": "Prior candidate only; revised source not rendered",
+    "waterOpening": {
+      "sampled": 24,
+      "reachedRecessedWater": 24
+    },
+    "pbrMaps": [
+      "baseColor",
+      "normal",
+      "roughness"
+    ],
+    "previousCandidateRenders": {
+      "front": "d64c4d9691e226130949f0b40ae57b9ec99941ce29c02de1d046f4cf445c01d1",
+      "oblique": "cec3583a4f742cbd5e240e996f3f7be1bbb305eab2ea1d585ae31b84467ab12b",
+      "rear": "d98a41d6f072ded43b1562e0aa877545cf4b66691bfeb3469a0b7d9edd93e0ca"
+    }
+  },
+  "parentCandidate": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_well.glb",
+    "revision": "4710838c76a40458c1f3b10fd3749adb5712effe",
+    "sha256": "a145f95f312613460ad24db0864056f57fe1f000a045ac4ef4cc6eede03b0245",
+    "gitBlobSha1": "d2ac71291c49ac02d9cc5d644530a08e58a47461"
+  },
+  "materialSourceFiles": [
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_bc",
+      "assetId": "127447931729796",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Color",
+      "width": 1024,
+      "height": 1024,
+      "components": 3
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_n",
+      "assetId": "71440097098133",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_n.jpg",
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "gitBlobSha1": "02352fbd1ad1c6c205f11ba49e59e722656ab65d",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "NormalGL",
+      "width": 1024,
+      "height": 1024,
+      "components": 3
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_r",
+      "assetId": "133118986308891",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_r.jpg",
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "gitBlobSha1": "6e070f53a7dd8c233a10846feceba0e44370a224",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Roughness",
+      "width": 1024,
+      "height": 1024,
+      "components": 3
+    }
+  ],
+  "materialRefinement": {
+    "materialSlots": [
+      4
+    ],
+    "trianglesWithOak": 760,
+    "collapsedUvTrianglesBefore": 48,
+    "collapsedUvTrianglesAfter": 0,
+    "bucketRepairedTriangles": 48,
+    "normalScale": 0.6,
+    "originalBufferPreserved": true,
+    "geometryAndNormalsPreserved": true,
+    "sourceColorFactorsPreserved": true,
+    "review": "UNVERIFIED"
+  },
+  "reviewedSha256": "8c0ed95d580218138c2fe8a81f682293d9567bfd836616a6af60894e044a66ea",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/britain_bld_well",
+    "sourceSha256": "8c0ed95d580218138c2fe8a81f682293d9567bfd836616a6af60894e044a66ea",
+    "sourceRevision": "d72f7960e3db5b43014c8c446f97427230d42d0c",
+    "sourceProofSha256": "00907ab1229d90e73369031b55153e10e664931b92bad8b3dbf2187ebcf3aea6",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "cdf8d325dfdd93ddbeddc75fb67817daefc6533d32c1283e40c7791dfbbdf0d8",
+      "68c1df49a25591ac88e56c3d8adbb37c7fcebae50bcfde20e16660de9051dd9e",
+      "7ffc3b602a759adb4a705ecb428a6fa1df2c5c340404180f45b12665bbd230d5"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

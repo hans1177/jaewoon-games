@@ -55,3 +55,5 @@ jobs:
           node --check tools/vibe2-queue-control.mjs
           node --check qa/vibe2-queue-control.test.mjs
           node --test --test-name-pattern='free AI quota exhaustion|provider cooldown preserves|canonical Gemini pool failures' qa/vibe2-queue-control.test.mjs
+          # 운영 집중 정책과 플랫폼 분류를 분리한 기존 회귀 사례도 실제 실행한다.
+          VIBE2_WEB_AUTO_DEV_DISABLED=0 node --test --test-name-pattern='owner scope resumes general Web and Roblox while keeping Unity held|owner active scope allows general Web but holds Unity Web and Android|Roblox-only asset production holds Unity, web, and mislabeled Unity source work in the existing asset lane' qa/vibe2-queue-control.test.mjs

@@ -813,7 +813,21 @@ export function evaluateCrossPlatform3dMasterGlb({repoRoot=process.cwd(),source=
     return hold||Number(inv.animations[index]?.articulatedMovingJointCount||0)>0;
   }));
   const missingRoleMotionClips=requiredRoleMotionClips.filter(clip=>!animationMatchesClip(clip));
-  const missingCreatureRoleMotionClips=requiredCreatureMotionClips.filter(clip=>!animationMatchesClip(clip));
+  // Creature clips use whole tokens, not substrings (e.g. WHITE is not HIT).
+  // Keep signatures and basic attacks separate so one heavy clip cannot fill both roles.
+  const creatureNameHasToken=(name,token)=>('_'+name+'_').includes('_'+token+'_');
+  const creatureSpecialTokens=['HEAVY_ATTACK','ATTACK_HEAVY','SPECIAL_ATTACK','ATTACK_SPECIAL','SPECIAL','SKILL','CAST','ABILITY','POUNCE','WEB_CAST','BREATH','SLAM','SPIT','GRAPPLE','INK_BURST','INKBURST'];
+  const creatureMatchesClip=clip=>(inv.animations||[]).some(row=>{
+    if(row.valid!==true)return false;
+    const name=clean(row.name).toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+    const has=token=>creatureNameHasToken(name,token);
+    const special=creatureSpecialTokens.some(has);
+    if(clip!=='IDLE'&&Number(row.articulatedMovingJointCount||0)<=0)return false;
+    if(clip==='SPECIAL_ATTACK')return special;
+    if(clip==='ATTACK'&&special)return false;
+    return clipAliases(clip).some(has)||(clip==='LOCOMOTION'&&has('GALLOP'));
+  });
+  const missingCreatureRoleMotionClips=requiredCreatureMotionClips.filter(clip=>!creatureMatchesClip(clip));
   const socketMatchers={
     HAND:[/(?:^|_)(?:RIGHT_)?HAND(?:_|$)/i,/(?:GRIP|WRIST)/i],BACK:[/(?:BACK|SPINE|CHEST)/i],HIP:[/(?:HIP|PELVIS|WAIST)/i],
     SHIELD:[/(?:SHIELD|OFFHAND|LEFT_HAND|HAND_L)/i],TOOL:[/(?:TOOL|WEAPON|GRIP|RIGHT_HAND|HAND_R)/i]
@@ -3290,6 +3304,9 @@ export const VIBE_NATIVE_OPEN_SOURCE_MODULES=freeze({
   clothing:freeze({source:'https://github.com/blender/blender',
     license:'GPL-2.0-or-later',engine:'BLENDER_CLOTHING_GEOMETRY',
     types:freezeList(['item','prop'])}),
+  hair:freeze({source:'https://github.com/blender/blender',
+    license:'GPL-2.0-or-later',engine:'BLENDER_NATIVE_HAIR_MESH',
+    types:freezeList(['item','prop'])}),
   object:freeze({source:'https://github.com/blender/blender',
     license:'GPL-2.0-or-later',engine:'BLENDER_NATIVE_3D_GAME_OBJECT',
     types:freezeList(['background','environment','item','weapon','prop'])}),
@@ -3345,6 +3362,7 @@ function normalizeNativeDccAuthoringRecipe(recipe={},asset={},target='',required
     id,assetId:clean(asset?.id)||clean(recipe?.assetId)||null,family:family||null,role,license,executor,script,
     types:freezeList(types),targetPlatforms:freezeList(targets),args,outputs,evidenceJson,preview,editableSource,
     module,sourceModel,meshModel,
+    ...(recipe.hairLearning?{hairLearning:freeze({...recipe.hairLearning})}:{}),
     exportedMotionProvider:clean(recipe?.exportedMotionProvider)||null,externalServiceExecuted:false,
     librarySourceAssetId:clean(recipe?.librarySourceAssetId)||null,
     librarySourceSha256:clean(recipe?.librarySourceSha256)||null,
@@ -3398,7 +3416,7 @@ function inferOfflineMeshReconstruction(task={}){
   return {bodyPlan:'CREATURE',morph,add,remove,detail};
 }
 
-function genericNativeDccRecipeForType({target='',task={},type='',librarySource=null,verifiedPartById=new Map()}={}){
+function genericNativeDccRecipeForType({target='',task={},type='',librarySource=null,verifiedPartById=new Map(),verifiedLearning=null,repoRoot=process.cwd()}={}){
   const targetName=clean(target).toLowerCase();
   const typeName=clean(type).toLowerCase();
   if(!['web','roblox','unity'].includes(targetName))return null;
@@ -3453,10 +3471,85 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   if(imageRequested&&module==='medical')throw new Error('MEDICAL_RAW_IMAGE_PROCESSING_FORBIDDEN');
   const gameSlug=(clean(task?.gameId)||'game').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'game';
   const typeBaseSlug=typeName.replace(/[^a-z0-9._-]+/g,'-')||'asset';
+  // Explicit garment pattern inputs belong to the existing Blender recipe, not a second generator.
+  let hairSpec=task.assetAuthoring?.hairSpec;
+  let hairInput=null,hairLearning=null;
+  // [성공 수치 재사용] 명시 치수/색/형태는 유지하고 비어 있는 밀도·길이만
+  // 동일 두상·형태의 검증된 실제 제작 원본에서 회수한다. 학습은 승인 권한이 아니다.
+  if(module==='hair'&&gameSlug==='mare-essentia'&&targetName==='roblox'
+    &&hairSpec&&typeof hairSpec==='object'&&!Array.isArray(hairSpec)
+    &&(!Object.hasOwn(hairSpec,'density')||!Object.hasOwn(hairSpec,'length'))
+    &&verifiedLearning?.kind==='vibe2-unified-learning-context'
+    &&verifiedLearning.gameId==='mare-essentia'&&verifiedLearning.target==='roblox'){
+    const root=fs.realpathSync(repoRoot);
+    const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+    const generatorHash=sha256(fs.readFileSync(path.join(root,'assets/native-authoring/build-game-visual.py')));
+    const ids=new Set(verifiedLearning.exactKnowledgeIds||[]);
+    const candidates=(verifiedLearning.nativeAssetRecipeEvidence||[]).filter(row=>
+      row.gameId==='mare-essentia'&&row.engine==='roblox'&&ids.has('EXPERIENCE:'+row.experienceId)
+      &&/^[0-9a-f]{64}$/.test(row.sourceSha256)&&/^[0-9a-f]{40}$/.test(row.sourceRevision)
+      &&/^assets\/generated\/roblox\/mare-essentia\/(?:item|prop)-hair-[0-9a-f]{16}\/evidence\.json$/.test(row.evidencePath))
+      .sort((a,b)=>(Date.parse(b.verifiedAt)||0)-(Date.parse(a.verifiedAt)||0)||a.experienceId.localeCompare(b.experienceId));
+    for(const row of candidates){
+      try{
+        const receiptPath=path.join(root,row.evidencePath),assetPath=path.join(path.dirname(receiptPath),'asset.glb');
+        if([receiptPath,assetPath].some(p=>fs.realpathSync(p)!==p||fs.lstatSync(p).isSymbolicLink()||!fs.statSync(p).isFile()))continue;
+        if(fs.statSync(receiptPath).size>1024*1024||fs.statSync(assetPath).size>20*1024*1024)continue;
+        const receipt=JSON.parse(fs.readFileSync(receiptPath,'utf8'));
+        const bytes=fs.readFileSync(assetPath);
+        if(bytes.length<20||bytes.toString('ascii',0,4)!=='glTF'||sha256(bytes)!==row.sourceSha256
+          ||receipt.artifactHash!==row.sourceSha256||receipt.sourceHash!==generatorHash
+          ||receipt.openSourceModule?.kind!=='hair'||receipt.pbrMeshQa?.pass!==true
+          ||receipt.license!=='project-original')continue;
+        const previous=receipt.openSourceModule.hairSpec;
+        if(!previous||['headWidth','headDepth','headHeight','style','color'].some(k=>hairSpec[k]!==previous[k])
+          ||typeof previous.density!=='number'||!Number.isFinite(previous.density)||previous.density<.5||previous.density>1.5
+          ||typeof previous.length!=='number'||!Number.isFinite(previous.length)||previous.length<.1||previous.length>2)continue;
+        // Conflicting explicit parameters cannot claim this previous recipe as the verified baseline.
+        if(['density','length'].some(k=>Object.hasOwn(hairSpec,k)&&hairSpec[k]!==previous[k]))continue;
+        const appliedKeys=['density','length'].filter(k=>!Object.hasOwn(hairSpec,k));
+        hairSpec={...hairSpec,...Object.fromEntries(appliedKeys.map(k=>[k,previous[k]]))};
+        hairLearning={experienceId:row.experienceId,sourceSha256:row.sourceSha256,
+          evidencePath:row.evidencePath,sourceRevision:row.sourceRevision,appliedKeys,
+          runtimeVerified:false,automaticPromotionAllowed:false};
+        break;
+      }catch{} // Missing or mismatched bytes do not authorize inferred values.
+    }
+  }
+  if(module==='hair'||hairSpec!==undefined){
+    const ranges={headWidth:[.05,3],headDepth:[.05,3],headHeight:[.05,3],density:[.5,1.5],length:[.1,2]};
+    const keys=[...Object.keys(ranges),'style','color'];
+    if(module!=='hair'||gameSlug!=='mare-essentia'||targetName!=='roblox'||imageRequested||modelRequested
+      ||!hairSpec||typeof hairSpec!=='object'||Array.isArray(hairSpec)||Object.keys(hairSpec).length!==keys.length
+      ||keys.some(k=>!Object.hasOwn(hairSpec,k))
+      ||Object.entries(ranges).some(([k,[lo,hi]])=>typeof hairSpec[k]!=='number'||!Number.isFinite(hairSpec[k])||hairSpec[k]<lo||hairSpec[k]>hi)
+      ||!['SHORT','LONG','WAVY','BEARD','MUSTACHE'].includes(hairSpec.style)
+      ||!['BLACK','BROWN','CHESTNUT','BLOND','GRAY'].includes(hairSpec.color))
+      throw new Error('HAIR_NATIVE_MARE_SPEC_REQUIRED');
+    hairInput=Object.fromEntries(keys.map(k=>[k,hairSpec[k]]));
+  }
+  const hairVariant=hairInput?'-hair-'+crypto.createHash('sha256').update(JSON.stringify(hairInput)).digest('hex').slice(0,16):'';
+  const garmentMeasurements=task.assetAuthoring?.garmentMeasurements;
+  const garmentPattern=task.assetAuthoring?.garmentPattern;
+  const garmentFabric=task.assetAuthoring?.garmentFabric;
+  const garmentTrim=task.assetAuthoring?.garmentTrim;
+  const garmentRequested=garmentMeasurements!==undefined||garmentPattern!==undefined||garmentFabric!==undefined||garmentTrim!==undefined;
+  if(garmentRequested&&(module!=='clothing'||imageRequested||modelRequested))
+    throw new Error('GARMENT_PATTERN_REQUIRES_NATIVE_CLOTHING_AUTHORING');
+  const garmentKeys=['torsoHeight','chestWidth','waistWidth','hipWidth','chestDepth','waistDepth','hipDepth','neckWidth','neckDepth','sleeveLength','upperArmDiameter','cuffDiameter','ease','fabricThickness'];
+  if(garmentMeasurements!==undefined&&(!garmentMeasurements||typeof garmentMeasurements!=='object'||Array.isArray(garmentMeasurements)
+    ||Object.keys(garmentMeasurements).length!==garmentKeys.length||garmentKeys.some(k=>!Object.hasOwn(garmentMeasurements,k)||typeof garmentMeasurements[k]!=='number'||!Number.isFinite(garmentMeasurements[k])||garmentMeasurements[k]<=0)))
+    throw new Error('GARMENT_MEASUREMENTS_INVALID');
+  if(garmentPattern!==undefined&&!['SHIRT','TUNIC','FLARED_TUNIC','COAT','CAPE','TROUSERS'].includes(garmentPattern))throw new Error('GARMENT_PATTERN_INVALID');
+  if(garmentFabric!==undefined&&!['DEFAULT','LINEN','WOOL','SILK','LEATHER'].includes(garmentFabric))throw new Error('GARMENT_FABRIC_INVALID');
+  if(garmentTrim!==undefined&&!['NONE','TAILORED','BELTED'].includes(garmentTrim))throw new Error('GARMENT_TRIM_INVALID');
+  if(['COAT','CAPE','TROUSERS'].includes(garmentPattern)&&garmentTrim&&garmentTrim!=='NONE')throw new Error('GARMENT_PATTERN_TRIM_NOT_SUPPORTED');
+  const garmentInput=garmentMeasurements===undefined?null:Object.fromEntries(garmentKeys.map(k=>[k,garmentMeasurements[k]]));
+  const garmentVariant=garmentRequested?'-garment-'+crypto.createHash('sha256').update(JSON.stringify([garmentInput,garmentPattern||'SHIRT',garmentFabric||'DEFAULT',...(garmentTrim&&garmentTrim!=='NONE'?[garmentTrim]:[])])).digest('hex').slice(0,16):'';
   // 선택한 원본과 역할을 기존 출력 경로의 식별자에 묶어 다른 충원 결과를 덮지 않는다.
   const typeSlug=librarySource?.automaticGapRole
     ?typeBaseSlug+(librarySource.automaticGapFamily==='BUILDING'?'-building':'')+'-'+librarySource.automaticGapRole.replace(/_/g,'-')+'-'+librarySource.sourceSha256.slice(0,16)
-    :typeBaseSlug;
+    :typeBaseSlug+garmentVariant+hairVariant;
   const outputRoot=`assets/generated/${targetName}/${gameSlug}/${typeSlug}`;
   const family=librarySource?.automaticGapFamily==='BUILDING'?'BUILDING':nativeDccFamilyForTypes([typeName]);
   const concept=inferRequestedConcept(task,clean(task.goal||task.request));
@@ -3586,6 +3679,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
     id:`generated-${gameSlug}-${targetName}-${typeSlug}-blender-v1`,
     assetId:`${gameSlug}-${targetName}-${typeSlug}-generated-v1`,
     family,role:librarySource?.automaticGapRole||undefined,license:resolvedLicense,module:modelModule,
+    ...(hairLearning?{hairLearning}:{}),
     imageToMesh:imageRequested,meshModel:imageRequested?meshModel:'auto',spriteAtlas,meshReconstruction,
     internalAssetLibrary:'VIBE_STUDIO_ASSET_UNIVERSE',internalAssetState:'PREPARED_NATIVE_QA_PENDING',
     cinematicStyle:['animation','video'].includes(module)?cinematicStyle:null,
@@ -3605,6 +3699,11 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
         ?({ENVIRONMENT:'environment',BUILDING:'building',PROP:'prop',WEAPON:'weapon'}[family])
         :actualProfile,'--target',targetName,'--subject',subject,
       '--style-json',JSON.stringify(expression),'--genre',genre,
+      ...(hairInput?['--hair-spec-json',JSON.stringify(hairInput)]:[]),
+      ...(garmentInput?['--garment-measurements-json',JSON.stringify(garmentInput)]:[]),
+      ...(garmentPattern!==undefined?['--garment-pattern',garmentPattern]:[]),
+      ...(garmentFabric!==undefined?['--garment-fabric',garmentFabric]:[]),
+      ...(garmentTrim!==undefined?['--garment-trim',garmentTrim]:[]),
       ...(module!=='auto'?['--module',module]:[]),
       ...(imageRequested?['--source-image',sourceImage,'--mesh-model',meshModel]:[]),
       ...(modelRequested?['--source-model',sourceModel]:[]),
@@ -3630,7 +3729,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   };
 }
 
-export function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest={},registry={},assetSupplySummary=null,repoRoot=process.cwd(),explicitRequestedTypes=[]}={}){
+export function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest={},registry={},assetSupplySummary=null,repoRoot=process.cwd(),explicitRequestedTypes=[],verifiedLearning=null}={}){
   const targetName=clean(target).toLowerCase();
   // [출처 경계] 명시된 미검증 원본을 내부 CC0 라이브러리 원본으로 가장할 수 없다.
   // 게임·자산 종류 추론이 실패하더라도 요청 단계에서 먼저 차단한다.
@@ -3878,7 +3977,7 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
       // 별도 건물 역할이 있으면 관계없는 기본 환경 후보를 임의 생성하지 않는다.
       const sources=concreteCovers(type)?buildingSources
         :[...regularSources,...buildingSources];
-      return (sources.length?sources:[null]).map(librarySource=>genericNativeDccRecipeForType({target:targetName,task,type,librarySource,verifiedPartById}));
+      return (sources.length?sources:[null]).map(librarySource=>genericNativeDccRecipeForType({target:targetName,task,type,librarySource,verifiedPartById,verifiedLearning,repoRoot}));
     })
     .filter(Boolean)
     .map(recipe=>normalizeNativeDccAuthoringRecipe(recipe,{},target,uniqueDccTypes))
@@ -4139,6 +4238,7 @@ function matchedForType(selector={},type='',manifest={},target='',repoRoot=proce
       masterGlbStaticQaPass:masterGlbQa.required?masterGlbQa.pass:null,
       masterGlbQaAuthority:masterGlbQa.required?'tools/vibe2-asset-production-plan.mjs#evaluateCrossPlatform3dMasterGlb':null,
       masterGlbBlockers:freezeList(masterGlbQa.blockers||[]),
+      masterGlbMissingMotions:freezeList(unique([...(masterGlbQa.missingRoleMotionClips||[]),...(masterGlbQa.missingCreatureRoleMotionClips||[])])),
       sourceObjQa:sourceObjQa?freeze({status:sourceObjQa.status,path:sourceObjQa.path,fileSha256:sourceObjQa.fileSha256||null,
         vertexCount:sourceObjQa.vertexCount||0,triangleCount:sourceObjQa.triangleCount||0,
         nondegenerateTriangleCount:sourceObjQa.nondegenerateTriangleCount||0,
@@ -4733,6 +4833,11 @@ function assetApplyFirstCandidate(asset={},target='',binding={}){
     +(asset.retargetable===true?5:0);
   const qualityDNA=qualityDnaForType(requestedType);
   const qualityAxes=qualityDNA.axes;
+  const missingMotions=masterGlbRequired?unique(asset.masterGlbMissingMotions||[]):[];
+  const motionOnlyBlockers=new Set(['MASTER_GLB_ROLE_MOTION_REQUIRED','MASTER_GLB_CREATURE_ROLE_MOTION_REQUIRED']);
+  const blockers=asset.masterGlbBlockers||[];
+  const repairExistingMotionOnly=masterGlbRequired&&!masterGlbReady&&Boolean(asset.masterGlbHash)&&
+    missingMotions.length>0&&blockers.length>0&&blockers.every(reason=>motionOnlyBlockers.has(reason));
   const donorCapabilities=freezeList(unique([
     asset.sourceHash?'GEOMETRY_OR_SOURCE_DONOR':'',
     asset.rigType?'RIG_DONOR':'',
@@ -4766,6 +4871,8 @@ function assetApplyFirstCandidate(asset={},target='',binding={}){
     masterGlbStaticQaPass:masterGlbRequired?asset.masterGlbStaticQaPass===true:null,
     masterGlbQaAuthority:masterGlbRequired?clean(asset.masterGlbQaAuthority)||null:null,
     masterGlbBlockers:freezeList(asset.masterGlbBlockers||[]),
+    masterGlbMissingMotions:freezeList(missingMotions),
+    sourceRepairOrder:repairExistingMotionOnly?freeze({kind:'ADD_MISSING_CLIPS',sourceSha256:asset.masterGlbHash,preserve:freezeList(['MESH','MATERIALS','RIG','EXISTING_CLIPS']),clips:freezeList(missingMotions),runtimeVerified:false}):null,
     masterGlb:asset.masterGlb||null,
     masterGlbHash:asset.masterGlbHash||null,
     crossPlatformMasterSource:asset.crossPlatformMasterSource===true,
@@ -4792,7 +4899,7 @@ function assetApplyFirstCandidate(asset={},target='',binding={}){
       'BUILD_PLATFORM_NATIVE_LOD_AND_PRESENTATION_VARIANT',
       'FULL_REAUTHOR_ONLY_WHEN_CORE_FORM_OR_STRUCTURE_CANNOT_BE_SAVED'
     ]),
-    derivedRepairAxes:freezeList(qualityAxes),
+    derivedRepairAxes:freezeList(repairExistingMotionOnly?['REAUTHOR_MOTION_OR_SECONDARY_MOTION_IF_NEEDED']:qualityAxes),
     fullReauthorTrigger:'CORE_IDENTITY_OR_STRUCTURAL_QUALITY_STILL_BLOCKED_AFTER_TARGETED_DERIVATION',
     randomDetailInflationForbidden:true,
     sourceAssetMayRemainAsPartialDonorAfterReplacement:true,
@@ -5366,7 +5473,7 @@ export function buildVibeAssetProductionPlan({
     const audit=mareLedger?.animalSourcePractice;
     const registered=readJson(path.join(repoRoot,mareRoot,'assets-registered.json'),null);
     const requirements=new Map();
-    if(mareLedger?.game==='mare-essentia'&&registered?.universeId==='10775310508'
+    if(mareLedger?.game==='mare-essentia'&&registered?.universeId==='10792746752'
       &&registered.assets&&typeof registered.assets==='object'&&!Array.isArray(registered.assets)){
       const addScene=(key,kind)=>{
         if(typeof key!=='string'||!new RegExp('^'+kind+'/[a-z][a-z0-9_]{1,79}$').test(key)
@@ -6031,7 +6138,8 @@ export function buildVibeAssetProductionPlan({
     registry:selectionRegistry,
     assetSupplySummary,
     repoRoot,
-    explicitRequestedTypes:selector.explicitRequestedTypes||[]
+    explicitRequestedTypes:selector.explicitRequestedTypes||[],
+    verifiedLearning
   });
   const companyLibrary=companyGraphicsLibraryContract(repoRoot);
   const companyLibraryActive=companyLibrary?.status==='ACTIVE_EXECUTABLE_CONTRACT';
@@ -6410,6 +6518,79 @@ export function buildVibeAssetProductionPlan({
     customization:studioUniversePlan.customization,styleBible:studioUniversePlan.styleBible,motionStyle,
     motionBindings:task.assetCustomization?.motionBindings||[]
   }):null;
+  // [수집 원본→기존 모션 제작] 실제 보관 원본을 기존 작업지시의 입력 후보로만 제공한다.
+  const heldMotionSources=[];
+  const requestedHeldClip=clean(task.motionSourceClip);
+  const heldMotionRequested=motionAutoGapActive&&resolvedTarget==='roblox'
+    &&currentGameId==='mare-essentia'
+    &&(!declaredRoot||declaredRoot==='roblox-games/mare-essentia')
+    &&task.motionRepairWorkUnit?.scope!=='INTERNAL_ASSET_LIBRARY'
+    &&(Boolean(requestedHeldClip)||careerIds.length>0||monsterIds.length>0
+      ||/MOTION|ANIMATION|모션|동작|애니메이션/.test(requestUpper));
+  if(heldMotionRequested){
+    const families=new Set();
+    if(careerIds.length||/주민|직업|NPC|HUMAN|휴머노이드|생활동작/.test(requestUpper))families.add('human');
+    for(const [family,pattern] of [
+      ['bird',/BIRD|조류|새 날기/],['dragon',/DRAGON|드래곤|용 모션/],
+      ['fox',/FOX|여우/],['horse',/HORSE|말 모션|말 동작/],
+      ['spider',/SPIDER|거미/],['snake',/SNAKE|뱀/],
+      ['shark',/SHARK|상어/],['kaiju',/KAIJU|대형 괴수/],
+      ['human',/ZOMBIE|UNDEAD|좀비|언데드|인간형/]
+    ])if(pattern.test(requestUpper+' '+monsterIds.join(' ')))families.add(family);
+    const zombieOnly=/ZOMBIE|UNDEAD|좀비|언데드/.test(requestUpper+' '+monsterIds.join(' '))
+      &&!careerIds.length&&!/주민|NPC|직업/.test(requestUpper);
+    const sourceRoot='roblox-games/mare-essentia/assets/inbox-hold';
+    const sourceBase='https://github.com/Mesh2Motion/mesh2motion-app/blob/017169ae6f7574d8fa75d893c38c2776386ca40b';
+    const blocked=currentRoadmap?.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety?.blockedAssets;
+    try{
+      if(!Array.isArray(blocked))throw Error('MOTION_SOURCE_SAFETY_POLICY_UNAVAILABLE');
+      const producer=fs.readFileSync(path.join(repoRoot,'tools/devloop/assets_wanted.py'),'utf8');
+      const catalogText=producer.split('def mesh2motion_motion_sources():')[1]?.split('\ndef ')[0]||'';
+      const pinned=new Map([...catalogText.matchAll(/"([a-z]+\/[a-z0-9-]+)"\s*:\s*\("([a-f0-9]{40})",\s*(\d+)\)/g)]
+        .map(match=>[match[1],{blob:match[2],bytes:Number(match[3])}]));
+      const seen=new Set();
+      for(const folder of ['People','Animals']){
+        const relativeDir=sourceRoot+'/'+folder,dir=path.resolve(repoRoot,relativeDir);
+        if(!fs.existsSync(dir)||fs.realpathSync(dir)!==dir)continue;
+        for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+          const match=/^mesh2motion-animation-([a-z]+)-([a-z0-9-]+)\.glb$/.exec(entry.name);
+          if(!entry.isFile()||!match)continue;
+          const [,family,clip]=match,sourceKey=family+'/'+clip,pin=pinned.get(sourceKey);
+          if(!pin||family==='human'&&folder!=='People'||family!=='human'&&folder!=='Animals'
+            ||requestedHeldClip&&sourceKey!==requestedHeldClip
+            ||families.size&&!families.has(family)
+            ||zombieOnly&&family==='human'&&!clip.startsWith('zombie-'))continue;
+          const sourcePath=relativeDir+'/'+entry.name,proofPath=sourcePath+'.license.json';
+          const full=path.resolve(repoRoot,sourcePath),proofFull=path.resolve(repoRoot,proofPath);
+          try{
+            if(!fs.existsSync(proofFull)||fs.realpathSync(full)!==full||fs.realpathSync(proofFull)!==proofFull
+              ||!fs.lstatSync(proofFull).isFile()||fs.statSync(proofFull).size>16384
+              ||pin.bytes<=0||pin.bytes>5000000||fs.statSync(full).size!==pin.bytes)continue;
+            const proof=readJson(proofFull,null);
+            if(!proof||proof.license!=='CC0-1.0'||proof.commercialUseAllowed!==true
+              ||proof.source!==sourceBase+'/static/assets/'+family+'/animations/'+clip+'.glb'
+              ||proof.licenseSource!==sourceBase+'/LICENSE-CC0.MD'
+              ||proof.licenseGitBlobSha!=='94ad1fbd6db91a77e2890ebf92c868a1201308a6'
+              ||proof.sourceRigFamily!==family||proof.pinnedBlobSha!==pin.blob||proof.bytes!==pin.bytes
+              ||proof.registration!=='SOURCE_ONLY_RIG_NOT_UPLOAD_TARGET'||proof.registrationApproved!==false
+              ||proof.visualQualityApproved!==false||proof.actualRobloxRuntimeVerified!==false
+              ||!Number.isInteger(proof.sourceAnimationChannels)||proof.sourceAnimationChannels<=0
+              ||!Number.isInteger(proof.sourceNodeCount)||proof.sourceNodeCount<=0)continue;
+            const bytes=fs.readFileSync(full),digest=crypto.createHash('sha256').update(bytes).digest('hex');
+            const blob=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+            if(blob!==pin.blob||digest!==proof.sourceSha256||digest!==proof.originalSha256||seen.has(digest)
+              ||blocked.some(row=>(row.sha256||[]).includes(digest)||(row.sourcePaths||[]).includes(sourcePath)))continue;
+            seen.add(digest);
+            heldMotionSources.push(freeze({sourceKey,sourcePath,proofPath,sourceSha256:digest,
+              pinnedBlobSha:blob,license:'CC0-1.0',sourceRigFamily:family,clipId:clip,
+              sourceAnimationChannels:proof.sourceAnimationChannels,sourceNodeCount:proof.sourceNodeCount,
+              state:'VERIFIED_ORIGINAL_RETARGET_REQUIRED',sourceOnly:true,registrationApproved:false,
+              productionVerified:false,runtimeVerified:false}));
+          }catch(error){continue;}
+        }
+      }
+    }catch(error){heldMotionSources.length=0;}
+  }
   const motionAutoFillPlans=motionAutoGapActive?bootstrapSets.map(profile=>{
     const usage={
       activeGameConsumer:Boolean(profile.archetype&&requestUpper.includes(profile.archetype)),
@@ -7217,6 +7398,11 @@ export function buildVibeAssetProductionPlan({
         verifiedCompleteSetCount:motionAutoFillPlans.filter(row=>row.verifiedComplete).length,
         plannedSemanticSeedCount:motionAutoFillPlans.reduce((n,row)=>n+row.semanticSeeds.length,0),
         plans:freezeList(prioritizedMotionAutoFillPlans),
+        heldOriginals:freeze({
+          requested:heldMotionRequested,state:!heldMotionRequested?'NOT_REQUESTED':heldMotionSources.length?'VERIFIED_ORIGINALS_READY_FOR_EXISTING_WORKER':'NO_MATCHING_VERIFIED_ORIGINAL',
+          candidates:freezeList(heldMotionSources),sourceOnly:true,
+          worker:'EXISTING_ASSET_DEVELOPMENT',nativeRetargetRequired:true,gameBindingVerified:false,runtimeVerified:false
+        }),
         // 기존 자산 제작·선택 흐름에 묶인 공용 직업/스킬/몬스터 모션 데이터.
         sharedGenreKits:freeze({
           state:sharedMotionRequestState,genre:sharedMotionGenre||null,
@@ -7711,6 +7897,9 @@ export function assetProductionGuidance(plan={}){
     plan.companyGraphicsLibrary?.motionBootstrap?.setCount?`모션 시드 세트=${plan.companyGraphicsLibrary.motionBootstrap.setCount}개; archetypes=${plan.companyGraphicsLibrary.motionBootstrap.archetypes.join('|')}; 상태=${plan.companyGraphicsLibrary.motionBootstrap.status}. PREPARED_SEMANTIC은 실제 네이티브 클립 PASS가 아니며 실게임 런타임 검증 후에만 승격한다.`:'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.enabled?`자동 모션 Gap Fill: auditSets=${plan.companyGraphicsLibrary.motionAutoGapFill.auditedSetCount}; incomplete=${plan.companyGraphicsLibrary.motionAutoGapFill.incompleteSetCount}; semanticSeeds=${plan.companyGraphicsLibrary.motionAutoGapFill.plannedSemanticSeedCount}; fillOrder=${plan.companyGraphicsLibrary.motionAutoGapFill.fillOrder.join('→')}`:'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.enabled?'빈칸은 호환 검증 모션 재사용→안전한 파생→저장소/외부 검증 후보→PREPARED_SEMANTIC 시드→네이티브 신규 제작 순으로 자동 계획한다. 의미 시드는 자동 생성해도 VERIFIED로 승격하지 않는다.':'',
+    plan.companyGraphicsLibrary?.motionAutoGapFill?.heldOriginals?.candidates?.length?
+      '[COLLECTED MOTION ORIGINAL HANDOFF] '+JSON.stringify(plan.companyGraphicsLibrary.motionAutoGapFill.heldOriginals.candidates)+
+      '. 기존 호환 검증 모션이 없거나 실제 결손이 있는 경우에만 배우·체형·리그·동작 의미가 맞는 원본 한 개를 선택한다. 기존 ASSET_DEVELOPMENT/게임 책임 작업자에서 실제 관절 매핑, 접지·손그립·무게·전환·후행 보정을 수행하고 원본/파생 해시 및 동일 조건 전후 재생 증거를 남긴다. 클립 길이·판정 이벤트·저장·전투 권한을 보존한다. 이펙트·효과음은 동일 승인 이벤트에 연결하고 실제 엔진 재생·모바일 확인 뒤 기존 등록/라이브러리 경로만 사용한다. 리그 미확정·도구 미지원·검사 실패는 해당 클립만 기존 복구 대상으로 남기고 다른 안전 작업을 계속한다. 원본 직접 모델 업로드/게임 바인딩 금지. 별도 큐나 제작기 금지.':'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.sharedGenreKits?.state==='PREPARED_SEMANTIC_RUNTIME_UNVERIFIED'
       ?`공용 직업/몬스터 모션 선택: 장르=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.genre}; 직업=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.career?.id||'NONE'}; 종족=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.monster?.id||'NONE'}. 캐릭터 역할 상속과 기술 시전/반격/회복/제작 동작, 몬스터 종별 관절·컨택트 곡선은 제작 시드이며 실제 3D 리그 대응·키프레임·장비 접촉·엔진 런타임 검증 후에만 승인한다. 게임별 스타일·장르·기존 밸런스/저장/전투 판정을 유지한다.`
       :'',

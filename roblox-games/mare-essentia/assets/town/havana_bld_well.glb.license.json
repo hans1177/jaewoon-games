@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Jaewoon Games (registered source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_well.glb",
+      "sha256": "f028b9e10d4a107ab63dde805af18dfe121ae73d74b87ec9b65b82a9b33456fc",
+      "gitBlobSha1": "d396e5439c52f0627bd620227497212427b23817",
+      "assetId": "71851900801935",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Jaewoon Games (assembly)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/bucket.glb",
+      "sha256": "5b447c790783bb1f159a8fc2ae8344864dca4977770080b2626f02c651f919b9",
+      "gitBlobSha1": "e6feb1a202f2b996bdee01f2a5b4c35b66dc4c54",
+      "assetId": "72822874966332",
+      "originalUrl": "https://kenney.nl/assets/survival-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-bench.glb",
+      "sha256": "cca3e1373a205cbcd3f0ae67700477d9fb719f1f8316e4f0a15ba69681b1359f",
+      "gitBlobSha1": "b6a9b20c0bdbc4689986df19ac9962a80c201a05",
+      "assetId": "129111022511912",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Original roofed stone well and flagstone pavement retained; widened courtyard from nine to twelve stones, well moved toward rear, added two original wooden buckets and waiting bench at side. Ground-centered, original geometry, UV and material data preserved. No claim of exact local historical replica.",
+  "sha256": "5d5a2c6832ff158c5606c9697f627f100e60de6e94531a93e3302fed4b446de9",
+  "sourceSha256": "5d5a2c6832ff158c5606c9697f627f100e60de6e94531a93e3302fed4b446de9",
+  "bytes": 170480,
+  "sourceSizeBytes": 170480,
+  "triangles": 5066,
+  "sceneTriangles": 5066,
+  "portId": "havana",
+  "modelRole": "public_well",
+  "stage": 1,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "7f34d7caed8d0432cd567b9628db3b9d90afde6b",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -3.8871023420095443,
+      0.00019860195808556105,
+      -2.935788098245859
+    ],
+    "max": [
+      3.887102528274059,
+      5.192556408047677,
+      3.4340245696902274
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Exact Caribbean period well and windlass, regional material and roof visual verification, separate roof components, PBR, collision, mobile runtime and registration"
+  ],
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceGitBlobSha1": "ca9bfc794d500a4217353b88aca75ff1f207be6b",
+  "reviewedSha256": "5d5a2c6832ff158c5606c9697f627f100e60de6e94531a93e3302fed4b446de9",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/havana_bld_well",
+    "sourceSha256": "5d5a2c6832ff158c5606c9697f627f100e60de6e94531a93e3302fed4b446de9",
+    "sourceRevision": "ac4f74f45bc27f29b4483b099061875ae22ab876",
+    "sourceProofSha256": "1ed3bba279c001ae7cb10e14e41c0a4f46e19684b284ccf61d2d12ddca5e9c66",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+    "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "0c3487c03e3a958a7e3051a0d05f7ccd3cb65d92168792c807a51bb9f6259ec0",
+      "742e5dd7faf78f3ce2f900b6cc804055f2b30a068b9f883d531831b076903eb9",
+      "ad904546dc711bf88300d1825647a6537c90253a5b60a83d66db1ac7c35ac839"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

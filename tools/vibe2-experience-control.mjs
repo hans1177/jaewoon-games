@@ -111,6 +111,56 @@ export function validateVibeExperiencePromotion(review = {}) {
   if (outcome === 'PASS' && !review.engineQaVerified) issues.push('engine-qa-required-for-success-learning');
   if (outcome !== 'PASS' && !clean(review.failureCause)) issues.push('failure-cause-required-for-failure-learning');
   if (review.authorityExpanded === true) issues.push('experience-must-not-expand-authority');
+  // [마레 원본 단위 복장 학습] 일반 외형 진단과 실제 관통 실패의 가공 근거를 구분한다.
+  // 기존 검증 리뷰 승격 경로에서만 처리하며 촬영 목록/등록 ID만으로 판정을 생성하지 않는다.
+  const clippingMarker = evidence.some(value => /^(?:verified-marker:)?VERIFIED_CLOTHING_CLIPPING_FAILURE$/i.test(value));
+  const sourceMarkers = evidence.filter(value => /^(?:asset-source-sha256|asset-sha256):/i.test(value));
+  const sourceSpecificClipping = clean(review.gameId) === 'mare-essentia' &&
+    clean(review.engine).toLowerCase() === 'roblox' && outcome === 'FAIL' &&
+    (clippingMarker || (sourceMarkers.length > 0 && /clothing[ _-]*clipping|garment[ _-]*clipping|wardrobe[ _-]*clipping|복장[ \t]*관통|의상[ \t]*관통/i.test(clean(review.failureCause))));
+  if (sourceSpecificClipping) {
+    const sourceHashes = unique(sourceMarkers.map(value => value.match(/^(?:asset-source-sha256|asset-sha256):([0-9a-f]{64})$/)?.[1] || ''));
+    if (!clippingMarker || !/clothing[ _-]*clipping|garment[ _-]*clipping|wardrobe[ _-]*clipping|복장[ \t]*관통|의상[ \t]*관통/i.test(clean(review.failureCause))) issues.push('verified-clothing-clipping-cause-required');
+    if (sourceHashes.length !== 1 || sourceMarkers.some(value => !/^(?:asset-source-sha256|asset-sha256):[0-9a-f]{64}$/.test(value))) issues.push('single-exact-garment-source-sha256-required');
+    if (evidence.filter(value => value.startsWith('source-revision:')).length !== 1 || !evidence.some(value => /^source-revision:[0-9a-f]{40}$/.test(value))) issues.push('garment-source-revision-required');
+    if (!evidence.some(value => /^artifact-id:\S+$/.test(value)) || !evidence.some(value => /^(?:actions-run|qa-run):[1-9][0-9]*$/.test(value)) ||
+        !evidence.some(value => /^(?:runtime-evidence-ref|qa-evidence-ref):\S+$/.test(value))) issues.push('garment-verified-artifact-and-qa-reference-required');
+    if (review.infrastructureFailure === true || evidence.some(value => /^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(value))) issues.push('garment-infrastructure-failure-not-learning');
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(clean(review.createdAt)) || !Number.isFinite(Date.parse(clean(review.createdAt)))) issues.push('garment-verification-timestamp-required');
+  }
+  // [건축 제작 증빙] 기존 독립 검증 리뷰에서 확인된 후보 해시만 경험 장부에 전달한다.
+  // 제작기의 stdout이나 자체 정적 영수증은 성공 검증 권한이 아니다.
+  const buildingMarker=evidence.some(v=>/^(?:verified-marker:)?VERIFIED_BUILDING_GRAMMAR_FAILURE$/i.test(v));
+  const buildingReview=clean(review.gameId)==='mare-essentia'&&clean(review.engine).toLowerCase()==='roblox'
+    &&(clean(review.taskType)==='building-authoring'||buildingMarker
+      ||evidence.some(v=>v.startsWith('asset-authoring-evidence-sha256:')));
+  if(buildingReview){
+    const exactMarker=(prefix,pattern)=>{
+      const rows=evidence.filter(v=>v.startsWith(prefix));
+      return rows.length===1&&pattern.test(rows[0]);
+    };
+    if(!exactMarker('asset-sha256:',/^asset-sha256:[0-9a-f]{64}$/)
+      ||!exactMarker('asset-authoring-evidence-sha256:',/^asset-authoring-evidence-sha256:[0-9a-f]{64}$/)
+      ||!exactMarker('source-revision:',/^source-revision:[0-9a-f]{40}$/)
+      ||!exactMarker('artifact-id:',/^artifact-id:\S+$/))
+      issues.push('building-exact-asset-receipt-revision-artifact-required');
+    if(!evidence.some(v=>/^(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*$/.test(v))
+      ||!evidence.some(v=>/^(?:runtime-evidence-ref|qa-evidence-ref):\S+$/.test(v)))
+      issues.push('building-independent-qa-reference-required');
+    if(review.infrastructureFailure===true||evidence.some(v=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(v)))
+      issues.push('building-infrastructure-failure-not-learning');
+    if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(clean(review.createdAt))
+      ||!Number.isFinite(Date.parse(clean(review.createdAt))))issues.push('building-verification-timestamp-required');
+    if(outcome==='PASS'){
+      if(!['ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS',
+        'roblox-open-cloud-exact-candidate:PASS','provider:ROBLOX_OFFICIAL_CLOUD_API_ONLY',
+        'roblox-independent-qa:PASS','roblox-regression:PASS'].every(v=>evidence.includes(v)))
+        issues.push('building-exact-roblox-runtime-asset-review-required');
+      if(buildingMarker)issues.push('building-conflicting-failure-marker');
+    }else if(outcome!=='FAIL'||!buildingMarker||!clean(review.failureCause)){
+      issues.push('building-verified-failure-cause-required');
+    }
+  }
   return Object.freeze({
     valid: issues.length === 0,
     issues: Object.freeze(unique(issues)),

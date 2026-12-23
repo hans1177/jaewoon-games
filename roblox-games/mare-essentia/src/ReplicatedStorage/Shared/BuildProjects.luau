@@ -5,6 +5,16 @@
 local P = {}
 
 P.MAX = 12 -- 기록 상한(오래된 완공 기록부터 정리)
+local MAX_ACTIVE_SECTORS = 6
+local INVESTMENT_CHAINS = { invest_farm = true, invest_workshop = true, invest_scholar = true, invest_wharf = true, invest_civic = true }
+
+function P.acceptSector(state: any): boolean
+	local active = 0
+	for _, pr in ipairs(state.stats.buildProjects or {}) do
+		if pr.sectorStage and not pr.committed then active += 1 end
+	end
+	return active < MAX_ACTIVE_SECTORS
+end
 
 -- 공사 기간(게임일): 건축비 비례, 2~20일
 function P.daysFor(cost: number): number
@@ -17,22 +27,26 @@ function P.list(state: any): any
 	return st.buildProjects
 end
 
-function P.start(state: any, portId: string, chainId: string, stageName: string, cost: number)
+function P.start(state: any, portId: string, chainId: string, stageName: string, cost: number, sectorStage: number?)
 	local list = P.list(state)
-	local days = P.daysFor(cost)
-	table.insert(list, { port = portId, chain = chainId, name = stageName, start = state.day, done = state.day + days, told = false })
+	local days = if sectorStage and sectorStage == 1 then 1 else P.daysFor(cost)
+	table.insert(list, { port = portId, chain = chainId, name = stageName, start = state.day, done = state.day + days, told = false,
+		sectorStage = sectorStage, seen = if sectorStage then state.day else nil })
 	while #list > P.MAX do
 		local removed = false
 		for i, pr in list do
-			if pr.told then
+			if pr.told and (not pr.sectorStage or pr.committed) then
 				table.remove(list, i)
 				removed = true
 				break
 			end
 		end
 		if not removed then
-			table.remove(list, 1)
+			for i, pr in ipairs(list) do
+				if not pr.sectorStage or pr.committed then table.remove(list, i); removed = true; break end
+			end
 		end
+		if not removed then break end -- Protected paid work is never discarded.
 	end
 	return days
 end
@@ -67,7 +81,8 @@ end
 -- [완공 축하] 이 항구에서 최근 3일 안에 완공된 건물(마을에 깃발·축하 인파 표시용)
 function P.recentDone(state: any, portId: string): any
 	for _, pr in P.list(state) do
-		if pr.port == portId and state.day >= pr.done and state.day - pr.done <= 3 then
+		if pr.port == portId and state.day >= pr.done and state.day - pr.done <= 3
+			and (not pr.sectorStage or pr.committed) then
 			return { name = pr.name, chain = pr.chain }
 		end
 	end
@@ -77,7 +92,7 @@ end
 -- 완공됐지만 아직 알리지 않은 것 하나를 꺼내 '알림 완료'로 표시
 function P.popFinished(state: any): any
 	for _, pr in P.list(state) do
-		if not pr.told and state.day >= pr.done then
+		if not pr.told and state.day >= pr.done and (not pr.sectorStage or pr.committed) then
 			pr.told = true
 			return pr
 		end
@@ -113,8 +128,13 @@ function P.sanitize(saved: any): any
 	for _, pr in saved do
 		if type(pr) == "table" and type(pr.port) == "string" and type(pr.chain) == "string" and type(pr.name) == "string"
 			and type(pr.start) == "number" and type(pr.done) == "number" and #out < P.MAX then
-			table.insert(out, { port = pr.port, chain = pr.chain, name = string.sub(pr.name, 1, 60), start = math.floor(pr.start),
-				done = math.floor(pr.done), told = pr.told == true })
+			local sectorStage = if INVESTMENT_CHAINS[pr.chain] and (pr.sectorStage == 1 or pr.sectorStage == 2) then pr.sectorStage else nil
+			if sectorStage or not INVESTMENT_CHAINS[pr.chain] then
+				table.insert(out, { port = pr.port, chain = pr.chain, name = string.sub(pr.name, 1, 60), start = math.floor(pr.start),
+					done = math.floor(pr.done), told = pr.told == true, sectorStage = sectorStage,
+					committed = if sectorStage and pr.committed == true then true else nil,
+					seen = if sectorStage and type(pr.seen) == "number" and pr.seen >= 0 and pr.seen < 1e7 then math.floor(pr.seen) else nil })
+			end
 		end
 	end
 	return out

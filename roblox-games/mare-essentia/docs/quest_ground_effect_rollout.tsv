@@ -1,0 +1,1086 @@
+quest_id	name	scope	effect_family	location_state	validated_scope_constraint	existing_site	candidate_site	candidate_access_port	registered_candidate_model_id	existing_evidence_source_key	special_gating	terrain_or_commodity_cue	prior_scene_draft	canonical_card_route_stages	source_arc	original_fixed_start_port
+ch1_1	멈춘 직조소	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:wool	standard_only	cloth_grain_label			campaign:ch1	amsterdam
+ch1_2	물범이 떠난 물길	general	field_inquiry	site_catalogue_candidate_not_model	port:edinburgh	edinburgh_coast	edinburgh_coast	edinburgh		existing_discover_card:zoo_seal	standard_only	rocky_tide_edge			campaign:ch1	edinburgh
+ch1_3	숨은 돛을 쫓아라	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only				campaign:ch1	
+ch1_4	무릎 꿇은 선장	general	branch_choice	existing_rules_no_outdoor_site						existing_choice	genuine_branch_change_only_after_confirmation				campaign:ch1	
+ch1_5a	순찰선이 지키는 길	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:wool	standard_only	cloth_grain_label			campaign:ch1	amsterdam
+ch1_5b	해적이 알려 준 지름길	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:wool	standard_only	cloth_grain_label			campaign:ch1	amsterdam
+ch2_1	꺼져 가는 유리 화로	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:glass	standard_only	shop_mark_label			campaign:ch2	venice
+ch2_2	모래에 남은 봉인	general	field_inquiry	site_catalogue_candidate_not_model	port:venice	venice_murano	venice_murano	venice		existing_discover_card:min_quartz	standard_only	working_waterfront			campaign:ch2	venice
+ch2_3	유리 항로의 봉쇄선	general	fleet_story	site_catalogue_candidate_not_model	port:ragusa		ragusa_walls	ragusa		existing_fleet_clear:war_ch2	opt_in_existing_named_fleet_clear_visual_only	stepped_gate	reuse_existing_30_draft		campaign:ch2	ragusa
+ch2_4	길드의 약속과 공화국의 봉인	general	branch_choice	existing_rules_no_outdoor_site						existing_choice	genuine_branch_change_only_after_confirmation				campaign:ch2	
+ch2_5a	함께 나르는 유리	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:glass	standard_only	shop_mark_label			campaign:ch2	venice
+ch2_5b	공개 장부의 첫 선단	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:glass	standard_only	shop_mark_label			campaign:ch2	venice
+ch3_1	팔리지 않는 검은 금	general	trade_delivery	fixed_port_no_outdoor_site	port:calicut					server_delivery:pepper	standard_only	seal_origin_label			campaign:ch3	calicut
+ch3_2	덩굴 아래의 거래 흔적	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	calicut_pepper	calicut_pepper	calicut		existing_discover_card:bot_pepper_vine	standard_only	terrace_drain			campaign:ch3	calicut
+ch3_3	해적 선장의 카드판	general	card_duel	fixed_port_no_outdoor_site	port:calicut					existing_duel_leader	standard_only				campaign:ch3	calicut
+ch3_4	농가의 계약과 열린 시장	general	branch_choice	existing_rules_no_outdoor_site						existing_choice	genuine_branch_change_only_after_confirmation				campaign:ch3	
+ch3_5a	농가의 공동 선적	general	trade_delivery	fixed_port_no_outdoor_site	port:cochin					server_delivery:pepper	standard_only	seal_origin_label			campaign:ch3	cochin
+ch3_5b	다시 열린 후추 항로	general	trade_delivery	fixed_port_no_outdoor_site	port:cochin					server_delivery:pepper	standard_only	seal_origin_label			campaign:ch3	cochin
+ch4_1	데지마에 멈춘 상자	general	trade_delivery	fixed_port_no_outdoor_site	port:nagasaki					server_delivery:sugar	standard_only	crate_count_label			campaign:ch4	nagasaki
+ch4_2	두 문서의 다른 인장	general	field_inquiry	site_catalogue_candidate_not_model	port:nagasaki	nagasaki_dejima	nagasaki_dejima	nagasaki		existing_discover_card:relic_woodblock	standard_only	causeway_turn			campaign:ch4	nagasaki
+ch4_3	해협의 위조 깃발	general	fleet_story	site_catalogue_candidate_not_model	port:nagasaki		nagasaki_dejima	nagasaki		existing_fleet_clear:war_ch4	opt_in_existing_named_fleet_clear_visual_only	causeway_turn	reuse_existing_30_draft		campaign:ch4	nagasaki
+ch4_4	서적의 길과 항만의 약속	general	branch_choice	existing_rules_no_outdoor_site						existing_choice	genuine_branch_change_only_after_confirmation				campaign:ch4	
+ch4_5a	두 언어의 선적 장부	general	trade_delivery	fixed_port_no_outdoor_site	port:nagasaki					server_delivery:sugar	standard_only	crate_count_label			campaign:ch4	nagasaki
+ch4_5b	허가된 구리 선단	general	trade_delivery	fixed_port_no_outdoor_site	port:nagasaki					server_delivery:copper	standard_only	metal_weight_mark			campaign:ch4	nagasaki
+ch5_1	부서진 고래잡이 배	general	trade_delivery	fixed_port_no_outdoor_site	port:bergen					server_delivery:timber	standard_only	wood_end_label			campaign:ch5	bergen
+ch5_2	비밀 기록 속 레비아탄	general	field_inquiry	site_catalogue_candidate_not_model	port:bergen	auto_myth_bergen_high	auto_myth_bergen_high	bergen		existing_discover_card:myth_leviathan	standard_only	interior_unsurveyed			campaign:ch5	bergen
+ch5_3	소용돌이의 검은 등	general	fleet_story	registered_model_candidate_not_placement	port:bergen		bergen_cliffs	bergen	83307708192068	existing_fleet_clear:war_ch5	opt_in_existing_named_fleet_clear_visual_only	ledge_rescue	reuse_existing_30_draft		campaign:ch5	bergen
+ch5_4	고래 어장의 내일	general	branch_choice	existing_rules_no_outdoor_site						existing_choice	genuine_branch_change_only_after_confirmation				campaign:ch5	
+ch5_5a	청어 절임으로 버틴 겨울	general	trade_delivery	fixed_port_no_outdoor_site	port:bergen					server_delivery:salt	standard_only	matte_block_label			campaign:ch5	bergen
+ch5_5b	다시 켜진 고래기름 등불	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:whale_oil	standard_only	closed_vessel_label			campaign:ch5	amsterdam
+ch6_1	안개 낀 부두의 노래	general	field_inquiry	registered_model_candidate_not_placement	port:amsterdam	amsterdam_fog	amsterdam_fog	amsterdam	84561906863675	existing_discover_card:myth_dutchman	standard_only	sightline			campaign:ch6	amsterdam
+ch6_2	폭풍의 곶	general	field_inquiry	site_catalogue_candidate_not_model	port:cape_town	cape_good_hope	cape_good_hope	cape_town		existing_discover_card:geo_cape_good_hope	standard_only	fog_and_lee			campaign:ch6	cape_town
+ch6_3	붉은 돛을 내려라	general	fleet_story	site_catalogue_candidate_not_model	port:cape_town		cape_good_hope	cape_town		existing_fleet_clear:war_ch6	opt_in_existing_named_fleet_clear_visual_only	fog_and_lee	reuse_existing_30_draft		campaign:ch6	cape_town
+ch6_4	노래로 남길까, 기록으로 남길까	general	branch_choice	existing_rules_no_outdoor_site						existing_choice	genuine_branch_change_only_after_confirmation				campaign:ch6	
+ch6_5a	보고서와 함께 온 쌀	general	trade_delivery	fixed_port_no_outdoor_site	port:cape_town					server_delivery:rice	standard_only	crate_count_label			campaign:ch6	cape_town
+ch6_5b	노래를 싣고 온 와인	general	trade_delivery	fixed_port_no_outdoor_site	port:cape_town					server_delivery:wine	standard_only	cask_tally_label			campaign:ch6	cape_town
+ch7_1	바다의 소문 모으기	general	field_inquiry	site_catalogue_candidate_not_model	port:havana	auto_mystery_mys_bermuda	auto_mystery_mys_bermuda	havana		existing_discover_card:mys_bermuda	standard_only	authored_geometry_required			campaign:ch7	havana
+ch7_2	해초의 바다에 갇힌 배	general	field_inquiry	site_catalogue_candidate_not_model	port:santo_domingo	auto_mystery_mys_sargasso	auto_mystery_mys_sargasso	santo_domingo		existing_discover_card:mys_sargasso	standard_only	authored_geometry_required			campaign:ch7	santo_domingo
+ch7_3	가짜 등대를 꺼라	general	fleet_story	site_catalogue_candidate_not_model	port:havana		havana_fort	havana		existing_fleet_clear:war_ch7	opt_in_existing_named_fleet_clear_visual_only	walled_sightline	reuse_existing_30_draft		campaign:ch7	havana
+ch7_4	되찾은 은의 주인	general	branch_choice	existing_rules_no_outdoor_site						existing_choice	genuine_branch_change_only_after_confirmation				campaign:ch7	
+ch7_5a	세비야로 가는 은 상자	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:silver	standard_only	metal_weight_mark			campaign:ch7	seville
+ch7_5b	부두에 돌아온 은	general	trade_delivery	fixed_port_no_outdoor_site	port:havana					server_delivery:silver	standard_only	metal_weight_mark			campaign:ch7	havana
+ch8_1	전열을 갖춰라	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only				campaign:ch8	
+ch8_2	테주 강 하구 봉쇄 돌파	general	fleet_story	fixed_port_no_outdoor_site	port:lisbon					existing_fleet_clear:war_ch8a	opt_in_existing_named_fleet_clear_visual_only		reuse_existing_30_draft		campaign:ch8	lisbon
+ch8_3	세 줄 파도의 총기함	general	fleet_story	fixed_port_no_outdoor_site	port:lisbon					existing_fleet_clear:war_ch8b	opt_in_existing_named_fleet_clear_visual_only		reuse_existing_30_draft		campaign:ch8	lisbon
+ch8_4	바다의 약속	general	branch_choice	existing_rules_no_outdoor_site						existing_choice	genuine_branch_change_only_after_confirmation				campaign:ch8	
+ch8_5a	조약의 첫 선적	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:timber	standard_only	wood_end_label			campaign:ch8	lisbon
+ch8_5b	불타는 기지의 끝	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:iron	standard_only	metal_weight_mark			campaign:ch8	lisbon
+cq2_boyle	항해자의 호위	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+cq2_halley	별 지도 완성	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Astronomy	standard_only					
+cq2_leeuwenhoek	작은 세계	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Physics	standard_only					
+cq2_linnaeus	식물 대탐사	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Botany	standard_only					
+cq2_merian	열대의 변태 기록	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Zoology	standard_only					
+cq2_papin	증기 항로 개척	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+cq_boyle	공기 펌프 실험	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:glass	standard_only	shop_mark_label				london
+cq_h_england	바다가 내놓는 증거	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+cq_h_france	깃발을 되찾는 설탕	general	trade_delivery	fixed_port_no_outdoor_site	port:rouen					server_delivery:sugar	standard_only	crate_count_label				rouen
+cq_h_japan	바다 너머의 책장	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Botany	standard_only					
+cq_h_malabar	제값을 받는 길	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:pepper	standard_only	seal_origin_label				amsterdam
+cq_h_netherlands	독립 상사의 첫 이문	general	trade_receipt	existing_rules_no_outdoor_site						existing_stock	standard_only					
+cq_h_new_spain	마을로 돌아가는 은	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:silver	standard_only	metal_weight_mark				seville
+cq_h_ottoman	끊긴 향기의 길	general	trade_delivery	fixed_port_no_outdoor_site	port:istanbul					server_delivery:pepper	standard_only	seal_origin_label				istanbul
+cq_h_portugal	끊긴 일지의 다음 쪽	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+cq_h_swahili	바람의 이름을 찾아서	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+cq_halley	혜성의 귀환	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Astronomy	standard_only					
+cq_leeuwenhoek	렌즈와 빛	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Physics	standard_only					
+cq_linnaeus	자연의 체계	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Botany	standard_only					
+cq_merian	메리안의 스케치북	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Zoology	standard_only					
+cq_papin	안전 밸브	general	research_methods	existing_rules_no_outdoor_site						authoritative_research:steam_winch	standard_only					
+intro_admiral_1	첫 출항 명령	general	journey_arrival	existing_intro_facility_or_action_no_outdoor_site						existing_visit	standard_only					
+intro_admiral_2	첫 승리 보고	general	naval_win	existing_intro_facility_or_action_no_outdoor_site						existing_win	standard_only					
+intro_bank_1	첫 예금 장부	general	trade_receipt	existing_intro_facility_or_action_no_outdoor_site						existing_starter_deposit	standard_only					
+intro_cannon_1	새로운 함포	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_cannon	standard_only					
+intro_card_1	선원들의 카드판	general	card_duel	existing_intro_facility_or_action_no_outdoor_site						existing_starter_deck	standard_only					
+intro_card_2	세 판의 승부	general	card_duel	existing_intro_facility_or_action_no_outdoor_site						existing_starter_practice	standard_only					
+intro_card_3	첫 실전 카드 대결	general	card_duel	existing_intro_facility_or_action_no_outdoor_site						existing_starter_event	standard_only					
+intro_codex_1	나의 발견 장부	general	discipline_records	existing_intro_facility_or_action_no_outdoor_site						existing_discover	standard_only					
+intro_contract_1	신뢰의 운송 계약	general	trade_receipt	existing_intro_facility_or_action_no_outdoor_site						existing_starter_event	standard_only					
+intro_gear_1	선장의 장비함	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_gear	standard_only					
+intro_guild_1	첫 화물 장부	general	trade_receipt	existing_intro_facility_or_action_no_outdoor_site						existing_starter_cargo	standard_only					
+intro_guild_2	첫 교역 이익	general	trade_receipt	existing_intro_facility_or_action_no_outdoor_site						existing_starter_profit	standard_only					
+intro_haggle_1	상인의 저울	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_event	standard_only					
+intro_land_1	검술의 첫걸음	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_streak	standard_only					
+intro_mastery_1	손에 익은 무기	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_mastery	standard_only					
+intro_palace_1	항구의 목소리	general	people_context	existing_intro_facility_or_action_no_outdoor_site						existing_people_talk	standard_only					
+intro_palace_2	선장의 명성	general	civic_authority	existing_intro_facility_or_action_no_outdoor_site						existing_starter_fame	standard_only					
+intro_research_1	지식을 기술로	general	research_methods	existing_intro_facility_or_action_no_outdoor_site						existing_starter_research	standard_only					
+intro_scholar_1	첫 현장 기록	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_explore	standard_only					
+intro_scholar_2	기록의 가치	general	research_methods	existing_intro_facility_or_action_no_outdoor_site						existing_understand	standard_only					
+intro_support_1	동료의 재능	general	people_context	existing_intro_facility_or_action_no_outdoor_site						existing_starter_support	standard_only					
+intro_tavern_1	함께 떠날 사람	general	people_context	existing_intro_facility_or_action_no_outdoor_site						existing_starter_crew	standard_only					
+intro_tavern_2	각자의 자리	general	people_context	existing_intro_facility_or_action_no_outdoor_site						existing_starter_station	standard_only					
+intro_title_1	첫 작위	general	civic_authority	existing_intro_facility_or_action_no_outdoor_site						existing_starter_title	standard_only					
+intro_war_1	함대와 함께	general	fleet_region	existing_intro_facility_or_action_no_outdoor_site						existing_valid_intro_war_clear	common_only_until_actual_major_outcome		reuse_existing_30_draft			
+intro_yard_1	전투 뒤의 정비	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_repair	standard_only					
+intro_yard_2	다음 항해의 보급	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_supply	standard_only					
+intro_yard_3	파도를 견디는 선체	general	tutorial_action	existing_intro_facility_or_action_no_outdoor_site						existing_starter_plating	standard_only					
+permit_acapulco	아카풀코 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:acapulco					server_delivery:silk	standard_only	cloth_grain_label				acapulco
+permit_acre	아크레 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:acre					server_delivery:wool	standard_only	cloth_grain_label				acre
+permit_aden	아덴 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:aden					server_delivery:cloth	standard_only	cloth_grain_label				aden
+permit_agadir	아가디르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:agadir					server_delivery:cloth	standard_only	cloth_grain_label				agadir
+permit_ajaccio	아자치오 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:ajaccio					server_delivery:cloth	standard_only	cloth_grain_label				ajaccio
+permit_alexandria	알렉산드리아 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:alexandria					server_delivery:wool	standard_only	cloth_grain_label				alexandria
+permit_algiers	알제 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:algiers					server_delivery:cloth	standard_only	cloth_grain_label				algiers
+permit_ambon	암본 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:ambon					server_delivery:cotton	standard_only	cloth_grain_label				ambon
+permit_amoy	샤먼 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:amoy					server_delivery:silver	standard_only	metal_weight_mark				amoy
+permit_amsterdam	암스테르담 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:wool	standard_only	cloth_grain_label				amsterdam
+permit_ancona	안코나 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:ancona					server_delivery:fish	standard_only	crate_count_label				ancona
+permit_antwerp	안트베르펀 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:antwerp					server_delivery:wool	standard_only	cloth_grain_label				antwerp
+permit_athens	아테네 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:athens					server_delivery:wool	standard_only	cloth_grain_label				athens
+permit_auckland	오클랜드 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:auckland					server_delivery:cloth	standard_only	cloth_grain_label				auckland
+permit_banda	반다 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:banda					server_delivery:cotton	standard_only	cloth_grain_label				banda
+permit_bandar_abbas	반다르아바스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:bandar_abbas					server_delivery:cloth	standard_only	cloth_grain_label				bandar_abbas
+permit_bangkok	방콕 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:bangkok					server_delivery:silver	standard_only	metal_weight_mark				bangkok
+permit_barcelona	바르셀로나 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:barcelona					server_delivery:fish	standard_only	crate_count_label				barcelona
+permit_basra	바스라 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:basra					server_delivery:cloth	standard_only	cloth_grain_label				basra
+permit_batavia	바타비아 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:batavia					server_delivery:silver	standard_only	metal_weight_mark				batavia
+permit_beirut	베이루트 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:beirut					server_delivery:wool	standard_only	cloth_grain_label				beirut
+permit_belem	벨렝 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:belem					server_delivery:cloth	standard_only	cloth_grain_label				belem
+permit_benghazi	벵가지 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:benghazi					server_delivery:cloth	standard_only	cloth_grain_label				benghazi
+permit_benguela	벵겔라 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:benguela					server_delivery:cloth	standard_only	cloth_grain_label				benguela
+permit_bergen	베르겐 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:bergen					server_delivery:salt	standard_only	matte_block_label				bergen
+permit_bissau	비사우 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:bissau					server_delivery:cloth	standard_only	cloth_grain_label				bissau
+permit_bone	본 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:bone					server_delivery:cloth	standard_only	cloth_grain_label				bone
+permit_bordeaux	보르도 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:bordeaux					server_delivery:wool	standard_only	cloth_grain_label				bordeaux
+permit_boston	보스턴 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:boston					server_delivery:sugar	standard_only	crate_count_label				boston
+permit_bridgetown	브리지타운 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:bridgetown					server_delivery:cloth	standard_only	cloth_grain_label				bridgetown
+permit_brunei	브루나이 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:brunei					server_delivery:cotton	standard_only	cloth_grain_label				brunei
+permit_buenos_aires	부에노스아이레스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:buenos_aires					server_delivery:cloth	standard_only	cloth_grain_label				buenos_aires
+permit_busan	부산 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:busan					server_delivery:copper	standard_only	metal_weight_mark				busan
+permit_cadiz	카디스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:cadiz					server_delivery:fur	standard_only	material_tag_not_live_spawn				cadiz
+permit_cagliari	카글리아리 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:cagliari					server_delivery:cloth	standard_only	cloth_grain_label				cagliari
+permit_calabar	칼라바르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:calabar					server_delivery:cloth	standard_only	cloth_grain_label				calabar
+permit_calcutta	캘커타 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:calcutta					server_delivery:wine	standard_only	cask_tally_label				calcutta
+permit_calicut	캘리컷 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:calicut					server_delivery:wine	standard_only	cask_tally_label				calicut
+permit_callao	카야오 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:callao					server_delivery:cloth	standard_only	cloth_grain_label				callao
+permit_campeche	캄페체 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:campeche					server_delivery:cloth	standard_only	cloth_grain_label				campeche
+permit_candia	칸디아 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:candia					server_delivery:cloth	standard_only	cloth_grain_label				candia
+permit_canton	광저우 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:canton					server_delivery:silver	standard_only	metal_weight_mark				canton
+permit_cape_town	케이프타운 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:cape_town					server_delivery:cloth	standard_only	cloth_grain_label				cape_town
+permit_cartagena	카르타헤나 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:cartagena					server_delivery:wool	standard_only	cloth_grain_label				cartagena
+permit_cartagena_indias	카르타헤나 데 인디아스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:cartagena_indias					server_delivery:cloth	standard_only	cloth_grain_label				cartagena_indias
+permit_casablanca	카사블랑카 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:casablanca					server_delivery:cloth	standard_only	cloth_grain_label				casablanca
+permit_charleston	찰스턴 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:charleston					server_delivery:cloth	standard_only	cloth_grain_label				charleston
+permit_cochin	코친 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:cochin					server_delivery:wine	standard_only	cask_tally_label				cochin
+permit_colombo	콜롬보 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:colombo					server_delivery:wine	standard_only	cask_tally_label				colombo
+permit_copenhagen	코펜하겐 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:copenhagen					server_delivery:wine	standard_only	cask_tally_label				copenhagen
+permit_corfu	코르푸 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:corfu					server_delivery:cloth	standard_only	cloth_grain_label				corfu
+permit_dakar	다카르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:dakar					server_delivery:cloth	standard_only	cloth_grain_label				dakar
+permit_damietta	다미에타 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:damietta					server_delivery:wool	standard_only	cloth_grain_label				damietta
+permit_darwin	다윈 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:darwin					server_delivery:cloth	standard_only	cloth_grain_label				darwin
+permit_diu	디우 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:diu					server_delivery:cloth	standard_only	cloth_grain_label				diu
+permit_dublin	더블린 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:dublin					server_delivery:iron	standard_only	metal_weight_mark				dublin
+permit_edinburgh	에든버러 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:edinburgh					server_delivery:glass	standard_only	shop_mark_label				edinburgh
+permit_edo	에도 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:edo					server_delivery:copper	standard_only	metal_weight_mark				edo
+permit_elmina	엘미나 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:elmina					server_delivery:cloth	standard_only	cloth_grain_label				elmina
+permit_famagusta	파마구스타 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:famagusta					server_delivery:cloth	standard_only	cloth_grain_label				famagusta
+permit_freetown	프리타운 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:freetown					server_delivery:cloth	standard_only	cloth_grain_label				freetown
+permit_funchal	푼샬 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:funchal					server_delivery:wool	standard_only	cloth_grain_label				funchal
+permit_gdansk	그단스크 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:gdansk					server_delivery:wine	standard_only	cask_tally_label				gdansk
+permit_genoa	제노바 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:genoa					server_delivery:wool	standard_only	cloth_grain_label				genoa
+permit_gibraltar	지브롤터 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:gibraltar					server_delivery:wool	standard_only	cloth_grain_label				gibraltar
+permit_glasgow	글래스고 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:glasgow					server_delivery:sugar	standard_only	crate_count_label				glasgow
+permit_goa	고아 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:goa					server_delivery:wine	standard_only	cask_tally_label				goa
+permit_gothenburg	예테보리 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:gothenburg					server_delivery:cheese	standard_only	crate_count_label				gothenburg
+permit_guam	괌 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:guam					server_delivery:cloth	standard_only	cloth_grain_label				guam
+permit_guayaquil	과야킬 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:guayaquil					server_delivery:cloth	standard_only	cloth_grain_label				guayaquil
+permit_hakodate	하코다테 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:hakodate					server_delivery:rice	standard_only	crate_count_label				hakodate
+permit_halifax	핼리팩스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:halifax					server_delivery:rum	standard_only	cask_tally_label				halifax
+permit_hamburg	함부르크 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:hamburg					server_delivery:fish	standard_only	crate_count_label				hamburg
+permit_havana	아바나 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:havana					server_delivery:cloth	standard_only	cloth_grain_label				havana
+permit_helsinki	헬싱키 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:helsinki					server_delivery:salt	standard_only	matte_block_label				helsinki
+permit_hobart	호바트 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:hobart					server_delivery:cloth	standard_only	cloth_grain_label				hobart
+permit_hoi_an	호이안 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:hoi_an					server_delivery:silver	standard_only	metal_weight_mark				hoi_an
+permit_honolulu	호놀룰루 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:honolulu					server_delivery:cloth	standard_only	cloth_grain_label				honolulu
+permit_hull	헐 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:hull					server_delivery:timber	standard_only	wood_end_label				hull
+permit_incheon	인천 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:incheon					server_delivery:copper	standard_only	metal_weight_mark				incheon
+permit_istanbul	이스탄불 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:istanbul					server_delivery:wool	standard_only	cloth_grain_label				istanbul
+permit_jeddah	제다 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:jeddah					server_delivery:cloth	standard_only	cloth_grain_label				jeddah
+permit_kilwa	킬와 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:kilwa					server_delivery:cloth	standard_only	cloth_grain_label				kilwa
+permit_kingston	킹스턴 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:kingston					server_delivery:cloth	standard_only	cloth_grain_label				kingston
+permit_koenigsberg	쾨니히스베르크 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:koenigsberg					server_delivery:wine	standard_only	cask_tally_label				koenigsberg
+permit_la_guaira	라과이라 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:la_guaira					server_delivery:cloth	standard_only	cloth_grain_label				la_guaira
+permit_la_rochelle	라로셸 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:la_rochelle					server_delivery:fish	standard_only	crate_count_label				la_rochelle
+permit_lagos	라고스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:lagos					server_delivery:cloth	standard_only	cloth_grain_label				lagos
+permit_las_palmas	라스팔마스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:las_palmas					server_delivery:cloth	standard_only	cloth_grain_label				las_palmas
+permit_lisbon	리스본 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:fur	standard_only	material_tag_not_live_spawn				lisbon
+permit_livorno	리보르노 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:livorno					server_delivery:coal	standard_only	sealed_source_label				livorno
+permit_london	런던 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:spice	standard_only	seal_origin_label				london
+permit_luanda	루안다 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:luanda					server_delivery:cloth	standard_only	cloth_grain_label				luanda
+permit_lubeck	뤼베크 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:lubeck					server_delivery:fish	standard_only	crate_count_label				lubeck
+permit_macau	마카오 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:macau					server_delivery:silver	standard_only	metal_weight_mark				macau
+permit_madras	마드라스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:madras					server_delivery:wine	standard_only	cask_tally_label				madras
+permit_makassar	마카사르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:makassar					server_delivery:cotton	standard_only	cloth_grain_label				makassar
+permit_malacca	말라카 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:malacca					server_delivery:cotton	standard_only	cloth_grain_label				malacca
+permit_malaga	말라가 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:malaga					server_delivery:wool	standard_only	cloth_grain_label				malaga
+permit_manila	마닐라 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:manila					server_delivery:silk	standard_only	cloth_grain_label				manila
+permit_marseille	마르세유 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:marseille					server_delivery:wool	standard_only	cloth_grain_label				marseille
+permit_messina	메시나 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:messina					server_delivery:iron	standard_only	metal_weight_mark				messina
+permit_mocha	모카 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:mocha					server_delivery:cloth	standard_only	cloth_grain_label				mocha
+permit_mogadishu	모가디슈 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:mogadishu					server_delivery:cloth	standard_only	cloth_grain_label				mogadishu
+permit_mombasa	몸바사 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:mombasa					server_delivery:cloth	standard_only	cloth_grain_label				mombasa
+permit_montevideo	몬테비데오 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:montevideo					server_delivery:cloth	standard_only	cloth_grain_label				montevideo
+permit_mozambique	모잠비크 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:mozambique					server_delivery:cloth	standard_only	cloth_grain_label				mozambique
+permit_muscat	무스카트 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:muscat					server_delivery:cloth	standard_only	cloth_grain_label				muscat
+permit_nagasaki	나가사키 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:nagasaki					server_delivery:silk	standard_only	cloth_grain_label				nagasaki
+permit_naples	나폴리 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:naples					server_delivery:iron	standard_only	metal_weight_mark				naples
+permit_nassau	나소 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:nassau					server_delivery:cloth	standard_only	cloth_grain_label				nassau
+permit_new_orleans	뉴올리언스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:new_orleans					server_delivery:wine	standard_only	cask_tally_label				new_orleans
+permit_new_york	뉴욕 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:new_york					server_delivery:sugar	standard_only	crate_count_label				new_york
+permit_ningbo	닝보 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:ningbo					server_delivery:silver	standard_only	metal_weight_mark				ningbo
+permit_oran	오랑 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:oran					server_delivery:cloth	standard_only	cloth_grain_label				oran
+permit_osaka	오사카 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:osaka					server_delivery:silk	standard_only	cloth_grain_label				osaka
+permit_oslo	오슬로 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:oslo					server_delivery:salt	standard_only	matte_block_label				oslo
+permit_ouidah	위다 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:ouidah					server_delivery:cloth	standard_only	cloth_grain_label				ouidah
+permit_palermo	팔레르모 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:palermo					server_delivery:iron	standard_only	metal_weight_mark				palermo
+permit_palma	팔마 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:palma					server_delivery:wool	standard_only	cloth_grain_label				palma
+permit_panama	파나마 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:panama					server_delivery:cloth	standard_only	cloth_grain_label				panama
+permit_paramaribo	파라마리보 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:paramaribo					server_delivery:cloth	standard_only	cloth_grain_label				paramaribo
+permit_perth	퍼스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:perth					server_delivery:cloth	standard_only	cloth_grain_label				perth
+permit_philadelphia	필라델피아 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:philadelphia					server_delivery:sugar	standard_only	crate_count_label				philadelphia
+permit_plymouth	플리머스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:plymouth					server_delivery:wine	standard_only	cask_tally_label				plymouth
+permit_ponta_delgada	퐁타델가다 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:ponta_delgada					server_delivery:cloth	standard_only	cloth_grain_label				ponta_delgada
+permit_port_louis	포트루이 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:port_louis					server_delivery:cloth	standard_only	cloth_grain_label				port_louis
+permit_port_moresby	포트모르즈비 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:port_moresby					server_delivery:cloth	standard_only	cloth_grain_label				port_moresby
+permit_port_of_spain	포트오브스페인 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:port_of_spain					server_delivery:cloth	standard_only	cloth_grain_label				port_of_spain
+permit_porto	포르투 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:porto					server_delivery:fish	standard_only	crate_count_label				porto
+permit_portobelo	포르토벨로 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:portobelo					server_delivery:cloth	standard_only	cloth_grain_label				portobelo
+permit_praia	프라이아 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:praia					server_delivery:cloth	standard_only	cloth_grain_label				praia
+permit_quebec	퀘벡 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:quebec					server_delivery:wine	standard_only	cask_tally_label				quebec
+permit_ragusa	라구사 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:ragusa					server_delivery:wool	standard_only	cloth_grain_label				ragusa
+permit_rangoon	양곤 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:rangoon					server_delivery:cotton	standard_only	cloth_grain_label				rangoon
+permit_recife	헤시피 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:recife					server_delivery:cloth	standard_only	cloth_grain_label				recife
+permit_rhodes	로도스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:rhodes					server_delivery:timber	standard_only	wood_end_label				rhodes
+permit_riga	리가 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:riga					server_delivery:salt	standard_only	matte_block_label				riga
+permit_rio	리우데자네이루 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:rio					server_delivery:cloth	standard_only	cloth_grain_label				rio
+permit_rotterdam	로테르담 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:rotterdam					server_delivery:wool	standard_only	cloth_grain_label				rotterdam
+permit_rouen	루앙 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:rouen					server_delivery:coal	standard_only	sealed_source_label				rouen
+permit_safi	사피 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:safi					server_delivery:cloth	standard_only	cloth_grain_label				safi
+permit_saint_louis	생루이 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:saint_louis					server_delivery:cloth	standard_only	cloth_grain_label				saint_louis
+permit_salvador	살바도르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:salvador					server_delivery:cloth	standard_only	cloth_grain_label				salvador
+permit_san_francisco	샌프란시스코 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:san_francisco					server_delivery:cloth	standard_only	cloth_grain_label				san_francisco
+permit_san_juan	산후안 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:san_juan					server_delivery:cloth	standard_only	cloth_grain_label				san_juan
+permit_santo_domingo	산토도밍고 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:santo_domingo					server_delivery:cloth	standard_only	cloth_grain_label				santo_domingo
+permit_sao_tome	상투메 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:sao_tome					server_delivery:cloth	standard_only	cloth_grain_label				sao_tome
+permit_seville	세비야 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:wool	standard_only	cloth_grain_label				seville
+permit_shanghai	상하이 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:shanghai					server_delivery:silver	standard_only	metal_weight_mark				shanghai
+permit_singapore	싱가포르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:singapore					server_delivery:cotton	standard_only	cloth_grain_label				singapore
+permit_sitka	싯카 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:sitka					server_delivery:cloth	standard_only	cloth_grain_label				sitka
+permit_smyrna	이즈미르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:smyrna					server_delivery:wool	standard_only	cloth_grain_label				smyrna
+permit_split	스플리트 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:split					server_delivery:cloth	standard_only	cloth_grain_label				split
+permit_st_helena	세인트헬레나 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:st_helena					server_delivery:cloth	standard_only	cloth_grain_label				st_helena
+permit_st_johns	세인트존스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:st_johns					server_delivery:cloth	standard_only	cloth_grain_label				st_johns
+permit_st_petersburg	상트페테르부르크 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:st_petersburg					server_delivery:wine	standard_only	cask_tally_label				st_petersburg
+permit_stockholm	스톡홀름 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:stockholm					server_delivery:wine	standard_only	cask_tally_label				stockholm
+permit_surat	수라트 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:surat					server_delivery:wool	standard_only	cloth_grain_label				surat
+permit_suva	수바 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:suva					server_delivery:cloth	standard_only	cloth_grain_label				suva
+permit_sydney	시드니 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:sydney					server_delivery:cloth	standard_only	cloth_grain_label				sydney
+permit_syracuse	시라쿠사 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:syracuse					server_delivery:cloth	standard_only	cloth_grain_label				syracuse
+permit_tahiti	파페에테 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:tahiti					server_delivery:cloth	standard_only	cloth_grain_label				tahiti
+permit_tainan	타이난 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:tainan					server_delivery:silk	standard_only	cloth_grain_label				tainan
+permit_tallinn	탈린 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:tallinn					server_delivery:salt	standard_only	matte_block_label				tallinn
+permit_tangier	탕헤르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:tangier					server_delivery:cloth	standard_only	cloth_grain_label				tangier
+permit_ternate	테르나테 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:ternate					server_delivery:cotton	standard_only	cloth_grain_label				ternate
+permit_thessaloniki	테살로니키 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:thessaloniki					server_delivery:cloth	standard_only	cloth_grain_label				thessaloniki
+permit_tianjin	톈진 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:tianjin					server_delivery:silver	standard_only	metal_weight_mark				tianjin
+permit_toulon	툴롱 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:toulon					server_delivery:coal	standard_only	sealed_source_label				toulon
+permit_trieste	트리에스테 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:trieste					server_delivery:wool	standard_only	cloth_grain_label				trieste
+permit_tripoli	트리폴리 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:tripoli					server_delivery:cloth	standard_only	cloth_grain_label				tripoli
+permit_tunis	튀니스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:tunis					server_delivery:cloth	standard_only	cloth_grain_label				tunis
+permit_valencia	발렌시아 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:valencia					server_delivery:wool	standard_only	cloth_grain_label				valencia
+permit_valletta	발레타 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:valletta					server_delivery:timber	standard_only	wood_end_label				valletta
+permit_valparaiso	발파라이소 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:valparaiso					server_delivery:cloth	standard_only	cloth_grain_label				valparaiso
+permit_vancouver	밴쿠버 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:vancouver					server_delivery:cloth	standard_only	cloth_grain_label				vancouver
+permit_venice	베네치아 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:wool	standard_only	cloth_grain_label				venice
+permit_veracruz	베라크루스 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:veracruz					server_delivery:cloth	standard_only	cloth_grain_label				veracruz
+permit_visby	비스뷔 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:visby					server_delivery:wine	standard_only	cask_tally_label				visby
+permit_zanzibar	잔지바르 길드 허가증	general	trade_delivery	fixed_port_no_outdoor_site	port:zanzibar					server_delivery:cloth	standard_only	cloth_grain_label				zanzibar
+pr_china_1	바늘이 어긋난 이유	general	trade_delivery	fixed_port_no_outdoor_site	port:amoy					server_delivery:tea	standard_only	bag_tally_label				amoy
+pr_china_2	항구마다 다른 각도	general	journey_arrival	bounded_scope_no_outdoor_site	nation:china					existing_visit	standard_only					
+pr_china_3	리스본의 자기 값	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:porcelain	standard_only	shop_mark_label				lisbon
+pr_china_4	북쪽의 두 얼굴	general	research_methods	bounded_scope_no_outdoor_site	nation:china					existing_understand	standard_only					
+pr_denmark_1	물속에서도 울린 종	general	field_inquiry	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_discover_card:min_amber	standard_only	shore_baseline			opening:denmark	copenhagen
+pr_denmark_2	불이 꺼졌을 때의 깃발	general	field_inquiry	site_catalogue_candidate_not_model	port:copenhagen	auto_language_copenhagen_low	auto_language_copenhagen_low	copenhagen		existing_discover_card:lang_flag_signals	standard_only	interior_unsurveyed			opening:denmark	copenhagen
+pr_denmark_3	겹쳐 놓은 물높이	general	field_inquiry	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_birch	copenhagen_birch	copenhagen		existing_discover_card:bot_birch	standard_only	grove_layers			opening:denmark	copenhagen
+pr_denmark_4	종을 못 듣는 집	general	field_inquiry	site_catalogue_candidate_not_model	port:copenhagen	auto_astronomy_copenhagen_low	auto_astronomy_copenhagen_low	copenhagen		existing_discover_card:ast_orion	standard_only	authored_geometry_required			opening:denmark	copenhagen
+pr_england_1	논문에 오르지 못한 이름	general	trade_delivery	fixed_port_no_outdoor_site	port:plymouth					server_delivery:wool	standard_only	cloth_grain_label				plymouth
+pr_england_2	바람을 이어 붙이는 밤	general	journey_arrival	bounded_scope_no_outdoor_site	nation:england					existing_visit	standard_only					
+pr_england_3	리스본에 보내는 답례	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:cloth	standard_only	cloth_grain_label				lisbon
+pr_england_4	폭풍의 눈	general	research_methods	bounded_scope_no_outdoor_site	nation:england					existing_understand	standard_only					
+pr_france_1	부두 상자 속의 반지	general	trade_delivery	fixed_port_no_outdoor_site	port:la_rochelle					server_delivery:cloth	standard_only	cloth_grain_label				la_rochelle
+pr_france_2	안쪽에 새겨진 이름들	general	journey_arrival	bounded_scope_no_outdoor_site	nation:france					existing_visit	standard_only					
+pr_france_3	런던의 마지막 수신인	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:wine	standard_only	cask_tally_label				london
+pr_france_4	먹이 말해 주는 것	general	research_methods	bounded_scope_no_outdoor_site	nation:france					existing_understand	standard_only					
+pr_japan_1	울음을 터뜨린 칼	general	trade_delivery	fixed_port_no_outdoor_site	port:osaka					server_delivery:sake	standard_only	cask_tally_label				osaka
+pr_japan_2	끌리는 쪽	general	journey_arrival	bounded_scope_no_outdoor_site	nation:japan					existing_visit	standard_only					
+pr_japan_3	광저우의 구리 상인	general	trade_delivery	fixed_port_no_outdoor_site	port:canton					server_delivery:copper	standard_only	metal_weight_mark				canton
+pr_japan_4	돌이 쇠를 부르는 이치	general	research_methods	bounded_scope_no_outdoor_site	nation:japan					existing_understand	standard_only					
+pr_korea_1	배가 없는 바다의 포성	general	trade_delivery	fixed_port_no_outdoor_site	port:incheon					server_delivery:ginseng	standard_only	bag_tally_label				incheon
+pr_korea_2	소리가 오는 길	general	journey_arrival	bounded_scope_no_outdoor_site	nation:korea					existing_visit	standard_only					
+pr_korea_3	나가사키의 포대	general	trade_delivery	fixed_port_no_outdoor_site	port:nagasaki					server_delivery:ginseng	standard_only	bag_tally_label				nagasaki
+pr_korea_4	휘어지는 소리	general	research_methods	bounded_scope_no_outdoor_site	nation:korea					existing_understand	standard_only					
+pr_malabar_1	하루 먼저 우는 종	general	trade_delivery	fixed_port_no_outdoor_site	port:cochin					server_delivery:pepper	standard_only	seal_origin_label				cochin
+pr_malabar_2	바다가 먼저 말한다	general	journey_arrival	bounded_scope_no_outdoor_site	nation:malabar					existing_visit	standard_only					
+pr_malabar_3	리스본이 사는 소식	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:pepper	standard_only	seal_origin_label				lisbon
+pr_malabar_4	소리의 이치	general	research_methods	bounded_scope_no_outdoor_site	nation:malabar					existing_understand	standard_only					
+pr_netherlands_1	쓰지 않은 줄	general	trade_delivery	fixed_port_no_outdoor_site	port:rotterdam					server_delivery:cheese	standard_only	crate_count_label				rotterdam
+pr_netherlands_2	틀린 줄도 있다	general	journey_arrival	bounded_scope_no_outdoor_site	nation:netherlands					existing_visit	standard_only					
+pr_netherlands_3	반만 거는 용기	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:spice	standard_only	seal_origin_label				london
+pr_netherlands_4	확률이라는 이름	general	research_methods	bounded_scope_no_outdoor_site	nation:netherlands					existing_understand	standard_only					
+pr_new_spain_1	돌에 새겨진 점들	general	trade_delivery	fixed_port_no_outdoor_site	port:campeche					server_delivery:cocoa	standard_only	bag_tally_label				campeche
+pr_new_spain_2	하늘이 새겨진 곳들	general	journey_arrival	bounded_scope_no_outdoor_site	nation:new_spain					existing_visit	standard_only					
+pr_new_spain_3	세비야의 눈	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:silver	standard_only	metal_weight_mark				seville
+pr_new_spain_4	돌에 적힌 천문	general	research_methods	bounded_scope_no_outdoor_site	nation:new_spain					existing_understand	standard_only					
+pr_ottoman_1	세 번째의 우물	general	trade_delivery	fixed_port_no_outdoor_site	port:smyrna					server_delivery:carpet	standard_only	cloth_grain_label				smyrna
+pr_ottoman_2	같은 곳, 다른 자리	general	journey_arrival	bounded_scope_no_outdoor_site	nation:ottoman					existing_visit	standard_only					
+pr_ottoman_3	베네치아의 새 지도	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:coffee	standard_only	bag_tally_label				venice
+pr_ottoman_4	우물이 있던 자리	general	research_methods	bounded_scope_no_outdoor_site	nation:ottoman					existing_understand	standard_only					
+pr_portugal_1	아버지의 필체로 적힌 새 장	general	trade_delivery	fixed_port_no_outdoor_site	port:porto					server_delivery:salt	standard_only	matte_block_label				porto
+pr_portugal_2	표식이 찍힌 항구들	general	journey_arrival	bounded_scope_no_outdoor_site	nation:portugal					existing_visit	standard_only					
+pr_portugal_3	후추를 고향으로	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:pepper	standard_only	seal_origin_label				lisbon
+pr_portugal_4	그리움이 남긴 표	general	research_methods	bounded_scope_no_outdoor_site	nation:portugal					existing_understand	standard_only					
+pr_spain_1	모르는 각인	general	trade_delivery	fixed_port_no_outdoor_site	port:cadiz					server_delivery:silver	standard_only	metal_weight_mark				cadiz
+pr_spain_2	각인이 있는 항구들	general	journey_arrival	bounded_scope_no_outdoor_site	nation:spain					existing_visit	standard_only					
+pr_spain_3	안트베르펜의 감정	general	trade_delivery	fixed_port_no_outdoor_site	port:antwerp					server_delivery:cochineal	standard_only	closed_material_label				antwerp
+pr_spain_4	은의 족보	general	research_methods	bounded_scope_no_outdoor_site	nation:spain					existing_understand	standard_only					
+pr_swahili_1	바람이 약속을 어긴 날	general	trade_delivery	fixed_port_no_outdoor_site	port:mombasa					server_delivery:ivory	standard_only	material_tag_not_live_spawn				mombasa
+pr_swahili_2	노래가 달력이었다	general	journey_arrival	bounded_scope_no_outdoor_site	nation:swahili					existing_visit	standard_only					
+pr_swahili_3	바다 건너의 남은 소절	general	trade_delivery	fixed_port_no_outdoor_site	port:calicut					server_delivery:cloves	standard_only	seal_origin_label				calicut
+pr_swahili_4	노래를 적는 학자	general	research_methods	bounded_scope_no_outdoor_site	nation:swahili					existing_understand	standard_only					
+pr_sweden_1	못을 숨긴 의자	general	field_inquiry	site_catalogue_candidate_not_model	port:gothenburg	auto_shipbuilding_gothenburg_low	auto_shipbuilding_gothenburg_low	gothenburg		existing_discover_card:ship_planks	standard_only	authored_geometry_required			opening:sweden	gothenburg
+pr_sweden_2	읽지 못하는 글씨	general	field_inquiry	site_catalogue_candidate_not_model	port:gothenburg	auto_language_gothenburg_low	auto_language_gothenburg_low	gothenburg		existing_discover_card:lang_runes	standard_only	interior_unsurveyed			opening:sweden	gothenburg
+pr_sweden_3	혼자 새긴 이름은 없다	general	field_inquiry	site_catalogue_candidate_not_model	port:gothenburg	runestone_field	runestone_field	gothenburg		existing_discover_card:relic_runestone	standard_only	grassland_orientation			opening:sweden	gothenburg
+pr_sweden_4	돌아오는 쪽의 불	general	field_inquiry	site_catalogue_candidate_not_model	port:gothenburg	auto_navigation_gothenburg_low	auto_navigation_gothenburg_low	gothenburg		existing_discover_card:nav_lighthouse	standard_only	interior_unsurveyed			opening:sweden	gothenburg
+pr_venice_1	석호에 앉지 않는 새	general	field_inquiry	site_catalogue_candidate_not_model	port:venice	venice_lagoon	venice_lagoon	venice		existing_discover_card:zoo_lagoon_birds	standard_only	water_edge_requires_approach			opening:venice	venice
+pr_venice_2	벽에 남은 눈금	general	field_inquiry	site_catalogue_candidate_not_model	port:venice	auto_architecture_venice_low	auto_architecture_venice_low	venice		existing_discover_card:arch_arsenal	standard_only	authored_geometry_required			opening:venice	venice
+pr_venice_3	떠오르는 물컵	general	field_inquiry	site_catalogue_candidate_not_model	port:venice	auto_physics_venice_low	auto_physics_venice_low	venice		existing_discover_card:phy_buoyancy	standard_only	interior_unsurveyed			opening:venice	venice
+pr_venice_4	문을 닫는 사람	general	field_inquiry	site_catalogue_candidate_not_model	port:venice	auto_medicine_venice_low	auto_medicine_venice_low	venice		existing_discover_card:med_plague_quarantine	standard_only	interior_unsurveyed			opening:venice	venice
+q_amber_riga	발트의 황금	general	trade_delivery	fixed_port_no_outdoor_site	port:hamburg					server_delivery:amber	standard_only	small_facet_label				hamburg
+q_amber_road	호박 길	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:amber	standard_only	small_facet_label				london
+q_ambergris_london	바다의 향	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:ambergris	standard_only	material_tag_not_live_spawn				london
+q_americas_tour	신대륙 대순항	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_banda_cloth	반다 옷감 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:banda					server_delivery:cloth	standard_only	cloth_grain_label				banda
+q_banda_iron	반다 철 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:banda					server_delivery:iron	standard_only	metal_weight_mark				banda
+q_beer_copenhagen	맥주 축제	general	trade_delivery	fixed_port_no_outdoor_site	port:copenhagen					server_delivery:beer	standard_only	cask_tally_label				copenhagen
+q_brazilwood_amsterdam	붉은 나무	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:brazilwood	standard_only	wood_end_label				amsterdam
+q_camphor_antwerp	장뇌의 길	general	trade_delivery	fixed_port_no_outdoor_site	port:antwerp					server_delivery:camphor	standard_only	closed_material_label				antwerp
+q_card_continent_africa	나일 하구의 석판	general	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	ruin_approach		Voyage,Cargo,Ground,Naval,Duel		alexandria
+q_card_continent_africa_anansi	아난시 설화	inactive	inactive	paused_preserve_original	port:elmina	elmina_goldfields				none	disabled			Voyage,Cargo,Ground,Naval,Duel		valletta
+q_card_continent_africa_lagos_orchard_line	밭의 경계와 두 줄의 발자국	general	card_route_ground	site_catalogue_candidate_not_model	port:lagos	lagos_benin_road	lagos_benin_road	lagos		existing_route_stage:Cargo/Ground/Choice	standard_only	road_bottleneck		Cargo,Ground,Choice		lagos
+q_card_continent_chile_the_bell_that_waited	두 번째 종은 울리지 않았다	general	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	andes_route	andes_route	buenos_aires		existing_route_stage:Voyage/Ground/Choice/Duel	standard_only	altitude_pass		Voyage,Ground,Choice,Duel		valparaiso
+q_card_continent_east_asia	나가사키의 노와 돛	general	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	moat_gate_offset		Voyage,Cargo,Ground,Naval,Duel		nagasaki
+q_card_continent_east_asia_china_zheng_ledger	중국 · 바다를 두 번 그린 장부	general	card_route_ground	site_catalogue_candidate_not_model	port:amoy	amoy_harbor	amoy_harbor	amoy		existing_route_stage:Voyage/Cargo/Ground/Choice	standard_only	tidal_edge		Voyage,Cargo,Ground,Choice		shanghai
+q_card_continent_east_asia_joseon_fan	조선 · 부채에 남은 약속	general	card_route_ground	site_catalogue_candidate_not_model	port:busan	busan_waegwan	busan_waegwan	busan		existing_route_stage:Cargo/Ground/Choice	standard_only	windbreak_courtyard		Cargo,Ground,Choice		busan
+q_card_continent_east_asia_korea_crane_tide	조선 · 두루미가 시간을 세는 법	general	card_route_ground	site_catalogue_candidate_not_model	port:incheon	incheon_flats	incheon_flats	incheon		existing_route_stage:Ground/Choice	standard_only	tidal_observation		Ground,Choice		incheon
+q_card_continent_east_asia_sekigahara	세키가하라	general	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	moat_gate_offset		Voyage,Cargo,Ground,Naval,Duel		edo
+q_card_continent_europe	북해의 편대 장부	general	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	shore_baseline		Voyage,Cargo,Ground,Naval,Duel		london
+q_card_continent_europe_caesar	카이사르	general	card_route_ground	site_catalogue_candidate_not_model	port:naples	pompeii_ruins	pompeii_ruins	naples		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	ash_threshold		Voyage,Cargo,Ground,Naval,Duel		ajaccio
+q_card_continent_europe_hamelin	하멜른	general	card_route_ground	site_catalogue_candidate_not_model	port:hamburg	hamburg_speicher	hamburg_speicher	hamburg		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	warehouse_water_edge		Voyage,Cargo,Ground,Naval,Duel		copenhagen
+q_card_continent_europe_musketeers	달타냥과 삼총사	general	card_route_ground	site_catalogue_candidate_not_model	port:la_rochelle	la_rochelle_towers	la_rochelle_towers	la_rochelle		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	gate_sightline		Voyage,Cargo,Ground,Naval,Duel		london
+q_card_continent_europe_quixote	돈키호테	general	card_route_ground	site_catalogue_candidate_not_model	port:valencia	valencia_orchard	valencia_orchard	valencia		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	orchard_occlusion		Voyage,Cargo,Ground,Naval,Duel		barcelona
+q_card_continent_lost_macbeth	맥베스	general	card_route_ground	site_catalogue_candidate_not_model	port:edinburgh	edinburgh_highlands	edinburgh_highlands	edinburgh		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	altitude_pass		Voyage,Cargo,Ground,Naval,Duel		antwerp
+q_card_continent_middle_east	아덴의 바람과 돛	general	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	hillside_grove		Voyage,Cargo,Ground,Naval,Duel		aden
+q_card_continent_middle_east_bosphorus_copy	서로 다른 두 눈금	general	card_route_ground	site_catalogue_candidate_not_model	port:istanbul	istanbul_bosphorus	istanbul_bosphorus	istanbul		existing_route_stage:Cargo/Ground/Choice	standard_only	water_edge_requires_approach		Cargo,Ground,Choice		istanbul
+q_card_continent_middle_east_gilgamesh	길가메시	inactive	inactive	paused_preserve_original	port:basra	basra_marsh				none	disabled			Voyage,Cargo,Ground,Naval,Duel		goa
+q_card_continent_middle_east_persia_back_of_carpet	페르시아 · 양탄자의 뒷면	general	card_route_ground	site_catalogue_candidate_not_model	port:bandar_abbas	bandar_hormuz	bandar_hormuz	bandar_abbas		existing_route_stage:Cargo/Ground/Choice	standard_only	water_edge_requires_approach		Cargo,Ground,Choice		bandar_abbas
+q_card_continent_new_world	안데스의 돌길	general	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	mine_threshold		Voyage,Cargo,Ground,Naval,Duel		callao
+q_card_continent_new_world_amazon	아마존 동물	general	card_route_ground	site_catalogue_candidate_not_model	port:belem	belem_amazon	belem_amazon	belem		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground,Naval,Duel		praia
+q_card_continent_new_world_campeche_stela_witness	이름이 다시 흘러가는 곳	general	card_route_ground	site_catalogue_candidate_not_model	port:campeche	campeche_maya	campeche_maya	campeche		existing_route_stage:Ground/Choice/Cargo	standard_only	ruin_approach		Ground,Choice,Cargo		campeche
+q_card_continent_peru_the_nineteenth_name	열아홉 번째 이름	general	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	andes_route	andes_route	buenos_aires		existing_route_stage:Voyage/Ground/Choice/Cargo	standard_only	altitude_pass		Voyage,Ground,Choice,Cargo		callao
+q_card_continent_southeast_asia	말라카의 호송 대결	general	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground,Naval,Duel		malacca
+q_card_continent_southeast_asia_mactan	막탄 전투	inactive	inactive	paused_preserve_original	port:manila	manila_galleon				none	disabled			Voyage,Cargo,Ground,Naval,Duel		macau
+q_card_continent_southeast_asia_moluccas_clove_oath	한 뿌리의 두 약속	general	card_route_ground	site_catalogue_candidate_not_model	port:ternate	ternate_volcano	ternate_volcano	ternate		existing_route_stage:Voyage/Cargo/Ground	standard_only	volcanic_slope		Voyage,Cargo,Ground		ambon
+q_card_continent_southeast_asia_siam_barge	시암 · 쌀 세 자루의 자리	general	card_route_ground	site_catalogue_candidate_not_model	port:bangkok	bangkok_temples	bangkok_temples	bangkok		existing_route_stage:Ground/Voyage/Cargo	standard_only	courtyard_sightline		Ground,Voyage,Cargo		bangkok
+q_card_continent_southeast_asia_vietnam_hoi_an_porcelain	베트남 · 등불 아래 빈 이름	general	card_route_ground	site_catalogue_candidate_not_model	port:hoi_an	hoi_an_lanterns	hoi_an_lanterns	hoi_an		existing_route_stage:Cargo/Ground	standard_only	street_axis		Cargo,Ground		hoi_an
+q_card_goal_af_01	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_02	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_03	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_04	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_05	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_06	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_07	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_08	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_09	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_10	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	ruin_approach		Voyage,Cargo,Ground,Naval,Duel		alexandria
+q_card_goal_af_11	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_12	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_13	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_14	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_15	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_16	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_17	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_18	사바나	inactive	inactive	legacy_preserve_original	port:tunis	tunis_ruins2				none	disabled			Voyage,Cargo,Ground		alexandria
+q_card_goal_af_19	사바나	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_20	사바나	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_21	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_22	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_23	사바나	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_25	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_26	나일 하구의 석판	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:alexandria					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		alexandria
+q_card_goal_af_27	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_28	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_29	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_30	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_31	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_32	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_33	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_34	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_35	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_36	나일 하구의 석판	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_38	카데시	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	ruin_approach		Voyage,Cargo,Ground,Naval,Duel		alexandria
+q_card_goal_af_39	카데시	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_40	카데시	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_af_41	카데시	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_route_stage:Voyage/Cargo/Ground	standard_only	ruin_approach		Voyage,Cargo,Ground		alexandria
+q_card_goal_ea_01	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_02	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_03	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_04	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_05	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_06	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_07	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_08	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_09	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_11	나가사키의 노와 돛	inactive	inactive	legacy_preserve_original	port:osaka	osaka_castle				none	disabled			Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_12	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_13	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_14	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_15	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_16	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_17	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_18	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_19	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_20	나가사키의 노와 돛	inactive	inactive	legacy_preserve_original	port:osaka	osaka_castle				none	disabled			Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_21	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_22	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_23	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_24	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	moat_gate_offset		Voyage,Cargo,Ground,Naval,Duel		nagasaki
+q_card_goal_ea_25	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_26	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_27	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_28	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_29	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_30	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_31	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_32	나가사키의 노와 돛	inactive	inactive	legacy_preserve_original	port:osaka	osaka_castle				none	disabled			Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_33	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_34	나가사키의 노와 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:nagasaki					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		nagasaki
+q_card_goal_ea_35	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_36	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_ea_37	적벽대전	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_38	나가사키의 노와 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_40	적벽대전	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_41	적벽대전	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_42	적벽대전	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		nagasaki
+q_card_goal_ea_43	세키가하라	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		edo
+q_card_goal_ea_44	세키가하라	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:osaka	osaka_castle	osaka_castle	osaka		existing_route_stage:Voyage/Cargo/Ground	standard_only	moat_gate_offset		Voyage,Cargo,Ground		edo
+q_card_goal_eu_01	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_02	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_03	함대 연쇄포격	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_04	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_05	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_06	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_07	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_08	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_09	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_11	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_12	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_13	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_14	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_15	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_16	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_17	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_18	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_19	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_20	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_21	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_22	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_23	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_24	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	shore_baseline		Voyage,Cargo,Ground,Naval,Duel		london
+q_card_goal_eu_25	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_26	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_27	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_28	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_29	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_30	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_31	오를레앙 구원	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_32	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_33	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_34	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_35	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_36	오를레앙 구원	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_37	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_38	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_39	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_40	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_41	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_42	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_43	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_44	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_45	북해의 편대 장부	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:london					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		london
+q_card_goal_eu_46	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_eu_47	북해의 편대 장부	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_route_stage:Voyage/Cargo/Ground	standard_only	shore_baseline		Voyage,Cargo,Ground		london
+q_card_goal_eu_49	달타냥과 삼총사	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:la_rochelle	la_rochelle_towers	la_rochelle_towers	la_rochelle		existing_route_stage:Voyage/Cargo/Ground	standard_only	gate_sightline		Voyage,Cargo,Ground		london
+q_card_goal_eu_50	달타냥과 삼총사	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:la_rochelle	la_rochelle_towers	la_rochelle_towers	la_rochelle		existing_route_stage:Voyage/Cargo/Ground	standard_only	gate_sightline		Voyage,Cargo,Ground		london
+q_card_goal_eu_51	달타냥과 삼총사	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:la_rochelle	la_rochelle_towers	la_rochelle_towers	la_rochelle		existing_route_stage:Voyage/Cargo/Ground	standard_only	gate_sightline		Voyage,Cargo,Ground		london
+q_card_goal_eu_53	하멜른	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:hamburg	hamburg_speicher	hamburg_speicher	hamburg		existing_route_stage:Voyage/Cargo/Ground	standard_only	warehouse_water_edge		Voyage,Cargo,Ground		copenhagen
+q_card_goal_eu_54	하멜른	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:hamburg	hamburg_speicher	hamburg_speicher	hamburg		existing_route_stage:Voyage/Cargo/Ground	standard_only	warehouse_water_edge		Voyage,Cargo,Ground		copenhagen
+q_card_goal_eu_56	돈키호테	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:valencia	valencia_orchard	valencia_orchard	valencia		existing_route_stage:Voyage/Cargo/Ground	standard_only	orchard_occlusion		Voyage,Cargo,Ground		barcelona
+q_card_goal_eu_57	돈키호테	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:valencia	valencia_orchard	valencia_orchard	valencia		existing_route_stage:Voyage/Cargo/Ground	standard_only	orchard_occlusion		Voyage,Cargo,Ground		barcelona
+q_card_goal_eu_58	돈키호테	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:valencia	valencia_orchard	valencia_orchard	valencia		existing_route_stage:Voyage/Cargo/Ground	standard_only	orchard_occlusion		Voyage,Cargo,Ground		barcelona
+q_card_goal_eu_60	카이사르	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:naples	pompeii_ruins	pompeii_ruins	naples		existing_route_stage:Voyage/Cargo/Ground	standard_only	ash_threshold		Voyage,Cargo,Ground		ajaccio
+q_card_goal_lo_01	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_02	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_03	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_04	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_05	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_06	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_07	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_08	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_09	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_10	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_11	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_12	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_13	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_14	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_15	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_16	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_17	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_18	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_19	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_20	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_21	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_22	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_23	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_24	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_25	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_26	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_27	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_28	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_29	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_30	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_46	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_47	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_49	맥베스	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:edinburgh	edinburgh_highlands	edinburgh_highlands	edinburgh		existing_route_stage:Voyage/Cargo/Ground	standard_only	altitude_pass		Voyage,Cargo,Ground		antwerp
+q_card_goal_lo_50	맥베스	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:edinburgh	edinburgh_highlands	edinburgh_highlands	edinburgh		existing_route_stage:Voyage/Cargo/Ground	standard_only	altitude_pass		Voyage,Cargo,Ground		antwerp
+q_card_goal_lo_51	서유기	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_52	서유기	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_53	서유기	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_54	오디세우스의 귀환	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_55	오디세우스의 귀환	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_56	오디세우스의 귀환	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_57	오디세우스의 귀환	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_58	오디세우스의 귀환	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_59	오디세우스의 귀환	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_lo_60	맥베스	inactive	inactive	paused_preserve_original	port:antwerp					none	disabled					antwerp
+q_card_goal_me_01	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_02	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_03	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_04	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_05	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_06	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_07	아덴의 바람과 돛	inactive	inactive	legacy_preserve_original	port:aden					none	disabled			Voyage,Cargo,Naval		aden
+q_card_goal_me_08	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_09	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_11	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_12	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_13	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_14	아덴의 바람과 돛	inactive	inactive	legacy_preserve_original	port:mocha	mocha_coffee				none	disabled			Voyage,Cargo,Ground		aden
+q_card_goal_me_15	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_16	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_17	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_18	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_19	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_20	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_21	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_22	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_23	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_24	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	hillside_grove		Voyage,Cargo,Ground,Naval,Duel		aden
+q_card_goal_me_25	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_26	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_27	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_28	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_29	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_30	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_31	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_32	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_33	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_34	아덴의 바람과 돛	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:aden					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		aden
+q_card_goal_me_35	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_36	아덴의 바람과 돛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_37	길가메시	inactive	inactive	paused_preserve_original	port:goa					none	disabled					goa
+q_card_goal_me_38	길가메시	inactive	inactive	paused_preserve_original	port:goa					none	disabled					goa
+q_card_goal_me_39	길가메시	inactive	inactive	paused_preserve_original	port:goa					none	disabled					goa
+q_card_goal_me_41	살라딘과 하틴	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_42	살라딘과 하틴	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_43	우르	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_44	우르	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_me_45	우르	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:mocha	mocha_coffee	mocha_coffee	mocha		existing_route_stage:Voyage/Cargo/Ground	standard_only	hillside_grove		Voyage,Cargo,Ground		aden
+q_card_goal_nw_01	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_02	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_03	안데스의 돌길	inactive	inactive	legacy_preserve_original	port:callao					none	disabled			Voyage,Cargo,Naval		callao
+q_card_goal_nw_04	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_05	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_06	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_07	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_08	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_09	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_10	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	mine_threshold		Voyage,Cargo,Ground,Naval,Duel		callao
+q_card_goal_nw_11	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_12	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_13	안데스의 돌길	inactive	inactive	legacy_preserve_original	port:buenos_aires	potosi_trip				none	disabled			Voyage,Cargo,Ground		callao
+q_card_goal_nw_14	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_15	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_16	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_17	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_18	아마존 동물	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:belem	belem_amazon	belem_amazon	belem		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		praia
+q_card_goal_nw_19	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_20	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_21	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_22	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_23	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_25	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_26	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_27	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_28	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_29	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_30	안데스의 돌길	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:callao					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		callao
+q_card_goal_nw_31	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_32	안데스의 돌길	inactive	inactive	legacy_preserve_original	port:buenos_aires	potosi_trip				none	disabled			Voyage,Cargo,Ground		callao
+q_card_goal_nw_33	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_34	안데스의 돌길	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_35	잉카 의례	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_36	잉카 의례	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_38	아마존 동물	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:belem	belem_amazon	belem_amazon	belem		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		praia
+q_card_goal_nw_39	북미 기동	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_40	북미 기동	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_nw_41	북미 기동	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:buenos_aires	potosi_trip	potosi_trip	buenos_aires		existing_route_stage:Voyage/Cargo/Ground	standard_only	mine_threshold		Voyage,Cargo,Ground		callao
+q_card_goal_sa_01	말라카의 호송 대결	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_02	말라카의 호송 대결	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_03	말라카의 호송 대결	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_04	말라카의 호송 대결	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_05	말라카의 호송 대결	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_06	말라카의 호송 대결	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_07	말라카의 호송 대결	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_08	말라카의 호송 대결	inactive	inactive	legacy_preserve_original	port:malacca					none	disabled			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_10	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_11	말라카의 호송 대결	inactive	inactive	legacy_preserve_original	port:singapore	singapore_strait				none	disabled			Voyage,Cargo,Ground		malacca
+q_card_goal_sa_12	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_13	말라카의 호송 대결	inactive	inactive	legacy_preserve_original	port:singapore	singapore_strait				none	disabled			Voyage,Cargo,Ground		malacca
+q_card_goal_sa_14	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_15	마자파힛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_16	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_17	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_18	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_19	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_20	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_21	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_22	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground,Naval,Duel		malacca
+q_card_goal_sa_23	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_24	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_25	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_26	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_27	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground/Naval/Duel	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground,Naval,Duel		malacca
+q_card_goal_sa_28	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_29	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_30	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_31	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_32	말라카의 호송 대결	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_33	말라카의 호송 대결	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_34	박당강 전투	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_35	박당강 전투	card_centre	card_route_noground	existing_route_no_ground_no_new_requirement	port:malacca					existing_route_stage:Voyage/Cargo/Naval	standard_only			Voyage,Cargo,Naval		malacca
+q_card_goal_sa_36	박당강 전투	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_38	막탄 전투	inactive	inactive	paused_preserve_original	port:macau					none	disabled					macau
+q_card_goal_sa_39	막탄 전투	inactive	inactive	paused_preserve_original	port:macau					none	disabled					macau
+q_card_goal_sa_40	마자파힛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_card_goal_sa_41	마자파힛	card_centre	card_route_ground	site_catalogue_candidate_not_model	port:singapore	singapore_strait	singapore_strait	singapore		existing_route_stage:Voyage/Cargo/Ground	standard_only	water_edge_requires_approach		Voyage,Cargo,Ground		malacca
+q_carpet_amsterdam	동방의 융단	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:carpet	standard_only	cloth_grain_label				amsterdam
+q_ch_alchemy_acid	산과 염기	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:chem_acid_base	standard_only					
+q_ch_alchemy_battle	새 화약의 시험	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_ch_alchemy_distill	증류의 불	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:chem_distillation	standard_only					
+q_ch_alchemy_glass	투명한 유리	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:chem_glass	standard_only					
+q_ch_alchemy_oxygen	숨의 공기	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:chem_oxygen	standard_only					
+q_ch_alchemy_powder	화약을 다듬다	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:chem_gunpowder_refine	standard_only					
+q_ch_geo_cape	희망의 곶	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:geo_cape_good_hope	standard_only					
+q_ch_geo_horn	세상의 끝	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:geo_cape_horn	standard_only					
+q_ch_geo_magellan	마젤란의 물길	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:geo_straits_magellan	standard_only					
+q_ch_geo_monsoon	계절풍의 달력	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:geo_monsoon	standard_only					
+q_ch_geo_spice	향신료를 싣고	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:pepper	standard_only	seal_origin_label				amsterdam
+q_ch_geo_trade	무역풍을 타다	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:geo_trade_winds	standard_only					
+q_ch_med_anatomy	몸속의 지도	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:med_anatomy	standard_only					
+q_ch_med_inoculation	천연두를 이기다	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:med_inoculation	standard_only					
+q_ch_med_quarantine	항구의 방역	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:med_plague_quarantine	standard_only					
+q_ch_med_scurvy	괴혈병과 라임	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:med_lime_scurvy	standard_only					
+q_ch_med_surgeon	배 위의 의사	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:med_ship_surgeon	standard_only					
+q_ch_nature_anatomy	식물의 속	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:bot_plant_anatomy	standard_only					
+q_ch_nature_binomial	이름 붙이기	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:bot_binomial	standard_only					
+q_ch_nature_explore	먼 나라의 식물	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_ch_nature_herbarium	식물 표본집	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:bot_herbarium	standard_only					
+q_ch_nature_systema	자연의 체계	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:bot_systema_naturae	standard_only					
+q_ch_nav_chrono	흔들리지 않는 시계	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:nav_chronometer	standard_only					
+q_ch_nav_compass	나침반의 방향	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:nav_compass_rose	standard_only					
+q_ch_nav_cross	별의 높이를 재다	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:nav_cross_staff	standard_only					
+q_ch_nav_longitude	경도를 풀어라	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:nav_longitude_problem	standard_only					
+q_ch_nav_mercator	굽은 땅을 평평하게	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:nav_mercator	standard_only					
+q_ch_nav_pirates	길목을 지켜라	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_ch_nav_staff	해를 등지고	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:nav_backstaff	standard_only					
+q_ch_phi_contract	사회 계약	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phi_social_contract	standard_only					
+q_ch_phi_light	계몽의 빛	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phi_enlightenment	standard_only					
+q_ch_phi_method	실험하는 이성	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phi_scientific_method	standard_only					
+q_ch_phi_reason	생각하는 이성	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phi_rationalism	standard_only					
+q_ch_phi_skeptic	의심하는 법	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phi_skepticism	standard_only					
+q_ch_ship_arsenal	조선소 건물	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:arch_arsenal	standard_only					
+q_ch_ship_copper	구리를 입힌 배	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ship_copper_sheathing	standard_only					
+q_ch_ship_crane	항만 크레인	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:arch_harbor_crane	standard_only					
+q_ch_ship_dock	건선거	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ship_dry_dock	standard_only					
+q_ch_ship_fluyt	플루트선	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ship_fluyt_design	standard_only					
+q_ch_ship_lateen	삼각돛	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ship_lateen	standard_only					
+q_ch_sky_comet	혜성의 정체	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ast_comet	standard_only					
+q_ch_sky_halley	76년의 약속	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ast_halley_prediction	standard_only					
+q_ch_sky_jupiter	목성의 달	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ast_jupiter_moons	standard_only					
+q_ch_sky_observer	옛 관측자의 기록	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ast_old_observer	standard_only					
+q_ch_sky_polaris	북극성	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ast_polaris	standard_only					
+q_ch_steam_boyle	공기의 탄성	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phy_boyle_law	standard_only					
+q_ch_steam_coal	화력의 연료	general	trade_delivery	fixed_port_no_outdoor_site	port:rouen					server_delivery:coal	standard_only	sealed_source_label				rouen
+q_ch_steam_engine	증기가 바다로	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phy_newcomen_engine	standard_only					
+q_ch_steam_engine_ship	스스로 가는 배	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ship_steam_engine	standard_only					
+q_ch_steam_gravity	떨어지는 사과	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phy_gravity	standard_only					
+q_ch_steam_papin	솥 안의 증기	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phy_papin_digester	standard_only					
+q_ch_steam_pendulum	흔들리는 추	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phy_pendulum	standard_only					
+q_chr_10	연대기 수집가	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_any	역사의 증인	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_architecture	무너지고 다시 선 도시	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_astronomy	하늘의 사건을 기록하다	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_commerce	시장이 뒤집힌 날	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_draft	첫 논문 초안	general	publish_archive	existing_rules_no_outdoor_site						existing_chron_draft	standard_only					
+q_chr_geography	새 바다가 열린 날	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_history	전쟁과 정치의 현장	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_medicine	역병과 치료의 현장	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_navigation	항해술이 바뀐 순간	general	publish_archive	existing_rules_no_outdoor_site						existing_chronicle	standard_only					
+q_chr_paper	학회지에 이름을	general	publish_archive	existing_rules_no_outdoor_site						existing_chron_paper	standard_only					
+q_cinnamon_venice	실론의 계피	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:cinnamon	standard_only	seal_origin_label				venice
+q_cloves_london	향신료 섬의 정향	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:cloves	standard_only	seal_origin_label				london
+q_coal_run	석탄 수송	general	trade_delivery	fixed_port_no_outdoor_site	port:rouen					server_delivery:coal	standard_only	sealed_source_label				rouen
+q_cochineal_venice	붉은 가루	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:cochineal	standard_only	closed_material_label				venice
+q_cocoa_seville	신대륙의 음료	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:cocoa	standard_only	bag_tally_label				seville
+q_cod_bergen	대구 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:bergen					server_delivery:fish	standard_only	crate_count_label				bergen
+q_coffee_stockholm	북쪽의 커피	general	trade_delivery	fixed_port_no_outdoor_site	port:stockholm					server_delivery:coffee	standard_only	bag_tally_label				stockholm
+q_collector	수집가	independent_discovery	discover_separate	existing_codex_only						known_discovered_card_count	separate_codex_only					
+q_collector_2	대수집가	independent_discovery	discover_separate	existing_codex_only						known_discovered_card_count	separate_codex_only					
+q_collector_3	백과의 주인	independent_discovery	discover_separate	existing_codex_only						known_discovered_card_count	separate_codex_only					
+q_copper_amsterdam	일본의 구리	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:copper	standard_only	metal_weight_mark				amsterdam
+q_coral_venice	붉은 보석	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:coral	standard_only	verified_market_origin_label				venice
+q_cotton_rouen	가벼운 천	general	trade_delivery	fixed_port_no_outdoor_site	port:rouen					server_delivery:cotton	standard_only	cloth_grain_label				rouen
+q_darwin_cloth	다윈 옷감 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:darwin					server_delivery:cloth	standard_only	cloth_grain_label				darwin
+q_darwin_iron	다윈 철 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:darwin					server_delivery:iron	standard_only	metal_weight_mark				darwin
+q_dates_hamburg	사막의 단맛	general	trade_delivery	fixed_port_no_outdoor_site	port:hamburg					server_delivery:dates	standard_only	crate_count_label				hamburg
+q_east_asia_tour	동아시아 대순항	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_ebony_london	검은 목재	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:ebony	standard_only	wood_end_label				london
+q_era_2	대항해의 문	general	institution_change	existing_rules_no_outdoor_site						existing_era	durable_actual_world_fact_only_not_generic					
+q_era_3	과학 혁명의 증인	general	institution_change	existing_rules_no_outdoor_site						existing_era	durable_actual_world_fact_only_not_generic					
+q_era_4	계몽의 빛	general	institution_change	existing_rules_no_outdoor_site						existing_era	durable_actual_world_fact_only_not_generic					
+q_era_5	증기의 새벽	general	institution_change	existing_rules_no_outdoor_site						existing_era	durable_actual_world_fact_only_not_generic					
+q_feathers_venice	귀부인의 깃털	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:feathers	standard_only	material_tag_not_live_spawn				venice
+q_field_americas_1	아메리카 · 헤시피의 바다거북	general	field_inquiry	site_catalogue_candidate_not_model	port:recife	recife_reef	recife_reef	recife		existing_discover_card:am_turtle_green	standard_only	water_edge_requires_approach			discovery:americas	recife
+q_field_americas_2	아메리카 · 카카오 해안	general	field_inquiry	site_catalogue_candidate_not_model	port:la_guaira	laguaira_coast	laguaira_coast	la_guaira		existing_discover_card:am_cacao_pod	standard_only	surf_terraces			discovery:americas	la_guaira
+q_field_americas_3	아메리카 · 마야의 석비	general	field_inquiry	site_catalogue_candidate_not_model	port:campeche	campeche_maya	campeche_maya	campeche		existing_discover_card:am_maya_stela	standard_only	ruin_approach			discovery:americas	campeche
+q_field_americas_4	아메리카 · 아마존 하구	general	field_inquiry	site_catalogue_candidate_not_model	port:belem	belem_amazon	belem_amazon	belem		existing_discover_card:geo_amazon_mouth	standard_only	water_edge_requires_approach			discovery:americas	belem
+q_field_americas_5	아메리카 · 안데스 횡단	general	field_inquiry	site_catalogue_candidate_not_model	port:buenos_aires	andes_route	andes_route	buenos_aires		existing_discover_card:geo_andes	standard_only	altitude_pass			discovery:americas	buenos_aires
+q_field_baltic_1	발트·스칸디나비아 · 호박이 흘러온 곳	general	field_inquiry	site_catalogue_candidate_not_model	port:copenhagen	copenhagen_shore	copenhagen_shore	copenhagen		existing_discover_card:min_amber	standard_only	shore_baseline			discovery:baltic	copenhagen
+q_field_baltic_2	발트·스칸디나비아 · 바이킹의 뱃머리	general	field_inquiry	site_catalogue_candidate_not_model	port:bergen	viking_harbor	viking_harbor	bergen		existing_discover_card:relic_viking_ship	standard_only	working_waterfront			discovery:baltic	bergen
+q_field_baltic_3	발트·스칸디나비아 · 철의 가격표	general	field_inquiry	registered_model_candidate_not_placement	port:stockholm	stockholm_mine	stockholm_mine	stockholm	70698288022304	existing_discover_card:min_swedish_iron	standard_only	mine_threshold			discovery:baltic	stockholm
+q_field_baltic_4	발트·스칸디나비아 · 북쪽 밤의 별	general	field_inquiry	site_catalogue_candidate_not_model	port:copenhagen	auto_astronomy_copenhagen_low	auto_astronomy_copenhagen_low	copenhagen		existing_discover_card:ast_orion	standard_only	authored_geometry_required			discovery:baltic	copenhagen
+q_field_baltic_5	발트·스칸디나비아 · 붉은 광산의 증거	general	field_inquiry	registered_model_candidate_not_placement	port:stockholm	falun_mine	falun_mine	stockholm	124957052666134	existing_discover_card:min_falun_copper	standard_only	mine_threshold			discovery:baltic	stockholm
+q_field_botany	약초 도감	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Botany	standard_only					
+q_field_east_africa_1	동아프리카·희망봉 · 몸바사 산호초	general	field_inquiry	site_catalogue_candidate_not_model	port:mombasa	mombasa_reef	mombasa_reef	mombasa		existing_discover_card:zoo_sea_snake	standard_only	water_edge_requires_approach			discovery:east_africa	mombasa
+q_field_east_africa_2	동아프리카·희망봉 · 스톤 타운의 골목	general	field_inquiry	site_catalogue_candidate_not_model	port:zanzibar	zanzibar_stone	zanzibar_stone	zanzibar		existing_discover_card:site_zanzibar_stone	standard_only	street_axis			discovery:east_africa	zanzibar
+q_field_east_africa_3	동아프리카·희망봉 · 킬와의 조각 문	general	field_inquiry	site_catalogue_candidate_not_model	port:kilwa	kilwa_ruins	kilwa_ruins	kilwa		existing_discover_card:relic_swahili_door	standard_only	ruin_approach			discovery:east_africa	kilwa
+q_field_east_africa_4	동아프리카·희망봉 · 테이블 산의 꽃	general	field_inquiry	site_catalogue_candidate_not_model	port:cape_town	cape_table_mountain	cape_table_mountain	cape_town		existing_discover_card:bot_protea	standard_only	plateau_edge			discovery:east_africa	cape_town
+q_field_east_africa_5	동아프리카·희망봉 · 희망봉 측량	general	field_inquiry	site_catalogue_candidate_not_model	port:cape_town	cape_good_hope	cape_good_hope	cape_town		existing_discover_card:geo_cape_good_hope	standard_only	fog_and_lee			discovery:east_africa	cape_town
+q_field_east_asia_1	동아시아 · 서해 갯벌의 두루미	general	field_inquiry	site_catalogue_candidate_not_model	port:incheon	incheon_flats	incheon_flats	incheon		existing_discover_card:zoo_crane	standard_only	tidal_observation			discovery:east_asia	incheon
+q_field_east_asia_2	동아시아 · 광저우의 차밭	general	field_inquiry	site_catalogue_candidate_not_model	port:canton	canton_tea	canton_tea	canton		existing_discover_card:bot_tea_plant	standard_only	terrace_slope			discovery:east_asia	canton
+q_field_east_asia_3	동아시아 · 데지마의 항해 기록	general	field_inquiry	site_catalogue_candidate_not_model	port:nagasaki	nagasaki_dejima	nagasaki_dejima	nagasaki		existing_discover_card:site_dejima	standard_only	causeway_turn			discovery:east_asia	nagasaki
+q_field_east_asia_4	동아시아 · 후지 산의 지형	general	field_inquiry	site_catalogue_candidate_not_model	port:edo	edo_fuji	edo_fuji	edo		existing_discover_card:geo_fuji	standard_only	distant_ridge_sightline			discovery:east_asia	edo
+q_field_east_asia_5	동아시아 · 동아시아 태풍 관측	general	field_inquiry	exact_original_not_proved_outdoor	port:macau	typhoon_sea	typhoon_sea	macau		existing_discover_card:geo_typhoon	standard_only	water_edge_requires_approach			discovery:east_asia	macau
+q_field_geo	바다의 지도	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Geography	standard_only					
+q_field_lost	지도의 빈 곳을 찾아서	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Lost	standard_only					
+q_field_mystery	풀리지 않는 이야기	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Mystery	standard_only					
+q_field_myth	전설을 쫓아서	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Myth	standard_only					
+q_field_north_sea_1	북해·브리튼 · 포스 만의 증언	general	field_inquiry	site_catalogue_candidate_not_model	port:edinburgh	edinburgh_coast	edinburgh_coast	edinburgh		existing_discover_card:zoo_seal	standard_only	rocky_tide_edge			discovery:north_sea	edinburgh
+q_field_north_sea_2	북해·브리튼 · 솔즈베리의 돌	general	field_inquiry	registered_model_candidate_not_placement	port:london	salisbury_plain	salisbury_plain	london	126821543337991	existing_discover_card:site_stonehenge	standard_only	open_plain_alignment			discovery:north_sea	london
+q_field_north_sea_3	북해·브리튼 · 조수의 계산	general	field_inquiry	site_catalogue_candidate_not_model	port:london	auto_geography_london_low	auto_geography_london_low	london		existing_discover_card:geo_tides	standard_only	authored_geometry_required			discovery:north_sea	london
+q_field_north_sea_4	북해·브리튼 · 방벽 뒤의 이름	general	field_inquiry	site_catalogue_candidate_not_model	port:edinburgh	hadrian_hills	hadrian_hills	edinburgh		existing_discover_card:site_hadrian_wall	standard_only	wall_and_slope			discovery:north_sea	edinburgh
+q_field_north_sea_5	북해·브리튼 · 바다를 재는 도구	general	field_inquiry	site_catalogue_candidate_not_model	port:london	auto_relic_london_low	auto_relic_london_low	london		existing_discover_card:relic_sextant	standard_only	authored_geometry_required			discovery:north_sea	london
+q_field_pacific_1	태평양·오세아니아 · 호주 해안의 캥거루	general	field_inquiry	site_catalogue_candidate_not_model	port:sydney	pac_survey_00	pac_survey_00	sydney		existing_discover_card:pac_kangaroo	standard_only	authored_geometry_required			discovery:pacific	sydney
+q_field_pacific_2	태평양·오세아니아 · 파푸아의 타로	general	field_inquiry	site_catalogue_candidate_not_model	port:port_moresby	pac_survey_05	pac_survey_05	port_moresby		existing_discover_card:pac_taro	standard_only	authored_geometry_required			discovery:pacific	port_moresby
+q_field_pacific_3	태평양·오세아니아 · 피지의 꽃	general	field_inquiry	site_catalogue_candidate_not_model	port:suva	pac_survey_06	pac_survey_06	suva		existing_discover_card:pac_hibiscus	standard_only	authored_geometry_required			discovery:pacific	suva
+q_field_pacific_4	태평양·오세아니아 · 북부 바다의 고래	general	field_inquiry	site_catalogue_candidate_not_model	port:darwin	pac_survey_03	pac_survey_03	darwin		existing_discover_card:pac_humpback	standard_only	authored_geometry_required			discovery:pacific	darwin
+q_field_pacific_5	태평양·오세아니아 · 카우리 숲 원정	general	field_inquiry	site_catalogue_candidate_not_model	port:auckland	pac_survey_04	pac_survey_04	auckland		existing_discover_card:pac_kauri_tree	standard_only	authored_geometry_required			discovery:pacific	auckland
+q_field_red_sea_1	홍해·북아프리카 · 절벽의 홍학	general	field_inquiry	site_catalogue_candidate_not_model	port:oran	oran_cliffs	oran_cliffs	oran		existing_discover_card:zoo_flamingo	standard_only	ledge_sightline			discovery:red_sea	oran
+q_field_red_sea_2	홍해·북아프리카 · 카르타고 항구의 동전	general	field_inquiry	site_catalogue_candidate_not_model	port:tunis	tunis_ruins2	tunis_ruins2	tunis		existing_discover_card:relic_carthage_coin	standard_only	ruin_approach			discovery:red_sea	tunis
+q_field_red_sea_3	홍해·북아프리카 · 홍해의 물길	general	field_inquiry	site_catalogue_candidate_not_model	port:aden	aden_crater	aden_crater	aden		existing_discover_card:geo_red_sea	standard_only	basin_runoff			discovery:red_sea	aden
+q_field_red_sea_4	홍해·북아프리카 · 산호초의 거인	general	field_inquiry	site_catalogue_candidate_not_model	port:jeddah	jeddah_reef	jeddah_reef	jeddah		existing_discover_card:zoo_whale_shark	standard_only	water_edge_requires_approach			discovery:red_sea	jeddah
+q_field_red_sea_5	홍해·북아프리카 · 페르세폴리스 원정	general	field_inquiry	site_catalogue_candidate_not_model	port:muscat	muscat_persepolis	muscat_persepolis	muscat		existing_discover_card:site_persepolis	standard_only	inland_route_staging			discovery:red_sea	muscat
+q_field_site	유적 순례	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Site	standard_only					
+q_field_south_asia_1	남아시아·실론 · 코친의 어망	general	field_inquiry	site_catalogue_candidate_not_model	port:cochin	cochin_nets	cochin_nets	cochin		existing_discover_card:site_cochin_nets	standard_only	working_waterfront			discovery:south_asia	cochin
+q_field_south_asia_2	남아시아·실론 · 말라바르의 후추	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	calicut_pepper	calicut_pepper	calicut		existing_discover_card:bot_pepper_vine	standard_only	terrace_drain			discovery:south_asia	calicut
+q_field_south_asia_3	남아시아·실론 · 해안 사원의 청동상	general	field_inquiry	site_catalogue_candidate_not_model	port:madras	madras_temple	madras_temple	madras		existing_discover_card:relic_brahma_statue	standard_only	salt_wind_sightline			discovery:south_asia	madras
+q_field_south_asia_4	남아시아·실론 · 실론의 푸른 보석	general	field_inquiry	site_catalogue_candidate_not_model	port:colombo	colombo_gems	colombo_gems	colombo		existing_discover_card:min_sapphire	standard_only	mine_threshold			discovery:south_asia	colombo
+q_field_south_asia_5	남아시아·실론 · 아그라의 코끼리	general	field_inquiry	site_catalogue_candidate_not_model	port:surat	surat_agra	surat_agra	surat		existing_discover_card:zoo_indian_elephant	standard_only	inland_route_staging			discovery:south_asia	surat
+q_field_southeast_asia_1	동남아시아 · 마닐라의 성벽	general	field_inquiry	site_catalogue_candidate_not_model	port:manila	manila_walls	manila_walls	manila		existing_discover_card:site_manila_intramuros	standard_only	wall_gate_offset			discovery:southeast_asia	manila
+q_field_southeast_asia_2	동남아시아 · 호이안의 칠기	general	field_inquiry	site_catalogue_candidate_not_model	port:hoi_an	hoi_an_lanterns	hoi_an_lanterns	hoi_an		existing_discover_card:relic_lacquer_box	standard_only	street_axis			discovery:southeast_asia	hoi_an
+q_field_southeast_asia_3	동남아시아 · 양곤의 파고다	general	field_inquiry	site_catalogue_candidate_not_model	port:rangoon	rangoon_shwedagon	rangoon_shwedagon	rangoon		existing_discover_card:site_shwedagon	standard_only	sacred_courtyard			discovery:southeast_asia	rangoon
+q_field_southeast_asia_4	동남아시아 · 반다의 육두구	general	field_inquiry	site_catalogue_candidate_not_model	port:banda	banda_nutmeg	banda_nutmeg	banda		existing_discover_card:bot_nutmeg_tree	standard_only	grove_layers			discovery:southeast_asia	banda
+q_field_southeast_asia_5	동남아시아 · 코모도 섬 탐사	general	field_inquiry	site_catalogue_candidate_not_model	port:makassar	komodo_island	komodo_island	makassar		existing_discover_card:zoo_komodo	standard_only	wildlife_distance			discovery:southeast_asia	makassar
+q_field_west_africa_1	서아프리카 · 세네갈의 마른 바람	general	field_inquiry	site_catalogue_candidate_not_model	port:saint_louis	saint_louis_river	saint_louis_river	saint_louis		existing_discover_card:geo_harmattan	standard_only	river_fork_baseline			discovery:west_africa	saint_louis
+q_field_west_africa_2	서아프리카 · 비사고스 뿌리 숲	general	field_inquiry	site_catalogue_candidate_not_model	port:bissau	bissau_mangrove	bissau_mangrove	bissau		existing_discover_card:bot_mangrove	standard_only	root_and_water			discovery:west_africa	bissau
+q_field_west_africa_3	서아프리카 · 고레 섬의 기억	general	field_inquiry	site_catalogue_candidate_not_model	port:dakar	goree_island	goree_island	dakar		existing_discover_card:site_goree	standard_only	high_low_coast			discovery:west_africa	dakar
+q_field_west_africa_4	서아프리카 · 엘미나 요새 조사	general	field_inquiry	site_catalogue_candidate_not_model	port:elmina	elmina_castle	elmina_castle	elmina		existing_discover_card:site_elmina_castle	standard_only	walled_rescue			discovery:west_africa	elmina
+q_field_west_africa_5	서아프리카 · 베닌 내륙 길	general	field_inquiry	site_catalogue_candidate_not_model	port:lagos	lagos_benin_road	lagos_benin_road	lagos		existing_discover_card:zoo_elephant	standard_only	road_bottleneck			discovery:west_africa	lagos
+q_field_zoology	북해의 동물들	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Zoology	standard_only					
+q_first_discovery	첫 발견	independent_discovery	discover_separate	existing_codex_only						known_discovered_card_count	separate_codex_only				discovery:q_first_discovery	
+q_first_trade	첫 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:wool	standard_only	cloth_grain_label				amsterdam
+q_furs_petersburg	북쪽의 모피	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:fur	standard_only	material_tag_not_live_spawn				venice
+q_gems_istanbul	궁정의 보석	general	trade_delivery	fixed_port_no_outdoor_site	port:istanbul					server_delivery:gems	standard_only	small_facet_label				istanbul
+q_gibraltar_cloth	지브롤터 옷감 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:gibraltar					server_delivery:cloth	standard_only	cloth_grain_label				gibraltar
+q_gibraltar_iron	지브롤터 철 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:gibraltar					server_delivery:iron	standard_only	metal_weight_mark				gibraltar
+q_ginseng_venice	신비한 뿌리	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:ginseng	standard_only	bag_tally_label				venice
+q_gold_london	황금 해안의 금	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:gold	standard_only	metal_weight_mark				london
+q_grand_tour	북해 순회	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_grand_tour_2	유럽 일주	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_grand_tour_3	북·서유럽 완전 일주	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_guano_hamburg	밭의 비료	general	trade_delivery	fixed_port_no_outdoor_site	port:hamburg					server_delivery:guano	standard_only	material_tag_not_live_spawn				hamburg
+q_gum_amsterdam	아라비아 고무	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:gum_arabic	standard_only	closed_material_label				amsterdam
+q_hist_1	역사의 목격자	general	history_witness	existing_rules_no_outdoor_site						existing_history	standard_only					
+q_hist_2	시대의 증인	general	history_witness	existing_rules_no_outdoor_site						existing_history	standard_only					
+q_hist_3	연대기에 이름을	general	history_witness	existing_rules_no_outdoor_site						existing_history	standard_only					
+q_hist_4	시대를 건넌 선장	general	history_witness	existing_rules_no_outdoor_site						existing_history	standard_only					
+q_incense_seville	성당의 향	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:incense	standard_only	seal_origin_label				seville
+q_indian_tour	인도양 대순항	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_indigo_rouen	푸른 염료	general	trade_delivery	fixed_port_no_outdoor_site	port:rouen					server_delivery:indigo	standard_only	closed_material_label				rouen
+q_ivory_amsterdam	하얀 금	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:ivory	standard_only	material_tag_not_live_spawn				amsterdam
+q_jade_istanbul	푸른 돌	general	trade_delivery	fixed_port_no_outdoor_site	port:istanbul					server_delivery:jade	standard_only	small_facet_label				istanbul
+q_join_h_japan	젖지 않는 표본함	general	trade_delivery	fixed_port_no_outdoor_site	port:nagasaki					server_delivery:lacquer	standard_only	shop_mark_label				nagasaki
+q_join_h_malabar	자루의 농가 표식	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	calicut_pepper	calicut_pepper	calicut		existing_discover_card:bot_pepper_vine	standard_only	terrace_drain				calicut
+q_join_h_new_spain	은 상자 안쪽의 이름	general	trade_delivery	fixed_port_no_outdoor_site	port:veracruz					server_delivery:silver	standard_only	metal_weight_mark				veracruz
+q_join_h_ottoman	기울어진 저울 고치기	general	trade_delivery	fixed_port_no_outdoor_site	port:istanbul					server_delivery:iron	standard_only	metal_weight_mark				istanbul
+q_join_h_portugal	지워진 항차 한 줄	general	field_inquiry	site_catalogue_candidate_not_model	port:lisbon	auto_relic_lisbon_low	auto_relic_lisbon_low	lisbon		existing_discover_card:relic_ship_log	standard_only	authored_geometry_required				lisbon
+q_join_h_swahili	한 바람의 두 이름	general	field_inquiry	site_catalogue_candidate_not_model	port:zanzibar	zanzibar_mangrove	zanzibar_mangrove	zanzibar		existing_discover_card:geo_monsoon	standard_only	root_and_water				zanzibar
+q_kauri_london	거대한 돛대감	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:kauri	standard_only	wood_end_label				london
+q_kn_all	계몽의 시대	general	research_methods	existing_rules_no_outdoor_site						existing_understand	standard_only					
+q_kn_art	거장의 공방	general	research_methods	existing_rules_no_outdoor_site						existing_understand	standard_only					
+q_kn_astro	별을 읽는 항해사	general	research_methods	existing_rules_no_outdoor_site						existing_understand	standard_only					
+q_kn_chem	연금술에서 화학으로	general	research_methods	existing_rules_no_outdoor_site						existing_understand	standard_only					
+q_kn_dye	쪽빛의 비밀	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:chem_indigo	standard_only					
+q_kn_expo	박람회의 수상자	general	institution_change	existing_rules_no_outdoor_site						existing_expo	durable_actual_world_fact_only_not_generic					
+q_kn_first	첫 보고	general	research_methods	existing_rules_no_outdoor_site						existing_understand	standard_only					
+q_kn_halley	하늘의 약속	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:ast_halley_prediction	standard_only					
+q_kn_joint	학자와 나란히	general	institution_change	existing_rules_no_outdoor_site						existing_joint	durable_actual_world_fact_only_not_generic					
+q_kn_landmark	도시의 얼굴	general	institution_change	existing_rules_no_outdoor_site						existing_landmark	durable_actual_world_fact_only_not_generic					
+q_kn_launch	신제품 출시	general	institution_change	existing_rules_no_outdoor_site						existing_launch	durable_actual_world_fact_only_not_generic					
+q_kn_masterpiece	걸작이 완성되기까지	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:art_masterpiece	standard_only					
+q_kn_physics	법칙을 찾는 사람	general	research_methods	existing_rules_no_outdoor_site						existing_understand	standard_only					
+q_kn_porttech	항구의 기술을 키워라	general	institution_change	existing_rules_no_outdoor_site						existing_port_tech	durable_actual_world_fact_only_not_generic					
+q_kn_present	학회 연단에 서다	general	institution_change	existing_rules_no_outdoor_site						existing_present	durable_actual_world_fact_only_not_generic					
+q_kn_steam	증기의 이치	general	research_methods	existing_rules_no_outdoor_site						existing_understand_card:phy_newcomen_engine	standard_only					
+q_lacquer_london	윤나는 상자	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:lacquer	standard_only	shop_mark_label				london
+q_leather_amsterdam	질긴 가죽	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:leather	standard_only	material_tag_not_live_spawn				amsterdam
+q_linen_antwerp	플랑드르 리넨	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:linen	standard_only	cloth_grain_label				london
+q_linen_seville	돛과 셔츠	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:linen	standard_only	cloth_grain_label				seville
+q_logwood_amsterdam	염료 목재 상회	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:logwood	standard_only	wood_end_label				amsterdam
+q_logwood_amsterdam2	염료 목재 수출	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:logwood	standard_only	wood_end_label				amsterdam
+q_logwood_antwerp	보라색 염료	general	trade_delivery	fixed_port_no_outdoor_site	port:antwerp					server_delivery:logwood	standard_only	wood_end_label				antwerp
+q_logwood_oslo	북쪽의 염료	general	trade_delivery	fixed_port_no_outdoor_site	port:oslo					server_delivery:logwood	standard_only	wood_end_label				oslo
+q_lost_chart_house	재 아래 집의 서재	general	boss_room	boss_room_code_present_visual_unverified	port:naples	pompeii_ruins	pompeii_ruins	naples		authoritative_boss_stage_and_exhibit:pompeii_ash_archive:boss_g16	opt_in_major_boss_space_existing_code_higher_requirements	ash_threshold	reuse_existing_30_draft			naples
+q_mahogany_london	붉은 목재	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:mahogany	standard_only	wood_end_label				london
+q_maize_lisbon	신대륙의 곡식	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:maize	standard_only	crate_count_label				lisbon
+q_marble_london	하얀 돌	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:marble	standard_only	matte_block_label				london
+q_med_tour	지중해 대순항	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_mediterranean	지중해 순항	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_naturalist	박물학자	independent_discovery	discover_separate	existing_codex_only						known_discovered_card_count	separate_codex_only					
+q_nitrate_london	화약의 재료	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:nitrate	standard_only	closed_material_label				london
+q_nutmeg_amsterdam	귀한 씨앗	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:nutmeg	standard_only	seal_origin_label				amsterdam
+q_olive_london	지중해의 기름	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:olive_oil	standard_only	closed_vessel_label				london
+q_order_1	순찰의 첫걸음	general	civic_authority	existing_rules_no_outdoor_site						existing_order_patrol	standard_only					
+q_order_2	항구의 파수꾼	general	civic_authority	existing_rules_no_outdoor_site						existing_order_patrol	standard_only					
+q_order_3	바다의 치안관	general	civic_authority	existing_rules_no_outdoor_site						existing_order_patrol	standard_only					
+q_pacific_tour	태평양 대순항	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_palmoil_hamburg	기름의 길	general	trade_delivery	fixed_port_no_outdoor_site	port:hamburg					server_delivery:palm_oil	standard_only	closed_vessel_label				hamburg
+q_pearlshell_venice	무지갯빛 자개	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:pearl_shell	standard_only	verified_market_origin_label				venice
+q_people_1	백과의 첫 쪽	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_2	세계의 이름들	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_3	살아 있는 역사책	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_4	인류의 초상	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_explorer	바다 너머의 이름들	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_letters	펜과 악보의 시대	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_merchant	돈이 흐르는 길	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_pirate	깃발 아래의 사람들	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_ruler	왕관과 항구	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_people_science	별과 지도를 그린 사람들	general	people_context	existing_rules_no_outdoor_site						existing_people	standard_only					
+q_pepper_goa	후추 항로	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:pepper	standard_only	seal_origin_label				amsterdam
+q_pepper_hamburg	검은 황금	general	trade_delivery	fixed_port_no_outdoor_site	port:hamburg					server_delivery:pepper	standard_only	seal_origin_label				hamburg
+q_person_1	낯선 얼굴들	general	people_context	existing_rules_no_outdoor_site						existing_people_talk	standard_only					
+q_person_2	믿을 만한 벗	general	people_context	existing_rules_no_outdoor_site						existing_people_talk	standard_only					
+q_person_3	연구를 돕는 손	general	institution_change	existing_rules_no_outdoor_site						existing_present	durable_actual_world_fact_only_not_generic					
+q_person_4	지식의 후원자	general	research_methods	existing_rules_no_outdoor_site						existing_understand	standard_only					
+q_pirate_hunt	사략선 사냥	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_porcelain_amsterdam	청화 자기	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:porcelain	standard_only	shop_mark_label				amsterdam
+q_porcelain_hamburg	도자기 주문	general	trade_delivery	fixed_port_no_outdoor_site	port:hamburg					server_delivery:porcelain	standard_only	shop_mark_label				hamburg
+q_raisins_bergen	북쪽의 건포도	general	trade_delivery	fixed_port_no_outdoor_site	port:bergen					server_delivery:raisins	standard_only	crate_count_label				bergen
+q_rg_americas_1	아메리카 · 황금이 아닌 도시 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:havana					server_delivery:cloth	standard_only	cloth_grain_label				havana
+q_rg_americas_2	아메리카 · 황금이 아닌 도시 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Mineral	standard_only					
+q_rg_americas_3	아메리카 · 황금이 아닌 도시 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_americas_4	아메리카 · 황금이 아닌 도시 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:portobelo					server_delivery:iron	standard_only	metal_weight_mark				portobelo
+q_rg_americas_5	아메리카 · 황금이 아닌 도시 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_americas_6	아메리카 · 황금이 아닌 도시 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_atlantic_europe_1	대서양 연안 · 물에 잠긴 종소리 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:iron	standard_only	metal_weight_mark				lisbon
+q_rg_atlantic_europe_2	대서양 연안 · 물에 잠긴 종소리 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Zoology	standard_only					
+q_rg_atlantic_europe_3	대서양 연안 · 물에 잠긴 종소리 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_atlantic_europe_4	대서양 연안 · 물에 잠긴 종소리 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:wool	standard_only	cloth_grain_label				seville
+q_rg_atlantic_europe_5	대서양 연안 · 물에 잠긴 종소리 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_atlantic_europe_6	대서양 연안 · 물에 잠긴 종소리 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_east_africa_1	동아프리카 · 바람이 지운 날짜 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:kilwa					server_delivery:cloth	standard_only	cloth_grain_label				kilwa
+q_rg_east_africa_2	동아프리카 · 바람이 지운 날짜 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Geography	standard_only					
+q_rg_east_africa_3	동아프리카 · 바람이 지운 날짜 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_east_africa_4	동아프리카 · 바람이 지운 날짜 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:zanzibar					server_delivery:glass	standard_only	shop_mark_label				zanzibar
+q_rg_east_africa_5	동아프리카 · 바람이 지운 날짜 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_east_africa_6	동아프리카 · 바람이 지운 날짜 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_east_asia_1	동아시아 · 은 장부의 빈 도장 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:canton					server_delivery:silver	standard_only	metal_weight_mark				canton
+q_rg_east_asia_2	동아시아 · 은 장부의 빈 도장 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Art	standard_only					
+q_rg_east_asia_3	동아시아 · 은 장부의 빈 도장 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_east_asia_4	동아시아 · 은 장부의 빈 도장 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:osaka					server_delivery:silk	standard_only	cloth_grain_label				osaka
+q_rg_east_asia_5	동아시아 · 은 장부의 빈 도장 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_east_asia_6	동아시아 · 은 장부의 빈 도장 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_mediterranean_1	지중해 · 불에 남은 도면 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:iron	standard_only	metal_weight_mark				venice
+q_rg_mediterranean_2	지중해 · 불에 남은 도면 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Architecture	standard_only					
+q_rg_mediterranean_3	지중해 · 불에 남은 도면 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_mediterranean_4	지중해 · 불에 남은 도면 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:istanbul					server_delivery:glass	standard_only	shop_mark_label				istanbul
+q_rg_mediterranean_5	지중해 · 불에 남은 도면 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_mediterranean_6	지중해 · 불에 남은 도면 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_north_sea_1	북해 · 거꾸로 그린 방벽 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:wool	standard_only	cloth_grain_label				amsterdam
+q_rg_north_sea_2	북해 · 거꾸로 그린 방벽 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Physics	standard_only					
+q_rg_north_sea_3	북해 · 거꾸로 그린 방벽 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_north_sea_4	북해 · 거꾸로 그린 방벽 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:hamburg					server_delivery:porcelain	standard_only	shop_mark_label				hamburg
+q_rg_north_sea_5	북해 · 거꾸로 그린 방벽 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_north_sea_6	북해 · 거꾸로 그린 방벽 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_red_sea_1	홍해와 북아프리카 · 등대지기의 빈 목록 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:alexandria					server_delivery:glass	standard_only	shop_mark_label				alexandria
+q_rg_red_sea_2	홍해와 북아프리카 · 등대지기의 빈 목록 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Language	standard_only					
+q_rg_red_sea_3	홍해와 북아프리카 · 등대지기의 빈 목록 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_red_sea_4	홍해와 북아프리카 · 등대지기의 빈 목록 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:aden					server_delivery:rice	standard_only	crate_count_label				aden
+q_rg_red_sea_5	홍해와 북아프리카 · 등대지기의 빈 목록 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_red_sea_6	홍해와 북아프리카 · 등대지기의 빈 목록 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_south_asia_1	남아시아 · 녹슬지 않는 약속 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:calicut					server_delivery:cloth	standard_only	cloth_grain_label				calicut
+q_rg_south_asia_2	남아시아 · 녹슬지 않는 약속 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Medicine	standard_only					
+q_rg_south_asia_3	남아시아 · 녹슬지 않는 약속 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_south_asia_4	남아시아 · 녹슬지 않는 약속 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:goa					server_delivery:iron	standard_only	metal_weight_mark				goa
+q_rg_south_asia_5	남아시아 · 녹슬지 않는 약속 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_south_asia_6	남아시아 · 녹슬지 않는 약속 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_southeast_asia_1	동남아시아 · 해협의 세 번째 지도 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:malacca					server_delivery:porcelain	standard_only	shop_mark_label				malacca
+q_rg_southeast_asia_2	동남아시아 · 해협의 세 번째 지도 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Botany	standard_only					
+q_rg_southeast_asia_3	동남아시아 · 해협의 세 번째 지도 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_southeast_asia_4	동남아시아 · 해협의 세 번째 지도 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:banda					server_delivery:rice	standard_only	crate_count_label				banda
+q_rg_southeast_asia_5	동남아시아 · 해협의 세 번째 지도 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_southeast_asia_6	동남아시아 · 해협의 세 번째 지도 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rg_west_africa_1	서아프리카 · 지워진 이름의 장부 — 첫 짐	general	trade_delivery	fixed_port_no_outdoor_site	port:elmina					server_delivery:cloth	standard_only	cloth_grain_label				elmina
+q_rg_west_africa_2	서아프리카 · 지워진 이름의 장부 — 지식	general	discipline_records	existing_rules_no_outdoor_site						authoritative_discovered_discipline:Relic	standard_only					
+q_rg_west_africa_3	서아프리카 · 지워진 이름의 장부 — 파도	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_rg_west_africa_4	서아프리카 · 지워진 이름의 장부 — 큰 장	general	trade_delivery	fixed_port_no_outdoor_site	port:ouidah					server_delivery:wine	standard_only	cask_tally_label				ouidah
+q_rg_west_africa_5	서아프리카 · 지워진 이름의 장부 — 기록	general	discipline_records	existing_rules_no_outdoor_site						existing_discover	standard_only					
+q_rg_west_africa_6	서아프리카 · 지워진 이름의 장부 — 유산	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_rice_lisbon	인도의 쌀	general	trade_delivery	fixed_port_no_outdoor_site	port:lisbon					server_delivery:rice	standard_only	crate_count_label				lisbon
+q_royal_sound_survey	봉인된 외레순 측량	general	court_survey	existing_sea_survey_with_unbound_shore_candidate	port:copenhagen	copenhagen_sound	copenhagen_shore	copenhagen		field_return_and_court_report	standard_only	shore_baseline	reuse_existing_30_draft			copenhagen
+q_rum_edinburgh	카리브의 술	general	trade_delivery	fixed_port_no_outdoor_site	port:edinburgh					server_delivery:rum	standard_only	cask_tally_label				edinburgh
+q_saffron_london	황금빛 향	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:saffron	standard_only	seal_origin_label				london
+q_salt_lubeck	소금 길	general	trade_delivery	fixed_port_no_outdoor_site	port:lubeck					server_delivery:salt	standard_only	matte_block_label				lubeck
+q_sandal_canton	섬의 향나무	general	trade_delivery	fixed_port_no_outdoor_site	port:canton					server_delivery:sandalwood_hi	standard_only	wood_end_label				canton
+q_sandalwood_seville	향기나는 나무	general	trade_delivery	fixed_port_no_outdoor_site	port:seville					server_delivery:sandalwood	standard_only	wood_end_label				seville
+q_sao_tome_cloth	상투메 옷감 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:sao_tome					server_delivery:cloth	standard_only	cloth_grain_label				sao_tome
+q_sao_tome_iron	상투메 철 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:sao_tome					server_delivery:iron	standard_only	metal_weight_mark				sao_tome
+q_scholar_circle	학자들의 모임	independent_discovery	discover_separate	existing_codex_only						known_discovered_card_count	separate_codex_only					
+q_sea_wolf	바다의 늑대	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_sea_wolf_2	북해의 지배자	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_sea_wolf_3	전설의 제독	general	naval_win	existing_rules_no_outdoor_site						existing_win	standard_only					
+q_sealskin_canton	광저우의 모피	general	trade_delivery	fixed_port_no_outdoor_site	port:canton					server_delivery:sealskin	standard_only	material_tag_not_live_spawn				canton
+q_side_calicut_drain_1	뿌리까지 젖은 덩굴	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	calicut_pepper	calicut_pepper	calicut		existing_discover_card:bot_pepper_vine	standard_only	terrace_drain	reuse_existing_30_draft		discovery:local_calicut_drain	calicut
+q_side_calicut_drain_2	같은 비를 맞은 두 밭	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	calicut_vasco	calicut_vasco	calicut		existing_discover_card:geo_monsoon	standard_only	runoff_comparison	reuse_existing_30_draft		discovery:local_calicut_drain	calicut
+q_side_calicut_drain_3	베지 않고 남겨 둔 나무	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	calicut_pepper	calicut_pepper	calicut		existing_discover_card:bot_coconut	standard_only	terrace_drain	reuse_existing_30_draft		discovery:local_calicut_drain	calicut
+q_side_dejima_interpreter_1	인수표의 낯선 이름	general	field_inquiry	site_catalogue_candidate_not_model	port:nagasaki	nagasaki_dejima	nagasaki_dejima	nagasaki		existing_discover_card:site_dejima	standard_only	causeway_turn	reuse_existing_30_draft		discovery:local_dejima_interpreter	nagasaki
+q_side_dejima_interpreter_2	구리 위의 반쪽 표식	general	field_inquiry	site_catalogue_candidate_not_model	port:nagasaki	nagasaki_dejima	nagasaki_dejima	nagasaki		existing_discover_card:min_copper_ingot	standard_only	causeway_turn	reuse_existing_30_draft		discovery:local_dejima_interpreter	nagasaki
+q_side_dejima_interpreter_3	판이 아니라 종이에	general	field_inquiry	site_catalogue_candidate_not_model	port:nagasaki	nagasaki_dejima	nagasaki_dejima	nagasaki		existing_discover_card:relic_woodblock	standard_only	causeway_turn	reuse_existing_30_draft		discovery:local_dejima_interpreter	nagasaki
+q_side_japan_1	뒤집힌 이름	general	field_inquiry	site_catalogue_candidate_not_model	port:nagasaki	nagasaki_dejima	nagasaki_dejima	nagasaki		existing_discover_card:relic_woodblock	standard_only	causeway_turn			discovery:local_japan	nagasaki
+q_side_japan_2	은빛 아닌 표본	general	field_inquiry	site_catalogue_candidate_not_model	port:nagasaki	silver_mine	silver_mine	nagasaki		existing_discover_card:min_silver_ore	standard_only	mine_threshold			discovery:local_japan	nagasaki
+q_side_japan_3	두 마을의 글자	general	field_inquiry	site_catalogue_candidate_not_model	port:nagasaki	silver_mine	silver_mine	nagasaki		existing_discover_card:min_copper_ingot	standard_only	mine_threshold			discovery:local_japan	nagasaki
+q_side_korea_1	부채가 가리킨 쪽	general	field_inquiry	site_catalogue_candidate_not_model	port:busan	busan_waegwan	busan_waegwan	busan		existing_discover_card:relic_fan	standard_only	windbreak_courtyard	reuse_existing_30_draft		discovery:local_korea	busan
+q_side_korea_2	두루미가 기다린 때	general	field_inquiry	site_catalogue_candidate_not_model	port:incheon	incheon_flats	incheon_flats	incheon		existing_discover_card:zoo_crane	standard_only	tidal_observation	reuse_existing_30_draft		discovery:local_korea	incheon
+q_side_korea_3	마지막 부채살	general	field_inquiry	site_catalogue_candidate_not_model	port:incheon	incheon_flats	incheon_flats	incheon		existing_discover_card:zoo_cormorant	standard_only	tidal_observation	reuse_existing_30_draft		discovery:local_korea	incheon
+q_side_malabar_1	돌을 사는 상인	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	survey_25	survey_25	calicut		existing_discover_card:min_agate	standard_only	authored_geometry_required			discovery:local_malabar	calicut
+q_side_malabar_2	그늘에 놓인 저울	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	calicut_pepper	calicut_pepper	calicut		existing_discover_card:bot_banyan	standard_only	terrace_drain			discovery:local_malabar	calicut
+q_side_malabar_3	후추보다 무거운 것	general	field_inquiry	site_catalogue_candidate_not_model	port:calicut	calicut_pepper	calicut_pepper	calicut		existing_discover_card:bot_pepper_vine	standard_only	terrace_drain			discovery:local_malabar	calicut
+q_side_new_spain_1	아래로 떨어지지 않는 소리	general	field_inquiry	site_catalogue_candidate_not_model	port:veracruz	survey_am_c	survey_am_c	veracruz		existing_discover_card:am_limestone_cenote	standard_only	authored_geometry_required			discovery:local_new_spain	veracruz
+q_side_new_spain_2	돌의 달력	general	field_inquiry	site_catalogue_candidate_not_model	port:veracruz	veracruz_road	veracruz_road	veracruz		existing_discover_card:am_aztec_calendar	standard_only	shadow_and_gradient	reuse_existing_30_draft		discovery:local_new_spain	veracruz
+q_side_new_spain_3	돌이 기억한 방향	general	field_inquiry	site_catalogue_candidate_not_model	port:veracruz	veracruz_road	veracruz_road	veracruz		existing_discover_card:am_obsidian_aztec	standard_only	shadow_and_gradient	reuse_existing_30_draft		discovery:local_new_spain	veracruz
+q_side_swahili_1	정향 냄새 나는 문	general	field_inquiry	site_catalogue_candidate_not_model	port:zanzibar	zanzibar_spice	zanzibar_spice	zanzibar		existing_discover_card:relic_swahili_door	standard_only	grove_layers			discovery:local_swahili	zanzibar
+q_side_swahili_2	첫 손님의 정향	general	field_inquiry	site_catalogue_candidate_not_model	port:zanzibar	zanzibar_stone	zanzibar_stone	zanzibar		existing_discover_card:bot_clove_tree	standard_only	street_axis			discovery:local_swahili	zanzibar
+q_side_swahili_3	물가에 비치는 사람	general	field_inquiry	site_catalogue_candidate_not_model	port:zanzibar	zanzibar_mangrove	zanzibar_mangrove	zanzibar		existing_discover_card:bot_mangrove	standard_only	root_and_water			discovery:local_swahili	zanzibar
+q_silk_istanbul	동방 비단	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:silk	standard_only	cloth_grain_label				amsterdam
+q_silk_road	비단 교역	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:silk	standard_only	cloth_grain_label				london
+q_silk_venice	비단길 끝	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:silk	standard_only	cloth_grain_label				venice
+q_spices	향신료 주문	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:spice	standard_only	seal_origin_label				london
+q_st_helena_cloth	세인트헬레나 옷감 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:st_helena					server_delivery:cloth	standard_only	cloth_grain_label				st_helena
+q_st_helena_iron	세인트헬레나 철 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:st_helena					server_delivery:iron	standard_only	metal_weight_mark				st_helena
+q_st_johns_cloth	세인트존스 옷감 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:st_johns					server_delivery:cloth	standard_only	cloth_grain_label				st_johns
+q_st_johns_iron	세인트존스 철 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:st_johns					server_delivery:iron	standard_only	metal_weight_mark				st_johns
+q_steam_dawn	증기의 새벽	general	research_methods	existing_rules_no_outdoor_site						authoritative_research:steam_pump	standard_only					
+q_steam_ship	첫 증기선	general	research_methods	existing_rules_no_outdoor_site						authoritative_research:steam_paddle	standard_only					
+q_stock_1	첫 주주	general	trade_receipt	existing_rules_no_outdoor_site						existing_stock	standard_only					
+q_stock_2	배당의 맛	general	trade_receipt	existing_rules_no_outdoor_site						existing_dividend	standard_only					
+q_stock_3	큰손	general	trade_receipt	existing_rules_no_outdoor_site						existing_stock	standard_only					
+q_story_arsenal	도장을 찍기 전에	general	field_inquiry	site_catalogue_candidate_not_model	port:venice	venice_arsenal	venice_arsenal	venice		existing_discover_card:relic_arsenal	standard_only	interior_unsurveyed			discovery:q_story_arsenal	venice
+q_story_banks	안개 속의 귀항	general	field_inquiry	exact_original_not_proved_outdoor	port:st_johns	stjohns_banks	stjohns_banks	st_johns		existing_discover_card:geo_newfoundland_banks	standard_only	water_edge_requires_approach			discovery:q_story_banks	st_johns
+q_story_stars	별이 가려진 밤	general	field_inquiry	exact_original_not_proved_outdoor	port:auckland	auckland_star_wayfinding	auckland_star_wayfinding	auckland		existing_discover_card:nav_star_compass	standard_only	interior_unsurveyed			discovery:pacific	auckland
+q_story_ternate	같은 자루, 다른 섬	general	field_inquiry	site_catalogue_candidate_not_model	port:ternate	ternate_volcano	ternate_volcano	ternate		existing_discover_card:geo_spice_islands	standard_only	volcanic_slope			discovery:q_story_ternate	ternate
+q_sugar_cadiz	신대륙의 설탕	general	trade_delivery	fixed_port_no_outdoor_site	port:amsterdam					server_delivery:sugar	standard_only	crate_count_label				amsterdam
+q_sugar_london2	달콤한 부	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:sugar	standard_only	crate_count_label				london
+q_suva_cloth	수바 옷감 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:suva					server_delivery:cloth	standard_only	cloth_grain_label				suva
+q_suva_iron	수바 철 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:suva					server_delivery:iron	standard_only	metal_weight_mark				suva
+q_tahiti_cloth	파페에테 옷감 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:tahiti					server_delivery:cloth	standard_only	cloth_grain_label				tahiti
+q_tahiti_iron	파페에테 철 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:tahiti					server_delivery:iron	standard_only	metal_weight_mark				tahiti
+q_talk_1	이야기 한 자락	general	people_context	existing_rules_no_outdoor_site						existing_people_talk	standard_only					
+q_talk_2	객석의 단골	general	people_context	existing_rules_no_outdoor_site						existing_people_talk	standard_only					
+q_talk_3	살아 있는 구술사	general	people_context	existing_rules_no_outdoor_site						existing_people_talk	standard_only					
+q_tea_london	동방의 잎	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:tea	standard_only	bag_tally_label				london
+q_timber_edinburgh	목재 수송	general	trade_delivery	fixed_port_no_outdoor_site	port:edinburgh					server_delivery:timber	standard_only	wood_end_label				edinburgh
+q_tin_venice	주석 수출	general	trade_delivery	fixed_port_no_outdoor_site	port:venice					server_delivery:tin	standard_only	metal_weight_mark				venice
+q_vanilla_rouen	신대륙의 향	general	trade_delivery	fixed_port_no_outdoor_site	port:rouen					server_delivery:vanilla	standard_only	seal_origin_label				rouen
+q_war_europe	지중해의 방패	general	fleet_region	site_catalogue_candidate_not_model	region:europe		ragusa_walls	ragusa		existing_fleet_clear_in:europe	common_only_until_actual_major_outcome	stepped_gate	reuse_existing_30_draft			
+q_war_far_east	해협의 질서	general	fleet_region	site_catalogue_candidate_not_model	region:far_east		malacca_fort	malacca		existing_fleet_clear_in:far_east	common_only_until_actual_major_outcome	gate_ramps	reuse_existing_30_draft			
+q_war_indian	바람을 훔친 배	general	fleet_region	site_catalogue_candidate_not_model	region:indian		calicut_pepper	calicut		existing_fleet_clear_in:indian	common_only_until_actual_major_outcome	terrace_drain	reuse_existing_30_draft			
+q_war_new_world	카리브의 파수꾼	general	fleet_region	site_catalogue_candidate_not_model	region:new_world		havana_orchard	havana		existing_fleet_clear_in:new_world	common_only_until_actual_major_outcome	orchard_occlusion	reuse_existing_30_draft			
+q_war_pacific	먼바다의 제독	general	fleet_region	bounded_scope_no_outdoor_site	region:pacific					existing_fleet_clear_in:pacific	common_only_until_actual_major_outcome		reuse_existing_30_draft			
+q_war_w_africa	대서양 항로 감시	general	fleet_region	site_catalogue_candidate_not_model	region:w_africa		elmina_castle	elmina		existing_fleet_clear_in:w_africa	common_only_until_actual_major_outcome	walled_rescue	reuse_existing_30_draft			
+q_west_africa_tour	서아프리카 순항	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_whale_lamps	고래기름 납품	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:whale_oil	standard_only	closed_vessel_label				london
+q_willow_field	강변의 버드나무	general	field_inquiry	site_catalogue_candidate_not_model	port:antwerp	antwerp_willow_river	antwerp_willow_river	antwerp		existing_discover_card:bot_willow	standard_only	bank_saturation	reuse_existing_30_draft		discovery:willow	antwerp
+q_willow_medicine	약방의 의학 검증	general	field_inquiry	registered_model_candidate_not_placement	port:antwerp	antwerp_apothecary	antwerp_monastery_herbs	antwerp	127637708977982	existing_discover_card:med_willow_bark	standard_only	garden_drain	reuse_existing_30_draft		discovery:willow	antwerp
+q_willow_notes	수도원 약초원 기록	general	field_inquiry	registered_model_candidate_not_placement	port:antwerp	antwerp_monastery_herbs	antwerp_monastery_herbs	antwerp	127637708977982	existing_discover_card:bot_willow_notes	standard_only	garden_drain	reuse_existing_30_draft		discovery:willow	antwerp
+q_wine_london	포도주 주문	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:wine	standard_only	cask_tally_label				london
+q_wine_porto	항해용 포도주	general	trade_delivery	fixed_port_no_outdoor_site	port:london					server_delivery:wine	standard_only	cask_tally_label				london
+q_world_tour	유럽의 모든 항구	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+q_world_tour2	세계일주	general	journey_arrival	existing_rules_no_outdoor_site						existing_visit	standard_only					
+sc_china_1	만들고 기록하는 사람	general	discipline_records	bounded_scope_no_outdoor_site	nation:china					existing_discover	standard_only					
+sc_china_2	북이 가리키는 곳	general	research_methods	bounded_scope_no_outdoor_site	nation:china					existing_understand	standard_only					
+sc_china_3	신을 모욕하지 않는 발표	general	institution_change	bounded_scope_no_outdoor_site	nation:china					existing_present	durable_actual_world_fact_only_not_generic					
+sc_england_1	바람에 그려 넣은 선	general	discipline_records	bounded_scope_no_outdoor_site	nation:england					existing_discover	standard_only					
+sc_england_2	틀려도 적는 용기	general	research_methods	bounded_scope_no_outdoor_site	nation:england					existing_understand	standard_only					
+sc_england_3	연단에 서는 이름 없는 아이	general	institution_change	bounded_scope_no_outdoor_site	nation:england					existing_present	durable_actual_world_fact_only_not_generic					
+sc_france_1	파리 천문대의 시계	general	discipline_records	bounded_scope_no_outdoor_site	nation:france					existing_discover	standard_only					
+sc_france_2	먹의 나이	general	research_methods	bounded_scope_no_outdoor_site	nation:france					existing_understand	standard_only					
+sc_france_3	진실을 발표하는 시종	general	institution_change	bounded_scope_no_outdoor_site	nation:france					existing_present	durable_actual_world_fact_only_not_generic					
+sc_japan_1	산가지로 푸는 세계	general	discipline_records	bounded_scope_no_outdoor_site	nation:japan					existing_discover	standard_only					
+sc_japan_2	틀려도 한 번 더	general	research_methods	bounded_scope_no_outdoor_site	nation:japan					existing_understand	standard_only					
+sc_japan_3	이름을 붙인 점	general	institution_change	bounded_scope_no_outdoor_site	nation:japan					existing_present	durable_actual_world_fact_only_not_generic					
+sc_korea_1	곁에 앉은 의원	general	discipline_records	bounded_scope_no_outdoor_site	nation:korea					existing_discover	standard_only					
+sc_korea_2	한을 푸는 약	general	research_methods	bounded_scope_no_outdoor_site	nation:korea					existing_understand	standard_only					
+sc_korea_3	누구나 읽는 책	general	institution_change	bounded_scope_no_outdoor_site	nation:korea					existing_present	durable_actual_world_fact_only_not_generic					
+sc_malabar_1	코친의 약초 의원	general	discipline_records	bounded_scope_no_outdoor_site	nation:malabar					existing_discover	standard_only					
+sc_malabar_2	종과 약초의 이치	general	research_methods	bounded_scope_no_outdoor_site	nation:malabar					existing_understand	standard_only					
+sc_malabar_3	먼저 우는 종의 이름	general	institution_change	bounded_scope_no_outdoor_site	nation:malabar					existing_present	durable_actual_world_fact_only_not_generic					
+sc_netherlands_1	흔들리는 추와 장부	general	discipline_records	bounded_scope_no_outdoor_site	nation:netherlands					existing_discover	standard_only					
+sc_netherlands_2	주사위 놀음의 진지함	general	research_methods	bounded_scope_no_outdoor_site	nation:netherlands					existing_understand	standard_only					
+sc_netherlands_3	틀릴 만큼 정직한 발표	general	institution_change	bounded_scope_no_outdoor_site	nation:netherlands					existing_present	durable_actual_world_fact_only_not_generic					
+sc_new_spain_1	두 세계의 학자	general	discipline_records	bounded_scope_no_outdoor_site	nation:new_spain					existing_discover	standard_only					
+sc_new_spain_2	두려움에 붙인 이름	general	research_methods	bounded_scope_no_outdoor_site	nation:new_spain					existing_understand	standard_only					
+sc_new_spain_3	두 이름의 발표	general	institution_change	bounded_scope_no_outdoor_site	nation:new_spain					existing_present	durable_actual_world_fact_only_not_generic					
+sc_ottoman_1	붓을 든 서기	general	discipline_records	bounded_scope_no_outdoor_site	nation:ottoman					existing_discover	standard_only					
+sc_ottoman_2	틀린 줄을 적는 법	general	research_methods	bounded_scope_no_outdoor_site	nation:ottoman					existing_understand	standard_only					
+sc_ottoman_3	우물의 이름으로	general	institution_change	bounded_scope_no_outdoor_site	nation:ottoman					existing_present	durable_actual_world_fact_only_not_generic					
+sc_portugal_1	항정선이라는 곡선	general	discipline_records	bounded_scope_no_outdoor_site	nation:portugal					existing_discover	standard_only					
+sc_portugal_2	그리움의 수학	general	research_methods	bounded_scope_no_outdoor_site	nation:portugal					existing_understand	standard_only					
+sc_portugal_3	아버지의 이름으로	general	institution_change	bounded_scope_no_outdoor_site	nation:portugal					existing_present	durable_actual_world_fact_only_not_generic					
+sc_spain_1	신대륙을 본 신부	general	discipline_records	bounded_scope_no_outdoor_site	nation:spain					existing_discover	standard_only					
+sc_spain_2	가난한 손의 이름	general	research_methods	bounded_scope_no_outdoor_site	nation:spain					existing_understand	standard_only					
+sc_spain_3	은화의 뒷면	general	institution_change	bounded_scope_no_outdoor_site	nation:spain					existing_present	durable_actual_world_fact_only_not_generic					
+sc_swahili_1	항해 시를 기록한 사람	general	discipline_records	bounded_scope_no_outdoor_site	nation:swahili					existing_discover	standard_only					
+sc_swahili_2	두 노래가 만나는 곳	general	research_methods	bounded_scope_no_outdoor_site	nation:swahili					existing_understand	standard_only					
+sc_swahili_3	할머니의 소절을 연단에	general	institution_change	bounded_scope_no_outdoor_site	nation:swahili					existing_present	durable_actual_world_fact_only_not_generic					
