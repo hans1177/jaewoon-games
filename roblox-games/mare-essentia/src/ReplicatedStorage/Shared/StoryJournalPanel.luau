@@ -467,6 +467,44 @@ function P.using(rt)
 				txt(mounted,"FirstBasicFisheryReceipt","첫 조업 기록 · 보급품 +"..tostring(firstCatch),14,false,PALE,
 					UDim2.fromOffset(9,51),UDim2.new(1,-18,0,22))
 			end
+			-- [지금 이야기 2026-12-23 오너 "내 저널에서 정리된 진행사항 확인 필요"] 빚 튜토리얼·나라 서막의 현재 위치를 맨 위에 한눈에.
+			local dr=view.drama
+			if type(dr)=="table" then
+				local line1,line2
+				if not dr.paid then
+					local done,total,marks=0,0,{}
+					local nextText
+					for _,st in dr.stages or {} do
+						total+=1
+						if st.done then done+=1;table.insert(marks,"✔"..st.text)
+						elseif not nextText then nextText=st.text;table.insert(marks,"▶"..st.text) end
+					end
+					line1=string.format("📜 지금 이야기 · 빚 튜토리얼 %d/%d · 금화 빚 %d · %s",done,total,dr.debt or 0,
+						if (dr.daysLeft or 0)<0 then "기한 지남(집 압류)" else "남은 날 "..tostring(dr.daysLeft or 0).."일")
+					line2=if nextText then "다음 할 일 ▶ "..nextText.."   ·   "..(if done==total then "이제 처음 떠난 항구에서 빚을 갚자" else "끝낸 일 "..done.."개")
+						else "모든 단계 완료 ▶ 처음 떠난 항구로 돌아가 빚을 갚자"
+				else
+					local cur
+					for _,q in (view.quests and view.quests.active) or {} do
+						if type(q.id)=="string" and string.match(q.id,"^pr_") then cur=q;break end
+					end
+					if not cur then
+						for _,q in (view.quests and view.quests.available) or {} do
+							if type(q.id)=="string" and string.match(q.id,"^pr_") then cur=q;break end
+						end
+					end
+					local chapter=cur and tonumber(string.match(cur.id,"_(%d)$"))
+					line1="📜 지금 이야기 · 빚을 갚았다"..(if dr.late then "(늦게)" else "").." · 붉은 닻 단서 "..tostring(dr.clues or 0).."개"
+					line2=if cur then string.format("서막 %s장 ▶ %s",tostring(chapter or "?"),tostring(cur.name or cur.id)) else "나라 서막을 모두 마쳤다. 스승을 찾는 진짜 항해가 시작된다"
+				end
+				local card=block(mounted,"StoryNowCard",UDim2.fromOffset(6,51+receiptHeight),UDim2.new(1,-12,0,44),Color3.fromRGB(70,34,26))
+				border(card,GOLD)
+				for _,x in {txt(card,"StoryNowLine1",line1,14,true,GOLD,UDim2.fromOffset(10,3),UDim2.new(1,-20,0,20)),
+					txt(card,"StoryNowLine2",line2,13,false,INK,UDim2.fromOffset(10,22),UDim2.new(1,-20,0,19))} do
+					x.TextWrapped,x.TextTruncate=false,Enum.TextTruncate.AtEnd
+				end
+				receiptHeight+=48
+			end
 
 			if not row then
 				shownDetail=nil

@@ -116,6 +116,8 @@ return function(D, S)
 			local dr = state.stats.drama
 			view.drama = { debt = dr.debt, deadlineDay = dr.deadlineDay, daysLeft = if dr.deadlineDay then dr.deadlineDay - (state.day or 0) else nil,
 				paid = dr.paid == true, failed = dr.failed == true, choice = dr.choice, clues = dr.clues or 0, creditorPort = dr.creditorPort }
+			if type(dr.pendingEvents) == "table" and dr.pendingEvents[1] then view.drama.event = dr.pendingEvents[1] end
+			view.drama.nationId = state.nationId
 			if D.OpeningDrama and D.OpeningDrama.STAGES and D.LifeLog then
 				local cooked = type(state.tavernKitchen) == "table" and (tonumber(state.tavernKitchen.xp) or 0) >= 1
 				local life = function(kind) return D.LifeLog.count(state.stats, kind) end

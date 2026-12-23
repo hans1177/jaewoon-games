@@ -172,6 +172,97 @@ function D.forNation(nationId: string?): any
 	return D.Nations[nationId or ""] or D.Nations.portugal
 end
 
+-- [빚 30일 사건 2026-12-23 오너 "다양한 사건 전개 및 효과 음향+시각적 디테일, 초반 스토리 몰입"]
+-- 빚 기간 중 날짜가 되면 찾아오는 장면. {creditor} {rival} {keeper} {mentor} {keepsake} {ship} 는 나라별 인물로 바뀐다.
+D.EVENTS = {
+	{ id = "threat", day = 3, fx = "knock", speaker = "{creditor}의 심부름꾼", role = "빚 독촉",
+		text = "문을 세 번 두드리는 소리. 장부를 든 사내가 문틀에 기대 웃는다.\n\n\"{creditor} 나리가 안부를 묻습니다. 남은 날을 세고 계신다더군요. 담보 목록도 다시 확인하라 하셨소.\"", button = "문을 닫는다" },
+	{ id = "undercut", day = 7, fx = "coin", speaker = "{rival}", role = "라이벌",
+		text = "교역소에서 낯익은 목소리. {rival}이(가) 네가 사려던 물건을 웃돈을 얹어 통째로 사 간다.\n\n\"빚쟁이에게 쫓기는 사람이 장사를 한다고? 이 항구 상인들은 이제 내 쪽이야.\"\n\n(다른 항구로 가면 아직 기회가 있다)", button = "다른 항구를 찾는다" },
+	{ id = "letter", day = 12, fx = "letter", speaker = "{keeper}", role = "편지", clue = 1,
+		text = "낡은 봉투에 {keeper}의 글씨.\n\n\"부두 사람들이 이상한 말을 해. {ship}가 불타기 전날 밤, 붉은 닻 깃발을 단 작은 배가 옆에 붙어 있었대. 그리고 {mentor}이(가) {keepsake}의 나머지 반을 품에 넣는 걸 본 사람이 있어. 살아 있을지도 몰라.\"\n\n(단서 +1)", button = "편지를 품에 넣는다" },
+	{ id = "storm", day = 18, fx = "storm", speaker = "이야기", role = "폭풍 징조",
+		text = "하늘이 낮게 깔리고 바람이 바뀐다. 번개가 칠 때마다 수평선에 배 한 척이 보였다 사라진다. 돛대 끝의 깃발은 붉은 닻이다.\n\n선원 하나가 중얼거린다. \"저 배가 나타난 날엔 꼭 누군가 바다에서 사라졌소.\"", button = "돛을 단단히 묶는다" },
+	{ id = "ultimatum", day = 25, fx = "ultimatum", speaker = "{creditor}", role = "최후통첩",
+		text = "붉은 밀랍으로 봉한 편지. \"남은 날은 닷새. 약정 채무를 갚지 못하면 집 문에 압류 딱지가 붙을 것이오. 마지막 경고요.\"\n\n종이 끝에 희미하게 붉은 닻 모양 얼룩이 번져 있다.", button = "남은 날을 센다" },
+}
+-- [감정선·장르 다양화 2026-12-23 오너 "호러 코믹 스릴 반전 역사 다양하게"] 날짜 칸마다 여러 장면 중 나라별로 하나가 고정 선택된다.
+D.VARIANTS = {
+	{ slot = 5, list = {
+		{ id = "parrot", fx = "coin", speaker = "{keeper}", role = "부두의 소동 (코믹)",
+			text = "{keeper}이(가) 데려온 앵무새가 부두에서 큰 소리로 외친다. \"{creditor} 나리 빚 갚아라! 빚 갚아라!\"\n\n지나가던 {creditor}의 하인이 얼굴이 시뻘개져 도망친다. 부두 사람들이 배를 잡고 웃는다. 잠시나마 숨통이 트인다.", button = "같이 웃는다" },
+		{ id = "cat_thief", fx = "coin", speaker = "이야기", role = "배 위의 도둑 (코믹)",
+			text = "갑판에서 말린 생선이 하나씩 사라진다. 범인을 잡겠다고 밤새 지켰더니, 뚱뚱한 배고양이가 생선을 물고 돛대 위에서 너를 내려다본다.\n\n선원들이 고양이에게 '1등 항해사'라는 이름을 붙였다.", button = "고양이를 선원으로 받는다" },
+	} },
+	{ slot = 10, list = {
+		{ id = "ghost_bell", fx = "storm", speaker = "이야기", role = "밤바다의 종 (호러)",
+			text = "자정. 바람 한 점 없는데 바다 저편에서 종이 울린다. 물 위에 불타는 배의 그림자가 비친다. {ship}… 그 배다.\n\n불길 속 갑판에 누군가 서서 이쪽을 향해 손을 든다. 눈을 깜빡이자 아무것도 없다. 뱃전에 젖은 발자국만 남아 있다.", button = "등불을 켠다" },
+		{ id = "drowned_voice", fx = "knock", speaker = "이야기", role = "선창 아래 (호러)",
+			text = "창고 바닥 아래에서 손톱으로 긁는 소리가 난다. 판자를 들어 올리자 젖은 밧줄 끝에 붉은 닻이 새겨진 쇳조각이 매달려 있다.\n\n누군가 아주 오래전부터 여기 숨겨 두었다. 아니면… 바다가 돌려보낸 걸까.", button = "쇳조각을 챙긴다" },
+	} },
+	{ slot = 15, list = {
+		{ id = "dagger_note", fx = "knock", speaker = "이야기", role = "경고 (스릴)",
+			text = "숙소 문에 단검 하나가 꽂혀 있다. 칼끝에 꿰인 쪽지. \"붉은 닻을 캐지 마라. {mentor}처럼 되고 싶지 않다면.\"\n\n복도 끝에서 누군가 급히 계단을 내려가는 발소리가 들린다.", button = "단검을 뽑는다" },
+		{ id = "tailed", fx = "knock", speaker = "이야기", role = "미행 (스릴)",
+			text = "시장 골목마다 같은 얼굴이 보인다. 검은 외투, 소매 끝의 붉은 실. 걸음을 빨리하자 그도 빨라진다.\n\n모퉁이를 돌아 숨을 죽인다. 그가 지나가며 중얼거린다. \"선장 놈은 아직 몰라. 반쪽은 우리가 먼저 찾는다.\"", button = "숨을 고른다" },
+	} },
+	{ slot = 20, list = {
+		{ id = "rival_gift", fx = "letter", speaker = "이야기", role = "뜻밖의 손 (반전)", clue = 1,
+			text = "선실 문 앞에 이름 없는 꾸러미. 금화 몇 닢과 쪽지. \"붉은 닻 상회 장부는 {creditor}의 금고에 있다.\"\n\n글씨체를 어디서 봤다. {rival}의 필체다. 왜 적이 나를 돕지?\n\n(단서 +1)", button = "쪽지를 태운다" },
+		{ id = "creditor_debt", fx = "letter", speaker = "이야기", role = "장부의 뒷면 (반전)", clue = 1,
+			text = "주운 장부 한 장. {creditor}의 이름 옆에 더 큰 숫자가 적혀 있다. 그 역시 붉은 닻에 빚을 지고 있었다.\n\n쫓는 자도 쫓기고 있다.\n\n(단서 +1)", button = "장부를 숨긴다" },
+	} },
+	{ slot = 22, list = {
+		{ id = "history_news", fx = "letter", speaker = "항구 소식", role = "1517년 세상 (역사)",
+			text = "{news}\n\n선원들이 웅성거린다. 세상이 움직이는 소리다. 큰 바람이 불 때는 작은 배도 길을 찾을 수 있다.", button = "소식을 적어 둔다" },
+	} },
+}
+-- 나라마다 실제 1517년 무렵 소식
+D.News = {
+	england = "헨리 8세가 새 군함을 늘리고 있다는 소식. 메리 로즈호 같은 큰 배가 템스를 오간다.",
+	netherlands = "합스부르크의 카를 대공이 플리싱언 항에서 에스파냐 왕위를 이으러 떠났다고 한다.",
+	france = "프랑수아 1세가 이탈리아에서 늙은 화가 레오나르도 다 빈치를 앙부아즈로 모셔 왔다는 소문.",
+	portugal = "마누엘 1세의 사절단이 명나라 광저우로 떠났다. 처음으로 중국 황제에게 닿으려 한다.",
+	spain = "젊은 카를로스 1세가 처음으로 에스파냐 땅을 밟았다. 궁정이 술렁인다.",
+	venice = "긴 전쟁 끝에 베네치아가 베로나를 되찾았다. 리알토 상인들의 얼굴이 밝다.",
+	sweden = "섭정 스텐 스투레와 덴마크 왕 크리스티안 2세가 또 맞서고 있다. 바다가 곧 전쟁터가 될지 모른다.",
+	denmark = "크리스티안 2세가 스웨덴 원정을 준비한다는 소식. 해협의 배들이 모두 검문을 받는다.",
+	ottoman = "셀림 1세가 맘루크 술탄을 무너뜨리고 카이로에 들어갔다. 홍해와 성지가 오스만의 손에 들어왔다.",
+	swahili = "포르투갈 함대가 다시 해안을 돈다는 소식. 몸바사 사람들은 몇 해 전 불탄 거리를 잊지 않았다.",
+	malabar = "자모린과 포르투갈 상관의 긴장이 높아진다. 후추 값이 하루에도 몇 번씩 바뀐다.",
+	china = "광저우 앞바다에 서양 오랑캐의 배가 처음 나타났다고 한다. 관아가 술렁인다.",
+	korea = "새 젊은 선비들이 조정을 바꾸겠다며 나섰다는 소문. 한양 소식이 부산포까지 닿는다.",
+	japan = "센고쿠의 바람 속에 서쪽 다이묘들이 명나라와의 감합 무역을 두고 다툰다.",
+	new_spain = "해안에 수염 난 이방인들의 큰 배가 닿았다는 소문이 마을에서 마을로 번진다.",
+}
+-- 이 나라 빚 기간에 실제로 나오는 장면 목록 (기본 5개 + 날짜 칸마다 1개)
+function D.eventsFor(nationId: string?): { any }
+	local out: { any } = table.clone(D.EVENTS :: { any })
+	local h = 0
+	local key = nationId or ""
+	for i = 1, #key do h = (h * 31 + string.byte(key, i)) % 997 end
+	for k, v in D.VARIANTS :: { any } do
+		local pick = v.list[((h + k) % #v.list) + 1]
+		local ev: any = table.clone(pick)
+		ev.day = v.slot
+		table.insert(out, ev)
+	end
+	table.sort(out, function(a: any, b: any) return (a.day :: number) < (b.day :: number) end)
+	return out
+end
+
+function D.fill(text: string, n: any, nationId: string?): string
+	return (string.gsub(text, "{(%a+)}", function(k)
+		if k == "news" then return D.News[nationId or ""] or "먼 나라에서 큰 소식이 들려온다." end
+		return tostring(n[k] or k)
+	end))
+end
+function D.eventById(id: string): any
+	for _, ev in D.EVENTS do if ev.id == id then return ev end end
+	for _, v in D.VARIANTS :: { any } do for _, ev in v.list do if ev.id == id then return ev end end end
+	return nil
+end
+
 -- [빚 30일 튜토리얼] 처음 30일 동안 게임의 핵심을 한 번씩 해 보게 하는 단계.
 -- 모두 기존 저장 값에서 계산한다. 새로 저장하는 건 stats.drama 안의 firstProfit/rewarded/failed 뿐.
 -- life: LifeLog.count, cooked: 주점 요리를 해 본 적 있는지
@@ -205,6 +296,18 @@ function D.settle(state: any, life: (string) -> number, cooked: boolean): { stri
 			if not dr.paid then
 				state.coins = (state.coins or 0) + st.reward
 				table.insert(out, string.format("작은 승리! %s — %s의 옛 선원들이 금화 %d을 보탰다.", st.text, n.keeper, st.reward))
+			end
+		end
+	end
+	if not dr.paid and dr.deadlineDay then
+		dr.events = if type(dr.events) == "table" then dr.events else {}
+		dr.pendingEvents = if type(dr.pendingEvents) == "table" then dr.pendingEvents else {}
+		local start = dr.deadlineDay - (n.days or 30)
+		for _, ev in D.eventsFor(state.nationId) do
+			if not dr.events[ev.id] and (state.day or 0) >= start + ev.day and (state.day or 0) <= dr.deadlineDay then
+				dr.events[ev.id] = true
+				table.insert(dr.pendingEvents, ev.id)
+				if ev.clue then dr.clues = (dr.clues or 0) + ev.clue end
 			end
 		end
 	end
