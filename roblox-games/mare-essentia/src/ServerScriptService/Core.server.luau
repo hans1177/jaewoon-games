@@ -239,7 +239,8 @@ end
 local DEFAULT_CAPTAIN_HAIR = {
 	male = { japan = "hair_low_bun", china = "hair_low_bun", korea = "hair_low_bun",
 		ottoman = "hair_buzzed", desert = "hair_buzzed", swahili = "hair_buzzed", malabar = "hair_buzzed", wafrica = "hair_buzzed", seasia = "hair_buzzed" },
-	female = { korea = "hair_braided_crown", china = "hair_buns", japan = "hair_low_bun",
+	female = { korea = "hair_low_bun", -- 1517 조선 여성: 뒤로 낮게 쪽진 머리(땋아 올린 왕관형 아님)
+		 china = "hair_buns", japan = "hair_low_bun",
 		ottoman = "hair_side_braid", desert = "hair_side_braid", swahili = "hair_side_braid", malabar = "hair_side_braid", wafrica = "hair_side_braid", seasia = "hair_side_braid" },
 }
 -- [모자 높이 자동 보정 2026-12-23 Studio 착용 검사 run 51258581029: 15국 선장 모자가 눈까지 내려와 얼굴을 덮음]
@@ -286,6 +287,13 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			or (if gender == "male" then "hair_simpleparted" else "hair_low_bun")) or nil
 		roomHair = pick and D.MareWardrobe.roomChoice("hair", pick)
 		defaultHair = roomHair ~= nil
+		-- [기본 머리 색] 고르지 않은 기본 머리는 원본(밝은 금빛)색 대신 문화권 자연 머리색으로 염색한다.
+		if defaultHair and not (wardrobe and wardrobe.roomHairColor) then
+			local dark = { korea = true, china = true, japan = true, ottoman = true, desert = true, swahili = true,
+				malabar = true, wafrica = true, seasia = true, iberia = true, italy = true }
+			wardrobe = table.clone(wardrobe or {})
+			wardrobe.roomHairColor = if dark[culture or ""] then "dye_ebony" else "dye_umber"
+		end
 	end
 	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
 	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
