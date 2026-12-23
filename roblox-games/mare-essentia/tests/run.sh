@@ -804,6 +804,8 @@ if (( final_failed != 0 )); then exit 1; fi
 echo "== 문화권 표 검사 =="
 { cat "$ROOT/tests/cultures_stub.luau"; sed "1d" "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$TMP/Shared/PortCultures.luau"
 (cd "$TMP" && "$LUAU" cultures.test.luau)
+echo "== 백과 채우기 검사 =="
+(cd "$TMP" && "$LUAU" knowledge_wiki_gpt.test.luau)
 
 if [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau "$scope_file"; then
   echo "MARE_QA_DEFERRED=UNCHANGED_PORT_SMOKE:FULL_MAIN_OR_RELEASE"
