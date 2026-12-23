@@ -1,55 +1,42 @@
 {
-  "runId": "51352947848",
+  "runId": "51367432547",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "e59a50cfc877a90a399fe923783e2f9f1f58aefe",
-  "result": "FAIL",
+  "sourceRevision": "8ef4fd9960596b8c9f401b8ab8c7d887db6eef0d",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51352947848",
+    "name": "studio-frames-51367432547",
     "retentionDays": 1,
-    "runId": "51352947848"
+    "runId": "51367432547"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "b32d5125b26861d3d0f504893eb5e8566b54a8e0",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "73d400032a286fbcdf85f82c15ae48fa4f4b234b",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 29,
-    "completedSteps": 20,
+    "plannedSteps": 15,
+    "completedSteps": 15,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
+    "plannedFrames": 2,
     "capturedFrames": 2,
-    "abortedEarly": true
+    "abortedEarly": false
   },
-  "errors": [
-    "step19:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] .AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAPTAIN_WALK_VIEW_FAILED:WalkView true overview=false camera=Enum.CameraType.Scriptable | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "CAPTAIN_WALK_VIEW_FAILED",
-        "count": 1,
-        "steps": [
-          19
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 9,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "e59a50cfc877a90a399fe923783e2f9f1f58aefe",
+    "sourceRevision": "8ef4fd9960596b8c9f401b8ab8c7d887db6eef0d",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -483,10 +470,10 @@
     {
       "step": 11,
       "type": "capture",
-      "name": "joseon-m-front",
+      "name": "joseon-f-front",
       "status": "PASS",
       "screenshots": [
-        "joseon-m-front-0.jpg"
+        "joseon-f-front-0.jpg"
       ]
     },
     {
@@ -499,10 +486,10 @@
     {
       "step": 13,
       "type": "capture",
-      "name": "joseon-m-side",
+      "name": "joseon-f-side",
       "status": "PASS",
       "screenshots": [
-        "joseon-m-side-0.jpg"
+        "joseon-f-side-0.jpg"
       ]
     },
     {
@@ -511,145 +498,44 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
-    },
-    {
-      "step": 20,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "joseon-f-front",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "capture",
-      "name": "joseon-f-side",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "joseon-m-front-0.jpg",
-      "sha256": "3597cec953c633acf01bb7d3e044eef8d4db3f6873aa0072c53357bda2191995",
+      "name": "joseon-f-front-0.jpg",
+      "sha256": "d2a6802a638e518b63c6d711576d8793b3add7402c680682e6795b5ffdf18bd0",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51350508853",
-        "name": "joseon-m-front-0.jpg",
-        "sha256": "42a9a4f7c16879edb33703b3bd01c03b90828f4a824db8706c5af0b1db139813",
+        "runId": "51365145396",
+        "name": "joseon-f-front-0.jpg",
+        "sha256": "ec6a1fa3ca76ee6bfed769e186d5fe4214376eee135ad2e5128fb216c9a540de",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51350508853"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51352947848"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51367432547"
     },
     {
-      "name": "joseon-m-side-0.jpg",
-      "sha256": "931d12c70ccb4bd8d4f6c9284ff51092edb9ac32958c63cb566829839940d16e",
+      "name": "joseon-f-side-0.jpg",
+      "sha256": "0d483858355194d2b6200060cf93e91ce3d46b691d036f04e744ae0ff11eef8b",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51350508853",
-        "name": "joseon-m-side-0.jpg",
-        "sha256": "29212745ae0eca3019460b8a73a40f23271ed0c1e081db15b70c9b41db5639f0",
+        "runId": "51365145396",
+        "name": "joseon-f-side-0.jpg",
+        "sha256": "4272ed5f1ee35db7051ad2abeae2efa05f1434ed833093f49705ffdd9b3946d8",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51350508853"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51352947848"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51367432547"
     }
   ],
   "screenshotFrameAudit": {
@@ -660,15 +546,15 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "joseon-m-front-0.jpg",
-        "bytes": 351773,
+        "name": "joseon-f-front-0.jpg",
+        "bytes": 353698,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "joseon-m-side-0.jpg",
-        "bytes": 424385,
+        "name": "joseon-f-side-0.jpg",
+        "bytes": 432549,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -677,5 +563,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51350508853"
+  "previousRunId": "51365145396"
 }
