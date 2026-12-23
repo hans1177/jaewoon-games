@@ -1,15 +1,15 @@
 {
- "sourceRevision": "65e44ed696fe1c9f9e9fce36fb83cba2120bbf94",
+ "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "NEWGAME korea ok=true nation=nil port=canton\ntext"
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(선원 출신 린이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:china:01\ntext"
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:04\ntext"
   },
   {
    "step": 4,
@@ -29,16 +29,16 @@
   {
    "step": 8,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:china:01 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=true hat=false shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:china:01 oKey=captain_source_ming_f oId=138723677109704 oPortrait=hv2:china:01 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:korea:04 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 12 joints=52 common=nil desired=hv2:korea:04 oKey=captain_source_joseon_m oId=78314310193844 oPortrait=hv2:korea:04 oClass=Model source=true boot=READY/nil\ntext"
   },
   {
    "step": 10,
    "ctx": "Client",
-   "out": "FRONT swap=SWAP_DONE | SWAP_READY: 10 common=nil src=captain_source_ming_f\ntext"
+   "out": "FRONT swap=SWAP_DONE | SWAP_READY: 12 common=nil src=captain_source_joseon_m\ntext"
   },
   {
    "step": 11,
-   "capture": "ming-f-front",
+   "capture": "joseon-m-front",
    "files": 1
   },
   {
@@ -48,92 +48,144 @@
   },
   {
    "step": 13,
-   "capture": "ming-f-side",
+   "capture": "joseon-m-side",
    "files": 1
   },
   {
    "step": 14,
    "ctx": "Client",
    "out": "CAMERA_RESET Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
   }
  ],
- "errors": [],
- "stepFailures": [],
+ "errors": [
+  "step19:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] .AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAPTAIN_WALK_VIEW_FAILED:WalkView true overview=false camera=Enum.CameraType.Scriptable | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 19,
+   "type": "luau",
+   "context": "Client",
+   "signature": "CAPTAIN_WALK_VIEW_FAILED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAPTAIN_WALK_VIEW_FAILED:WalkView true overview=false camera=Enum.CameraType.Scriptable | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35011
+   "elapsedMs": 35008
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 9168
+   "elapsedMs": 8398
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 31875
+   "elapsedMs": 20018
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 14008
+   "elapsedMs": 14012
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 299
+   "elapsedMs": 267
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 2136
+   "elapsedMs": 2199
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 2515
+   "elapsedMs": 2513
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 98
+   "elapsedMs": 104
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 2196
+   "elapsedMs": 2115
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 2505
+   "elapsedMs": 2506
   },
   {
    "step": 10,
    "type": "luau",
-   "elapsedMs": 496
+   "elapsedMs": 507
   },
   {
    "step": 11,
    "type": "capture",
-   "elapsedMs": 1692
+   "elapsedMs": 1660
   },
   {
    "step": 12,
    "type": "luau",
-   "elapsedMs": 423
+   "elapsedMs": 409
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1875
+   "elapsedMs": 1648
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 610
+   "elapsedMs": 616
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 3586
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 9099
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 14005
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 210
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 22049
   }
  ],
  "consoleCapture": {
@@ -143,119 +195,168 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 15,
-  "completedSteps": 15,
+  "plannedSteps": 29,
+  "completedSteps": 20,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 2,
+  "plannedFrames": 4,
   "capturedFrames": 2,
-  "abortedEarly": false
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 19,
+  "type": "luau",
+  "elapsedMs": 20454,
+  "context": "Client",
+  "lastScreenshot": "joseon-m-side",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-23104",
-  "sourceRevision": "65e44ed696fe1c9f9e9fce36fb83cba2120bbf94",
-  "startedAt": "2026-12-23T16:31:33.456Z",
-  "endedAt": "2026-12-23T16:33:19.122Z",
-  "durationSeconds": 105.75,
+  "recordingId": "studio-window-23740",
+  "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
+  "startedAt": "2026-12-23T17:03:18.301Z",
+  "endedAt": "2026-12-23T17:05:39.992Z",
+  "durationSeconds": 141.8,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "8308/423",
-  "bytes": 3054266,
-  "sha256": "7b457b70f0f566a2be968024986ef277ba717b2159a760467a4f15961517d579",
+  "frameRate": "14095/709",
+  "bytes": 4681756,
+  "sha256": "5ba753f185c8468e0b8cf7a8be96c4565a7172b8197bad4a1388da88f79c5126",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.755
+    "seconds": 0.757
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.766
+    "seconds": 35.765
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 44.934
+    "seconds": 44.163
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 76.809
+    "seconds": 64.181
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 90.817
+    "seconds": 78.193
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 91.116
+    "seconds": 78.46
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 93.252
+    "seconds": 80.659
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 95.767
+    "seconds": 83.172
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 95.869
+    "seconds": 83.28
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 98.065
+    "seconds": 85.395
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 100.57
+    "seconds": 87.901
    },
    {
     "step": 11,
     "type": "capture",
-    "name": "ming-f-front",
-    "seconds": 101.066
+    "name": "joseon-m-front",
+    "seconds": 88.408
    },
    {
     "step": 12,
     "type": "luau",
     "name": "",
-    "seconds": 102.758
+    "seconds": 90.068
    },
    {
     "step": 13,
     "type": "capture",
-    "name": "ming-f-side",
-    "seconds": 103.181
+    "name": "joseon-m-side",
+    "seconds": 90.477
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 105.056
+    "seconds": 92.125
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 92.741
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.327
+   },
+   {
+    "step": 17,
+    "type": "wait",
+    "name": "",
+    "seconds": 105.426
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.431
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.641
    }
   ],
   "backend": "studio-window-only",
@@ -263,10 +364,21 @@
  },
  "assetDemandObservations": [],
  "compositeErrors": {
-  "groups": [],
-  "failedSteps": 0,
+  "groups": [
+   {
+    "signature": "CAPTAIN_WALK_VIEW_FAILED",
+    "count": 1,
+    "steps": [
+     19
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 0,
+  "remainingSteps": 9,
   "consoleErrors": [],
   "otherErrors": []
  }
