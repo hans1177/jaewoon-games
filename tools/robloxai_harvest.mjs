@@ -116,7 +116,8 @@ for (const [key, m] of Object.entries(cand.models)) {
   // [미등록 자산] 부족 자산 장부에서 주문한 키도 원본이 없다 → 질감 있으면 승인(AssetLoader 가 MareAssets/<종류>/<이름> 으로 조립).
   // Pending orders are not the approval ledger. Preserve an exact prior static approval
   // even after it leaves pending orders. A removed prior row is not revived from stale receipts.
-  if (STATIC.has(key.split('/')[0]) && !m.orig && validWantedParts(m)) {
+  // [부족분 물고기·짐승] 조업·사냥 장면은 고정(Anchored) 모델로만 쓰므로 부족분 주문의 Animals 도 같은 규칙으로 승인한다.
+  if ((STATIC.has(key.split('/')[0]) || (key.startsWith('Animals/') && m.wanted === true)) && !m.orig && validWantedParts(m)) {
     const exactPrior = prevAiRows.has(`[${JSON.stringify(key)}] = { parts = ${luaParts(m.parts)} },`);
     if (exactPrior || (wantedKeys.has(key) && (newWantedReceipts.has(key) || m.wanted === true))) {
       approved[key] = m.parts; continue;

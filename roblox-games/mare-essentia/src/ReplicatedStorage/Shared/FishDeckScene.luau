@@ -358,8 +358,10 @@ function M.run(opts)
 		end
 		for k=n+1,#caughtVisuals do caughtVisuals[k].model:Destroy() end
 		-- Server finish still returns only aggregate fish. Never claim species/first discovery.
+		local okLink,link=pcall(Visual.links,target.visualKey,"fish")
+		local linkLine=if okLink and type(link)=="string" and link~="" then "\n"..link else ""
 		pcall(Visual.preview,gui,target.visualKey,"생선 (어종 예시: "..target.visualName..")",opts.sea,
-			tostring(n).."마리 · "..(if perfect then "★★★" else "★★").." · 서버 정산 전")
+			tostring(n).."마리 · "..(if perfect then "★★★" else "★★").." · 서버 정산 전"..linkLine)
 		if net then net:Destroy(); net = nil end
 		reelBg.Visible, reelB.Visible, castB.Visible = false, false, true
 		phase = "aim"
