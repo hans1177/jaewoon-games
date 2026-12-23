@@ -471,10 +471,20 @@ local SKIN_TONES={{242,205,170},{214,165,125},{176,125,90},{128,88,62}}
 local BARE_CLOTH={196,184,160}
 local SKIN_PARTS={"Head","LeftHand","RightHand","LeftLowerLeg","RightLowerLeg","LeftFoot","RightFoot"}
 local CLOTH_PARTS={"UpperTorso","LowerTorso","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm","LeftUpperLeg","RightUpperLeg"}
+-- [복장 2단계 2026-12-24] 피부 톤은 나라(초상 키 hv2:<나라>:)에 맞는 범위 안에서만 고른다.
+-- Studio 조선 선장 촬영에서 해시만으로 가장 짙은 톤이 나와 지역과 맞지 않았다. 범위 밖 나라·형식은 기존 4톤 그대로.
+local NATION_TONES={
+	korea={1,2}, china={1,2}, japan={1,2},
+	england={1,2}, france={1,2}, netherlands={1,2}, sweden={1,2}, venice={1,2}, spain={1,2}, portugal={1,2},
+	ottoman={2,3}, new_spain={2,3}, malabar={3,4}, swahili={3,4},
+}
 function Appearance.skinToneIndex(seed)
 	local text=tostring(seed or "")
 	local h=0
 	for i=1,#text do h=(h*31+string.byte(text,i))%2147483647 end
+	local nation=string.match(text,"^hv2:([%w_]+):")
+	local allowed=nation and NATION_TONES[nation]
+	if allowed then return allowed[h%#allowed+1] end
 	return h%#SKIN_TONES+1
 end
 -- Colors only the rig's own parts. Skin where the body shows through any garment (head, hands, shins,
