@@ -63,5 +63,11 @@ return {
 	["Life/wool_pile"] = { parts = { { mesh = "rbxassetid://81609699513011", tex = "rbxassetid://129862817315057", size = { 1.7773, 1.2, 1.2823 }, pos = { 0.001, 0.0027, 0.0022 }, rot = { 0, 0, 0 } } } },
 	["People/acc_desert_headscarf"] = { parts = { { mesh = "rbxassetid://122267101976270", tex = "rbxassetid://102504800997979", size = { 1.3593, 1.882, 1.5601 }, pos = { 0.0006, -0.0041, -0.0009 }, rot = { 0, 0, 0 } } } },
 	["Terrain/field_acre_crusader"] = { parts = { { mesh = "rbxassetid://120178096642519", tex = "rbxassetid://104571739215586", size = { 12.6244, 10, 13.422 }, pos = { 0.0179, -0.0179, 0.0368 }, rot = { 0, 0, 0 } } } },
+	["Town/alexandria_landmark_full"] = { parts = { { mesh = "rbxassetid://98163138949978", tex = "rbxassetid://118622070312811", size = { 27.535, 22.0004, 28.8849 }, pos = { 0.0247, -0.1462, 0.0522 }, rot = { 0, 0, 0 } } } },
+	["Town/amsterdam_landmark_full"] = { parts = { { mesh = "rbxassetid://102729546852283", tex = "rbxassetid://103555291762572", size = { 21.9969, 22.0005, 20.3123 }, pos = { 0.0121, 0.008, 0.0452 }, rot = { 0, 0, 0 } } } },
+	["Town/boston_landmark_full"] = { parts = { { mesh = "rbxassetid://102240219168430", tex = "rbxassetid://82237673664492", size = { 25.2602, 22.0011, 19.6167 }, pos = { 0.0171, 0.0005, 0.0886 }, rot = { 0, -0, 0 } } } },
+	["Town/calicut_landmark_full"] = { parts = { { mesh = "rbxassetid://122355392721543", tex = "rbxassetid://83063062652884", size = { 14.2487, 22.0005, 14.3526 }, pos = { 0.0093, -0.041, 0.0301 }, rot = { 0, -0, 0 } } } },
+	["Town/goa_landmark_full"] = { parts = { { mesh = "rbxassetid://85239718148779", tex = "rbxassetid://135770235173686", size = { 18.4641, 22.0007, 12.6016 }, pos = { 0.0016, -0.0022, 0.0009 }, rot = { 0, -0, 0 } } } },
+	["Town/istanbul_landmark_full"] = { parts = { { mesh = "rbxassetid://71926689264415", tex = "rbxassetid://98429090313736", size = { 33.6955, 22, 33.9961 }, pos = { 0.0248, -0.0589, 0.0711 }, rot = { 0, 0, 0 } } } },
 	["Town/malacca_landmark_full"] = { parts = { { mesh = "rbxassetid://74836452126201", tex = "rbxassetid://105810538628531", size = { 20.8086, 22.0011, 14.0305 }, pos = { 0.0198, 0.0254, 0.0255 }, rot = { 0, 0, 0 } } } },
 }
