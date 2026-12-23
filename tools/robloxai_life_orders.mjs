@@ -107,7 +107,7 @@ let lb = 0;
 for (let i = 0; i < P.length; i += 6) {
   const steps = [{ type: 'wait', ms: 20000 }];
   for (const [group, key, desc, h] of P.slice(i, i + 6)) {
-    steps.push({ type: 'mcp_tool', tool: 'generate_mesh', label: 'robloxai_life_' + key, optional: true, timeoutMs: 300000, prompt: `${desc}, ${ERA}, game-ready prop, realistic proportions, under 4000 triangles` });
+    steps.push({ type: 'mcp_tool', tool: 'generate_mesh', label: 'robloxai_life_' + key, optional: true, timeoutMs: 300000, args: { segmentation: 'none' }, prompt: `${desc}, ${ERA}, game-ready prop, realistic proportions, under 4000 triangles` });
     steps.push({ type: 'wait', ms: 2000 });
     steps.push({ type: 'luau', ctx: 'Edit', code: code('Life/' + key, h) });
     steps.push({ type: 'wait', ms: 6000 });

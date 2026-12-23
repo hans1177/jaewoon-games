@@ -99,7 +99,7 @@ for (const [gname, list] of Object.entries(byGroup)) for (let i = 0, n = 0; i < 
   const steps = [{type: 'wait', ms: 20000}];
   for (const o of list.slice(i, i + BATCH)) {
     const tag = o.key.split('/')[1].slice(0, 40);
-    steps.push({type: 'mcp_tool', tool: 'generate_mesh', label: 'robloxai_' + tag, optional: true, timeoutMs: 300000, prompt: o.prompt},
+    steps.push({type: 'mcp_tool', tool: 'generate_mesh', label: 'robloxai_' + tag, optional: true, timeoutMs: 300000, args: {segmentation: 'none'}, prompt: o.prompt},
       {type: 'wait', ms: 2000},
       {type: 'luau', ctx: 'Edit', code: `-- [로블록스 AI 비교 제작] ${o.key}\nlocal KEY=${JSON.stringify(o.key)}\nlocal ORIG=${Number(reg[o.key]?.assetId || 0)}\n` + focus},
       {type: 'wait', ms: 6000}, {type: 'capture', name: 'robloxai_' + tag});
