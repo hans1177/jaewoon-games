@@ -1,0 +1,166 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='japan',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='japan'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:japan:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 14000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal me=game.Players.LocalPlayer.Character\nlocal function cls(n) n=n:lower() if n:find('hat') or n:find('kasa') or n:find('sakkat') or n:find('cap') or n:find('bonnet') or n:find('turban') or n:find('guanmao') or n:find('helmet') or n:find('hood') then return 'hat' elseif n:find('hair') then return 'hair' elseif n:find('outfit') or n:find('vest') or n:find('coat') or n:find('robe') or n:find('body') then return 'outfit' end return nil end\nlocal stats={n=0,hatFloat=0,hatClip=0,hairThroughHat=0,outfitGap=0,noOutfit=0,noHair=0,headOnly=0}\nlocal samples={}\nlocal function bbox(parts) local lo,hi for _,p in parts do local s=p.Size/2 local c=p.Position local a=c-s local b=c+s lo=lo and Vector3.new(math.min(lo.X,a.X),math.min(lo.Y,a.Y),math.min(lo.Z,a.Z)) or a hi=hi and Vector3.new(math.max(hi.X,b.X),math.max(hi.Y,b.Y),math.max(hi.Z,b.Z)) or b end return lo,hi end\nlocal function check(m,who)\n local head=m:FindFirstChild('Head') local torso=m:FindFirstChild('UpperTorso') if not (head and torso) then return end\n stats.n+=1\n local groups={hat={},hair={},outfit={}}\n for _,x in m:GetDescendants() do if x:IsA('BasePart') and x~=head and x.Transparency<0.95 and x.LocalTransparencyModifier<0.5 then\n   local g=cls(x.Name) or cls(x.Parent and x.Parent.Name or '') if g and groups[g] then table.insert(groups[g],x) end end end\n local issues={}\n local headTop=head.Position.Y+head.Size.Y/2 local eye=head.Position.Y\n if #groups.hat>0 then local lo,hi=bbox(groups.hat)\n  if lo.Y>headTop+0.35 then stats.hatFloat+=1 table.insert(issues,string.format('hatFloat%.2f',lo.Y-headTop)) end\n  if lo.Y<eye-0.15 and hi.Y<headTop+0.2 then stats.hatClip+=1 table.insert(issues,'hatClip') end\n  if #groups.hair>0 then local hlo,hhi=bbox(groups.hair) if hhi.Y>hi.Y+0.1 then stats.hairThroughHat+=1 table.insert(issues,string.format('hairOver%.2f',hhi.Y-hi.Y)) end end\n end\n if #groups.hair==0 and #groups.hat==0 then stats.noHair+=1 table.insert(issues,'bald') end\n if #groups.outfit==0 then stats.noOutfit+=1 table.insert(issues,'noOutfit') else\n  local lo,hi=bbox(groups.outfit) local tc=torso.Position\n  if tc.X<lo.X-0.2 or tc.X>hi.X+0.2 or tc.Z<lo.Z-0.2 or tc.Z>hi.Z+0.2 or tc.Y<lo.Y-0.3 or tc.Y>hi.Y+0.3 then stats.outfitGap+=1 table.insert(issues,'outfitOff') end\n end\n if #issues>0 and #samples<14 then table.insert(samples,who..':'..m.Name..'['..table.concat(issues,',')..']') end\nend\nif me then check(me,'CAPTAIN') end\nlocal k=0 for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:GetAttribute('AppearanceCulture') then k+=1 if k<=60 then check(m,tostring(m:GetAttribute('NpcNationAttire') or m:GetAttribute('AppearanceCulture'))) end end end\nlocal parts={} for key,v in stats do table.insert(parts,key..'='..v) end table.sort(parts)\nreturn 'FIT_AUDIT '..table.concat(parts,' ')..' || '..table.concat(samples,' | ')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "japan-fit"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME korea ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:korea:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 14000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal me=game.Players.LocalPlayer.Character\nlocal function cls(n) n=n:lower() if n:find('hat') or n:find('kasa') or n:find('sakkat') or n:find('cap') or n:find('bonnet') or n:find('turban') or n:find('guanmao') or n:find('helmet') or n:find('hood') then return 'hat' elseif n:find('hair') then return 'hair' elseif n:find('outfit') or n:find('vest') or n:find('coat') or n:find('robe') or n:find('body') then return 'outfit' end return nil end\nlocal stats={n=0,hatFloat=0,hatClip=0,hairThroughHat=0,outfitGap=0,noOutfit=0,noHair=0,headOnly=0}\nlocal samples={}\nlocal function bbox(parts) local lo,hi for _,p in parts do local s=p.Size/2 local c=p.Position local a=c-s local b=c+s lo=lo and Vector3.new(math.min(lo.X,a.X),math.min(lo.Y,a.Y),math.min(lo.Z,a.Z)) or a hi=hi and Vector3.new(math.max(hi.X,b.X),math.max(hi.Y,b.Y),math.max(hi.Z,b.Z)) or b end return lo,hi end\nlocal function check(m,who)\n local head=m:FindFirstChild('Head') local torso=m:FindFirstChild('UpperTorso') if not (head and torso) then return end\n stats.n+=1\n local groups={hat={},hair={},outfit={}}\n for _,x in m:GetDescendants() do if x:IsA('BasePart') and x~=head and x.Transparency<0.95 and x.LocalTransparencyModifier<0.5 then\n   local g=cls(x.Name) or cls(x.Parent and x.Parent.Name or '') if g and groups[g] then table.insert(groups[g],x) end end end\n local issues={}\n local headTop=head.Position.Y+head.Size.Y/2 local eye=head.Position.Y\n if #groups.hat>0 then local lo,hi=bbox(groups.hat)\n  if lo.Y>headTop+0.35 then stats.hatFloat+=1 table.insert(issues,string.format('hatFloat%.2f',lo.Y-headTop)) end\n  if lo.Y<eye-0.15 and hi.Y<headTop+0.2 then stats.hatClip+=1 table.insert(issues,'hatClip') end\n  if #groups.hair>0 then local hlo,hhi=bbox(groups.hair) if hhi.Y>hi.Y+0.1 then stats.hairThroughHat+=1 table.insert(issues,string.format('hairOver%.2f',hhi.Y-hi.Y)) end end\n end\n if #groups.hair==0 and #groups.hat==0 then stats.noHair+=1 table.insert(issues,'bald') end\n if #groups.outfit==0 then stats.noOutfit+=1 table.insert(issues,'noOutfit') else\n  local lo,hi=bbox(groups.outfit) local tc=torso.Position\n  if tc.X<lo.X-0.2 or tc.X>hi.X+0.2 or tc.Z<lo.Z-0.2 or tc.Z>hi.Z+0.2 or tc.Y<lo.Y-0.3 or tc.Y>hi.Y+0.3 then stats.outfitGap+=1 table.insert(issues,'outfitOff') end\n end\n if #issues>0 and #samples<14 then table.insert(samples,who..':'..m.Name..'['..table.concat(issues,',')..']') end\nend\nif me then check(me,'CAPTAIN') end\nlocal k=0 for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:GetAttribute('AppearanceCulture') then k+=1 if k<=60 then check(m,tostring(m:GetAttribute('NpcNationAttire') or m:GetAttribute('AppearanceCulture'))) end end end\nlocal parts={} for key,v in stats do table.insert(parts,key..'='..v) end table.sort(parts)\nreturn 'FIT_AUDIT '..table.concat(parts,' ')..' || '..table.concat(samples,' | ')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "korea-fit"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='england',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='england'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME england ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:england:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 14000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal me=game.Players.LocalPlayer.Character\nlocal function cls(n) n=n:lower() if n:find('hat') or n:find('kasa') or n:find('sakkat') or n:find('cap') or n:find('bonnet') or n:find('turban') or n:find('guanmao') or n:find('helmet') or n:find('hood') then return 'hat' elseif n:find('hair') then return 'hair' elseif n:find('outfit') or n:find('vest') or n:find('coat') or n:find('robe') or n:find('body') then return 'outfit' end return nil end\nlocal stats={n=0,hatFloat=0,hatClip=0,hairThroughHat=0,outfitGap=0,noOutfit=0,noHair=0,headOnly=0}\nlocal samples={}\nlocal function bbox(parts) local lo,hi for _,p in parts do local s=p.Size/2 local c=p.Position local a=c-s local b=c+s lo=lo and Vector3.new(math.min(lo.X,a.X),math.min(lo.Y,a.Y),math.min(lo.Z,a.Z)) or a hi=hi and Vector3.new(math.max(hi.X,b.X),math.max(hi.Y,b.Y),math.max(hi.Z,b.Z)) or b end return lo,hi end\nlocal function check(m,who)\n local head=m:FindFirstChild('Head') local torso=m:FindFirstChild('UpperTorso') if not (head and torso) then return end\n stats.n+=1\n local groups={hat={},hair={},outfit={}}\n for _,x in m:GetDescendants() do if x:IsA('BasePart') and x~=head and x.Transparency<0.95 and x.LocalTransparencyModifier<0.5 then\n   local g=cls(x.Name) or cls(x.Parent and x.Parent.Name or '') if g and groups[g] then table.insert(groups[g],x) end end end\n local issues={}\n local headTop=head.Position.Y+head.Size.Y/2 local eye=head.Position.Y\n if #groups.hat>0 then local lo,hi=bbox(groups.hat)\n  if lo.Y>headTop+0.35 then stats.hatFloat+=1 table.insert(issues,string.format('hatFloat%.2f',lo.Y-headTop)) end\n  if lo.Y<eye-0.15 and hi.Y<headTop+0.2 then stats.hatClip+=1 table.insert(issues,'hatClip') end\n  if #groups.hair>0 then local hlo,hhi=bbox(groups.hair) if hhi.Y>hi.Y+0.1 then stats.hairThroughHat+=1 table.insert(issues,string.format('hairOver%.2f',hhi.Y-hi.Y)) end end\n end\n if #groups.hair==0 and #groups.hat==0 then stats.noHair+=1 table.insert(issues,'bald') end\n if #groups.outfit==0 then stats.noOutfit+=1 table.insert(issues,'noOutfit') else\n  local lo,hi=bbox(groups.outfit) local tc=torso.Position\n  if tc.X<lo.X-0.2 or tc.X>hi.X+0.2 or tc.Z<lo.Z-0.2 or tc.Z>hi.Z+0.2 or tc.Y<lo.Y-0.3 or tc.Y>hi.Y+0.3 then stats.outfitGap+=1 table.insert(issues,'outfitOff') end\n end\n if #issues>0 and #samples<14 then table.insert(samples,who..':'..m.Name..'['..table.concat(issues,',')..']') end\nend\nif me then check(me,'CAPTAIN') end\nlocal k=0 for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:GetAttribute('AppearanceCulture') then k+=1 if k<=60 then check(m,tostring(m:GetAttribute('NpcNationAttire') or m:GetAttribute('AppearanceCulture'))) end end end\nlocal parts={} for key,v in stats do table.insert(parts,key..'='..v) end table.sort(parts)\nreturn 'FIT_AUDIT '..table.concat(parts,' ')..' || '..table.concat(samples,' | ')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "england-fit"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='portugal',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='portugal'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME portugal ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:portugal:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 14000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal me=game.Players.LocalPlayer.Character\nlocal function cls(n) n=n:lower() if n:find('hat') or n:find('kasa') or n:find('sakkat') or n:find('cap') or n:find('bonnet') or n:find('turban') or n:find('guanmao') or n:find('helmet') or n:find('hood') then return 'hat' elseif n:find('hair') then return 'hair' elseif n:find('outfit') or n:find('vest') or n:find('coat') or n:find('robe') or n:find('body') then return 'outfit' end return nil end\nlocal stats={n=0,hatFloat=0,hatClip=0,hairThroughHat=0,outfitGap=0,noOutfit=0,noHair=0,headOnly=0}\nlocal samples={}\nlocal function bbox(parts) local lo,hi for _,p in parts do local s=p.Size/2 local c=p.Position local a=c-s local b=c+s lo=lo and Vector3.new(math.min(lo.X,a.X),math.min(lo.Y,a.Y),math.min(lo.Z,a.Z)) or a hi=hi and Vector3.new(math.max(hi.X,b.X),math.max(hi.Y,b.Y),math.max(hi.Z,b.Z)) or b end return lo,hi end\nlocal function check(m,who)\n local head=m:FindFirstChild('Head') local torso=m:FindFirstChild('UpperTorso') if not (head and torso) then return end\n stats.n+=1\n local groups={hat={},hair={},outfit={}}\n for _,x in m:GetDescendants() do if x:IsA('BasePart') and x~=head and x.Transparency<0.95 and x.LocalTransparencyModifier<0.5 then\n   local g=cls(x.Name) or cls(x.Parent and x.Parent.Name or '') if g and groups[g] then table.insert(groups[g],x) end end end\n local issues={}\n local headTop=head.Position.Y+head.Size.Y/2 local eye=head.Position.Y\n if #groups.hat>0 then local lo,hi=bbox(groups.hat)\n  if lo.Y>headTop+0.35 then stats.hatFloat+=1 table.insert(issues,string.format('hatFloat%.2f',lo.Y-headTop)) end\n  if lo.Y<eye-0.15 and hi.Y<headTop+0.2 then stats.hatClip+=1 table.insert(issues,'hatClip') end\n  if #groups.hair>0 then local hlo,hhi=bbox(groups.hair) if hhi.Y>hi.Y+0.1 then stats.hairThroughHat+=1 table.insert(issues,string.format('hairOver%.2f',hhi.Y-hi.Y)) end end\n end\n if #groups.hair==0 and #groups.hat==0 then stats.noHair+=1 table.insert(issues,'bald') end\n if #groups.outfit==0 then stats.noOutfit+=1 table.insert(issues,'noOutfit') else\n  local lo,hi=bbox(groups.outfit) local tc=torso.Position\n  if tc.X<lo.X-0.2 or tc.X>hi.X+0.2 or tc.Z<lo.Z-0.2 or tc.Z>hi.Z+0.2 or tc.Y<lo.Y-0.3 or tc.Y>hi.Y+0.3 then stats.outfitGap+=1 table.insert(issues,'outfitOff') end\n end\n if #issues>0 and #samples<14 then table.insert(samples,who..':'..m.Name..'['..table.concat(issues,',')..']') end\nend\nif me then check(me,'CAPTAIN') end\nlocal k=0 for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:GetAttribute('AppearanceCulture') then k+=1 if k<=60 then check(m,tostring(m:GetAttribute('NpcNationAttire') or m:GetAttribute('AppearanceCulture'))) end end end\nlocal parts={} for key,v in stats do table.insert(parts,key..'='..v) end table.sort(parts)\nreturn 'FIT_AUDIT '..table.concat(parts,' ')..' || '..table.concat(samples,' | ')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "portugal-fit"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='ottoman',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='ottoman'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME ottoman ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:ottoman:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 14000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal me=game.Players.LocalPlayer.Character\nlocal function cls(n) n=n:lower() if n:find('hat') or n:find('kasa') or n:find('sakkat') or n:find('cap') or n:find('bonnet') or n:find('turban') or n:find('guanmao') or n:find('helmet') or n:find('hood') then return 'hat' elseif n:find('hair') then return 'hair' elseif n:find('outfit') or n:find('vest') or n:find('coat') or n:find('robe') or n:find('body') then return 'outfit' end return nil end\nlocal stats={n=0,hatFloat=0,hatClip=0,hairThroughHat=0,outfitGap=0,noOutfit=0,noHair=0,headOnly=0}\nlocal samples={}\nlocal function bbox(parts) local lo,hi for _,p in parts do local s=p.Size/2 local c=p.Position local a=c-s local b=c+s lo=lo and Vector3.new(math.min(lo.X,a.X),math.min(lo.Y,a.Y),math.min(lo.Z,a.Z)) or a hi=hi and Vector3.new(math.max(hi.X,b.X),math.max(hi.Y,b.Y),math.max(hi.Z,b.Z)) or b end return lo,hi end\nlocal function check(m,who)\n local head=m:FindFirstChild('Head') local torso=m:FindFirstChild('UpperTorso') if not (head and torso) then return end\n stats.n+=1\n local groups={hat={},hair={},outfit={}}\n for _,x in m:GetDescendants() do if x:IsA('BasePart') and x~=head and x.Transparency<0.95 and x.LocalTransparencyModifier<0.5 then\n   local g=cls(x.Name) or cls(x.Parent and x.Parent.Name or '') if g and groups[g] then table.insert(groups[g],x) end end end\n local issues={}\n local headTop=head.Position.Y+head.Size.Y/2 local eye=head.Position.Y\n if #groups.hat>0 then local lo,hi=bbox(groups.hat)\n  if lo.Y>headTop+0.35 then stats.hatFloat+=1 table.insert(issues,string.format('hatFloat%.2f',lo.Y-headTop)) end\n  if lo.Y<eye-0.15 and hi.Y<headTop+0.2 then stats.hatClip+=1 table.insert(issues,'hatClip') end\n  if #groups.hair>0 then local hlo,hhi=bbox(groups.hair) if hhi.Y>hi.Y+0.1 then stats.hairThroughHat+=1 table.insert(issues,string.format('hairOver%.2f',hhi.Y-hi.Y)) end end\n end\n if #groups.hair==0 and #groups.hat==0 then stats.noHair+=1 table.insert(issues,'bald') end\n if #groups.outfit==0 then stats.noOutfit+=1 table.insert(issues,'noOutfit') else\n  local lo,hi=bbox(groups.outfit) local tc=torso.Position\n  if tc.X<lo.X-0.2 or tc.X>hi.X+0.2 or tc.Z<lo.Z-0.2 or tc.Z>hi.Z+0.2 or tc.Y<lo.Y-0.3 or tc.Y>hi.Y+0.3 then stats.outfitGap+=1 table.insert(issues,'outfitOff') end\n end\n if #issues>0 and #samples<14 then table.insert(samples,who..':'..m.Name..'['..table.concat(issues,',')..']') end\nend\nif me then check(me,'CAPTAIN') end\nlocal k=0 for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:GetAttribute('AppearanceCulture') then k+=1 if k<=60 then check(m,tostring(m:GetAttribute('NpcNationAttire') or m:GetAttribute('AppearanceCulture'))) end end end\nlocal parts={} for key,v in stats do table.insert(parts,key..'='..v) end table.sort(parts)\nreturn 'FIT_AUDIT '..table.concat(parts,' ')..' || '..table.concat(samples,' | ')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "ottoman-fit"
+ }
+]
