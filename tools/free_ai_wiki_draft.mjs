@@ -15,6 +15,12 @@ const count = Number(process.argv[process.argv.indexOf('--count') + 1]) || 8;
 const env = process.env;
 
 const providers = [
+  // GitHub Models: 워크플로 GITHUB_TOKEN(models: read)으로 무료 한도 안에서 사용. 키 따로 없음.
+  { name: 'github-models', ok: env.GITHUB_MODELS_TOKEN && env.GITHUB_MODELS_ENABLED === 'YES',
+    url: 'https://models.github.ai/inference/chat/completions', key: env.GITHUB_MODELS_TOKEN, model: env.GITHUB_MODELS_MODEL || 'openai/gpt-4.1-mini', kind: 'openai' },
+  // 로컬 AI(검사 PC 등 자체 실행기의 Ollama 같은 OpenAI 호환 주소). 주소가 주어질 때만.
+  { name: 'local-llm', ok: !!env.LOCAL_LLM_URL,
+    url: env.LOCAL_LLM_URL, key: env.LOCAL_LLM_KEY || 'local', model: env.LOCAL_LLM_MODEL || 'qwen2.5:14b', kind: 'openai' },
   { name: 'openrouter-gemma', ok: env.OPENROUTER_API_KEY && env.OPENROUTER_DESIGN_FREE_TIER_VERIFIED === 'YES',
     url: 'https://openrouter.ai/api/v1/chat/completions', key: env.OPENROUTER_API_KEY, model: 'google/gemma-4-31b-it:free', kind: 'openai' },
   { name: 'nvidia-nemotron', ok: env.NVIDIA_API_KEY && env.NVIDIA_FREE_TIER_VERIFIED === 'YES',
@@ -52,7 +58,7 @@ function prompt(card) {
 }
 
 async function ask(p, text) {
-  const ctrl = AbortSignal.timeout(90000);
+  const ctrl = AbortSignal.timeout(60000);
   if (p.kind === 'gemini') {
     const r = await fetch(`${p.url}?key=${p.key}`, { method: 'POST', signal: ctrl, headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { temperature: 0.4, responseMimeType: 'application/json' } }) });
