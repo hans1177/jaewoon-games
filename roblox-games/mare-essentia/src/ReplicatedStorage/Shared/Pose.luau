@@ -1781,6 +1781,45 @@ local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_stole = { Color3.new(0.78, 0.76, 0.70), Enum.Material.SmoothPlastic },
 }
 
+-- [문화권 염료 2026-12-23 오너 "복장은 지역별 주민 대륙별 특징 명확하게"]
+-- 같은 문화권 주민이 모두 같은 색이면 구분도 생기도 없다. 그 지역에서 흔히 쓰던 염료·천 색 중 하나를
+-- 주민마다(이름 기준 고정) 골라 겉옷 몸판에만 입힌다. 깃·고름·띠·장식은 원본색 유지. 0번은 원본색 그대로.
+local CULTURE_DYES = {
+	korea = { Color3.fromRGB(226, 222, 206), Color3.fromRGB(214, 210, 192), Color3.fromRGB(120, 150, 180), Color3.fromRGB(160, 180, 150) }, -- 백의·옥색·쪽빛
+	japan = { Color3.fromRGB(44, 58, 98), Color3.fromRGB(98, 72, 50), Color3.fromRGB(160, 84, 52), Color3.fromRGB(86, 98, 82) }, -- 쪽·다갈·감물·쑥
+	china = { Color3.fromRGB(40, 56, 104), Color3.fromRGB(58, 98, 110), Color3.fromRGB(120, 56, 48), Color3.fromRGB(90, 84, 70) }, -- 남색·청록·주홍갈
+	britain = { Color3.fromRGB(104, 84, 62), Color3.fromRGB(96, 96, 92), Color3.fromRGB(52, 74, 58), Color3.fromRGB(46, 52, 78) }, -- 모직 갈·회·녹·남
+	hanse = { Color3.fromRGB(88, 84, 80), Color3.fromRGB(110, 80, 56), Color3.fromRGB(110, 42, 40) },
+	france = { Color3.fromRGB(60, 78, 128), Color3.fromRGB(110, 40, 52), Color3.fromRGB(196, 184, 150) },
+	iberia = { Color3.fromRGB(30, 28, 30), Color3.fromRGB(72, 50, 38), Color3.fromRGB(120, 32, 34) }, -- 검정 위주
+	med = { Color3.fromRGB(170, 96, 64), Color3.fromRGB(184, 150, 84), Color3.fromRGB(104, 110, 70) }, -- 테라코타·황토·올리브
+	nordic = { Color3.fromRGB(110, 108, 100), Color3.fromRGB(60, 80, 120), Color3.fromRGB(130, 44, 40) },
+	ottoman = { Color3.fromRGB(150, 32, 36), Color3.fromRGB(40, 50, 100), Color3.fromRGB(196, 140, 52) }, -- 진홍·남·사프란
+	desert = { Color3.fromRGB(214, 204, 178), Color3.fromRGB(190, 160, 116), Color3.fromRGB(44, 54, 98) },
+	swahili = { Color3.fromRGB(232, 228, 214), Color3.fromRGB(210, 196, 160), Color3.fromRGB(180, 110, 50) },
+	wafrica = { Color3.fromRGB(210, 120, 40), Color3.fromRGB(40, 54, 110), Color3.fromRGB(46, 110, 70), Color3.fromRGB(190, 150, 40) },
+	malabar = { Color3.fromRGB(232, 226, 206), Color3.fromRGB(214, 150, 50), Color3.fromRGB(120, 36, 44) },
+	seasia = { Color3.fromRGB(110, 74, 44), Color3.fromRGB(48, 60, 100), Color3.fromRGB(70, 110, 70) },
+	pacific = { Color3.fromRGB(150, 110, 72), Color3.fromRGB(196, 170, 120) },
+	tropic = { Color3.fromRGB(226, 220, 196), Color3.fromRGB(196, 92, 60), Color3.fromRGB(70, 120, 110) },
+	creole = { Color3.fromRGB(200, 70, 60), Color3.fromRGB(230, 200, 90), Color3.fromRGB(60, 90, 150) },
+	colonial = { Color3.fromRGB(90, 70, 52), Color3.fromRGB(70, 82, 100), Color3.fromRGB(196, 186, 160) },
+	stone = { Color3.fromRGB(130, 50, 44), Color3.fromRGB(60, 70, 110), Color3.fromRGB(110, 100, 80) },
+	brick = { Color3.fromRGB(120, 70, 50), Color3.fromRGB(90, 90, 86), Color3.fromRGB(60, 74, 60) },
+}
+local function cultureDye(assetName, partName, modelName)
+	local culture = string.match(assetName, "^outfit_(.-)_vest_")
+	local dyes = culture and CULTURE_DYES[culture]
+	if not dyes then return nil end
+	local n = string.lower(partName)
+	if not (n:find("tailored", 1, true) or n:find("cotton", 1, true) or n:find("panel", 1, true)
+		or n:find("shell", 1, true) or n:find("robe", 1, true) or n:find("tunic", 1, true)) then return nil end
+	local h = 0
+	for i = 1, #modelName do h = (h * 31 + string.byte(modelName, i)) % 100003 end
+	local k = h % (#dyes + 1)
+	return if k == 0 then nil else dyes[k]
+end
+
 -- [원본 색상] assets/people의 등록 GLB 10종에서 실제 baseColorTexture 픽셀 평균을 추출했다.
 -- 텍스처 자체를 대체하지 않는다. 맵 없는 기본 회백색 수입본의 정확히 일치하는 메시 이름에만 사용.
 -- 원본 텍스처의 무늬/색 편차는 RGB 평균으로 복원할 수 없으므로 실제 맵이 있으면 변경 금지.
@@ -3891,7 +3930,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 					end
 				end
 				if sourceColor then
-					part.Color = sourceColor
+					part.Color = cultureDye(assetName, part.Name, (function()
+						local t = model:GetAttribute("NpcClothTint")
+						return if typeof(t) == "Color3" then string.format("%d%d%d", math.floor(t.R * 255), math.floor(t.G * 255), math.floor(t.B * 255)) else model:GetFullName()
+					end)()) or sourceColor
 				elseif residentHeadFit and defaultImportGray then
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end
