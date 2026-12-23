@@ -1,0 +1,386 @@
+{
+ "sourceRevision": "bcef3b37ef40e8aa1bb5587efae849a94eb91478",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME spain ok=true nation=nil port=seville\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(은 광산 출신 알론소이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:spain:04\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "FIT_DEBUG Villager(male,Rogue) Hat<Villager y=0.63 h=2.15 ltm=0.0 ; Hat<Villager y=0.99 h=1.19 ltm=0.0 ; Male_Peasant_Body<R15Asset_male_peasant_body_UpperTorso y=-1.79 h=2.97 ltm=0.0 ; hair_fiber_0_hair_iberia_male<hair_fiber_0_hair_iberia_male_Node y=0.38 h=0.89 ltm=0.0 ; outfit_belt<outfit_belt_Node y=-2.31 h=0.13 ltm=0.0 ; outfit_belt2<outfit_belt_Node y=-2.31 h=0.12 ltm=0.0 ; outfit_belt3<outfit_belt_Node y=-2.30 h=0.07 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.49 h=0.06 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.24 h=0.13 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.29 h=0.04 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.29 h=0.06 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.29 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.35 h=0.21 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.49 h=0.06 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.24 h=0.13 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.29 h=0.04 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.29 h=0.06 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.29 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.35 h=0.21 ltm=0.0 ; hair_fiber_hair_mustache<hair_fiber_hair_mustache_Node y=-0.22 h=0.12 ltm=0.0 || IndustryWorker_b_seville_leather(female,industry_artisan) Female_Peasant_Body<R15Asset_female_peasant_body_UpperTorso y=-1.77 h=3.13 ltm=1.0 ; hair_fiber_0_hair_iberia_female<hair_fiber_0_hair_iberia_female_Node y=0.33 h=1.04 ltm=1.0 ; hair_trim_1_hair_iberia_female<hair_trim_1_hair_iberia_female_Node y=0.37 h=0.24 ltm=0.0 ; outfit_apron<outfit_apron_Node y=-2.42 h=0.41 ltm=0.0 ; outfit_apron2<outfit_apron_Node y=-2.26 h=0.02 ltm=0.0 ; outfit_apron3<outfit_apron_Node y=-2.37 h=0.51 ltm=0.0 ; outfit_apron4<outfit_apron_Node y=-2.44 h=0.36 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.51 h=0.06 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.27 h=0.13 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.32 h=0.04 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.31 h=0.06 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.32 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.38 h=0.21 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.51 h=0.06 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.27 h=0.13 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.32 h=0.04 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.31 h=0.06 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.32 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.38 h=0.21 ltm=0.0 ; outfit_belt<outfit_belt_Node y=-2.34 h=0.13 ltm=0.0 ; outfit_belt2<outfit_belt_Node y=-2.34 h=0.12 ltm=0.0 ; outfit_belt3<outfit_belt_Node y=-2.33 h=0.07 ltm=0.0 ; bonnet_gathered_linen_cap<bonnet_gathered_linen_cap_Node y=0.20 h=1.48 ltm=0.0 || Villager(male,Barbarian) Hat<Villager y=0.63 h=2.15 ltm=0.0 ; Hat<Villager y=0.99 h=1.19 ltm=0.0 ; Male_Peasant_Body<R15Asset_male_peasant_body_UpperTorso y=-1.78 h=2.97 ltm=0.0 ; hair_fiber_0_hair_iberia_male<hair_fiber_0_hair_iberia_male_Node y=0.38 h=0.89 ltm=0.0 ; outfit_belt<outfit_belt_Node y=-2.30 h=0.13 ltm=0.0 ; outfit_belt2<outfit_belt_Node y=-2.31 h=0.12 ltm=0.0 ; outfit_belt3<outfit_belt_Node y=-2.29 h=0.07 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.48 h=0.06 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.23 h=0.13 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.29 h=0.04 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.28 h=0.06 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.29 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.34 h=0.21 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.48 h=0.06 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.23 h=0.13 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.29 h=0.04 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.28 h=0.06 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.29 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.34 h=0.21 ltm=0.0 || Villager(female,Knight) Female_Peasant_Body<R15Asset_female_peasant_body_UpperTorso y=-1.96 h=3.45 ltm=1.0 ; hair_fiber_0_hair_iberia_female<hair_fiber_0_hair_iberia_female_Node y=0.36 h=1.15 ltm=1.0 ; hair_trim_1_hair_iberia_female<hair_trim_1_hair_iberia_female_Node y=0.41 h=0.26 ltm=0.0 ; outfit_belt<outfit_belt_Node y=-2.58 h=0.14 ltm=0.0 ; outfit_belt2<outfit_belt_Node y=-2.59 h=0.13 ltm=0.0 ; outfit_belt3<outfit_belt_Node y=-2.57 h=0.08 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.78 h=0.07 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.51 h=0.14 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.56 h=0.05 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.56 h=0.07 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.56 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.63 h=0.23 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.78 h=0.07 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.51 h=0.14 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.56 h=0.05 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.56 h=0.07 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.56 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.63 h=0.23 ltm=0.0 ; bonnet_gathered_linen_cap<bonnet_gathered_linen_cap_Node y=0.22 h=1.63 ltm=0.0 || Villager(female,Mage) Female_Peasant_Body<R15Asset_female_peasant_body_UpperTorso y=-1.78 h=3.13 ltm=1.0 ; hair_fiber_0_hair_iberia_female<hair_fiber_0_hair_iberia_female_Node y=0.48 h=1.04 ltm=1.0 ; hair_trim_1_hair_iberia_female<hair_trim_1_hair_iberia_female_Node y=0.46 h=0.24 ltm=0.0 ; outfit_belt<outfit_belt_Node y=-2.34 h=0.13 ltm=0.0 ; outfit_belt2<outfit_belt_Node y=-2.34 h=0.12 ltm=0.0 ; outfit_belt3<outfit_belt_Node y=-2.33 h=0.07 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.52 h=0.06 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.27 h=0.13 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.32 h=0.04 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.31 h=0.06 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.32 h=0.01 ltm=0.0 ; outfit_cuff6<outfit_cuff_Node y=-2.38 h=0.21 ltm=0.0 ; outfit_cuff<outfit_cuff_Node y=-2.52 h=0.06 ltm=0.0 ; outfit_cuff2<outfit_cuff_Node y=-2.27 h=0.13 ltm=0.0 ; outfit_cuff3<outfit_cuff_Node y=-2.32 h=0.04 ltm=0.0 ; outfit_cuff4<outfit_cuff_Node y=-2.31 h=0.06 ltm=0.0 ; outfit_cuff5<outfit_cuff_Node y=-2.32 h=0.01 ltm=0.0 ; outfit_cuff6<outf"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=23 || iberia:IndustryWorker_b_seville_leather[outfitOff] | spain:Villager[outfitOff] | spain:Villager[outfitOff] | spain:Villager[outfitOff] | iberia:RoyalStaff_royal_gardener[outfitOff] | iberia:RoyalStaff_royal_scholar[outfitOff] | spain:Villager[hatClip] | spain:Villager[outfitOff] | spain:Villager[outfitOff] | spain:Villager[outfitOff] | spain:Villager[outfitOff] | spain:Villager[outfitOff] | spain:Villager[outfitOff] | spain:Villager[hatClip]\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:spain:04 wear=registered_game_mesh tone=3 painted=15 head=214,165,125 hand=214,165,125 torso=108,81,56 outfit=true edoGarment=false hat=true shoes=true | EDO swap=nil joints=52 common=male desired=hv2:spain:04 oKey=captain_source_spain oId=124115461340851 oPortrait=hv2:spain:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "spain-fit",
+   "files": 1
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "NEWGAME malabar ok=true nation=nil port=calicut\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(후추 농부 쿠티이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:malabar:02\ntext"
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "FIT_DEBUG Villager(female,Rogue) Hat<Villager y=0.58 h=1.30 ltm=0.0 ; Female_Peasant_Body<R15Asset_female_peasant_body_UpperTorso y=-1.80 h=3.21 ltm=0.0 ; hair_trim_0_jasmine_ivory<hair_trim_0_jasmine_ivory_Node y=0.24 h=0.22 ltm=0.0 ; hair_fiber_1_dark_oiled_hair<hair_fiber_1_dark_oiled_hair_Node y=0.38 h=0.93 ltm=0.0 || Villager(female,Barbarian) Hat<Villager y=0.58 h=1.30 ltm=0.0 ; Female_Peasant_Body<R15Asset_female_peasant_body_UpperTorso y=-1.83 h=3.21 ltm=0.0 ; hair_trim_0_jasmine_ivory<hair_trim_0_jasmine_ivory_Node y=0.37 h=0.22 ltm=0.0 ; hair_fiber_1_dark_oiled_hair<hair_fiber_1_dark_oiled_hair_Node y=0.40 h=0.93 ltm=0.0 || Villager(male,Mage) Hat<Villager y=0.58 h=1.30 ltm=0.0 ; Male_Peasant_Body<R15Asset_male_peasant_body_UpperTorso y=-1.83 h=3.04 ltm=0.0 ; hair_fiber_0_dark_oiled_hair<hair_fiber_0_dark_oiled_hair_Node y=0.36 h=0.97 ltm=0.0 || Villager(female,Mage) Hat<Villager y=0.58 h=1.30 ltm=0.0 ; Female_Peasant_Body<R15Asset_female_peasant_body_UpperTorso y=-1.84 h=3.21 ltm=0.0 ; hair_trim_0_jasmine_ivory<hair_trim_0_jasmine_ivory_Node y=0.37 h=0.22 ltm=0.0 ; hair_fiber_1_dark_oiled_hair<hair_fiber_1_dark_oiled_hair_Node y=0.40 h=0.93 ltm=0.0 || Villager(male,Barbarian) Hat<Villager y=0.58 h=1.30 ltm=0.0 ; Male_Peasant_Body<R15Asset_male_peasant_body_UpperTorso y=-1.81 h=3.04 ltm=0.0 ; hair_fiber_0_dark_oiled_hair<hair_fiber_0_dark_oiled_hair_Node y=0.36 h=0.97 ltm=0.0 || Villager(female,Mage) Hat<Villager y=0.58 h=1.30 ltm=0.0 ; Female_Peasant_Body<R15Asset_female_peasant_body_UpperTorso y=-1.78 h=3.21 ltm=0.0 ; hair_trim_0_jasmine_ivory<hair_trim_0_jasmine_ivory_Node y=0.42 h=0.22 ltm=0.0 ; hair_fiber_1_dark_oiled_hair<hair_fiber_1_dark_oiled_hair_Node y=0.56 h=0.93 ltm=0.0\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=6 hatClip=6 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || malabar:Villager[hatClip,hairOver3.00] | malabar:Villager[hatClip,hairOver3.03] | malabar:Villager[hatClip,hairOver2.79] | malabar:Villager[hatClip,hairOver3.13] | malabar:Villager[hatClip,hairOver3.09] | malabar:Villager[hatClip,hairOver2.02]\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Custom followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:malabar:02 wear=registered_game_mesh tone=1 painted=15 head=214,165,125 hand=214,165,125 torso=108,81,56 outfit=true edoGarment=false hat=true shoes=true | EDO swap=nil joints=52 common=male desired=hv2:malabar:02 oKey=captain_source_malabar oId=95652598768322 oPortrait=hv2:malabar:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 22,
+   "capture": "malabar-fit",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35008
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 11039
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 35647
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 14005
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 177
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 233
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 1918
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 99
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 2115
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 2508
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 1785
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 4175
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 8482
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 14003
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 231
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 1366
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 645
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 2185
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 22,
+   "type": "capture",
+   "elapsedMs": 2344
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 23,
+  "completedSteps": 23,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 2,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-19724",
+  "sourceRevision": "bcef3b37ef40e8aa1bb5587efae849a94eb91478",
+  "startedAt": "2026-12-23T07:27:16.442Z",
+  "endedAt": "2026-12-23T07:29:42.939Z",
+  "durationSeconds": 146.5,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "5678/293",
+  "bytes": 4533876,
+  "sha256": "0e112246a218463bdd9a6d165b2331a78fe00399bbabda91005ad3f57568fb23",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.724
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.732
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 46.771
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 82.418
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.423
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.6
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.833
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 98.751
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.269
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.368
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 103.483
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "spain-fit",
+    "seconds": 105.991
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 107.776
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 111.951
+   },
+   {
+    "step": 14,
+    "type": "wait",
+    "name": "",
+    "seconds": 120.433
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 134.436
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 134.667
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 134.95
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 136.316
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 138.82
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 139.465
+   },
+   {
+    "step": 21,
+    "type": "wait",
+    "name": "",
+    "seconds": 141.65
+   },
+   {
+    "step": 22,
+    "type": "capture",
+    "name": "malabar-fit",
+    "seconds": 144.152
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
