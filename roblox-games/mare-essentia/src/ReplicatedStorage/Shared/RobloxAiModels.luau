@@ -62,6 +62,7 @@ return {
 	["Life/wooden_plow"] = { parts = { { mesh = "rbxassetid://137583212994488", tex = "rbxassetid://108906353631318", size = { 1.5416, 3, 3.1351 }, pos = { 0.0031, -0.005, 0.005 }, rot = { 0, 0, 0 } } } },
 	["Life/wool_pile"] = { parts = { { mesh = "rbxassetid://81609699513011", tex = "rbxassetid://129862817315057", size = { 1.7773, 1.2, 1.2823 }, pos = { 0.001, 0.0027, 0.0022 }, rot = { 0, 0, 0 } } } },
 	["People/acc_desert_headscarf"] = { parts = { { mesh = "rbxassetid://122267101976270", tex = "rbxassetid://102504800997979", size = { 1.3593, 1.882, 1.5601 }, pos = { 0.0006, -0.0041, -0.0009 }, rot = { 0, 0, 0 } } } },
+	["People/hair_braided_crown"] = { parts = { { mesh = "rbxassetid://123014678214975", tex = "rbxassetid://84073443045868", size = { 1.1555, 0.9297, 1.1348 }, pos = { 0.0011, 0.0058, -0.0006 }, rot = { 0, 0, 0 } } } },
 	["Terrain/field_acre_crusader"] = { parts = { { mesh = "rbxassetid://120178096642519", tex = "rbxassetid://104571739215586", size = { 12.6244, 10, 13.422 }, pos = { 0.0179, -0.0179, 0.0368 }, rot = { 0, 0, 0 } } } },
 	["Town/alexandria_landmark_full"] = { parts = { { mesh = "rbxassetid://98163138949978", tex = "rbxassetid://118622070312811", size = { 27.535, 22.0004, 28.8849 }, pos = { 0.0247, -0.1462, 0.0522 }, rot = { 0, 0, 0 } } } },
 	["Town/amsterdam_landmark_full"] = { parts = { { mesh = "rbxassetid://102729546852283", tex = "rbxassetid://103555291762572", size = { 21.9969, 22.0005, 20.3123 }, pos = { 0.0121, 0.008, 0.0452 }, rot = { 0, 0, 0 } } } },
