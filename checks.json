@@ -1,19 +1,19 @@
 {
-  "runId": "51365145396",
+  "runId": "51371179889",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
   "scriptSha256": "e140771a96d626de89e8b6cac9e42f04ed56db420f8ff97a524bc02b637d6961",
   "portBatch": null,
-  "sourceRevision": "e60c3fe8b8f6db4f03bc35409c03c793f988f24c",
+  "sourceRevision": "029cd3109638b89edc9a447ddc1f730a2d8563f3",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51365145396",
+    "name": "studio-frames-51371179889",
     "retentionDays": 1,
-    "runId": "51365145396"
+    "runId": "51371179889"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "e60c3fe8b8f6db4f03bc35409c03c793f988f24c",
+  "mainShaAtArchive": "c0319aa17152b11da669330778f32a2840e4349d",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "e60c3fe8b8f6db4f03bc35409c03c793f988f24c",
+    "sourceRevision": "029cd3109638b89edc9a447ddc1f730a2d8563f3",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -503,39 +503,39 @@
   "screenshotComparison": [
     {
       "name": "joseon-f-front-0.jpg",
-      "sha256": "ec6a1fa3ca76ee6bfed769e186d5fe4214376eee135ad2e5128fb216c9a540de",
+      "sha256": "71b45b28ecfc97042592e599e7a38963a46f7087328054fae632f9fe45973085",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51358856817",
+        "runId": "51365145396",
         "name": "joseon-f-front-0.jpg",
-        "sha256": "8558e455ed96b0930fa5b5d59cb5acdecde560fd7de303a9fe699ac3f722c622",
+        "sha256": "ec6a1fa3ca76ee6bfed769e186d5fe4214376eee135ad2e5128fb216c9a540de",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51358856817"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51371179889"
     },
     {
       "name": "joseon-f-side-0.jpg",
-      "sha256": "4272ed5f1ee35db7051ad2abeae2efa05f1434ed833093f49705ffdd9b3946d8",
+      "sha256": "394e1000eaff6aa27257e787a2dc33007b9d587c3b94473ebc41281005b9f67d",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51358856817",
+        "runId": "51365145396",
         "name": "joseon-f-side-0.jpg",
-        "sha256": "e631340ae003e1678a6fcb9b2dfb8cc88157c8d0efd9b1bc750a2b4105b2f2cc",
+        "sha256": "4272ed5f1ee35db7051ad2abeae2efa05f1434ed833093f49705ffdd9b3946d8",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51358856817"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51371179889"
     }
   ],
   "screenshotFrameAudit": {
@@ -547,14 +547,14 @@
     "images": [
       {
         "name": "joseon-f-front-0.jpg",
-        "bytes": 351815,
+        "bytes": 352969,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "joseon-f-side-0.jpg",
-        "bytes": 432874,
+        "bytes": 429054,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -563,5 +563,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51358856817"
+  "previousRunId": "51365145396"
 }
