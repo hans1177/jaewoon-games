@@ -674548,11 +674548,137 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c5a01c51b821cdfe90e71f24",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21179",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "62df0e77b584750c0b292fbf270ef79e38423811",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21179,
+        "baseBranch": "main",
+        "headBranch": "claude/robloxai-harvest-51391732258",
+        "baseSha": "62df0e77b584750c0b292fbf270ef79e38423811",
+        "headSha": "f71a664efcf061512e8fdbcf34e5ca3ac286d5fe",
+        "mergeCommitSha": "c7863dc8ac6212b0d727a264e86a7a6d4df74daa",
+        "mergedAt": "2026-12-23T17:21:59Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "d388864ccd2a4d8f7e46b6289b736ec30b12507e0061165f38636209d25c5e8d",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/robloxai-harvest-51391732258",
+        "candidateSha": "f71a664efcf061512e8fdbcf34e5ca3ac286d5fe"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 197,
+        "deletedLineCount": 5,
+        "changedFiles": [
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiModels.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-f.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiModels.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-f.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21179",
+        "merge-commit:c7863dc8ac6212b0d727a264e86a7a6d4df74daa",
+        "base-main:62df0e77b584750c0b292fbf270ef79e38423811"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4861
+    "total": 4862
   }
 }
