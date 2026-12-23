@@ -112,22 +112,39 @@ function toLuau(id, e, provider) {
 
 if (!providers.length) { console.log('FREE_AI_WIKI=' + JSON.stringify({ skipped: 'NO_VERIFIED_FREE_PROVIDER' })); process.exit(0); }
 const have = existingIds();
+// 열린 백과 PR(GPT·무료AI)에 이미 있는 카드는 건너뛴다(같은 카드 중복 작성 방지). 워크플로가 SKIP_IDS_FILE에 모아 준다.
+if (process.env.SKIP_IDS_FILE && fs.existsSync(process.env.SKIP_IDS_FILE)) {
+  for (const id of fs.readFileSync(process.env.SKIP_IDS_FILE, 'utf8').split(/\s+/)) if (id) have.add(id);
+}
+// 시간 예산: 이 시간이 지나면 새 카드는 시작하지 않고, 이미 만든 것만 PR로 올린다.
+const budgetMs = (Number(process.argv[process.argv.indexOf('--budget-min') + 1]) || 22) * 60000;
+const t0 = Date.now();
 const rows = todoRows().filter(r => !have.has(r.id)).sort((a, b) => b.n - a.n).slice(0, count * 2);
 const made = [], failed = [];
-let pi = 0;
-for (const card of rows) {
-  if (made.length >= count) break;
-  let done = false;
-  for (let t = 0; t < providers.length && !done; t++) {
-    const p = providers[(pi + t) % providers.length];
+// 제공자마다 일꾼 하나씩 병렬로 돌린다(한도 걱정 없이 처리량 우선). 한 제공자가 실패한 카드는 다음 제공자가 다시 시도.
+const queue = rows.map(card => ({ card, tried: new Set() }));
+const dead = new Set();
+async function worker(p) {
+  while (made.length < count && Date.now() - t0 < budgetMs && !dead.has(p.name)) {
+    const i = queue.findIndex(q => !q.tried.has(p.name));
+    if (i < 0) return;
+    const job = queue.splice(i, 1)[0];
+    job.tried.add(p.name);
+    let ok = false;
     try {
-      const e = parse(await ask(p, prompt(card)));
+      const e = parse(await ask(p, prompt(job.card)));
       const bad = check(e);
-      if (bad.length) { failed.push(`${card.id}:${p.name}:${bad.slice(0, 4).join(',')}`); continue; }
-      made.push(toLuau(card.id, e, p.name)); done = true; pi = (pi + t + 1) % providers.length;
-    } catch (err) { failed.push(`${card.id}:${p.name}:${String(err.message || err).slice(0, 60)}`); }
+      if (bad.length) failed.push(`${job.card.id}:${p.name}:${bad.slice(0, 4).join(',')}`);
+      else if (made.length < count) { made.push(toLuau(job.card.id, e, p.name)); ok = true; }
+    } catch (err) {
+      const msg = String(err.message || err);
+      failed.push(`${job.card.id}:${p.name}:${msg.slice(0, 60)}`);
+      if (/\b(401|403|404|410)\b/.test(msg)) dead.add(p.name); // 인증·종료된 제공자는 이번 실행에서 제외
+    }
+    if (!ok && job.tried.size < providers.length) queue.push(job);
   }
 }
+await Promise.all(providers.map(worker));
 if (made.length) {
   const src = fs.readFileSync(OUT, 'utf8');
   const at = src.lastIndexOf('\n}\n\nreturn Entries');
