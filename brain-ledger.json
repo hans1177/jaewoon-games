@@ -434,25 +434,73 @@
   },
   "localVisual": {
     "status": "MEASURED_NOT_SEMANTIC",
-    "runId": "51054460250",
-    "sourceRevision": "e65d9d80f7963e1edaa66fee5ee4a9640d50f670",
-    "scriptSha256": "10e07e7d8e06abf22e2e150aef9a6026fe2f68de3391b14d26e0148363f5034f",
-    "identity": "8baef7022009e7f54194bbcf2a2f370b83daf3ca3ed8552e09cb3bd9735b82f9",
-    "baselinePassed": false,
+    "runId": "51278633214",
+    "sourceRevision": "36200ed9386c45f17e5e933fc33cc250a76523c9",
+    "scriptSha256": "2e3a0c84cbf9e590eef282ce94da7080c296a83c6a104cf2d131fec56a659b23",
+    "identity": "ac7fffe16c2d8edccb057d9f7d2918076a927b91bf1a296f8b3dad67202ca571",
+    "baselinePassed": true,
     "frames": {
-      "diag-view-0.jpg": {
-        "sha256": "ab288482c073012440ffbf8b1ecdfe7e21e013afec54ea8ab2ac9114a715eb6d",
+      "fish-deck-1-0.jpg": {
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
         "width": 1666,
         "height": 685,
-        "mean": 185.374,
-        "contrast": 48.924,
+        "mean": 185.395,
+        "contrast": 48.914,
         "flat": 0.1042,
         "flag": "",
-        "layout": "1e2222272e303234373a3c3f48525b646c747c848c939594939290908d909294393b3d40454a4b4c4e5052535a626971777e858d939a9b9997959493959a9a96b8b5c3c5c5c7c6c7c6c4c6c5c6c6c5c5c6c6c7c6c5c7c6c6c6c4c5c6c6c6c5c2c2bbc0bfbfbfbfc3c8cacbcbcccecbcecbcbcdcccacbced3d3cfcfcfcfd2d1cfbebbc7cacacbc9c5cabbcccdcecdc993b9cdcdcecdccd8c0deedececececede1bdb8bcbdbdbfbdc0cdc7cacdcdcdcab4c7cdcccdcdccd4abd6f0eeeeeeeeefe3c4b8b9c3c2c3c2c8cabccacbcccbc9b5bccbcbcbcacad6e1eeeeeeeeeeeeefe2cbc9caceced0ceccd1c8cecdcfcecab1c2cccdcecfccd8d9e4edf0efefeff0e4bfb8c5cacacac9c5b7bbc1cbcac9c9cac0c4cbcac9c9d4dbdadadcdcdcddddd6a6a1c9ceced0d0bd9ac2c9ced0cfcbc3c3c8cecfcfcdc9cacbc9c9cac9cacacacbc8c1c8c9c9c9cac9c0c6cacacac8c4c5c9cacac9c9c9cbcbc9c9cacacccacac9c4bccccecfcdcbc7bcc8cecfcfc88dbdcececfcfccc9cacdcbcacacacccccbccc9c9cacacbcbcacbc8cacbcbcac9c5c6c9cbcacacacfcccbcbcacececbcbcacac2c8cccccdcebc95c7cccccdcccbc3bbbdcccdcccbcdcdcbcac9cdcecccbc8cfd1d0d2d3d4d3cbc2d0d2d2d3d3d0cecfd2d2d3d4d1cfcfcfceced0cfd0cfccc3bbc9cacbcac9cbcdcbcacbcbcbcbcccccbc9c9cacac9c9c9cac9c9c8c8c9ce855062707f8a8e8d8c8a90989ea29c8b8591908c898a8f938b837e75685c4a829e7a8185888d8f8d8c8d90919293918b8b90908f8d8e8e8f8e8a8985837f779c",
+        "layout": "1e2222272e303234373a3c3f48525b646c747c848c939594939290908d909294393b3d40454a4b4c4e5052535a626971777e858d939a9b9997959493959a9a96b8b5c3c5c5c7c6c7c6c4c6c5c6c6c5c5c6c6c7c6c5c7c6c6c6c4c5c6c6c6c5c2c1bbc0bfbfbfbfc3c8cacbcbcccecbcecbcbcdcccacbced3d3cfcfcfcfd2d1cfbfbcc7cacacbc9c5cabbcccdcecdc993b9cdcdcecdccd8c3dfedececececede1beb9bcbdbdbfbdc0cdc7cacdcdcdcab4c7cdcccdcdccd4afd7f0eeeeeeeeefe3c4b8b9c3c2c3c2c8cabccacbcccbc9b6bccbcbcbcacad6e1eeeeeeeeeeeeefe2cbc9caceced0ceccd1c8cecdcfcecab3c3cccdcecfccd8d9e4edf0efefeff0e4bfb8c5cacacac9c5b7bbc1cbcac9c9cac0c4cbcac9c9d4dbdadadcdcdcddddd6a6a1c9ceced0d0bd9ac2c9ced0cfcbc3c3c8cecfcfcdc9cacbc9c9cac9cacacacbc8c1c8c9c9c9cac9c0c6cacacac8c4c5c9cacac9c9c9cbcbc9c9cacacccacac9c4bccccecfcdcbc7bcc8cecfcfc88dbdcececfcfccc9cacdcbcacacacccccbccc9c9cacacbcbcacbc8cacbcbcac9c5c6c9cbcacacacfcccbcbcacececbcbcacac2c8cccccdcebc95c7cccccdcccbc3bbbdcccdcccbcdcdcbcac9cdcecccbc8cfd1d0d2d3d4d3cbc2d0d2d2d3d3d0cecfd2d2d3d4d1cfcfcfceced0cfd0cfccc3bbc9cacbcac9cbcdcbcacbcbcbcbcccccbc9c9cacac9c9c9cac9c9c8c8c9ce855062707f8a8e8d8c8a90989ea29c8b8591908c898a8f938b837e75685c4a829e7a8185888d8f8d8c8d90919293918b8b90908f8d8e8e8f8e8a8985837f779c",
         "rgb": [
-          208.729,
-          183.045,
-          136.744
+          208.735,
+          183.072,
+          136.77
+        ],
+        "flatBorders": 0
+      },
+      "fish-deck-2-0.jpg": {
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "mean": 185.395,
+        "contrast": 48.914,
+        "flat": 0.1042,
+        "flag": "",
+        "layout": "1e2222272e303234373a3c3f48525b646c747c848c939594939290908d909294393b3d40454a4b4c4e5052535a626971777e858d939a9b9997959493959a9a96b8b5c3c5c5c7c6c7c6c4c6c5c6c6c5c5c6c6c7c6c5c7c6c6c6c4c5c6c6c6c5c2c1bbc0bfbfbfbfc3c8cacbcbcccecbcecbcbcdcccacbced3d3cfcfcfcfd2d1cfbfbcc7cacacbc9c5cabbcccdcecdc993b9cdcdcecdccd8c3dfedececececede1beb9bcbdbdbfbdc0cdc7cacdcdcdcab4c7cdcccdcdccd4afd7f0eeeeeeeeefe3c4b8b9c3c2c3c2c8cabccacbcccbc9b6bccbcbcbcacad6e1eeeeeeeeeeeeefe2cbc9caceced0ceccd1c8cecdcfcecab3c3cccdcecfccd8d9e4edf0efefeff0e4bfb8c5cacacac9c5b7bbc1cbcac9c9cac0c4cbcac9c9d4dbdadadcdcdcddddd6a6a1c9ceced0d0bd9ac2c9ced0cfcbc3c3c8cecfcfcdc9cacbc9c9cac9cacacacbc8c1c8c9c9c9cac9c0c6cacacac8c4c5c9cacac9c9c9cbcbc9c9cacacccacac9c4bccccecfcdcbc7bcc8cecfcfc88dbdcececfcfccc9cacdcbcacacacccccbccc9c9cacacbcbcacbc8cacbcbcac9c5c6c9cbcacacacfcccbcbcacececbcbcacac2c8cccccdcebc95c7cccccdcccbc3bbbdcccdcccbcdcdcbcac9cdcecccbc8cfd1d0d2d3d4d3cbc2d0d2d2d3d3d0cecfd2d2d3d4d1cfcfcfceced0cfd0cfccc3bbc9cacbcac9cbcdcbcacbcbcbcbcccccbc9c9cacac9c9c9cac9c9c8c8c9ce855062707f8a8e8d8c8a90989ea29c8b8591908c898a8f938b837e75685c4a829e7a8185888d8f8d8c8d90919293918b8b90908f8d8e8e8f8e8a8985837f779c",
+        "rgb": [
+          208.735,
+          183.072,
+          136.77
+        ],
+        "flatBorders": 0
+      },
+      "hunt-shoot-1-0.jpg": {
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "mean": 185.395,
+        "contrast": 48.914,
+        "flat": 0.1042,
+        "flag": "",
+        "layout": "1e2222272e303234373a3c3f48525b646c747c848c939594939290908d909294393b3d40454a4b4c4e5052535a626971777e858d939a9b9997959493959a9a96b8b5c3c5c5c7c6c7c6c4c6c5c6c6c5c5c6c6c7c6c5c7c6c6c6c4c5c6c6c6c5c2c1bbc0bfbfbfbfc3c8cacbcbcccecbcecbcbcdcccacbced3d3cfcfcfcfd2d1cfbfbcc7cacacbc9c5cabbcccdcecdc993b9cdcdcecdccd8c3dfedececececede1beb9bcbdbdbfbdc0cdc7cacdcdcdcab4c7cdcccdcdccd4afd7f0eeeeeeeeefe3c4b8b9c3c2c3c2c8cabccacbcccbc9b6bccbcbcbcacad6e1eeeeeeeeeeeeefe2cbc9caceced0ceccd1c8cecdcfcecab3c3cccdcecfccd8d9e4edf0efefeff0e4bfb8c5cacacac9c5b7bbc1cbcac9c9cac0c4cbcac9c9d4dbdadadcdcdcddddd6a6a1c9ceced0d0bd9ac2c9ced0cfcbc3c3c8cecfcfcdc9cacbc9c9cac9cacacacbc8c1c8c9c9c9cac9c0c6cacacac8c4c5c9cacac9c9c9cbcbc9c9cacacccacac9c4bccccecfcdcbc7bcc8cecfcfc88dbdcececfcfccc9cacdcbcacacacccccbccc9c9cacacbcbcacbc8cacbcbcac9c5c6c9cbcacacacfcccbcbcacececbcbcacac2c8cccccdcebc95c7cccccdcccbc3bbbdcccdcccbcdcdcbcac9cdcecccbc8cfd1d0d2d3d4d3cbc2d0d2d2d3d3d0cecfd2d2d3d4d1cfcfcfceced0cfd0cfccc3bbc9cacbcac9cbcdcbcacbcbcbcbcccccbc9c9cacac9c9c9cac9c9c8c8c9ce855062707f8a8e8d8c8a90989ea29c8b8591908c898a8f938b837e75685c4a829e7a8185888d8f8d8c8d90919293918b8b90908f8d8e8e8f8e8a8985837f779c",
+        "rgb": [
+          208.735,
+          183.072,
+          136.77
+        ],
+        "flatBorders": 0
+      },
+      "hunt-shoot-2-0.jpg": {
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "mean": 185.395,
+        "contrast": 48.914,
+        "flat": 0.1042,
+        "flag": "",
+        "layout": "1e2222272e303234373a3c3f48525b646c747c848c939594939290908d909294393b3d40454a4b4c4e5052535a626971777e858d939a9b9997959493959a9a96b8b5c3c5c5c7c6c7c6c4c6c5c6c6c5c5c6c6c7c6c5c7c6c6c6c4c5c6c6c6c5c2c1bbc0bfbfbfbfc3c8cacbcbcccecbcecbcbcdcccacbced3d3cfcfcfcfd2d1cfbfbcc7cacacbc9c5cabbcccdcecdc993b9cdcdcecdccd8c3dfedececececede1beb9bcbdbdbfbdc0cdc7cacdcdcdcab4c7cdcccdcdccd4afd7f0eeeeeeeeefe3c4b8b9c3c2c3c2c8cabccacbcccbc9b6bccbcbcbcacad6e1eeeeeeeeeeeeefe2cbc9caceced0ceccd1c8cecdcfcecab3c3cccdcecfccd8d9e4edf0efefeff0e4bfb8c5cacacac9c5b7bbc1cbcac9c9cac0c4cbcac9c9d4dbdadadcdcdcddddd6a6a1c9ceced0d0bd9ac2c9ced0cfcbc3c3c8cecfcfcdc9cacbc9c9cac9cacacacbc8c1c8c9c9c9cac9c0c6cacacac8c4c5c9cacac9c9c9cbcbc9c9cacacccacac9c4bccccecfcdcbc7bcc8cecfcfc88dbdcececfcfccc9cacdcbcacacacccccbccc9c9cacacbcbcacbc8cacbcbcac9c5c6c9cbcacacacfcccbcbcacececbcbcacac2c8cccccdcebc95c7cccccdcccbc3bbbdcccdcccbcdcdcbcac9cdcecccbc8cfd1d0d2d3d4d3cbc2d0d2d2d3d3d0cecfd2d2d3d4d1cfcfcfceced0cfd0cfccc3bbc9cacbcac9cbcdcbcacbcbcbcbcccccbc9c9cacac9c9c9cac9c9c8c8c9ce855062707f8a8e8d8c8a90989ea29c8b8591908c898a8f938b837e75685c4a829e7a8185888d8f8d8c8d90919293918b8b90908f8d8e8e8f8e8a8985837f779c",
+        "rgb": [
+          208.735,
+          183.072,
+          136.77
         ],
         "flatBorders": 0
       }
