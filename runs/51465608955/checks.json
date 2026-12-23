@@ -1,29 +1,29 @@
 {
-  "runId": "51413376038",
+  "runId": "51465608955",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
-  "scriptSha256": "a3032be6012ecd6b3636365c2adbcfecf010d55518fb678299876d3f2e039938",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "ca18120d68f911ab1a22f1138ade7b52d5e4a2ad",
-  "result": "PASS",
+  "sourceRevision": "98deb953274d8adc3cc366ae6e81321f6728c866",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51413376038",
+    "name": "studio-frames-51465608955",
     "retentionDays": 1,
-    "runId": "51413376038"
+    "runId": "51465608955"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "ca18120d68f911ab1a22f1138ade7b52d5e4a2ad",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "e6f6002bd90399a4b45ddb66318b277655c01514",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 41,
-    "completedSteps": 41,
+    "plannedSteps": 33,
+    "completedSteps": 33,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 10,
-    "capturedFrames": 10,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,11 +32,27 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [],
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 23:50:20Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "ca18120d68f911ab1a22f1138ade7b52d5e4a2ad",
+    "sourceRevision": "98deb953274d8adc3cc366ae6e81321f6728c866",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -406,14 +422,14 @@
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -434,7 +450,7 @@
     },
     {
       "step": 6,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -448,35 +464,37 @@
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "fish-deck-1",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "fish-deck-1-0.jpg"
+      ]
     },
     {
       "step": 11,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -484,10 +502,10 @@
     {
       "step": 13,
       "type": "capture",
-      "name": "resident-01",
+      "name": "fish-deck-2",
       "status": "PASS",
       "screenshots": [
-        "resident-01-0.jpg"
+        "fish-deck-2-0.jpg"
       ]
     },
     {
@@ -499,26 +517,28 @@
     },
     {
       "step": 15,
+      "type": "capture",
+      "name": "fish-catch-1",
+      "status": "PASS",
+      "screenshots": [
+        "fish-catch-1-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 17,
       "type": "capture",
-      "name": "resident-02",
+      "name": "fish-catch-2",
       "status": "PASS",
       "screenshots": [
-        "resident-02-0.jpg"
+        "fish-catch-2-0.jpg"
       ]
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     },
     {
       "step": 18,
@@ -529,12 +549,10 @@
     },
     {
       "step": 19,
-      "type": "capture",
-      "name": "resident-03",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "resident-03-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 20,
@@ -552,23 +570,21 @@
     },
     {
       "step": 22,
-      "type": "capture",
-      "name": "resident-04",
-      "status": "PASS",
-      "screenshots": [
-        "resident-04-0.jpg"
-      ]
-    },
-    {
-      "step": 23,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 24,
+      "step": 23,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -576,22 +592,22 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "resident-05",
+      "name": "hunt-shoot-1",
       "status": "PASS",
       "screenshots": [
-        "resident-05-0.jpg"
+        "hunt-shoot-1-0.jpg"
       ]
     },
     {
       "step": 26,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -599,15 +615,15 @@
     {
       "step": 28,
       "type": "capture",
-      "name": "resident-06",
+      "name": "hunt-shoot-2",
       "status": "PASS",
       "screenshots": [
-        "resident-06-0.jpg"
+        "hunt-shoot-2-0.jpg"
       ]
     },
     {
       "step": 29,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -621,338 +637,132 @@
     },
     {
       "step": 31,
-      "type": "capture",
-      "name": "resident-07",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "resident-07-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 32,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 33,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "capture",
-      "name": "resident-08",
-      "status": "PASS",
-      "screenshots": [
-        "resident-08-0.jpg"
-      ]
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "capture",
-      "name": "resident-09",
-      "status": "PASS",
-      "screenshots": [
-        "resident-09-0.jpg"
-      ]
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "capture",
-      "name": "resident-10",
-      "status": "PASS",
-      "screenshots": [
-        "resident-10-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "resident-01-0.jpg",
-      "sha256": "be1a8ab5c7f840a5f631dde28331cabd4f8050b0e9c4da5770618eda8f71bd8b",
-      "comparison": "CHANGED_BYTES",
+      "name": "fish-catch-1-0.jpg",
+      "sha256": "dab4e6b776de90696abd95854487f15b36f0ea88a056fd9fe66f106aa12dac13",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-01-0.jpg",
-        "sha256": "e5eef6c1c3b06c20f030d2416d63576a0265ff417e52e95b557868bca9763a48",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465608955"
     },
     {
-      "name": "resident-02-0.jpg",
-      "sha256": "be4e9374f52981f3fe0ebaa628e92308dd40df2b6832b1f6ddf65415ca1864b8",
-      "comparison": "CHANGED_BYTES",
+      "name": "fish-catch-2-0.jpg",
+      "sha256": "86ef1cd006a2e42e9290fc1ae1ac2cf32d82c4f0246f3cd575de9f9adc3e284f",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-02-0.jpg",
-        "sha256": "4735e674e9ab8c2034f28ecd5832b47b44a76aa94b05bcea9877f61298d63da8",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465608955"
     },
     {
-      "name": "resident-03-0.jpg",
-      "sha256": "337991d1700c106535deedb0ebfd8423b3997ad0066d205fdb7ece48496b62c1",
-      "comparison": "CHANGED_BYTES",
+      "name": "fish-deck-1-0.jpg",
+      "sha256": "cf5f4f00581fa4fe8b3b791a037d4542f33744a73a62ac41fe882146f8f8076c",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-03-0.jpg",
-        "sha256": "0f1285c6b2ea2f517a7e2b1a180793d2b650885ce9a691ee50c15f0b17c01e11",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465608955"
     },
     {
-      "name": "resident-04-0.jpg",
-      "sha256": "135ef2d94b4f88fc53611f65ad838f84e26522c07672b2043e2c076e401f1191",
-      "comparison": "CHANGED_BYTES",
+      "name": "fish-deck-2-0.jpg",
+      "sha256": "5bcfd1f0793c7ebdb6625ca698a04f9d27f657f1d2050168c432b0a673991b3d",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-04-0.jpg",
-        "sha256": "b09a59380c5424bd78ee297b889f37517f04399a23db1cc649ce056d053ba585",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465608955"
     },
     {
-      "name": "resident-05-0.jpg",
-      "sha256": "4b6ab22c0542139f89b77051221848cfdd738ffff88cfbb338ca510ee5a37e78",
-      "comparison": "CHANGED_BYTES",
+      "name": "hunt-shoot-1-0.jpg",
+      "sha256": "3725ddc26b1f36eb061ded89c76b9e780d0fd7fee24b667f397fb4bc7b9694ff",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-05-0.jpg",
-        "sha256": "442a2af916df1d6e5a5eb6d45ac63ac6fc1d13168320c31d8f7a3f7ccf891e26",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465608955"
     },
     {
-      "name": "resident-06-0.jpg",
-      "sha256": "001b5108b0069fffafca2a6f8a5fd68fe7d8f79778eae7b85b9ede630053f7ac",
-      "comparison": "CHANGED_BYTES",
+      "name": "hunt-shoot-2-0.jpg",
+      "sha256": "5197ccea0c2d01fe5aff54a0d26e15f3202bfe1b373724436f63da11cf9054ff",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-06-0.jpg",
-        "sha256": "09da55095cbcaa3a94539e8c6c2cc24ed30430c2425543eb817caf591c263efd",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
-    },
-    {
-      "name": "resident-07-0.jpg",
-      "sha256": "6a84d42349c46bcc2e26685bc58ca4761b3ba6f2092c0a5fa95da05b3559915a",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-07-0.jpg",
-        "sha256": "8e06910296aa375068c293ea074ab851303ecb444897c8af712025dc52e2df21",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
-    },
-    {
-      "name": "resident-08-0.jpg",
-      "sha256": "f32e019732d082638fc4bd03745ad50853af67c956fc0def397f3e482a8e0b3c",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-08-0.jpg",
-        "sha256": "c674d415c1f7d8f7fcaef5604f4e39f1a02686c05c2283eee0acbdd43eb362ab",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
-    },
-    {
-      "name": "resident-09-0.jpg",
-      "sha256": "8454c7c93c7654ffabaf89d742212d36dc3895f5c813297741d2ce09401c8e6a",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-09-0.jpg",
-        "sha256": "b1e89b383c732fe3c6f21251592a6f3c33f25f55f0ec5728f13902302672b6bb",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
-    },
-    {
-      "name": "resident-10-0.jpg",
-      "sha256": "3a214e2af08c301067f5d6831555b67bf083cb2fd42ee9705ad5bed608d1986e",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51410594164",
-        "name": "resident-10-0.jpg",
-        "sha256": "5780c05ffae3db9ced10ce41d8e95828e13e3a51a396c346338bfaf29c2fd971",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465608955"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 10,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 10,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "resident-01-0.jpg",
-        "bytes": 312968,
+        "name": "fish-catch-1-0.jpg",
+        "bytes": 173595,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "resident-02-0.jpg",
-        "bytes": 310340,
+        "name": "fish-catch-2-0.jpg",
+        "bytes": 166907,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "resident-03-0.jpg",
-        "bytes": 337905,
+        "name": "fish-deck-1-0.jpg",
+        "bytes": 133742,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "resident-04-0.jpg",
-        "bytes": 437549,
+        "name": "fish-deck-2-0.jpg",
+        "bytes": 169618,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "resident-05-0.jpg",
-        "bytes": 260555,
+        "name": "hunt-shoot-1-0.jpg",
+        "bytes": 203811,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "resident-06-0.jpg",
-        "bytes": 171625,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "resident-07-0.jpg",
-        "bytes": 406296,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "resident-08-0.jpg",
-        "bytes": 407550,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "resident-09-0.jpg",
-        "bytes": 408529,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "resident-10-0.jpg",
-        "bytes": 404723,
+        "name": "hunt-shoot-2-0.jpg",
+        "bytes": 197105,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -961,5 +771,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51410594164"
+  "previousRunId": null
 }
