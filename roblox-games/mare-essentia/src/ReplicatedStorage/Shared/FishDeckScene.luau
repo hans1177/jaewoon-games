@@ -4,6 +4,7 @@
 --      → 당기기 막대가 초록 칸에 올 때 [당기기] (완벽 = 전부, 어긋남 = 절반) → 갑판에 퍼덕이는 생선
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
@@ -50,22 +51,49 @@ function M.run(opts)
 	vp.CurrentCamera = cam
 
 	-- 바다와 갑판
-	local sea = part(world, Vector3.new(900, 1, 900), CFrame.new(0, -1, -200), Color3.fromRGB(38, 92, 128), nil, Enum.Material.Glass, 0.05)
+	local sea = part(world, Vector3.new(900, 1, 900), CFrame.new(0, -1, -200), Color3.fromRGB(38, 92, 128), nil, Enum.Material.Glass, 0.28)
 	local deck = part(world, Vector3.new(10, 0.6, 7), CFrame.new(0, 1.2, 4), Color3.fromRGB(122, 84, 52), nil, Enum.Material.WoodPlanks)
 	for _, x in { -5, 5 } do part(world, Vector3.new(0.5, 1.2, 7), CFrame.new(x, 2, 4), Color3.fromRGB(96, 64, 40), nil, Enum.Material.Wood) end
 	part(world, Vector3.new(10, 1.2, 0.5), CFrame.new(0, 2, 0.6), Color3.fromRGB(96, 64, 40), nil, Enum.Material.Wood)
 	local mast = part(world, Vector3.new(0.5, 9, 0.5), CFrame.new(-3.6, 6, 6), Color3.fromRGB(90, 62, 40), nil, Enum.Material.Wood)
 	local lifeLib = ReplicatedStorage:FindFirstChild("MareAssets") and ReplicatedStorage.MareAssets:FindFirstChild("Life")
-	local function prop(name, cf)
+	local function prop(name, cf, deferTexture)
 		local src = lifeLib and lifeLib:FindFirstChild(name)
 		if not (src and src:IsA("Model")) then return nil end
 		local m = src:Clone()
 		for _, d in m:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanQuery = false end end
 		pcall(function() m:PivotTo(cf) end)
+		if deferTexture then
+			local textures, targets = {}, {}
+			for _, d in m:GetDescendants() do
+				if d:IsA("MeshPart") and d.TextureID ~= "" then
+					table.insert(textures, d.TextureID)
+					table.insert(targets, d)
+				end
+			end
+			if #textures > 0 then
+				local pending = true
+				task.delay(8, function()
+					if pending then pending = false; m:Destroy() end
+				end)
+				task.spawn(function()
+					local ok = pcall(function()
+						ContentProvider:PreloadAsync(targets)
+						for _, texture in textures do
+							assert(ContentProvider:GetAssetFetchStatus(texture) == Enum.AssetFetchStatus.Success)
+						end
+					end)
+					if not pending then return end
+					pending = false
+					if ok and gui.Parent and world.Parent then m.Parent = world else m:Destroy() end
+				end)
+				return nil
+			end
+		end
 		m.Parent = world
 		return m
 	end
-	prop("fish_crate", CFrame.new(3, 1.6, 5.5))
+	prop("fish_crate", CFrame.new(3, 1.6, 5.5), true)
 	prop("fishing_net_bundle", CFrame.new(-2, 1.6, 6))
 	prop("salt_barrel", CFrame.new(4, 1.6, 2.5))
 
@@ -88,8 +116,11 @@ function M.run(opts)
 		local fishVisuals={}
 		-- Illustration only, does not identify the server catch. No added RNG draws.
 		for n=1,math.clamp(size+1,3,6) do
-			local model,offset=Visual.clone(key,world,1.05,"max")
-			if model then table.insert(fishVisuals,{model=model,offset=offset}) end
+			local model,offset=Visual.clone(key,world,1.8,"max")
+			if model then
+				Visual.place(model,offset,CFrame.new(pos.X,sea.Position.Y+sea.Size.Y/2-.08,pos.Z))
+				table.insert(fishVisuals,{model=model,offset=offset})
+			end
 		end
 		table.insert(groups, { i = i, size = size, pos = pos, dir = rnd(0, math.pi * 2), shadow = shadow, birds = birds, glint = glint, caught = false, visualName=name, visualKey=key, fishVisuals=fishVisuals, visualTarget=math.clamp(size+1,3,6) })
 	end
@@ -189,9 +220,9 @@ function M.run(opts)
 			for _,g in groups do
 				if not g.caught and g.visualKey and #g.fishVisuals<g.visualTarget then
 					for _=#g.fishVisuals+1,g.visualTarget do
-						local model,offset=Visual.clone(g.visualKey,world,1.05,"max")
+						local model,offset=Visual.clone(g.visualKey,world,1.8,"max")
 						if not model then waiting=true;break end
-						Visual.place(model,offset,CFrame.new(g.pos+Vector3.new(0,.27,0)))
+						Visual.place(model,offset,CFrame.new(g.pos.X,sea.Position.Y+sea.Size.Y/2-.08,g.pos.Z))
 						table.insert(g.fishVisuals,{model=model,offset=offset})
 					end
 				end
@@ -361,14 +392,19 @@ function M.run(opts)
 				g.pos += Vector3.new(math.cos(g.dir), 0, math.sin(g.dir)) * dt * 1.2
 				if g.pos.Magnitude > 70 or g.pos.Z > 0 then g.dir += math.pi end
 				g.shadow.CFrame = CFrame.new(g.pos) * CFrame.Angles(0, g.dir, math.pi / 2)
-				-- Local-only 8-shaped swim around the existing collection position.
+				-- Keep the collection position unchanged. Spread exact registered fish to read as a school.
+				local count = #g.fishVisuals
+				g.shadow.Transparency = if count >= g.visualTarget then 0.85 else 0.35
 				for k,v in g.fishVisuals do
 					if v.model.Parent then
-						local a=t*1.7+k*2.3+g.i
-						local sin,cos=math.sin(a),math.cos(a)
-						local x,z=sin*1.8,math.sin(a*2)*.85
-						local rise=if k==1 then math.max(0,math.sin(t*.75+g.i*1.9)-.94)*10 else 0
-						local cf=CFrame.new(g.pos+Vector3.new(x,.27+rise,z))*CFrame.Angles(0,math.atan2(cos*1.8,math.cos(a*2)*1.7)+math.sin(a*5)*.16,math.sin(a*4)*.08)
+						local a = t*1.7 + (k-1)*2*math.pi/math.max(1,count) + g.i
+						local sin,cos = math.sin(a),math.cos(a)
+						local x,z = sin*2.8,math.sin(a*2)*1.55
+						local rise = if k==1 then math.max(0,math.sin(t*.85+g.i*1.9)-.85)*10 else 0
+						local surface = sea.Position.Y + sea.Size.Y/2
+						local y = surface - .08 + math.sin(a*2)*.1 + rise
+						local cf = CFrame.new(g.pos.X+x,y,g.pos.Z+z)
+							* CFrame.Angles(0,math.atan2(cos*2.8,math.cos(a*2)*3.1)+math.sin(a*5)*.16,math.sin(a*4)*.08)
 						Visual.place(v.model,v.offset,cf)
 					end
 				end

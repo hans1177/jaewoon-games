@@ -43,6 +43,8 @@ local function buildAiModel(spec, name)
 	assert(seen == n, "AI_SPEC_DENSE")
 	-- Own every newly created Instance immediately. Never publish partially built geometry.
 	local holder = Instance.new("Model")
+	local auditTexture = game:GetService("RunService"):IsStudio()
+	local textureReused, textureBound, surfaceCount = 0, 0, 0
 	local okBuild, failure = pcall(function()
 		local model = Instance.new("Model")
 		model.Name = name
@@ -55,7 +57,15 @@ local function buildAiModel(spec, name)
 			part.Parent = model
 			assert(part:IsA("MeshPart"), "AI_PART_TYPE")
 			part.Name = "AiPart" .. i
-			part.TextureID = p.tex
+			-- Bind the already-registered image URI only if it is not already present.
+			-- Never create/edit a SurfaceAppearance or TexturePack at runtime.
+			if part.TextureID == p.tex then
+				textureReused += 1
+			else
+				part.TextureID = p.tex
+				textureBound += 1
+			end
+			if auditTexture and part:FindFirstChildOfClass("SurfaceAppearance") then surfaceCount += 1 end
 			part.Size = Vector3.new(p.size[1], p.size[2], p.size[3])
 			part.CFrame = CFrame.new(p.pos[1], p.pos[2], p.pos[3]) * CFrame.fromEulerAnglesXYZ(p.rot[1], p.rot[2], p.rot[3])
 			part.Anchored = true
@@ -65,6 +75,11 @@ local function buildAiModel(spec, name)
 		local _, bounds = model:GetBoundingBox()
 		assert(usableAxis(bounds.X) and usableAxis(bounds.Y) and usableAxis(bounds.Z), "AI_BOUNDS")
 		model:SetAttribute("RobloxAiReplacement", true)
+		if auditTexture then
+			model:SetAttribute("MareAiTextureReused", textureReused)
+			model:SetAttribute("MareAiTextureBoundUri", textureBound)
+			model:SetAttribute("MareAiSurfaceCount", surfaceCount)
+		end
 	end)
 	if not okBuild then
 		holder:Destroy()
