@@ -20,7 +20,21 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 and not (c and c:FindFirstChild('CaptainOutfit')) do task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(3) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local before=tostring(c:GetAttribute('MareCommonCaptainGender'))..'/'..tostring(c:GetAttribute('MareCommonCaptainStatus')) local cam=workspace.CurrentCamera local hrp=c:FindFirstChild('HumanoidRootPart') cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=CFrame.lookAt(hrp.Position+hrp.CFrame.LookVector*7+Vector3.new(0,1.5,0),hrp.Position+Vector3.new(0,0.5,0)) return 'COMMON_ON '..before"
+  "code": "local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 and not (c and c:FindFirstChild('CaptainOutfit')) do task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(3) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local before=tostring(c:GetAttribute('MareCommonCaptainGender'))..'/'..tostring(c:GetAttribute('MareCommonCaptainStatus')) local cam=workspace.CurrentCamera local hrp=c:FindFirstChild('HumanoidRootPart') return 'COMMON_ON '..before"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
  },
  {
   "type": "capture",
@@ -60,7 +74,21 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 and not (c and c:FindFirstChild('CaptainOutfit')) do task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(3) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local before=tostring(c:GetAttribute('MareCommonCaptainGender'))..'/'..tostring(c:GetAttribute('MareCommonCaptainStatus')) local cam=workspace.CurrentCamera local hrp=c:FindFirstChild('HumanoidRootPart') cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=CFrame.lookAt(hrp.Position+hrp.CFrame.LookVector*7+Vector3.new(0,1.5,0),hrp.Position+Vector3.new(0,0.5,0)) return 'COMMON_ON '..before"
+  "code": "local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 and not (c and c:FindFirstChild('CaptainOutfit')) do task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(3) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local before=tostring(c:GetAttribute('MareCommonCaptainGender'))..'/'..tostring(c:GetAttribute('MareCommonCaptainStatus')) local cam=workspace.CurrentCamera local hrp=c:FindFirstChild('HumanoidRootPart') return 'COMMON_ON '..before"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
  },
  {
   "type": "capture",
@@ -100,7 +128,21 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 and not (c and c:FindFirstChild('CaptainOutfit')) do task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(3) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local before=tostring(c:GetAttribute('MareCommonCaptainGender'))..'/'..tostring(c:GetAttribute('MareCommonCaptainStatus')) local cam=workspace.CurrentCamera local hrp=c:FindFirstChild('HumanoidRootPart') cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=CFrame.lookAt(hrp.Position+hrp.CFrame.LookVector*7+Vector3.new(0,1.5,0),hrp.Position+Vector3.new(0,0.5,0)) return 'COMMON_ON '..before"
+  "code": "local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 and not (c and c:FindFirstChild('CaptainOutfit')) do task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(3) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local before=tostring(c:GetAttribute('MareCommonCaptainGender'))..'/'..tostring(c:GetAttribute('MareCommonCaptainStatus')) local cam=workspace.CurrentCamera local hrp=c:FindFirstChild('HumanoidRootPart') return 'COMMON_ON '..before"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
  },
  {
   "type": "capture",
