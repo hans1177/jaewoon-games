@@ -47,6 +47,16 @@ const cultures = {
   edo: 'Edo Japanese', seville: 'Spanish', iberia: 'Iberian', hanse: 'Hanseatic German', aztec: 'Aztec', inca: 'Inca', caribbean: 'Caribbean',
 };
 
+// [1517 Joseon] Retain the exact registered-size budget; prompt silhouette, not later fashion.
+const KOREA_1517 = {
+  "People/acc_korea_gat": "Early Joseon Korea circa 1517 black heungnip (gat), low tapered cylindrical crown with broad flat circular woven bamboo brim, subtle black horsehair appearance, thin chin cord if modeled, no tall top hat, no western fedora, no wide late-19th-century brim. Circular brim width and depth each about 2.6 times total height",
+  "People/acc_korea_sakkat": "Early Joseon Korea circa 1517 rural sakkat, simple shallow CONICAL woven bamboo/straw rain hat, broad circular brim sloping continuously to a single pointed apex, no separate raised cylindrical crown, no flat western hat brim, muted natural straw tone. Width and depth each about 2.6 times total height",
+  "People/hair_korea_male": "Early Joseon Korea circa 1517 adult male sangtu topknot hair accessory: dark full-scalp parted/swept hair gathered neatly into compact tied crown topknot, restrained profile, no shaved chonmage, no western curls, no head/face or hat included",
+  "People/hair_korea_female": "Early Joseon Korea circa 1517 adult woman hair accessory: dark smoothly parted hair gathered into restrained low tied braid/updo, natural scalp coverage, no elaborate later-era gache, no western crown or loose bangs, no head/face or clothing included",
+  "People/outfit_korea_vest_male": "Early Joseon Korea circa 1517 male jeogori upper-body garment torso component, loose straight-sided wrap front with crossed collar and restrained tie, plain ivory/pale muted blue cotton or hemp appearance, straight waist-to-upper-thigh hem, no western waistcoat lapels or buttons, no armor, no mannequin or full body, fitting separate body and sleeves",
+  "People/outfit_korea_vest_female": "Early Joseon Korea circa 1517 female long loose waist-covering jeogori upper-body garment torso component, straight generous silhouette with crossed collar, distinct restrained collar facing and tie, muted pale blue-green or off-white textile, no short exposed-midriff late-Joseon jacket, no western bodice, no armor, no mannequin, no skirt mesh, fitting separate body and sleeves"
+};
+
 function promptFor(key, kind, stats) {
   const tokens = key.split('/')[1].replace(/^(outfit|hair|acc|zoo|am|pac|discovery|official)_/, '').replace(/_?[0-9a-f]{8}$/, '').split(/[_-]+/).filter(t => !/^(bld|v\d|r\d|\d+)$/.test(t));
   const culture = tokens.map(t => cultures[t]).find(Boolean) || '17th century European';
@@ -55,7 +65,9 @@ function promptFor(key, kind, stats) {
     : kind === 'acc' ? 'accessory for a humanoid avatar' : kind === 'outfit' ? 'clothing for a humanoid avatar body' : GROUP_SLOT[kind];
   const size = stats ? `, about ${stats.size.map(v => v.toFixed(2)).join(' x ')} units` : '';
   const budget = stats?.tris ? `, under ${Math.max(800, Math.round(stats.tris * 1.2 / 100) * 100)} triangles` : '';
-  return `${culture} ${desc}, Age of Sail era (1500-1700), ${slot}${size}${budget}, game-ready, realistic proportions`;
+  const regional = KOREA_1517[key];
+  return regional ? `${regional}, ${slot}${size}${budget}, game-ready, realistic proportions`
+    : `${culture} ${desc}, Age of Sail era (1500-1700), ${slot}${size}${budget}, game-ready, realistic proportions`;
 }
 
 // [모든 3D 자산 2026-12-23 오너 "교역품 무기 등 기존 모든 3D 자산"] 원화(2D 그림: CardArt·Portraits·Menu·Goods 아이콘·Materials)는 제외.

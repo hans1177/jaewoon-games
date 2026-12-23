@@ -223,11 +223,12 @@ function M.run(opts)
 			for _,g in groups do
 				if not g.caught and g.visualKey and #g.fishVisuals<g.visualTarget then
 					for _=#g.fishVisuals+1,g.visualTarget do
-						local model,offset=Visual.clone(g.visualKey,world,1.8,"max")
+						local model,offset=Visual.clone(g.visualKey,world,3.2,"max")
 						if not model then waiting=true;break end
 						Visual.place(model,offset,CFrame.new(g.pos.X,sea.Position.Y+sea.Size.Y/2-.08,g.pos.Z))
 						table.insert(g.fishVisuals,{model=model,offset=offset})
 					end
+					world:SetAttribute("FishVisual"..g.i, tostring(g.visualName)..":"..#g.fishVisuals)
 				end
 			end
 			if not waiting then return end
