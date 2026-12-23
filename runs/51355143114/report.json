@@ -1,0 +1,125 @@
+{
+ "sourceRevision": "15adca9870ccc155109c3afb0086d39e43e001f8",
+ "log": [
+  {
+   "step": 1,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_hanse_female",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "Hanseatic German women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.01 x 0.77 x 0.92 units, under 2900 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 41963,
+   "isError": false,
+   "out": "{\"generationName\":\"Hanseatic German women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.01 x 0.77 x 0.92 units, under 2900 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-3d006744-bad5-4895-9453-b7939a955e6d\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 3,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0004928703419864178,-0.0018594861030578614,0.0028378055430948736],\"tex\":\"rbxassetid://117790978976056\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://110130713066231\",\"size\":[0.35219866037368777,0.7720810770988464,0.8004561066627502]}],\"orig\":[1.01078462600708,0.7720791697502136,0.9155018329620361],\"key\":\"People/hair_hanse_female\",\"size\":[0.3521641790866852,0.7720790505409241,0.8004365563392639]}\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "robloxai_hair_hanse_female",
+   "files": 1
+  }
+ ],
+ "errors": [
+  "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Moderation failed | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 6,
+   "type": "mcp_tool",
+   "context": null,
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Moderation failed | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20011
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 41964
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 2010
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 437
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 6007
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 431
+  },
+  {
+   "step": 6,
+   "type": "mcp_tool",
+   "elapsedMs": 39533
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 31,
+  "completedSteps": 7,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 1,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 6,
+  "type": "mcp_tool",
+  "elapsedMs": 39531,
+  "context": null,
+  "lastScreenshot": "robloxai_hair_hanse_female",
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     6
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 24,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
