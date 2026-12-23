@@ -656231,11 +656231,141 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c24fb942de39423987a9e166",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20861",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "716f2efcbb034a911cf467bbe91d3603824e930c",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20861,
+        "baseBranch": "main",
+        "headBranch": "claude/life-accuracy",
+        "baseSha": "716f2efcbb034a911cf467bbe91d3603824e930c",
+        "headSha": "98dc5c06e58c28f8dcf8658784680932f0241a36",
+        "mergeCommitSha": "7f5c46133f3c12420115f31d3f8e42376ec8a154",
+        "mergedAt": "2026-12-23T02:49:39Z",
+        "authorLogin": "hans1177",
+        "titleHash": "ff03dd680eb421c19a25ee6a8286727b562c79bd208ba77ccb56aab451028a56",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/life-accuracy",
+        "candidateSha": "98dc5c06e58c28f8dcf8658784680932f0241a36"
+      },
+      "changeStats": {
+        "changedFileCount": 8,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 143,
+        "deletedLineCount": 114,
+        "changedFiles": [
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeHunt.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OpeningDrama.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuestScenes.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TavernKitchenQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TavernRecipeCards.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/TavernKitchen.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeHunt.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OpeningDrama.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuestScenes.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TavernKitchenQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TavernRecipeCards.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/TavernKitchen.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20861",
+        "merge-commit:7f5c46133f3c12420115f31d3f8e42376ec8a154",
+        "base-main:716f2efcbb034a911cf467bbe91d3603824e930c"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4733
+    "total": 4734
   }
 }
