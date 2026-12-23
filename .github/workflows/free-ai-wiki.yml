@@ -19,7 +19,7 @@ concurrency:
 jobs:
   draft:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 48
     # 로컬 Ollama는 무료·무제한 → 러너 4대가 카드 목록을 나눠 동시에 쓴다(오너 "무료 한도 없는 모델 적극 활용").
     strategy:
       fail-fast: false
@@ -71,11 +71,25 @@ jobs:
           NVIDIA_FREE_TIER_VERIFIED: ${{ vars.NVIDIA_FREE_TIER_VERIFIED || 'NO' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
-        run: set -o pipefail; node tools/free_ai_wiki_draft.mjs --count "${{ inputs.count || '8' }}" --budget-min 22 --shard ${{ matrix.shard }} --shards 4 --emit "$RUNNER_TEMP/wiki-shard.lua" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: set -o pipefail; node tools/free_ai_wiki_draft.mjs --count "${{ inputs.count || '8' }}" --budget-min 18 --shard ${{ matrix.shard }} --shards 4 --emit "$RUNNER_TEMP/wiki-shard.lua" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Draft resident speech with free AI (1517 nation lines)
+        env:
+          LOCAL_LLM_URL: ${{ steps.ollama.outcome == 'success' && 'http://127.0.0.1:11434/v1/chat/completions' || '' }}
+          LOCAL_LLM_MODEL: 'qwen3:4b'
+          SKIP_IDS_FILE: ${{ runner.temp }}/skip_ids.txt
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_DESIGN_FREE_TIER_VERIFIED: ${{ vars.OPENROUTER_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_FREE_TIER_VERIFIED: ${{ vars.NVIDIA_FREE_TIER_VERIFIED || 'NO' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+        run: set -o pipefail; node tools/free_ai_speech.mjs --count 34 --budget-min 12 --shard ${{ matrix.shard }} --shards 4 --emit "$RUNNER_TEMP/speech-shard.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: wiki-shard-${{ matrix.shard }}
-          path: ${{ runner.temp }}/wiki-shard.lua
+          path: |
+            ${{ runner.temp }}/wiki-shard.lua
+            ${{ runner.temp }}/speech-shard.json
           if-no-files-found: ignore
           retention-days: 3
   propose:
@@ -87,8 +101,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
+            tools
             roblox-games/mare-essentia/src/ReplicatedStorage/Shared
+            roblox-games/mare-essentia/docs/free-ai
             company-learning
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/download-artifact@v4
         with:
           pattern: wiki-shard-*
@@ -111,6 +130,7 @@ jobs:
               f.write_text(src[:at + 1] + "".join(chunks) + src[at + 1:], encoding="utf-8")
           print("FREE_AI_WIKI_MERGED=%d" % len(chunks))
           PY
+          node tools/free_ai_speech.mjs --merge "$RUNNER_TEMP/shards"
       - name: App token
         id: app
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
@@ -124,15 +144,15 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
-          f=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau
-          if [ -z "$(git status --porcelain -- "$f")" ]; then echo "FREE_AI_WIKI_NO_CHANGE"; exit 0; fi
+          files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau roblox-games/mare-essentia/docs/free-ai/resident-speech.json)
+          if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "FREE_AI_WIKI_NO_CHANGE"; exit 0; fi
           head=$(git rev-parse HEAD)
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
-          python3 -c 'import json,sys; json.dump({"base_tree":sys.argv[1],"tree":[{"path":sys.argv[3],"mode":"100644","type":"blob","content":open(sys.argv[3],encoding="utf-8").read()}]},open(sys.argv[2],"w"))' "$tree" "$RUNNER_TEMP/tree.json" "$f"
+          python3 -c 'import json,sys; json.dump({"base_tree":sys.argv[1],"tree":[{"path":f,"mode":"100644","type":"blob","content":open(f,encoding="utf-8").read()} for f in sys.argv[3:]]},open(sys.argv[2],"w"))' "$tree" "$RUNNER_TEMP/tree.json" "${files[@]}"
           newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" --input "$RUNNER_TEMP/tree.json" --jq .sha)
-          commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="백과 초안: 무료 AI 해설 초안 (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
+          commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="무료 AI 초안: 백과 해설 + 나라별 주민 대사 (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
           branch="claude/wiki-auto-$GITHUB_RUN_ID"
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
           h(){ sha256sum "company-learning/$1.json" | cut -c1-12; }
-          printf '## 요약\n무료 AI 백과 해설 초안(wiki-todo 아래쪽부터). 사실 검수는 ChatGPT(#20742).\n\n- main: %s\n- platform-release-roadmap: %s\n- company-log-map: %s\n- company-architecture-map: %s\n- security-immune-system: %s\n\nfinalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 형식 사전검사(tools/free_ai_wiki_draft.mjs) + 빠른 검사 knowledge_wiki_gpt.test.luau\n\n## 미검증\n- 사실 정확성(ChatGPT 검수 대기)\n' "$head" "$(h platform-release-roadmap)" "$(h company-log-map)" "$(h company-architecture-map)" "$(h security-immune-system)" > "$RUNNER_TEMP/body.md"
-          gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="백과 초안: 무료 AI (run ${GITHUB_RUN_ID})" -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/body.md" --jq .html_url
+          printf '## 요약\n무료 AI 초안: 백과 해설(wiki-todo 아래쪽부터) + 1517 나라별 주민 말풍선 대사. 사실·고증 검수는 ChatGPT(#20742).\n\n- main: %s\n- platform-release-roadmap: %s\n- company-log-map: %s\n- company-architecture-map: %s\n- security-immune-system: %s\n\nfinalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 형식 사전검사(tools/free_ai_wiki_draft.mjs) + 빠른 검사 knowledge_wiki_gpt.test.luau\n\n## 미검증\n- 사실 정확성(ChatGPT 검수 대기)\n' "$head" "$(h platform-release-roadmap)" "$(h company-log-map)" "$(h company-architecture-map)" "$(h security-immune-system)" > "$RUNNER_TEMP/body.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="무료 AI 초안: 백과·주민 대사 (run ${GITHUB_RUN_ID})" -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/body.md" --jq .html_url

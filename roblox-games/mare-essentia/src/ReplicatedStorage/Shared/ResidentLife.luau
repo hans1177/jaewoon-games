@@ -852,11 +852,15 @@ L.SPEECH_EVENT = {
 L.SPEECH_KINDS = { gossip = true, talk = true, listen = true, bargain = true, offer = true, receive = true, wave = true, cheer = true, pray = true, teach = true, serve = true, yawn = true }
 
 -- 지금 동작에 맞는 한마디(없으면 nil). slot 으로 고정 선택(같은 순간엔 같은 말).
-function L.speechLine(p, routine: string, kind: string?, event: string?, slot: number): string?
+-- nationPool: 나라별 대사(ResidentSpeechNation[나라]). 있으면 절반쯤 그 나라 말을 쓴다.
+function L.speechLine(p, routine: string, kind: string?, event: string?, slot: number, nationPool: any?): string?
 	if not kind or not L.SPEECH_KINDS[kind] then return nil end
 	local s = (p and p.seed or 0) + slot * 7
 	local pool
-	if event and L.SPEECH_EVENT[event] and (kind == "cheer" or kind == "talk" or kind == "wave") and s % 2 == 0 then
+	local own = if type(nationPool) == "table" then nationPool[kind] else nil
+	if type(own) == "table" and #own > 0 and s % 2 == 1 then
+		pool = own
+	elseif event and L.SPEECH_EVENT[event] and (kind == "cheer" or kind == "talk" or kind == "wave") and s % 2 == 0 then
 		pool = L.SPEECH_EVENT[event]
 	elseif L.SPEECH_ROUTINE[routine] and s % 3 == 0 then
 		pool = L.SPEECH_ROUTINE[routine]
