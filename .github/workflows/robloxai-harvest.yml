@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
+  # 묶음 하나가 끝나면 바로 수확하고 다음 묶음을 건다 (정시 일정이 밀려도 자동 제작이 이어지게)
+  workflow_run:
+    workflows: ['Devloop Studio Capture']
+    types: [completed]
 permissions:
   contents: read
   actions: write

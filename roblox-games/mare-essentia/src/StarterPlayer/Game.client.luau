@@ -15929,7 +15929,45 @@ function H.renderExplorationArea()
 	return true, true
 end
 
+-- [사냥 사격] 항구 근처 사냥터로 나가 머스킷으로 사냥한다. 서버 토큰 → 미니게임 → 명중 보고.
+function H.startHuntShoot()
+	if H.huntShootBusy then return end
+	H.huntShootBusy = true
+	local r = call("LandHuntShoot", { verb = "start" })
+	if not (r and r.ok and r.hunt) then H.huntShootBusy = false; return end
+	local hunt = r.hunt
+	local mainGui = player.PlayerGui:FindFirstChild("MareEssentiaGui")
+	local wasOn = mainGui and mainGui.Enabled
+	if mainGui then mainGui.Enabled = false end
+	local LH = require(Shared:WaitForChild("LifeHunt"))
+	local ok, err = pcall(function()
+		require(Shared:WaitForChild("HuntShootScene")).run({
+			playerGui = player.PlayerGui, Sfx = Sfx, species = LH.Species, spawns = hunt.spawns,
+			ground = hunt.ground, duration = hunt.duration,
+			onFinish = function(kills)
+				if mainGui and wasOn then mainGui.Enabled = true end
+				call("LandHuntShoot", { verb = "finish", token = hunt.token, kills = kills })
+				H.huntShootBusy = false
+				render()
+			end,
+		})
+	end)
+	if not ok then
+		warn("[HuntShoot]", err)
+		if mainGui and wasOn then mainGui.Enabled = true end
+		call("LandHuntShoot", { verb = "finish", token = hunt.token, kills = {} })
+		H.huntShootBusy = false
+	end
+end
+
 function RENDERERS.explore()
+	if not H.exploreScholarView and not H.exploreSiteId then
+		add(function()
+			return mkButton(content, "🏹 사냥터로 나가기 (머스킷 사냥 · 하루 3번)", COLORS.gold, UDim2.new(1, -6, 0, 52), function()
+				task.spawn(H.startHuntShoot)
+			end, not H.huntShootBusy)
+		end)
+	end
 	local localIndex
 	if not H.exploreScholarView then
 		local rendered
@@ -32180,8 +32218,6 @@ end
 		closeDlg()
 		introTrace("open:" .. tostring(spec.speaker))
 		local layer = overlayGui("IntroDialog", 58)
-		-- 노치·홈바를 피하는 기기 안전영역 안에 대화창을 둔다 (Studio 검수 SAFE_AREA 기준)
-		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 		dlg = layer
 		local dim = Instance.new("Frame")
 		dim.Size = UDim2.fromScale(1, 1)

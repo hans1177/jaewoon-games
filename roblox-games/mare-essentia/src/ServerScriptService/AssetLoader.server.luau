@@ -347,6 +347,14 @@ for key, assetId in ids do
 		if kind == "People" and string.sub(name, 1, 4) == "cc0_" then externalExpected += 1 end
 	end
 end
+-- [생활 소품 2026-12-23] 로블록스 AI 로 새로 만든 생활 소품(Life/*)은 원래 자산 번호가 없다.
+-- 승인된 교체본(RobloxAiModels)만으로 MareAssets/Life 에 조립한다. 실패하면 소품 없이 그 장면이 기본 도형을 쓴다.
+for key, spec in AiModels do
+	local name = string.match(key, "^Life/(.+)$")
+	if name and not ids[key] and type(spec) == "table" and spec.parts and #spec.parts > 0 then
+		table.insert(queue, { kind = "Life", name = name, id = 0, key = key, startup = false })
+	end
+end
 -- [자산 개정판] 2026-12-22 오너 "자동 제작·등록·연결 이후 계속 업데이트": 제작기가 고친 모델은 <이름>_r2.._r9 로 새로 등록되고,
 -- 로드되면 같은 선반 이름(<이름>)을 최신 개정판이 차지한다. 게임 코드는 이름만 쓰므로 바꾸지 않아도 새 모델이 연결된다.
 -- 원본 등록번호·키는 그대로 남고(되돌리기 = 개정판 키 삭제), 이전 모델은 <이름>__prev 로 선반에 보존한다.

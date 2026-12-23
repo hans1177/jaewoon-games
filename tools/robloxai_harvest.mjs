@@ -67,6 +67,8 @@ const STATIC = new Set(['Cargo', 'Terrain', 'Town', 'Relics', 'Interior', 'Castl
 const approved = {};
 const prevAi = fs.readFileSync(AI_MODELS, 'utf8');
 for (const [key, m] of Object.entries(cand.models)) {
+  // [생활 소품] Life/* 는 새 자산(원본 없음): 모든 부품에 메시·질감이 있으면 바로 승인해 MareAssets/Life 로 조립된다.
+  if (key.startsWith('Life/') && m.parts?.length && !m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) { approved[key] = m.parts; continue; }
   if (!STATIC.has(key.split('/')[0]) || !m.orig || !m.parts?.length) continue;
   if (m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) continue;
   const a = [...m.size].sort((x, y) => x - y), b = [...m.orig].sort((x, y) => x - y);
