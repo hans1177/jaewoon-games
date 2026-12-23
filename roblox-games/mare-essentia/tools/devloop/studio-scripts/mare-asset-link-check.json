@@ -20,7 +20,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "\nlocal RS=game:GetService('ReplicatedStorage') local lib=RS:FindFirstChild('MareAssets')\nlocal AI=require(RS.Shared.RobloxAiModels) local want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal t0=os.clock() local missing={} local have=0\nrepeat missing={} have=0 for _,k in want do local g,n=k:match('^(%w+)/(.+)$') local f=lib and lib:FindFirstChild(g) if f and f:FindFirstChild(n) then have+=1 else table.insert(missing,k) end end if #missing==0 then break end task.wait(2) until os.clock()-t0>60\nreturn 'ASSET_LINK ai='..#want..' loaded='..have..' missing='..table.concat(missing,',')\n"
+  "code": "\nlocal RS=game:GetService('ReplicatedStorage') local lib=RS:FindFirstChild('MareAssets')\nlocal AI=require(RS.Shared.RobloxAiModels) local want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal t0=os.clock() local missing={} local have=0\nrepeat missing={} have=0 for _,k in want do local g,n=k:match('^(%w+)/(.+)$') local f=lib and lib:FindFirstChild(g) if f and f:FindFirstChild(n) then have+=1 else table.insert(missing,k) end end if #missing==0 then break end task.wait(2) until os.clock()-t0>18\nreturn 'ASSET_LINK ai='..#want..' loaded='..have..' missing='..table.concat(missing,',')\n"
  },
  {
   "type": "capture",
