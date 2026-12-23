@@ -58,6 +58,33 @@
       "path": "runs/51321798662"
     },
     {
+      "runId": "51335659309",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-fit.json",
+      "portBatch": null,
+      "at": "2026-12-23T13:02:25.861Z",
+      "sourceRevision": "2e24fe0304f494808bd9125fd49e7411c8469079",
+      "captureArtifact": {
+        "name": "studio-frames-51335659309",
+        "retentionDays": 1,
+        "runId": "51335659309"
+      },
+      "result": "PASS",
+      "frames": 15,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 151,
+        "completedSteps": 151,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 15,
+        "capturedFrames": 15,
+        "abortedEarly": false
+      },
+      "path": "runs/51335659309"
+    },
+    {
       "runId": "51335029429",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-06.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51328842181"
-    },
-    {
-      "runId": "51328803387",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
-      "portBatch": null,
-      "at": "2026-12-23T12:21:36.674Z",
-      "sourceRevision": "3b7d214d6b167a8312b63ab8412920465ef37839",
-      "captureArtifact": {
-        "name": "studio-frames-51328803387",
-        "retentionDays": 1,
-        "runId": "51328803387"
-      },
-      "result": "FAIL",
-      "frames": 4,
-      "changedFrames": 4,
-      "summary": {
-        "plannedSteps": 29,
-        "completedSteps": 29,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 4,
-        "capturedFrames": 4,
-        "abortedEarly": false
-      },
-      "path": "runs/51328803387"
     },
     {
       "runId": "50194232188",
