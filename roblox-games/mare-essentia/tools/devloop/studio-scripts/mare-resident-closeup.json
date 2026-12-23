@@ -1,0 +1,150 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME korea ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:korea:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=1 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-01"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=2 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-02"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=3 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-03"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=4 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-04"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=5 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-05"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=6 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-06"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=7 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-07"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=8 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-08"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=9 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-09"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local I=10 local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart') if not root then return 'NPC no root' end\nfor _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\nlocal list={} for _,m in workspace:GetDescendants() do if m:IsA('Model') and m~=me and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('Head') and not game.Players:GetPlayerFromCharacter(m) then local d=(m.Head.Position-root.Position).Magnitude if d<160 then table.insert(list,{m=m,d=d,g=tostring(m:GetAttribute('Gender') or m:GetAttribute('NpcGender') or '?')}) end end end\ntable.sort(list,function(a,b) return a.d<b.d end)\nlocal f,ma={}, {} for _,x in list do if x.g=='female' then table.insert(f,x) else table.insert(ma,x) end end\nlocal order={} for k=1,8 do if f[k] then table.insert(order,f[k]) end if ma[k] then table.insert(order,ma[k]) end end\nlocal x=order[I] if not x then return 'NPC '..I..' none (total '..#list..')' end\nlocal m=x.m local h=m.Head local hrp=m:FindFirstChild('HumanoidRootPart') if hrp then hrp.Anchored=true end\nlocal hum=m:FindFirstChildOfClass('Humanoid') if hum then hum.WalkSpeed=0 end\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.FieldOfView=40\nlocal look=h.CFrame.LookVector local p=h.Position-Vector3.new(0,1.2,0)\ncam.CFrame=CFrame.lookAt(p+look*9+h.CFrame.RightVector*2.5+Vector3.new(0,0.8,0),p)\nlocal parts={} for _,c in m:GetChildren() do if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end end\ntable.sort(parts)\nreturn 'NPC '..I..' '..m.Name..' g='..x.g..' role='..tostring(m:GetAttribute('Role') or m:GetAttribute('NpcRole'))..' age='..tostring(m:GetAttribute('Age'))..' parts='..table.concat(parts,','):sub(1,900)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "resident-10"
+ }
+]
