@@ -1,0 +1,67 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='england',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='england'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'LIFE_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME england ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:england:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal RS=game:GetService('ReplicatedStorage') local lib=RS:FindFirstChild('MareAssets')\nlocal AI=require(RS.Shared.RobloxAiModels) local want={} for k in AI do table.insert(want,k) end table.sort(want)\nlocal t0=os.clock() local missing={} local have=0\nrepeat missing={} have=0 for _,k in want do local g,n=k:match('^(%w+)/(.+)$') local f=lib and lib:FindFirstChild(g) if f and f:FindFirstChild(n) then have+=1 else table.insert(missing,k) end end if #missing==0 then break end task.wait(2) until os.clock()-t0>60\nreturn 'ASSET_LINK ai='..#want..' loaded='..have..' missing='..table.concat(missing,',')\n"
+ },
+ {
+  "type": "capture",
+  "name": "fish-deck-1"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "capture",
+  "name": "fish-deck-2"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local g=game.Players.LocalPlayer.PlayerGui:FindFirstChild('FishDeckScene') local parts=0 if g then for _,d in g:GetDescendants() do if d:IsA('BasePart') then parts+=1 end end g:Destroy() end local f=_G.__qaFish local y=r:InvokeServer('DeckFishing',{verb='finish',token=f and f.token,hauls={}}) return 'FISH_END gui='..tostring(g~=nil)..' parts='..parts..' finish='..tostring(y and y.ok)..' msg='..tostring(y and y.message)"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "capture",
+  "name": "hunt-shoot-1"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "capture",
+  "name": "hunt-shoot-2"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local g=game.Players.LocalPlayer.PlayerGui:FindFirstChild('HuntShootScene') local parts=0 if g then for _,d in g:GetDescendants() do if d:IsA('BasePart') then parts+=1 end end g:Destroy() end local h=_G.__qaHunt local y=r:InvokeServer('LandHuntShoot',{verb='finish',token=h and h.token,kills={}}) return 'HUNT_END gui='..tostring(g~=nil)..' parts='..parts..' finish='..tostring(y and y.ok)..' msg='..tostring(y and y.message)"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ }
+]
