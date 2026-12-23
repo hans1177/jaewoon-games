@@ -9,4 +9,10 @@ return {
 	["Life/lobster_pot"] = { parts = { { mesh = "rbxassetid://128471905694447", tex = "rbxassetid://101623050989599", size = { 1.6222, 1.5001, 1.281 }, pos = { -0.0006, 0.0006, 0.0014 }, rot = { 0, 0, 0 } } } },
 	["Life/salt_barrel"] = { parts = { { mesh = "rbxassetid://87053702278234", tex = "rbxassetid://139347589351062", size = { 1.9257, 2.5002, 1.9267 }, pos = { 0.0021, -0.0033, 0.0025 }, rot = { 0, 0, 0 } } } },
 	["People/acc_desert_headscarf"] = { parts = { { mesh = "rbxassetid://122267101976270", tex = "rbxassetid://102504800997979", size = { 1.3593, 1.882, 1.5601 }, pos = { 0.0006, -0.0041, -0.0009 }, rot = { 0, 0, 0 } } } },
+	["Town/alexandria_landmark_full"] = { parts = { { mesh = "rbxassetid://98163138949978", tex = "rbxassetid://118622070312811", size = { 27.535, 22.0004, 28.8849 }, pos = { 0.0247, -0.1462, 0.0522 }, rot = { 0, 0, 0 } } } },
+	["Town/amsterdam_landmark_full"] = { parts = { { mesh = "rbxassetid://102729546852283", tex = "rbxassetid://103555291762572", size = { 21.9969, 22.0005, 20.3123 }, pos = { 0.0121, 0.008, 0.0452 }, rot = { 0, 0, 0 } } } },
+	["Town/boston_landmark_full"] = { parts = { { mesh = "rbxassetid://102240219168430", tex = "rbxassetid://82237673664492", size = { 25.2602, 22.0011, 19.6167 }, pos = { 0.0171, 0.0005, 0.0886 }, rot = { 0, -0, 0 } } } },
+	["Town/calicut_landmark_full"] = { parts = { { mesh = "rbxassetid://122355392721543", tex = "rbxassetid://83063062652884", size = { 14.2487, 22.0005, 14.3526 }, pos = { 0.0093, -0.041, 0.0301 }, rot = { 0, -0, 0 } } } },
+	["Town/goa_landmark_full"] = { parts = { { mesh = "rbxassetid://85239718148779", tex = "rbxassetid://135770235173686", size = { 18.4641, 22.0007, 12.6016 }, pos = { 0.0016, -0.0022, 0.0009 }, rot = { 0, -0, 0 } } } },
+	["Town/istanbul_landmark_full"] = { parts = { { mesh = "rbxassetid://71926689264415", tex = "rbxassetid://98429090313736", size = { 33.6955, 22, 33.9961 }, pos = { 0.0248, -0.0589, 0.0711 }, rot = { 0, 0, 0 } } } },
 }
