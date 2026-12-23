@@ -6,23 +6,70 @@
 local InsertService = game:GetService("InsertService")
 -- [로블록스 AI 교체] 승인된 교체본이 있으면 기록된 메시·질감·위치로 모델을 다시 조립한다(실패하면 원래 자산).
 local AiModels = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("RobloxAiModels"))
+-- Specs contain an exact registered candidate, not evidence of a successful asset fetch.
+local function finiteNumber(v)
+	return type(v) == "number" and v == v and math.abs(v) < math.huge
+end
+local function vector3Spec(v, positive)
+	if type(v) ~= "table" then return false end
+	local seen = 0
+	for i, n in v do
+		if type(i) ~= "number" or i % 1 ~= 0 or i < 1 or i > 3 or not finiteNumber(n)
+			or (positive and n <= 0) then return false end
+		seen += 1
+	end
+	return seen == 3
+end
+local function assetUri(v)
+	if type(v) ~= "string" then return false end
+	local id = v:match("^rbxassetid://(%d+)$")
+	return id ~= nil and tonumber(id) > 0
+end
+local function usableAxis(n)
+	return finiteNumber(n) and n > 0
+end
 local function buildAiModel(spec, name)
 	local AssetService = game:GetService("AssetService")
-	local model = Instance.new("Model")
-	model.Name = name
+	assert(type(spec) == "table" and type(spec.parts) == "table", "AI_SPEC_TYPE")
+	local n = #spec.parts
+	assert(n > 0, "AI_SPEC_EMPTY")
+	local seen = 0
 	for i, p in spec.parts do
-		local part = AssetService:CreateMeshPartAsync(p.mesh)
-		part.Name = "AiPart" .. i
-		if p.tex and p.tex ~= "" then part.TextureID = p.tex end
-		part.Size = Vector3.new(p.size[1], p.size[2], p.size[3])
-		local pos, rot = p.pos or { 0, 0, 0 }, p.rot or { 0, 0, 0 }
-		part.CFrame = CFrame.new(pos[1], pos[2], pos[3]) * CFrame.fromEulerAnglesXYZ(rot[1], rot[2], rot[3])
-		part.Anchored = true
-		part.Parent = model
+		assert(type(i) == "number" and i % 1 == 0 and i >= 1 and i <= n and type(p) == "table", "AI_SPEC_DENSE")
+		assert(assetUri(p.mesh) and assetUri(p.tex), "AI_SPEC_ASSET_ID")
+		assert(vector3Spec(p.size, true) and vector3Spec(p.pos, false) and vector3Spec(p.rot, false), "AI_SPEC_GEOMETRY")
+		seen += 1
 	end
-	model:SetAttribute("RobloxAiReplacement", true)
+	assert(seen == n, "AI_SPEC_DENSE")
+	-- Own every newly created Instance immediately. Never publish partially built geometry.
 	local holder = Instance.new("Model")
-	model.Parent = holder
+	local okBuild, failure = pcall(function()
+		local model = Instance.new("Model")
+		model.Name = name
+		model.Parent = holder
+		for i = 1, n do
+			local p = spec.parts[i]
+			local okPart, part = pcall(function() return AssetService:CreateMeshPartAsync(Content.fromUri(p.mesh)) end)
+			assert(okPart, "AI_MESH_CREATE " .. name .. "/" .. i .. " " .. p.mesh .. ": " .. tostring(part))
+			assert(typeof(part) == "Instance", "AI_PART_INSTANCE")
+			part.Parent = model
+			assert(part:IsA("MeshPart"), "AI_PART_TYPE")
+			part.Name = "AiPart" .. i
+			part.TextureID = p.tex
+			part.Size = Vector3.new(p.size[1], p.size[2], p.size[3])
+			part.CFrame = CFrame.new(p.pos[1], p.pos[2], p.pos[3]) * CFrame.fromEulerAnglesXYZ(p.rot[1], p.rot[2], p.rot[3])
+			part.Anchored = true
+			assert(usableAxis(part.Size.X) and usableAxis(part.Size.Y) and usableAxis(part.Size.Z), "AI_PART_SIZE")
+		end
+		assert(#model:GetChildren() == n, "AI_PART_COUNT")
+		local _, bounds = model:GetBoundingBox()
+		assert(usableAxis(bounds.X) and usableAxis(bounds.Y) and usableAxis(bounds.Z), "AI_BOUNDS")
+		model:SetAttribute("RobloxAiReplacement", true)
+	end)
+	if not okBuild then
+		holder:Destroy()
+		error(failure, 0)
+	end
 	return holder
 end
 local HttpService = game:GetService("HttpService")
@@ -353,9 +400,11 @@ end
 -- [미등록 자산 자동 채우기 2026-12-23] 부족 자산 장부의 빈자리(Town/Animals/… 이름 그대로)도 같은 방식으로 조립해
 -- MareAssets/<종류>/<이름> 에 둔다. 게임은 이름으로 찾으므로 등록 번호 없이도 자동 배치된다.
 local AI_NEW_KINDS = { Life = true, Town = true, Animals = true, Relics = true, Naval = true, Cargo = true, Terrain = true, Interior = true, Castle = true }
-for key, spec in AiModels do
-	local kind, name = string.match(key, "^(%w+)/(.+)$")
-	if kind and AI_NEW_KINDS[kind] and not ids[key] and type(spec) == "table" and spec.parts and #spec.parts > 0 then
+for key, _ in AiModels do
+	local kind, name
+	if type(key) == "string" then kind, name = string.match(key, "^(%w+)/(.+)$") end
+	-- Keep invalid specs in the existing load/failure tally rather than throwing before the worker.
+	if kind and AI_NEW_KINDS[kind] and not ids[key] then
 		table.insert(queue, { kind = kind, name = name, id = 0, key = key, startup = false })
 	end
 end
@@ -488,6 +537,7 @@ if core and #queue > 0 then
 					elseif item.kind == "People" and (item.name == OfficialAdvancedRig.woodlandTop or item.name == OfficialAdvancedRig.workBoots) then 0.45
 					elseif not active then 1
 					elseif item.captainNation and activeNations[item.captainNation] and item.captainGarment then 0.5
+					elseif item.id == 0 then 0.95
 					elseif item.captainNation and activeNations[item.captainNation] then 1
 					elseif item.portId and activePorts[item.portId] then 1
 					elseif item.culture and activeCultures[item.culture] then 1
@@ -580,7 +630,7 @@ for _ = 1, 12 do
 			end
 			local good, container
 			local aiSpec = AiModels[item.key]
-			if aiSpec and aiSpec.parts and #aiSpec.parts > 0 then
+			if aiSpec ~= nil then
 				good, container = pcall(buildAiModel, aiSpec, item.name)
 				if not good then warn("[MareEssentia] 로블록스 AI 교체본 조립 실패 → 원래 자산", item.key, container) end
 			end
