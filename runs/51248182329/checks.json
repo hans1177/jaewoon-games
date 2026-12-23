@@ -1,21 +1,21 @@
 {
-  "runId": "51227177355",
+  "runId": "51248182329",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-r15-diag.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-r15-diag.json",
-  "scriptSha256": "68f2aaa69f868f645d142f9dc6c69c618bd8576ecef535b3c627179c94e9f14f",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-source-probe.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "62fdb3eceeb5b97dcf7410d2a026951daa5c62ad",
+  "sourceRevision": "c2235105b641c63cf787134787d5c9e0b3c46aef",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51227177355",
+    "name": "studio-frames-51248182329",
     "retentionDays": 1,
-    "runId": "51227177355"
+    "runId": "51248182329"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "0febdc87f6d62139a38c5842b3df5423e3f5cf2f",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "e0ab2cddc6666caab826553def7f4352a83c6665",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
+  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
   "summary": {
     "plannedSteps": 2,
     "completedSteps": 2,
@@ -24,19 +24,32 @@
     "skippedOptionalClicks": 0,
     "plannedFrames": 0,
     "capturedFrames": 0,
-    "abortedEarly": false
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step1:MCP timeout: tools/call"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          1
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
     "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "62fdb3eceeb5b97dcf7410d2a026951daa5c62ad",
+    "sourceRevision": "c2235105b641c63cf787134787d5c9e0b3c46aef",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -401,8 +414,11 @@
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "PASS",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     }
   ],
   "screenshotComparison": [],
@@ -416,5 +432,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51225989678"
+  "previousRunId": null
 }
