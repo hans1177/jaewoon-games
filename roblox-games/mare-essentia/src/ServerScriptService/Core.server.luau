@@ -297,6 +297,10 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 	end
 	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
 	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
+	local koreanGender = if nationId == "korea" then character:GetAttribute("CaptainResolvedGender") else nil
+	local explicitHat = roomAccessory and roomAccessory.slot == "hat"
+	local defaultKoreanHat = if koreanGender == "male" and not explicitHat
+		and D.AssetIds["People/acc_korea_gat"] == 124934367570685 then D.MareWardrobe.roomChoice("sharedAccessory", "acc_korea_gat") else nil
 	local sharedHairMounted = false
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
 		if accessoryOnly and slot.suffix ~= "accessory" then continue end
@@ -309,21 +313,26 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		local isHair = slot.suffix == "hair"
 		-- Reuse the original resident model; don't remove the old piece before the new welds are verified.
 		local room = if isHair then roomHair elseif slot.suffix == "beard" then roomBeard
-			elseif roomAccessory and roomAccessory.slot == slot.suffix then roomAccessory else nil
+			elseif roomAccessory and roomAccessory.slot == slot.suffix then roomAccessory
+			elseif slot.suffix == "hat" then defaultKoreanHat else nil
 		if slot.suffix == "beard" and not room then
 			if old then old:Destroy() end
 			continue
 		end
 		if room and character:GetAttribute("MareOfficialRigJoints") == 52 then
 			local fitted
-			local dyeKey = D.MareWardrobe.dyeRuntime({}, wardrobe).dyeKey
-			if D.MareWardrobe.roomModelMounted(old, character, D.AssetIds, room, dyeKey) then fitted = old
+			local runtime = D.MareWardrobe.dyeRuntime({ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
+				fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic }, wardrobe)
+			-- Only an automatic Joseon hairstyle gets a dark natural default. Explicit saved dyes always win.
+			if isHair and defaultHair and koreanGender and not runtime.dye then
+				local ebony = D.MareWardrobe.roomChoice("hairColor", "dye_ebony")
+				if ebony then runtime.dye, runtime.dyeKey = ebony.rgb, ebony.key end
+			end
+			if D.MareWardrobe.roomModelMounted(old, character, D.AssetIds, room, runtime.dyeKey) then fitted = old
 			else
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local people = library and library:FindFirstChild("People")
-				local copy = D.MareWardrobe.fitRoomModel(character, people, D.AssetIds, room, slot.name,
-					D.MareWardrobe.dyeRuntime({ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
-						fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic }, wardrobe))
+				local copy = D.MareWardrobe.fitRoomModel(character, people, D.AssetIds, room, slot.name, runtime)
 				if copy then
 					copy.Parent = character
 					if D.MareWardrobe.roomModelMounted(copy, character, D.AssetIds, room, dyeKey) then fitted = copy else copy:Destroy() end
@@ -333,7 +342,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				if old and old ~= fitted then old:Destroy() end
 				if isHair then
 					-- 직접 고른 헤어만 모자를 대신한다. 기본 헤어는 나라 모자와 함께 쓴다.
-					sharedHairMounted = not defaultHair
+					sharedHairMounted = not defaultHair or (koreanGender == "female" and not explicitHat)
 					character:SetAttribute("MareSharedHairKey", room.key)
 				end
 				continue

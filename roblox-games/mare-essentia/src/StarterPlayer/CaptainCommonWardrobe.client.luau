@@ -42,6 +42,11 @@ local function koreanSlotReady(char,name,suffix,bodyName)
  local key="captain_korea_"..suffix
  local expected=AssetIds["People/captain_source_"..key]
  local item=char:FindFirstChild(name)
+ -- Exact registered Joseon gat also uses the existing mounted-room-model path.
+ if suffix=="hat" and item and item:GetAttribute("MareCaptainRoomModel")==true
+  and item:GetAttribute("CaptainSlotKey")=="acc_korea_gat" and AssetIds["People/acc_korea_gat"]==124934367570685 then
+  key,expected="acc_korea_gat",124934367570685
+ end
  local target=char:FindFirstChild(bodyName)
  if not expected or not item or not target or not target:IsA("BasePart")
   or item:GetAttribute("MareCaptainSlot")~=true or item:GetAttribute("CaptainSlotKey")~=key
