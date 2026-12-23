@@ -112,7 +112,7 @@ function M.run(opts)
 		bush.CanQuery = false
 	end
 
-	-- 짐승 배치: 첫 실물 확인용 동물만 앞쪽 15~25, 나머지는 기존 부채꼴 40~110 스터드
+	-- 짐승 배치: 첫 실물 확인용 동물만 앞쪽 18~25, 나머지는 기존 부채꼴 40~110 스터드
 	local animals = {}
 	for i, id in spawns do
 		local sp = Species[id]
@@ -121,8 +121,8 @@ function M.run(opts)
 			local r = rng:NextNumber(40, 110)
 			-- Keep the same random draws and all other animals unchanged.
 			if #animals == 0 then
-				a *= 0.35
-				r = 15 + (r - 40) * (10 / 70)
+				a *= 0.25
+				r = 18 + (r - 40) * (7 / 70)
 			end
 			local pos = Vector3.new(math.sin(a) * r, 0, -math.cos(a) * r)
 			local m = animalModel(world, sp)
