@@ -413120,14 +413120,199 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-0e9129dc05693b2f15617a66",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiModels.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8c812e7f91893847f4d8c8230bea5ce32d5727b6",
+        "qa-auto-source-head:b4e7d09322a05e822edfd5c99a1ae4e428fa1f1c",
+        "qa-auto-source-blob:ae119f7a101ade22152ee3e1248672b12610e6d4:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiModels.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-dc1bf67f03767b7fcebd502d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeHunt.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuestScenes.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TavernKitchenQuests.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TavernRecipeCards.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/TavernKitchen.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:716f2efcbb034a911cf467bbe91d3603824e930c",
+        "qa-auto-source-head:7f5c46133f3c12420115f31d3f8e42376ec8a154",
+        "qa-auto-source-blob:5e996dbc5061c4c3289c9620736491e9f31f7691:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeHunt.luau",
+        "qa-auto-source-blob:3b2898c61ca83af26aebea9b7e36328a742ee22e:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+        "qa-auto-source-blob:65e447142b0cdf1de309475b786adcee12c38b68:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuestScenes.luau",
+        "qa-auto-source-blob:4cceff4d6318217b09933a80ff8ce75c77abb44b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TavernKitchenQuests.luau",
+        "qa-auto-source-blob:033958dd0896b78c1ceb164d515f9c749def179b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TavernRecipeCards.luau",
+        "qa-auto-source-blob:26c488f67ee53da301a0bde7fdbdb36a762e3ba6:roblox-games/mare-essentia/src/ServerScriptService/Services/TavernKitchen.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "recovery-recovery-a1b36f30be370fc9504f",
+      "status": "queued",
+      "priority": "critical",
+      "department": "recovery",
+      "taskType": "bottleneck-repair",
+      "gameId": "fantasy-survival",
+      "goal": "Analyze the exact failed WEB deployment stage VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS for fantasy-survival using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
+      "responsibleFiles": [
+        ".github/workflows/magic-forest-pages.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/magic-forest-pages.yml",
+        "web-games/fantasy-survival"
+      ],
+      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "relatedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:bf3e50e14630839a013731519f3d4873d0a4d465:fantasy-survival"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:bf3e50e14630839a013731519f3d4873d0a4d465:fantasy-survival"
+      ],
+      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+      "recurrenceCount": 1,
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "bf3e50e14630839a013731519f3d4873d0a4d465",
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "saveMigrationValidationRequired": false,
+        "multiplayerLifecycleValidationRequired": false,
+        "multiplayerUserAssistanceRequired": false,
+        "multiplayerMinimumAutomatedClients": 0,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
+      },
+      "acceptanceCriteria": [
+        "repair only assigned responsible files",
+        "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
+        "identify the causal responsible system before widening scope",
+        "produce a real responsible-source mutation before rerunning the same failed signature",
+        "unchanged-source revalidation is forbidden",
+        "rerun the original player-visible failure scenario after source mutation",
+        "validate affected game-state invariants",
+        "run impact-scoped regression",
+        "full regression fan-in remains required before acceptance",
+        "preserve verified checkpoint and gameplay semantics",
+        "no central policy write",
+        "no self acceptance"
+      ],
+      "verificationCommands": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "dependencies": [],
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
+      "evidence": [
+        "deployment-failure-run:51236381214:1",
+        "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+        "deployment-platform:WEB",
+        "deployment-game:fantasy-survival",
+        "deployment-head-sha:bf3e50e14630839a013731519f3d4873d0a4d465",
+        "deployment-production-class:DEVELOPMENT_CONFIRMED",
+        "deployment-failed-job:POST_PUBLICATION_3D_SMOKE",
+        "deployment-failed-step:VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/51236381214",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED",
+        "recovery-queue:recovery-a1b36f30be370fc9504f",
+        "recovery-exact-stage:DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "system-ai-scoped-game-repair:NO",
+        "game-repair-mode:FOCUSED_REPAIR",
+        "game-repair-repeat-count:1",
+        "game-repair-save-migration:NOT_APPLICABLE",
+        "game-repair-multiplayer-lifecycle:NOT_APPLICABLE",
+        "learning-route:existing-vibe-learning-motor",
+        "primary-ai-collaboration-task:recovery-recovery-a1b36f30be370fc9504f"
+      ],
+      "supervisorReviewRequired": true,
+      "workerSelfAcceptance": false,
+      "learningCandidate": true,
+      "createdAt": "2026-12-23T03:32:16.526Z",
+      "updatedAt": "2026-12-23T03:32:16.526Z"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "49709843958",
-      "head": "44ec98d9faa8ca906fa489846b3dbc28ca06644d",
-      "createdAt": "2026-12-16T03:25:19.000Z"
-    },
     {
       "runId": "49712929057",
       "head": "2be8d564fedca373bad4289b2adbc7ee138307d4",
@@ -414584,6 +414769,11 @@
       "createdAt": "2026-12-23T01:48:45.000Z"
     },
     {
+      "runId": "51228536779",
+      "head": "b4e7d09322a05e822edfd5c99a1ae4e428fa1f1c",
+      "createdAt": "2026-12-23T02:29:29.000Z"
+    },
+    {
       "runId": "51229340516",
       "head": "8f6f6accde48a269097680848d1c3dd90457ae84",
       "createdAt": "2026-12-23T02:34:21.000Z"
@@ -414592,6 +414782,11 @@
       "runId": "51230056481",
       "head": "7b57e967e5eaa5b156ddd455a95afddfb3727edd",
       "createdAt": "2026-12-23T02:38:49.000Z"
+    },
+    {
+      "runId": "51231771478",
+      "head": "7f5c46133f3c12420115f31d3f8e42376ec8a154",
+      "createdAt": "2026-12-23T02:49:42.000Z"
     },
     {
       "runId": "51233660269",
