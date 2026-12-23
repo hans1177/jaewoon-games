@@ -549,6 +549,9 @@ return function(D: any, S: any)
 		recordPortTrade(state, amount)
 		noteBook(state, ctx, goodId)
 		if profit > 0 then
+			-- [빚 30일 튜토리얼] 첫 이익 기록
+			local dr = type(state.stats) == "table" and state.stats.drama
+			if type(dr) == "table" and not dr.firstProfit then dr.firstProfit = profit end
 			S.State.gainXp(state, "trade", math.floor(profit / 8) + 1, msgs)
 			S.Perk.gainSpec(state, "trade", math.floor(profit / 10) + 1, msgs)
 		end

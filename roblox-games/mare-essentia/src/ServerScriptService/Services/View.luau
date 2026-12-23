@@ -116,6 +116,16 @@ return function(D, S)
 			local dr = state.stats.drama
 			view.drama = { debt = dr.debt, deadlineDay = dr.deadlineDay, daysLeft = if dr.deadlineDay then dr.deadlineDay - (state.day or 0) else nil,
 				paid = dr.paid == true, failed = dr.failed == true, choice = dr.choice, clues = dr.clues or 0, creditorPort = dr.creditorPort }
+			if D.OpeningDrama and D.OpeningDrama.STAGES and D.LifeLog then
+				local cooked = type(state.tavernKitchen) == "table" and (tonumber(state.tavernKitchen.xp) or 0) >= 1
+				local life = function(kind) return D.LifeLog.count(state.stats, kind) end
+				local stages = {}
+				for _, st in D.OpeningDrama.STAGES do
+					table.insert(stages, { id = st.id, text = st.text, why = st.why, tab = st.tab, reward = st.reward,
+						done = D.OpeningDrama.stageDone(st.id, state, life, cooked) })
+				end
+				view.drama.stages = stages
+			end
 		end
 		if D.MareWardrobe then
 			state.wardrobe = D.MareWardrobe.grantEarned(state.wardrobe, state.fame)
