@@ -27,7 +27,7 @@ local function animalModel(world, sp)
 	local name = string.match(sp.key, "/(.+)$")
 	local src = group and name and group:FindFirstChild(name)
 	local m
-	if src and src:IsA("Model") and src:FindFirstChildWhichIsA("BasePart", true) then
+	if src and src:IsA("Model") and (src:FindFirstChildWhichIsA("MeshPart", true) or src:FindFirstChildWhichIsA("SpecialMesh", true)) then
 		local ok = pcall(function()
 			m = src:Clone()
 			assert(m and m:FindFirstChildWhichIsA("BasePart",true))
@@ -36,7 +36,8 @@ local function animalModel(world, sp)
 				if d:IsA("LuaSourceContainer") then d:Destroy() end
 			end
 			local ext = m:GetExtentsSize()
-			if ext.Y > 0.05 then m:ScaleTo(m:GetScale() * sp.h / ext.Y) end
+			assert(ext.Y > 0.05 and ext.Y < 10000)
+			m:ScaleTo(m:GetScale() * sp.h / ext.Y)
 		end)
 		if not ok then if m then m:Destroy() end; m = nil end
 	end
@@ -111,13 +112,18 @@ function M.run(opts)
 		bush.CanQuery = false
 	end
 
-	-- 짐승 배치: 앞쪽 부채꼴 40~110 스터드
+	-- 짐승 배치: 첫 실물 확인용 동물만 앞쪽 15~25, 나머지는 기존 부채꼴 40~110 스터드
 	local animals = {}
 	for i, id in spawns do
 		local sp = Species[id]
 		if sp then
 			local a = rng:NextNumber(-1.0, 1.0)
 			local r = rng:NextNumber(40, 110)
+			-- Keep the same random draws and all other animals unchanged.
+			if #animals == 0 then
+				a *= 0.35
+				r = 15 + (r - 40) * (10 / 70)
+			end
 			local pos = Vector3.new(math.sin(a) * r, 0, -math.cos(a) * r)
 			local m = animalModel(world, sp)
 			table.insert(animals, { i = i, id = id, sp = sp, model = m, pos = pos, yaw = rng:NextNumber(0, math.pi * 2),

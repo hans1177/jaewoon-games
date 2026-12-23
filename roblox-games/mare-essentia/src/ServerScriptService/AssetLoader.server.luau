@@ -582,6 +582,10 @@ for _, item in queue do
 end
 -- [Studio QA] 등록 모델 전체의 실제 로딩 성공·실패를 카운트하며 라이브 저장/동작은 건드리지 않는다.
 local studioAudit = RunService:IsStudio()
+if studioAudit then
+	ReplicatedStorage:SetAttribute("MareAiMalaccaState", if AiModels["Town/malacca_landmark_full"] then "QUEUED" else "UNREGISTERED")
+	ReplicatedStorage:SetAttribute("MareAiMalaccaDetail", "")
+end
 local failedKeys = {}
 -- [3D 품질 자동 검사] 로딩된 승인 모델의 실측 공간 크기만 Studio에서 감사한다.
 -- 원본 메시/UV/PBR, AssetId, 게임 진행 데이터, 실서버 성능은 변경하지 않는다.
@@ -634,6 +638,8 @@ for _ = 1, 12 do
 			end
 			local good, container
 			local aiSpec = AiModels[item.key]
+			local malaccaAudit = studioAudit and item.key == "Town/malacca_landmark_full"
+			if malaccaAudit then ReplicatedStorage:SetAttribute("MareAiMalaccaState", "BUILDING") end
 			if aiSpec ~= nil then
 				good, container = pcall(buildAiModel, aiSpec, item.name)
 				if not good then warn("[MareEssentia] 로블록스 AI 교체본 조립 실패 → 원래 자산", item.key, container) end
@@ -920,6 +926,10 @@ for _ = 1, 12 do
 						end
 					end
 					model.Parent = group
+					if malaccaAudit then
+						ReplicatedStorage:SetAttribute("MareAiMalaccaState", "SHELF_READY")
+						ReplicatedStorage:SetAttribute("MareAiMalaccaDetail", model.Name)
+					end
 					if item.captainGarment then
 						print("[CaptainWear][Server] LOAD_OK", game.PlaceVersion, item.key, item.id, model.Name)
 					end
@@ -942,11 +952,19 @@ for _ = 1, 12 do
 					container:Destroy()
 					failed += 1
 					if #failedKeys < 24 then table.insert(failedKeys, item.key .. ":INVALID_MODEL") end
+					if malaccaAudit then
+						ReplicatedStorage:SetAttribute("MareAiMalaccaState", "INVALID_MODEL")
+						ReplicatedStorage:SetAttribute("MareAiMalaccaDetail", "model or Town shelf missing")
+					end
 					warn("[MareEssentia] 자산 모델 형식 오류", item.key, item.id)
 				end
 			else
 				failed += 1
 				if #failedKeys < 24 then table.insert(failedKeys, item.key .. ":LOAD_FAILED") end
+				if malaccaAudit then
+					ReplicatedStorage:SetAttribute("MareAiMalaccaState", "LOAD_FAILED")
+					ReplicatedStorage:SetAttribute("MareAiMalaccaDetail", tostring(container):sub(1, 300))
+				end
 				if item.captainGarment then
 					warn("[CaptainWear][Server] LOAD_FAILED", game.PlaceVersion, item.key, item.id, tostring(container))
 				else
