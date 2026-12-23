@@ -2,6 +2,8 @@
 -- [로블록스 AI 3D 교체 2026-12-23] 자동 승인된 교체본만 들어간다(tools/robloxai_harvest.mjs 가 채운다).
 -- 키 → { parts = {...} }. 원래 자산 번호(AssetIds)는 그대로 둔다. 되돌리기: 해당 줄을 지우면 다음 배포부터 원래 자산.
 return {
+	["Animals/am_anaconda"] = { parts = { { mesh = "rbxassetid://132871548167326", tex = "rbxassetid://135565538098538", size = { 5.8409, 3, 5.8527 }, pos = { 0.0128, -0.0116, 0.0057 }, rot = { 0, -0, 0 } } } },
+	["Animals/am_cod_grand"] = { parts = { { mesh = "rbxassetid://84470213554553", tex = "rbxassetid://125102733520802", size = { 3.2715, 3.0001, 5.5694 }, pos = { 0.0068, -0.0055, 0.0053 }, rot = { 0, 0, 0 } } } },
 	["Life/animal_tracks"] = { parts = { { mesh = "rbxassetid://105718479783306", tex = "rbxassetid://97591579221770", size = { 0.892, 0.2, 0.8494 }, pos = { -0.0004, -0.0019, 0.0007 }, rot = { 0, 0, 0 } } } },
 	["Life/chicken_coop"] = { parts = { { mesh = "rbxassetid://79509754324972", tex = "rbxassetid://73956230604317", size = { 3.4206, 4.0001, 4.1572 }, pos = { 0.007, -0.0126, 0.0068 }, rot = { 0, 0, 0 } } } },
 	["Life/cloth_bolts"] = { parts = { { mesh = "rbxassetid://71474968568930", tex = "rbxassetid://93251968739936", size = { 2.5252, 2, 1.6374 }, pos = { 0.0025, -0.0013, 0.0048 }, rot = { 0, 0, 0 } } } },
@@ -63,6 +65,9 @@ return {
 	["Life/wool_pile"] = { parts = { { mesh = "rbxassetid://81609699513011", tex = "rbxassetid://129862817315057", size = { 1.7773, 1.2, 1.2823 }, pos = { 0.001, 0.0027, 0.0022 }, rot = { 0, 0, 0 } } } },
 	["People/acc_desert_headscarf"] = { parts = { { mesh = "rbxassetid://122267101976270", tex = "rbxassetid://102504800997979", size = { 1.3593, 1.882, 1.5601 }, pos = { 0.0006, -0.0041, -0.0009 }, rot = { 0, 0, 0 } } } },
 	["People/hair_braided_crown"] = { parts = { { mesh = "rbxassetid://123014678214975", tex = "rbxassetid://84073443045868", size = { 1.1555, 0.9297, 1.1348 }, pos = { 0.0011, 0.0058, -0.0006 }, rot = { 0, 0, 0 } } } },
+	["People/hair_court_curls"] = { parts = { { mesh = "rbxassetid://83788956169336", tex = "rbxassetid://108807830949786", size = { 0.8492, 1.2038, 0.7172 }, pos = { 0.0007, -0.002, 0.0015 }, rot = { 0, 0, 0 } } } },
+	["People/hair_desert_female"] = { parts = { { mesh = "rbxassetid://77022912143035", tex = "rbxassetid://108347855655044", size = { 1.1721, 0.8424, 1.1631 }, pos = { 0.0002, 0.0013, 0.0005 }, rot = { 0, 0, 0 } } } },
+	["People/hair_france_male"] = { parts = { { mesh = "rbxassetid://133451206270482", tex = "rbxassetid://104940396278620", size = { 0.9134, 0.8403, 0.771 }, pos = { 0.0025, 0.0015, 0.0011 }, rot = { 0, 0, 0 } } } },
 	["Terrain/field_acre_crusader"] = { parts = { { mesh = "rbxassetid://120178096642519", tex = "rbxassetid://104571739215586", size = { 12.6244, 10, 13.422 }, pos = { 0.0179, -0.0179, 0.0368 }, rot = { 0, 0, 0 } } } },
 	["Town/alexandria_landmark_full"] = { parts = { { mesh = "rbxassetid://98163138949978", tex = "rbxassetid://118622070312811", size = { 27.535, 22.0004, 28.8849 }, pos = { 0.0247, -0.1462, 0.0522 }, rot = { 0, 0, 0 } } } },
 	["Town/amsterdam_landmark_full"] = { parts = { { mesh = "rbxassetid://102729546852283", tex = "rbxassetid://103555291762572", size = { 21.9969, 22.0005, 20.3123 }, pos = { 0.0121, 0.008, 0.0452 }, rot = { 0, 0, 0 } } } },
