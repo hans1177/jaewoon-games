@@ -897,6 +897,9 @@ for _ = 1, 12 do
 					-- not an accessory cage. Keep the authored graph on the existing asset shelf.
 					local nativeEdo = item.key == "People/captain_source_edo_m" and item.id == 122527791720580
 						or (item.key == "People/captain_source_edo_f" and item.id == 74431032609272)
+						-- [조선 원본 스킨 의상] Studio 촬영 검수 단계에서만 원본 그래프 유지(Core의 조선 Studio 조건과 짝)
+						or (game:GetService("RunService"):IsStudio() and ((item.key == "People/captain_source_joseon_m" and item.id == 78314310193844)
+							or (item.key == "People/captain_source_joseon_f" and item.id == 92763089687628)))
 					local nativeSevilleSoft = item.key == "People/captain_source_spain_v37_soft_motion"
 						and item.id == 126144350055639
 					if item.kind == "People" and not nativeEdo and not nativeSevilleSoft then
