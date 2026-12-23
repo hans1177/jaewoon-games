@@ -1,19 +1,19 @@
 {
-  "runId": "51274596914",
+  "runId": "51280358036",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-05.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-07.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "484e1e2a27d3e652c72afed373a97b64a875c638",
+  "sourceRevision": "9cfb28b8d5032b3545c357af5996adb0bf7481fa",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51274596914",
+    "name": "studio-frames-51280358036",
     "retentionDays": 1,
-    "runId": "51274596914"
+    "runId": "51280358036"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "67db48b6bd74ab22696e66ae1291b239df373a84",
+  "mainShaAtArchive": "21f648f5257a278a8dfa51127fcd0d5cb24c7c3b",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "484e1e2a27d3e652c72afed373a97b64a875c638",
+    "sourceRevision": "9cfb28b8d5032b3545c357af5996adb0bf7481fa",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_rice_ball",
+      "name": "robloxai_life_copper_still",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "life_dish_rice_ball",
+      "name": "life_copper_still",
       "status": "PASS",
       "screenshots": [
-        "life_dish_rice_ball-0.jpg"
+        "life_copper_still-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_life_hunting_bow",
+      "name": "robloxai_life_cloth_bolts",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "life_hunting_bow",
+      "name": "life_cloth_bolts",
       "status": "PASS",
       "screenshots": [
-        "life_hunting_bow-0.jpg"
+        "life_cloth_bolts-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_life_snare_trap",
+      "name": "robloxai_life_glassware_set",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "life_snare_trap",
+      "name": "life_glassware_set",
       "status": "PASS",
       "screenshots": [
-        "life_snare_trap-0.jpg"
+        "life_glassware_set-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_life_animal_tracks",
+      "name": "robloxai_life_wooden_plow",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "life_animal_tracks",
+      "name": "life_wooden_plow",
       "status": "PASS",
       "screenshots": [
-        "life_animal_tracks-0.jpg"
+        "life_wooden_plow-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_life_hide_rack",
+      "name": "robloxai_life_seed_sack",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "life_hide_rack",
+      "name": "life_seed_sack",
       "status": "PASS",
       "screenshots": [
-        "life_hide_rack-0.jpg"
+        "life_seed_sack-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_life_smoking_rack",
+      "name": "robloxai_life_water_bucket",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "life_smoking_rack",
+      "name": "life_water_bucket",
       "status": "PASS",
       "screenshots": [
-        "life_smoking_rack-0.jpg"
+        "life_water_bucket-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "life_animal_tracks-0.jpg",
-      "sha256": "8e5fc9f00b55fa23c635a40e20f99c98be3e326448068d9adf4b2256c151541d",
+      "name": "life_cloth_bolts-0.jpg",
+      "sha256": "18b0e44647d8a02d50905dbbc81fb86801a03f54cedeae1ac7df39d69b693d15",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
     },
     {
-      "name": "life_dish_rice_ball-0.jpg",
-      "sha256": "3751a49dcf701443afabed5bdbdb56099b3bd833fad86d351b1230a7e59b62e2",
+      "name": "life_copper_still-0.jpg",
+      "sha256": "ef5ea6cd6b388425aaa969ecebad981b70b2104bf8843d37716a22f577613ac5",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
     },
     {
-      "name": "life_hide_rack-0.jpg",
-      "sha256": "de04fca1b14c4c318aa8b8974cfab8e7fd853712fc89fa75382d9fb0eb5d92ed",
+      "name": "life_glassware_set-0.jpg",
+      "sha256": "7b15617ea777b75437b390e428257e6730344a86b68bea6ff34a97857f2abfdc",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
     },
     {
-      "name": "life_hunting_bow-0.jpg",
-      "sha256": "bdb56a411e8c8dd9dcca983b549dba7dcb8b8c2aba390270c89f630d8f54c4bb",
+      "name": "life_seed_sack-0.jpg",
+      "sha256": "96e1212a07b531bb05477af002a9702856cdf0a77afad8356f54502a58f81f83",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
     },
     {
-      "name": "life_smoking_rack-0.jpg",
-      "sha256": "e5314e8de22964621f7219ec77d2a4b99a99dccbbda498da32417b09f71b0eda",
+      "name": "life_water_bucket-0.jpg",
+      "sha256": "ffe8bd634616e8092d0a1c36d93c47c5d5c7fab640be705d31e9a039bc8e66a1",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
     },
     {
-      "name": "life_snare_trap-0.jpg",
-      "sha256": "b31d73273b965a472da2879e4aea16dd253d6147faf8da61fb6174ee28967ccf",
+      "name": "life_wooden_plow-0.jpg",
+      "sha256": "b0e4e35135a70460597fab086d6d8f25f58715cbd432704fa8b83beeb43bd7ee",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "life_animal_tracks-0.jpg",
-        "bytes": 126941,
+        "name": "life_cloth_bolts-0.jpg",
+        "bytes": 137063,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_rice_ball-0.jpg",
-        "bytes": 127807,
+        "name": "life_copper_still-0.jpg",
+        "bytes": 128365,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_hide_rack-0.jpg",
-        "bytes": 134737,
+        "name": "life_glassware_set-0.jpg",
+        "bytes": 122774,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_hunting_bow-0.jpg",
-        "bytes": 123228,
+        "name": "life_seed_sack-0.jpg",
+        "bytes": 125769,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_smoking_rack-0.jpg",
-        "bytes": 144646,
+        "name": "life_water_bucket-0.jpg",
+        "bytes": 127549,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_snare_trap-0.jpg",
-        "bytes": 121093,
+        "name": "life_wooden_plow-0.jpg",
+        "bytes": 130355,
         "width": 1666,
         "height": 685,
         "status": "PASS"
