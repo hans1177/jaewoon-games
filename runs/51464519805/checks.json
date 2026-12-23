@@ -1,19 +1,19 @@
 {
-  "runId": "51410594164",
+  "runId": "51464519805",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
-  "scriptSha256": "a3032be6012ecd6b3636365c2adbcfecf010d55518fb678299876d3f2e039938",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "32062f875714a4d3450898c81ad5f27c06755957",
+  "sourceRevision": "6ee932c351344870ec741ea36d8c15154971f3c7",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51410594164",
+    "name": "studio-frames-51464519805",
     "retentionDays": 1,
-    "runId": "51410594164"
+    "runId": "51464519805"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "32062f875714a4d3450898c81ad5f27c06755957",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "d54d0f498fb2ae2230ceff72476b09ab180c2736",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "32062f875714a4d3450898c81ad5f27c06755957",
+    "sourceRevision": "6ee932c351344870ec741ea36d8c15154971f3c7",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -701,183 +701,183 @@
   "screenshotComparison": [
     {
       "name": "resident-01-0.jpg",
-      "sha256": "e5eef6c1c3b06c20f030d2416d63576a0265ff417e52e95b557868bca9763a48",
+      "sha256": "e114ddcf5f9cb9edaa501613b85665f43ea7d9fa185f10a648fcbe9729476938",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-01-0.jpg",
-        "sha256": "94c93cdc794de14e7f26850bbeb3161d86b3543437408bfe9df7be2b239c7ef6",
+        "sha256": "be1a8ab5c7f840a5f631dde28331cabd4f8050b0e9c4da5770618eda8f71bd8b",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-02-0.jpg",
-      "sha256": "4735e674e9ab8c2034f28ecd5832b47b44a76aa94b05bcea9877f61298d63da8",
+      "sha256": "39fdf4bd206554de9458386b3b4d0c4f7fdcc42ad1d4dac49eb24200f1a41ae7",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-02-0.jpg",
-        "sha256": "9f479f6c5faf07c39e528329f79e8eec9c33dbce34a7b19c83140b86bad75ad5",
+        "sha256": "be4e9374f52981f3fe0ebaa628e92308dd40df2b6832b1f6ddf65415ca1864b8",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-03-0.jpg",
-      "sha256": "0f1285c6b2ea2f517a7e2b1a180793d2b650885ce9a691ee50c15f0b17c01e11",
+      "sha256": "b63276df9d6efa088203e3d387d7f90189192967b7ade2552dd414ed4923f083",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-03-0.jpg",
-        "sha256": "39fe9606d605f4fc1d46db189651ef463c3ae559bd07b186c9ed84133ddb4e42",
+        "sha256": "337991d1700c106535deedb0ebfd8423b3997ad0066d205fdb7ece48496b62c1",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-04-0.jpg",
-      "sha256": "b09a59380c5424bd78ee297b889f37517f04399a23db1cc649ce056d053ba585",
+      "sha256": "6d57b4430b371fda9c8f2a274520cbbb13c59b0a7d8f107662127005037494ec",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-04-0.jpg",
-        "sha256": "c54fbaf8ddbcafad7ddd9e245f94d9df603241f792e70c417cabd76f022d7ae8",
+        "sha256": "135ef2d94b4f88fc53611f65ad838f84e26522c07672b2043e2c076e401f1191",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-05-0.jpg",
-      "sha256": "442a2af916df1d6e5a5eb6d45ac63ac6fc1d13168320c31d8f7a3f7ccf891e26",
+      "sha256": "96b21b7ea90efa5d5b1681c1133154ae2408f8f634341327e4af7604f7f67a99",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-05-0.jpg",
-        "sha256": "29468868e73ad3c07fb700e2069832c917ad50e04532077b5d40a138f0c5bff9",
+        "sha256": "4b6ab22c0542139f89b77051221848cfdd738ffff88cfbb338ca510ee5a37e78",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-06-0.jpg",
-      "sha256": "09da55095cbcaa3a94539e8c6c2cc24ed30430c2425543eb817caf591c263efd",
+      "sha256": "ae161cf41712ebed2347d193bcb92faa48e3eb28fde8c637d738d08e5014e03e",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-06-0.jpg",
-        "sha256": "1a985afee77cdf2080bdd86748eb9c2bfe47e2a2a3892668935a9f50c883c05f",
+        "sha256": "001b5108b0069fffafca2a6f8a5fd68fe7d8f79778eae7b85b9ede630053f7ac",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-07-0.jpg",
-      "sha256": "8e06910296aa375068c293ea074ab851303ecb444897c8af712025dc52e2df21",
+      "sha256": "d4033038d745dccf77f95c8fd1ff7597f4cef7401a607905c776d6671e044987",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-07-0.jpg",
-        "sha256": "99581011a472b9d07ee342dbfcf1b92c28d5f732595d9ec55beedb57ac6f9150",
+        "sha256": "6a84d42349c46bcc2e26685bc58ca4761b3ba6f2092c0a5fa95da05b3559915a",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-08-0.jpg",
-      "sha256": "c674d415c1f7d8f7fcaef5604f4e39f1a02686c05c2283eee0acbdd43eb362ab",
+      "sha256": "aaec0eeeeea965a17e77583b25f1038d067926d611ce3181e700430dd07cce76",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-08-0.jpg",
-        "sha256": "7419ed0a6122a5b8237f524f587b81c7d41418da54ea1f9ae7684390ad9eed61",
+        "sha256": "f32e019732d082638fc4bd03745ad50853af67c956fc0def397f3e482a8e0b3c",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-09-0.jpg",
-      "sha256": "b1e89b383c732fe3c6f21251592a6f3c33f25f55f0ec5728f13902302672b6bb",
+      "sha256": "a517f0c5e93b12325ea3d0d7181ef945557a1a7d8188b32478b0a44278947ef0",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-09-0.jpg",
-        "sha256": "ffa5fc9fd177f7f608602b3d242d83143a63fd957fa16fae9992e47842955d79",
+        "sha256": "8454c7c93c7654ffabaf89d742212d36dc3895f5c813297741d2ce09401c8e6a",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     },
     {
       "name": "resident-10-0.jpg",
-      "sha256": "5780c05ffae3db9ced10ce41d8e95828e13e3a51a396c346338bfaf29c2fd971",
+      "sha256": "f43e4fbd587ebacf50e821d398b9fad42f1768f7939fcb908f13d8b2f38f2f0c",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51407248692",
+        "runId": "51413376038",
         "name": "resident-10-0.jpg",
-        "sha256": "653fe6746306b6fd6f53546aac67e795a54e6c37cb7e18ae6f45991d225957ce",
+        "sha256": "3a214e2af08c301067f5d6831555b67bf083cb2fd42ee9705ad5bed608d1986e",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51413376038"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51464519805"
     }
   ],
   "screenshotFrameAudit": {
@@ -889,70 +889,70 @@
     "images": [
       {
         "name": "resident-01-0.jpg",
-        "bytes": 344998,
+        "bytes": 321198,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-02-0.jpg",
-        "bytes": 345454,
+        "bytes": 353275,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-03-0.jpg",
-        "bytes": 458986,
+        "bytes": 296616,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-04-0.jpg",
-        "bytes": 285526,
+        "bytes": 318549,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-05-0.jpg",
-        "bytes": 402695,
+        "bytes": 311452,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-06-0.jpg",
-        "bytes": 267732,
+        "bytes": 364479,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-07-0.jpg",
-        "bytes": 371520,
+        "bytes": 477079,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-08-0.jpg",
-        "bytes": 400545,
+        "bytes": 424052,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-09-0.jpg",
-        "bytes": 399785,
+        "bytes": 418122,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "resident-10-0.jpg",
-        "bytes": 399729,
+        "bytes": 430617,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -961,5 +961,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51407248692"
+  "previousRunId": "51413376038"
 }
