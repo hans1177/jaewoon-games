@@ -1,55 +1,42 @@
 {
-  "runId": "51355143114",
+  "runId": "51376542073",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-08.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-08.json",
-  "scriptSha256": "883bfc934ef84a168357dfc45435907ed6bb8135958a3de9ff2ad73b07d397c0",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
+  "scriptSha256": "06634d4ce84429f37312ec56fd3f4bae074597419b2612e9fab04e3208324ebd",
   "portBatch": null,
-  "sourceRevision": "15adca9870ccc155109c3afb0086d39e43e001f8",
-  "result": "FAIL",
+  "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51355143114",
+    "name": "studio-frames-51376542073",
     "retentionDays": 1,
-    "runId": "51355143114"
+    "runId": "51376542073"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "15adca9870ccc155109c3afb0086d39e43e001f8",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 7,
+    "plannedSteps": 15,
+    "completedSteps": 15,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 1,
-    "abortedEarly": true
+    "plannedFrames": 2,
+    "capturedFrames": 2,
+    "abortedEarly": false
   },
-  "errors": [
-    "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Moderation failed | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          6
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 24,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "15adca9870ccc155109c3afb0086d39e43e001f8",
+    "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -412,243 +399,148 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_hanse_female",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "robloxai_hair_hanse_female",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_hanse_female-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_hanse_male",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "robloxai_hair_hanse_male",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_iberia_female",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "ming-m-front",
+      "status": "PASS",
+      "screenshots": [
+        "ming-m-front-0.jpg"
+      ]
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "ming-m-side",
+      "status": "PASS",
+      "screenshots": [
+        "ming-m-side-0.jpg"
+      ]
     },
     {
       "step": 14,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "capture",
-      "name": "robloxai_hair_iberia_female",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_iberia_male",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "robloxai_hair_iberia_male",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_italy_female",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "robloxai_hair_italy_female",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_italy_male",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "robloxai_hair_italy_male",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_hair_hanse_female-0.jpg",
-      "sha256": "f3d0891b26c259424b6d56e28ea91b48e64aa6c55984e6c12297484c8ed484bf",
+      "name": "ming-m-front-0.jpg",
+      "sha256": "927964157a2035e06a8eee449beb7a59f9fa361fdc6297de1578b692f5f91123",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51355143114"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51376542073"
+    },
+    {
+      "name": "ming-m-side-0.jpg",
+      "sha256": "0a5afc5c95e1fd349e8e56484cfdca3e28dd43d086718c349ab36251f2559856",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51376542073"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_hair_hanse_female-0.jpg",
-        "bytes": 124986,
+        "name": "ming-m-front-0.jpg",
+        "bytes": 304842,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "ming-m-side-0.jpg",
+        "bytes": 347142,
         "width": 1666,
         "height": 685,
         "status": "PASS"

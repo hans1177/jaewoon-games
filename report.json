@@ -1,25 +1,60 @@
 {
- "sourceRevision": "48179f310a1858909cae2644cda1d07ce08fa2bc",
+ "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
  "log": [
   {
    "step": 1,
-   "ctx": "Server",
-   "out": "NATIVE_PROBE captain_source_edo_m mesh=10 tex=0 bone=11 motor=10 acc=0 wrap=0 hum=0 sa=0 size=2, 2.4563682079315186, 1 conv=nil names=Inner collar,Narrow kosode waist sash,Hakama divided pleats,Cut garment body edo-m,Hakama divided pleats.001,Cloth collar line,cut sleeve -1,cut sleeve 1,sleeve facing -1,sleeve facing 1 || captain_source_england mesh=17 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.228559970855713, 1.8799998760223389, 0.48217201232910156 conv=nil names=Welt pocket seam.001,mariner breeches1,mariner breeches-1,Sphere.003,Sphere.002,Welt pocket seam,cut sleeve 1,Sphere,sleeve facing -1,Sphere.001,sleeve facing 1,finished facing.001,finished facing,cut sleeve -1 || captain_source_portugal mesh=17 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.2381759881973267, 1.8799998760223389, 0.49810969829559326 conv=nil names=Welt pocket seam.003,Sphere.028,Sphere.027,Sphere,sleeve facing 1,sleeve facing -1,standing collar,Sphere.029,cut sleeve -1,mariner breeches-1,finished facing,tailored linen front,mariner breeches1,cut sleeve 1 || captain_source_ottoman mesh=18 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.443120002746582, 1.7999999523162842, 0.5205218195915222 conv=nil names=Kaftan loop closure.004,Kaftan loop closure.003,Kaftan loop closure.002,Kaftan loop closure.001,mariner breeches1,mariner breeches-1,Sphere.031,Sphere.032,ottoman silhouette,cut sleeve 1,Kaftan loop closure,woven closure,sleeve facing 1,Sphere\ntext"
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=canton\ntext"
   },
   {
-   "step": 3,
-   "ctx": "Server",
-   "out": "NATIVE_PROBE captain_source_ming_m mesh=9 tex=0 bone=11 motor=9 acc=0 wrap=0 hum=0 sa=0 size=2, 2.47125506401062, 1 conv=nil names=Discreet wrap seam,Narrow woven belt,Round-collar yuanlingpao,Long robe hem and side flare,Cut garment body ming-m,cut sleeve -1,cut sleeve 1,sleeve facing -1,sleeve facing 1 || captain_source_ming_f mesh=10 tex=0 bone=11 motor=10 acc=0 wrap=0 hum=0 sa=0 size=2, 2.460789203643799, 1 conv=nil names=Inner collar,Cloth collar line,Skirt flat panel edge.001,Skirt flat panel edge,Flat-front pleated skirt,Cut garment body ming-f,cut sleeve -1,cut sleeve 1,sleeve facing -1,sleeve facing 1 || captain_source_france mesh=21 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.2647359371185303, 1.8799998760223389, 0.48972177505493164 conv=nil names=Braided jacket closure.004,Braided jacket closure.003,mariner breeches1,Sphere.010,Braided jacket closure,Sphere.009,sleeve facing -1,finished facing,Sphere.008,Sphere,Braided jacket closure.001,sleeve facing 1,Braided jacket closure.005,Braided jacket closure.002 || captain_source_netherlands mesh=14 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.2657313346862793, 1.7999999523162842, 0.49981117248535156 conv=nil names=Pleated linen ruff,mariner breeches1,cut sleeve 1,Sphere.006,Sphere,finished facing,sleeve facing 1,mariner breeches-1,sleeve facing -1,Sphere.005,cut sleeve -1,finished facing.003,tailored linen front,netherlands silhouette\ntext"
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(선원 출신 린이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:china:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
   },
   {
    "step": 5,
-   "ctx": "Server",
-   "out": "NATIVE_PROBE captain_source_spain mesh=15 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.3396079540252686, 1.7999999523162842, 0.49841177463531494 conv=nil names=Separate doublet shoulder wing.001,Separate doublet shoulder wing,mariner breeches-1,mariner breeches1,sleeve facing -1,Sphere.024,Sphere,tailored linen front,sleeve facing 1,cut sleeve 1,finished facing,cut sleeve -1,finished facing.013,Sphere.025 || captain_source_venice mesh=17 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.2864000797271729, 1.8799998760223389, 0.529699444770813 conv=nil names=Deep coat facing.001,Deep coat facing,mariner breeches1,mariner breeches-1,venice silhouette,Sphere.020,Sphere,Sphere.022,cut sleeve 1,Sphere.021,sleeve facing 1,cut sleeve -1,finished facing.011,finished facing || captain_source_sweden mesh=17 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.2758400440216064, 1.8799998760223389, 0.4938681125640869 conv=nil names=Wool panels topstitch,mariner breeches-1,Wool panels topstitch.001,Sphere.018,Sphere.017,sleeve facing -1,standing collar,Sphere.016,sleeve facing 1,Sphere,cut sleeve 1,finished facing,cut sleeve -1,sweden silhouette || captain_source_denmark mesh=16 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.37990403175354, 1.8799998760223389, 0.5062419772148132 conv=nil names=Deep winter shoulder mantle,mariner breeches-1,Sphere.014,Sphere.012,Sphere,Sphere.013,cut sleeve 1,standing collar,sleeve facing 1,mariner breeches1,finished facing.007,denmark silhouette,finished facing,sleeve facing -1\ntext"
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
   },
   {
    "step": 7,
-   "ctx": "Server",
-   "out": "NATIVE_PROBE captain_source_malabar mesh=11 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.1941440105438232, 1.7999999523162842, 0.4952460527420044 conv=nil names=wide pleated trouser1,wide pleated trouser-1,sleeve facing 1,cut sleeve 1,cut sleeve -1,crossed cloth opening,Woven lower wrap border,Overlapping lower wrap,sleeve facing -1,woven closure,malabar silhouette || captain_source_swahili mesh=12 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.264639973640442, 1.7999999523162842, 0.4797595739364624 conv=nil names=Tunic lower woven stripe.001,swahili silhouette,Tunic lower woven stripe,mariner breeches-1,sleeve facing 1,cut sleeve 1,Tunic lower woven stripe.002,sleeve facing -1,cut sleeve -1,woven closure,mariner breeches1,crossed cloth opening || captain_source_new_spain mesh=15 tex=0 bone=0 motor=0 acc=0 wrap=0 hum=0 sa=0 size=1.2027199268341064, 1.7999999523162842, 0.49825629591941833 conv=nil names=Separate doublet shoulder wing.003,Separate doublet shoulder wing,mariner breeches1,Sphere.036,Sphere,mariner breeches-1,cut sleeve 1,sleeve facing 1,Sphere.035,sleeve facing -1,new_spain silhouette,cut sleeve -1,finished facing.017,tailored linen front\ntext"
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:china:02 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:china:02 oKey=captain_source_ming_m oId=81093976476253 oPortrait=hv2:china:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "FRONT swap=SWAP_DONE | SWAP_READY: 9 common=nil src=captain_source_ming_m\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "ming-m-front",
+   "files": 1
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "SIDE ok\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "ming-m-side",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "CAMERA_RESET Enum.CameraType.Custom\ntext"
   }
  ],
  "errors": [],
@@ -28,47 +63,77 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 30009
+   "elapsedMs": 35008
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 1416
+   "elapsedMs": 11691
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 2006
+   "type": "luau",
+   "elapsedMs": 23861
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 1326
+   "type": "wait",
+   "elapsedMs": 14002
   },
   {
    "step": 4,
-   "type": "wait",
-   "elapsedMs": 2010
+   "type": "luau",
+   "elapsedMs": 234
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 357
+   "elapsedMs": 2250
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 2014
+   "elapsedMs": 2509
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 402
+   "elapsedMs": 96
   },
   {
    "step": 8,
+   "type": "luau",
+   "elapsedMs": 2126
+  },
+  {
+   "step": 9,
    "type": "wait",
-   "elapsedMs": 2002
+   "elapsedMs": 2504
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 528
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 1493
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 391
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1654
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 595
   }
  ],
  "consoleCapture": {
@@ -78,89 +143,137 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 9,
-  "completedSteps": 9,
+  "plannedSteps": 15,
+  "completedSteps": 15,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 0,
-  "capturedFrames": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 2,
   "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-8364",
-  "sourceRevision": "48179f310a1858909cae2644cda1d07ce08fa2bc",
-  "startedAt": "2026-12-23T15:50:59.668Z",
-  "endedAt": "2026-12-23T15:51:41.937Z",
-  "durationSeconds": 42.5,
+  "recordingId": "studio-window-21912",
+  "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
+  "startedAt": "2026-12-23T16:06:08.773Z",
+  "endedAt": "2026-12-23T16:07:48.444Z",
+  "durationSeconds": 99.45,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 561766,
-  "sha256": "cf7137925c1670ac58ed3e11f98dad7e459709cecc5f13ca2fe5cc27050132a4",
+  "frameRate": "39400/1989",
+  "bytes": 2748561,
+  "sha256": "f4235dde814fb8d5e0f218184092bc3c6de16c246bde09dd744b3487ebd85e77",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.724
+    "seconds": 0.725
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 30.733
+    "seconds": 35.733
    },
    {
     "step": 2,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 32.149
+    "seconds": 47.424
    },
    {
     "step": 3,
-    "type": "luau",
+    "type": "wait",
     "name": "",
-    "seconds": 34.155
+    "seconds": 71.285
    },
    {
     "step": 4,
-    "type": "wait",
+    "type": "luau",
     "name": "",
-    "seconds": 35.481
+    "seconds": 85.287
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 37.491
+    "seconds": 85.521
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 37.848
+    "seconds": 87.771
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 39.862
+    "seconds": 90.28
    },
    {
     "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.379
+   },
+   {
+    "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 40.266
+    "seconds": 92.505
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.009
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "ming-m-front",
+    "seconds": 95.537
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.03
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "ming-m-side",
+    "seconds": 97.421
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.075
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [],
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/canton_house_2",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=canton level=3 unique=49 sceneryExpected=9 sceneryFailed=2 missingLandmark=canton_landmark_base"
+ ],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,
