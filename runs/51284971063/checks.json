@@ -1,42 +1,55 @@
 {
-  "runId": "51280358036",
+  "runId": "51284971063",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-07.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptSha256": "14c86fe005c1dc478f967ab1b7deb5acf6781759e17585e216b4c6b439860824",
   "portBatch": null,
-  "sourceRevision": "9cfb28b8d5032b3545c357af5996adb0bf7481fa",
-  "result": "PASS",
+  "sourceRevision": "f59ab36081bc9e468baeeb225b730347e9923ad6",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51280358036",
+    "name": "studio-frames-51284971063",
     "retentionDays": 1,
-    "runId": "51280358036"
+    "runId": "51284971063"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "21f648f5257a278a8dfa51127fcd0d5cb24c7c3b",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "7251de490c88ff64c40361de7bc3646c58570043",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 31,
+    "plannedSteps": 29,
+    "completedSteps": 2,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
-    "abortedEarly": false
+    "plannedFrames": 4,
+    "capturedFrames": 0,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:14: LIFE_QA_FRESH_ENGLAND_REQUIRED_NO_RESTART | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "LIFE_QA_FRESH_ENGLAND_REQUIRED_NO_RESTART",
+        "count": 1,
+        "steps": [
+          1
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 27,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "9cfb28b8d5032b3545c357af5996adb0bf7481fa",
+    "sourceRevision": "f59ab36081bc9e468baeeb225b730347e9923ad6",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,347 +412,214 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_life_copper_still",
-      "status": "PASS",
-      "screenshots": []
+      "type": "luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 2,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 3,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "life_copper_still",
-      "status": "PASS",
-      "screenshots": [
-        "life_copper_still-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_life_cloth_bolts",
-      "status": "PASS",
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 10,
       "type": "capture",
-      "name": "life_cloth_bolts",
-      "status": "PASS",
-      "screenshots": [
-        "life_cloth_bolts-0.jpg"
-      ]
+      "name": "fish-deck-1",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_life_glassware_set",
-      "status": "PASS",
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "fish-deck-2",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 14,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "life_glassware_set",
-      "status": "PASS",
-      "screenshots": [
-        "life_glassware_set-0.jpg"
-      ]
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_life_wooden_plow",
-      "status": "PASS",
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 17,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 18,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 19,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 20,
-      "type": "capture",
-      "name": "life_wooden_plow",
-      "status": "PASS",
-      "screenshots": [
-        "life_wooden_plow-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_life_seed_sack",
-      "status": "PASS",
+      "type": "capture",
+      "name": "hunt-shoot-1",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 22,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 23,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "hunt-shoot-2",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "capture",
-      "name": "life_seed_sack",
-      "status": "PASS",
-      "screenshots": [
-        "life_seed_sack-0.jpg"
-      ]
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_life_water_bucket",
-      "status": "PASS",
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 27,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "life_water_bucket",
-      "status": "PASS",
-      "screenshots": [
-        "life_water_bucket-0.jpg"
-      ]
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "life_cloth_bolts-0.jpg",
-      "sha256": "18b0e44647d8a02d50905dbbc81fb86801a03f54cedeae1ac7df39d69b693d15",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
-    },
-    {
-      "name": "life_copper_still-0.jpg",
-      "sha256": "ef5ea6cd6b388425aaa969ecebad981b70b2104bf8843d37716a22f577613ac5",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
-    },
-    {
-      "name": "life_glassware_set-0.jpg",
-      "sha256": "7b15617ea777b75437b390e428257e6730344a86b68bea6ff34a97857f2abfdc",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
-    },
-    {
-      "name": "life_seed_sack-0.jpg",
-      "sha256": "96e1212a07b531bb05477af002a9702856cdf0a77afad8356f54502a58f81f83",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
-    },
-    {
-      "name": "life_water_bucket-0.jpg",
-      "sha256": "ffe8bd634616e8092d0a1c36d93c47c5d5c7fab640be705d31e9a039bc8e66a1",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
-    },
-    {
-      "name": "life_wooden_plow-0.jpg",
-      "sha256": "b0e4e35135a70460597fab086d6d8f25f58715cbd432704fa8b83beeb43bd7ee",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51280358036"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "life_cloth_bolts-0.jpg",
-        "bytes": 137063,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "life_copper_still-0.jpg",
-        "bytes": 128365,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "life_glassware_set-0.jpg",
-        "bytes": 122774,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "life_seed_sack-0.jpg",
-        "bytes": 125769,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "life_water_bucket-0.jpg",
-        "bytes": 127549,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "life_wooden_plow-0.jpg",
-        "bytes": 130355,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51278633214"
 }
