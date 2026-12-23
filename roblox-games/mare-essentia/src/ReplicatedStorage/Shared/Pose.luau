@@ -2653,9 +2653,21 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			italy = "venice", ottoman = "ottoman", malabar = "malabar", swahili = "swahili",
 			china = "china", korea = "korea", japan = "japan",
 		})[culture or ""]
-		local workBoots = citizenResident and (string.find(profile, "citizen_worker_", 1, true) == 1
-			or string.find(profile, "citizen_guard_", 1, true) == 1
-			or string.find(profile, "citizen_sailor_", 1, true) == 1)
+		local countryShoe = false
+		-- 항구 나라에 나라 신발 한 쌍이 등록돼 있으면 문화권 대표보다 그 나라 신발을 먼저 쓴다(포르투갈·덴마크·스웨덴·누에바 에스파냐 구분).
+		if citizenResident then
+			local portIdNow = model:GetAttribute("AppearancePortId")
+			local portNow = type(portIdNow) == "string" and require(script.Parent.Ports).Ports[portIdNow]
+			local country = portNow and portNow.country
+			if country == "madeira" or country == "azores" then country = "portugal" end
+			if type(country) == "string" and AssetIds["People/captain_source_captain_" .. country .. "_shoe_left"]
+				and AssetIds["People/captain_source_captain_" .. country .. "_shoe_right"] then
+				shoeNation = country
+				countryShoe = true
+			end
+		end
+		-- [나라 신발 2026-12-23 오너 "신발도 다 똑같네"] 1517 항구 선원·일꾼은 맨발·나라 신발이 일반적이라 유럽 가죽 장화는 경비만 신는다.
+		local workBoots = citizenResident and string.find(profile, "citizen_guard_", 1, true) == 1
 		-- [1517 동아시아·인도양 작업화 2026-12-23 Studio 복장 감사] 일본·조선·명·말라바르·스와힐리 어부·선원·일꾼은
 		-- 유럽식 가죽 장화를 신지 않았다(짚신·샌들·맨발). 지역 신발 한 쌍이 있으면 그것을 쓴다.
 		if workBoots and (culture == "japan" or culture == "korea" or culture == "china" or culture == "malabar"
@@ -2670,7 +2682,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		local regionalPair = left and right and AssetIds["People/" .. left] and AssetIds["People/" .. right]
 			and residentWearableReady(peopleNow and peopleNow:FindFirstChild(left))
 			and residentWearableReady(peopleNow and peopleNow:FindFirstChild(right))
-		if regionalPair and exactShoeNation then
+		-- 나라 신발 경로도 기존 정밀 경로와 같은 좌우 다른 자산·발 착용 준비 검사를 거친다(ChatGPT 검수 #20937).
+		if regionalPair and (exactShoeNation or countryShoe) then
 			regionalPair = AssetIds["People/" .. left] ~= AssetIds["People/" .. right]
 				and Pose.residentRigidNationalShoeReady(peopleNow:FindFirstChild(left), model:FindFirstChild("LeftFoot"))
 				and Pose.residentRigidNationalShoeReady(peopleNow:FindFirstChild(right), model:FindFirstChild("RightFoot"))
