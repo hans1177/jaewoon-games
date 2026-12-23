@@ -1,55 +1,75 @@
 {
-  "runId": "51137123046",
+  "runId": "51224500501",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-hud-portrait-diag.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-hud-portrait-diag.json",
-  "scriptSha256": "8f03f6ba6c94cd53316edabde04a1003d511ca8d42218a56c72d45d93ab0e6a3",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "479a2addaae5bcb067485114bd3489ab79f5b61f",
+  "sourceRevision": "a19e9c20be01cfd33990e34bddd3834962cab6e2",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51137123046",
+    "name": "studio-frames-51224500501",
     "retentionDays": 1,
-    "runId": "51137123046"
+    "runId": "51224500501"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "479a2addaae5bcb067485114bd3489ab79f5b61f",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "aa051cf6e2456464d16526b840215d4862008573",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
     "plannedSteps": 43,
-    "completedSteps": 15,
+    "completedSteps": 43,
     "plannedClicks": 14,
-    "successfulClicks": 3,
-    "skippedOptionalClicks": 0,
+    "successfulClicks": 5,
+    "skippedOptionalClicks": 9,
     "plannedFrames": 1,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "capturedFrames": 1,
+    "abortedEarly": false
   },
   "errors": [
-    "step14:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] num.ScreenInsets.CoreUISafeInsets:0.0,0.0/1332.8,490.0|떠돌이 화가:SAFE_AREA_INVALID:Enum.ScreenInsets.CoreUISafeInsets:0.0,0.0/1332.8,490.0 |길드 서기|대상 상인 카심|떠돌이 화가 | text"
+    "step40:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 5: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:8: PLAY_ENTRY_STORY_DIALOG_STILL_OPEN | text",
+    "STUDIO_ASSET_AUDIT_FAILED",
+    "STUDIO_FULL_AUDIT_INCOMPLETE"
   ],
   "compositeErrors": {
     "groups": [
       {
-        "signature": "INTRO_DIALOG_LAYOUT_MISMATCH",
+        "signature": "PLAY_ENTRY_STORY_DIALOG_STILL_OPEN",
         "count": 1,
         "steps": [
-          14
+          40
         ],
-        "screenshots": [],
-        "screenshotFiles": [],
+        "screenshots": [
+          "failure_step_40"
+        ],
+        "screenshotFiles": [
+          "failure_step_40-0.jpg"
+        ],
         "recoveries": []
       }
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 28,
-    "consoleErrors": [],
-    "otherErrors": []
+    "remainingSteps": 0,
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"code\":0,\"message\":\"\"}]} ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      }
+    ],
+    "otherErrors": [
+      "STUDIO_ASSET_AUDIT_FAILED",
+      "STUDIO_FULL_AUDIT_INCOMPLETE"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "479a2addaae5bcb067485114bd3489ab79f5b61f",
+    "sourceRevision": "a19e9c20be01cfd33990e34bddd3834962cab6e2",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -397,10 +417,10 @@
     "total": 15
   },
   "audits": {
-    "models": "NOT_RUN",
-    "registered": "NOT_RUN",
-    "features": "NOT_RUN",
-    "registry": "NOT_RUN"
+    "models": "FAIL",
+    "registered": "FAIL",
+    "features": "RUNNING",
+    "registry": "PASS"
   },
   "steps": [
     {
@@ -505,219 +525,261 @@
       "step": 14,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 15,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
       "type": "click_from_luau",
       "name": "storyAdvance01",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
       "type": "click_from_luau",
       "name": "storyAdvance02",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
       "type": "click_from_luau",
       "name": "storyAdvance03",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 23,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
       "type": "click_from_luau",
       "name": "storyAdvance04",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 25,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 26,
       "type": "click_from_luau",
       "name": "storyAdvance05",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 27,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
       "type": "click_from_luau",
       "name": "storyAdvance06",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 29,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 30,
       "type": "click_from_luau",
       "name": "storyAdvance07",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 31,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 32,
       "type": "click_from_luau",
       "name": "storyAdvance08",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 33,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 34,
       "type": "click_from_luau",
       "name": "storyAdvance09",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 35,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 36,
       "type": "click_from_luau",
       "name": "storyAdvance10",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 37,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 38,
       "type": "click_from_luau",
       "name": "titleResume",
-      "status": "NOT_RUN",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 39,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 40,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [
+        "failure_step_40-0.jpg"
+      ],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 41,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 42,
       "type": "capture",
       "name": "hud-portrait",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "hud-portrait-0.jpg"
+      ]
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "failure_step_40-0.jpg",
+      "sha256": "a3ec0f75ad4f7461fe4c84699045930b423cdaaf592fa963fc382011780ffaf1",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51224500501"
+    },
+    {
+      "name": "hud-portrait-0.jpg",
+      "sha256": "89bd3e052b0628f9de29b0c80d352348e709671bc2f2cd10c7224c83ea9e2ab4",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51224500501"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "failure_step_40-0.jpg",
+        "bytes": 177037,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "hud-portrait-0.jpg",
+        "bytes": 177536,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51134859174"
+  "previousRunId": "51221659126"
 }
