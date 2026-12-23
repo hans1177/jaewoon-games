@@ -2656,6 +2656,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		local workBoots = citizenResident and (string.find(profile, "citizen_worker_", 1, true) == 1
 			or string.find(profile, "citizen_guard_", 1, true) == 1
 			or string.find(profile, "citizen_sailor_", 1, true) == 1)
+		-- [1517 동아시아·인도양 작업화 2026-12-23 Studio 복장 감사] 일본·조선·명·말라바르·스와힐리 어부·선원·일꾼은
+		-- 유럽식 가죽 장화를 신지 않았다(짚신·샌들·맨발). 지역 신발 한 쌍이 있으면 그것을 쓴다.
+		if workBoots and (culture == "japan" or culture == "korea" or culture == "china" or culture == "malabar"
+			or culture == "swahili" or culture == "seasia" or culture == "tropic" or culture == "wafrica") then
+			workBoots = false
+		end
 		local exactShoeNation = citizenResident and not workBoots
 			and Pose.residentExactShoeNation(model:GetAttribute("AppearancePortId"), culture, year)
 		shoeNation = exactShoeNation or shoeNation
