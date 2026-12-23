@@ -57,11 +57,15 @@ end
 -- 같은 키의 백과 카드 이름(관찰 대상)과, 그 재료(good)를 쓰는 주점 조리법 하나를 보여 준다.
 -- 카드 지급·도감 등록·보상은 하지 않는다(기존 Discovery/Tavern 규칙 그대로).
 local cardsCache
-function M.links(key,good)
+function M.links(key,good,cardIds)
  local parts={}
  if cardsCache==nil then local ok,K=pcall(require,script.Parent.KnowledgeCards);cardsCache=ok and type(K)=="table" and K or false end
  local id=type(key)=="string" and key:match("^Animals/(.+)$")
  local card=cardsCache and id and cardsCache.ById and cardsCache.ById[id]
+ -- 농사·과수원·목장·공방: 키가 없으면 후보 카드 id(예: bot_rice, good_rice) 중 처음 있는 카드
+ if not card and cardsCache and cardsCache.ById and type(cardIds)=="table" then
+  for _,cid in cardIds do local c=cardsCache.ById[cid]; if c then card,id=c,cid; break end end
+ end
  if card and card.name then table.insert(parts,"백과: "..tostring(card.name)) end
  -- 학문: 카드 분야(field)와 같은 연구 트리 학문 이름(예: 동물학). 트리 노드면 "학자 보고"로 연구가 이어짐을 알린다.
  if card and card.field then

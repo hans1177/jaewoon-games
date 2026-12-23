@@ -106,6 +106,11 @@ function Panel.render(parent, data, ui)
 		if data.quest.siteId == data.siteId and not workTiming and phaseNote(data) then table.insert(text, phaseNote(data))
 		elseif data.quest.siteId ~= data.siteId then table.insert(text, "실습 농장: " .. data.quest.siteName) end
 	end
+	-- [생활 연계] 이 농장 산물의 백과·학문(식물학 등)·요리 안내(읽기 전용, 수확량·보상 불변). 호출자가 ui.links 제공.
+	if type(data.product) == "string" and type(ui.links) == "function" then
+		local okL, line = pcall(ui.links, data.product)
+		if okL and type(line) == "string" and line ~= "" then table.insert(text, "연계 · " .. line) end
+	end
 	if data.notice then table.insert(text, data.notice) end
 	if data.readyDay and not data.canGather and not workTiming then table.insert(text, "수확 가능 게임 날: " .. tostring(data.readyDay)) end
 	local options = {}

@@ -10417,25 +10417,32 @@ function RENDERERS.harbor()
 	end)
 	end
 	if page == "build" then
+	-- [생활 연계] 농장 산물 → 백과·학문·요리 안내 한 줄(읽기 전용)
+	H.farmLifeLinks = H.farmLifeLinks or function(product)
+		local okV, Visual = pcall(require, Shared:WaitForChild("LifeCatchPresentation"))
+		if not okV or not Visual or not Visual.links then return nil end
+		local okL, line = pcall(Visual.links, nil, product, { "bot_" .. product, "bot_" .. product .. "_paddy", "good_" .. product })
+		return if okL then line else nil
+	end
 	H.renderBusanFarmCourse("harbor")
 	if view.farmOperator and view.farmOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmOperator, {
-			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask, links = H.farmLifeLinks,
 		})
 	end
 	if view.farmPotatoOperator and view.farmPotatoOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmPotatoOperator, {
-			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask, links = H.farmLifeLinks,
 		})
 	end
 	if view.farmMaizeOperator and view.farmMaizeOperator.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmMaizeOperator, {
-			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask, links = H.farmLifeLinks,
 		})
 	end
 	if view.farmAppleOrchard and view.farmAppleOrchard.research == "ready" then
 		require(Shared:WaitForChild("FarmOperationsPanel")).render(content, view.farmAppleOrchard, {
-			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask,
+			row = mkRow, add = add, gold = COLORS.gold, submit = H.submitFarmTask, links = H.farmLifeLinks,
 		})
 	end
 	if type(h.investmentSectors) == "table" and #h.investmentSectors > 0 then
