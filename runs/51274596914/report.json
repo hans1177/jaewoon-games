@@ -1,0 +1,327 @@
+{
+ "sourceRevision": "484e1e2a27d3e652c72afed373a97b64a875c638",
+ "log": [
+  {
+   "step": 1,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_dish_rice_ball",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "salted fish rice balls on a wooden tray, Japanese dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 45748,
+   "isError": false,
+   "out": "{\"generationName\":\"salted fish rice balls on a wooden tray, Japanese dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-cacab062-3d40-4c47-9765-8a1db6512bcd\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 3,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0013032796559855342,-0.002696111798286438,0.0011196612613275648],\"tex\":\"rbxassetid://104380274486958\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://82244332247504\",\"size\":[0.8161847591400147,0.4000195860862732,0.7174769043922424]}],\"key\":\"Life/dish_rice_ball\",\"size\":[0.8161847591400147,0.4000000059604645,0.7174608707427979]}\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "life_dish_rice_ball",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_hunting_bow",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a wooden hunting longbow with arrow quiver, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 42107,
+   "isError": false,
+   "out": "{\"generationName\":\"a wooden hunting longbow with arrow quiver, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-a900fe05-013b-4195-8625-ebba2c70fa9f\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 8,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.009897448122501374,-0.001500844955444336,-0.04869251698255539],\"tex\":\"rbxassetid://112571033231679\",\"rot\":[-0,5.960464477539063e-8,-0],\"mesh\":\"rbxassetid://97872833621898\",\"size\":[3.626279354095459,4.500000476837158,0.6673361659049988]}],\"key\":\"Life/hunting_bow\",\"size\":[3.626237630844116,4.499999523162842,0.6673359870910645]}\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "life_hunting_bow",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_snare_trap",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a rope snare trap on a wooden stake, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 41222,
+   "isError": false,
+   "out": "{\"generationName\":\"a rope snare trap on a wooden stake, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-a127adef-750a-456a-8fa1-9a97faae64c7\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 13,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[-0.001357477274723351,-0.0010167360305786133,0.0012381409760564566],\"tex\":\"rbxassetid://101953855224281\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://112388851003379\",\"size\":[0.2512042224407196,1.0000245571136475,0.24962903559207917]}],\"key\":\"Life/snare_trap\",\"size\":[0.2512042224407196,1.0000001192092896,0.24958017468452454]}\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "life_snare_trap",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_animal_tracks",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a flat patch of mud with deer hoof tracks, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 48577,
+   "isError": false,
+   "out": "{\"generationName\":\"a flat patch of mud with deer hoof tracks, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-902f337d-ee3c-45c4-9889-eeb2073aa518\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 18,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[-0.00036400550743564963,-0.0018678680062294007,0.0006544588832184672],\"tex\":\"rbxassetid://97591579221770\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://105718479783306\",\"size\":[0.8919695019721985,0.20001833140850068,0.8494028449058533]}],\"key\":\"Life/animal_tracks\",\"size\":[0.891969621181488,0.20000003278255464,0.8493925333023071]}\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "life_animal_tracks",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_hide_rack",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a wooden frame stretching an animal hide to dry, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 51226,
+   "isError": false,
+   "out": "{\"generationName\":\"a wooden frame stretching an animal hide to dry, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-a015cfe3-1210-46a9-8a3b-e32030fe8bbd\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 23,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0063792807050049309,-0.008452892303466797,0.2533086836338043],\"tex\":\"rbxassetid://88368719922844\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://111686026790860\",\"size\":[5.148712158203125,4.999998569488525,4.623473644256592]}],\"key\":\"Life/hide_rack\",\"size\":[5.148647308349609,5.000000953674316,4.623474597930908]}\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "life_hide_rack",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_smoking_rack",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a meat smoking rack over a small fire, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 57976,
+   "isError": false,
+   "out": "{\"generationName\":\"a meat smoking rack over a small fire, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-c9bc8078-cce0-43bb-b4cc-5daefdc5fb30\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 28,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.006987344939261675,-0.00477147102355957,0.005425144452601671],\"tex\":\"rbxassetid://74848507369907\",\"rot\":[-0,2.9802322387695315e-8,-0],\"mesh\":\"rbxassetid://102112313020828\",\"size\":[4.453248023986816,4.00009822845459,2.867055654525757]}],\"key\":\"Life/smoking_rack\",\"size\":[4.453204154968262,4.000000476837158,2.866915225982666]}\ntext"
+  },
+  {
+   "step": 30,
+   "capture": "life_smoking_rack",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20013
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 45750
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 2004
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 74
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 6006
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 468
+  },
+  {
+   "step": 6,
+   "type": "mcp_tool",
+   "elapsedMs": 42107
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 2001
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 79
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 6008
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 419
+  },
+  {
+   "step": 11,
+   "type": "mcp_tool",
+   "elapsedMs": 41222
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2001
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 6003
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 418
+  },
+  {
+   "step": 16,
+   "type": "mcp_tool",
+   "elapsedMs": 48577
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 2001
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 6016
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 425
+  },
+  {
+   "step": 21,
+   "type": "mcp_tool",
+   "elapsedMs": 51226
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 2012
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 71
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 6012
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 427
+  },
+  {
+   "step": 26,
+   "type": "mcp_tool",
+   "elapsedMs": 57976
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2001
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 29,
+   "type": "wait",
+   "elapsedMs": 6012
+  },
+  {
+   "step": 30,
+   "type": "capture",
+   "elapsedMs": 446
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 31,
+  "completedSteps": 31,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

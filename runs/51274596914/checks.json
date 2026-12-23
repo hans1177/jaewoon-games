@@ -1,19 +1,19 @@
 {
-  "runId": "51265486980",
+  "runId": "51274596914",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-03.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-05.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "cfd34298cb4d074dbd6bdb8a55f83b329a072da4",
+  "sourceRevision": "484e1e2a27d3e652c72afed373a97b64a875c638",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51265486980",
+    "name": "studio-frames-51274596914",
     "retentionDays": 1,
-    "runId": "51265486980"
+    "runId": "51274596914"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "e79d6f34bb35b10ddde6300556dab5fb46d24bae",
+  "mainShaAtArchive": "67db48b6bd74ab22696e66ae1291b239df373a84",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "cfd34298cb4d074dbd6bdb8a55f83b329a072da4",
+    "sourceRevision": "484e1e2a27d3e652c72afed373a97b64a875c638",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_life_iron_cauldron",
+      "name": "robloxai_life_dish_rice_ball",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "life_iron_cauldron",
+      "name": "life_dish_rice_ball",
       "status": "PASS",
       "screenshots": [
-        "life_iron_cauldron-0.jpg"
+        "life_dish_rice_ball-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_life_cutting_board",
+      "name": "robloxai_life_hunting_bow",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "life_cutting_board",
+      "name": "life_hunting_bow",
       "status": "PASS",
       "screenshots": [
-        "life_cutting_board-0.jpg"
+        "life_hunting_bow-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_life_spice_jars",
+      "name": "robloxai_life_snare_trap",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "life_spice_jars",
+      "name": "life_snare_trap",
       "status": "PASS",
       "screenshots": [
-        "life_spice_jars-0.jpg"
+        "life_snare_trap-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_salt_fish",
+      "name": "robloxai_life_animal_tracks",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "life_dish_salt_fish",
+      "name": "life_animal_tracks",
       "status": "PASS",
       "screenshots": [
-        "life_dish_salt_fish-0.jpg"
+        "life_animal_tracks-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_fish_porridge",
+      "name": "robloxai_life_hide_rack",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "life_dish_fish_porridge",
+      "name": "life_hide_rack",
       "status": "PASS",
       "screenshots": [
-        "life_dish_fish_porridge-0.jpg"
+        "life_hide_rack-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_pepper_curry",
+      "name": "robloxai_life_smoking_rack",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "life_dish_pepper_curry",
+      "name": "life_smoking_rack",
       "status": "PASS",
       "screenshots": [
-        "life_dish_pepper_curry-0.jpg"
+        "life_smoking_rack-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "life_cutting_board-0.jpg",
-      "sha256": "5da336033e78638924807fa2d85abc3996b7be5331d20715f2ff884f7629e971",
+      "name": "life_animal_tracks-0.jpg",
+      "sha256": "8e5fc9f00b55fa23c635a40e20f99c98be3e326448068d9adf4b2256c151541d",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51265486980"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
     },
     {
-      "name": "life_dish_fish_porridge-0.jpg",
-      "sha256": "ad227cca530627cdebe87aed3aa2f651b027b0d41aea648d2d8b46e78457b480",
+      "name": "life_dish_rice_ball-0.jpg",
+      "sha256": "3751a49dcf701443afabed5bdbdb56099b3bd833fad86d351b1230a7e59b62e2",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51265486980"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
     },
     {
-      "name": "life_dish_pepper_curry-0.jpg",
-      "sha256": "2e30b007048f339ce11487c75396814e03fd9fec29cc41bc7b20c71c5c144f5a",
+      "name": "life_hide_rack-0.jpg",
+      "sha256": "de04fca1b14c4c318aa8b8974cfab8e7fd853712fc89fa75382d9fb0eb5d92ed",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51265486980"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
     },
     {
-      "name": "life_dish_salt_fish-0.jpg",
-      "sha256": "468974b01fcc3b493dc71bd1f3e3b1d0ab614f4a08b9d3cabe01741ac3b327ba",
+      "name": "life_hunting_bow-0.jpg",
+      "sha256": "bdb56a411e8c8dd9dcca983b549dba7dcb8b8c2aba390270c89f630d8f54c4bb",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51265486980"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
     },
     {
-      "name": "life_iron_cauldron-0.jpg",
-      "sha256": "3c734cffd196bd6388c376fe51e9be684be9a038e95c4fbcebb8e9bf3a05242e",
+      "name": "life_smoking_rack-0.jpg",
+      "sha256": "e5314e8de22964621f7219ec77d2a4b99a99dccbbda498da32417b09f71b0eda",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51265486980"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
     },
     {
-      "name": "life_spice_jars-0.jpg",
-      "sha256": "d36c4fb04777b6f4f832dc77b16ace10e4d8b3573ae2fb01b2f7e21a6f13f6f5",
+      "name": "life_snare_trap-0.jpg",
+      "sha256": "b31d73273b965a472da2879e4aea16dd253d6147faf8da61fb6174ee28967ccf",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51265486980"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274596914"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "life_cutting_board-0.jpg",
-        "bytes": 126009,
+        "name": "life_animal_tracks-0.jpg",
+        "bytes": 126941,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_fish_porridge-0.jpg",
-        "bytes": 124089,
+        "name": "life_dish_rice_ball-0.jpg",
+        "bytes": 127807,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_pepper_curry-0.jpg",
-        "bytes": 126860,
+        "name": "life_hide_rack-0.jpg",
+        "bytes": 134737,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_salt_fish-0.jpg",
-        "bytes": 129441,
+        "name": "life_hunting_bow-0.jpg",
+        "bytes": 123228,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_iron_cauldron-0.jpg",
-        "bytes": 128061,
+        "name": "life_smoking_rack-0.jpg",
+        "bytes": 144646,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_spice_jars-0.jpg",
-        "bytes": 130343,
+        "name": "life_snare_trap-0.jpg",
+        "bytes": 121093,
         "width": 1666,
         "height": 685,
         "status": "PASS"
