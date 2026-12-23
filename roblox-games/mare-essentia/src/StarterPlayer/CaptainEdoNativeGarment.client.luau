@@ -34,6 +34,9 @@ local profiles = {
  -- [복장 2단계 조선 2026-12-23] Studio 실측(run 51328842181): 에도와 같은 스킨 구조(뼈 11·Motor6D·cut garment body).
  captain_source_joseon_m = { id = 78314310193844, meshes = 12, torso = "cut garment body joseon-m" },
  captain_source_joseon_f = { id = 92763089687628, meshes = 9, torso = "cut garment body joseon-f" },
+ -- [복장 2단계 명] Studio 실측(mare-captain-native-probe): 에도·조선과 같은 스킨 구조(뼈 11).
+ captain_source_ming_m = { id = 81093976476253, meshes = 9, torso = "cut garment body ming-m" },
+ captain_source_ming_f = { id = 138723677109704, meshes = 10, torso = "cut garment body ming-f" },
 }
 local people=child(child(rs,"MareAssets"),"People")
 local player=Players.LocalPlayer
