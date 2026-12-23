@@ -91,6 +91,7 @@ local function wearLog(phase, old, profile, source, detail)
   "assetId", profile.id, "model", source and source.Name, "detail", detail)
 end
 
+local runtimeClosed = false
 local function prepare(char, old, source, sourceKey, profile)
  local function fallback(stage)
   wearLog("FALLBACK",old,profile,source,stage)
@@ -330,6 +331,8 @@ local function prepare(char, old, source, sourceKey, profile)
   restore()
   m:Destroy()
   if reason then fallback(reason) else traceSwap(char, "SWAP_PENDING", "PREVIOUS_SWAP_CLEARED") end
+  -- [실행 중 끊김 복구 2026-12-23] 순간이동·장면 전환으로 한 프레임 위치가 튀어 닫힌 경우는 다시 입힐 수 있게 알린다.
+  if reason and (string.sub(reason, 1, 4) == "POSE" or string.sub(reason, 1, 8) == "POSITION" or string.sub(reason, 1, 8) == "GEOMETRY") then runtimeClosed = true end
  end
  local function pairOpenings(candidate)
   local cuffs={}
@@ -447,6 +450,7 @@ local function prepare(char, old, source, sourceKey, profile)
 end
 
 local attemptedOutfit, attemptedSource, release
+local recoveries = 0
 local attempts, retryAt = 0, 0
 local pendingOutfit, pendingSince, pendingWarned
 local lastCharacter, lastTrace
@@ -490,7 +494,17 @@ while script.Parent do
  end
  if old ~= attemptedOutfit or source ~= attemptedSource then
   if release then release(); release=nil end
-  attemptedOutfit,attemptedSource,attempts,retryAt=old,source,0,0
+  attemptedOutfit,attemptedSource,attempts,retryAt,recoveries=old,source,0,0,0
+  runtimeClosed = false
+ end
+ if runtimeClosed then
+  runtimeClosed = false
+  release = nil
+  if recoveries < 3 then
+   recoveries += 1
+   attempts, retryAt = 0, os.clock() + 2.5
+   traceSwap(char, "SWAP_PENDING", "RECOVER " .. recoveries)
+  end
  end
  if pendingOutfit~=old then pendingOutfit,pendingSince,pendingWarned=old,os.clock(),false end
  if profile and old then

@@ -1226,6 +1226,12 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 	outfit.profession = if extra and extra.profession then extra.profession else role
 	-- [남녀 외형] 기존 문화권 복장색·연도는 유지하고 남녀별 머리/체형/주민복을 지정한다.
 	local female = if extra and type(extra.female) == "boolean" then extra.female else rng:NextNumber() < 0.47
+	-- [1517 경비·병사 2026-12-23 Studio 복장 감사] 항구 경비·병사는 남성으로만(명시 지정이 없을 때).
+	local profName = string.lower(tostring(outfit.profession or ""))
+	if not (extra and type(extra.female) == "boolean")
+		and (string.find(profName, "guard", 1, true) or string.find(profName, "soldier", 1, true)) then
+		female = false
+	end
 	outfit.gender = if female then "female" else "male"
 	if year >= 1500 then
 		if female then
