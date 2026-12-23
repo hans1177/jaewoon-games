@@ -32,13 +32,67 @@ local function restore(hidden)
  for p,t in hidden do if p.Parent then p.LocalTransparencyModifier=t end end
  table.clear(hidden)
 end
+local hidden={}
+-- Korea first: reuse the server's existing regional hat and paired shoes only after
+-- the exact original, mesh content and live attachment are present. The common
+-- body stays mounted; no rigid full-garment swap and no candidate asset promotion.
+local function koreanSlotReady(char,name,suffix,bodyName)
+ if not char or char:GetAttribute("CaptainDesiredSource")~="captain_source_joseon_m"
+  or char:GetAttribute("MareCommonCaptainGender")~="male" then return false end
+ local key="captain_korea_"..suffix
+ local expected=AssetIds["People/captain_source_"..key]
+ local item=char:FindFirstChild(name)
+ local target=char:FindFirstChild(bodyName)
+ if not expected or not item or not target or not target:IsA("BasePart")
+  or item:GetAttribute("MareCaptainSlot")~=true or item:GetAttribute("CaptainSlotKey")~=key
+  or item:GetAttribute("RegisteredAssetId")~=expected then return false end
+ local count,anchor,lo=0,false,math.huge
+ for _,p in item:GetDescendants() do
+  if p:IsA("MeshPart") and p.MeshId~="" and p.Transparency<0.95 then
+   if p.LocalTransparencyModifier>=0.95 and (hidden[p]==nil or hidden[p]>=0.95) then return false end
+   local ok,status=pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,p.MeshId)
+   if not ok or status~=Enum.AssetFetchStatus.Success then return false end
+   if p.TextureID~="" then
+    local texOk,texStatus=pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,p.TextureID)
+    if not texOk or texStatus~=Enum.AssetFetchStatus.Success then return false end
+   end
+   count+=1
+   if bodyName=="Head" then
+    local cf,half=p.CFrame,p.Size/2
+    for _,sx in {-1,1} do for _,sy in {-1,1} do for _,sz in {-1,1} do
+     lo=math.min(lo,target.CFrame:PointToObjectSpace(cf*Vector3.new(sx*half.X,sy*half.Y,sz*half.Z)).Y)
+    end end end
+   end
+  elseif p:IsA("JointInstance") or p:IsA("WeldConstraint") then
+   if p.Enabled and p.Active then
+    local other=if p.Part0==target then p.Part1 elseif p.Part1==target then p.Part0 else nil
+    if other and other:IsDescendantOf(item) then anchor=true end
+   end
+  end
+ end
+ if count==0 or not anchor then return false end
+ if bodyName=="Head" then
+  -- Existing server hat-height convention: no brow clipping or floating.
+  return lo>=target.Size.Y*0.15-0.03 and lo<=target.Size.Y/2+0.25
+ end
+ return true
+end
+local function koreanHatReady(char)
+ return koreanSlotReady(char,"CaptainHat","hat","Head")
+end
+local function koreanShoesReady(char)
+ return koreanSlotReady(char,"CaptainLeftShoe","shoe_left","LeftFoot")
+  and koreanSlotReady(char,"CaptainRightShoe","shoe_right","RightFoot")
+end
 local function hideOld(char,hidden,regionalShoes)
+ local koreanHat,koreanShoes=koreanHatReady(char),koreanShoesReady(char)
  for _,name in oldSlots do
   local item=char:FindFirstChild(name)
   if item then
    for _,p in item:GetDescendants() do
     if p:IsA("BasePart") then
-     if regionalShoes and (name=="CaptainLeftShoe" or name=="CaptainRightShoe") then
+     if ((regionalShoes or koreanShoes) and (name=="CaptainLeftShoe" or name=="CaptainRightShoe"))
+      or (koreanHat and name=="CaptainHat") then
       if hidden[p]~=nil then p.LocalTransparencyModifier=hidden[p];hidden[p]=nil end
      else
       if hidden[p]==nil then hidden[p]=p.LocalTransparencyModifier end
@@ -101,13 +155,14 @@ local function regionalShoesReady(char)
  return regionalBodyReady(char) and char:GetAttribute("MareSevilleRegionalShoesReady")==true
 end
 local function coveredSlot(i,char)
- return (i<=2 and regionalBodyReady(char)) or ((i==3 or i==4) and regionalShoesReady(char))
+ return (i<=2 and regionalBodyReady(char)) or ((i==3 or i==4) and (regionalShoesReady(char) or koreanShoesReady(char)))
+  or (i==5 and koreanHatReady(char))
 end
 local function syncRegionalBody(char,g)
- local active=regionalBodyReady(char)
+ local active=regionalBodyReady(char) or koreanShoesReady(char) or koreanHatReady(char)
  if not active then restore(commonBodyHidden);return end
  local slots=slotsFor(g)
- for i=1,4 do
+ for i=1,5 do
   local replace=coveredSlot(i,char)
   local item=char:FindFirstChild(slots[i])
   if item then
@@ -146,7 +201,6 @@ local function clear(char,g)
  end
 end
 local tracked,gender=nil,nil
-local hidden={}
 local mounted=false
 local regionalConnection
 while true do
