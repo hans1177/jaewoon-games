@@ -120,14 +120,17 @@ function M.run(opts)
 			local a = rng:NextNumber(-1.0, 1.0)
 			local r = rng:NextNumber(40, 110)
 			-- Keep the same random draws and all other animals unchanged.
-			if #animals == 0 then
+			local first = #animals == 0
+			if first then
 				a *= 0.25
-				r = 18 + (r - 40) * (7 / 70)
+				-- 첫 짐승은 화면 높이 15~25%로 보이게 키에 맞춘 거리(FOV 62 기준 약 키×4.5)
+				r = math.clamp(sp.h * 4.5, 15, 26)
 			end
 			local pos = Vector3.new(math.sin(a) * r, 0, -math.cos(a) * r)
 			local m = animalModel(world, sp)
 			table.insert(animals, { i = i, id = id, sp = sp, model = m, pos = pos, yaw = rng:NextNumber(0, math.pi * 2),
-				hp = sp.hp, state = "graze", t = rng:NextNumber(0, 3), dead = false, cool = 0 })
+				hp = sp.hp, state = "graze", t = rng:NextNumber(0, 3), dead = false, cool = 0,
+				calm = if first then 8 else 0 })
 		end
 	end
 	local function place(an, bob)
@@ -413,12 +416,14 @@ function M.run(opts)
 				local dist = to.Magnitude
 				if an.state == "graze" then
 					an.t -= dt
+					an.calm = math.max(0, (an.calm or 0) - dt)
 					if an.t <= 0 then an.t = math.random() * 3 + 1; an.yaw += (math.random() - 0.5) * 2 end
 					local fwd = Vector3.new(-math.sin(an.yaw), 0, -math.cos(an.yaw))
 					an.pos += fwd * 1.2 * dt
 					-- 냄새: 사냥꾼 → 짐승 방향으로 바람이 불면 눈치챈다. 너무 가까워도.
 					local dirTo = (an.pos - camPos).Unit
-					if (dist < 45 and dirTo:Dot(wind) > 0.6) or dist < 14 then alert(an, true) end
+					-- 첫 짐승은 처음 8초 동안 냄새·거리로는 눈치채지 않는다(쏘면 반응).
+					if an.calm <= 0 and ((dist < 45 and dirTo:Dot(wind) > 0.6) or dist < 14) then alert(an, true) end
 					place(an, 0)
 				elseif an.state == "flee" then
 					local away = Vector3.new(-to.X, 0, -to.Z).Unit
