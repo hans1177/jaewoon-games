@@ -12,26 +12,45 @@ on:
         default: '8'
 permissions:
   contents: read
+  models: read
 concurrency:
   group: free-ai-wiki
   cancel-in-progress: false
 jobs:
   draft:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             tools
+            .github/actions/prepare-ollama
             roblox-games/mare-essentia/docs/knowledge
             roblox-games/mare-essentia/src/ReplicatedStorage/Shared
             company-learning
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Prepare free local Ollama model (CPU, cached)
+        id: ollama
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: ./.github/actions/prepare-ollama
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+          OLLAMA_NO_CLOUD: '1'
+        with:
+          model: 'qwen3:4b'
+          cache-model: 'true'
+          pull-model: 'true'
+          preload-model: 'false'
       - name: Draft with verified free AI providers
         env:
+          GITHUB_MODELS_TOKEN: ${{ github.token }}
+          GITHUB_MODELS_ENABLED: 'YES'
+          LOCAL_LLM_URL: ${{ steps.ollama.outcome == 'success' && 'http://127.0.0.1:11434/v1/chat/completions' || '' }}
+          LOCAL_LLM_MODEL: 'qwen3:4b'
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_DESIGN_FREE_TIER_VERIFIED: ${{ vars.OPENROUTER_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
