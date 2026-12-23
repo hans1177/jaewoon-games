@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local M = {}
 
 local function newPart(parent, size, cf, color, shape, material)
@@ -27,14 +28,19 @@ local function animalModel(world, sp)
 	local src = group and name and group:FindFirstChild(name)
 	local m
 	if src and src:IsA("Model") and src:FindFirstChildWhichIsA("BasePart", true) then
-		m = src:Clone()
-		for _, d in m:GetDescendants() do
-			if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanQuery = true end
-			if d:IsA("Script") or d:IsA("LocalScript") then d:Destroy() end
-		end
-		local ok, ext = pcall(function() return m:GetExtentsSize() end)
-		if ok and ext.Y > 0.05 then pcall(function() m:ScaleTo(m:GetScale() * sp.h / ext.Y) end) end
-	else
+		local ok = pcall(function()
+			m = src:Clone()
+			assert(m and m:FindFirstChildWhichIsA("BasePart",true))
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanQuery = true end
+				if d:IsA("LuaSourceContainer") then d:Destroy() end
+			end
+			local ext = m:GetExtentsSize()
+			if ext.Y > 0.05 then m:ScaleTo(m:GetScale() * sp.h / ext.Y) end
+		end)
+		if not ok then if m then m:Destroy() end; m = nil end
+	end
+	if not m then
 		m = Instance.new("Model")
 		local c = Color3.fromRGB(120, 86, 56)
 		local body = newPart(m, Vector3.new(sp.h * 0.5, sp.h * 0.5, sp.h * 1.1), CFrame.new(0, sp.h * 0.55, 0), c)
@@ -351,6 +357,8 @@ function M.run(opts)
 			for g, n in target.sp.loot do table.insert(loot, (if g == "fur" then "털" else "가죽") .. " " .. (n + (if head then 1 else 0))) end
 			if target.sp.food > 0 then table.insert(loot, "고기 " .. target.sp.food) end
 			say((if head then "급소 명중! " else "명중! ") .. target.sp.name .. "  +" .. table.concat(loot, " · "))
+			-- Display only the existing session's identified creature; reward/knowledge confirmation awaits server.
+			pcall(Visual.preview,gui,target.sp.key,target.sp.name,opts.ground,"1마리 · "..(if head then "★★★" else "★★").." · 서버 정산 전")
 			-- 쓰러짐
 			local base = target.model:GetPivot()
 			for k = 1, 10 do

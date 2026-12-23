@@ -6,6 +6,8 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
+local LifeFish = require(script.Parent:WaitForChild("LifeFish"))
 local M = {}
 
 local function part(parent, size, cf, color, shape, material, transparency)
@@ -77,12 +79,19 @@ function M.run(opts)
 	for i, size in schools do
 		local a, r = rnd(-0.9, 0.9), rnd(22, 60)
 		local pos = Vector3.new(math.sin(a) * r, -0.2, -math.cos(a) * r)
-		local shadow = part(world, Vector3.new(3 + size, 0.1, 2 + size * 0.6), CFrame.new(pos), Color3.fromRGB(14, 40, 60), Enum.PartType.Cylinder, nil, 0.35)
+		local shadow = part(world, Vector3.new(0.1, 3 + size, 2 + size * 0.6), CFrame.new(pos), Color3.fromRGB(14, 40, 60), Enum.PartType.Cylinder, nil, 0.35)
 		shadow.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
 		local birds = {}
 		for b = 1, 3 do birds[b] = part(world, Vector3.new(0.9, 0.12, 0.35), CFrame.new(pos + Vector3.new(0, 6, 0)), Color3.fromRGB(240, 240, 236)) end
 		local glint = part(world, Vector3.new(1.4, 0.05, 1.4), CFrame.new(pos + Vector3.new(0, 0.6, 0)), Color3.fromRGB(255, 250, 220), Enum.PartType.Ball, Enum.Material.Neon, 0.4)
-		table.insert(groups, { i = i, size = size, pos = pos, dir = rnd(0, math.pi * 2), shadow = shadow, birds = birds, glint = glint, caught = false })
+		local name,key=LifeFish.visualKind(opts.kinds or {},i)
+		local fishVisuals={}
+		-- Illustration only, does not identify the server catch. No added RNG draws.
+		for n=1,math.clamp(size+1,3,6) do
+			local model,offset=Visual.clone(key,world,1.05,"max")
+			if model then table.insert(fishVisuals,{model=model,offset=offset}) end
+		end
+		table.insert(groups, { i = i, size = size, pos = pos, dir = rnd(0, math.pi * 2), shadow = shadow, birds = birds, glint = glint, caught = false, visualName=name, visualKey=key, fishVisuals=fishVisuals })
 	end
 
 	-- HUD
@@ -212,7 +221,7 @@ function M.run(opts)
 		local look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
 		local land = Vector3.new(0, 0, 3) + look * dist
 		if Sfx then Sfx.play("sfx_rope_release", 0.7) end
-		net = part(world, Vector3.new(6, 0.15, 6), CFrame.new(Vector3.new(0, 4, 2)), Color3.fromRGB(210, 200, 170), Enum.PartType.Cylinder, Enum.Material.Fabric, 0.35)
+		net = part(world, Vector3.new(0.15, 6, 6), CFrame.new(Vector3.new(0, 4, 2)), Color3.fromRGB(210, 200, 170), Enum.PartType.Cylinder, Enum.Material.Fabric, 0.35)
 		net.CFrame = CFrame.new(net.Position) * CFrame.Angles(0, 0, math.pi / 2)
 		TweenService:Create(net, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = CFrame.new(land + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.pi / 2) }):Play()
 		phase = "sink"
@@ -258,17 +267,44 @@ function M.run(opts)
 		if Sfx then Sfx.play(if perfect then "sfx_fanfare" else "sfx_cargo_drop", 0.45) end
 		target.shadow.Transparency, target.glint.Transparency = 1, 1
 		for _, b in target.birds do b.Transparency = 1 end
-		-- 갑판에 퍼덕이는 생선
+		-- Existing RNG calls and result n unchanged. Move the actual school models aboard.
+		local caughtVisuals=target.fishVisuals
 		for k = 1, n do
-			local f = part(world, Vector3.new(0.9, 0.25, 0.35), CFrame.new(rnd(-3, 3), 1.7, rnd(2.5, 6)), Color3.fromRGB(170, 180, 190), nil, Enum.Material.Metal)
-			task.spawn(function()
-				for j = 1, 10 do
-					if not f.Parent then return end
-					f.CFrame = f.CFrame * CFrame.Angles(0, 0, if j % 2 == 0 then 0.5 else -0.5) + Vector3.new(0, if j % 2 == 0 then 0.15 else -0.15, 0)
-					task.wait(0.08 + k * 0.01)
-				end
-			end)
+			local landing=CFrame.new(rnd(-3, 3),1.7,rnd(2.5,6))
+			local visual=caughtVisuals[k]
+			if visual and visual.model.Parent then
+				local start=visual.model:GetPivot()*CFrame.new(visual.offset)
+				task.spawn(function()
+					local began=os.clock()
+					while visual.model.Parent do
+						local a=math.min(1,(os.clock()-began)/.65)
+						local jump=math.sin(a*math.pi)*3.2
+						Visual.place(visual.model,visual.offset,start:Lerp(landing,a)+Vector3.new(0,jump,0))
+						if a>=1 then break end
+						task.wait(.04)
+					end
+					for j=1,10 do
+						if not visual.model.Parent then return end
+						Visual.place(visual.model,visual.offset,landing*CFrame.Angles(0,0,math.sin(j*1.7)*.5)+Vector3.new(0,math.abs(math.sin(j*1.7))*.18,0))
+						task.wait(.08+k*.01)
+					end
+				end)
+			else
+				-- Preserve the pre-existing fallback only; do not invent a substitute species.
+				local f=part(world,Vector3.new(.9,.25,.35),landing,Color3.fromRGB(170,180,190),nil,Enum.Material.Metal)
+				task.spawn(function()
+					for j=1,10 do
+						if not f.Parent then return end
+						f.CFrame=f.CFrame*CFrame.Angles(0,0,if j%2==0 then .5 else -.5)+Vector3.new(0,if j%2==0 then .15 else -.15,0)
+						task.wait(.08+k*.01)
+					end
+				end)
+			end
 		end
+		for k=n+1,#caughtVisuals do caughtVisuals[k].model:Destroy() end
+		-- Server finish still returns only aggregate fish. Never claim species/first discovery.
+		pcall(Visual.preview,gui,target.visualKey,"생선 (어종 예시: "..target.visualName..")",opts.sea,
+			tostring(n).."마리 · "..(if perfect then "★★★" else "★★").." · 서버 정산 전")
 		if net then net:Destroy(); net = nil end
 		reelBg.Visible, reelB.Visible, castB.Visible = false, false, true
 		phase = "aim"
@@ -305,6 +341,17 @@ function M.run(opts)
 				g.pos += Vector3.new(math.cos(g.dir), 0, math.sin(g.dir)) * dt * 1.2
 				if g.pos.Magnitude > 70 or g.pos.Z > 0 then g.dir += math.pi end
 				g.shadow.CFrame = CFrame.new(g.pos) * CFrame.Angles(0, g.dir, math.pi / 2)
+				-- Local-only 8-shaped swim around the existing collection position.
+				for k,v in g.fishVisuals do
+					if v.model.Parent then
+						local a=t*1.7+k*2.3+g.i
+						local sin,cos=math.sin(a),math.cos(a)
+						local x,z=sin*1.8,math.sin(a*2)*.85
+						local rise=if k==1 then math.max(0,math.sin(t*.75+g.i*1.9)-.94)*10 else 0
+						local cf=CFrame.new(g.pos+Vector3.new(x,.27+rise,z))*CFrame.Angles(0,math.atan2(cos*1.8,math.cos(a*2)*1.7)+math.sin(a*5)*.16,math.sin(a*4)*.08)
+						Visual.place(v.model,v.offset,cf)
+					end
+				end
 				g.glint.Transparency = 0.35 + math.abs(math.sin(t * 4 + g.i)) * 0.5
 				g.glint.CFrame = CFrame.new(g.pos + Vector3.new(math.sin(t * 2 + g.i) * 1.5, 0.6, 0))
 				for b, bird in g.birds do
