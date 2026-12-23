@@ -1874,6 +1874,16 @@ local function onInvoke(player, action, payload)
 		session.dirty = true
 		return reply(state, true, if choice == "who" then "단서 하나: 라이벌의 붉은 닻 문양을 기억했다." else "빚을 갚겠다고 약속했다. 30일.")
 	end
+	-- [빚 30일 사건] 장면을 본 뒤 대기열에서 뺀다.
+	if action == "OpeningEventSeen" then
+		local dr = state.stats.drama
+		if type(dr) == "table" and type(dr.pendingEvents) == "table" and type(payload) == "table" then
+			for i, id in dr.pendingEvents do
+				if id == payload.id then table.remove(dr.pendingEvents, i); session.dirty = true; break end
+			end
+		end
+		return reply(state, true, nil)
+	end
 	-- 빚 갚기: 처음 출항한 항구(빚쟁이 항구)에서, 금화가 충분할 때.
 	if action == "OpeningPayDebt" then
 		local dr = state.stats.drama

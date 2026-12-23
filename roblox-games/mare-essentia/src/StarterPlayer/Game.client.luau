@@ -33112,11 +33112,51 @@ end
 		local f = Instance.new("Frame")
 		f.Size = UDim2.fromScale(1, 1)
 		f.BorderSizePixel = 0
-		f.BackgroundColor3 = if kind == "fire" then Color3.fromRGB(255, 120, 40) elseif kind == "rain" then Color3.fromRGB(30, 40, 60) else Color3.fromRGB(255, 236, 190)
-		f.BackgroundTransparency = if kind == "rain" then 0.55 else 0.15
+		local tint = { fire = Color3.fromRGB(255, 120, 40), rain = Color3.fromRGB(30, 40, 60), knock = Color3.fromRGB(10, 8, 8),
+			coin = Color3.fromRGB(255, 210, 90), letter = Color3.fromRGB(236, 220, 180), storm = Color3.fromRGB(20, 28, 48), ultimatum = Color3.fromRGB(150, 16, 12) }
+		f.BackgroundColor3 = tint[kind] or Color3.fromRGB(255, 236, 190)
+		local dark = kind == "rain" or kind == "knock" or kind == "storm"
+		f.BackgroundTransparency = if dark then 0.45 elseif kind == "ultimatum" then 0.6 else 0.15
 		f.Parent = layer
 		local TS = game:GetService("TweenService")
-		TS:Create(f, TweenInfo.new(if kind == "rain" then 6 else 1.4), { BackgroundTransparency = 1 }):Play()
+		TS:Create(f, TweenInfo.new(if dark then 6 else 1.4), { BackgroundTransparency = 1 }):Play()
+		local function shake(n, mag)
+			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if not hum or game:GetService("GuiService").ReducedMotionEnabled then return end
+			task.spawn(function()
+				for _ = 1, n do
+					hum.CameraOffset = Vector3.new(math.random(-10, 10) * mag, math.random(-10, 10) * mag, 0)
+					task.wait(0.05)
+				end
+				hum.CameraOffset = Vector3.zero
+			end)
+		end
+		if kind == "knock" then
+			for k = 0, 2 do task.delay(k * 0.45, function() pcall(Sfx.play, "sfx_ship_cabin_door", 0.8, 0.8) end) end
+			task.delay(1.5, function() pcall(Sfx.play, "sfx_event_danger", 0.5) end)
+		elseif kind == "coin" then
+			pcall(Sfx.play, "sfx_coin_pouch", 0.8)
+			task.delay(0.3, function() pcall(Sfx.play, "sfx_card_blade", 0.4) end)
+		elseif kind == "letter" then
+			pcall(Sfx.play, "sfx_book_turn", 0.8)
+			task.delay(0.6, function() pcall(Sfx.play, "sfx_event_discovery", 0.5) end)
+		elseif kind == "storm" then
+			pcall(Sfx.play, "sfx_ambience_storm", 0.7)
+			for k = 1, 3 do
+				task.delay(k * 1.3, function()
+					if not f.Parent then return end
+					f.BackgroundColor3 = Color3.fromRGB(230, 235, 255)
+					f.BackgroundTransparency = 0.3
+					TS:Create(f, TweenInfo.new(0.5), { BackgroundTransparency = 0.8 }):Play()
+					shake(8, 0.03)
+				end)
+			end
+		elseif kind == "ultimatum" then
+			local edge = Instance.new("UIStroke")
+			edge.Color, edge.Thickness, edge.Transparency = Color3.fromRGB(200, 20, 16), 18, 0.2
+			edge.Parent = f
+			for k = 0, 2 do task.delay(k * 0.7, function() pcall(Sfx.play, "sfx_bell", 0.6, 0.7) end) end
+		end
 		if kind == "fire" then
 			-- 화면 흔들림: 카메라 오프셋만 잠깐 흔들고 원래대로.
 			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -33274,8 +33314,14 @@ end
 	function H.watchDramaStages()
 		local dr = view and view.drama
 		if not dr then return end
-		local now = { failed = dr.failed == true }
+		local now = { failed = dr.failed == true, paid = dr.paid == true }
 		for _, st in dr.stages or {} do now[st.id] = st.done == true end
+		if dramaSeen and now.paid and not dramaSeen.paid then
+			-- [빚 상환 연출] 장부를 덮는 순간: 시네마 띠 + 큰 배너 + 이어서 나라 서막 예고
+			if H.cinemaBars and not game:GetService("GuiService").ReducedMotionEnabled then pcall(H.cinemaBars, player.PlayerGui:FindFirstChild("MareEssentiaGui"), 3.4) end
+			H.dramaCelebrate(if dr.late then "늦게나마 빚을 갚았다 — 장부 끝에 붉은 닻이 보인다" else "빚을 갚았다! 장부 끝에 붉은 닻이 보인다")
+			task.delay(3.6, function() H.dramaCelebrate("📜 나라 서막이 열렸다 — 내 저널에서 1장을 확인하자") end)
+		end
 		if dramaSeen then
 			for _, st in dr.stages or {} do
 				if now[st.id] and not dramaSeen[st.id] and not dr.paid then
@@ -33285,6 +33331,26 @@ end
 			if now.failed and not dramaSeen.failed then H.dramaCelebrate("기한이 지났다… 집이 압류됐다. 붉은 닻을 쫓아라.", true) end
 		end
 		dramaSeen = now
+		-- [빚 30일 사건] 대기 중인 장면이 있으면 다른 창이 없을 때 한 번 보여 주고 본 것으로 표시한다.
+		local evId = dr.event
+		if evId and H.dramaEventShowing ~= evId and not dlg and not inField and not H.openingPending
+			and not player.PlayerGui:FindFirstChild("HuntShootScene") then
+			local Drama = require(Shared:WaitForChild("OpeningDrama"))
+			local ev = Drama.eventById(evId)
+			if ev then
+				H.dramaEventShowing = evId
+				local n = Drama.forNation(dr.nationId or chosenNation)
+				dramaFx(ev.fx)
+				task.delay(if ev.fx == "knock" then 1.4 else 0.6, function()
+					openDlg({ speaker = Drama.fill(ev.speaker, n, dr.nationId), role = ev.role, text = Drama.fill(ev.text, n, dr.nationId), button = ev.button,
+						music = if ev.fx == "storm" or ev.fx == "ultimatum" or ev.fx == "knock" then "music_story_storm" else nil }, function()
+						closeDlg()
+						task.spawn(function() pcall(call, "OpeningEventSeen", { id = evId }) end)
+						return true
+					end)
+				end)
+			end
+		end
 	end
 
 	-- [첫 시작 드라마] 선장 카드 아래: 빚과 남은 날. 빚쟁이 항구에서 금화가 충분하면 눌러서 갚는다.
