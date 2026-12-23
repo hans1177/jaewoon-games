@@ -57,7 +57,11 @@ function M.preview(host,key,name,location,description)
  local frame=Instance.new("Frame")
  frame.Name="LifeCatchPreview";frame.AnchorPoint=Vector2.new(.5,.5);frame.Position=UDim2.fromScale(.5,.48)
  frame.Size=UDim2.new(.72,0,0,144);frame.BackgroundColor3=Color3.fromRGB(48,38,29)
- frame.BackgroundTransparency=.05;frame.Active=false;frame.ZIndex=2;frame.Parent=host;round(frame)
+ frame.BackgroundTransparency=.05;frame.Active=false;frame.ZIndex=2;frame.Parent=host
+ local c
+ frame.Destroying:Connect(function() if c then c:Disconnect() end end)
+ task.delay(1.45,function() if frame.Parent then frame:Destroy() end end)
+ round(frame)
  local constraint=Instance.new("UISizeConstraint");constraint.MaxSize=Vector2.new(400,144);constraint.Parent=frame
  local vp=Instance.new("ViewportFrame")
  vp.Position=UDim2.fromScale(.02,.08);vp.Size=UDim2.fromScale(.38,.84);vp.BackgroundColor3=Color3.fromRGB(54,54,58)
@@ -76,15 +80,13 @@ function M.preview(host,key,name,location,description)
  text(frame,"포획 기록 · 정산 전",UDim2.fromScale(.42,.04),UDim2.fromScale(.56,.18),13)
  text(frame,tostring(name),UDim2.fromScale(.42,.24),UDim2.fromScale(.56,.25),18)
  text(frame,tostring(location).."\n"..tostring(description),UDim2.fromScale(.42,.5),UDim2.fromScale(.56,.45),14)
- local c
- if m and not game:GetService("GuiService").ReducedMotionEnabled then
+ local okMotion,reduced=pcall(function() return game:GetService("GuiService").ReducedMotionEnabled end)
+ if m and okMotion and not reduced then
   local t=0;c=RunService.RenderStepped:Connect(function(dt)
    if not frame.Parent or not m.Parent then return end
    t+=math.min(dt,.05);M.place(m,offset,CFrame.Angles(0,t*.65,0))
   end)
  end
- frame.Destroying:Connect(function() if c then c:Disconnect() end end)
- task.delay(1.45,function() if frame.Parent then frame:Destroy() end end)
 end
 -- Existing finish payload only: no species / discovery / extra reward claims.
 function M.settlement(playerGui,kind,response)
