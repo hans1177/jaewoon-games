@@ -4,23 +4,62 @@
 
 local W, R, B = Color3.fromRGB(240, 240, 236), Color3.fromRGB(190, 40, 50), Color3.fromRGB(40, 70, 150)
 
+-- [1517 깃발 고증 2026-12-23 ChatGPT G4 #20742 댓글 7979599944] 근현대 국기(부산 태극기 등) 제거, 당시 왕실·군기·항만 문장 근사.
+-- 1517: 왕실/군기/항만 문장 작은 UI 근사. 사료 부족 항목은 무문 천 대체.
+local G = Color3.fromRGB(230,187,74)
+local K = Color3.fromRGB(31,30,29)
+local LINEN = Color3.fromRGB(215,202,175)
+local PARCHMENT = Color3.fromRGB(231,218,191)
+local OCHRE = Color3.fromRGB(210,174,76)
+local DEEPRED = Color3.fromRGB(162,39,44)
+local ROYALBLUE = Color3.fromRGB(39,69,131)
+local function crossMarks(out,x,y)
+ table.insert(out,{"r",x,y,.115,.055,45,W})
+ table.insert(out,{"r",x,y,.115,.055,-45,W})
+end
+local function fleur(out,x,y)
+ table.insert(out,{"r",x,y-.025,.037,.19,0,G})
+ table.insert(out,{"r",x-.034,y-.026,.045,.13,-31,G})
+ table.insert(out,{"r",x+.034,y-.026,.045,.13,31,G})
+ table.insert(out,{x-.062,y+.034,.124,.035,G})
+ table.insert(out,{"r",x-.025,y+.10,.032,.10,34,G})
+ table.insert(out,{"r",x+.025,y+.10,.032,.10,-34,G})
+end
+local function crown(out,x,y)
+ table.insert(out,{x-.077,y+.043,.154,.040,G})
+ table.insert(out,{"r",x-.057,y-.020,.033,.12,-13,G})
+ table.insert(out,{"r",x,y-.033,.035,.15,0,G})
+ table.insert(out,{"r",x+.057,y-.020,.033,.12,13,G})
+ table.insert(out,{x-.071,y+.011,.142,.045,G})
+end
 local FLAGS = {
-	england = { { 0, 0, 1, 1, W }, { 0.42, 0, 0.16, 1, R }, { 0, 0.4, 1, 0.2, R } },
-	netherlands = { { 0, 0, 1, 0.34, Color3.fromRGB(232, 124, 36) }, { 0, 0.33, 1, 0.34, W }, { 0, 0.66, 1, 0.34, B } },
-	france = { { 0, 0, 0.34, 1, B }, { 0.33, 0, 0.34, 1, W }, { 0.66, 0, 0.34, 1, R } },
-	portugal = { { 0, 0, 0.4, 1, Color3.fromRGB(30, 110, 60) }, { 0.4, 0, 0.6, 1, R }, { "o", 0.4, 0.5, 0.34, Color3.fromRGB(240, 200, 60) } },
-	ottoman = { { 0, 0, 1, 1, Color3.fromRGB(176, 32, 56) }, { "o", 0.4, 0.5, 0.42, W }, { "o", 0.47, 0.5, 0.36, Color3.fromRGB(176, 32, 56) }, { "star", 0.66, 0.5, 0.25, W } },
-	swahili = { { 0, 0, 1, 0.34, Color3.fromRGB(40, 150, 90) }, { 0, 0.33, 1, 0.34, Color3.fromRGB(240, 240, 236) }, { 0, 0.66, 1, 0.34, Color3.fromRGB(30, 50, 100) }, { "o", 0.5, 0.5, 0.26, R } },
-	malabar = { { 0, 0, 1, 1, Color3.fromRGB(232, 164, 44) }, { 0, 0.7, 1, 0.3, Color3.fromRGB(50, 120, 70) }, { "o", 0.5, 0.38, 0.3, R } },
-	japan = { { 0, 0, 1, 1, W }, { "o", 0.5, 0.5, 0.5, Color3.fromRGB(190, 30, 50) } },
-	new_spain = { { 0, 0, 1, 1, W }, { "r", 0.5, 0.5, 1.25, 0.16, 35, R }, { "r", 0.5, 0.5, 1.25, 0.16, -35, R } },
-	denmark = { { 0, 0, 1, 1, R }, { 0.28, 0, 0.14, 1, W }, { 0, 0.43, 1, 0.14, W } },
-	sweden = { { 0, 0, 1, 1, Color3.fromRGB(0, 106, 167) }, { 0.3, 0, 0.14, 1, Color3.fromRGB(254, 204, 0) }, { 0, 0.43, 1, 0.14, Color3.fromRGB(254, 204, 0) } },
-	china = { { 0, 0, 1, 1, Color3.fromRGB(240, 200, 60) }, { "o", 0.5, 0.5, 0.46, Color3.fromRGB(190, 40, 50) }, { "o", 0.5, 0.5, 0.22, Color3.fromRGB(240, 200, 60) } },
-	spain = { { 0, 0, 1, 1, Color3.fromRGB(190, 40, 50) }, { 0, 0.25, 1, 0.5, Color3.fromRGB(240, 196, 52) } },
-	korea = { { 0, 0, 1, 1, W }, { "o", 0.5, 0.5, 0.46, Color3.fromRGB(190, 40, 50) }, { "o", 0.5, 0.64, 0.22, Color3.fromRGB(40, 70, 150) }, { 0, 0.08, 0.14, 0.2, Color3.fromRGB(20, 20, 24) }, { 0.86, 0.72, 0.14, 0.2, Color3.fromRGB(20, 20, 24) } },
-	venice = { { 0, 0, 1, 1, Color3.fromRGB(170, 30, 45) }, { 0, 0, 1, 0.08, Color3.fromRGB(226, 182, 92) }, { 0, 0.92, 1, 0.08, Color3.fromRGB(226, 182, 92) }, { "o", 0.5, 0.5, 0.42, Color3.fromRGB(226, 182, 92) }, { "o", 0.5, 0.5, 0.3, Color3.fromRGB(170, 30, 45) }, { "o", 0.5, 0.5, 0.12, Color3.fromRGB(226, 182, 92) } },
+ england = {{0,0,1,1,W},{.43,0,.14,1,R},{0,.40,1,.20,R}},
+ netherlands = {{0,0,1,1,R},{.36,0,.28,1,K}}, -- Amsterdam 항만 표지, 독립국기 아님
+ france = {{0,0,1,1,ROYALBLUE}}, -- 왕실 청지 금백합
+ portugal = {{0,0,1,1,W},{.42,.14,.16,.72,R},{.24,.38,.52,.24,R},{.470,.23,.06,.54,W},{.30,.455,.40,.09,W}}, -- 항해 돛의 그리스도기사단 표지
+ spain = {{0,0,1,1,W},{"r",.5,.5,1.13,.13,34,R},{"r",.5,.5,1.13,.13,-34,R},{"r",.29,.18,.09,.13,-35,R},{"r",.71,.82,.09,.13,-35,R},{"r",.29,.82,.09,.13,35,R},{"r",.71,.18,.09,.13,35,R}}, -- 부르고뉴 군기
+ venice = {{0,0,1,1,DEEPRED},{.03,.05,.94,.035,G},{.03,.915,.94,.035,G},{.045,.085,.023,.83,G},{.932,.085,.023,.83,G},
+  {"r",.38,.29,.35,.11,-27,G},{"r",.40,.34,.31,.085,-17,G},{"r",.42,.38,.27,.07,-7,G},
+  {"r",.46,.55,.40,.18,0,G},{"o",.68,.43,.13,G},{"r",.72,.46,.12,.075,0,G},
+  {"r",.67,.57,.07,.17,-13,G},{"r",.60,.68,.055,.20,-15,G},{"r",.33,.69,.055,.18,15,G},{"r",.40,.69,.055,.18,-12,G},
+  {"r",.25,.49,.07,.19,-36,G},{"r",.20,.40,.07,.13,30,G},{.69,.60,.21,.17,G},{.704,.615,.086,.14,W},{.800,.615,.086,.14,W}}, -- 성마르코 날개사자 문장 근사
+ denmark = {{0,0,1,1,R},{.29,0,.13,1,W},{0,.42,1,.18,W}},
+ sweden = {{0,0,1,1,ROYALBLUE}}, -- 중세 삼왕관
+ ottoman = {{0,0,1,1,DEEPRED}}, -- 1517 셀림 군기 적색 기록
+ swahili = {{0,0,1,1,LINEN}}, -- 단일 왕국 국기 근거 없음
+ malabar = {{0,0,1,1,PARCHMENT}},
+ china = {{0,0,1,1,OCHRE}}, -- 명 황실색, 황룡 국기 아님
+ korea = {{0,0,1,1,W}}, -- 1474 의장기와 현대 태극기 구분, 1517 군영/수군기 원형 확인 전 무문
+ japan = {{0,0,1,1,W},{"o",.50,.50,.45,K},{.326,.365,.348,.105,W},{.326,.53,.348,.105,W}}, -- 아시카가 두 줄 가문 문장
+ new_spain = {{0,0,1,1,Color3.fromRGB(194,180,154)}}, -- 1517 미성립
 }
+for _,y in {.22,.50,.78} do crossMarks(FLAGS.netherlands,.50,y) end
+fleur(FLAGS.france,.34,.30)
+fleur(FLAGS.france,.66,.30)
+fleur(FLAGS.france,.50,.68)
+crown(FLAGS.sweden,.34,.31)
+crown(FLAGS.sweden,.66,.31)
+crown(FLAGS.sweden,.50,.68)
 local FALLBACK = { { 0, 0, 1, 1, Color3.fromRGB(60, 80, 120) } }
 
 local Flags = {}
