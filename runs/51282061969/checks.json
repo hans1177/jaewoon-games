@@ -1,29 +1,29 @@
 {
-  "runId": "51244800565",
+  "runId": "51282061969",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-01.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-01.json",
-  "scriptSha256": "ea54dd82919d3bdd76feebdf4213611bfacb1ad3b10467c2a7d56510524e6b6e",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "d64cc8226285571b58d81a00430e902c37f41e18",
+  "sourceRevision": "54c09cfeac5a68786dd8b5565465a1e1e54448a1",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51244800565",
+    "name": "studio-frames-51282061969",
     "retentionDays": 1,
-    "runId": "51244800565"
+    "runId": "51282061969"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "d64cc8226285571b58d81a00430e902c37f41e18",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "87ef581001d3c46c73d42925d4037a57bdd7b274",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 31,
+    "plannedSteps": 20,
+    "completedSteps": 20,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 4,
+    "capturedFrames": 4,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d64cc8226285571b58d81a00430e902c37f41e18",
+    "sourceRevision": "54c09cfeac5a68786dd8b5565465a1e1e54448a1",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,51 +399,49 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_life_fishing_net_spread",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
-      "type": "capture",
-      "name": "life_fishing_net_spread",
+      "step": 4,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "life_fishing_net_spread-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_life_fishing_net_bundle",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -457,44 +455,46 @@
     },
     {
       "step": 9,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
       "type": "capture",
-      "name": "life_fishing_net_bundle",
+      "name": "fish-deck-1",
       "status": "PASS",
       "screenshots": [
-        "life_fishing_net_bundle-0.jpg"
+        "fish-deck-1-0.jpg"
       ]
     },
     {
-      "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_life_fishing_rod",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
+      "step": 10,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 13,
+      "step": 11,
+      "type": "capture",
+      "name": "fish-deck-2",
+      "status": "PASS",
+      "screenshots": [
+        "fish-deck-2-0.jpg"
+      ]
+    },
+    {
+      "step": 12,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 14,
+      "step": 13,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -502,25 +502,27 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "life_fishing_rod",
+      "name": "hunt-shoot-1",
       "status": "PASS",
       "screenshots": [
-        "life_fishing_rod-0.jpg"
+        "hunt-shoot-1-0.jpg"
       ]
     },
     {
       "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_life_lobster_pot",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "hunt-shoot-2",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "hunt-shoot-2-0.jpg"
+      ]
     },
     {
       "step": 18,
@@ -535,204 +537,113 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "life_lobster_pot",
-      "status": "PASS",
-      "screenshots": [
-        "life_lobster_pot-0.jpg"
-      ]
-    },
-    {
-      "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_life_fish_crate",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "life_fish_crate",
-      "status": "PASS",
-      "screenshots": [
-        "life_fish_crate-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_life_salt_barrel",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "life_salt_barrel",
-      "status": "PASS",
-      "screenshots": [
-        "life_salt_barrel-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "life_fish_crate-0.jpg",
-      "sha256": "9ed194f241daeabfacd36829d649031db2de1832a708f1b975796778de04a57c",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-1-0.jpg",
+      "sha256": "cb84ae3621342185d7dd40496c062cb328a097aea64705c5924ff882f4dfbc4a",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51278633214",
+        "name": "fish-deck-1-0.jpg",
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51282061969"
     },
     {
-      "name": "life_fishing_net_bundle-0.jpg",
-      "sha256": "afe91c13090ad615aebdac33e6565c49bb9df620ef79905f61264f18fc5b1ae4",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-2-0.jpg",
+      "sha256": "ef07e141eaea4e302049f171f741b72c4989afab33d9908a37355e2ccac5fc4b",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51278633214",
+        "name": "fish-deck-2-0.jpg",
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51282061969"
     },
     {
-      "name": "life_fishing_net_spread-0.jpg",
-      "sha256": "ddccc84d619258d000e8196f023a332999242c6d9a5489998d6bdb8aa5f8e17e",
-      "comparison": "NO_BASELINE",
+      "name": "hunt-shoot-1-0.jpg",
+      "sha256": "4b154ffb8cdaa6cf7b5675fbaa0a78ae7fb1f81bf58ee9e7466c20849153707e",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51278633214",
+        "name": "hunt-shoot-1-0.jpg",
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51282061969"
     },
     {
-      "name": "life_fishing_rod-0.jpg",
-      "sha256": "611affa632dde8069d699b7e7724e08a440f18fcfc480526aa42b3727c70e691",
-      "comparison": "NO_BASELINE",
+      "name": "hunt-shoot-2-0.jpg",
+      "sha256": "0b85932f0473e7ce68a48f6b84137242ca08a42836ad1035f5471f406d1e7503",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51278633214",
+        "name": "hunt-shoot-2-0.jpg",
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
-    },
-    {
-      "name": "life_lobster_pot-0.jpg",
-      "sha256": "c7224ec506819f0085e29d78d1821a5642e84a6aca00fba093dfdf1680bb1bf9",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
-    },
-    {
-      "name": "life_salt_barrel-0.jpg",
-      "sha256": "5a1714a375b46851501773364a42e6591efdad07f7dcd04728acac6b2537ef77",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51282061969"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 4,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 4,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "life_fish_crate-0.jpg",
-        "bytes": 130916,
+        "name": "fish-deck-1-0.jpg",
+        "bytes": 140433,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_fishing_net_bundle-0.jpg",
-        "bytes": 127491,
+        "name": "fish-deck-2-0.jpg",
+        "bytes": 132006,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_fishing_net_spread-0.jpg",
-        "bytes": 143661,
+        "name": "hunt-shoot-1-0.jpg",
+        "bytes": 195402,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_fishing_rod-0.jpg",
-        "bytes": 119083,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "life_lobster_pot-0.jpg",
-        "bytes": 140291,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "life_salt_barrel-0.jpg",
-        "bytes": 127377,
+        "name": "hunt-shoot-2-0.jpg",
+        "bytes": 195479,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -741,5 +652,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51278633214"
 }
