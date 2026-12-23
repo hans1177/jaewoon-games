@@ -1,19 +1,19 @@
 {
-  "runId": "51392163143",
+  "runId": "51395757439",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
   "scriptSha256": "83e75762c99f9c204c199a328e405304c6ccf53bd0b76dc9d505480f31d6b930",
   "portBatch": null,
-  "sourceRevision": "045c8b39f34e4fde318dbe601330e2bdd1367524",
+  "sourceRevision": "1681909dac9017f0639897345cb70d0693451d1c",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51392163143",
+    "name": "studio-frames-51395757439",
     "retentionDays": 1,
-    "runId": "51392163143"
+    "runId": "51395757439"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "1a003e1bb1c04b91cbc04f68ecc715a8fb949dee",
+  "mainShaAtArchive": "1681909dac9017f0639897345cb70d0693451d1c",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "045c8b39f34e4fde318dbe601330e2bdd1367524",
+    "sourceRevision": "1681909dac9017f0639897345cb70d0693451d1c",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -503,39 +503,39 @@
   "screenshotComparison": [
     {
       "name": "ming-m-front-0.jpg",
-      "sha256": "ea39944bb13c15c5c98794f0805ce9b5059b37641a0a7d77978125fc819eb4f2",
+      "sha256": "44216eddcd1a73d5f636157f4db98a3919cb0563b5708118bcadde9725cecddf",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51389081310",
+        "runId": "51392163143",
         "name": "ming-m-front-0.jpg",
-        "sha256": "1ee822b03192be4538a0183c0effd3f6b233a67bc48565990876a326e9025827",
+        "sha256": "ea39944bb13c15c5c98794f0805ce9b5059b37641a0a7d77978125fc819eb4f2",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51389081310"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51392163143"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51392163143"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51395757439"
     },
     {
       "name": "ming-m-side-0.jpg",
-      "sha256": "a53db65d17c5884857d7f0d0396f9815c0980728172c66ed228821da3bbeae27",
+      "sha256": "9ec7ce917352f142fec33152540d0cddacfc8aa3c6869cc4f6b7081a27a8de43",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51389081310",
+        "runId": "51392163143",
         "name": "ming-m-side-0.jpg",
-        "sha256": "a8947a9ac515f4fde91584525526074932a50ee7e14cd755b793710028bdf7e0",
+        "sha256": "a53db65d17c5884857d7f0d0396f9815c0980728172c66ed228821da3bbeae27",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51389081310"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51392163143"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51392163143"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51395757439"
     }
   ],
   "screenshotFrameAudit": {
@@ -547,14 +547,14 @@
     "images": [
       {
         "name": "ming-m-front-0.jpg",
-        "bytes": 300069,
+        "bytes": 304234,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "ming-m-side-0.jpg",
-        "bytes": 356944,
+        "bytes": 361474,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -563,5 +563,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51389081310"
+  "previousRunId": "51392163143"
 }
