@@ -1,55 +1,42 @@
 {
-  "runId": "51278836964",
+  "runId": "51284038246",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autosetup-probe.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-08.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "36200ed9386c45f17e5e933fc33cc250a76523c9",
-  "result": "FAIL",
+  "sourceRevision": "32db0a68dddb9e2e76c5b5624d22831bcb6e1109",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51278836964",
+    "name": "studio-frames-51284038246",
     "retentionDays": 1,
-    "runId": "51278836964"
+    "runId": "51284038246"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "9cfb28b8d5032b3545c357af5996adb0bf7481fa",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "6c78e46e7752058225ece3084babd408036d5784",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 18,
-    "completedSteps": 15,
+    "plannedSteps": 31,
+    "completedSteps": 31,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 1,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "plannedFrames": 6,
+    "capturedFrames": 6,
+    "abortedEarly": false
   },
-  "errors": [
-    "step14:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] reateEditableMeshAsync failed because no permission to load asset\",\"body\":{\"source\":\"official_hip_to_be_square_hiptobesquare_211e9bb3\",\"preflight\":\"RUNNING\"}} | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          14
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 3,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "36200ed9386c45f17e5e933fc33cc250a76523c9",
+    "sourceRevision": "32db0a68dddb9e2e76c5b5624d22831bcb6e1109",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -412,8 +399,8 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_crop_sprout",
       "status": "PASS",
       "screenshots": []
     },
@@ -440,50 +427,54 @@
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "life_crop_sprout",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "life_crop_sprout-0.jpg"
+      ]
     },
     {
       "step": 6,
-      "type": "wait",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_crop_growing",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 10,
+      "type": "capture",
+      "name": "life_crop_growing",
+      "status": "PASS",
+      "screenshots": [
+        "life_crop_growing-0.jpg"
+      ]
+    },
+    {
       "step": 11,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_crop_ripe",
       "status": "PASS",
       "screenshots": []
     },
@@ -503,44 +494,250 @@
     },
     {
       "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
-    },
-    {
-      "step": 15,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 15,
       "type": "capture",
-      "name": "autosetup_q6_preview",
-      "status": "NOT_RUN",
+      "name": "life_crop_ripe",
+      "status": "PASS",
+      "screenshots": [
+        "life_crop_ripe-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_life_hay_bale",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "life_hay_bale",
+      "status": "PASS",
+      "screenshots": [
+        "life_hay_bale-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "mcp_tool",
+      "name": "robloxai_life_scarecrow",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "life_scarecrow",
+      "status": "PASS",
+      "screenshots": [
+        "life_scarecrow-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "mcp_tool",
+      "name": "robloxai_life_fruit_tree_blossom",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "life_fruit_tree_blossom",
+      "status": "PASS",
+      "screenshots": [
+        "life_fruit_tree_blossom-0.jpg"
+      ]
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "life_crop_growing-0.jpg",
+      "sha256": "d4d827784d71924b55e3debcfda34e89d18d02dec77a4d1f635f2790051e8976",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+    },
+    {
+      "name": "life_crop_ripe-0.jpg",
+      "sha256": "953eef3242950c00967a5b87302d7f2e641ad10760c4e501cf959d6aaa298143",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+    },
+    {
+      "name": "life_crop_sprout-0.jpg",
+      "sha256": "3a6314349928e530184cfe0467cf59264dffa21a07b2aa1a23e8c240f0c54d44",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+    },
+    {
+      "name": "life_fruit_tree_blossom-0.jpg",
+      "sha256": "efe73756602e6e762a63bfd19c06290f8ba4a4c5325b901ff62923f7810d57f7",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+    },
+    {
+      "name": "life_hay_bale-0.jpg",
+      "sha256": "c5fc43f009825b5a160a9b0ce90ece7d098149903c51b7491cf3f82a63031fda",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+    },
+    {
+      "name": "life_scarecrow-0.jpg",
+      "sha256": "46c113e7a1482f6af30151a39f8d57307f90f8df076ad88c9c1dbfe3724e62c8",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51284038246"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "life_crop_growing-0.jpg",
+        "bytes": 141981,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_crop_ripe-0.jpg",
+        "bytes": 148275,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_crop_sprout-0.jpg",
+        "bytes": 131531,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_fruit_tree_blossom-0.jpg",
+        "bytes": 126690,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_hay_bale-0.jpg",
+        "bytes": 134743,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_scarecrow-0.jpg",
+        "bytes": 126297,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
