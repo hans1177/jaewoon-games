@@ -233,8 +233,26 @@ local fitCaptainSource do
 	end
 end
 
+-- [기본 헤어 2026-12-23 복장 오류: 선장실에서 머리를 고르지 않은 선장은 대머리 블록 머리로 보였다]
+-- 고르지 않았으면 나라 문화권·성별에 맞는 기존 맞춤 헤어(선장실 목록, 실측 맞춤 있음)를 기본으로 씌운다. 모자는 그대로 둔다.
+local DEFAULT_CAPTAIN_HAIR = {
+	male = { japan = "hair_low_bun", china = "hair_low_bun", korea = "hair_low_bun",
+		ottoman = "hair_buzzed", desert = "hair_buzzed", swahili = "hair_buzzed", malabar = "hair_buzzed", wafrica = "hair_buzzed", seasia = "hair_buzzed" },
+	female = { korea = "hair_braided_crown", china = "hair_buns", japan = "hair_low_bun",
+		ottoman = "hair_side_braid", desert = "hair_side_braid", swahili = "hair_side_braid", malabar = "hair_side_braid", wafrica = "hair_side_braid", seasia = "hair_side_braid" },
+}
 local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe)
 	local roomHair = D.MareWardrobe.roomChoice("hair", wardrobe and wardrobe.roomHair)
+	local defaultHair = false
+	if not roomHair then
+		local gender = character:GetAttribute("CaptainResolvedGender")
+		local nation = D.Ports.Nations[nationId or ""]
+		local culture = nation and D.PortCultures.REGION[nation.startPort]
+		local pick = (gender == "male" or gender == "female") and ((DEFAULT_CAPTAIN_HAIR[gender][culture or ""])
+			or (if gender == "male" then "hair_simpleparted" else "hair_low_bun")) or nil
+		roomHair = pick and D.MareWardrobe.roomChoice("hair", pick)
+		defaultHair = roomHair ~= nil
+	end
 	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
 	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
 	local sharedHairMounted = false
@@ -272,7 +290,8 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			if fitted then
 				if old and old ~= fitted then old:Destroy() end
 				if isHair then
-					sharedHairMounted = true
+					-- 직접 고른 헤어만 모자를 대신한다. 기본 헤어는 나라 모자와 함께 쓴다.
+					sharedHairMounted = not defaultHair
 					character:SetAttribute("MareSharedHairKey", room.key)
 				end
 				continue
@@ -462,6 +481,20 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	-- The owning client can diagnose its own authoritative selection before any garment arrives.
 	character:SetAttribute("CaptainDesiredPortrait", if type(portrait) == "string" then portrait else nil)
 	character:SetAttribute("CaptainLoadedPortrait", if state and state.nationId == "japan" then session.loadedPortraitKey else nil)
+	-- [임시 복장 2026-12-23 Studio 복장 감사 run 51236383324: 초상화를 고르기 전 조선·영국 선장이 옷·모자·신발 없이 맨몸]
+	-- 초상화를 아직 안 골랐으면 나라·성별 기본 초상화의 복장을 화면에만 입힌다(저장값은 바꾸지 않음). 고르면 그 초상화로 바뀐다.
+	if (type(portrait) ~= "string" or portrait == "") and state and CAPTAIN_WEARABLE_NATIONS[state.nationId] then
+		local nid = state.nationId
+		local female = state.captain and state.captain.gender == "female"
+		local oddFemale = nid == "japan" or nid == "venice" or nid == "malabar" or nid == "china"
+		local index = if female then "01" elseif oddFemale then "02" else "04"
+		if type(D.AssetIds["Portraits/hero_" .. nid .. "_v2_" .. index]) == "number" then
+			portrait = "hv2:" .. nid .. ":" .. index
+			character:SetAttribute("CaptainProvisionalPortrait", portrait)
+		end
+	else
+		character:SetAttribute("CaptainProvisionalPortrait", nil)
+	end
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
 		-- No portrait chosen yet: still give the bare body skin so it is never the rig's plain gray.
@@ -510,6 +543,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	-- common pilot), so a Japanese captain is not put into the shared Western vest.
 	local nativeEdo = nationId == "japan" and type(D.AssetIds["People/captain_source_edo_" .. (if gender == "female" then "f" else "m")]) == "number"
 	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo then gender else nil)
+	character:SetAttribute("CaptainResolvedGender", if gender == "male" or gender == "female" then gender else nil)
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
 	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
@@ -1820,7 +1854,7 @@ local function onInvoke(player, action, payload)
 			if rec.n >= LH.PER_DAY then return reply(state, false, "오늘은 사냥터가 조용해요. 하루 지나면 다시 짐승이 돌아와요.") end
 			rec.n += 1
 			state.stats.huntShoot = rec
-			local groundName, common, rare = LH.groundFor(port.lat or 0, port.lon or 0)
+			local groundName, common, rare = LH.groundFor(port.lat or 0, port.lon or 0, state.portId)
 			local seed = math.floor((os.clock() * 1000) % 1e6) + (state.day or 0) * 7919
 			local spawns = LH.spawnList(seed, common, rare)
 			local token = HttpService:GenerateGUID(false)
@@ -1873,6 +1907,16 @@ local function onInvoke(player, action, payload)
 			creditorPort = state.portId, baseWins = tonumber(state.stats.battlesWon) or 0 }
 		session.dirty = true
 		return reply(state, true, if choice == "who" then "단서 하나: 라이벌의 붉은 닻 문양을 기억했다." else "빚을 갚겠다고 약속했다. 30일.")
+	end
+	-- [빚 30일 사건] 장면을 본 뒤 대기열에서 뺀다.
+	if action == "OpeningEventSeen" then
+		local dr = state.stats.drama
+		if type(dr) == "table" and type(dr.pendingEvents) == "table" and type(payload) == "table" then
+			for i, id in dr.pendingEvents do
+				if id == payload.id then table.remove(dr.pendingEvents, i); session.dirty = true; break end
+			end
+		end
+		return reply(state, true, nil)
 	end
 	-- 빚 갚기: 처음 출항한 항구(빚쟁이 항구)에서, 금화가 충분할 때.
 	if action == "OpeningPayDebt" then

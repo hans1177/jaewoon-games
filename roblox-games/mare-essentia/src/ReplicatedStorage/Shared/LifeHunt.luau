@@ -19,18 +19,46 @@ H.Species = {
 	leopard = { key = "Animals/leopard", name = "표범", act = "charge", hp = 2, h = 3, speed = 18, loot = { fur = 2 }, food = 1 },
 	tiger = { key = "Animals/zoo_bengal_tiger", name = "호랑이", act = "charge", hp = 3, h = 3.6, speed = 16, loot = { fur = 3 }, food = 2 },
 	buffalo = { key = "Animals/water_buffalo", name = "물소", act = "charge", hp = 3, h = 5, speed = 11, loot = { leather = 3 }, food = 7 },
-	duck = { key = "Animals/muscovy_duck", name = "오리", act = "flee", hp = 1, h = 1.3, speed = 12, loot = {}, food = 2 },
+	duck = { key = "Animals/muscovy_duck", name = "머스코비오리", act = "flee", hp = 1, h = 1.3, speed = 12, loot = {}, food = 2 }, -- 아메리카 토착
+	wildduck = { key = "Animals/duck_v2", name = "청둥오리", act = "flee", hp = 1, h = 1.2, speed = 13, loot = {}, food = 2 },
+	goose = { key = "Animals/goose", name = "기러기", act = "flee", hp = 1, h = 1.8, speed = 13, loot = {}, food = 3 },
+	quail = { key = "Animals/quail", name = "자고새", act = "flee", hp = 1, h = 0.9, speed = 16, loot = {}, food = 1 },
+	guineafowl = { key = "Animals/guinea_fowl", name = "뿔닭", act = "flee", hp = 1, h = 1.4, speed = 15, loot = {}, food = 2 },
+	peafowl = { key = "Animals/zoo_peacock", name = "공작", act = "flee", hp = 1, h = 2.2, speed = 13, loot = {}, food = 2 },
 }
 
--- 위도·경도로 사냥터 종류를 정한다 (흔한 짐승, 드문 맹수)
-function H.groundFor(lat: number, lon: number): (string, { string }, { string })
+-- [고증 2026-12-23 #20742 생활 고증] 시작 항구는 1500~1700년 실제 서식에 맞춘 사냥터를 쓴다.
+-- 멸절·미도입 짐승 제외(영국·네덜란드 불곰, 덴마크 야생 꿩, 남부 스웨덴 순록, 잔지바르 물소, 일본 호랑이·불곰, 신대륙 유라시아 멧돼지 등).
+H.PortGrounds = {
+	london = { "템스 근교 사냥터", { "deer", "wildduck", "pheasant", "goose" }, {} },
+	amsterdam = { "해안 사구", { "deer", "wildduck", "goose" }, {} },
+	copenhagen = { "셸란 숲과 습지", { "deer", "wildduck", "goose" }, { "wolf" } },
+	gothenburg = { "베스트예틀란드 숲", { "deer", "wildduck", "goose" }, { "moose", "wolf", "bear" } },
+	rouen = { "노르망디 숲", { "deer", "boar", "wildduck", "pheasant" }, { "wolf" } },
+	lisbon = { "테주 강 숲", { "deer", "boar", "quail" }, { "wolf" } },
+	seville = { "과달키비르 관목지", { "deer", "boar", "quail" }, { "wolf" } },
+	venice = { "석호 습지", { "wildduck", "goose" }, { "boar" } },
+	istanbul = { "트라키아 숲", { "deer", "boar", "quail", "wildduck" }, { "wolf", "bear" } },
+	zanzibar = { "산호숲 덤불", { "guineafowl", "quail", "wildduck" }, { "leopard" } },
+	calicut = { "서고츠 산림", { "deer", "boar", "peafowl" }, { "tiger", "leopard" } },
+	canton = { "주장 강변 산림", { "deer", "boar", "pheasant" }, { "tiger", "leopard" } },
+	busan = { "금정산 기슭", { "deer", "boar", "pheasant" }, { "tiger", "leopard" } },
+	nagasaki = { "규슈 산림", { "deer", "boar", "pheasant" }, { "wolf" } },
+	veracruz = { "해안 열대림", { "deer", "turkey", "duck" }, { "jaguar" } },
+}
+
+-- 위도·경도로 사냥터 종류를 정한다 (흔한 짐승, 드문 맹수). 시작 항구는 위 표가 먼저.
+function H.groundFor(lat: number, lon: number, portId: string?): (string, { string }, { string })
+	local fixed: any = if portId then (H.PortGrounds :: any)[portId] else nil
+	if fixed then return fixed[1], fixed[2], fixed[3] end
 	if lon < -30 then
 		if lat > 45 then return "북아메리카 숲", { "deer", "turkey", "duck" }, { "moose", "wolf", "bear" } end
 		if lat < 25 then return "열대 밀림", { "turkey", "duck", "boar" }, { "jaguar" } end
 		return "신대륙 숲", { "deer", "turkey", "duck" }, { "wolf", "bear" }
 	end
-	if lat > 56 then return "북쪽 침엽수림", { "reindeer", "deer", "fox" }, { "wolf", "bear", "moose" } end
-	if lat > 35 and lon < 45 then return "유럽 숲", { "deer", "pheasant", "boar" }, { "wolf", "bear" } end
+	if lat > 63 then return "북쪽 툰드라 숲", { "reindeer", "fox", "wildduck" }, { "wolf", "bear" } end
+	if lat > 56 then return "북쪽 침엽수림", { "deer", "wildduck", "goose" }, { "wolf", "moose" } end
+	if lat > 35 and lon < 45 then return "유럽 숲", { "deer", "boar", "wildduck" }, { "wolf" } end
 	if lon >= 45 and lon < 100 and lat < 30 then return "열대 초원", { "boar", "pheasant", "buffalo" }, { "tiger", "leopard" } end
 	if lon >= 100 then return "동아시아 산림", { "deer", "pheasant", "boar" }, { "tiger", "bear" } end
 	if lat < 15 then return "사바나", { "buffalo", "boar", "duck" }, { "leopard" } end
@@ -50,7 +78,8 @@ function H.spawnList(seed: number, common: { string }, rare: { string }): { stri
 		return (x % n) + 1
 	end
 	for _ = 1, 5 do table.insert(out, common[nextInt(#common)]) end
-	table.insert(out, rare[nextInt(#rare)])
+	-- 맹수는 매번 나오지 않는다 (약 40%). 맹수가 없는 사냥터는 흔한 짐승 한 마리 더.
+	if #rare > 0 and nextInt(10) <= 4 then table.insert(out, rare[nextInt(#rare)]) else table.insert(out, common[nextInt(#common)]) end
 	return out
 end
 
