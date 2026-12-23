@@ -724,7 +724,9 @@ jobs:
               Write-Host "STUDIO_STALE_SOURCE_AT_LAUNCH=$sourceSha current=$currentMain freshness=$fresh"
               if ($fresh -eq 'STALE' -and $env:STUDIO_PORT_BATCH -eq '0' -and $env:CAP_GAME -ceq 'mare-essentia') {
                 # 배포 전용 업로더·별도 GitHub 검사 변경은 진단 녹화를 막지 않는다. 중앙정책·보안·Studio 실행기 변경은 계속 차단한다.
-                & git -C main diff --quiet $sourceSha $currentMain -- company-learning/ .github/ tools/ AGENTS.md START_HERE.md ':(exclude).github/workflows/studio-autoqa.yml' ':(exclude).github/workflows/devloop-gates.yml' ':(exclude)tools/mare-essentia-upload-assets.mjs'
+                # [2026-12-23 오너 승인 "수정해"] main 병합이 잦아 다른 워크플로·도구(무료 AI·하베스트 등) 변경만으로 진단 촬영이 매번 거부됐다.
+                # 중앙정책·보안 문서·Studio 실행기 자체(이 워크플로·.github/actions·tools/devloop)는 계속 차단하고, 그 밖의 .github/tools 변경은 진단 녹화를 막지 않는다.
+                & git -C main diff --quiet $sourceSha $currentMain -- company-learning/ AGENTS.md START_HERE.md .github/workflows/devloop-studio.yml .github/actions/ tools/devloop/
                 $controlDiffExit = $LASTEXITCODE
                 if ($controlDiffExit -eq 0) {
                   $launchDiagnosticOnly = $true
