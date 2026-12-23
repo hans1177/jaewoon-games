@@ -1,33 +1,33 @@
 {
-  "runId": "51270391638",
+  "runId": "51278836964",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autosetup-probe.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "c8460de91f311f3633a2fff628c6327585f25f31",
+  "sourceRevision": "36200ed9386c45f17e5e933fc33cc250a76523c9",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51270391638",
+    "name": "studio-frames-51278836964",
     "retentionDays": 1,
-    "runId": "51270391638"
+    "runId": "51278836964"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "484e1e2a27d3e652c72afed373a97b64a875c638",
+  "mainShaAtArchive": "9cfb28b8d5032b3545c357af5996adb0bf7481fa",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 15,
-    "completedSteps": 5,
+    "plannedSteps": 18,
+    "completedSteps": 15,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
+    "plannedFrames": 1,
     "capturedFrames": 0,
     "abortedEarly": true
   },
   "errors": [
-    "step4:MCP timeout: tools/call"
+    "step14:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] reateEditableMeshAsync failed because no permission to load asset\",\"body\":{\"source\":\"official_hip_to_be_square_hiptobesquare_211e9bb3\",\"preflight\":\"RUNNING\"}} | text"
   ],
   "compositeErrors": {
     "groups": [
@@ -35,7 +35,7 @@
         "signature": "UNCLASSIFIED_STEP_FAILURE",
         "count": 1,
         "steps": [
-          4
+          14
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,12 +44,12 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 10,
+    "remainingSteps": 3,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "c8460de91f311f3633a2fff628c6327585f25f31",
+    "sourceRevision": "36200ed9386c45f17e5e933fc33cc250a76523c9",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -419,20 +419,90 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 3,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 4,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
       "type": "luau",
       "name": "",
       "status": "FAIL",
@@ -442,71 +512,22 @@
       "failureScreenshotError": null
     },
     {
-      "step": 5,
-      "type": "capture",
-      "name": "fish-deck-1",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 6,
+      "step": 15,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 7,
+      "step": 16,
       "type": "capture",
-      "name": "fish-deck-2",
+      "name": "autosetup_q6_preview",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 8,
+      "step": 17,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "capture",
-      "name": "hunt-shoot-1",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "capture",
-      "name": "hunt-shoot-2",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
