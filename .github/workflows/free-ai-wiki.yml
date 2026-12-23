@@ -174,5 +174,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           if [ -f "$RUNNER_TEMP/no_change" ]; then echo "FREE_AI_CHAIN=STOP_NO_CHANGE"; exit 0; fi
+          # Do not generate another batch before the already-created draft PR is resolved.
+          if ! open_branches=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[].head.ref'); then
+            echo "FREE_AI_CHAIN=PAUSE_PR_LOOKUP_FAILED"; exit 0
+          fi
+          if grep -q '^claude/wiki-auto-' <<< "$open_branches"; then
+            echo "FREE_AI_CHAIN=PAUSE_OPEN_DRAFT"; exit 0
+          fi
+          # If the draft merged before this step, do not stack more unreviewed entries in main.
+          if ! gh api "repos/$GITHUB_REPOSITORY/contents/roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau?ref=main" --jq .content > "$RUNNER_TEMP/chain-main.b64"; then
+            echo "FREE_AI_CHAIN=PAUSE_MAIN_LOOKUP_FAILED"; exit 0
+          fi
+          if ! base64 -d "$RUNNER_TEMP/chain-main.b64" > "$RUNNER_TEMP/chain-main.luau"; then
+            echo "FREE_AI_CHAIN=PAUSE_MAIN_DECODE_FAILED"; exit 0
+          fi
+          if grep -q '^[[:space:]]*-- 초안: .*사실 검수 대기' "$RUNNER_TEMP/chain-main.luau"; then
+            echo "FREE_AI_CHAIN=PAUSE_FACT_REVIEW"; exit 0
+          fi
           gh workflow run free-ai-wiki.yml --repo "$GITHUB_REPOSITORY" --ref main && echo "FREE_AI_CHAIN=NEXT_REQUESTED"
