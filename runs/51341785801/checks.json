@@ -1,24 +1,24 @@
 {
-  "runId": "51331995167",
+  "runId": "51341785801",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-05.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptSha256": "f5dacc5103c01a291696342a0f11a06d471f2f5b0877fd0587629383d3d92c03",
   "portBatch": null,
-  "sourceRevision": "dd4080caa2646ecf086966785e4e528b36650c6a",
-  "result": "PASS",
+  "sourceRevision": "06995f9984e658f02e4afe05af668d088b5c80ea",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51331995167",
+    "name": "studio-frames-51341785801",
     "retentionDays": 1,
-    "runId": "51331995167"
+    "runId": "51341785801"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "e37d3d681d39d4c2982d68cbd027a302406305f3",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "06995f9984e658f02e4afe05af668d088b5c80ea",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 31,
+    "plannedSteps": 33,
+    "completedSteps": 33,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -32,11 +32,62 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [],
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:13Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:15Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:16Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:17Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:18Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:19Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:20Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:22:12Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "dd4080caa2646ecf086966785e4e528b36650c6a",
+    "sourceRevision": "06995f9984e658f02e4afe05af668d088b5c80ea",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,8 +450,8 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_braided_crown",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -420,44 +471,42 @@
     },
     {
       "step": 4,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "capture",
-      "name": "robloxai_hair_braided_crown",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_braided_crown-0.jpg"
-      ]
-    },
-    {
-      "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_brick_female",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 8,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 9,
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -465,36 +514,38 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "robloxai_hair_brick_female",
+      "name": "fish-deck-1",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_brick_female-0.jpg"
+        "fish-deck-1-0.jpg"
       ]
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_brick_male",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 13,
+      "step": 12,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 13,
+      "type": "capture",
+      "name": "fish-deck-2",
+      "status": "PASS",
+      "screenshots": [
+        "fish-deck-2-0.jpg"
+      ]
+    },
+    {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -502,29 +553,31 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "robloxai_hair_brick_male",
+      "name": "fish-catch-1",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_brick_male-0.jpg"
+        "fish-catch-1-0.jpg"
       ]
     },
     {
       "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_britain_female",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 17,
+      "type": "capture",
+      "name": "fish-catch-2",
+      "status": "PASS",
+      "screenshots": [
+        "fish-catch-2-0.jpg"
+      ]
+    },
+    {
       "step": 18,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -538,37 +591,35 @@
     },
     {
       "step": 20,
-      "type": "capture",
-      "name": "robloxai_hair_britain_female",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_britain_female-0.jpg"
-      ]
-    },
-    {
-      "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_britain_male",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 24,
+      "step": 21,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -576,32 +627,34 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "robloxai_hair_britain_male",
+      "name": "hunt-shoot-1",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_britain_male-0.jpg"
+        "hunt-shoot-1-0.jpg"
       ]
     },
     {
       "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_buns",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 28,
+      "step": 27,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "capture",
+      "name": "hunt-shoot-2",
+      "status": "PASS",
+      "screenshots": [
+        "hunt-shoot-2-0.jpg"
+      ]
     },
     {
       "step": 29,
@@ -612,80 +665,134 @@
     },
     {
       "step": 30,
-      "type": "capture",
-      "name": "robloxai_hair_buns",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_buns-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_hair_braided_crown-0.jpg",
-      "sha256": "b3646adc6aa3ace03e3c3d8516c47ec93f0137a2ea374cfe86f900a274b527df",
-      "comparison": "NO_BASELINE",
+      "name": "fish-catch-1-0.jpg",
+      "sha256": "85a4e2608c5fa5391529e8305d15180158762975810c26f8fce459593203e2ad",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51333304163",
+        "name": "fish-catch-1-0.jpg",
+        "sha256": "ec4f6196d6c88db8291ccbcf8a497da67179c2e58e8238e4c4044d361b9bea98",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51331995167"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
     },
     {
-      "name": "robloxai_hair_brick_female-0.jpg",
-      "sha256": "f9a09c8ae6e15bb2bb9c102d4347f47ded663700050d52b8d557a52849fc0e60",
-      "comparison": "NO_BASELINE",
+      "name": "fish-catch-2-0.jpg",
+      "sha256": "ab33d166f2f80e72c5b8abe64675d0187f5f628d057bc859ca6a429aa3b51bc9",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51333304163",
+        "name": "fish-catch-2-0.jpg",
+        "sha256": "1ccfef22cd298ac178af79623e5d423e29ebbdbba9e87e35c979cc9ba76509c8",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51331995167"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
     },
     {
-      "name": "robloxai_hair_brick_male-0.jpg",
-      "sha256": "52320f18c22d3e9b9570fc4090f4e430520fcccac9324ca45cb76d965def6a60",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-1-0.jpg",
+      "sha256": "9d37a392ec4a7be732f21a69e7a06e74b4c89a7504c5f7035ed0c429be32f608",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51333304163",
+        "name": "fish-deck-1-0.jpg",
+        "sha256": "472bd472ae413fbf070c1215d438d4d2e22f38567de46bef017857fd97652359",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51331995167"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
     },
     {
-      "name": "robloxai_hair_britain_female-0.jpg",
-      "sha256": "fc2d82862680f8eab75abc1098b01602e2c2196939c1940c4fa46091ba2a32a1",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-2-0.jpg",
+      "sha256": "277e90576b348c6d733ecc3b2b8b07e8eeb0389d7b07c970dae5b3d2a6d51a24",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51333304163",
+        "name": "fish-deck-2-0.jpg",
+        "sha256": "ab5f4f00e22a4240d7890a0f4e861d9b3e96d2d514709e9dda6f0eca9067b81d",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51331995167"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
     },
     {
-      "name": "robloxai_hair_britain_male-0.jpg",
-      "sha256": "408e230c5540cbb3ed77d459133cb32c7e58562503eff4ad0cd025ff06dbcd5b",
-      "comparison": "NO_BASELINE",
+      "name": "hunt-shoot-1-0.jpg",
+      "sha256": "c36365358e68a57c8bb5314777a3ed4e96f45c2e8a47e0221bbf9b0a0053e440",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51333304163",
+        "name": "hunt-shoot-1-0.jpg",
+        "sha256": "2bcba24fe594920a02a11845fee670df0282669f78b496e4c1b39d87e2592a42",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51331995167"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
     },
     {
-      "name": "robloxai_hair_buns-0.jpg",
-      "sha256": "174aa812edbd3eb7da0cc934c1a2448a057e787d9c48503f87485b8a40019023",
-      "comparison": "NO_BASELINE",
+      "name": "hunt-shoot-2-0.jpg",
+      "sha256": "484ae6bc2ca4049e60740291c15e9c5a77434f5ac997a369e98edc4385a482af",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51333304163",
+        "name": "hunt-shoot-2-0.jpg",
+        "sha256": "eeff116f9ff8b0006a55a79140ad493b8bded0bf746effff5e8f122d0b0306a1",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51331995167"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +803,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_hair_braided_crown-0.jpg",
-        "bytes": 133971,
+        "name": "fish-catch-1-0.jpg",
+        "bytes": 179047,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_brick_female-0.jpg",
-        "bytes": 125189,
+        "name": "fish-catch-2-0.jpg",
+        "bytes": 148680,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_brick_male-0.jpg",
-        "bytes": 125118,
+        "name": "fish-deck-1-0.jpg",
+        "bytes": 139688,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_britain_female-0.jpg",
-        "bytes": 133644,
+        "name": "fish-deck-2-0.jpg",
+        "bytes": 149351,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_britain_male-0.jpg",
-        "bytes": 124830,
+        "name": "hunt-shoot-1-0.jpg",
+        "bytes": 262179,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_buns-0.jpg",
-        "bytes": 121661,
+        "name": "hunt-shoot-2-0.jpg",
+        "bytes": 239544,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -741,5 +848,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51333304163"
 }

@@ -1,143 +1,105 @@
 {
- "sourceRevision": "324d6c1be89eb8e82d186912772856477d6e1e08",
+ "sourceRevision": "06995f9984e658f02e4afe05af668d088b5c80ea",
  "log": [
   {
    "step": 1,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_hair_court_curls",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "17th century European court curls, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.09 x 1.20 x 0.85 units, under 4500 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
-   },
-   "ms": 50201,
-   "isError": false,
-   "out": "{\"generationName\":\"17th century European court curls, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.09 x 1.20 x 0.85 units, under 4500 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-96a40014-2ee8-4952-82c3-0fc91f05317d\"}\ntext",
-   "images": 0
+   "ctx": "Client",
+   "out": "LIFE_QA_INIT nation=오스만 제국 port=istanbul mode=EXISTING_DISPOSABLE unpublished Studio only; no restart or Intro reward actions\ntext"
   },
   {
    "step": 3,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0007212302298285067,-0.002045571804046631,0.0014880459057167173],\"tex\":\"rbxassetid://108807830949786\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://83788956169336\",\"size\":[0.8492303490638733,1.2037898302078248,0.7172278761863709]}],\"orig\":[1.0947198867797852,1.2037898302078248,0.848599374294281],\"key\":\"People/hair_court_curls\",\"size\":[0.8492111563682556,1.2037898302078248,0.7172278761863709]}\ntext"
+   "ctx": "Client",
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=69 matched=68 settled=false progress=801/2103 fail=2 pending=1300 t=72 issues=People/acc_desert_headscarf=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=68 reused=0 boundUri=68 surfaces=0 | on-screen proof separate\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=69 matched=68 settled=false progress=1074/2103 fail=4 pending=1025 t=92 issues=People/acc_desert_headscarf=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=68 reused=0 boundUri=68 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 5,
-   "capture": "robloxai_hair_court_curls",
-   "files": 1
+   "ctx": "Client",
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=69 matched=68 settled=false progress=1422/2103 fail=31 pending=650 t=110 issues=People/acc_desert_headscarf=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=68 reused=0 boundUri=68 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 6,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_hair_desert_female",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "North African desert women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.03 x 0.84 x 0.97 units, under 4400 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
-   },
-   "ms": 44775,
-   "isError": false,
-   "out": "{\"generationName\":\"North African desert women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.03 x 0.84 x 0.97 units, under 4400 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-01f6d751-896c-4a22-86f8-13723d8ee94b\"}\ntext",
-   "images": 0
+   "ctx": "Client",
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=69 matched=69 settled=false progress=1612/2103 fail=41 pending=450 t=120 issues= Malacca=SHELF_READY detail=malacca_landmark_full textureModels=69 reused=0 boundUri=69 surfaces=0 | on-screen proof separate\ntext"
   },
   {
-   "step": 8,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0002442792756482959,0.0013225078582763672,0.0004965489497408271],\"tex\":\"rbxassetid://108347855655044\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://77022912143035\",\"size\":[1.172097086906433,0.842364490032196,1.1630754470825196]}],\"orig\":[1.0334604978561402,0.8423645496368408,0.968123197555542],\"key\":\"People/hair_desert_female\",\"size\":[1.1720829010009766,0.842364490032196,1.163062334060669]}\ntext"
+   "step": 7,
+   "ctx": "Client",
+   "out": "LIFE_QA_FISH_STARTED actual server payload; no capture input; timer cleanup\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(7/7,parts=7);Animals/zoo_sea_bream=UNREGISTERED_KEY(0/9,parts=0);Animals/zoo_tuna=CLONE_MATCH(7/7,parts=7);Life/fish_crate=CLONE_MISSING_OR_FALLBACK(0/1,parts=0);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MISSING_OR_FALLBACK(0/1,parts=0) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 10,
-   "capture": "robloxai_hair_desert_female",
+   "capture": "fish-deck-1",
    "files": 1
   },
   {
-   "step": 11,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_hair_desert_male",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "North African desert men's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.03 x 0.69 x 0.93 units, under 2300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
-   },
-   "ms": 45411,
-   "isError": false,
-   "out": "{\"generationName\":\"North African desert men's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.03 x 0.69 x 0.93 units, under 2300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-3c1b665b-ee75-4983-b135-41ae8cca6372\"}\ntext",
-   "images": 0
+   "step": 12,
+   "ctx": "Client",
+   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(7/7,parts=7);Animals/zoo_sea_bream=UNREGISTERED_KEY(0/9,parts=0);Animals/zoo_tuna=CLONE_MATCH(7/7,parts=7);Life/fish_crate=CLONE_MATCH(1/1,parts=1);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 13,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.00002344070526305586,-0.0018036067485809327,0.0013280303683131934],\"tex\":\"rbxassetid://111173658073082\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://77823009609117\",\"size\":[2.6557395458221437,0.6848257780075073,2.6168816089630129]}],\"orig\":[1.0294791460037232,0.6848257780075073,0.9253666400909424],\"key\":\"People/hair_desert_male\",\"size\":[2.6557047367095949,0.6848257780075073,2.616861343383789]}\ntext"
+   "capture": "fish-deck-2",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "FISH_CATCH_QA done=true preview=true\ntext"
   },
   {
    "step": 15,
-   "capture": "robloxai_hair_desert_male",
+   "capture": "fish-catch-1",
    "files": 1
   },
   {
-   "step": 16,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_hair_france_female",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "French women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.06 x 0.88 x 0.94 units, under 3300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
-   },
-   "ms": 45793,
-   "isError": false,
-   "out": "{\"generationName\":\"French women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.06 x 0.88 x 0.94 units, under 3300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-151cf04d-15d0-4025-818d-8cb0b3b8abeb\"}\ntext",
-   "images": 0
-  },
-  {
-   "step": 18,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0006630137213505805,-0.0030826330184936525,0.006425864528864622],\"tex\":\"rbxassetid://100339974800587\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://120105637085672\",\"size\":[1.582237958908081,0.877672016620636,1.3427668809890748]}],\"orig\":[1.0563381910324097,0.8776302337646484,0.9381954669952393],\"key\":\"People/hair_france_female\",\"size\":[1.5821982622146607,0.8776302337646484,1.3427664041519166]}\ntext"
+   "step": 17,
+   "capture": "fish-catch-2",
+   "files": 1
   },
   {
    "step": 20,
-   "capture": "robloxai_hair_france_female",
-   "files": 1
+   "ctx": "Client",
+   "out": "LIFE_QA_FISH_END empty verified; normal scene timer cleanup completed\ntext"
   },
   {
-   "step": 21,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_hair_france_male",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "French men's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.01 x 0.84 x 0.98 units, under 3100 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
-   },
-   "ms": 47878,
-   "isError": false,
-   "out": "{\"generationName\":\"French men's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.01 x 0.84 x 0.98 units, under 3100 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-bdfcc5cd-71e8-40a8-88a5-9426b9d907b8\"}\ntext",
-   "images": 0
+   "step": 22,
+   "ctx": "Client",
+   "out": "LIFE_QA_HUNT_STARTED actual server payload; no capture input; timer cleanup\ntext"
   },
   {
-   "step": 23,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0025166517589241268,0.00151139497756958,0.0011450315359979869],\"tex\":\"rbxassetid://104940396278620\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://133451206270482\",\"size\":[0.9134456515312195,0.8402798771858215,0.7710238099098206]}],\"orig\":[1.0141139030456544,0.8402693271636963,0.9837955236434937],\"key\":\"People/hair_france_male\",\"size\":[0.9134252071380615,0.8402693271636963,0.7710239887237549]}\ntext"
+   "step": 24,
+   "ctx": "Client",
+   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/brown_bear=CLONE_MATCH(1/1,parts=1);Animals/pig=CLONE_MATCH(4/4,parts=4);Animals/quail=CLONE_MATCH(1/1,parts=1);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 25,
-   "capture": "robloxai_hair_france_male",
+   "capture": "hunt-shoot-1",
    "files": 1
   },
   {
-   "step": 26,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_hair_goatee",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "17th century European goatee, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 0.25 x 0.31 x 0.19 units, under 3700 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
-   },
-   "ms": 42595,
-   "isError": false,
-   "out": "{\"generationName\":\"17th century European goatee, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 0.25 x 0.31 x 0.19 units, under 3700 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-32502e80-17f3-4b91-b65e-e555f1770481\"}\ntext",
-   "images": 0
+   "step": 27,
+   "ctx": "Client",
+   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/brown_bear=CLONE_MATCH(1/1,parts=1);Animals/pig=CLONE_MATCH(4/4,parts=4);Animals/quail=CLONE_MATCH(1/1,parts=1);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 28,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0005930630723014474,-0.000707775354385376,0.0005663300398737192],\"tex\":\"rbxassetid://139101498772911\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://79251249480711\",\"size\":[0.5877367854118347,0.3070000112056732,0.21793293952941895]}],\"orig\":[0.25205034017562868,0.3070000410079956,0.18705856800079347],\"key\":\"People/hair_goatee\",\"size\":[0.5877367854118347,0.3070000112056732,0.21793293952941895]}\ntext"
+   "capture": "hunt-shoot-2",
+   "files": 1
   },
   {
-   "step": 30,
-   "capture": "robloxai_hair_goatee",
-   "files": 1
+   "step": 31,
+   "ctx": "Client",
+   "out": "LIFE_QA_HUNT_END empty verified; normal scene timer cleanup completed\ntext"
   }
  ],
  "errors": [],
@@ -146,165 +108,233 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 20012
+   "elapsedMs": 35005
   },
   {
    "step": 1,
-   "type": "mcp_tool",
-   "elapsedMs": 50203
+   "type": "luau",
+   "elapsedMs": 3232
   },
   {
    "step": 2,
    "type": "wait",
-   "elapsedMs": 2008
+   "elapsedMs": 12002
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 456
+   "elapsedMs": 18265
   },
   {
    "step": 4,
-   "type": "wait",
-   "elapsedMs": 6005
+   "type": "luau",
+   "elapsedMs": 18232
   },
   {
    "step": 5,
-   "type": "capture",
-   "elapsedMs": 435
+   "type": "luau",
+   "elapsedMs": 18233
   },
   {
    "step": 6,
-   "type": "mcp_tool",
-   "elapsedMs": 44775
+   "type": "luau",
+   "elapsedMs": 10184
   },
   {
    "step": 7,
-   "type": "wait",
-   "elapsedMs": 2005
+   "type": "luau",
+   "elapsedMs": 1783
   },
   {
    "step": 8,
-   "type": "luau",
-   "elapsedMs": 443
+   "type": "wait",
+   "elapsedMs": 1015
   },
   {
    "step": 9,
-   "type": "wait",
-   "elapsedMs": 6004
+   "type": "luau",
+   "elapsedMs": 82
   },
   {
    "step": 10,
    "type": "capture",
-   "elapsedMs": 402
+   "elapsedMs": 1002
   },
   {
    "step": 11,
-   "type": "mcp_tool",
-   "elapsedMs": 45411
+   "type": "wait",
+   "elapsedMs": 4011
   },
   {
    "step": 12,
-   "type": "wait",
-   "elapsedMs": 2014
+   "type": "luau",
+   "elapsedMs": 87
   },
   {
    "step": 13,
-   "type": "luau",
-   "elapsedMs": 452
+   "type": "capture",
+   "elapsedMs": 866
   },
   {
    "step": 14,
-   "type": "wait",
-   "elapsedMs": 6008
+   "type": "luau",
+   "elapsedMs": 1416
   },
   {
    "step": 15,
    "type": "capture",
-   "elapsedMs": 413
+   "elapsedMs": 945
   },
   {
    "step": 16,
-   "type": "mcp_tool",
-   "elapsedMs": 45794
+   "type": "wait",
+   "elapsedMs": 1502
   },
   {
    "step": 17,
-   "type": "wait",
-   "elapsedMs": 2014
+   "type": "capture",
+   "elapsedMs": 791
   },
   {
    "step": 18,
-   "type": "luau",
-   "elapsedMs": 502
+   "type": "wait",
+   "elapsedMs": 40001
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 6011
+   "elapsedMs": 40003
   },
   {
    "step": 20,
-   "type": "capture",
-   "elapsedMs": 443
+   "type": "luau",
+   "elapsedMs": 74
   },
   {
    "step": 21,
-   "type": "mcp_tool",
-   "elapsedMs": 47878
+   "type": "wait",
+   "elapsedMs": 2006
   },
   {
    "step": 22,
-   "type": "wait",
-   "elapsedMs": 2013
+   "type": "luau",
+   "elapsedMs": 943
   },
   {
    "step": 23,
-   "type": "luau",
-   "elapsedMs": 453
+   "type": "wait",
+   "elapsedMs": 1001
   },
   {
    "step": 24,
-   "type": "wait",
-   "elapsedMs": 6007
+   "type": "luau",
+   "elapsedMs": 87
   },
   {
    "step": 25,
    "type": "capture",
-   "elapsedMs": 430
+   "elapsedMs": 3505
   },
   {
    "step": 26,
-   "type": "mcp_tool",
-   "elapsedMs": 42595
+   "type": "wait",
+   "elapsedMs": 4014
   },
   {
    "step": 27,
-   "type": "wait",
-   "elapsedMs": 2009
+   "type": "luau",
+   "elapsedMs": 77
   },
   {
    "step": 28,
-   "type": "luau",
-   "elapsedMs": 441
+   "type": "capture",
+   "elapsedMs": 1464
   },
   {
    "step": 29,
    "type": "wait",
-   "elapsedMs": 6012
+   "elapsedMs": 40001
   },
   {
    "step": 30,
-   "type": "capture",
-   "elapsedMs": 445
+   "type": "wait",
+   "elapsedMs": 40005
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 78
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 2000
   }
  ],
  "consoleCapture": {
-  "captured": false
+  "captured": true,
+  "contexts": [
+   "Client",
+   "Server"
+  ],
+  "errorCount": 10,
+  "warningCount": 32,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:13Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:15Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:16Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:17Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:18Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:19Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:20Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:22:12Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ]
  },
  "summary": {
-  "plannedSteps": 31,
-  "completedSteps": 31,
+  "plannedSteps": 33,
+  "completedSteps": 33,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
@@ -313,7 +343,221 @@
   "abortedEarly": false
  },
  "video": {
-  "status": "NOT_RECORDED"
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-14144",
+  "sourceRevision": "06995f9984e658f02e4afe05af668d088b5c80ea",
+  "startedAt": "2026-12-23T13:18:36.116Z",
+  "endedAt": "2026-12-23T13:23:40.766Z",
+  "durationSeconds": 304.65,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "121640/6093",
+  "bytes": 33975397,
+  "sha256": "c36af5c6ca2dfef4f6ecab20fe2889b103a4e50e0dc84445143a50125b3e8041",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.735
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.74
+   },
+   {
+    "step": 2,
+    "type": "wait",
+    "name": "",
+    "seconds": 38.972
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 50.974
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 69.239
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.471
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 105.704
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.888
+   },
+   {
+    "step": 8,
+    "type": "wait",
+    "name": "",
+    "seconds": 117.673
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.688
+   },
+   {
+    "step": 10,
+    "type": "capture",
+    "name": "fish-deck-1",
+    "seconds": 118.77
+   },
+   {
+    "step": 11,
+    "type": "wait",
+    "name": "",
+    "seconds": 119.772
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.783
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "fish-deck-2",
+    "seconds": 123.87
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 124.736
+   },
+   {
+    "step": 15,
+    "type": "capture",
+    "name": "fish-catch-1",
+    "seconds": 126.152
+   },
+   {
+    "step": 16,
+    "type": "wait",
+    "name": "",
+    "seconds": 127.097
+   },
+   {
+    "step": 17,
+    "type": "capture",
+    "name": "fish-catch-2",
+    "seconds": 128.599
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 129.39
+   },
+   {
+    "step": 19,
+    "type": "wait",
+    "name": "",
+    "seconds": 169.391
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 209.394
+   },
+   {
+    "step": 21,
+    "type": "wait",
+    "name": "",
+    "seconds": 209.468
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 211.474
+   },
+   {
+    "step": 23,
+    "type": "wait",
+    "name": "",
+    "seconds": 212.417
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 213.418
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "hunt-shoot-1",
+    "seconds": 213.505
+   },
+   {
+    "step": 26,
+    "type": "wait",
+    "name": "",
+    "seconds": 217.01
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 221.024
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "hunt-shoot-2",
+    "seconds": 221.101
+   },
+   {
+    "step": 29,
+    "type": "wait",
+    "name": "",
+    "seconds": 222.565
+   },
+   {
+    "step": 30,
+    "type": "wait",
+    "name": "",
+    "seconds": 262.566
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 302.571
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 302.649
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
  },
  "assetDemandObservations": [],
  "compositeErrors": {
@@ -321,7 +565,58 @@
   "failedSteps": 0,
   "continuedFailures": 0,
   "remainingSteps": 0,
-  "consoleErrors": [],
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:13Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:15Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:16Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:17Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:18Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:19Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:21:20Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 13:22:12Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ],
   "otherErrors": []
  }
 }
