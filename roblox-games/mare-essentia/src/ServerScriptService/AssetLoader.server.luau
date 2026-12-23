@@ -464,6 +464,10 @@ if core and #queue > 0 then
 			["Terrain/log-stack"] = true, ["Terrain/canoe"] = true,
 			["People/Worker_Male"] = true, ["Cargo/fish-large"] = true,
 			["Animals/discovery_seagull"] = true, ["Animals/discovery_whale"] = true,
+			-- Registered fish school illustrations used by LifeFish.visualKind; keep them near existing sea props.
+			["Animals/zoo_cod"] = true, ["Animals/zoo_herring"] = true, ["Animals/zoo_mackerel"] = true,
+			["Animals/zoo_salmon"] = true, ["Animals/zoo_tuna"] = true, ["Animals/zoo_swordfish"] = true,
+			["Animals/zoo_mahi"] = true, ["Animals/zoo_flying_fish"] = true,
 		}
 		-- Keep the approved pieces of the same facade kit close together for the
 		-- active port. This reorders the existing tail; it never extends startup waiting.
