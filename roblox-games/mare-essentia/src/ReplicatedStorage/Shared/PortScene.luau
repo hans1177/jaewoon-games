@@ -18,6 +18,7 @@ local Voyage = require(script.Parent:WaitForChild("Voyage"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-Ports")
 local PortData = require(script.Parent:WaitForChild("Ports"))
 local NationAttire = require(script.Parent:WaitForChild("NationAttire"))
+local ResidentSpeechNation = require(script.Parent:WaitForChild("ResidentSpeechNation"))
 local function hexColor(h: string): Color3
 	return Color3.fromRGB(tonumber(string.sub(h, 2, 3), 16) or 0, tonumber(string.sub(h, 4, 5), 16) or 0, tonumber(string.sub(h, 6, 7), 16) or 0)
 end
@@ -2462,13 +2463,26 @@ local function needBar(icon: string, v: number): string
 	local color = if v < 25 then "#e0604a" elseif v < 50 then "#e7b54a" else "#6cc46a"
 	return icon .. "<font color=\"" .. color .. "\">" .. string.rep("■", n) .. "</font><font color=\"#5a4a3a\">" .. string.rep("□", 4 - n) .. "</font>"
 end
+-- [나라별 말풍선] 항구 나라의 1517 주민 대사 묶음(무료 AI 초안). 항구마다 한 번만 찾는다.
+local speechPoolCache: { [string]: any } = {}
+local function speechPoolFor(portId: string?)
+	if not portId then return nil end
+	local cached = speechPoolCache[portId]
+	if cached ~= nil then return cached or nil end
+	local port = PortData.Ports[portId]
+	local key = port and port.country
+	if key == "madeira" or key == "azores" then key = "portugal" end
+	local pool = key and (ResidentSpeechNation :: any)[key]
+	speechPoolCache[portId] = pool or false
+	return pool
+end
 -- [주민 말풍선 대화] 이야기·수다·흥정 동작일 때 머리 위에 짧은 한마디(약 3.5초). 정보 말풍선이 떠 있으면 띄우지 않는다.
 local function residentSpeech(w, kind, routine, now: number, near: boolean)
 	local sb = w.speech
 	-- 3.5초 말하고 7초 쉬기(사람마다 박자가 다름)
 	local slot = math.floor((now + (w.phase or 0)) / 3.5)
 	local turn = slot % 3 == math.floor(w.phase or 0) % 3
-	local line = near and turn and not (w.bubble and w.bubble.Enabled) and ResidentLife.speechLine(w.life, routine, kind, w.lifeEvent, slot)
+	local line = near and turn and not (w.bubble and w.bubble.Enabled) and ResidentLife.speechLine(w.life, routine, kind, w.lifeEvent, slot, speechPoolFor(scenePortId))
 	if not line then
 		if sb and sb.Enabled then sb.Enabled = false end
 		return
