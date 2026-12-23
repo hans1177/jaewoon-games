@@ -42,7 +42,7 @@ for (const run of motionRuns.filter(r => r.status === 'completed')) {
 const CAND = path.join(GAME, 'docs/assets/robloxai-model-candidates.json');
 const cand = fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {schema: 1, note: '로블록스 AI 3D 후보(교체 아님)', models: {}};
 const candBefore = JSON.stringify(cand.models);
-for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters)-\d+\.json/.test(r.display_title || ''))) {
+for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters|life)-\d+\.json/.test(r.display_title || ''))) {
   let report;
   try {
     const file = gh(`repos/${REPO}/contents/runs/${run.id}/report.json?ref=mare-essentia-studio-frames`);
