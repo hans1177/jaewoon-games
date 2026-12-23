@@ -656899,11 +656899,135 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c22fefd4728ddc6a3557cec3",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-20875",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ad023a06048fbb203f88e024406693d17950a85d",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 20875,
+        "baseBranch": "main",
+        "headBranch": "claude/free-ai-wiki",
+        "baseSha": "ad023a06048fbb203f88e024406693d17950a85d",
+        "headSha": "651f8cfb0bce3e6fe1e28066ac3530756ee1e2ce",
+        "mergeCommitSha": "db0ce77320d34c12f60d683df23f9cbd07d05b7e",
+        "mergedAt": "2026-12-23T03:18:19Z",
+        "authorLogin": "hans1177",
+        "titleHash": "1d29203fc6819661835bb607225c6efe189219d0564e0825e5b2022b611d6b32",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/free-ai-wiki",
+        "candidateSha": "651f8cfb0bce3e6fe1e28066ac3530756ee1e2ce"
+      },
+      "changeStats": {
+        "changedFileCount": 5,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 272,
+        "deletedLineCount": 17,
+        "changedFiles": [
+          ".github/workflows/free-ai-wiki.yml",
+          "assets/department-experience-state.js",
+          "company-learning/assistant-vibe-coauthoring-log.json",
+          "department-experience.json",
+          "tools/free_ai_wiki_draft.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/free-ai-wiki.yml",
+          "assets/department-experience-state.js",
+          "company-learning/assistant-vibe-coauthoring-log.json",
+          "department-experience.json",
+          "tools/free_ai_wiki_draft.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:20875",
+        "merge-commit:db0ce77320d34c12f60d683df23f9cbd07d05b7e",
+        "base-main:ad023a06048fbb203f88e024406693d17950a85d"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4738
+    "total": 4739
   }
 }
