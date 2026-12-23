@@ -69,6 +69,12 @@ const prevAi = fs.readFileSync(AI_MODELS, 'utf8');
 for (const [key, m] of Object.entries(cand.models)) {
   // [생활 소품] Life/* 는 새 자산(원본 없음): 모든 부품에 메시·질감이 있으면 바로 승인해 MareAssets/Life 로 조립된다.
   if (key.startsWith('Life/') && m.parts?.length && !m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) { approved[key] = m.parts; continue; }
+  // [복장·헤어·악세] 몸에 입히는 자산은 축 순서 그대로(정렬 없이) 원본과 1.3배 이내일 때만 승인한다. 모양이 다르면 후보로만.
+  if (key.startsWith('People/')) {
+    if (!m.orig || !m.parts?.length || m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) continue;
+    if ([0, 1, 2].every(i => m.orig[i] > 0 && m.size[i] / m.orig[i] < 1.3 && m.size[i] / m.orig[i] > 1 / 1.3)) approved[key] = m.parts;
+    continue;
+  }
   if (!STATIC.has(key.split('/')[0]) || !m.orig || !m.parts?.length) continue;
   if (m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) continue;
   const a = [...m.size].sort((x, y) => x - y), b = [...m.orig].sort((x, y) => x - y);
