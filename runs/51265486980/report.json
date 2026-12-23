@@ -1,0 +1,327 @@
+{
+ "sourceRevision": "cfd34298cb4d074dbd6bdb8a55f83b329a072da4",
+ "log": [
+  {
+   "step": 1,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_iron_cauldron",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a black iron cooking cauldron with bubbling stew, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 53330,
+   "isError": false,
+   "out": "{\"generationName\":\"a black iron cooking cauldron with bubbling stew, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-08b808a8-cd87-4e3d-b26f-a8d08a10b2f7\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 3,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0016863940982148052,-0.0019446611404418946,0.0017727266531437636],\"tex\":\"rbxassetid://89471372111565\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://105642161654753\",\"size\":[1.9509507417678834,2.000048875808716,1.719462275505066]}],\"key\":\"Life/iron_cauldron\",\"size\":[1.9509506225585938,2,1.7194408178329468]}\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "life_iron_cauldron",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_cutting_board",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a wooden cutting board with a knife and chopped vegetables, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 46875,
+   "isError": false,
+   "out": "{\"generationName\":\"a wooden cutting board with a knife and chopped vegetables, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-2950af1c-acd3-409e-9116-46e7f4e2a0a7\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 8,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.00245498470030725,0.00013503432273864746,0.003270769724622369],\"tex\":\"rbxassetid://100210861996468\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://102510104663303\",\"size\":[1.2365518808364869,0.4000323712825775,1.8882933855056763]}],\"key\":\"Life/cutting_board\",\"size\":[1.2365518808364869,0.40000006556510928,1.8882702589035035]}\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "life_cutting_board",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_spice_jars",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a group of clay spice jars, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 58742,
+   "isError": false,
+   "out": "{\"generationName\":\"a group of clay spice jars, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-0c811572-2d02-4aba-8b3a-ab2faf72af55\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 13,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0007866622181609273,-0.0018244385719299317,0.0011904119746759534],\"tex\":\"rbxassetid://99657003348482\",\"rot\":[-0,5.960464477539063e-8,-0],\"mesh\":\"rbxassetid://76799184756912\",\"size\":[0.9086994528770447,1.0000001192092896,0.8762063980102539]}],\"key\":\"Life/spice_jars\",\"size\":[0.9086900949478149,0.9999998807907105,0.8761864304542542]}\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "life_spice_jars",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_dish_salt_fish",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a plate of salted fish with olive oil, Portuguese tavern dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 47674,
+   "isError": false,
+   "out": "{\"generationName\":\"a plate of salted fish with olive oil, Portuguese tavern dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-d4c621ee-1711-46d6-a903-54fe8827c362\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 18,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.002115235198289156,-0.0005078017711639404,0.003285706276074052],\"tex\":\"rbxassetid://80377206938123\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://72603522572661\",\"size\":[1.8712918758392335,0.5,1.467583417892456]}],\"key\":\"Life/dish_salt_fish\",\"size\":[1.8712689876556397,0.5,1.4675116539001465]}\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "life_dish_salt_fish",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_dish_fish_porridge",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a bowl of rice porridge with fish, Korean dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 48487,
+   "isError": false,
+   "out": "{\"generationName\":\"a bowl of rice porridge with fish, Korean dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-ee5a9aaf-f15a-47e1-818f-1369b17386b8\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 23,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0009723473340272903,-0.0009702146053314209,0.0008455265196971595],\"tex\":\"rbxassetid://114807576736228\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://91850547237543\",\"size\":[0.6989175081253052,0.5000091195106506,0.6969518065452576]}],\"key\":\"Life/dish_fish_porridge\",\"size\":[0.6989089846611023,0.4999999403953552,0.6969518065452576]}\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "life_dish_fish_porridge",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_dish_pepper_curry",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a bowl of peppery fish curry with rice, Malabar dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 52165,
+   "isError": false,
+   "out": "{\"generationName\":\"a bowl of peppery fish curry with rice, Malabar dish, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-f13f2773-c7dd-4d7c-87e3-623f37337b55\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 28,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0021327431313693525,0.00042125582695007324,0.001981297042220831],\"tex\":\"rbxassetid://115043962392323\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://112093503028632\",\"size\":[0.9595602750778198,0.49999988079071047,0.9540366530418396]}],\"key\":\"Life/dish_pepper_curry\",\"size\":[0.9595252871513367,0.5000001192092896,0.9539902806282044]}\ntext"
+  },
+  {
+   "step": 30,
+   "capture": "life_dish_pepper_curry",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20002
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 53331
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 2007
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 76
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 6008
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 414
+  },
+  {
+   "step": 6,
+   "type": "mcp_tool",
+   "elapsedMs": 46876
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 2009
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 86
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 6013
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 410
+  },
+  {
+   "step": 11,
+   "type": "mcp_tool",
+   "elapsedMs": 58742
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2015
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 85
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 6001
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 423
+  },
+  {
+   "step": 16,
+   "type": "mcp_tool",
+   "elapsedMs": 47674
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 2013
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 71
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 6007
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 421
+  },
+  {
+   "step": 21,
+   "type": "mcp_tool",
+   "elapsedMs": 48488
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 2008
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 75
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 6014
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 519
+  },
+  {
+   "step": 26,
+   "type": "mcp_tool",
+   "elapsedMs": 52165
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2011
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 71
+  },
+  {
+   "step": 29,
+   "type": "wait",
+   "elapsedMs": 6004
+  },
+  {
+   "step": 30,
+   "type": "capture",
+   "elapsedMs": 401
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 31,
+  "completedSteps": 31,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
