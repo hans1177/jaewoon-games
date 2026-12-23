@@ -4,14 +4,15 @@
 name: Free AI Wiki Draft
 on:
   schedule:
-    - cron: '23 */2 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       count:
         description: '한 번에 만들 카드 수'
-        default: '8'
+        default: '24'
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
   group: free-ai-wiki
   cancel-in-progress: false
@@ -19,6 +20,11 @@ jobs:
   draft:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # 로컬 Ollama는 무료·무제한 → 러너 4대가 카드 목록을 나눠 동시에 쓴다(오너 "무료 한도 없는 모델 적극 활용").
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,17 +50,67 @@ jobs:
           cache-model: 'true'
           pull-model: 'true'
           preload-model: 'false'
+      - name: Collect card ids already in open wiki PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          : > "$RUNNER_TEMP/skip_ids.txt"
+          for ref in $(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=50" --jq '.[] | select(.head.ref | test("wiki")) | .head.ref' || true); do
+            gh api "repos/$GITHUB_REPOSITORY/contents/roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau?ref=$ref" -H "Accept: application/vnd.github.raw" 2>/dev/null \
+              | grep -oE '^\s[a-z][a-z0-9_]* = \{' | grep -oE '[a-z][a-z0-9_]*' >> "$RUNNER_TEMP/skip_ids.txt" || true
+          done
+          echo "SKIP_IDS=$(sort -u "$RUNNER_TEMP/skip_ids.txt" | wc -l)"
       - name: Draft with verified free AI providers
         env:
           LOCAL_LLM_URL: ${{ steps.ollama.outcome == 'success' && 'http://127.0.0.1:11434/v1/chat/completions' || '' }}
           LOCAL_LLM_MODEL: 'qwen3:4b'
+          SKIP_IDS_FILE: ${{ runner.temp }}/skip_ids.txt
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_DESIGN_FREE_TIER_VERIFIED: ${{ vars.OPENROUTER_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           NVIDIA_FREE_TIER_VERIFIED: ${{ vars.NVIDIA_FREE_TIER_VERIFIED || 'NO' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
-        run: node tools/free_ai_wiki_draft.mjs --count "${{ inputs.count || '8' }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: set -o pipefail; node tools/free_ai_wiki_draft.mjs --count "${{ inputs.count || '8' }}" --budget-min 22 --shard ${{ matrix.shard }} --shards 4 --emit "$RUNNER_TEMP/wiki-shard.lua" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wiki-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/wiki-shard.lua
+          if-no-files-found: ignore
+          retention-days: 3
+  propose:
+    needs: draft
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared
+            company-learning
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wiki-shard-*
+          path: ${{ runner.temp }}/shards
+      - name: Merge shard drafts
+        run: |
+          f=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau
+          python3 - "$f" "$RUNNER_TEMP/shards" <<'PY'
+          import sys, pathlib, re
+          f, d = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          chunks, seen = [], set()
+          for p in sorted(d.rglob("wiki-shard.lua")):
+              for block in re.split(r"(?=\t-- 초안: )", p.read_text(encoding="utf-8")):
+                  m = re.search(r"^\t([a-z][a-z0-9_]*) = \{", block, re.M)
+                  if m and m.group(1) not in seen:
+                      seen.add(m.group(1)); chunks.append(block)
+          src = f.read_text(encoding="utf-8")
+          at = src.rfind("\n}\n\nreturn Entries")
+          if chunks and at >= 0:
+              f.write_text(src[:at + 1] + "".join(chunks) + src[at + 1:], encoding="utf-8")
+          print("FREE_AI_WIKI_MERGED=%d" % len(chunks))
+          PY
       - name: App token
         id: app
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
