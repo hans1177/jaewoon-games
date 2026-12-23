@@ -1,48 +1,42 @@
 {
-  "runId": "51232161211",
+  "runId": "51244800565",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-hud-portrait-diag.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-01.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-01.json",
+  "scriptSha256": "ea54dd82919d3bdd76feebdf4213611bfacb1ad3b10467c2a7d56510524e6b6e",
   "portBatch": null,
-  "sourceRevision": "e5e88272401f8c2149bdd81d5cf25cf96b65ee2f",
-  "result": "FAIL",
+  "sourceRevision": "d64cc8226285571b58d81a00430e902c37f41e18",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51232161211",
+    "name": "studio-frames-51244800565",
     "retentionDays": 1,
-    "runId": "51232161211"
+    "runId": "51244800565"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "b80bd98e7041a60991a6f8d27f4250ecb92d2d93",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_ASSET_AUDIT_FAILED",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "d64cc8226285571b58d81a00430e902c37f41e18",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 59,
-    "completedSteps": 59,
-    "plannedClicks": 22,
-    "successfulClicks": 7,
-    "skippedOptionalClicks": 15,
-    "plannedFrames": 1,
-    "capturedFrames": 1,
+    "plannedSteps": 31,
+    "completedSteps": 31,
+    "plannedClicks": 0,
+    "successfulClicks": 0,
+    "skippedOptionalClicks": 0,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
-  "errors": [
-    "STUDIO_ASSET_AUDIT_FAILED",
-    "STUDIO_FULL_AUDIT_INCOMPLETE"
-  ],
+  "errors": [],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
     "consoleErrors": [],
-    "otherErrors": [
-      "STUDIO_ASSET_AUDIT_FAILED",
-      "STUDIO_FULL_AUDIT_INCOMPLETE"
-    ]
+    "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "e5e88272401f8c2149bdd81d5cf25cf96b65ee2f",
+    "sourceRevision": "d64cc8226285571b58d81a00430e902c37f41e18",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -390,10 +384,10 @@
     "total": 15
   },
   "audits": {
-    "models": "FAIL",
-    "registered": "FAIL",
-    "features": "RUNNING",
-    "registry": "PASS"
+    "models": "NOT_RUN",
+    "registered": "NOT_RUN",
+    "features": "NOT_RUN",
+    "registry": "NOT_RUN"
   },
   "steps": [
     {
@@ -405,14 +399,14 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_fishing_net_spread",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -426,22 +420,24 @@
     },
     {
       "step": 4,
-      "type": "click_from_luau",
-      "name": "titleNationNext",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "life_fishing_net_spread",
+      "status": "PASS",
+      "screenshots": [
+        "life_fishing_net_spread-0.jpg"
+      ]
+    },
+    {
       "step": 6,
-      "type": "click_from_luau",
-      "name": "titleOriginNext",
+      "type": "mcp_tool",
+      "name": "robloxai_life_fishing_net_bundle",
       "status": "PASS",
       "screenshots": []
     },
@@ -454,8 +450,8 @@
     },
     {
       "step": 8,
-      "type": "click_from_luau",
-      "name": "title03",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -468,15 +464,17 @@
     },
     {
       "step": 10,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "life_fishing_net_bundle",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "life_fishing_net_bundle-0.jpg"
+      ]
     },
     {
       "step": 11,
-      "type": "wait",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_fishing_rod",
       "status": "PASS",
       "screenshots": []
     },
@@ -496,22 +494,24 @@
     },
     {
       "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 15,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 15,
+      "type": "capture",
+      "name": "life_fishing_rod",
+      "status": "PASS",
+      "screenshots": [
+        "life_fishing_rod-0.jpg"
+      ]
+    },
+    {
       "step": 16,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_lobster_pot",
       "status": "PASS",
       "screenshots": []
     },
@@ -524,8 +524,8 @@
     },
     {
       "step": 18,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -538,51 +538,55 @@
     },
     {
       "step": 20,
-      "type": "click_from_luau",
-      "name": "storyAdvance02",
+      "type": "capture",
+      "name": "life_lobster_pot",
+      "status": "PASS",
+      "screenshots": [
+        "life_lobster_pot-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "mcp_tool",
+      "name": "robloxai_life_fish_crate",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 21,
+      "step": 22,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 22,
-      "type": "click_from_luau",
-      "name": "storyAdvance03",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
       "step": 23,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
-      "type": "click_from_luau",
-      "name": "storyAdvance04",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 25,
+      "type": "capture",
+      "name": "life_fish_crate",
+      "status": "PASS",
+      "screenshots": [
+        "life_fish_crate-0.jpg"
+      ]
+    },
+    {
       "step": 26,
-      "type": "click_from_luau",
-      "name": "storyAdvance05",
-      "status": "SKIPPED",
+      "type": "mcp_tool",
+      "name": "robloxai_life_salt_barrel",
+      "status": "PASS",
       "screenshots": []
     },
     {
@@ -594,9 +598,9 @@
     },
     {
       "step": 28,
-      "type": "click_from_luau",
-      "name": "storyAdvance06",
-      "status": "SKIPPED",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
@@ -608,240 +612,127 @@
     },
     {
       "step": 30,
-      "type": "click_from_luau",
-      "name": "storyAdvance07",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "click_from_luau",
-      "name": "storyAdvance08",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "click_from_luau",
-      "name": "storyAdvance09",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "click_from_luau",
-      "name": "storyAdvance10",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 41,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 44,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 45,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 46,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 47,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 48,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 49,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 50,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 51,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 52,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 53,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 54,
-      "type": "click_from_luau",
-      "name": "titleResume",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 55,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 56,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 57,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 58,
       "type": "capture",
-      "name": "hud-portrait",
+      "name": "life_salt_barrel",
       "status": "PASS",
       "screenshots": [
-        "hud-portrait-0.jpg"
+        "life_salt_barrel-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "hud-portrait-0.jpg",
-      "sha256": "9072358a84fef60a5a7da70eb2c4b4c5c1cac581012cce1e0ab0a73a55e47be7",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_fish_crate-0.jpg",
+      "sha256": "9ed194f241daeabfacd36829d649031db2de1832a708f1b975796778de04a57c",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51229346531",
-        "name": "hud-portrait-0.jpg",
-        "sha256": "ee4fd394763251e8e96d1e8a72e19e9baedc8a2cd8e33eef990cb90fcbfc1f2e",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51229346531"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51232161211"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+    },
+    {
+      "name": "life_fishing_net_bundle-0.jpg",
+      "sha256": "afe91c13090ad615aebdac33e6565c49bb9df620ef79905f61264f18fc5b1ae4",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+    },
+    {
+      "name": "life_fishing_net_spread-0.jpg",
+      "sha256": "ddccc84d619258d000e8196f023a332999242c6d9a5489998d6bdb8aa5f8e17e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+    },
+    {
+      "name": "life_fishing_rod-0.jpg",
+      "sha256": "611affa632dde8069d699b7e7724e08a440f18fcfc480526aa42b3727c70e691",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+    },
+    {
+      "name": "life_lobster_pot-0.jpg",
+      "sha256": "c7224ec506819f0085e29d78d1821a5642e84a6aca00fba093dfdf1680bb1bf9",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
+    },
+    {
+      "name": "life_salt_barrel-0.jpg",
+      "sha256": "5a1714a375b46851501773364a42e6591efdad07f7dcd04728acac6b2537ef77",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51244800565"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "hud-portrait-0.jpg",
-        "bytes": 144641,
+        "name": "life_fish_crate-0.jpg",
+        "bytes": 130916,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_fishing_net_bundle-0.jpg",
+        "bytes": 127491,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_fishing_net_spread-0.jpg",
+        "bytes": 143661,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_fishing_rod-0.jpg",
+        "bytes": 119083,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_lobster_pot-0.jpg",
+        "bytes": 140291,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_salt_barrel-0.jpg",
+        "bytes": 127377,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -850,5 +741,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51229346531"
+  "previousRunId": null
 }

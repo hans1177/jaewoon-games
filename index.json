@@ -2,23 +2,23 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51243715707",
+    "runId": "51244800565",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-audit.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-01.json",
     "portBatch": null,
-    "at": "2026-12-23T04:11:49.893Z",
-    "sourceRevision": "cb90896181c8d28877f5a1e597ea1aff7a52cbc7",
+    "at": "2026-12-23T04:19:57.267Z",
+    "sourceRevision": "d64cc8226285571b58d81a00430e902c37f41e18",
     "captureArtifact": {
-      "name": "studio-frames-51243715707",
+      "name": "studio-frames-51244800565",
       "retentionDays": 1,
-      "runId": "51243715707"
+      "runId": "51244800565"
     },
     "result": "PASS",
     "frames": 6,
-    "changedFrames": 6,
+    "changedFrames": 0,
     "summary": {
-      "plannedSteps": 49,
-      "completedSteps": 49,
+      "plannedSteps": 31,
+      "completedSteps": 31,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
@@ -26,10 +26,37 @@
       "capturedFrames": 6,
       "abortedEarly": false
     },
-    "path": "runs/51243715707"
+    "path": "runs/51244800565"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51244800565",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-01.json",
+      "portBatch": null,
+      "at": "2026-12-23T04:19:57.267Z",
+      "sourceRevision": "d64cc8226285571b58d81a00430e902c37f41e18",
+      "captureArtifact": {
+        "name": "studio-frames-51244800565",
+        "retentionDays": 1,
+        "runId": "51244800565"
+      },
+      "result": "PASS",
+      "frames": 6,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 31,
+        "completedSteps": 31,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 6,
+        "abortedEarly": false
+      },
+      "path": "runs/51244800565"
+    },
     {
       "runId": "51243715707",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51233670855"
-    },
-    {
-      "runId": "51232161211",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-hud-portrait-diag.json",
-      "portBatch": null,
-      "at": "2026-12-23T03:00:35.278Z",
-      "sourceRevision": "e5e88272401f8c2149bdd81d5cf25cf96b65ee2f",
-      "captureArtifact": {
-        "name": "studio-frames-51232161211",
-        "retentionDays": 1,
-        "runId": "51232161211"
-      },
-      "result": "FAIL",
-      "frames": 1,
-      "changedFrames": 1,
-      "summary": {
-        "plannedSteps": 59,
-        "completedSteps": 59,
-        "plannedClicks": 22,
-        "successfulClicks": 7,
-        "skippedOptionalClicks": 15,
-        "plannedFrames": 1,
-        "capturedFrames": 1,
-        "abortedEarly": false
-      },
-      "path": "runs/51232161211"
     },
     {
       "runId": "50194232188",

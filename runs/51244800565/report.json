@@ -1,0 +1,327 @@
+{
+ "sourceRevision": "d64cc8226285571b58d81a00430e902c37f41e18",
+ "log": [
+  {
+   "step": 1,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_fishing_net_spread",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a large hand-woven fishing net spread out with cork floats and lead weights, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 44039,
+   "isError": false,
+   "out": "{\"generationName\":\"a large hand-woven fishing net spread out with cork floats and lead weights, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-398736cd-9c53-4d6f-8b3c-5c31c7b80dad\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 3,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.009241894818842411,-0.005080848932266235,0.009783124551177025],\"tex\":\"rbxassetid://95132137794212\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://70779561664397\",\"size\":[6.950286388397217,0.5999999642372131,7.122127056121826]}],\"key\":\"Life/fishing_net_spread\",\"size\":[6.950286388397217,0.5999999642372131,7.122127056121826]}\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "life_fishing_net_spread",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_fishing_net_bundle",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a bundled wet fishing net with cork floats, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 54887,
+   "isError": false,
+   "out": "{\"generationName\":\"a bundled wet fishing net with cork floats, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-5b7fa784-a5ab-4513-b795-5c44b83866b7\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 8,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0002151059015886858,-0.0007579922676086426,0.003053925698623061],\"tex\":\"rbxassetid://95390831681162\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://73524251877365\",\"size\":[0.7752323150634766,1.2000000476837159,0.7657276391983032]}],\"key\":\"Life/fishing_net_bundle\",\"size\":[0.7752323150634766,1.2000000476837159,0.7657276391983032]}\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "life_fishing_net_bundle",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_fishing_rod",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a long wooden fishing rod with line and hook, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 40342,
+   "isError": false,
+   "out": "{\"generationName\":\"a long wooden fishing rod with line and hook, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-339dfee3-d839-4e58-bc6e-15b04af58034\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 13,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0013491283170878888,-0.0010094642639160157,0.001070911530405283],\"tex\":\"rbxassetid://92139108062679\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://101777850347514\",\"size\":[0.6678115129470825,5.00014591217041,5.092576026916504]}],\"key\":\"Life/fishing_rod\",\"size\":[0.6678118109703064,5.000001430511475,5.092419624328613]}\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "life_fishing_rod",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_lobster_pot",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a wicker lobster trap pot, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 55225,
+   "isError": false,
+   "out": "{\"generationName\":\"a wicker lobster trap pot, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-3e711392-9b9f-4941-9bb3-e7463798e8c6\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 18,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[-0.0006304607377387583,0.0006464123725891113,0.0014059448149055243],\"tex\":\"rbxassetid://101623050989599\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://128471905694447\",\"size\":[1.6222182512283326,1.5000730752944947,1.2810367345809937]}],\"key\":\"Life/lobster_pot\",\"size\":[1.6222186088562012,1.5000003576278687,1.2809745073318482]}\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "life_lobster_pot",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_fish_crate",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "a wooden crate full of fresh fish on ice, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 48431,
+   "isError": false,
+   "out": "{\"generationName\":\"a wooden crate full of fresh fish on ice, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-f1eec0cb-490e-4dd4-b9af-b1f32db25151\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 23,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0043909973464906219,-0.003024280071258545,0.004739927593618631],\"tex\":\"rbxassetid://115060678065013\",\"rot\":[-0,5.960464477539063e-8,-0],\"mesh\":\"rbxassetid://113128072405308\",\"size\":[3.8890812397003176,1.4000000953674317,2.863027811050415]}],\"key\":\"Life/fish_crate\",\"size\":[3.8890347480773927,1.4000000953674317,2.86295747756958]}\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "life_fish_crate",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_life_salt_barrel",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "an open wooden barrel of salted fish with coarse salt, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles"
+   },
+   "ms": 47558,
+   "isError": false,
+   "out": "{\"generationName\":\"an open wooden barrel of salted fish with coarse salt, Age of Sail era (1500-1700), game-ready prop, realistic proportions, under 4000 triangles\",\"tag\":\"Assistant-2eec2679-61b1-40e4-80dd-0c2239b4159d\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 28,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.002145318081602454,-0.0032720565795898439,0.0024626790545880796],\"tex\":\"rbxassetid://139347589351062\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://87053702278234\",\"size\":[1.925657033920288,2.500243902206421,1.9266610145568848]}],\"key\":\"Life/salt_barrel\",\"size\":[1.9256579875946046,2.500000476837158,1.9266608953475953]}\ntext"
+  },
+  {
+   "step": 30,
+   "capture": "life_salt_barrel",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20004
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 44041
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 2003
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 6002
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 439
+  },
+  {
+   "step": 6,
+   "type": "mcp_tool",
+   "elapsedMs": 54887
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 2007
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 74
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 6011
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 412
+  },
+  {
+   "step": 11,
+   "type": "mcp_tool",
+   "elapsedMs": 40342
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2002
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 6008
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 399
+  },
+  {
+   "step": 16,
+   "type": "mcp_tool",
+   "elapsedMs": 55225
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 2010
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 74
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 6004
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 479
+  },
+  {
+   "step": 21,
+   "type": "mcp_tool",
+   "elapsedMs": 48431
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 2015
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 85
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 6002
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 421
+  },
+  {
+   "step": 26,
+   "type": "mcp_tool",
+   "elapsedMs": 47558
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2001
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 29,
+   "type": "wait",
+   "elapsedMs": 6012
+  },
+  {
+   "step": 30,
+   "type": "capture",
+   "elapsedMs": 427
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 31,
+  "completedSteps": 31,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
