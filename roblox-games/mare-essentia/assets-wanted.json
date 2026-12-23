@@ -5969,22 +5969,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d35cfb906cdf730f8dbc12ac86e477658918a9f376f94496632eb896cace53b9",
-       "bytes": 285089
+       "sha256": "7a4f8b75cabff12c158b88faaf3fa43cfe8846fe9aebce987ca886921a99bd1e",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "4343be707943e2dc74c169781c8bd06bb0094509ef15bfcdaa788d39f930d870",
-       "bytes": 274869
+       "sha256": "97a6a20fb63f8f5030c46d9bfbe3a4c3c4acc9aab93bceebbe2bd182744b952e",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "6b431b5b0ecfc70b805bde22dda931a390eedd70bc366692f8969ca83b43db2d",
-       "bytes": 277192
+       "sha256": "2cf0696b6a21d01c11fb77af217bb50c68f21cb139b811e33936c56d0ad941f2",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51330793343",
+     "runId": "51333445016",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -5995,7 +5995,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51330793343",
+     "runId": "51333445016",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6031,44 +6031,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "7a4f8b75cabff12c158b88faaf3fa43cfe8846fe9aebce987ca886921a99bd1e",
-       "bytes": 285114
-      },
-      {
-       "name": "rear.png",
-       "sha256": "97a6a20fb63f8f5030c46d9bfbe3a4c3c4acc9aab93bceebbe2bd182744b952e",
-       "bytes": 274928
-      },
-      {
-       "name": "side.png",
-       "sha256": "2cf0696b6a21d01c11fb77af217bb50c68f21cb139b811e33936c56d0ad941f2",
-       "bytes": 277258
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -131524,7 +131487,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "51333445016",
+   "runId": "51335271421",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
     "runId": "51321798662",
@@ -131540,21 +131503,14 @@
    "scenePublisherRoleCandidates": 0,
    "downloadAttempts": 0,
    "newOriginalCount": 0,
-   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+   "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED",
    "sceneRenderedCount": 0,
-   "renderedCount": 1,
+   "renderedCount": 0,
    "renderFailures": [],
    "deferredTextureOriginals": [],
    "registrationApproved": false,
-   "nativeRuntimeVerified": false,
-   "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
-   "visualObservationCount": 1,
-   "sceneVisualObservationCount": 0,
-   "visionRoute": "LOCAL",
-   "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
-   "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
+   "nativeRuntimeVerified": false
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED"
  }
 }
