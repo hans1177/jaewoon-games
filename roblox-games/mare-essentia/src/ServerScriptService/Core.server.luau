@@ -41,6 +41,7 @@ local D = {
 	Quests = require(Shared:WaitForChild("Quests")),
 	LifeLog = require(Shared:WaitForChild("LifeLog")),
 	OpeningDrama = require(Shared:WaitForChild("OpeningDrama")),
+	LifeHunt = require(Shared:WaitForChild("LifeHunt")),
 	StockholmIronEpisode = require(Shared:WaitForChild("StockholmIronEpisode")),
 	TradeMath = require(Shared:WaitForChild("TradeMath")),
 	Careers = require(Shared:WaitForChild("Careers")),
@@ -1807,6 +1808,60 @@ local function onInvoke(player, action, payload)
 
 	if action == "RoyalGrantClaim" then
 		return claimRoyalGrant(player, session, state, payload.year)
+	end
+	-- [사냥 사격] start: 등장 목록 토큰 / finish: 명중 검증 → 가죽·털·보급품. 이름이 LandHunt 로 시작해 생활 기록(사냥)에 잡힌다.
+	if action == "LandHuntShoot" then
+		local LH = D.LifeHunt
+		local port = D.Ports.Ports[state.portId]
+		if not port or state.pendingBattle or type(payload) ~= "table" then return reply(state, false, "항구에서 사냥터로 나갈 수 있어요.") end
+		if payload.verb == "start" then
+			local rec = state.stats.huntShoot
+			if type(rec) ~= "table" or rec.day ~= (state.day or 0) then rec = { day = state.day or 0, n = 0 } end
+			if rec.n >= LH.PER_DAY then return reply(state, false, "오늘은 사냥터가 조용해요. 하루 지나면 다시 짐승이 돌아와요.") end
+			rec.n += 1
+			state.stats.huntShoot = rec
+			local groundName, common, rare = LH.groundFor(port.lat or 0, port.lon or 0)
+			local seed = math.floor((os.clock() * 1000) % 1e6) + (state.day or 0) * 7919
+			local spawns = LH.spawnList(seed, common, rare)
+			local token = HttpService:GenerateGUID(false)
+			session.huntShoot = { token = token, started = os.clock(), spawns = spawns }
+			session.dirty = true
+			local r = reply(state, true, nil)
+			r.hunt = { token = token, ground = groundName, spawns = spawns, duration = LH.DURATION }
+			return r
+		end
+		if payload.verb == "finish" then
+			local hs = session.huntShoot
+			if not hs or payload.token ~= hs.token then return reply(state, false, "사냥 기록이 맞지 않아요.") end
+			session.huntShoot = nil
+			local elapsed = math.min(os.clock() - hs.started, LH.DURATION + 15)
+			local valid = LH.validate(hs.spawns, payload.kills, elapsed)
+			local goods, food = LH.loot(valid)
+			local got, lost = {}, 0
+			for goodId, n in goods do
+				local free = math.max(0, S.State.cargoCapacity(state) - S.State.cargoUsed(state))
+				local put = math.min(n, free)
+				lost += n - put
+				if put > 0 and D.Ports.Goods[goodId] then
+					local old = state.cargo[goodId] or 0
+					state.basis[goodId] = ((state.basis[goodId] or 0) * old) / (old + put)
+					state.cargo[goodId] = old + put
+					table.insert(got, D.Ports.Goods[goodId].name .. " " .. put)
+				end
+			end
+			if food > 0 then state.ship.supplies = math.min(S.State.maxSupplies(), (state.ship.supplies or 0) + food) end
+			-- 새만 잡아 화물이 안 늘어도 사냥 기록은 남긴다 (화물 증가분은 invokeTracked 가 따로 센다)
+			if #valid > 0 and #got == 0 and D.LifeLog then D.LifeLog.record(state.stats, "hunt", "game", #valid) end
+			session.dirty = true
+			local msg = if #valid == 0 then "빈손으로 돌아왔다. 바람을 등지고 천천히 다가가 보자."
+				else string.format("사냥 성공 %d마리! %s%s", #valid, if #got > 0 then table.concat(got, ", ") .. " · " else "",
+					if food > 0 then "고기로 보급품 +" .. food else "")
+			if lost > 0 then msg ..= string.format(" (화물칸이 가득 차 %d개는 두고 왔다)", lost) end
+			local r = reply(state, true, msg)
+			r.huntResult = { kills = #valid, goods = got, food = food }
+			return r
+		end
+		return reply(state, false, "잘못된 사냥 요청이에요.")
 	end
 	-- [첫 시작 드라마] 압류 장면의 선택을 저장하고 빚(30일)을 건다. 한 번만. 저장은 stats.drama(기존 stats 저장 경로).
 	if action == "OpeningChoice" then
