@@ -313469,7 +313469,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -313498,7 +313498,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -313509,7 +313509,7 @@
       "knownGoodRevision": null,
       "repairRisk": 1,
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-22T02:15:06.296Z",
+      "sourceMutationBaseline": "2026-12-22T23:15:08.170Z",
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
       "reservationId": null,
@@ -313517,7 +313517,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -316452,7 +316452,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-23T05:51:06.725Z"
+      "updatedAt": "2026-12-23T06:00:46.498Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -416433,6 +416446,16 @@
       "runId": "51251322204",
       "head": "baa7f697f6c693e8ef7b0fc03317d21fe1eab657",
       "createdAt": "2026-12-23T04:55:25.000Z"
+    },
+    {
+      "runId": "51252780878",
+      "head": "4414700fda1ee669f616af2c0a15480c540d7149",
+      "createdAt": "2026-12-23T05:04:57.000Z"
+    },
+    {
+      "runId": "51253254548",
+      "head": "ce27677f830882dc0f57eab910313b44bee5ca20",
+      "createdAt": "2026-12-23T05:07:57.000Z"
     },
     {
       "runId": "51254564571",
