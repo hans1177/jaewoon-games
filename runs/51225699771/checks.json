@@ -1,55 +1,42 @@
 {
-  "runId": "51218759262",
+  "runId": "51225699771",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-01.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-07.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-07.json",
+  "scriptSha256": "3fa82cc74f7c50cb2230740425906613e49d7cccba377fdccea3339c1fd29884",
   "portBatch": null,
-  "sourceRevision": "53cbd0c19b3a74fd4789180f2b30359ce55b3d11",
+  "sourceRevision": "aa051cf6e2456464d16526b840215d4862008573",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51218759262",
+    "name": "studio-frames-51225699771",
     "retentionDays": 1,
-    "runId": "51218759262"
+    "runId": "51225699771"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "dbce9c84583726f913cdbf466bb8d17ee63648ef",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "cb19b0d3a12fb6164c7911d4a8a150156a4f500d",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 7,
+    "plannedSteps": 13,
+    "completedSteps": 13,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 1,
-    "abortedEarly": true
+    "plannedFrames": 0,
+    "capturedFrames": 0,
+    "abortedEarly": false
   },
-  "errors": [
-    "step6:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Auto-segmentation failed: could not derive part names for prompt \"N [중간 생략] 88 x 1.22 units, under 5800 triangles, game-ready, realistic proportions\". Retry, or pass segmentation=\"none\", or pass segmentation=\"explicit\" with partNames. | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          6
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 24,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "53cbd0c19b3a74fd4789180f2b30359ce55b3d11",
+    "sourceRevision": "aa051cf6e2456464d16526b840215d4862008573",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -413,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_acc_china_guanmao",
+      "name": "motion_steer_wheel",
       "status": "PASS",
       "screenshots": []
     },
@@ -426,8 +413,8 @@
     },
     {
       "step": 3,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "motion_spyglass",
       "status": "PASS",
       "screenshots": []
     },
@@ -440,220 +427,69 @@
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "robloxai_acc_china_guanmao",
+      "type": "mcp_tool",
+      "name": "motion_bow_greet",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_acc_china_guanmao-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_desert_headscarf",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "motion_wave",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "motion_cheer",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "robloxai_acc_desert_headscarf",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_acc_europe_bonnet",
-      "status": "NOT_RUN",
+      "name": "motion_haggle",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "capture",
-      "name": "robloxai_acc_europe_bonnet",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_europe_tricorn",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "robloxai_acc_europe_tricorn",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_feather_hat",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "robloxai_acc_feather_hat",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_guild_badge",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "robloxai_acc_guild_badge",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "robloxai_acc_china_guanmao-0.jpg",
-      "sha256": "b7d8280f1363a089b237e4b189d291104d119099ae4469df8c6f3052dbb96745",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51218759262"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "robloxai_acc_china_guanmao-0.jpg",
-        "bytes": 123114,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
