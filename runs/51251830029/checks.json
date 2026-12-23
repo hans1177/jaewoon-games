@@ -1,24 +1,24 @@
 {
-  "runId": "51243715707",
+  "runId": "51251830029",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-audit.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-audit.json",
-  "scriptSha256": "11bc2ff2e8e09d6f317547804d29d7ccdcdc984906074d3017b01534f3c135c6",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-01.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "cb90896181c8d28877f5a1e597ea1aff7a52cbc7",
+  "sourceRevision": "ce33fbe0909b73e8311ee5026b9b9c32e9e372b2",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51243715707",
+    "name": "studio-frames-51251830029",
     "retentionDays": 1,
-    "runId": "51243715707"
+    "runId": "51251830029"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "7ac88eb5d8e4e1485e405fbdaa6343915b12f12c",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "ce27677f830882dc0f57eab910313b44bee5ca20",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 49,
-    "completedSteps": 49,
+    "plannedSteps": 31,
+    "completedSteps": 31,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "cb90896181c8d28877f5a1e597ea1aff7a52cbc7",
+    "sourceRevision": "ce33fbe0909b73e8311ee5026b9b9c32e9e372b2",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,49 +399,51 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Town_alexandria_landmark_full",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "wanted_Town_alexandria_landmark_full",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Town_alexandria_landmark_full-0.jpg"
+      ]
+    },
+    {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Town_amsterdam_landmark_full",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -455,22 +457,24 @@
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "wanted_Town_amsterdam_landmark_full",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "wanted_Town_amsterdam_landmark_full-0.jpg"
+      ]
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Town_boston_landmark_full",
       "status": "PASS",
       "screenshots": []
     },
@@ -483,35 +487,33 @@
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "japan-captain",
-      "status": "PASS",
-      "screenshots": [
-        "japan-captain-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
+      "step": 14,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 15,
       "type": "capture",
-      "name": "japan-resident",
+      "name": "wanted_Town_boston_landmark_full",
       "status": "PASS",
       "screenshots": [
-        "japan-resident-0.jpg"
+        "wanted_Town_boston_landmark_full-0.jpg"
       ]
+    },
+    {
+      "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Town_calicut_landmark_full",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 17,
@@ -529,22 +531,24 @@
     },
     {
       "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 20,
+      "type": "capture",
+      "name": "wanted_Town_calicut_landmark_full",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Town_calicut_landmark_full-0.jpg"
+      ]
+    },
+    {
       "step": 21,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Town_goa_landmark_full",
       "status": "PASS",
       "screenshots": []
     },
@@ -564,296 +568,124 @@
     },
     {
       "step": 24,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "wanted_Town_goa_landmark_full",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "wanted_Town_goa_landmark_full-0.jpg"
+      ]
     },
     {
       "step": 26,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Town_istanbul_landmark_full",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 29,
-      "type": "capture",
-      "name": "korea-captain",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "korea-captain-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 30,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
       "type": "capture",
-      "name": "korea-resident",
+      "name": "wanted_Town_istanbul_landmark_full",
       "status": "PASS",
       "screenshots": [
-        "korea-resident-0.jpg"
-      ]
-    },
-    {
-      "step": 33,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 44,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 45,
-      "type": "capture",
-      "name": "england-captain",
-      "status": "PASS",
-      "screenshots": [
-        "england-captain-0.jpg"
-      ]
-    },
-    {
-      "step": 46,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 47,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 48,
-      "type": "capture",
-      "name": "england-resident",
-      "status": "PASS",
-      "screenshots": [
-        "england-resident-0.jpg"
+        "wanted_Town_istanbul_landmark_full-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "england-captain-0.jpg",
-      "sha256": "b318063885c495fa30a5f5b14688970bf131a101668c82d00e4c979cc5ca73b5",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Town_alexandria_landmark_full-0.jpg",
+      "sha256": "c4ca936b6528c0a42f56985301a0dc1397a84ffaf7e9a21dd45acd8ec0484b6d",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51236383324",
-        "name": "england-captain-0.jpg",
-        "sha256": "529ffeb2e4e5c64469ed3e6c1abab9163ed67e3a4bd72ce15c4130c8e22b29b4",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51243715707"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51251830029"
     },
     {
-      "name": "england-resident-0.jpg",
-      "sha256": "3e8e95d470cfd65a3830ba072d0fdbe9c8fdf0e7def7ea0a4890e0422533ee11",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Town_amsterdam_landmark_full-0.jpg",
+      "sha256": "e1279522dfecba84c5af0da61f722815bcc7cf9eebe514fd0ad2c96470b7251b",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51236383324",
-        "name": "england-resident-0.jpg",
-        "sha256": "68b70c9bd6ef19f0edcab4d96ae312858c6e88019d40b683b17f9342c58c8128",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51243715707"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51251830029"
     },
     {
-      "name": "japan-captain-0.jpg",
-      "sha256": "2313a22ca20068555c0427b1e071db0b699708dbd934db479a1123209625b35c",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Town_boston_landmark_full-0.jpg",
+      "sha256": "b49925e1f295ce2aa191252f83447ca785736baeeedd79e7eeaa630764ec715d",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51236383324",
-        "name": "japan-captain-0.jpg",
-        "sha256": "e6cd404386a8b65627aae142e669c850373956806f583b7675d9bd7b2a40e840",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51243715707"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51251830029"
     },
     {
-      "name": "japan-resident-0.jpg",
-      "sha256": "af825df590bf3efaec64d0a4cc85d05d6ab6d41108b24e1fabb846a2d09ed9fd",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Town_calicut_landmark_full-0.jpg",
+      "sha256": "2def58afae5f67d25114f176e6151deb72093066655a724219774a8c48876891",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51236383324",
-        "name": "japan-resident-0.jpg",
-        "sha256": "c0e52e348caefc3089c90071abf0c09370c959aba903ff36b64314ff2a554766",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51243715707"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51251830029"
     },
     {
-      "name": "korea-captain-0.jpg",
-      "sha256": "550d7562d73c118ef5b6078242fb2b2ebb993af8862bc44acadbb5ed4f0d3a22",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Town_goa_landmark_full-0.jpg",
+      "sha256": "1958363523c595659ed516a9376eeeada23476b35ea5b52ac806e2f9d4d74631",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51236383324",
-        "name": "korea-captain-0.jpg",
-        "sha256": "c672473199616226f7a44165e9cc0a2bac62cd1a5ce56ff08e0d3b7f226f54be",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51243715707"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51251830029"
     },
     {
-      "name": "korea-resident-0.jpg",
-      "sha256": "1142158dc906198bc97ba456cc23fcfa96d6b23adaecec0ca82964670d2d7ff0",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Town_istanbul_landmark_full-0.jpg",
+      "sha256": "e927e1a9624f6377f78524676ad39b94a21b4edcc654cd7fe3ef20a63f179e54",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51236383324",
-        "name": "korea-resident-0.jpg",
-        "sha256": "4b142e47b9693c51ed9a4d18d9db4bac75e0a4d84506eebed7ba9506f34dd9b0",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51243715707"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51251830029"
     }
   ],
   "screenshotFrameAudit": {
@@ -864,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "england-captain-0.jpg",
-        "bytes": 259913,
+        "name": "wanted_Town_alexandria_landmark_full-0.jpg",
+        "bytes": 133152,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "england-resident-0.jpg",
-        "bytes": 252961,
+        "name": "wanted_Town_amsterdam_landmark_full-0.jpg",
+        "bytes": 147805,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-captain-0.jpg",
-        "bytes": 428331,
+        "name": "wanted_Town_boston_landmark_full-0.jpg",
+        "bytes": 138995,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-resident-0.jpg",
-        "bytes": 373114,
+        "name": "wanted_Town_calicut_landmark_full-0.jpg",
+        "bytes": 130121,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "korea-captain-0.jpg",
-        "bytes": 370364,
+        "name": "wanted_Town_goa_landmark_full-0.jpg",
+        "bytes": 122275,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "korea-resident-0.jpg",
-        "bytes": 382543,
+        "name": "wanted_Town_istanbul_landmark_full-0.jpg",
+        "bytes": 142154,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -909,5 +741,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51236383324"
+  "previousRunId": null
 }
