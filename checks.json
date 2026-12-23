@@ -1,16 +1,16 @@
 {
-  "runId": "51376542073",
+  "runId": "51376546479",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
-  "scriptSha256": "06634d4ce84429f37312ec56fd3f4bae074597419b2612e9fab04e3208324ebd",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-f.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-f.json",
+  "scriptSha256": "990feb6d05e56503d80a7458f63595a9d0654a126c36ddae2a00523b0c00421a",
   "portBatch": null,
   "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51376542073",
+    "name": "studio-frames-51376546479",
     "retentionDays": 1,
-    "runId": "51376542073"
+    "runId": "51376546479"
   },
   "mainFreshness": "CURRENT",
   "mainShaAtArchive": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
@@ -470,10 +470,10 @@
     {
       "step": 11,
       "type": "capture",
-      "name": "ming-m-front",
+      "name": "ming-f-front",
       "status": "PASS",
       "screenshots": [
-        "ming-m-front-0.jpg"
+        "ming-f-front-0.jpg"
       ]
     },
     {
@@ -486,10 +486,10 @@
     {
       "step": 13,
       "type": "capture",
-      "name": "ming-m-side",
+      "name": "ming-f-side",
       "status": "PASS",
       "screenshots": [
-        "ming-m-side-0.jpg"
+        "ming-f-side-0.jpg"
       ]
     },
     {
@@ -502,26 +502,26 @@
   ],
   "screenshotComparison": [
     {
-      "name": "ming-m-front-0.jpg",
-      "sha256": "927964157a2035e06a8eee449beb7a59f9fa361fdc6297de1578b692f5f91123",
+      "name": "ming-f-front-0.jpg",
+      "sha256": "6782c08fa53d1c95b8f216a62cb0930b5d443418a195a03b4f8fb261c6dcf729",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51376542073"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51376546479"
     },
     {
-      "name": "ming-m-side-0.jpg",
-      "sha256": "0a5afc5c95e1fd349e8e56484cfdca3e28dd43d086718c349ab36251f2559856",
+      "name": "ming-f-side-0.jpg",
+      "sha256": "11e606f89324c6276b144eac2bab356fd41718c8ed3de9d2cc2c6b94fcc13ffe",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51376542073"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51376546479"
     }
   ],
   "screenshotFrameAudit": {
@@ -532,15 +532,15 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "ming-m-front-0.jpg",
-        "bytes": 304842,
+        "name": "ming-f-front-0.jpg",
+        "bytes": 300180,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ming-m-side-0.jpg",
-        "bytes": 347142,
+        "name": "ming-f-side-0.jpg",
+        "bytes": 336714,
         "width": 1666,
         "height": 685,
         "status": "PASS"

@@ -9,12 +9,12 @@
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(선원 출신 린이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:china:02\ntext"
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(선원 출신 린이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:china:01\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=58 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
   },
   {
    "step": 5,
@@ -24,21 +24,21 @@
   {
    "step": 7,
    "ctx": "Client",
-   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+   "out": "CAMERA type=Enum.CameraType.Custom followsCaptain=true anchored=false\ntext"
   },
   {
    "step": 8,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:china:02 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:china:02 oKey=captain_source_ming_m oId=81093976476253 oPortrait=hv2:china:02 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:china:01 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:china:01 oKey=captain_source_ming_f oId=138723677109704 oPortrait=hv2:china:01 oClass=Model source=true boot=READY/nil\ntext"
   },
   {
    "step": 10,
    "ctx": "Client",
-   "out": "FRONT swap=SWAP_DONE | SWAP_READY: 9 common=nil src=captain_source_ming_m\ntext"
+   "out": "FRONT swap=SWAP_DONE | SWAP_READY: 10 common=nil src=captain_source_ming_f\ntext"
   },
   {
    "step": 11,
-   "capture": "ming-m-front",
+   "capture": "ming-f-front",
    "files": 1
   },
   {
@@ -48,7 +48,7 @@
   },
   {
    "step": 13,
-   "capture": "ming-m-side",
+   "capture": "ming-f-side",
    "files": 1
   },
   {
@@ -63,77 +63,77 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35008
+   "elapsedMs": 35001
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 11691
+   "elapsedMs": 9156
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 23861
+   "elapsedMs": 33357
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 14002
+   "elapsedMs": 14011
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 234
+   "elapsedMs": 226
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 2250
+   "elapsedMs": 2233
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 2509
+   "elapsedMs": 2502
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 96
+   "elapsedMs": 131
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 2126
+   "elapsedMs": 2164
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2501
   },
   {
    "step": 10,
    "type": "luau",
-   "elapsedMs": 528
+   "elapsedMs": 516
   },
   {
    "step": 11,
    "type": "capture",
-   "elapsedMs": 1493
+   "elapsedMs": 1570
   },
   {
    "step": 12,
    "type": "luau",
-   "elapsedMs": 391
+   "elapsedMs": 430
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1654
+   "elapsedMs": 1840
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 595
+   "elapsedMs": 612
   }
  ],
  "consoleCapture": {
@@ -154,126 +154,114 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-21912",
+  "recordingId": "studio-window-18348",
   "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
-  "startedAt": "2026-12-23T16:06:08.773Z",
-  "endedAt": "2026-12-23T16:07:48.444Z",
-  "durationSeconds": 99.45,
+  "startedAt": "2026-12-23T16:09:20.946Z",
+  "endedAt": "2026-12-23T16:11:07.943Z",
+  "durationSeconds": 107.05,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "39400/1989",
-  "bytes": 2748561,
-  "sha256": "f4235dde814fb8d5e0f218184092bc3c6de16c246bde09dd744b3487ebd85e77",
+  "frameRate": "42420/2141",
+  "bytes": 2835961,
+  "sha256": "33e7226d6869638f54b4640d58ef9e88feac0cfd563a2ac028de2205292c4b2f",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.725
+    "seconds": 0.743
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.733
+    "seconds": 35.744
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 47.424
+    "seconds": 44.9
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 71.285
+    "seconds": 78.257
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 85.287
+    "seconds": 92.268
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 85.521
+    "seconds": 92.494
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 87.771
+    "seconds": 94.727
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 90.28
+    "seconds": 97.229
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 90.379
+    "seconds": 97.363
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 92.505
+    "seconds": 99.527
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 95.009
+    "seconds": 102.028
    },
    {
     "step": 11,
     "type": "capture",
-    "name": "ming-m-front",
-    "seconds": 95.537
+    "name": "ming-f-front",
+    "seconds": 102.544
    },
    {
     "step": 12,
     "type": "luau",
     "name": "",
-    "seconds": 97.03
+    "seconds": 104.114
    },
    {
     "step": 13,
     "type": "capture",
-    "name": "ming-m-side",
-    "seconds": 97.421
+    "name": "ming-f-side",
+    "seconds": 104.544
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 99.075
+    "seconds": 106.384
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_bakery",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_dock_shed",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_lighthouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_market_stalls",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_school",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_temple",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_warehouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_well",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_house_1",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_house_2",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=canton level=3 unique=49 sceneryExpected=9 sceneryFailed=2 missingLandmark=canton_landmark_base"
- ],
+ "assetDemandObservations": [],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,
