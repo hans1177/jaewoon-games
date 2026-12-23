@@ -100,6 +100,7 @@ if (JSON.stringify(cand.models) !== candBefore) fs.writeFileSync(CAND, JSON.stri
 // 복장·헤어·악세·동물·몬스터·선박은 몸에 맞추기·뼈대·항해 장치 확인이 필요해 후보로만 둔다.
 // 조건: 원본 크기를 읽었고, 모든 부품에 질감이 있고, 길이 비율(정렬한 3축)이 원본과 1.6배 이내.
 const AI_MODELS = path.join(GAME, 'src/ReplicatedStorage/Shared/RobloxAiModels.luau');
+const FISH_KEYS = new Set(['sardine','anchovy','skipjack','eel','carp','sea_bream','sea_bass','yellow_croaker','herring','cod','mackerel','salmon','tuna','mahi','swordfish','flying_fish'].map(n => 'Animals/zoo_' + n));
 const STATIC = new Set(['Cargo', 'Terrain', 'Town', 'Relics', 'Interior', 'Castle']);
 const approved = {};
 const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
@@ -117,6 +118,13 @@ for (const [key, m] of Object.entries(cand.models)) {
   // Pending orders are not the approval ledger. Preserve an exact prior static approval
   // even after it leaves pending orders. A removed prior row is not revived from stale receipts.
   // [부족분 물고기·짐승] 조업·사냥 장면은 고정(Anchored) 모델로만 쓰므로 부족분 주문의 Animals 도 같은 규칙으로 승인한다.
+  // [모양 검사 2026-12-24 Studio 녹화: 도미 주문이 범선 모델로 자동 승인돼 바다에 배가 떠다님]
+  // 물고기 키는 몸이 길쭉해야 한다(수평 최장축 ≥ 높이×1.6). 아니면 승인하지 않고 보류 표시.
+  if (FISH_KEYS.has(key) && Array.isArray(m.size) && !(Math.max(m.size[0], m.size[2]) >= m.size[1] * 1.6)) {
+    if (cand.models[key] && cand.models[key].reviewHold !== 'SHAPE_NOT_FISH') { cand.models[key].reviewHold = 'SHAPE_NOT_FISH'; fs.writeFileSync(CAND, JSON.stringify(cand, null, 1) + '\n'); }
+    continue;
+  }
+  if (m.reviewHold) continue;
   if ((STATIC.has(key.split('/')[0]) || (key.startsWith('Animals/') && m.wanted === true)) && !m.orig && validWantedParts(m)) {
     const exactPrior = prevAiRows.has(`[${JSON.stringify(key)}] = { parts = ${luaParts(m.parts)} },`);
     if (exactPrior || (wantedKeys.has(key) && (newWantedReceipts.has(key) || m.wanted === true))) {
