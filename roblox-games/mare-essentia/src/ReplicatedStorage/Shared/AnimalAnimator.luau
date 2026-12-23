@@ -2,7 +2,19 @@
 -- [동물 뼈대 애니 2026-12-24 오너 "동물 스케이트 탄다 · 뼈대 넣어"]
 -- 리그(Bone) 있는 등록 동물 모델에 원본 glb 애니메이션(AnimalClips, 뼈 회전)을 Bone.Transform 으로 재생한다.
 -- 연출 전용: 위치·판정·보상은 호출하는 장면이 그대로 가진다. 리그/데이터가 없으면 nil 을 돌려 기존 연출 유지.
-local Clips = require(script.Parent:WaitForChild("AnimalClips"))
+local ClipFolder = script.Parent:WaitForChild("AnimalClips")
+local cache = {}
+-- 종마다 별도 모듈(필요할 때만 불러 메모리 절약). 이름의 '-'는 '_'로 저장됨.
+local function clipsFor(species)
+	if type(species) ~= "string" then return nil end
+	local key = string.gsub(species, "-", "_")
+	if cache[key] ~= nil then return cache[key] or nil end
+	local mod = ClipFolder:FindFirstChild(key)
+	local ok, data = false, nil
+	if mod and mod:IsA("ModuleScript") then ok, data = pcall(require, mod) end
+	cache[key] = if ok and type(data) == "table" then data else false
+	return cache[key] or nil
+end
 
 local M = {}
 
@@ -26,7 +38,7 @@ end
 
 -- species: 등록 이름(예: "deer"). 모델 안 Bone 이름이 데이터와 맞아야 동작한다.
 function M.attach(model, species)
-	local data = species and Clips[species]
+	local data = clipsFor(species)
 	if not (model and data) then return nil end
 	local bones = {}
 	for _, d in model:GetDescendants() do
@@ -76,7 +88,7 @@ function M.attach(model, species)
 end
 
 function M.has(species)
-	return species ~= nil and Clips[species] ~= nil
+	return clipsFor(species) ~= nil
 end
 
 return M

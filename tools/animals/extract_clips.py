@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """리그 있는 동물 glb의 애니메이션을 Luau 데이터로 뽑는다(뼈 회전만, 쉼 자세 대비 Transform).
-사용: extract_clips.py <out.luau> <glb>...   런타임: ReplicatedStorage/Shared/AnimalAnimator.luau"""
+사용: extract_clips.py <out_dir> <glb>...  (종마다 <out_dir>/<종>.luau, 필요할 때만 require)   런타임: ReplicatedStorage/Shared/AnimalAnimator.luau"""
 import json, struct, sys, os, math
 import numpy as np
 WANT = {"Idle":"idle","Walk":"walk","Trot":"trot","Gallop":"run","Run":"run","Graze":"eat","Feed":"eat","Sniff":"eat",
@@ -33,8 +33,7 @@ def sample(times,vals,t):
     k=np.searchsorted(times,t)-1; u=(t-times[k])/(times[k+1]-times[k]); return slerp(vals[k],vals[k+1],u)
 FPS=15
 def main():
-    out=sys.argv[1]; lines=["--!strict","-- 자동 생성: tools/animals/extract_clips.py (리그 동물 glb 애니메이션 → 뼈 회전 Transform 데이터). 손으로 고치지 말 것.",
-        "-- 형식: species = { bones = {이름...}, clips = { walk = { dur, fps, frames = { {qx,qy,qz,qw ...뼈 순서}, ... } } } }","return {"]
+    outdir=sys.argv[1]; os.makedirs(outdir,exist_ok=True); made=[]
     for path in sys.argv[2:]:
         name=os.path.splitext(os.path.basename(path))[0]
         j,acc=load(path)
@@ -48,28 +47,26 @@ def main():
             chans={}
             for c in a['channels']:
                 if c['target']['path']!='rotation' or c['target'].get('node') not in rest: continue
-                s=a['samplers'][c['sampler']]; chans[c['target']['node']]=(acc(s['input'])[:,0],acc(s['output']))
+                s_=a['samplers'][c['sampler']]; chans[c['target']['node']]=(acc(s_['input'])[:,0],acc(s_['output']))
             if not chans: continue
             dur=max(float(t[-1]) for t,_ in chans.values())
             n=max(2,int(round(dur*FPS))+1)
-            moving=[]
-            for i,(t,v) in chans.items():
-                if np.max(np.abs(v-v[0]))>1e-3 or np.max(np.abs(v[0]-rest[i]))>1e-3: moving.append(i)
+            moving=[i for i,(t,v) in chans.items() if np.max(np.abs(v-v[0]))>1e-3 or np.max(np.abs(v[0]-rest[i]))>1e-3]
             frames=[]
             for f in range(n):
                 tt=min(dur,f/FPS); row=[]
                 for i in moving:
                     t,v=chans[i]; q=sample(t,v,tt); d=qmul(qinv(rest[i]),q); d/=np.linalg.norm(d)
                     if d[3]<0: d=-d
-                    row+= [round(float(x),3) for x in d]
+                    row+=[round(float(x),3) for x in d]
                 frames.append(row)
             clips[key]=(dur,[j['nodes'][i].get('name') for i in moving],frames)
         if not clips: continue
-        lines.append(f'\t["{name}"] = {{')
+        L=["--!strict","-- 자동 생성: tools/animals/extract_clips.py ("+name+".glb 원본 애니 → 뼈 회전 Transform). 손으로 고치지 말 것.","return {"]
         for k,(dur,bones,frames) in clips.items():
             fr=",".join("{"+",".join(("%g"%x) for x in r)+"}" for r in frames)
-            lines.append(f'\t\t{k} = {{ dur = {dur:.3f}, fps = {FPS}, bones = {{'+",".join(f'"{b}"' for b in bones)+'}, frames = {'+fr+'} },')
-        lines.append('\t},')
-    lines.append("}")
-    open(out,'w').write("\n".join(lines)+"\n")
+            L.append(f'\t{k} = {{ dur = {dur:.3f}, fps = {FPS}, bones = {{'+",".join(f'"{b}"' for b in bones)+'}, frames = {'+fr+'} },')
+        L.append("}")
+        open(os.path.join(outdir,name.replace('-','_')+".luau"),'w').write("\n".join(L)+"\n"); made.append(name)
+    print(len(made),"종:", " ".join(made))
 main()
