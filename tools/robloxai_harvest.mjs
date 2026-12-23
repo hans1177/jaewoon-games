@@ -96,7 +96,7 @@ for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => /^mare-robl
   if (labels.some(l => pending.includes(l.replace(/^motion_/, '')))) { next = f; break; }
 }
 if (!next) {
-  const meshOrder = ['wardrobe', 'monsters', 'animals', 'relics', 'cargo', 'naval', 'town', 'castle', 'interior', 'terrain'];
+  const meshOrder = ['life', 'wardrobe', 'monsters', 'animals', 'relics', 'cargo', 'naval', 'town', 'castle', 'interior', 'terrain'];
   const done = new Set(Object.keys(cand.models));
   outer: for (const g of meshOrder) for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => new RegExp(`^mare-robloxai-${g}-\\d+\\.json$`).test(f)).sort()) {
     const keys = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => String(s.code || '').match(/local KEY="([^"]+)"/)?.[1]).filter(Boolean);
