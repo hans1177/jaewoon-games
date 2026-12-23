@@ -1,0 +1,268 @@
+{
+ "sourceRevision": "25c502b4745eb4bcc06f32050cf8594a790a0f9f",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:04\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "COMMON_ON male/COMMON_MOUNTED_BASE_SLEEVES\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "korea-common-on",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "COMMON_OFF outfit=Model parts=12 visible=12\ntext"
+  },
+  {
+   "step": 8,
+   "capture": "korea-source-only",
+   "files": 1
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "NEWGAME england ok=true nation=nil port=london\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(조수 윌이(가) 무료로 합류했다! 학자 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:england:04\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "COMMON_ON male/COMMON_MOUNTED_BASE_SLEEVES\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "england-common-on",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "COMMON_OFF outfit=Model parts=17 visible=17\ntext"
+  },
+  {
+   "step": 17,
+   "capture": "england-source-only",
+   "files": 1
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "NEWGAME portugal ok=true nation=nil port=lisbon\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(도선사 페드루이(가) 무료로 합류했다! 조타수 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:portugal:04\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "COMMON_ON male/COMMON_MOUNTED_BASE_SLEEVES\ntext"
+  },
+  {
+   "step": 23,
+   "capture": "portugal-common-on",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "COMMON_OFF outfit=Model parts=17 visible=17\ntext"
+  },
+  {
+   "step": 26,
+   "capture": "portugal-source-only",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35014
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 7853
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 38215
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 12003
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 3096
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 1575
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 3140
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 8,
+   "type": "capture",
+   "elapsedMs": 1838
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 2015
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 4680
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 12086
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 12009
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 3171
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 1574
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 3126
+  },
+  {
+   "step": 16,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 17,
+   "type": "capture",
+   "elapsedMs": 1479
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 2004
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 3473
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 6601
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 12005
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 3231
+  },
+  {
+   "step": 23,
+   "type": "capture",
+   "elapsedMs": 1573
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 3091
+  },
+  {
+   "step": 25,
+   "type": "wait",
+   "elapsedMs": 1511
+  },
+  {
+   "step": 26,
+   "type": "capture",
+   "elapsedMs": 1912
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2005
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 28,
+  "completedSteps": 28,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "START_FAILED",
+  "error": "STUDIO_VIDEO_START_UNVERIFIED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
