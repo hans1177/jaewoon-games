@@ -1,0 +1,148 @@
+{
+ "sourceRevision": "c8460de91f311f3633a2fff628c6327585f25f31",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME england ok=true nation=nil port=london\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(조수 윌이(가) 무료로 합류했다! 학자 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:england:04\ntext"
+  }
+ ],
+ "errors": [
+  "step4:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 4,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": "fish-deck-1",
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35015
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 15463
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 33801
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 12007
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 45008
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 15,
+  "completedSteps": 5,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 4,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 4,
+  "type": "luau",
+  "elapsedMs": 45006,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-1556",
+  "sourceRevision": "c8460de91f311f3633a2fff628c6327585f25f31",
+  "startedAt": "2026-12-23T07:12:07.465Z",
+  "endedAt": "2026-12-23T07:14:29.485Z",
+  "durationSeconds": 142.1,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "4030/203",
+  "bytes": 1729572,
+  "sha256": "aef6ad129dc96b75c52cfafd4b388c23dfda59345e92418f6032251f81dbf12e",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.725
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.74
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 51.203
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 85.004
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.011
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     4
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 10,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

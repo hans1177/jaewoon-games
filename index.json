@@ -58,6 +58,33 @@
       "path": "runs/51244800565"
     },
     {
+      "runId": "51270391638",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+      "portBatch": null,
+      "at": "2026-12-23T07:17:48.498Z",
+      "sourceRevision": "c8460de91f311f3633a2fff628c6327585f25f31",
+      "captureArtifact": {
+        "name": "studio-frames-51270391638",
+        "retentionDays": 1,
+        "runId": "51270391638"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 15,
+        "completedSteps": 5,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 4,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/51270391638"
+    },
+    {
       "runId": "51270388397",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-fit.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51265486980"
-    },
-    {
-      "runId": "51263356086",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-fit.json",
-      "portBatch": null,
-      "at": "2026-12-23T06:23:42.212Z",
-      "sourceRevision": "48bcbfc3e183f3ed032cb8414fdc6dd80f84cfc4",
-      "captureArtifact": {
-        "name": "studio-frames-51263356086",
-        "retentionDays": 1,
-        "runId": "51263356086"
-      },
-      "result": "PASS",
-      "frames": 15,
-      "changedFrames": 15,
-      "summary": {
-        "plannedSteps": 151,
-        "completedSteps": 151,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 15,
-        "capturedFrames": 15,
-        "abortedEarly": false
-      },
-      "path": "runs/51263356086"
     },
     {
       "runId": "50194232188",
