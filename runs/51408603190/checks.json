@@ -1,19 +1,19 @@
 {
-  "runId": "51402341478",
+  "runId": "51408603190",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-09.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-11.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-11.json",
+  "scriptSha256": "fe12270ec17cc3123cd9188bc7c8fb522cdb6891a7e314bf78dd015267df3d94",
   "portBatch": null,
-  "sourceRevision": "553ffe853c5ae12ef503979307d3d5caad2d55d9",
+  "sourceRevision": "7a58d3f62e1d34eb14a74430bec6795e892fac60",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51402341478",
+    "name": "studio-frames-51408603190",
     "retentionDays": 1,
-    "runId": "51402341478"
+    "runId": "51408603190"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "f033ae70cac15282c4d22ddf61899ec6ae38eac2",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "6c3cc5b3ed7f13f21b0a9bdab5435759b57ebeaf",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "553ffe853c5ae12ef503979307d3d5caad2d55d9",
+    "sourceRevision": "7a58d3f62e1d34eb14a74430bec6795e892fac60",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_hair_japan_female",
+      "name": "robloxai_hair_nordic_male",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "robloxai_hair_japan_female",
+      "name": "robloxai_hair_nordic_male",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_japan_female-0.jpg"
+        "robloxai_hair_nordic_male-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_hair_japan_male",
+      "name": "robloxai_hair_ottoman_female",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "robloxai_hair_japan_male",
+      "name": "robloxai_hair_ottoman_female",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_japan_male-0.jpg"
+        "robloxai_hair_ottoman_female-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_hair_korea_female",
+      "name": "robloxai_hair_ottoman_male",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "robloxai_hair_korea_female",
+      "name": "robloxai_hair_ottoman_male",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_korea_female-0.jpg"
+        "robloxai_hair_ottoman_male-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_hair_korea_male",
+      "name": "robloxai_hair_sailor_ponytail",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "robloxai_hair_korea_male",
+      "name": "robloxai_hair_sailor_ponytail",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_korea_male-0.jpg"
+        "robloxai_hair_sailor_ponytail-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_hair_long",
+      "name": "robloxai_hair_seasia_female",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "robloxai_hair_long",
+      "name": "robloxai_hair_seasia_female",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_long-0.jpg"
+        "robloxai_hair_seasia_female-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_hair_low_bun",
+      "name": "robloxai_hair_seasia_male",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "robloxai_hair_low_bun",
+      "name": "robloxai_hair_seasia_male",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_low_bun-0.jpg"
+        "robloxai_hair_seasia_male-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_hair_japan_female-0.jpg",
-      "sha256": "9b79b21ab43e714094cb093eaf45fc06334b0f2e208aa5997248722201af5413",
+      "name": "robloxai_hair_nordic_male-0.jpg",
+      "sha256": "a745add21d6bb1a4a9720a19323491d594018677d5e28a4b0d6da12247c831ff",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
     },
     {
-      "name": "robloxai_hair_japan_male-0.jpg",
-      "sha256": "a4bc62f4857cc198e023d57acbe1cc3b242cc6de4f4c9609811c0f9b407e3923",
+      "name": "robloxai_hair_ottoman_female-0.jpg",
+      "sha256": "fbc8d296b14d9e10b56c205d746f319b00fe628c1b15f673160828708c0d67fb",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
     },
     {
-      "name": "robloxai_hair_korea_female-0.jpg",
-      "sha256": "eb36c7a62930ab0c19679d3abc701ab0d75eeeadc89ec84ce1502ca19865b7d8",
+      "name": "robloxai_hair_ottoman_male-0.jpg",
+      "sha256": "de3dced106fd0f6505f3e391d961b1bb1a510ba6435f9ad515f8a7b39a05d69e",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
     },
     {
-      "name": "robloxai_hair_korea_male-0.jpg",
-      "sha256": "ff0c1c9fe83fd8735b72877132eda3b382f201a15649a02896be2a51c0347c6f",
+      "name": "robloxai_hair_sailor_ponytail-0.jpg",
+      "sha256": "4894bce42e510bb23d1761405326a703c96ede65010e8499927fb0bc61fd5749",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
     },
     {
-      "name": "robloxai_hair_long-0.jpg",
-      "sha256": "5e6f139b74ac2dc34fe6ca4669ce0823d76e3b7b0db1a4b0606b5ee9450e3c40",
+      "name": "robloxai_hair_seasia_female-0.jpg",
+      "sha256": "81241195379979ba438ab29427814df325bf8524bf56a1aeedb2b0c8ba8d1f11",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
     },
     {
-      "name": "robloxai_hair_low_bun-0.jpg",
-      "sha256": "3b631c068917d2e947f8b86ac6738e9447a85476bb8fe1d65238414900d0069b",
+      "name": "robloxai_hair_seasia_male-0.jpg",
+      "sha256": "7937bfc73986b52bffef4f4acb30021342680c64f9e203b161c14654f84b4d18",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_hair_japan_female-0.jpg",
-        "bytes": 128168,
+        "name": "robloxai_hair_nordic_male-0.jpg",
+        "bytes": 122705,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_japan_male-0.jpg",
-        "bytes": 126644,
+        "name": "robloxai_hair_ottoman_female-0.jpg",
+        "bytes": 126740,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_korea_female-0.jpg",
-        "bytes": 123825,
+        "name": "robloxai_hair_ottoman_male-0.jpg",
+        "bytes": 125663,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_korea_male-0.jpg",
-        "bytes": 123597,
+        "name": "robloxai_hair_sailor_ponytail-0.jpg",
+        "bytes": 126615,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_long-0.jpg",
-        "bytes": 120123,
+        "name": "robloxai_hair_seasia_female-0.jpg",
+        "bytes": 124930,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_low_bun-0.jpg",
-        "bytes": 128776,
+        "name": "robloxai_hair_seasia_male-0.jpg",
+        "bytes": 124046,
         "width": 1666,
         "height": 685,
         "status": "PASS"

@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51407248692",
+    "runId": "51408603190",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-11.json",
     "portBatch": null,
-    "at": "2026-12-23T18:35:27.765Z",
-    "sourceRevision": "02a22835184f01bf72f5d8235d39c662b93e2282",
+    "at": "2026-12-23T18:43:48.626Z",
+    "sourceRevision": "7a58d3f62e1d34eb14a74430bec6795e892fac60",
     "captureArtifact": {
-      "name": "studio-frames-51407248692",
+      "name": "studio-frames-51408603190",
       "retentionDays": 1,
-      "runId": "51407248692"
+      "runId": "51408603190"
     },
     "result": "PASS",
-    "frames": 10,
-    "changedFrames": 10,
+    "frames": 6,
+    "changedFrames": 0,
     "summary": {
-      "plannedSteps": 41,
-      "completedSteps": 41,
+      "plannedSteps": 31,
+      "completedSteps": 31,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 10,
-      "capturedFrames": 10,
+      "plannedFrames": 6,
+      "capturedFrames": 6,
       "abortedEarly": false
     },
-    "path": "runs/51407248692"
+    "path": "runs/51408603190"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51408603190",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-11.json",
+      "portBatch": null,
+      "at": "2026-12-23T18:43:48.626Z",
+      "sourceRevision": "7a58d3f62e1d34eb14a74430bec6795e892fac60",
+      "captureArtifact": {
+        "name": "studio-frames-51408603190",
+        "retentionDays": 1,
+        "runId": "51408603190"
+      },
+      "result": "PASS",
+      "frames": 6,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 31,
+        "completedSteps": 31,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 6,
+        "abortedEarly": false
+      },
+      "path": "runs/51408603190"
+    },
     {
       "runId": "51407248692",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51395762527"
-    },
-    {
-      "runId": "51402341478",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-09.json",
-      "portBatch": null,
-      "at": "2026-12-23T18:13:35.962Z",
-      "sourceRevision": "553ffe853c5ae12ef503979307d3d5caad2d55d9",
-      "captureArtifact": {
-        "name": "studio-frames-51402341478",
-        "retentionDays": 1,
-        "runId": "51402341478"
-      },
-      "result": "PASS",
-      "frames": 6,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 31,
-        "completedSteps": 31,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 6,
-        "capturedFrames": 6,
-        "abortedEarly": false
-      },
-      "path": "runs/51402341478"
     },
     {
       "runId": "50194232188",
