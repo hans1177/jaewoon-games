@@ -622,6 +622,11 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 			-- Studio 진단(run ming-captain-check-m): 공식 리그 머리 MeshPart.TextureID에 기본 스마일이 구워져 있어 데칼이 가려짐.
 			-- 주민 고전 얼굴 경로(Pose)와 같이 머리 질감을 비우고 데칼 하나만 남긴다(머리 색은 피부색 그대로).
 			if head:IsA("MeshPart") and head.TextureID ~= "" then head.TextureID = "" end
+			-- Studio run 51400267823(조선 여성): TextureID를 비우자 얼굴이 아예 빈 머리로 나옴 → FaceControls(다이내믹 헤드)가 있으면
+			-- 고전 face 데칼을 그리지 않는다. 선장 머리에서 FaceControls만 제거해 데칼 얼굴이 보이게 한다(표정 애니메이션 미사용).
+			for _, x in head:GetDescendants() do
+				if x:IsA("FaceControls") then x:Destroy() end
+			end
 			for _, x in head:GetChildren() do
 				if x:IsA("Decal") and x ~= face and x.Face == Enum.NormalId.Front then x.Transparency = 1 end
 			end
