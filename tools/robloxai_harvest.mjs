@@ -86,8 +86,10 @@ for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(w
       if (/mare-robloxai-korea-\d+\.json/.test(run.display_title||'') ||
           (KOREA_REWORK.has(m.key) && revisedPrompts.has(m.key))) continue;
       if (m.key && Array.isArray(m.parts) && m.parts.length && !cand.models[m.key]) {
-        cand.models[m.key] = {...m, run: run.id};
-        if (/mare-robloxai-wanted-\d+\.json/.test(run.display_title || '')) newWantedReceipts.add(m.key);
+        const fromWanted = /mare-robloxai-wanted-\d+\.json/.test(run.display_title || '');
+        // [부족분 자동 연결] 부족 자산 주문에서 나온 후보는 표시를 남겨, 수확 창을 벗어나도 승인·연결이 끊기지 않게 한다.
+        cand.models[m.key] = fromWanted ? {...m, run: run.id, wanted: true} : {...m, run: run.id};
+        if (fromWanted) newWantedReceipts.add(m.key);
       }
     } catch {}
   }
@@ -116,7 +118,7 @@ for (const [key, m] of Object.entries(cand.models)) {
   // even after it leaves pending orders. A removed prior row is not revived from stale receipts.
   if (STATIC.has(key.split('/')[0]) && !m.orig && validWantedParts(m)) {
     const exactPrior = prevAiRows.has(`[${JSON.stringify(key)}] = { parts = ${luaParts(m.parts)} },`);
-    if (exactPrior || (wantedKeys.has(key) && newWantedReceipts.has(key))) {
+    if (exactPrior || (wantedKeys.has(key) && (newWantedReceipts.has(key) || m.wanted === true))) {
       approved[key] = m.parts; continue;
     }
   }
