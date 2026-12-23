@@ -619,6 +619,12 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 				face.Parent = head
 			end
 			;(face :: Decal).Texture = texture
+			-- Studio 진단(run ming-captain-check-m): 공식 리그 머리 MeshPart.TextureID에 기본 스마일이 구워져 있어 데칼이 가려짐.
+			-- 주민 고전 얼굴 경로(Pose)와 같이 머리 질감을 비우고 데칼 하나만 남긴다(머리 색은 피부색 그대로).
+			if head:IsA("MeshPart") and head.TextureID ~= "" then head.TextureID = "" end
+			for _, x in head:GetChildren() do
+				if x:IsA("Decal") and x ~= face and x.Face == Enum.NormalId.Front then x.Transparency = 1 end
+			end
 			character:SetAttribute("CaptainFaceKey", Faces.key(cultureId, gender == "female", false))
 		end
 	end

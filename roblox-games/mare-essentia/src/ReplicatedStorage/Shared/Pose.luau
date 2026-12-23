@@ -5904,4 +5904,43 @@ function Pose.dieR15(model, alpha, variant)
 	end
 end
 
+-- [복장 단정 2026-12-24 오너 실게임 사진: 여성 선장·주민 가슴이 맨살처럼 보임, 보닛이 투명한 공처럼 보임]
+-- female_peasant_body 원본 질감은 가슴이 트인 코르셋(살색)이라 1517 복식에 맞지 않는다.
+-- 질감을 빼고 겉옷 단색(나라 천 색 → 없으면 짙은 올리브)으로 덮는다. 보닛은 불투명 아이보리 리넨으로.
+local function coverModesty(model)
+	if not model then return end
+	for _, slot in model:GetChildren() do
+		local name = slot.Name
+		if string.sub(name, 1, 29) == "R15Asset_female_peasant_body_" then
+			local cloth = model:GetAttribute("NpcNationCloth")
+			local color = if typeof(cloth) == "Color3" then cloth else Color3.fromRGB(74, 86, 66)
+			for _, part in slot:GetDescendants() do
+				if part:IsA("MeshPart") and part:GetAttribute("MareModestyCovered") ~= true then
+					part.TextureID = ""
+					part.Color = color
+					part.Material = Enum.Material.Fabric
+					part:SetAttribute("MareModestyCovered", true)
+				end
+			end
+		elseif string.sub(name, 1, 27) == "R15Asset_acc_europe_bonnet_" then
+			for _, part in slot:GetDescendants() do
+				if part:IsA("MeshPart") and part:GetAttribute("MareModestyCovered") ~= true then
+					part.TextureID = ""
+					part.Color = Color3.fromRGB(232, 224, 208)
+					part.Material = Enum.Material.Fabric
+					part.Transparency = 0
+					part:SetAttribute("MareModestyCovered", true)
+				end
+			end
+		end
+	end
+end
+Pose.coverModesty = coverModesty
+local applyRegisteredMobOutfitBase = Pose.applyRegisteredMobOutfit
+function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
+	local results = table.pack(applyRegisteredMobOutfitBase(model, throttled, captainGender))
+	pcall(coverModesty, model)
+	return table.unpack(results, 1, results.n)
+end
+
 return Pose
