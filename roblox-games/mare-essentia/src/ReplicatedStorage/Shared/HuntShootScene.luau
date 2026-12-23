@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
+local AnimalAnimator = require(script.Parent:WaitForChild("AnimalAnimator"))
 local M = {}
 
 local function newPart(parent, size, cf, color, shape, material)
@@ -128,7 +129,8 @@ function M.run(opts)
 			end
 			local pos = Vector3.new(math.sin(a) * r, 0, -math.cos(a) * r)
 			local m = animalModel(world, sp)
-			table.insert(animals, { i = i, id = id, sp = sp, model = m, pos = pos, yaw = rng:NextNumber(0, math.pi * 2),
+			local okAnim, anim = pcall(AnimalAnimator.attach, m, string.match(sp.key, "/(.+)$"))
+			table.insert(animals, { i = i, id = id, sp = sp, model = m, anim = if okAnim then anim else nil, pos = pos, yaw = rng:NextNumber(0, math.pi * 2),
 				hp = sp.hp, state = "graze", t = rng:NextNumber(0, 3), dead = false, cool = 0,
 				calm = if first then 8 else 0 })
 		end
@@ -138,13 +140,30 @@ function M.run(opts)
 	-- gait: nil=정지, "walk"=걷기(좌우 흔들·끄덕), "run"=뜀(앞뒤 출렁·튀어오름), "eat"=고개 숙여 풀 뜯기.
 	local function place(an, bob, gait, dt)
 		local h = an.sp.h
-		an.phase = (an.phase or math.random() * 6) + (dt or 0) * (if gait == "run" then 11 elseif gait == "walk" then 5.5 else 0)
+		-- 뼈대 있는 동물은 원본 걸음/뜀/풀뜯기 동작을 재생하고 몸 흔들기 연출은 끈다.
+		if an.anim then
+			an.anim.play(if gait == "run" then "run" elseif gait == "walk" then "walk" elseif gait == "eat" then "eat" else "idle")
+			-- 발 미끄럼 방지: 실제 이동 속도에 맞춰 재생 속도 조절(한 주기 보폭 ≈ 몸높이×1.1(걷기)/×2.2(뛰기)).
+			local clip = an.anim.clip
+			if clip and (gait == "walk" or gait == "run") then
+				local move = if gait == "run" then an.sp.speed else 1.2
+				local stride = h * (if gait == "run" then 2.2 else 1.1)
+				an.anim.speed = math.clamp(move * clip.dur / stride, 0.35, 2.2)
+			elseif clip then
+				an.anim.speed = 1
+			end
+			an.anim.step(dt or 0)
+			gait = if gait == "run" then "runDust" else nil
+		end
+		an.phase = (an.phase or math.random() * 6) + (dt or 0) * (if gait == "run" or gait == "runDust" then 11 elseif gait == "walk" then 5.5 else 0)
 		local ph = an.phase
 		local lean = an.lean or 0
 		local targetLean = if gait == "eat" then 0.16 else 0
 		lean += (targetLean - lean) * math.min(1, (dt or 0) * 4)
 		an.lean = lean
 		local pitch, roll, up = lean, 0, 0
+		local dusty = gait == "run" or gait == "runDust"
+		if gait == "runDust" then gait = nil end
 		if gait == "walk" then
 			up = math.abs(math.sin(ph)) * h * 0.035
 			roll = math.sin(ph) * 0.045
@@ -159,7 +178,7 @@ function M.run(opts)
 		local lift = an.lift or h / 2
 		pcall(function() an.model:PivotTo(cf * CFrame.new(0, lift + up, 0) * CFrame.Angles(pitch, 0, roll)) end)
 		-- 뛸 때 발밑 흙먼지
-		if gait == "run" and math.sin(ph) * math.sin(ph - (dt or 0) * 11) < 0 and #dustPool < 14 then
+		if dusty and math.sin(ph) * math.sin(ph - (dt or 0) * 11) < 0 and #dustPool < 14 then
 			local d = newPart(world, Vector3.new(h * 0.25, h * 0.08, h * 0.25), CFrame.new(an.pos + Vector3.new(0, 0.1, 0)), Color3.fromRGB(150, 128, 96), Enum.PartType.Ball, Enum.Material.Sand)
 			d.Transparency = 0.35
 			table.insert(dustPool, d)
