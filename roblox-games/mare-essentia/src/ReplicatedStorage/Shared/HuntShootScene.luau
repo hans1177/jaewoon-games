@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local AnimalAnimator = require(script.Parent:WaitForChild("AnimalAnimator"))
+local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
 local M = {}
 
 local function newPart(parent, size, cf, color, shape, material)
@@ -344,6 +345,7 @@ function M.run(opts)
 	local camPos = Vector3.new(0, 5, 0)
 	local yaw, pitch = 0, -0.04
 	local holding, stepping = false, false
+	local killCam = nil
 	local dodgeUntil, dodgeDir = 0, 1
 	-- [손맛] 화면 흔들림·조준 확대 반동. 시스템 '모션 줄이기'면 끈다.
 	local shakeT, shakeMag, fovKick = 0, 0, 0
@@ -363,6 +365,29 @@ function M.run(opts)
 	local function kick(amount)
 		if not reducedMotion then fovKick = amount end
 	end
+	-- [1인칭 무기 2026-12-24 오너 "총·활·석궁 표현 허접"] 손에 든 무기를 화면 오른쪽 아래에 보여준다(연출만).
+	-- 로블 AI 생활 소품 중 화승총 → 석궁 → 활 순서로 있는 것을 쓴다.
+	local weapon, weaponTurn = nil, CFrame.identity
+	for _, n in { "hunting_musket", "hunting_crossbow", "hunting_bow" } do
+		local src = lifeLib and lifeLib:FindFirstChild(n)
+		if src and src:IsA("Model") then
+			local okW = pcall(function()
+				weapon = src:Clone()
+				for _, d in weapon:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanQuery = false end end
+				local ext = weapon:GetExtentsSize()
+				local long = math.max(ext.X, ext.Y, ext.Z)
+				weapon:ScaleTo(weapon:GetScale() * 2.6 / long)
+				ext = weapon:GetExtentsSize()
+				-- 가장 긴 축을 화면 안쪽(-Z)으로
+				weaponTurn = if ext.X >= ext.Z and ext.X >= ext.Y then CFrame.Angles(0, math.pi / 2, 0)
+					elseif ext.Y >= ext.Z then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.identity
+				weapon.Parent = world
+			end)
+			if okW and weapon then break end
+			if weapon then weapon:Destroy() weapon = nil end
+		end
+	end
+	local recoil = 0
 	local reloadAt = 0
 	local hp = 3
 	local kills = {}
@@ -426,6 +451,7 @@ function M.run(opts)
 	end
 
 	table.insert(conns, shootB.Activated:Connect(function()
+		if reloadAt <= os.clock() then recoil = 1 end
 		if finished then return end
 		local now = os.clock()
 		if now < reloadAt then say("장전 중…", Color3.fromRGB(220, 220, 220)); return end
@@ -472,14 +498,31 @@ function M.run(opts)
 			for g, n in target.sp.loot do table.insert(loot, (if g == "fur" then "털" else "가죽") .. " " .. (n + (if head then 1 else 0))) end
 			if target.sp.food > 0 then table.insert(loot, "고기 " .. target.sp.food) end
 			say((if head then "급소 명중! " else "명중! ") .. target.sp.name .. "  +" .. table.concat(loot, " · "))
+			-- [성공 연출] 큰 제목·금빛 폭발·테두리 + 짐승 쪽으로 잠깐 줌(킬캠). 판정·보상 무관.
+			pcall(SuccessFx.success, gui, if head then "급소 명중!" else "사냥 성공!", target.sp.name .. "  +" .. table.concat(loot, " · "),
+				{ big = head, color = if head then Color3.fromRGB(255, 120, 80) else nil })
+			if Sfx then task.delay(0.15, function() Sfx.play("sfx_fanfare", 0.5) end) end
+			killCam = { until_ = os.clock() + 0.9, pos = target.pos + Vector3.new(0, target.sp.h * 0.6, 0) }
 			-- Display only the existing session's identified creature; reward/knowledge confirmation awaits server.
 			local okLink,link=pcall(Visual.links,target.sp.key,if (target.sp.food or 0)>0 then "meat" else nil)
 			local linkLine=if okLink and type(link)=="string" and link~="" then "\n"..link else ""
 			pcall(Visual.preview,gui,target.sp.key,target.sp.name,opts.ground,"1마리 · "..(if head then "★★★" else "★★").." · 서버 정산 전"..linkLine)
-			-- 쓰러짐
+			-- 쓰러짐: 뼈대 있으면 원본 죽음 동작, 없으면 옆으로 넘어짐
 			local base = target.model:GetPivot()
+			if target.anim and target.anim.play("death", 1, true) then
+				local an = target
+				task.spawn(function()
+					for _ = 1, 90 do
+						if finished or not an.model.Parent then return end
+						an.anim.step(1 / 30)
+						if an.anim.done then return end
+						task.wait(1 / 30)
+					end
+				end)
+			else
 			for k = 1, 10 do
 				task.delay(k * 0.03, function() pcall(function() target.model:PivotTo(base * CFrame.Angles(0, 0, math.rad(9 * k)) - Vector3.new(0, k * 0.08, 0)) end) end)
+			end
 			end
 		else
 			say(target.sp.name .. " 부상! 한 발 더", Color3.fromRGB(255, 190, 140))
@@ -488,6 +531,7 @@ function M.run(opts)
 	end))
 
 	local lastStepSound = 0
+	killCam = nil
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
 		if finished then return end
 		dt = math.min(dt, 0.05)
@@ -533,7 +577,19 @@ function M.run(opts)
 		cam.FieldOfView += (fov - cam.FieldOfView) * math.min(1, dt * 10)
 		local cf, sx, sy = aimRay()
 		cam.CFrame = CFrame.new(eye) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
-		-- 조준점이 흔들리는 모습 (화면 중앙 기준)
+		if weapon then
+			recoil = math.max(0, recoil - dt * 4)
+			local walkBob = if stepping then math.sin(swayT * 9) * 0.05 else math.sin(swayT * 1.6) * 0.015
+			local aimIn = if holding then 1 else 0
+			local wcf = cam.CFrame * CFrame.new(0.95 - aimIn * 0.75, -0.8 + aimIn * 0.35 + walkBob, -2.1 + recoil * 0.35)
+				* CFrame.Angles(recoil * 0.25, 0, 0) * weaponTurn
+			pcall(function() weapon:PivotTo(wcf) end)
+		end
+		if killCam and os.clock() < killCam.until_ then
+			-- 킬캠: 쓰러지는 짐승을 확대해 바라본다
+			cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(eye, killCam.pos), 0.85)
+			cam.FieldOfView += (24 - cam.FieldOfView) * math.min(1, dt * 12)
+		end		-- 조준점이 흔들리는 모습 (화면 중앙 기준)
 		local vs = vp.AbsoluteSize
 		cross.Position = UDim2.new(0.5, sx * vs.X * 1.6, 0.5, -sy * vs.Y * 1.6)
 		local r = math.clamp((reloadAt - os.clock()) / 2.2, 0, 1)
