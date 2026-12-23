@@ -2140,6 +2140,7 @@ return {
 	["People/male_peasant_body"] = 111459640947428,
 	["People/male_peasant_feet"] = 118666430366716,
 	["People/male_peasant_legs"] = 82904893362507,
+	["People/male_peasant_plain_body"] = 105933050752249,
 	["People/male_ranger_acc_pauldron"] = 74606448389538,
 	["People/male_ranger_arms"] = 120732745103032,
 	["People/male_ranger_body"] = 137620380271760,

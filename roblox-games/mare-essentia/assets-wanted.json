@@ -4043,7 +4043,7 @@
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
     "RESOLVE_DYNAMIC_SLOT": 2584,
-    "STATIC_REFERENCE_FOUND": 958
+    "STATIC_REFERENCE_FOUND": 959
    },
    "state": "STATIC_ONLY"
   },
@@ -4136,7 +4136,7 @@
     },
     "People": {
      "dynamicPrefixCandidateCount": 272,
-     "literalOrPlacementReferenceCount": 68,
+     "literalOrPlacementReferenceCount": 69,
      "unresolvedReferenceCount": 0
     },
     "Portraits": {
@@ -4160,7 +4160,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 958,
+   "literalOrPlacementReferenceCount": 959,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -4192,8 +4192,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3565,
-  "unused": 3174
+  "registered": 3566,
+  "unused": 3175
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -6100,22 +6100,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "30c946274a0a41b09a572ad1878c46203a7b2d512121701be2136160e90b4d4a",
-       "bytes": 285114
+       "sha256": "3cf6cc6459c1f1a023ef5a9f22f60a882b808b0097775353dc7c6142f4be923c",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "8324e13cb5ffdb59a4f04ea27871b3dd1b9cff7d3455e46b29adfb4236d82555",
-       "bytes": 274928
+       "sha256": "f98673a2733fb4f5e59fa219d1a98796407a8667014f42b9f71fc12ea3a2cfa3",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "5bf16d4fd767b387e80b1f784c4a575eccfc577ca6a3136add9c5a853567d2b5",
-       "bytes": 277258
+       "sha256": "623416da1136ea4ae0d44b94ced321bd0914f99df3e0f9aa271dea70fbf4265c",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51462129193",
+     "runId": "51463350637",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6126,7 +6126,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51462129193",
+     "runId": "51463350637",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6162,44 +6162,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "3cf6cc6459c1f1a023ef5a9f22f60a882b808b0097775353dc7c6142f4be923c",
-       "bytes": 285089
-      },
-      {
-       "name": "rear.png",
-       "sha256": "f98673a2733fb4f5e59fa219d1a98796407a8667014f42b9f71fc12ea3a2cfa3",
-       "bytes": 274869
-      },
-      {
-       "name": "side.png",
-       "sha256": "623416da1136ea4ae0d44b94ced321bd0914f99df3e0f9aa271dea70fbf4265c",
-       "bytes": 277192
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -6310,7 +6273,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125313,15 +125276,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "51458282837",
-   "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -131685,7 +131640,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
