@@ -303,10 +303,13 @@ const blockedPaths = new Set(blocked.flatMap(b => b.sourcePaths || []));
 const group = opt('group'), category = opt('category'), limit = Number(opt('limit', '50'));
 // [카드 원화 보류 2026-12-22 오너] 카드배틀 원화(CardArt)는 새 계정에 지금 올리지 않는다(사냥·조업·농사·공방 구현 먼저). 나중에 --group CardArt 로 직접 지정할 때만 올린다.
 // 단, 기존 지식카드(docs/knowledge_card_reconciliation.tsv 의 card_id, 943장)의 도감 원화는 지금 올린다.
-const holdCardArt = group !== 'CardArt';
+// [UI·장면 원화 2026-12-23 Studio 복장 감사 run 51236383324: ui_facility_icons·event_chart_world 로드 실패]
+// 보류는 카드배틀 원화만(지역 카드·리더·인물·보스·월드·배틀). UI·이벤트 그림·메뉴·이야기·백과 그림은 바로 옮긴다.
+const BATTLE_ART = /^(af|eu|ea|lo|me|nw|sa|world|battle|boss|leader|figure)_/;
+const holdCardArt = !args.includes('--include-battle-art');
 const knowledgeIds = new Set((await fs.readFile(path.join(GAME, 'docs/knowledge_card_reconciliation.tsv'), 'utf8').catch(() => ''))
   .split('\n').slice(1).map(line => line.split('\t')[0]).filter(Boolean));
-const heldCard = r => holdCardArt && r.group === 'CardArt' && !knowledgeIds.has(r.key.slice('CardArt/'.length));
+const heldCard = r => holdCardArt && r.group === 'CardArt' && !knowledgeIds.has(r.key.slice('CardArt/'.length)) && BATTLE_ART.test(r.key.slice('CardArt/'.length));
 const rows = ledger.filter(r => !SKIP.has(r.key) && !heldCard(r) && !blockedIds.has(String(r.oldAssetId)) && !blockedPaths.has(r.source)
   && ['REUPLOAD', 'CHECK_RUNTIME', 'KEEP_PUBLIC'].includes(r.action) && (!group || r.group === group)
   && (!category || r.category === category) && !['DONE', 'GRANTED'].includes(state.assets[r.key]?.status)).slice(0, limit);
