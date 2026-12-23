@@ -506,8 +506,21 @@ function M.run(opts)
 		end
 		for _, g in groups do
 			if not g.caught then
-				g.pos += Vector3.new(math.cos(g.dir), 0, math.sin(g.dir)) * dt * 1.2
-				if g.pos.Magnitude > 70 or g.pos.Z > 0 then g.dir += math.pi end
+				-- [헤엄 2026-12-24 오너 "고기가 제자리"] 떼가 눈에 보이게 헤엄친다: 굽이치며 방향 바꾸고, 가끔 확 내달림.
+				-- 그물에 걸린 떼(target)는 멈춘다. 판정은 기존처럼 착수 지점 거리만 사용.
+				if g ~= target then
+					g.wander = (g.wander or 0) + dt
+					g.dir += math.sin(g.wander * 0.6 + g.i * 1.3) * 0.9 * dt
+					local dart = if math.sin(g.wander * 0.37 + g.i) > 0.92 then 2.6 else 1
+					local speed = (2.4 + g.size * 0.15) * dart
+					g.pos += Vector3.new(math.cos(g.dir), 0, math.sin(g.dir)) * dt * speed
+					if g.pos.Magnitude > 62 or g.pos.Z > -6 then
+						local home = Vector3.new(0, g.pos.Y, -34) - g.pos
+						local want = math.atan2(home.Z, home.X)
+						local diff = (want - g.dir + math.pi) % (2 * math.pi) - math.pi
+						g.dir += math.clamp(diff, -2.5 * dt, 2.5 * dt)
+					end
+				end
 				g.shadow.CFrame = CFrame.new(g.pos) * CFrame.Angles(0, g.dir, math.pi / 2)
 				-- Keep the collection position unchanged. Spread exact registered fish to read as a school.
 				local count = #g.fishVisuals
@@ -521,8 +534,13 @@ function M.run(opts)
 						local rise = if k==1 then math.max(0,math.sin(t*.85+g.i*1.9)-.85)*10 else 0
 						local surface = sea.Position.Y + sea.Size.Y/2
 						local y = surface + .15 + math.sin(a*2)*.1 + rise -- 등지느러미가 수면 위로 보이게
-						local cf = CFrame.new(g.pos.X+x,y,g.pos.Z+z)
-							* CFrame.Angles(0,math.atan2(cos*2.8,math.cos(a*2)*3.1)+math.sin(a*5)*.16,math.sin(a*4)*.08)
+						-- 떼 진행 방향으로 대형(앞뒤·좌우로 흩어짐)을 이루고 꼬리치며 헤엄.
+						local fwd = Vector3.new(math.cos(g.dir),0,math.sin(g.dir))
+						local side = Vector3.new(-fwd.Z,0,fwd.X)
+						local lane = ((k-1)%3-1)*1.6 + sin*.5
+						local back = -math.floor((k-1)/3)*1.9 + cos*.6
+						local p = Vector3.new(g.pos.X,y,g.pos.Z) + side*lane + fwd*back
+						local cf = CFrame.lookAt(p, p + fwd) * CFrame.Angles(0, math.sin(t*9 + k*1.3)*.22, math.sin(a*4)*.06)
 						Visual.place(v.model,v.offset,cf)
 					end
 				end
