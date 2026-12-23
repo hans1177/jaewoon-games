@@ -417199,6 +417199,42 @@
       "learningCandidate": true,
       "createdAt": "2026-12-23T12:09:25.550Z",
       "updatedAt": "2026-12-23T12:09:25.550Z"
+    },
+    {
+      "id": "sys-qa-source-sync-63a0e602530ce999dc8a1faa",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/robloxai_harvest.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:2d40bd5bd3a2d7c84484433aff4a28fb0c280b1f",
+        "qa-auto-source-head:4cabdc4c8d367aae3912a162598578dc46443fb9",
+        "qa-auto-source-blob:60c90bc638a45c50fd3b3cf577fa6a955c76e43c:tools/robloxai_harvest.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -418911,6 +418947,16 @@
       "runId": "51325554485",
       "head": "8c239646d5b772f6bc05935f6ead1e01549e02c4",
       "createdAt": "2026-12-23T11:52:56.000Z"
+    },
+    {
+      "runId": "51326955480",
+      "head": "cd9229181ea7babeccb9d5303da3cb9342739364",
+      "createdAt": "2026-12-23T12:00:36.000Z"
+    },
+    {
+      "runId": "51328050253",
+      "head": "4cabdc4c8d367aae3912a162598578dc46443fb9",
+      "createdAt": "2026-12-23T12:06:21.000Z"
     }
   ]
 }
