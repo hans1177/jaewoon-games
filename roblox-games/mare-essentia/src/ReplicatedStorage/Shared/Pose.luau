@@ -3489,6 +3489,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				ratio = math.min(target.Size.X * spec[3] / ext.X,
 					target.Size.Y * hairHeightAllowance / ext.Y,
 					target.Size.Z * spec[5] / ext.Z)
+				-- [숱 2026-12-24 오너 실게임: 주민·주인공 모두 대머리처럼 얇다] 두상에 딱 붙인 얇은 캡 → 10% 풍성하게.
+				ratio *= 1.10
 			end
 			if residentHeadFit and residentHeadFit.dimensions then
 				ratio = Pose.ResidentHeadwear.hatRatio(residentHeadFit, target.Size, ext)
