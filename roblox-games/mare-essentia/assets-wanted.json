@@ -2908,7 +2908,6 @@
      "People/hair_italy_female",
      "People/hair_italy_male",
      "People/hair_japan_female",
-     "People/hair_japan_male",
      "People/hair_korea_female",
      "People/hair_korea_male",
      "People/hair_malabar_female",
@@ -4043,13 +4042,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2585,
-    "STATIC_REFERENCE_FOUND": 957
+    "RESOLVE_DYNAMIC_SLOT": 2584,
+    "STATIC_REFERENCE_FOUND": 958
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2585,
+   "dynamicPrefixCandidateCount": 2584,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -4136,8 +4135,8 @@
      "unresolvedReferenceCount": 0
     },
     "People": {
-     "dynamicPrefixCandidateCount": 273,
-     "literalOrPlacementReferenceCount": 67,
+     "dynamicPrefixCandidateCount": 272,
+     "literalOrPlacementReferenceCount": 68,
      "unresolvedReferenceCount": 0
     },
     "Portraits": {
@@ -4161,7 +4160,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 957,
+   "literalOrPlacementReferenceCount": 958,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -6101,22 +6100,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "bfd169dd14fd494ae225b46786e6b3304dba535911ee9130394a172b27a6a22c",
+       "sha256": "ee3188b9864148c261e6bd182d078331fbe6bbfb094090bc2bf3c78e60e4ccc0",
        "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "262e95be8d2cc2065284e02400e5e19de74dac9fad20b9e0367a4134c65127a1",
+       "sha256": "2fac4f0f3f32caceeaffa6587f4a63a2ac6d83da8b5a81ef1764e186ea36f126",
        "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "9dca525abb1cf9bc05e379edbb0b667444e8b22800122ba94d3e6804f7c5231e",
+       "sha256": "f171e486d60f866b1fd0474f4c63577fb9d7a4f27d7fe62281fbb0780c284d78",
        "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51398325899",
+     "runId": "51402818222",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6127,7 +6126,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51398325899",
+     "runId": "51402818222",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6135,26 +6134,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "553ffe853c5ae12ef503979307d3d5caad2d55d9",
+     "sourceRevision": "7a58d3f62e1d34eb14a74430bec6795e892fac60",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "88a467274b0f3c0d537c6e9a21c765dce77b39db23712fdb4556cc49c58e1581",
+      "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "ee3188b9864148c261e6bd182d078331fbe6bbfb094090bc2bf3c78e60e4ccc0",
-       "2fac4f0f3f32caceeaffa6587f4a63a2ac6d83da8b5a81ef1764e186ea36f126",
-       "f171e486d60f866b1fd0474f4c63577fb9d7a4f27d7fe62281fbb0780c284d78"
+       "0643c0710344ac23c5ed7991f014204d2af45e80be3068d4b54bdc83afe420de",
+       "fe6e8fb84bd2d05f98e4f24085ad8d51757033dd694cee663f02fcea80620398",
+       "2ff77483d3b6164254d09db57822554e72612acaa7e9729c7654e8b3a1e77944"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "ee3188b9864148c261e6bd182d078331fbe6bbfb094090bc2bf3c78e60e4ccc0",
-      "2fac4f0f3f32caceeaffa6587f4a63a2ac6d83da8b5a81ef1764e186ea36f126",
-      "f171e486d60f866b1fd0474f4c63577fb9d7a4f27d7fe62281fbb0780c284d78"
+      "0643c0710344ac23c5ed7991f014204d2af45e80be3068d4b54bdc83afe420de",
+      "fe6e8fb84bd2d05f98e4f24085ad8d51757033dd694cee663f02fcea80620398",
+      "2ff77483d3b6164254d09db57822554e72612acaa7e9729c7654e8b3a1e77944"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6172,18 +6171,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "ee3188b9864148c261e6bd182d078331fbe6bbfb094090bc2bf3c78e60e4ccc0",
-       "bytes": 285089
+       "sha256": "0643c0710344ac23c5ed7991f014204d2af45e80be3068d4b54bdc83afe420de",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "2fac4f0f3f32caceeaffa6587f4a63a2ac6d83da8b5a81ef1764e186ea36f126",
-       "bytes": 274869
+       "sha256": "fe6e8fb84bd2d05f98e4f24085ad8d51757033dd694cee663f02fcea80620398",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "f171e486d60f866b1fd0474f4c63577fb9d7a4f27d7fe62281fbb0780c284d78",
-       "bytes": 277192
+       "sha256": "2ff77483d3b6164254d09db57822554e72612acaa7e9729c7654e8b3a1e77944",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -125316,26 +125315,10 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "51395762527",
-   "sourceRevision": "1681909dac9017f0639897345cb70d0693451d1c",
-   "missingLandmarkKeys": [
-    "Town/calicut_landmark_base"
-   ],
-   "missingAssetKeys": [
-    "Town/calicut_bld_bakery",
-    "Town/calicut_bld_dock_shed",
-    "Town/calicut_bld_lighthouse",
-    "Town/calicut_bld_market_stalls",
-    "Town/calicut_bld_school",
-    "Town/calicut_bld_temple",
-    "Town/calicut_bld_warehouse",
-    "Town/calicut_house_1",
-    "Town/calicut_house_2",
-    "Town/calicut_landmark_base",
-    "Town/calicut_workshop_cotton",
-    "Town/calicut_workshop_pepper",
-    "Town/havana_bld_lighthouse"
-   ],
+   "runId": "51407248692",
+   "sourceRevision": "02a22835184f01bf72f5d8235d39c662b93e2282",
+   "missingLandmarkKeys": [],
+   "missingAssetKeys": [],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
   },
@@ -131911,44 +131894,28 @@
    "knownSourceHashes": 2708
   },
   "sceneDatasetSources": {
-   "stone_house_1": "NO_CC0_DATASET_MATCH",
-   "brick_house_1": "NO_CC0_DATASET_MATCH",
-   "med_house_1": "NO_CC0_DATASET_MATCH"
+   "italy_house_1": "NO_CC0_DATASET_MATCH",
+   "france_house_1": "NO_CC0_DATASET_MATCH",
+   "hanse_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "51402818222",
+   "runId": "51408493759",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "51395762527",
-    "sourceRevision": "1681909dac9017f0639897345cb70d0693451d1c",
-    "missingLandmarkKeys": [
-     "Town/calicut_landmark_base"
-    ],
-    "missingAssetKeys": [
-     "Town/calicut_bld_bakery",
-     "Town/calicut_bld_dock_shed",
-     "Town/calicut_bld_lighthouse",
-     "Town/calicut_bld_market_stalls",
-     "Town/calicut_bld_school",
-     "Town/calicut_bld_temple",
-     "Town/calicut_bld_warehouse",
-     "Town/calicut_house_1",
-     "Town/calicut_house_2",
-     "Town/calicut_landmark_base",
-     "Town/calicut_workshop_cotton",
-     "Town/calicut_workshop_pepper",
-     "Town/havana_bld_lighthouse"
-    ],
+    "runId": "51407248692",
+    "sourceRevision": "02a22835184f01bf72f5d8235d39c662b93e2282",
+    "missingLandmarkKeys": [],
+    "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "stone_house_1": "NO_CC0_DATASET_MATCH",
-    "brick_house_1": "NO_CC0_DATASET_MATCH",
-    "med_house_1": "NO_CC0_DATASET_MATCH"
+    "italy_house_1": "NO_CC0_DATASET_MATCH",
+    "france_house_1": "NO_CC0_DATASET_MATCH",
+    "hanse_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
