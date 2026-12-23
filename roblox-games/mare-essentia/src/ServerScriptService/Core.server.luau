@@ -481,6 +481,20 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	-- The owning client can diagnose its own authoritative selection before any garment arrives.
 	character:SetAttribute("CaptainDesiredPortrait", if type(portrait) == "string" then portrait else nil)
 	character:SetAttribute("CaptainLoadedPortrait", if state and state.nationId == "japan" then session.loadedPortraitKey else nil)
+	-- [임시 복장 2026-12-23 Studio 복장 감사 run 51236383324: 초상화를 고르기 전 조선·영국 선장이 옷·모자·신발 없이 맨몸]
+	-- 초상화를 아직 안 골랐으면 나라·성별 기본 초상화의 복장을 화면에만 입힌다(저장값은 바꾸지 않음). 고르면 그 초상화로 바뀐다.
+	if (type(portrait) ~= "string" or portrait == "") and state and CAPTAIN_WEARABLE_NATIONS[state.nationId] then
+		local nid = state.nationId
+		local female = state.captain and state.captain.gender == "female"
+		local oddFemale = nid == "japan" or nid == "venice" or nid == "malabar" or nid == "china"
+		local index = if female then "01" elseif oddFemale then "02" else "04"
+		if type(D.AssetIds["Portraits/hero_" .. nid .. "_v2_" .. index]) == "number" then
+			portrait = "hv2:" .. nid .. ":" .. index
+			character:SetAttribute("CaptainProvisionalPortrait", portrait)
+		end
+	else
+		character:SetAttribute("CaptainProvisionalPortrait", nil)
+	end
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
 		-- No portrait chosen yet: still give the bare body skin so it is never the rig's plain gray.
