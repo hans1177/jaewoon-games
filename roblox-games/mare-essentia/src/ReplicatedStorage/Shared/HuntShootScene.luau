@@ -259,10 +259,21 @@ function M.run(opts)
 	local dodgeUntil, dodgeDir = 0, 1
 	-- [손맛] 화면 흔들림·조준 확대 반동. 시스템 '모션 줄이기'면 끈다.
 	local shakeT, shakeMag, fovKick = 0, 0, 0
-	local okMotion, reducedMotion = pcall(function() return game:GetService("GuiService").ReducedMotionEnabled end)
+	local guiService = game:GetService("GuiService")
+	local reducedMotion = true
+	local visualRng = Random.new()
+	local function refreshMotion()
+		local ok, value = pcall(function() return guiService.ReducedMotionEnabled end)
+		reducedMotion = not ok or value == true
+		if reducedMotion then shakeT, shakeMag, fovKick = 0, 0, 0 end
+	end
+	refreshMotion()
 	local function shake(mag, dur)
-		if okMotion and reducedMotion then return end
+		if reducedMotion then return end
 		shakeMag, shakeT = math.max(shakeMag, mag), math.max(shakeT, dur)
+	end
+	local function kick(amount)
+		if not reducedMotion then fovKick = amount end
 	end
 	local reloadAt = 0
 	local hp = 3
@@ -271,6 +282,10 @@ function M.run(opts)
 	local finished = false
 	local swayT = 0
 	local conns = {}
+	local okMotionSignal, motionConnection = pcall(function()
+		return guiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(refreshMotion)
+	end)
+	if okMotionSignal and motionConnection then table.insert(conns, motionConnection) end
 
 	local function say(t, color)
 		toast.Text = t
@@ -365,7 +380,7 @@ function M.run(opts)
 		local ok, cfb, size = pcall(function() local c, s = target.model:GetBoundingBox() return c, s end)
 		local head = ok and hit.Position.Y > cfb.Position.Y + size.Y * 0.2
 		target.hp -= if head then 99 else 1
-		shake(if head then 0.35 else 0.18, if head then 0.3 else 0.15); fovKick = if head then 6 else 3 -- 명중 반동
+		shake(if head then 0.35 else 0.18, if head then 0.3 else 0.15); kick(if head then 6 else 3) -- 명중 반동
 		if Sfx then Sfx.play("sfx_hit", 0.6) end
 		if target.hp <= 0 then
 			target.dead = true
@@ -409,7 +424,7 @@ function M.run(opts)
 		if shakeT > 0 then
 			shakeT = math.max(0, shakeT - dt)
 			local k = shakeMag * math.min(1, shakeT / 0.25)
-			eye += Vector3.new((math.random() - 0.5) * k, (math.random() - 0.5) * k, (math.random() - 0.5) * k)
+			eye += Vector3.new(visualRng:NextNumber(-0.5, 0.5) * k, visualRng:NextNumber(-0.5, 0.5) * k, visualRng:NextNumber(-0.5, 0.5) * k)
 			if shakeT <= 0 then shakeMag = 0 end
 		end
 		fovKick = math.max(0, fovKick - dt * 40)
@@ -467,7 +482,7 @@ function M.run(opts)
 						place(an, math.abs(math.sin(swayT * 14)) * 0.35)
 						if os.clock() < dodgeUntil then
 							say("피했다!", Color3.fromRGB(180, 255, 180))
-							fovKick = 8 -- 아슬아슬한 회피: 시야가 넓어지는 순간
+							kick(8) -- 아슬아슬한 회피: 시야가 넓어지는 순간
 						else
 							hp -= 1
 							hpL.Text = string.rep("❤", hp) .. string.rep("♡", 3 - hp)
