@@ -71,6 +71,10 @@ jobs:
           NVIDIA_FREE_TIER_VERIFIED: ${{ vars.NVIDIA_FREE_TIER_VERIFIED || 'NO' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_FREE_TIER_VERIFIED: ${{ vars.GROQ_FREE_TIER_VERIFIED || 'NO' }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          CEREBRAS_FREE_TIER_VERIFIED: ${{ vars.CEREBRAS_FREE_TIER_VERIFIED || 'NO' }}
         run: set -o pipefail; node tools/free_ai_wiki_draft.mjs --count "${{ inputs.count || '8' }}" --budget-min 18 --shard ${{ matrix.shard }} --shards 4 --emit "$RUNNER_TEMP/wiki-shard.lua" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Draft resident speech with free AI (1517 nation lines)
         env:
@@ -83,6 +87,10 @@ jobs:
           NVIDIA_FREE_TIER_VERIFIED: ${{ vars.NVIDIA_FREE_TIER_VERIFIED || 'NO' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_FREE_TIER_VERIFIED: ${{ vars.GROQ_FREE_TIER_VERIFIED || 'NO' }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          CEREBRAS_FREE_TIER_VERIFIED: ${{ vars.CEREBRAS_FREE_TIER_VERIFIED || 'NO' }}
         run: set -o pipefail; node tools/free_ai_speech.mjs --count 34 --budget-min 12 --shard ${{ matrix.shard }} --shards 4 --emit "$RUNNER_TEMP/speech-shard.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
@@ -144,6 +152,8 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
+          # 앱 토큰 직후 간헐 403(Resource not accessible by integration) 대비: 같은 호출을 3번까지 다시 시도한다.
+          gh(){ local i out; for i in 1 2 3; do if out=$(command gh "$@"); then printf '%s\n' "$out"; return 0; fi; echo "GH_RETRY $i $*" >&2; sleep 12; done; return 1; }
           files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau roblox-games/mare-essentia/docs/free-ai/resident-speech.json)
           if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "FREE_AI_WIKI_NO_CHANGE"; exit 0; fi
           head=$(git rev-parse HEAD)
