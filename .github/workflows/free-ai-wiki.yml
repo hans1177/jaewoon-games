@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  actions: write
 concurrency:
   group: free-ai-wiki
   cancel-in-progress: false
@@ -155,7 +156,7 @@ jobs:
           # 앱 토큰 직후 간헐 403(Resource not accessible by integration) 대비: 같은 호출을 3번까지 다시 시도한다.
           gh(){ local i out; for i in 1 2 3; do if out=$(command gh "$@"); then printf '%s\n' "$out"; return 0; fi; echo "GH_RETRY $i $*" >&2; sleep 12; done; return 1; }
           files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau roblox-games/mare-essentia/docs/free-ai/resident-speech.json)
-          if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "FREE_AI_WIKI_NO_CHANGE"; exit 0; fi
+          if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "FREE_AI_WIKI_NO_CHANGE"; touch "$RUNNER_TEMP/no_change"; exit 0; fi
           head=$(git rev-parse HEAD)
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
           python3 -c 'import json,sys; json.dump({"base_tree":sys.argv[1],"tree":[{"path":f,"mode":"100644","type":"blob","content":open(f,encoding="utf-8").read()} for f in sys.argv[3:]]},open(sys.argv[2],"w"))' "$tree" "$RUNNER_TEMP/tree.json" "${files[@]}"
@@ -166,3 +167,12 @@ jobs:
           h(){ sha256sum "company-learning/$1.json" | cut -c1-12; }
           printf '## 요약\n무료 AI 초안: 백과 해설(wiki-todo 아래쪽부터) + 1517 나라별 주민 말풍선 대사. 사실·고증 검수는 ChatGPT(#20742).\n\n- main: %s\n- platform-release-roadmap: %s\n- company-log-map: %s\n- company-architecture-map: %s\n- security-immune-system: %s\n\nfinalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 형식 사전검사(tools/free_ai_wiki_draft.mjs) + 빠른 검사 knowledge_wiki_gpt.test.luau\n\n## 미검증\n- 사실 정확성(ChatGPT 검수 대기)\n' "$head" "$(h platform-release-roadmap)" "$(h company-log-map)" "$(h company-architecture-map)" "$(h security-immune-system)" > "$RUNNER_TEMP/body.md"
           gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="무료 AI 초안: 백과·주민 대사 (run ${GITHUB_RUN_ID})" -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/body.md" --jq .html_url
+      - name: Chain next run (schedule is not firing on this repo)
+        # 예약(cron)이 이 저장소에서 실제로 돌지 않아(04:34 이후 수동 실행만 확인) 끝나면 다음 회차를 바로 건다.
+        # 공개 저장소라 기본 실행기 사용료 없음. 무료 제공자만 사용. 새 초안이 하나도 없으면 연쇄를 멈춘다.
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f "$RUNNER_TEMP/no_change" ]; then echo "FREE_AI_CHAIN=STOP_NO_CHANGE"; exit 0; fi
+          gh workflow run free-ai-wiki.yml --repo "$GITHUB_REPOSITORY" --ref main && echo "FREE_AI_CHAIN=NEXT_REQUESTED"
