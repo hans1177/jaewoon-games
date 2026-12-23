@@ -19710,6 +19710,17 @@ do
 			-- 빚 30일 튜토리얼: 아직 안 한 핵심 활동을 하나씩 안내 (끝내면 작은 보상)
 			for idx, st in dr.stages or {} do
 				if not st.done then
+					-- 고향 요리 단계: 시작 항구 주점의 조리법 의뢰로 바로 잇는다
+					if st.id == "make" or st.id == "gather" then
+						local qid = "q_tavern_" .. tostring(dr.creditorPort) .. "_recipe"
+						for _, list in { active, (view.quests and view.quests.available) or {} } do
+							for _, q in list do
+								if q.id == qid and (st.id == "make" or (q.progress or 0) >= (q.amount or 1)) then
+									return journalStep(q, false, st.why)
+								end
+							end
+						end
+					end
 					return { text = string.format("빚 튜토리얼 %d/%d · %s", idx, #dr.stages, st.text),
 						why = st.why .. string.format(" (작은 승리 보상 금화 %d)", st.reward or 0), tab = st.tab,
 						progress = string.format("금화 %d/%d · 남은 날 %d일", coins, debt, math.max(0, dr.daysLeft or 0)) }

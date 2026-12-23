@@ -20,6 +20,15 @@ local regional = table.freeze({
 	istanbul=lesson("istanbul","사프란 쌀밥","saffron","rice"),
 	busan=lesson("busan","생선 쌀죽","rice","fish"),
 	nagasaki=lesson("nagasaki","소금 생선 주먹밥","rice","fish","salt"),
+	-- [빚 튜토리얼 고향 요리] 나머지 나라 시작 항구
+	rouen=lesson("rouen","포도주 생선 냄비","wine","fish","salt"),
+	copenhagen=lesson("copenhagen","맥주 절인 생선","fish","beer","salt"),
+	gothenburg=lesson("gothenburg","소금 설탕 절인 생선","fish","salt","sugar"),
+	zanzibar=lesson("zanzibar","정향 생선 쌀밥","cloves","fish","rice"),
+	calicut=lesson("calicut","후추 생선 커리","pepper","fish","rice"),
+	veracruz=lesson("veracruz","카카오 옥수수 떡","maize","cocoa"),
+	canton=lesson("canton","찻잎 생선 찜","tea","fish","rice"),
+	seville=lesson("seville","올리브 포도주 생선","olive_oil","wine","fish"),
 })
 function M.recipeForPort(portId) return regional[portId] end
 local actions = { TavernCook=true, TavernServeGuest=true, TavernOpenKitchen=true, TavernServeOrder=true, TavernCollect=true }
