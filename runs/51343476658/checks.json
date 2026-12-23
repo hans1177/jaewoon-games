@@ -1,29 +1,29 @@
 {
-  "runId": "51333304163",
+  "runId": "51343476658",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-01.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "e37d3d681d39d4c2982d68cbd027a302406305f3",
-  "result": "FAIL",
+  "sourceRevision": "a01db044ae2d4295adaecb5e45cab3437434e49d",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51333304163",
+    "name": "studio-frames-51343476658",
     "retentionDays": 1,
-    "runId": "51333304163"
+    "runId": "51343476658"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "ed3d1168a6f1eb4985c5e26f2e4dae208923f7c6",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainShaAtArchive": "8b2a3f6a1331c84cb29c6ac84d940f78d3273def",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 33,
-    "completedSteps": 33,
+    "plannedSteps": 26,
+    "completedSteps": 26,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 5,
+    "capturedFrames": 5,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,17 +32,11 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      }
-    ],
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "e37d3d681d39d4c2982d68cbd027a302406305f3",
+    "sourceRevision": "a01db044ae2d4295adaecb5e45cab3437434e49d",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -405,8 +399,8 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_sea_bream",
       "status": "PASS",
       "screenshots": []
     },
@@ -426,42 +420,44 @@
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 8,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 9,
+      "step": 5,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_sea_bream",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_sea_bream-0.jpg"
+      ]
+    },
+    {
+      "step": 6,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_sea_bass",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -469,38 +465,36 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "fish-deck-1",
+      "name": "wanted_Animals_zoo_sea_bass",
       "status": "PASS",
       "screenshots": [
-        "fish-deck-1-0.jpg"
+        "wanted_Animals_zoo_sea_bass-0.jpg"
       ]
     },
     {
       "step": 11,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_yellow_croaker",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 12,
+      "step": 13,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 13,
-      "type": "capture",
-      "name": "fish-deck-2",
-      "status": "PASS",
-      "screenshots": [
-        "fish-deck-2-0.jpg"
-      ]
-    },
-    {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -508,31 +502,29 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "fish-catch-1",
+      "name": "wanted_Animals_zoo_yellow_croaker",
       "status": "PASS",
       "screenshots": [
-        "fish-catch-1-0.jpg"
+        "wanted_Animals_zoo_yellow_croaker-0.jpg"
       ]
     },
     {
       "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_am_anaconda",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 17,
-      "type": "capture",
-      "name": "fish-catch-2",
-      "status": "PASS",
-      "screenshots": [
-        "fish-catch-2-0.jpg"
-      ]
-    },
-    {
       "step": 18,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -546,35 +538,37 @@
     },
     {
       "step": 20,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "wanted_Animals_am_anaconda",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "wanted_Animals_am_anaconda-0.jpg"
+      ]
     },
     {
       "step": 21,
-      "type": "wait",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_am_cod_grand",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -582,205 +576,108 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "hunt-shoot-1",
+      "name": "wanted_Animals_am_cod_grand",
       "status": "PASS",
       "screenshots": [
-        "hunt-shoot-1-0.jpg"
+        "wanted_Animals_am_cod_grand-0.jpg"
       ]
-    },
-    {
-      "step": 26,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "capture",
-      "name": "hunt-shoot-2",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-shoot-2-0.jpg"
-      ]
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "fish-catch-1-0.jpg",
-      "sha256": "ec4f6196d6c88db8291ccbcf8a497da67179c2e58e8238e4c4044d361b9bea98",
+      "name": "wanted_Animals_am_anaconda-0.jpg",
+      "sha256": "c7dd6da2e125099a2bcb4ec7fc35d673a47cbfd47cf19bdecee9613ba988181d",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51343476658"
     },
     {
-      "name": "fish-catch-2-0.jpg",
-      "sha256": "1ccfef22cd298ac178af79623e5d423e29ebbdbba9e87e35c979cc9ba76509c8",
+      "name": "wanted_Animals_am_cod_grand-0.jpg",
+      "sha256": "d9678f68e777745a0fd475336af5d1b577cb42dadd800b227abc237639b453ef",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51343476658"
     },
     {
-      "name": "fish-deck-1-0.jpg",
-      "sha256": "472bd472ae413fbf070c1215d438d4d2e22f38567de46bef017857fd97652359",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Animals_zoo_sea_bass-0.jpg",
+      "sha256": "d901bf06838bc1bfe3c3f9f0a4b9c414b83f779b17f2088a90e0dbaa8fd83d76",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51328803387",
-        "name": "fish-deck-1-0.jpg",
-        "sha256": "eb0e719d2f41c67c89b14d154abdf1d7480fc6a43cd55d93185ead9eb66baf6e",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51328803387"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51343476658"
     },
     {
-      "name": "fish-deck-2-0.jpg",
-      "sha256": "ab5f4f00e22a4240d7890a0f4e861d9b3e96d2d514709e9dda6f0eca9067b81d",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Animals_zoo_sea_bream-0.jpg",
+      "sha256": "3bfacd9b1b0fb40780c9d35433b3b1f3f7914d97669207f012ae1951983d9285",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51328803387",
-        "name": "fish-deck-2-0.jpg",
-        "sha256": "0b5bcdaca64ea8f29487ffd81220df433a028d39d0bf213a06370fb445aded47",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51328803387"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51343476658"
     },
     {
-      "name": "hunt-shoot-1-0.jpg",
-      "sha256": "2bcba24fe594920a02a11845fee670df0282669f78b496e4c1b39d87e2592a42",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Animals_zoo_yellow_croaker-0.jpg",
+      "sha256": "f901a79252fb2e57934e51c25fd45832977bf9bbd47b75ed418b32185104e3e4",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51328803387",
-        "name": "hunt-shoot-1-0.jpg",
-        "sha256": "ef1b61d9cac4285d1746a47e279beef1bd05fcc2c4706010f0893d9791d8e1de",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51328803387"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
-    },
-    {
-      "name": "hunt-shoot-2-0.jpg",
-      "sha256": "eeff116f9ff8b0006a55a79140ad493b8bded0bf746effff5e8f122d0b0306a1",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51328803387",
-        "name": "hunt-shoot-2-0.jpg",
-        "sha256": "db8cc724caff5b866c14cece82a7df26128b4e50cc4c4531a8f5403298f468f5",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51328803387"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51333304163"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51343476658"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 5,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 5,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "fish-catch-1-0.jpg",
-        "bytes": 175500,
+        "name": "wanted_Animals_am_anaconda-0.jpg",
+        "bytes": 129377,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-catch-2-0.jpg",
-        "bytes": 144306,
+        "name": "wanted_Animals_am_cod_grand-0.jpg",
+        "bytes": 117890,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-deck-1-0.jpg",
-        "bytes": 138398,
+        "name": "wanted_Animals_zoo_sea_bass-0.jpg",
+        "bytes": 119602,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-deck-2-0.jpg",
-        "bytes": 145402,
+        "name": "wanted_Animals_zoo_sea_bream-0.jpg",
+        "bytes": 132975,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "hunt-shoot-1-0.jpg",
-        "bytes": 266340,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-shoot-2-0.jpg",
-        "bytes": 229517,
+        "name": "wanted_Animals_zoo_yellow_croaker-0.jpg",
+        "bytes": 117581,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -789,5 +686,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51328803387"
+  "previousRunId": null
 }
