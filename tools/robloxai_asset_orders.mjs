@@ -6,6 +6,7 @@
 //   node tools/robloxai_wardrobe_orders.mjs            # 주문서 + 스크립트 생성
 import fs from 'node:fs';
 import path from 'node:path';
+import { officialTail } from './robloxai_order_rules.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const GAME = path.join(ROOT, 'roblox-games/mare-essentia');
@@ -66,8 +67,10 @@ function promptFor(key, kind, stats) {
   const size = stats ? `, about ${stats.size.map(v => v.toFixed(2)).join(' x ')} units` : '';
   const budget = stats?.tris ? `, under ${Math.max(800, Math.round(stats.tris * 1.2 / 100) * 100)} triangles` : '';
   const regional = KOREA_1517[key];
-  return regional ? `${regional}, ${slot}${size}${budget}, game-ready, realistic proportions`
+  const base = regional ? `${regional}, ${slot}${size}${budget}, game-ready, realistic proportions`
     : `${culture} ${desc}, Age of Sail era (1500-1700), ${slot}${size}${budget}, game-ready, realistic proportions`;
+  // [공식 규칙] docs/ROBLOX_AI_USAGE.md — Auto Setup 입력 규격·크기·삼각형 상한 자동 부착
+  return `${base}, ${officialTail(kind, base, null, stats?.tris || null)}`;
 }
 
 // [모든 3D 자산 2026-12-23 오너 "교역품 무기 등 기존 모든 3D 자산"] 원화(2D 그림: CardArt·Portraits·Menu·Goods 아이콘·Materials)는 제외.
