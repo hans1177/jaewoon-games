@@ -2,127 +2,6 @@
  "game": "mare-essentia",
  "wanted": [
   {
-   "id": "fish-zoo_sea_bream",
-   "kind": "Animals",
-   "purpose": "조업 자동 배치 · zoo_sea_bream 도미(참돔류) — 지중해·열대 어장 조업 연출 · 실물 물고기 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_sea_bream.glb",
-   "rule": "이름 그대로 등록하면 조업 장면이 자동 사용. 다른 어종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_sea_bass",
-   "kind": "Animals",
-   "purpose": "조업 자동 배치 · zoo_sea_bass 농어 — 인도양 어장 조업 연출 · 실물 물고기 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_sea_bass.glb",
-   "rule": "이름 그대로 등록하면 조업 장면이 자동 사용. 다른 어종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_yellow_croaker",
-   "kind": "Animals",
-   "purpose": "조업 자동 배치 · zoo_yellow_croaker 조기(참조기) — 동아시아 연안 조업 연출 · 실물 물고기 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_yellow_croaker.glb",
-   "rule": "이름 그대로 등록하면 조업 장면이 자동 사용. 다른 어종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_sardine",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_sardine 정어리 — 지중해·연안 어장 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_sardine.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_anchovy",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_anchovy 멸치 — 지중해·동아시아 연안 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_anchovy.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_skipjack",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_skipjack 가다랑어 — 동아시아·열대 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_skipjack.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_eel",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_eel 뱀장어 — 하구·연안 조업, 요리 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_eel.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_carp",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_carp 잉어 — 내륙 양어·요리 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_carp.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "insect-zoo_honeybee",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_honeybee 꿀벌 — 과수원 양봉(꿀·밀랍) → 요리·양초 공방 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_honeybee.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "insect-zoo_silkworm",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_silkworm 누에 — 뽕나무 양잠(비단) → 직조 공방 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_silkworm.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "insect-zoo_cochineal",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_cochineal 연지벌레 — 선인장 붉은 염료 → 염색 공방 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_cochineal.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
    "id": "hero-portraits-real",
    "kind": "Portraits",
    "purpose": "시작 주인공 9명 실존 인물 초상화",
@@ -2854,8 +2733,6 @@
      "People/captain_source_itembox_admiral_dress",
      "People/captain_source_itembox_explorer_cloak",
      "People/captain_source_itembox_harbor_evening",
-     "People/captain_source_joseon_f",
-     "People/captain_source_joseon_m",
      "People/captain_source_malabar",
      "People/captain_source_ming_f",
      "People/captain_source_ming_m",
@@ -2904,10 +2781,8 @@
      "People/hair_china_male",
      "People/hair_colonial_female",
      "People/hair_colonial_male",
-     "People/hair_desert_female",
      "People/hair_desert_male",
      "People/hair_france_female",
-     "People/hair_france_male",
      "People/hair_hanse_female",
      "People/hair_hanse_male",
      "People/hair_iberia_female",
@@ -4034,13 +3909,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2576,
-    "STATIC_REFERENCE_FOUND": 950
+    "RESOLVE_DYNAMIC_SLOT": 2572,
+    "STATIC_REFERENCE_FOUND": 954
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2576,
+   "dynamicPrefixCandidateCount": 2572,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -4061,6 +3936,7 @@
     "People/captain_source_",
     "People/captain_source_captain_",
     "People/captain_source_edo_",
+    "People/captain_source_joseon_",
     "Portraits/",
     "Portraits/companions_",
     "Portraits/hero_",
@@ -4125,8 +4001,8 @@
      "unresolvedReferenceCount": 0
     },
     "People": {
-     "dynamicPrefixCandidateCount": 280,
-     "literalOrPlacementReferenceCount": 60,
+     "dynamicPrefixCandidateCount": 276,
+     "literalOrPlacementReferenceCount": 64,
      "unresolvedReferenceCount": 0
     },
     "Portraits": {
@@ -4150,7 +4026,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 950,
+   "literalOrPlacementReferenceCount": 954,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -4377,12 +4253,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33249",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33256",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33013",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33020",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -4397,7 +4273,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:32886",
+    "staticReference": "src/StarterPlayer/Game.client.luau:32893",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -4567,12 +4443,12 @@
    },
    "sfx_deck_step": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:394",
+    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:396",
     "explicitDemand": true
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29177",
+    "staticReference": "src/StarterPlayer/Game.client.luau:29184",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -4642,7 +4518,7 @@
    },
    "sfx_naval_hull_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:454",
+    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:456",
     "explicitDemand": false
    },
    "sfx_naval_ram": {
@@ -4727,7 +4603,7 @@
    },
    "sfx_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33413",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33420",
     "explicitDemand": false
    },
    "sfx_story_library": {
@@ -4752,7 +4628,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33229",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33236",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -6124,26 +6000,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "4714fe5f27e1a918646b0e97e29bd37d225c0121",
+     "sourceRevision": "8b8d56c0af5d6f4fecc7f972a060316b2707c85b",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
+      "inputSha256": "88a467274b0f3c0d537c6e9a21c765dce77b39db23712fdb4556cc49c58e1581",
       "frameSha256": [
-       "7a4f8b75cabff12c158b88faaf3fa43cfe8846fe9aebce987ca886921a99bd1e",
-       "97a6a20fb63f8f5030c46d9bfbe3a4c3c4acc9aab93bceebbe2bd182744b952e",
-       "2cf0696b6a21d01c11fb77af217bb50c68f21cb139b811e33936c56d0ad941f2"
+       "c1c9ec6867d537a8f20b0bfe2c27b4a6cfb35d7d37bcf40d3869de31ca71051f",
+       "fc1ef7e8f51671c73c7721038aa2f022345e272d619386dd5ace6b39b2ef8bbd",
+       "68a12c573540f5de6352be513be1dee6371ab3650224638f52162c28b3c2d7e0"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "7a4f8b75cabff12c158b88faaf3fa43cfe8846fe9aebce987ca886921a99bd1e",
-      "97a6a20fb63f8f5030c46d9bfbe3a4c3c4acc9aab93bceebbe2bd182744b952e",
-      "2cf0696b6a21d01c11fb77af217bb50c68f21cb139b811e33936c56d0ad941f2"
+      "c1c9ec6867d537a8f20b0bfe2c27b4a6cfb35d7d37bcf40d3869de31ca71051f",
+      "fc1ef7e8f51671c73c7721038aa2f022345e272d619386dd5ace6b39b2ef8bbd",
+      "68a12c573540f5de6352be513be1dee6371ab3650224638f52162c28b3c2d7e0"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -6152,7 +6028,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "triangles": 494,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "c1c9ec6867d537a8f20b0bfe2c27b4a6cfb35d7d37bcf40d3869de31ca71051f",
+       "bytes": 285089
+      },
+      {
+       "name": "rear.png",
+       "sha256": "fc1ef7e8f51671c73c7721038aa2f022345e272d619386dd5ace6b39b2ef8bbd",
+       "bytes": 274869
+      },
+      {
+       "name": "side.png",
+       "sha256": "68a12c573540f5de6352be513be1dee6371ab3650224638f52162c28b3c2d7e0",
+       "bytes": 277192
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
+    }
    },
    {
     "name": "zoo_puffin",
@@ -125268,8 +125181,8 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "51321798662",
-   "sourceRevision": "e349906b5d8ebad9dae96e7623e89fa99c0be3f1",
+   "runId": "51341785801",
+   "sourceRevision": "06995f9984e658f02e4afe05af668d088b5c80ea",
    "missingLandmarkKeys": [],
    "missingAssetKeys": [],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
@@ -131608,11 +131521,11 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "51335271421",
+   "runId": "51348898127",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
-    "runId": "51321798662",
-    "sourceRevision": "e349906b5d8ebad9dae96e7623e89fa99c0be3f1",
+    "runId": "51341785801",
+    "sourceRevision": "06995f9984e658f02e4afe05af668d088b5c80ea",
     "missingLandmarkKeys": [],
     "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
@@ -131624,14 +131537,21 @@
    "scenePublisherRoleCandidates": 0,
    "downloadAttempts": 0,
    "newOriginalCount": 0,
-   "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED",
+   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 0,
+   "renderedCount": 1,
    "renderFailures": [],
    "deferredTextureOriginals": [],
    "registrationApproved": false,
-   "nativeRuntimeVerified": false
+   "nativeRuntimeVerified": false,
+   "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
+   "visualObservationCount": 1,
+   "sceneVisualObservationCount": 0,
+   "visionRoute": "LOCAL",
+   "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
+   "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
