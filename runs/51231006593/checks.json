@@ -1,24 +1,24 @@
 {
-  "runId": "51225989678",
+  "runId": "51231006593",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-r15-diag.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-09.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "aa051cf6e2456464d16526b840215d4862008573",
+  "sourceRevision": "716f2efcbb034a911cf467bbe91d3603824e930c",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51225989678",
+    "name": "studio-frames-51231006593",
     "retentionDays": 1,
-    "runId": "51225989678"
+    "runId": "51231006593"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "62fdb3eceeb5b97dcf7410d2a026951daa5c62ad",
+  "mainShaAtArchive": "7f5c46133f3c12420115f31d3f8e42376ec8a154",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
-    "plannedSteps": 2,
-    "completedSteps": 2,
+    "plannedSteps": 13,
+    "completedSteps": 13,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "aa051cf6e2456464d16526b840215d4862008573",
+    "sourceRevision": "716f2efcbb034a911cf467bbe91d3603824e930c",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,7 +399,84 @@
     },
     {
       "step": 1,
-      "type": "luau",
+      "type": "mcp_tool",
+      "name": "motion_plow_push",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 2,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "mcp_tool",
+      "name": "motion_pick_fruit",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "mcp_tool",
+      "name": "motion_prune_branch",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "mcp_tool",
+      "name": "motion_grape_stomp",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "mcp_tool",
+      "name": "motion_shear_sheep",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "motion_feed_scatter",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
