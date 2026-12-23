@@ -1,24 +1,24 @@
 {
-  "runId": "51248823139",
+  "runId": "51255460101",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-source-compare.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "25c502b4745eb4bcc06f32050cf8594a790a0f9f",
+  "sourceRevision": "2edad8f31f3efa2a1c9549c4644157429582a63f",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51248823139",
+    "name": "studio-frames-51255460101",
     "retentionDays": 1,
-    "runId": "51248823139"
+    "runId": "51255460101"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "d3c8f57907a33d2a1fc134ba3515a418ad442910",
+  "mainShaAtArchive": "1232c2e40c706e87befe81396a9f2315f6d5e9f4",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 28,
-    "completedSteps": 28,
+    "plannedSteps": 37,
+    "completedSteps": 37,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "25c502b4745eb4bcc06f32050cf8594a790a0f9f",
+    "sourceRevision": "2edad8f31f3efa2a1c9549c4644157429582a63f",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -427,6 +427,27 @@
     },
     {
       "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
       "type": "capture",
       "name": "korea-common-on",
       "status": "PASS",
@@ -435,48 +456,27 @@
       ]
     },
     {
-      "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 8,
-      "type": "capture",
-      "name": "korea-source-only",
-      "status": "PASS",
-      "screenshots": [
-        "korea-source-only-0.jpg"
-      ]
-    },
-    {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "korea-source-only",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "korea-source-only-0.jpg"
+      ]
     },
     {
       "step": 12,
@@ -494,35 +494,31 @@
     },
     {
       "step": 14,
-      "type": "capture",
-      "name": "england-common-on",
-      "status": "PASS",
-      "screenshots": [
-        "england-common-on-0.jpg"
-      ]
-    },
-    {
-      "step": 15,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 15,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 17,
-      "type": "capture",
-      "name": "england-source-only",
+      "step": 16,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "england-source-only-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 18,
@@ -540,27 +536,94 @@
     },
     {
       "step": 20,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "england-common-on",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "england-common-on-0.jpg"
+      ]
     },
     {
       "step": 21,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
+      "type": "capture",
+      "name": "england-source-only",
+      "status": "PASS",
+      "screenshots": [
+        "england-source-only-0.jpg"
+      ]
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
       "type": "capture",
       "name": "portugal-common-on",
       "status": "PASS",
@@ -569,21 +632,21 @@
       ]
     },
     {
-      "step": 24,
+      "step": 33,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 25,
+      "step": 34,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 26,
+      "step": 35,
       "type": "capture",
       "name": "portugal-source-only",
       "status": "PASS",
@@ -592,7 +655,7 @@
       ]
     },
     {
-      "step": 27,
+      "step": 36,
       "type": "wait",
       "name": "",
       "status": "PASS",
@@ -602,69 +665,111 @@
   "screenshotComparison": [
     {
       "name": "england-common-on-0.jpg",
-      "sha256": "ba58fcab0fad00acea53dfe15bb23f56cafe2b77c6e8c12f1cbad388912b1480",
-      "comparison": "NO_BASELINE",
+      "sha256": "82b5d54a6282f239382f7e420230f1acbd85440e4aa3ff210bbc443b5eccebfe",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51253479495",
+        "name": "england-common-on-0.jpg",
+        "sha256": "e1add3529dd43736bc51d1ec7ed61943ff420b65a0a5a25c4e06830a0495886f",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51255460101"
     },
     {
       "name": "england-source-only-0.jpg",
-      "sha256": "950c05d4a13764388282fff8e50dd17bdfa548ea4e9de837b8129b209ab773da",
-      "comparison": "NO_BASELINE",
+      "sha256": "b393f5fe7b4362650045787564ad1c4a00754ea719cc2db782c4ce065f9645dd",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51253479495",
+        "name": "england-source-only-0.jpg",
+        "sha256": "9cf0123d17d95ec136560a5f07ac0cdeff41ad8aeff499d34ba6bed12e2cc826",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51255460101"
     },
     {
       "name": "korea-common-on-0.jpg",
-      "sha256": "fad9f1e245960111d29a923fa76f9ee8fe4436d41746f43f3adf3ebaf2994340",
-      "comparison": "NO_BASELINE",
+      "sha256": "25b56c16b6a70c83d7bc9db7ff0e0dd8ee1226578c3ae7ff57067bd9b97b97e4",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51253479495",
+        "name": "korea-common-on-0.jpg",
+        "sha256": "3078adf750727711fea3fd801a58242262057be7a4185ccf200568916b4dcfa3",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51255460101"
     },
     {
       "name": "korea-source-only-0.jpg",
-      "sha256": "544754d0e41dfbb35ab81c4f72130304d2cba4579b4a50f063febe375cfef743",
-      "comparison": "NO_BASELINE",
+      "sha256": "3e825221a2148258145eec91d11588281c7835a8b89a97d18ba7755d6ffb02bd",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51253479495",
+        "name": "korea-source-only-0.jpg",
+        "sha256": "a3cea3212a9469c4ec74bc3140e59f058364b2c8380fb85af33e02004b70890e",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51255460101"
     },
     {
       "name": "portugal-common-on-0.jpg",
-      "sha256": "3567dcacdbb75cb466c9fbdaf56381204dd008f278ec316a48e23204076fc409",
-      "comparison": "NO_BASELINE",
+      "sha256": "2b19da9a119e4a14ca3debe21ae3ebfb703bf2f9f7f2502663c192a417caeaff",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51253479495",
+        "name": "portugal-common-on-0.jpg",
+        "sha256": "3064e93a19698ce2f2bc2f65db604b50d252d1c65371d79ed70f35602762ac2d",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51255460101"
     },
     {
       "name": "portugal-source-only-0.jpg",
-      "sha256": "fdf8b986cc1a6933bc9ff225635620c75b0f5b203690315231cdcc7b4d21c222",
-      "comparison": "NO_BASELINE",
+      "sha256": "c2ef553e755ac3024683a4f29bf32fafe69759e2f599786e9bd29081c22ed570",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51253479495",
+        "name": "portugal-source-only-0.jpg",
+        "sha256": "5d2c0ed9bba5d3f2fa61e11759881c6c6a10ad62a2fafa5b8c002ac74dc1346c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51255460101"
     }
   ],
   "screenshotFrameAudit": {
@@ -676,42 +781,42 @@
     "images": [
       {
         "name": "england-common-on-0.jpg",
-        "bytes": 356018,
+        "bytes": 354916,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "england-source-only-0.jpg",
-        "bytes": 358380,
+        "bytes": 350016,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "korea-common-on-0.jpg",
-        "bytes": 338761,
+        "bytes": 451577,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "korea-source-only-0.jpg",
-        "bytes": 355869,
+        "bytes": 446600,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "portugal-common-on-0.jpg",
-        "bytes": 360071,
+        "bytes": 368328,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "portugal-source-only-0.jpg",
-        "bytes": 362678,
+        "bytes": 357041,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -720,5 +825,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51253479495"
 }
