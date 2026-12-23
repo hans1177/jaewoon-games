@@ -1,29 +1,29 @@
 {
-  "runId": "51303110362",
+  "runId": "51328803387",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
-  "scriptSha256": "9062c8056b671c8fb8001a2a6256faa49beb320f030f9ec1d8365a3a4c92824d",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "23ee7df3ec0a50e92d2c1bb0bf2c7e08e4ff0126",
-  "result": "PASS",
+  "sourceRevision": "3b7d214d6b167a8312b63ab8412920465ef37839",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51303110362",
+    "name": "studio-frames-51328803387",
     "retentionDays": 1,
-    "runId": "51303110362"
+    "runId": "51328803387"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "158b1b4c01b27a7acdc8b757bb5ba0a057431476",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "8ab9f9a1275a61ab2a2dc024ff31adeb423a59fb",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 31,
+    "plannedSteps": 29,
+    "completedSteps": 29,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 4,
+    "capturedFrames": 4,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,11 +32,27 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [],
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"code\":0,\"message\":\"\"}]} ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "23ee7df3ec0a50e92d2c1bb0bf2c7e08e4ff0126",
+    "sourceRevision": "3b7d214d6b167a8312b63ab8412920465ef37839",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,8 +415,8 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_japan_kasa",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -420,44 +436,42 @@
     },
     {
       "step": 4,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "capture",
-      "name": "robloxai_acc_japan_kasa",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_acc_japan_kasa-0.jpg"
-      ]
-    },
-    {
-      "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_korea_gat",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 8,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 9,
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -465,32 +479,34 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "robloxai_acc_korea_gat",
+      "name": "fish-deck-1",
       "status": "PASS",
       "screenshots": [
-        "robloxai_acc_korea_gat-0.jpg"
+        "fish-deck-1-0.jpg"
       ]
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_korea_sakkat",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 13,
+      "step": 12,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "capture",
+      "name": "fish-deck-2",
+      "status": "PASS",
+      "screenshots": [
+        "fish-deck-2-0.jpg"
+      ]
     },
     {
       "step": 14,
@@ -501,17 +517,15 @@
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "robloxai_acc_korea_sakkat",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_acc_korea_sakkat-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_malabar_turban",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -538,19 +552,19 @@
     },
     {
       "step": 20,
-      "type": "capture",
-      "name": "robloxai_acc_malabar_turban",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_acc_malabar_turban-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_nordic_furhat",
+      "type": "capture",
+      "name": "hunt-shoot-1",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "hunt-shoot-1-0.jpg"
+      ]
     },
     {
       "step": 22,
@@ -568,171 +582,147 @@
     },
     {
       "step": 24,
+      "type": "capture",
+      "name": "hunt-shoot-2",
+      "status": "PASS",
+      "screenshots": [
+        "hunt-shoot-2-0.jpg"
+      ]
+    },
+    {
+      "step": 25,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 25,
-      "type": "capture",
-      "name": "robloxai_acc_nordic_furhat",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_acc_nordic_furhat-0.jpg"
-      ]
-    },
-    {
       "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_acc_ottoman_turban",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 29,
+      "step": 28,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "robloxai_acc_ottoman_turban",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_acc_ottoman_turban-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_acc_japan_kasa-0.jpg",
-      "sha256": "d9b00aa00fba7cf100a8f3c99f2b9077f97b7078699d72ab97c58d9db27f1842",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-1-0.jpg",
+      "sha256": "eb0e719d2f41c67c89b14d154abdf1d7480fc6a43cd55d93185ead9eb66baf6e",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51325858532",
+        "name": "fish-deck-1-0.jpg",
+        "sha256": "6bfe4c9aa38919c8cc3f21b4f46bd7a7b9651b24fbfba0b1ef028198f63d700e",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325858532"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51328803387"
     },
     {
-      "name": "robloxai_acc_korea_gat-0.jpg",
-      "sha256": "9d050cf78e72d7aa447c80f8fe08cd8ae00b713f4b2bb7f236051063f26dd2e6",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-2-0.jpg",
+      "sha256": "0b5bcdaca64ea8f29487ffd81220df433a028d39d0bf213a06370fb445aded47",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51325858532",
+        "name": "fish-deck-2-0.jpg",
+        "sha256": "72bd3c922ab55e6fac447b29faaf5d8efddff14c8b172fdf28aca6949c78fd26",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325858532"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51328803387"
     },
     {
-      "name": "robloxai_acc_korea_sakkat-0.jpg",
-      "sha256": "718b75830293817da1285e0d95d072ce3a7ac1d5f0ba0bdc97657985c200effb",
-      "comparison": "NO_BASELINE",
+      "name": "hunt-shoot-1-0.jpg",
+      "sha256": "ef1b61d9cac4285d1746a47e279beef1bd05fcc2c4706010f0893d9791d8e1de",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51325858532",
+        "name": "hunt-shoot-1-0.jpg",
+        "sha256": "252abe13ff69132678d68750e934fb75ef2dc88b74d42c8cebb2999890ff9e16",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325858532"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51328803387"
     },
     {
-      "name": "robloxai_acc_malabar_turban-0.jpg",
-      "sha256": "ce18e8ae19ee474a1ef083acd0217cbfcc29be9a8f7331d30fe661cdd726002d",
-      "comparison": "NO_BASELINE",
+      "name": "hunt-shoot-2-0.jpg",
+      "sha256": "db8cc724caff5b866c14cece82a7df26128b4e50cc4c4531a8f5403298f468f5",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51325858532",
+        "name": "hunt-shoot-2-0.jpg",
+        "sha256": "2b57f0eb6d85710da9124b7eb2b2bf8cc22da0eb8d43ac329561d84391290615",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325858532"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
-    },
-    {
-      "name": "robloxai_acc_nordic_furhat-0.jpg",
-      "sha256": "20bad92ed945c5db3c293e5e1daa0c7e3e0378b79897ed2320b55ee895529104",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
-    },
-    {
-      "name": "robloxai_acc_ottoman_turban-0.jpg",
-      "sha256": "c7d0deb6707e1c73be71dba01fd60101f09483605046e3c98ab4d83e89d0c394",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51328803387"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 4,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 4,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_acc_japan_kasa-0.jpg",
-        "bytes": 123880,
+        "name": "fish-deck-1-0.jpg",
+        "bytes": 128931,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_acc_korea_gat-0.jpg",
-        "bytes": 123154,
+        "name": "fish-deck-2-0.jpg",
+        "bytes": 144604,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_acc_korea_sakkat-0.jpg",
-        "bytes": 125755,
+        "name": "hunt-shoot-1-0.jpg",
+        "bytes": 260494,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_acc_malabar_turban-0.jpg",
-        "bytes": 123845,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "robloxai_acc_nordic_furhat-0.jpg",
-        "bytes": 125805,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "robloxai_acc_ottoman_turban-0.jpg",
-        "bytes": 123934,
+        "name": "hunt-shoot-2-0.jpg",
+        "bytes": 237315,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -741,5 +731,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51325858532"
 }
