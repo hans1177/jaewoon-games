@@ -2629,7 +2629,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		local function loadedGarment(slot)
 			local name = "outfit_" .. culture .. "_" .. slot
 			if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
-				local variant = name .. "_" .. gender
+				-- [단정 2026-12-24 Studio run 51407248692 조선 주민 근접] 여성 조끼 원본은 가슴이 돌출된 갑옷 모양 → 조끼는 공용 재단(남성 원본)만 쓴다.
+				local variant = name .. "_" .. (if slot == "vest" then "male" else gender)
 				if AssetIds["People/" .. variant] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(variant)) then
 					return variant
 				elseif citizenResident and AssetIds["People/" .. variant] and not (peopleNow and peopleNow:FindFirstChild(variant)) then
