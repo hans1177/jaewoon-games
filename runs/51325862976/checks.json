@@ -1,0 +1,1765 @@
+{
+  "runId": "51325862976",
+  "kind": "studio",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-fit.json",
+  "scriptPath": null,
+  "scriptSha256": null,
+  "portBatch": null,
+  "sourceRevision": "a667c3154aac3b7deea61ed7a1c8d7e6793a64cd",
+  "result": "PASS",
+  "captureArtifact": {
+    "name": "studio-frames-51325862976",
+    "retentionDays": 1,
+    "runId": "51325862976"
+  },
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "26d31922d109cb299cdee2c28801f4934258462d",
+  "failureStage": null,
+  "failureSignature": null,
+  "summary": {
+    "plannedSteps": 151,
+    "completedSteps": 151,
+    "plannedClicks": 0,
+    "successfulClicks": 0,
+    "skippedOptionalClicks": 0,
+    "plannedFrames": 15,
+    "capturedFrames": 15,
+    "abortedEarly": false
+  },
+  "errors": [],
+  "compositeErrors": {
+    "groups": [],
+    "failedSteps": 0,
+    "continuedFailures": 0,
+    "remainingSteps": 0,
+    "consoleErrors": [],
+    "otherErrors": []
+  },
+  "directiveCoverage": {
+    "sourceRevision": "a667c3154aac3b7deea61ed7a1c8d7e6793a64cd",
+    "exactScript": false,
+    "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
+    "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
+    "requirements": [
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "게임 시작 상태",
+        "marker": "INTRO_RUNTIME_STATE_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
+        "requirement": "시설 메뉴 실제 전환",
+        "marker": "QA_REAL_TAB_CLICK_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+        "documentBlob": "e15383716d9397651aecff993376ecc99704fb55",
+        "requirement": "승인 아이콘 시트 및 투명 원화",
+        "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
+        "requirement": "메뉴 도크와 탭 도달성",
+        "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "교역 본문 표시 및 조건부 버튼 검사",
+        "marker": "TRADE_TAB_PRICES_AND_ACTIONS_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "선박 비교 막대 표시",
+        "marker": "SHIP_INLINE_COMPARISON_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
+        "requirement": "덱 상태와 창 표시",
+        "marker": "CARD_DECK_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
+        "requirement": "실전 보드 및 손패 표시",
+        "marker": "CARD_BOARD_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VILLAGE_LAYOUT_SPEC.md",
+        "documentBlob": "85b4341db77d9e54fdcf0610a45e1cb88361d840",
+        "requirement": "주민 동선 검사 결과 및 절벽 실물 수",
+        "marker": "NPC_ROUTE_AUDIT_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "documentBlob": "a9e9d764049716c7742b44ab426f4f7c702a7707",
+        "requirement": "걷기 관절 및 전진 방향",
+        "marker": "MOTION_WALK_CONTRALATERAL_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "documentBlob": "a9e9d764049716c7742b44ab426f4f7c702a7707",
+        "requirement": "달리기 관절 방향",
+        "marker": "MOTION_RUN_CONTRALATERAL_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "함대전 장면과 조작 화면 생성",
+        "marker": "NAVAL_BATTLE_RUNTIME_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
+        "requirement": "지상 전투 버튼 화면 경계",
+        "marker": "FIELD_EXT_TOUCH_LAYOUT_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
+        "requirement": "지상 전투 버튼 좌표 검증",
+        "marker": "FIELD_EXT_POINTER_HITBOX_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
+        "requirement": "지상 조사 프롬프트 조건부 검사",
+        "marker": "FIELD_SURVEY_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      }
+    ],
+    "inventory": [
+      {
+        "document": "roblox-games/mare-essentia/docs/VIBE_GENERATORS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/RULES.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_ART_PROMPTS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_SIZE_UI_GUIDE.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_BATTLE_HANDOFF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/screens.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/effects.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PORTRAITS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/EVENT_SCENES.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ENCYCLOPEDIA_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/HAGGLE_MINIGAME_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/BOSS_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VILLAGE_LAYOUT_SPEC.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PORT_VILLAGE_PROMPTS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ports/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/AUTO_PLACEMENT.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/jobs.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/ANIMAL_RIG_MOTION.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/MISSING.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ships/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ships/grades.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/battle_backdrops/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/NAVAL_QUEST_EXPANSION_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_text.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/factions.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STORY_CAUSALITY.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STORY_QUEST_SYSTEM.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/battle_backdrops/quests.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CODE_MAP.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      }
+    ],
+    "unmapped": [
+      "마을 건물 간격과 전 구획 실측",
+      "주민 복장·헤어·직업별 전체 모션",
+      "선박 부위·등급별 손상·재질",
+      "보스 단계·기술·재도전",
+      "퀘스트 인과관계 전체",
+      "실제 모바일 기기 및 저장 재접속",
+      "항구별·문화권별·선박별 개별 지시서",
+      "외형 품질 및 수정 전후 동일 카메라"
+    ],
+    "observed": 0,
+    "total": 15
+  },
+  "audits": {
+    "models": "NOT_RUN",
+    "registered": "NOT_RUN",
+    "features": "NOT_RUN",
+    "registry": "NOT_RUN"
+  },
+  "steps": [
+    {
+      "step": 0,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 1,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "japan-fit",
+      "status": "PASS",
+      "screenshots": [
+        "japan-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "korea-fit",
+      "status": "PASS",
+      "screenshots": [
+        "korea-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "china-fit",
+      "status": "PASS",
+      "screenshots": [
+        "china-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "capture",
+      "name": "england-fit",
+      "status": "PASS",
+      "screenshots": [
+        "england-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 44,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 46,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 47,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 48,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 49,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 50,
+      "type": "capture",
+      "name": "netherlands-fit",
+      "status": "PASS",
+      "screenshots": [
+        "netherlands-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 51,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 52,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 53,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 54,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 55,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 56,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 57,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 58,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 59,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 60,
+      "type": "capture",
+      "name": "france-fit",
+      "status": "PASS",
+      "screenshots": [
+        "france-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 61,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 62,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 63,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 64,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 65,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 66,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 67,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 68,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 69,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 70,
+      "type": "capture",
+      "name": "portugal-fit",
+      "status": "PASS",
+      "screenshots": [
+        "portugal-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 71,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 72,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 73,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 74,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 75,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 76,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 77,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 78,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 79,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 80,
+      "type": "capture",
+      "name": "spain-fit",
+      "status": "PASS",
+      "screenshots": [
+        "spain-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 81,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 82,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 83,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 84,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 85,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 86,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 87,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 88,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 89,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 90,
+      "type": "capture",
+      "name": "venice-fit",
+      "status": "PASS",
+      "screenshots": [
+        "venice-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 91,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 92,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 93,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 94,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 95,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 96,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 97,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 98,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 99,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 100,
+      "type": "capture",
+      "name": "denmark-fit",
+      "status": "PASS",
+      "screenshots": [
+        "denmark-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 101,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 102,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 103,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 104,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 105,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 106,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 107,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 108,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 109,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 110,
+      "type": "capture",
+      "name": "sweden-fit",
+      "status": "PASS",
+      "screenshots": [
+        "sweden-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 111,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 112,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 113,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 114,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 115,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 116,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 117,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 118,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 119,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 120,
+      "type": "capture",
+      "name": "ottoman-fit",
+      "status": "PASS",
+      "screenshots": [
+        "ottoman-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 121,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 122,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 123,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 124,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 125,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 126,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 127,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 128,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 129,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 130,
+      "type": "capture",
+      "name": "swahili-fit",
+      "status": "PASS",
+      "screenshots": [
+        "swahili-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 131,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 132,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 133,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 134,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 135,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 136,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 137,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 138,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 139,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 140,
+      "type": "capture",
+      "name": "malabar-fit",
+      "status": "PASS",
+      "screenshots": [
+        "malabar-fit-0.jpg"
+      ]
+    },
+    {
+      "step": 141,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 142,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 143,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 144,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 145,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 146,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 147,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 148,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 149,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 150,
+      "type": "capture",
+      "name": "new_spain-fit",
+      "status": "PASS",
+      "screenshots": [
+        "new_spain-fit-0.jpg"
+      ]
+    }
+  ],
+  "screenshotComparison": [
+    {
+      "name": "china-fit-0.jpg",
+      "sha256": "830d5058a66d49ac9e50659224c221b663e5947ce08a9762f519f6f24093cee3",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "denmark-fit-0.jpg",
+      "sha256": "c0ecb6b808c2eb6ecf91b9bcc07aa63e91b7eb2bfee78e18056a9826c0728c7a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "england-fit-0.jpg",
+      "sha256": "8880516da57f1170fb95f406aadbd92f61d83f9752eee9fa5f545f29a1d86d26",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "france-fit-0.jpg",
+      "sha256": "a88afd14db30f92f28a32ae8739b6b25734d32fa4618cd705e86e481922f912a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "japan-fit-0.jpg",
+      "sha256": "ef7112323d1e5e240874ec2bc1923de8b57626c6437d0b29ce54565cf14ae16b",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "korea-fit-0.jpg",
+      "sha256": "745fedd987d07b9fe898434c420d78224e44854a8a2e5ed29ffc176122e7be01",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "malabar-fit-0.jpg",
+      "sha256": "f8405364da9583e5732153ee356c0ed17ebd20fffb709beb29a9075e29c67653",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "netherlands-fit-0.jpg",
+      "sha256": "de5376af83fbdb73b148f0f9c2e85cafc995d19e60e86d7b314b7a83608f1ee3",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "new_spain-fit-0.jpg",
+      "sha256": "c9a15aaf2bc512222b079393262278caf8775e1430550d4bc3dfe0149b04ad2d",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "ottoman-fit-0.jpg",
+      "sha256": "648fabb2a50df7b984238c0038a766e69e41147336f033d8afb59426b57f3840",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "portugal-fit-0.jpg",
+      "sha256": "b5f7c5c730bd5ea03dd215a6d33ae16a4277f446bb917b7232dff2ac10ee0813",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "spain-fit-0.jpg",
+      "sha256": "943022498434fa0e9b3a1291bf4472e2e4a17d7dbaeca091abb866451962b2e1",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "swahili-fit-0.jpg",
+      "sha256": "f8da486f31192f3403b51bbf38c647bb9febacaf19c0afe6bd1071abdd8c1b37",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "sweden-fit-0.jpg",
+      "sha256": "4a40bdd2ed0d6b3eb712b2833830201a1a75d7fc67fb937543b7b44b5198a12b",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    },
+    {
+      "name": "venice-fit-0.jpg",
+      "sha256": "462c33325a901ef13a2f4732b4020a40ea7fb2ec52284fbc950324ad6c90d1e4",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51325862976"
+    }
+  ],
+  "screenshotFrameAudit": {
+    "checked": 15,
+    "invalid": 0,
+    "uniqueImages": 15,
+    "duplicateSceneFrames": 0,
+    "duplicateGroups": [],
+    "images": [
+      {
+        "name": "china-fit-0.jpg",
+        "bytes": 314870,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "denmark-fit-0.jpg",
+        "bytes": 404643,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "england-fit-0.jpg",
+        "bytes": 348798,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "france-fit-0.jpg",
+        "bytes": 327203,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-fit-0.jpg",
+        "bytes": 392406,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "korea-fit-0.jpg",
+        "bytes": 438272,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "malabar-fit-0.jpg",
+        "bytes": 410680,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "netherlands-fit-0.jpg",
+        "bytes": 408976,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "new_spain-fit-0.jpg",
+        "bytes": 322002,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "ottoman-fit-0.jpg",
+        "bytes": 317751,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "portugal-fit-0.jpg",
+        "bytes": 328420,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "spain-fit-0.jpg",
+        "bytes": 333352,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "swahili-fit-0.jpg",
+        "bytes": 398358,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "sweden-fit-0.jpg",
+        "bytes": 353895,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "venice-fit-0.jpg",
+        "bytes": 305995,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
+    "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
+  },
+  "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
+  "previousRunId": null
+}
