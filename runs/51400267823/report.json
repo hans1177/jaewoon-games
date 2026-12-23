@@ -1,15 +1,15 @@
 {
- "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
+ "sourceRevision": "01379caa1222f65d70b8902674734ec02e839f6e",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "NEWGAME korea ok=true nation=nil port=canton\ntext"
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(선원 출신 린이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:china:01\ntext"
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
   },
   {
    "step": 4,
@@ -29,16 +29,16 @@
   {
    "step": 8,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:china:01 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=true hat=false shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:china:01 oKey=captain_source_ming_f oId=138723677109704 oPortrait=hv2:china:01 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:korea:01 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=true hat=false shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:korea:01 oKey=captain_source_joseon_f oId=92763089687628 oPortrait=hv2:korea:01 oClass=Model source=true boot=READY/nil\ntext"
   },
   {
    "step": 10,
    "ctx": "Client",
-   "out": "FRONT swap=SWAP_DONE | SWAP_READY: 10 common=nil src=captain_source_ming_f\ntext"
+   "out": "FRONT faces=cls=MeshPart tex= | FaceControls | Decal:face:rbxassetid://114849155322574:0 | key=Portraits/face_eastasia_f_idle swap=SWAP_DONE | SWAP_READY: 9 common=nil src=captain_source_joseon_f\ntext"
   },
   {
    "step": 11,
-   "capture": "ming-f-front",
+   "capture": "joseon-f-front",
    "files": 1
   },
   {
@@ -48,7 +48,7 @@
   },
   {
    "step": 13,
-   "capture": "ming-f-side",
+   "capture": "joseon-f-side",
    "files": 1
   },
   {
@@ -63,77 +63,77 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35005
+   "elapsedMs": 35015
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 9849
+   "elapsedMs": 9378
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 35802
+   "elapsedMs": 41331
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 14014
+   "elapsedMs": 14003
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 250
+   "elapsedMs": 281
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 1748
+   "elapsedMs": 2183
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 2503
+   "elapsedMs": 2510
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 114
+   "elapsedMs": 125
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 2113
+   "elapsedMs": 2144
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 2512
+   "elapsedMs": 2513
   },
   {
    "step": 10,
    "type": "luau",
-   "elapsedMs": 522
+   "elapsedMs": 519
   },
   {
    "step": 11,
    "type": "capture",
-   "elapsedMs": 1604
+   "elapsedMs": 1697
   },
   {
    "step": 12,
    "type": "luau",
-   "elapsedMs": 429
+   "elapsedMs": 404
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1891
+   "elapsedMs": 1986
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 641
+   "elapsedMs": 681
   }
  ],
  "consoleCapture": {
@@ -154,108 +154,108 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-1168",
-  "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
-  "startedAt": "2026-12-23T17:10:30.006Z",
-  "endedAt": "2026-12-23T17:12:19.733Z",
-  "durationSeconds": 109.6,
+  "recordingId": "studio-window-22080",
+  "sourceRevision": "01379caa1222f65d70b8902674734ec02e839f6e",
+  "startedAt": "2026-12-23T18:03:05.203Z",
+  "endedAt": "2026-12-23T18:05:00.714Z",
+  "durationSeconds": 115.8,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "10875/548",
-  "bytes": 2701664,
-  "sha256": "f2c76c371f02414e8036cbb040da05b7e3ffe70e6a779365c16a3dd7413a1ef5",
+  "frameRate": "11455/579",
+  "bytes": 3400428,
+  "sha256": "768be76ed429e85f846f2c16e511e187df8e9497d8cafaeb5a5a6240eb58c140",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.725
+    "seconds": 0.736
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.73
+    "seconds": 35.751
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 45.579
+    "seconds": 45.129
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 81.381
+    "seconds": 86.46
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 95.395
+    "seconds": 100.463
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 95.645
+    "seconds": 100.744
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 97.393
+    "seconds": 102.927
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 99.896
+    "seconds": 105.437
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 100.014
+    "seconds": 105.566
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 102.127
+    "seconds": 107.71
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 104.639
+    "seconds": 110.223
    },
    {
     "step": 11,
     "type": "capture",
-    "name": "ming-f-front",
-    "seconds": 105.161
+    "name": "joseon-f-front",
+    "seconds": 110.742
    },
    {
     "step": 12,
     "type": "luau",
     "name": "",
-    "seconds": 106.765
+    "seconds": 112.439
    },
    {
     "step": 13,
     "type": "capture",
-    "name": "ming-f-side",
-    "seconds": 107.194
+    "name": "joseon-f-side",
+    "seconds": 112.843
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 109.085
+    "seconds": 114.829
    }
   ],
   "backend": "studio-window-only",

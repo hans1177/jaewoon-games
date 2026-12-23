@@ -1,19 +1,19 @@
 {
-  "runId": "51389085885",
+  "runId": "51400267823",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-f.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-f.json",
-  "scriptSha256": "990feb6d05e56503d80a7458f63595a9d0654a126c36ddae2a00523b0c00421a",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
+  "sourceRevision": "01379caa1222f65d70b8902674734ec02e839f6e",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51389085885",
+    "name": "studio-frames-51400267823",
     "retentionDays": 1,
-    "runId": "51389085885"
+    "runId": "51400267823"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "62df0e77b584750c0b292fbf270ef79e38423811",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "553ffe853c5ae12ef503979307d3d5caad2d55d9",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
+    "sourceRevision": "01379caa1222f65d70b8902674734ec02e839f6e",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -470,10 +470,10 @@
     {
       "step": 11,
       "type": "capture",
-      "name": "ming-f-front",
+      "name": "joseon-f-front",
       "status": "PASS",
       "screenshots": [
-        "ming-f-front-0.jpg"
+        "joseon-f-front-0.jpg"
       ]
     },
     {
@@ -486,10 +486,10 @@
     {
       "step": 13,
       "type": "capture",
-      "name": "ming-f-side",
+      "name": "joseon-f-side",
       "status": "PASS",
       "screenshots": [
-        "ming-f-side-0.jpg"
+        "joseon-f-side-0.jpg"
       ]
     },
     {
@@ -502,40 +502,26 @@
   ],
   "screenshotComparison": [
     {
-      "name": "ming-f-front-0.jpg",
-      "sha256": "5d5e4b1f43d3ff8b0008bc1a4415f0fd2d03c1236de389a0893bf415e4690ac7",
-      "comparison": "CHANGED_BYTES",
+      "name": "joseon-f-front-0.jpg",
+      "sha256": "0db9adeb2d7d9521086c2274025e6fc30de2f51bfa85369f84e499a269d287ad",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51381732859",
-        "name": "ming-f-front-0.jpg",
-        "sha256": "a711c7ab3a3e90f41f2555aa8354ecc220afddb98b31d6b610b09e794e237bfd",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51381732859"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51389085885"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400267823"
     },
     {
-      "name": "ming-f-side-0.jpg",
-      "sha256": "9746b9bbe7825c946c3fde3c0fe12fbd1424bdb4de7758dd80b167415e760cb5",
-      "comparison": "CHANGED_BYTES",
+      "name": "joseon-f-side-0.jpg",
+      "sha256": "a029f820779ce128b1f511703e626e86ae030d8c84db87025725215cf2cce868",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51381732859",
-        "name": "ming-f-side-0.jpg",
-        "sha256": "393051361473e83be794274b394ebed2dffae5fe4bd100b0d353352bf15667db",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51381732859"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51389085885"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51400267823"
     }
   ],
   "screenshotFrameAudit": {
@@ -546,15 +532,15 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "ming-f-front-0.jpg",
-        "bytes": 301013,
+        "name": "joseon-f-front-0.jpg",
+        "bytes": 356457,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ming-f-side-0.jpg",
-        "bytes": 347631,
+        "name": "joseon-f-side-0.jpg",
+        "bytes": 430887,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -563,5 +549,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51381732859"
+  "previousRunId": null
 }
