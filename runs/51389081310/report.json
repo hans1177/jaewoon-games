@@ -1,5 +1,5 @@
 {
- "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
+ "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
  "log": [
   {
    "step": 1,
@@ -29,7 +29,7 @@
   {
    "step": 8,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:china:02 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:china:02 oKey=captain_source_ming_m oId=81093976476253 oPortrait=hv2:china:02 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:china:02 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=true hat=false shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:china:02 oKey=captain_source_ming_m oId=81093976476253 oPortrait=hv2:china:02 oClass=Model source=true boot=READY/nil\ntext"
   },
   {
    "step": 10,
@@ -63,77 +63,77 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35008
+   "elapsedMs": 35015
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 11691
+   "elapsedMs": 8959
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 23861
+   "elapsedMs": 32943
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 14002
+   "elapsedMs": 14016
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 234
+   "elapsedMs": 250
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 2250
+   "elapsedMs": 2051
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 2509
+   "elapsedMs": 2512
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 96
+   "elapsedMs": 203
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 2126
+   "elapsedMs": 2179
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2510
   },
   {
    "step": 10,
    "type": "luau",
-   "elapsedMs": 528
+   "elapsedMs": 556
   },
   {
    "step": 11,
    "type": "capture",
-   "elapsedMs": 1493
+   "elapsedMs": 1642
   },
   {
    "step": 12,
    "type": "luau",
-   "elapsedMs": 391
+   "elapsedMs": 408
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1654
+   "elapsedMs": 1876
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 595
+   "elapsedMs": 590
   }
  ],
  "consoleCapture": {
@@ -154,126 +154,114 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-21912",
-  "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
-  "startedAt": "2026-12-23T16:06:08.773Z",
-  "endedAt": "2026-12-23T16:07:48.444Z",
-  "durationSeconds": 99.45,
+  "recordingId": "studio-window-12084",
+  "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
+  "startedAt": "2026-12-23T17:07:10.259Z",
+  "endedAt": "2026-12-23T17:08:56.712Z",
+  "durationSeconds": 106.5,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "39400/1989",
-  "bytes": 2748561,
-  "sha256": "f4235dde814fb8d5e0f218184092bc3c6de16c246bde09dd744b3487ebd85e77",
+  "frameRate": "1412/71",
+  "bytes": 2955532,
+  "sha256": "4947036772b71cb49de746e66b5680859af5970d9c8e52b21236567c970fd833",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.725
+    "seconds": 0.737
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.733
+    "seconds": 35.752
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 47.424
+    "seconds": 44.711
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 71.285
+    "seconds": 77.654
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 85.287
+    "seconds": 91.67
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 85.521
+    "seconds": 91.92
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 87.771
+    "seconds": 93.971
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 90.28
+    "seconds": 96.483
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 90.379
+    "seconds": 96.691
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 92.505
+    "seconds": 98.87
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 95.009
+    "seconds": 101.38
    },
    {
     "step": 11,
     "type": "capture",
     "name": "ming-m-front",
-    "seconds": 95.537
+    "seconds": 101.936
    },
    {
     "step": 12,
     "type": "luau",
     "name": "",
-    "seconds": 97.03
+    "seconds": 103.578
    },
    {
     "step": 13,
     "type": "capture",
     "name": "ming-m-side",
-    "seconds": 97.421
+    "seconds": 103.986
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 99.075
+    "seconds": 105.862
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_bakery",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_dock_shed",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_lighthouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_market_stalls",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_school",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_temple",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_warehouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_bld_well",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_house_1",
-  "[QA] ASSET_SOURCE_DEMAND Town/canton_house_2",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=canton level=3 unique=49 sceneryExpected=9 sceneryFailed=2 missingLandmark=canton_landmark_base"
- ],
+ "assetDemandObservations": [],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,

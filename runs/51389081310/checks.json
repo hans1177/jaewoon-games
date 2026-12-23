@@ -1,19 +1,19 @@
 {
-  "runId": "51376542073",
+  "runId": "51389081310",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
   "scriptSha256": "06634d4ce84429f37312ec56fd3f4bae074597419b2612e9fab04e3208324ebd",
   "portBatch": null,
-  "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
+  "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51376542073",
+    "name": "studio-frames-51389081310",
     "retentionDays": 1,
-    "runId": "51376542073"
+    "runId": "51389081310"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
+  "mainShaAtArchive": "62df0e77b584750c0b292fbf270ef79e38423811",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
+    "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -503,25 +503,39 @@
   "screenshotComparison": [
     {
       "name": "ming-m-front-0.jpg",
-      "sha256": "927964157a2035e06a8eee449beb7a59f9fa361fdc6297de1578b692f5f91123",
-      "comparison": "NO_BASELINE",
+      "sha256": "1ee822b03192be4538a0183c0effd3f6b233a67bc48565990876a326e9025827",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51381728827",
+        "name": "ming-m-front-0.jpg",
+        "sha256": "db0d5c637b2c97db89f2f0ace4cf3e8ef2a1ab5f2c0f817f6a1fae0ed8f07e27",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51381728827"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51376542073"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51389081310"
     },
     {
       "name": "ming-m-side-0.jpg",
-      "sha256": "0a5afc5c95e1fd349e8e56484cfdca3e28dd43d086718c349ab36251f2559856",
-      "comparison": "NO_BASELINE",
+      "sha256": "a8947a9ac515f4fde91584525526074932a50ee7e14cd755b793710028bdf7e0",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51381728827",
+        "name": "ming-m-side-0.jpg",
+        "sha256": "6bb4a6f564645da6aef6db4b4ef3f21ee783e8b0d2a9d0ae7680f4ca73594649",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51381728827"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51376542073"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51389081310"
     }
   ],
   "screenshotFrameAudit": {
@@ -533,14 +547,14 @@
     "images": [
       {
         "name": "ming-m-front-0.jpg",
-        "bytes": 304842,
+        "bytes": 299879,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "ming-m-side-0.jpg",
-        "bytes": 347142,
+        "bytes": 355059,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -549,5 +563,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51381728827"
 }

@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51389071854",
+    "runId": "51389081310",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
     "portBatch": null,
-    "at": "2026-12-23T17:05:49.196Z",
+    "at": "2026-12-23T17:09:07.379Z",
     "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
     "captureArtifact": {
-      "name": "studio-frames-51389071854",
+      "name": "studio-frames-51389081310",
       "retentionDays": 1,
-      "runId": "51389071854"
+      "runId": "51389081310"
     },
-    "result": "FAIL",
+    "result": "PASS",
     "frames": 2,
-    "changedFrames": 0,
+    "changedFrames": 2,
     "summary": {
-      "plannedSteps": 29,
-      "completedSteps": 20,
+      "plannedSteps": 15,
+      "completedSteps": 15,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 4,
+      "plannedFrames": 2,
       "capturedFrames": 2,
-      "abortedEarly": true
+      "abortedEarly": false
     },
-    "path": "runs/51389071854"
+    "path": "runs/51389081310"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51389081310",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
+      "portBatch": null,
+      "at": "2026-12-23T17:09:07.379Z",
+      "sourceRevision": "62df0e77b584750c0b292fbf270ef79e38423811",
+      "captureArtifact": {
+        "name": "studio-frames-51389081310",
+        "retentionDays": 1,
+        "runId": "51389081310"
+      },
+      "result": "PASS",
+      "frames": 2,
+      "changedFrames": 2,
+      "summary": {
+        "plannedSteps": 15,
+        "completedSteps": 15,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 2,
+        "abortedEarly": false
+      },
+      "path": "runs/51389081310"
+    },
     {
       "runId": "51389071854",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51376546479"
-    },
-    {
-      "runId": "51376542073",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
-      "portBatch": null,
-      "at": "2026-12-23T16:07:57.541Z",
-      "sourceRevision": "a950178e8bbe7b5e7824544ec7966a5462ce67d7",
-      "captureArtifact": {
-        "name": "studio-frames-51376542073",
-        "retentionDays": 1,
-        "runId": "51376542073"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 15,
-        "completedSteps": 15,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/51376542073"
     },
     {
       "runId": "50194232188",
