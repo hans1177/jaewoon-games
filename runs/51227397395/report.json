@@ -1,0 +1,177 @@
+{
+ "sourceRevision": "0febdc87f6d62139a38c5842b3df5423e3f5cf2f",
+ "log": [
+  {
+   "step": 1,
+   "mcpTool": "generate_animation",
+   "label": "motion_gut_fish",
+   "args": {
+    "textPrompt": "cleaning and gutting a fish on a table with a knife, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 47543,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://98151916010942\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.cleaningAndGuttingAF\",\"tag\":\"Assistant-AnimationGenLink-0037e113-df81-4a86-88a7-e50ddf1945eb\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 3,
+   "mcpTool": "generate_animation",
+   "label": "motion_hang_fish",
+   "args": {
+    "textPrompt": "reaching up to hang fish on a drying rack, loopable",
+    "datamodel_type": "Edit"
+   },
+   "ms": 43766,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://136524595293764\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.reachingUpToHangFish\",\"tag\":\"Assistant-AnimationGenLink-c8d160a6-3c42-4221-b37f-e2a423a7e721\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 5,
+   "mcpTool": "generate_animation",
+   "label": "motion_net_throw",
+   "args": {
+    "textPrompt": "throwing a fishing net overhand from a boat",
+    "datamodel_type": "Edit"
+   },
+   "ms": 29158,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://129856082133809\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.throwingAFishingNetO\",\"tag\":\"Assistant-AnimationGenLink-a10bc28c-3403-4611-a954-d6ee451bbbe0\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 7,
+   "mcpTool": "generate_animation",
+   "label": "motion_bow_shoot",
+   "args": {
+    "textPrompt": "drawing a longbow and releasing an arrow, then lowering the bow",
+    "datamodel_type": "Edit"
+   },
+   "ms": 27745,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://136804545259762\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.drawingALongbowAndRe\",\"tag\":\"Assistant-AnimationGenLink-42a300b6-1ff5-4a9d-92c6-093f4517c69e\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 9,
+   "mcpTool": "generate_animation",
+   "label": "motion_set_trap",
+   "args": {
+    "textPrompt": "kneeling and setting a snare trap on the ground",
+    "datamodel_type": "Edit"
+   },
+   "ms": 27926,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://110897081863491\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.kneelingAndSettingAS\",\"tag\":\"Assistant-AnimationGenLink-081483f2-f5eb-49b7-ab3f-bb3a65571ab2\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 11,
+   "mcpTool": "generate_animation",
+   "label": "motion_track_kneel",
+   "args": {
+    "textPrompt": "kneeling to inspect animal tracks on the ground, looking around",
+    "datamodel_type": "Edit"
+   },
+   "ms": 28069,
+   "isError": false,
+   "out": "{\"publishedAssetId\":\"rbxassetid://136314264688942\",\"status\":\"Animation generated successfully\",\"clipPath\":\"ServerStorage.RBX_ASSISTANT_ANIMGEN.kneelingToInspectAni\",\"tag\":\"Assistant-AnimationGenLink-6d075911-8456-4c2f-9f17-07db11579f57\"}\ntext",
+   "images": 0
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20002
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 47545
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 2015
+  },
+  {
+   "step": 3,
+   "type": "mcp_tool",
+   "elapsedMs": 43766
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 2008
+  },
+  {
+   "step": 5,
+   "type": "mcp_tool",
+   "elapsedMs": 29159
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2002
+  },
+  {
+   "step": 7,
+   "type": "mcp_tool",
+   "elapsedMs": 27747
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 2005
+  },
+  {
+   "step": 9,
+   "type": "mcp_tool",
+   "elapsedMs": 27926
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 2014
+  },
+  {
+   "step": 11,
+   "type": "mcp_tool",
+   "elapsedMs": 28069
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2004
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 13,
+  "completedSteps": 13,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 0,
+  "capturedFrames": 0,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
