@@ -124,7 +124,9 @@ if (!next) {
     if (keys.some(k => !done.has(k)) && !triedTwice(f)) { next = f; break outer; }
   }
 }
-const busy = runs.some(r => r.status !== 'completed' && /mare-robloxai-/.test(r.display_title || ''));
+// 복장·QA 검사가 기다리거나 도는 중이면 제작을 새로 넣지 않고 양보한다(실행기 1대일 때 사진 검수가 밀리지 않게).
+const qaWaiting = runs.some(r => r.status !== 'completed' && /studio-scripts\/mare-/.test(r.display_title || '') && !/mare-robloxai-/.test(r.display_title || ''));
+const busy = qaWaiting || runs.some(r => r.status !== 'completed' && /mare-robloxai-/.test(r.display_title || ''));
 const recent = next && runs.some(r => (r.display_title || '').includes(next) && Date.now() - Date.parse(r.created_at) < 3 * 3600e3);
 let dispatched = '';
 if (process.argv.includes('--dispatch') && next && !busy && !recent) {
