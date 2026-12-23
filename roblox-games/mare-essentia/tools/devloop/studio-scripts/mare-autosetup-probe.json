@@ -1,0 +1,34 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "autosetup_joseon_m",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "full body adult Korean man of 1517 Joseon dynasty wearing white hemp jeogori jacket, baji trousers, durumagi long overcoat and black horsehair gat hat, standing in T-pose, realistic human proportions, game-ready character, under 10000 triangles"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "\nlocal AC=game:GetService('AvatarCreationService') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'AUTOSETUP no model' end\nlocal tris=0 local mp=0 for _,p in m:GetDescendants() do if p:IsA('MeshPart') then mp+=1 end end\nlocal api={} for _,n in {'AutoSetupAvatarAsync','GenerateAvatar2DPreviewAsync','LoadAvatar2DPreviewAsync','ValidateUGCAccessoryAsync'} do api[n]=pcall(function() return AC[n] end) and AC[n]~=nil end\nlocal ok,res=pcall(function() return AC:AutoSetupAvatarAsync(m) end)\nlocal out={meshParts=mp, api=api, ok=ok, result=tostring(res), resultType=typeof(res)}\nif ok and typeof(res)=='Instance' then\n res.Parent=workspace local hum=res:FindFirstChildWhichIsA('Humanoid',true) local bones=0 local skinned=0\n for _,d in res:GetDescendants() do if d:IsA('Bone') then bones+=1 elseif d:IsA('MeshPart') and d.HasSkinnedMesh then skinned+=1 end end\n out.rig=hum and tostring(hum.RigType) or 'none' out.bones=bones out.skinned=skinned\n local cf,size=res:GetBoundingBox() workspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(0,1,size.Y*1.6),cf.Position)\nend\nreturn 'AUTOSETUP='..HS:JSONEncode(out)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "capture",
+  "name": "autosetup_joseon_m"
+ }
+]
