@@ -1,29 +1,29 @@
 {
-  "runId": "51350514077",
+  "runId": "51365145396",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
+  "scriptSha256": "e140771a96d626de89e8b6cac9e42f04ed56db420f8ff97a524bc02b637d6961",
   "portBatch": null,
-  "sourceRevision": "4c5cb3aa7010a99bdedd2075ba848bc569dba9bd",
-  "result": "FAIL",
+  "sourceRevision": "e60c3fe8b8f6db4f03bc35409c03c793f988f24c",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51350514077",
+    "name": "studio-frames-51365145396",
     "retentionDays": 1,
-    "runId": "51350514077"
+    "runId": "51365145396"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "5b6d0b66daebea19adff786308774215dd6cafca",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "e60c3fe8b8f6db4f03bc35409c03c793f988f24c",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 33,
-    "completedSteps": 33,
+    "plannedSteps": 15,
+    "completedSteps": 15,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,32 +32,11 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: {\"errors\":[{\"code\":0,\"message\":\"\"}]} ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 14:10:24Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 14:10:25Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-      }
-    ],
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4c5cb3aa7010a99bdedd2075ba848bc569dba9bd",
+    "sourceRevision": "e60c3fe8b8f6db4f03bc35409c03c793f988f24c",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -427,14 +406,14 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -455,7 +434,7 @@
     },
     {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -469,33 +448,33 @@
     },
     {
       "step": 8,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 9,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 10,
-      "type": "capture",
-      "name": "fish-deck-1",
-      "status": "PASS",
-      "screenshots": [
-        "fish-deck-1-0.jpg"
-      ]
-    },
-    {
-      "step": 11,
+      "step": 9,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "capture",
+      "name": "joseon-f-front",
+      "status": "PASS",
+      "screenshots": [
+        "joseon-f-front-0.jpg"
+      ]
     },
     {
       "step": 12,
@@ -507,10 +486,10 @@
     {
       "step": 13,
       "type": "capture",
-      "name": "fish-deck-2",
+      "name": "joseon-f-side",
       "status": "PASS",
       "screenshots": [
-        "fish-deck-2-0.jpg"
+        "joseon-f-side-0.jpg"
       ]
     },
     {
@@ -519,297 +498,63 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "capture",
-      "name": "fish-catch-1",
-      "status": "PASS",
-      "screenshots": [
-        "fish-catch-1-0.jpg"
-      ]
-    },
-    {
-      "step": 16,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "capture",
-      "name": "fish-catch-2",
-      "status": "PASS",
-      "screenshots": [
-        "fish-catch-2-0.jpg"
-      ]
-    },
-    {
-      "step": 18,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "hunt-shoot-1",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-shoot-1-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "capture",
-      "name": "hunt-shoot-2",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-shoot-2-0.jpg"
-      ]
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "fish-catch-1-0.jpg",
-      "sha256": "4b9cea545e830d16d279eaf6d6fa870a93ed6e3647ea276341f88f4005620a7c",
+      "name": "joseon-f-front-0.jpg",
+      "sha256": "ec6a1fa3ca76ee6bfed769e186d5fe4214376eee135ad2e5128fb216c9a540de",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51341785801",
-        "name": "fish-catch-1-0.jpg",
-        "sha256": "85a4e2608c5fa5391529e8305d15180158762975810c26f8fce459593203e2ad",
+        "runId": "51358856817",
+        "name": "joseon-f-front-0.jpg",
+        "sha256": "8558e455ed96b0930fa5b5d59cb5acdecde560fd7de303a9fe699ac3f722c622",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51358856817"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51350514077"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
     },
     {
-      "name": "fish-catch-2-0.jpg",
-      "sha256": "fe074e72788da8e1bf68e96e3c1b1260657f9a913e053bb2d3456ae2aed6413e",
+      "name": "joseon-f-side-0.jpg",
+      "sha256": "4272ed5f1ee35db7051ad2abeae2efa05f1434ed833093f49705ffdd9b3946d8",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51341785801",
-        "name": "fish-catch-2-0.jpg",
-        "sha256": "ab33d166f2f80e72c5b8abe64675d0187f5f628d057bc859ca6a429aa3b51bc9",
+        "runId": "51358856817",
+        "name": "joseon-f-side-0.jpg",
+        "sha256": "e631340ae003e1678a6fcb9b2dfb8cc88157c8d0efd9b1bc750a2b4105b2f2cc",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51358856817"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51350514077"
-    },
-    {
-      "name": "fish-deck-1-0.jpg",
-      "sha256": "cd876c8b8b7be4b44a1215bf0a5bb20db244ccb93476fc4006ea990774d892c0",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51341785801",
-        "name": "fish-deck-1-0.jpg",
-        "sha256": "9d37a392ec4a7be732f21a69e7a06e74b4c89a7504c5f7035ed0c429be32f608",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51350514077"
-    },
-    {
-      "name": "fish-deck-2-0.jpg",
-      "sha256": "c0d1b940b08fdce24896e7ee76735e46b645249f346f31c1818694a7cd2793fd",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51341785801",
-        "name": "fish-deck-2-0.jpg",
-        "sha256": "277e90576b348c6d733ecc3b2b8b07e8eeb0389d7b07c970dae5b3d2a6d51a24",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51350514077"
-    },
-    {
-      "name": "hunt-shoot-1-0.jpg",
-      "sha256": "bbc6e94a750b22b1e46c3ab6054f1c16fed07c494f05e697e7c63d0ba9a12eb4",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51341785801",
-        "name": "hunt-shoot-1-0.jpg",
-        "sha256": "c36365358e68a57c8bb5314777a3ed4e96f45c2e8a47e0221bbf9b0a0053e440",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51350514077"
-    },
-    {
-      "name": "hunt-shoot-2-0.jpg",
-      "sha256": "eae4f44b472706646c39dcae72c9d9c559c8baafde6a85b42c5439163885e248",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51341785801",
-        "name": "hunt-shoot-2-0.jpg",
-        "sha256": "484ae6bc2ca4049e60740291c15e9c5a77434f5ac997a369e98edc4385a482af",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51341785801"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51350514077"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "fish-catch-1-0.jpg",
-        "bytes": 176496,
+        "name": "joseon-f-front-0.jpg",
+        "bytes": 351815,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-catch-2-0.jpg",
-        "bytes": 147026,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-deck-1-0.jpg",
-        "bytes": 139376,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-deck-2-0.jpg",
-        "bytes": 151281,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-shoot-1-0.jpg",
-        "bytes": 260790,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-shoot-2-0.jpg",
-        "bytes": 239739,
+        "name": "joseon-f-side-0.jpg",
+        "bytes": 432874,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -818,5 +563,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51341785801"
+  "previousRunId": "51358856817"
 }

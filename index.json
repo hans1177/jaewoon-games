@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51355143114",
+    "runId": "51365145396",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-08.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
     "portBatch": null,
-    "at": "2026-12-23T14:26:28.326Z",
-    "sourceRevision": "15adca9870ccc155109c3afb0086d39e43e001f8",
+    "at": "2026-12-23T15:15:01.101Z",
+    "sourceRevision": "e60c3fe8b8f6db4f03bc35409c03c793f988f24c",
     "captureArtifact": {
-      "name": "studio-frames-51355143114",
+      "name": "studio-frames-51365145396",
       "retentionDays": 1,
-      "runId": "51355143114"
+      "runId": "51365145396"
     },
-    "result": "FAIL",
-    "frames": 1,
-    "changedFrames": 0,
+    "result": "PASS",
+    "frames": 2,
+    "changedFrames": 2,
     "summary": {
-      "plannedSteps": 31,
-      "completedSteps": 7,
+      "plannedSteps": 15,
+      "completedSteps": 15,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 6,
-      "capturedFrames": 1,
-      "abortedEarly": true
+      "plannedFrames": 2,
+      "capturedFrames": 2,
+      "abortedEarly": false
     },
-    "path": "runs/51355143114"
+    "path": "runs/51365145396"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51365145396",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
+      "portBatch": null,
+      "at": "2026-12-23T15:15:01.101Z",
+      "sourceRevision": "e60c3fe8b8f6db4f03bc35409c03c793f988f24c",
+      "captureArtifact": {
+        "name": "studio-frames-51365145396",
+        "retentionDays": 1,
+        "runId": "51365145396"
+      },
+      "result": "PASS",
+      "frames": 2,
+      "changedFrames": 2,
+      "summary": {
+        "plannedSteps": 15,
+        "completedSteps": 15,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 2,
+        "abortedEarly": false
+      },
+      "path": "runs/51365145396"
+    },
     {
       "runId": "51355143114",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51350969648"
-    },
-    {
-      "runId": "51350514077",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
-      "portBatch": null,
-      "at": "2026-12-23T14:12:56.563Z",
-      "sourceRevision": "4c5cb3aa7010a99bdedd2075ba848bc569dba9bd",
-      "captureArtifact": {
-        "name": "studio-frames-51350514077",
-        "retentionDays": 1,
-        "runId": "51350514077"
-      },
-      "result": "FAIL",
-      "frames": 6,
-      "changedFrames": 6,
-      "summary": {
-        "plannedSteps": 33,
-        "completedSteps": 33,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 6,
-        "capturedFrames": 6,
-        "abortedEarly": false
-      },
-      "path": "runs/51350514077"
     },
     {
       "runId": "50194232188",
