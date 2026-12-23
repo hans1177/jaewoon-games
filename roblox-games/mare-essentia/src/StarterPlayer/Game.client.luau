@@ -13064,6 +13064,72 @@ function RENDERERS.marketOperator()
 	end)
 end
 
+-- 공방 미니게임은 작업 연출만 담당한다. 원료/가공비/생산품/경험치 확정은 기존 서버 장부.
+function H.workshopCraftThen(recipe, selected, batch)
+	if H.workshopCraftBusy or H.cookBusy or H.sceneBusy or busy or inField or sailingNow or sceneHold
+		or H.questScenesPlaying or not view or not view.player or not player.Character or not gui.Enabled then return end
+	local portId = view.player.portId
+	local character = player.Character
+	local trial = recipe == nil
+	local amount = batch or 1
+	local request = {}
+	if not trial then
+		if not selected or not recipe.id or type(selected.inputId) ~= "string" then return end
+		request = { recipeId = recipe.id, inputId = selected.inputId, extraId = selected.extraId }
+		if batch ~= nil then request.batch = batch end
+	end
+	local function eligible()
+		local workshop = view and view.workshopOperator
+		if not workshop or not workshop.quest or not view.player or view.player.portId ~= portId then return false end
+		if trial then
+			return workshop.quest.stage == "order" and workshop.quest.action == "WorkshopProcess"
+				and workshop.quest.targetPortId == portId and (workshop.trialWool or 0) >= 4
+		end
+		if workshop.quest.stage ~= "licensed" or not workshop.ownsHere then return false end
+		for _, row in workshop.recipes or {} do
+			if row.id == request.recipeId and row.learned and not (row.civic and row.civic.why) then
+				for _, variant in row.variants or {} do
+					if variant.inputId == request.inputId and variant.extraId == request.extraId
+						and (variant.maxBatch or 0) >= amount then return true end
+				end
+			end
+		end
+		return false
+	end
+	if not eligible() then return end
+	H.workshopCraftBusy, H.sceneBusy = true, true
+	local wasEnabled = gui.Enabled
+	gui.Enabled = false
+	local ok, approved = pcall(function()
+		local chain = require(Shared.ProductionChains)
+		local id = if trial then "r_cloth_wool" else recipe.id
+		local row = chain.ById[id]
+		local order = chain.FarmOrdersById[id]
+		local outputId = if row then chain.goodId(row) elseif order then order.output else nil
+		local inputId = if trial then "wool" else selected.inputId
+		local inputLabel = if trial then "양모 4개 · 견본용" else selected.label .. " × " .. tostring(amount)
+		local outputName = if trial then "봉인 견본 직물 2상자" else recipe.name .. " " .. tostring(amount) .. "개"
+		if not trial then outputName ..= " · " .. tostring(recipe.fee * amount) .. "코인" end
+		return require(Shared:WaitForChild("WorkshopCraftScene")).run({
+			playerGui = player.PlayerGui, Sfx = Sfx, recipeId = id,
+			inputId = inputId, outputId = outputId, inputLabel = inputLabel, outputName = outputName,
+			inputArt = H.tradeGoodArtId(inputId),
+			outputArt = outputId and H.tradeGoodArtId(outputId) or nil,
+		})
+	end)
+	if gui.Parent then gui.Enabled = wasEnabled end
+	H.sceneBusy = false
+	if not ok then
+		warn("[WorkshopCraftScene]", approved)
+	elseif approved and player.Parent and player.Character == character and not inField and not sailingNow
+		and not sceneHold and not H.questScenesPlaying and not busy and eligible() then
+		local sent, err = pcall(call, "WorkshopProcess", request)
+		if not sent then warn("[WorkshopProcess]", err) end
+	end
+	H.workshopCraftBusy = false
+	if gui.Parent and player.Parent then render() end
+end
+
 function H.addWorkshopRecipeCatalog(section, workshop)
 	local recipes = workshop.recipes or {}
 	if section == "market" and (workshop.ownsHere or workshop.openRecipe) then
@@ -13111,13 +13177,12 @@ function H.addWorkshopRecipeCatalog(section, workshop)
 						line ..= " · 가공비 부족"
 					else
 						table.insert(buttons, { text = "1개 가공", color = COLORS.blue, onClick = function()
-							call("WorkshopProcess", { recipeId = recipe.id, inputId = selected.inputId, extraId = selected.extraId })
+							H.workshopCraftThen(recipe, selected)
 						end })
 						if maxBatch and maxBatch > 1 then
 							table.insert(buttons, { text = string.format("%d개 · %d코인", maxBatch, maxBatch * recipe.fee),
 								color = COLORS.blue, onClick = function()
-									call("WorkshopProcess", { recipeId = recipe.id, inputId = selected.inputId,
-										extraId = selected.extraId, batch = maxBatch })
+									H.workshopCraftThen(recipe, selected, maxBatch)
 								end })
 						end
 					end
@@ -13187,7 +13252,9 @@ function H.addWorkshopNotice(section)
 	add(function()
 		local buttons = {}
 		if action and label then
-			table.insert(buttons, { text = label, color = COLORS.blue, onClick = function() call(action, payload or {}) end })
+			table.insert(buttons, { text = label, color = COLORS.blue, onClick = function()
+				if action == "WorkshopProcess" then H.workshopCraftThen() else call(action, payload or {}) end
+			end })
 		end
 		local row = mkRow(content, quest.name, text, buttons, 100)
 		row.Name = "WorkshopOperationQuest"
@@ -15958,6 +16025,76 @@ function H.startHuntShoot()
 		if mainGui and wasOn then mainGui.Enabled = true end
 		call("LandHuntShoot", { verb = "finish", token = hunt.token, kills = {} })
 		H.huntShootBusy = false
+	end
+end
+
+-- [주점 요리 미니게임] 성공 시에만 기존 서버 장부에 한 번 요청.
+function H.cookThen(dishName, ids, payload)
+	if H.cookBusy or H.sceneBusy or busy or inField or sailingNow or sceneHold
+		or H.questScenesPlaying or not view or not view.player or not player.Character then return end
+	if type(payload) ~= "table" then return end
+	local portId = view.player.portId
+	local character = player.Character
+	local function eligible()
+		local k = view and view.tavernKitchen
+		if not k or not view.player or view.player.portId ~= portId or k.portId ~= portId
+			or k.revision ~= payload.revision or (k.phase ~= "guest_cook" and k.phase ~= "running") then return false end
+		if k.regional then return k.enough == true and (k.prepared or 0) < 4 end
+		return (k.milk or 0) >= 1 and (k.cheese or 0) >= 1 and (k.prepared or 0) < 4
+	end
+	if not eligible() then
+		message, messageOk = "주방 기록이 바뀌었어요. 다시 열어 주세요.", false
+		render()
+		return
+	end
+	local list = {}
+	for _, id in ipairs(ids or {}) do
+		local good = PortData.Goods[id]
+		table.insert(list, {id=id, name=if good then good.name else id})
+	end
+	if #list == 0 then
+		message, messageOk = "레시피 재료를 확인할 수 없어요.", false
+		render()
+		return
+	end
+	local mainGui = player.PlayerGui:FindFirstChild("MareEssentiaGui")
+	if not mainGui or not mainGui.Enabled or player.PlayerGui:FindFirstChild("CookPotScene") then return end
+	H.cookBusy, H.sceneBusy = true, true
+	local wasOn = mainGui.Enabled
+	local settled = false
+	local function settle(success, failure)
+		if settled then return end
+		settled = true
+		if mainGui.Parent then mainGui.Enabled = wasOn end
+		H.sceneBusy = false
+		local same = player.Parent and player.Character == character and not inField and not sailingNow
+			and not sceneHold and not H.questScenesPlaying and not busy and eligible()
+		if success and same then
+			local ok, err = pcall(call, "TavernCook", payload)
+			H.cookBusy = false
+			if not ok then
+				warn("[CookPot] TavernCook", err)
+				message, messageOk = "조리 기록을 확인하지 못했어요. 다시 확인해 주세요.", false
+				render()
+			end
+		else
+			H.cookBusy = false
+			message, messageOk = failure or (if success then "주방 기록이 바뀌었어요. 다시 열어 주세요." else "조리를 중단했어요. 재료는 그대로예요."), false
+			if mainGui.Parent and player.Parent then render() end
+		end
+	end
+	mainGui.Enabled = false
+	local ok, err = pcall(function()
+		require(Shared:WaitForChild("CookPotScene")).run({
+			playerGui=player.PlayerGui, Sfx=Sfx, dishName=dishName, ingredients=list,
+			onFinish=function(success) settle(success) end,
+		})
+	end)
+	if not ok then
+		warn("[CookPot]", err)
+		settle(false, "조리 화면을 열지 못했어요. 재료는 그대로예요.")
+		local stranded = player.PlayerGui:FindFirstChild("CookPotScene")
+		if stranded then stranded:Destroy() end
 	end
 end
 
@@ -26947,7 +27084,13 @@ function RENDERERS.board()
 				end
 				local phase, hint = kitchen.phase, ""
 				local function button(label, action, payload, enabled)
-					table.insert(actions, {text=label,color=COLORS.gold,enabled=enabled,onClick=function() call(action,payload) end})
+					table.insert(actions, {text=label,color=COLORS.gold,enabled=enabled,onClick=function()
+						if action == "TavernCook" then
+							local ids = {}
+							for _, row in ipairs(kitchen.ingredients or {}) do table.insert(ids, row.id) end
+							task.spawn(H.cookThen, kitchen.dishName, ids, payload)
+						else call(action,payload) end
+					end})
 				end
 				if phase == "recipe" then
 					hint = "현지 조리법 잠김 · 주점에 "..(sample and sample.name or "재료").." 한 개를 건네요."
@@ -26971,6 +27114,10 @@ function RENDERERS.board()
 				if phase == "running" then
 					local function kitchenButton(label, op, enabled)
 						return {text=label,color=COLORS.gold,enabled=enabled,onClick=function()
+							if op == "TavernCook" then
+								task.spawn(H.cookThen, kitchen.dishName or "치즈 우유 수프", {"milk","cheese"}, {revision=kitchen.revision})
+								return
+							end
 							call(op,{revision=kitchen.revision})
 						end}
 					end
@@ -27005,6 +27152,10 @@ function RENDERERS.board()
 				local enabled = (action ~= "TavernCook" or (kitchen.cheese >= 1 and kitchen.milk >= 1 and kitchen.prepared < 4))
 					and (action ~= "TurnIn" or kitchen.cheese >= 1)
 				return mkRow(content,title,body,{{text=button,color=COLORS.gold,enabled=enabled,onClick=function()
+					if action == "TavernCook" then
+						task.spawn(H.cookThen, kitchen.dishName or "치즈 우유 수프", {"milk","cheese"}, payload or {revision=kitchen.revision})
+						return
+					end
 					call(action,payload or {revision=kitchen.revision})
 				end}},126)
 			end)
