@@ -2627,6 +2627,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local sharedCultureHairStyle = nil
 	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
 		local function loadedGarment(slot)
+			-- [Studio run 51410594164 조선 주민 근접 8명] outfit_korea_vest_male 원본은 가슴판이 돌출된 갑옷 모양 → 조선 주민은 조끼 없이 흰 바지저고리(기본 전신복)만.
+			if slot == "vest" and culture == "korea" then return nil end
 			local name = "outfit_" .. culture .. "_" .. slot
 			if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
 				-- [단정 2026-12-24 Studio run 51407248692 조선 주민 근접] 여성 조끼 원본은 가슴이 돌출된 갑옷 모양 → 조끼는 공용 재단(남성 원본)만 쓴다.
