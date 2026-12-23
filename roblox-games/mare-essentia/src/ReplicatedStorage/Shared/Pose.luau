@@ -2301,6 +2301,41 @@ function Pose.fitSevilleBonnetRear(skin, head)
 	cap:SetAttribute("MareSevilleBonnetRearFit", true)
 end
 
+-- [감는 모자 아래 머리 2026-12-23 Studio 착용 검사] 터번·코피아·보닛·페즈 같은 감는 모자를 쓴 주민은
+-- 머리카락 조각이 모자 꼭대기보다 0.1 이상 위로 나오면 그 조각만 화면에서 숨긴다(원본·저장 그대로, 모자를 벗으면 되돌림).
+local WRAP_WORDS = { "turban", "kofia", "bonnet", "fez", "wrap", "kerchief", "veil", "hood" }
+function Pose.coverHairUnderWrap(model)
+	local head = model:FindFirstChild("Head")
+	if not head then return end
+	local hatTop, wrap = -math.huge, false
+	local hairs = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d ~= head and d.Transparency < 0.95 then
+			local n = string.lower(d.Name .. " " .. (d.Parent and d.Parent.Name or ""))
+			local isWrap = false
+			for _, w in WRAP_WORDS do if string.find(n, w, 1, true) then isWrap = true; break end end
+			if isWrap then
+				wrap = true
+				hatTop = math.max(hatTop, head.CFrame:PointToObjectSpace(d.Position).Y + d.Size.Y / 2)
+			elseif string.find(n, "hair", 1, true) then
+				table.insert(hairs, d)
+			end
+		end
+	end
+	for _, h in hairs do
+		local top = head.CFrame:PointToObjectSpace(h.Position).Y + h.Size.Y / 2
+		local over = wrap and top > hatTop + 0.1
+		local prev = h:GetAttribute("MareBeforeWrap")
+		if over and prev == nil then
+			h:SetAttribute("MareBeforeWrap", h.LocalTransparencyModifier)
+			h.LocalTransparencyModifier = 1
+		elseif not over and type(prev) == "number" then
+			h.LocalTransparencyModifier = prev
+			h:SetAttribute("MareBeforeWrap", nil)
+		end
+	end
+end
+
 function Pose.coverSevilleBonnetHair(model, covered)
 	local hair = model:FindFirstChild("R15Asset_hair_iberia_female_Head")
 	local fiber = hair and hair:FindFirstChild("hair_fiber_0_hair_iberia_female", true)
@@ -4515,6 +4550,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		end
 	end
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, true) end
+	if citizenResident then Pose.coverHairUnderWrap(model) end
 	-- Leave the dyed block trousers visible when the exact duplicate lower-body layer cuts through them.
 	if sevilleTrouserAsset and sevilleTrouserMesh then
 		local layer = model:FindFirstChild("R15Asset_" .. sevilleTrouserAsset .. "_UpperTorso")
