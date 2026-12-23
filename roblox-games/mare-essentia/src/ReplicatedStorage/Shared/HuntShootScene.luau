@@ -453,14 +453,18 @@ function M.run(opts)
 					local toward = Vector3.new(to.X, 0, to.Z)
 					-- 큰 짐승이 카메라를 가득 덮지 않게 몸집만큼 앞에서 멈춘다(덮치는 판정도 같은 거리).
 					local reach = 3 + an.sp.h * 0.5
-					if an.cool <= 0 and toward.Magnitude > reach then
-						an.pos += toward.Unit * an.sp.speed * dt
-						an.yaw = math.atan2(-toward.Unit.X, -toward.Unit.Z)
+					local horizontal = toward.Magnitude
+					local direction = if horizontal > 1e-4 then toward.Unit else Vector3.new(-math.sin(an.yaw), 0, -math.cos(an.yaw))
+					if an.cool <= 0 and horizontal > reach then
+						local step = math.min(an.sp.speed * dt, horizontal - reach)
+						an.pos += direction * step
+						horizontal -= step
+						an.yaw = math.atan2(-direction.X, -direction.Z)
 					end
-					place(an, math.abs(math.sin(swayT * 14)) * 0.35)
-					if toward.Magnitude < reach + 1.5 and an.cool <= 0 then
+					if horizontal < reach + 1.5 and an.cool <= 0 then
 						an.cool = 2.2
-						an.pos -= toward.Unit * 8
+						an.pos -= direction * 8
+						place(an, math.abs(math.sin(swayT * 14)) * 0.35)
 						if os.clock() < dodgeUntil then
 							say("피했다!", Color3.fromRGB(180, 255, 180))
 							fovKick = 8 -- 아슬아슬한 회피: 시야가 넓어지는 순간
@@ -475,6 +479,8 @@ function M.run(opts)
 							shake(0.6 + an.sp.h * 0.08, 0.4) -- 덮쳐질 때 큰 짐승일수록 크게 흔들림
 							if hp <= 0 then finish("크게 다쳤다. 사냥을 멈춘다") return end
 						end
+					else
+						place(an, math.abs(math.sin(swayT * 14)) * 0.35)
 					end
 				end
 			end

@@ -97,31 +97,68 @@ local AI_WORK_MOTION: { [string]: string } = {
 	fish = "rod_cast", stretch = "idle",
 }
 local aiWorkTracks = setmetatable({}, { __mode = "k" })
+local function releaseAiWork(model, cur)
+	if cur and cur.track then
+		local track, animation = cur.track, cur.animation
+		pcall(function() track:Stop(0.2) end)
+		task.delay(0.25, function()
+			pcall(function() track:Destroy() end)
+			if animation then animation:Destroy() end
+		end)
+	end
+	aiWorkTracks[model] = nil
+	if model:GetAttribute("RobloxAiWorkMotion") then model:SetAttribute("RobloxAiWorkMotion", nil) end
+end
 local function playAiWork(model, kind, moving)
 	local cur = aiWorkTracks[model]
 	local name = AI_WORK_MOTION[kind]
 	local id = name and (AiMotionIds :: any)[name]
-	if cur and (moving or cur.kind ~= kind or not id) then
-		pcall(function() cur.track:Stop(0.2) end)
-		aiWorkTracks[model] = nil
+	if cur and (moving or cur.kind ~= kind or cur.id ~= id or not model:IsDescendantOf(workspace)) then
+		releaseAiWork(model, cur)
 		cur = nil
 	end
-	if moving or not id then return false end
-	if cur then return true end
-	local hum = model:FindFirstChildOfClass("Humanoid")
-	local animator = hum and (hum:FindFirstChildOfClass("Animator") or (function()
-		local a = Instance.new("Animator") a.Parent = hum return a end)())
-	if not animator then return false end
-	local ok, track = pcall(function()
+	if moving or not id or not model:IsDescendantOf(workspace) then return false end
+	local now = os.clock()
+	if cur and cur.retryAt then
+		if now < cur.retryAt then return false end
+		cur = nil
+	end
+	if not cur then
+		local hum = model:FindFirstChildOfClass("Humanoid")
+		local animator = hum and (hum:FindFirstChildOfClass("Animator") or (function()
+			local a = Instance.new("Animator") a.Parent = hum return a end)())
+		if not animator then return false end
 		local anim = Instance.new("Animation")
 		anim.AnimationId = "rbxassetid://" .. tostring(id)
-		local t = animator:LoadAnimation(anim)
-		t.Looped = true
-		t:Play(0.25)
-		return t
-	end)
-	if not ok or not track then return false end
-	aiWorkTracks[model] = { kind = kind, track = track }
+		local ok, track = pcall(animator.LoadAnimation, animator, anim)
+		if not ok or not track then
+			anim:Destroy()
+			aiWorkTracks[model] = { kind = kind, id = id, retryAt = now + 30 }
+			return false
+		end
+		cur = { kind = kind, id = id, track = track, animation = anim, requestedAt = now }
+		aiWorkTracks[model] = cur
+	end
+	local track = cur.track
+	if track.Length <= 0 then
+		if now - cur.requestedAt >= 5 then
+			releaseAiWork(model, cur)
+			aiWorkTracks[model] = { kind = kind, id = id, retryAt = now + 30 }
+		end
+		return false -- 기존 관절 동작은 비동기 로드 완료까지 유지
+	end
+	if not track.IsPlaying then
+		local ok = pcall(function()
+			track.Looped = true
+			track.Priority = Enum.AnimationPriority.Action
+			track:Play(0.25)
+		end)
+		if not ok or not track.IsPlaying then
+			releaseAiWork(model, cur)
+			aiWorkTracks[model] = { kind = kind, id = id, retryAt = now + 30 }
+			return false
+		end
+	end
 	model:SetAttribute("RobloxAiWorkMotion", name)
 	return true
 end
@@ -4615,11 +4652,19 @@ local workSmooth = setmetatable({}, { __mode = "k" }) -- NPC 모델이 사라지
 function Pose.work(model, kind, t, moving)
 	local m = rigMotors[model]
 	if not m then return end
-	if playAiWork(model, kind, moving) then return end
-	articulate(model, kind, t)
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
 		Pose.applyRegisteredMobOutfit(model, true)
 	end
+	if playAiWork(model, kind, moving) then
+		local actionBlend = r15ActionBlends[model]
+		if actionBlend and actionBlend.nativeTrack then
+			actionBlend.nativeTrack:Stop(0.12)
+			actionBlend.nativeTrack, actionBlend.nativeSpeed = nil, nil
+			model:SetAttribute("NpcCaptainPlayingAnimation", nil)
+		end
+		return
+	end
+	articulate(model, kind, t)
 	-- [관절 모션 전환] 실제 마지막 화면 자세에서 시작한다. 오래된 직업 자세로 되돌아가는 튐을 제거한다.
 	local now = os.clock()
 	local st = workSmooth[model]
