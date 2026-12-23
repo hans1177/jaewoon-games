@@ -1,24 +1,24 @@
 {
-  "runId": "51253479495",
+  "runId": "51260384580",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-source-compare.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-02.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "03f71c6aeafc2675408c23feb71f05d80e92d8a1",
+  "sourceRevision": "7a3902a6f525832dff38124fa5c8945529487eba",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51253479495",
+    "name": "studio-frames-51260384580",
     "retentionDays": 1,
-    "runId": "51253479495"
+    "runId": "51260384580"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "01b0954e2ec5b6375cfd03d2043929b0abcda299",
+  "mainShaAtArchive": "fa6f00dd5c21c191c3324430a650d991284f32ab",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 37,
-    "completedSteps": 37,
+    "plannedSteps": 31,
+    "completedSteps": 31,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "03f71c6aeafc2675408c23feb71f05d80e92d8a1",
+    "sourceRevision": "7a3902a6f525832dff38124fa5c8945529487eba",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,84 +399,84 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_fish_drying_rack",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "life_fish_drying_rack",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "life_fish_drying_rack-0.jpg"
+      ]
     },
     {
       "step": 6,
-      "type": "wait",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_fish_cod",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "capture",
-      "name": "korea-common-on",
-      "status": "PASS",
-      "screenshots": [
-        "korea-common-on-0.jpg"
-      ]
-    },
-    {
-      "step": 9,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 10,
+      "step": 9,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 11,
+      "step": 10,
       "type": "capture",
-      "name": "korea-source-only",
+      "name": "life_fish_cod",
       "status": "PASS",
       "screenshots": [
-        "korea-source-only-0.jpg"
+        "life_fish_cod-0.jpg"
       ]
+    },
+    {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "robloxai_life_fish_herring",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 12,
@@ -494,42 +494,44 @@
     },
     {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "life_fish_herring",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "life_fish_herring-0.jpg"
+      ]
     },
     {
       "step": 16,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_fish_tuna",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -537,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "england-common-on",
+      "name": "life_fish_tuna",
       "status": "PASS",
       "screenshots": [
-        "england-common-on-0.jpg"
+        "life_fish_tuna-0.jpg"
       ]
     },
     {
       "step": 21,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_oyster_basket",
       "status": "PASS",
       "screenshots": []
     },
@@ -559,12 +561,10 @@
     },
     {
       "step": 23,
-      "type": "capture",
-      "name": "england-source-only",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "england-source-only-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 24,
@@ -575,15 +575,17 @@
     },
     {
       "step": 25,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "life_oyster_basket",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "life_oyster_basket-0.jpg"
+      ]
     },
     {
       "step": 26,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_life_hearth_stove",
       "status": "PASS",
       "screenshots": []
     },
@@ -603,173 +605,87 @@
     },
     {
       "step": 29,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 30,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
       "type": "capture",
-      "name": "portugal-common-on",
+      "name": "life_hearth_stove",
       "status": "PASS",
       "screenshots": [
-        "portugal-common-on-0.jpg"
+        "life_hearth_stove-0.jpg"
       ]
-    },
-    {
-      "step": 33,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "capture",
-      "name": "portugal-source-only",
-      "status": "PASS",
-      "screenshots": [
-        "portugal-source-only-0.jpg"
-      ]
-    },
-    {
-      "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "england-common-on-0.jpg",
-      "sha256": "e1add3529dd43736bc51d1ec7ed61943ff420b65a0a5a25c4e06830a0495886f",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_fish_cod-0.jpg",
+      "sha256": "ec4e3f3e1ea8dda5e885231a07381f4ff10aca3151c8013ba911c9c01799b6c8",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51248823139",
-        "name": "england-common-on-0.jpg",
-        "sha256": "ba58fcab0fad00acea53dfe15bb23f56cafe2b77c6e8c12f1cbad388912b1480",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51260384580"
     },
     {
-      "name": "england-source-only-0.jpg",
-      "sha256": "9cf0123d17d95ec136560a5f07ac0cdeff41ad8aeff499d34ba6bed12e2cc826",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_fish_drying_rack-0.jpg",
+      "sha256": "bb52b7563f9c1024b7e56ee838a990bf3e0a54ee523170d9376b3f687d515c0d",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51248823139",
-        "name": "england-source-only-0.jpg",
-        "sha256": "950c05d4a13764388282fff8e50dd17bdfa548ea4e9de837b8129b209ab773da",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51260384580"
     },
     {
-      "name": "korea-common-on-0.jpg",
-      "sha256": "3078adf750727711fea3fd801a58242262057be7a4185ccf200568916b4dcfa3",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_fish_herring-0.jpg",
+      "sha256": "c08ef7e3635b7a198ba9981eb9ea7b5f4ed7a2099f8f3f8f08d40207ac45eb7f",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51248823139",
-        "name": "korea-common-on-0.jpg",
-        "sha256": "fad9f1e245960111d29a923fa76f9ee8fe4436d41746f43f3adf3ebaf2994340",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51260384580"
     },
     {
-      "name": "korea-source-only-0.jpg",
-      "sha256": "a3cea3212a9469c4ec74bc3140e59f058364b2c8380fb85af33e02004b70890e",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_fish_tuna-0.jpg",
+      "sha256": "ff986dede1eb3085c9644c682280c4f425e75166c03bffc62d74e2bcd38d69e8",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51248823139",
-        "name": "korea-source-only-0.jpg",
-        "sha256": "544754d0e41dfbb35ab81c4f72130304d2cba4579b4a50f063febe375cfef743",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51260384580"
     },
     {
-      "name": "portugal-common-on-0.jpg",
-      "sha256": "3064e93a19698ce2f2bc2f65db604b50d252d1c65371d79ed70f35602762ac2d",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_hearth_stove-0.jpg",
+      "sha256": "16086e919ccdaf3743ced0d1fc9df03dff3a1799f4a13d3ea1aac83e41df83f3",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51248823139",
-        "name": "portugal-common-on-0.jpg",
-        "sha256": "3567dcacdbb75cb466c9fbdaf56381204dd008f278ec316a48e23204076fc409",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51260384580"
     },
     {
-      "name": "portugal-source-only-0.jpg",
-      "sha256": "5d2c0ed9bba5d3f2fa61e11759881c6c6a10ad62a2fafa5b8c002ac74dc1346c",
-      "comparison": "CHANGED_BYTES",
+      "name": "life_oyster_basket-0.jpg",
+      "sha256": "184375242f8aaa1cbe06f94d4b317272ff515fbd91440f95d05900ae14bfde66",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51248823139",
-        "name": "portugal-source-only-0.jpg",
-        "sha256": "fdf8b986cc1a6933bc9ff225635620c75b0f5b203690315231cdcc7b4d21c222",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51248823139"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51253479495"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51260384580"
     }
   ],
   "screenshotFrameAudit": {
@@ -780,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "england-common-on-0.jpg",
-        "bytes": 354551,
+        "name": "life_fish_cod-0.jpg",
+        "bytes": 123077,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "england-source-only-0.jpg",
-        "bytes": 348703,
+        "name": "life_fish_drying_rack-0.jpg",
+        "bytes": 132580,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "korea-common-on-0.jpg",
-        "bytes": 447047,
+        "name": "life_fish_herring-0.jpg",
+        "bytes": 126018,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "korea-source-only-0.jpg",
-        "bytes": 445335,
+        "name": "life_fish_tuna-0.jpg",
+        "bytes": 133714,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "portugal-common-on-0.jpg",
-        "bytes": 370869,
+        "name": "life_hearth_stove-0.jpg",
+        "bytes": 132612,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "portugal-source-only-0.jpg",
-        "bytes": 365083,
+        "name": "life_oyster_basket-0.jpg",
+        "bytes": 133296,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -825,5 +741,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51248823139"
+  "previousRunId": null
 }
