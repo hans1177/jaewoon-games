@@ -1,29 +1,29 @@
 {
-  "runId": "51392163143",
+  "runId": "51402341478",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ming-captain-check-m.json",
-  "scriptSha256": "83e75762c99f9c204c199a328e405304c6ccf53bd0b76dc9d505480f31d6b930",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-09.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "045c8b39f34e4fde318dbe601330e2bdd1367524",
+  "sourceRevision": "553ffe853c5ae12ef503979307d3d5caad2d55d9",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51392163143",
+    "name": "studio-frames-51402341478",
     "retentionDays": 1,
-    "runId": "51392163143"
+    "runId": "51402341478"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "1a003e1bb1c04b91cbc04f68ecc715a8fb949dee",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "f033ae70cac15282c4d22ddf61899ec6ae38eac2",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 15,
-    "completedSteps": 15,
+    "plannedSteps": 31,
+    "completedSteps": 31,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "045c8b39f34e4fde318dbe601330e2bdd1367524",
+    "sourceRevision": "553ffe853c5ae12ef503979307d3d5caad2d55d9",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,49 +399,51 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_hair_japan_female",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "robloxai_hair_japan_female",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_hair_japan_female-0.jpg"
+      ]
+    },
+    {
+      "step": 6,
+      "type": "mcp_tool",
+      "name": "robloxai_hair_japan_male",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -462,99 +464,275 @@
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "robloxai_hair_japan_male",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_hair_japan_male-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "robloxai_hair_korea_female",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 11,
-      "type": "capture",
-      "name": "ming-m-front",
-      "status": "PASS",
-      "screenshots": [
-        "ming-m-front-0.jpg"
-      ]
-    },
-    {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "ming-m-side",
-      "status": "PASS",
-      "screenshots": [
-        "ming-m-side-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "capture",
+      "name": "robloxai_hair_korea_female",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_hair_korea_female-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_hair_korea_male",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "robloxai_hair_korea_male",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_hair_korea_male-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "mcp_tool",
+      "name": "robloxai_hair_long",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "robloxai_hair_long",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_hair_long-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "mcp_tool",
+      "name": "robloxai_hair_low_bun",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "robloxai_hair_low_bun",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_hair_low_bun-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "ming-m-front-0.jpg",
-      "sha256": "ea39944bb13c15c5c98794f0805ce9b5059b37641a0a7d77978125fc819eb4f2",
-      "comparison": "CHANGED_BYTES",
+      "name": "robloxai_hair_japan_female-0.jpg",
+      "sha256": "9b79b21ab43e714094cb093eaf45fc06334b0f2e208aa5997248722201af5413",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51389081310",
-        "name": "ming-m-front-0.jpg",
-        "sha256": "1ee822b03192be4538a0183c0effd3f6b233a67bc48565990876a326e9025827",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51389081310"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51392163143"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
     },
     {
-      "name": "ming-m-side-0.jpg",
-      "sha256": "a53db65d17c5884857d7f0d0396f9815c0980728172c66ed228821da3bbeae27",
-      "comparison": "CHANGED_BYTES",
+      "name": "robloxai_hair_japan_male-0.jpg",
+      "sha256": "a4bc62f4857cc198e023d57acbe1cc3b242cc6de4f4c9609811c0f9b407e3923",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51389081310",
-        "name": "ming-m-side-0.jpg",
-        "sha256": "a8947a9ac515f4fde91584525526074932a50ee7e14cd755b793710028bdf7e0",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51389081310"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51392163143"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+    },
+    {
+      "name": "robloxai_hair_korea_female-0.jpg",
+      "sha256": "eb36c7a62930ab0c19679d3abc701ab0d75eeeadc89ec84ce1502ca19865b7d8",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+    },
+    {
+      "name": "robloxai_hair_korea_male-0.jpg",
+      "sha256": "ff0c1c9fe83fd8735b72877132eda3b382f201a15649a02896be2a51c0347c6f",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+    },
+    {
+      "name": "robloxai_hair_long-0.jpg",
+      "sha256": "5e6f139b74ac2dc34fe6ca4669ce0823d76e3b7b0db1a4b0606b5ee9450e3c40",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
+    },
+    {
+      "name": "robloxai_hair_low_bun-0.jpg",
+      "sha256": "3b631c068917d2e947f8b86ac6738e9447a85476bb8fe1d65238414900d0069b",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51402341478"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "ming-m-front-0.jpg",
-        "bytes": 300069,
+        "name": "robloxai_hair_japan_female-0.jpg",
+        "bytes": 128168,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ming-m-side-0.jpg",
-        "bytes": 356944,
+        "name": "robloxai_hair_japan_male-0.jpg",
+        "bytes": 126644,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "robloxai_hair_korea_female-0.jpg",
+        "bytes": 123825,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "robloxai_hair_korea_male-0.jpg",
+        "bytes": 123597,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "robloxai_hair_long-0.jpg",
+        "bytes": 120123,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "robloxai_hair_low_bun-0.jpg",
+        "bytes": 128776,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -563,5 +741,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51389081310"
+  "previousRunId": null
 }

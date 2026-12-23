@@ -1,0 +1,327 @@
+{
+ "sourceRevision": "553ffe853c5ae12ef503979307d3d5caad2d55d9",
+ "log": [
+  {
+   "step": 1,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_japan_female",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "Edo Japanese women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.10 x 1.05 x 1.18 units, under 2000 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 42457,
+   "isError": false,
+   "out": "{\"generationName\":\"Edo Japanese women's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.10 x 1.05 x 1.18 units, under 2000 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-d4d56f6c-9322-46b7-969e-42913815e0d3\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 3,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0019170838641002775,-0.0018115639686584473,0.001292811124585569],\"tex\":\"rbxassetid://128004956553841\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://111760670428558\",\"size\":[1.5581066608428956,1.0462229251861573,0.13708962500095368]}],\"orig\":[1.1019219160079957,1.0462229251861573,1.1757694482803345],\"key\":\"People/hair_japan_female\",\"size\":[1.5580885410308838,1.0462229251861573,0.13708962500095368]}\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "robloxai_hair_japan_female",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_japan_male",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "Edo Japanese men's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.06 x 1.00 x 0.97 units, under 1300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 63640,
+   "isError": false,
+   "out": "{\"generationName\":\"Edo Japanese men's, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 1.06 x 1.00 x 0.97 units, under 1300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-88d683f2-cb83-4e9a-907b-466b709e5dd3\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 8,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0010319204302504659,-0.0015015006065368653,-0.0013020093319937587],\"tex\":\"rbxassetid://131139081056317\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://98723606038292\",\"size\":[1.2111411094665528,1.0051144361495972,1.2206330299377442]}],\"orig\":[1.0599513053894044,1.0050653219223023,0.9729485511779785],\"key\":\"People/hair_japan_male\",\"size\":[1.2111026048660279,1.0050653219223023,1.2206120491027833]}\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "robloxai_hair_japan_male",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_korea_female",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "Early Joseon Korea circa 1517 adult woman hair accessory: dark smoothly parted hair gathered into restrained low tied braid/updo, natural scalp coverage, no elaborate later-era gache, no western crown or loose bangs, no head/face or clothing included, hair accessory for a humanoid avatar head, about 1.06 x 0.82 x 1.14 units, under 2300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 49942,
+   "isError": false,
+   "out": "{\"generationName\":\"Early Joseon Korea circa 1517 adult woman hair accessory: dark smoothly parted hair gathered into restrained low tied braid/updo, natural scalp coverage, no elaborate later-era gache, no western crown or loose bangs, no head/face or clothing included, hair accessory for a humanoid avatar head, about 1.06 x 0.82 x 1.14 units, under 2300 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-22d6f388-5cb1-42e8-bef3-440b2fdb1f0b\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 13,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0024035098031163217,-0.0012980103492736817,0.0012409447226673365],\"tex\":\"rbxassetid://90297322607954\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://130660981632651\",\"size\":[0.4961299002170563,0.820365309715271,0.6504567265510559]}],\"orig\":[1.0593794584274293,0.8203656673431397,1.1427336931228638],\"key\":\"People/hair_korea_female\",\"size\":[0.4961300194263458,0.8203657269477844,0.6504569053649902]}\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "robloxai_hair_korea_female",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_korea_male",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "Early Joseon Korea circa 1517 adult male sangtu topknot hair accessory: dark full-scalp parted/swept hair gathered neatly into compact tied crown topknot, restrained profile, no shaved chonmage, no western curls, no head/face or hat included, hair accessory for a humanoid avatar head, about 1.06 x 1.03 x 0.93 units, under 2000 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 53412,
+   "isError": false,
+   "out": "{\"generationName\":\"Early Joseon Korea circa 1517 adult male sangtu topknot hair accessory: dark full-scalp parted/swept hair gathered neatly into compact tied crown topknot, restrained profile, no shaved chonmage, no western curls, no head/face or hat included, hair accessory for a humanoid avatar head, about 1.06 x 1.03 x 0.93 units, under 2000 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-247bc969-04d1-48e7-876b-2c6b49632483\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 18,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0008139702840708196,-0.0011109113693237305,-0.0012279081856831909],\"tex\":\"rbxassetid://110402033873471\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://76453218112922\",\"size\":[0.7923538088798523,1.0314849615097047,0.6974589824676514]}],\"orig\":[1.0591042041778565,1.0314602851867676,0.9247426986694336],\"key\":\"People/hair_korea_male\",\"size\":[0.7922993898391724,1.0314602851867676,0.6974366903305054]}\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "robloxai_hair_korea_male",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_long",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "17th century European long, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 58030.00 x 65534.00 x 64134.00 units, under 3500 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 45193,
+   "isError": false,
+   "out": "{\"generationName\":\"17th century European long, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 58030.00 x 65534.00 x 64134.00 units, under 3500 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-734d43bf-2804-4799-9572-15f77911fc5d\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 23,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0022936169989407064,-0.001135110855102539,-0.0007525675464421511],\"tex\":\"rbxassetid://103803071203907\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://122014182593185\",\"size\":[0.15685130655765534,0.2763463854789734,0.04459105059504509]}],\"orig\":[0.24470986425876618,0.2763463854789734,0.27044448256492617],\"key\":\"People/hair_long\",\"size\":[0.15684747695922852,0.2763463854789734,0.04999999701976776]}\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "robloxai_hair_long",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_hair_low_bun",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "17th century European low hair bun, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 0.92 x 1.07 x 1.12 units, under 3000 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts"
+   },
+   "ms": 52066,
+   "isError": false,
+   "out": "{\"generationName\":\"17th century European low hair bun, Age of Sail era (1500-1700), hair accessory for a humanoid avatar head, about 0.92 x 1.07 x 1.12 units, under 3000 triangles, game-ready, realistic proportions, separate hair accessory mesh only (no head, face or body), fits a standard Roblox R15 head, front facing -Z, symmetric, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-b60c1a57-d6f6-40e6-b55c-fb0fc285d8a4\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 28,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0012072378303855658,-0.0005410313606262207,0.0012349088210612536],\"tex\":\"rbxassetid://80404225091589\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://97759959139480\",\"size\":[0.8472794890403748,1.0697060823440552,1.0142921209335328]}],\"orig\":[0.9171311855316162,1.0696938037872315,1.1197690963745118],\"key\":\"People/hair_low_bun\",\"size\":[0.8472647666931152,1.0696938037872315,1.014289379119873]}\ntext"
+  },
+  {
+   "step": 30,
+   "capture": "robloxai_hair_low_bun",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 20005
+  },
+  {
+   "step": 1,
+   "type": "mcp_tool",
+   "elapsedMs": 42458
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 2005
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 563
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 6005
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 433
+  },
+  {
+   "step": 6,
+   "type": "mcp_tool",
+   "elapsedMs": 63641
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 2001
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 464
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 6007
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 449
+  },
+  {
+   "step": 11,
+   "type": "mcp_tool",
+   "elapsedMs": 49942
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2007
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 477
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 6009
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 395
+  },
+  {
+   "step": 16,
+   "type": "mcp_tool",
+   "elapsedMs": 53413
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 2012
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 438
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 6012
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 425
+  },
+  {
+   "step": 21,
+   "type": "mcp_tool",
+   "elapsedMs": 45193
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 2013
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 435
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 6004
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 447
+  },
+  {
+   "step": 26,
+   "type": "mcp_tool",
+   "elapsedMs": 52066
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2009
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 440
+  },
+  {
+   "step": 29,
+   "type": "wait",
+   "elapsedMs": 6014
+  },
+  {
+   "step": 30,
+   "type": "capture",
+   "elapsedMs": 391
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 31,
+  "completedSteps": 31,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
