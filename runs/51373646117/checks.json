@@ -1,29 +1,29 @@
 {
-  "runId": "51358856817",
+  "runId": "51373646117",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-native-probe.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-native-probe.json",
+  "scriptSha256": "472e39c0f6c9c5ce4790c8fde413d2e17df1dddd0b55a549ce6e717589242c63",
   "portBatch": null,
-  "sourceRevision": "85c5ca899af767f730c290da03e641ccb80cfe1a",
-  "result": "PASS",
+  "sourceRevision": "48179f310a1858909cae2644cda1d07ce08fa2bc",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51358856817",
+    "name": "studio-frames-51373646117",
     "retentionDays": 1,
-    "runId": "51358856817"
+    "runId": "51373646117"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "608f979ad410c875c7f82f0146187b7061b5796f",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "119ec4137c55f5b33737f463fa9581905690dda8",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
-    "plannedSteps": 15,
-    "completedSteps": 15,
+    "plannedSteps": 9,
+    "completedSteps": 9,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 0,
+    "capturedFrames": 0,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "85c5ca899af767f730c290da03e641ccb80cfe1a",
+    "sourceRevision": "48179f310a1858909cae2644cda1d07ce08fa2bc",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -406,21 +406,21 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 3,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -448,104 +448,20 @@
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 9,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "capture",
-      "name": "joseon-f-front",
-      "status": "PASS",
-      "screenshots": [
-        "joseon-f-front-0.jpg"
-      ]
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "capture",
-      "name": "joseon-f-side",
-      "status": "PASS",
-      "screenshots": [
-        "joseon-f-side-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "joseon-f-front-0.jpg",
-      "sha256": "8558e455ed96b0930fa5b5d59cb5acdecde560fd7de303a9fe699ac3f722c622",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51358856817"
-    },
-    {
-      "name": "joseon-f-side-0.jpg",
-      "sha256": "e631340ae003e1678a6fcb9b2dfb8cc88157c8d0efd9b1bc750a2b4105b2f2cc",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51358856817"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "joseon-f-front-0.jpg",
-        "bytes": 358357,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "joseon-f-side-0.jpg",
-        "bytes": 441386,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
