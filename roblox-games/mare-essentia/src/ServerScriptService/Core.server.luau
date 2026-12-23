@@ -586,6 +586,11 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		and type(D.AssetIds["People/captain_source_joseon_" .. (if gender == "female" then "f" else "m")]) == "number" then
 		nativeEdo = true
 	end
+	-- [복장 2단계 명] 같은 스킨 구조 — Studio 촬영 검수 전용(남녀 SWAP_DONE 후 IsStudio 제거).
+	if not nativeEdo and nationId == "china" and game:GetService("RunService"):IsStudio()
+		and type(D.AssetIds["People/captain_source_ming_" .. (if gender == "female" then "f" else "m")]) == "number" then
+		nativeEdo = true
+	end
 	-- [나라 원본 의상 우선 2026-12-23 Studio 복장 감사] 공용 시험 복장(서양 농민 몸·장화·스페인 모자)이 14국 선장의 나라 원본 의상을
 	-- 가려 조선·영국이 똑같이 보였다. 그 나라·성별 원본 의상(captain_source_*)이 등록돼 있으면 공용 복장을 쓰지 않는다.
 	local eastKey = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]

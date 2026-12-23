@@ -900,6 +900,9 @@ for _ = 1, 12 do
 						-- [조선 원본 스킨 의상] 에도와 같이 원본 그래프 유지(Studio SWAP_DONE 남녀 확인)
 						or (item.key == "People/captain_source_joseon_m" and item.id == 78314310193844)
 						or (item.key == "People/captain_source_joseon_f" and item.id == 92763089687628)
+						-- [명 원본 스킨 의상] Studio 촬영 검수 단계에서만(Core의 명 Studio 조건과 짝)
+						or (game:GetService("RunService"):IsStudio() and ((item.key == "People/captain_source_ming_m" and item.id == 81093976476253)
+							or (item.key == "People/captain_source_ming_f" and item.id == 138723677109704)))
 					local nativeSevilleSoft = item.key == "People/captain_source_spain_v37_soft_motion"
 						and item.id == 126144350055639
 					if item.kind == "People" and not nativeEdo and not nativeSevilleSoft then
