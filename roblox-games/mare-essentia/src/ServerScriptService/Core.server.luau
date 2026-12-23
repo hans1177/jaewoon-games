@@ -569,7 +569,10 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local nativeKey = "People/captain_source_" .. (if eastKey then eastKey .. (if gender == "female" then "_f" else "_m") else nationId)
 	-- 서양·기타 나라 원본은 남녀 구분 없이 한 벌(남성 재단)이라, 여성 선장은 공용(여성 몸·보닛) 경로를 유지한다.
 	local nativeSource = type(D.AssetIds[nativeKey]) == "number" and (eastKey ~= nil or gender == "male")
-	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo and not nativeSource then gender else nil)
+	-- [되돌림 2026-12-23 Studio run 51263356086] 나라 원본(rigid) 의상은 실제 화면에 거의 안 보여 주인공이 살색 맨몸처럼 보였다.
+	-- 원본이 스킨 의상으로 제대로 보일 때까지(품질 2단계) 공용 복장을 유지한다. nativeSource 판정은 남겨 둔다.
+	local _ = nativeSource
+	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo then gender else nil)
 	character:SetAttribute("CaptainResolvedGender", if gender == "male" or gender == "female" then gender else nil)
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
