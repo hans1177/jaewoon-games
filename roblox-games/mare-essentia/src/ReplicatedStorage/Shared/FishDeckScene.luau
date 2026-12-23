@@ -107,7 +107,7 @@ function M.run(opts)
 	for i, size in schools do
 		local a, r = rnd(-0.9, 0.9), rnd(22, 60)
 		-- 첫 물고기 떼는 갑판 가까이(실물 물고기가 보이게). 난수 호출 수는 그대로.
-		if i == 1 then a, r = a * 0.3, 14 + (r - 22) * (8 / 38) end
+		if i == 1 then a, r = a * 0.15, 10 + (r - 22) * (3 / 38) end
 		local pos = Vector3.new(math.sin(a) * r, -0.2, -math.cos(a) * r)
 		local shadow = part(world, Vector3.new(0.1, 3 + size, 2 + size * 0.6), CFrame.new(pos), Color3.fromRGB(14, 40, 60), Enum.PartType.Cylinder, nil, 0.35)
 		shadow.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
@@ -311,7 +311,7 @@ function M.run(opts)
 			end)
 		end)
 	end))
-	table.insert(conns, reelB.Activated:Connect(function()
+	local function doReel()
 		if phase ~= "reel" or not target then return end
 		local lo, hi = zone:GetAttribute("lo"), zone:GetAttribute("hi")
 		local perfect = reelT >= lo and reelT <= hi
@@ -367,7 +367,21 @@ function M.run(opts)
 		local left = 0
 		for _, g in groups do if not g.caught then left += 1 end end
 		if left == 0 then finish("물고기 떼를 모두 잡았다! 만선이다") end
-	end))
+	end
+	table.insert(conns, reelB.Activated:Connect(doReel))
+	-- [Studio QA 전용] 촬영 스크립트가 포획 연출을 확인할 수 있게 첫 떼를 바로 걸어 당긴다. 실서버에서는 동작하지 않음.
+	-- 서버 정산·보상은 기존 finish 경로 그대로(이 훅은 연출만 재생).
+	if RunService:IsStudio() then
+		table.insert(conns, gui:GetAttributeChangedSignal("QaAutoCatch"):Connect(function()
+			if finished or phase ~= "aim" or gui:GetAttribute("QaAutoCatch") ~= true then return end
+			for _, g in groups do if not g.caught then target = g; break end end
+			if not target then return end
+			zone:SetAttribute("lo", 0); zone:SetAttribute("hi", 1); reelT = 0.5
+			phase = "reel"
+			doReel()
+			gui:SetAttribute("QaAutoCatchDone", true)
+		end))
+	end
 	table.insert(conns, quitB.Activated:Connect(function() finish("항구로 돌아간다") end))
 
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
