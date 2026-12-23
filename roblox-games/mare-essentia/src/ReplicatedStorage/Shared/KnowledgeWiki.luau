@@ -319,6 +319,10 @@ local Wiki: { [string]: WikiEntry } = {
 for id, entry in Expansion do
 	if Wiki[id] == nil then Wiki[id] = entry end
 end
+-- [쳇지피티 백과 채우기] 지시서(docs/knowledge/WIKI_FILL_GUIDE.md)대로 채운 항목. 기존 항목은 덮지 않는다.
+for id, entry in require(script.Parent.KnowledgeWikiGpt) do
+	if Wiki[id] == nil then Wiki[id] = entry end
+end
 
 -- 서버 판정. 서비스 쪽 타입 추론 부담을 줄이려고 이 모듈에 둔다.
 local function grade(state: any, p: any): (boolean, string)
