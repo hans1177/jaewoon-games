@@ -1,24 +1,24 @@
 {
-  "runId": "51227177355",
+  "runId": "51237585491",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-r15-diag.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-r15-diag.json",
-  "scriptSha256": "68f2aaa69f868f645d142f9dc6c69c618bd8576ecef535b3c627179c94e9f14f",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-11.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-11.json",
+  "scriptSha256": "ff739b8bbf234b4120e526bc71a89befac4d1978a39eac282fd22d1c6f801d5e",
   "portBatch": null,
-  "sourceRevision": "62fdb3eceeb5b97dcf7410d2a026951daa5c62ad",
+  "sourceRevision": "2f3cdf17e17fce809a43eb6060af1d3ca8b5be83",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51227177355",
+    "name": "studio-frames-51237585491",
     "retentionDays": 1,
-    "runId": "51227177355"
+    "runId": "51237585491"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "0febdc87f6d62139a38c5842b3df5423e3f5cf2f",
+  "mainShaAtArchive": "5d07914a68e7eb06b7cbebdf0b25309c49b4548c",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
-    "plannedSteps": 2,
-    "completedSteps": 2,
+    "plannedSteps": 13,
+    "completedSteps": 13,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "62fdb3eceeb5b97dcf7410d2a026951daa5c62ad",
+    "sourceRevision": "2f3cdf17e17fce809a43eb6060af1d3ca8b5be83",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,7 +399,84 @@
     },
     {
       "step": 1,
-      "type": "luau",
+      "type": "mcp_tool",
+      "name": "motion_serve_plate",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 2,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "mcp_tool",
+      "name": "motion_taste_spoon",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "mcp_tool",
+      "name": "motion_eat_bowl",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "mcp_tool",
+      "name": "motion_hoe_till",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "mcp_tool",
+      "name": "motion_hammer_anvil",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "motion_carry_basket",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -416,5 +493,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51225989678"
+  "previousRunId": null
 }
