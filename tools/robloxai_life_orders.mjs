@@ -37,6 +37,12 @@ const P = [
   ['cooking', 'dish_saffron_rice', 'a copper tray of golden saffron rice pilaf, Ottoman dish', 0.5],
   ['cooking', 'dish_rice_ball', 'salted fish rice balls on a wooden tray, Japanese dish', 0.4],
   ['hunting', 'hunting_bow', 'a wooden hunting longbow with arrow quiver', 4.5],
+  // [사냥·조업 도구 2026-12-24 오너 "그물·작살·활·석궁·총 표현 허접"] 1인칭 손에 드는 도구
+  ['hunting', 'hunting_musket', 'a 16th century matchlock arquebus musket with wooden stock and brass fittings, held horizontally', 1.2],
+  ['hunting', 'hunting_crossbow', 'a medieval wooden hunting crossbow with steel bow arms and a loaded bolt, held horizontally', 1],
+  ['hunting', 'hunting_longbow_drawn', 'a wooden longbow held vertically with an arrow nocked on the string', 4.5],
+  ['fishing', 'whaling_harpoon', 'a long wooden whaling harpoon with iron barbed head and coiled rope tied to it', 6],
+  ['fishing', 'cast_net_throw', 'a round hand-thrown cast net spread open in the air with lead weights around the edge', 0.5],
   ['hunting', 'snare_trap', 'a rope snare trap on a wooden stake', 1],
   ['hunting', 'animal_tracks', 'a flat patch of mud with deer hoof tracks', 0.2],
   ['hunting', 'hide_rack', 'a wooden frame stretching an animal hide to dry', 5],

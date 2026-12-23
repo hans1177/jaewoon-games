@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local LifeFish = require(script.Parent:WaitForChild("LifeFish"))
+local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
 local M = {}
 
 local function part(parent, size, cf, color, shape, material, transparency)
@@ -331,6 +332,30 @@ function M.run(opts)
 		if Sfx then Sfx.play("sfx_rope_release", 0.7) end
 		net = part(world, Vector3.new(0.15, 6, 6), CFrame.new(Vector3.new(0, 4, 2)), Color3.fromRGB(210, 200, 170), Enum.PartType.Cylinder, Enum.Material.Fabric, 0.35)
 		net.CFrame = CFrame.new(net.Position) * CFrame.Angles(0, 0, math.pi / 2)
+		-- [그물 2026-12-24 오너 "그물 표현 허접"] 실물 투망/그물 모델이 포물선으로 날아가며 활짝 펴진다(원판은 숨김·판정 그대로).
+		local netSrc = lifeLib and (lifeLib:FindFirstChild("cast_net_throw") or lifeLib:FindFirstChild("fishing_net_spread"))
+		if netSrc and netSrc:IsA("Model") then
+			net.Transparency = 1
+			local nm = netSrc:Clone()
+			for _, d in nm:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanQuery = false end end
+			pcall(function() local e = nm:GetExtentsSize(); nm:ScaleTo(nm:GetScale() * 6.5 / math.max(e.X, e.Z, 0.1)) end)
+			nm.Parent = world
+			local from, to = Vector3.new(0, 4, 2), land + Vector3.new(0, 0.3, 0)
+			task.spawn(function()
+				local t0 = os.clock()
+				while nm.Parent do
+					local u = math.min(1, (os.clock() - t0) / 0.9)
+					local p = from:Lerp(to, u) + Vector3.new(0, 7 * u * (1 - u), 0)
+					local open = 0.25 + 0.75 * math.min(1, u * 1.6)
+					pcall(function() nm:PivotTo(CFrame.new(p) * CFrame.Angles(0, u * 2.5, 0)) end)
+					pcall(function() nm:ScaleTo(math.max(0.05, nm:GetScale() * (open / (nm:GetAttribute("o") or 1)))) end)
+					nm:SetAttribute("o", open)
+					if u >= 1 then break end
+					task.wait()
+				end
+				task.delay(2.2, function() if nm.Parent then nm:Destroy() end end)
+			end)
+		end
 		TweenService:Create(net, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = CFrame.new(land + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.pi / 2) }):Play()
 		phase = "sink"
 		task.delay(0.9, function()
@@ -378,6 +403,10 @@ function M.run(opts)
 		splash(target.pos, if perfect then 2 else 1.2)
 		camKick = if perfect then 0.7 else 0.35
 		if perfect then flashGold() end
+		-- [성공 연출] 큰 제목·금빛 폭발·테두리. 대어(큰 떼)는 더 크게. 판정·보상 무관.
+		pcall(SuccessFx.success, gui, if perfect then (if target.size >= 4 then "대어 만선!" else "만선!") else "건졌다!",
+			"생선 +" .. n .. "  ·  " .. tostring(target.visualName or ""), { big = perfect and target.size >= 4,
+				color = if perfect then nil else Color3.fromRGB(200, 230, 255) })
 		target.shadow.Transparency, target.glint.Transparency = 1, 1
 		for _, b in target.birds do
 			b.Transparency = 1
