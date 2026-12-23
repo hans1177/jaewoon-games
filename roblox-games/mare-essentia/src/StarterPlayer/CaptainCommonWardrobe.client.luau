@@ -13,7 +13,8 @@ local oldSlots = {"CaptainOutfit","CaptainHat","CaptainLeftShoe","CaptainRightSh
 local function assetsFor(gender)
  local prefix = gender .. "_peasant"
  -- The four combined arm sources include duplicate hands. Never preload/fit them.
- return {prefix .. "_body",prefix .. "_legs","outfit_boot",
+ -- [단정] 여성 몸통 원본(female_peasant_body)은 가슴 모양이 도드라진 코르셋 → 공용 몸통(남녀 공통 재단)만 쓴다.
+ return {"male_peasant_body",prefix .. "_legs","outfit_boot",
   if gender == "female" then "acc_europe_bonnet" else "captain_source_captain_spain_hat"}
 end
 local function slotsFor(gender)

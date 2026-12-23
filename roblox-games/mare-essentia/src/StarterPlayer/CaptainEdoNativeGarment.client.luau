@@ -33,10 +33,10 @@ local profiles = {
  captain_source_edo_f = { id = 74431032609272, meshes = 11, torso = "cut garment body edo-f", kosode = true },
  -- [복장 2단계 조선 2026-12-23] Studio 실측(run 51328842181): 에도와 같은 스킨 구조(뼈 11·Motor6D·cut garment body).
  captain_source_joseon_m = { id = 78314310193844, meshes = 12, torso = "cut garment body joseon-m" },
- captain_source_joseon_f = { id = 92763089687628, meshes = 9, torso = "cut garment body joseon-f" },
+ captain_source_joseon_f = { id = 92763089687628, meshes = 9, torso = "cut garment body joseon-f", skirt = true },
  -- [복장 2단계 명] Studio 실측(mare-captain-native-probe): 에도·조선과 같은 스킨 구조(뼈 11).
  captain_source_ming_m = { id = 81093976476253, meshes = 9, torso = "cut garment body ming-m" },
- captain_source_ming_f = { id = 138723677109704, meshes = 10, torso = "cut garment body ming-f" },
+ captain_source_ming_f = { id = 138723677109704, meshes = 10, torso = "cut garment body ming-f", skirt = true },
 }
 local people=child(child(rs,"MareAssets"),"People")
 local player=Players.LocalPlayer
@@ -295,6 +295,9 @@ local function prepare(char, old, source, sourceKey, profile)
  if not eligible(char, old, sourceKey, profile) or source.Parent ~= people then m:Destroy(); return end
  local bodyTorso = rest.UpperTorso.Position
  local selectedCoverage = coverage
+ -- [치마 2026-12-24 오너 실게임 영상] 치마는 얇은 겉면이라 움직이면 안이 보인다 → 다리를 숨기면 투명해 보임.
+ -- 치마 원본은 몸통·팔만 가리고 다리(바지·버선 색으로 칠해진 몸)는 그대로 둔다.
+ if profile.skirt then selectedCoverage = {"UpperTorso","LowerTorso","LeftUpperArm","RightUpperArm","LeftLowerArm","RightLowerArm"} end
  if profile.kosode then
  local actualRobeCenter, robeSize=bounds({robe})
  local hemAtRest=bodyTorso.Y+actualRobeCenter.Y-robeSize.Y*0.5-garmentAnchor.Y

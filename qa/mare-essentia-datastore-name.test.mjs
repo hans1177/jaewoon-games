@@ -4285,8 +4285,12 @@ test('주민 의상·헤어 메시 부착은 실제 경계 크기를 사용하�
 // [실제 화면 원인 회귀] 기존 의상 GLB는 전신, 신규 vest/coat/guard GLB는 전면 외피이므로 둘 다 필요.
 test('겉조끼·외투·경비복 추가 시 승인 전신복의 소매·등판을 삭제하지 않는다',()=>{
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
-  for(const name of ['male_peasant_body','female_peasant_body','male_ranger_body','female_ranger_body']){
+  for(const name of ['male_peasant_body','male_ranger_body']){
     assert.ok(pose.includes('"'+name+'", "UpperTorso"'), '기등록 전신복 유지 '+name);
+  }
+  // [단정 2026-12-24 오너 실게임 사진] 여성 원본 몸통(가슴 모양 코르셋)은 전신복 행에 쓰지 않는다.
+  for(const name of ['female_peasant_body','female_ranger_body']){
+    assert.ok(!pose.includes('"'+name+'", "UpperTorso"'), '여성 코르셋 몸통 전신복 행 금지 '+name);
   }
   assert.doesNotMatch(pose,/fittedUpperReady/, '겉옷이 있으면 전신복을 생략하던 이전 로직 금지');
   assert.doesNotMatch(pose,/local old = model:FindFirstChild\("R15Asset_" \.\. oldName \.\. "_UpperTorso"\)/,

@@ -167,7 +167,8 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 		scale = head.Size.X * 1.38 / size.X
 		dest = head.CFrame * CFrame.new(0, (head.Size.Y + size.Y * scale) * 0.5 - head.Size.Y * 0.16, 0)
 	elseif bodyName == "LeftFoot" or bodyName == "RightFoot" then
-		scale = math.min(anchor.Size.X * 1.15 / size.X, anchor.Size.Z * 1.20 / size.Z)
+		-- [신발 2026-12-24 오너 실게임 사진] 1.15/1.20배는 발보다 넓적한 배 모양으로 보였다 → 발 크기에 딱 맞추고 높이도 발 높이 1.4배로 제한.
+		scale = math.min(anchor.Size.X * 1.0 / size.X, anchor.Size.Z * 1.05 / size.Z, anchor.Size.Y * 1.4 / size.Y)
 		dest = anchor.CFrame * CFrame.new(0, (size.Y * scale - anchor.Size.Y) * 0.5, -anchor.Size.Z * 0.06)
 	elseif bodyName == "UpperTorso" or bodyName == "LowerTorso" then
 		local waist = bodyName == "LowerTorso"
