@@ -242,6 +242,37 @@ local DEFAULT_CAPTAIN_HAIR = {
 	female = { korea = "hair_braided_crown", china = "hair_buns", japan = "hair_low_bun",
 		ottoman = "hair_side_braid", desert = "hair_side_braid", swahili = "hair_side_braid", malabar = "hair_side_braid", wafrica = "hair_side_braid", seasia = "hair_side_braid" },
 }
+-- [모자 높이 자동 보정 2026-12-23 Studio 착용 검사 run 51258581029: 15국 선장 모자가 눈까지 내려와 얼굴을 덮음]
+-- 모자 자산마다 부착 기준점이 달라 높이가 제각각이다. 씌운 뒤 실제 모자 아래 끝을 재서
+-- 눈썹 위(머리 중심 + 머리 높이의 15%)보다 낮으면 올리고, 머리 꼭대기보다 0.25 이상 뜨면 내린다. 머리 접합(Weld)의 머리 쪽 값만 옮긴다.
+local function fitCaptainHatHeight(character, hat)
+	local head = character:FindFirstChild("Head")
+	if not (head and head:IsA("BasePart")) then return end
+	local lo = math.huge
+	for _, p in hat:GetDescendants() do
+		if p:IsA("BasePart") and p.Transparency < 0.95 then
+			local cf, half = p.CFrame, p.Size / 2
+			for _, sx in { -1, 1 } do for _, sy in { -1, 1 } do for _, sz in { -1, 1 } do
+				lo = math.min(lo, (cf * Vector3.new(sx * half.X, sy * half.Y, sz * half.Z)).Y)
+			end end end
+		end
+	end
+	if lo == math.huge then return end
+	local brow = head.Position.Y + head.Size.Y * 0.15
+	local top = head.Position.Y + head.Size.Y / 2
+	local delta = if lo < brow then brow - lo elseif lo > top + 0.25 then (top - 0.05) - lo else 0
+	if math.abs(delta) < 0.03 then return end
+	delta = math.clamp(delta, -1.2, 1.2)
+	local moved = false
+	for _, j in hat:GetDescendants() do
+		if j:IsA("Weld") or j:IsA("Motor6D") or j:IsA("ManualWeld") then
+			if j.Part1 == head then j.C1 = j.C1 * CFrame.new(0, delta, 0); moved = true
+			elseif j.Part0 == head then j.C0 = j.C0 * CFrame.new(0, delta, 0); moved = true end
+		end
+	end
+	if moved then hat:SetAttribute("CaptainHatLift", math.floor(delta * 100 + 0.5) / 100) end
+end
+
 local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe)
 	local roomHair = D.MareWardrobe.roomChoice("hair", wardrobe and wardrobe.roomHair)
 	local defaultHair = false
@@ -369,6 +400,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			fitted = fitCaptainSource(character, visualKey, slot.name, target, nil, garment)
 			if fitted and fitGarmentId ~= nil then fitted:SetAttribute("CaptainAccessoryOverGarment", fitGarmentId) end
 		end
+		if fitted and slot.suffix == "hat" then fitCaptainHatHeight(character, fitted) end
 		if fitted then
 			fitted:SetAttribute("MareCaptainSlot", true)
 			fitted:SetAttribute("CaptainSlotKey", key)
