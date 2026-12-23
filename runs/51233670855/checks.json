@@ -1,21 +1,21 @@
 {
-  "runId": "51227397395",
+  "runId": "51233670855",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-08.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-motion-10.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "0febdc87f6d62139a38c5842b3df5423e3f5cf2f",
+  "sourceRevision": "db632bbe9cfeee67435e75b4b95a15538adb623d",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51227397395",
+    "name": "studio-frames-51233670855",
     "retentionDays": 1,
-    "runId": "51227397395"
+    "runId": "51233670855"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "b4e7d09322a05e822edfd5c99a1ae4e428fa1f1c",
+  "mainShaAtArchive": "24596f517d4a8b2c7b8c6c274d144d31557afbde",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
     "plannedSteps": 13,
     "completedSteps": 13,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "0febdc87f6d62139a38c5842b3df5423e3f5cf2f",
+    "sourceRevision": "db632bbe9cfeee67435e75b4b95a15538adb623d",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "motion_gut_fish",
+      "name": "motion_herd_staff",
       "status": "PASS",
       "screenshots": []
     },
@@ -414,7 +414,7 @@
     {
       "step": 3,
       "type": "mcp_tool",
-      "name": "motion_hang_fish",
+      "name": "motion_glass_blow",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,7 +428,7 @@
     {
       "step": 5,
       "type": "mcp_tool",
-      "name": "motion_net_throw",
+      "name": "motion_scrape_hide",
       "status": "PASS",
       "screenshots": []
     },
@@ -442,7 +442,7 @@
     {
       "step": 7,
       "type": "mcp_tool",
-      "name": "motion_bow_shoot",
+      "name": "motion_chop_board",
       "status": "PASS",
       "screenshots": []
     },
@@ -456,7 +456,7 @@
     {
       "step": 9,
       "type": "mcp_tool",
-      "name": "motion_set_trap",
+      "name": "motion_stir_pot",
       "status": "PASS",
       "screenshots": []
     },
@@ -470,7 +470,7 @@
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "motion_track_kneel",
+      "name": "motion_light_fire",
       "status": "PASS",
       "screenshots": []
     },
