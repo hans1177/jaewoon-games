@@ -1,29 +1,29 @@
 {
-  "runId": "51371179889",
+  "runId": "51383203636",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check-f.json",
-  "scriptSha256": "e140771a96d626de89e8b6cac9e42f04ed56db420f8ff97a524bc02b637d6961",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-01.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "029cd3109638b89edc9a447ddc1f730a2d8563f3",
+  "sourceRevision": "306c1583fe5ff4ad48bfae1fbc0dbcfaa18582b4",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51371179889",
+    "name": "studio-frames-51383203636",
     "retentionDays": 1,
-    "runId": "51371179889"
+    "runId": "51383203636"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "c0319aa17152b11da669330778f32a2840e4349d",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "fca3b2b7841c3047a6fbfc120c88e7fb3b987d03",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 15,
-    "completedSteps": 15,
+    "plannedSteps": 31,
+    "completedSteps": 31,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "029cd3109638b89edc9a447ddc1f730a2d8563f3",
+    "sourceRevision": "306c1583fe5ff4ad48bfae1fbc0dbcfaa18582b4",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,49 +399,51 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_sardine",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_sardine",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_sardine-0.jpg"
+      ]
+    },
+    {
+      "step": 6,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_anchovy",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -462,99 +464,275 @@
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "wanted_Animals_zoo_anchovy",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_anchovy-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_skipjack",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 11,
-      "type": "capture",
-      "name": "joseon-f-front",
-      "status": "PASS",
-      "screenshots": [
-        "joseon-f-front-0.jpg"
-      ]
-    },
-    {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "joseon-f-side",
-      "status": "PASS",
-      "screenshots": [
-        "joseon-f-side-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_skipjack",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_skipjack-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_eel",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_eel",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_eel-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_carp",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_carp",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_carp-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_honeybee",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_honeybee",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_honeybee-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "joseon-f-front-0.jpg",
-      "sha256": "71b45b28ecfc97042592e599e7a38963a46f7087328054fae632f9fe45973085",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Animals_zoo_anchovy-0.jpg",
+      "sha256": "35916596b2b19ee437ff547e630a69091b25e3904df682809a68f95c379e4cbd",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51365145396",
-        "name": "joseon-f-front-0.jpg",
-        "sha256": "ec6a1fa3ca76ee6bfed769e186d5fe4214376eee135ad2e5128fb216c9a540de",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51371179889"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51383203636"
     },
     {
-      "name": "joseon-f-side-0.jpg",
-      "sha256": "394e1000eaff6aa27257e787a2dc33007b9d587c3b94473ebc41281005b9f67d",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Animals_zoo_carp-0.jpg",
+      "sha256": "eab33cd5499677f2e640789428140889be9348d9f306ce7c381347e7c5329030",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51365145396",
-        "name": "joseon-f-side-0.jpg",
-        "sha256": "4272ed5f1ee35db7051ad2abeae2efa05f1434ed833093f49705ffdd9b3946d8",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51365145396"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51371179889"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51383203636"
+    },
+    {
+      "name": "wanted_Animals_zoo_eel-0.jpg",
+      "sha256": "f341d677ff5d6cfd2b388ff19b0e4a21fe84f1ab7c3f82fee03c023c0d8b5036",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51383203636"
+    },
+    {
+      "name": "wanted_Animals_zoo_honeybee-0.jpg",
+      "sha256": "659aba4d91b4967611a1a1f75391f8e8c80003f7a898d1a45c649b272be9eeb6",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51383203636"
+    },
+    {
+      "name": "wanted_Animals_zoo_sardine-0.jpg",
+      "sha256": "638bda18ccc0216a6482b6f23161efd500e6a8eb69b52137f8da356cd1eee318",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51383203636"
+    },
+    {
+      "name": "wanted_Animals_zoo_skipjack-0.jpg",
+      "sha256": "c7d2de6512e1c8d2b71b176666df353cc2f2e31e47a8a506759a0c189d303b5e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51383203636"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "joseon-f-front-0.jpg",
-        "bytes": 352969,
+        "name": "wanted_Animals_zoo_anchovy-0.jpg",
+        "bytes": 124268,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "joseon-f-side-0.jpg",
-        "bytes": 429054,
+        "name": "wanted_Animals_zoo_carp-0.jpg",
+        "bytes": 122624,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "wanted_Animals_zoo_eel-0.jpg",
+        "bytes": 126883,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "wanted_Animals_zoo_honeybee-0.jpg",
+        "bytes": 130754,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "wanted_Animals_zoo_sardine-0.jpg",
+        "bytes": 121320,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "wanted_Animals_zoo_skipjack-0.jpg",
+        "bytes": 132149,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -563,5 +741,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51365145396"
+  "previousRunId": null
 }
