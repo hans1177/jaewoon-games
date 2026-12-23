@@ -1295,7 +1295,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "male_ranger_head_hood", "Head", 1.23, 1.31, 1.21, 0.16 },
 	},
 	ranger = {
-		{ "female_ranger_body", "UpperTorso", 1.17, 1.52, 1.23, -0.10 },
+		{ "male_ranger_body", "UpperTorso", 1.17, 1.52, 1.23, -0.10 },
 		{ "female_ranger_head_hood", "Head", 1.24, 1.32, 1.22, 0.16 },
 	},
 	pirate = {
@@ -1303,7 +1303,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
 	},
 	pirate_female = {
-		{ "female_peasant_body", "UpperTorso", 1.19, 1.53, 1.26, -0.10 },
+		{ "male_peasant_body", "UpperTorso", 1.19, 1.53, 1.26, -0.10 },
 		{ "hair_buns", "Head", 1.17, 1.26, 1.17, 0.19 },
 	},
 	brute = {
@@ -1314,7 +1314,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
 	},
 	bombard = {
-		{ "female_peasant_body", "UpperTorso", 1.19, 1.51, 1.22, -0.10 },
+		{ "male_peasant_body", "UpperTorso", 1.19, 1.51, 1.22, -0.10 },
 		{ "male_ranger_head_hood", "Head", 1.24, 1.30, 1.23, 0.16 },
 	},
 	-- [대항해시대 복식 4종] 기등록 GLB 실물 메시로 주민/동료의 남녀 복장을 분리한다.
@@ -1332,7 +1332,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "outfit_boot", "RightLowerLeg", 1.24, 1.36, 1.25, -0.04 },
 	},
 	citizen_female = {
-		{ "female_peasant_body", "UpperTorso", 1.16, 1.50, 1.22, -0.08 },
+		{ "male_peasant_body", "UpperTorso", 1.16, 1.50, 1.22, -0.08 },
 		{ "hair_buns", "Head", 1.16, 1.24, 1.18, 0.14 },
 		-- [입체 재단복] 기본 R15 관절을 보존하는 직업별 착용 메시.
 		{ "outfit_vest", "UpperTorso", 1.18, 1.49, 1.22, -0.04 },
@@ -1357,7 +1357,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "outfit_boot", "RightLowerLeg", 1.24, 1.36, 1.25, -0.04 },
 	},
 	citizen_worker_female = {
-		{ "female_peasant_body", "UpperTorso", 1.18, 1.50, 1.22, -0.08 },
+		{ "male_peasant_body", "UpperTorso", 1.18, 1.50, 1.22, -0.08 },
 		{ "hair_buzzedfemale", "Head", 1.15, 1.23, 1.18, 0.13 },
 		-- [입체 재단복] 기본 R15 관절을 보존하는 직업별 착용 메시.
 		{ "outfit_apron", "LowerTorso", 1.20, 1.49, 1.21, -0.08 },
@@ -1381,7 +1381,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "outfit_cuff", "RightLowerArm", 1.21, 0.85, 1.25, -0.01 },
 	},
 	citizen_guard_female = {
-		{ "female_ranger_body", "UpperTorso", 1.18, 1.53, 1.23, -0.10 },
+		{ "male_ranger_body", "UpperTorso", 1.18, 1.53, 1.23, -0.10 },
 		{ "female_ranger_acc_pauldrons", "UpperTorso", 1.48, 1.08, 1.45, 0.29 },
 		{ "hair_buns", "Head", 1.16, 1.24, 1.18, 0.14 },
 		-- [입체 재단복] 기본 R15 관절을 보존하는 직업별 착용 메시.
@@ -1405,7 +1405,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "outfit_boot", "RightLowerLeg", 1.24, 1.36, 1.25, -0.04 },
 	},
 	citizen_official_female = {
-		{ "female_peasant_body", "UpperTorso", 1.17, 1.51, 1.22, -0.08 },
+		{ "male_peasant_body", "UpperTorso", 1.17, 1.51, 1.22, -0.08 },
 		{ "hair_long", "Head", 1.16, 1.26, 1.18, 0.12 },
 		-- [입체 재단복] 기본 R15 관절을 보존하는 직업별 착용 메시.
 		{ "outfit_coat", "UpperTorso", 1.21, 1.53, 1.23, -0.04 },
@@ -1430,7 +1430,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "outfit_cuff", "RightLowerArm", 1.21, 0.85, 1.25, -0.01 },
 	},
 	citizen_sailor_female = {
-		{ "female_ranger_body", "UpperTorso", 1.17, 1.52, 1.22, -0.08 },
+		{ "male_ranger_body", "UpperTorso", 1.17, 1.52, 1.22, -0.08 },
 		{ "hair_buns", "Head", 1.15, 1.23, 1.17, 0.13 },
 		-- [입체 재단복] 기본 R15 관절을 보존하는 직업별 착용 메시.
 		{ "outfit_sash", "LowerTorso", 1.20, 1.16, 1.22, 0.02 },
@@ -1455,7 +1455,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "outfit_boot", "RightLowerLeg", 1.24, 1.36, 1.25, -0.04 },
 	},
 	citizen_artisan_female = {
-		{ "female_peasant_body", "UpperTorso", 1.17, 1.50, 1.22, -0.08 },
+		{ "male_peasant_body", "UpperTorso", 1.17, 1.50, 1.22, -0.08 },
 		{ "hair_buns", "Head", 1.16, 1.24, 1.18, 0.14 },
 		-- [입체 재단복] 기본 R15 관절을 보존하는 직업별 착용 메시.
 		{ "outfit_vest", "UpperTorso", 1.18, 1.49, 1.22, -0.04 },
@@ -1481,7 +1481,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "outfit_boot", "RightLowerLeg", 1.24, 1.36, 1.25, -0.04 },
 	},
 	companion_clergy_female = {
-		{ "female_peasant_body", "UpperTorso", 1.16, 1.51, 1.22, -0.08 },
+		{ "male_peasant_body", "UpperTorso", 1.16, 1.51, 1.22, -0.08 },
 		{ "female_ranger_head_hood", "Head", 1.22, 1.29, 1.21, 0.15 },
 		-- [입체 재단복] 기본 R15 관절을 보존하는 직업별 착용 메시.
 		{ "outfit_stole", "UpperTorso", 1.19, 1.45, 1.21, -0.05 },
@@ -1507,7 +1507,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "outfit_belt", "LowerTorso", 1.22, 0.90, 1.23, 0.02 },
 	},
 	companion_female = {
-		{ "female_ranger_body", "UpperTorso", 1.18, 1.52, 1.23, -0.10 },
+		{ "male_ranger_body", "UpperTorso", 1.18, 1.52, 1.23, -0.10 },
 		{ "female_ranger_acc_pauldrons", "UpperTorso", 1.48, 1.08, 1.45, 0.29 },
 		{ "hair_long", "Head", 1.16, 1.26, 1.18, 0.12 },
 		-- [입체 재단복] 기본 R15 관절을 보존하는 직업별 착용 메시.
@@ -2468,7 +2468,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		and model:GetAttribute("AppearanceGender") == "female"
 	local sevilleFemaleSailor = sevilleAge == "adult" and profile == "citizen_sailor_female"
 		and model:GetAttribute("AppearanceGender") == "female"
-	local sevilleFemaleShirtAsset = if sevilleFemaleSailor or sevilleFemaleGuard then "female_ranger_body" else "female_peasant_body"
+	local sevilleFemaleShirtAsset = if sevilleFemaleSailor or sevilleFemaleGuard then "male_ranger_body" else "male_peasant_body" -- [단정] 여성 몸통 원본 대신 공용 재단
 	local sevilleFemaleShirtName = if sevilleFemaleSailor or sevilleFemaleGuard then "Female_Ranger_Body" else "Female_Peasant_Body"
 	local sevilleUnderlayer = sevilleTorso and model:FindFirstChild("R15Asset_" .. sevilleFemaleShirtAsset .. "_UpperTorso")
 	local sevilleShirt = sevilleUnderlayer and sevilleUnderlayer:FindFirstChild(sevilleFemaleShirtName, true)
@@ -2523,7 +2523,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		-- Plain existing peasant body + modular legs (added below); official R15 arms are the temporary sleeves.
 		-- The existing boot fitter supplies one pair, hair remains the captain hair slot.
 		specs = if captainGender == "female" then {
-			{ "female_peasant_body", "UpperTorso", 1.16, 1.50, 1.22, -0.08 },
+			{ "male_peasant_body", "UpperTorso", 1.16, 1.50, 1.22, -0.08 },
 			{ "acc_europe_bonnet", "Head", 1.65, 1.35, 1.65, 0.35 },
 		} else {
 			{ "male_peasant_body", "UpperTorso", 1.18, 1.52, 1.25, -0.08 },
@@ -2547,7 +2547,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			if item[1] == "male_ranger_acc_pauldron" or item[1] == "female_ranger_acc_pauldrons" then
 				table.remove(specs, i)
 			elseif item[1] == "male_ranger_body" or item[1] == "female_ranger_body" then
-				local plain = if item[1] == "male_ranger_body" then "male_peasant_body" else "female_peasant_body"
+				local plain = "male_peasant_body" -- [단정] 공용 재단 몸통
 				if AssetIds["People/" .. plain] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(plain)) then
 					local replacement = table.clone(item)
 					replacement[1] = plain
