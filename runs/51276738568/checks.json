@@ -1,19 +1,19 @@
 {
-  "runId": "51269807465",
+  "runId": "51276738568",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-04.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-06.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "e7c4ce29101fa4cde868bc6a7ca97ec3a707cb3b",
+  "sourceRevision": "246309c1acdeff854ee17541113b92c01c4d13a8",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51269807465",
+    "name": "studio-frames-51276738568",
     "retentionDays": 1,
-    "runId": "51269807465"
+    "runId": "51276738568"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "c8460de91f311f3633a2fff628c6327585f25f31",
+  "mainShaAtArchive": "2e3a7a528b2bb065405af6c835e3e6cf78c8ba46",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "e7c4ce29101fa4cde868bc6a7ca97ec3a707cb3b",
+    "sourceRevision": "246309c1acdeff854ee17541113b92c01c4d13a8",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_cocoa_maize",
+      "name": "robloxai_life_glass_furnace",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "life_dish_cocoa_maize",
+      "name": "life_glass_furnace",
       "status": "PASS",
       "screenshots": [
-        "life_dish_cocoa_maize-0.jpg"
+        "life_glass_furnace-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_tea_fish",
+      "name": "robloxai_life_weaving_loom",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "life_dish_tea_fish",
+      "name": "life_weaving_loom",
       "status": "PASS",
       "screenshots": [
-        "life_dish_tea_fish-0.jpg"
+        "life_weaving_loom-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_cheese_soup",
+      "name": "robloxai_life_tanning_vat",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "life_dish_cheese_soup",
+      "name": "life_tanning_vat",
       "status": "PASS",
       "screenshots": [
-        "life_dish_cheese_soup-0.jpg"
+        "life_tanning_vat-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_wine_fish",
+      "name": "robloxai_life_pottery_kiln",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "life_dish_wine_fish",
+      "name": "life_pottery_kiln",
       "status": "PASS",
       "screenshots": [
-        "life_dish_wine_fish-0.jpg"
+        "life_pottery_kiln-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_pickled_fish",
+      "name": "robloxai_life_potters_wheel",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "life_dish_pickled_fish",
+      "name": "life_potters_wheel",
       "status": "PASS",
       "screenshots": [
-        "life_dish_pickled_fish-0.jpg"
+        "life_potters_wheel-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_life_dish_saffron_rice",
+      "name": "robloxai_life_lacquer_bench",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "life_dish_saffron_rice",
+      "name": "life_lacquer_bench",
       "status": "PASS",
       "screenshots": [
-        "life_dish_saffron_rice-0.jpg"
+        "life_lacquer_bench-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "life_dish_cheese_soup-0.jpg",
-      "sha256": "73f11f7fedcdaa7173eced39f64e4d7bf891a3a5b3fa752069b17bda65bc4bac",
+      "name": "life_glass_furnace-0.jpg",
+      "sha256": "4d41cfb2b574a62596e091e4cb5a20911b8feb1ca2fca4ba567d65a0a17cc41d",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51269807465"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51276738568"
     },
     {
-      "name": "life_dish_cocoa_maize-0.jpg",
-      "sha256": "e76103825467848ac699a561e2157d089d015b4217ec42deca8813359d6bbe99",
+      "name": "life_lacquer_bench-0.jpg",
+      "sha256": "4bb912d5c3b0bdabd3ed834ad71fff725e8fb6c4d1b55d091798916031b86f35",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51269807465"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51276738568"
     },
     {
-      "name": "life_dish_pickled_fish-0.jpg",
-      "sha256": "cb9f16950043fb4c2965d163af2693d5ca22bc75a235a02cb46b2e6fa31adb5c",
+      "name": "life_potters_wheel-0.jpg",
+      "sha256": "8e321692c86d25d5d06a08730694ad661dd6839ce7780465367720c28cb22e9f",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51269807465"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51276738568"
     },
     {
-      "name": "life_dish_saffron_rice-0.jpg",
-      "sha256": "51ed821d48b97e5b6a1e4e653fa30b0ac4670d4ee03774946df55b27dc821079",
+      "name": "life_pottery_kiln-0.jpg",
+      "sha256": "6e7d63d162457284710977119aa2fbc286eb191fb14cc1f0f742011f35d9c9f2",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51269807465"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51276738568"
     },
     {
-      "name": "life_dish_tea_fish-0.jpg",
-      "sha256": "82cca18613adfca643408f7aa7a7e152748ea0551696532ac46309e50d7f94ee",
+      "name": "life_tanning_vat-0.jpg",
+      "sha256": "ad09df78546b5e5b2ec7e88956044387cb526c3b4dddf9e008743da5d7afa598",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51269807465"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51276738568"
     },
     {
-      "name": "life_dish_wine_fish-0.jpg",
-      "sha256": "89138556653742bbdc3ce1a891657f458a56de703ec27cb5f3b65f16e659fbb1",
+      "name": "life_weaving_loom-0.jpg",
+      "sha256": "483e4c63f691e2d933fb453d7525f0ce6543ae669b2e3d2584a8c68ccfcc7435",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51269807465"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51276738568"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "life_dish_cheese_soup-0.jpg",
-        "bytes": 124295,
+        "name": "life_glass_furnace-0.jpg",
+        "bytes": 138927,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_cocoa_maize-0.jpg",
-        "bytes": 127361,
+        "name": "life_lacquer_bench-0.jpg",
+        "bytes": 127385,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_pickled_fish-0.jpg",
-        "bytes": 123403,
+        "name": "life_potters_wheel-0.jpg",
+        "bytes": 129293,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_saffron_rice-0.jpg",
-        "bytes": 130707,
+        "name": "life_pottery_kiln-0.jpg",
+        "bytes": 128881,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_tea_fish-0.jpg",
-        "bytes": 127458,
+        "name": "life_tanning_vat-0.jpg",
+        "bytes": 131791,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_dish_wine_fish-0.jpg",
-        "bytes": 125316,
+        "name": "life_weaving_loom-0.jpg",
+        "bytes": 142795,
         "width": 1666,
         "height": 685,
         "status": "PASS"
