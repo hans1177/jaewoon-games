@@ -1342,10 +1342,13 @@ jobs:
               } else {
                 $env:STUDIO_MAIN_FRESHNESS = Get-StudioSourceFreshness $sourceSha $currentMain
               }
-              if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') { Request-StudioLatestSource }
+              # [고정 커밋 판정 2026-12-23 오너 "검사하고 메인 바뀌는 거 상관없이 체크해야"] 검사 도중 main 이 바뀌어도
+              # 촬영한 소스 커밋 기준 결과를 그대로 판정한다. 재실행 요청·실패 처리하지 않는다(최신 갤러리 승격만 막는다).
             }
             Write-Host "STUDIO_MAIN_FRESHNESS=$env:STUDIO_MAIN_FRESHNESS source=$sourceSha current=$env:STUDIO_MAIN_SHA_AT_ARCHIVE"
-            if ($env:STUDIO_MAIN_FRESHNESS -ne 'CURRENT') {
+            if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') {
+              Write-Host "STUDIO_RESULT_PINNED_TO_SOURCE=$sourceSha (main moved during capture; judged on the captured source)"
+            } elseif ($env:STUDIO_MAIN_FRESHNESS -ne 'CURRENT') {
               $qaStage = 'STUDIO_EXECUTION'
               $qaSignature = 'STUDIO_SOURCE_REVISION_' + $env:STUDIO_MAIN_FRESHNESS
             }
@@ -1553,7 +1556,8 @@ jobs:
             && Number(summary.capturedFrames) >= Number(summary.plannedFrames)
             && Number(summary.successfulClicks || 0) + Number(summary.skippedOptionalClicks || 0)
               === Number(summary.plannedClicks || 0);
-          let result = staleSource || qaStage || errors.length || !requiredDone || rows.some(row => row.status === 'FAIL') ? 'FAIL' : 'PASS';
+          // 검사 도중 main 이 바뀐 회차(STALE)도 촬영한 소스 커밋 기준으로 통과/실패를 판정한다. 확인 불가(UNVERIFIED)만 실패.
+          let result = mainFreshness === 'UNVERIFIED' || qaStage || errors.length || !requiredDone || rows.some(row => row.status === 'FAIL') ? 'FAIL' : 'PASS';
           if (deep && result === 'PASS' && Object.values(audits).some(status => status !== 'PASS'))
             result = 'UNVERIFIED';
           const captureArtifact = {name: 'studio-frames-' + runId, retentionDays: 1, runId};
