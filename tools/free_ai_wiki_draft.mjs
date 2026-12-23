@@ -15,9 +15,7 @@ const count = Number(process.argv[process.argv.indexOf('--count') + 1]) || 8;
 const env = process.env;
 
 const providers = [
-  // GitHub Models: 워크플로 GITHUB_TOKEN(models: read)으로 무료 한도 안에서 사용. 키 따로 없음.
-  { name: 'github-models', ok: env.GITHUB_MODELS_TOKEN && env.GITHUB_MODELS_ENABLED === 'YES',
-    url: 'https://models.github.ai/inference/chat/completions', key: env.GITHUB_MODELS_TOKEN, model: env.GITHUB_MODELS_MODEL || 'openai/gpt-4.1-mini', kind: 'openai' },
+  // GitHub Models 추론 API는 2026-07-30 종료(ChatGPT 검수 #20742) → 제외.
   // 로컬 AI(검사 PC 등 자체 실행기의 Ollama 같은 OpenAI 호환 주소). 주소가 주어질 때만.
   { name: 'local-llm', ok: !!env.LOCAL_LLM_URL,
     url: env.LOCAL_LLM_URL, key: env.LOCAL_LLM_KEY || 'local', model: env.LOCAL_LLM_MODEL || 'qwen2.5:14b', kind: 'openai' },

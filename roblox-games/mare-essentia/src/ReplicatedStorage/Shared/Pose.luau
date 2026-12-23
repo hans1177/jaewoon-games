@@ -821,6 +821,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		if type(outfit.year) == "number" then model:SetAttribute("AppearanceYear", outfit.year) end
 		if type(outfit.culture) == "string" then model:SetAttribute("AppearanceCulture", outfit.culture) end
 		if type(outfit.portId) == "string" then model:SetAttribute("AppearancePortId", outfit.portId) end
+		if typeof(outfit.nationCloth) == "Color3" then model:SetAttribute("NpcNationCloth", outfit.nationCloth) end
+		if type(outfit.nationAttire) == "string" then model:SetAttribute("NpcNationAttire", outfit.nationAttire) end
 		if outfit.suppressHeadwear == true then model:SetAttribute("NpcSuppressHeadwear", true) end
 		if type(outfit.profession) == "string" then model:SetAttribute("AppearanceProfession", outfit.profession) end
 		if outfit.weatherLayer == "outer_coat" then model:SetAttribute("NpcWeatherLayer", "outer_coat") end
@@ -1807,13 +1809,15 @@ local CULTURE_DYES = {
 	stone = { Color3.fromRGB(130, 50, 44), Color3.fromRGB(60, 70, 110), Color3.fromRGB(110, 100, 80) },
 	brick = { Color3.fromRGB(120, 70, 50), Color3.fromRGB(90, 90, 86), Color3.fromRGB(60, 74, 60) },
 }
-local function cultureDye(assetName, partName, modelName)
+local function cultureDye(assetName, partName, modelName, nationCloth)
 	local culture = string.match(assetName, "^outfit_(.-)_vest_")
 	local dyes = culture and CULTURE_DYES[culture]
 	if not dyes then return nil end
 	local n = string.lower(partName)
 	if not (n:find("tailored", 1, true) or n:find("cotton", 1, true) or n:find("panel", 1, true)
 		or n:find("shell", 1, true) or n:find("robe", 1, true) or n:find("tunic", 1, true)) then return nil end
+	-- [나라별 팔레트] PortScene이 나라 고증색을 정했으면 겉옷 몸판은 그 색을 쓴다(깃·띠·장식은 원본색).
+	if typeof(nationCloth) == "Color3" then return nationCloth end
 	local h = 0
 	for i = 1, #modelName do h = (h * 31 + string.byte(modelName, i)) % 100003 end
 	local k = h % (#dyes + 1)
@@ -3933,7 +3937,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 					part.Color = cultureDye(assetName, part.Name, (function()
 						local t = model:GetAttribute("NpcClothTint")
 						return if typeof(t) == "Color3" then string.format("%d%d%d", math.floor(t.R * 255), math.floor(t.G * 255), math.floor(t.B * 255)) else model:GetFullName()
-					end)()) or sourceColor
+					end)(), model:GetAttribute("NpcNationCloth")) or sourceColor
 				elseif residentHeadFit and defaultImportGray then
 					Pose.ResidentHeadwear.restoreUnmapped(residentHeadFit, part)
 				end

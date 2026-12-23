@@ -59,6 +59,20 @@ jobs:
           private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
+      - name: Keep migration record artifact
+        if: always()   # 기록 PR 단계가 권한 오류로 실패해도 재업로드 없이 복구하도록 원장 사본을 남긴다
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-record-${{ github.run_id }}
+          path: |
+            roblox-games/mare-essentia/asset-migration*.json
+            roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau
+            roblox-games/mare-essentia/audio/uploaded.json
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtHeld.luau
+          retention-days: 30
+          if-no-files-found: ignore
       - name: Propose migration record
         if: always()   # 시간 초과·취소여도 그때까지 올린 기록을 남긴다(중복 업로드 방지)
         env:
@@ -69,18 +83,18 @@ jobs:
           for f in roblox-games/mare-essentia/asset-migration-*.json; do [ -f "$f" ] && files+=("$f"); done   # 옛 계정 기록 보관본
           if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "MIGRATE_NO_CHANGE"; exit 0; fi
           head=$(git rev-parse HEAD)
-          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
+          echo "MIGRATE_RECORD_STAGE=tree"; tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
           entries=()
           for f in "${files[@]}"; do
             [ -f "$f" ] && [ -n "$(git status --porcelain -- "$f")" ] || continue
             # 큰 파일은 명령 인수 길이 제한에 걸린다 → 요청 본문을 파일로 보낸다
             python3 -c 'import base64,json,sys; json.dump({"encoding":"base64","content":base64.b64encode(open(sys.argv[1],"rb").read()).decode()},open(sys.argv[2],"w"))' "$f" "$RUNNER_TEMP/blob.json"
-            blob=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input "$RUNNER_TEMP/blob.json" --jq .sha)
+            echo "MIGRATE_RECORD_STAGE=blob $f"; blob=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input "$RUNNER_TEMP/blob.json" --jq .sha)
             entries+=(-f "tree[][path]=$f" -f "tree[][mode]=100644" -f "tree[][type]=blob" -f "tree[][sha]=$blob")
           done
-          newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" -f base_tree="$tree" "${entries[@]}" --jq .sha)
-          commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Mare account migration record (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
+          echo "MIGRATE_RECORD_STAGE=trees"; newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" -f base_tree="$tree" "${entries[@]}" --jq .sha)
+          echo "MIGRATE_RECORD_STAGE=commit"; commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Mare account migration record (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
           branch="claude/account-migrate-${GITHUB_RUN_ID}"
-          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
+          echo "MIGRATE_RECORD_STAGE=ref commit=$commit"; gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
           printf '## 요약\n계정 이전 재등록 기록(run %s).\n\n## 기준\n- main: %s\n- finalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 업로드 작업 완료·사용 권한 부여된 것만 반영\n\n## 미검증\n- Studio 화면\n' "$GITHUB_RUN_ID" "$head" > "$RUNNER_TEMP/body.md"
-          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "Mare account migration record (run ${GITHUB_RUN_ID})" --body-file "$RUNNER_TEMP/body.md"
+          echo "MIGRATE_RECORD_STAGE=pr branch=$branch"; gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "Mare account migration record (run ${GITHUB_RUN_ID})" --body-file "$RUNNER_TEMP/body.md"

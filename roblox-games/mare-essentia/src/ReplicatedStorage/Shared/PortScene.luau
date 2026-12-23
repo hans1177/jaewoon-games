@@ -17,6 +17,10 @@ ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-Voyage")
 local Voyage = require(script.Parent:WaitForChild("Voyage"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-Ports")
 local PortData = require(script.Parent:WaitForChild("Ports"))
+local NationAttire = require(script.Parent:WaitForChild("NationAttire"))
+local function hexColor(h: string): Color3
+	return Color3.fromRGB(tonumber(string.sub(h, 2, 3), 16) or 0, tonumber(string.sub(h, 4, 5), 16) or 0, tonumber(string.sub(h, 6, 7), 16) or 0)
+end
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-AssetIds")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortBuildings")
@@ -1272,6 +1276,19 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 			coat = o.coats[(math.floor(hash / 7) % #o.coats) + 1]
 			if currentKey == "tropic" or currentKey == "pacific" or currentKey == "seasia" then
 				coat = coat:Lerp(C(240, 224, 191), 0.14)
+			end
+		end
+		-- [나라별 복식 팔레트] 같은 문화권(iberia·nordic·colonial 등)을 공유해도 나라마다 다른 1517 초기형 색을 입힌다.
+		-- 고정 색(keepCoat)과 동료는 그대로 둔다. 색만 바꾸며 모자 메시·경제·저장은 건드리지 않는다.
+		if not keepCoat then
+			local port = PortData.Ports[outfit.portId or ""]
+			local pick = NationAttire.pick(port and port.country, outfit.profession, outfit.gender == "female", hash)
+			if pick then
+				coat = hexColor(pick.outer)
+				outfit.trousers = hexColor(pick.lower)
+				outfit.hatColor = hexColor(pick.hatColor)
+				outfit.nationCloth = coat
+				outfit.nationAttire = (port :: any).country
 			end
 		end
 		if outfit.age ~= "elder" then
