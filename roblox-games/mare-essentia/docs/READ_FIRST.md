@@ -37,6 +37,7 @@
 | 카드·지식카드·지도자 원화 | `docs/CARD_ART_PROMPTS.md` + `docs/CARD_BATTLE_HANDOFF.md` + `docs/ASSET_MANAGEMENT.md` |
 | 원화·UI·아이콘 자산 제작·등록·교체 | `docs/ASSET_MANAGEMENT.md` + `docs/assets/legacy_256color.txt`(교체 대상) |
 | 스토리·연계 퀘스트 | `docs/STORY_QUEST_SYSTEM.md` |
+| 로블록스 AI(메시·모델 생성, 아바타 자동 설정, 질감·재질 생성, 게임 내 대사) 활용 | `docs/ROBLOX_AI_USAGE.md` |
 | 지상 탐험 발견물(식물·동물·광물·유물·유적) 외형·모델 | `docs/discoveries/README.md` + `docs/discoveries/MISSING.md` |
 | **바이브 자체 제작기(원화 제외 3D: 원경·동물·가로등·가판대·광장) 사용·추가·고도화 계획** | **`docs/VIBE_GENERATORS.md`** |
 | 동물 뼈대·애니메이션·리액션, 동물→몬스터 변형 | `docs/discoveries/ANIMAL_RIG_MOTION.md` + `docs/discoveries/README.md` |
