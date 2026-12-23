@@ -25,6 +25,10 @@ local VisualKeys: { [string]: string } = {
 	["청어"]="Animals/zoo_herring", ["대구"]="Animals/zoo_cod", ["고등어"]="Animals/zoo_mackerel",
 	["연어"]="Animals/zoo_salmon", ["참치"]="Animals/zoo_tuna", ["만새기"]="Animals/zoo_mahi",
 	["황새치"]="Animals/zoo_swordfish", ["날치"]="Animals/zoo_flying_fish",
+	-- 같은 과(科) 등록 모델로 표시: 정어리=청어과, 가다랑어=다랑어족. 카드에는 "어종 예시"로만 표기.
+	["정어리"]="Animals/zoo_herring", ["가다랑어"]="Animals/zoo_tuna",
+	-- 로블록스 AI 부족분 자동 제작 대기(assets-wanted.json). 승인 전에는 표시 안 함.
+	["도미"]="Animals/zoo_sea_bream", ["농어"]="Animals/zoo_sea_bass", ["조기"]="Animals/zoo_yellow_croaker",
 }
 function F.visualKind(kinds: { string }, index: number): (string, string?)
 	if #kinds == 0 then return "생선", nil end

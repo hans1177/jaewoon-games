@@ -367,7 +367,9 @@ function M.run(opts)
 			if target.sp.food > 0 then table.insert(loot, "고기 " .. target.sp.food) end
 			say((if head then "급소 명중! " else "명중! ") .. target.sp.name .. "  +" .. table.concat(loot, " · "))
 			-- Display only the existing session's identified creature; reward/knowledge confirmation awaits server.
-			pcall(Visual.preview,gui,target.sp.key,target.sp.name,opts.ground,"1마리 · "..(if head then "★★★" else "★★").." · 서버 정산 전")
+			local okLink,link=pcall(Visual.links,target.sp.key,if (target.sp.food or 0)>0 then "meat" else nil)
+			local linkLine=if okLink and type(link)=="string" and link~="" then "\n"..link else ""
+			pcall(Visual.preview,gui,target.sp.key,target.sp.name,opts.ground,"1마리 · "..(if head then "★★★" else "★★").." · 서버 정산 전"..linkLine)
 			-- 쓰러짐
 			local base = target.model:GetPivot()
 			for k = 1, 10 do

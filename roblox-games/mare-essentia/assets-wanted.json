@@ -2,6 +2,39 @@
  "game": "mare-essentia",
  "wanted": [
   {
+   "id": "fish-zoo_sea_bream",
+   "kind": "Animals",
+   "purpose": "조업 자동 배치 · zoo_sea_bream 도미(참돔류) — 지중해·열대 어장 조업 연출 · 실물 물고기 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_sea_bream.glb",
+   "rule": "이름 그대로 등록하면 조업 장면이 자동 사용. 다른 어종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_sea_bass",
+   "kind": "Animals",
+   "purpose": "조업 자동 배치 · zoo_sea_bass 농어 — 인도양 어장 조업 연출 · 실물 물고기 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_sea_bass.glb",
+   "rule": "이름 그대로 등록하면 조업 장면이 자동 사용. 다른 어종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_yellow_croaker",
+   "kind": "Animals",
+   "purpose": "조업 자동 배치 · zoo_yellow_croaker 조기(참조기) — 동아시아 연안 조업 연출 · 실물 물고기 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_yellow_croaker.glb",
+   "rule": "이름 그대로 등록하면 조업 장면이 자동 사용. 다른 어종 사칭 금지"
+  },
+  {
    "id": "hero-portraits-real",
    "kind": "Portraits",
    "purpose": "시작 주인공 9명 실존 인물 초상화",

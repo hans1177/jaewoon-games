@@ -3,6 +3,8 @@
 local RS=game:GetService("ReplicatedStorage")
 local RunService=game:GetService("RunService")
 local AssetIds=require(script.Parent.AssetIds)
+local okAi,AiModels=pcall(require,script.Parent.RobloxAiModels)
+if not okAi or type(AiModels)~="table" then AiModels={} end
 local M={}
 local function round(v)
  local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,10);c.Parent=v
@@ -17,7 +19,8 @@ end
 -- Return a clone and its bounding-box-centre offset from its normalized pivot.
 -- Only exact registered asset keys are eligible. Never change the source shelf.
 function M.clone(key,parent,targetSize,axis)
- if type(key)~="string" or not AssetIds[key] then return nil end
+ -- 등록 자산 또는 자동 승인된 로블록스 AI 교체본(AssetLoader가 MareAssets에 조립)만 사용
+ if type(key)~="string" or not (AssetIds[key] or AiModels[key]) then return nil end
  local name=key:match("^Animals/(.+)$")
  local lib=RS:FindFirstChild("MareAssets")
  local group=lib and lib:FindFirstChild("Animals")
@@ -50,19 +53,53 @@ end
 function M.place(model,offset,cf)
  if model and model.Parent then pcall(function() model:PivotTo(cf*CFrame.new(-offset)) end) end
 end
+-- [생활 연계 2026-12-23 오너 "조업·사냥 → 요리·지식 연구 연계"] 읽기 전용 안내 한 줄.
+-- 같은 키의 백과 카드 이름(관찰 대상)과, 그 재료(good)를 쓰는 주점 조리법 하나를 보여 준다.
+-- 카드 지급·도감 등록·보상은 하지 않는다(기존 Discovery/Tavern 규칙 그대로).
+local cardsCache
+function M.links(key,good)
+ local parts={}
+ if cardsCache==nil then local ok,K=pcall(require,script.Parent.KnowledgeCards);cardsCache=ok and type(K)=="table" and K or false end
+ local id=type(key)=="string" and key:match("^Animals/(.+)$")
+ local card=cardsCache and id and cardsCache.ById and cardsCache.ById[id]
+ if card and card.name then table.insert(parts,"백과: "..tostring(card.name)) end
+ -- 학문: 카드 분야(field)와 같은 연구 트리 학문 이름(예: 동물학). 트리 노드면 "학자 보고"로 연구가 이어짐을 알린다.
+ if card and card.field then
+  local okT,T=pcall(require,script.Parent.KnowledgeTree)
+  if okT and type(T)=="table" and T.Disciplines then
+   for _,d in T.Disciplines do
+    if d.field==card.field then
+     table.insert(parts,"학문: "..tostring(d.name)..(if T.ById and T.ById[id] then "(학자 보고 가능)" else ""))
+     break
+    end
+   end
+  end
+ end
+ if type(good)=="string" and cardsCache and cardsCache.TavernRecipeLessons then
+  local okR,R=pcall(require,script.Parent.TavernRecipeCards)
+  if okR and R and R.Rows then
+   for _,row in R.Rows do
+    local meta=row[12];local rel=meta and meta.relations
+    if rel then for _,r in rel do if r.target=="good:"..good then table.insert(parts,"요리: "..tostring(row[2]):gsub(" 조리법$","").."("..tostring(meta.region)..")");break end end end
+    if #parts>=3 then break end
+   end
+  end
+ end
+ return table.concat(parts," · ")
+end
 -- Non-blocking local preview; never claims actual inventory or encyclopedia registration.
 function M.preview(host,key,name,location,description)
  if not host or not host.Parent then return end
  local old=host:FindFirstChild("LifeCatchPreview");if old then old:Destroy() end
  local frame=Instance.new("Frame")
  frame.Name="LifeCatchPreview";frame.AnchorPoint=Vector2.new(.5,.5);frame.Position=UDim2.fromScale(.5,.48)
- frame.Size=UDim2.new(.72,0,0,144);frame.BackgroundColor3=Color3.fromRGB(48,38,29)
+ frame.Size=UDim2.new(.78,0,0,176);frame.BackgroundColor3=Color3.fromRGB(48,38,29)
  frame.BackgroundTransparency=.05;frame.Active=false;frame.ZIndex=2;frame.Parent=host
  local c
  frame.Destroying:Connect(function() if c then c:Disconnect() end end)
- task.delay(1.45,function() if frame.Parent then frame:Destroy() end end)
+ task.delay(2.6,function() if frame.Parent then frame:Destroy() end end) -- 연계 안내를 읽을 시간
  round(frame)
- local constraint=Instance.new("UISizeConstraint");constraint.MaxSize=Vector2.new(400,144);constraint.Parent=frame
+ local constraint=Instance.new("UISizeConstraint");constraint.MaxSize=Vector2.new(460,176);constraint.Parent=frame
  local vp=Instance.new("ViewportFrame")
  vp.Position=UDim2.fromScale(.02,.08);vp.Size=UDim2.fromScale(.38,.84);vp.BackgroundColor3=Color3.fromRGB(54,54,58)
  vp.Ambient=Color3.fromRGB(172,172,172);vp.LightColor=Color3.fromRGB(255,239,215);vp.LightDirection=Vector3.new(-.4,-1,-.5)
@@ -79,7 +116,7 @@ function M.preview(host,key,name,location,description)
  end
  text(frame,"포획 기록 · 정산 전",UDim2.fromScale(.42,.04),UDim2.fromScale(.56,.18),13)
  text(frame,tostring(name),UDim2.fromScale(.42,.24),UDim2.fromScale(.56,.25),18)
- text(frame,tostring(location).."\n"..tostring(description),UDim2.fromScale(.42,.5),UDim2.fromScale(.56,.45),14)
+ text(frame,tostring(location).."\n"..tostring(description),UDim2.fromScale(.42,.46),UDim2.fromScale(.56,.52),13)
  local okMotion,reduced=pcall(function() return game:GetService("GuiService").ReducedMotionEnabled end)
  if m and okMotion and not reduced then
   local t=0;c=RunService.RenderStepped:Connect(function(dt)
