@@ -36,12 +36,17 @@ const providers = [
     url: 'https://openrouter.ai/api/v1/chat/completions', key: env.OPENROUTER_API_KEY, model: 'google/gemma-4-31b-it:free', kind: 'openai' },
   { name: 'nvidia-nemotron', ok: env.NVIDIA_API_KEY && env.NVIDIA_FREE_TIER_VERIFIED === 'YES',
     url: 'https://integrate.api.nvidia.com/v1/chat/completions', key: env.NVIDIA_API_KEY, model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', kind: 'openai' },
+  // 빠른 무료 등급(오너 가입): Groq·Cerebras. 키와 *_FREE_TIER_VERIFIED=YES 가 있을 때만.
+  { name: 'groq', ok: env.GROQ_API_KEY && env.GROQ_FREE_TIER_VERIFIED === 'YES',
+    url: 'https://api.groq.com/openai/v1/chat/completions', key: env.GROQ_API_KEY, model: env.GROQ_MODEL || 'llama-3.3-70b-versatile', kind: 'openai' },
+  { name: 'cerebras', ok: env.CEREBRAS_API_KEY && env.CEREBRAS_FREE_TIER_VERIFIED === 'YES',
+    url: 'https://api.cerebras.ai/v1/chat/completions', key: env.CEREBRAS_API_KEY, model: env.CEREBRAS_MODEL || 'llama-3.3-70b', kind: 'openai' },
   { name: 'gemini-flash', ok: env.GEMINI_API_KEY && env.GEMINI_DESIGN_FREE_TIER_VERIFIED === 'YES',
     url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', key: env.GEMINI_API_KEY, kind: 'gemini' },
 ].filter(p => p.ok);
 
 async function ask(p, text) {
-  const signal = AbortSignal.timeout(p.name === 'local-llm' ? 180000 : 60000);
+  const signal = AbortSignal.timeout(p.name === 'local-llm' ? 180000 : p.name === 'nvidia-nemotron' ? 150000 : 60000);
   if (p.kind === 'gemini') {
     const r = await fetch(`${p.url}?key=${p.key}`, { method: 'POST', signal, headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { temperature: 0.8, responseMimeType: 'application/json' } }) });
