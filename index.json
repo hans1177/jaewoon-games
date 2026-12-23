@@ -58,6 +58,33 @@
       "path": "runs/51303110362"
     },
     {
+      "runId": "51304760473",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+      "portBatch": null,
+      "at": "2026-12-23T10:10:37.780Z",
+      "sourceRevision": "5e06d342c778956a9c1488e4753ad92daa5e154a",
+      "captureArtifact": {
+        "name": "studio-frames-51304760473",
+        "retentionDays": 1,
+        "runId": "51304760473"
+      },
+      "result": "FAIL",
+      "frames": 4,
+      "changedFrames": 4,
+      "summary": {
+        "plannedSteps": 29,
+        "completedSteps": 29,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 4,
+        "capturedFrames": 4,
+        "abortedEarly": false
+      },
+      "path": "runs/51304760473"
+    },
+    {
       "runId": "51294099324",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-10.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51284971063"
-    },
-    {
-      "runId": "51278633214",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
-      "portBatch": null,
-      "at": "2026-12-23T07:45:44.123Z",
-      "sourceRevision": "36200ed9386c45f17e5e933fc33cc250a76523c9",
-      "captureArtifact": {
-        "name": "studio-frames-51278633214",
-        "retentionDays": 1,
-        "runId": "51278633214"
-      },
-      "result": "PASS",
-      "frames": 4,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 15,
-        "completedSteps": 15,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 4,
-        "capturedFrames": 4,
-        "abortedEarly": false
-      },
-      "path": "runs/51278633214"
     },
     {
       "runId": "50194232188",
