@@ -1,29 +1,29 @@
 {
-  "runId": "51408603190",
+  "runId": "51410594164",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-11.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-11.json",
-  "scriptSha256": "fe12270ec17cc3123cd9188bc7c8fb522cdb6891a7e314bf78dd015267df3d94",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-closeup.json",
+  "scriptSha256": "a3032be6012ecd6b3636365c2adbcfecf010d55518fb678299876d3f2e039938",
   "portBatch": null,
-  "sourceRevision": "7a58d3f62e1d34eb14a74430bec6795e892fac60",
+  "sourceRevision": "32062f875714a4d3450898c81ad5f27c06755957",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51408603190",
+    "name": "studio-frames-51410594164",
     "retentionDays": 1,
-    "runId": "51408603190"
+    "runId": "51410594164"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "6c3cc5b3ed7f13f21b0a9bdab5435759b57ebeaf",
+  "mainShaAtArchive": "32062f875714a4d3450898c81ad5f27c06755957",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 31,
+    "plannedSteps": 41,
+    "completedSteps": 41,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 10,
+    "capturedFrames": 10,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "7a58d3f62e1d34eb14a74430bec6795e892fac60",
+    "sourceRevision": "32062f875714a4d3450898c81ad5f27c06755957",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,51 +399,49 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_nordic_male",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
-      "type": "capture",
-      "name": "robloxai_hair_nordic_male",
+      "step": 4,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_nordic_male-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_ottoman_female",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -464,17 +462,15 @@
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "robloxai_hair_ottoman_female",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_ottoman_female-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_ottoman_male",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -487,77 +483,81 @@
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "resident-01",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "resident-01-0.jpg"
+      ]
     },
     {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "robloxai_hair_ottoman_male",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_ottoman_male-0.jpg"
-      ]
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_sailor_ponytail",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 18,
+      "step": 16,
+      "type": "capture",
+      "name": "resident-02",
+      "status": "PASS",
+      "screenshots": [
+        "resident-02-0.jpg"
+      ]
+    },
+    {
+      "step": 17,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 19,
+      "step": 18,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 20,
+      "step": 19,
       "type": "capture",
-      "name": "robloxai_hair_sailor_ponytail",
+      "name": "resident-03",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_sailor_ponytail-0.jpg"
+        "resident-03-0.jpg"
       ]
     },
     {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_seasia_female",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "resident-04",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "resident-04-0.jpg"
+      ]
     },
     {
       "step": 23,
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "robloxai_hair_seasia_female",
+      "name": "resident-05",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_seasia_female-0.jpg"
+        "resident-05-0.jpg"
       ]
     },
     {
       "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_seasia_male",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -598,141 +598,361 @@
     },
     {
       "step": 28,
+      "type": "capture",
+      "name": "resident-06",
+      "status": "PASS",
+      "screenshots": [
+        "resident-06-0.jpg"
+      ]
+    },
+    {
+      "step": 29,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 29,
+      "step": 30,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 30,
+      "step": 31,
       "type": "capture",
-      "name": "robloxai_hair_seasia_male",
+      "name": "resident-07",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_seasia_male-0.jpg"
+        "resident-07-0.jpg"
+      ]
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "capture",
+      "name": "resident-08",
+      "status": "PASS",
+      "screenshots": [
+        "resident-08-0.jpg"
+      ]
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "capture",
+      "name": "resident-09",
+      "status": "PASS",
+      "screenshots": [
+        "resident-09-0.jpg"
+      ]
+    },
+    {
+      "step": 38,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "capture",
+      "name": "resident-10",
+      "status": "PASS",
+      "screenshots": [
+        "resident-10-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_hair_nordic_male-0.jpg",
-      "sha256": "a745add21d6bb1a4a9720a19323491d594018677d5e28a4b0d6da12247c831ff",
-      "comparison": "NO_BASELINE",
+      "name": "resident-01-0.jpg",
+      "sha256": "e5eef6c1c3b06c20f030d2416d63576a0265ff417e52e95b557868bca9763a48",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-01-0.jpg",
+        "sha256": "94c93cdc794de14e7f26850bbeb3161d86b3543437408bfe9df7be2b239c7ef6",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
     },
     {
-      "name": "robloxai_hair_ottoman_female-0.jpg",
-      "sha256": "fbc8d296b14d9e10b56c205d746f319b00fe628c1b15f673160828708c0d67fb",
-      "comparison": "NO_BASELINE",
+      "name": "resident-02-0.jpg",
+      "sha256": "4735e674e9ab8c2034f28ecd5832b47b44a76aa94b05bcea9877f61298d63da8",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-02-0.jpg",
+        "sha256": "9f479f6c5faf07c39e528329f79e8eec9c33dbce34a7b19c83140b86bad75ad5",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
     },
     {
-      "name": "robloxai_hair_ottoman_male-0.jpg",
-      "sha256": "de3dced106fd0f6505f3e391d961b1bb1a510ba6435f9ad515f8a7b39a05d69e",
-      "comparison": "NO_BASELINE",
+      "name": "resident-03-0.jpg",
+      "sha256": "0f1285c6b2ea2f517a7e2b1a180793d2b650885ce9a691ee50c15f0b17c01e11",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-03-0.jpg",
+        "sha256": "39fe9606d605f4fc1d46db189651ef463c3ae559bd07b186c9ed84133ddb4e42",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
     },
     {
-      "name": "robloxai_hair_sailor_ponytail-0.jpg",
-      "sha256": "4894bce42e510bb23d1761405326a703c96ede65010e8499927fb0bc61fd5749",
-      "comparison": "NO_BASELINE",
+      "name": "resident-04-0.jpg",
+      "sha256": "b09a59380c5424bd78ee297b889f37517f04399a23db1cc649ce056d053ba585",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-04-0.jpg",
+        "sha256": "c54fbaf8ddbcafad7ddd9e245f94d9df603241f792e70c417cabd76f022d7ae8",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
     },
     {
-      "name": "robloxai_hair_seasia_female-0.jpg",
-      "sha256": "81241195379979ba438ab29427814df325bf8524bf56a1aeedb2b0c8ba8d1f11",
-      "comparison": "NO_BASELINE",
+      "name": "resident-05-0.jpg",
+      "sha256": "442a2af916df1d6e5a5eb6d45ac63ac6fc1d13168320c31d8f7a3f7ccf891e26",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-05-0.jpg",
+        "sha256": "29468868e73ad3c07fb700e2069832c917ad50e04532077b5d40a138f0c5bff9",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
     },
     {
-      "name": "robloxai_hair_seasia_male-0.jpg",
-      "sha256": "7937bfc73986b52bffef4f4acb30021342680c64f9e203b161c14654f84b4d18",
-      "comparison": "NO_BASELINE",
+      "name": "resident-06-0.jpg",
+      "sha256": "09da55095cbcaa3a94539e8c6c2cc24ed30430c2425543eb817caf591c263efd",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-06-0.jpg",
+        "sha256": "1a985afee77cdf2080bdd86748eb9c2bfe47e2a2a3892668935a9f50c883c05f",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51408603190"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+    },
+    {
+      "name": "resident-07-0.jpg",
+      "sha256": "8e06910296aa375068c293ea074ab851303ecb444897c8af712025dc52e2df21",
+      "comparison": "CHANGED_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-07-0.jpg",
+        "sha256": "99581011a472b9d07ee342dbfcf1b92c28d5f732595d9ec55beedb57ac6f9150",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+    },
+    {
+      "name": "resident-08-0.jpg",
+      "sha256": "c674d415c1f7d8f7fcaef5604f4e39f1a02686c05c2283eee0acbdd43eb362ab",
+      "comparison": "CHANGED_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-08-0.jpg",
+        "sha256": "7419ed0a6122a5b8237f524f587b81c7d41418da54ea1f9ae7684390ad9eed61",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+    },
+    {
+      "name": "resident-09-0.jpg",
+      "sha256": "b1e89b383c732fe3c6f21251592a6f3c33f25f55f0ec5728f13902302672b6bb",
+      "comparison": "CHANGED_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-09-0.jpg",
+        "sha256": "ffa5fc9fd177f7f608602b3d242d83143a63fd957fa16fae9992e47842955d79",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
+    },
+    {
+      "name": "resident-10-0.jpg",
+      "sha256": "5780c05ffae3db9ced10ce41d8e95828e13e3a51a396c346338bfaf29c2fd971",
+      "comparison": "CHANGED_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "51407248692",
+        "name": "resident-10-0.jpg",
+        "sha256": "653fe6746306b6fd6f53546aac67e795a54e6c37cb7e18ae6f45991d225957ce",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51407248692"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51410594164"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 10,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 10,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_hair_nordic_male-0.jpg",
-        "bytes": 122705,
+        "name": "resident-01-0.jpg",
+        "bytes": 344998,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_ottoman_female-0.jpg",
-        "bytes": 126740,
+        "name": "resident-02-0.jpg",
+        "bytes": 345454,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_ottoman_male-0.jpg",
-        "bytes": 125663,
+        "name": "resident-03-0.jpg",
+        "bytes": 458986,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_sailor_ponytail-0.jpg",
-        "bytes": 126615,
+        "name": "resident-04-0.jpg",
+        "bytes": 285526,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_seasia_female-0.jpg",
-        "bytes": 124930,
+        "name": "resident-05-0.jpg",
+        "bytes": 402695,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_seasia_male-0.jpg",
-        "bytes": 124046,
+        "name": "resident-06-0.jpg",
+        "bytes": 267732,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "resident-07-0.jpg",
+        "bytes": 371520,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "resident-08-0.jpg",
+        "bytes": 400545,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "resident-09-0.jpg",
+        "bytes": 399785,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "resident-10-0.jpg",
+        "bytes": 399729,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -741,5 +961,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51407248692"
 }
