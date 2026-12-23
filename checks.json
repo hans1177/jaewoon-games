@@ -1,55 +1,42 @@
 {
-  "runId": "51284971063",
+  "runId": "51286027619",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
-  "scriptSha256": "14c86fe005c1dc478f967ab1b7deb5acf6781759e17585e216b4c6b439860824",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-09.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-09.json",
+  "scriptSha256": "2d3515d8c111cfc5798495cb4a3211792dff2f32957ca64c415777e034fa4b64",
   "portBatch": null,
-  "sourceRevision": "f59ab36081bc9e468baeeb225b730347e9923ad6",
-  "result": "FAIL",
+  "sourceRevision": "f3ffbca09a6ce1d265f4222d83bd92e195182bd4",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51284971063",
+    "name": "studio-frames-51286027619",
     "retentionDays": 1,
-    "runId": "51284971063"
+    "runId": "51286027619"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "7251de490c88ff64c40361de7bc3646c58570043",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "3c7cf1b51a072d9f22ec32fa7ec642e3b2e005be",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 29,
-    "completedSteps": 2,
+    "plannedSteps": 31,
+    "completedSteps": 31,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "plannedFrames": 6,
+    "capturedFrames": 6,
+    "abortedEarly": false
   },
-  "errors": [
-    "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:14: LIFE_QA_FRESH_ENGLAND_REQUIRED_NO_RESTART | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "LIFE_QA_FRESH_ENGLAND_REQUIRED_NO_RESTART",
-        "count": 1,
-        "steps": [
-          1
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 27,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "f59ab36081bc9e468baeeb225b730347e9923ad6",
+    "sourceRevision": "f3ffbca09a6ce1d265f4222d83bd92e195182bd4",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -412,214 +399,347 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "mcp_tool",
+      "name": "robloxai_life_fruit_tree_ripe",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 2,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "life_fruit_tree_ripe",
+      "status": "PASS",
+      "screenshots": [
+        "life_fruit_tree_ripe-0.jpg"
+      ]
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "robloxai_life_orchard_ladder",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
       "type": "capture",
-      "name": "fish-deck-1",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "life_orchard_ladder",
+      "status": "PASS",
+      "screenshots": [
+        "life_orchard_ladder-0.jpg"
+      ]
     },
     {
       "step": 11,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "robloxai_life_fruit_basket",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "fish-deck-2",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "life_fruit_basket",
+      "status": "PASS",
+      "screenshots": [
+        "life_fruit_basket-0.jpg"
+      ]
     },
     {
       "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "robloxai_life_grape_trellis",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "life_grape_trellis",
+      "status": "PASS",
+      "screenshots": [
+        "life_grape_trellis-0.jpg"
+      ]
     },
     {
       "step": 21,
-      "type": "capture",
-      "name": "hunt-shoot-1",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "robloxai_life_wine_press",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
-      "type": "capture",
-      "name": "hunt-shoot-2",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "life_wine_press",
+      "status": "PASS",
+      "screenshots": [
+        "life_wine_press-0.jpg"
+      ]
     },
     {
       "step": 26,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "mcp_tool",
+      "name": "robloxai_life_wooden_fence",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "life_wooden_fence",
+      "status": "PASS",
+      "screenshots": [
+        "life_wooden_fence-0.jpg"
+      ]
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "life_fruit_basket-0.jpg",
+      "sha256": "cb242f88eec90620266a77dc06c37425b5504a9ed142f291e34b7062a303b985",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+    },
+    {
+      "name": "life_fruit_tree_ripe-0.jpg",
+      "sha256": "b10054683a1140a01943d95a260d073c210de6cd946c61c4f40d82ed329f9cc7",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+    },
+    {
+      "name": "life_grape_trellis-0.jpg",
+      "sha256": "c9580b358b22e5b067cc477ab596fc82377a9ad3b53b9157da43ff39de2772dd",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+    },
+    {
+      "name": "life_orchard_ladder-0.jpg",
+      "sha256": "78a70b6f6bf2adedf7b7aeb9d64888665dfb81e223293b3b825663438d47a155",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+    },
+    {
+      "name": "life_wine_press-0.jpg",
+      "sha256": "9a7275e098f9f111b411256520086001538752142743c9d84adec944f45d9496",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+    },
+    {
+      "name": "life_wooden_fence-0.jpg",
+      "sha256": "2873506c252e201ce891abdb8bf85bfb88f333a3166466a873fc5d8da8dfbba1",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "life_fruit_basket-0.jpg",
+        "bytes": 135592,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_fruit_tree_ripe-0.jpg",
+        "bytes": 137130,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_grape_trellis-0.jpg",
+        "bytes": 135227,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_orchard_ladder-0.jpg",
+        "bytes": 118537,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_wine_press-0.jpg",
+        "bytes": 139346,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "life_wooden_fence-0.jpg",
+        "bytes": 127399,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51278633214"
+  "previousRunId": null
 }
