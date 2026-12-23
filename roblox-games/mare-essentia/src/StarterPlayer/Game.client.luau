@@ -15946,9 +15946,10 @@ function H.startHuntShoot()
 			ground = hunt.ground, duration = hunt.duration,
 			onFinish = function(kills)
 				if mainGui and wasOn then mainGui.Enabled = true end
-				call("LandHuntShoot", { verb = "finish", token = hunt.token, kills = kills })
+				local settled = call("LandHuntShoot", { verb = "finish", token = hunt.token, kills = kills })
 				H.huntShootBusy = false
 				render()
+				pcall(function() require(Shared:WaitForChild("LifeCatchPresentation")).settlement(player.PlayerGui,"hunt",settled) end)
 			end,
 		})
 	end)
@@ -15975,9 +15976,10 @@ function H.startDeckFishing()
 			playerGui = player.PlayerGui, Sfx = Sfx, schools = f.schools, sea = f.sea, kinds = f.kinds, duration = f.duration,
 			onFinish = function(hauls)
 				if mainGui and wasOn then mainGui.Enabled = true end
-				call("DeckFishing", { verb = "finish", token = f.token, hauls = hauls })
+				local settled = call("DeckFishing", { verb = "finish", token = f.token, hauls = hauls })
 				H.deckFishingBusy = false
 				render()
+				pcall(function() require(Shared:WaitForChild("LifeCatchPresentation")).settlement(player.PlayerGui,"fish",settled) end)
 			end,
 		})
 	end)

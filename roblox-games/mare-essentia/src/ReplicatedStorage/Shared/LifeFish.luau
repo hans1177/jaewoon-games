@@ -20,6 +20,18 @@ function F.seaFor(lat: number, lon: number): (string, { string }, string?, numbe
 	return "연안 어장", { "고등어", "정어리", "대구" }, nil, 0
 end
 
+-- Registered presentation keys only. This does not identify a catch species or award a card.
+local VisualKeys: { [string]: string } = {
+	["청어"]="Animals/zoo_herring", ["대구"]="Animals/zoo_cod", ["고등어"]="Animals/zoo_mackerel",
+	["연어"]="Animals/zoo_salmon", ["참치"]="Animals/zoo_tuna", ["만새기"]="Animals/zoo_mahi",
+	["황새치"]="Animals/zoo_swordfish", ["날치"]="Animals/zoo_flying_fish",
+}
+function F.visualKind(kinds: { string }, index: number): (string, string?)
+	if #kinds == 0 then return "생선", nil end
+	local name = kinds[((index - 1) % #kinds) + 1]
+	return name, VisualKeys[name]
+end
+
 -- 물고기 떼: 6무리, 무리마다 크기(마리 수) 2~4
 function F.schools(seed: number): { number }
 	local x = seed % 2147483647
