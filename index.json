@@ -58,6 +58,33 @@
       "path": "runs/51350508853"
     },
     {
+      "runId": "51352947848",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon-captain-check.json",
+      "portBatch": null,
+      "at": "2026-12-23T14:22:33.854Z",
+      "sourceRevision": "e59a50cfc877a90a399fe923783e2f9f1f58aefe",
+      "captureArtifact": {
+        "name": "studio-frames-51352947848",
+        "retentionDays": 1,
+        "runId": "51352947848"
+      },
+      "result": "FAIL",
+      "frames": 2,
+      "changedFrames": 2,
+      "summary": {
+        "plannedSteps": 29,
+        "completedSteps": 20,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 4,
+        "capturedFrames": 2,
+        "abortedEarly": true
+      },
+      "path": "runs/51352947848"
+    },
+    {
       "runId": "51350969648",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/manual/mare-monster-gallery.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51343476658"
-    },
-    {
-      "runId": "51338977257",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-07.json",
-      "portBatch": null,
-      "at": "2026-12-23T13:10:24.421Z",
-      "sourceRevision": "324d6c1be89eb8e82d186912772856477d6e1e08",
-      "captureArtifact": {
-        "name": "studio-frames-51338977257",
-        "retentionDays": 1,
-        "runId": "51338977257"
-      },
-      "result": "PASS",
-      "frames": 6,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 31,
-        "completedSteps": 31,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 6,
-        "capturedFrames": 6,
-        "abortedEarly": false
-      },
-      "path": "runs/51338977257"
     },
     {
       "runId": "50194232188",
