@@ -1,55 +1,42 @@
 {
-  "runId": "51219742288",
+  "runId": "51227177355",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-hud-portrait-diag.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-r15-diag.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-r15-diag.json",
+  "scriptSha256": "68f2aaa69f868f645d142f9dc6c69c618bd8576ecef535b3c627179c94e9f14f",
   "portBatch": null,
-  "sourceRevision": "6fc9facff84f484aa70b97c13f82e2b42ff4f5af",
+  "sourceRevision": "62fdb3eceeb5b97dcf7410d2a026951daa5c62ad",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51219742288",
+    "name": "studio-frames-51227177355",
     "retentionDays": 1,
-    "runId": "51219742288"
+    "runId": "51227177355"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "109c509cd22222e73899d7604f06b1474a79fba4",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "0febdc87f6d62139a38c5842b3df5423e3f5cf2f",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
-    "plannedSteps": 43,
-    "completedSteps": 15,
-    "plannedClicks": 14,
-    "successfulClicks": 3,
+    "plannedSteps": 2,
+    "completedSteps": 2,
+    "plannedClicks": 0,
+    "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 1,
+    "plannedFrames": 0,
     "capturedFrames": 0,
-    "abortedEarly": true
+    "abortedEarly": false
   },
-  "errors": [
-    "step14:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] num.ScreenInsets.CoreUISafeInsets:0.0,0.0/1332.8,490.0|떠돌이 화가:SAFE_AREA_INVALID:Enum.ScreenInsets.CoreUISafeInsets:0.0,0.0/1332.8,490.0 |길드 서기|대상 상인 카심|떠돌이 화가 | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "INTRO_DIALOG_LAYOUT_MISMATCH",
-        "count": 1,
-        "steps": [
-          14
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 28,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "6fc9facff84f484aa70b97c13f82e2b42ff4f5af",
+    "sourceRevision": "62fdb3eceeb5b97dcf7410d2a026951daa5c62ad",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -416,296 +403,6 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 4,
-      "type": "click_from_luau",
-      "name": "titleNationNext",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
-      "type": "click_from_luau",
-      "name": "titleOriginNext",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 8,
-      "type": "click_from_luau",
-      "name": "title03",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
-    },
-    {
-      "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "click_from_luau",
-      "name": "storyAdvance01",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "click_from_luau",
-      "name": "storyAdvance02",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "click_from_luau",
-      "name": "storyAdvance03",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "click_from_luau",
-      "name": "storyAdvance04",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "click_from_luau",
-      "name": "storyAdvance05",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "click_from_luau",
-      "name": "storyAdvance06",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "click_from_luau",
-      "name": "storyAdvance07",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "click_from_luau",
-      "name": "storyAdvance08",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "click_from_luau",
-      "name": "storyAdvance09",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "click_from_luau",
-      "name": "storyAdvance10",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "click_from_luau",
-      "name": "titleResume",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "capture",
-      "name": "hud-portrait",
-      "status": "NOT_RUN",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [],
@@ -719,5 +416,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51137123046"
+  "previousRunId": "51225989678"
 }
