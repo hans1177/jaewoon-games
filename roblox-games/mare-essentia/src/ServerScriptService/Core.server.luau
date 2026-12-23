@@ -604,6 +604,24 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local _ = nativeSource
 	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo then gender else nil)
 	character:SetAttribute("CaptainResolvedGender", if gender == "male" or gender == "female" then gender else nil)
+	-- [선장 얼굴] 나라 문화권·성별 기본 얼굴 데칼(등록 전이면 기존 얼굴 유지).
+	do
+		local okF, Faces = pcall(require, ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MareFaces"))
+		local nationRow = D.Ports.Nations[nationId]
+		local cultureId = nationRow and D.PortCultures.REGION[nationRow.startPort]
+		local texture = okF and Faces and Faces.texture(D.AssetIds, cultureId, gender == "female", false)
+		if texture then
+			local face = head:FindFirstChild("face")
+			if not (face and face:IsA("Decal")) then
+				face = Instance.new("Decal")
+				face.Name = "face"
+				face.Face = Enum.NormalId.Front
+				face.Parent = head
+			end
+			;(face :: Decal).Texture = texture
+			character:SetAttribute("CaptainFaceKey", Faces.key(cultureId, gender == "female", false))
+		end
+	end
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
 	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
