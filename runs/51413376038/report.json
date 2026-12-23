@@ -1,0 +1,639 @@
+{
+ "sourceRevision": "ca18120d68f911ab1a22f1138ade7b52d5e4a2ad",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:korea:01 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=true hat=false shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:korea:01 oKey=captain_source_joseon_f oId=92763089687628 oPortrait=hv2:korea:01 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "FACEDIAG tex=rbxassetid://114849155322574 status=Enum.AssetFetchStatus.Failure ok=true transp=0 fc=false cls=MeshPart headTex=\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "NPC 1 Villager g=? role=nil age=child parts=HairBack,HairBack,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "resident-01",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "NPC 2 Villager g=? role=nil age=adult parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,NpcActivityProp,NpcWorkProp,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "resident-02",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "NPC 3 Villager g=? role=nil age=elder parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,NpcActivityProp,NpcWorkProp,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 19,
+   "capture": "resident-03",
+   "files": 1
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "NPC 4 Villager g=? role=nil age=elder parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,NpcActivityProp,NpcActivityProp,NpcWorkProp,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 22,
+   "capture": "resident-04",
+   "files": 1
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "NPC 5 Villager g=? role=nil age=adult parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "resident-05",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "NPC 6 Villager g=? role=nil age=adult parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "resident-06",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "NPC 7 Villager g=? role=nil age=elder parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 31,
+   "capture": "resident-07",
+   "files": 1
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "NPC 8 Villager g=? role=nil age=elder parts=Hair,HairBack,HairScalp,HairScalpSide,HairScalpSide,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_korea_shoe_left_LeftLowerLeg,R15Asset_captain_source_captain_korea_shoe_right_RightLowerLeg,R15Asset_hair_korea_female_Head,R15Asset_male_peasant_body_UpperTorso,R15Asset_male_peasant_legs_UpperTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 34,
+   "capture": "resident-08",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "NPC 9 none (total 60)\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "resident-09",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "NPC 10 none (total 60)\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "resident-10",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35010
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 12364
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 30977
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 14004
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 197
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 1948
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 127
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2113
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 281
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 150
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 1513
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1443
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 195
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 1515
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 1389
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 180
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 19,
+   "type": "capture",
+   "elapsedMs": 1478
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 379
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 1511
+  },
+  {
+   "step": 22,
+   "type": "capture",
+   "elapsedMs": 1900
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 305
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 1502
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 1327
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 154
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 1515
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 891
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 161
+  },
+  {
+   "step": 30,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 31,
+   "type": "capture",
+   "elapsedMs": 1617
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 157
+  },
+  {
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 1516
+  },
+  {
+   "step": 34,
+   "type": "capture",
+   "elapsedMs": 2108
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 193
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 1908
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 170
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 2094
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 41,
+  "completedSteps": 41,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 10,
+  "capturedFrames": 10,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-2936",
+  "sourceRevision": "ca18120d68f911ab1a22f1138ade7b52d5e4a2ad",
+  "startedAt": "2026-12-23T19:01:28.106Z",
+  "endedAt": "2026-12-23T19:03:44.169Z",
+  "durationSeconds": 135.85,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "4160/209",
+  "bytes": 9178418,
+  "sha256": "849b22e5b3d8eef9d0030f2ad816c96546ac8b8e69234384e8ddc426e5b372cc",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.732
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.742
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 48.106
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 79.083
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.087
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.284
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 95.232
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.739
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.869
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.982
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.483
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.764
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 102.914
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "resident-01",
+    "seconds": 104.427
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 105.87
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.065
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "resident-02",
+    "seconds": 107.58
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 108.969
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 109.149
+   },
+   {
+    "step": 19,
+    "type": "capture",
+    "name": "resident-03",
+    "seconds": 110.658
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.136
+   },
+   {
+    "step": 21,
+    "type": "wait",
+    "name": "",
+    "seconds": 112.516
+   },
+   {
+    "step": 22,
+    "type": "capture",
+    "name": "resident-04",
+    "seconds": 114.027
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.927
+   },
+   {
+    "step": 24,
+    "type": "wait",
+    "name": "",
+    "seconds": 116.232
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "resident-05",
+    "seconds": 117.734
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 119.061
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 119.215
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "resident-06",
+    "seconds": 120.73
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.621
+   },
+   {
+    "step": 30,
+    "type": "wait",
+    "name": "",
+    "seconds": 121.782
+   },
+   {
+    "step": 31,
+    "type": "capture",
+    "name": "resident-07",
+    "seconds": 123.291
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 124.908
+   },
+   {
+    "step": 33,
+    "type": "wait",
+    "name": "",
+    "seconds": 125.065
+   },
+   {
+    "step": 34,
+    "type": "capture",
+    "name": "resident-08",
+    "seconds": 126.581
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 128.689
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 128.882
+   },
+   {
+    "step": 37,
+    "type": "capture",
+    "name": "resident-09",
+    "seconds": 130.386
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.294
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 132.464
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "resident-10",
+    "seconds": 133.968
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
