@@ -1,0 +1,1625 @@
+{
+ "sourceRevision": "f64e5130b35a3b511c3ea01fe10c4c8472ca2859",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=23 n=61 noFace=61 noHair=0 noOutfit=0 outfitGap=0 || CAPTAIN:unless1987[noFace] | japan:Villager[hatTilt,noFace] | japan:Villager[hatTilt,noFace] | japan:Villager[hatTilt,noFace] | japan:Villager[hatTilt,noFace] | japan:Villager[noFace] | japan:Villager[noFace] | japan:Villager[noFace] | japan:Villager[noFace] | japan:Villager[noFace] | japan:Villager[noFace] | japan:Villager[hatTilt,noFace] | japan:Villager[hatTilt,noFace] | japan:Villager[hatTilt,noFace]\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:japan:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=true hat=true shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 10 joints=52 common=nil desired=hv2:japan:02 oKey=captain_source_edo_m oId=122527791720580 oPortrait=hv2:japan:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "japan-fit",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:04\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=1 hatClip=1 hatFloat=0 hatTilt=0 n=61 noFace=61 noHair=0 noOutfit=0 outfitGap=0 || CAPTAIN:unless1987[hatClip,hairOver1.49,noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace] | korea:Villager[noFace]\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:korea:04 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:korea:04 oKey=captain_source_joseon_m oId=78314310193844 oPortrait=hv2:korea:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "korea-fit",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "NEWGAME china ok=true nation=nil port=canton\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(선원 출신 린이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:china:02\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=1 hatClip=1 hatFloat=0 hatTilt=0 n=61 noFace=61 noHair=0 noOutfit=0 outfitGap=0 || CAPTAIN:unless1987[hatClip,hairOver1.49,noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace] | china:Villager[noFace]\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:china:02 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:china:02 oKey=captain_source_ming_m oId=81093976476253 oPortrait=hv2:china:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 21,
+   "capture": "china-fit",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "NEWGAME england ok=true nation=nil port=london\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(조수 윌이(가) 무료로 합류했다! 학자 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:england:04\ntext"
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=3 hatFloat=0 hatTilt=21 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | england:Villager[noFace] | england:Villager[hatTilt,noFace] | england:Villager[noFace] | england:Villager[hatTilt,noFace] | britain:RoyalStaff_royal_guard[hatTilt,noFace] | britain:RoyalStaff_royal_servant[hatTilt,noFace] | britain:RoyalStaff_royal_gate_guard[hatTilt,noFace] | britain:RoyalStaff_royal_stablehand[hatTilt,noFace] | britain:RoyalStaff_royal_gardener[noFace] | britain:RoyalStaff_royal_scholar[noFace] | britain:RoyalLightCavalry_1[noFace] | britain:RoyalLightCavalry_2[noFace] | england:Villager[noFace]\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:england:04 wear=registered_game_mesh tone=4 painted=15 head=128,88,62 hand=128,88,62 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:england:04 oKey=captain_source_england oId=86059953344256 oPortrait=hv2:england:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "england-fit",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "NEWGAME netherlands ok=true nation=nil port=amsterdam\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(장부원 피터이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:netherlands:04\ntext"
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=18 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | netherlands:Villager[hatTilt,noFace] | netherlands:Villager[hatTilt,noFace] | netherlands:Villager[noFace] | netherlands:Villager[hatTilt,noFace] | brick:RoyalStaff_royal_guard[hatTilt,noFace] | brick:RoyalStaff_royal_servant[noFace] | brick:RoyalStaff_royal_gate_guard[hatTilt,noFace] | brick:RoyalStaff_royal_stablehand[hatTilt,noFace] | brick:RoyalStaff_royal_gardener[hatTilt,noFace] | brick:RoyalStaff_royal_scholar[noFace] | brick:RoyalLightCavalry_1[noFace] | brick:RoyalLightCavalry_2[noFace] | netherlands:Villager[noFace]\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:netherlands:04 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:netherlands:04 oKey=captain_source_netherlands oId=107723394901191 oPortrait=hv2:netherlands:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 35,
+   "capture": "netherlands-fit",
+   "files": 1
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "NEWGAME france ok=true nation=nil port=rouen\ntext"
+  },
+  {
+   "step": 37,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(시종 로랑이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:france:04\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=18 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | france:Villager[hatTilt,noFace] | france:Villager[hatTilt,noFace] | france:Villager[hatTilt,noFace] | france:Villager[hatTilt,noFace] | france:Villager[noFace] | france:Villager[noFace] | france:Villager[noFace] | france:Villager[noFace] | france:Villager[hatClip,noFace] | france:Villager[noFace] | france:Villager[hatTilt,noFace] | france:Villager[noFace] | france:Villager[hatTilt,noFace]\ntext"
+  },
+  {
+   "step": 40,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:france:04 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:france:04 oKey=captain_source_france oId=115735014841652 oPortrait=hv2:france:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 42,
+   "capture": "france-fit",
+   "files": 1
+  },
+  {
+   "step": 43,
+   "ctx": "Client",
+   "out": "NEWGAME portugal ok=true nation=nil port=lisbon\ntext"
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(도선사 페드루이(가) 무료로 합류했다! 조타수 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:portugal:04\ntext"
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=19 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | portugal:Villager[hatTilt,noFace] | portugal:Villager[noFace] | portugal:Villager[noFace] | portugal:Villager[hatTilt,noFace] | iberia:RoyalStaff_royal_guard[hatTilt,noFace] | iberia:RoyalStaff_royal_servant[hatTilt,noFace] | iberia:RoyalStaff_royal_gate_guard[hatTilt,noFace] | iberia:RoyalStaff_royal_stablehand[hatTilt,noFace] | iberia:RoyalStaff_royal_gardener[hatTilt,noFace] | iberia:RoyalStaff_royal_scholar[noFace] | iberia:RoyalLightCavalry_1[noFace] | iberia:RoyalLightCavalry_2[noFace] | portugal:Villager[hatTilt,noFace]\ntext"
+  },
+  {
+   "step": 47,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:portugal:04 wear=registered_game_mesh tone=4 painted=15 head=128,88,62 hand=128,88,62 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:portugal:04 oKey=captain_source_portugal oId=118955042525345 oPortrait=hv2:portugal:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "portugal-fit",
+   "files": 1
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "NEWGAME spain ok=true nation=nil port=seville\ntext"
+  },
+  {
+   "step": 51,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(은 광산 출신 알론소이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:spain:04\ntext"
+  },
+  {
+   "step": 53,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=3 hatFloat=0 hatTilt=15 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=30 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | spain:Villager[hatTilt,noFace] | spain:Villager[hatTilt,noFace] | spain:Villager[outfitOff,noFace] | spain:Villager[outfitOff,noFace] | spain:Villager[hatTilt,noFace] | spain:Villager[outfitOff,noFace] | iberia:RoyalStaff_royal_guard[hatTilt,noFace] | iberia:RoyalStaff_royal_servant[hatTilt,noFace] | iberia:RoyalStaff_royal_gate_guard[hatTilt,noFace] | iberia:RoyalStaff_royal_stablehand[hatTilt,noFace] | iberia:RoyalStaff_royal_gardener[outfitOff,noFace] | iberia:RoyalStaff_royal_scholar[outfitOff,noFace] | iberia:RoyalLightCavalry_1[noFace]\ntext"
+  },
+  {
+   "step": 54,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:spain:04 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:spain:04 oKey=captain_source_spain oId=124115461340851 oPortrait=hv2:spain:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 56,
+   "capture": "spain-fit",
+   "files": 1
+  },
+  {
+   "step": 57,
+   "ctx": "Client",
+   "out": "NEWGAME venice ok=true nation=nil port=venice\ntext"
+  },
+  {
+   "step": 58,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(도선사 마르코이(가) 무료로 합류했다! 조타수 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:venice:02\ntext"
+  },
+  {
+   "step": 60,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=3 hatFloat=0 hatTilt=7 n=61 noFace=61 noHair=0 noOutfit=0 outfitGap=0 || CAPTAIN:unless1987[hatClip,noFace] | venice:Villager[noFace] | venice:Villager[noFace] | venice:Villager[noFace] | venice:Villager[noFace] | italy:RoyalStaff_royal_guard[noFace] | italy:RoyalStaff_royal_servant[noFace] | italy:RoyalStaff_royal_gate_guard[noFace] | italy:RoyalStaff_royal_stablehand[noFace] | italy:RoyalStaff_royal_gardener[noFace] | italy:RoyalStaff_royal_scholar[noFace] | italy:RoyalLightCavalry_1[noFace] | italy:RoyalLightCavalry_2[noFace] | venice:Villager[noFace]\ntext"
+  },
+  {
+   "step": 61,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:venice:02 wear=registered_game_mesh tone=4 painted=15 head=128,88,62 hand=128,88,62 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:venice:02 oKey=captain_source_venice oId=97898968973466 oPortrait=hv2:venice:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 63,
+   "capture": "venice-fit",
+   "files": 1
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "NEWGAME denmark ok=true nation=nil port=copenhagen\ntext"
+  },
+  {
+   "step": 65,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(포수 닐스이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:denmark:04\ntext"
+  },
+  {
+   "step": 67,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=0 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | denmark:Villager[noFace] | denmark:Villager[noFace] | denmark:Villager[noFace] | denmark:Villager[noFace] | denmark:Villager[noFace] | nordic:RoyalStaff_royal_guard[noFace] | nordic:RoyalStaff_royal_servant[noFace] | nordic:RoyalStaff_royal_gate_guard[noFace] | nordic:RoyalStaff_royal_stablehand[noFace] | nordic:RoyalStaff_royal_gardener[noFace] | nordic:RoyalStaff_royal_scholar[noFace] | nordic:RoyalLightCavalry_1[noFace] | nordic:RoyalLightCavalry_2[noFace]\ntext"
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:denmark:04 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:denmark:04 oKey=captain_source_denmark oId=132888059223680 oPortrait=hv2:denmark:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 70,
+   "capture": "denmark-fit",
+   "files": 1
+  },
+  {
+   "step": 71,
+   "ctx": "Client",
+   "out": "NEWGAME sweden ok=true nation=nil port=stockholm\ntext"
+  },
+  {
+   "step": 72,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(목수 에리크이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:sweden:04\ntext"
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=0 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | sweden:Villager[noFace] | sweden:Villager[noFace] | sweden:Villager[noFace] | sweden:Villager[noFace] | sweden:Villager[noFace] | nordic:RoyalStaff_royal_guard[noFace] | nordic:RoyalStaff_royal_servant[noFace] | nordic:RoyalStaff_royal_gate_guard[noFace] | nordic:RoyalStaff_royal_stablehand[noFace] | nordic:RoyalLightCavalry_1[noFace] | nordic:RoyalLightCavalry_2[noFace] | sweden:Villager[noFace] | sweden:Villager[noFace]\ntext"
+  },
+  {
+   "step": 75,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:sweden:04 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:sweden:04 oKey=captain_source_sweden oId=110004497004249 oPortrait=hv2:sweden:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 77,
+   "capture": "sweden-fit",
+   "files": 1
+  },
+  {
+   "step": 78,
+   "ctx": "Client",
+   "out": "NEWGAME ottoman ok=true nation=nil port=istanbul\ntext"
+  },
+  {
+   "step": 79,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(대상 상인 카심이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:ottoman:04\ntext"
+  },
+  {
+   "step": 81,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=0 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | ottoman:Villager[noFace] | ottoman:Villager[noFace] | ottoman:Villager[noFace] | ottoman:Villager[noFace] | ottoman:RoyalStaff_royal_guard[noFace] | ottoman:RoyalStaff_royal_servant[noFace] | ottoman:RoyalStaff_royal_gate_guard[noFace] | ottoman:RoyalStaff_royal_stablehand[noFace] | ottoman:RoyalStaff_royal_gardener[noFace] | ottoman:RoyalStaff_royal_scholar[noFace] | ottoman:RoyalLightCavalry_1[noFace] | ottoman:RoyalLightCavalry_2[noFace] | ottoman:Villager[noFace]\ntext"
+  },
+  {
+   "step": 82,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:ottoman:04 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:ottoman:04 oKey=captain_source_ottoman oId=94449977467083 oPortrait=hv2:ottoman:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 84,
+   "capture": "ottoman-fit",
+   "files": 1
+  },
+  {
+   "step": 85,
+   "ctx": "Client",
+   "out": "NEWGAME swahili ok=true nation=nil port=zanzibar\ntext"
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(젊은 선원 주마이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:swahili:04\ntext"
+  },
+  {
+   "step": 88,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=36 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | swahili:Villager[hatTilt,noFace] | swahili:Villager[hatTilt,noFace] | swahili:Villager[hatTilt,noFace] | swahili:Villager[hatTilt,noFace] | swahili:Villager[hatTilt,noFace] | swahili:Villager[noFace] | swahili:Villager[hatClip,noFace] | swahili:Villager[noFace] | swahili:Villager[noFace] | swahili:Villager[hatTilt,noFace] | swahili:Villager[noFace] | swahili:Villager[hatTilt,noFace] | swahili:Villager[hatTilt,noFace]\ntext"
+  },
+  {
+   "step": 89,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:swahili:04 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:swahili:04 oKey=captain_source_swahili oId=99322204845817 oPortrait=hv2:swahili:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 91,
+   "capture": "swahili-fit",
+   "files": 1
+  },
+  {
+   "step": 92,
+   "ctx": "Client",
+   "out": "NEWGAME malabar ok=true nation=nil port=calicut\ntext"
+  },
+  {
+   "step": 93,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(후추 농부 쿠티이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:malabar:02\ntext"
+  },
+  {
+   "step": 95,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=7 hatClip=10 hatFloat=0 hatTilt=0 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[hatClip,noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[noFace] | malabar:Villager[noFace]\ntext"
+  },
+  {
+   "step": 96,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:malabar:02 wear=registered_game_mesh tone=1 painted=15 head=242,205,170 hand=242,205,170 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:malabar:02 oKey=captain_source_malabar oId=95652598768322 oPortrait=hv2:malabar:02 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 98,
+   "capture": "malabar-fit",
+   "files": 1
+  },
+  {
+   "step": 99,
+   "ctx": "Client",
+   "out": "NEWGAME new_spain ok=true nation=nil port=havana\ntext"
+  },
+  {
+   "step": 100,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(광부 출신 마테오이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:new_spain:04\ntext"
+  },
+  {
+   "step": 102,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=2 hatFloat=0 hatTilt=34 n=61 noFace=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit,noFace] | creole:Villager[hatTilt,noFace] | creole:Villager[hatTilt,noFace] | creole:Villager[hatTilt,noFace] | creole:Villager[hatTilt,noFace] | creole:Villager[noFace] | creole:Villager[noFace] | creole:Villager[noFace] | creole:Villager[noFace] | creole:Villager[hatTilt,noFace] | creole:Villager[hatTilt,noFace] | creole:Villager[hatTilt,noFace] | creole:Villager[hatTilt,noFace] | creole:Villager[hatTilt,noFace]\ntext"
+  },
+  {
+   "step": 103,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:new_spain:04 wear=registered_game_mesh tone=3 painted=15 head=176,125,90 hand=176,125,90 torso=196,184,160 outfit=true edoGarment=false hat=true shoes=true | EDO swap=SWAP_PENDING | PREVIOUS_SWAP_CLEARED joints=52 common=nil desired=hv2:new_spain:04 oKey=captain_source_new_spain oId=93149877827582 oPortrait=hv2:new_spain:04 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 105,
+   "capture": "new_spain-fit",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35007
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 7830
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 20216
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 14006
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 225
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 2168
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 1734
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 3969
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 12596
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 14010
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 229
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 2115
+  },
+  {
+   "step": 13,
+   "type": "wait",
+   "elapsedMs": 2505
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 1335
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 3696
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 7113
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 14004
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 313
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 2234
+  },
+  {
+   "step": 20,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 21,
+   "type": "capture",
+   "elapsedMs": 1751
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 4473
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 10016
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 14005
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 229
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 2152
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 1448
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 3711
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 7901
+  },
+  {
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 14001
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 332
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 2149
+  },
+  {
+   "step": 34,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 35,
+   "type": "capture",
+   "elapsedMs": 2241
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 4538
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 8000
+  },
+  {
+   "step": 38,
+   "type": "wait",
+   "elapsedMs": 14008
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 297
+  },
+  {
+   "step": 40,
+   "type": "luau",
+   "elapsedMs": 2128
+  },
+  {
+   "step": 41,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 42,
+   "type": "capture",
+   "elapsedMs": 1046
+  },
+  {
+   "step": 43,
+   "type": "luau",
+   "elapsedMs": 3669
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 7016
+  },
+  {
+   "step": 45,
+   "type": "wait",
+   "elapsedMs": 14004
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 280
+  },
+  {
+   "step": 47,
+   "type": "luau",
+   "elapsedMs": 2150
+  },
+  {
+   "step": 48,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 49,
+   "type": "capture",
+   "elapsedMs": 1599
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 4566
+  },
+  {
+   "step": 51,
+   "type": "luau",
+   "elapsedMs": 9265
+  },
+  {
+   "step": 52,
+   "type": "wait",
+   "elapsedMs": 14001
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "elapsedMs": 233
+  },
+  {
+   "step": 54,
+   "type": "luau",
+   "elapsedMs": 2183
+  },
+  {
+   "step": 55,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 56,
+   "type": "capture",
+   "elapsedMs": 1101
+  },
+  {
+   "step": 57,
+   "type": "luau",
+   "elapsedMs": 3755
+  },
+  {
+   "step": 58,
+   "type": "luau",
+   "elapsedMs": 9951
+  },
+  {
+   "step": 59,
+   "type": "wait",
+   "elapsedMs": 14003
+  },
+  {
+   "step": 60,
+   "type": "luau",
+   "elapsedMs": 231
+  },
+  {
+   "step": 61,
+   "type": "luau",
+   "elapsedMs": 2132
+  },
+  {
+   "step": 62,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 63,
+   "type": "capture",
+   "elapsedMs": 1251
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 4201
+  },
+  {
+   "step": 65,
+   "type": "luau",
+   "elapsedMs": 8433
+  },
+  {
+   "step": 66,
+   "type": "wait",
+   "elapsedMs": 14002
+  },
+  {
+   "step": 67,
+   "type": "luau",
+   "elapsedMs": 1873
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 3077
+  },
+  {
+   "step": 69,
+   "type": "wait",
+   "elapsedMs": 2503
+  },
+  {
+   "step": 70,
+   "type": "capture",
+   "elapsedMs": 1309
+  },
+  {
+   "step": 71,
+   "type": "luau",
+   "elapsedMs": 3702
+  },
+  {
+   "step": 72,
+   "type": "luau",
+   "elapsedMs": 7417
+  },
+  {
+   "step": 73,
+   "type": "wait",
+   "elapsedMs": 14001
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 233
+  },
+  {
+   "step": 75,
+   "type": "luau",
+   "elapsedMs": 2132
+  },
+  {
+   "step": 76,
+   "type": "wait",
+   "elapsedMs": 2500
+  },
+  {
+   "step": 77,
+   "type": "capture",
+   "elapsedMs": 1366
+  },
+  {
+   "step": 78,
+   "type": "luau",
+   "elapsedMs": 3818
+  },
+  {
+   "step": 79,
+   "type": "luau",
+   "elapsedMs": 7719
+  },
+  {
+   "step": 80,
+   "type": "wait",
+   "elapsedMs": 14011
+  },
+  {
+   "step": 81,
+   "type": "luau",
+   "elapsedMs": 320
+  },
+  {
+   "step": 82,
+   "type": "luau",
+   "elapsedMs": 2233
+  },
+  {
+   "step": 83,
+   "type": "wait",
+   "elapsedMs": 2510
+  },
+  {
+   "step": 84,
+   "type": "capture",
+   "elapsedMs": 1488
+  },
+  {
+   "step": 85,
+   "type": "luau",
+   "elapsedMs": 4170
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 7530
+  },
+  {
+   "step": 87,
+   "type": "wait",
+   "elapsedMs": 14012
+  },
+  {
+   "step": 88,
+   "type": "luau",
+   "elapsedMs": 190
+  },
+  {
+   "step": 89,
+   "type": "luau",
+   "elapsedMs": 2132
+  },
+  {
+   "step": 90,
+   "type": "wait",
+   "elapsedMs": 2516
+  },
+  {
+   "step": 91,
+   "type": "capture",
+   "elapsedMs": 1331
+  },
+  {
+   "step": 92,
+   "type": "luau",
+   "elapsedMs": 3485
+  },
+  {
+   "step": 93,
+   "type": "luau",
+   "elapsedMs": 7933
+  },
+  {
+   "step": 94,
+   "type": "wait",
+   "elapsedMs": 14008
+  },
+  {
+   "step": 95,
+   "type": "luau",
+   "elapsedMs": 243
+  },
+  {
+   "step": 96,
+   "type": "luau",
+   "elapsedMs": 2117
+  },
+  {
+   "step": 97,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 98,
+   "type": "capture",
+   "elapsedMs": 1375
+  },
+  {
+   "step": 99,
+   "type": "luau",
+   "elapsedMs": 3963
+  },
+  {
+   "step": 100,
+   "type": "luau",
+   "elapsedMs": 8367
+  },
+  {
+   "step": 101,
+   "type": "wait",
+   "elapsedMs": 14004
+  },
+  {
+   "step": 102,
+   "type": "luau",
+   "elapsedMs": 228
+  },
+  {
+   "step": 103,
+   "type": "luau",
+   "elapsedMs": 2084
+  },
+  {
+   "step": 104,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 105,
+   "type": "capture",
+   "elapsedMs": 1222
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 106,
+  "completedSteps": 106,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 15,
+  "capturedFrames": 15,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-10076",
+  "sourceRevision": "f64e5130b35a3b511c3ea01fe10c4c8472ca2859",
+  "startedAt": "2026-12-23T05:42:49.140Z",
+  "endedAt": "2026-12-23T05:51:55.817Z",
+  "durationSeconds": 546.6,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "53710/2733",
+  "bytes": 57586673,
+  "sha256": "9926fc534b8980562acd389caab5db0aebe5a95c2288511ce0f13edad0a69b2a",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.72
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.727
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 43.557
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 63.773
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 77.779
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.004
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 80.172
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "japan-fit",
+    "seconds": 82.679
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 84.418
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.387
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 100.983
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 114.993
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.222
+   },
+   {
+    "step": 13,
+    "type": "wait",
+    "name": "",
+    "seconds": 117.337
+   },
+   {
+    "step": 14,
+    "type": "capture",
+    "name": "korea-fit",
+    "seconds": 119.842
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.177
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 124.873
+   },
+   {
+    "step": 17,
+    "type": "wait",
+    "name": "",
+    "seconds": 131.986
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 145.99
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 146.303
+   },
+   {
+    "step": 20,
+    "type": "wait",
+    "name": "",
+    "seconds": 148.537
+   },
+   {
+    "step": 21,
+    "type": "capture",
+    "name": "china-fit",
+    "seconds": 151.046
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 152.797
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 157.27
+   },
+   {
+    "step": 24,
+    "type": "wait",
+    "name": "",
+    "seconds": 167.286
+   },
+   {
+    "step": 25,
+    "type": "luau",
+    "name": "",
+    "seconds": 181.291
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 181.52
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 183.672
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "england-fit",
+    "seconds": 186.176
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 187.624
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 191.335
+   },
+   {
+    "step": 31,
+    "type": "wait",
+    "name": "",
+    "seconds": 199.236
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 213.237
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 213.569
+   },
+   {
+    "step": 34,
+    "type": "wait",
+    "name": "",
+    "seconds": 215.718
+   },
+   {
+    "step": 35,
+    "type": "capture",
+    "name": "netherlands-fit",
+    "seconds": 218.222
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 220.463
+   },
+   {
+    "step": 37,
+    "type": "luau",
+    "name": "",
+    "seconds": 225.001
+   },
+   {
+    "step": 38,
+    "type": "wait",
+    "name": "",
+    "seconds": 233.001
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "",
+    "seconds": 247.009
+   },
+   {
+    "step": 40,
+    "type": "luau",
+    "name": "",
+    "seconds": 247.306
+   },
+   {
+    "step": 41,
+    "type": "wait",
+    "name": "",
+    "seconds": 249.434
+   },
+   {
+    "step": 42,
+    "type": "capture",
+    "name": "france-fit",
+    "seconds": 251.935
+   },
+   {
+    "step": 43,
+    "type": "luau",
+    "name": "",
+    "seconds": 252.981
+   },
+   {
+    "step": 44,
+    "type": "luau",
+    "name": "",
+    "seconds": 256.65
+   },
+   {
+    "step": 45,
+    "type": "wait",
+    "name": "",
+    "seconds": 263.666
+   },
+   {
+    "step": 46,
+    "type": "luau",
+    "name": "",
+    "seconds": 277.67
+   },
+   {
+    "step": 47,
+    "type": "luau",
+    "name": "",
+    "seconds": 277.95
+   },
+   {
+    "step": 48,
+    "type": "wait",
+    "name": "",
+    "seconds": 280.1
+   },
+   {
+    "step": 49,
+    "type": "capture",
+    "name": "portugal-fit",
+    "seconds": 282.602
+   },
+   {
+    "step": 50,
+    "type": "luau",
+    "name": "",
+    "seconds": 284.201
+   },
+   {
+    "step": 51,
+    "type": "luau",
+    "name": "",
+    "seconds": 288.767
+   },
+   {
+    "step": 52,
+    "type": "wait",
+    "name": "",
+    "seconds": 298.032
+   },
+   {
+    "step": 53,
+    "type": "luau",
+    "name": "",
+    "seconds": 312.033
+   },
+   {
+    "step": 54,
+    "type": "luau",
+    "name": "",
+    "seconds": 312.266
+   },
+   {
+    "step": 55,
+    "type": "wait",
+    "name": "",
+    "seconds": 314.449
+   },
+   {
+    "step": 56,
+    "type": "capture",
+    "name": "spain-fit",
+    "seconds": 316.96
+   },
+   {
+    "step": 57,
+    "type": "luau",
+    "name": "",
+    "seconds": 318.061
+   },
+   {
+    "step": 58,
+    "type": "luau",
+    "name": "",
+    "seconds": 321.816
+   },
+   {
+    "step": 59,
+    "type": "wait",
+    "name": "",
+    "seconds": 331.767
+   },
+   {
+    "step": 60,
+    "type": "luau",
+    "name": "",
+    "seconds": 345.77
+   },
+   {
+    "step": 61,
+    "type": "luau",
+    "name": "",
+    "seconds": 346.001
+   },
+   {
+    "step": 62,
+    "type": "wait",
+    "name": "",
+    "seconds": 348.133
+   },
+   {
+    "step": 63,
+    "type": "capture",
+    "name": "venice-fit",
+    "seconds": 350.645
+   },
+   {
+    "step": 64,
+    "type": "luau",
+    "name": "",
+    "seconds": 351.896
+   },
+   {
+    "step": 65,
+    "type": "luau",
+    "name": "",
+    "seconds": 356.097
+   },
+   {
+    "step": 66,
+    "type": "wait",
+    "name": "",
+    "seconds": 364.53
+   },
+   {
+    "step": 67,
+    "type": "luau",
+    "name": "",
+    "seconds": 378.532
+   },
+   {
+    "step": 68,
+    "type": "luau",
+    "name": "",
+    "seconds": 380.405
+   },
+   {
+    "step": 69,
+    "type": "wait",
+    "name": "",
+    "seconds": 383.482
+   },
+   {
+    "step": 70,
+    "type": "capture",
+    "name": "denmark-fit",
+    "seconds": 385.985
+   },
+   {
+    "step": 71,
+    "type": "luau",
+    "name": "",
+    "seconds": 387.294
+   },
+   {
+    "step": 72,
+    "type": "luau",
+    "name": "",
+    "seconds": 390.996
+   },
+   {
+    "step": 73,
+    "type": "wait",
+    "name": "",
+    "seconds": 398.413
+   },
+   {
+    "step": 74,
+    "type": "luau",
+    "name": "",
+    "seconds": 412.414
+   },
+   {
+    "step": 75,
+    "type": "luau",
+    "name": "",
+    "seconds": 412.647
+   },
+   {
+    "step": 76,
+    "type": "wait",
+    "name": "",
+    "seconds": 414.779
+   },
+   {
+    "step": 77,
+    "type": "capture",
+    "name": "sweden-fit",
+    "seconds": 417.279
+   },
+   {
+    "step": 78,
+    "type": "luau",
+    "name": "",
+    "seconds": 418.645
+   },
+   {
+    "step": 79,
+    "type": "luau",
+    "name": "",
+    "seconds": 422.463
+   },
+   {
+    "step": 80,
+    "type": "wait",
+    "name": "",
+    "seconds": 430.182
+   },
+   {
+    "step": 81,
+    "type": "luau",
+    "name": "",
+    "seconds": 444.193
+   },
+   {
+    "step": 82,
+    "type": "luau",
+    "name": "",
+    "seconds": 444.513
+   },
+   {
+    "step": 83,
+    "type": "wait",
+    "name": "",
+    "seconds": 446.746
+   },
+   {
+    "step": 84,
+    "type": "capture",
+    "name": "ottoman-fit",
+    "seconds": 449.256
+   },
+   {
+    "step": 85,
+    "type": "luau",
+    "name": "",
+    "seconds": 450.744
+   },
+   {
+    "step": 86,
+    "type": "luau",
+    "name": "",
+    "seconds": 454.914
+   },
+   {
+    "step": 87,
+    "type": "wait",
+    "name": "",
+    "seconds": 462.444
+   },
+   {
+    "step": 88,
+    "type": "luau",
+    "name": "",
+    "seconds": 476.456
+   },
+   {
+    "step": 89,
+    "type": "luau",
+    "name": "",
+    "seconds": 476.646
+   },
+   {
+    "step": 90,
+    "type": "wait",
+    "name": "",
+    "seconds": 478.778
+   },
+   {
+    "step": 91,
+    "type": "capture",
+    "name": "swahili-fit",
+    "seconds": 481.294
+   },
+   {
+    "step": 92,
+    "type": "luau",
+    "name": "",
+    "seconds": 482.625
+   },
+   {
+    "step": 93,
+    "type": "luau",
+    "name": "",
+    "seconds": 486.11
+   },
+   {
+    "step": 94,
+    "type": "wait",
+    "name": "",
+    "seconds": 494.043
+   },
+   {
+    "step": 95,
+    "type": "luau",
+    "name": "",
+    "seconds": 508.051
+   },
+   {
+    "step": 96,
+    "type": "luau",
+    "name": "",
+    "seconds": 508.294
+   },
+   {
+    "step": 97,
+    "type": "wait",
+    "name": "",
+    "seconds": 510.411
+   },
+   {
+    "step": 98,
+    "type": "capture",
+    "name": "malabar-fit",
+    "seconds": 512.922
+   },
+   {
+    "step": 99,
+    "type": "luau",
+    "name": "",
+    "seconds": 514.297
+   },
+   {
+    "step": 100,
+    "type": "luau",
+    "name": "",
+    "seconds": 518.26
+   },
+   {
+    "step": 101,
+    "type": "wait",
+    "name": "",
+    "seconds": 526.627
+   },
+   {
+    "step": 102,
+    "type": "luau",
+    "name": "",
+    "seconds": 540.631
+   },
+   {
+    "step": 103,
+    "type": "luau",
+    "name": "",
+    "seconds": 540.859
+   },
+   {
+    "step": 104,
+    "type": "wait",
+    "name": "",
+    "seconds": 542.943
+   },
+   {
+    "step": 105,
+    "type": "capture",
+    "name": "new_spain-fit",
+    "seconds": 545.454
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_workshop_cotton",
+  "[QA] ASSET_SOURCE_DEMAND Town/calicut_workshop_pepper",
+  "[QA] ASSET_SOURCE_DEMAND Town/havana_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/havana_bld_chapel",
+  "[QA] ASSET_SOURCE_DEMAND Town/havana_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/havana_workshop_sugar",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_bld_well",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/zanzibar_workshop_cloves",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=calicut level=3 unique=123 sceneryExpected=3 sceneryFailed=0 missingLandmark=calicut_landmark_base",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=havana level=2 unique=110 sceneryExpected=1 sceneryFailed=0 missingLandmark=havana_landmark_base",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=zanzibar level=3 unique=115 sceneryExpected=4 sceneryFailed=0 missingLandmark=zanzibar_landmark_base"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
