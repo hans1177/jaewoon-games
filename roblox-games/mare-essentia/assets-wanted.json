@@ -2,127 +2,6 @@
  "game": "mare-essentia",
  "wanted": [
   {
-   "id": "fish-zoo_sea_bream",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_sea_bream 도미(참돔류) — 지중해·열대 어장 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_sea_bream.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_sea_bass",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_sea_bass 농어 — 인도양 어장 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_sea_bass.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_yellow_croaker",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_yellow_croaker 조기(참조기) — 동아시아 연안 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_yellow_croaker.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_sardine",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_sardine 정어리 — 지중해·연안 어장 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_sardine.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_anchovy",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_anchovy 멸치 — 지중해·동아시아 연안 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_anchovy.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_skipjack",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_skipjack 가다랑어 — 동아시아·열대 조업 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_skipjack.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_eel",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_eel 뱀장어 — 하구·연안 조업, 요리 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_eel.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "fish-zoo_carp",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_carp 잉어 — 내륙 양어·요리 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_carp.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "insect-zoo_honeybee",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_honeybee 꿀벌 — 과수원 양봉(꿀·밀랍) → 요리·양초 공방 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_honeybee.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "insect-zoo_silkworm",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_silkworm 누에 — 뽕나무 양잠(비단) → 직조 공방 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_silkworm.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
-   "id": "insect-zoo_cochineal",
-   "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_cochineal 연지벌레 — 선인장 붉은 염료 → 염색 공방 · 실물 모델 · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "로블록스 AI 자동 제작"
-   ],
-   "inboxPath": "assets/inbox/Animals/zoo_cochineal.glb",
-   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
-  },
-  {
    "id": "hero-portraits-real",
    "kind": "Portraits",
    "purpose": "시작 주인공 9명 실존 인물 초상화",
@@ -1279,6 +1158,127 @@
     "ui_icon_reward_items_2.png"
    ],
    "noNewPipeline": true
+  },
+  {
+   "id": "fish-zoo_sea_bream",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_sea_bream 도미(참돔류) — 지중해·열대 어장 조업 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_sea_bream.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_sea_bass",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_sea_bass 농어 — 인도양 어장 조업 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_sea_bass.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_yellow_croaker",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_yellow_croaker 조기(참조기) — 동아시아 연안 조업 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_yellow_croaker.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_sardine",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_sardine 정어리 — 지중해·연안 어장 조업 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_sardine.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_anchovy",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_anchovy 멸치 — 지중해·동아시아 연안 조업 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_anchovy.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_skipjack",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_skipjack 가다랑어 — 동아시아·열대 조업 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_skipjack.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_eel",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_eel 뱀장어 — 하구·연안 조업, 요리 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_eel.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "fish-zoo_carp",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_carp 잉어 — 내륙 양어·요리 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_carp.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "insect-zoo_honeybee",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_honeybee 꿀벌 — 과수원 양봉(꿀·밀랍) → 요리·양초 공방 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_honeybee.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "insect-zoo_silkworm",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_silkworm 누에 — 뽕나무 양잠(비단) → 직조 공방 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_silkworm.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "insect-zoo_cochineal",
+   "kind": "Animals",
+   "purpose": "생활 자동 배치 · zoo_cochineal 연지벌레 — 선인장 붉은 염료 → 염색 공방 · 실물 모델 · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_cochineal.glb",
+   "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
   },
   {
    "id": "auto-slot-alexandria_landmark_full",
@@ -2780,7 +2780,6 @@
      "People/Worker_Female",
      "People/acc_china_guanmao",
      "People/acc_japan_kasa",
-     "People/acc_korea_gat",
      "People/acc_korea_sakkat",
      "People/acc_malabar_turban",
      "People/acc_nordic_furhat",
@@ -4030,13 +4029,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2572,
-    "STATIC_REFERENCE_FOUND": 954
+    "RESOLVE_DYNAMIC_SLOT": 2571,
+    "STATIC_REFERENCE_FOUND": 955
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2572,
+   "dynamicPrefixCandidateCount": 2571,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -4122,8 +4121,8 @@
      "unresolvedReferenceCount": 0
     },
     "People": {
-     "dynamicPrefixCandidateCount": 276,
-     "literalOrPlacementReferenceCount": 64,
+     "dynamicPrefixCandidateCount": 275,
+     "literalOrPlacementReferenceCount": 65,
      "unresolvedReferenceCount": 0
     },
     "Portraits": {
@@ -4147,7 +4146,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 954,
+   "literalOrPlacementReferenceCount": 955,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -6087,22 +6086,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "32d87a95949dcf7538f2b114bd7c8e9d32709054661ac145427b959d477821e2",
+       "sha256": "25d5541aa2a58e608359567237c4646c712387c60de267cae715084719440cb3",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "cd89c8ba4b3500cade6c58c7c0c289b775cccf0d67066a87316137306bf3ae58",
+       "sha256": "07c2693107dc25733d8fbb750bb63ecc63d26f4ec6a86883c4c7193dee731949",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "9bf057e6a4e4db751755a1f0ea951f95e732149b6c5228b0597b99c31ca4538b",
+       "sha256": "ce7a2397b867ba59ee7250a7e59397a8ed5e0a85cec1044973f1482bea7959a6",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51361978615",
+     "runId": "51365527819",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6113,7 +6112,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51361978615",
+     "runId": "51365527819",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6149,44 +6148,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "25d5541aa2a58e608359567237c4646c712387c60de267cae715084719440cb3",
-       "bytes": 285114
-      },
-      {
-       "name": "rear.png",
-       "sha256": "07c2693107dc25733d8fbb750bb63ecc63d26f4ec6a86883c4c7193dee731949",
-       "bytes": 274928
-      },
-      {
-       "name": "side.png",
-       "sha256": "ce7a2397b867ba59ee7250a7e59397a8ed5e0a85cec1044973f1482bea7959a6",
-       "bytes": 277258
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -6297,7 +6259,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125300,15 +125262,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "51355143114",
-   "sourceRevision": "15adca9870ccc155109c3afb0086d39e43e001f8",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -131672,7 +131626,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
