@@ -1,0 +1,86 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='england',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='england'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'LIFE_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME england ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:england:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local x=r:InvokeServer('DeckFishing',{verb='start'}) if not (x and x.ok and x.fishing) then return 'FISH_START_FAIL '..tostring(x and x.message) end local f=x.fishing _G.__qaFish=f local Sfx=nil pcall(function() Sfx=require(RS.Shared.Sfx) end) require(RS.Shared.FishDeckScene).run({playerGui=game.Players.LocalPlayer.PlayerGui,Sfx=Sfx,schools=f.schools,sea=f.sea,kinds=f.kinds,duration=f.duration,onFinish=function(h) _G.__qaFishDone=h end}) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') and g.Name~='FishDeckScene' and g.Name~='HuntShootScene' and g.Name~='CookPotScene' then g.Enabled=false end end task.wait(3) return 'FISH_SCENE sea='..tostring(f.sea)..' schools='..tostring(#f.schools)..' kinds='..table.concat(f.kinds or {},',')"
+ },
+ {
+  "type": "capture",
+  "name": "fish-deck-1"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "capture",
+  "name": "fish-deck-2"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local g=game.Players.LocalPlayer.PlayerGui:FindFirstChild('FishDeckScene') local parts=0 if g then for _,d in g:GetDescendants() do if d:IsA('BasePart') then parts+=1 end end g:Destroy() end local f=_G.__qaFish local y=r:InvokeServer('DeckFishing',{verb='finish',token=f and f.token,hauls={}}) return 'FISH_END gui='..tostring(g~=nil)..' parts='..parts..' finish='..tostring(y and y.ok)..' msg='..tostring(y and y.message)"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local x=r:InvokeServer('LandHuntShoot',{verb='start'}) if not (x and x.ok and x.hunt) then return 'HUNT_START_FAIL '..tostring(x and x.message) end local h=x.hunt _G.__qaHunt=h local LH=require(RS.Shared.LifeHunt) local Sfx=nil pcall(function() Sfx=require(RS.Shared.Sfx) end) require(RS.Shared.HuntShootScene).run({playerGui=game.Players.LocalPlayer.PlayerGui,Sfx=Sfx,species=LH.Species,spawns=h.spawns,ground=h.ground,duration=h.duration,onFinish=function(k) _G.__qaHuntDone=k end}) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') and g.Name~='FishDeckScene' and g.Name~='HuntShootScene' and g.Name~='CookPotScene' then g.Enabled=false end end task.wait(3) return 'HUNT_SCENE ground='..tostring(h.ground and (h.ground.name or h.ground.id))..' spawns='..tostring(#h.spawns)"
+ },
+ {
+  "type": "capture",
+  "name": "hunt-shoot-1"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "capture",
+  "name": "hunt-shoot-2"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local g=game.Players.LocalPlayer.PlayerGui:FindFirstChild('HuntShootScene') local parts=0 if g then for _,d in g:GetDescendants() do if d:IsA('BasePart') then parts+=1 end end g:Destroy() end local h=_G.__qaHunt local y=r:InvokeServer('LandHuntShoot',{verb='finish',token=h and h.token,kills={}}) return 'HUNT_END gui='..tostring(g~=nil)..' parts='..parts..' finish='..tostring(y and y.ok)..' msg='..tostring(y and y.message)"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Sfx=nil pcall(function() Sfx=require(RS.Shared.Sfx) end) local ok,err=pcall(function() require(RS.Shared.CookPotScene).run({playerGui=game.Players.LocalPlayer.PlayerGui,Sfx=Sfx,dishName='QA 생선 수프',ingredients={{id='fish',name='생선'},{id='milk',name='우유'}},onFinish=function(s) _G.__qaCook=s end}) end) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') and g.Name~='FishDeckScene' and g.Name~='HuntShootScene' and g.Name~='CookPotScene' then g.Enabled=false end end task.wait(2.5) return 'COOK_SCENE ok='..tostring(ok)..' err='..tostring(err)"
+ },
+ {
+  "type": "capture",
+  "name": "cook-pot-1"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local g=game.Players.LocalPlayer.PlayerGui:FindFirstChild('CookPotScene') local n=0 if g then for _,d in g:GetDescendants() do if d:IsA('BasePart') then n+=1 end end g:Destroy() end return 'COOK_END gui='..tostring(g~=nil)..' parts='..n"
+ }
+]

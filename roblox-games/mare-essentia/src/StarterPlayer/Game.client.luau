@@ -15960,6 +15960,36 @@ function H.startHuntShoot()
 	end
 end
 
+-- [주점 요리 미니게임] 조리 장면을 성공해야 기존 TavernCook 서버 장부로 조리를 요청한다. 실패·포기는 재료를 쓰지 않는다.
+function H.cookThen(dishName, ids, payload)
+	if H.cookBusy then return end
+	H.cookBusy = true
+	local list = {}
+	for _, id in ipairs(ids or {}) do
+		local good = PortData.Goods[id]
+		table.insert(list, { id = id, name = if good then good.name else id })
+	end
+	local mainGui = player.PlayerGui:FindFirstChild("MareEssentiaGui")
+	local wasOn = mainGui and mainGui.Enabled
+	if mainGui then mainGui.Enabled = false end
+	local ok, err = pcall(function()
+		require(Shared:WaitForChild("CookPotScene")).run({
+			playerGui = player.PlayerGui, Sfx = Sfx, dishName = dishName, ingredients = list,
+			onFinish = function(success)
+				if mainGui and wasOn then mainGui.Enabled = true end
+				H.cookBusy = false
+				if success then call("TavernCook", payload) else render() end
+			end,
+		})
+	end)
+	if not ok then
+		warn("[CookPot]", err)
+		if mainGui and wasOn then mainGui.Enabled = true end
+		H.cookBusy = false
+		call("TavernCook", payload)
+	end
+end
+
 -- [조업 갑판] 부두 어선을 타고 그물질. 서버 토큰 → 미니게임 → 그물질 보고.
 function H.startDeckFishing()
 	if H.deckFishingBusy then return end
@@ -26953,7 +26983,11 @@ function RENDERERS.board()
 						{questId=kitchen.recipeQuestId}, kitchen.lessonReady or (kitchen.ingredients[1] and kitchen.ingredients[1].have>=1))
 				elseif phase == "guest_cook" then
 					hint = "보유 화물로 첫 한 그릇을 조리해요."
-					button("한 그릇 조리","TavernCook",{revision=kitchen.revision},kitchen.enough==true)
+					table.insert(actions, {text="한 그릇 조리",color=COLORS.gold,enabled=kitchen.enough==true,onClick=function()
+						local ids = {}
+						for _, row in ipairs(kitchen.ingredients or {}) do table.insert(ids, row.id) end
+						task.spawn(H.cookThen, kitchen.dishName, ids, {revision=kitchen.revision})
+					end})
 				elseif phase == "guest_serve" then
 					hint = "완성 한 그릇 · 첫 손님에게 무료로 내어 주세요."
 					button("첫 손님에게 대접","TavernServeGuest",{revision=kitchen.revision},true)
@@ -26969,6 +27003,7 @@ function RENDERERS.board()
 				if phase == "running" then
 					local function kitchenButton(label, op, enabled)
 						return {text=label,color=COLORS.gold,enabled=enabled,onClick=function()
+							if op == "TavernCook" then task.spawn(H.cookThen, kitchen.dishName or "치즈 우유 수프", {"milk","cheese"}, {revision=kitchen.revision}); return end
 							call(op,{revision=kitchen.revision})
 						end}
 					end
@@ -27003,6 +27038,7 @@ function RENDERERS.board()
 				local enabled = (action ~= "TavernCook" or (kitchen.cheese >= 1 and kitchen.milk >= 1 and kitchen.prepared < 4))
 					and (action ~= "TurnIn" or kitchen.cheese >= 1)
 				return mkRow(content,title,body,{{text=button,color=COLORS.gold,enabled=enabled,onClick=function()
+					if action == "TavernCook" then task.spawn(H.cookThen, kitchen.dishName or "치즈 우유 수프", {"milk","cheese"}, payload or {revision=kitchen.revision}); return end
 					call(action,payload or {revision=kitchen.revision})
 				end}},126)
 			end)
