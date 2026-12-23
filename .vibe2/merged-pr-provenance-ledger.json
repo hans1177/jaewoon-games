@@ -667670,11 +667670,149 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_712cd01e733cfcb70a5e880f",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21064",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "69fd19aeceefe1bce9afdef82c7d07ebb8e42ce8",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21064,
+        "baseBranch": "main",
+        "headBranch": "claude/free-vision-review",
+        "baseSha": "69fd19aeceefe1bce9afdef82c7d07ebb8e42ce8",
+        "headSha": "f33be09b44522e3dc218d777ed4ef4799f719c10",
+        "mergeCommitSha": "a667c3154aac3b7deea61ed7a1c8d7e6793a64cd",
+        "mergedAt": "2026-12-23T11:54:29Z",
+        "authorLogin": "hans1177",
+        "titleHash": "82539ee5bd18be52de01cc06620de270011f372215d4786b341af6a5f81aeb01",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/free-vision-review",
+        "candidateSha": "f33be09b44522e3dc218d777ed4ef4799f719c10"
+      },
+      "changeStats": {
+        "changedFileCount": 12,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 883,
+        "deletedLineCount": 28,
+        "changedFiles": [
+          "roblox-games/mare-essentia/docs/assets/robloxai-asset-orders.json",
+          "roblox-games/mare-essentia/docs/free-ai/resident-speech.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FishDeckScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainCommonWardrobe.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-09.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-17.json",
+          "tools/robloxai_asset_orders.mjs",
+          "tools/vibe-brain.mjs",
+          "tools/vibe-llm.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/docs/assets/robloxai-asset-orders.json",
+          "roblox-games/mare-essentia/docs/free-ai/resident-speech.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FishDeckScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainCommonWardrobe.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-09.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-17.json",
+          "tools/robloxai_asset_orders.mjs",
+          "tools/vibe-brain.mjs",
+          "tools/vibe-llm.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21064",
+        "merge-commit:a667c3154aac3b7deea61ed7a1c8d7e6793a64cd",
+        "base-main:69fd19aeceefe1bce9afdef82c7d07ebb8e42ce8"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4816
+    "total": 4817
   }
 }
