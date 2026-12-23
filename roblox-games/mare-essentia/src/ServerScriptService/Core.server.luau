@@ -529,7 +529,13 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	-- Japan keeps its own registered Edo garment (CaptainEdoNativeGarment skips any captain marked for the
 	-- common pilot), so a Japanese captain is not put into the shared Western vest.
 	local nativeEdo = nationId == "japan" and type(D.AssetIds["People/captain_source_edo_" .. (if gender == "female" then "f" else "m")]) == "number"
-	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo then gender else nil)
+	-- [나라 원본 의상 우선 2026-12-23 Studio 복장 감사] 공용 시험 복장(서양 농민 몸·장화·스페인 모자)이 14국 선장의 나라 원본 의상을
+	-- 가려 조선·영국이 똑같이 보였다. 그 나라·성별 원본 의상(captain_source_*)이 등록돼 있으면 공용 복장을 쓰지 않는다.
+	local eastKey = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
+	local nativeKey = "People/captain_source_" .. (if eastKey then eastKey .. (if gender == "female" then "_f" else "_m") else nationId)
+	-- 서양·기타 나라 원본은 남녀 구분 없이 한 벌(남성 재단)이라, 여성 선장은 공용(여성 몸·보닛) 경로를 유지한다.
+	local nativeSource = type(D.AssetIds[nativeKey]) == "number" and (eastKey ~= nil or gender == "male")
+	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo and not nativeSource then gender else nil)
 	character:SetAttribute("CaptainResolvedGender", if gender == "male" or gender == "female" then gender else nil)
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
