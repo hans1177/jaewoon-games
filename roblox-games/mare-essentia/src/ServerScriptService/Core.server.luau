@@ -586,8 +586,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		and type(D.AssetIds["People/captain_source_joseon_" .. (if gender == "female" then "f" else "m")]) == "number" then
 		nativeEdo = true
 	end
-	-- [복장 2단계 명] 같은 스킨 구조 — Studio 촬영 검수 전용(남녀 SWAP_DONE 후 IsStudio 제거).
-	if not nativeEdo and nationId == "china" and game:GetService("RunService"):IsStudio()
+	-- [복장 2단계 명] 같은 스킨 구조 — Studio run 51376542073(남 9)·51376546479(여 10) SWAP_DONE → 실서버.
+	if not nativeEdo and nationId == "china"
 		and type(D.AssetIds["People/captain_source_ming_" .. (if gender == "female" then "f" else "m")]) == "number" then
 		nativeEdo = true
 	end
