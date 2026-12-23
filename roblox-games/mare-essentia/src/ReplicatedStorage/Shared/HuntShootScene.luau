@@ -133,13 +133,41 @@ function M.run(opts)
 				calm = if first then 8 else 0 })
 		end
 	end
-	local function place(an, bob)
+	local dustPool = {}
+	-- [보행 2026-12-24 오너 "동물이 스케이트 탄다"] 정지 메시 짐승도 걸음·뜀 리듬으로 몸을 흔든다.
+	-- gait: nil=정지, "walk"=걷기(좌우 흔들·끄덕), "run"=뜀(앞뒤 출렁·튀어오름), "eat"=고개 숙여 풀 뜯기.
+	local function place(an, bob, gait, dt)
+		local h = an.sp.h
+		an.phase = (an.phase or math.random() * 6) + (dt or 0) * (if gait == "run" then 11 elseif gait == "walk" then 5.5 else 0)
+		local ph = an.phase
+		local lean = an.lean or 0
+		local targetLean = if gait == "eat" then 0.16 else 0
+		lean += (targetLean - lean) * math.min(1, (dt or 0) * 4)
+		an.lean = lean
+		local pitch, roll, up = lean, 0, 0
+		if gait == "walk" then
+			up = math.abs(math.sin(ph)) * h * 0.035
+			roll = math.sin(ph) * 0.045
+			pitch += math.sin(ph * 2) * 0.025
+		elseif gait == "run" then
+			up = math.abs(math.sin(ph)) * h * 0.16
+			pitch += math.sin(ph) * 0.13
+		end
 		local cf = CFrame.new(an.pos) * CFrame.Angles(0, an.yaw, 0)
 		local ok, ext = pcall(function() return an.model:GetExtentsSize() end)
-		local lift = if ok then ext.Y / 2 else an.sp.h / 2
-		pcall(function() an.model:PivotTo(cf + Vector3.new(0, lift + (bob or 0), 0)) end)
+		if ok and not an.lift then an.lift = ext.Y / 2 end
+		local lift = an.lift or h / 2
+		pcall(function() an.model:PivotTo(cf * CFrame.new(0, lift + up, 0) * CFrame.Angles(pitch, 0, roll)) end)
+		-- 뛸 때 발밑 흙먼지
+		if gait == "run" and math.sin(ph) * math.sin(ph - (dt or 0) * 11) < 0 and #dustPool < 14 then
+			local d = newPart(world, Vector3.new(h * 0.25, h * 0.08, h * 0.25), CFrame.new(an.pos + Vector3.new(0, 0.1, 0)), Color3.fromRGB(150, 128, 96), Enum.PartType.Ball, Enum.Material.Sand)
+			d.Transparency = 0.35
+			table.insert(dustPool, d)
+			TweenService:Create(d, TweenInfo.new(0.6), { Size = d.Size * 2.4, Transparency = 1 }):Play()
+			task.delay(0.62, function() local i = table.find(dustPool, d) if i then table.remove(dustPool, i) end d:Destroy() end)
+		end
 	end
-	for _, an in animals do place(an) end
+	for _, an in animals do place(an, 0, nil, 0) end
 	-- 로블록스 AI 생활 소품(MareAssets/Life)이 있으면 사냥 캠프·발자국으로 놓는다. 없으면 건너뛴다.
 	local lifeLib = ReplicatedStorage:FindFirstChild("MareAssets") and ReplicatedStorage.MareAssets:FindFirstChild("Life")
 	local function prop(name, cf)
@@ -246,8 +274,49 @@ function M.run(opts)
 	end
 	local shootB = button("쏘기", UDim2.new(1, -16, 1, -20), Color3.fromRGB(150, 50, 36), UDim2.fromOffset(120, 84))
 	local breathB = button("숨 참기", UDim2.new(1, -146, 1, -20), Color3.fromRGB(60, 80, 110))
-	local stepB = button("다가가기", UDim2.new(0, 136, 1, -20), Color3.fromRGB(70, 96, 60))
-	local dodgeB = button("피하기", UDim2.new(0, 136, 1, -94), Color3.fromRGB(110, 86, 40))
+	local conns = {}
+	-- [패드 2026-12-24 오너 "1인칭인데 패드로"] 왼쪽 이동 패드: 밀면 걷기, 끝까지 밀면 빨리 걷기(소리로 짐승이 눈치챔).
+	local stick = Instance.new("Frame")
+	stick.AnchorPoint = Vector2.new(0, 1)
+	stick.Size = UDim2.fromOffset(150, 150)
+	stick.Position = UDim2.new(0, 24, 1, -24)
+	stick.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+	stick.BackgroundTransparency = 0.65
+	stick.ZIndex = 3
+	local sc = Instance.new("UICorner") sc.CornerRadius = UDim.new(1, 0) sc.Parent = stick
+	local knob = Instance.new("Frame")
+	knob.AnchorPoint = Vector2.new(0.5, 0.5)
+	knob.Size = UDim2.fromOffset(62, 62)
+	knob.Position = UDim2.fromScale(0.5, 0.5)
+	knob.BackgroundColor3 = Color3.fromRGB(235, 225, 200)
+	knob.BackgroundTransparency = 0.25
+	knob.ZIndex = 4
+	local kc = Instance.new("UICorner") kc.CornerRadius = UDim.new(1, 0) kc.Parent = knob
+	knob.Parent = stick
+	stick.Parent = gui
+	local stickInput, stickVec = nil, Vector2.zero
+	local function stickUpdate(posXY)
+		local c = stick.AbsolutePosition + stick.AbsoluteSize / 2
+		local d = Vector2.new(posXY.X, posXY.Y) - c
+		local r = stick.AbsoluteSize.X / 2
+		if d.Magnitude > r then d = d.Unit * r end
+		stickVec = d / r
+		knob.Position = UDim2.new(0.5, d.X, 0.5, d.Y)
+	end
+	table.insert(conns, stick.InputBegan:Connect(function(io)
+		if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then
+			stickInput = io; stickUpdate(io.Position)
+		end
+	end))
+	table.insert(conns, UIS.InputChanged:Connect(function(io)
+		if stickInput and (io == stickInput or (io.UserInputType == Enum.UserInputType.MouseMovement and stickInput.UserInputType == Enum.UserInputType.MouseButton1)) then stickUpdate(io.Position) end
+	end))
+	table.insert(conns, UIS.InputEnded:Connect(function(io)
+		if stickInput and (io == stickInput or io.UserInputType == stickInput.UserInputType) then
+			stickInput = nil; stickVec = Vector2.zero; knob.Position = UDim2.fromScale(0.5, 0.5)
+		end
+	end))
+	local dodgeB = button("피하기", UDim2.new(0, 290, 1, -24), Color3.fromRGB(110, 86, 40))
 	local quitB = button("돌아가기", UDim2.new(1, -16, 0, 104), Color3.fromRGB(60, 50, 44), UDim2.fromOffset(96, 40))
 	quitB.AnchorPoint = Vector2.new(1, 0)
 	quitB.TextSize = 15
@@ -281,7 +350,6 @@ function M.run(opts)
 	local started = os.clock()
 	local finished = false
 	local swayT = 0
-	local conns = {}
 	local okMotionSignal, motionConnection = pcall(function()
 		return guiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(refreshMotion)
 	end)
@@ -322,10 +390,6 @@ function M.run(opts)
 		if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then holding = true end
 	end))
 	table.insert(conns, breathB.InputEnded:Connect(function() holding = false end))
-	table.insert(conns, stepB.InputBegan:Connect(function(io)
-		if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then stepping = true end
-	end))
-	table.insert(conns, stepB.InputEnded:Connect(function() stepping = false end))
 	table.insert(conns, dodgeB.Activated:Connect(function()
 		if os.clock() < dodgeUntil + 0.3 then return end
 		dodgeUntil = os.clock() + 0.45
@@ -414,11 +478,29 @@ function M.run(opts)
 		if left <= 0 then finish("해가 진다. 사냥 끝") return end
 		-- 이동
 		local look = Vector3.new(math.sin(-yaw), 0, -math.cos(-yaw))
-		if stepping then
-			camPos += look * 5 * dt
-			if os.clock() - lastStepSound > 0.6 and Sfx then lastStepSound = os.clock(); Sfx.play("sfx_deck_step", 0.15, 0.8) end
-		end
 		local side = Vector3.new(math.cos(-yaw), 0, math.sin(-yaw))
+		-- 패드 + 키보드(WASD) 이동
+		local mv = stickVec
+		if UIS.KeyboardEnabled then
+			local kx = (if UIS:IsKeyDown(Enum.KeyCode.D) then 1 else 0) - (if UIS:IsKeyDown(Enum.KeyCode.A) then 1 else 0)
+			local ky = (if UIS:IsKeyDown(Enum.KeyCode.S) then 1 else 0) - (if UIS:IsKeyDown(Enum.KeyCode.W) then 1 else 0)
+			if kx ~= 0 or ky ~= 0 then mv = Vector2.new(kx, ky).Unit * (if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then 1 else 0.7) end
+		end
+		local push = mv.Magnitude
+		stepping = push > 0.15
+		if stepping then
+			local fast = push > 0.92
+			local speed = if fast then 9 else 5 * push
+			camPos += (look * -mv.Y + side * mv.X) * speed * dt
+			local gap = if fast then 0.32 else 0.6
+			if os.clock() - lastStepSound > gap and Sfx then lastStepSound = os.clock(); Sfx.play("sfx_deck_step", if fast then 0.3 else 0.15, 0.8) end
+			-- 빨리 걸으면 발소리로 가까운 짐승이 눈치챈다(잠행 손맛).
+			if fast then
+				for _, an in animals do
+					if not an.dead and an.state == "graze" and (an.calm or 0) <= 0 and (an.pos - camPos).Magnitude < 32 then alert(an, true) end
+				end
+			end
+		end
 		local dodging = os.clock() < dodgeUntil
 		local eye = camPos + (if dodging then side * dodgeDir * 5 else Vector3.zero)
 		if shakeT > 0 then
@@ -449,19 +531,23 @@ function M.run(opts)
 				if an.state == "graze" then
 					an.t -= dt
 					an.calm = math.max(0, (an.calm or 0) - dt)
-					if an.t <= 0 then an.t = math.random() * 3 + 1; an.yaw += (math.random() - 0.5) * 2 end
+					if an.t <= 0 then
+						an.eating = not an.eating
+						an.t = if an.eating then math.random() * 2.5 + 1.5 else math.random() * 3 + 1
+						if not an.eating then an.yaw += (math.random() - 0.5) * 2 end
+					end
 					local fwd = Vector3.new(-math.sin(an.yaw), 0, -math.cos(an.yaw))
-					an.pos += fwd * 1.2 * dt
+					if not an.eating then an.pos += fwd * 1.2 * dt end
 					-- 냄새: 사냥꾼 → 짐승 방향으로 바람이 불면 눈치챈다. 너무 가까워도.
 					local dirTo = (an.pos - camPos).Unit
 					-- 첫 짐승은 처음 8초 동안 냄새·거리로는 눈치채지 않는다(쏘면 반응).
 					if an.calm <= 0 and ((dist < 45 and dirTo:Dot(wind) > 0.6) or dist < 14) then alert(an, true) end
-					place(an, 0)
+					place(an, 0, if an.eating then "eat" else "walk", dt)
 				elseif an.state == "flee" then
 					local away = Vector3.new(-to.X, 0, -to.Z).Unit
 					an.pos += away * an.sp.speed * dt
 					an.yaw = math.atan2(-away.X, -away.Z)
-					place(an, math.abs(math.sin(swayT * 12)) * 0.4)
+					place(an, 0, "run", dt)
 					if dist > 220 then an.dead = true; pcall(function() an.model:Destroy() end) end
 				elseif an.state == "charge" then
 					an.cool -= dt
@@ -479,7 +565,7 @@ function M.run(opts)
 					if horizontal < reach + 1.5 and an.cool <= 0 then
 						an.cool = 2.2
 						an.pos -= direction * 8
-						place(an, math.abs(math.sin(swayT * 14)) * 0.35)
+						place(an, 0, "run", dt)
 						if os.clock() < dodgeUntil then
 							say("피했다!", Color3.fromRGB(180, 255, 180))
 							kick(8) -- 아슬아슬한 회피: 시야가 넓어지는 순간
@@ -495,7 +581,7 @@ function M.run(opts)
 							if hp <= 0 then finish("크게 다쳤다. 사냥을 멈춘다") return end
 						end
 					else
-						place(an, math.abs(math.sin(swayT * 14)) * 0.35)
+						place(an, 0, "run", dt)
 					end
 				end
 			end
