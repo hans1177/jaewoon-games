@@ -1,19 +1,19 @@
 {
-  "runId": "51286027619",
+  "runId": "51322737428",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-09.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-09.json",
-  "scriptSha256": "2d3515d8c111cfc5798495cb4a3211792dff2f32957ca64c415777e034fa4b64",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-04.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "f3ffbca09a6ce1d265f4222d83bd92e195182bd4",
+  "sourceRevision": "e349906b5d8ebad9dae96e7623e89fa99c0be3f1",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51286027619",
+    "name": "studio-frames-51322737428",
     "retentionDays": 1,
-    "runId": "51286027619"
+    "runId": "51322737428"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "3c7cf1b51a072d9f22ec32fa7ec642e3b2e005be",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "3fd9841abaafe9cad81b31d054fafcb91d01b24c",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "f3ffbca09a6ce1d265f4222d83bd92e195182bd4",
+    "sourceRevision": "e349906b5d8ebad9dae96e7623e89fa99c0be3f1",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_life_fruit_tree_ripe",
+      "name": "robloxai_acc_wafrica_gele",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "life_fruit_tree_ripe",
+      "name": "robloxai_acc_wafrica_gele",
       "status": "PASS",
       "screenshots": [
-        "life_fruit_tree_ripe-0.jpg"
+        "robloxai_acc_wafrica_gele-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_life_orchard_ladder",
+      "name": "robloxai_hair_beard",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "life_orchard_ladder",
+      "name": "robloxai_hair_beard",
       "status": "PASS",
       "screenshots": [
-        "life_orchard_ladder-0.jpg"
+        "robloxai_hair_beard-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_life_fruit_basket",
+      "name": "robloxai_hair_beard_coiled",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "life_fruit_basket",
+      "name": "robloxai_hair_beard_coiled",
       "status": "PASS",
       "screenshots": [
-        "life_fruit_basket-0.jpg"
+        "robloxai_hair_beard_coiled-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_life_grape_trellis",
+      "name": "robloxai_hair_beard_curly",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "life_grape_trellis",
+      "name": "robloxai_hair_beard_curly",
       "status": "PASS",
       "screenshots": [
-        "life_grape_trellis-0.jpg"
+        "robloxai_hair_beard_curly-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_life_wine_press",
+      "name": "robloxai_hair_beard_long",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "life_wine_press",
+      "name": "robloxai_hair_beard_long",
       "status": "PASS",
       "screenshots": [
-        "life_wine_press-0.jpg"
+        "robloxai_hair_beard_long-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_life_wooden_fence",
+      "name": "robloxai_hair_beard_split",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "life_wooden_fence",
+      "name": "robloxai_hair_beard_split",
       "status": "PASS",
       "screenshots": [
-        "life_wooden_fence-0.jpg"
+        "robloxai_hair_beard_split-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "life_fruit_basket-0.jpg",
-      "sha256": "cb242f88eec90620266a77dc06c37425b5504a9ed142f291e34b7062a303b985",
+      "name": "robloxai_acc_wafrica_gele-0.jpg",
+      "sha256": "d702ac5aaffdb47d149a6fed4be902b3a930f961b71c49b3e88ad9cc0f269497",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51322737428"
     },
     {
-      "name": "life_fruit_tree_ripe-0.jpg",
-      "sha256": "b10054683a1140a01943d95a260d073c210de6cd946c61c4f40d82ed329f9cc7",
+      "name": "robloxai_hair_beard-0.jpg",
+      "sha256": "e6282e6d5b1d71d0a1a063025b732b6f80b917c09f6b23a851d5d9b818d13972",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51322737428"
     },
     {
-      "name": "life_grape_trellis-0.jpg",
-      "sha256": "c9580b358b22e5b067cc477ab596fc82377a9ad3b53b9157da43ff39de2772dd",
+      "name": "robloxai_hair_beard_coiled-0.jpg",
+      "sha256": "a182234fb034c9170db620f613e1b4e70d8535c352bdcfa2e1fd17f799700514",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51322737428"
     },
     {
-      "name": "life_orchard_ladder-0.jpg",
-      "sha256": "78a70b6f6bf2adedf7b7aeb9d64888665dfb81e223293b3b825663438d47a155",
+      "name": "robloxai_hair_beard_curly-0.jpg",
+      "sha256": "2079a25b4ef6c5bbc26857b7d7937633042e70d59ea23653fa55b7ddd5aa5410",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51322737428"
     },
     {
-      "name": "life_wine_press-0.jpg",
-      "sha256": "9a7275e098f9f111b411256520086001538752142743c9d84adec944f45d9496",
+      "name": "robloxai_hair_beard_long-0.jpg",
+      "sha256": "e77de8661cca8a6021f4454c01f7939d98bc3607e30563c9779dc4f3b3a305df",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51322737428"
     },
     {
-      "name": "life_wooden_fence-0.jpg",
-      "sha256": "2873506c252e201ce891abdb8bf85bfb88f333a3166466a873fc5d8da8dfbba1",
+      "name": "robloxai_hair_beard_split-0.jpg",
+      "sha256": "1d3b900ed5626f076de41e51a41b8e69190e1a31624abadc074993571d5c3f63",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51286027619"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51322737428"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "life_fruit_basket-0.jpg",
-        "bytes": 135592,
+        "name": "robloxai_acc_wafrica_gele-0.jpg",
+        "bytes": 124819,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_fruit_tree_ripe-0.jpg",
-        "bytes": 137130,
+        "name": "robloxai_hair_beard-0.jpg",
+        "bytes": 120252,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_grape_trellis-0.jpg",
-        "bytes": 135227,
+        "name": "robloxai_hair_beard_coiled-0.jpg",
+        "bytes": 122723,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_orchard_ladder-0.jpg",
-        "bytes": 118537,
+        "name": "robloxai_hair_beard_curly-0.jpg",
+        "bytes": 124435,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_wine_press-0.jpg",
-        "bytes": 139346,
+        "name": "robloxai_hair_beard_long-0.jpg",
+        "bytes": 124726,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "life_wooden_fence-0.jpg",
-        "bytes": 127399,
+        "name": "robloxai_hair_beard_split-0.jpg",
+        "bytes": 122654,
         "width": 1666,
         "height": 685,
         "status": "PASS"
