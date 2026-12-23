@@ -42,6 +42,7 @@ local D = {
 	LifeLog = require(Shared:WaitForChild("LifeLog")),
 	OpeningDrama = require(Shared:WaitForChild("OpeningDrama")),
 	LifeHunt = require(Shared:WaitForChild("LifeHunt")),
+	LifeFish = require(Shared:WaitForChild("LifeFish")),
 	StockholmIronEpisode = require(Shared:WaitForChild("StockholmIronEpisode")),
 	TradeMath = require(Shared:WaitForChild("TradeMath")),
 	Careers = require(Shared:WaitForChild("Careers")),
@@ -1842,6 +1843,58 @@ local function onInvoke(player, action, payload)
 
 	if action == "RoyalGrantClaim" then
 		return claimRoyalGrant(player, session, state, payload.year)
+	end
+	-- [조업 갑판] start: 물고기 떼 토큰 / finish: 그물질 검증 → 생선 + 지역 귀한 해산물. 생활 기록(잡기)에 잡힌다(LifeLog DeckFish).
+	if action == "DeckFishing" then
+		local LF = D.LifeFish
+		local port = D.Ports.Ports[state.portId]
+		if not port or state.pendingBattle or type(payload) ~= "table" then return reply(state, false, "항구 부두에서 어선을 탈 수 있어요.") end
+		if payload.verb == "start" then
+			local rec = state.stats.deckFishing
+			if type(rec) ~= "table" or rec.day ~= (state.day or 0) then rec = { day = state.day or 0, n = 0 } end
+			if rec.n >= LF.PER_DAY then return reply(state, false, "오늘은 물때가 끝났어요. 하루 지나면 다시 나갈 수 있어요.") end
+			rec.n += 1
+			state.stats.deckFishing = rec
+			local seaName, kinds = LF.seaFor(port.lat or 0, port.lon or 0)
+			local seed = math.floor((os.clock() * 1000) % 1e6) + (state.day or 0) * 7919
+			local schools = LF.schools(seed)
+			local token = HttpService:GenerateGUID(false)
+			session.deckFishing = { token = token, started = os.clock(), schools = schools, rareRoll = (seed % 100) }
+			session.dirty = true
+			local r = reply(state, true, nil)
+			r.fishing = { token = token, sea = seaName, kinds = kinds, schools = schools, duration = LF.DURATION }
+			return r
+		end
+		if payload.verb == "finish" then
+			local fs = session.deckFishing
+			if not fs or payload.token ~= fs.token then return reply(state, false, "조업 기록이 맞지 않아요.") end
+			session.deckFishing = nil
+			local elapsed = math.min(os.clock() - fs.started, LF.DURATION + 15)
+			local fish, hauls = LF.validate(fs.schools, payload.hauls, elapsed)
+			local _, _, rareGood, rareChance = LF.seaFor(port.lat or 0, port.lon or 0)
+			local got = {}
+			local function put(goodId, n)
+				local free = math.max(0, S.State.cargoCapacity(state) - S.State.cargoUsed(state))
+				local k = math.min(n, free)
+				if k > 0 and D.Ports.Goods[goodId] then
+					local old = state.cargo[goodId] or 0
+					state.basis[goodId] = ((state.basis[goodId] or 0) * old) / (old + k)
+					state.cargo[goodId] = old + k
+					table.insert(got, D.Ports.Goods[goodId].name .. " " .. k)
+				end
+				return n - k
+			end
+			local lost = if fish > 0 then put("fish", fish) else 0
+			if rareGood and hauls >= 3 and fs.rareRoll < rareChance * 2 then lost += put(rareGood, 1) end
+			session.dirty = true
+			local msg = if hauls == 0 then "빈 그물이다. 새 떼가 모이는 곳을 노려 보자."
+				else string.format("그물질 %d번 · %s", hauls, if #got > 0 then table.concat(got, ", ") else "화물칸이 가득 찼다")
+			if lost > 0 then msg ..= string.format(" (화물칸이 모자라 %d마리는 바다로 돌려보냈다)", lost) end
+			local r = reply(state, true, msg)
+			r.fishResult = { hauls = hauls, goods = got }
+			return r
+		end
+		return reply(state, false, "잘못된 조업 요청이에요.")
 	end
 	-- [사냥 사격] start: 등장 목록 토큰 / finish: 명중 검증 → 가죽·털·보급품. 이름이 LandHunt 로 시작해 생활 기록(사냥)에 잡힌다.
 	if action == "LandHuntShoot" then

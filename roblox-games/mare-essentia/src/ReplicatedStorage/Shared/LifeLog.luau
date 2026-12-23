@@ -27,6 +27,7 @@ function L.kindForAction(action: string, farm: boolean, workshop: boolean, captu
 	if workshop then return "craft" end
 	if capture then return "catch" end
 	if string.sub(action, 1, 8) == "LandHunt" then return "hunt" end
+	if string.sub(action, 1, 8) == "DeckFish" then return "catch" end
 	return nil
 end
 

@@ -15960,8 +15960,42 @@ function H.startHuntShoot()
 	end
 end
 
+-- [조업 갑판] 부두 어선을 타고 그물질. 서버 토큰 → 미니게임 → 그물질 보고.
+function H.startDeckFishing()
+	if H.deckFishingBusy then return end
+	H.deckFishingBusy = true
+	local r = call("DeckFishing", { verb = "start" })
+	if not (r and r.ok and r.fishing) then H.deckFishingBusy = false; return end
+	local f = r.fishing
+	local mainGui = player.PlayerGui:FindFirstChild("MareEssentiaGui")
+	local wasOn = mainGui and mainGui.Enabled
+	if mainGui then mainGui.Enabled = false end
+	local ok, err = pcall(function()
+		require(Shared:WaitForChild("FishDeckScene")).run({
+			playerGui = player.PlayerGui, Sfx = Sfx, schools = f.schools, sea = f.sea, kinds = f.kinds, duration = f.duration,
+			onFinish = function(hauls)
+				if mainGui and wasOn then mainGui.Enabled = true end
+				call("DeckFishing", { verb = "finish", token = f.token, hauls = hauls })
+				H.deckFishingBusy = false
+				render()
+			end,
+		})
+	end)
+	if not ok then
+		warn("[DeckFishing]", err)
+		if mainGui and wasOn then mainGui.Enabled = true end
+		call("DeckFishing", { verb = "finish", token = f.token, hauls = {} })
+		H.deckFishingBusy = false
+	end
+end
+
 function RENDERERS.explore()
 	if not H.exploreScholarView and not H.exploreSiteId then
+		add(function()
+			return mkButton(content, "🎣 부두 어선으로 조업 (그물질 · 하루 3번)", COLORS.blue, UDim2.new(1, -6, 0, 52), function()
+				task.spawn(H.startDeckFishing)
+			end, not H.deckFishingBusy)
+		end)
 		add(function()
 			return mkButton(content, "🏹 사냥터로 나가기 (머스킷 사냥 · 하루 3번)", COLORS.gold, UDim2.new(1, -6, 0, 52), function()
 				task.spawn(H.startHuntShoot)
