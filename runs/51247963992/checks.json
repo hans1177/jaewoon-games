@@ -1,42 +1,54 @@
 {
-  "runId": "51236383324",
+  "runId": "51247963992",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-audit.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-hud-portrait-diag.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "bf3e50e14630839a013731519f3d4873d0a4d465",
-  "result": "PASS",
+  "sourceRevision": "963d31afc14b352250a8044582eedf64364bb72c",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51236383324",
+    "name": "studio-frames-51247963992",
     "retentionDays": 1,
-    "runId": "51236383324"
+    "runId": "51247963992"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "2f3cdf17e17fce809a43eb6060af1d3ca8b5be83",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "eaa8a998a30d731ac5cddf515aecf7e746549379",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_ASSET_AUDIT_FAILED",
   "summary": {
-    "plannedSteps": 49,
-    "completedSteps": 49,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
-    "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedSteps": 59,
+    "completedSteps": 59,
+    "plannedClicks": 22,
+    "successfulClicks": 7,
+    "skippedOptionalClicks": 15,
+    "plannedFrames": 1,
+    "capturedFrames": 1,
     "abortedEarly": false
   },
-  "errors": [],
+  "errors": [
+    "STUDIO_ASSET_AUDIT_FAILED",
+    "STUDIO_FULL_AUDIT_INCOMPLETE"
+  ],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [],
-    "otherErrors": []
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      }
+    ],
+    "otherErrors": [
+      "STUDIO_ASSET_AUDIT_FAILED",
+      "STUDIO_FULL_AUDIT_INCOMPLETE"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "bf3e50e14630839a013731519f3d4873d0a4d465",
+    "sourceRevision": "963d31afc14b352250a8044582eedf64364bb72c",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -384,10 +396,10 @@
     "total": 15
   },
   "audits": {
-    "models": "NOT_RUN",
-    "registered": "NOT_RUN",
-    "features": "NOT_RUN",
-    "registry": "NOT_RUN"
+    "models": "FAIL",
+    "registered": "FAIL",
+    "features": "RUNNING",
+    "registry": "PASS"
   },
   "steps": [
     {
@@ -413,15 +425,15 @@
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "titleNationNext",
       "status": "PASS",
       "screenshots": []
     },
@@ -434,42 +446,42 @@
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "titleOriginNext",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "title03",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -483,12 +495,10 @@
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "japan-captain",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "japan-captain-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 14,
@@ -506,12 +516,10 @@
     },
     {
       "step": 16,
-      "type": "capture",
-      "name": "japan-resident",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "japan-resident-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 17,
@@ -522,95 +530,93 @@
     },
     {
       "step": 18,
-      "type": "luau",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
-      "type": "wait",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "storyAdvance02",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "wait",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "storyAdvance03",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
-      "type": "luau",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "storyAdvance04",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 29,
-      "type": "capture",
-      "name": "korea-captain",
+      "step": 26,
+      "type": "click_from_luau",
+      "name": "storyAdvance05",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "korea-captain-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "click_from_luau",
+      "name": "storyAdvance06",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 30,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "storyAdvance07",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
@@ -622,12 +628,10 @@
     },
     {
       "step": 32,
-      "type": "capture",
-      "name": "korea-resident",
-      "status": "PASS",
-      "screenshots": [
-        "korea-resident-0.jpg"
-      ]
+      "type": "click_from_luau",
+      "name": "storyAdvance08",
+      "status": "SKIPPED",
+      "screenshots": []
     },
     {
       "step": 33,
@@ -638,95 +642,93 @@
     },
     {
       "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "storyAdvance09",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 35,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "storyAdvance10",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 37,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 38,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 39,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 40,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
       "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 44,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 45,
-      "type": "capture",
-      "name": "england-captain",
+      "step": 42,
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "england-captain-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 44,
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 46,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
@@ -738,127 +740,107 @@
     },
     {
       "step": 48,
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 49,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 50,
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 51,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 52,
+      "type": "click_from_luau",
+      "name": "storyAdvance01",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 53,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 54,
+      "type": "click_from_luau",
+      "name": "titleResume",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 55,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 56,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 57,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 58,
       "type": "capture",
-      "name": "england-resident",
+      "name": "hud-portrait",
       "status": "PASS",
       "screenshots": [
-        "england-resident-0.jpg"
+        "hud-portrait-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "england-captain-0.jpg",
-      "sha256": "529ffeb2e4e5c64469ed3e6c1abab9163ed67e3a4bd72ce15c4130c8e22b29b4",
+      "name": "hud-portrait-0.jpg",
+      "sha256": "d3acf8dbb1c4c9de6fd7537d498fec2581b298e828a0df519d194fb22c838280",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-    },
-    {
-      "name": "england-resident-0.jpg",
-      "sha256": "68b70c9bd6ef19f0edcab4d96ae312858c6e88019d40b683b17f9342c58c8128",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-    },
-    {
-      "name": "japan-captain-0.jpg",
-      "sha256": "e6cd404386a8b65627aae142e669c850373956806f583b7675d9bd7b2a40e840",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-    },
-    {
-      "name": "japan-resident-0.jpg",
-      "sha256": "c0e52e348caefc3089c90071abf0c09370c959aba903ff36b64314ff2a554766",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-    },
-    {
-      "name": "korea-captain-0.jpg",
-      "sha256": "c672473199616226f7a44165e9cc0a2bac62cd1a5ce56ff08e0d3b7f226f54be",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
-    },
-    {
-      "name": "korea-resident-0.jpg",
-      "sha256": "4b142e47b9693c51ed9a4d18d9db4bac75e0a4d84506eebed7ba9506f34dd9b0",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51236383324"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51247963992"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 1,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "england-captain-0.jpg",
-        "bytes": 261937,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "england-resident-0.jpg",
-        "bytes": 259224,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "japan-captain-0.jpg",
-        "bytes": 428474,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "japan-resident-0.jpg",
-        "bytes": 343629,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "korea-captain-0.jpg",
-        "bytes": 379519,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "korea-resident-0.jpg",
-        "bytes": 419272,
+        "name": "hud-portrait-0.jpg",
+        "bytes": 175393,
         "width": 1666,
         "height": 685,
         "status": "PASS"
