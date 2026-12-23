@@ -1,0 +1,586 @@
+{
+ "sourceRevision": "61e341ce45f409cc6e4f82d105b0b89900b7da85",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(사무라이 겐지이(가) 무료로 합류했다! 갑판장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:japan:02\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "FIT_AUDIT hairThroughHat=1 hatClip=0 hatFloat=0 headOnly=0 n=61 noHair=0 noOutfit=0 outfitGap=0 || japan:Villager[hairOver0.12]\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "japan-fit",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:04\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "FIT_AUDIT hairThroughHat=1 hatClip=1 hatFloat=0 headOnly=0 n=61 noHair=0 noOutfit=0 outfitGap=0 || CAPTAIN:unless1987[hatClip,hairOver1.47]\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "korea-fit",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "NEWGAME england ok=true nation=nil port=london\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(조수 윌이(가) 무료로 합류했다! 학자 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:england:04\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "FIT_AUDIT hairThroughHat=0 hatClip=2 hatFloat=0 headOnly=0 n=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit] | england:Villager[hatClip]\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 21,
+   "capture": "england-fit",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "NEWGAME portugal ok=true nation=nil port=lisbon\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(도선사 페드루이(가) 무료로 합류했다! 조타수 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:portugal:04\ntext"
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "FIT_AUDIT hairThroughHat=0 hatClip=2 hatFloat=0 headOnly=0 n=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit] | portugal:Villager[hatClip]\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "portugal-fit",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "NEWGAME ottoman ok=true nation=nil port=istanbul\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(대상 상인 카심이(가) 무료로 합류했다! 부선장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:ottoman:04\ntext"
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "FIT_AUDIT hairThroughHat=0 hatClip=1 hatFloat=0 headOnly=0 n=61 noHair=0 noOutfit=1 outfitGap=0 || CAPTAIN:unless1987[hatClip,noOutfit]\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 35,
+   "capture": "ottoman-fit",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35007
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 9335
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 31580
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 14003
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 230
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 1383
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2503
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 1649
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 4377
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 10533
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 14011
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 272
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 2050
+  },
+  {
+   "step": 13,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 1871
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 4028
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 10082
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 14011
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 1391
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 2382
+  },
+  {
+   "step": 20,
+   "type": "wait",
+   "elapsedMs": 2508
+  },
+  {
+   "step": 21,
+   "type": "capture",
+   "elapsedMs": 1614
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 3576
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 7417
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 14009
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 975
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 1849
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 2513
+  },
+  {
+   "step": 28,
+   "type": "capture",
+   "elapsedMs": 1925
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 4365
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 8948
+  },
+  {
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 14003
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 247
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 1365
+  },
+  {
+   "step": 34,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 35,
+   "type": "capture",
+   "elapsedMs": 1579
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 36,
+  "completedSteps": 36,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 5,
+  "capturedFrames": 5,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-16396",
+  "sourceRevision": "61e341ce45f409cc6e4f82d105b0b89900b7da85",
+  "startedAt": "2026-12-23T05:23:08.327Z",
+  "endedAt": "2026-12-23T05:27:01.684Z",
+  "durationSeconds": 233.45,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "13000/667",
+  "bytes": 2770926,
+  "sha256": "8f62cfa165c1c3d82f3e344d8495b90c1608cb616b8f4188992bfb262ab1b688",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.748
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.755
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 45.09
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 76.67
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.673
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.903
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 92.286
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "japan-fit",
+    "seconds": 94.789
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.442
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 100.819
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 111.352
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 125.363
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 125.635
+   },
+   {
+    "step": 13,
+    "type": "wait",
+    "name": "",
+    "seconds": 127.685
+   },
+   {
+    "step": 14,
+    "type": "capture",
+    "name": "korea-fit",
+    "seconds": 130.186
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 132.057
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 136.085
+   },
+   {
+    "step": 17,
+    "type": "wait",
+    "name": "",
+    "seconds": 146.167
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 160.178
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 161.569
+   },
+   {
+    "step": 20,
+    "type": "wait",
+    "name": "",
+    "seconds": 163.951
+   },
+   {
+    "step": 21,
+    "type": "capture",
+    "name": "england-fit",
+    "seconds": 166.459
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 168.073
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 171.649
+   },
+   {
+    "step": 24,
+    "type": "wait",
+    "name": "",
+    "seconds": 179.066
+   },
+   {
+    "step": 25,
+    "type": "luau",
+    "name": "",
+    "seconds": 193.075
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 194.05
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 195.899
+   },
+   {
+    "step": 28,
+    "type": "capture",
+    "name": "portugal-fit",
+    "seconds": 198.412
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 200.337
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 204.702
+   },
+   {
+    "step": 31,
+    "type": "wait",
+    "name": "",
+    "seconds": 213.65
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 227.653
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 227.9
+   },
+   {
+    "step": 34,
+    "type": "wait",
+    "name": "",
+    "seconds": 229.265
+   },
+   {
+    "step": 35,
+    "type": "capture",
+    "name": "ottoman-fit",
+    "seconds": 231.776
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=145 sceneryExpected=10 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
