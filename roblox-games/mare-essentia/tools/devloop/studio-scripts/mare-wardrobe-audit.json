@@ -39,6 +39,11 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "\nlocal A=require(game.ReplicatedStorage.Shared.AssetIds)\nlocal keys={'Portraits/hero_japan_v2_02','Portraits/hero_korea_v2_01','Portraits/hero_england_v2_04','CardArt/ui_facility_icons','CardArt/event_chart_world','Menu/title_logo'}\nlocal pg=game.Players.LocalPlayer.PlayerGui\nlocal g=Instance.new('ScreenGui') g.Name='ImageProbe' g.Parent=pg\nlocal labels={}\nfor i,k in ipairs(keys) do local id=A[k] local l=Instance.new('ImageLabel') l.Size=UDim2.fromOffset(64,64) l.Position=UDim2.fromOffset(70*i,300) l.Image=id and ('rbxassetid://'..id) or '' l.Parent=g labels[k]={l=l,id=id} end\nlocal CP=game:GetService('ContentProvider')\nlocal st={}\npcall(function() CP:PreloadAsync((function() local t={} for _,v in labels do table.insert(t,v.l) end return t end)(),function(id,status) st[id]=tostring(status) end) end)\ntask.wait(3)\nlocal out={}\nfor _,k in ipairs(keys) do local v=labels[k] table.insert(out,k..'='..tostring(v.id)..':loaded='..tostring(v.l.IsLoaded)..':'..tostring(st['rbxassetid://'..tostring(v.id)])) end\ng:Destroy()\nreturn 'IMAGE_PROBE '..table.concat(out,' | ')\n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "\nlocal c=game.Players.LocalPlayer.Character if not c then return 'WARDROBE_AUDIT no character' end\nlocal function short(v) return math.floor(v*100+.5)/100 end\nlocal out={}\nlocal function sz(p) return short(p.Size.X)..'x'..short(p.Size.Y)..'x'..short(p.Size.Z) end\nlocal hair,hat=0,0\nfor _,d in ipairs(c:GetChildren()) do\n\tlocal n=d.Name local lower=string.lower(n)\n\tif string.find(lower,'hair',1,true) then hair+=1 end\n\tif string.find(lower,'hat',1,true) then hat+=1 end\n\tif d:IsA('BasePart') then table.insert(out,n..'['..d.ClassName..' '..sz(d)..' tr='..short(d.Transparency)..']')\n\telseif d:IsA('Model') or d:IsA('Accessory') then local parts=0 for _,x in ipairs(d:GetDescendants()) do if x:IsA('BasePart') then parts+=1 end end table.insert(out,n..'{'..d.ClassName..' parts='..parts..'}') end\nend\nlocal head=c:FindFirstChild('Head') local face=head and head:FindFirstChildOfClass('Decal')\nreturn 'WARDROBE_CAPTAIN hair='..hair..' hat='..hat..' face='..tostring(face and face.Texture)..' headMesh='..tostring(head and head:IsA('MeshPart') and head.MeshId)..' | '..table.concat(out,' ; ')\n"
  },
  {
