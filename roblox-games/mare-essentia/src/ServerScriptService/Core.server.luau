@@ -253,21 +253,23 @@ local function fitCaptainHatHeight(character, hat)
 		if p:IsA("BasePart") and p.Transparency < 0.95 then
 			local cf, half = p.CFrame, p.Size / 2
 			for _, sx in { -1, 1 } do for _, sy in { -1, 1 } do for _, sz in { -1, 1 } do
-				lo = math.min(lo, (cf * Vector3.new(sx * half.X, sy * half.Y, sz * half.Z)).Y)
+				lo = math.min(lo, head.CFrame:PointToObjectSpace(cf * Vector3.new(sx * half.X, sy * half.Y, sz * half.Z)).Y)
 			end end end
 		end
 	end
 	if lo == math.huge then return end
-	local brow = head.Position.Y + head.Size.Y * 0.15
-	local top = head.Position.Y + head.Size.Y / 2
+	-- 머리 기준 좌표(머리가 기울어도 머리 위쪽 축으로만 잰다, ChatGPT 검수 #20950)
+	local brow = head.Size.Y * 0.15
+	local top = head.Size.Y / 2
 	local delta = if lo < brow then brow - lo elseif lo > top + 0.25 then (top - 0.05) - lo else 0
 	if math.abs(delta) < 0.03 then return end
 	delta = math.clamp(delta, -1.2, 1.2)
 	local moved = false
 	for _, j in hat:GetDescendants() do
 		if j:IsA("Weld") or j:IsA("Motor6D") or j:IsA("ManualWeld") then
-			if j.Part1 == head then j.C1 = j.C1 * CFrame.new(0, delta, 0); moved = true
-			elseif j.Part0 == head then j.C0 = j.C0 * CFrame.new(0, delta, 0); moved = true end
+			-- 머리 쪽 값 앞에 곱해 머리 local Y 로만 옮긴다(부착점 회전축을 따라 옆으로 새지 않게)
+			if j.Part1 == head then j.C1 = CFrame.new(0, delta, 0) * j.C1; moved = true
+			elseif j.Part0 == head then j.C0 = CFrame.new(0, delta, 0) * j.C0; moved = true end
 		end
 	end
 	if moved then hat:SetAttribute("CaptainHatLift", math.floor(delta * 100 + 0.5) / 100) end
