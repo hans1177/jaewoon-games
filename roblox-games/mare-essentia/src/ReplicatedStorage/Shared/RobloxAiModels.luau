@@ -77,6 +77,8 @@ return {
 	["People/hair_court_curls"] = { parts = { { mesh = "rbxassetid://83788956169336", tex = "rbxassetid://108807830949786", size = { 0.8492, 1.2038, 0.7172 }, pos = { 0.0007, -0.002, 0.0015 }, rot = { 0, 0, 0 } } } },
 	["People/hair_desert_female"] = { parts = { { mesh = "rbxassetid://77022912143035", tex = "rbxassetid://108347855655044", size = { 1.1721, 0.8424, 1.1631 }, pos = { 0.0002, 0.0013, 0.0005 }, rot = { 0, 0, 0 } } } },
 	["People/hair_france_male"] = { parts = { { mesh = "rbxassetid://133451206270482", tex = "rbxassetid://104940396278620", size = { 0.9134, 0.8403, 0.771 }, pos = { 0.0025, 0.0015, 0.0011 }, rot = { 0, 0, 0 } } } },
+	["People/hair_japan_male"] = { parts = { { mesh = "rbxassetid://98723606038292", tex = "rbxassetid://131139081056317", size = { 1.2111, 1.0051, 1.2206 }, pos = { 0.001, -0.0015, -0.0013 }, rot = { 0, 0, 0 } } } },
+	["People/hair_low_bun"] = { parts = { { mesh = "rbxassetid://97759959139480", tex = "rbxassetid://80404225091589", size = { 0.8473, 1.0697, 1.0143 }, pos = { 0.0012, -0.0005, 0.0012 }, rot = { 0, 0, 0 } } } },
 	["Terrain/field_acre_crusader"] = { parts = { { mesh = "rbxassetid://120178096642519", tex = "rbxassetid://104571739215586", size = { 12.6244, 10, 13.422 }, pos = { 0.0179, -0.0179, 0.0368 }, rot = { 0, 0, 0 } } } },
 	["Town/alexandria_landmark_full"] = { parts = { { mesh = "rbxassetid://98163138949978", tex = "rbxassetid://118622070312811", size = { 27.535, 22.0004, 28.8849 }, pos = { 0.0247, -0.1462, 0.0522 }, rot = { 0, 0, 0 } } } },
 	["Town/amsterdam_landmark_full"] = { parts = { { mesh = "rbxassetid://102729546852283", tex = "rbxassetid://103555291762572", size = { 21.9969, 22.0005, 20.3123 }, pos = { 0.0121, 0.008, 0.0452 }, rot = { 0, 0, 0 } } } },
