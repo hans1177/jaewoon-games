@@ -1,19 +1,19 @@
 {
-  "runId": "51303110362",
+  "runId": "51306286656",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-02.json",
-  "scriptSha256": "9062c8056b671c8fb8001a2a6256faa49beb320f030f9ec1d8365a3a4c92824d",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-03.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-03.json",
+  "scriptSha256": "4302475aebdb0677966bcaa07c05ab85a04ee7860a6fcd0f8f771eb3a2f26ec8",
   "portBatch": null,
-  "sourceRevision": "23ee7df3ec0a50e92d2c1bb0bf2c7e08e4ff0126",
+  "sourceRevision": "145112e2b10cb1ab9eda06ad75b952806566edc0",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51303110362",
+    "name": "studio-frames-51306286656",
     "retentionDays": 1,
-    "runId": "51303110362"
+    "runId": "51306286656"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "158b1b4c01b27a7acdc8b757bb5ba0a057431476",
+  "mainShaAtArchive": "263461c8a2455d1a2ae24a7893a01c68eae8d2e3",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "23ee7df3ec0a50e92d2c1bb0bf2c7e08e4ff0126",
+    "sourceRevision": "145112e2b10cb1ab9eda06ad75b952806566edc0",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_acc_japan_kasa",
+      "name": "robloxai_acc_pearl_hairpin",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "robloxai_acc_japan_kasa",
+      "name": "robloxai_acc_pearl_hairpin",
       "status": "PASS",
       "screenshots": [
-        "robloxai_acc_japan_kasa-0.jpg"
+        "robloxai_acc_pearl_hairpin-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_acc_korea_gat",
+      "name": "robloxai_acc_ribbon_bow",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "robloxai_acc_korea_gat",
+      "name": "robloxai_acc_ribbon_bow",
       "status": "PASS",
       "screenshots": [
-        "robloxai_acc_korea_gat-0.jpg"
+        "robloxai_acc_ribbon_bow-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_acc_korea_sakkat",
+      "name": "robloxai_acc_sailor_headband",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "robloxai_acc_korea_sakkat",
+      "name": "robloxai_acc_sailor_headband",
       "status": "PASS",
       "screenshots": [
-        "robloxai_acc_korea_sakkat-0.jpg"
+        "robloxai_acc_sailor_headband-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_acc_malabar_turban",
+      "name": "robloxai_acc_seasia_headcloth",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "robloxai_acc_malabar_turban",
+      "name": "robloxai_acc_seasia_headcloth",
       "status": "PASS",
       "screenshots": [
-        "robloxai_acc_malabar_turban-0.jpg"
+        "robloxai_acc_seasia_headcloth-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_acc_nordic_furhat",
+      "name": "robloxai_acc_stone_kokoshnik",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "robloxai_acc_nordic_furhat",
+      "name": "robloxai_acc_stone_kokoshnik",
       "status": "PASS",
       "screenshots": [
-        "robloxai_acc_nordic_furhat-0.jpg"
+        "robloxai_acc_stone_kokoshnik-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_acc_ottoman_turban",
+      "name": "robloxai_acc_swahili_kofia",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "robloxai_acc_ottoman_turban",
+      "name": "robloxai_acc_swahili_kofia",
       "status": "PASS",
       "screenshots": [
-        "robloxai_acc_ottoman_turban-0.jpg"
+        "robloxai_acc_swahili_kofia-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_acc_japan_kasa-0.jpg",
-      "sha256": "d9b00aa00fba7cf100a8f3c99f2b9077f97b7078699d72ab97c58d9db27f1842",
+      "name": "robloxai_acc_pearl_hairpin-0.jpg",
+      "sha256": "995be544fa8a0f513d2a29d6169ad3fe1a663ca38cc40b0a6b9eda5b3387d6da",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51306286656"
     },
     {
-      "name": "robloxai_acc_korea_gat-0.jpg",
-      "sha256": "9d050cf78e72d7aa447c80f8fe08cd8ae00b713f4b2bb7f236051063f26dd2e6",
+      "name": "robloxai_acc_ribbon_bow-0.jpg",
+      "sha256": "001d6653d58a38bd0c43d31d83aff0144029a4f694f695c77706731d6df8403e",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51306286656"
     },
     {
-      "name": "robloxai_acc_korea_sakkat-0.jpg",
-      "sha256": "718b75830293817da1285e0d95d072ce3a7ac1d5f0ba0bdc97657985c200effb",
+      "name": "robloxai_acc_sailor_headband-0.jpg",
+      "sha256": "1592b3286b2404665ce6bd148fdc29ea3481e192d1af5cfe38d966d5c45debb7",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51306286656"
     },
     {
-      "name": "robloxai_acc_malabar_turban-0.jpg",
-      "sha256": "ce18e8ae19ee474a1ef083acd0217cbfcc29be9a8f7331d30fe661cdd726002d",
+      "name": "robloxai_acc_seasia_headcloth-0.jpg",
+      "sha256": "a3258dccf45c752bab6b29259a7e7feb1c7f4c0965571e3c64f5e7bcc4b2b131",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51306286656"
     },
     {
-      "name": "robloxai_acc_nordic_furhat-0.jpg",
-      "sha256": "20bad92ed945c5db3c293e5e1daa0c7e3e0378b79897ed2320b55ee895529104",
+      "name": "robloxai_acc_stone_kokoshnik-0.jpg",
+      "sha256": "b5e2e9d63715c64654268510a324afc54630cd2e446797f4a0d1e4d196e5c356",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51306286656"
     },
     {
-      "name": "robloxai_acc_ottoman_turban-0.jpg",
-      "sha256": "c7d0deb6707e1c73be71dba01fd60101f09483605046e3c98ab4d83e89d0c394",
+      "name": "robloxai_acc_swahili_kofia-0.jpg",
+      "sha256": "47cf834d1b7b07a13c0272487ec9c95eecfa648a7604bf121936270dc9a1f3fc",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51303110362"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51306286656"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_acc_japan_kasa-0.jpg",
-        "bytes": 123880,
+        "name": "robloxai_acc_pearl_hairpin-0.jpg",
+        "bytes": 119562,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_acc_korea_gat-0.jpg",
-        "bytes": 123154,
+        "name": "robloxai_acc_ribbon_bow-0.jpg",
+        "bytes": 125421,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_acc_korea_sakkat-0.jpg",
-        "bytes": 125755,
+        "name": "robloxai_acc_sailor_headband-0.jpg",
+        "bytes": 121116,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_acc_malabar_turban-0.jpg",
-        "bytes": 123845,
+        "name": "robloxai_acc_seasia_headcloth-0.jpg",
+        "bytes": 123824,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_acc_nordic_furhat-0.jpg",
-        "bytes": 125805,
+        "name": "robloxai_acc_stone_kokoshnik-0.jpg",
+        "bytes": 126860,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_acc_ottoman_turban-0.jpg",
-        "bytes": 123934,
+        "name": "robloxai_acc_swahili_kofia-0.jpg",
+        "bytes": 129126,
         "width": 1666,
         "height": 685,
         "status": "PASS"
