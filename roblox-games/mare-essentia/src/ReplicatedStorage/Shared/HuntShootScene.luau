@@ -257,6 +257,13 @@ function M.run(opts)
 	local yaw, pitch = 0, -0.04
 	local holding, stepping = false, false
 	local dodgeUntil, dodgeDir = 0, 1
+	-- [손맛] 화면 흔들림·조준 확대 반동. 시스템 '모션 줄이기'면 끈다.
+	local shakeT, shakeMag, fovKick = 0, 0, 0
+	local okMotion, reducedMotion = pcall(function() return game:GetService("GuiService").ReducedMotionEnabled end)
+	local function shake(mag, dur)
+		if okMotion and reducedMotion then return end
+		shakeMag, shakeT = math.max(shakeMag, mag), math.max(shakeT, dur)
+	end
 	local reloadAt = 0
 	local hp = 3
 	local kills = {}
@@ -358,6 +365,7 @@ function M.run(opts)
 		local ok, cfb, size = pcall(function() local c, s = target.model:GetBoundingBox() return c, s end)
 		local head = ok and hit.Position.Y > cfb.Position.Y + size.Y * 0.2
 		target.hp -= if head then 99 else 1
+		shake(if head then 0.35 else 0.18, if head then 0.3 else 0.15); fovKick = if head then 6 else 3 -- 명중 반동
 		if Sfx then Sfx.play("sfx_hit", 0.6) end
 		if target.hp <= 0 then
 			target.dead = true
@@ -398,7 +406,14 @@ function M.run(opts)
 		local side = Vector3.new(math.cos(-yaw), 0, math.sin(-yaw))
 		local dodging = os.clock() < dodgeUntil
 		local eye = camPos + (if dodging then side * dodgeDir * 5 else Vector3.zero)
-		local fov = if holding then 34 else 62
+		if shakeT > 0 then
+			shakeT = math.max(0, shakeT - dt)
+			local k = shakeMag * math.min(1, shakeT / 0.25)
+			eye += Vector3.new((math.random() - 0.5) * k, (math.random() - 0.5) * k, (math.random() - 0.5) * k)
+			if shakeT <= 0 then shakeMag = 0 end
+		end
+		fovKick = math.max(0, fovKick - dt * 40)
+		local fov = (if holding then 34 else 62) + fovKick
 		cam.FieldOfView += (fov - cam.FieldOfView) * math.min(1, dt * 10)
 		local cf, sx, sy = aimRay()
 		cam.CFrame = CFrame.new(eye) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
@@ -448,6 +463,7 @@ function M.run(opts)
 						an.pos -= toward.Unit * 8
 						if os.clock() < dodgeUntil then
 							say("피했다!", Color3.fromRGB(180, 255, 180))
+							fovKick = 8 -- 아슬아슬한 회피: 시야가 넓어지는 순간
 						else
 							hp -= 1
 							hpL.Text = string.rep("❤", hp) .. string.rep("♡", 3 - hp)
@@ -456,6 +472,7 @@ function M.run(opts)
 							TweenService:Create(flash, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
 							task.delay(0.45, function() flash.BackgroundColor3 = Color3.fromRGB(255, 240, 200) end)
 							if Sfx then Sfx.play("sfx_naval_hull_hit", 0.5, 1.4) end
+							shake(0.6 + an.sp.h * 0.08, 0.4) -- 덮쳐질 때 큰 짐승일수록 크게 흔들림
 							if hp <= 0 then finish("크게 다쳤다. 사냥을 멈춘다") return end
 						end
 					end
