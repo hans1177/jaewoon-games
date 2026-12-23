@@ -9,7 +9,10 @@
   "label": "robloxai_zaruk-v5",
   "optional": true,
   "timeoutMs": 300000,
-  "prompt": "17th century European zaruk, Age of Sail era (1500-1700), game-ready sailing ship or ship part, accurate rigging, about 32.20 x 19.10 x 8.15 units, under 45600 triangles, game-ready, realistic proportions"
+  "prompt": "17th century European zaruk, Age of Sail era (1500-1700), game-ready sailing ship or ship part, accurate rigging, about 32.20 x 19.10 x 8.15 units, under 45600 triangles, game-ready, realistic proportions",
+  "args": {
+   "segmentation": "none"
+  }
  },
  {
   "type": "wait",
@@ -34,7 +37,10 @@
   "label": "robloxai_zaruk-v5-mobile",
   "optional": true,
   "timeoutMs": 300000,
-  "prompt": "17th century European zaruk mobile, Age of Sail era (1500-1700), game-ready sailing ship or ship part, accurate rigging, about 32.10 x 19.10 x 8.11 units, under 31100 triangles, game-ready, realistic proportions"
+  "prompt": "17th century European zaruk mobile, Age of Sail era (1500-1700), game-ready sailing ship or ship part, accurate rigging, about 32.10 x 19.10 x 8.11 units, under 31100 triangles, game-ready, realistic proportions",
+  "args": {
+   "segmentation": "none"
+  }
  },
  {
   "type": "wait",
