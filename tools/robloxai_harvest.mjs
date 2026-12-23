@@ -44,7 +44,30 @@ for (const run of motionRuns.filter(r => r.status === 'completed')) {
 const CAND = path.join(GAME, 'docs/assets/robloxai-model-candidates.json');
 const cand = fs.existsSync(CAND) ? JSON.parse(fs.readFileSync(CAND, 'utf8')) : {schema: 1, note: '로블록스 AI 3D 후보(교체 아님)', models: {}};
 const candBefore = JSON.stringify(cand.models);
-for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters|life|wanted)-\d+\.json/.test(r.display_title || ''))) {
+// [Korea first] Rework the same six registered wearable keys without trusting stale
+// generic drafts. A completed exact revised-prompt receipt + its own capture can update
+// a candidate; it is still a fit-pending candidate, not a runtime wearable approval.
+const KOREA_REWORK = new Set(['People/acc_korea_gat','People/acc_korea_sakkat',
+  'People/hair_korea_female','People/hair_korea_male','People/outfit_korea_vest_female','People/outfit_korea_vest_male']);
+const REWORK_ORDERS = path.join(GAME, 'docs/assets/robloxai-asset-orders.json');
+const revisedPrompts = new Map(fs.existsSync(REWORK_ORDERS)
+  ? JSON.parse(fs.readFileSync(REWORK_ORDERS, 'utf8')).orders.filter(o => KOREA_REWORK.has(o.key)
+    && typeof o.prompt === 'string' && o.prompt.startsWith('Early Joseon Korea circa 1517')).map(o=>[o.key,o.prompt]) : []);
+const validVec = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+function exactKoreaRework(m,run,report,row,old) {
+  const expected=revisedPrompts.get(m.key);
+  if(!expected||!Number.isSafeInteger(Number(run.id))||Number(run.id)<=Number(old?.run||0)||
+    !Array.isArray(report.log)||!Number.isInteger(row.step)||!validVec(m.size)||!validVec(m.orig)||
+    m.size.some(v=>v<=0)||m.orig.some(v=>v<=0)||!Array.isArray(m.parts)||!m.parts.length||
+    !m.parts.every(p=>/^rbxassetid:\/\/\d+$/.test(p.mesh||'')&&/^rbxassetid:\/\/\d+$/.test(p.tex||'')&&
+      validVec(p.pos)&&validVec(p.rot)&&validVec(p.size)&&p.size.every(v=>v>0)))return false;
+  const label='robloxai_'+m.key.split('/')[1];
+  return report.log.some(g=>g.step===row.step-2&&g.mcpTool==='generate_mesh'&&g.label===label&&
+      g.isError===false&&g.args?.textPrompt===expected)
+    && report.log.some(c=>c.step===row.step+2&&c.capture===label&&Number(c.files)>0);
+}
+
+for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters|life|wanted|korea)-\d+\.json/.test(r.display_title || ''))) {
   let report;
   try {
     const file = gh(`repos/${REPO}/contents/runs/${run.id}/report.json?ref=mare-essentia-studio-frames`);
@@ -55,6 +78,13 @@ for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(w
     if (!raw) continue;
     try {
       const m = JSON.parse(raw);
+      if (m.key && exactKoreaRework(m,run,report,row,cand.models[m.key])) {
+        cand.models[m.key] = {...m, run:run.id, reviewHold:'KOREA_REWORK_FIT_PENDING'};
+        continue;
+      }
+      // The isolated Korea rework is accepted only with the exact revision receipt.
+      if (/mare-robloxai-korea-\d+\.json/.test(run.display_title||'') ||
+          (KOREA_REWORK.has(m.key) && revisedPrompts.has(m.key))) continue;
       if (m.key && Array.isArray(m.parts) && m.parts.length && !cand.models[m.key]) {
         cand.models[m.key] = {...m, run: run.id};
         if (/mare-robloxai-wanted-\d+\.json/.test(run.display_title || '')) newWantedReceipts.add(m.key);
@@ -93,6 +123,7 @@ for (const [key, m] of Object.entries(cand.models)) {
   if (key.startsWith('Life/') && m.parts?.length && !m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) { approved[key] = m.parts; continue; }
   // [복장·헤어·악세] 몸에 입히는 자산은 축 순서 그대로(정렬 없이) 원본과 1.3배 이내일 때만 승인한다. 모양이 다르면 후보로만.
   if (key.startsWith('People/')) {
+    if (m.reviewHold) continue; // concrete visual hold; leave the registered original in use
     if (!m.orig || !m.parts?.length || m.parts.some(p => !p.tex || !p.mesh || !p.pos || !p.rot)) continue;
     if ([0, 1, 2].every(i => m.orig[i] > 0 && m.size[i] / m.orig[i] < 1.3 && m.size[i] / m.orig[i] > 1 / 1.3)) approved[key] = m.parts;
     continue;
