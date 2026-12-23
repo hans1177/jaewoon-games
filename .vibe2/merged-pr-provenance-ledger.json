@@ -678182,11 +678182,165 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4e21b453389f592bbf0199df",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21242",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e6f6002bd90399a4b45ddb66318b277655c01514",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21242,
+        "baseBranch": "main",
+        "headBranch": "claude/success-fx",
+        "baseSha": "e6f6002bd90399a4b45ddb66318b277655c01514",
+        "headSha": "35b622478820987dbe2925fe5915d18635143cce",
+        "mergeCommitSha": "00343cd6b5e106c29f197382c7232a384d6d2c19",
+        "mergedAt": "2026-12-23T23:55:32Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c8c6e3f5248553bf830a42a6ef782e1e4b2cde98ea54e3767d5da7fd97afc8eb",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/success-fx",
+        "candidateSha": "35b622478820987dbe2925fe5915d18635143cce"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 20,
+        "addedLineCount": 719,
+        "deletedLineCount": 51,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-life-orders.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FishDeckScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HuntShootScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeSuccessFx.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-01.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-03.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-04.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-05.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-06.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-07.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-08.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-09.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-10.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-11.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-video.json",
+          "tools/robloxai_life_orders.mjs"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-life-orders.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FishDeckScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HuntShootScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeSuccessFx.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-01.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-03.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-04.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-05.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-06.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-07.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-08.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-09.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-10.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-life-11.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-video.json",
+          "tools/robloxai_life_orders.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21242",
+        "merge-commit:00343cd6b5e106c29f197382c7232a384d6d2c19",
+        "base-main:e6f6002bd90399a4b45ddb66318b277655c01514"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4889
+    "total": 4890
   }
 }
