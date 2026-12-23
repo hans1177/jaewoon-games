@@ -1,29 +1,29 @@
 {
-  "runId": "51274805239",
+  "runId": "51281114269",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-debug.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "bcef3b37ef40e8aa1bb5587efae849a94eb91478",
+  "sourceRevision": "7cf7a8f401a959b45ba866a78b0296e822867eea",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51274805239",
+    "name": "studio-frames-51281114269",
     "retentionDays": 1,
-    "runId": "51274805239"
+    "runId": "51281114269"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "3721de7d64ee5fdc4500ae4490bd1196627cae6f",
+  "mainShaAtArchive": "54c09cfeac5a68786dd8b5565465a1e1e54448a1",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 23,
-    "completedSteps": 23,
+    "plannedSteps": 15,
+    "completedSteps": 15,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 4,
+    "capturedFrames": 4,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "bcef3b37ef40e8aa1bb5587efae849a94eb91478",
+    "sourceRevision": "7cf7a8f401a959b45ba866a78b0296e822867eea",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -427,24 +427,28 @@
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "fish-deck-1",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "fish-deck-1-0.jpg"
+      ]
     },
     {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "fish-deck-2",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "fish-deck-2-0.jpg"
+      ]
     },
     {
       "step": 8,
@@ -455,33 +459,35 @@
     },
     {
       "step": 9,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 11,
+      "step": 10,
       "type": "capture",
-      "name": "spain-fit",
+      "name": "hunt-shoot-1",
       "status": "PASS",
       "screenshots": [
-        "spain-fit-0.jpg"
+        "hunt-shoot-1-0.jpg"
       ]
     },
     {
-      "step": 12,
-      "type": "luau",
+      "step": 11,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "capture",
+      "name": "hunt-shoot-2",
+      "status": "PASS",
+      "screenshots": [
+        "hunt-shoot-2-0.jpg"
+      ]
     },
     {
       "step": 13,
@@ -496,107 +502,125 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "malabar-fit",
-      "status": "PASS",
-      "screenshots": [
-        "malabar-fit-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "malabar-fit-0.jpg",
-      "sha256": "7370514945322c82d7b288863915bc5b477204c2f2485e080384fdd28e30880b",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-1-0.jpg",
+      "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51278633214",
+        "name": "fish-deck-1-0.jpg",
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274805239"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51281114269"
     },
     {
-      "name": "spain-fit-0.jpg",
-      "sha256": "97cf0b29884b1c69187e1b4476e6546205a75d42f177685f934b9a2ba4186ff6",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-2-0.jpg",
+      "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+      "comparison": "SAME_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51278633214",
+        "name": "fish-deck-2-0.jpg",
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51274805239"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51281114269"
+    },
+    {
+      "name": "hunt-shoot-1-0.jpg",
+      "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+      "comparison": "SAME_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "51278633214",
+        "name": "hunt-shoot-1-0.jpg",
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51281114269"
+    },
+    {
+      "name": "hunt-shoot-2-0.jpg",
+      "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+      "comparison": "SAME_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "51278633214",
+        "name": "hunt-shoot-2-0.jpg",
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51278633214"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51281114269"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 4,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [],
+    "duplicateGroups": [
+      {
+        "sha256": "11b94f7d766802c712adc15ef8ca5f3af9c1abbf45519184ffad9033785d272c",
+        "names": [
+          "fish-deck-1-0.jpg",
+          "fish-deck-2-0.jpg",
+          "hunt-shoot-1-0.jpg",
+          "hunt-shoot-2-0.jpg"
+        ],
+        "scenes": [],
+        "conflicting": false
+      }
+    ],
     "images": [
       {
-        "name": "malabar-fit-0.jpg",
-        "bytes": 424842,
+        "name": "fish-deck-1-0.jpg",
+        "bytes": 280983,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "spain-fit-0.jpg",
-        "bytes": 407093,
+        "name": "fish-deck-2-0.jpg",
+        "bytes": 280983,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "hunt-shoot-1-0.jpg",
+        "bytes": 280983,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "hunt-shoot-2-0.jpg",
+        "bytes": 280983,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -605,5 +629,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51278633214"
 }
