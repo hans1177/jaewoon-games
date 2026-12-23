@@ -57,7 +57,7 @@ return function(D, S)
 		end
 		local a = { delivered = 0, baseWins = base, cardSteps = if quest.cardAcquisitionRegion then {} else nil }
 		-- [생활 퀘스트] 수락 시점의 직접 활동 수를 기준으로 삼는다(수락 전 활동·구매품은 안 센다).
-		if quest.kind == "hunt" or quest.kind == "catch" or quest.kind == "harvest" or quest.kind == "craft" then
+		if quest.kind == "hunt" or quest.kind == "catch" or quest.kind == "harvest" or quest.kind == "craft" or quest.kind == "cook" then
 			a.baseLife = if D.LifeLog then D.LifeLog.count(state.stats, quest.kind, quest.goodId) else 0
 		end
 		if D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite and quest.cardId then
@@ -80,7 +80,7 @@ return function(D, S)
 			local rules = D.Quests.CardAcquisition
 			local route = rules.ByQuest[quest.id]
 			return if route then rules.progress(route,a) else 0
-		elseif quest.kind == "hunt" or quest.kind == "catch" or quest.kind == "harvest" or quest.kind == "craft" then
+		elseif quest.kind == "hunt" or quest.kind == "catch" or quest.kind == "harvest" or quest.kind == "craft" or quest.kind == "cook" then
 			-- [생활 퀘스트] 직접 사냥·잡기·수확·제작한 수(목표 물건 또는 전체)만 진행으로 친다.
 			return if D.LifeLog then math.max(0, D.LifeLog.count(state.stats, quest.kind, quest.goodId) - (a.baseLife or 0)) else 0
 		elseif quest.kind == "deliver" then

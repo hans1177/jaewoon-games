@@ -4,7 +4,7 @@
 -- state.stats.life[kind][goodId] = 누적 개수, ["*"] = 그 종류 전체.
 local L = {}
 
-L.KINDS = { hunt = true, catch = true, harvest = true, craft = true }
+L.KINDS = { hunt = true, catch = true, harvest = true, craft = true, cook = true }
 
 function L.record(stats: any, kind: string, goodId: string, units: number)
 	if type(stats) ~= "table" or not L.KINDS[kind] or type(goodId) ~= "string" or type(units) ~= "number" or units <= 0 then return end

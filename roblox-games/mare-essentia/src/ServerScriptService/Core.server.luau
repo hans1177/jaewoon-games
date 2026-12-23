@@ -860,6 +860,12 @@ local function reply(state, ok, message)
 		for _, m in S.Harbor.grow(state) do
 			table.insert(news, m)
 		end
+		-- [빚 30일 튜토리얼] 새로 끝난 단계 보상·기한 실패 알림
+		if D.OpeningDrama and D.LifeLog and type(state.stats) == "table" and type(state.stats.drama) == "table" then
+			local cooked = type(state.tavernKitchen) == "table" and (tonumber(state.tavernKitchen.xp) or 0) >= 1
+			local ok, notes = pcall(D.OpeningDrama.settle, state, function(kind) return D.LifeLog.count(state.stats, kind) end, cooked)
+			if ok then for _, m in notes do table.insert(news, m) end end
+		end
 		if #news > 0 then
 			result.message = (if result.message ~= "" then result.message .. "\n" else "") .. table.concat(news, "\n")
 		end
@@ -1256,7 +1262,11 @@ local function processTavernKitchen(player, session, state, action, payload)
 	end
 	session.pendingTavernKitchen=nil
 	state.tavernKitchen=confirmed
-	if action=="TavernCook" then state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats end
+	if action=="TavernCook" then
+		state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats
+		-- 생활 기록: 주점 요리 한 번 (생활 퀘스트·빚 튜토리얼이 센다)
+		if D.LifeLog then pcall(D.LifeLog.record, state.stats, "cook", state.portId or "dish", 1) end
+	end
 	if action=="TavernCollect" then state.coins=stored.coins end
 	local recipe=service.recipeForPort(state.portId)
 	if recipe then
@@ -1805,7 +1815,7 @@ local function onInvoke(player, action, payload)
 		local spec = D.OpeningDrama and D.OpeningDrama.forNation(state.nationId) or { debt = 3000, days = 30 }
 		state.stats.drama = { choice = choice, debt = spec.debt or 3000, deadlineDay = (state.day or 0) + (spec.days or 30),
 			clues = if choice == "who" then 1 else 0, rival = if choice == "who" then -1 else 0, honor = if choice == "repay" then 1 else 0,
-			creditorPort = state.portId }
+			creditorPort = state.portId, baseWins = tonumber(state.stats.battlesWon) or 0 }
 		session.dirty = true
 		return reply(state, true, if choice == "who" then "단서 하나: 라이벌의 붉은 닻 문양을 기억했다." else "빚을 갚겠다고 약속했다. 30일.")
 	end

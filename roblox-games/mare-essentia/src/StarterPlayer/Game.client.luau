@@ -19707,6 +19707,14 @@ do
 					why = "금화가 모였다. 기한 안에 갚으면 집을 지킨다.", tab = if here == dr.creditorPort then nil else "route",
 					progress = string.format("금화 %d/%d", coins, debt) }
 			end
+			-- 빚 30일 튜토리얼: 아직 안 한 핵심 활동을 하나씩 안내 (끝내면 작은 보상)
+			for idx, st in dr.stages or {} do
+				if not st.done then
+					return { text = string.format("빚 튜토리얼 %d/%d · %s", idx, #dr.stages, st.text),
+						why = st.why .. string.format(" (작은 승리 보상 금화 %d)", st.reward or 0), tab = st.tab,
+						progress = string.format("금화 %d/%d · 남은 날 %d일", coins, debt, math.max(0, dr.daysLeft or 0)) }
+				end
+			end
 			return { text = string.format("빚 갚을 돈 벌기 · 남은 날 %d일", math.max(0, dr.daysLeft or 0)),
 				why = if (ship.cargoUsed or 0) == 0 then "교역소에서 싸게 사서 다른 항구에 비싸게 팔자." else "실은 물건을 비싸게 사 주는 항구로 출항하자.",
 				tab = if (ship.cargoUsed or 0) == 0 then "trade" else "route",
@@ -32161,6 +32169,8 @@ end
 		closeDlg()
 		introTrace("open:" .. tostring(spec.speaker))
 		local layer = overlayGui("IntroDialog", 58)
+		-- 노치·홈바를 피하는 기기 안전영역 안에 대화창을 둔다 (Studio 검수 SAFE_AREA 기준)
+		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 		dlg = layer
 		local dim = Instance.new("Frame")
 		dim.Size = UDim2.fromScale(1, 1)
@@ -33110,6 +33120,15 @@ end
 			b.Position = UDim2.fromOffset(16, 70 + (i - 1) * 68)
 			b.TextWrapped = true
 		end
+		if workspace:GetAttribute("QAAutoIntro") then
+			-- Studio 자동 점검: 선택창에서 멈추지 않게 첫 선택지를 고른다
+			task.delay(1.5, function()
+				if layer.Parent then
+					layer:Destroy()
+					onPick(spec.options[1].value)
+				end
+			end)
+		end
 	end
 	function H.openingDrama(onFinished)
 		local Drama = require(Shared:WaitForChild("OpeningDrama"))
@@ -33137,7 +33156,7 @@ end
 				return
 			end
 			if st.fx then dramaFx(st.fx) end
-			openDlg({ opening = true, speaker = st.speaker, role = st.role, music = st.music, sting = st.sting, text = st.text, button = st.button }, function()
+			openDlg({ opening = st.speaker == "이야기", speaker = st.speaker, role = st.role, music = st.music, sting = st.sting, text = st.text, button = st.button }, function()
 				closeDlg()
 				if st.choice then
 					dramaChoice({ question = n.creditor .. "의 장부와 " .. n.rival .. "의 붉은 닻 문양이 눈앞에 있다.",
@@ -33177,9 +33196,54 @@ end
 			end)
 	end
 
+	-- [빚 30일 튜토리얼] 단계를 끝낸 순간·기한 실패 순간의 짧은 연출
+	local dramaSeen = nil
+	function H.dramaCelebrate(text, bad)
+		local g = overlayGui("DramaStageBanner", 61)
+		local band = Instance.new("Frame")
+		band.AnchorPoint = Vector2.new(0.5, 0.5)
+		band.Position = UDim2.fromScale(0.5, 0.3)
+		band.Size = UDim2.new(0.1, 0, 0, 64)
+		band.BackgroundColor3 = if bad then Color3.fromRGB(80, 20, 16) else Color3.fromRGB(70, 44, 24)
+		band.BorderSizePixel = 0
+		band.ClipsDescendants = true
+		band.Parent = g
+		local cr = Instance.new("UICorner") cr.CornerRadius = UDim.new(0, 12) cr.Parent = band
+		local st = Instance.new("UIStroke") st.Color = if bad then Color3.fromRGB(230, 90, 70) else Color3.fromRGB(255, 217, 124) st.Thickness = 3 st.Parent = band
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.new(1, -24, 1, 0)
+		label.Position = UDim2.fromOffset(12, 0)
+		label.BackgroundTransparency = 1
+		label.Font = Enum.Font.GothamBlack
+		label.TextScaled = true
+		label.TextColor3 = Color3.fromRGB(255, 230, 160)
+		label.Text = text
+		label.Parent = band
+		local lim = Instance.new("UITextSizeConstraint") lim.MaxTextSize = 24 lim.MinTextSize = 14 lim.Parent = label
+		Sfx.play(if bad then "sfx_horn" else "sfx_fanfare", 0.5, if bad then 0.8 else 1.05)
+		game:GetService("TweenService"):Create(band, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(0.8, 0, 0, 64) }):Play()
+		task.delay(3.2, function() if g.Parent then g:Destroy() end end)
+	end
+	function H.watchDramaStages()
+		local dr = view and view.drama
+		if not dr then return end
+		local now = { failed = dr.failed == true }
+		for _, st in dr.stages or {} do now[st.id] = st.done == true end
+		if dramaSeen then
+			for _, st in dr.stages or {} do
+				if now[st.id] and not dramaSeen[st.id] and not dr.paid then
+					H.dramaCelebrate(string.format("작은 승리! %s  +금화 %d", st.text, st.reward or 0))
+				end
+			end
+			if now.failed and not dramaSeen.failed then H.dramaCelebrate("기한이 지났다… 집이 압류됐다. 붉은 닻을 쫓아라.", true) end
+		end
+		dramaSeen = now
+	end
+
 	-- [첫 시작 드라마] 선장 카드 아래: 빚과 남은 날. 빚쟁이 항구에서 금화가 충분하면 눌러서 갚는다.
 	local debtBtn = nil
 	function H.refreshDebt()
+		pcall(H.watchDramaStages)
 		local dr = view and view.drama
 		if not dr or dr.paid or not H.hudCard then
 			if debtBtn then debtBtn.Visible = false end

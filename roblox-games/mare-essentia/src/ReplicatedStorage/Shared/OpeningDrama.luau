@@ -172,4 +172,47 @@ function D.forNation(nationId: string?): any
 	return D.Nations[nationId or ""] or D.Nations.portugal
 end
 
+-- [빚 30일 튜토리얼] 처음 30일 동안 게임의 핵심을 한 번씩 해 보게 하는 단계.
+-- 모두 기존 저장 값에서 계산한다. 새로 저장하는 건 stats.drama 안의 firstProfit/rewarded/failed 뿐.
+-- life: LifeLog.count, cooked: 주점 요리를 해 본 적 있는지
+D.STAGES = {
+	{ id = "trade", text = "첫 교역으로 이익 내기", why = "싸게 사서 다른 항구에 비싸게 팔아.", tab = "trade", reward = 150 },
+	{ id = "battle", text = "바다에서 첫 전투 이기기", why = "붉은 닻이 보낸 해적이 바다를 떠돌아. 항해 중 만나면 싸워 이겨.", tab = "route", reward = 200 },
+	{ id = "gather", text = "조업이나 사냥으로 직접 재료 얻기", why = "항해 중 바다 생물을 잡거나 항구 탐험에서 사냥해. 산 물건은 안 쳐.", tab = "explore", reward = 150 },
+	{ id = "make", text = "주점 요리나 공방 제작 한 번 해 보기", why = "잡은 재료를 요리하거나 공방에서 물건으로 만들면 값이 오른다.", tab = "market", reward = 150 },
+}
+
+function D.stageDone(id: string, state: any, life: (string) -> number, cooked: boolean): boolean
+	local dr = type(state.stats) == "table" and state.stats.drama
+	if type(dr) ~= "table" then return false end
+	if id == "trade" then return (tonumber(dr.firstProfit) or 0) > 0 end
+	if id == "battle" then return (tonumber(state.stats.battlesWon) or 0) > (tonumber(dr.baseWins) or 0) end
+	if id == "gather" then return life("catch") + life("hunt") > 0 end
+	if id == "make" then return cooked or life("craft") + life("cook") > 0 end
+	return false
+end
+
+-- 매 응답마다: 새로 끝난 단계에 작은 보상, 기한이 지나면 한 번 실패 처리. 알림 문장 목록을 돌려준다.
+function D.settle(state: any, life: (string) -> number, cooked: boolean): { string }
+	local out = {}
+	local dr = type(state.stats) == "table" and state.stats.drama
+	if type(dr) ~= "table" then return out end
+	dr.rewarded = if type(dr.rewarded) == "table" then dr.rewarded else {}
+	local n = D.forNation(state.nationId)
+	for _, st in D.STAGES do
+		if not dr.rewarded[st.id] and D.stageDone(st.id, state, life, cooked) then
+			dr.rewarded[st.id] = true
+			if not dr.paid then
+				state.coins = (state.coins or 0) + st.reward
+				table.insert(out, string.format("작은 승리! %s — %s의 옛 선원들이 금화 %d을 보탰다.", st.text, n.keeper, st.reward))
+			end
+		end
+	end
+	if not dr.paid and not dr.failed and dr.deadlineDay and (state.day or 0) > dr.deadlineDay then
+		dr.failed = true
+		table.insert(out, string.format("기한이 지났다. %s이(가) 집을 압류했다. 빚은 아직 남았고, 붉은 닻을 쫓는 길이 열렸다.", n.creditor))
+	end
+	return out
+end
+
 return D
