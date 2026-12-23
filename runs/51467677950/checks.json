@@ -1,29 +1,29 @@
 {
-  "runId": "51447559805",
+  "runId": "51467677950",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-12.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-12.json",
-  "scriptSha256": "52fdcd6d8d643debd649737e896f5d0aaebdb88101e0a90cfc1674cdf1ae63b9",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-video.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "b760ba7426b03c49c692ff2c80c8577b0047a317",
+  "sourceRevision": "da0a60ddff9f18896495f01068b359c682e77e51",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51447559805",
+    "name": "studio-frames-51467677950",
     "retentionDays": 1,
-    "runId": "51447559805"
+    "runId": "51467677950"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "b760ba7426b03c49c692ff2c80c8577b0047a317",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "00343cd6b5e106c29f197382c7232a384d6d2c19",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 31,
+    "plannedSteps": 26,
+    "completedSteps": 26,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 4,
+    "capturedFrames": 4,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "b760ba7426b03c49c692ff2c80c8577b0047a317",
+    "sourceRevision": "da0a60ddff9f18896495f01068b359c682e77e51",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,51 +399,49 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_shoulder_waves",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
-      "type": "capture",
-      "name": "robloxai_hair_shoulder_waves",
+      "step": 4,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_shoulder_waves-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_side_braid",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -464,54 +462,54 @@
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "robloxai_hair_side_braid",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_side_braid-0.jpg"
-      ]
-    },
-    {
-      "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_simpleparted",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 14,
+      "step": 11,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
+      "step": 12,
       "type": "capture",
-      "name": "robloxai_hair_simpleparted",
+      "name": "walk-right-a",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_simpleparted-0.jpg"
+        "walk-right-a-0.jpg"
       ]
     },
     {
+      "step": 13,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "capture",
+      "name": "walk-right-b",
+      "status": "PASS",
+      "screenshots": [
+        "walk-right-b-0.jpg"
+      ]
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_swahili_female",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,228 +537,127 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "robloxai_hair_swahili_female",
+      "name": "run-left-a",
       "status": "PASS",
       "screenshots": [
-        "robloxai_hair_swahili_female-0.jpg"
+        "run-left-a-0.jpg"
       ]
     },
     {
       "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_swahili_male",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 22,
+      "type": "capture",
+      "name": "run-left-b",
+      "status": "PASS",
+      "screenshots": [
+        "run-left-b-0.jpg"
+      ]
+    },
+    {
       "step": 23,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "robloxai_hair_swahili_male",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_swahili_male-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_hair_wafrica_female",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 29,
+      "step": 25,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "robloxai_hair_wafrica_female",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_hair_wafrica_female-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_hair_shoulder_waves-0.jpg",
-      "sha256": "27e8d3b73130aac13e777544ac95c248d05877e1cd4a3e657bc02ad6d0e78610",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51411508252",
-        "name": "robloxai_hair_shoulder_waves-0.jpg",
-        "sha256": "263668b1fae10372b2bf7cfc3261afb28fa8cbd00b32624be010ba47fb3f50b0",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51411508252"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51447559805"
-    },
-    {
-      "name": "robloxai_hair_side_braid-0.jpg",
-      "sha256": "bb3ccc89d8692ff04f26083f73d112a026b2da3e18ba0e0bbc23a498e7f85c12",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51411508252",
-        "name": "robloxai_hair_side_braid-0.jpg",
-        "sha256": "1b4f063915b852cad7c2829486740a0f3ded9957eeb811f7aa17d13569194dcd",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51411508252"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51447559805"
-    },
-    {
-      "name": "robloxai_hair_simpleparted-0.jpg",
-      "sha256": "d0a00c5a91e4561bfcb154b5672c34f9dd7db52e621af74299c245bf35b81b37",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51411508252",
-        "name": "robloxai_hair_simpleparted-0.jpg",
-        "sha256": "181facb4769c709ad7366628a74102bb351f33fb07f8a24a9f9579866a809bbb",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51411508252"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51447559805"
-    },
-    {
-      "name": "robloxai_hair_swahili_female-0.jpg",
-      "sha256": "cdee80ed706fe9396fa1d17bc3c3c8b2d8308cbb9d395ff5abac150a050cac72",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51411508252",
-        "name": "robloxai_hair_swahili_female-0.jpg",
-        "sha256": "3623ba2f662b7d40fbc057f477b04a3c351ac21c05a600afa88f1fcd0e405bf6",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51411508252"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51447559805"
-    },
-    {
-      "name": "robloxai_hair_swahili_male-0.jpg",
-      "sha256": "a62428072fe154ccbe70b256e7a628f3164471183aaec86a505cd4447cee32af",
+      "name": "run-left-a-0.jpg",
+      "sha256": "32360d924f72b9bbcb992534e6b2e754272901eb7c1b1690ebcb664c975a94c5",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51447559805"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51467677950"
     },
     {
-      "name": "robloxai_hair_wafrica_female-0.jpg",
-      "sha256": "a8f1cd6e0270622f248f662d02f15d7a2a1cda3edb3b5ce7307791710d1b8814",
+      "name": "run-left-b-0.jpg",
+      "sha256": "a7993211f4c6da10143bc8058cba228f23763802e5cf979fb0cac45e192dc86d",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51447559805"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51467677950"
+    },
+    {
+      "name": "walk-right-a-0.jpg",
+      "sha256": "82e777dfc50a34ef47432d899c0dc7f716b34cabd68db1538348e06fe9e0c938",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51467677950"
+    },
+    {
+      "name": "walk-right-b-0.jpg",
+      "sha256": "cba340bd1235b4cb417396735b6c62dbe17c8742dbf3941e4d57adeb5787223c",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51467677950"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 4,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 4,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_hair_shoulder_waves-0.jpg",
-        "bytes": 131262,
+        "name": "run-left-a-0.jpg",
+        "bytes": 361584,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_side_braid-0.jpg",
-        "bytes": 127475,
+        "name": "run-left-b-0.jpg",
+        "bytes": 362392,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_simpleparted-0.jpg",
-        "bytes": 119509,
+        "name": "walk-right-a-0.jpg",
+        "bytes": 340947,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_hair_swahili_female-0.jpg",
-        "bytes": 128697,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "robloxai_hair_swahili_male-0.jpg",
-        "bytes": 130479,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "robloxai_hair_wafrica_female-0.jpg",
-        "bytes": 130388,
+        "name": "walk-right-b-0.jpg",
+        "bytes": 334852,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -769,5 +666,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51411508252"
+  "previousRunId": null
 }
