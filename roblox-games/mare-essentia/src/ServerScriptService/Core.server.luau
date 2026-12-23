@@ -298,6 +298,8 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
 	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
 	local koreanGender = if nationId == "korea" then character:GetAttribute("CaptainResolvedGender") else nil
+	-- [명] 기본 모자(베이지 둥근 모자)는 1517 명 복식과 맞지 않는다 → 기본 헤어(상투·쪽)가 장착되면 모자를 쓰지 않는다.
+	local mingGender = if nationId == "china" then character:GetAttribute("CaptainResolvedGender") else nil
 	local explicitHat = roomAccessory and roomAccessory.slot == "hat"
 	local defaultKoreanHat = if koreanGender == "male" and not explicitHat
 		and D.AssetIds["People/acc_korea_gat"] == 124934367570685 then D.MareWardrobe.roomChoice("sharedAccessory", "acc_korea_gat") else nil
@@ -324,7 +326,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			local runtime = D.MareWardrobe.dyeRuntime({ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
 				fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic }, wardrobe)
 			-- Only an automatic Joseon hairstyle gets a dark natural default. Explicit saved dyes always win.
-			if isHair and defaultHair and koreanGender and not runtime.dye then
+			if isHair and defaultHair and (koreanGender or mingGender) and not runtime.dye then
 				local ebony = D.MareWardrobe.roomChoice("hairColor", "dye_ebony")
 				if ebony then runtime.dye, runtime.dyeKey = ebony.rgb, ebony.key end
 			end
@@ -335,14 +337,14 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				local copy = D.MareWardrobe.fitRoomModel(character, people, D.AssetIds, room, slot.name, runtime)
 				if copy then
 					copy.Parent = character
-					if D.MareWardrobe.roomModelMounted(copy, character, D.AssetIds, room, dyeKey) then fitted = copy else copy:Destroy() end
+					if D.MareWardrobe.roomModelMounted(copy, character, D.AssetIds, room, runtime.dyeKey) then fitted = copy else copy:Destroy() end
 				end
 			end
 			if fitted then
 				if old and old ~= fitted then old:Destroy() end
 				if isHair then
 					-- 직접 고른 헤어만 모자를 대신한다. 기본 헤어는 나라 모자와 함께 쓴다.
-					sharedHairMounted = not defaultHair or (koreanGender == "female" and not explicitHat)
+					sharedHairMounted = not defaultHair or ((koreanGender == "female" or mingGender ~= nil) and not explicitHat)
 					character:SetAttribute("MareSharedHairKey", room.key)
 				end
 				continue
