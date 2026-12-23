@@ -349,6 +349,7 @@ for key, assetId in ids do
 end
 -- [생활 소품 2026-12-23] 로블록스 AI 로 새로 만든 생활 소품(Life/*)은 원래 자산 번호가 없다.
 -- 승인된 교체본(RobloxAiModels)만으로 MareAssets/Life 에 조립한다. 실패하면 소품 없이 그 장면이 기본 도형을 쓴다.
+-- [AI 전용 자산 우선 2026-12-23 Studio run 51278633214: 18초 안에 0/33 적재] 원본 번호 없는 AI 자산(id 0)은 메시 생성만 하므로 큰 원본들보다 먼저 만든다(정렬 0.95).
 -- [미등록 자산 자동 채우기 2026-12-23] 부족 자산 장부의 빈자리(Town/Animals/… 이름 그대로)도 같은 방식으로 조립해
 -- MareAssets/<종류>/<이름> 에 둔다. 게임은 이름으로 찾으므로 등록 번호 없이도 자동 배치된다.
 local AI_NEW_KINDS = { Life = true, Town = true, Animals = true, Relics = true, Naval = true, Cargo = true, Terrain = true, Interior = true, Castle = true }
@@ -377,11 +378,11 @@ table.sort(queue, function(a, b)
 	local ap = if a.name == OfficialAdvancedRig.blockModelName then -3 elseif a.name == OfficialAdvancedRig.modelName then -2
 		elseif a.kind == "People" and (a.name == OfficialAdvancedRig.woodlandTop or a.name == OfficialAdvancedRig.workBoots) then -1.5 elseif a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
 		elseif a.kind == "Relics" and string.match(a.name, "^weapon%-") then 0.75
-		elseif earlyMobParts[a.key] then 0.8 elseif encounterOriginals[a.key] then 0.87 elseif a.captainGarment then 0.9 else order[a.kind] or 99
+		elseif earlyMobParts[a.key] then 0.8 elseif encounterOriginals[a.key] then 0.87 elseif a.captainGarment then 0.9 elseif a.id == 0 then 0.95 else order[a.kind] or 99
 	local bp = if b.name == OfficialAdvancedRig.blockModelName then -3 elseif b.name == OfficialAdvancedRig.modelName then -2
 		elseif b.kind == "People" and (b.name == OfficialAdvancedRig.woodlandTop or b.name == OfficialAdvancedRig.workBoots) then -1.5 elseif b.key == "Naval/ship-large" then -1 elseif b.key == "Naval/ship-medium" then 0 elseif earlyScenery[b.key] then 0.5
 		elseif b.kind == "Relics" and string.match(b.name, "^weapon%-") then 0.75
-		elseif earlyMobParts[b.key] then 0.8 elseif encounterOriginals[b.key] then 0.87 elseif b.captainGarment then 0.9 else order[b.kind] or 99
+		elseif earlyMobParts[b.key] then 0.8 elseif encounterOriginals[b.key] then 0.87 elseif b.captainGarment then 0.9 elseif b.id == 0 then 0.95 else order[b.kind] or 99
 	if ap ~= bp then return ap < bp end
 	return a.key < b.key
 end)
