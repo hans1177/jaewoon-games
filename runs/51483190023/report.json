@@ -1,0 +1,825 @@
+{
+ "sourceRevision": "c3c30ab309d202bd843382575ca997520ad24279",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "GAL alpaca:MISSING am_bald_eagle:MISSING am_beaver:MISSING am_bison:MISSING am_condor:MISSING am_flamingo_carib:MISSING am_hummingbird:MISSING am_jaguar:31:A am_macaw:MISSING am_moose:31:A\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "gal-00",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "GAL am_sloth:MISSING am_toucan:MISSING am_turtle_green:MISSING brown_bear:31:A camel:MISSING cat:MISSING cat_v2:MISSING cheetah:MISSING deer:31:A discovery_bald_eagle:MISSING\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "gal-01",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "GAL discovery_panda:49:- discovery_seagull:49:- discovery_whale:27:- donkey-rig:12:- donkey:0:- duck_v2:18:A elephant:0:- giraffe:32:A goat_v2:22:A goose:24:A\ntext"
+  },
+  {
+   "step": 17,
+   "capture": "gal-02",
+   "files": 1
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "GAL guinea_fowl:24:A guinea_pig:28:A hyena:31:A leopard:31:A lion:31:A muscovy_duck:24:A pac_emu:20:A pac_kangaroo:31:A pac_kiwi:23:A pac_koala:27:A\ntext"
+  },
+  {
+   "step": 21,
+   "capture": "gal-03",
+   "files": 1
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "GAL pac_marine_iguana:32:A pac_platypus:29:A pac_sea_otter:30:A pac_tasmanian_devil:31:A pheasant:24:A pigeon:4:- quail:24:A reindeer:31:A rhino:31:A turkey:22:A\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "gal-04",
+   "files": 1
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "GAL water_buffalo:31:A wolf:31:A yak:31:A zebra:31:A zoo_albatross:28:A zoo_arctic_fox:31:A zoo_barbary_ape:16:A zoo_barracuda:18:A zoo_beaver:31:A zoo_bengal_tiger:31:A\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "gal-05",
+   "files": 1
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "GAL zoo_cod:20:A zoo_crab_hermit:29:A zoo_dolphin:13:A zoo_dugong:12:A zoo_elk:31:A zoo_flamingo:28:A zoo_flying_fish:16:A zoo_frigatebird:28:A zoo_gannet:28:A zoo_giant_panda:31:A\ntext"
+  },
+  {
+   "step": 33,
+   "capture": "gal-06",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "GAL zoo_gull:28:A zoo_herring:17:- zoo_hippo:31:A zoo_komodo:32:A zoo_lobster:39:A zoo_macaque:19:A zoo_mackerel:17:A zoo_mahi:10:- zoo_manatee:12:A zoo_narwhal:16:A\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "gal-07",
+   "files": 1
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "GAL zoo_orangutan:16:A zoo_orca:17:A zoo_oryx:31:A zoo_ostrich:24:A zoo_oyster:5:A zoo_peacock:41:A zoo_pelican:28:A zoo_penguin:23:A zoo_polar_bear:31:A zoo_salmon:17:-\ntext"
+  },
+  {
+   "step": 41,
+   "capture": "gal-08",
+   "files": 1
+  },
+  {
+   "step": 43,
+   "ctx": "Client",
+   "out": "GAL zoo_sea_eagle:15:- zoo_seal:21:A zoo_sperm_whale:10:- zoo_squid_giant:38:- zoo_stingray:17:A zoo_swordfish:10:- zoo_tuna:14:A zoo_walrus:18:A zoo_whale:14:A zoo_whale_shark:18:A\ntext"
+  },
+  {
+   "step": 45,
+   "capture": "gal-09",
+   "files": 1
+  },
+  {
+   "step": 47,
+   "ctx": "Client",
+   "out": "GAL boss_g16:16:A boss_g27:31:A boss_g32:31:A boss_g42:24:A boss_g47:42:A boss_g48:14:A demon:41:A ghost:38:A giant_chief:16:A jungle_beast:31:A\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "gal-mon-0",
+   "files": 1
+  },
+  {
+   "step": 51,
+   "capture": "gal-mon-0-b",
+   "files": 1
+  },
+  {
+   "step": 52,
+   "ctx": "Client",
+   "out": "GAL ruin_guardian:16:A siren:28:A skeleton-mage:21:- skeleton-warrior:21:- umibozu_apparition:11:A official_goblin_goblincharacter_4bb1ffc2:0:- official_fish_person_fish_person_252444db:0:- official_creature_creaturemodel_9409cf5e:253:-\ntext"
+  },
+  {
+   "step": 54,
+   "capture": "gal-mon-1",
+   "files": 1
+  },
+  {
+   "step": 56,
+   "capture": "gal-mon-1-b",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35015
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 14772
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 43934
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 14009
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 60001
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 1602
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 1512
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 20869
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 2247
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 4002
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 20526
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 1512
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 4584
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 4007
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 16080
+  },
+  {
+   "step": 16,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 17,
+   "type": "capture",
+   "elapsedMs": 2658
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 4002
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 217
+  },
+  {
+   "step": 20,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 21,
+   "type": "capture",
+   "elapsedMs": 8828
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 4001
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 1502
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 8221
+  },
+  {
+   "step": 26,
+   "type": "wait",
+   "elapsedMs": 4001
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 342
+  },
+  {
+   "step": 28,
+   "type": "wait",
+   "elapsedMs": 1513
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 11544
+  },
+  {
+   "step": 30,
+   "type": "wait",
+   "elapsedMs": 4005
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 390
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 1507
+  },
+  {
+   "step": 33,
+   "type": "capture",
+   "elapsedMs": 12060
+  },
+  {
+   "step": 34,
+   "type": "wait",
+   "elapsedMs": 4010
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 856
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 14808
+  },
+  {
+   "step": 38,
+   "type": "wait",
+   "elapsedMs": 4013
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 239
+  },
+  {
+   "step": 40,
+   "type": "wait",
+   "elapsedMs": 1506
+  },
+  {
+   "step": 41,
+   "type": "capture",
+   "elapsedMs": 7591
+  },
+  {
+   "step": 42,
+   "type": "wait",
+   "elapsedMs": 4005
+  },
+  {
+   "step": 43,
+   "type": "luau",
+   "elapsedMs": 214
+  },
+  {
+   "step": 44,
+   "type": "wait",
+   "elapsedMs": 1512
+  },
+  {
+   "step": 45,
+   "type": "capture",
+   "elapsedMs": 9605
+  },
+  {
+   "step": 46,
+   "type": "wait",
+   "elapsedMs": 4011
+  },
+  {
+   "step": 47,
+   "type": "luau",
+   "elapsedMs": 206
+  },
+  {
+   "step": 48,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 49,
+   "type": "capture",
+   "elapsedMs": 1242
+  },
+  {
+   "step": 50,
+   "type": "wait",
+   "elapsedMs": 4014
+  },
+  {
+   "step": 51,
+   "type": "capture",
+   "elapsedMs": 1197
+  },
+  {
+   "step": 52,
+   "type": "luau",
+   "elapsedMs": 242
+  },
+  {
+   "step": 53,
+   "type": "wait",
+   "elapsedMs": 1502
+  },
+  {
+   "step": 54,
+   "type": "capture",
+   "elapsedMs": 3411
+  },
+  {
+   "step": 55,
+   "type": "wait",
+   "elapsedMs": 4000
+  },
+  {
+   "step": 56,
+   "type": "capture",
+   "elapsedMs": 1394
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 57,
+  "completedSteps": 57,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 14,
+  "capturedFrames": 14,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-21732",
+  "sourceRevision": "c3c30ab309d202bd843382575ca997520ad24279",
+  "startedAt": "2026-12-24T01:47:14.224Z",
+  "endedAt": "2026-12-24T01:53:41.861Z",
+  "durationSeconds": 387.3,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "74020/3873",
+  "bytes": 19742750,
+  "sha256": "5463bbd6f406b94bc30c2c505d0ae923821d3eaab095ed4afdef2233dd7ece73",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.8
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.815
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 50.587
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 94.521
+   },
+   {
+    "step": 4,
+    "type": "wait",
+    "name": "",
+    "seconds": 108.53
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 168.531
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 170.133
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 171.645
+   },
+   {
+    "step": 8,
+    "type": "wait",
+    "name": "",
+    "seconds": 192.518
+   },
+   {
+    "step": 9,
+    "type": "capture",
+    "name": "gal-00",
+    "seconds": 194.022
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 196.269
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 200.271
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 220.797
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "gal-01",
+    "seconds": 222.309
+   },
+   {
+    "step": 14,
+    "type": "wait",
+    "name": "",
+    "seconds": 226.893
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 230.9
+   },
+   {
+    "step": 16,
+    "type": "wait",
+    "name": "",
+    "seconds": 246.98
+   },
+   {
+    "step": 17,
+    "type": "capture",
+    "name": "gal-02",
+    "seconds": 248.485
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 251.143
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 255.145
+   },
+   {
+    "step": 20,
+    "type": "wait",
+    "name": "",
+    "seconds": 255.362
+   },
+   {
+    "step": 21,
+    "type": "capture",
+    "name": "gal-03",
+    "seconds": 256.866
+   },
+   {
+    "step": 22,
+    "type": "wait",
+    "name": "",
+    "seconds": 265.694
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 269.695
+   },
+   {
+    "step": 24,
+    "type": "wait",
+    "name": "",
+    "seconds": 269.962
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "gal-04",
+    "seconds": 271.464
+   },
+   {
+    "step": 26,
+    "type": "wait",
+    "name": "",
+    "seconds": 279.685
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 283.686
+   },
+   {
+    "step": 28,
+    "type": "wait",
+    "name": "",
+    "seconds": 284.028
+   },
+   {
+    "step": 29,
+    "type": "capture",
+    "name": "gal-05",
+    "seconds": 285.541
+   },
+   {
+    "step": 30,
+    "type": "wait",
+    "name": "",
+    "seconds": 297.085
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 301.09
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 301.48
+   },
+   {
+    "step": 33,
+    "type": "capture",
+    "name": "gal-06",
+    "seconds": 302.987
+   },
+   {
+    "step": 34,
+    "type": "wait",
+    "name": "",
+    "seconds": 315.047
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 319.057
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 319.913
+   },
+   {
+    "step": 37,
+    "type": "capture",
+    "name": "gal-07",
+    "seconds": 321.418
+   },
+   {
+    "step": 38,
+    "type": "wait",
+    "name": "",
+    "seconds": 336.226
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "",
+    "seconds": 340.239
+   },
+   {
+    "step": 40,
+    "type": "wait",
+    "name": "",
+    "seconds": 340.478
+   },
+   {
+    "step": 41,
+    "type": "capture",
+    "name": "gal-08",
+    "seconds": 341.984
+   },
+   {
+    "step": 42,
+    "type": "wait",
+    "name": "",
+    "seconds": 349.575
+   },
+   {
+    "step": 43,
+    "type": "luau",
+    "name": "",
+    "seconds": 353.58
+   },
+   {
+    "step": 44,
+    "type": "wait",
+    "name": "",
+    "seconds": 353.794
+   },
+   {
+    "step": 45,
+    "type": "capture",
+    "name": "gal-09",
+    "seconds": 355.306
+   },
+   {
+    "step": 46,
+    "type": "wait",
+    "name": "",
+    "seconds": 364.911
+   },
+   {
+    "step": 47,
+    "type": "luau",
+    "name": "",
+    "seconds": 368.922
+   },
+   {
+    "step": 48,
+    "type": "wait",
+    "name": "",
+    "seconds": 369.128
+   },
+   {
+    "step": 49,
+    "type": "capture",
+    "name": "gal-mon-0",
+    "seconds": 370.633
+   },
+   {
+    "step": 50,
+    "type": "wait",
+    "name": "",
+    "seconds": 371.875
+   },
+   {
+    "step": 51,
+    "type": "capture",
+    "name": "gal-mon-0-b",
+    "seconds": 375.889
+   },
+   {
+    "step": 52,
+    "type": "luau",
+    "name": "",
+    "seconds": 377.086
+   },
+   {
+    "step": 53,
+    "type": "wait",
+    "name": "",
+    "seconds": 377.328
+   },
+   {
+    "step": 54,
+    "type": "capture",
+    "name": "gal-mon-1",
+    "seconds": 378.83
+   },
+   {
+    "step": 55,
+    "type": "wait",
+    "name": "",
+    "seconds": 382.241
+   },
+   {
+    "step": 56,
+    "type": "capture",
+    "name": "gal-mon-1-b",
+    "seconds": 386.241
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
