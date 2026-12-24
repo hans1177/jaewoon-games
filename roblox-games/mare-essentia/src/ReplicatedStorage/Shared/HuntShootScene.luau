@@ -64,6 +64,51 @@ local function animalModel(world, sp)
 	return m
 end
 
+-- Scale-aware rest geometry: visible mesh bounds in the model's pivot frame.
+-- A Roblox-imported pivot may be at the feet, torso or an arbitrary source point.
+local function animalHalfExtent(axis,frame,size)
+ return .5*(math.abs(frame.RightVector:Dot(axis))*size.X+
+  math.abs(frame.UpVector:Dot(axis))*size.Y+math.abs(frame.LookVector:Dot(axis))*size.Z)
+end
+
+local function animalRestBounds(model)
+ local pivot=model:GetPivot()
+ local low,high
+ for _,part in model:GetDescendants() do
+  if part:IsA("BasePart") and part.Transparency<.95 and part.LocalTransparencyModifier<.95
+   and ((part:IsA("MeshPart") and part.MeshId~="") or part:FindFirstChildWhichIsA("SpecialMesh")) then
+   local frame=pivot:ToObjectSpace(part.CFrame)
+   local half=Vector3.new(animalHalfExtent(Vector3.xAxis,frame,part.Size),
+    animalHalfExtent(Vector3.yAxis,frame,part.Size),animalHalfExtent(Vector3.zAxis,frame,part.Size))
+   local a,b=frame.Position-half,frame.Position+half
+   low=if low then Vector3.new(math.min(low.X,a.X),math.min(low.Y,a.Y),math.min(low.Z,a.Z)) else a
+   high=if high then Vector3.new(math.max(high.X,b.X),math.max(high.Y,b.Y),math.max(high.Z,b.Z)) else b
+  end
+ end
+ if low and high then return CFrame.new((low+high)*.5),high-low end
+ local box,size=model:GetBoundingBox()
+ return pivot:ToObjectSpace(box),size
+end
+
+local function animalGroundPose(pos,orientation,box,size,clearance)
+ local halfY=animalHalfExtent(Vector3.yAxis,orientation*box.Rotation,size)
+ local centerOffset=orientation:VectorToWorldSpace(box.Position)
+ -- The logical animal position stays the ground point below the visible body.
+ return CFrame.new(pos+Vector3.new(0,halfY+clearance,0)-centerOffset)*orientation
+end
+
+local function cachedAnimalGroundPose(an,orientation,clearance)
+ if not an.restBox then
+  local ok,box,size=pcall(animalRestBounds,an.model)
+  if ok and size and size.Y>.01 and size.Magnitude<10000 then
+   an.restBox,an.restSize=box,size
+  else
+   an.restBox,an.restSize=CFrame.identity,Vector3.new(an.sp.h,an.sp.h,an.sp.h)
+  end
+ end
+ return animalGroundPose(an.pos,orientation,an.restBox,an.restSize,clearance)
+end
+
 function M.run(opts)
 	local Sfx = opts.Sfx
 	local Species = opts.species
@@ -488,11 +533,10 @@ function M.run(opts)
 			up = math.abs(math.sin(ph)) * h * 0.16
 			pitch += math.sin(ph) * 0.13
 		end
-		local cf = CFrame.new(an.pos) * CFrame.Angles(0, an.yaw, 0)
-		local ok, ext = pcall(function() return an.model:GetExtentsSize() end)
-		if ok and not an.lift then an.lift = ext.Y / 2 end
-		local lift = an.lift or h / 2
-		pcall(function() an.model:PivotTo(cf * CFrame.new(0, lift + up, 0) * CFrame.Angles(pitch, 0, roll)) end)
+		local orientation=CFrame.Angles(0,an.yaw,0)*CFrame.Angles(pitch,0,roll)
+		-- Cache rest bounds once; rotate the visible envelope to preserve ground contact
+		-- even when the imported pivot is not centered. Existing gait lift is unchanged.
+		pcall(function() an.model:PivotTo(cachedAnimalGroundPose(an,orientation,up)) end)
 		-- 뛸 때 발밑 흙먼지
 		if dusty and math.sin(ph) * math.sin(ph - (dt or 0) * 11) < 0 and #dustPool < 14 then
 			local d = newPart(world, Vector3.new(h * 0.25, h * 0.08, h * 0.25), CFrame.new(an.pos + Vector3.new(0, 0.1, 0)), Color3.fromRGB(150, 128, 96), Enum.PartType.Ball, Enum.Material.Sand)
@@ -1113,9 +1157,9 @@ function M.run(opts)
 					an.pos += (away * an.sp.speed * 0.9 + Vector3.new(math.sin(swayT * 3 + an.i) * 2, 0, 0)) * dt
 					an.yaw = math.atan2(-away.X, -away.Z)
 					if an.anim then an.anim.play("fly", an.sp.flap or 1.2) an.anim.step(dt) end
-					local okb, extb = pcall(function() return an.model:GetExtentsSize() end)
-					local liftb = an.lift or (if okb then extb.Y / 2 else an.sp.h / 2)
-					pcall(function() an.model:PivotTo(CFrame.new(an.pos + Vector3.new(0, liftb + an.alt + math.sin(swayT * 14) * 0.15, 0)) * CFrame.Angles(0, an.yaw, 0) * CFrame.Angles(-0.25, 0, math.sin(swayT * 2) * 0.2)) end)
+					local orientation=CFrame.Angles(0,an.yaw,0)*CFrame.Angles(-.25,0,math.sin(swayT*2)*.2)
+					local clearance=math.max(0,an.alt+math.sin(swayT*14)*.15)
+					pcall(function() an.model:PivotTo(cachedAnimalGroundPose(an,orientation,clearance)) end)
 					if (an.pos - camPos).Magnitude > 220 then an.dead = true; pcall(function() an.model:Destroy() end) end
 				elseif an.state == "flee" then
 					local away = Vector3.new(-to.X, 0, -to.Z).Unit
@@ -1130,8 +1174,10 @@ function M.run(opts)
 					local reach = 3 + an.sp.h * 0.5
 					local horizontal = toward.Magnitude
 					local direction = if horizontal > 1e-4 then toward.Unit else Vector3.new(-math.sin(an.yaw), 0, -math.cos(an.yaw))
+					local moved=false
 					if an.cool <= 0 and horizontal > reach then
 						local step = math.min(an.sp.speed * dt, horizontal - reach)
+						moved=step>1e-4
 						an.pos += direction * step
 						horizontal -= step
 						an.yaw = math.atan2(-direction.X, -direction.Z)
@@ -1155,7 +1201,9 @@ function M.run(opts)
 							if hp <= 0 then finish("크게 다쳤다. 사냥을 멈춘다") return end
 						end
 					else
-						place(an, 0, "run", dt)
+						-- During the existing attack cooldown the animal is stationary;
+						-- do not run in place or kick up dust until it actually advances.
+						place(an, 0, if moved then "run" else nil, dt)
 					end
 				end
 			end
