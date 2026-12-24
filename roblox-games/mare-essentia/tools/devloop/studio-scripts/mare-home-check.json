@@ -59,6 +59,11 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local lib=RS:WaitForChild('MareAssets',20) local an=lib and lib:WaitForChild('Animals',20) local m=an and an:WaitForChild('companion_mastiff',45) local mo=lib and lib:FindFirstChild('Monsters') local r=lib and lib:FindFirstChild('Relics') return 'SHELF mastiff='..tostring(m~=nil)..' kraken='..tostring(mo and mo:FindFirstChild('kraken')~=nil)..' hourglass='..tostring(r and r:FindFirstChild('hourglass')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
