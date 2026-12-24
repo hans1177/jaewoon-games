@@ -1,28 +1,28 @@
 {
-  "runId": "51602680987",
+  "runId": "51609990685",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
-  "scriptSha256": "a7d8ae4d19747a6c3fa6c01e0f8fcf15893ef609be8b94252f0938fbebbfa2aa",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "00d74f2866678e6e74f6762a81fce7d00ccb156d",
+  "sourceRevision": "3e7f9cb413de0a5650a619e828b561af9fbef8b7",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51602680987",
+    "name": "studio-frames-51609990685",
     "retentionDays": 1,
-    "runId": "51602680987"
+    "runId": "51609990685"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "00d74f2866678e6e74f6762a81fce7d00ccb156d",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 21,
+    "plannedSteps": 24,
     "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
+    "plannedFrames": 7,
     "capturedFrames": 0,
     "abortedEarly": false
   },
@@ -33,14 +33,14 @@
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 21,
+    "remainingSteps": 24,
     "consoleErrors": [],
     "otherErrors": [
       "NO_STUDIO"
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "00d74f2866678e6e74f6762a81fce7d00ccb156d",
+    "sourceRevision": "3e7f9cb413de0a5650a619e828b561af9fbef8b7",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -415,50 +415,50 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_serpent",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 3,
       "type": "wait",
       "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "capture",
+      "name": "ships_europe",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "robloxai_sea_serpent",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_dragon_king",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "ships_east_asia",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -479,14 +479,14 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "robloxai_sea_dragon_king",
+      "name": "ships_new_world",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_charybdis",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -499,57 +499,78 @@
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "ships_middle_east",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "robloxai_charybdis",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_monk",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 18,
+      "step": 16,
+      "type": "capture",
+      "name": "ships_southeast_asia",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 17,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 19,
+      "step": 18,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 20,
+      "step": 19,
       "type": "capture",
-      "name": "robloxai_sea_monk",
+      "name": "ships_africa",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "capture",
+      "name": "ships_lost",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     }
@@ -565,5 +586,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51600384912"
+  "previousRunId": null
 }
