@@ -1,0 +1,1524 @@
+{
+ "sourceRevision": "b8fbabed60abfcd06cc1f26db994565c3663e117",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "QAAutoIntro on\ntext"
+  },
+  {
+   "step": 2,
+   "click": "savedVoyageNewVoyage",
+   "at": "OPTIONAL_SKIPPED",
+   "out": "NONE\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "MARE_TITLE_READY:TitleBackdrop:일본\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "QA_TITLE_NATION_GRID_READY\ntext"
+  },
+  {
+   "step": 6,
+   "click": "wardrobe_titleNationNext",
+   "at": "165,247",
+   "out": "165,247 CLICK=일본\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 165,
+      "y": 247
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 8,
+   "click": "wardrobe_title02",
+   "at": "241,187",
+   "out": "241,187 CLICK=상인 집안\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 241,
+      "y": 187
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 10,
+   "click": "wardrobe_titleOriginNext",
+   "at": "666,451",
+   "out": "666,451 CLICK=다음 · 출항 확인\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 666,
+      "y": 451
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 12,
+   "click": "wardrobe_title03",
+   "at": "666,451",
+   "out": "666,451 CLICK=출항하기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 666,
+      "y": 451
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "WARDROBE_NATIVE_REJECTED_SAVED_TITLE\ntext"
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "QA_AUTO_INTRO_OFF\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "WARDROBE_NATIVE_FAILURE expected=osaka actual=istanbul nation=오스만 제국 ui=REJECTED_SAVED_TITLE nativeRequest=japan restart=false ok=false replyPort=istanbul message=이미 진행 중인 게임이 있어요\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "WARDROBE_STUDIO_RECOVERY_ONLY osaka nativeFailure=WARDROBE_NATIVE_FAILURE expected=osaka actual=istanbul nation=오스만 제국 ui=REJECTED_SAVED_TITLE nativeRequest=japan restart=false ok=false replyPort=istanbul message=이미 진행 중인 게임이 있어요\ntext"
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "INTRO_NAME companion\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "INTRO_COMPANION portrait\ntext"
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "INTRO_PORTRAIT hv2:japan:02\ntext"
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "WARDROBE_READY japan hv2:japan:02 port=osaka recovered=true\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "WARDROBE_RECOVERY_UI_CLOSED\ntext"
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "WARDROBE_PORT_SCENE_READY osaka desired=hv2:japan:02 gender=male\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "WALK_NATIVE WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 33,
+   "click": "japan-dismiss-exact-companion-receipt",
+   "at": "666,405",
+   "out": "666,405 CLICK=확인\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 666,
+      "y": 405
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 35,
+   "click": "japan-close-visible-captain-cabin",
+   "at": "1295,31",
+   "out": "1295,31 CLICK=×\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 1295,
+      "y": 31
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 37,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "QA_MOTION_CAPTAIN side controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=21.26 maxSpeed=22.77 yawChange=70.4 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507765644:climbanim climbanim,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim,http://www.roblox.com/asset/?id=913402848:walkanim walkanim\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "japan-captain-native-side-end",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "QA_MOTION_CAPTAIN rear_turn controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=19.53 maxSpeed=19.92 yawChange=86.9 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507765644:climbanim climbanim,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim,http://www.roblox.com/asset/?id=913402848:walkanim walkanim\ntext"
+  },
+  {
+   "step": 42,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "japan-captain-native-rear_turn-end",
+   "files": 1
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "QA_MOTION_RESIDENT female side age=adult ageFallback=false role=nil nativeGarment=false nativeBefore={rank=1 dist=10.9 active=10 activeNear=9 activeFar=1 stage=FIT_RATIO:1.321/1.870 source=nil id=nil} nativeAfter={rank=1 dist=11.1 active=10 activeNear=9 activeFar=1 stage=FIT_RATIO:1.321/1.870 source=nil id=nil} shelf={captain_source_edo_f:74431032609272:Model:11/11:true} activities= moving=true distance=6.07 maxSpeed=4.27 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation\ntext"
+  },
+  {
+   "step": 45,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 46,
+   "capture": "japan-resident-female-native-side-end",
+   "files": 1
+  },
+  {
+   "step": 47,
+   "ctx": "Client",
+   "out": "QA_MOTION_RESIDENT female rear age=adult ageFallback=false role=nil nativeGarment=false nativeBefore={rank=1 dist=11.1 active=10 activeNear=9 activeFar=1 stage=FIT_RATIO:1.321/1.870 source=nil id=nil} nativeAfter={rank=2 dist=10.8 active=10 activeNear=10 activeFar=0 stage=FIT_RATIO:1.321/1.870 source=nil id=nil} shelf={captain_source_edo_f:74431032609272:Model:11/11:true} activities= moving=true distance=6.61 maxSpeed=4.68 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "japan-resident-female-native-rear-end",
+   "files": 1
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "QA_MOTION_RESIDENT male side age=nil ageFallback=true role=nil nativeGarment=false nativeBefore={rank=1 dist=10.9 active=10 activeNear=9 activeFar=1 stage=nil source=nil id=nil} nativeAfter={rank=2 dist=10.8 active=10 activeNear=10 activeFar=0 stage=nil source=nil id=nil} shelf={captain_source_edo_m:122527791720580:Model:10/10:true} activities= moving=true distance=12.03 maxSpeed=4.85 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation,rbxassetid://76705486185021:animation animation\ntext"
+  },
+  {
+   "step": 51,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 52,
+   "capture": "japan-resident-male-native-side-end",
+   "files": 1
+  },
+  {
+   "step": 53,
+   "ctx": "Client",
+   "out": "QA_MOTION_RESIDENT male rear age=nil ageFallback=true role=nil nativeGarment=false nativeBefore={rank=2 dist=11.0 active=10 activeNear=10 activeFar=0 stage=nil source=nil id=nil} nativeAfter={rank=1 dist=10.6 active=10 activeNear=9 activeFar=1 stage=nil source=nil id=nil} shelf={captain_source_edo_m:122527791720580:Model:10/10:true} activities= moving=true distance=3.22 maxSpeed=3.80 yawChange=84.2 turnObserved=true runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation\ntext"
+  },
+  {
+   "step": 54,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 55,
+   "capture": "japan-resident-male-native-rear-end",
+   "files": 1
+  },
+  {
+   "step": 56,
+   "ctx": "Client",
+   "out": "QA_MOTION_CAMERA_ONLY_RESET\ntext"
+  },
+  {
+   "step": 57,
+   "ctx": "Client",
+   "out": "NEWGAME ottoman port=istanbul step=name\ntext"
+  },
+  {
+   "step": 59,
+   "ctx": "Client",
+   "out": "INTRO_NAME companion\ntext"
+  },
+  {
+   "step": 61,
+   "ctx": "Client",
+   "out": "INTRO_COMPANION portrait\ntext"
+  },
+  {
+   "step": 63,
+   "ctx": "Client",
+   "out": "INTRO_PORTRAIT hv2:ottoman:04\ntext"
+  },
+  {
+   "step": 65,
+   "ctx": "Client",
+   "out": "WARDROBE_READY ottoman hv2:ottoman:04 port=istanbul\ntext"
+  },
+  {
+   "step": 66,
+   "ctx": "Client",
+   "out": "WARDROBE_PORT_SCENE_READY istanbul desired=hv2:ottoman:04 gender=male\ntext"
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "WALK_VISUAL_RECOVERY native_failed=WalkView true overview=false camera=Enum.CameraType.Scriptable\ntext"
+  },
+  {
+   "step": 70,
+   "click": "ottoman-dismiss-exact-companion-receipt",
+   "at": "OPTIONAL_SKIPPED",
+   "out": "NONE\ntext"
+  },
+  {
+   "step": 72,
+   "click": "ottoman-close-visible-captain-cabin",
+   "at": "OPTIONAL_SKIPPED",
+   "out": "NONE\ntext"
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 75,
+   "ctx": "Client",
+   "out": "QA_MOTION_CAPTAIN side controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=20.00 maxSpeed=18.42 yawChange=0.0 turnObserved=false runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim\ntext"
+  },
+  {
+   "step": 76,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 77,
+   "capture": "ottoman-captain-native-side-end",
+   "files": 1
+  },
+  {
+   "step": 78,
+   "ctx": "Client",
+   "out": "QA_MOTION_CAPTAIN rear_turn controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=19.47 maxSpeed=18.92 yawChange=90.0 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim\ntext"
+  },
+  {
+   "step": 79,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 80,
+   "capture": "ottoman-captain-native-rear_turn-end",
+   "files": 1
+  },
+  {
+   "step": 81,
+   "ctx": "Client",
+   "out": "QA_MOTION_RESIDENT female side age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=11.0 active=10 activeNear=9 activeFar=1 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} nativeAfter={rank=3 dist=11.2 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} shelf={captain_source_ottoman_skin3_f:78171995593794:Model:10/10:true,captain_source_ottoman_skin2_f:77950170183965:Model:10/10:true,captain_source_ottoman_skin_f:124531499469979:Model:9/9:true} activities= moving=true distance=2.97 maxSpeed=3.53 yawChange=69.4 turnObserved=true runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation\ntext"
+  },
+  {
+   "step": 82,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 83,
+   "capture": "ottoman-resident-female-native-side-end",
+   "files": 1
+  },
+  {
+   "step": 84,
+   "ctx": "Client",
+   "out": "QA_MOTION_RESIDENT female rear age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=11.3 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} nativeAfter={rank=1 dist=11.1 active=10 activeNear=9 activeFar=1 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} shelf={captain_source_ottoman_skin3_f:78171995593794:Model:10/10:true,captain_source_ottoman_skin2_f:77950170183965:Model:10/10:true,captain_source_ottoman_skin_f:124531499469979:Model:9/9:true} activities= moving=true distance=6.91 maxSpeed=4.35 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation\ntext"
+  },
+  {
+   "step": 85,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 86,
+   "capture": "ottoman-resident-female-native-rear-end",
+   "files": 1
+  },
+  {
+   "step": 87,
+   "ctx": "Client",
+   "out": "QA_MOTION_RESIDENT male side age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=10.7 active=10 activeNear=8 activeFar=2 stage=nil source=nil id=nil} nativeAfter={rank=1 dist=11.0 active=10 activeNear=9 activeFar=1 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} shelf={captain_source_ottoman_skin3_m:114464367942426:Model:13/13:true,captain_source_ottoman_skin2_m:118166465251657:Model:13/13:true,captain_source_ottoman_skin_m:111654943494095:Model:12/12:true} activities= moving=true distance=5.43 maxSpeed=3.78 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation\ntext"
+  },
+  {
+   "step": 88,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 89,
+   "capture": "ottoman-resident-male-native-side-end",
+   "files": 1
+  },
+  {
+   "step": 90,
+   "ctx": "Client",
+   "out": "QA_MOTION_RESIDENT male rear age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=11.0 active=10 activeNear=8 activeFar=2 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} nativeAfter={rank=3 dist=11.1 active=10 activeNear=8 activeFar=2 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} shelf={captain_source_ottoman_skin3_m:114464367942426:Model:13/13:true,captain_source_ottoman_skin2_m:118166465251657:Model:13/13:true,captain_source_ottoman_skin_m:111654943494095:Model:12/12:true} activities= moving=true distance=2.61 maxSpeed=2.09 yawChange=0.9 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation\ntext"
+  },
+  {
+   "step": 91,
+   "ctx": "Client",
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED\ntext"
+  },
+  {
+   "step": 92,
+   "capture": "ottoman-resident-male-native-rear-end",
+   "files": 1
+  },
+  {
+   "step": 93,
+   "ctx": "Client",
+   "out": "QA_MOTION_CAMERA_ONLY_RESET\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35073
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 205
+  },
+  {
+   "step": 2,
+   "type": "click_from_luau",
+   "elapsedMs": 523
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 607
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 475
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 189
+  },
+  {
+   "step": 6,
+   "type": "click_from_luau",
+   "elapsedMs": 951
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 408
+  },
+  {
+   "step": 8,
+   "type": "click_from_luau",
+   "elapsedMs": 716
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 405
+  },
+  {
+   "step": 10,
+   "type": "click_from_luau",
+   "elapsedMs": 718
+  },
+  {
+   "step": 11,
+   "type": "wait",
+   "elapsedMs": 405
+  },
+  {
+   "step": 12,
+   "type": "click_from_luau",
+   "elapsedMs": 788
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 10803
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 30002
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 76
+  },
+  {
+   "step": 16,
+   "type": "wait",
+   "elapsedMs": 5513
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 5002
+  },
+  {
+   "step": 18,
+   "type": "wait",
+   "elapsedMs": 1207
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 4277
+  },
+  {
+   "step": 20,
+   "type": "wait",
+   "elapsedMs": 1214
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 4970
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 1201
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 6615
+  },
+  {
+   "step": 24,
+   "type": "wait",
+   "elapsedMs": 1205
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 5997
+  },
+  {
+   "step": 26,
+   "type": "wait",
+   "elapsedMs": 1200
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 3448
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 5535
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 19653
+  },
+  {
+   "step": 30,
+   "type": "wait",
+   "elapsedMs": 14002
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 1510
+  },
+  {
+   "step": 32,
+   "type": "wait",
+   "elapsedMs": 2009
+  },
+  {
+   "step": 33,
+   "type": "click_from_luau",
+   "elapsedMs": 741
+  },
+  {
+   "step": 34,
+   "type": "wait",
+   "elapsedMs": 1214
+  },
+  {
+   "step": 35,
+   "type": "click_from_luau",
+   "elapsedMs": 834
+  },
+  {
+   "step": 36,
+   "type": "wait",
+   "elapsedMs": 1209
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 2841
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 3817
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 215
+  },
+  {
+   "step": 40,
+   "type": "capture",
+   "elapsedMs": 1870
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 3847
+  },
+  {
+   "step": 42,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 43,
+   "type": "capture",
+   "elapsedMs": 2263
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 6021
+  },
+  {
+   "step": 45,
+   "type": "luau",
+   "elapsedMs": 366
+  },
+  {
+   "step": 46,
+   "type": "capture",
+   "elapsedMs": 3087
+  },
+  {
+   "step": 47,
+   "type": "luau",
+   "elapsedMs": 5049
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 333
+  },
+  {
+   "step": 49,
+   "type": "capture",
+   "elapsedMs": 2359
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 18540
+  },
+  {
+   "step": 51,
+   "type": "luau",
+   "elapsedMs": 98
+  },
+  {
+   "step": 52,
+   "type": "capture",
+   "elapsedMs": 2246
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "elapsedMs": 4872
+  },
+  {
+   "step": 54,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 55,
+   "type": "capture",
+   "elapsedMs": 2235
+  },
+  {
+   "step": 56,
+   "type": "luau",
+   "elapsedMs": 181
+  },
+  {
+   "step": 57,
+   "type": "luau",
+   "elapsedMs": 2266
+  },
+  {
+   "step": 58,
+   "type": "wait",
+   "elapsedMs": 1202
+  },
+  {
+   "step": 59,
+   "type": "luau",
+   "elapsedMs": 1365
+  },
+  {
+   "step": 60,
+   "type": "wait",
+   "elapsedMs": 1214
+  },
+  {
+   "step": 61,
+   "type": "luau",
+   "elapsedMs": 2105
+  },
+  {
+   "step": 62,
+   "type": "wait",
+   "elapsedMs": 1212
+  },
+  {
+   "step": 63,
+   "type": "luau",
+   "elapsedMs": 1771
+  },
+  {
+   "step": 64,
+   "type": "wait",
+   "elapsedMs": 1214
+  },
+  {
+   "step": 65,
+   "type": "luau",
+   "elapsedMs": 2300
+  },
+  {
+   "step": 66,
+   "type": "luau",
+   "elapsedMs": 25166
+  },
+  {
+   "step": 67,
+   "type": "wait",
+   "elapsedMs": 14012
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 22055
+  },
+  {
+   "step": 69,
+   "type": "wait",
+   "elapsedMs": 2014
+  },
+  {
+   "step": 70,
+   "type": "click_from_luau",
+   "elapsedMs": 5285
+  },
+  {
+   "step": 71,
+   "type": "wait",
+   "elapsedMs": 1213
+  },
+  {
+   "step": 72,
+   "type": "click_from_luau",
+   "elapsedMs": 270
+  },
+  {
+   "step": 73,
+   "type": "wait",
+   "elapsedMs": 1212
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 2407
+  },
+  {
+   "step": 75,
+   "type": "luau",
+   "elapsedMs": 3798
+  },
+  {
+   "step": 76,
+   "type": "luau",
+   "elapsedMs": 118
+  },
+  {
+   "step": 77,
+   "type": "capture",
+   "elapsedMs": 2232
+  },
+  {
+   "step": 78,
+   "type": "luau",
+   "elapsedMs": 3833
+  },
+  {
+   "step": 79,
+   "type": "luau",
+   "elapsedMs": 151
+  },
+  {
+   "step": 80,
+   "type": "capture",
+   "elapsedMs": 2037
+  },
+  {
+   "step": 81,
+   "type": "luau",
+   "elapsedMs": 5964
+  },
+  {
+   "step": 82,
+   "type": "luau",
+   "elapsedMs": 131
+  },
+  {
+   "step": 83,
+   "type": "capture",
+   "elapsedMs": 2090
+  },
+  {
+   "step": 84,
+   "type": "luau",
+   "elapsedMs": 4926
+  },
+  {
+   "step": 85,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 86,
+   "type": "capture",
+   "elapsedMs": 1386
+  },
+  {
+   "step": 87,
+   "type": "luau",
+   "elapsedMs": 5797
+  },
+  {
+   "step": 88,
+   "type": "luau",
+   "elapsedMs": 101
+  },
+  {
+   "step": 89,
+   "type": "capture",
+   "elapsedMs": 1390
+  },
+  {
+   "step": 90,
+   "type": "luau",
+   "elapsedMs": 4959
+  },
+  {
+   "step": 91,
+   "type": "luau",
+   "elapsedMs": 106
+  },
+  {
+   "step": 92,
+   "type": "capture",
+   "elapsedMs": 1650
+  },
+  {
+   "step": 93,
+   "type": "luau",
+   "elapsedMs": 85
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 94,
+  "completedSteps": 94,
+  "plannedClicks": 9,
+  "successfulClicks": 6,
+  "skippedOptionalClicks": 3,
+  "plannedFrames": 12,
+  "capturedFrames": 12,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-14604",
+  "sourceRevision": "b8fbabed60abfcd06cc1f26db994565c3663e117",
+  "startedAt": "2026-12-24T07:42:57.629Z",
+  "endedAt": "2026-12-24T07:48:58.991Z",
+  "durationSeconds": 361,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "6884/361",
+  "bytes": 39570045,
+  "sha256": "9c76eb24946c2d91c264e50448be292627e65b6d9063e9ee894366e2b676c126",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.848
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.921
+   },
+   {
+    "step": 2,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 36.126
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 36.649
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 37.256
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 37.731
+   },
+   {
+    "step": 6,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 37.92
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 38.871
+   },
+   {
+    "step": 8,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 39.332
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 40.048
+   },
+   {
+    "step": 10,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 40.453
+   },
+   {
+    "step": 11,
+    "type": "wait",
+    "name": "",
+    "seconds": 41.171
+   },
+   {
+    "step": 12,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 41.576
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 42.364
+   },
+   {
+    "step": 14,
+    "type": "wait",
+    "name": "",
+    "seconds": 53.167
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 83.169
+   },
+   {
+    "step": 16,
+    "type": "wait",
+    "name": "",
+    "seconds": 83.245
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.758
+   },
+   {
+    "step": 18,
+    "type": "wait",
+    "name": "",
+    "seconds": 93.76
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 94.967
+   },
+   {
+    "step": 20,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.244
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 100.458
+   },
+   {
+    "step": 22,
+    "type": "wait",
+    "name": "",
+    "seconds": 105.428
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 106.629
+   },
+   {
+    "step": 24,
+    "type": "wait",
+    "name": "",
+    "seconds": 113.244
+   },
+   {
+    "step": 25,
+    "type": "luau",
+    "name": "",
+    "seconds": 114.449
+   },
+   {
+    "step": 26,
+    "type": "wait",
+    "name": "",
+    "seconds": 120.446
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.646
+   },
+   {
+    "step": 28,
+    "type": "luau",
+    "name": "",
+    "seconds": 125.094
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 130.629
+   },
+   {
+    "step": 30,
+    "type": "wait",
+    "name": "",
+    "seconds": 150.282
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 164.284
+   },
+   {
+    "step": 32,
+    "type": "wait",
+    "name": "",
+    "seconds": 165.794
+   },
+   {
+    "step": 33,
+    "type": "click_from_luau",
+    "name": "japan-dismiss-exact-companion-receipt",
+    "seconds": 167.803
+   },
+   {
+    "step": 34,
+    "type": "wait",
+    "name": "",
+    "seconds": 168.544
+   },
+   {
+    "step": 35,
+    "type": "click_from_luau",
+    "name": "japan-close-visible-captain-cabin",
+    "seconds": 169.758
+   },
+   {
+    "step": 36,
+    "type": "wait",
+    "name": "",
+    "seconds": 170.592
+   },
+   {
+    "step": 37,
+    "type": "luau",
+    "name": "japan-visual-unobstructed",
+    "seconds": 171.801
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "japan-captain-native-side",
+    "seconds": 174.642
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "japan-captain-native-side-end-verify-visible",
+    "seconds": 178.459
+   },
+   {
+    "step": 40,
+    "type": "capture",
+    "name": "japan-captain-native-side-end",
+    "seconds": 178.674
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "japan-captain-native-rear_turn",
+    "seconds": 180.544
+   },
+   {
+    "step": 42,
+    "type": "luau",
+    "name": "japan-captain-native-rear_turn-end-verify-visible",
+    "seconds": 184.391
+   },
+   {
+    "step": 43,
+    "type": "capture",
+    "name": "japan-captain-native-rear_turn-end",
+    "seconds": 184.491
+   },
+   {
+    "step": 44,
+    "type": "luau",
+    "name": "japan-resident-female-native-side",
+    "seconds": 186.754
+   },
+   {
+    "step": 45,
+    "type": "luau",
+    "name": "japan-resident-female-native-side-end-verify-visible",
+    "seconds": 192.775
+   },
+   {
+    "step": 46,
+    "type": "capture",
+    "name": "japan-resident-female-native-side-end",
+    "seconds": 193.141
+   },
+   {
+    "step": 47,
+    "type": "luau",
+    "name": "japan-resident-female-native-rear",
+    "seconds": 196.228
+   },
+   {
+    "step": 48,
+    "type": "luau",
+    "name": "japan-resident-female-native-rear-end-verify-visible",
+    "seconds": 201.277
+   },
+   {
+    "step": 49,
+    "type": "capture",
+    "name": "japan-resident-female-native-rear-end",
+    "seconds": 201.61
+   },
+   {
+    "step": 50,
+    "type": "luau",
+    "name": "japan-resident-male-native-side",
+    "seconds": 203.969
+   },
+   {
+    "step": 51,
+    "type": "luau",
+    "name": "japan-resident-male-native-side-end-verify-visible",
+    "seconds": 222.509
+   },
+   {
+    "step": 52,
+    "type": "capture",
+    "name": "japan-resident-male-native-side-end",
+    "seconds": 222.607
+   },
+   {
+    "step": 53,
+    "type": "luau",
+    "name": "japan-resident-male-native-rear",
+    "seconds": 224.853
+   },
+   {
+    "step": 54,
+    "type": "luau",
+    "name": "japan-resident-male-native-rear-end-verify-visible",
+    "seconds": 229.725
+   },
+   {
+    "step": 55,
+    "type": "capture",
+    "name": "japan-resident-male-native-rear-end",
+    "seconds": 229.807
+   },
+   {
+    "step": 56,
+    "type": "luau",
+    "name": "japan-native-motion-reset",
+    "seconds": 232.042
+   },
+   {
+    "step": 57,
+    "type": "luau",
+    "name": "",
+    "seconds": 232.223
+   },
+   {
+    "step": 58,
+    "type": "wait",
+    "name": "",
+    "seconds": 234.489
+   },
+   {
+    "step": 59,
+    "type": "luau",
+    "name": "",
+    "seconds": 235.691
+   },
+   {
+    "step": 60,
+    "type": "wait",
+    "name": "",
+    "seconds": 237.056
+   },
+   {
+    "step": 61,
+    "type": "luau",
+    "name": "",
+    "seconds": 238.27
+   },
+   {
+    "step": 62,
+    "type": "wait",
+    "name": "",
+    "seconds": 240.375
+   },
+   {
+    "step": 63,
+    "type": "luau",
+    "name": "",
+    "seconds": 241.587
+   },
+   {
+    "step": 64,
+    "type": "wait",
+    "name": "",
+    "seconds": 243.358
+   },
+   {
+    "step": 65,
+    "type": "luau",
+    "name": "",
+    "seconds": 244.572
+   },
+   {
+    "step": 66,
+    "type": "luau",
+    "name": "",
+    "seconds": 246.872
+   },
+   {
+    "step": 67,
+    "type": "wait",
+    "name": "",
+    "seconds": 272.038
+   },
+   {
+    "step": 68,
+    "type": "luau",
+    "name": "",
+    "seconds": 286.05
+   },
+   {
+    "step": 69,
+    "type": "wait",
+    "name": "",
+    "seconds": 308.105
+   },
+   {
+    "step": 70,
+    "type": "click_from_luau",
+    "name": "ottoman-dismiss-exact-companion-receipt",
+    "seconds": 310.119
+   },
+   {
+    "step": 71,
+    "type": "wait",
+    "name": "",
+    "seconds": 315.404
+   },
+   {
+    "step": 72,
+    "type": "click_from_luau",
+    "name": "ottoman-close-visible-captain-cabin",
+    "seconds": 316.617
+   },
+   {
+    "step": 73,
+    "type": "wait",
+    "name": "",
+    "seconds": 316.887
+   },
+   {
+    "step": 74,
+    "type": "luau",
+    "name": "ottoman-visual-unobstructed",
+    "seconds": 318.099
+   },
+   {
+    "step": 75,
+    "type": "luau",
+    "name": "ottoman-captain-native-side",
+    "seconds": 320.506
+   },
+   {
+    "step": 76,
+    "type": "luau",
+    "name": "ottoman-captain-native-side-end-verify-visible",
+    "seconds": 324.304
+   },
+   {
+    "step": 77,
+    "type": "capture",
+    "name": "ottoman-captain-native-side-end",
+    "seconds": 324.422
+   },
+   {
+    "step": 78,
+    "type": "luau",
+    "name": "ottoman-captain-native-rear_turn",
+    "seconds": 326.654
+   },
+   {
+    "step": 79,
+    "type": "luau",
+    "name": "ottoman-captain-native-rear_turn-end-verify-visible",
+    "seconds": 330.487
+   },
+   {
+    "step": 80,
+    "type": "capture",
+    "name": "ottoman-captain-native-rear_turn-end",
+    "seconds": 330.638
+   },
+   {
+    "step": 81,
+    "type": "luau",
+    "name": "ottoman-resident-female-native-side",
+    "seconds": 332.675
+   },
+   {
+    "step": 82,
+    "type": "luau",
+    "name": "ottoman-resident-female-native-side-end-verify-visible",
+    "seconds": 338.639
+   },
+   {
+    "step": 83,
+    "type": "capture",
+    "name": "ottoman-resident-female-native-side-end",
+    "seconds": 338.77
+   },
+   {
+    "step": 84,
+    "type": "luau",
+    "name": "ottoman-resident-female-native-rear",
+    "seconds": 340.86
+   },
+   {
+    "step": 85,
+    "type": "luau",
+    "name": "ottoman-resident-female-native-rear-end-verify-visible",
+    "seconds": 345.786
+   },
+   {
+    "step": 86,
+    "type": "capture",
+    "name": "ottoman-resident-female-native-rear-end",
+    "seconds": 345.886
+   },
+   {
+    "step": 87,
+    "type": "luau",
+    "name": "ottoman-resident-male-native-side",
+    "seconds": 347.272
+   },
+   {
+    "step": 88,
+    "type": "luau",
+    "name": "ottoman-resident-male-native-side-end-verify-visible",
+    "seconds": 353.069
+   },
+   {
+    "step": 89,
+    "type": "capture",
+    "name": "ottoman-resident-male-native-side-end",
+    "seconds": 353.17
+   },
+   {
+    "step": 90,
+    "type": "luau",
+    "name": "ottoman-resident-male-native-rear",
+    "seconds": 354.56
+   },
+   {
+    "step": 91,
+    "type": "luau",
+    "name": "ottoman-resident-male-native-rear-end-verify-visible",
+    "seconds": 359.519
+   },
+   {
+    "step": 92,
+    "type": "capture",
+    "name": "ottoman-resident-male-native-rear-end",
+    "seconds": 359.625
+   },
+   {
+    "step": 93,
+    "type": "luau",
+    "name": "ottoman-native-motion-reset",
+    "seconds": 361.275
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
