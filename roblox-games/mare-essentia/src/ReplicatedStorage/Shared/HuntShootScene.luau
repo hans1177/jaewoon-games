@@ -109,6 +109,69 @@ local function cachedAnimalGroundPose(an,orientation,clearance)
  return animalGroundPose(an.pos,orientation,an.restBox,an.restSize,clearance)
 end
 
+-- The exact registered domestic duck originals contain the same 18-joint rig but
+-- only Idle/Peck/Swim/Waddle, not Fly. This is a visual-only procedural fallback
+-- on the existing two wing bones, never a recovered/native animation claim.
+local function duckFlightFallback(model, key)
+	if key ~= "Animals/duck_v2" then return nil end
+	local sourceKey, sourceId = model:GetAttribute("MareNativeSourceAssetKey"), model:GetAttribute("MareNativeSourceAssetId")
+	if not ((sourceKey == "Animals/duck_v2" and sourceId == 90607300664661)
+		or (sourceKey == "Animals/duck_v2_r2" and sourceId == 72830014932031)) then return nil end
+	local left, right
+	for _, bone in model:GetDescendants() do
+		if bone:IsA("Bone") then
+			if bone.Name == "Wing_L" then if left then return nil end; left = bone
+			elseif bone.Name == "Wing_R" then if right then return nil end; right = bone end
+		end
+	end
+	if not (left and right and left.Parent == right.Parent and left.Parent:IsA("Bone")
+		and left.Parent.Name == "Breast") then return nil end
+	local leftCF, rightCF = left.WorldCFrame, right.WorldCFrame
+	local delta = rightCF.Position - leftCF.Position
+	local horizontal = Vector3.new(delta.X, 0, delta.Z)
+	local span = horizontal.Magnitude
+	if span < .01 or math.abs(delta.Y) > span*.10 then return nil end
+	local side, up = horizontal.Unit, Vector3.yAxis
+	local toBreast = left.Parent.WorldCFrame.Position - (leftCF.Position + rightCF.Position)*.5
+	local aft = toBreast - side*toBreast:Dot(side) - up*toBreast:Dot(up)
+	-- Measure the real mirrored source rig: wing roots 0.28 apart, breast 0.096
+	-- aft and 0.066 down. Ratios are independent of Studio import units/yaw.
+	if math.abs(toBreast:Dot(side)) > span*.10 or aft.Magnitude < span*.24 or aft.Magnitude > span*.45
+		or -toBreast.Y < span*.12 or -toBreast.Y > span*.35 then return nil end
+	aft = aft.Unit
+	local handedness = aft:Cross(side):Dot(up)
+	if math.abs(handedness) < .95 then return nil end
+	local mirror = if handedness > 0 then 1 else -1 -- preserve imported handedness without guessing axes
+	local leftBase, rightBase = left.Transform, right.Transform
+	local lRest, rRest = leftCF*leftBase, rightCF*rightBase
+	local lSpread, rSpread = lRest:VectorToObjectSpace(up), rRest:VectorToObjectSpace(up)
+	local lFlap, rFlap = lRest:VectorToObjectSpace(aft), rRest:VectorToObjectSpace(aft)
+	local active, phase, blend = false, 0, 0
+	local fallback = {}
+	function fallback.stop()
+		if not active then return end
+		if left.Parent then left.Transform = leftBase end
+		if right.Parent then right.Transform = rightBase end
+		if RunService:IsStudio() and model.Parent then model:SetAttribute("HuntDuckFlightPresentation", nil) end
+		active, phase, blend = false, 0, 0
+	end
+	function fallback.step(dt, rate)
+		if not left.Parent or not right.Parent then fallback.stop(); return end
+		if not active and RunService:IsStudio() then model:SetAttribute("HuntDuckFlightPresentation", "PROCEDURAL_SOURCE_BONES") end
+		active = true
+		dt = math.clamp(dt, 0, .05)
+		phase = (phase + dt*math.pi*2*3.5*math.clamp(rate or 1.2,.5,2)) % (math.pi*2)
+		blend = math.min(1, blend+dt*5)
+		local spread = math.rad(72)*blend
+		local flap = math.rad(5+45*math.sin(phase))*blend
+		-- Folded wing mesh points aft. Spread about body up before flapping about aft.
+		-- Convert each axis to its measured rest frame; no world-pivot motion or RNG.
+		left.Transform = leftBase*CFrame.fromAxisAngle(lFlap,-flap*mirror)*CFrame.fromAxisAngle(lSpread,-spread*mirror)
+		right.Transform = rightBase*CFrame.fromAxisAngle(rFlap,flap*mirror)*CFrame.fromAxisAngle(rSpread,spread*mirror)
+	end
+	return fallback
+end
+
 function M.run(opts)
 	local Sfx = opts.Sfx
 	local Species = opts.species
@@ -490,8 +553,9 @@ function M.run(opts)
 			local pos = Vector3.new(math.sin(a) * r, 0, -math.cos(a) * r)
 			local m = animalModel(world, sp)
 			local okAnim, anim = pcall(AnimalAnimator.attach, m, string.match(sp.key, "/(.+)$"))
+			local okDuck, duckFlight = pcall(duckFlightFallback, m, sp.key)
 			local isBird = BIRD_KEYS[sp.key] == true
-			table.insert(animals, { i = i, id = id, sp = sp, model = m, anim = if okAnim then anim else nil, bird = isBird, pos = pos, yaw = rng:NextNumber(0, math.pi * 2),
+			table.insert(animals, { i = i, id = id, sp = sp, model = m, anim = if okAnim then anim else nil, duckFlight = if okDuck then duckFlight else nil, bird = isBird, pos = pos, yaw = rng:NextNumber(0, math.pi * 2),
 				hp = sp.hp, state = "graze", t = rng:NextNumber(0, 3), dead = false, cool = 0,
 				calm = if first then 8 else 0 })
 		end
@@ -500,6 +564,7 @@ function M.run(opts)
 	-- [보행 2026-12-24 오너 "동물이 스케이트 탄다"] 정지 메시 짐승도 걸음·뜀 리듬으로 몸을 흔든다.
 	-- gait: nil=정지, "walk"=걷기(좌우 흔들·끄덕), "run"=뜀(앞뒤 출렁·튀어오름), "eat"=고개 숙여 풀 뜯기.
 	local function place(an, bob, gait, dt)
+		if an.duckFlight then an.duckFlight.stop() end
 		local h = an.sp.h
 		-- 뼈대 있는 동물은 원본 걸음/뜀/풀뜯기 동작을 재생하고 몸 흔들기 연출은 끈다.
 		-- [수석코치 #8013379700] 동작 재생이 실제 성공할 때만 몸 흔들기 억제(없는 동작·뼈 불일치면 기존 리듬 유지).
@@ -858,6 +923,7 @@ function M.run(opts)
 	local function finish(reason)
 		if finished then return end
 		finished = true
+		for _, an in animals do if an.duckFlight then an.duckFlight.stop() end end
 		for _, c in conns do c:Disconnect() end
 		say(reason or "사냥 끝")
 		-- [정산 카드] 잡은 수·급소·짐승 이름(표시만, 실제 보상은 서버 정산)
@@ -987,6 +1053,7 @@ function M.run(opts)
 		if Sfx then Sfx.play("sfx_hit", 0.6) end
 		if target.hp <= 0 then
 			target.dead = true
+			if target.duckFlight then target.duckFlight.stop() end
 			table.insert(kills, { i = target.i, head = head })
 			local loot = {}
 			for g, n in target.sp.loot do table.insert(loot, (if g == "fur" then "털" else "가죽") .. " " .. (n + (if head then 1 else 0))) end
@@ -1156,11 +1223,21 @@ function M.run(opts)
 					an.alt = math.min((an.alt or 0) + dt * (if (an.alt or 0) < 6 then climb else climb * 0.4), 22 + (an.sp.h or 1) * 2)
 					an.pos += (away * an.sp.speed * 0.9 + Vector3.new(math.sin(swayT * 3 + an.i) * 2, 0, 0)) * dt
 					an.yaw = math.atan2(-away.X, -away.Z)
-					if an.anim then an.anim.play("fly", an.sp.flap or 1.2) an.anim.step(dt) end
+					local nativeFly = an.anim and an.anim.play("fly", an.sp.flap or 1.2)
+					if nativeFly then
+						if an.duckFlight then an.duckFlight.stop() end
+						an.anim.step(dt)
+					elseif an.duckFlight then
+						an.duckFlight.step(dt, an.sp.flap or 1.2)
+					end
 					local orientation=CFrame.Angles(0,an.yaw,0)*CFrame.Angles(-.25,0,math.sin(swayT*2)*.2)
 					local clearance=math.max(0,an.alt+math.sin(swayT*14)*.15)
 					pcall(function() an.model:PivotTo(cachedAnimalGroundPose(an,orientation,clearance)) end)
-					if (an.pos - camPos).Magnitude > 220 then an.dead = true; pcall(function() an.model:Destroy() end) end
+					if (an.pos - camPos).Magnitude > 220 then
+						an.dead = true
+						if an.duckFlight then an.duckFlight.stop() end
+						pcall(function() an.model:Destroy() end)
+					end
 				elseif an.state == "flee" then
 					local away = Vector3.new(-to.X, 0, -to.Z).Unit
 					an.pos += away * an.sp.speed * dt
