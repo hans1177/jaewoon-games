@@ -1,21 +1,21 @@
 {
-  "runId": "51548321061",
+  "runId": "51551997501",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "06a2dbaba66a0c1241a1dac429f9ad61843fea0c",
-  "result": "FAIL",
+  "sourceRevision": "4f58b4bc54acd283a69e9e5abd4834c88caf8311",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51548321061",
+    "name": "studio-frames-51551997501",
     "retentionDays": 1,
-    "runId": "51548321061"
+    "runId": "51551997501"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainShaAtArchive": "3239b4f3d8c6096a1786408857b5f0212b4a2da7",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
     "plannedSteps": 94,
     "completedSteps": 94,
@@ -32,17 +32,11 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassethash://31f6dfaec8ae38ad787d068a7d256d05 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://bda131c041065caeab87011d812b3853 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://526f2a49718e4eb780003399533aec12 failed due to: Game server must be running in a universe with a valid place. Place un"
-      }
-    ],
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "06a2dbaba66a0c1241a1dac429f9ad61843fea0c",
+    "sourceRevision": "4f58b4bc54acd283a69e9e5abd4834c88caf8311",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -1094,135 +1088,219 @@
   "screenshotComparison": [
     {
       "name": "japan-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
-      "sha256": "330edb67444c11fd2b6b9b9cdad0f1adcab29e677d54445b58e6a7a809982bac",
-      "comparison": "NO_BASELINE",
+      "sha256": "5dfd49ba5e37eabfa10b0b79a4b89ad984035fd85dbf8eac72d861d734e4f84c",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "japan-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
+        "sha256": "330edb67444c11fd2b6b9b9cdad0f1adcab29e677d54445b58e6a7a809982bac",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "japan-captain-native-side-end-review-status-in-previous-step-0.jpg",
-      "sha256": "99056f30c85f0379e38d80ce9daa406a17f5c8b0aa4dcfcf3fab33194e0e2aff",
-      "comparison": "NO_BASELINE",
+      "sha256": "0d46a4e71ce91b5982ef83417b9a7b9c3db1e85c8d1172e907d0dd92fcfb524b",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "japan-captain-native-side-end-review-status-in-previous-step-0.jpg",
+        "sha256": "99056f30c85f0379e38d80ce9daa406a17f5c8b0aa4dcfcf3fab33194e0e2aff",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "japan-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
-      "sha256": "d64634915ddd1135404a31fa39b628b13851e720a1d973d9710c441efaa5fdbf",
-      "comparison": "NO_BASELINE",
+      "sha256": "c8a229f007dca6f1d9c23774eaa27b9cfa4d790026207f10833c6e0bf556569a",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "japan-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
+        "sha256": "d64634915ddd1135404a31fa39b628b13851e720a1d973d9710c441efaa5fdbf",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "japan-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
-      "sha256": "c632a836495b8a4b0d6540ad8e3add70205d5d275914f8cf2a97dd5b2a203472",
-      "comparison": "NO_BASELINE",
+      "sha256": "90ec011af18b45ee5fabeb13db6cffb8a96a1fa850a6b8a57c67c611f57c5491",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "japan-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
+        "sha256": "c632a836495b8a4b0d6540ad8e3add70205d5d275914f8cf2a97dd5b2a203472",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "japan-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
-      "sha256": "210da32ba43e7c10055f63d58a3a88502cbc7ab6886dd7561d306c220a1cba6d",
-      "comparison": "NO_BASELINE",
+      "sha256": "35c3cb56fbdf4ed713d8467b3bb04011426b1220a54a2aaa1c8da34e1abe3ba2",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "japan-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
+        "sha256": "210da32ba43e7c10055f63d58a3a88502cbc7ab6886dd7561d306c220a1cba6d",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "japan-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
-      "sha256": "3ff635bf1104482ef0d6303cbc673b684687832ab6b7242c692f88e2aba0f84b",
-      "comparison": "NO_BASELINE",
+      "sha256": "d1efce7885b0e89afb86e8b3d86a30da5bdb3195877a3b96bec55e4f3c6bedda",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "japan-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
+        "sha256": "3ff635bf1104482ef0d6303cbc673b684687832ab6b7242c692f88e2aba0f84b",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "ottoman-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
-      "sha256": "5d53fc7dce15aacb718c5583a76353dc8dd0fddc44e774ecac86786448726ee3",
-      "comparison": "NO_BASELINE",
+      "sha256": "ed6dc69948e72b9a414a888f5cd05c89fb296c35f45280e9b0d4fd1044750e29",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "ottoman-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
+        "sha256": "5d53fc7dce15aacb718c5583a76353dc8dd0fddc44e774ecac86786448726ee3",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "ottoman-captain-native-side-end-review-status-in-previous-step-0.jpg",
-      "sha256": "7636496adaddf9c8f7744db61e093da38ffcb4d18a58ac5a7b29869f028a3fa3",
-      "comparison": "NO_BASELINE",
+      "sha256": "868deb0301a56ec4ff9ec53377406438ef4778d5bcb82e97e7a4f34921ee8996",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "ottoman-captain-native-side-end-review-status-in-previous-step-0.jpg",
+        "sha256": "7636496adaddf9c8f7744db61e093da38ffcb4d18a58ac5a7b29869f028a3fa3",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "ottoman-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
-      "sha256": "e0e7297efa72f239e564328c13480dad793cd5701e78ec7a705d1da3a5b4d1bb",
-      "comparison": "NO_BASELINE",
+      "sha256": "fc72c436dd6bd54a6afbfaaadb5a47674591a64a7a20dc9de7a2b9b5115b24e8",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "ottoman-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
+        "sha256": "e0e7297efa72f239e564328c13480dad793cd5701e78ec7a705d1da3a5b4d1bb",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "ottoman-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
-      "sha256": "6a408f7396f1b4b180b769bc716e4ed9ad0f41f74abc37f26628b862722d9cbb",
-      "comparison": "NO_BASELINE",
+      "sha256": "f6ee1fc2802a4d36b0650fa592641c618fbc0de4802a8c7ee4f31c5b2253ec3c",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "ottoman-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
+        "sha256": "6a408f7396f1b4b180b769bc716e4ed9ad0f41f74abc37f26628b862722d9cbb",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "ottoman-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
-      "sha256": "1df1a80e266111eb9379ad9b38b40dd682c478d82ec05264a5453ac7395a945c",
-      "comparison": "NO_BASELINE",
+      "sha256": "cf0564af66e6a224152ec9fa76c373b35e4a0d54dc570d1b67057fe66ef7e847",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "ottoman-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
+        "sha256": "1df1a80e266111eb9379ad9b38b40dd682c478d82ec05264a5453ac7395a945c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     },
     {
       "name": "ottoman-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
-      "sha256": "32b93abbde09cf9cf2600501209838538322af3de1312fb40f7f612eddd3c7a9",
-      "comparison": "NO_BASELINE",
+      "sha256": "76bac5b0f85808a2bb0461764c8e42088ec1bde5adc3f2404314b378fc63e0e2",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51548321061",
+        "name": "ottoman-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
+        "sha256": "32b93abbde09cf9cf2600501209838538322af3de1312fb40f7f612eddd3c7a9",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548321061"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51551997501"
     }
   ],
   "screenshotFrameAudit": {
@@ -1234,84 +1312,84 @@
     "images": [
       {
         "name": "japan-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
-        "bytes": 442491,
+        "bytes": 350941,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "japan-captain-native-side-end-review-status-in-previous-step-0.jpg",
-        "bytes": 390162,
+        "bytes": 364004,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "japan-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
-        "bytes": 351260,
+        "bytes": 339724,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "japan-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
-        "bytes": 376272,
+        "bytes": 372761,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "japan-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
-        "bytes": 342514,
+        "bytes": 352754,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "japan-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
-        "bytes": 326207,
+        "bytes": 312631,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "ottoman-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
-        "bytes": 253143,
+        "bytes": 246555,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "ottoman-captain-native-side-end-review-status-in-previous-step-0.jpg",
-        "bytes": 272476,
+        "bytes": 310309,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "ottoman-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
-        "bytes": 324307,
+        "bytes": 263566,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "ottoman-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
-        "bytes": 310212,
+        "bytes": 253703,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "ottoman-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
-        "bytes": 272412,
+        "bytes": 279716,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "ottoman-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
-        "bytes": 251808,
+        "bytes": 266754,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -1320,5 +1398,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51543980406"
+  "previousRunId": "51548321061"
 }

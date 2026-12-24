@@ -1,5 +1,5 @@
 {
- "sourceRevision": "06a2dbaba66a0c1241a1dac429f9ad61843fea0c",
+ "sourceRevision": "4f58b4bc54acd283a69e9e5abd4834c88caf8311",
  "log": [
   {
    "step": 1,
@@ -199,12 +199,12 @@
   {
    "step": 38,
    "ctx": "Client",
-   "out": "QA_MOTION_CAPTAIN side controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=21.80 maxSpeed=22.11 yawChange=33.1 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507765644:climbanim climbanim,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=507767968:fallanim fallanim,http://www.roblox.com/asset/?id=913376220:runanim runanim,http://www.roblox.com/asset/?id=91340284 cameraClearFrames=19 cameraBlockedFrames=16\ntext"
+   "out": "QA_MOTION_CAPTAIN side controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=21.58 maxSpeed=18.88 yawChange=53.2 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507765644:climbanim climbanim,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=507767968:fallanim fallanim,http://www.roblox.com/asset/?id=913376220:runanim runanim,http://www.roblox.com/asset/?id=91340284 cameraClearFrames=32 cameraBlockedFrames=9\ntext"
   },
   {
    "step": 39,
    "ctx": "Client",
-   "out": "QA_MOTION_CAPTURE_NOT_OBSERVED:clear_1 clearFrames=24 blockedFrames=61\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=14.31 camera=clear_1 rise=0.16 same_subject=unless1987 clearFrames=35 blockedFrames=9\ntext"
   },
   {
    "step": 40,
@@ -214,12 +214,12 @@
   {
    "step": 41,
    "ctx": "Client",
-   "out": "QA_MOTION_CAPTAIN rear_turn controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=19.87 maxSpeed=19.60 yawChange=90.0 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=507766666:animation2 animation2,http://www.roblox.com/asset/?id=913376220:runanim runanim cameraClearFrames=31 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_CAPTAIN rear_turn controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=19.47 maxSpeed=19.33 yawChange=90.0 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim cameraClearFrames=59 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 42,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=unless1987 clearFrames=33 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=14.56 camera=clear_5 rise=0.16 same_subject=unless1987 clearFrames=64 blockedFrames=0\ntext"
   },
   {
    "step": 43,
@@ -229,12 +229,12 @@
   {
    "step": 44,
    "ctx": "Client",
-   "out": "QA_MOTION_RESIDENT female side age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=13.6 active=10 activeNear=10 activeFar=0 stage=CULLED_NEAR_PRIORITY source=nil id=nil} nativeAfter={rank=1 dist=11.7 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_edo_f id=74431032609272} shelf={captain_source_edo_f:74431032609272:Model:11/11:true} activities= moving=true distance=11.53 maxSpeed=4.63 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=80 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_RESIDENT female side age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=13.4 active=10 activeNear=8 activeFar=2 stage=nil source=nil id=nil} nativeAfter={rank=1 dist=11.6 active=10 activeNear=9 activeFar=1 stage=READY source=captain_source_edo_f id=74431032609272} shelf={captain_source_edo_f:74431032609272:Model:11/11:true} activities= moving=true distance=13.51 maxSpeed=10.12 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=50 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 45,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=Villager clearFrames=84 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=14.91 camera=clear_1 rise=0.16 same_subject=Villager clearFrames=54 blockedFrames=0\ntext"
   },
   {
    "step": 46,
@@ -244,12 +244,12 @@
   {
    "step": 47,
    "ctx": "Client",
-   "out": "QA_MOTION_RESIDENT female rear age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=2 dist=11.3 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_edo_f id=74431032609272} nativeAfter={rank=1 dist=11.6 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_edo_f id=74431032609272} shelf={captain_source_edo_f:74431032609272:Model:11/11:true} activities= moving=true distance=14.28 maxSpeed=7.88 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=106 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_RESIDENT female rear age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=11.0 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_edo_f id=74431032609272} nativeAfter={rank=1 dist=11.2 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_edo_f id=74431032609272} shelf={captain_source_edo_f:74431032609272:Model:11/11:true} activities= moving=true distance=14.42 maxSpeed=9.73 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=64 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 48,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=Villager clearFrames=110 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=15.21 camera=clear_1 rise=0.16 same_subject=Villager clearFrames=66 blockedFrames=0\ntext"
   },
   {
    "step": 49,
@@ -259,12 +259,12 @@
   {
    "step": 50,
    "ctx": "Client",
-   "out": "QA_MOTION_RESIDENT male side age=nil ageFallback=true role=nil nativeGarment=true nativeBefore={rank=2 dist=13.3 active=10 activeNear=2 activeFar=8 stage=nil source=nil id=nil} nativeAfter={rank=3 dist=11.9 active=10 activeNear=7 activeFar=3 stage=READY source=captain_source_edo_m id=122527791720580} shelf={captain_source_edo_m:122527791720580:Model:10/10:true} activities= moving=true distance=4.83 maxSpeed=6.34 yawChange=161.0 turnObserved=true runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=51 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_RESIDENT male side age=nil ageFallback=true role=nil nativeGarment=true nativeBefore={rank=2 dist=13.3 active=10 activeNear=10 activeFar=0 stage=nil source=nil id=nil} nativeAfter={rank=1 dist=11.4 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_edo_m id=122527791720580} shelf={captain_source_edo_m:122527791720580:Model:10/10:true} activities= moving=true distance=9.34 maxSpeed=9.94 yawChange=150.3 turnObserved=true runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=68 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 51,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=Villager clearFrames=53 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=16.02 camera=clear_9 rise=0.16 same_subject=Villager clearFrames=72 blockedFrames=0\ntext"
   },
   {
    "step": 52,
@@ -274,12 +274,12 @@
   {
    "step": 53,
    "ctx": "Client",
-   "out": "QA_MOTION_RESIDENT male rear age=nil ageFallback=true role=nil nativeGarment=true nativeBefore={rank=2 dist=12.2 active=10 activeNear=9 activeFar=1 stage=READY source=captain_source_edo_m id=122527791720580} nativeAfter={rank=1 dist=12.0 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_edo_m id=122527791720580} shelf={captain_source_edo_m:122527791720580:Model:10/10:true} activities= moving=true distance=12.74 maxSpeed=5.73 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation,rbxassetid://108152107875212:animation animation cameraClearFrames=51 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_RESIDENT male rear age=nil ageFallback=true role=nil nativeGarment=true nativeBefore={rank=1 dist=12.2 active=9 activeNear=9 activeFar=0 stage=READY source=captain_source_edo_m id=122527791720580} nativeAfter={rank=1 dist=12.0 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_edo_m id=122527791720580} shelf={captain_source_edo_m:122527791720580:Model:10/10:true} activities= moving=true distance=15.05 maxSpeed=6.94 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation,rbxassetid://108152107875212:animation animation cameraClearFrames=43 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 54,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=Villager clearFrames=54 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=16.31 camera=clear_1 rise=0.16 same_subject=Villager clearFrames=47 blockedFrames=0\ntext"
   },
   {
    "step": 55,
@@ -324,7 +324,7 @@
   {
    "step": 68,
    "ctx": "Client",
-   "out": "WALK_VISUAL_RECOVERY native_failed=WalkView true overview=false camera=Enum.CameraType.Scriptable\ntext"
+   "out": "WALK_NATIVE WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
   },
   {
    "step": 70,
@@ -346,12 +346,12 @@
   {
    "step": 75,
    "ctx": "Client",
-   "out": "QA_MOTION_CAPTAIN side controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=20.20 maxSpeed=21.24 yawChange=2.1 turnObserved=false runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim,http://www.roblox.com/asset/?id=913402848:walkanim walkanim cameraClearFrames=47 cameraBlockedFrames=4\ntext"
+   "out": "QA_MOTION_CAPTAIN side controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=20.00 maxSpeed=17.02 yawChange=0.0 turnObserved=false runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim cameraClearFrames=32 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 76,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=unless1987 clearFrames=61 blockedFrames=14\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=19.22 camera=clear_1 rise=0.16 same_subject=unless1987 clearFrames=36 blockedFrames=0\ntext"
   },
   {
    "step": 77,
@@ -361,12 +361,12 @@
   {
    "step": 78,
    "ctx": "Client",
-   "out": "QA_MOTION_CAPTAIN rear_turn controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=19.20 maxSpeed=22.80 yawChange=90.0 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim cameraClearFrames=67 cameraBlockedFrames=1\ntext"
+   "out": "QA_MOTION_CAPTAIN rear_turn controlSuspended=true unchangedWalkSpeed=true actualWalkSpeed=16 moving=true distance=19.55 maxSpeed=15.40 yawChange=90.7 turnObserved=true runTrackObserved=true tracked=http://www.roblox.com/asset/?id=14366558676:animation1 animation1,http://www.roblox.com/asset/?id=507766388:animation1 animation1,http://www.roblox.com/asset/?id=913376220:runanim runanim,http://www.roblox.com/asset/?id=913402848:walkanim walkanim cameraClearFrames=14 cameraBlockedFrames=6\ntext"
   },
   {
    "step": 79,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=unless1987 clearFrames=71 blockedFrames=1\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=19.52 camera=clear_5 rise=0.16 same_subject=unless1987 clearFrames=15 blockedFrames=6\ntext"
   },
   {
    "step": 80,
@@ -376,12 +376,12 @@
   {
    "step": 81,
    "ctx": "Client",
-   "out": "QA_MOTION_RESIDENT female side age=child ageFallback=true role=nil nativeGarment=true nativeBefore={rank=1 dist=8.4 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} nativeAfter={rank=1 dist=8.5 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} shelf={captain_source_ottoman_skin3_f:78171995593794:Model:10/10:true,captain_source_ottoman_skin2_f:77950170183965:Model:10/10:true,captain_source_ottoman_skin_f:124531499469979:Model:9/9:true} activities= moving=true distance=8.96 maxSpeed=5.06 yawChange=59.7 turnObserved=true runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=111 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_RESIDENT female side age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=2 dist=14.5 active=10 activeNear=10 activeFar=0 stage=CULLED_NEAR_PRIORITY source=nil id=nil} nativeAfter={rank=3 dist=12.7 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} shelf={captain_source_ottoman_skin3_f:78171995593794:Model:10/10:true,captain_source_ottoman_skin2_f:77950170183965:Model:10/10:true,captain_source_ottoman_skin_f:124531499469979:Model:9/9:true} activities= moving=true distance=10.67 maxSpeed=4.74 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=35 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 82,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=Villager clearFrames=114 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=20.10 camera=clear_1 rise=0.16 same_subject=Villager clearFrames=40 blockedFrames=0\ntext"
   },
   {
    "step": 83,
@@ -391,12 +391,12 @@
   {
    "step": 84,
    "ctx": "Client",
-   "out": "QA_MOTION_RESIDENT female rear age=child ageFallback=true role=nil nativeGarment=true nativeBefore={rank=1 dist=8.1 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} nativeAfter={rank=2 dist=8.2 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} shelf={captain_source_ottoman_skin3_f:78171995593794:Model:10/10:true,captain_source_ottoman_skin2_f:77950170183965:Model:10/10:true,captain_source_ottoman_skin_f:124531499469979:Model:9/9:true} activities= moving=true distance=9.12 maxSpeed=5.19 yawChange=60.8 turnObserved=true runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=99 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_RESIDENT female rear age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=15.1 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} nativeAfter={rank=1 dist=14.2 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_f id=78171995593794} shelf={captain_source_ottoman_skin3_f:78171995593794:Model:10/10:true,captain_source_ottoman_skin2_f:77950170183965:Model:10/10:true,captain_source_ottoman_skin_f:124531499469979:Model:9/9:true} activities= moving=false distance=0.90 maxSpeed=1.57 yawChange=180.0 turnObserved=true runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=7 cameraBlockedFrames=22\ntext"
   },
   {
    "step": 85,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=Villager clearFrames=103 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=20.47 camera=clear_1 rise=0.16 same_subject=Villager clearFrames=13 blockedFrames=22\ntext"
   },
   {
    "step": 86,
@@ -406,12 +406,12 @@
   {
    "step": 87,
    "ctx": "Client",
-   "out": "QA_MOTION_RESIDENT male side age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=3 dist=11.4 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} nativeAfter={rank=3 dist=9.2 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} shelf={captain_source_ottoman_skin3_m:114464367942426:Model:13/13:true,captain_source_ottoman_skin2_m:118166465251657:Model:13/13:true,captain_source_ottoman_skin_m:111654943494095:Model:12/12:true} activities= moving=true distance=6.12 maxSpeed=4.95 yawChange=0.0 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=111 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_RESIDENT male side age=adult ageFallback=false role=priest nativeGarment=true nativeBefore={rank=1 dist=11.2 active=10 activeNear=8 activeFar=2 stage=CULLED_NEAR_PRIORITY source=nil id=nil} nativeAfter={rank=1 dist=11.5 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} shelf={captain_source_ottoman_skin3_m:114464367942426:Model:13/13:true,captain_source_ottoman_skin2_m:118166465251657:Model:13/13:true,captain_source_ottoman_skin_m:111654943494095:Model:12/12:true} activities=walk moving=true distance=17.07 maxSpeed=7.00 yawChange=1.2 turnObserved=false runTrackObserved=false tracked=http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=55 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 88,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=Villager clearFrames=112 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=20.82 camera=clear_1 rise=0.16 same_subject=Villager clearFrames=58 blockedFrames=0\ntext"
   },
   {
    "step": 89,
@@ -421,12 +421,12 @@
   {
    "step": 90,
    "ctx": "Client",
-   "out": "QA_MOTION_RESIDENT male rear age=adult ageFallback=false role=nil nativeGarment=true nativeBefore={rank=1 dist=11.1 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} nativeAfter={rank=1 dist=11.1 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} shelf={captain_source_ottoman_skin3_m:114464367942426:Model:13/13:true,captain_source_ottoman_skin2_m:118166465251657:Model:13/13:true,captain_source_ottoman_skin_m:111654943494095:Model:12/12:true} activities= moving=false distance=0.21 maxSpeed=0.43 yawChange=180.0 turnObserved=true runTrackObserved=false tracked=http://www.roblox.com/asset/?id=507766388:animation animation,http://www.roblox.com/asset/?id=913402848:animation animation cameraClearFrames=95 cameraBlockedFrames=0\ntext"
+   "out": "QA_MOTION_RESIDENT male rear age=adult ageFallback=false role=priest nativeGarment=true nativeBefore={rank=1 dist=11.4 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} nativeAfter={rank=1 dist=11.4 active=10 activeNear=10 activeFar=0 stage=READY source=captain_source_ottoman_skin3_m id=114464367942426} shelf={captain_source_ottoman_skin3_m:114464367942426:Model:13/13:true,captain_source_ottoman_skin2_m:118166465251657:Model:13/13:true,captain_source_ottoman_skin_m:111654943494095:Model:12/12:true} activities=carve moving=false distance=0.00 maxSpeed=0.01 yawChange=0.0 turnObserved=false runTrackObserved=false tracked= cameraClearFrames=58 cameraBlockedFrames=0\ntext"
   },
   {
    "step": 91,
    "ctx": "Client",
-   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED same_subject=Villager clearFrames=96 blockedFrames=0\ntext"
+   "out": "QA_MOTION_VISUAL_UNOBSTRUCTED clock=21.14 camera=clear_1 rise=0.16 same_subject=Villager clearFrames=62 blockedFrames=0\ntext"
   },
   {
    "step": 92,
@@ -445,47 +445,47 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35025
+   "elapsedMs": 35008
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 104
+   "elapsedMs": 121
   },
   {
    "step": 2,
    "type": "click_from_luau",
-   "elapsedMs": 62
+   "elapsedMs": 102
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 607
+   "elapsedMs": 615
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 102
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 89
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 668
+   "elapsedMs": 662
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 401
+   "elapsedMs": 415
   },
   {
    "step": 8,
    "type": "click_from_luau",
-   "elapsedMs": 647
+   "elapsedMs": 657
   },
   {
    "step": 9,
@@ -495,435 +495,429 @@
   {
    "step": 10,
    "type": "click_from_luau",
-   "elapsedMs": 652
+   "elapsedMs": 890
   },
   {
    "step": 11,
    "type": "wait",
-   "elapsedMs": 405
+   "elapsedMs": 409
   },
   {
    "step": 12,
    "type": "click_from_luau",
-   "elapsedMs": 379
+   "elapsedMs": 341
   },
   {
    "step": 13,
    "type": "luau",
-   "elapsedMs": 5700
+   "elapsedMs": 5668
   },
   {
    "step": 14,
    "type": "wait",
-   "elapsedMs": 30003
+   "elapsedMs": 30012
   },
   {
    "step": 15,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 86
   },
   {
    "step": 16,
    "type": "wait",
-   "elapsedMs": 5508
+   "elapsedMs": 5509
   },
   {
    "step": 17,
    "type": "luau",
-   "elapsedMs": 2892
+   "elapsedMs": 7940
   },
   {
    "step": 18,
    "type": "wait",
-   "elapsedMs": 1201
+   "elapsedMs": 1204
   },
   {
    "step": 19,
    "type": "luau",
-   "elapsedMs": 1266
+   "elapsedMs": 3799
   },
   {
    "step": 20,
    "type": "wait",
-   "elapsedMs": 1213
+   "elapsedMs": 1204
   },
   {
    "step": 21,
    "type": "luau",
-   "elapsedMs": 1118
+   "elapsedMs": 1026
   },
   {
    "step": 22,
    "type": "wait",
-   "elapsedMs": 1212
+   "elapsedMs": 1211
   },
   {
    "step": 23,
    "type": "luau",
-   "elapsedMs": 1456
+   "elapsedMs": 1155
   },
   {
    "step": 24,
    "type": "wait",
-   "elapsedMs": 1204
+   "elapsedMs": 1217
   },
   {
    "step": 25,
    "type": "luau",
-   "elapsedMs": 1579
+   "elapsedMs": 1234
   },
   {
    "step": 26,
    "type": "wait",
-   "elapsedMs": 1215
+   "elapsedMs": 1205
   },
   {
    "step": 27,
    "type": "luau",
-   "elapsedMs": 1937
+   "elapsedMs": 2080
   },
   {
    "step": 28,
    "type": "luau",
-   "elapsedMs": 3031
+   "elapsedMs": 2917
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 13219
+   "elapsedMs": 12816
   },
   {
    "step": 30,
    "type": "wait",
-   "elapsedMs": 14002
+   "elapsedMs": 14015
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 1580
+   "elapsedMs": 2037
   },
   {
    "step": 32,
    "type": "wait",
-   "elapsedMs": 2015
+   "elapsedMs": 2002
   },
   {
    "step": 33,
    "type": "click_from_luau",
-   "elapsedMs": 816
+   "elapsedMs": 811
   },
   {
    "step": 34,
    "type": "wait",
-   "elapsedMs": 1206
+   "elapsedMs": 1210
   },
   {
    "step": 35,
    "type": "click_from_luau",
-   "elapsedMs": 778
+   "elapsedMs": 855
   },
   {
    "step": 36,
    "type": "wait",
-   "elapsedMs": 1211
+   "elapsedMs": 1208
   },
   {
    "step": 37,
    "type": "luau",
-   "elapsedMs": 2339
+   "elapsedMs": 2326
   },
   {
    "step": 38,
    "type": "luau",
-   "elapsedMs": 4167
+   "elapsedMs": 4150
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 6365
+   "elapsedMs": 285
   },
   {
    "step": 40,
    "type": "capture",
-   "elapsedMs": 1645
+   "elapsedMs": 1822
   },
   {
    "step": 41,
    "type": "luau",
-   "elapsedMs": 3958
+   "elapsedMs": 4059
   },
   {
    "step": 42,
    "type": "luau",
-   "elapsedMs": 380
+   "elapsedMs": 317
   },
   {
    "step": 43,
    "type": "capture",
-   "elapsedMs": 2378
+   "elapsedMs": 1977
   },
   {
    "step": 44,
    "type": "luau",
-   "elapsedMs": 6072
+   "elapsedMs": 6190
   },
   {
    "step": 45,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 500
   },
   {
    "step": 46,
    "type": "capture",
-   "elapsedMs": 1737
+   "elapsedMs": 2105
   },
   {
    "step": 47,
    "type": "luau",
-   "elapsedMs": 4946
+   "elapsedMs": 5244
   },
   {
    "step": 48,
    "type": "luau",
-   "elapsedMs": 135
+   "elapsedMs": 151
   },
   {
    "step": 49,
    "type": "capture",
-   "elapsedMs": 1317
+   "elapsedMs": 1725
   },
   {
    "step": 50,
    "type": "luau",
-   "elapsedMs": 18067
+   "elapsedMs": 18342
   },
   {
    "step": 51,
    "type": "luau",
-   "elapsedMs": 148
+   "elapsedMs": 248
   },
   {
    "step": 52,
    "type": "capture",
-   "elapsedMs": 2082
+   "elapsedMs": 1700
   },
   {
    "step": 53,
    "type": "luau",
-   "elapsedMs": 5041
+   "elapsedMs": 5399
   },
   {
    "step": 54,
    "type": "luau",
-   "elapsedMs": 111
+   "elapsedMs": 167
   },
   {
    "step": 55,
    "type": "capture",
-   "elapsedMs": 2196
+   "elapsedMs": 1809
   },
   {
    "step": 56,
    "type": "luau",
-   "elapsedMs": 204
+   "elapsedMs": 174
   },
   {
    "step": 57,
    "type": "luau",
-   "elapsedMs": 1849
+   "elapsedMs": 1650
   },
   {
    "step": 58,
    "type": "wait",
-   "elapsedMs": 1214
+   "elapsedMs": 1206
   },
   {
    "step": 59,
    "type": "luau",
-   "elapsedMs": 1520
+   "elapsedMs": 1261
   },
   {
    "step": 60,
    "type": "wait",
-   "elapsedMs": 1201
+   "elapsedMs": 1211
   },
   {
    "step": 61,
    "type": "luau",
-   "elapsedMs": 1670
+   "elapsedMs": 1289
   },
   {
    "step": 62,
    "type": "wait",
-   "elapsedMs": 1201
+   "elapsedMs": 1203
   },
   {
    "step": 63,
    "type": "luau",
-   "elapsedMs": 2011
+   "elapsedMs": 1431
   },
   {
    "step": 64,
    "type": "wait",
-   "elapsedMs": 1212
+   "elapsedMs": 1215
   },
   {
    "step": 65,
    "type": "luau",
-   "elapsedMs": 1587
+   "elapsedMs": 1067
   },
   {
    "step": 66,
    "type": "luau",
-   "elapsedMs": 20150
+   "elapsedMs": 26437
   },
   {
    "step": 67,
    "type": "wait",
-   "elapsedMs": 14000
+   "elapsedMs": 14009
   },
   {
    "step": 68,
    "type": "luau",
-   "elapsedMs": 22848
+   "elapsedMs": 2221
   },
   {
    "step": 69,
    "type": "wait",
-   "elapsedMs": 2018
+   "elapsedMs": 2014
   },
   {
    "step": 70,
    "type": "click_from_luau",
-   "elapsedMs": 5133
+   "elapsedMs": 5302
   },
   {
    "step": 71,
    "type": "wait",
-   "elapsedMs": 1205
+   "elapsedMs": 1207
   },
   {
    "step": 72,
    "type": "click_from_luau",
-   "elapsedMs": 127
+   "elapsedMs": 160
   },
   {
    "step": 73,
    "type": "wait",
-   "elapsedMs": 1211
+   "elapsedMs": 1207
   },
   {
    "step": 74,
    "type": "luau",
-   "elapsedMs": 2306
+   "elapsedMs": 2392
   },
   {
    "step": 75,
    "type": "luau",
-   "elapsedMs": 4018
+   "elapsedMs": 4017
   },
   {
    "step": 76,
    "type": "luau",
-   "elapsedMs": 2248
+   "elapsedMs": 216
   },
   {
    "step": 77,
    "type": "capture",
-   "elapsedMs": 1666
+   "elapsedMs": 3260
   },
   {
    "step": 78,
    "type": "luau",
-   "elapsedMs": 3801
+   "elapsedMs": 4290
   },
   {
    "step": 79,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 150
   },
   {
    "step": 80,
    "type": "capture",
-   "elapsedMs": 1436
+   "elapsedMs": 1869
   },
   {
    "step": 81,
    "type": "luau",
-   "elapsedMs": 18763
+   "elapsedMs": 12415
   },
   {
    "step": 82,
    "type": "luau",
-   "elapsedMs": 134
+   "elapsedMs": 183
   },
   {
    "step": 83,
    "type": "capture",
-   "elapsedMs": 1491
+   "elapsedMs": 3061
   },
   {
    "step": 84,
    "type": "luau",
-   "elapsedMs": 5125
+   "elapsedMs": 5555
   },
   {
    "step": 85,
    "type": "luau",
-   "elapsedMs": 101
+   "elapsedMs": 772
   },
   {
    "step": 86,
    "type": "capture",
-   "elapsedMs": 1736
+   "elapsedMs": 2175
   },
   {
    "step": 87,
    "type": "luau",
-   "elapsedMs": 6079
+   "elapsedMs": 6305
   },
   {
    "step": 88,
    "type": "luau",
-   "elapsedMs": 120
+   "elapsedMs": 132
   },
   {
    "step": 89,
    "type": "capture",
-   "elapsedMs": 1546
+   "elapsedMs": 2455
   },
   {
    "step": 90,
    "type": "luau",
-   "elapsedMs": 4954
+   "elapsedMs": 5196
   },
   {
    "step": 91,
    "type": "luau",
-   "elapsedMs": 114
+   "elapsedMs": 198
   },
   {
    "step": 92,
    "type": "capture",
-   "elapsedMs": 1816
+   "elapsedMs": 1926
   },
   {
    "step": 93,
    "type": "luau",
-   "elapsedMs": 168
+   "elapsedMs": 189
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "errorCount": 1,
+  "errorCount": 0,
   "warningCount": 0,
-  "errors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassethash://31f6dfaec8ae38ad787d068a7d256d05 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://bda131c041065caeab87011d812b3853 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://526f2a49718e4eb780003399533aec12 failed due to: Game server must be running in a universe with a valid place. Place un"
-   }
-  ]
+  "errors": []
  },
  "summary": {
   "plannedSteps": 94,
@@ -937,612 +931,594 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-23524",
-  "sourceRevision": "06a2dbaba66a0c1241a1dac429f9ad61843fea0c",
-  "startedAt": "2026-12-24T08:45:39.028Z",
-  "endedAt": "2026-12-24T08:51:16.095Z",
-  "durationSeconds": 337.1,
+  "recordingId": "studio-window-21852",
+  "sourceRevision": "4f58b4bc54acd283a69e9e5abd4834c88caf8311",
+  "startedAt": "2026-12-24T09:10:40.723Z",
+  "endedAt": "2026-12-24T09:16:03.249Z",
+  "durationSeconds": 322.5,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "66940/3371",
-  "bytes": 47888390,
-  "sha256": "fc1e306886712bd17726a279a90208698021085a337c014544dec75b6ca4b499",
+  "frameRate": "12748/645",
+  "bytes": 42788928,
+  "sha256": "3a996236595db81cb4a7dbf9d1daded9abc353e9fb6d30a9b4b74e84509bc8d3",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.752
+    "seconds": 0.738
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.777
+    "seconds": 35.746
    },
    {
     "step": 2,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 35.881
+    "seconds": 35.867
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 35.943
+    "seconds": 35.969
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 36.55
+    "seconds": 36.584
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 36.625
+    "seconds": 36.686
    },
    {
     "step": 6,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 36.708
+    "seconds": 36.775
    },
    {
     "step": 7,
     "type": "wait",
     "name": "",
-    "seconds": 37.376
+    "seconds": 37.437
    },
    {
     "step": 8,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 37.783
+    "seconds": 37.862
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 38.43
+    "seconds": 38.519
    },
    {
     "step": 10,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 38.838
+    "seconds": 38.927
    },
    {
     "step": 11,
     "type": "wait",
     "name": "",
-    "seconds": 39.49
+    "seconds": 39.818
    },
    {
     "step": 12,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 39.895
+    "seconds": 40.227
    },
    {
     "step": 13,
     "type": "luau",
     "name": "",
-    "seconds": 40.274
+    "seconds": 40.568
    },
    {
     "step": 14,
     "type": "wait",
     "name": "",
-    "seconds": 45.974
+    "seconds": 46.236
    },
    {
     "step": 15,
     "type": "luau",
     "name": "",
-    "seconds": 75.977
+    "seconds": 76.248
    },
    {
     "step": 16,
     "type": "wait",
     "name": "",
-    "seconds": 76.057
+    "seconds": 76.334
    },
    {
     "step": 17,
     "type": "luau",
     "name": "",
-    "seconds": 81.565
+    "seconds": 81.843
    },
    {
     "step": 18,
     "type": "wait",
     "name": "",
-    "seconds": 84.457
+    "seconds": 89.783
    },
    {
     "step": 19,
     "type": "luau",
     "name": "",
-    "seconds": 85.658
+    "seconds": 90.987
    },
    {
     "step": 20,
     "type": "wait",
     "name": "",
-    "seconds": 86.924
+    "seconds": 94.786
    },
    {
     "step": 21,
     "type": "luau",
     "name": "",
-    "seconds": 88.137
+    "seconds": 95.99
    },
    {
     "step": 22,
     "type": "wait",
     "name": "",
-    "seconds": 89.255
+    "seconds": 97.016
    },
    {
     "step": 23,
     "type": "luau",
     "name": "",
-    "seconds": 90.467
+    "seconds": 98.227
    },
    {
     "step": 24,
     "type": "wait",
     "name": "",
-    "seconds": 91.923
+    "seconds": 99.382
    },
    {
     "step": 25,
     "type": "luau",
     "name": "",
-    "seconds": 93.127
+    "seconds": 100.599
    },
    {
     "step": 26,
     "type": "wait",
     "name": "",
-    "seconds": 94.706
+    "seconds": 101.833
    },
    {
     "step": 27,
     "type": "luau",
     "name": "",
-    "seconds": 95.921
+    "seconds": 103.038
    },
    {
     "step": 28,
     "type": "luau",
     "name": "",
-    "seconds": 97.858
+    "seconds": 105.118
    },
    {
     "step": 29,
     "type": "luau",
     "name": "",
-    "seconds": 100.889
+    "seconds": 108.035
    },
    {
     "step": 30,
     "type": "wait",
     "name": "",
-    "seconds": 114.108
+    "seconds": 120.851
    },
    {
     "step": 31,
     "type": "luau",
     "name": "",
-    "seconds": 128.11
+    "seconds": 134.866
    },
    {
     "step": 32,
     "type": "wait",
     "name": "",
-    "seconds": 129.69
+    "seconds": 136.903
    },
    {
     "step": 33,
     "type": "click_from_luau",
     "name": "japan-dismiss-exact-companion-receipt",
-    "seconds": 131.705
+    "seconds": 138.905
    },
    {
     "step": 34,
     "type": "wait",
     "name": "",
-    "seconds": 132.521
+    "seconds": 139.716
    },
    {
     "step": 35,
     "type": "click_from_luau",
     "name": "japan-close-visible-captain-cabin",
-    "seconds": 133.727
+    "seconds": 140.926
    },
    {
     "step": 36,
     "type": "wait",
     "name": "",
-    "seconds": 134.505
+    "seconds": 141.781
    },
    {
     "step": 37,
     "type": "luau",
     "name": "japan-visual-unobstructed",
-    "seconds": 135.716
+    "seconds": 142.989
    },
    {
     "step": 38,
     "type": "luau",
     "name": "japan-captain-native-side",
-    "seconds": 138.055
+    "seconds": 145.315
    },
    {
     "step": 39,
     "type": "luau",
     "name": "japan-captain-native-side-end-verify-visible",
-    "seconds": 142.222
+    "seconds": 149.465
    },
    {
     "step": 40,
     "type": "capture",
     "name": "japan-captain-native-side-end-review-status-in-previous-step",
-    "seconds": 148.587
+    "seconds": 149.75
    },
    {
     "step": 41,
     "type": "luau",
     "name": "japan-captain-native-rear_turn",
-    "seconds": 150.232
+    "seconds": 151.572
    },
    {
     "step": 42,
     "type": "luau",
     "name": "japan-captain-native-rear_turn-end-verify-visible",
-    "seconds": 154.19
+    "seconds": 155.631
    },
    {
     "step": 43,
     "type": "capture",
     "name": "japan-captain-native-rear_turn-end-review-status-in-previous-step",
-    "seconds": 154.57
+    "seconds": 155.948
    },
    {
     "step": 44,
     "type": "luau",
     "name": "japan-resident-female-native-side",
-    "seconds": 156.948
+    "seconds": 157.925
    },
    {
     "step": 45,
     "type": "luau",
     "name": "japan-resident-female-native-side-end-verify-visible",
-    "seconds": 163.02
+    "seconds": 164.115
    },
    {
     "step": 46,
     "type": "capture",
     "name": "japan-resident-female-native-side-end-review-status-in-previous-step",
-    "seconds": 163.203
+    "seconds": 164.615
    },
    {
     "step": 47,
     "type": "luau",
     "name": "japan-resident-female-native-rear",
-    "seconds": 164.94
+    "seconds": 166.72
    },
    {
     "step": 48,
     "type": "luau",
     "name": "japan-resident-female-native-rear-end-verify-visible",
-    "seconds": 169.886
+    "seconds": 171.964
    },
    {
     "step": 49,
     "type": "capture",
     "name": "japan-resident-female-native-rear-end-review-status-in-previous-step",
-    "seconds": 170.021
+    "seconds": 172.115
    },
    {
     "step": 50,
     "type": "luau",
     "name": "japan-resident-male-native-side",
-    "seconds": 171.338
+    "seconds": 173.84
    },
    {
     "step": 51,
     "type": "luau",
     "name": "japan-resident-male-native-side-end-verify-visible",
-    "seconds": 189.405
+    "seconds": 192.182
    },
    {
     "step": 52,
     "type": "capture",
     "name": "japan-resident-male-native-side-end-review-status-in-previous-step",
-    "seconds": 189.553
+    "seconds": 192.43
    },
    {
     "step": 53,
     "type": "luau",
     "name": "japan-resident-male-native-rear",
-    "seconds": 191.635
+    "seconds": 194.13
    },
    {
     "step": 54,
     "type": "luau",
     "name": "japan-resident-male-native-rear-end-verify-visible",
-    "seconds": 196.676
+    "seconds": 199.529
    },
    {
     "step": 55,
     "type": "capture",
     "name": "japan-resident-male-native-rear-end-review-status-in-previous-step",
-    "seconds": 196.787
+    "seconds": 199.696
    },
    {
     "step": 56,
     "type": "luau",
     "name": "japan-native-motion-reset",
-    "seconds": 198.983
+    "seconds": 201.505
    },
    {
     "step": 57,
     "type": "luau",
     "name": "",
-    "seconds": 199.187
+    "seconds": 201.679
    },
    {
     "step": 58,
     "type": "wait",
     "name": "",
-    "seconds": 201.036
+    "seconds": 203.329
    },
    {
     "step": 59,
     "type": "luau",
     "name": "",
-    "seconds": 202.25
+    "seconds": 204.535
    },
    {
     "step": 60,
     "type": "wait",
     "name": "",
-    "seconds": 203.77
+    "seconds": 205.796
    },
    {
     "step": 61,
     "type": "luau",
     "name": "",
-    "seconds": 204.971
+    "seconds": 207.007
    },
    {
     "step": 62,
     "type": "wait",
     "name": "",
-    "seconds": 206.641
+    "seconds": 208.296
    },
    {
     "step": 63,
     "type": "luau",
     "name": "",
-    "seconds": 207.842
+    "seconds": 209.499
    },
    {
     "step": 64,
     "type": "wait",
     "name": "",
-    "seconds": 209.853
+    "seconds": 210.93
    },
    {
     "step": 65,
     "type": "luau",
     "name": "",
-    "seconds": 211.065
+    "seconds": 212.145
    },
    {
     "step": 66,
     "type": "luau",
     "name": "",
-    "seconds": 212.652
+    "seconds": 213.212
    },
    {
     "step": 67,
     "type": "wait",
     "name": "",
-    "seconds": 232.802
+    "seconds": 239.649
    },
    {
     "step": 68,
     "type": "luau",
     "name": "",
-    "seconds": 246.802
+    "seconds": 253.658
    },
    {
     "step": 69,
     "type": "wait",
     "name": "",
-    "seconds": 269.65
+    "seconds": 255.879
    },
    {
     "step": 70,
     "type": "click_from_luau",
     "name": "ottoman-dismiss-exact-companion-receipt",
-    "seconds": 271.668
+    "seconds": 257.893
    },
    {
     "step": 71,
     "type": "wait",
     "name": "",
-    "seconds": 276.801
+    "seconds": 263.195
    },
    {
     "step": 72,
     "type": "click_from_luau",
     "name": "ottoman-close-visible-captain-cabin",
-    "seconds": 278.006
+    "seconds": 264.402
    },
    {
     "step": 73,
     "type": "wait",
     "name": "",
-    "seconds": 278.133
+    "seconds": 264.562
    },
    {
     "step": 74,
     "type": "luau",
     "name": "ottoman-visual-unobstructed",
-    "seconds": 279.344
+    "seconds": 265.769
    },
    {
     "step": 75,
     "type": "luau",
     "name": "ottoman-captain-native-side",
-    "seconds": 281.65
+    "seconds": 268.161
    },
    {
     "step": 76,
     "type": "luau",
     "name": "ottoman-captain-native-side-end-verify-visible",
-    "seconds": 285.668
+    "seconds": 272.178
    },
    {
     "step": 77,
     "type": "capture",
     "name": "ottoman-captain-native-side-end-review-status-in-previous-step",
-    "seconds": 287.916
+    "seconds": 272.394
    },
    {
     "step": 78,
     "type": "luau",
     "name": "ottoman-captain-native-rear_turn",
-    "seconds": 289.582
+    "seconds": 275.654
    },
    {
     "step": 79,
     "type": "luau",
     "name": "ottoman-captain-native-rear_turn-end-verify-visible",
-    "seconds": 293.383
+    "seconds": 279.944
    },
    {
     "step": 80,
     "type": "capture",
     "name": "ottoman-captain-native-rear_turn-end-review-status-in-previous-step",
-    "seconds": 293.483
+    "seconds": 280.094
    },
    {
     "step": 81,
     "type": "luau",
     "name": "ottoman-resident-female-native-side",
-    "seconds": 294.919
+    "seconds": 281.963
    },
    {
     "step": 82,
     "type": "luau",
     "name": "ottoman-resident-female-native-side-end-verify-visible",
-    "seconds": 313.682
+    "seconds": 294.378
    },
    {
     "step": 83,
     "type": "capture",
     "name": "ottoman-resident-female-native-side-end-review-status-in-previous-step",
-    "seconds": 313.816
+    "seconds": 294.561
    },
    {
     "step": 84,
     "type": "luau",
     "name": "ottoman-resident-female-native-rear",
-    "seconds": 315.307
+    "seconds": 297.622
    },
    {
     "step": 85,
     "type": "luau",
     "name": "ottoman-resident-female-native-rear-end-verify-visible",
-    "seconds": 320.432
+    "seconds": 303.177
    },
    {
     "step": 86,
     "type": "capture",
     "name": "ottoman-resident-female-native-rear-end-review-status-in-previous-step",
-    "seconds": 320.533
+    "seconds": 303.949
    },
    {
     "step": 87,
     "type": "luau",
     "name": "ottoman-resident-male-native-side",
-    "seconds": 322.269
+    "seconds": 306.124
    },
    {
     "step": 88,
     "type": "luau",
     "name": "ottoman-resident-male-native-side-end-verify-visible",
-    "seconds": 328.348
+    "seconds": 312.429
    },
    {
     "step": 89,
     "type": "capture",
     "name": "ottoman-resident-male-native-side-end-review-status-in-previous-step",
-    "seconds": 328.468
+    "seconds": 312.561
    },
    {
     "step": 90,
     "type": "luau",
     "name": "ottoman-resident-male-native-rear",
-    "seconds": 330.014
+    "seconds": 315.016
    },
    {
     "step": 91,
     "type": "luau",
     "name": "ottoman-resident-male-native-rear-end-verify-visible",
-    "seconds": 334.968
+    "seconds": 320.212
    },
    {
     "step": 92,
     "type": "capture",
     "name": "ottoman-resident-male-native-rear-end-review-status-in-previous-step",
-    "seconds": 335.082
+    "seconds": 320.41
    },
    {
     "step": 93,
     "type": "luau",
     "name": "ottoman-native-motion-reset",
-    "seconds": 336.898
+    "seconds": 322.336
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_lighthouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
-  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=144 sceneryExpected=10 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
- ],
+ "assetDemandObservations": [],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,
   "continuedFailures": 0,
   "remainingSteps": 0,
-  "consoleErrors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassethash://31f6dfaec8ae38ad787d068a7d256d05 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://bda131c041065caeab87011d812b3853 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://526f2a49718e4eb780003399533aec12 failed due to: Game server must be running in a universe with a valid place. Place un"
-   }
-  ],
+  "consoleErrors": [],
   "otherErrors": []
  }
 }
