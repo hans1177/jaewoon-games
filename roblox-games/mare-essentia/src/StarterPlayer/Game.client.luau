@@ -31320,6 +31320,7 @@ renderTitle = function()
 	footer.Position = UDim2.new(0, 12, 1, -9)
 	-- 2단계부터 스크롤 위치와 관계없이 선택한 집안을 출항 직전까지 고정 표시.
 	local showOriginSummary = not chooseNation
+	local showRestartWarning = H.titleConfirmRestart == true
 	local footerExtra = if showOriginSummary then 24 else 0
 	footer.Size = UDim2.new(1, -24, 0, 83 + footerExtra)
 	footer.BackgroundColor3 = Color3.fromRGB(242, 222, 183)
@@ -31336,9 +31337,10 @@ renderTitle = function()
 	selectedSummary.Position = UDim2.fromOffset(8, 5)
 	selectedSummary.Size = UDim2.new(1, -16, 0, 23)
 	selectedSummary.AutomaticSize = Enum.AutomaticSize.None
-	selectedSummary.TextWrapped = false
-	selectedSummary.TextTruncate = Enum.TextTruncate.AtEnd
+	selectedSummary.TextWrapped = showRestartWarning
+	selectedSummary.TextTruncate = if showRestartWarning then Enum.TextTruncate.None else Enum.TextTruncate.AtEnd
 	selectedSummary.ZIndex = 15
+	local selectedOrigin
 	if showOriginSummary then
 		local Sp = require(Shared:WaitForChild("Specialties"))
 		local origin = Sp.OriginById[H.chosenOrigin or "merchant"]
@@ -31347,7 +31349,7 @@ renderTitle = function()
 			if H.titleConfirmRestart then
 				originText ..= " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name
 			end
-			local selectedOrigin = mkLabel(footer, originText, 17, INK, true)
+			selectedOrigin = mkLabel(footer, originText, 17, INK, true)
 			selectedOrigin.Name = "TitleSelectedOrigin"
 			selectedOrigin.Position = UDim2.fromOffset(8, 28)
 			selectedOrigin.Size = UDim2.new(1, -16, 0, 23)
@@ -31384,6 +31386,23 @@ renderTitle = function()
 	go.Position = UDim2.fromOffset(8, 29 + footerExtra)
 	go.ZIndex = 16
 	go.TextSize = 20
+	-- Never cut off the country named in the existing-record warning on a narrow title screen.
+	-- Reserve the second line within this footer and remove the same height from the scroll area.
+	local lastFooterWidth = -1
+	local function fitTitleFooter()
+		local width = footer.AbsoluteSize.X
+		if width <= 0 or width == lastFooterWidth or not footer.Parent then return end
+		lastFooterWidth = width
+		local warningExtra = if showRestartWarning and width < 440 then 20 else 0
+		local targetHeight = 83 + footerExtra + warningExtra
+		if footer.Size.Y.Offset ~= targetHeight then footer.Size = UDim2.new(1, -24, 0, targetHeight) end
+		titleScroll.Size = UDim2.new(1, -8, 1, -100 - footerExtra - warningExtra)
+		selectedSummary.Size = UDim2.new(1, -16, 0, 23 + warningExtra)
+		if selectedOrigin then selectedOrigin.Position = UDim2.fromOffset(8, 28 + warningExtra) end
+		go.Position = UDim2.fromOffset(8, 29 + footerExtra + warningExtra)
+	end
+	footer:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitTitleFooter)
+	fitTitleFooter()
 	-- 선택 항목을 바꿔 다시 그려도 사용자가 보던 위치를 유지한다.
 	task.defer(function()
 		if footer.Parent then
