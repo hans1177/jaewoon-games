@@ -28876,7 +28876,7 @@ function H.clearFacilityRoomOffer()
 	end
 end
 
-function H.facilityRoomOfferValid(tab, visit)
+function H.facilityRoomOfferValid(role, visit)
 	if not visit or not visit.door or not visit.scene or type(visit.culture) ~= "string"
 		or not (view and view.player and view.player.portId == visit.port)
 		or newGameMode or inField or sailingNow or sceneHold or H.titleMenuOpen or H.facilityRoom then return false end
@@ -28889,11 +28889,17 @@ function H.facilityRoomOfferValid(tab, visit)
 	if not (root and humanoid and humanoid.Health > 0 and (root.Position - visit.door.Position).Magnitude <= 13.5) then return false end
 	local module = Shared:FindFirstChild("PortVisitRoom")
 	if not module then return false end
-	local ok, plan, wallKey, archKey = pcall(function() return require(module).plan(tab, visit.culture) end)
+	local declaredRole = visit.door:GetAttribute("MareVisitRoomRole")
+	if declaredRole and declaredRole ~= role then return false end
+	if role == "yard" and (declaredRole ~= "yard" or (visit.port ~= "london" and visit.port ~= "amsterdam")) then return false end
+	if role == "royal_london" and (declaredRole ~= "royal_london" or visit.port ~= "london" or not view.palace) then return false end
+	local ok, plan, wallKey, archKey = pcall(function() return require(module).plan(role, visit.culture) end)
 	if not ok or not plan then return false end
 	-- Only already-registered and currently loaded interior templates are offered.
 	local library = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
-	for _, key in { "Town/floor_base", wallKey, archKey, plan.counter } do
+	local required = { "Town/floor_base", wallKey, archKey, plan.counter }
+	for _, key in plan.required or {} do table.insert(required, key) end
+	for _, key in required do
 		local id = AssetIds[key]
 		local kind, name = string.match(key, "^(%w+)/(.+)$")
 		local group = library and library:FindFirstChild(kind)
@@ -28904,11 +28910,13 @@ function H.facilityRoomOfferValid(tab, visit)
 	return true
 end
 
-function H.offerFacilityRoom(tab, label, visit)
+function H.offerFacilityRoom(tab, label, visit, sectionPage)
 	H.clearFacilityRoomOffer()
-	if not main.Visible or not H.facilityRoomOfferValid(tab, visit) then return end
-	-- Keep the original role: board becomes quest and tech becomes scholar in openTab().
-	H.facilityRoomOffer = { tab = tab, label = label, visit = visit, displayTab = currentTab }
+	local role = visit and visit.roomRole or tab
+	if role == "royal_london" and (tab ~= "harbor" or sectionPage ~= "court" or not (view and view.palace and view.palace.name == label)) then return end
+	if not main.Visible or not H.facilityRoomOfferValid(role, visit) then return end
+	-- Actual room role and original service route are distinct: a royal audience must open court, never the bank.
+	H.facilityRoomOffer = { tab = tab, role = role, label = label, visit = visit, displayTab = currentTab, sectionPage = sectionPage }
 	H.facilityRoomExploreButton.Visible = true
 	H.layoutBook()
 end
@@ -28918,7 +28926,7 @@ H.facilityRoomExploreButton = mkButton(mainInner, "실내 둘러보기", COLORS.
 		local offer = H.facilityRoomOffer
 		if H.facilityRoomExploreBusy then return end
 		if not offer or currentTab ~= offer.displayTab or not main.Visible
-			or not H.facilityRoomOfferValid(offer.tab, offer.visit) then
+			or not H.facilityRoomOfferValid(offer.role, offer.visit) then
 			H.clearFacilityRoomOffer()
 			message, messageOk = "실내에 들어가려면 시설 입구와 준비된 원본이 필요해요. 시설 메뉴는 계속 이용할 수 있어요.", false
 			render()
@@ -28926,13 +28934,14 @@ H.facilityRoomExploreButton = mkButton(mainInner, "실내 둘러보기", COLORS.
 		end
 		H.facilityRoomExploreBusy = true
 		local function openService()
-			openTab(offer.tab, nil, offer.label, nil, nil, true)
+			if offer.role == "royal_london" and not (view and view.palace and view.palace.name == offer.label and offer.sectionPage == "court") then return false end
+			openTab(offer.tab, nil, offer.label, offer.sectionPage, if offer.sectionPage == "court" then true else nil, true)
+			return true
 		end
 		local function restoreService()
-			openService()
-			H.offerFacilityRoom(offer.tab, offer.label, offer.visit)
+			if openService() then H.offerFacilityRoom(offer.tab, offer.label, offer.visit, offer.sectionPage) end
 		end
-		local ok = pcall(H.enterFacilityRoom, offer.tab, offer.label, offer.visit, openService, restoreService)
+		local ok = pcall(H.enterFacilityRoom, offer.role, offer.label, offer.visit, openService, restoreService)
 		H.facilityRoomExploreBusy = false
 		H.clearFacilityRoomOffer()
 		if not ok or not H.facilityRoom then
@@ -29184,11 +29193,12 @@ syncScene = function()
 		local court = view.palace
 		if tab == "harbor" and court and facility == court.name then
 			openTab(tab, nil, facility, "court", true, true)
+			if visit and visit.roomRole == "royal_london" then H.offerFacilityRoom(tab, facility, visit, "court") end
 		elseif TAB_NAME[tab] then
 			-- The dock's map prompt is navigation, not a visitable facility window.
 			openTab(tab, nil, facility, nil, nil, tab ~= "map")
 			-- The direct service remains the default; a supported physical door may additionally offer a room.
-			if visit then H.offerFacilityRoom(tab, facility, visit) end
+			if visit and visit.roomRole ~= "royal_london" then H.offerFacilityRoom(tab, facility, visit) end
 		end
 	end)
 	H.portBuilding = false
