@@ -19,6 +19,47 @@ const HEIGHT = { Town: 22, Castle: 30, Interior: 4, Terrain: 10, Cargo: 2.5, Rel
 const TAIL = { Town: 'historically accurate architecture, complete building, game-ready', Animals: 'realistic animal, natural pose, game-ready',
   Relics: 'historical artifact, game-ready prop', Naval: 'historical ship part, game-ready', Cargo: 'trade goods prop, game-ready' };
 
+// Split only top-level separators: a translated category or species label may contain middle dots.
+function purposeFields(value) {
+  const fields = [];
+  let field = '', depth = 0;
+  for (const ch of String(value || '')) {
+    if (ch === '·' && depth === 0) {
+      fields.push(field.trim()); field = ''; continue;
+    }
+    if (ch === '(' || ch === '（') depth++;
+    if ((ch === ')' || ch === '）') && depth > 0) depth--;
+    field += ch;
+  }
+  fields.push(field.trim());
+  return fields.filter(Boolean);
+}
+const ANIMAL_DESCRIPTION = {
+  sea_bream: 'gilthead seabream (Sparus aurata), silver oval body, gold band between eyes, black patch above gill cover',
+  anchovy: 'anchovy, slender silver fish, pointed snout and large mouth',
+  skipjack: 'skipjack tuna, streamlined blue silver fish, dark longitudinal stripes on lower belly',
+  eel: 'eel, long slender brown olive body, continuous dorsal and anal fins',
+  silkworm: 'silkworm larva, cream segmented cylindrical body',
+  cochineal: 'cochineal scale insect, small oval segmented body with pale wax coating',
+  anaconda: 'green anaconda, olive scales with dark oval spots',
+  octopus: 'common octopus, reddish brown skin, eight distinct sucker-lined arms',
+  chameleon: 'chameleon, green scales, turret eyes, opposing toes and prehensile tail',
+  sea_snake: 'banded sea krait, black and pale blue bands and flattened paddle tail',
+  pearl_oyster: 'pearl oyster, partly open two hinged valves with iridescent inner nacre',
+  manowar_jelly: 'Portuguese man-of-war colonial siphonophore, blue purple gas float and trailing tentacles',
+};
+function animalDescription(species, purpose) {
+  const name = species.replace(/^(zoo|am|pac)_/, '');
+  if (ANIMAL_DESCRIPTION[name]) return ANIMAL_DESCRIPTION[name];
+  const fields = purposeFields(purpose);
+  // The authored English descriptor is the third field, not the translated task label.
+  const descriptor = fields[2] || '';
+  if (/^지식카드 실물/.test(fields[0] || '') && /^[A-Za-z]/.test(descriptor)) {
+    return descriptor.replace(/,?\s*rigged skeleton for animation\.?\s*$/i, '').trim();
+  }
+  return name.replace(/_/g, ' ');
+}
+
 const read = f => { try { return JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')); } catch { return null; } };
 const wanted = [...((read('assets-wanted.json') || {}).wanted || []), ...(read('assets-wanted.auto.json') || [])].filter(x => x && typeof x === 'object');
 const ids = fs.readFileSync(path.join(GAME, 'src/ReplicatedStorage/Shared/AssetIds.luau'), 'utf8');
@@ -36,9 +77,10 @@ for (const w of wanted) {
   const bits = String(w.purpose || '').split('·').map(s => s.trim()).filter(Boolean);
   const what = bits.slice(1, 3).join(', ') || m[2].replace(/_/g, ' ');
   const en = m[2].replace(/_/g, ' ');
-  orders.push({ key, kind: m[1], height: HEIGHT[m[1]] || 4,
-    // [공식 규칙] docs/ROBLOX_AI_USAGE.md — 정면·접지·삼각형 상한·질감 1장 자동 부착
-    prompt: `${en} (${what}), ${ERA}, ${TAIL[m[1]] || 'game-ready prop'}, realistic proportions, ${officialTail(m[1], '', null, null, key)}` });
+  const prompt = m[1] === 'Animals'
+    ? `${animalDescription(m[2], w.purpose)}, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, ${officialTail(m[1], '', null, null, key)}`
+    : `${en} (${what}), ${ERA}, ${TAIL[m[1]] || 'game-ready prop'}, realistic proportions, ${officialTail(m[1], '', null, null, key)}`;
+  orders.push({ key, kind: m[1], height: HEIGHT[m[1]] || 4, prompt });
 }
 fs.writeFileSync(ORDERS, JSON.stringify({ schema: 1, note: '부족 자산 장부의 이름 있는 3D 빈자리 → 로블록스 AI 주문. 하베스트가 먼저 돌린다.', orders }, null, 1) + '\n');
 for (const f of fs.readdirSync(SCRIPTS).filter(f => /^mare-robloxai-wanted-\d+\.json$/.test(f))) fs.unlinkSync(path.join(SCRIPTS, f));
@@ -54,5 +96,36 @@ for (let i = 0; i < orders.length; i += 6) {
     steps.push({ type: 'capture', name: 'wanted_' + o.key.replace('/', '_') });
   }
   fs.writeFileSync(path.join(SCRIPTS, `mare-robloxai-wanted-${String(++n).padStart(2, '0')}.json`), JSON.stringify(steps) + '\n');
+}
+// Explicit, isolated retry of the 11 actual visual holds from runs 51493471462 and 51493488141.
+const ANIMAL_REWORK_KEYS = ['Animals/zoo_puffin','Animals/zoo_stork','Animals/zoo_sea_lion','Animals/zoo_eider','Animals/zoo_octopus','Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake','Animals/zoo_parrot','Animals/zoo_indian_elephant','Animals/zoo_pearl_oyster'];
+const preRework = key => `local KEY="${key}"
+for _, child in ipairs(workspace:GetChildren()) do
+ if child:IsA("Model") then child:SetAttribute("MareAiReworkBefore", KEY) end
+end
+return "MareAiReworkBefore="..KEY`;
+const guardedReworkCode = (key,h) => code(key,h).replace(
+  "local kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end",
+  `local candidates={}
+for _, child in ipairs(workspace:GetChildren()) do
+ if child:IsA("Model") then
+  if child:GetAttribute("MareAiReworkBefore") ~= KEY and child:FindFirstChildWhichIsA("MeshPart",true) then table.insert(candidates,child) end
+  if child:GetAttribute("MareAiReworkBefore")==KEY then child:SetAttribute("MareAiReworkBefore",nil) end
+ end
+end
+if #candidates~=1 then return "REWORK_NO_UNIQUE_MODEL:"..#candidates end
+local m=candidates[1]`);
+for (const [index,key] of ANIMAL_REWORK_KEYS.entries()) {
+  const o=orders.find(row=>row.key===key);
+  if (!o || !o.prompt.includes('no clothing, hats') || o.prompt.includes('Age of Sail')) continue;
+  const label='robloxai_animal_rework_'+key.replace('/','_');
+  const capture='animal_rework_'+key.replace('/','_');
+  const after=guardedReworkCode(key,o.height);
+  if (!after.includes('REWORK_NO_UNIQUE_MODEL')) throw Error('rework model selector not installed');
+  // One asset per retry script: no duplicate generation of successfully audited siblings.
+  const steps=[{type:'wait',ms:10000},{type:'luau',ctx:'Edit',code:preRework(key)},
+    {type:'mcp_tool',tool:'generate_mesh',label,optional:true,timeoutMs:300000,args:{segmentation:'none'},prompt:o.prompt},
+    {type:'wait',ms:2000},{type:'luau',ctx:'Edit',code:after},{type:'wait',ms:6000},{type:'capture',name:capture}];
+  fs.writeFileSync(path.join(SCRIPTS,`mare-robloxai-animal-rework-${String(index+1).padStart(2,'0')}.json`),JSON.stringify(steps)+'\n');
 }
 console.log('ROBLOXAI_WANTED_ORDERS=' + JSON.stringify({ orders: orders.length, batches: n, keys: orders.map(o => o.key) }));
