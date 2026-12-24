@@ -1,29 +1,29 @@
 {
-  "runId": "51516978800",
+  "runId": "51531452377",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-  "scriptSha256": "084abaa26bef07914b157384ed0031ce92e34e5082dce4958b30555625dfeaaf",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "0342e2bf47cb09001148181d51ff3c1efca7b16f",
-  "result": "FAIL",
+  "sourceRevision": "e661606f8141fdf82290bd50f7f3b0c406cff24f",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51516978800",
+    "name": "studio-frames-51531452377",
     "retentionDays": 1,
-    "runId": "51516978800"
+    "runId": "51531452377"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "0342e2bf47cb09001148181d51ff3c1efca7b16f",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "be47b3ab9d3ff8f7d53805a92b8bc787c4173008",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 13,
-    "completedSteps": 13,
-    "plannedClicks": 1,
-    "successfulClicks": 1,
+    "plannedSteps": 24,
+    "completedSteps": 24,
+    "plannedClicks": 0,
+    "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 3,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,17 +32,11 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin2_f 92168994141939 captain_source_england_skin2_f [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin_f 117254445346358 captain_source_england_skin_f [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin_m 87231757137303 captain_source_england_skin_m [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin3_m 83464791700372 captain_source_england_skin3_m [Captai"
-      }
-    ],
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "0342e2bf47cb09001148181d51ff3c1efca7b16f",
+    "sourceRevision": "e661606f8141fdf82290bd50f7f3b0c406cff24f",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -433,7 +427,7 @@
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -447,12 +441,10 @@
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "origin_journal_a",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "origin_journal_a-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 8,
@@ -463,96 +455,235 @@
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "origin_journal_b",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "origin_journal_b-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 10,
-      "type": "click_from_luau",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
       "type": "capture",
-      "name": "origin_journal_detail",
+      "name": "home_a",
       "status": "PASS",
       "screenshots": [
-        "origin_journal_detail-0.jpg"
+        "home_a-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "capture",
+      "name": "home_b",
+      "status": "PASS",
+      "screenshots": [
+        "home_b-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "capture",
+      "name": "home_c",
+      "status": "PASS",
+      "screenshots": [
+        "home_c-0.jpg"
+      ]
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "home_d",
+      "status": "PASS",
+      "screenshots": [
+        "home_d-0.jpg"
+      ]
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "capture",
+      "name": "patron_journal",
+      "status": "PASS",
+      "screenshots": [
+        "patron_journal-0.jpg"
+      ]
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "capture",
+      "name": "home_journal",
+      "status": "PASS",
+      "screenshots": [
+        "home_journal-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "origin_journal_a-0.jpg",
-      "sha256": "1437d8eb0cd3230662e3100d578a3325a8c97711d2b047c3b7fec7d11365044d",
+      "name": "home_a-0.jpg",
+      "sha256": "102ea349e3fe62c94c1ca611d018e5b20376879038e978261a2ad84504088304",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51516978800"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
     },
     {
-      "name": "origin_journal_b-0.jpg",
-      "sha256": "ca22ae024de5492aeab7e68502463c12b57d2e92802fe9a3ddea105415593326",
+      "name": "home_b-0.jpg",
+      "sha256": "14dd4f5968237d27fc4d47aa8e1a51c75ea94b86cac2a27b9569cd684c61331b",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51516978800"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
     },
     {
-      "name": "origin_journal_detail-0.jpg",
-      "sha256": "8fb015acbb1f0fc988017bb5dbd559e66059f063ff6cdff5d9af2a469ba32af2",
+      "name": "home_c-0.jpg",
+      "sha256": "09c4612eea011cd2713d492c03e7c205f348a47679c5784c66ecbefa09c14bb2",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51516978800"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
+    },
+    {
+      "name": "home_d-0.jpg",
+      "sha256": "86e801b599b1ce613858ce595327898e0092e4af5f458df6152ca22c17846c2e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
+    },
+    {
+      "name": "home_journal-0.jpg",
+      "sha256": "52bc497f8d7f55ceff441b31e86acd0226c242baf8e3fbfbb17893a6747fa500",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
+    },
+    {
+      "name": "patron_journal-0.jpg",
+      "sha256": "1a071d67f70260ac44c4c7c44f761fcb9e3f47d1af09d65ae001736c12fadf36",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 3,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "origin_journal_a-0.jpg",
-        "bytes": 268009,
+        "name": "home_a-0.jpg",
+        "bytes": 269685,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "origin_journal_b-0.jpg",
-        "bytes": 282664,
+        "name": "home_b-0.jpg",
+        "bytes": 269742,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "origin_journal_detail-0.jpg",
-        "bytes": 282711,
+        "name": "home_c-0.jpg",
+        "bytes": 269785,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "home_d-0.jpg",
+        "bytes": 269689,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "home_journal-0.jpg",
+        "bytes": 343632,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "patron_journal-0.jpg",
+        "bytes": 360853,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -561,5 +692,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51513641457"
+  "previousRunId": null
 }

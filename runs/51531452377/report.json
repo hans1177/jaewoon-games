@@ -1,0 +1,422 @@
+{
+ "sourceRevision": "e661606f8141fdf82290bd50f7f3b0c406cff24f",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true comp=true portrait=false dialogsLeft=0\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "STAGE origin staged merchant\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "POPUP_CLOSED 0\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "PORTRAIT false hidden=0\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "TITLE_CLOSED 2 Tab:quest true nil\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 1\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "HOME buy=true 목조 2층집을(를) 마련했다 (-15000코인) garden=true kitchen=true map=true\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "HOMEVIEW here=로지아 2층집 fac=8 decor=49\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "GEARPAGE CaptainPage true nil\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "home_a",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "SCROLL1\ntext"
+  },
+  {
+   "step": 15,
+   "capture": "home_b",
+   "files": 1
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "SCROLL2\ntext"
+  },
+  {
+   "step": 17,
+   "capture": "home_c",
+   "files": 1
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "SCROLL3\ntext"
+  },
+  {
+   "step": 19,
+   "capture": "home_d",
+   "files": 1
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "SJ patron StoryJournal true nil\ntext"
+  },
+  {
+   "step": 21,
+   "capture": "patron_journal",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "SJ home StoryJournal true nil\ntext"
+  },
+  {
+   "step": 23,
+   "capture": "home_journal",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35011
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 7047
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 40616
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 4003
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 362
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3003
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 595
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 6117
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2630
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 1633
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 11650
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 2616
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 3118
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1548
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 901
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 1683
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 937
+  },
+  {
+   "step": 17,
+   "type": "capture",
+   "elapsedMs": 1513
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 917
+  },
+  {
+   "step": 19,
+   "type": "capture",
+   "elapsedMs": 1468
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 4602
+  },
+  {
+   "step": 21,
+   "type": "capture",
+   "elapsedMs": 1834
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 4662
+  },
+  {
+   "step": 23,
+   "type": "capture",
+   "elapsedMs": 1823
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 24,
+  "completedSteps": 24,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-17596",
+  "sourceRevision": "e661606f8141fdf82290bd50f7f3b0c406cff24f",
+  "startedAt": "2026-12-24T06:59:40.659Z",
+  "endedAt": "2026-12-24T07:02:01.688Z",
+  "durationSeconds": 140.85,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "56000/2817",
+  "bytes": 15141794,
+  "sha256": "be6a5547c0355e8e9dc4b923f1bcd5cc99b797410cab05ff7c23e338934ab3bf",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.736
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.747
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 42.794
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 83.41
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.413
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 87.775
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.778
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.373
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.493
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 100.123
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.756
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 113.406
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 116.022
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "home_a",
+    "seconds": 119.14
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 120.688
+   },
+   {
+    "step": 15,
+    "type": "capture",
+    "name": "home_b",
+    "seconds": 121.589
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.272
+   },
+   {
+    "step": 17,
+    "type": "capture",
+    "name": "home_c",
+    "seconds": 124.209
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 125.722
+   },
+   {
+    "step": 19,
+    "type": "capture",
+    "name": "home_d",
+    "seconds": 126.639
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 128.107
+   },
+   {
+    "step": 21,
+    "type": "capture",
+    "name": "patron_journal",
+    "seconds": 132.709
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 134.543
+   },
+   {
+    "step": 23,
+    "type": "capture",
+    "name": "home_journal",
+    "seconds": 139.205
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
