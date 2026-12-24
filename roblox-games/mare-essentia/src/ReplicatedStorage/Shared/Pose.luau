@@ -4888,6 +4888,37 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		if cultureVisible then model:SetAttribute("NpcCultureOutfit", culture)
 		else model:SetAttribute("NpcCultureOutfit", nil) end
 	end
+	-- Keep the common cuff until this resident's approved bracer is visibly
+	-- bound at the same forearm. The rest of the outfit stays untouched.
+	if citizenResident and AssetIds["People/female_ranger_arms"] == 123093022773623 then
+		local arms = model:FindFirstChild("R15Asset_female_ranger_arms_UpperTorso")
+		local covered = {}
+		for _, row in (arms and residentSkinBones[arms]) or {} do
+			local limb, mesh = row[2], row[7]
+			if (limb.Name == "LeftLowerArm" or limb.Name == "RightLowerArm") and limb.Parent == model
+				and mesh and mesh:IsA("MeshPart") and mesh:IsDescendantOf(arms)
+				and mesh.Name:lower():gsub("%.%d+$", "") == "female_ranger_arms_bracer"
+				and mesh.MeshId ~= "" and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
+				covered[limb.Name] = true
+			end
+		end
+		for _, limbName in { "LeftLowerArm", "RightLowerArm" } do
+			local cuff = model:FindFirstChild("R15Asset_outfit_cuff_" .. limbName)
+			if cuff then
+				for _, part in cuff:GetDescendants() do
+					if not part:IsA("BasePart") then continue end
+					local previous = part:GetAttribute("MareCuffBeforeBracer")
+					if covered[limbName] and previous == nil and part.LocalTransparencyModifier < 0.95 then
+						part:SetAttribute("MareCuffBeforeBracer", part.LocalTransparencyModifier)
+						part.LocalTransparencyModifier = 1
+					elseif not covered[limbName] and type(previous) == "number" then
+						part.LocalTransparencyModifier = previous
+						part:SetAttribute("MareCuffBeforeBracer", nil)
+					end
+				end
+			end
+		end
+	end
 	-- [헤어 겹침/대머리 복구] 실물 등록 머리의 실제 표시 여부를 기준으로 보조 헤어를 정리한다.
 	-- 2차 호출에서 이미 장착된 머리도 동일하게 처리하며, 에셋 로드 실패 때는 예비 헤어를 되살린다.
 	-- 원본 머리 메시와 남녀/직업별 스타일·수염은 그대로 두고 새 Part는 만들지 않는다.
