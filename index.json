@@ -58,6 +58,33 @@
       "path": "runs/51572887914"
     },
     {
+      "runId": "51600384912",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
+      "portBatch": null,
+      "at": "2026-12-24T14:06:23.023Z",
+      "sourceRevision": "35487a5a5e2914b9b693afd53e623a4d72b748da",
+      "captureArtifact": {
+        "name": "studio-frames-51600384912",
+        "retentionDays": 1,
+        "runId": "51600384912"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 21,
+        "completedSteps": 0,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 4,
+        "capturedFrames": 0,
+        "abortedEarly": false
+      },
+      "path": "runs/51600384912"
+    },
+    {
       "runId": "51575853953",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51572905368"
-    },
-    {
-      "runId": "51568513305",
-      "kind": "autopilot",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-      "portBatch": null,
-      "at": "2026-12-24T10:49:32.458Z",
-      "sourceRevision": "b0e70a367b3ae01825df86b2d33cac1e9162a2fc",
-      "captureArtifact": {
-        "name": "studio-frames-51568513305",
-        "retentionDays": 1,
-        "runId": "51568513305"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 5,
-        "completedSteps": 0,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 1,
-        "capturedFrames": 0,
-        "abortedEarly": false
-      },
-      "path": "runs/51568513305"
     },
     {
       "runId": "50194232188",
